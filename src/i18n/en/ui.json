@@ -173,7 +173,7 @@
     "source": "Source",
     "battle": "Battle",
     "inks": "Inks",
-    "stats": "Health {hp}, attack {atk}, defence {def}, speed {spd}",
+    "stats": "Health {hp}, Reach {atk}, Proof {def}, Pace {spd}",
     "receipt": "Receipt",
     "pinned": "Facts pinned at commit {sha} on {date}.",
     "everyCard": "Every card",
