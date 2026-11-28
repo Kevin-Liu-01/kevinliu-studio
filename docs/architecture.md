@@ -75,7 +75,7 @@ How it holds:
   panel each (`.sl`), so their lines share the room their tiles take.
 - Frames are characters, not borders: a `.bx` element's top and bottom are long rows of `─` cut to the box, its sides
   columns of `│` under their corners. Nothing is measured; the box sets the frame.
-- Katagami Mono (`public/fonts/katagami-mono-site.woff2`, 21.7 KB) is fetched at idle after a Human page loads and
+- Katagami Mono (`public/fonts/katagami-mono-site.woff2`, 22.1 KB) is fetched at idle after a Human page loads and
   preloaded when a page opens in Machine mode; it blocks rather than swaps, so no text reflows when it lands.
 - On a phone the header has no room for the switch, so the footer holds it, and a skip link for the other view is the
   second Tab stop.

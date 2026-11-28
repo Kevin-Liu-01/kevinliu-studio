@@ -72,7 +72,7 @@ def cut(src, chars, out):
     keep = ''.join(sorted(c for c in chars if c in have))
     opts = subset.Options()
     opts.flavor = 'woff2'
-    opts.layout_features = ['*']
+    opts.layout_features = ['ccmp', 'locl', 'mark', 'mkmk', 'kern', 'calt', 'liga', 'clig', 'rlig', 'rvrn', 'tnum']  # a browser's defaults for horizontal text, and tabular-nums
     opts.name_IDs = ['*']
     opts.notdef_outline = True
     opts.drop_tables += ['meta']
