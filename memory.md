@@ -1015,3 +1015,27 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Rule**: commit `lastmod.json` with any change that moves a page's output (the build prints the count).
 - **Open**: C1 (one card cost) after the battle sync; N1 (stat names) needs a translation run; merge/deploy needs
   Kevin's yes in this session; H1 English home description is 169 characters.
+
+## 2026-11-28: release, the arena share image, and where the lag lives now (arch/entropy, Claude Code)
+
+- **Type**: release + fix + measurement
+- **Asked**: Kevin, 2026-11-28 in this session: "YES DO IT" (merge and deploy arch/entropy, then the translation), then
+  "let's do everything else. the current site on kevinliu.studio is still super laggy tho".
+- **Released**: main fast-forwarded ba959ef → 1382d4b, production `kevinliu-studio-8seob1qsj`
+  (dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv); rollback target `kevinliu-studio-gbr18t7ue` (docs/deploy.md). Light check green.
+- **Translation not run**: the GT project key (.env.local of the deleted 11-09 feat/i18n worktree) is on no disk here.
+  arch/i18n-run waits on Kevin's key or his yes to make a new one.
+- **Fixed** (5eca53b): /share/arena.jpg's ground is baked once (src/share/arena-ground.jpg), since sharp's blur printed
+  different bytes on Vercel than on a Mac and re-dated the 8 arena pages every deploy. A Mac build prints the same
+  image (0 pages changed). Check the next deploy's sitemap: the arena pages should keep their date.
+- **Measured lag** (Kevin's Chrome on the live site; local copy at 2x and as the throttled phone, raw in
+  ~/k7-rescue/arch-2026-11-28/raw/r6-felt-*.jsonl):
+  - Mac, warm: hover and scroll hold 120 fps (worst frame 27 ms). Cold home: first paint 0.6 s; Escape out of a card
+    shows the wall at 372 ms; first interactions after a new deploy can hitch (one 304 ms scroll frame, gallery.js).
+  - Phone vs round 0: home first paint 2.7 → 2.2 s but the poster LCP is 4.5 s; /battle first paint 11.3 → 8.1 s;
+    Escape → wall 391 ms; Mat ↔ Arena 250 ms (battle.js swap); back to / 0.9 s.
+  - Falsified: flipping the 182 lazy pictures to eager is under 1 ms (the 117 ms idle task is the AudioContext
+    pre-warm, 114 ms once per browser session). ground.js `ensure` (150 ms) is a fresh-browser GPU start; a canvas
+    resize in Kevin's Chrome is 0.4 ms.
+- **Open**: the remaining costs are in synced wall and battle code (gallery.js/rituals.js Escape, battle.js swap, the
+  battle kit's phone boot), owned by battle-026 and "Cut the battle kit's phone boot cost" until the sync.
