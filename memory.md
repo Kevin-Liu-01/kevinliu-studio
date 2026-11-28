@@ -1039,3 +1039,16 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
     resize in Kevin's Chrome is 0.4 ms.
 - **Open**: the remaining costs are in synced wall and battle code (gallery.js/rituals.js Escape, battle.js swap, the
   battle kit's phone boot), owned by battle-026 and "Cut the battle kit's phone boot cost" until the sync.
+
+## 2026-11-28: the iPhone and Safari lag is the grounds' canvas copies (arch/entropy, Claude Code)
+
+- **Type**: perf fix
+- **Asked**: Kevin: the site lags on "iphone and mac".
+- **Cause**: ground.js draws every card into one WebGL canvas and copies each out with drawImage; WebKit reads each copy
+  back from the GPU. Playwright WebKit on this Mac, home wall at rest: 540 ms of copying a second, 18 fps idle and 11
+  scrolling at iPhone size, 2 fps at 1440 x 900; Chromium 1 ms and 60 fps. Bisect: only switching the canvases off or
+  pausing restores 60 fps (filters help partly; backdrop, blend, mask, shadows, animations, content-visibility do not).
+- **Changed** (bba8c2d): Base.astro's boot starts a WebKit visitor (AppleWebKit without Chrome/) paused unless
+  ill-pause is saved: 62 to 63 fps idle, 42 to 46 scrolling. Chrome and Android unchanged; a saved '0' keeps motion.
+- **Open**: G1, the real fix in ground.js (no readback), after the battle-026 sync, then drop the WebKit default.
+  Kevin's Mac Chrome was already smooth when warm; if he uses Safari there, this is the same fix. Not deployed.
