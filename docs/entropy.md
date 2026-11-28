@@ -70,6 +70,7 @@ Value and effort are 1 to 5. "After sync" means the fix edits files the battle-0
 | C1 | One card cost: the battle's number, printed by the wall too, with an architecture rule (Kevin, 2026-11-28; 7 cards' faces change) | 3 | 2 | after sync, through r4/ex |
 | N1 | The twins' stats take the card's names (Reach, Proof, Pace), with a translation run for that change only (Kevin, 2026-11-28) | 2 | 2 | needs Kevin's yes in this session for the run |
 | H1 | The English home description is 169 characters, over the 160 a result shows; English is printed uncut | 1 | 1 | Kevin (copy) |
+| L2 | `/share/arena.jpg` rasters to different bytes on Vercel (Linux) than on a Mac, so the 8 arena pages take a new lastmod on every deploy (2026-11-28 release); Vercel builds without git, so a changed page takes the build time. Render the arena share image from bytes that do not depend on the platform, or fingerprint generated share images by their inputs | 2 | 1 | next round |
 | M12 | Rounds as a checked package, synced by pin with no JS transforms (design below) | 5 | 5 | after sync |
 | B1-B3 | Upstream the 15 sound.js, ~40 wall and ~30 battle patches | 5 | 4 | after sync |
 | A1-A3 | Mount paths and site adaptations become config the round code reads | 4 | 3 | after sync |
