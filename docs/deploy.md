@@ -72,6 +72,12 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The WebKit pause default and the arena share image (`arch/entropy`, fast-forwarded onto `main` 2026-11-28 as deployment
+`kevinliu-studio-pftl3sr5q`, dpl_DpF5QMDHXkAYfYD2TsQ9pUPoNYz4, main 494f9ed) replaced production deployment
+`kevinliu-studio-8seob1qsj-kl01s-projects.vercel.app` (dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv, main 1382d4b). To undo it,
+promote that deployment again (Instant Rollback, or `vercel promote <url> --scope kl01s-projects`), then revert
+1382d4b..494f9ed on `main`.
+
 The architecture rounds (`arch/entropy`, fast-forwarded onto `main` 2026-11-28 as deployment `kevinliu-studio-8seob1qsj`,
 dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv, main 1382d4b) replaced production deployment
 `kevinliu-studio-gbr18t7ue-kl01s-projects.vercel.app` (dpl_AQgTXEKtGNL3R8sWVpQNJNoDpPcP, main ba959ef). To undo it,
