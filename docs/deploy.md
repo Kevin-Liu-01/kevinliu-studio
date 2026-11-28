@@ -72,6 +72,12 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The architecture rounds (`arch/entropy`, fast-forwarded onto `main` 2026-11-28 as deployment `kevinliu-studio-8seob1qsj`,
+dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv, main 1382d4b) replaced production deployment
+`kevinliu-studio-gbr18t7ue-kl01s-projects.vercel.app` (dpl_AQgTXEKtGNL3R8sWVpQNJNoDpPcP, main ba959ef). To undo it,
+promote that deployment again (Instant Rollback, or `vercel promote <url> --scope kl01s-projects`), then revert
+ba959ef..1382d4b on `main`.
+
 The speed pass (`perf/fast-site`, fast-forwarded onto `main` 2026-11-27 as deployment `kevinliu-studio-5gjhed2mw`,
 dpl_2qPJrMXSvEd8tCNh1k8esbgKekLc, main 72fb0f7) replaced production deployment
 `kevinliu-studio-me8zccov4-kl01s-projects.vercel.app` (dpl_HmHsh3eHfpaNdT54zBA66bNscSny, main a91bcdf). To undo it,
