@@ -26,12 +26,11 @@ async function cardArt(id: string) {
   }
   return cardCache.get(id)!;
 }
-async function ground(file: string, opts: { blur?: number; darken?: number } = {}) {
-  let s = sharp(path.join(ROOT, file)).resize(W, H, { fit: 'cover' });
-  if (opts.blur) s = s.blur(opts.blur);
-  if (opts.darken) s = s.modulate({ brightness: 1 - opts.darken });
-  return `data:image/jpeg;base64,${(await s.jpeg({ quality: 82 }).toBuffer()).toString('base64')}`;
-}
+// The Arena share image’s ground: the battle’s archive map, blurred and darkened once and checked in, because sharp’s
+// blur rasters different bytes on Vercel (Linux) than on a Mac and would date /battle/arena on every deploy
+// (scripts/lastmod.mjs). Made again after that map changes with:
+//   node --input-type=module -e "import sharp from 'sharp'; await sharp('public/battle/assets/maps/archive.webp').resize(1200, 630, { fit: 'cover' }).blur(3).modulate({ brightness: 0.65 }).jpeg({ quality: 82 }).toFile('src/share/arena-ground.jpg')"
+const arenaGround = () => `data:image/jpeg;base64,${fs.readFileSync(path.join(ROOT, 'src/share/arena-ground.jpg')).toString('base64')}`;
 
 type El = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, ...children: (El | string)[]): El => ({ type, props: { style: { display: 'flex', ...style }, children } });
@@ -76,7 +75,7 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
   },
   arena: {
     alt: 'Three project cards against three more on the Arena floor',
-    draw: async () => h('div', { width: W, height: H, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30, backgroundImage: `url(${await ground('public/battle/assets/maps/archive.webp', { blur: 3, darken: 0.35 })})`, backgroundSize: `${W}px ${H}px` },
+    draw: async () => h('div', { width: W, height: H, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30, backgroundImage: `url(${arenaGround()})`, backgroundSize: `${W}px ${H}px` },
       h('div', { alignItems: 'center', gap: 40 }, await fan(TEAM, 196, 5), word('vs', 64, CLAY), await fan(RIVAL, 196, 5)),
       signed(CLAY)),
   },
