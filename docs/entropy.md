@@ -70,6 +70,7 @@ Value and effort are 1 to 5. "After sync" means the fix edits files the battle-0
 | C1 | One card cost: the battle's number, printed by the wall too, with an architecture rule (Kevin, 2026-11-28; 7 cards' faces change) | 3 | 2 | after sync, through r4/ex |
 | N1 | The twins' stats take the card's names (Reach, Proof, Pace), with a translation run for that change only (Kevin, 2026-11-28) | 2 | 2 | needs Kevin's yes in this session for the run |
 | H1 | The English home description is 169 characters, over the 160 a result shows; English is printed uncut | 1 | 1 | Kevin (copy) |
+| G1 | ground.js draws each card without copying it out of the shared WebGL canvas with drawImage (WebKit reads every copy back from the GPU: 540 ms a second at rest on an iPhone-sized wall, 1.2 to 1.4 s at 1440 x 900; Chrome 1 ms). Render each print through an OffscreenCanvas and transferToImageBitmap into a bitmaprenderer canvas, or each visible card in its own context; then drop Base.astro's WebKit pause default | 5 | 3 | after sync, through r4/ex |
 | M12 | Rounds as a checked package, synced by pin with no JS transforms (design below) | 5 | 5 | after sync |
 | B1-B3 | Upstream the 15 sound.js, ~40 wall and ~30 battle patches | 5 | 4 | after sync |
 | A1-A3 | Mount paths and site adaptations become config the round code reads | 4 | 3 | after sync |
