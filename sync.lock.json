@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "445a6c09 + 30e69931 + f28393ef",
+ "head": "5fe8f63a + 30e69931 + f28393ef",
  "pins": {
-  "cards": "445a6c09",
+  "cards": "5fe8f63a",
   "sound": "30e69931",
   "battle": "f28393ef"
  },
- "synced": "2026-11-29T06:18:46.594Z",
+ "synced": "2026-11-29T06:49:35.657Z",
  "stages": {
   "cards": {
-   "files": 1091,
-   "bytes": 107661892,
+   "files": 1092,
+   "bytes": 107678643,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -19,8 +19,8 @@
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "9b050c12cd9ea45a2260294217989243911f7d73621302beca29fbf9ef80da80",
-     "bytes": 141871
+     "sha256": "f4d8504ecaac8fe340e3026730bd8227d525585d063ecd9641adafca6413040d",
+     "bytes": 143744
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "364b3037c296febd18e60bf3844b4586f497a41f28a91967d6d3126b1fab5eb7",
-     "bytes": 54029
+     "sha256": "5cb08a8a2ac3bdaadbc8788b169fef45534059e51392b838fd7ff70568668d80",
+     "bytes": 59191
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "48d4d2ebbd846996132445bed4874585fef6609fe5eb4d3846f6527691e96f7e",
-     "bytes": 73880
+     "sha256": "7cdef69556edefe962952ad83fd90a4de650dbedcc7d2c128374e88fb4ced7b0",
+     "bytes": 74830
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -3129,8 +3129,8 @@
     },
     "public/ex/design/card.js": {
      "src": "r4/ex/design/card.js",
-     "sha256": "685f73414d90be876cac1907423d374efd33016fdf00f7a20a888720f1c94554",
-     "bytes": 19456
+     "sha256": "b15d9eed2368b82b7066d22c454413f6d6a9a811a4abeff5a8b18492517ccf43",
+     "bytes": 20078
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
@@ -5456,6 +5456,11 @@
      "src": "r4/ex/posters/posters.json",
      "sha256": "552258f3665c2781b1505fd3428939aa80bc831f3562de7b38c384f8d1306d8e",
      "bytes": 5608
+    },
+    "vendor/ex/posters/previews.json": {
+     "src": "r4/ex/posters/previews.json",
+     "sha256": "df322c0cfabd48412cdfa93e919adbde36b09b727f86a2b8274127ab5a917f25",
+     "bytes": 8144
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",

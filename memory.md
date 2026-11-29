@@ -1087,3 +1087,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: deploy needs Kevin's yes. Next step if wanted: scripts to .ts (Node 24 strips types), which would retire
   noImplicitAny off.
 
+## 2026-11-29 02:05 release prepared: the card loading states
+- **What**: cards PIN 445a6c09 -> 5fe8f63a (rounds g1-on-loading: ex/card-loading 628a81ca plus the same layered()
+  ground.js as production; posters.json and tone.json identical to 445a6c09's). site-glue.patch applied cleanly on
+  main 73dab9b (sync allow-list adds posters/previews.json, cards.ts env.previews, Home and Card inline M.ARRIVE). Sync
+  wrote card.css, design/card.js, gallery.js, markup.js and previews.json; no anchors moved.
+- **Checked**: pnpm build (type checks, 216 pages re-date). Preview, production's build vs this one, interleaved
+  (tools/wall3-film.sh with card-loading's film.mjs, phone profile): art-missing frames 76-79 -> 0 (`/`), 37 -> 0 (`/ja`),
+  26 -> 0 (card), 66 -> 0 (lens), 85 -> 0 (pack); CLS 0; LCP phone `/` 2,520 -> 2,588 ms (3 runs), 1440 median 2,288 vs
+  2,298 (4 runs). Chromium ground.js 8 -> 6 ms/s at rest, 15 -> 13 lens; WebKit fps unchanged (iPhone 60/55, 1440
+  60/37-39). Every card reaches data-in in WebKit and Chromium with no errors. Wall HTML /ja 59.8 of 62 KB.
+- **Open**: deploy needs Kevin's yes.
+

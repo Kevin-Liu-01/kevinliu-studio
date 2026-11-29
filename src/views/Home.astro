@@ -67,6 +67,7 @@ const HOLD = String.raw`/* the page shows once the pictures of the cards on scre
 >
   <Fragment slot="head">
     <script is:inline>document.documentElement.dataset.hold = ''</script>
+    <script is:inline set:html={M.ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
     {shim && <script is:inline defer src={shim}></script>}
     {roster && <meta name="battle-roster" content={roster} />}

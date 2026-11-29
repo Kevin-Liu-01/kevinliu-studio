@@ -94,7 +94,11 @@ const webpSize = (rel: string) => {
 // vendor/ex, build-only). markup.js prints a poster's srcset by width when its card is printed with sizes and
 // env.posters names a half for it.
 const POSTERS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/posters.json'), 'utf8'));
-export const env = { recipes: RECIPES, bands: BANDS, media: MEDIA, art: ART, size: webpSize, face: FACE, order: FIGHTERS.map((f) => f.id), set: FIGHTERS.length, posters: POSTERS };
+// Each card's loading state (r4/ex tools/previews.py): its art window and poster baked small, which markup.js prints as
+// the card's .pv and the head's ARRIVE script (M.ARRIVE, inlined by every page that prints cards) shows until the
+// card's pictures are decoded.
+const PREVIEWS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/previews.json'), 'utf8'));
+export const env = { recipes: RECIPES, bands: BANDS, media: MEDIA, art: ART, size: webpSize, face: FACE, order: FIGHTERS.map((f) => f.id), set: FIGHTERS.length, posters: POSTERS, previews: PREVIEWS };
 // A card page draws its card up to 440 px wide and has no gallery.js to keep `sizes` at the drawn width, so a
 // caller may ask for the whole posters only (opts.ladder === false).
 const NO_LADDER = { ...env, posters: { half: {} } };

@@ -116,6 +116,9 @@
     for (const a of ['id', 'role', 'tabindex', 'aria-label', 'aria-describedby', 'aria-keyshortcuts']) el.removeAttribute(a);
     el.setAttribute('aria-hidden', 'true');
     $$('.sr', el).forEach((n) => n.remove());
+    // the loading state (markup.js ARRIVE): a copy shows its pictures as its wall card does, so a copy of a card whose
+    // art is in never shows the preview, and a copy of one still waiting shows it until its own pictures arrive
+    if (cards[id] && cards[id].el.hasAttribute('data-in')) el.setAttribute('data-in', ''); else el.removeAttribute('data-in');
     return el;
   }
   // The art a copy prints: the rest cut serves a 360 css px card at 2x (720 device px); a copy drawn wider
@@ -162,8 +165,9 @@
     // a storyboard's earlier panels (design/card.js, .sb > .sbp) are cut from the same picture: they take the same file
     const was = img && img.getAttribute('src'), panels = was ? $$('.sb > .sbp > img', el).filter((i) => i.getAttribute('src') === was) : [];
     if (img && was === src && !img.hasAttribute('srcset') && !glw) return;
-    const set = () => { if (img) { img.removeAttribute('srcset'); img.src = src; } for (const i of panels) i.src = src; if (glw) glw.src = g; };
-    if (!late) { set(); if (img) img.decode().catch(() => {}); return; }
+    const set = () => { if (img) { img.removeAttribute('srcset'); img.src = src; } for (const i of panels) { i.removeAttribute('srcset'); i.src = src; } if (glw) glw.src = g; };
+    // a copy that takes a cut not yet decoded shows its preview until the cut arrives (markup.js ARRIVE), never a blank subject
+    if (!late) { set(); if (img && !img.complete && $('.en > .pv', el)) { el.removeAttribute('data-in'); if (globalThis.Arrive) Arrive.check(el); } if (img) img.decode().catch(() => {}); return; }
     const load = (u) => { const i = new Image(); i.src = u; return i.decode(); };
     Promise.all([load(src), ...(glw ? [load(g)] : [])]).then(() => { if (el.isConnected) set(); }).catch(() => {});
   }
@@ -225,7 +229,11 @@
       for (const e of es) {
         if (e.target.classList.contains('card')) { wide.set(e.target, e.contentRect.width); continue; }
         const img = e.target.firstElementChild, w = Math.ceil(e.contentRect.width);
-        if (img && img.hasAttribute('srcset') && w > 0 && img.getAttribute('sizes') !== w + 'px') want.set(img, w + 'px');
+        if (img && img.hasAttribute('srcset') && w > 0 && img.getAttribute('sizes') !== w + 'px') {
+          want.set(img, w + 'px');
+          // a storyboard's panels draw the subject's picture at its width: they keep its sizes, so both choose one file
+          if (e.target.classList.contains('pop')) for (const q of e.target.closest('.card').querySelectorAll('.sb > .sbp > img[srcset]')) want.set(q, w + 'px');
+        }
       }
       if (want.size && !raf) raf = requestAnimationFrame(flush);
       if (wide.size && !wraf) wraf = requestAnimationFrame(unbakeAll);

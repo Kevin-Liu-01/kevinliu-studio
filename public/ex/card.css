@@ -81,6 +81,24 @@
 .en { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); overflow: hidden; background: var(--e); }
 .poster, .ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ground { opacity: 0; }
+/* The loading state (card loading, 2026-11-28; markup.js pvOf and ARRIVE, tools/previews.py). While a card's art is on
+   its way (the page's script marked html[data-arrive] and the card has no data-in yet) .pv covers its print: the art
+   window as one tiny picture over the poster's three colours, screened with round dots in the card's deep colour, so
+   the card reads as being printed (the judges' pick of three, ~/k7-rescue/card-loading/NOTES.md). The subject, its cast
+   and glow and the front effects wait unseen (not the logo: it lands first, and a narrow copy, a dock well, never
+   lays it out, so a lazy one would never load); once all of the card's pictures are decoded they come in
+   together over .pv in one 0.24 s fade (data-in="fade"), or at once (data-in="") when the page had not painted yet,
+   under reduced motion, or from the cache. Opacity only, so no box moves. Without scripts .pv never shows; visibility
+   inherits while it shows, so a held page (the site's data-hold) keeps it hidden too. */
+.en > .pv {
+  position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 52%, color-mix(in oklab, var(--d) 42%, transparent) 80%) 0 0 / 1.9cqw 1.9cqw,
+    var(--pw) 3.4cqw 14.6cqw / 93.2cqw 50cqw no-repeat, var(--pp);
+}
+:root[data-arrive] .card:not([data-in]) .en > .pv { opacity: 1; visibility: inherit; }
+:root[data-arrive] .card:not([data-in]) :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { opacity: 0; }
+.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: opacity 0.24s cubic-bezier(0.2, 0, 0, 1), visibility 0s linear 0.24s; }
+@media (prefers-reduced-motion: reduce) { .card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none; } }
 /* cost 4: glitter across the whole print (.gl.gp, in the card's glint family since round ex.5): 116 seeded flakes (.work/face/glitter/gen.py)
    on two tiles, 38cqw and 50cqw, so the print never shows one repeat. Round ex.4 (craft): the flakes are each 1.25x the
    seeded diamond and softened by 0.14 of a tile unit (about half a device px on the 215 px wall at 1x), so they draw the
