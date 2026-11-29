@@ -173,7 +173,7 @@
     "source": "源码",
     "battle": "对战",
     "inks": "墨水",
-    "stats": "生命值 {hp}，攻击力 {atk}，防御 {def}，速度 {spd}",
+    "stats": "生命值 {hp}，攻击范围 {atk}，抗性 {def}，速度 {spd}",
     "receipt": "凭据",
     "pinned": "各项信息以 {date} 的提交 {sha} 为准。",
     "everyCard": "所有卡牌",
