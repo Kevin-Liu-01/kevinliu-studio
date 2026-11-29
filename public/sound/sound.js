@@ -887,6 +887,9 @@ async function startTheme(id, o) {
   const k = variantK(id, o);
   const v = variantFor(id, k);
   const fadeS = (o.fadeMs ?? o.fade ?? 600) / 1000;
+  // a phone (a coarse pointer) or a device reporting 2 GB or less plays a theme that has phone pieces a piece at a time
+  // (startPieces), so it never holds a decoded lap (Kevin's crash, 2026-11-29)
+  if (hasWindow && !S.offline && c.pieces && piecesHere()) return startPieces(id, c, k, v, o, fadeS);
   // a device reporting 2 GB or less streams the theme through an <audio> element instead of decoding ~15 MB of PCM:
   // the whole file loops (no loop points, no laps, no Final Turns layer), and the score still ducks with the mix
   if (hasWindow && !S.offline && navigator.deviceMemory && navigator.deviceMemory <= 2) {
@@ -916,6 +919,78 @@ async function startTheme(id, o) {
   (S.music.lapNext ??= {})[id] = (k + 1) % c.music.length;
   emit('music', { track: id, variant: k + 1, at: t, from });
   return th;
+}
+// ---------------------------------------------------------------- phone pieces: a theme decoded a piece at a time
+// A decoded lap holds about 30 MB of PCM and the next lap decodes ahead of its line; on an iPhone in the Google app the
+// room theme alone grew WebContent 71 to 73 MB (Kevin's crash, 2026-11-29). A theme with `pieces` (tools/phone-theme.mjs)
+// plays on a phone as its desktop score cut into pieces of 8 s: piece 0 is the intro, once, and pieces 1 to n the lap
+// cycle (lap 1, the lap change, lap 2, the change back) around. Each piece plays samples [pre, pre + n) of its file
+// (its pads keep the codec's edges out), end to end on the audio clock, so nothing is lost between pieces. At most two
+// are decoded: the one playing and the next, scheduled as soon as it decodes; the piece after loads when the playing
+// one ends. Streaming through an <audio> element was measured first and is not safe in WebKit (WebM through
+// createMediaElementSource is silent; every wrap of <audio loop> leaves a hole of 400 ms). Timers only call pump,
+// which reads the audio clock, so a throttled timer or a suspended context cannot run ahead.
+function piecesHere() {
+  if (typeof S.opts.pieces === 'boolean') return S.opts.pieces;
+  try { return matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2); } catch { return false; }
+}
+async function startPieces(id, c, k, v, o, fadeS) {
+  const P = c.pieces, sr = P.sr, list = P.list, nOf = (i) => (i + 1 < list.length ? i + 1 : 1);
+  const pc = { i: o.from === 'loop' ? 1 : 0, at: 0, playing: [], timer: 0, stopped: false, files: new Set() };
+  const want = (i) => { pc.files.add(list[i].file); return loadFile(list[i].file, c.group); };
+  if (!S.offline) S.music.decoding = want(pc.i);
+  const first = S.music.decoding;
+  await first;
+  if (S.music.decoding === first) S.music.decoding = null;
+  const free = () => { const cur = S.music.theme && S.music.theme.media; for (const f of pc.files) if (!(cur && cur !== pc && cur.files && cur.files.has(f))) evict(f); pc.files.clear(); };
+  if ((o.token && S.music.token !== o.token) || !S.enabled || !bufferOf(list[pc.i].file)) { free(); return null; }
+  const level = dbToGain((c.playbackDb ?? -12) + (v.trimDb ?? 0));
+  const t = Math.max(now() + 0.03, o.at ?? 0);
+  const g = S.ctx.createGain();
+  g.connect(S.buses.duck);
+  g.gain.setValueAtTime(fadeS > 0 ? 0.0001 : level, t);
+  if (fadeS > 0) g.gain.exponentialRampToValueAtTime(level, t + fadeS);
+  pc.at = t;
+  const stats = (S.stats.pieces ??= { scheduled: 0, late: 0, lateMs: 0 });
+  const pump = () => {
+    clearTimeout(pc.timer);
+    if (pc.stopped) return;
+    const tn = now();
+    // a piece that has ended lets its PCM go
+    for (const x of pc.playing.filter((p) => p.end <= tn)) { pc.playing.splice(pc.playing.indexOf(x), 1); if (!pc.playing.some((p) => p.file === x.file) && list[pc.i].file !== x.file) { evict(x.file); pc.files.delete(x.file); } }
+    // the next piece: scheduled once it decodes, while at most one other is still to play
+    if (pc.playing.length < 2) {
+      const p = list[pc.i], buf = bufferOf(p.file);
+      if (!buf) { const r = S.files.get(p.file); if (!(r && r.done)) { want(pc.i).then(pump); return; } }
+      if (buf) {
+        let at = pc.at;
+        if (at < tn + 0.02) { stats.late++; stats.lateMs += Math.round((tn + 0.02 - at) * 1000); at = tn + 0.02; }
+        const src = S.ctx.createBufferSource();
+        src.buffer = buf;
+        const pg = S.ctx.createGain(); pg.gain.value = dbToGain(p.db ?? 0);
+        src.connect(pg).connect(g);
+        src.start(at, p.pre / sr, p.n / sr);
+        pc.playing.push({ src, file: p.file, start: at, end: at + p.n / sr });
+        stats.scheduled++;
+        pc.at = at + p.n / sr;
+        pc.i = nOf(pc.i);
+        if (pc.playing.length < 2) { pump(); return; }
+      } else { pc.i = nOf(pc.i); pump(); return; } // a piece that will not load is skipped: the score goes on
+    }
+    // wake when the earlier piece ends (then the one after loads)
+    const end = Math.min(...pc.playing.map((p) => p.end));
+    pc.timer = setTimeout(pump, Math.max(50, (end - now()) * 1000 + 20));
+  };
+  pump();
+  const src = { stop(when = now()) {
+    pc.stopped = true; clearTimeout(pc.timer);
+    for (const p of pc.playing) try { p.src.stop(Math.max(when, p.start)); } catch { /* stopped */ }
+    setTimeout(free, Math.max(0, (when - now()) * 1000) + 100);
+  } };
+  const from = o.from === 'loop' ? v.loopStartS : 0;
+  (S.music.lapNext ??= {})[id] = (k + 1) % c.music.length;
+  emit('music', { track: id, variant: k + 1, at: t, from, pieces: true });
+  return { id, k, v, src, g, t0: t, from, level, layer: null, steady: level, settleAt: t + fadeS, media: pc };
 }
 function fadeOut(th, fadeMs, at, equal = false) {
   if (!th || !th.g) return;

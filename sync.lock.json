@@ -1,12 +1,12 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "6ff5a40a + d294a734 + f28393ef",
+ "head": "6ff5a40a + e581f231 + f28393ef",
  "pins": {
   "cards": "6ff5a40a",
-  "sound": "d294a734",
+  "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-11-29T16:12:10.383Z",
+ "synced": "2026-11-29T20:11:49.479Z",
  "stages": {
   "cards": {
    "files": 1092,
@@ -5475,13 +5475,13 @@
    }
   },
   "sound": {
-   "files": 1146,
-   "bytes": 20625311,
+   "files": 1184,
+   "bytes": 23921132,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
-     "sha256": "43c9d55488c54e528d3644c6de53ceee863902bdc823d05e8cfce27500fe977b",
-     "bytes": 85889
+     "sha256": "9259f237a4729cec46111b3fe2224a9e73a854c12b9e1f8295179dc180a39186",
+     "bytes": 90935
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
@@ -5490,12 +5490,12 @@
     },
     "public/sound/manifest.gallery.json": {
      "src": "r4/sound/manifest.gallery.json",
-     "sha256": "e61aedb053c0c7d3e14cb4f6384fca2ca362a6f7070f62fb3bc21dd3a1d96fc6",
-     "bytes": 23783
+     "sha256": "78c5e6a2bcd09e8125d19f1ae957522c46e7a1969b65cb333748cf35832309ee",
+     "bytes": 24951
     },
     "public/sound/manifest.battle.json": {
      "src": "r4/sound/manifest.battle.json",
-     "sha256": "59d2107d0c48da380c2de849c5cfab246cd3b757cf6b99cf8d4336d4c760d864",
+     "sha256": "56a2c143a7ac5f4e8e58d293dc53e066354035122b1b1a7ad7c58ecec3d69918",
      "bytes": 99565
     },
     "public/sound/out/gallery/card.close-1.webm": {
@@ -5687,6 +5687,196 @@
      "src": "r4/sound/out/music/mus.gallery-2.m4a",
      "sha256": "5f4b991de02e695e90e3f0cd262bdda434bf42395a14b728cade4479a2dc3032",
      "bytes": 676689
+    },
+    "public/sound/out/music/mus.gallery.phone-00.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-00.webm",
+     "sha256": "c1daa9e7a75848c8c3e298ee5ab9bd6131ba7c8f52c12e84fbb69e5444bcfc42",
+     "bytes": 84559
+    },
+    "public/sound/out/music/mus.gallery.phone-00.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-00.m4a",
+     "sha256": "8f5a2a74efe5a724a3ce32b3ba04f77c6a7b06a71f77fbdb88729461150ae76d",
+     "bytes": 59342
+    },
+    "public/sound/out/music/mus.gallery.phone-01.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-01.webm",
+     "sha256": "773bc3e0076395ccb923e6cff45f9655942edb8d85328dcc6737c8a15dc0802a",
+     "bytes": 101385
+    },
+    "public/sound/out/music/mus.gallery.phone-01.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-01.m4a",
+     "sha256": "4b235abcd8d31f36c02ad90277d61204ce4a8bf788abcaca6c22874380065bbd",
+     "bytes": 71328
+    },
+    "public/sound/out/music/mus.gallery.phone-02.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-02.webm",
+     "sha256": "18e808a4ece1f84888d29fa5ff7388d305dbc1fc4ca94ee4f1073579f7b5fa80",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-02.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-02.m4a",
+     "sha256": "8709be4615ae2d1c924edb267bd6a5e4c9d415e9af3611042275ea237184ca46",
+     "bytes": 70546
+    },
+    "public/sound/out/music/mus.gallery.phone-03.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-03.webm",
+     "sha256": "453280ecdcdeb95b92acf395a63b873e516a7740a74988d27532ebcc91c524c9",
+     "bytes": 101353
+    },
+    "public/sound/out/music/mus.gallery.phone-03.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-03.m4a",
+     "sha256": "db043626b2952d7b9cec323fc7874c13af93bcb469b9f0893047471b71046c65",
+     "bytes": 72538
+    },
+    "public/sound/out/music/mus.gallery.phone-04.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-04.webm",
+     "sha256": "921b49b86e73691e8d731a08d85d20f6c03e5ae1ebda54b97bbd858886576240",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-04.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-04.m4a",
+     "sha256": "1b93a1c8420823bc92ea88529cb7c95d9767c90e3959bae359e9808cce6a9543",
+     "bytes": 72282
+    },
+    "public/sound/out/music/mus.gallery.phone-05.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-05.webm",
+     "sha256": "c2dee43f41c550500d22133e8159584384735ce5ee8839fddc6bb898dfe4fd04",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-05.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-05.m4a",
+     "sha256": "8a9be285ebda4188f331d1c2522b8fe55c44c6da1628cfa5328fa10e7fd97452",
+     "bytes": 72812
+    },
+    "public/sound/out/music/mus.gallery.phone-06.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-06.webm",
+     "sha256": "8352a899a8c32c9c509d4366381ad69d6b2af00b739b8b78d71a75b0800d6cd2",
+     "bytes": 101426
+    },
+    "public/sound/out/music/mus.gallery.phone-06.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-06.m4a",
+     "sha256": "91498bdc3b9187fa4109397a10f68f0af905dd67444211cba65cd537e332c155",
+     "bytes": 70731
+    },
+    "public/sound/out/music/mus.gallery.phone-07.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-07.webm",
+     "sha256": "e15af1f8df9d503e2ab4a9e258a4642db923a381ac9e73fca28d3eb664cedfcd",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-07.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-07.m4a",
+     "sha256": "3911bd9c4cc704585d000516ca2f22118fcdbaf18a540d333b66bee1b39d7d69",
+     "bytes": 89667
+    },
+    "public/sound/out/music/mus.gallery.phone-08.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-08.webm",
+     "sha256": "1c1844e04c7020d706a387487c23c88fef59b47ca4e6cebdb310e8a85b6c192b",
+     "bytes": 101390
+    },
+    "public/sound/out/music/mus.gallery.phone-08.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-08.m4a",
+     "sha256": "db0672cb8209eac6b914b1e2afe5a4d6c92e013b37dee04cf015756d831af560",
+     "bytes": 70417
+    },
+    "public/sound/out/music/mus.gallery.phone-09.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-09.webm",
+     "sha256": "da248f9ecc762fff5264e32ff372cf86a13fbfa70938d9266851fb6bf26c0640",
+     "bytes": 101435
+    },
+    "public/sound/out/music/mus.gallery.phone-09.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-09.m4a",
+     "sha256": "015a51d4792b6a72e4474b0e1dcfe0db75e77ebe3b2c3df7d8cbd9b1b97f9979",
+     "bytes": 69910
+    },
+    "public/sound/out/music/mus.gallery.phone-10.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-10.webm",
+     "sha256": "f3b81f5ab44d6da24c6f6a8eb54eadab19659f86a721b8adc228a4f94874a66b",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-10.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-10.m4a",
+     "sha256": "0d81f27edb70d5fd62f77836202a641992d6fac2c4fea3d72d106a16914df3b7",
+     "bytes": 73797
+    },
+    "public/sound/out/music/mus.gallery.phone-11.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-11.webm",
+     "sha256": "1bb604daa70719ceaaa3803d4030f7a21a9f72a5bb057dd1bd9bc1c0e31c9054",
+     "bytes": 101332
+    },
+    "public/sound/out/music/mus.gallery.phone-11.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-11.m4a",
+     "sha256": "a0486b5c21e6d07503964805caa0438f68331ad6662e934dfb9d734a81ae4f80",
+     "bytes": 73835
+    },
+    "public/sound/out/music/mus.gallery.phone-12.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-12.webm",
+     "sha256": "9cb9bf50e07014fcaff565fb005dd5b5028bc5ebfa9a30f18480e56f81743fa1",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-12.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-12.m4a",
+     "sha256": "7e27f3d22a3d91d994796ade38fc3dbe1777519ac320483d89012c9e78037183",
+     "bytes": 73278
+    },
+    "public/sound/out/music/mus.gallery.phone-13.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-13.webm",
+     "sha256": "9ea50de0a266d05e99d32b3a21ac724968c584c593ebfc10db2c1c3ff85e26d2",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-13.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-13.m4a",
+     "sha256": "33d178afb00be1d33fc4df804aaf2d499f33e9cd06c7a39b8d3858bb4da8f635",
+     "bytes": 75794
+    },
+    "public/sound/out/music/mus.gallery.phone-14.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-14.webm",
+     "sha256": "226416546cdeee1e96ab266e1332ff0c6913a52c8f6454961a50b3008dca25d8",
+     "bytes": 101395
+    },
+    "public/sound/out/music/mus.gallery.phone-14.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-14.m4a",
+     "sha256": "8b61fd5c84bc7b025856156466007100b71fb2e503f30f294c60ab67736e6afb",
+     "bytes": 75028
+    },
+    "public/sound/out/music/mus.gallery.phone-15.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-15.webm",
+     "sha256": "23e652dc028918298d8cfb051955755c60162052fc4dc009cb3dbbd25a8705ac",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-15.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-15.m4a",
+     "sha256": "32b497b1d7ab60b34872cf251986cbff79aecaf13f3ee45926619e3621bf3e87",
+     "bytes": 72141
+    },
+    "public/sound/out/music/mus.gallery.phone-16.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-16.webm",
+     "sha256": "22f314a04923010d3c418b6e8ea5fc89243b741473dbf61f2abcfcd3ada77b58",
+     "bytes": 101319
+    },
+    "public/sound/out/music/mus.gallery.phone-16.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-16.m4a",
+     "sha256": "ad8ba85cae16e1b6554484506f71d1a0120aa7788b254541f738f81eeec112ad",
+     "bytes": 71604
+    },
+    "public/sound/out/music/mus.gallery.phone-17.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-17.webm",
+     "sha256": "2a843a9e785a400defcf07c7cb1a163323216f2ce230e9319d1ab0927c45306e",
+     "bytes": 101342
+    },
+    "public/sound/out/music/mus.gallery.phone-17.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-17.m4a",
+     "sha256": "f8485fea889053735bda458c584e935596b92d244d1048bad569e7c07cab4389",
+     "bytes": 71789
+    },
+    "public/sound/out/music/mus.gallery.phone-18.webm": {
+     "src": "r4/sound/out/music/mus.gallery.phone-18.webm",
+     "sha256": "db5df7543d212798559876e8d17dd6084666dd8efa199209c70f91697b2fba8d",
+     "bytes": 101440
+    },
+    "public/sound/out/music/mus.gallery.phone-18.m4a": {
+     "src": "r4/sound/out/music/mus.gallery.phone-18.m4a",
+     "sha256": "b236af512076a38bac2037ee20935a455dbb4a2e72769ff023a3ce700ab4a142",
+     "bytes": 72872
     },
     "public/sound/out/music/mus.pack.1-1.webm": {
      "src": "r4/sound/out/music/mus.pack.1-1.webm",
