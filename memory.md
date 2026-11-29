@@ -1171,3 +1171,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   unchanged until the battle-026 sync. The knockout tags come from sound.js's own cuesOf on 'ko' scenes
   (`if (C['sig.<id>.ko'])`), so they play in production's battle.
 
+
+## 2026-11-29 10:06 deployed: the home description and the sound pass
+- **Asked**: Kevin, in this session, "yes deploy both".
+- **Done**: pnpm build on 24493ea (0 pages re-date, all checks pass), main fast-forwarded 982d957 -> 24493ea, production
+  deployment kevinliu-studio-2x93cv085 (dpl_27P7SQUyCRwVCqwbuxzp11EhsnJH) Ready. Rollback target 40igdzhtl (docs/deploy.md).
+- **Checked live**: the English description is the 155-character line; ja, ko and zh print whole, es the lead only, as
+  built; sound/sound.js is byte-identical to the build; sampled battle, card and knockout sound files return 200.
+- **Not checked live**: a battle played through in WebKit or on a throttled phone.
