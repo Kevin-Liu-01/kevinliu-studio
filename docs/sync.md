@@ -93,9 +93,8 @@ accents off, and every run of spaces, hyphens and underscores read as one space.
 
 ## Pins
 
-Each stage ships the rounds as they were at one commit (`PIN` in `scripts/sync.mjs`): today cards and sound at
-30e69931 (the 11-07 release's Breakout final) and the battle at 42ff51c7 (round 5 with its sound). Every shipped file
-git tracks is compared with its stage's pin, and a file that differs stops the sync, so a plain `pnpm sync` never ships
+Each stage ships the rounds as they were at one commit (`PIN` in `scripts/sync.mjs`): today the cards at
+89ccbf21 (ground.js's WebKit layers), the sound at 30e69931 and the battle at f28393ef. Every shipped file git tracks is compared with its stage's pin, and a file that differs stops the sync, so a plain `pnpm sync` never ships
 round work after the cutoff. A shipped file the pin does not have (the 78 frame SVGs under `r4/ex/design/{lit,fxcut}`
 were generated and committed only after 30e69931) ships only with the bytes the last lock recorded; a new or changed
 one stops the sync until it has been looked at and admitted with `--admit-unpinned`. A release moves a pin in the same
