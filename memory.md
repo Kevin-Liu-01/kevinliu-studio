@@ -1194,3 +1194,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Deployed** 2026-11-29 ~10:55 ET: main 24493ea -> 8b08906, kevinliu-studio-d1h5ckqbk Ready; live boot.gallery.js and
   manifest.gallery.json byte-identical to the build, theme files 200, wallmusic.mjs on production gives the same results
   as on the build. Rollback target 2x93cv085 (docs/deploy.md); this record is on sound/wall-music, not main.
+
+## 2026-11-29 11:20 release prepared: the re-made phone tap
+- **Asked**: the sound session, after Kevin's yes in the coordinator session ("phone tap sound yes let's do it").
+- **What**: sound PIN f802a40c -> d294a734. Re-pin only: ui.tap-1/-2 re-made, ui.tap-3 added (webm, m4a), the gallery
+  manifest and boot.gallery.js (7,434 -> 8,480 B) list three. The ship list reads the manifest, so tap-3 ships unasked.
+- **Checked**: pnpm build (0 pages re-date, all checks pass); tools/tapcheck.mjs on the build, Chromium 390x844 touch:
+  tapping an ordinary dock button plays ui.tap, the three tap files load, no errors. Not checked: a real phone.
