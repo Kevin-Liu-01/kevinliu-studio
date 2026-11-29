@@ -1101,4 +1101,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Moved** to pin 6ff5a40a (rounds p2-close: 5fe8f63a plus rituals.js, the lens close spring 360 -> 110 ms, drain
   0.36 -> 0.1 s); the sync wrote rituals.js only. felt.mjs phone, prod build vs this, 2 rounds of 2: Escape -> wall
   393-395 -> 133-138 ms (INP 32-40 -> 48-56); card press -> lens and pack press unchanged; CLS 0.
+## 2026-11-29 02:05 i18n: N1 on Kevin-GT, prepared
+- **Decision**: Kevin, through the coordinator, "we're just using my new key now" (Kevin-GT), replacing "Original
+  project"; to be confirmed with him in this session with the deploy yes.
+- **What**: branch i18n/n1-kevin-gt on main 73dab9b: gt.config.json on prj_jwj8jzjw210c1cazcy3p3r6e, the English stats
+  line, the 7 lines composed from battle.json's stat names, gt-lock.json. Kevin-GT now lists all 7 site locales (fr and
+  ko added); `gt upload` says all 21 translation files are already there unchanged.
+- **Cost**: `gt translate` sends a changed file whole in every language (55,676 tokens for one line, over the free
+  tier). Small changes: compose from existing translations, then save-local and upload. Larger runs need credit billing.
+- **Checked**: pnpm build (type checks); 208 card pages re-date.
 
