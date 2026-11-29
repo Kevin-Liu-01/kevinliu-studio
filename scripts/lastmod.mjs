@@ -28,7 +28,7 @@ export function pictures(html) {
   return [...new Set(refs.filter((r) => r && !r.startsWith('data:')).map((r) => {
     const u = new URL(r, new URL(base, 'https://x/'));
     return u.hostname === 'x' || u.hostname.endsWith('kevinliu.studio') ? decodeURIComponent(u.pathname) : null;
-  }).filter(Boolean))].sort();
+  }).filter((x) => x !== null))].sort();
 }
 
 /** The text a page prints: no scripts but its JSON-LD, no styles, links, comments or ?v= content addresses. */
@@ -46,6 +46,7 @@ export function printed(html) {
 export function fingerprint(html, dist) {
   const h = crypto.createHash('sha256').update(printed(html));
   for (const p of pictures(html)) {
+    /** @type {Buffer | null} */
     let bytes = null;
     try { bytes = fs.readFileSync(path.join(dist, p)); } catch {}
     h.update(`\n${p} ${bytes ? sha(bytes) : 'missing'}`);

@@ -18,8 +18,10 @@ export function normalize(text) {
 }
 
 // read on normalize(text) and on normalize(path)
+/** @type {[RegExp, string][]} */
 export const NAMES = [[/poke(mon|ball|dex)|\bpoke (mon|ball|dex)|nintendo|\bnin tendo|game ?freak/i, 'franchise name']];
 // read on the text as written (normalizing would break these shapes)
+/** @type {[RegExp, string][]} */
 export const RAW = [
   [/\/api\/(submissions|emails)\b/i, 'OMMC participant route'],
   [/xi-api-key/i, 'ElevenLabs header'],

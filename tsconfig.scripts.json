@@ -1,0 +1,15 @@
+// The build scripts and the site's .mjs modules, type-checked as JavaScript (checkJs) at strict, with parameters left
+// untyped where JSDoc would add nothing (noImplicitAny off): null checks, catch variables and wrong-shape arguments are
+// what this catches. `pnpm check` runs it beside astro check, and `pnpm build` runs `pnpm check`.
+// machine-check.mjs and memory/soak.mjs are manual Playwright measurements whose bodies run in the browser against the
+// test's own globals (window.__shifts, window.__mm); they are left out rather than typed for the DOM.
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "checkJs": true,
+    "noImplicitAny": false,
+    "types": ["node"]
+  },
+  "include": ["scripts/**/*.mjs", "src/**/*.mjs", "astro.config.mjs"],
+  "exclude": ["dist", "public", "vendor", "node_modules", "scripts/machine-check.mjs", "scripts/memory/soak.mjs"]
+}

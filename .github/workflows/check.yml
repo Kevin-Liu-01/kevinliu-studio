@@ -1,5 +1,5 @@
-# Runs on every pull request, every push to main and by hand (Actions > check > Run workflow): the type check and
-# `pnpm build`, which runs every offline check itself, so Vercel's build enforces the same contract. It needs no
+# Runs on every pull request, every push to main and by hand (Actions > check > Run workflow): `pnpm build`, which
+# runs every offline check itself (the type checks among them), so Vercel's build enforces the same contract. It needs no
 # secret and no rounds folder. Vercel builds and deploys on its own; this only reports.
 name: check
 
@@ -29,9 +29,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Types
-        run: pnpm check
-      # the build is the one gate Vercel runs too: the lint, the tests, the lock, the translation source, the release guard and the
-      # Release script (package.json "build"), so CI adds only the type check
+      # the build is the one gate Vercel runs too: the lint, the type checks, the tests, the lock, the translation source, the
+      # release guard and the Release script (package.json "build")
       - name: Build and every offline check
         run: pnpm build

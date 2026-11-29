@@ -13,7 +13,7 @@ export function homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION }) {
   return { title: named(HOME_TITLE, 'HOME_TITLE'), lead: named(HOME_LEAD, 'HOME_LEAD'), openSource: `${m[1]}{projects}.`, projects: /** @type {string} */ (m[2]) };
 }
 
-export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, ...site }) {
+export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION }) {
   const run = (r) => (typeof r === 'string' ? r : `[${r[0]}](${r[1]})`);
   const cards = {};
   for (const f of fighters) {
@@ -33,7 +33,7 @@ export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCR
   return {
     bio: BIO,
     description: DESCRIPTION,
-    home: (({ title, lead, openSource }) => ({ title, lead, openSource }))(homeParts(site)),
+    home: (({ title, lead, openSource }) => ({ title, lead, openSource }))(homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION })),
     about: ABOUT.map((runs) => runs.map(run).join('')),
     facts: [...FACTS],
     qa: QA.map(([q, a]) => ({ q, a })),

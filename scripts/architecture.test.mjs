@@ -30,8 +30,10 @@ test('the language list is written once, in src/i18n/locales.mjs (vercel.json is
 });
 
 test("English has no word branch of its own: twins.ts reads Kevin's words through L(code), not from site.ts", () => {
-  const twins = SOURCES.find((s) => s.rel === 'src/lib/twins.ts').text;
-  const fromSite = /import \{([^}]*)\} from '\.\/site'/.exec(twins)[1].split(',').map((x) => x.trim());
+  const twins = SOURCES.find((s) => s.rel === 'src/lib/twins.ts')?.text ?? '';
+  const m = /import \{([^}]*)\} from '\.\/site'/.exec(twins);
+  assert.ok(m, "twins.ts no longer imports from './site'");
+  const fromSite = m[1].split(',').map((x) => x.trim());
   for (const word of ['BIO', 'ABOUT', 'FACTS', 'QA', 'DESCRIPTION']) assert.ok(!fromSite.includes(word), `twins.ts imports ${word} from site.ts`);
 });
 
@@ -44,7 +46,7 @@ test('src/lib and src/i18n import each other without a cycle', () => {
     if (state.get(n) === 'done' || !graph.has(n)) return;
     assert.notEqual(state.get(n), 'open', `import cycle: ${[...trail, n].join(' -> ')}`);
     state.set(n, 'open');
-    for (const d of graph.get(n)) visit(d, [...trail, n]);
+    for (const d of graph.get(n) ?? []) visit(d, [...trail, n]);
     state.set(n, 'done');
   };
   for (const n of graph.keys()) visit(n, []);

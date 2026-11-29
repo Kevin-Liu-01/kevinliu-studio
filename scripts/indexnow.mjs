@@ -25,7 +25,8 @@ if (key !== KEY) {
 }
 const maps = [...(await text(`${base}/sitemap-index.xml`)).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const pages = (await Promise.all(maps.map(text))).flatMap((x) => [...x.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => ({ url: m[1], lastmod: m[2] })));
-const urls = pages.filter((p) => all || (p.lastmod && Date.parse(p.lastmod) >= Date.parse(since))).map((p) => p.url);
+const from = since ? Date.parse(since) : -Infinity;
+const urls = pages.filter((p) => all || (p.lastmod && Date.parse(p.lastmod) >= from)).map((p) => p.url);
 const host = new URL(base).host;
 if (urls.some((u) => new URL(u).host !== host)) { console.error(`indexnow: the sitemap names another host than ${host}`); process.exit(1); }
 console.log(`indexnow: ${urls.length} of ${pages.length} pages${all ? '' : ` changed since ${since}`}`);

@@ -8,6 +8,7 @@
 // page are read against <base-url>, so a local serve of dist checks itself.
 import { jpegSize, metaOf, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
 import { get, follow } from './lib/http.mjs';
+import { codeOf } from './lib/why.mjs';
 import { LOCALES } from '../src/i18n/locales.mjs';
 
 const base = (process.argv[2] ?? '').replace(/\/$/, '');
@@ -31,7 +32,7 @@ async function status(u, headers = {}) {
         const { r, url } = await follow(base, u, { 'user-agent': UA, accept: 'text/html,*/*', ...headers }, { signal: AbortSignal.timeout(20000) });
         await r.body?.cancel();
         return { code: r.status, at: url };
-      } catch (e) { if (attempt) return { code: 0, at: String(e.cause?.code ?? e.message) }; }
+      } catch (e) { if (attempt) return { code: 0, at: codeOf(e) }; }
     }
   })();
   seen.set(u, p);

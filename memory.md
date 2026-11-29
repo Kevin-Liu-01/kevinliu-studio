@@ -1071,3 +1071,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   /cards/turboslide at 1280 x 800 @2x are pixel-identical before and after; CLS 0 on all (3 runs each).
 - **Open**: not pushed. Kevin's yes is needed to push and deploy. i18n/gt-facts-029 should re-run i18n-fonts.py on
   top of this commit (point it at Katagami v1.8).
+
+## 2026-11-29 01:45 types: strictest TypeScript, checked scripts, one gate
+- **Asked** (Kevin): "make sure we're using next js and typescript with best practices"; on "why did we use astro?"
+  (docs/architecture.md, Why Astro) he chose "Tighten TypeScript" over a Next.js migration.
+- **What**: tsconfig.json base -> strictest (103 errors -> 0; 5 at strict). src/lib/checked.ts nth/entry is the one
+  checked read for an index or key the code knows is there (stops the build naming what was missing); src/i18n/faces.ts
+  types fonts.json. A card's pinned commit must carry its date (cards.ts). tsconfig.scripts.json type-checks
+  scripts/ and src .mjs as JavaScript at strict, noImplicitAny off (479 -> 0 at that level; 268 of 479 were untyped
+  parameters); scripts/lib/why.mjs for catch variables. machine-check.mjs and memory/soak.mjs are left out (browser
+  bodies on test globals). @types/node 24.19.2 added. `pnpm check` runs both; `pnpm build` runs `pnpm check`; CI runs
+  only `pnpm build`.
+- **Checked**: the full build passes; all 3,737 built files are byte-identical to production's except the signature's
+  script (pen.ts runs in the browser); the signature draws the same in Chromium and WebKit (37 runs, no errors).
+- **Open**: deploy needs Kevin's yes. Next step if wanted: scripts to .ts (Node 24 strips types), which would retire
+  noImplicitAny off.
+

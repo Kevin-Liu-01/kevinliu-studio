@@ -21,6 +21,7 @@ import { scanBuffer } from './rules.mjs';
 import { PHONE } from './phone-memory.mjs';
 import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
+import { why } from './lib/why.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the rounds' git checkout: the pins are read from it, and the lock names it, whichever folder ROUNDS reads
@@ -462,9 +463,13 @@ const BINARY = {
 // ---------- run: read, transform and scan everything first; write only when nothing failed ----------
 const LOCK = path.join(REPO, 'sync.lock.json');
 const prev = fs.existsSync(LOCK) ? JSON.parse(fs.readFileSync(LOCK, 'utf8')) : { stages: {} };
+/** @type {{ rounds: string, head: string | null, pins: typeof PIN, synced: string | null, stages: Record<string, any> }} */
 const lock = { rounds: ROUNDS_GIT, head: null, pins: PIN, synced: null, stages: {} };
 const problems = [];
-const writes = [], removes = [];
+/** @type {[string, Buffer][]} */
+const writes = [];
+/** @type {string[]} */
+const removes = [];
 // every file a TRANSFORMS, PHONE or BINARY patch names must be one a rule ships (checked after the stages)
 const PATCHED = new Set([...Object.keys(TRANSFORMS), ...Object.keys(PHONE), ...Object.keys(BINARY)]);
 const shipped = new Set();
@@ -477,7 +482,7 @@ for (const [stage, rules] of Object.entries(STAGES)) {
     const where = `${stage}: ${rel(ROUNDS, r.from) || '.'} -> ${r.to}`;
     if (!fs.existsSync(r.from)) { problems.push(`${where}: missing source`); continue; }
     let picked;
-    try { picked = r.files(walk(r.from).map((f) => rel(r.from, f))); } catch (e) { problems.push(`${where}: ${e.message}`); continue; }
+    try { picked = r.files(walk(r.from).map((f) => rel(r.from, f))); } catch (e) { problems.push(`${where}: ${why(e)}`); continue; }
     if (!picked.length) { problems.push(`${where}: matched no files`); continue; }
     for (const f of picked) {
       const src = path.join(r.from, f), dest = `${r.to}/${f}`;
@@ -493,7 +498,7 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (TRANSFORMS[dest]) buf = Buffer.from(TRANSFORMS[dest](buf.toString('utf8')));
         if (PHONE[dest]) buf = Buffer.from(PHONE[dest](buf.toString('utf8')));
         if (BINARY[dest]) buf = await BINARY[dest](buf);
-      } catch (e) { problems.push(`${dest}: ${e.message}`); continue; }
+      } catch (e) { problems.push(`${dest}: ${why(e)}`); continue; }
       for (const h of scanBuffer(dest, buf)) problems.push(`${dest}: ${h}`);
       if (at === undefined && !ADMIT && prev.stages[stage]?.list?.[dest]?.sha256 !== sha(buf)) problems.push(`${dest}: ${rel(ROUNDS, src)} is not in the ${stage} pin ${PIN[stage]} and is ${prev.stages[stage]?.list?.[dest] ? 'not the bytes the lock records' : 'new'} (look at it, then --admit-unpinned)`);
       files[dest] = { src: rel(ROUNDS, src), sha256: sha(buf), bytes: buf.length };

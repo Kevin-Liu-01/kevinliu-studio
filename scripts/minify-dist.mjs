@@ -12,8 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
+import { why } from './lib/why.mjs';
 
+/** @type {import('esbuild').TransformOptions} */
 const JS = { loader: 'js', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, treeShaking: false, target: 'esnext', charset: 'utf8', legalComments: 'inline' };
+/** @type {import('esbuild').TransformOptions} */
 const CSS = { loader: 'css', minifyWhitespace: true, charset: 'utf8', legalComments: 'inline' };
 const PHONE_MARK = 'kevinliu.studio phone memory';
 
@@ -38,7 +41,7 @@ function run(dist) {
     const src = fs.readFileSync(file, 'utf8');
     let out;
     try { out = minify(src, file.endsWith('.css') ? 'css' : 'js'); }
-    catch (e) { failed.push(`${path.relative(dist, file)}: ${e.message.split('\n')[0]}`); continue; }
+    catch (e) { failed.push(`${path.relative(dist, file)}: ${why(e).split('\n')[0]}`); continue; }
     const a = Buffer.byteLength(src), b = Buffer.byteLength(out);
     before += a;
     if (b < a) { fs.writeFileSync(file, out); after += b; written++; } else after += a;

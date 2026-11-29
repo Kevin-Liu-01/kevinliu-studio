@@ -18,6 +18,7 @@ import { check as budgets } from './budgets.mjs';
 import { jpegSize, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
 import { LOCALES, OTHER, localeOf } from '../src/i18n/locales.mjs';
 import { SITE } from '../src/lib/site.ts';
+import { why } from './lib/why.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist'));
@@ -112,7 +113,7 @@ for (const f of htmls) {
   // a CJK sentence says in about half the characters what a Latin one does
   const cjk = localeOf(langOf(page)).cjk;
   if (desc.length < (cjk ? 25 : 50) || desc.length > 170) fail(page, `description is ${desc.length} characters`);
-  const code = langOf(page), want = LOCALES.find((l) => l.code === code).lang;
+  const code = langOf(page), want = localeOf(code).lang;
   if (html.match(/<html lang="([^"]+)"/)?.[1] !== want) fail(page, `html lang is not ${want}`);
   const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   // the same page in every language, each one existing, and English as x-default
@@ -150,7 +151,7 @@ for (const f of htmls) {
   if (lds.length !== 1) fail(page, `${lds.length} JSON-LD blocks, expected one @graph`);
   for (const m of lds) {
     let ld;
-    try { ld = JSON.parse(m[1]); } catch (e) { fail(page, `JSON-LD does not parse: ${e.message}`); continue; }
+    try { ld = JSON.parse(m[1]); } catch (e) { fail(page, `JSON-LD does not parse: ${why(e)}`); continue; }
     for (const why of checkGraph(ld, page)) fail(page, `JSON-LD: ${why}`);
   }
   // the face is one cached file, preloaded first; never inlined into a page again (docs/architecture.md, Fonts)

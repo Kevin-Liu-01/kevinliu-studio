@@ -38,6 +38,7 @@ test('every page alternation in vercel.json is the set of pages src/pages holds'
 });
 
 // [Accept header, whether the twin is served]
+/** @type {[string, boolean][]} */
 const CASES = [
   ['text/markdown', true],
   ['text/markdown, text/html;q=0.9', true],
@@ -61,7 +62,7 @@ const twinRoutes = routes.filter((r) => typeof r.dest === 'string' && r.dest.end
 test('four routes rewrite a page to its twin on Accept, and each reads Accept the same way', () => {
   assert.equal(twinRoutes.length, 4);
   for (const r of twinRoutes) {
-    const re = new RegExp(`^(?:${r.has.find((h) => h.key === 'accept').value})$`); // Vercel matches the whole header
+    const re = new RegExp(`^(?:${String(r.has.find((h) => h.key === 'accept')?.value)})$`); // Vercel matches the whole header
     for (const [accept, want] of CASES) assert.equal(re.test(accept), want, `${r.src}: Accept "${accept}"`);
   }
 });

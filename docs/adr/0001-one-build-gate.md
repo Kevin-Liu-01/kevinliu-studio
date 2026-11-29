@@ -12,9 +12,10 @@ it afterwards. Two of CI's steps (the lock check, the phone marker) repeated wha
 
 ## Decision
 
-`package.json` `build` runs every offline check, in order: `oxlint` (correctness rules, `.oxlintrc.json`), `pnpm test`,
-the lock check, the translation-source check, Astro, the minifier, the release guard and the Release script check. CI
-runs `pnpm check` (the type check, which needs `astro check`'s generated types) and `pnpm build`, nothing else.
+`package.json` `build` runs every offline check, in order: `oxlint` (correctness rules, `.oxlintrc.json`), `pnpm check`
+(the type checks, added 2026-11-29: `astro check` at Astro's strictest preset and the scripts as checked JavaScript),
+`pnpm test`, the lock check, the translation-source check, Astro, the minifier, the release guard and the Release
+script check. CI runs `pnpm build`, nothing else.
 
 `scripts/check-negotiation.mjs` became `scripts/negotiation.test.mjs` under `node:test`, and gained the route contract:
 every language alternation in `vercel.json` equals `OTHER`, and every page alternation equals the pages `src/pages`

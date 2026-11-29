@@ -18,9 +18,10 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
   title, a description of 50 to 170 characters, a production canonical (the 404 page is noindex instead), an existing
   share image and loop, parsing JSON-LD or a Markdown twin; on any broken local reference or a link that `<base>`
   would misroute; on location metadata in any image, video or audio file; and on banned names or routes.
-- `pnpm check` runs `astro check` (TypeScript 5.9, `tsconfig.json` on Astro's base preset, `src/` only). It is not part
-  of `pnpm build`; CI runs it.
-- `.github/workflows/check.yml` runs `pnpm check` and `pnpm build` on every pull request and every push to `main`. The
+- `pnpm check` runs `astro check` (TypeScript 5.9, `tsconfig.json` on Astro's strictest preset, `src/`) and `tsc -p
+  tsconfig.scripts.json` (the build scripts and `.mjs` modules as checked JavaScript at strict). `pnpm build` runs it
+  second, after the lint, so Vercel type-checks every deploy.
+- `.github/workflows/check.yml` runs `pnpm build` on every pull request and every push to `main`. The
   build is the one gate, so Vercel and CI enforce the same contract: `package.json` `build` lists its steps (the lint
   (`oxlint`, correctness rules, `.oxlintrc.json`), the tests, the lock, the translation source, Astro, the minifier, the release guard and the Release script). It needs no secret
   and deploys nothing.

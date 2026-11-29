@@ -8,6 +8,7 @@
 // 4. Screenshots of both modes; the accessibility tree in Machine mode.
 import fs from 'node:fs';
 import { KEY } from '../src/lib/state.mjs';
+import { why } from './lib/why.mjs';
 const pw = await import(process.env.PLAYWRIGHT_CORE + '/index.mjs');
 const [MAIN, BR, OUT] = process.argv.slice(2);
 fs.mkdirSync(OUT, { recursive: true });
@@ -108,7 +109,7 @@ for (const path of PAGES) {
     }
     await b.ctx.close();
     console.log(t, JSON.stringify(report.human.at(-1)), JSON.stringify({ ...report.toggle.at(-1), moved: report.toggle.at(-1).moved.slice(0, 3) }));
-    } catch (e) { report.failed = [...(report.failed ?? []), `${t}: ${String(e.message).split('\n')[0]}`]; console.log(t, 'FAILED', e.message.split('\n')[0]); }
+    } catch (e) { report.failed = [...(report.failed ?? []), `${t}: ${why(e).split('\n')[0]}`]; console.log(t, 'FAILED', why(e).split('\n')[0]); }
   }
 }
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
