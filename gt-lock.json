@@ -7,9 +7,9 @@
       "versionId": "3b9b01610abb98833e7f5c3e10cc0149e41152d1a3429ab1b1b0516c53c12ab6",
       "translations": {
         "de": {
-          "updatedAt": "2026-11-10T02:31:21.585Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/de/ui.json",
-          "postProcessHash": "a7c6f1588b3e08312ccda83620c33b16e91276272e7b250a749e5491addb6133"
+          "postProcessHash": "c0837f67a12479fb28a506c92d37023833b9d394ea17c2c3ba88b6dd6faf1498"
         },
         "ko": {
           "updatedAt": "2026-11-10T02:31:21.587Z",
@@ -64,9 +64,9 @@
           "postProcessHash": "a681bf32d16a855d8a2e741a85fca2547006950de515c8a73e9332df109e3952"
         },
         "fr": {
-          "updatedAt": "2026-11-13T22:36:43.542Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/fr/content.json",
-          "postProcessHash": "b71972ad73f71e7044b327423fa65c4ed658349478018c16eb7ddd3d37762622"
+          "postProcessHash": "f10d15cafd61cbb677daaa2377998ac2dc437dfea44aace3c5a5ac0da001a1b4"
         },
         "ja": {
           "updatedAt": "2026-11-13T22:36:43.544Z",
@@ -91,14 +91,14 @@
       "versionId": "24e3637c10987c7102bd26a4b114f6cec082bd2b144160fb973a76df4823c5a8",
       "translations": {
         "es": {
-          "updatedAt": "2026-11-12T20:34:54.326Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/es/battle.json",
-          "postProcessHash": "429b614b00c6116c627e2d674a49696a05a2bb7cb3488cd1d5bcd2b009517909"
+          "postProcessHash": "96b8b461878bed5b1f58f55005c82ec373f32b6b31a763cc46a13d9f00da766e"
         },
         "de": {
-          "updatedAt": "2026-11-12T20:34:54.501Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/de/battle.json",
-          "postProcessHash": "c20e691bb5a0a1e07b42381c02874fab90bbe033728a0387baccd4339ca6fb8d"
+          "postProcessHash": "11c55655c7a0f1b7c73c27e66f4c8809ea28ff4258aec28751c2c097508237ad"
         },
         "zh-CN": {
           "updatedAt": "2026-11-12T20:34:54.508Z",
@@ -106,24 +106,24 @@
           "postProcessHash": "854858972a6b154da068b64c504c803b4eafcdf96ce38ebfc4a9ff73e330eaae"
         },
         "fr": {
-          "updatedAt": "2026-11-12T20:34:54.511Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/fr/battle.json",
-          "postProcessHash": "54b410d24108dc3a051110d7e8643f89ccbdbaebfb5fa618e0d122c7151bacb1"
+          "postProcessHash": "ad12fc44bf3a33fc0686ac021eb3a46c4ee8252b35a5104eaccadb8d1ea341d9"
         },
         "pt-BR": {
-          "updatedAt": "2026-11-12T20:34:54.515Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/pt-BR/battle.json",
-          "postProcessHash": "225a1d15765e7b7646f31d58148c71c29c90b6ef7c3ac96d1a6c446b08661d7e"
+          "postProcessHash": "e0dbcb55a0ec718e34e5d15ed371b5eb00ca6314968d594f2089d6845300f1b8"
         },
         "ja": {
-          "updatedAt": "2026-11-12T20:34:54.517Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/ja/battle.json",
-          "postProcessHash": "07d3db1283b9f76e1150a94056d7f25f32d739e3f097e7ec3fda02d26ea57f10"
+          "postProcessHash": "577d39ad309ae04361116a65430b7bbb39dbf2401d94a6580ffd0fa75cf17c76"
         },
         "ko": {
-          "updatedAt": "2026-11-12T20:34:54.519Z",
+          "updatedAt": "2026-11-29T06:04:39.428Z",
           "fileName": "src/i18n/ko/battle.json",
-          "postProcessHash": "53a755b1549db77ac71ac98ad17fce12226df3891fc72216ef1d0dcf2f220c66"
+          "postProcessHash": "24f7cd119bbb15f6e990675e6c15db22210b5fa9facd1bda2f97c3959cd9e3a2"
         }
       },
       "fileName": "src/i18n/en/battle.json"
