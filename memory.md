@@ -1111,3 +1111,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   tier). Small changes: compose from existing translations, then save-local and upload. Larger runs need credit billing.
 - **Checked**: pnpm build (type checks); 208 card pages re-date.
 
+## 2026-11-29 02:25 release: the card loading states, the quick close and N1
+- **Deployed** with Kevin's "Deploy both" in this session (which also confirms Kevin-GT): main 982d957, 40igdzhtl;
+  rollback 4q8zi6jss (73dab9b). The N1 commits were stacked on release/card-loading (conflicts only in memory.md,
+  docs/entropy.md and lastmod.json, rebuilt).
+- **Live**: rituals.js, markup.js, gallery.js, ground.js byte-identical to the build; 26 previews on `/`; the es stats
+  line prints Salud, Alcance, Resistencia, Ritmo; every card reaches data-in in WebKit and Chromium with no errors;
+  Chromium ground.js 6 ms/s at rest, 13 with the lens.
+- **Open**: none of this session's releases. arch/entropy, i18n/n1-original and i18n/run-kevin-gt are superseded.
+

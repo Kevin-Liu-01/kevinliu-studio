@@ -73,6 +73,12 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The card loading states, the quick lens close (r4/ex 6ff5a40a) and the twins' stats line in Kevin-GT (N1)
+(`release/card-loading`, fast-forwarded onto `main` 2026-11-29 as deployment `kevinliu-studio-40igdzhtl`,
+dpl_EhixG4NiC3vL5HzwQtjTf2n5RZKy, main 982d957) replaced production deployment
+`kevinliu-studio-4q8zi6jss-kl01s-projects.vercel.app` (dpl_DizECkV848H7hnnqGEx4JRdMaFDE, main 73dab9b). To undo it,
+promote that deployment again, then revert 73dab9b..982d957 on `main`.
+
 The WebKit pause default and the arena share image (`arch/entropy`, fast-forwarded onto `main` 2026-11-28 as deployment
 `kevinliu-studio-pftl3sr5q`, dpl_DpF5QMDHXkAYfYD2TsQ9pUPoNYz4, main 494f9ed) replaced production deployment
 `kevinliu-studio-8seob1qsj-kl01s-projects.vercel.app` (dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv, main 1382d4b). To undo it,
