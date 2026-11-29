@@ -173,7 +173,7 @@
     "source": "ソースコード",
     "battle": "対戦",
     "inks": "インク",
-    "stats": "体力 {hp}、攻撃力 {atk}、防御力 {def}、素早さ {spd}",
+    "stats": "体力 {hp}、射程 {atk}、耐性 {def}、速度 {spd}",
     "receipt": "裏付け",
     "pinned": "{date}のコミット{sha}時点の情報に基づいています。",
     "everyCard": "全カード",

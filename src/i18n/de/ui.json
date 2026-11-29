@@ -173,7 +173,7 @@
     "source": "Quellcode",
     "battle": "Kampf",
     "inks": "Tinten",
-    "stats": "Lebenspunkte {hp}, Angriff {atk}, Verteidigung {def}, Geschwindigkeit {spd}",
+    "stats": "Lebenspunkte {hp}, Reichweite {atk}, Nachweis {def}, Tempo {spd}",
     "receipt": "Beleg",
     "pinned": "Fakten mit Stand von Commit {sha} vom {date}.",
     "everyCard": "Alle Karten",
