@@ -16,15 +16,11 @@
 // drawn at S = 1 and sampled through mipmaps to the canvas's device size, as the browser samples the poster <img>.
 // 'fit' prints at the card's own device size.
 //
-// The frame: the shared context draws on an OffscreenCanvas sized to one print at a time, and each print is handed to
-// its card's canvas as a bitmap (transferToImageBitmap into a bitmaprenderer), with no copy. Each print canvas is its
-// own compositing layer (layered, below): WebKit (Safari, every iPhone browser) painted a canvas into the layer of the
-// card around it, so every print repainted the whole card, and the wall ran at 17 fps at rest at iPhone size and 2 at
-// 1440 x 900 with the main thread nearly idle (kevinliu-studio docs/entropy.md G1, 11-28; the drawImage copy was only
-// where the page waited on that repaint). A browser without a WebGL OffscreenCanvas keeps the copy: every due print
-// into its own cell of one shared canvas (an atlas), then every cell copied out, one snapshot a frame however many
-// cards it draws (study/RENDER.md: 120 fps against 81 to 94 drawing and copying in turn). Per card, its static values
-// (hue, disciplines, window, subject, emitters, matter rows) sit in one uniform block, uploaded once.
+// The frame: every due print is drawn into its own cell of the one shared canvas (an atlas), then every cell is
+// copied out, so a frame pays one snapshot of the GL canvas however many cards it draws (study/RENDER.md: 120 fps
+// against 81 to 94 drawing and copying in turn). Each print's canvas is its own compositing layer (layered, below).
+// Per card, its static values (hue, disciplines, window, subject, emitters, matter rows) sit in one uniform block,
+// uploaded once.
 //
 // The page's shell (grounds/shell.js) stands in for this file until it arrives, and is all a ?nogpu page loads.
 //
@@ -221,7 +217,6 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
   }
 
   let gl = null, canvas = null, lost = false, ext = null, buf = null;
-  let handoff = false;             // the shared canvas is an OffscreenCanvas whose prints are handed off as bitmaps
   let prog = null;
   const programs = new Map();      // card -> the one program (status per card, as round 3's API reports)
   const matter = new Map();        // card -> { tex, ready }
@@ -328,18 +323,11 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
     if (!root.GROUND_PROGRAMS && !root.GROUND_ENERGY) return Promise.resolve(false);
     if (ready) return ready;
     if (gl) return Promise.resolve(!lost);
-    // one context: on an OffscreenCanvas when the hand-off can run (a WebGL2 OffscreenCanvas and the bitmap renderer:
-    // Safari 17, Chrome 69), else on a page canvas with the atlas and its copy
-    const glOn = (c) => { try { return c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' }); } catch (e) { return null; } };
-    if (typeof OffscreenCanvas === 'function' && typeof ImageBitmapRenderingContext === 'function' && OffscreenCanvas.prototype.transferToImageBitmap) {
-      canvas = new OffscreenCanvas(1024, 1024);
-      handoff = !!(gl = glOn(canvas));
-    }
-    if (!gl) {
-      canvas = document.createElement('canvas');
-      canvas.width = 1024; canvas.height = 1024;
-      gl = glOn(canvas);
-    }
+    canvas = document.createElement('canvas');
+    canvas.width = 1024; canvas.height = 1024;
+    try {
+      gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
+    } catch (e) { gl = null; }
     if (!gl) return Promise.resolve(false);
     ext = gl.getExtension('KHR_parallel_shader_compile');
     buf = gl.createBuffer();
@@ -448,12 +436,14 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     const own = [...card.querySelectorAll('canvas.fx, .fx canvas')].find((c) => (c.closest('.card') === card));
     if (!own) return null;
     const wrap = own.parentElement && own.parentElement.classList.contains('fx') ? own.parentElement : null;
-    return { el: layered(own), box: wrap || own, ctx: null, alpha: true, painted: false, poster: wrap && wrap.querySelector('img'), pw: 0, ph: 0, view: null };
+    return { el: layered(own), box: wrap || own, ctx: own.getContext('2d'), painted: false, poster: wrap && wrap.querySelector('img'), pw: 0, ph: 0, view: null };
   }
-  // A print's canvas is its own compositing layer (will-change: transform). Chrome makes a drawn canvas one anyway;
-  // WebKit paints a canvas into the layer of the card around it, so every print repainted the whole card (its art, type,
-  // frame and frost) in the compositor: 17 fps at rest at iPhone size and 2 at 1440 x 900 with the main thread nearly
-  // idle, 60 at both once each canvas is a layer (kevinliu-studio docs/entropy.md G1, 11-28).
+  // A print's canvas is its own compositing layer (will-change: transform). Chrome makes a drawn canvas one anyway; WebKit
+  // (Safari, every iPhone browser) painted a canvas into the layer of the card around it, so every print repainted the
+  // whole card (its art, type, frame and frost) in the compositor: 17 fps at rest at iPhone size and 2 at 1440 x 900 with
+  // the main thread nearly idle, 60 at both once each canvas is a layer (kevinliu-studio docs/entropy.md G1, 11-28; the
+  // copy's drawImage was only where the page waited on that repaint, and handing prints over as bitmaps instead cost
+  // Chrome 15 times the main-thread time for no frame).
   function layered(el) { if (el && el.style.willChange !== 'transform') el.style.willChange = 'transform'; return el; }
   // opts: pass [foil, emboss, metal, glint], k (place in tier 0..1), subject [x, y, hw, hh] (face units from the top left)
   // A card's canvases are composited layers, so a print that is not on screen holds them display none and its posters
@@ -488,7 +478,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     const box = el.parentElement && el.parentElement.classList.contains('en') ? el.parentElement : el;
     const s = {
       id, card, el: layered(el), box, S: typeof S === 'number' ? S : 1, px: DENSITY, fit: S === 'fit',
-      ctx: null, alpha: false, fx: fxOf(el),
+      ctx: el.getContext('2d', { alpha: false }), fx: fxOf(el),
       paper: rgbOf((hueOf(card) || { deep: '#333333' }).deep), chip: rgbOf((hueOf(card) || { energy: '#888888' }).energy),
       band: bandOf(card).seed, pass: opts.pass || [0, 0, 0, 0], k: opts.k || 0, subject: opts.subject || null,
       light: REST.slice(), tilt: [0, 0], block: null, ubo: null,
@@ -526,7 +516,6 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     return s.ubo;
   }
   function ensure(w, h) {
-    if (handoff) return sizeTo(w, h);
     if (canvas.width >= w && canvas.height >= h) return;
     canvas.width = Math.min(ATLAS_MAX, Math.max(canvas.width, w));
     canvas.height = Math.min(ATLAS_MAX, Math.max(canvas.height, h));
@@ -613,44 +602,12 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     run(s, { x: ax + ox, y: ay + oy, w: cardW, h: cardH, sx: ax, sy: ay, sw: w, sh: h, ...restO }, time);
     return [w, h];
   }
-  // A layer's own context, taken at its first print, once the shared canvas is known: a bitmap renderer under the
-  // hand-off (a canvas some other script already gave a 2D context keeps that, and is copied into), else 2D.
-  function ctxOf(L) {
-    return L.ctx || (L.ctx = (handoff && L.el.getContext('bitmaprenderer', { alpha: L.alpha })) || L.el.getContext('2d', L.alpha ? undefined : { alpha: false }));
-  }
-  // One print into its layer: the shared canvas's bitmap handed off whole, or the cell at (x, y) in GL px copied out.
-  function put(L, x, y, w, h) {
-    const ctx = ctxOf(L);
-    if (ctx.transferFromImageBitmap) { ctx.transferFromImageBitmap(canvas.transferToImageBitmap()); return; }
-    ctx.globalCompositeOperation = 'copy';
-    ctx.drawImage(canvas, x, canvas.height - y - h, w, h, 0, 0, w, h);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  // the shared canvas at exactly w x h (the hand-off: a print, or the world, is the whole canvas)
-  function sizeTo(w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
-  // A frame's due layers. Under the hand-off each is drawn on the shared canvas at its own size and handed off, those
-  // of one size together (a resize reallocates the drawing buffer). Else they are packed on shelves; when the canvas
-  // cannot hold the rest, the cells so far are copied out first.
+  // A frame's due layers, packed on shelves; when the canvas cannot hold the rest, the cells so far are copied out first.
   function drawAll(jobs, time) {
     if (!jobs.length || !prog || !poll(prog)) return 0;
     gl.enable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     const dims = jobs.map((j) => (j.layer.view ? j.layer.view : [j.layer.pw, j.layer.ph]));
-    if (handoff) {
-      let n = 0;
-      for (const i of jobs.map((_, i) => i).sort((a, b) => dims[a][0] - dims[b][0] || dims[a][1] - dims[b][1])) {
-        const j = jobs[i];
-        sizeTo(...dims[i]);
-        const [dw, dh] = drawLayer(j.s, j.layer, j.kind, time, j.rest, 0, 0, j.exact);
-        // a context lost mid-frame drew nothing: its blank bitmap on an opaque card canvas would print black, so nothing
-        // is handed off and the layer is not marked painted (it keeps its poster)
-        if (lost || gl.isContextLost()) return n;
-        put(j.layer, 0, 0, dw, dh);
-        j.done();
-        n++;
-      }
-      return n;
-    }
     let need = 0, widest = 0;
     for (const [w, h] of dims) { need += (w + 2) * (h + 2); widest = Math.max(widest, w + 2); }
     const W = Math.min(ATLAS_MAX, Math.max(widest, Math.ceil(Math.sqrt(need * 1.25) / 64) * 64, canvas.width));
@@ -660,7 +617,13 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
       // a context lost mid-frame drew nothing: its blank atlas copied onto an opaque card canvas would print black, so
       // nothing is copied and no layer is marked painted (each keeps its poster)
       if (lost || gl.isContextLost()) { cells = []; x = 0; y = 0; row = 0; return; }
-      for (const c of cells) { put(c.layer, c.x, c.y, c.w, c.h); c.done(); }
+      for (const c of cells) {
+        const ctx = c.layer.ctx;
+        if (c.kind === 'fx') ctx.globalCompositeOperation = 'copy';
+        ctx.drawImage(canvas, c.x, canvas.height - c.y - c.h, c.w, c.h, 0, 0, c.w, c.h);
+        if (c.kind === 'fx') ctx.globalCompositeOperation = 'source-over';
+        c.done();
+      }
       n += cells.length;
       cells = [];
       x = 0; y = 0; row = 0;
@@ -720,19 +683,8 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   function worldCanvas() {
     const el = typeof document !== 'undefined' && document.getElementById('world');
     if (!el) return null;
-    if (Wd.el !== el) { Wd.el = el; Wd.ctx = (handoff && el.getContext('bitmaprenderer')) || el.getContext('2d'); sizeWorld(); }
+    if (Wd.el !== el) { Wd.el = el; Wd.ctx = el.getContext('2d'); sizeWorld(); }
     return el;
-  }
-  // the world's frame: the shared canvas's bottom-left W x H (the whole canvas under the hand-off) onto the world canvas
-  function putWorld(W, H) {
-    if (Wd.ctx.transferFromImageBitmap) { Wd.ctx.transferFromImageBitmap(canvas.transferToImageBitmap()); return; }
-    Wd.ctx.globalCompositeOperation = 'copy';
-    Wd.ctx.drawImage(canvas, 0, canvas.height - H, W, H, 0, 0, Wd.el.width, Wd.el.height);
-    Wd.ctx.globalCompositeOperation = 'source-over';
-  }
-  function clearWorld() {
-    if (Wd.ctx.transferFromImageBitmap) Wd.ctx.transferFromImageBitmap(null);
-    else Wd.ctx.clearRect(0, 0, Wd.el.width, Wd.el.height);
   }
   function pourState(card, o) {
     return { card, band: bandOf(card).seed, pass: o.pass || [0, 0, 0, 0], k: o.k || 0, subject: o.subject || null, light: REST, tilt: [0, 0], block: null, ubo: null };
@@ -801,7 +753,9 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
       if (o.sw <= 0 || o.sh <= 0) continue;
       run(s, o, time);
     }
-    putWorld(W, H);
+    Wd.ctx.globalCompositeOperation = 'copy';
+    Wd.ctx.drawImage(canvas, 0, canvas.height - H, W, H, 0, 0, Wd.el.width, Wd.el.height);
+    Wd.ctx.globalCompositeOperation = 'source-over';
     Wd.dirty = false;
   }
   function world(id, opts = {}) {
@@ -831,8 +785,10 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
       drew = true;
     }
     if (Wd.ctx && (drew || !warmed.size)) {
-      putWorld(W, H);
-      if (!pours.size) clearWorld();
+      Wd.ctx.globalCompositeOperation = 'copy';
+      Wd.ctx.drawImage(canvas, 0, canvas.height - H, W, H, 0, 0, Wd.el.width, Wd.el.height);
+      Wd.ctx.globalCompositeOperation = 'source-over';
+      if (!pours.size) Wd.ctx.clearRect(0, 0, Wd.el.width, Wd.el.height);
       warmed.add('');
     }
     Wd.dirty = true;
@@ -856,7 +812,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     const covered = [...pours.values()].some((p) => p.mode !== 'view' && p.r >= far(p.rect) + p.front);
     if (Wd.el && (pours.size || Wd.dirty)) {
       if (pours.size && (live || Wd.dirty)) drawPours(clock);
-      else if (!pours.size) { clearWorld(); Wd.dirty = false; }
+      else if (!pours.size) { Wd.ctx.clearRect(0, 0, Wd.el.width, Wd.el.height); Wd.dirty = false; }
       if (pours.size && live) more = true;
     }
     const jobs = [], due = [], moving = live && linked && clock > 0;

@@ -27,10 +27,10 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROUNDS_GIT = path.join(os.homedir(), 'Documents/ChatGPT/portfolio-design-rounds/2026-10-30');
 const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // the rounds commit each stage ships, the one its release's ship checks passed: the cards of 11-07 (Breakout final) with
-// ground.js's WebKit layers (89ccbf21, branch g1-release: docs/entropy.md G1), the sound of 11-07, the battle's round 5
+// ground.js's WebKit layers (445a6c09, branch g1-release-2: docs/entropy.md G1), the sound of 11-07, the battle's round 5
 // with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string table and the HUD's card-text
 // overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js, no round 6)
-const PIN = { cards: '89ccbf21', sound: '30e69931', battle: 'f28393ef' };
+const PIN = { cards: '445a6c09', sound: '30e69931', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
