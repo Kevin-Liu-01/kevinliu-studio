@@ -1204,3 +1204,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Deployed** 2026-11-29 with Kevin's "deploy it now" in this session: main 8b08906 -> c4da5f3, kevinliu-studio-9cns3u0vr
   Ready; live boot, gallery manifest and tap files byte-identical to the build; tapcheck.mjs on production plays ui.tap,
   loads the three files, no errors. Rollback target d1h5ckqbk (docs/deploy.md); this record is on sound/phone-tap.
+
+## 2026-11-29 15:15 release prepared: the wall's music in pieces on a phone
+- **Asked**: the coordinator and the sound session, for Kevin's phone crash (iPhone 15 Pro, iOS 27, Google app).
+- **What**: sound PIN d294a734 -> e581f231. On a coarse pointer sound.js plays mus.gallery in 8 s pieces, two decoded at
+  a time, instead of a whole decoded lap; desktop unchanged. soundFiles() in scripts/sync.mjs now ships a cue's
+  `pieces.list` files too (38: mus.gallery.phone-00..18, webm and m4a).
+- **Checked** (pnpm build; tools/piececheck.mjs on the build): WebKit iPhone 15 Pro, a tap starts mus.gallery, 4 pieces
+  scheduled, 0 late, music PCM 5.9 MB, only phone pieces fetched; Chromium 1440 decodes lap 1 as before (29 MB). The
+  wall-music and phone-tap checks give the same results as their releases; no errors. Not checked: a real iPhone, iOS 27,
+  and whether this is what crashed Kevin's phone (no crash report yet; the simulator does not reproduce it).
