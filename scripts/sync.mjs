@@ -27,13 +27,13 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the rounds' git checkout: the pins are read from it, and the lock names it, whichever folder ROUNDS reads
 const ROUNDS_GIT = path.join(os.homedir(), 'Documents/ChatGPT/portfolio-design-rounds/2026-10-30');
 const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
-// the rounds commit each stage ships, the one its release's ship checks passed: the cards of 11-07 (Breakout final) with
-// the card loading states, ground.js's WebKit layers and the quick lens close (6ff5a40a, branch p2-close); the sound's
-// 11-29 pass (523151c7, branch sound/pass-1129: knockout tags, third variants, and the site's six sound.js patches
-// upstream); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's
-// string table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with
-// shared/strings.js, no round 6)
-const PIN = { cards: '6ff5a40a', sound: '523151c7', battle: 'f28393ef' };
+// the rounds commit each stage ships, the one its release's ship checks passed: the cards of 11-07 (Breakout final)
+// with the card loading states, ground.js's WebKit layers and the quick lens close (6ff5a40a, branch p2-close); the
+// sound's 11-29 pass (f802a40c, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
+// upstream, and the wall's room theme on the first press); the battle's round 5 with its sound (r4/play REQUESTS.md,
+// judges at 2d8d89d1), and on it the battle's string table and the HUD's card-text overrides (0a919baa, branch
+// play/strings-on-42ff51c7: round 5 with shared/strings.js, no round 6)
+const PIN = { cards: '6ff5a40a', sound: 'f802a40c', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -151,8 +151,7 @@ function soundFiles(list) {
   const out = ['sound.js', 'boot.gallery.js', 'manifest.gallery.json', 'manifest.battle.json'];
   for (const m of ['manifest.gallery.json', 'manifest.battle.json']) {
     const man = JSON.parse(fs.readFileSync(`${ROUNDS}/r4/sound/${m}`, 'utf8'));
-    // the gallery room theme never plays here (the boot transform removes its only call), so its files stay behind
-    for (const [id, c] of Object.entries(man.cues)) if (!id.startsWith('mus.gallery')) for (const f of c.files) for (const ext of [man.formats.primary, man.formats.fallback]) out.push(`out/${f}.${ext}`);
+    for (const c of Object.values(man.cues)) for (const f of c.files) for (const ext of [man.formats.primary, man.formats.fallback]) out.push(`out/${f}.${ext}`);
   }
   const set = [...new Set(out)];
   const missing = set.filter((f) => !list.includes(f));
@@ -345,8 +344,6 @@ const TRANSFORMS = {
   // public/sound/sound.js ships as the rounds made it: its six site patches (no fetch before an unlocked context, the
   // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
   // upstream since sound pin 523151c7 (r4/sound SOUND.md 15)
-  // the gallery's music loop is left out: sound answers the visitor's own actions (docs/sound.md)
-  'public/sound/boot.gallery.js': (t) => patch('boot.gallery.js', t, [[/^Sound\.music\('mus\.gallery'.*\n/m.exec(t)?.[0] ?? '<none>', '']]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
     ["if (b) setMode(b.dataset.modeSet); });", "if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });"],

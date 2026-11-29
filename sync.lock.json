@@ -1,12 +1,12 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "6ff5a40a + 523151c7 + f28393ef",
+ "head": "6ff5a40a + f802a40c + f28393ef",
  "pins": {
   "cards": "6ff5a40a",
-  "sound": "523151c7",
+  "sound": "f802a40c",
   "battle": "f28393ef"
  },
- "synced": "2026-11-29T08:08:30.010Z",
+ "synced": "2026-11-29T15:41:05.249Z",
  "stages": {
   "cards": {
    "files": 1092,
@@ -5475,8 +5475,8 @@
    }
   },
   "sound": {
-   "files": 1140,
-   "bytes": 17339461,
+   "files": 1144,
+   "bytes": 20621961,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
@@ -5485,17 +5485,17 @@
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
-     "sha256": "e13fb4c6a9ddd7965cbaa1e8ccf1c9c5f493ba89746370f4afd5c08563b1d3e8",
-     "bytes": 7342
+     "sha256": "d9e82c413d615501a0a323412e064a922e41f9e6c19ba81aa4dc2b0df67e1400",
+     "bytes": 8461
     },
     "public/sound/manifest.gallery.json": {
      "src": "r4/sound/manifest.gallery.json",
-     "sha256": "c25ccaa3f2b195f8773936a9d7b724ece8d6fcb1fca470615b5eae3f99731ba4",
-     "bytes": 23738
+     "sha256": "a9f14825621d2567e9db8ea843721ae233ac3a7d6007c2054390d2a6cb7e9e81",
+     "bytes": 23740
     },
     "public/sound/manifest.battle.json": {
      "src": "r4/sound/manifest.battle.json",
-     "sha256": "153277d5ba8d96f99e6b633d1b1032b2cda8fda8c54049d345ec21a3e5e0ffa9",
+     "sha256": "7aa6b09d4ca2007d04b6364bcd1bce6a5de8f448beec5cae248e1950333d8fc1",
      "bytes": 99565
     },
     "public/sound/out/gallery/card.close-1.webm": {
@@ -5667,6 +5667,26 @@
      "src": "r4/sound/out/gallery/entry.rise-2.m4a",
      "sha256": "39575a27ca667009228dbc5518b89924033231fd7956a2ab919a8b6c046a8234",
      "bytes": 3791
+    },
+    "public/sound/out/music/mus.gallery-1.webm": {
+     "src": "r4/sound/out/music/mus.gallery-1.webm",
+     "sha256": "6a4c7e5b2432b46dc4f56d9bd72e549080c2960316f5cbcd44c3119712a61830",
+     "bytes": 983447
+    },
+    "public/sound/out/music/mus.gallery-1.m4a": {
+     "src": "r4/sound/out/music/mus.gallery-1.m4a",
+     "sha256": "2d58249a0290a635e75de3e25e74e9200dccd044bb3699971d403da8557ff972",
+     "bytes": 683769
+    },
+    "public/sound/out/music/mus.gallery-2.webm": {
+     "src": "r4/sound/out/music/mus.gallery-2.webm",
+     "sha256": "c81c1eeb2d314c3db153a1817a3a065b29840b7724a6f9282794643df9368ba1",
+     "bytes": 937474
+    },
+    "public/sound/out/music/mus.gallery-2.m4a": {
+     "src": "r4/sound/out/music/mus.gallery-2.m4a",
+     "sha256": "5f4b991de02e695e90e3f0cd262bdda434bf42395a14b728cade4479a2dc3032",
+     "bytes": 676689
     },
     "public/sound/out/music/mus.pack.1-1.webm": {
      "src": "r4/sound/out/music/mus.pack.1-1.webm",

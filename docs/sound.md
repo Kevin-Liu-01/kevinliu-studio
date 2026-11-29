@@ -15,8 +15,10 @@ ledger and the generation receipts stay in the rounds and never come here; the s
   Nothing plays and nothing is fetched.
 - Under `prefers-reduced-motion` sound defaults to off. A saved choice (`localStorage['kevin-liu-studio:sound']`)
   always wins and syncs across tabs. The header's speaker button toggles it. A page that comes back from the back-forward cache reads it again.
-- The gallery's music loop (`mus.gallery`) is not played: reading the wall makes no sound of its own. This is a
-  reversible decision. To restore it, delete the `boot.gallery.js` transform in `scripts/sync.mjs`.
+- The wall's room theme (`mus.gallery`, -19.5 dB) starts on the first press with sound on: a tap, a mouse press, or
+  Enter or Space on a control. Load, scroll, hover, Tab and arrow keys never start it, and a press made before the
+  boot runs waits for the next one. Opening the battle fades it out and unloads its audio (Kevin, 2026-11-29: "restore
+  the wall music after first tap").
 
 ## Where it is wired
 
