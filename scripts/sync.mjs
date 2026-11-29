@@ -30,10 +30,11 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // the rounds commit each stage ships, the one its release's ship checks passed: the cards of 11-07 (Breakout final)
 // with the card loading states, ground.js's WebKit layers and the quick lens close (6ff5a40a, branch p2-close); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
-// upstream, the wall's room theme on the first press, and the re-made phone tap); the battle's round 5 with its sound
-// (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string table and the HUD's card-text overrides
-// (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js, no round 6)
-const PIN = { cards: '6ff5a40a', sound: 'd294a734', battle: 'f28393ef' };
+// upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
+// phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
+// table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
+// no round 6)
+const PIN = { cards: '6ff5a40a', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -151,7 +152,8 @@ function soundFiles(list) {
   const out = ['sound.js', 'boot.gallery.js', 'manifest.gallery.json', 'manifest.battle.json'];
   for (const m of ['manifest.gallery.json', 'manifest.battle.json']) {
     const man = JSON.parse(fs.readFileSync(`${ROUNDS}/r4/sound/${m}`, 'utf8'));
-    for (const c of Object.values(man.cues)) for (const f of c.files) for (const ext of [man.formats.primary, man.formats.fallback]) out.push(`out/${f}.${ext}`);
+    // a cue's files, and the pieces a phone streams it in (mus.gallery: r4/sound e581f231)
+    for (const c of Object.values(man.cues)) for (const f of [...c.files, ...(c.pieces?.list ?? []).map((x) => x.file)]) for (const ext of [man.formats.primary, man.formats.fallback]) out.push(`out/${f}.${ext}`);
   }
   const set = [...new Set(out)];
   const missing = set.filter((f) => !list.includes(f));
