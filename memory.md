@@ -1191,3 +1191,6 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   it and on brings it back; with sound off a press does not start it and the speaker key then does; the battle's
   hand-off call music(null, 600 ms) stops it and a later press does not restart it; no errors. The real Play entry was
   not driven (picking three cards headless failed); rituals.js, which makes that call, is unchanged.
+- **Deployed** 2026-11-29 ~10:55 ET: main 24493ea -> 8b08906, kevinliu-studio-d1h5ckqbk Ready; live boot.gallery.js and
+  manifest.gallery.json byte-identical to the build, theme files 200, wallmusic.mjs on production gives the same results
+  as on the build. Rollback target 2x93cv085 (docs/deploy.md); this record is on sound/wall-music, not main.

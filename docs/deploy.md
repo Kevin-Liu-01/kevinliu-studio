@@ -73,6 +73,11 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The wall's room theme from the first press (r4/sound f802a40c) (`sound/wall-music`, fast-forwarded onto `main`
+2026-11-29 as deployment `kevinliu-studio-d1h5ckqbk`, dpl_EyZW1wioB4yeqXTXCmvVwbPdtz53, main 8b08906) replaced production
+deployment `kevinliu-studio-2x93cv085-kl01s-projects.vercel.app` (dpl_27P7SQUyCRwVCqwbuxzp11EhsnJH, main 24493ea). To
+undo it, promote that deployment again, then revert 24493ea..8b08906 on `main`.
+
 The trimmed home description (H1) and the 11-29 sound pass (r4/sound 523151c7) (`sound/pass-1129`, fast-forwarded
 onto `main` 2026-11-29 as deployment `kevinliu-studio-2x93cv085`, dpl_27P7SQUyCRwVCqwbuxzp11EhsnJH, main 24493ea) replaced production
 deployment `kevinliu-studio-40igdzhtl-kl01s-projects.vercel.app` (dpl_EhixG4NiC3vL5HzwQtjTf2n5RZKy, main 982d957). To
