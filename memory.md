@@ -1087,3 +1087,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: deploy needs Kevin's yes. Next step if wanted: scripts to .ts (Node 24 strips types), which would retire
   noImplicitAny off.
 
+## 2026-11-29 02:05 i18n: N1 on Kevin-GT, prepared
+- **Decision**: Kevin, through the coordinator, "we're just using my new key now" (Kevin-GT), replacing "Original
+  project"; to be confirmed with him in this session with the deploy yes.
+- **What**: branch i18n/n1-kevin-gt on main 73dab9b: gt.config.json on prj_jwj8jzjw210c1cazcy3p3r6e, the English stats
+  line, the 7 lines composed from battle.json's stat names, gt-lock.json. Kevin-GT now lists all 7 site locales (fr and
+  ko added); `gt upload` says all 21 translation files are already there unchanged.
+- **Cost**: `gt translate` sends a changed file whole in every language (55,676 tokens for one line, over the free
+  tier). Small changes: compose from existing translations, then save-local and upload. Larger runs need credit billing.
+- **Checked**: pnpm build (type checks); 208 card pages re-date.
+
