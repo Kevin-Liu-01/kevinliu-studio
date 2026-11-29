@@ -52,6 +52,7 @@ list; `node:test`; `oxlint`; esbuild for minifying round code; satori and sharp 
 | 3 | One twin endpoint over TWINS (F9); one twin lookup and one mode-key sync (P2, P3); a visitor's saved-choice keys and sound rule in `state.mjs` (P1); every hand-kept card id list guarded (F7); the rounds' card record checked as it loads, one vm loader (F3) | done: 7c838ed, d8d8e5d, be5b02f, 42c9d66, ab61769 |
 | 4 | Independent review (3 lenses, each verified): the hover prerender could open a page with a stale view, so prerender starts at the press; a back-forward restore re-reads the view; pages read the twins' named blocks (F6), which fixed the ja and ko card pages' missing pinned line | done: 4919e8c, 3b99726, and the next commits |
 | 5 | Kevin's calls (2026-11-28, all approved): phones print the 1x frost tile (89.2 to 22.7 KB); the wall's sound player loads after the first screen and the key saves the choice before it; one description cutter, in Seo (P5); lastmod from what a page prints, `lastmod.json` (L1, ADR 0003) | done: 3a39452, 7309406, ccd3977, 55ac22c |
+| 6 | G1: in WebKit every print of a card's ground (15 a second per card) repainted the whole card, because the ground canvas painted into the card's own layer; the GPU readback first blamed was not the cost. ground.js (r4/ex 89ccbf21) gives each print canvas its own compositing layer and hands each frame over as a bitmap, and Base.astro's WebKit pause default is gone (a visitor's saved choice stands) | done: 2dd3989 and the next commit |
 
 ## Task pool
 
@@ -70,7 +71,7 @@ Value and effort are 1 to 5. "After sync" means the fix edits files the battle-0
 | C1 | One card cost: the battle's number, printed by the wall too, with an architecture rule (Kevin, 2026-11-28; 7 cards' faces change) | 3 | 2 | after sync, through r4/ex |
 | N1 | The twins' stats take the card's names (Reach, Proof, Pace), with a translation run for that change only (Kevin, 2026-11-28) | 2 | 2 | needs Kevin's yes in this session for the run |
 | H1 | The English home description is 169 characters, over the 160 a result shows; English is printed uncut | 1 | 1 | Kevin (copy) |
-| G1 | ground.js draws each card without copying it out of the shared WebGL canvas with drawImage (WebKit reads every copy back from the GPU: 540 ms a second at rest on an iPhone-sized wall, 1.2 to 1.4 s at 1440 x 900; Chrome 1 ms). Render each print through an OffscreenCanvas and transferToImageBitmap into a bitmaprenderer canvas, or each visible card in its own context; then drop Base.astro's WebKit pause default | 5 | 3 | the card wall speed task (r4/ex on its own branch, coordinator chip task_65dbe5ed); not this branch, and not waiting on the battle-026 sync |
+| E6 | Card faces on their own compositing layer, for scrolling an animating wall at 1440 x 900 in WebKit (40 fps after G1) | 2 | 2 | the card wall speed task (r4/ex) |
 | M12 | Rounds as a checked package, synced by pin with no JS transforms (design below) | 5 | 5 | after sync |
 | B1-B3 | Upstream the 15 sound.js, ~40 wall and ~30 battle patches | 5 | 4 | after sync |
 | A1-A3 | Mount paths and site adaptations become config the round code reads | 4 | 3 | after sync |
