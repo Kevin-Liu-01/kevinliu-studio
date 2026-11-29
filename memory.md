@@ -1086,6 +1086,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   script (pen.ts runs in the browser); the signature draws the same in Chromium and WebKit (37 runs, no errors).
 - **Open**: deploy needs Kevin's yes. Next step if wanted: scripts to .ts (Node 24 strips types), which would retire
   noImplicitAny off.
+- **Deployed** 2026-11-29 with Kevin's yes in this session: main 73dab9b, 4q8zi6jss (rollback nrxjas9he, a31890b).
+  Vercel's build log shows `pnpm check` at 0 errors; live: 200, the signature draws in Chromium and WebKit with no
+  errors, sitemap dates unchanged.
 
 ## 2026-11-29 02:05 release prepared: the card loading states
 - **What**: cards PIN 445a6c09 -> 5fe8f63a (rounds g1-on-loading: ex/card-loading 628a81ca plus the same layered()
@@ -1110,4 +1113,44 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Cost**: `gt translate` sends a changed file whole in every language (55,676 tokens for one line, over the free
   tier). Small changes: compose from existing translations, then save-local and upload. Larger runs need credit billing.
 - **Checked**: pnpm build (type checks); 208 card pages re-date.
+## 2026-11-29 00:58 release: G1, Safari and iPhone animate the wall again
+- **What**: synced r4/ex at 89ccbf21 (rounds branch g1-release, from the card wall speed session): ground.js gives each
+  print canvas its own compositing layer and hands frames over as bitmaps. Removed Base.astro's WebKit pause default
+  (a saved ill-pause choice still stands). Cards PIN cfc4c9fc -> 89ccbf21; sync wrote ground.js and posters.json only.
+  Synced from a git-archive export at the pins (~/k7-rescue/arch-2026-11-28/tools/export-pins.sh), since the rounds'
+  working tree is past the battle pin.
+- **Cause (G1)**: WebKit painted each card's print canvas into the card's layer, so each print repainted the whole card;
+  the drawImage time was the wait on that repaint, not a readback.
+- **Checked**: pnpm check and build (lastmod 0 changed, verify-build, 7 release cases). Local preview, fresh visitors,
+  interleaved with production's paused wall, Playwright WebKit, median of 3 under load ~40: iPhone 60/39 paused ->
+  60/50 animating (idle/scroll fps); 1440x900 60/34 paused -> 54/33 animating; Chromium 60/60; saved Pause holds;
+  0 ms copies. Live on www after deploy: WebKit iPhone 59/53, WebKit 1440 60/33, Chromium 60/58; ground.js bytes match.
+- **Deployed** with Kevin's yes in this session: main f01dd61, n4bx0tr74; rollback r4t6eilc0 (main 350b88e).
+- **Open**: E6 (card face layers for 1440 scrolling) with r4/ex. arch/entropy is behind main now; branch new work
+  from main.
+## 2026-11-29 01:35 release: the layer-only G1
+- **What**: cards PIN 89ccbf21 -> 445a6c09 (rounds g1-release-2): ground.js keeps the atlas copy and gives each print
+  canvas its own compositing layer; the bitmap hand-off is gone. Deployed with Kevin's yes in this session: main a31890b,
+  nrxjas9he; rollback n4bx0tr74 (f01dd61).
+- **Why**: the hand-off cost Chrome 15x ground.js's main-thread time for no frame. Local preview, alternating, median of
+  3 (tools/gcpu.mjs, CDP sampling, iPhone size): at rest 87 -> 5 ms/s, lens 282 -> 12; WebKit fps unchanged (iPhone
+  60/54, 1440 60/36). Live: Chrome 6 and 9 ms/s; WebKit 58 idle at both sizes; ground.js bytes match the build.
+- **Open**: the card loading states (628a81ca) need one pin that also has layered(); N1 waits on the i3sf key.
+## 2026-11-29 02:25 release: the card loading states, the quick close and N1
+- **Deployed** with Kevin's "Deploy both" in this session (which also confirms Kevin-GT): main 982d957, 40igdzhtl;
+  rollback 4q8zi6jss (73dab9b). The N1 commits were stacked on release/card-loading (conflicts only in memory.md,
+  docs/entropy.md and lastmod.json, rebuilt).
+- **Live**: rituals.js, markup.js, gallery.js, ground.js byte-identical to the build; 26 previews on `/`; the es stats
+  line prints Salud, Alcance, Resistencia, Ritmo; every card reaches data-in in WebKit and Chromium with no errors;
+  Chromium ground.js 6 ms/s at rest, 13 with the lens.
+- **Open**: none of this session's releases. arch/entropy, i18n/n1-original and i18n/run-kevin-gt are superseded.
+
+## 2026-11-29 02:35 copy: the home description trimmed (H1)
+- **Asked**: Kevin, through the coordinator, "yes trim it" (169 characters, over the 160 a result shows).
+- **What**: English 169 -> 155: the lead word for word plus "He open sources Claude of Tanks, Jarhead and Glyphfield."
+  (no label, no colon, three projects). HOME_PROJECTS in site.ts; each language joins it with Intl.ListFormat. The 7
+  translations of the sentence are by hand, saved to Kevin-GT (save-local, upload; free). The Latin languages' leads
+  alone are 109 to 121 characters, so Seo's cutter keeps the lead there, as before; ja, ko and zh print whole.
+- **Also**: folded the release records stranded on release/g1, release/g1-layer, types/strict and
+  release/card-loading (docs/deploy.md rollback entries, memory.md) into this branch.
 

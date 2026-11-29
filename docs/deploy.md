@@ -73,6 +73,30 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The card loading states, the quick lens close (r4/ex 6ff5a40a) and the twins' stats line in Kevin-GT (N1)
+(`release/card-loading`, fast-forwarded onto `main` 2026-11-29 as deployment `kevinliu-studio-40igdzhtl`,
+dpl_EhixG4NiC3vL5HzwQtjTf2n5RZKy, main 982d957) replaced production deployment
+`kevinliu-studio-4q8zi6jss-kl01s-projects.vercel.app` (dpl_DizECkV848H7hnnqGEx4JRdMaFDE, main 73dab9b). To undo it,
+promote that deployment again, then revert 73dab9b..982d957 on `main`.
+
+Strictest TypeScript and the scripts' type check (`types/strict`, fast-forwarded onto `main` 2026-11-29 as deployment
+`kevinliu-studio-4q8zi6jss`, dpl_DizECkV848H7hnnqGEx4JRdMaFDE, main 73dab9b; the first Vercel build to run `pnpm
+check`, 0 errors) replaced production deployment `kevinliu-studio-nrxjas9he-kl01s-projects.vercel.app`
+(dpl_GQbCRxYMAYRbzn45C1Lq6KqP7cNh, main a31890b). To undo it, promote that deployment again, then revert
+a31890b..73dab9b on `main`.
+
+The layer-only G1 (ground.js from r4/ex 445a6c09: each print canvas its own layer, no bitmap hand-off; `release/g1-layer`,
+fast-forwarded onto `main` 2026-11-29 as deployment `kevinliu-studio-nrxjas9he`, dpl_GQbCRxYMAYRbzn45C1Lq6KqP7cNh, main
+a31890b) replaced production deployment `kevinliu-studio-n4bx0tr74-kl01s-projects.vercel.app`
+(dpl_7b9SSpvX8bpLXQxuRt8QQcGik9iu, main f01dd61). To undo it, promote that deployment again, then revert f01dd61..a31890b
+on `main`.
+
+The G1 release (ground.js on its own layers from r4/ex 89ccbf21, and the WebKit pause default removed; `release/g1`,
+fast-forwarded onto `main` 2026-11-29 as deployment `kevinliu-studio-n4bx0tr74`, dpl_7b9SSpvX8bpLXQxuRt8QQcGik9iu,
+main f01dd61) replaced production deployment `kevinliu-studio-r4t6eilc0-kl01s-projects.vercel.app`
+(dpl_BExpw9o2mRPJ5gJP3S4TSgtWwoFE, main 350b88e, Kevin's Katagami 1.8 fonts). To undo it, promote that deployment
+again, then revert 350b88e..f01dd61 on `main`.
+
 The WebKit pause default and the arena share image (`arch/entropy`, fast-forwarded onto `main` 2026-11-28 as deployment
 `kevinliu-studio-pftl3sr5q`, dpl_DpF5QMDHXkAYfYD2TsQ9pUPoNYz4, main 494f9ed) replaced production deployment
 `kevinliu-studio-8seob1qsj-kl01s-projects.vercel.app` (dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv, main 1382d4b). To undo it,
