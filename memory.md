@@ -1052,3 +1052,22 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   ill-pause is saved: 62 to 63 fps idle, 42 to 46 scrolling. Chrome and Android unchanged; a saved '0' keeps motion.
 - **Open**: G1, the real fix in ground.js (no readback), after the battle-026 sync, then drop the WebKit default.
   Kevin's Mac Chrome was already smooth when warm; if he uses Safari there, this is the same fix. Not deployed.
+
+## 2026-11-28: the site's Katagami faces from 1.8 (claude/fonts-katagami-1-8-128438, Claude Code)
+
+- **Type**: fonts
+- **Asked**: Kevin, 2026-11-28: "update it to katagami 1.8" (relayed by the Katagami coordinator).
+- **Changed**: `python3 scripts/i18n-fonts.py <Katagami v1.8 extract>` cut katagami-sans-ext and katagami-cjk-ja, -ko
+  and -zh again from Katagami 1.8 (2cfb37f). Same characters, so `src/i18n/fonts.json` is unchanged; the files differ
+  only in their version (1.700 to 1.800) and GSUB/GPOS byte packing (ttx-identical). `public/fonts/OFL.txt` now credits
+  IBM Plex and Frex Sans for the CJK faces, as Katagami 1.8's does (it still named Noto Sans CJK). docs/i18n.md sizes.
+- **Unchanged, checked**: 1.8 changes only Serif's g; the site uses neither Text nor Serif. katagami-sans-site and
+  katagami-mono-site (1.700), and the synced katagami-sans-cards, -battle and katagami-mono (0.200), match 1.8's
+  outlines and advances at every weight (no resync needed; markup.js ADV holds). `src/share/katagami-sans-500/800.ttf`
+  match a saved fresh instance exactly; their 10-glyph gap to an unsaved instance is its unrounded composite offsets
+  (the dots of i j : ; · … and the quotes), not a Katagami change, so they stay.
+- **Checked**: pnpm check, test (46), build (guard, budgets, release) and i18n-extract --check pass; dist differs from
+  main only in the five font files and their `?v=` references. Crops of ja/ko/zh About, ja /cards, the English home and
+  /cards/turboslide at 1280 x 800 @2x are pixel-identical before and after; CLS 0 on all (3 runs each).
+- **Open**: not pushed. Kevin's yes is needed to push and deploy. i18n/gt-facts-029 should re-run i18n-fonts.py on
+  top of this commit (point it at Katagami v1.8).
