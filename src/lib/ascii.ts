@@ -5,6 +5,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import sharp from 'sharp';
+import { nth } from './checked.ts';
 
 const RAMP = ' .:-=+*#%@';
 // Katagami Mono's advance is 0.625 em and the art is set at line-height 1, so a cell is 0.625 as wide as it is tall
@@ -31,14 +32,14 @@ export function asciiArt(id: string, cols: number): Promise<string> {
       // then each card's range is stretched to the whole ramp
       const v: number[] = [];
       for (let i = 0; i < cols * rows * 4; i += 4) {
-        const lum = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
-        v.push((data[i + 3] / 255) * (0.35 + 0.65 * lum));
+        const lum = (0.2126 * nth(data, i) + 0.7152 * nth(data, i + 1) + 0.0722 * nth(data, i + 2)) / 255;
+        v.push((nth(data, i + 3) / 255) * (0.35 + 0.65 * lum));
       }
       const top = Math.max(...v) || 1;
       const out: string[] = [];
       for (let y = 0; y < rows; y++) {
         let line = '';
-        for (let x = 0; x < cols; x++) line += RAMP[Math.min(RAMP.length - 1, Math.round((v[y * cols + x] / top) * (RAMP.length - 1)))];
+        for (let x = 0; x < cols; x++) line += nth(RAMP, Math.min(RAMP.length - 1, Math.round((nth(v, y * cols + x) / top) * (RAMP.length - 1))));
         out.push(line.replace(/\s+$/, ''));
       }
       // drop blank rows at the top and bottom, so the subject sits where its art is

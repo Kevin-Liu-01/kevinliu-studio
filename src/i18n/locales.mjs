@@ -4,8 +4,9 @@
 // language whose sentences are counted in characters (the description budget), `stop` the full stop a sentence ends
 // on, `gloss` what joins a name to what it is ("Turboslide. A browser…", "Turboslide：…").
 export const DEFAULT = 'en';
+const EN = { code: 'en', lang: 'en', og: 'en_US', name: 'English', gt: 'en', cjk: false, stop: '.', gloss: '. ' };
 export const LOCALES = [
-  { code: 'en', lang: 'en', og: 'en_US', name: 'English', gt: 'en', cjk: false, stop: '.', gloss: '. ' },
+  EN,
   { code: 'es', lang: 'es', og: 'es_ES', name: 'Español', gt: 'es', cjk: false, stop: '.', gloss: '. ' },
   { code: 'fr', lang: 'fr', og: 'fr_FR', name: 'Français', gt: 'fr', cjk: false, stop: '.', gloss: '. ' },
   { code: 'de', lang: 'de', og: 'de_DE', name: 'Deutsch', gt: 'de', cjk: false, stop: '.', gloss: '. ' },
@@ -16,7 +17,7 @@ export const LOCALES = [
 ];
 export const CODES = LOCALES.map((l) => l.code);
 export const OTHER = CODES.filter((c) => c !== DEFAULT);
-export const localeOf = (code) => LOCALES.find((l) => l.code === code) ?? LOCALES[0];
+export const localeOf = (code) => LOCALES.find((l) => l.code === code) ?? EN;
 // a path in a language: '/' and '/cards' in English, '/es' and '/es/cards' in Spanish
 export const lp = (code, p) => (code === DEFAULT ? p : p === '/' ? `/${code}` : `/${code}${p}`);
 // a path with its language taken off, and that language

@@ -72,12 +72,13 @@
       ], { duration: PASS, iterations: Infinity, easing: 'linear' });
     });
     const mine = loop;
-    mine[0].finished.then(() => { if (loop === mine) { mine.forEach((a) => a.cancel()); loop = []; } }, () => {});
+    mine[0]?.finished.then(() => { if (loop === mine) { mine.forEach((a) => a.cancel()); loop = []; } }, () => {});
   }
 
   function settleMark() {
-    if (!loop.length) return;
-    const passes = Math.floor(Number(loop[0].currentTime) / PASS) + 1;
+    const first = loop[0];
+    if (!first) return;
+    const passes = Math.floor(Number(first.currentTime) / PASS) + 1;
     loop.forEach((a) => a.effect?.updateTiming({ iterations: passes }));
   }
 

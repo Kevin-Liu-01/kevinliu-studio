@@ -9,15 +9,16 @@ import { esc } from './machine';
 import { M, sheet, factLines, type Fighter } from './cards';
 import { L } from '../i18n';
 import { ruleIn, whatIn } from './twins';
+import { nth, entry } from './checked.ts';
 
 // one exact piece of a round's markup swapped for its translation: it must be there, so a changed round fails the build
 
 /** A move's line as the card page and the sheet print it: its name, untranslated, in bold */
 export function moveHtml(f: Fighter, i: number, code: string) {
-  const mv = f.moves[i];
+  const mv = nth(f.moves, i, `${f.id} move`);
   if (L(code).en) return M.moveText(mv) as string;
-  const [before, after] = L(code).move(f.id, i, '\u0000').split('\u0000');
-  return `${esc(before)}<b>${M.t(mv.name)}</b>${esc(after)}`;
+  const parts = L(code).move(f.id, i, '\u0000').split('\u0000');
+  return `${esc(nth(parts, 0))}<b>${M.t(mv.name)}</b>${esc(nth(parts, 1, `${f.id} move ${i} {move}`))}`;
 }
 
 /** The lens's sheet for a card (markup.js sheet), its words in the language */
@@ -28,7 +29,7 @@ export function sheetIn(f: Fighter, code: string) {
   for (const d of f.disciplines) h = swap(h, `</svg>${M.t(d)}</span>`, `</svg>${esc(l.disc(d))}</span>`, `i18n room: ${where}`, 'some');
   if (f.what) h = swap(h, `<p class="swhat">${M.t(f.what)}</p>`, `<p class="swhat">${esc(whatIn(f, code))}</p>`, `i18n room: ${where}`);
   for (const x of factLines(f)) {
-    const fact = f.facts[x.key];
+    const fact = entry(f.facts, x.key, `${f.id} fact`);
     h = swap(h, `<p><b>${M.t(M.num(fact.value))}</b> ${M.t(M.unitOf(fact.value, fact.unit))}</p>`, `<p><b>${esc(l.num(fact.value))}</b> ${esc(l.unit(fact.value, fact.unit ?? ''))}</p>`, `i18n room: ${where}`, 'some');
   }
   if (f.trait) h = swap(h, `<b>${M.t(f.trait.name)}</b> ${M.t(f.trait.rule)}</p>`, `<b>${M.t(f.trait.name)}</b> ${esc(ruleIn(f, code))}</p>`, `i18n room: ${where}`);
@@ -86,7 +87,7 @@ const listOf = (s: string, code: string) => L(code).and(s.split(/, | and /));
 export function relabel(s: string, rules: Rule[], code: string) {
   for (const [re, out] of rules) {
     const m = new RegExp(re).exec(s);
-    if (m) return out.replace(/\$L(\d)/g, (_, i) => listOf(m[+i], code)).replace(/\$(\d)/g, (_, i) => m[+i]);
+    if (m) return out.replace(/\$L(\d)/g, (_, i) => listOf(nth(m, +i, `${re} group`), code)).replace(/\$(\d)/g, (_, i) => nth(m, +i, `${re} group`));
   }
   return null;
 }

@@ -6,6 +6,7 @@ import { fighters, byId, cardIds, rules, battleRoster, repoOf, relatedOf, teamFo
 import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, SOCIAL, EMAIL, PREVIOUS, ABOUT_FIRST } from './site';
 import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
+import { nth, entry } from './checked.ts';
 
 const ring = rules.ring as string[];
 export const cardPath = (f: Fighter, code = DEFAULT) => lp(code, `/cards/${f.id}`);
@@ -26,11 +27,11 @@ export const qaOf = (code = DEFAULT): [string, string][] => L(code).c.qa.map((x)
 // every language reads one tree and English has no branch of its own
 const wordsOf = (f: Fighter, code: string) => L(code).c.cards[f.id as keyof ReturnType<typeof L>['c']['cards']];
 // a card's fact, its number and unit in the language (1 commit, 2 commits; 1.234 in German)
-export const factIn = (f: Fighter, key: string, code = DEFAULT) => { const l = L(code), x = f.facts[key]; return `${l.num(x.value)} ${l.unit(x.value, x.unit ?? '')}`; };
+export const factIn = (f: Fighter, key: string, code = DEFAULT) => { const l = L(code), x = entry(f.facts, key, `${f.id} fact`); return `${l.num(x.value)} ${l.unit(x.value, x.unit ?? '')}`; };
 export const whatIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).what;
 export const answerIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).answer;
 export const ruleIn = (f: Fighter, code = DEFAULT) => (f.trait ? (wordsOf(f, code) as { rule?: string }).rule ?? f.trait.rule : '');
-export const moveLineIn = (f: Fighter, i: number, code = DEFAULT) => L(code).move(f.id, i, f.moves[i].name);
+export const moveLineIn = (f: Fighter, i: number, code = DEFAULT) => L(code).move(f.id, i, nth(f.moves, i, `${f.id} move`).name);
 const discs = (f: Fighter, code: string) => f.disciplines.map((d) => L(code).disc(d));
 export const bioIn = (code = DEFAULT) => L(code).c.bio;
 // The home's title, its lead (who Kevin is and where he works) and its description, Kevin's lines of 2026-11-13 in
@@ -175,7 +176,7 @@ export const aboutParas = (code = DEFAULT) => L(code).c.about;
 
 // /about's projects: ABOUT_FIRST, then every other card in roster order. The page and its twin both read this list
 export const aboutProjects: Fighter[] = [
-  ...cardIds(ABOUT_FIRST, 'site.ts ABOUT_FIRST').map((id) => byId[id]),
+  ...cardIds(ABOUT_FIRST, 'site.ts ABOUT_FIRST').map((id) => entry(byId, id, 'card')),
   ...fighters.filter((f) => !(ABOUT_FIRST as readonly string[]).includes(f.id)),
 ];
 

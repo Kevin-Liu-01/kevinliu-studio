@@ -7,6 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { CLOSED as CLOSED_IDS } from './closed-repos.mjs';
 import { inkOnly } from './ink.mjs';
+import { nth, entry } from './checked.ts';
 
 const ROOT = process.cwd();
 const EX = path.join(ROOT, 'public/ex');
@@ -43,7 +44,7 @@ export type Fighter = {
   repo?: string;
   what?: string;
   credit?: string;
-  pinned?: { sha: string; date?: string };
+  pinned?: { sha: string; date: string };
   special?: unknown;
 };
 
@@ -64,7 +65,7 @@ function checkRecords(fs: Fighter[]) {
     need(f, Array.isArray(f.moves) && f.moves.length > 0 && f.moves.every((m) => str(m.name) && str(m.receipt)), 'moves with a name and a receipt');
     need(f, f.facts && Object.values(f.facts).every((x) => (str(x.value) || num(x.value)) && str(x.receipt)), 'facts with a value and a receipt');
     need(f, !f.trait || (str(f.trait.name) && str(f.trait.rule)), 'trait name and rule');
-    need(f, !f.pinned || str(f.pinned.sha), 'pinned sha');
+    need(f, !f.pinned || (str(f.pinned.sha) && str(f.pinned.date)), 'pinned sha and date');
     need(f, f.what === undefined || typeof f.what === 'string', 'what');
   }
   if (bad.length) throw new Error(`fighters.js no longer matches the card record this site reads (src/lib/cards.ts):\n  ${bad.join('\n  ')}`);
@@ -121,9 +122,9 @@ function kidsOf(html: string) {
   const first = tag.exec(html)!;
   const kids: [number, number][] = [];
   let depth = 1, at = -1;
-  for (let m; (m = tag.exec(html)); ) {
+  for (let m: RegExpExecArray | null; (m = tag.exec(html)); ) {
     if (m[1]) { if (--depth === 0) return { kids, body: first.index + first[0].length, end: m.index }; if (depth === 1) kids.push([at, m.index + m[0].length]); }
-    else if (m[3] || VOID.has(m[2].toLowerCase())) { if (depth === 1) kids.push([m.index, m.index + m[0].length]); }
+    else if (m[3] || VOID.has(nth(m, 2).toLowerCase())) { if (depth === 1) kids.push([m.index, m.index + m[0].length]); }
     else { if (depth === 1) at = m.index; depth++; }
   }
   throw new Error('card markup is not balanced');
@@ -142,15 +143,15 @@ function delta(plain: string, framed: string, at: number[] = []): string {
     from = b;
     let j = pk.findIndex((x, i) => !used.has(i) && x === s);
     if (j >= 0 && s.length > 40) { used.add(j); out += `<b data-same="${[...at, j].join('.')}"></b>`; return; }
-    j = /^<svg\b|\/>$/.test(s) || VOID.has(keyOf(s).split('.')[0]) ? -1 : pk.findIndex((x, i) => !used.has(i) && keyOf(x) === keyOf(s));
-    if (j >= 0) { used.add(j); out += delta(pk[j], s, [...at, j]); return; }
+    j = /^<svg\b|\/>$/.test(s) || VOID.has(nth(keyOf(s).split('.'), 0)) ? -1 : pk.findIndex((x, i) => !used.has(i) && keyOf(x) === keyOf(s));
+    if (j >= 0) { used.add(j); out += delta(nth(pk, j), s, [...at, j]); return; }
     out += s;
   });
   return out + framed.slice(from);
 }
 // the framed print again from the plain print and its delta, as FRAMED rebuilds it in the page
 function undelta(plain: string, d: string) {
-  return d.replace(/<b data-same="([\d.]+)"><\/b>/g, (_, p: string) => p.split('.').reduce((h, i) => { const [a, b] = kidsOf(h).kids[+i]; return h.slice(a, b); }, plain));
+  return d.replace(/<b data-same="([\d.]+)"><\/b>/g, (_, p: string) => p.split('.').reduce((h, i) => { const [a, b] = nth(kidsOf(h).kids, +i, 'kid'); return h.slice(a, b); }, plain));
 }
 // Frames print on desktop only (Kevin, 11-07). On the wall a phone held about 250 MB more for the frames' SVG layers,
 // so a card prints plain (markup.js's own card) with its framed print waiting in an inert template; FRAMED, run right
@@ -185,8 +186,9 @@ export const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&am
 export const moveLine = (mv: Move) => plain(M.moveText(mv));
 const FACT: Record<string, string> = { hp: 'build', atk: 'reach', def: 'proof', spd: 'pace' };
 export const factLines = (f: Fighter) => M.factOrder(f).map(([k]: [string]) => {
-  const fact = f.facts[FACT[k]];
-  return fact ? { key: FACT[k], value: String(M.num(fact.value)), unit: String(M.unitOf(fact.value, fact.unit) ?? ''), receipt: fact.receipt } : null;
+  const key = FACT[k];
+  const fact = key === undefined ? undefined : f.facts[key];
+  return key !== undefined && fact ? { key, value: String(M.num(fact.value)), unit: String(M.unitOf(fact.value, fact.unit) ?? ''), receipt: fact.receipt } : null;
 }).filter(Boolean) as { key: string; value: string; unit: string; receipt: string }[];
 
 // The logo a card prints in its top-left tile (media.gen.js), its address from the site root, and whether it is drawn
@@ -214,11 +216,11 @@ export const battleRoster = await (async () => {
 // The round page's own head (vendor/ex/index.html, the sync keeps it): the sheets and scripts a wall loads, in order. A
 // sheet marked data-card-style-sheet is a card style's (Breakout), which styles/breakout/switch.js finds and never adds twice.
 const HEAD = fs.readFileSync(path.join(VX, 'index.html'), 'utf8');
-export const roundSheets = [...HEAD.matchAll(/<link rel="stylesheet" href="([^"]+)"( data-card-style-sheet)?>/g)].map((m) => ({ href: m[1], style: !!m[2] }));
+export const roundSheets = [...HEAD.matchAll(/<link rel="stylesheet" href="([^"]+)"( data-card-style-sheet)?>/g)].map((m) => ({ href: nth(m, 1), style: !!m[2] }));
 // The frame printings (design/frames.gen.js, frames.js) run only from the lens's frame row, which the sync hides
 // (gallery.js `frs.hidden = true`: design-lane working names, release 11-07), so no page loads their 70 KB.
 const UNUSED = new Set(['design/frames.gen.js', 'frames.js']);
-export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => !UNUSED.has(f));
+export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((m) => nth(m, 1)).filter((f) => !UNUSED.has(f));
 
 // The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-sans-site.woff2, Base.astro)
 export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'), 'utf8').replace(/^\/\*.*\*\/\n/, '');
@@ -238,11 +240,14 @@ export const KL_PATH: string = M.KL;
 
 // A team of three that fits the battle's budget, in roster order, led by the given card
 export function teamFor(lead: string): string[] | null {
-  if (!battleRoster || !(lead in battleRoster.cost)) return null;
-  const ids = Object.keys(battleRoster.cost).filter((id) => id !== lead);
-  const left = battleRoster.budget - battleRoster.cost[lead];
+  const r = battleRoster;
+  if (!r || !(lead in r.cost)) return null;
+  const cost = (id: string) => entry(r.cost, id, 'battle cost');
+  const ids = Object.keys(r.cost).filter((id) => id !== lead);
+  const left = r.budget - cost(lead);
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-    if (battleRoster.cost[ids[i]] + battleRoster.cost[ids[j]] <= left) return [lead, ids[i], ids[j]];
+    const a = nth(ids, i), b = nth(ids, j);
+    if (cost(a) + cost(b) <= left) return [lead, a, b];
   }
   return null;
 }
@@ -255,7 +260,7 @@ export const repoOf = (f: Fighter): string | undefined => (f.repo && !CLOSED.has
 // article is lowercased; a line that opens on a name ("General Translation's magazine") keeps its capitals.
 export function answerOf(f: Fighter): string {
   const what = whatOf(f);
-  if (/^(A|An|The) /.test(what)) return `${f.title} is ${what[0].toLowerCase()}${what.slice(1)}`;
+  if (/^(A|An|The) /.test(what)) return `${f.title} is ${what.charAt(0).toLowerCase()}${what.slice(1)}`;
   if (/^[A-Z][\w.]*(?: [A-Z][\w.]*)*'s /.test(what)) return `${f.title} is ${what}`;
   return `${f.title}: ${what}`;
 }

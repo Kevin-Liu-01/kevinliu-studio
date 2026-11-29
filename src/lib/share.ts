@@ -10,6 +10,7 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { fighters, KL_PATH, cardIds } from './cards';
 import { NAME } from './site';
+import { entry } from './checked.ts';
 
 const ROOT = process.cwd();
 const W = 1200;
@@ -88,7 +89,7 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
 };
 
 export async function renderShare(name: string) {
-  const s = SHARES[name];
+  const s = entry(SHARES, name, 'share');
   const svg = await satori((await s.draw()) as any, { width: W, height: H, fonts });
   return sharp(Buffer.from(svg)).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 }

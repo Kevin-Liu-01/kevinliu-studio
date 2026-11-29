@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { versioned } from './assets';
+import { nth } from './checked.ts';
 
 const SRC = fs.readFileSync(path.join(process.cwd(), 'vendor/battle/mat/index.html'), 'utf8');
 
@@ -58,7 +59,7 @@ function graphOf(entry: string, seen = new Set<string>()) {
   seen.add(entry);
   const src = fs.readFileSync(path.join(BATTLE, entry), 'utf8');
   for (const m of src.matchAll(IMPORT)) {
-    const next = path.posix.normalize(path.posix.join(path.posix.dirname(entry), m[1]));
+    const next = path.posix.normalize(path.posix.join(path.posix.dirname(entry), nth(m, 1)));
     if (next.startsWith('..')) continue; // outside the battle (the sound player is imported dynamically anyway)
     graphOf(next, seen);
   }

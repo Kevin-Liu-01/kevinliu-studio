@@ -10,7 +10,7 @@ export function homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION }) {
   if (!HOME_DESCRIPTION.startsWith(HOME_LEAD + ' ')) throw new Error('i18n: HOME_DESCRIPTION no longer opens with HOME_LEAD');
   const m = /^([^:]+: )(.+)\.$/.exec(HOME_DESCRIPTION.slice(HOME_LEAD.length + 1));
   if (!m) throw new Error('i18n: HOME_DESCRIPTION no longer ends "<label>: <projects>."');
-  return { title: named(HOME_TITLE, 'HOME_TITLE'), lead: named(HOME_LEAD, 'HOME_LEAD'), openSource: `${m[1]}{projects}.`, projects: m[2] };
+  return { title: named(HOME_TITLE, 'HOME_TITLE'), lead: named(HOME_LEAD, 'HOME_LEAD'), openSource: `${m[1]}{projects}.`, projects: /** @type {string} */ (m[2]) };
 }
 
 export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, ...site }) {

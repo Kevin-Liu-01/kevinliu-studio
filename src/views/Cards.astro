@@ -7,6 +7,7 @@ import { mdHtml } from '../lib/machine';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
 import { L } from '../i18n';
+import { nth } from '../lib/checked.ts';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
@@ -25,7 +26,7 @@ const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l
       {fighters.map((f, i) => {
         const repo = repoOf(f);
         return <li class="sw"><span class="hx"><a class="t" href={cardPath(f, code)}>{f.title}</a><span class="y">{f.year}</span><span class="w">{whatIn(f, code)}</span>
-          <span class="go">{f.url && <a href={f.url} rel="noopener">{host(f.url)}</a>}{repo && <a href={repo} rel="noopener">{l.t('cards.source')}</a>}</span></span><span class="mx" set:html={mdHtml(rows[i])} /></li>;
+          <span class="go">{f.url && <a href={f.url} rel="noopener">{host(f.url)}</a>}{repo && <a href={repo} rel="noopener">{l.t('cards.source')}</a>}</span></span><span class="mx" set:html={mdHtml(nth(rows, i, 'cards row'))} /></li>;
       })}
     </ol>
   </main>

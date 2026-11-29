@@ -3,13 +3,14 @@
 // starts from, and behind one line (its status, type and size) the commands that fetch this page and its whole twin.
 import { SOCIAL, EMAIL, SITE } from '../lib/site';
 import { TWINS, twinOf } from '../lib/twins';
+import { entry } from '../lib/checked.ts';
 import { of } from '../i18n';
 import Lang from './Lang.astro';
 interface Props { path: string }
 const { path } = Astro.props;
 const l = of(path);
 const twin = twinOf(path);
-const md = twin ? TWINS[path]() : '';
+const md = twin ? entry(TWINS, path, 'twin')() : '';
 const cmds = [
   `curl -s ${SITE}${l.p('/llms.txt')}`,
   `curl -s ${SITE}${l.p('/llms-full.txt')}`,
