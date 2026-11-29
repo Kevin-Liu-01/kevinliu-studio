@@ -1086,4 +1086,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   script (pen.ts runs in the browser); the signature draws the same in Chromium and WebKit (37 runs, no errors).
 - **Open**: deploy needs Kevin's yes. Next step if wanted: scripts to .ts (Node 24 strips types), which would retire
   noImplicitAny off.
+- **Deployed** 2026-11-29 with Kevin's yes in this session: main 73dab9b, 4q8zi6jss (rollback nrxjas9he, a31890b).
+  Vercel's build log shows `pnpm check` at 0 errors; live: 200, the signature draws in Chromium and WebKit with no
+  errors, sitemap dates unchanged.
 
