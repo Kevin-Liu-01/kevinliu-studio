@@ -2,6 +2,7 @@
 // loop where the rounds drew one), the Markdown twin and llms.txt. One function, so no page ships without a canonical
 // or a share image. JSON-LD is printed by the page itself (jsonLd below).
 import type { Metadata } from 'next';
+import { createElement, Fragment } from 'react';
 import { NAME, HANDLE, SITE, abs } from '../lib/site';
 import { LOCALES, localeOf, lp, split } from '../i18n/locales.mjs';
 import { twinOf } from '../lib/twins';
@@ -40,7 +41,6 @@ export function metadata(p: Seo): Metadata {
   const here = localeOf(code);
   const noindex = p.noindex ?? false;
   const og = p.share ? undefined : p.og ?? 'home';
-  const twin = p.twin === undefined ? twinOf(p.path) : p.twin;
   const fullTitle = p.fullTitle ?? (base === '/' ? p.title : `${p.title} | ${NAME}`);
   const description = fit(p.description, code);
   const url = abs(p.path);
@@ -52,11 +52,10 @@ export function metadata(p: Seo): Metadata {
     title: { absolute: fullTitle },
     description,
     robots: noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
-    authors: [{ name: NAME, url: lp(code, '/about') }],
+    authors: [{ name: NAME }],
     alternates: {
       ...(noindex ? {} : { canonical: url }),
       languages,
-      types: { ...(twin ? { 'text/markdown': twin } : {}), 'text/plain': lp(code, '/llms.txt') },
     },
     openGraph: {
       type: p.type ?? 'website',
@@ -75,5 +74,16 @@ export function metadata(p: Seo): Metadata {
   };
 }
 
+// The links an agent starts from, relative as every page has printed them (metadata would make them absolute): the
+// page's Markdown twin, its language's llms.txt and its author page. Rendered in each layout's <head>.
+export function AgentLinks({ path, twin }: { path: string; twin?: string | null }) {
+  const code = split(path).code ?? 'en';
+  const md = twin === undefined ? twinOf(path) : twin;
+  return createElement(Fragment, null,
+    md ? createElement('link', { rel: 'alternate', type: 'text/markdown', href: md, title: 'Markdown' }) : null,
+    createElement('link', { rel: 'alternate', type: 'text/plain', href: lp(code, '/llms.txt'), title: 'llms.txt' }),
+    createElement('link', { rel: 'author', href: lp(code, '/about') }));
+}
+
 // one @graph, with "<" escaped so no string closes the script
-export const jsonLd = (nodes: object[]) => (nodes.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c') : null);
+export const jsonLd = (nodes: object[]) => (nodes.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).split('<').join('\\u003c') : null);

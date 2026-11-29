@@ -7,8 +7,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const SOURCES = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'scripts')), path.join(ROOT, 'astro.config.mjs')]
-  .filter((f) => /\.(m?js|ts|astro)$/.test(f) && !f.endsWith('.test.mjs'))
+const SOURCES = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'scripts')), path.join(ROOT, 'next.config.ts')]
+  .filter((f) => /\.(m?js|tsx?)$/.test(f) && !f.endsWith('.test.mjs'))
   .map((f) => ({ rel: path.relative(ROOT, f), text: fs.readFileSync(f, 'utf8') }));
 // the files that hold `needle` outside comments' leading `//` lines
 const holders = (needle) => SOURCES.filter((s) => s.text.split('\n').some((l) => !/^\s*(\/\/|\*)/.test(l) && (typeof needle === 'string' ? l.includes(needle) : needle.test(l)))).map((s) => s.rel);
@@ -21,8 +21,8 @@ test('the ?v= content address is computed once, in src/lib/assets.ts contentHash
   assert.deepEqual(holders(/digest\('hex'\)\.slice\(0, ?10\)/), ['src/lib/assets.ts']);
 });
 
-test('a meta description is cut in one place, Seo.astro fit()', () => {
-  assert.deepEqual(holders(/\.slice\(0, ?1[56]\d\)/), ['src/components/Seo.astro']);
+test('a meta description is cut in one place, src/frame/seo.ts fit()', () => {
+  assert.deepEqual(holders(/\.slice\(0, ?1[56]\d\)/), ['src/frame/seo.ts']);
 });
 
 test('the language list is written once, in src/i18n/locales.mjs (vercel.json is checked by negotiation.test.mjs)', () => {
@@ -68,12 +68,13 @@ test("a visitor's saved choices have their keys in src/lib/state.mjs, and the ro
 test("pages read a twin's named parts and never re-parse its Markdown", () => {
   // cardParts, aboutParts and cardsRows in twins.ts are the blocks a page shows; splitting a rendered twin finds blocks by
   // their translated text or shape, which broke the ja and ko card pages' pinned line until 2026-11-28
-  // BattlePage.astro still splits battleMd; it moves to named parts after the battle-026 sync (docs/entropy.md P7)
-  assert.deepEqual(holders(/\w+Md\([^)]*\)[\s\S]{0,12}\.split\(/).filter((f) => f !== 'src/components/BattlePage.astro'), []);
+  // src/site/battle.tsx still splits battleMd; it moves to named parts after the battle-026 sync (docs/entropy.md P7)
+  assert.deepEqual(holders(/\w+Md\([^)]*\)[\s\S]{0,12}\.split\(/).filter((f) => f !== 'src/site/battle.tsx'), []);
 });
 
 test('views patch round HTML only through src/lib/patch.ts swap, which fails on a missing anchor', () => {
-  const views = SOURCES.filter((s) => s.rel.startsWith('src/views/'));
+  // the battle page's own escapes and its count-checked swaps stay until the battle-026 sync (docs/entropy.md P7)
+  const views = SOURCES.filter((s) => (s.rel.startsWith('src/site/') || s.rel.startsWith('src/frame/')) && s.rel !== 'src/site/battle.tsx');
   for (const v of views) assert.ok(!/\.replace(All)?\(\s*(\/<|'<|"<)/.test(v.text), `${v.rel} patches HTML with a silent replace; use swap() from src/lib/patch.ts`);
   assert.ok(views.length >= 5);
 });

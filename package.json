@@ -9,27 +9,22 @@
   "scripts": {
     "sync": "node scripts/sync.mjs",
     "sync:check": "node scripts/sync.mjs --check",
-    "dev": "astro dev",
-    "build": "pnpm lint && pnpm check && pnpm test && node scripts/lock-check.mjs && node scripts/i18n-extract.mjs --check && astro build && node scripts/minify-dist.mjs && node scripts/lastmod.mjs && node scripts/verify-build.mjs && node scripts/check-release.mjs dist/index.html",
-    "preview": "astro preview",
-    "check": "astro check && tsc -p tsconfig.scripts.json",
-    "lint": "oxlint --deny-warnings src scripts astro.config.mjs",
+    "dev": "node scripts/client.mjs && next dev",
+    "build": "pnpm lint && pnpm check && pnpm test && node scripts/lock-check.mjs && node scripts/i18n-extract.mjs --check && node scripts/client.mjs && next build && node scripts/flatten.mjs && node scripts/static-shell.ts dist && node scripts/minify-dist.mjs && node scripts/lastmod.mjs && node scripts/verify-build.mjs && node scripts/check-release.mjs dist/index.html",
+    "preview": "node scripts/serve.mjs dist 4321",
+    "check": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json",
+    "lint": "oxlint --deny-warnings src scripts next.config.ts",
     "i18n:extract": "node scripts/i18n-extract.mjs",
     "i18n:translate": "node scripts/i18n-extract.mjs && node --env-file=.env.local node_modules/gt/bin/main.js translate && node scripts/i18n-polish.mjs && node --env-file=.env.local node_modules/gt/bin/main.js save-local",
-    "test": "node --test \"scripts/**/*.test.mjs\""
+    "test": "node --test \"scripts/**/*.test.mjs\" \"scripts/**/*.test.ts\""
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.4",
-    "@vercel/analytics": "2.0.1",
-    "@vercel/speed-insights": "2.1.0",
-    "astro": "7.4.7",
     "gt-next": "11.4.23",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
     "@types/node": "24.19.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -20,7 +20,8 @@ function cache(p, v) {
 
 test('a year only for an address that holds its content', () => {
   const cases = [
-    ['/_astro/Base.Jy14gAa_.css', false, YEAR],
+    ['/_next/static/chunks/2eeak0v_e4faq.css', false, YEAR],
+    ['/js/signature.js', true, YEAR],
     ['/fonts/katagami-sans-site.woff2', true, YEAR],
     ['/fonts/katagami-mono-site.woff2', true, YEAR],
     ['/fonts/katagami-cjk-ja.woff2', true, YEAR],

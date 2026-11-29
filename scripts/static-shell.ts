@@ -20,7 +20,7 @@ const attr = (el: Element, name: string) => el.attrs.find((a) => a.name === name
 const isElement = (n: Node): n is Element => 'tagName' in n;
 const textOf = (el: Element) => el.childNodes.map((c) => ('value' in c && c.nodeName === '#text' ? c.value : '')).join('');
 
-export type Kind = 'chunk' | 'preload' | 'data' | 'loader';
+export type Kind = 'chunk' | 'preload' | 'data' | 'loader' | 'outlet';
 // what one element of Next's runtime is, or null for anything else
 export function runtimeKind(el: Element): Kind | null {
   if (el.tagName === 'script') {
@@ -31,6 +31,8 @@ export function runtimeKind(el: Element): Kind | null {
     if (text.startsWith('(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push(')) return 'loader';
     return null;
   }
+  // the outlet Next streams late metadata into: an empty hidden div holding only its Suspense markers
+  if (el.tagName === 'div' && el.attrs.length === 1 && el.attrs[0]!.name === 'hidden' && el.childNodes.every((c) => c.nodeName === '#comment')) return 'outlet';
   if (el.tagName === 'link') {
     const rel = attr(el, 'rel'), href = attr(el, 'href') ?? '';
     if ((rel === 'preload' && attr(el, 'as') === 'script') || rel === 'modulepreload') return CHUNK.test(href) ? 'preload' : null;
@@ -53,7 +55,7 @@ export interface Stripped { html: string; removed: Record<Kind, number> }
 
 export function strip(html: string, where = 'page'): Stripped {
   const doc = parse(html);
-  const removed: Record<Kind, number> = { chunk: 0, preload: 0, data: 0, loader: 0 };
+  const removed: Record<Kind, number> = { chunk: 0, preload: 0, data: 0, loader: 0, outlet: 0 };
   const walk = (parent: Parent) => {
     parent.childNodes = parent.childNodes.filter((n) => {
       if (!isElement(n)) return true;
@@ -81,7 +83,7 @@ export function run(dist: string) {
   for (const f of pages) {
     const { html: out, removed } = strip(fs.readFileSync(f, 'utf8'), path.relative(dist, f));
     fs.writeFileSync(f, out);
-    total += removed.chunk + removed.preload + removed.data + removed.loader;
+    total += Object.values(removed).reduce((a, b) => a + b, 0);
   }
   // the RSC payloads: a page's own <page>.txt beside its .html, and the __next.* segment files; llms.txt and the
   // IndexNow key have no page beside them and stay

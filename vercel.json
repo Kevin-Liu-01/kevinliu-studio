@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro",
+  "framework": null,
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
   "routes": [
@@ -24,7 +24,8 @@
     { "src": "^/(es|fr|de|pt|ja|ko|zh)/index\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
     { "src": "^/((?:es|fr|de|pt|ja|ko|zh)/(?:about|cards|battle|battle/arena|cards/[\\w-]+))\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
     { "src": "^/(?:(?:es|fr|de|pt|ja|ko|zh)/)?(?:llms|llms-full)\\.txt$", "continue": true, "headers": { "Content-Type": "text/plain; charset=utf-8" } },
-    { "src": "^/_astro/.*$", "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
+    { "src": "^/_next/static/.*$", "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
+    { "src": "^/js/.*\\.js$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/fonts/.*$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/(?:ex|sound|battle)/.*\\.(?:css|js)$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/(?:es|fr|de|pt|ja|ko|zh)/(?:gallery|battle-strings)\\.js$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },

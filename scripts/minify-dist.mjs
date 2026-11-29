@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Minifies the round code in the built site. public/ keeps the rounds' bytes as sync.lock.json records them, comments
 // and all; Astro copies them to dist/ verbatim, so every visitor downloaded the comments too. This rewrites each
-// stylesheet and script under dist/ (not dist/_astro, which Vite has already minified) with whitespace and syntax
+// stylesheet and script under dist/ (not dist/_next or dist/js, which Next and esbuild have already minified) with whitespace and syntax
 // minified and names kept: no identifier is renamed, nothing is removed as unused, no syntax is lowered, and a module
 // stays a module. A file is written only when it gets smaller (kit.js and the generated tables already are).
 // On the wire (brotli 5, about Vercel's level): the round scripts 953 -> 755 KB, the round stylesheets 103 -> 57 KB;
@@ -32,7 +32,7 @@ export function minify(src, kind) {
 function run(dist) {
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) return p === path.join(dist, '_astro') ? [] : walk(p);
+    if (e.isDirectory()) return p === path.join(dist, '_next') || p === path.join(dist, 'js') ? [] : walk(p);
     return /\.(m?js|css)$/.test(e.name) ? [p] : [];
   });
   let before = 0, after = 0, written = 0;

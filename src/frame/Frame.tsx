@@ -3,7 +3,6 @@
 // the rounds' code writes (media/, posters/, borders/) resolves as authored. Every link this site writes is absolute
 // for that reason. The page's own words, title and JSON-LD come from the page; this frame is the same for every page.
 import type { ReactNode } from 'react';
-import type { Viewport } from 'next';
 import { neuTokens, masks, sprite, roundSheets } from '../lib/cards';
 import { versioned } from '../lib/assets';
 import { L, split } from '../i18n';
@@ -11,6 +10,7 @@ import { FACES } from '../i18n/faces';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { Raw } from './raw';
+import { AgentLinks } from './seo';
 import { BOOT, MODE_SWITCH, RELEASE, SKIP } from './inline';
 import '../styles/site.css';
 import '../styles/machine.css';
@@ -28,13 +28,6 @@ export interface FrameProps {
   children: ReactNode;
 }
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  colorScheme: 'light dark',
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#e9e4dc' }, { media: '(prefers-color-scheme: dark)', color: '#1d1a17' }],
-};
 
 export function Frame({ path, room = false, scripts = [], html = {}, main = 'main', heavy = false, cardStyle, head, overlay, children }: FrameProps) {
   const l = L(split(path).code);
@@ -60,6 +53,7 @@ export function Frame({ path, room = false, scripts = [], html = {}, main = 'mai
     <html lang={l.lang} data-mode="human" data-mono={MONO} {...html}>
       <head>
         {room && <base href="/ex/" />}
+        <AgentLinks path={path} />
         <link rel="preload" href={FONT} as="font" type="font/woff2" crossOrigin="" />
         {preloads.map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />)}
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />

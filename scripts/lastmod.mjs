@@ -12,6 +12,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parse, serialize } from 'parse5';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LEDGER = path.join(ROOT, 'lastmod.json');
@@ -42,9 +43,35 @@ export function printed(html) {
     .replace(/\s+/g, ' ');
 }
 
+/**
+ * The page in one canonical form, so the framework that wrote it dates nothing (the Astro and Next builds of a page
+ * fingerprint alike): its title and metas sorted, its JSON-LD wherever it sat, then its body, every element's
+ * attributes in name order, comments dropped, serialized by parse5, then printed() and whitespace between tags gone.
+ * @param {string} html
+ */
+export function canonical(html) {
+  /** @type {string[]} */
+  const lds = [];
+  const frag = (n) => serialize(/** @type {any} */ ({ nodeName: '#document-fragment', childNodes: [n] }));
+  const isLd = (n) => n.nodeName === 'script' && n.attrs.some((a) => a.name === 'type' && a.value === 'application/ld+json');
+  const walk = (n) => {
+    if (n.attrs) n.attrs.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    n.childNodes = (n.childNodes ?? []).filter((c) => { if (c.nodeName === '#comment') return false; if (isLd(c)) { lds.push(frag(c)); return false; } return true; });
+    n.childNodes.forEach(walk);
+    if (n.content) walk(n.content);
+  };
+  const doc = parse(html);
+  walk(doc);
+  /** @type {any} */
+  const root = doc.childNodes.find((c) => c.nodeName === 'html');
+  const head = root?.childNodes.find((c) => c.nodeName === 'head'), body = root?.childNodes.find((c) => c.nodeName === 'body');
+  const metas = (head?.childNodes ?? []).filter((c) => c.nodeName === 'meta' || c.nodeName === 'title').map(frag).sort().join('');
+  return printed(metas + lds.join('') + (body ? serialize(body) : '')).replace(/> </g, '><').trim();
+}
+
 /** A page's fingerprint: what it prints and the bytes of its pictures (a missing file counts as missing). */
 export function fingerprint(html, dist) {
-  const h = crypto.createHash('sha256').update(printed(html));
+  const h = crypto.createHash('sha256').update(canonical(html));
   for (const p of pictures(html)) {
     /** @type {Buffer | null} */
     let bytes = null;

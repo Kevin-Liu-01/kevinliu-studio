@@ -42,8 +42,8 @@ for (const dest of Object.keys(PHONE)) {
   if (!fs.existsSync(f) || !fs.readFileSync(f, 'utf8').includes('kevinliu.studio phone memory')) fail('/' + dest.replace(/^public\//, ''), 'lacks the phone memory patches (scripts/phone-memory.mjs)');
 }
 
-// Astro publishes any .md under src/pages as a page (agent-docs scaffold writes a SKILL.md there; AGENTS.md)
-for (const f of walk(path.join(ROOT, 'src/pages')).filter((f) => f.endsWith('.md'))) fail(path.relative(ROOT, f), 'Astro publishes a .md under src/pages as a page; the routes skill is src/SKILL.md');
+// Next's client runtime never ships: no page names a client chunk or carries RSC data (scripts/static-shell.ts)
+for (const f of files.filter((f) => f.endsWith('.html'))) { const h = fs.readFileSync(f, 'utf8'); if (/\/_next\/static\/chunks\/[^"'\s]+\.js/.test(h) || h.includes('self.__next_f')) fail(rel(f), "carries Next's client runtime (scripts/static-shell.ts did not run)"); }
 
 for (const need of ['/index.html', '/cards.html', '/cards.md', '/share/about.jpg', '/share/cards.jpg', '/share/battle.jpg', '/share/arena.jpg', '/share/404.jpg', '/about.html', '/battle.html', '/battle/arena.html', '/404.html', '/robots.txt', '/llms.txt', '/llms-full.txt', '/index.md', '/sitemap-index.xml', '/favicon.ico', '/site.webmanifest']) {
   if (!exists(need)) fail(need, 'missing');

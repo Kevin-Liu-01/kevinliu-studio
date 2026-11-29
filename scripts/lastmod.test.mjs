@@ -32,6 +32,13 @@ test('a changed line, JSON-LD or picture dates the page', () => {
   assert.notEqual(fingerprint(page(), dist), b);
 });
 
+test('the framework that wrote the page dates nothing: attribute order, metas order, JSON-LD place, comments', () => {
+  const astro = '<html><head><meta name="description" content="d"><title>T</title><script type="application/ld+json">{"a":1}</script></head><body><!--x--><a class="c" href="/x">Atlas</a>\n</body></html>';
+  const next = '<html><head><title>T</title><meta name="description" content="d"></head><body><script type="application/ld+json">{"a":1}</script><a href="/x" class="c">Atlas</a></body></html>';
+  assert.equal(fingerprint(astro, dist), fingerprint(next, dist));
+  assert.notEqual(fingerprint(next.replace('Atlas', 'Atlas 2'), dist), fingerprint(next, dist));
+});
+
 test("pictures resolve against the page's <base> and the site's own origin only", () => {
   assert.deepEqual(pictures('<base href="/ex/"><img src="posters/a.webp" srcset="a.webp 1x, b@2x.webp 2x"><img src="https://cdn.example/x.png"><video poster="/media/p.jpg"><meta property="og:image" content="https://www.kevinliu.studio/og/a.jpg">'), ['/ex/a.webp', '/ex/b@2x.webp', '/ex/posters/a.webp', '/media/p.jpg', '/og/a.jpg']);
 });

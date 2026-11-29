@@ -3,7 +3,7 @@ import { Frame } from '../../../frame/Frame';
 import { home } from '../../../site/home';
 import { langs, type LangParams } from '../../../site/params';
 
-export { viewport } from '../../../frame/Frame';
+export { viewport } from '../../../frame/viewport';
 export const dynamicParams = false;
 export const generateStaticParams = langs;
 

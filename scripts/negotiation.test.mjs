@@ -1,7 +1,7 @@
 // vercel.json's routing, read without a deployment. The Markdown negotiation: the Accept rule on the four routes that
 // rewrite a page to its twin (English and the other languages, homes and pages), the one route that sends
 // Vary: Accept, and no route that labels a missing .md as Markdown. The route contract: every language alternation in
-// vercel.json is exactly src/i18n/locales.mjs OTHER, and every page alternation is exactly the pages src/pages holds,
+// vercel.json is exactly src/i18n/locales.mjs OTHER, and every page alternation is exactly the pages src/app holds,
 // so adding a language or a page and forgetting vercel.json fails here instead of serving HTML to an agent.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,14 +12,14 @@ import { OTHER } from '../src/i18n/locales.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const { routes } = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
 
-// the pages with a twin: every route file under src/pages but the home and the 404, a dynamic segment as [\w-]+
+// the pages with a twin: every page under src/app/[lang] but the home and the 404, route groups left out of the path
+// and a dynamic segment as [\w-]+
 const PAGES = (function walk(dir, at = '') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.isDirectory()) return e.name.startsWith('[') ? [] : walk(path.join(dir, e.name), `${at}${e.name}/`);
-    const m = /^(.+)\.astro$/.exec(e.name);
-    return m && !(at === '' && ['index', '404'].includes(m[1])) ? [`${at}${m[1].replace(/^\[\w+\]$/, '[\\w-]+')}`] : [];
+    if (e.isDirectory()) return walk(path.join(dir, e.name), /^\(.*\)$/.test(e.name) ? at : `${at}${at ? '/' : ''}${e.name.replace(/^\[(?!\.\.\.)\w+\]$/, '[\\w-]+')}`);
+    return e.name === 'page.tsx' && at && at !== '404' ? [at] : [];
   });
-})(path.join(ROOT, 'src/pages')).sort();
+})(path.join(ROOT, 'src/app/[lang]')).sort();
 
 const groups = (src) => [...src.matchAll(/\((?:\?:)?([^()]*\|[^()]*)\)/g)].map((m) => m[1].split('|'));
 const isLangs = (alts) => alts.every((a) => /^[a-z]{2}$/.test(a));
@@ -31,7 +31,7 @@ test('every language alternation in vercel.json is locales.mjs OTHER', () => {
   assert.ok(n >= 9, `expected the language list in at least 9 places, found ${n}`);
 });
 
-test('every page alternation in vercel.json is the set of pages src/pages holds', () => {
+test('every page alternation in vercel.json is the set of pages src/app holds', () => {
   let n = 0;
   for (const r of routes) for (const alts of groups(r.src ?? '').filter(isPages)) { n++; assert.deepEqual([...alts].sort(), PAGES, r.src); }
   assert.ok(n >= 5, `expected the page list in at least 5 places, found ${n}`);
