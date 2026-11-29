@@ -1,12 +1,12 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "6ff5a40a + f802a40c + f28393ef",
+ "head": "6ff5a40a + d294a734 + f28393ef",
  "pins": {
   "cards": "6ff5a40a",
-  "sound": "f802a40c",
+  "sound": "d294a734",
   "battle": "f28393ef"
  },
- "synced": "2026-11-29T15:41:05.249Z",
+ "synced": "2026-11-29T16:12:10.383Z",
  "stages": {
   "cards": {
    "files": 1092,
@@ -5475,8 +5475,8 @@
    }
   },
   "sound": {
-   "files": 1144,
-   "bytes": 20621961,
+   "files": 1146,
+   "bytes": 20625311,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
@@ -5485,17 +5485,17 @@
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
-     "sha256": "d9e82c413d615501a0a323412e064a922e41f9e6c19ba81aa4dc2b0df67e1400",
-     "bytes": 8461
+     "sha256": "d4f9d030addfa5a76d01662fe741bbfb38a202cbeab0cbcfb9d64a7354a1e196",
+     "bytes": 8480
     },
     "public/sound/manifest.gallery.json": {
      "src": "r4/sound/manifest.gallery.json",
-     "sha256": "a9f14825621d2567e9db8ea843721ae233ac3a7d6007c2054390d2a6cb7e9e81",
-     "bytes": 23740
+     "sha256": "e61aedb053c0c7d3e14cb4f6384fca2ca362a6f7070f62fb3bc21dd3a1d96fc6",
+     "bytes": 23783
     },
     "public/sound/manifest.battle.json": {
      "src": "r4/sound/manifest.battle.json",
-     "sha256": "7aa6b09d4ca2007d04b6364bcd1bce6a5de8f448beec5cae248e1950333d8fc1",
+     "sha256": "59d2107d0c48da380c2de849c5cfab246cd3b757cf6b99cf8d4336d4c760d864",
      "bytes": 99565
     },
     "public/sound/out/gallery/card.close-1.webm": {
@@ -6480,23 +6480,33 @@
     },
     "public/sound/out/gallery/ui.tap-1.webm": {
      "src": "r4/sound/out/gallery/ui.tap-1.webm",
-     "sha256": "cd37a5d70b08fcaa982f3f63ff3ebd35cf1ec369e03ff41f4929c906def480ca",
-     "bytes": 1327
+     "sha256": "e9c2b239ca26cca0f249f756669e62ee4461248ae1b8da604dc38112eaf63d6e",
+     "bytes": 1467
     },
     "public/sound/out/gallery/ui.tap-1.m4a": {
      "src": "r4/sound/out/gallery/ui.tap-1.m4a",
-     "sha256": "223b68d6bec99f02b8b71778714d79f3c8e2bb90dbc7e52237dfd8f6337f6e40",
-     "bytes": 1324
+     "sha256": "3b86f31f491a6acf856c2d8e09628e3db048219bdf34718c579b201bf5587cbe",
+     "bytes": 1394
     },
     "public/sound/out/gallery/ui.tap-2.webm": {
      "src": "r4/sound/out/gallery/ui.tap-2.webm",
-     "sha256": "73d23b196aed0e58b4fe01bbe0bd66343d1a9b56f818df20f78ce3f0bd711809",
-     "bytes": 1372
+     "sha256": "a8c0031c78a1ab4be66b1af4f25bca671250d2f4b133c02ebef38512449604d1",
+     "bytes": 1412
     },
     "public/sound/out/gallery/ui.tap-2.m4a": {
      "src": "r4/sound/out/gallery/ui.tap-2.m4a",
-     "sha256": "9ed70d60c81ea0bbad7983385c0975ab8f8147e62c7d9b9858157ce23afc737f",
-     "bytes": 1412
+     "sha256": "3c36fd6f4ae33ac62ec77fbda103ad891db51eccc7d48ac341b99655682a9839",
+     "bytes": 1432
+    },
+    "public/sound/out/gallery/ui.tap-3.webm": {
+     "src": "r4/sound/out/gallery/ui.tap-3.webm",
+     "sha256": "c379e5c0eb9c95fa10840397644ea666d0384c96eaefaa7603f89e980151ad42",
+     "bytes": 1404
+    },
+    "public/sound/out/gallery/ui.tap-3.m4a": {
+     "src": "r4/sound/out/gallery/ui.tap-3.m4a",
+     "sha256": "e071bbb025b5a7981fff0b82b59de5e2e13f4d24326a419bfc3e1c11f136aa9c",
+     "bytes": 1614
     },
     "public/sound/out/gallery/ui.toggle-1.webm": {
      "src": "r4/sound/out/gallery/ui.toggle-1.webm",
