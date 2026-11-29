@@ -4,7 +4,7 @@
   "home": {
     "title": "{name} — Ingénieur design chez General Translation",
     "lead": "{name} est ingénieur design chez General Translation à San Francisco et étudiant en informatique à Princeton.",
-    "openSource": "Projets open source : {projects}."
+    "openSource": "Il publie {projects} en open source."
   },
   "about": [
     "Je suis ingénieur design chez [General Translation](https://generaltranslation.com), à San Francisco.",

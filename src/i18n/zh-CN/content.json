@@ -4,7 +4,7 @@
   "home": {
     "title": "{name} — General Translation 设计工程师",
     "lead": "{name} 是 General Translation 驻旧金山的设计工程师，也是 Princeton 的计算机科学专业学生。",
-    "openSource": "开源项目：{projects}。"
+    "openSource": "他开源了{projects}。"
   },
   "about": [
     "我是 [General Translation](https://generaltranslation.com) 的设计工程师，常驻旧金山。",

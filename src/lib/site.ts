@@ -63,11 +63,13 @@ export const QA: [string, string][] = [
 // Other names he goes by, as his previous site lists them (llms.txt), so an answer engine can tell him from other Kevin Lius
 export const ALSO_KNOWN_AS = ['Kevin B. Liu', 'Kevin Bowen Liu'];
 // The English home page's title and description, and the first line of /index.md and llms.txt (Kevin, 2026-11-13). The
-// description keeps his first sentence word for word and shortens the list of projects to the 170 characters the build
-// allows. A translated home keeps its own title and description until `pnpm i18n:translate` carries these.
+// description keeps his first sentence word for word and adds one plain sentence naming three open source projects, 155
+// characters in all, under the 160 a search result shows (Kevin, 2026-11-29: "yes trim it"). Each language joins
+// HOME_PROJECTS with its own "and" (src/lib/twins.ts homeDescriptionIn).
 export const HOME_TITLE = `${NAME} — Design engineer at General Translation`;
 export const HOME_LEAD = `${NAME} is a design engineer at General Translation in San Francisco and a Princeton CS student.`;
-export const HOME_DESCRIPTION = `${HOME_LEAD} Open source: Claude of Tanks, Jarhead, Glyphfield, Katagami, Sigil UI.`;
+export const HOME_PROJECTS: readonly string[] = ['Claude of Tanks', 'Jarhead', 'Glyphfield'];
+export const HOME_DESCRIPTION = `${HOME_LEAD} He open sources ${HOME_PROJECTS.slice(0, -1).join(', ')} and ${HOME_PROJECTS.at(-1)}.`;
 export const GT_AUTHOR = 'https://generaltranslation.com/en-US/blog/authors/kevin';
 export const DESCRIPTION = 'Kevin Liu\'s projects as 26 collectible cards: type, games, shaders, agents and interfaces, each with its real product, its features as moves, and a battle you can play.';
 export const SOCIAL = [

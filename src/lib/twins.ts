@@ -3,7 +3,7 @@
 // with the one sentence that answers what its page is about. English twins live at the root; another language's at
 // its own prefix (/es/cards/turboslide.md), with its words from src/i18n.
 import { fighters, byId, cardIds, rules, battleRoster, repoOf, relatedOf, teamFor, factLines, type Fighter } from './cards';
-import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, SOCIAL, EMAIL, PREVIOUS, ABOUT_FIRST } from './site';
+import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS, SOCIAL, EMAIL, PREVIOUS, ABOUT_FIRST } from './site';
 import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
@@ -37,12 +37,12 @@ export const bioIn = (code = DEFAULT) => L(code).c.bio;
 // The home's title, its lead (who Kevin is and where he works) and its description, Kevin's lines of 2026-11-13 in
 // src/lib/site.ts, translated as templates ({name}, {projects}: source.mjs homeParts). The lead is also the first line
 // of /index.md and llms.txt. A CJK lead ends on its own full stop, so the projects' sentence follows it with no space
-const HOME = homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION });
+const HOME = homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS });
 export const homeTitleIn = (code = DEFAULT) => L(code).fill(L(code).c.home.title, { name: NAME });
 export const homeLeadIn = (code = DEFAULT) => L(code).fill(L(code).c.home.lead, { name: NAME });
 export const homeDescriptionIn = (code = DEFAULT) => {
   const lead = homeLeadIn(code);
-  return `${lead}${/[。！？]$/.test(lead) ? '' : ' '}${L(code).fill(L(code).c.home.openSource, { projects: HOME.projects })}`;
+  return `${lead}${/[。！？]$/.test(lead) ? '' : ' '}${L(code).fill(L(code).c.home.openSource, { projects: L(code).and([...HOME.projects]) })}`;
 };
 const openingIn = homeLeadIn;
 export const descriptionIn = (code = DEFAULT) => L(code).c.description;

@@ -4,7 +4,7 @@
   "home": {
     "title": "{name} — General Translationのデザインエンジニア",
     "lead": "{name}は、サンフランシスコのGeneral Translationで働くデザインエンジニアで、Princeton Universityでコンピュータサイエンスを学んでいます。",
-    "openSource": "オープンソース：{projects}。"
+    "openSource": "{projects}をオープンソースで公開しています。"
   },
   "about": [
     "サンフランシスコを拠点に、[General Translation](https://generaltranslation.com)でデザインエンジニアとして働いています。",

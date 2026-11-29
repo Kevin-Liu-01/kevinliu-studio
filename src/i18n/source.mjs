@@ -3,17 +3,20 @@
 // it again, so a card whose words changed since the last translation prints in English until it is translated again.
 // Product names, move names, trait names, receipts and code are never in it: a move line names its move as {move}.
 // The English home's title, lead and description (src/lib/site.ts, Kevin 2026-11-13) as templates: his name is {name} and
-// the open-source projects are {projects}, so no translation can rename either. The description is the lead plus one
-// sentence naming the projects; a change of that shape stops the build here rather than ship a half-translated line.
-export function homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION }) {
+// the open-source projects are {projects} (HOME_PROJECTS, joined in each language), so no translation can rename either.
+// The description is the lead plus one sentence naming the projects as English joins them ("a, b and c"); a change of
+// that shape stops the build here rather than ship a half-translated line.
+/** @param {{ NAME: string, HOME_TITLE: string, HOME_LEAD: string, HOME_DESCRIPTION: string, HOME_PROJECTS: readonly string[] }} site */
+export function homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS }) {
   const named = (s, what) => { if (!s.includes(NAME)) throw new Error(`i18n: ${what} no longer names ${NAME}`); return s.replaceAll(NAME, '{name}'); };
   if (!HOME_DESCRIPTION.startsWith(HOME_LEAD + ' ')) throw new Error('i18n: HOME_DESCRIPTION no longer opens with HOME_LEAD');
-  const m = /^([^:]+: )(.+)\.$/.exec(HOME_DESCRIPTION.slice(HOME_LEAD.length + 1));
-  if (!m) throw new Error('i18n: HOME_DESCRIPTION no longer ends "<label>: <projects>."');
-  return { title: named(HOME_TITLE, 'HOME_TITLE'), lead: named(HOME_LEAD, 'HOME_LEAD'), openSource: `${m[1]}{projects}.`, projects: /** @type {string} */ (m[2]) };
+  const rest = HOME_DESCRIPTION.slice(HOME_LEAD.length + 1);
+  const list = `${HOME_PROJECTS.slice(0, -1).join(', ')} and ${HOME_PROJECTS.at(-1)}`;
+  if (HOME_PROJECTS.length < 2 || !rest.includes(list)) throw new Error('i18n: HOME_DESCRIPTION no longer names HOME_PROJECTS as "a, b and c"');
+  return { title: named(HOME_TITLE, 'HOME_TITLE'), lead: named(HOME_LEAD, 'HOME_LEAD'), openSource: rest.replace(list, '{projects}'), projects: HOME_PROJECTS };
 }
 
-export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION }) {
+export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS }) {
   const run = (r) => (typeof r === 'string' ? r : `[${r[0]}](${r[1]})`);
   const cards = {};
   for (const f of fighters) {
@@ -33,7 +36,7 @@ export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCR
   return {
     bio: BIO,
     description: DESCRIPTION,
-    home: (({ title, lead, openSource }) => ({ title, lead, openSource }))(homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION })),
+    home: (({ title, lead, openSource }) => ({ title, lead, openSource }))(homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS })),
     about: ABOUT.map((runs) => runs.map(run).join('')),
     facts: [...FACTS],
     qa: QA.map(([q, a]) => ({ q, a })),
