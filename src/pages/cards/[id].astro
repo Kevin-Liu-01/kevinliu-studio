@@ -1,9 +1,0 @@
----
-import Card from '../../views/Card.astro';
-import { fighters, type Fighter } from '../../lib/cards';
-export function getStaticPaths() {
-  return fighters.map((f) => ({ params: { id: f.id }, props: { f } }));
-}
-const { f } = Astro.props as { f: Fighter };
----
-<Card f={f} code="en" />

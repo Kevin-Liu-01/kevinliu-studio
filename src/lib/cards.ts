@@ -2,6 +2,7 @@
 // settled first paint and the gallery script only wakes it. This mirrors r4/ex build.mjs's env; the files come from
 // `pnpm sync` (public/ex is served, vendor/ex is build-only).
 import { LEAN } from './device.mjs';
+import { load } from './load.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -79,7 +80,7 @@ export const M = require(path.join(EX, 'markup.js'));
 const FACE = require(path.join(VX, 'face.gen.js')).FACE;
 const MEDIA = (require(path.join(EX, 'media.gen.js')).MEDIA || {}).media || {};
 const BANDS = JSON.parse(fs.readFileSync(path.join(VX, 'bands.json'), 'utf8')).cards ?? {};
-const WALL = await import(/* @vite-ignore */ path.join(VX, 'tools/wall-rule.mjs'));
+const WALL = await load(path.join(VX, 'tools/wall-rule.mjs'));
 
 // VP8X / VP8 / VP8L header: width and height of a webp the card prints
 const webpSize = (rel: string) => {
@@ -213,7 +214,7 @@ export const hueOf = (f: Fighter): Record<string, string> => (FACE?.[f.id]?.hue 
 export const battleRoster = await (async () => {
   const file = path.join(ROOT, 'vendor/battle/vendor/engine.js');
   if (!fs.existsSync(file)) return null;
-  const b = await import(/* @vite-ignore */ file) as { RULES: any; FIGHTERS: Fighter[] };
+  const b = await load(file) as { RULES: any; FIGHTERS: Fighter[] };
   return { budget: b.RULES.team.budget as number, cost: Object.fromEntries(b.FIGHTERS.map((f) => [f.id, f.cost])) as Record<string, number> };
 })();
 

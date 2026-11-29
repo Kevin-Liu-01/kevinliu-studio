@@ -11,17 +11,21 @@ import * as site from '../lib/site';
 import { nth } from '../lib/checked.ts';
 import enUi from './en/ui.json';
 import enContent from './en/content.json';
-import enUiRaw from './en/ui.json?raw';
-import enContentRaw from './en/content.json?raw';
 import enBattle from './en/battle.json';
-import enBattleRaw from './en/battle.json?raw';
 import gtLock from '../../gt-lock.json';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export { DEFAULT, LOCALES, CODES, localeOf, lp, split };
 
 type Tree = { [k: string]: unknown };
-const FILES = import.meta.glob('./*/*.json', { eager: true, import: 'default' }) as Record<string, Tree>;
+// every language's files, read at build (the build runs from the repository root)
+const DIR = path.join(process.cwd(), 'src/i18n');
+const read = (file: string) => fs.readFileSync(path.join(DIR, file), 'utf8');
+const FILES: Record<string, Tree> = Object.fromEntries(fs.readdirSync(DIR, { withFileTypes: true }).filter((d) => d.isDirectory())
+  .flatMap((d) => fs.readdirSync(path.join(DIR, d.name)).filter((f) => f.endsWith('.json')).map((f) => [`./${d.name}/${f}`, JSON.parse(read(`${d.name}/${f}`)) as Tree])));
+const enUiRaw = read('en/ui.json'), enContentRaw = read('en/content.json'), enBattleRaw = read('en/battle.json');
 const fileOf = (gt: string, name: string) => FILES[`./${gt}/${name}.json`];
 const fresh = source({ ...cardLib, ...site }) as Tree;
 // the battle's table as the synced battle prints it now (public/battle/shared/strings.js)

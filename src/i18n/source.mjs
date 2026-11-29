@@ -1,3 +1,4 @@
+import { load } from '../lib/load.mjs';
 // The English source of src/i18n/en/content.json: Kevin's bio and facts (src/lib/site.ts) and every card's own words
 // (the synced cards, src/lib/cards.ts). scripts/i18n-extract.mjs writes it for General Translation; the build computes
 // it again, so a card whose words changed since the last translation prints in English until it is translated again.
@@ -56,10 +57,9 @@ export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCR
 export async function battleSource(root, fighters = []) {
   const fs = await import('node:fs');
   const path = await import('node:path');
-  const { pathToFileURL } = await import('node:url');
   const file = path.join(root, 'public/battle/shared/strings.js');
   if (!fs.existsSync(file)) return {};
-  const { EN } = await import(/* @vite-ignore */ pathToFileURL(file).href);
+  const { EN } = await load(file);
   const table = Object.fromEntries(Object.entries(EN).filter(([k]) => !k.startsWith('title.')));
   const roster = JSON.parse(fs.readFileSync(path.join(root, 'public/battle/media/trainers/roster.json'), 'utf8'));
   for (const t of roster.trainers) {
@@ -70,7 +70,7 @@ export async function battleSource(root, fighters = []) {
   const cards = Object.fromEntries(fighters.map((f) => [f.id, f]));
   const engineFile = path.join(root, 'vendor/battle/vendor/engine.js');
   if (fs.existsSync(engineFile)) {
-    const { FIGHTERS } = await import(/* @vite-ignore */ pathToFileURL(engineFile).href);
+    const { FIGHTERS } = await load(engineFile);
     for (const f of FIGHTERS) {
       if (f.trait?.rule) table[`card.${f.id}.trait.rule`] = f.trait.rule;
       for (const m of f.moves) if (m.feature && !cards[f.id]?.moves.some((x) => x.name === m.name)) table[`card.${f.id}.move.${m.name}.feature`] = stop(m.feature);
@@ -78,7 +78,7 @@ export async function battleSource(root, fighters = []) {
   }
   const formsFile = path.join(root, 'public/battle/shared/forms.js');
   if (fs.existsSync(formsFile)) {
-    const { FORMS } = await import(/* @vite-ignore */ pathToFileURL(formsFile).href);
+    const { FORMS } = await load(formsFile);
     for (const [id, card] of Object.entries(FORMS)) for (const form of Object.values(card.forms ?? {})) for (const level of Object.values(form.moves ?? {})) for (const m of level) {
       if (m.feature) table[`card.${id}.move.${m.name}.feature`] = stop(m.feature);
     }

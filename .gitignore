@@ -13,3 +13,12 @@ dist/
 /.claude/
 .vercel
 /scripts/memory/out/
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# built browser modules (scripts/client.mjs)
+/public/js/
