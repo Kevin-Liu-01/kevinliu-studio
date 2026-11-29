@@ -10,7 +10,7 @@ import { FACES } from '../i18n/faces';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { Raw } from './raw';
-import { AgentLinks } from './seo';
+import { HeadLinks } from './seo';
 import { BOOT, MODE_SWITCH, RELEASE, SKIP } from './inline';
 import '../styles/site.css';
 import '../styles/machine.css';
@@ -53,7 +53,7 @@ export function Frame({ path, room = false, scripts = [], html = {}, main = 'mai
     <html lang={l.lang} data-mode="human" data-mono={MONO} {...html}>
       <head>
         {room && <base href="/ex/" />}
-        <AgentLinks path={path} />
+        <HeadLinks path={path} />
         <link rel="preload" href={FONT} as="font" type="font/woff2" crossOrigin="" />
         {preloads.map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />)}
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />

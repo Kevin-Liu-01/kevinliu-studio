@@ -43,25 +43,19 @@ export function metadata(p: Seo): Metadata {
   const og = p.share ? undefined : p.og ?? 'home';
   const fullTitle = p.fullTitle ?? (base === '/' ? p.title : `${p.title} | ${NAME}`);
   const description = fit(p.description, code);
-  const url = abs(p.path);
   const image = p.share ? `${SITE}/share/${p.share}.jpg` : `${SITE}/og/${og}.jpg`;
   const video = og ? `${SITE}/og/${og}.mp4` : null;
-  const languages: Record<string, string> = noindex ? {} : { ...Object.fromEntries(LOCALES.map((l) => [l.lang, abs(lp(l.code, base))])), 'x-default': abs(base) };
   return {
     metadataBase: new URL(SITE),
     title: { absolute: fullTitle },
     description,
     robots: noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     authors: [{ name: NAME }],
-    alternates: {
-      ...(noindex ? {} : { canonical: url }),
-      languages,
-    },
     openGraph: {
       type: p.type ?? 'website',
       siteName: NAME,
       locale: here.og,
-      ...(noindex ? {} : { alternateLocale: LOCALES.filter((l) => l !== here).map((l) => l.og), url }),
+      ...(noindex ? {} : { alternateLocale: LOCALES.filter((l) => l !== here).map((l) => l.og) }),
       title: fullTitle,
       description,
       images: [{ url: image, secureUrl: image, type: 'image/jpeg', width: 1200, height: 630, alt: p.imageAlt }],
@@ -74,15 +68,23 @@ export function metadata(p: Seo): Metadata {
   };
 }
 
-// The links an agent starts from, relative as every page has printed them (metadata would make them absolute): the
-// page's Markdown twin, its language's llms.txt and its author page. Rendered in each layout's <head>.
-export function AgentLinks({ path, twin }: { path: string; twin?: string | null }) {
-  const code = split(path).code ?? 'en';
+// The page's own addresses, printed as every page has printed them: Next's metadata would write the site root without
+// its trailing slash and make relative links absolute. The canonical, the page in every language (hreflang, English
+// first, then x-default) and og:url, none of them on a 404; then the Markdown twin, the language's llms.txt and the
+// author page, relative. Rendered in each layout's <head>.
+export function HeadLinks({ path, twin }: { path: string; twin?: string | null }) {
+  const { code: c, path: base } = split(path);
+  const code = c ?? 'en';
+  const noindex = base === '/404';
   const md = twin === undefined ? twinOf(path) : twin;
+  const link = (props: Record<string, string>) => createElement('link', { key: `${props.rel}${props.hrefLang ?? props.type ?? ''}`, ...props });
   return createElement(Fragment, null,
-    md ? createElement('link', { rel: 'alternate', type: 'text/markdown', href: md, title: 'Markdown' }) : null,
-    createElement('link', { rel: 'alternate', type: 'text/plain', href: lp(code, '/llms.txt'), title: 'llms.txt' }),
-    createElement('link', { rel: 'author', href: lp(code, '/about') }));
+    noindex ? null : link({ rel: 'canonical', href: abs(path) }),
+    ...(noindex ? [] : [...LOCALES.map((l) => link({ rel: 'alternate', hrefLang: l.lang, href: abs(lp(l.code, base)) })), link({ rel: 'alternate', hrefLang: 'x-default', href: abs(base) })]),
+    noindex ? null : createElement('meta', { key: 'og:url', property: 'og:url', content: abs(path) }),
+    md ? link({ rel: 'alternate', type: 'text/markdown', href: md, title: 'Markdown' }) : null,
+    link({ rel: 'alternate', type: 'text/plain', href: lp(code, '/llms.txt'), title: 'llms.txt' }),
+    link({ rel: 'author', href: lp(code, '/about') }));
 }
 
 // one @graph, with "<" escaped so no string closes the script

@@ -13,7 +13,7 @@ import { battleMd } from '../lib/twins';
 import { RELEASE } from '../frame/inline';
 import { toReact } from '../frame/html';
 import { propsOf } from '../frame/raw';
-import { jsonLd, AgentLinks, type Seo } from '../frame/seo';
+import { jsonLd, HeadLinks, type Seo } from '../frame/seo';
 
 const HISTORY = String.raw`/* the page writes its state as a bare "#..." address; under <base> that would move it into its folder, so a hash-only address stays on this page */(function(h){['replaceState','pushState'].forEach(function(k){var f=h[k];h[k]=function(s,t,u){if(typeof u==='string'&&u.charAt(0)==='#')u=location.pathname+location.search+'#'+u.replace(/^#+/,'');return f.call(h,s,t,u)}})})(history)`;
 const BOOT_CHECK = String.raw`/* a boot that never finishes (a script that will not load, an error before the first frame) un-hides the page after 8 s with a reason in the alert, so the alert and Leave can be reached; a boot that finishes first is left alone */(function(d,wait){var asked=false;function check(){asked=false;if(d.dataset.boot===undefined)return;delete d.dataset.boot;var e=document.getElementById('error');if(e&&!e.textContent)e.textContent='The battle could not start. Reload the page, or Leave.'}function later(ev){if(asked||d.dataset.boot===undefined)return;if(ev.type==='error'&&!(ev instanceof ErrorEvent)&&!(ev.target&&ev.target.tagName==='SCRIPT'))return;asked=true;wait(check,8000)}addEventListener('error',later,true);addEventListener('unhandledrejection',later)})(document.documentElement,setTimeout.bind(window))`;
@@ -111,7 +111,7 @@ export function battle(mode: 'mat' | 'arena', code: string) {
   const head: ReactNode = (
     <>
       <base href={`/battle/${mode}/`} />
-      <AgentLinks path={path} twin={`${path}.md`} />
+      <HeadLinks path={path} twin={`${path}.md`} />
       {faces.filter((f) => f.locales.includes(l.code)).map((f) => <link key={f.file} rel="preload" href={versioned(f.file)} as="font" type="font/woff2" crossOrigin="" />)}
       {faceCss && <style {...html(faceCss)} />}
       {/* the battle's words in this language, read by its modules (deferred, so it runs before them) */}
