@@ -1071,3 +1071,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   /cards/turboslide at 1280 x 800 @2x are pixel-identical before and after; CLS 0 on all (3 runs each).
 - **Open**: not pushed. Kevin's yes is needed to push and deploy. i18n/gt-facts-029 should re-run i18n-fonts.py on
   top of this commit (point it at Katagami v1.8).
+
+## 2026-11-29 00:58 release: G1, Safari and iPhone animate the wall again
+- **What**: synced r4/ex at 89ccbf21 (rounds branch g1-release, from the card wall speed session): ground.js gives each
+  print canvas its own compositing layer and hands frames over as bitmaps. Removed Base.astro's WebKit pause default
+  (a saved ill-pause choice still stands). Cards PIN cfc4c9fc -> 89ccbf21; sync wrote ground.js and posters.json only.
+  Synced from a git-archive export at the pins (~/k7-rescue/arch-2026-11-28/tools/export-pins.sh), since the rounds'
+  working tree is past the battle pin.
+- **Cause (G1)**: WebKit painted each card's print canvas into the card's layer, so each print repainted the whole card;
+  the drawImage time was the wait on that repaint, not a readback.
+- **Checked**: pnpm check and build (lastmod 0 changed, verify-build, 7 release cases). Local preview, fresh visitors,
+  interleaved with production's paused wall, Playwright WebKit, median of 3 under load ~40: iPhone 60/39 paused ->
+  60/50 animating (idle/scroll fps); 1440x900 60/34 paused -> 54/33 animating; Chromium 60/60; saved Pause holds;
+  0 ms copies. Live on www after deploy: WebKit iPhone 59/53, WebKit 1440 60/33, Chromium 60/58; ground.js bytes match.
+- **Deployed** with Kevin's yes in this session: main f01dd61, n4bx0tr74; rollback r4t6eilc0 (main 350b88e).
+- **Open**: E6 (card face layers for 1440 scrolling) with r4/ex. arch/entropy is behind main now; branch new work
+  from main.
+
