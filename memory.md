@@ -1098,4 +1098,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   2,298 (4 runs). Chromium ground.js 8 -> 6 ms/s at rest, 15 -> 13 lens; WebKit fps unchanged (iPhone 60/55, 1440
   60/37-39). Every card reaches data-in in WebKit and Chromium with no errors. Wall HTML /ja 59.8 of 62 KB.
 - **Open**: deploy needs Kevin's yes.
+- **Moved** to pin 6ff5a40a (rounds p2-close: 5fe8f63a plus rituals.js, the lens close spring 360 -> 110 ms, drain
+  0.36 -> 0.1 s); the sync wrote rituals.js only. felt.mjs phone, prod build vs this, 2 rounds of 2: Escape -> wall
+  393-395 -> 133-138 ms (INP 32-40 -> 48-56); card press -> lens and pack press unchanged; CLS 0.
 

@@ -1050,8 +1050,13 @@
       if (!more && !I.closing && I.id && !I.jobs.length) { I.settled = true; G.inert(true); } // settled: the page behind turns inert, a piece at a time
       return more || I.jobs.length > 0;
     }
+    // The close is quick: the card is home and the wall is back about 100 ms after Escape or the close key (the spring
+    // at 110 ms with this damping is within 1% of home, LANDED, in about 0.1 s, the world drains in DRAIN). It was 360 ms
+    // and the wall came back 391 ms after Escape on a throttled phone, where each close frame costs about 60 ms
+    // (kevinliu-studio 11-28). An exit is the visitor leaving: it answers at once and never lingers.
+    const CLOSE = 110, DRAIN = 0.1, LANDED = 0.01;
     function move(dt) {
-      let busy = M.spring(I.p, I.to, I.closing ? 360 : 420, 0.9, dt);
+      let busy = M.spring(I.p, I.to, I.closing ? CLOSE : 420, 0.9, dt);
       const k = I.p.x;
       const el = I.print.el;
       const r = liftedRect(k);
@@ -1060,9 +1065,9 @@
       // the type prints in at its new size as the card grows
       if (I.print.band) I.print.band.style.opacity = I.closing ? String(clamp(k * 1.5)) : String(clamp((k - 0.25) / 0.5));
       // the world prints out over 0.72 s, starting once the lens has printed its own first frame (so the
-      // two largest draws never share a frame), and drains back in 0.36 s
+      // two largest draws never share a frame), and drains back with the close (DRAIN)
       const lens = live() && Ground.surfaces.get('lens');
-      if (I.closing) I.pw = Math.max(0, I.pw - dt / 0.36);
+      if (I.closing) I.pw = Math.max(0, I.pw - dt / DRAIN);
       else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = Math.min(1, I.pw + dt / 0.72);
       // without a GPU the poster is the room, and it fades as the world would pour
       if (!live()) room.style.opacity = (I.closing ? ease.in(I.pw) : ease.out(I.pw)).toFixed(3);
@@ -1073,7 +1078,7 @@
       }
       if (I.pw < 1 && !I.closing) busy = true;
       if (I.closing && I.pw > 0) busy = true;
-      if (I.closing && k <= 0.002 && I.pw <= 0) { finish(); return false; }
+      if (I.closing && k <= LANDED && I.pw <= 0) { finish(); return false; }
       return busy || I.closing;
     }
     // Reduced motion: the card stands at the lens and its world is printed whole; the lens, the room and the
