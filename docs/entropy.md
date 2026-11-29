@@ -53,6 +53,7 @@ list; `node:test`; `oxlint`; esbuild for minifying round code; satori and sharp 
 | 4 | Independent review (3 lenses, each verified): the hover prerender could open a page with a stale view, so prerender starts at the press; a back-forward restore re-reads the view; pages read the twins' named blocks (F6), which fixed the ja and ko card pages' missing pinned line | done: 4919e8c, 3b99726, and the next commits |
 | 5 | Kevin's calls (2026-11-28, all approved): phones print the 1x frost tile (89.2 to 22.7 KB); the wall's sound player loads after the first screen and the key saves the choice before it; one description cutter, in Seo (P5); lastmod from what a page prints, `lastmod.json` (L1, ADR 0003) | done: 3a39452, 7309406, ccd3977, 55ac22c |
 | 6 | G1: in WebKit every print of a card's ground (15 a second per card) repainted the whole card, because the ground canvas painted into the card's own layer; the GPU readback first blamed was not the cost. ground.js (r4/ex 89ccbf21) gives each print canvas its own compositing layer and hands each frame over as a bitmap, and Base.astro's WebKit pause default is gone (a visitor's saved choice stands) | done: 2dd3989 and the next commit |
+| 7 | N1: the twins' stats take the card's names (Reach, Proof, Pace) in all 8 languages, from the battle's own translated stat names; the site translates in Kevin-GT, seeded with every shipped translation (Kevin, 2026-11-29). General Translation refused the paid run (55,676 tokens, over the free tier) | done: i18n/run-kevin-gt |
 
 ## Task pool
 
@@ -69,7 +70,6 @@ Value and effort are 1 to 5. "After sync" means the fix edits files the battle-0
 | P3b | Drop Seo's `twin` prop once BattlePage stops passing it (twinOf gives the same value) | 1 | 1 | after sync |
 | P4 | battle.ts and BattlePage.astro move to `src/lib/patch.ts` swap and machine.ts esc | 2 | 1 | after sync |
 | C1 | One card cost: the battle's number, printed by the wall too, with an architecture rule (Kevin, 2026-11-28; 7 cards' faces change) | 3 | 2 | after sync, through r4/ex |
-| N1 | The twins' stats take the card's names (Reach, Proof, Pace), with a translation run for that change only (Kevin, 2026-11-28) | 2 | 2 | needs Kevin's yes in this session for the run |
 | H1 | The English home description is 169 characters, over the 160 a result shows; English is printed uncut | 1 | 1 | Kevin (copy) |
 | E6 | Card faces on their own compositing layer, for scrolling an animating wall at 1440 x 900 in WebKit (40 fps after G1) | 2 | 2 | the card wall speed task (r4/ex) |
 | M12 | Rounds as a checked package, synced by pin with no JS transforms (design below) | 5 | 5 | after sync |

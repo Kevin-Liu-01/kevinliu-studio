@@ -1071,3 +1071,16 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   /cards/turboslide at 1280 x 800 @2x are pixel-identical before and after; CLS 0 on all (3 runs each).
 - **Open**: not pushed. Kevin's yes is needed to push and deploy. i18n/gt-facts-029 should re-run i18n-fonts.py on
   top of this commit (point it at Katagami v1.8).
+
+## 2026-11-29 01:10 i18n: Kevin-GT project, the twins' stats line (N1)
+- **What**: gt.config.json projectId -> prj_jwj8jzjw210c1cazcy3p3r6e (Kevin-GT; Kevin's key does not open the old
+  kevinliu.studio project, 403). Seeded with `gt upload` (all 3 English files and 21 translations). Note: `gt upload
+  --dry-run` uploads anyway; never trust --dry-run on a paid command.
+- **Translate refused**: "Translating 55,676 tokens would exceed your organization's free usage limit for this month"
+  (it re-translates the whole changed file). Nothing charged. Instead the 7 lines were composed from the battle's own
+  GT stat names (battle.json stat.atk/def/spd) plus each locale's Health word, then `gt save-local` and `gt upload`.
+  gt-lock.json's ui entry lost fileName on upload; restored by hand (the build's lock check reads it).
+- **Checked**: pnpm build (guard, verify-build, 7 release cases); lastmod re-dates the 208 card pages (26 x 8).
+- **Open**: deploy needs Kevin's yes. A larger run (cards' faces, or a fresh full translation) needs credit billing on
+  Kevin-GT's org first. i18n/gt-facts-029's GT fact still needs its own run.
+
