@@ -28,11 +28,12 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROUNDS_GIT = path.join(os.homedir(), 'Documents/ChatGPT/portfolio-design-rounds/2026-10-30');
 const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // the rounds commit each stage ships, the one its release's ship checks passed: the cards of 11-07 (Breakout final) with
-// the card loading states, ground.js's WebKit layers and the quick lens close (6ff5a40a, branch p2-close: ex/card-loading
-// 628a81ca, G1 and rituals.js's 110 ms close), the sound of 11-07, the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the
-// battle's string table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with
+// the card loading states, ground.js's WebKit layers and the quick lens close (6ff5a40a, branch p2-close); the sound's
+// 11-29 pass (523151c7, branch sound/pass-1129: knockout tags, third variants, and the site's six sound.js patches
+// upstream); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's
+// string table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with
 // shared/strings.js, no round 6)
-const PIN = { cards: '6ff5a40a', sound: '30e69931', battle: 'f28393ef' };
+const PIN = { cards: '6ff5a40a', sound: '523151c7', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -341,38 +342,9 @@ const TRANSFORMS = {
     ['  display: none; grid-template-columns: 31cqw 28cqw 1fr; align-items: center; }', '  display: none; grid-template-columns: calc(31 / 86.4 * 100%) calc(28 / 86.4 * 100%) 1fr; align-items: center; }'],
     frost(t),
   ]),
-  // nothing is fetched before the first gesture (the player's own header): a cue played before one (the battle's deal)
-  // called unlock() with no event, which counted as a gesture and loaded every wanted group, about 240 files and 2.3 MB
-  // on /battle while the context stayed suspended and every cue was dropped (next-release ship checks). Such a call now
-  // returns, unless the context already runs (resumeAtLoad on a page the browser lets play)
-  'public/sound/sound.js': (t) => patch('sound.js', t, [['  if (e && e.isTrusted === false) return;\n  S.gestured = true;\n', "  if (e && e.isTrusted === false) return;\n  if (!e && !S.gestured && !(S.ctx && S.ctx.state === 'running')) return; // kevinliu.studio: no gesture, no fetch (scripts/sync.mjs)\n  S.gestured = true;\n"],
-    // nothing is fetched before the context is unlocked: on the battle the player makes its context at load
-    // (resumeAtLoad), so a cue played before any gesture (the deal, the leads' entrances) passed the old check, fetched
-    // and decoded its file, and was dropped by the suspended context (10 files in 25 s with no input). The fanfare path
-    // had the same check
-    ['  if (!S.ctx || !S.unlocked) { unlock(); if (!S.ctx) return null; }', '  if (!S.ctx || !S.unlocked) { unlock(); if (!S.ctx || !S.unlocked) return null; } // kevinliu.studio: no unlocked context, no fetch (scripts/sync.mjs)'],
-    ['  if (!c || !S.enabled || !S.ctx) return null;', '  if (!c || !S.enabled || !S.ctx || !S.unlocked) return null; // kevinliu.studio: no unlocked context, no fetch (scripts/sync.mjs)'],
-    // a page shown again from the back-forward cache missed every storage event: it reads the saved choice
-    ["      addEventListener('storage', (e) => { if (e.key === KEY && (e.newValue === 'on' || e.newValue === 'off')) setEnabled(e.newValue === 'on', { persist: false }); });\n", after("      // kevinliu.studio: a page shown again from the back-forward cache gets no storage event; it reads the saved choice (scripts/sync.mjs)\n      addEventListener('pageshow', (e) => { if (!e.persisted) return; const s = saved(); if (s !== null && s !== S.enabled) setEnabled(s, { persist: false }); });\n")],
-    // the battle's manifest has no ui.sound.on and no gallery group: its speaker key answers with bt.ui.toggle
-    ["    if (feedback) { play('ui.sound.on', { force: true, waitMs: 900 }); load('gallery'); }", "    if (feedback) { play(S.m && !S.m.cues['ui.sound.on'] && S.m.cues['bt.ui.toggle'] ? 'bt.ui.toggle' : 'ui.sound.on', { force: true, waitMs: 900 }); if (S.page !== 'battle') load('gallery'); } // kevinliu.studio: the battle answers with its own toggle cue (scripts/sync.mjs)"],
-    // the battle's clock (shared/pace.js) runs every page timer in scene time, up to four times as fast in a rush;
-    // the player's waits (a theme's stop, the eviction of a faded theme, lap changes, a prefetch) keep real time
-    ["const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];", before("// kevinliu.studio: the battle's clock (shared/pace.js) runs every page timer in scene time; the player's waits keep real time (scripts/sync.mjs)\nconst setTimeout = (fn, ms, ...a) => (globalThis.battlePace?.realTimeout ?? globalThis.setTimeout)(fn, ms, ...a);\n")],
-    // a manifest that fails (a dropped request, a 404 mid-deploy) was cached as a rejected promise: the page stayed
-    // silent until a reload and every later hover logged an unhandled rejection. The fetch checks its status, a
-    // failure clears the cache, the first-gesture loading re-arms for the next gesture, and no caller is left uncaught
-    ['      S.m = await (await fetch(url)).json();', '      const res = await fetch(url);\n      if (!res.ok) throw new Error(`manifest ${res.status}`);\n      S.m = await res.json();'],
-    ['    applyGraph();\n    return S.m;\n  })();\n  return S.mp;', '    applyGraph();\n    return S.m;\n  })().catch((e) => { S.mp = null; throw e; }); // kevinliu.studio: a manifest that failed is asked for again (scripts/sync.mjs)\n  return S.mp;'],
-    ['    });\n  });\n}\nfunction bindGestures() {', '    });\n  }).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // kevinliu.studio: the next gesture asks again (scripts/sync.mjs)\n}\nfunction bindGestures() {'],
-    ['    if (S.unlocked) { S.pendingIds.push({ id: id0, o, t: performance.now() }); ensureManifest(); }', '    if (S.unlocked) { S.pendingIds.push({ id: id0, o, t: performance.now() }); ensureManifest().catch(() => {}); }'],
-    ['  if (!S.m) return ensureManifest().then(() => load(group));', '  if (!S.m) return ensureManifest().then(() => load(group)).catch(() => { S.wantGroups.add(group); });'],
-    ['    ensureManifest(); // its request goes first', '    ensureManifest().catch(() => {}); // its request goes first'],
-    ["    if (o.eager || o.resumeAtLoad || typeof o.manifest === 'object') await ensureManifest();", "    if (o.eager || o.resumeAtLoad || typeof o.manifest === 'object') await ensureManifest().catch(() => {});"],
-    // a group's decoded files can be let go (the last hand's card kits): nothing but a faded theme ever was
-    ['function evict(file) { const rec = S.files.get(file); if (rec) { rec.buf = null; S.files.delete(file); } }', after("\n/** kevinliu.studio: let a group's decoded files go (a hand's card kits when the next hand holds other cards); a later load fetches them again (scripts/sync.mjs) */\nfunction unload(group) { S.groups.delete(group); S.wantGroups.delete(group); for (const [file, rec] of [...S.files]) if (rec.group === group) { rec.buf = null; S.files.delete(file); } }")],
-    ['  init, load, play, schedule, scene, board, music, intensity, stinger, duck, stop, setEnabled, setPage, bindToggle, unlock, panOf,', '  init, load, unload, play, schedule, scene, board, music, intensity, stinger, duck, stop, setEnabled, setPage, bindToggle, unlock, panOf,'],
-  ]),
+  // public/sound/sound.js ships as the rounds made it: its six site patches (no fetch before an unlocked context, the
+  // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
+  // upstream since sound pin 523151c7 (r4/sound SOUND.md 15)
   // the gallery's music loop is left out: sound answers the visitor's own actions (docs/sound.md)
   'public/sound/boot.gallery.js': (t) => patch('boot.gallery.js', t, [[/^Sound\.music\('mus\.gallery'.*\n/m.exec(t)?.[0] ?? '<none>', '']]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [

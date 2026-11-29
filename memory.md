@@ -1154,3 +1154,14 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Also**: folded the release records stranded on release/g1, release/g1-layer, types/strict and
   release/card-loading (docs/deploy.md rollback entries, memory.md) into this branch.
 
+## 2026-11-29 03:12 release prepared: the sound pass (stacked on H1)
+- **What**: sound PIN 30e69931 -> 523151c7 (rounds sound/pass-1129, on battle-026; the battle stage stays f28393ef:
+  sound.js guards battlePace and bt.ui.toggle). The six public/sound/sound.js TRANSFORMS are gone (upstream now,
+  unload(group) exported); the battle.js S.unload hand-off and the boot.gallery.js music removal stay. Sync wrote 48
+  files (17 sig.<id>.ko card tags in webm and m4a, new variants of bt.callout, bt.hit.light, bt.bars.shut, ui.press,
+  both manifests, boot.gallery.js 5,920 -> 7,342 B after the transform).
+- **Checked**: pnpm build (type checks, 0 pages re-date); wall JS 104.8 -> 105.5 KB of 116. tools/soundcheck.mjs,
+  Chromium, the H1 build vs this one, twice: the wall's first press starts a sound in 17-20 ms either way and later
+  presses at once; the battle's first sound 286-294 vs 288 ms after the first click; 241 -> 248 sound files on the
+  battle; no errors. Not measured: input-to-sound latency in WebKit or on a throttled phone.
+

@@ -29,7 +29,8 @@ const FIRST = ['ui.press', 'ui.tap', 'ui.hover', 'ui.sound.on'];
 const VOICES = { max: 24, burst: 4, burstMs: 30, dueMs: 50 };
 // the gestures that may unlock audio: a touch pointerdown is not a user activation on iOS, its pointerup, touchend
 // and click are; Safari can also leave a context 'interrupted'
-// kevinliu.studio: the battle's clock (shared/pace.js) runs every page timer in scene time; the player's waits keep real time (scripts/sync.mjs)
+// The battle's clock (r4/play shared/pace.js) runs every page timer in scene time, up to 4x in a rush; the player's
+// waits keep real time (the site's request, REQUESTS.md; upstreamed 2026-11-29).
 const setTimeout = (fn, ms, ...a) => (globalThis.battlePace?.realTimeout ?? globalThis.setTimeout)(fn, ms, ...a);
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
 const RARE = [0, 0, 0, 140, 280];
@@ -156,7 +157,7 @@ function ensureManifest() {
     S.pageDb = S.opts.pageDb ?? (S.page && S.m.pages && S.m.pages[S.page] ? S.m.pages[S.page].gainDb : 0);
     applyGraph();
     return S.m;
-  })().catch((e) => { S.mp = null; throw e; }); // kevinliu.studio: a manifest that failed is asked for again (scripts/sync.mjs)
+  })().catch((e) => { S.mp = null; throw e; }); // a manifest that failed is asked for again (the site's request)
   return S.mp;
 }
 function makeContext() {
@@ -239,7 +240,8 @@ function loadFile(file, group, priority = 'low') {
 }
 /** Let a decoded file go (a theme after it has faded): the next request fetches it again. */
 function evict(file) { const rec = S.files.get(file); if (rec) { rec.buf = null; S.files.delete(file); } }
-/** kevinliu.studio: let a group's decoded files go (a hand's card kits when the next hand holds other cards); a later load fetches them again (scripts/sync.mjs) */
+/** Let a group's decoded files go (a hand's card kits when the next hand holds other cards); a later load fetches them
+ *  again (the site's request: card kits piled up across hands). */
 function unload(group) { S.groups.delete(group); S.wantGroups.delete(group); for (const [file, rec] of [...S.files]) if (rec.group === group) { rec.buf = null; S.files.delete(file); } }
 /** Decoded PCM the player holds, in bytes (length x channels x 4), split by music and one-shots; and the bytes of
  * fetched files it holds undecoded. */
@@ -278,7 +280,7 @@ function musicPick(id) {
 // ---------------------------------------------------------------- unlocking
 function unlock(e) {
   if (e && e.isTrusted === false) return;
-  if (!e && !S.gestured && !(S.ctx && S.ctx.state === 'running')) return; // kevinliu.studio: no gesture, no fetch (scripts/sync.mjs)
+  if (!e && !S.gestured && !(S.ctx && S.ctx.state === 'running')) return; // no gesture, no fetch (the site's request)
   S.gestured = true;
   // only a real gesture brings a frozen context back (a call from play() on a page with no gesture yet does not)
   if (e) S.resumeAskedAt = performance.now();
@@ -320,7 +322,7 @@ function unlock(e) {
         if (S.music.wanted) { const { track, o } = S.music.wanted; S.music.wanted = null; music(track, o); }
       });
     });
-  }).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // kevinliu.studio: the next gesture asks again (scripts/sync.mjs)
+  }).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)
 }
 function bindGestures() { if (hasWindow) for (const t of GESTURES) addEventListener(t, unlock, true); }
 function unbindGestures() {
@@ -465,7 +467,7 @@ function playCue(id, c, o) {
   const t = performance.now();
   const prior = S.last.get(key);
   if (!o.force && prior && t - prior.at < (o.cooldownMs ?? c.cooldownMs ?? 60)) { S.stats.drops.cooldown++; return null; }
-  if (!S.ctx || !S.unlocked) { unlock(); if (!S.ctx || !S.unlocked) return null; } // kevinliu.studio: no unlocked context, no fetch (scripts/sync.mjs)
+  if (!S.ctx || !S.unlocked) { unlock(); if (!S.ctx || !S.unlocked) return null; } // no unlocked context, no fetch (the site's request)
   const k = pickVariant(id, c, o);
   S.last.set(key, { at: t });
   const file = c.files[k];
@@ -592,12 +594,17 @@ function cuesOf(scene, compiled, o = {}) {
   if (!S.m || !scene || !compiled || compiled.variant === 'off') return out;
   const C = S.m.cues;
   const add = (id, atMs, x = {}) => { if (id && C[id]) out.push({ id, atMs: Math.round(atMs), ...x }); };
+  // where the scene's own time 0 plays: a played scene opens on a held frame (r3 runtime timeline.ts withOpening), which
+  // moves every beat, the impact and the bars on by the hold (its compiled `hold` less its `start`, as contentLength
+  // reads it) but not a cue this function places at 0
+  const S0 = compiled.hold !== undefined ? compiled.hold - (compiled.start ?? 0) : 0;
   const at = (id, x = {}) => {
-    // a cue's own manifest sync, against this scene: scene-anchored offsets count from 0, impact-anchored from the impact
+    // a cue's own manifest sync, against this scene: scene-anchored offsets count from its start, impact-anchored from
+    // the impact
     const c = C[id]; if (!c) return;
     const s = c.sync || {};
     const off = typeof s.offsetMs === 'number' ? s.offsetMs : 0;
-    const base = s.anchor === 'scene' ? 0 : compiled.impact;
+    const base = s.anchor === 'scene' ? S0 : compiled.impact;
     add(id, base + off, { align: s.align, ...x });
   };
   const I = compiled.impact, kind = scene.kind, card = scene.card, oc = new Set(scene.outcome || []);
@@ -714,7 +721,7 @@ function cuesOf(scene, compiled, o = {}) {
       if (compiled.variant === 'full') add(`bt.disc.${d}.charge`, I, { align: 'end', role: 'charge' });
       break;
     // a scene file may move its impact (a lead's entrance at 900): the pop-up and the drain keep their distance to it
-    case 'switch': if (!still) { add('bt.switch.fly', 0, { align: 'onset' }); add('bt.popup', I - 20, { align: 'peak' }); } add(`sig.${card}.entrance`, I, { align: 'peak', role: 'impact' }); break;
+    case 'switch': if (!still) { add('bt.switch.fly', S0, { align: 'onset' }); add('bt.popup', I - 20, { align: 'peak' }); } add(`sig.${card}.entrance`, I, { align: 'peak', role: 'impact' }); break;
     case 'ko': add('bt.ko', I, { align: 'peak', role: 'impact' }); if (!still) add('bt.ko.drain', I + 220, { align: 'onset' }); if (C[`sig.${card}.ko`]) add(`sig.${card}.ko`, I + 230, { align: 'peak', role: still ? 'impact' : undefined }); break;
     case 'trait': add(C[`sig.${card}.trait`] ? `sig.${card}.trait` : 'bt.trait', I, { align: 'peak', role: 'impact' }); break;
     case 'status': {
@@ -1094,7 +1101,7 @@ async function intensity(level, o = {}) {
  * the theme over the 260 ms before it (scene() does); stingers bypass the duck. */
 function stinger(id, o = {}) {
   const c = S.m?.cues[id];
-  if (!c || !S.enabled || !S.ctx || !S.unlocked) return null; // kevinliu.studio: no unlocked context, no fetch (scripts/sync.mjs)
+  if (!c || !S.enabled || !S.ctx || !S.unlocked) return null; // no unlocked context, no fetch (the site's request)
   // a variant other than the last, one already here first (decoded, or its bytes fetched for next time); the next
   // one's bytes are fetched, not decoded, and a stinger lets its PCM go when it ends (the fix step after the judges'
   // second pass, the engineer judge: every fanfare variant stayed decoded for the visit, and a cost 4 fanfare at the
@@ -1196,7 +1203,7 @@ function setEnabled(on, { persist = true, feedback = false } = {}) {
     if (S.ctx && S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
     // the theme that was playing when sound went off comes back
     if (S.unlocked && S.m && S.music.wanted) { const { track, o } = S.music.wanted; S.music.wanted = null; music(track, o); }
-    if (feedback) { play(S.m && !S.m.cues['ui.sound.on'] && S.m.cues['bt.ui.toggle'] ? 'bt.ui.toggle' : 'ui.sound.on', { force: true, waitMs: 900 }); if (S.page !== 'battle') load('gallery'); } // kevinliu.studio: the battle answers with its own toggle cue (scripts/sync.mjs)
+    if (feedback) { play(S.m && !S.m.cues['ui.sound.on'] && S.m.cues['bt.ui.toggle'] ? 'bt.ui.toggle' : 'ui.sound.on', { force: true, waitMs: 900 }); if (S.page !== 'battle') load('gallery'); } // the battle answers with its own toggle cue (the site's request)
   }
   for (const f of listeners) f(on);
   emit('change', { enabled: on });
@@ -1243,7 +1250,7 @@ function init(o = {}) {
     if (hasWindow && !bound) {
       bound = true;
       addEventListener('storage', (e) => { if (e.key === KEY && (e.newValue === 'on' || e.newValue === 'off')) setEnabled(e.newValue === 'on', { persist: false }); });
-      // kevinliu.studio: a page shown again from the back-forward cache gets no storage event; it reads the saved choice (scripts/sync.mjs)
+      // a page shown again from the back-forward cache gets no storage event; it reads the saved choice (the site's request)
       addEventListener('pageshow', (e) => { if (!e.persisted) return; const s = saved(); if (s !== null && s !== S.enabled) setEnabled(s, { persist: false }); });
       document.addEventListener('visibilitychange', onVisibility);
       // asking for less motion mid-visit quiets an unchosen default; it never turns sound on
