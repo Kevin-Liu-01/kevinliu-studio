@@ -1179,3 +1179,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked live**: the English description is the 155-character line; ja, ko and zh print whole, es the lead only, as
   built; sound/sound.js is byte-identical to the build; sampled battle, card and knockout sound files return 200.
 - **Not checked live**: a battle played through in WebKit or on a throttled phone.
+
+## 2026-11-29 10:50 release: the wall's room theme from the first press
+- **Asked**: Kevin's ruling (coordinator session, 11-29) "restore the wall music after first tap"; the sound session
+  pinned it upstream at r4/sound f802a40c; Kevin in this session: "Yes, deploy the wall music."
+- **What**: sound PIN 523151c7 -> f802a40c. Deleted the boot.gallery.js transform and the mus.gallery ship exclusion in
+  scripts/sync.mjs; docs/sound.md and docs/sync.md say the theme plays. Sync wrote 7 files plus mus.gallery-1/-2 (webm,
+  m4a, 3.3 MB together, fetched only on the first press with sound on). The theme plays at -19.5 dB.
+- **Checked** (pnpm build, then ~/k7-rescue/arch-2026-11-28/tools/wallmusic.mjs on the build, Chromium 1440): load,
+  scroll, hover and Down, Down, Tab leave it silent and fetch nothing; a card press starts it; the speaker key off stops
+  it and on brings it back; with sound off a press does not start it and the speaker key then does; the battle's
+  hand-off call music(null, 600 ms) stops it and a later press does not restart it; no errors. The real Play entry was
+  not driven (picking three cards headless failed); rituals.js, which makes that call, is unchanged.
