@@ -173,7 +173,7 @@
     "source": "Código fuente",
     "battle": "Batalla",
     "inks": "Tintas",
-    "stats": "Salud {hp}, ataque {atk}, defensa {def}, velocidad {spd}",
+    "stats": "Salud {hp}, Alcance {atk}, Resistencia {def}, Ritmo {spd}",
     "receipt": "Comprobante",
     "pinned": "Datos fijados en el commit {sha} del {date}.",
     "everyCard": "Todas las cartas",

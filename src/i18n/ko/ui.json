@@ -173,7 +173,7 @@
     "source": "소스",
     "battle": "대전",
     "inks": "잉크",
-    "stats": "체력 {hp}, 공격력 {atk}, 방어력 {def}, 속도 {spd}",
+    "stats": "체력 {hp}, 사거리 {atk}, 내성 {def}, 속도 {spd}",
     "receipt": "증빙",
     "pinned": "{date}의 커밋 {sha}를 기준으로 기록된 정보입니다.",
     "everyCard": "모든 카드",
