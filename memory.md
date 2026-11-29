@@ -1201,3 +1201,6 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   manifest and boot.gallery.js (7,434 -> 8,480 B) list three. The ship list reads the manifest, so tap-3 ships unasked.
 - **Checked**: pnpm build (0 pages re-date, all checks pass); tools/tapcheck.mjs on the build, Chromium 390x844 touch:
   tapping an ordinary dock button plays ui.tap, the three tap files load, no errors. Not checked: a real phone.
+- **Deployed** 2026-11-29 with Kevin's "deploy it now" in this session: main 8b08906 -> c4da5f3, kevinliu-studio-9cns3u0vr
+  Ready; live boot, gallery manifest and tap files byte-identical to the build; tapcheck.mjs on production plays ui.tap,
+  loads the three files, no errors. Rollback target d1h5ckqbk (docs/deploy.md); this record is on sound/phone-tap.

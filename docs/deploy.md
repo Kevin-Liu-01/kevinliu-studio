@@ -73,6 +73,11 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The re-made phone tap (r4/sound d294a734) (`sound/phone-tap`, fast-forwarded onto `main` 2026-11-29 as deployment
+`kevinliu-studio-9cns3u0vr`, dpl_HbSG5pSuM4wnCjPdp6Hp67Q3pK7s, main c4da5f3) replaced production deployment
+`kevinliu-studio-d1h5ckqbk-kl01s-projects.vercel.app` (dpl_EyZW1wioB4yeqXTXCmvVwbPdtz53, main 8b08906). To undo it,
+promote that deployment again, then revert 8b08906..c4da5f3 on `main`.
+
 The wall's room theme from the first press (r4/sound f802a40c) (`sound/wall-music`, fast-forwarded onto `main`
 2026-11-29 as deployment `kevinliu-studio-d1h5ckqbk`, dpl_EyZW1wioB4yeqXTXCmvVwbPdtz53, main 8b08906) replaced production
 deployment `kevinliu-studio-2x93cv085-kl01s-projects.vercel.app` (dpl_27P7SQUyCRwVCqwbuxzp11EhsnJH, main 24493ea). To
