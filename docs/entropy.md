@@ -69,7 +69,7 @@ Value and effort are 1 to 5. "After sync" means the fix edits files the battle-0
 | P3b | Drop Seo's `twin` prop once BattlePage stops passing it (twinOf gives the same value) | 1 | 1 | after sync |
 | P4 | battle.ts and BattlePage.astro move to `src/lib/patch.ts` swap and machine.ts esc | 2 | 1 | after sync |
 | C1 | One card cost: the battle's number, printed by the wall too, with an architecture rule (Kevin, 2026-11-28; 7 cards' faces change) | 3 | 2 | after sync, through r4/ex |
-| N1 | The twins' stats take the card's names (Reach, Proof, Pace), with a translation run for that change only (Kevin, 2026-11-28) | 2 | 2 | needs Kevin's yes in this session for the run |
+| N1 | The twins' stats take the card's names (Reach, Proof, Pace) (Kevin, 2026-11-28). The 7 translations are composed from the battle's own GT stat names on branch i18n/n1-original; the site stays on its GT project prj_i3sf0ks7nnj2gtm95aexc481 (Kevin, 2026-11-29) | 2 | 1 | Kevin's key for that project, then gt save-local and gt upload (no paid run), build, deploy with his yes |
 | H1 | The English home description is 169 characters, over the 160 a result shows; English is printed uncut | 1 | 1 | Kevin (copy) |
 | E6 | Card faces on their own compositing layer, for scrolling an animating wall at 1440 x 900 in WebKit (40 fps after G1) | 2 | 2 | the card wall speed task (r4/ex) |
 | M12 | Rounds as a checked package, synced by pin with no JS transforms (design below) | 5 | 5 | after sync |

@@ -1071,3 +1071,17 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   /cards/turboslide at 1280 x 800 @2x are pixel-identical before and after; CLS 0 on all (3 runs each).
 - **Open**: not pushed. Kevin's yes is needed to push and deploy. i18n/gt-facts-029 should re-run i18n-fonts.py on
   top of this commit (point it at Katagami v1.8).
+
+## 2026-11-29 01:20 i18n: N1 stays on the site's own GT project
+- **Decision** (Kevin, in this session): "Original project". gt.config.json keeps prj_i3sf0ks7nnj2gtm95aexc481; the
+  card faces stay English (docs/i18n.md, "What stays English").
+- **What**: branch i18n/n1-original: the English stats line and 7 translations composed from the battle's own GT stat
+  names (battle.json stat.atk/def/spd plus each locale's Health word). It does not build yet: gt-lock.json's ui entry
+  must move to the new English hash, which `gt save-local` then `gt upload` on prj_i3sf do (free, no translation).
+- **Tried and dropped**: Kevin's first key opens only Kevin-GT (prj_jwj8jzjw210c1cazcy3p3r6e); a run there was
+  refused over its org's free tier (55,676 tokens), and Kevin then chose the original project. Kevin-GT holds an
+  uploaded copy of the site's i18n files from that try. Note `gt upload --dry-run` uploads anyway.
+- **Open**: Kevin makes a key for prj_i3sf in the GT dashboard (the coordinator writes it to arch-entropy/.env.local);
+  then save-local, upload, restore gt-lock fileName entries if an upload drops them, pnpm build, commit lastmod.json
+  (208 card pages re-date), deploy with Kevin's yes.
+
