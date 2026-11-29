@@ -173,7 +173,7 @@
     "source": "Código-fonte",
     "battle": "Batalha",
     "inks": "Tintas",
-    "stats": "Vida {hp}, ataque {atk}, defesa {def}, velocidade {spd}",
+    "stats": "Vida {hp}, Alcance {atk}, Resistência {def}, Ritmo {spd}",
     "receipt": "Comprovante",
     "pinned": "Dados registrados no commit {sha} em {date}.",
     "everyCard": "Todas as cartas",

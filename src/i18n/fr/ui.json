@@ -173,7 +173,7 @@
     "source": "source",
     "battle": "Combat",
     "inks": "Encres",
-    "stats": "Santé {hp}, attaque {atk}, défense {def}, vitesse {spd}",
+    "stats": "Santé {hp}, Portée {atk}, Preuve {def}, Cadence {spd}",
     "receipt": "Justificatif",
     "pinned": "Données figées au commit {sha} du {date}.",
     "everyCard": "Toutes les cartes",
