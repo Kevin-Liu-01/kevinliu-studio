@@ -1214,3 +1214,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   scheduled, 0 late, music PCM 5.9 MB, only phone pieces fetched; Chromium 1440 decodes lap 1 as before (29 MB). The
   wall-music and phone-tap checks give the same results as their releases; no errors. Not checked: a real iPhone, iOS 27,
   and whether this is what crashed Kevin's phone (no crash report yet; the simulator does not reproduce it).
+
+## 2026-11-29 15:40 deployed: the wall's music in pieces on a phone
+- **Asked**: Kevin, "yes deploy", in the sound-pass session.
+- **What**: main c4da5f3 -> 62536a7 (fast-forward), production deployment kevinliu-studio-12c777v4d
+  (dpl_4dDfTCDdsbvvHggve9mSsL9UqHnu).
+- **Checked**: Ready; live sound.js, boot, gallery manifest, home page and three phone pieces byte-identical to the build;
+  tools/piececheck.mjs once on production: WebKit iPhone 15 Pro plays mus.gallery in pieces (4 scheduled, 0 late, music
+  PCM 5.9 MB, only phone pieces fetched); Chromium 1440 decodes lap 1 (29 MB); no errors. Rollback target 9cns3u0vr
+  (docs/deploy.md); this record is on sound/phone-music. Still open: Kevin's phone crash report.
