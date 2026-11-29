@@ -1071,3 +1071,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   /cards/turboslide at 1280 x 800 @2x are pixel-identical before and after; CLS 0 on all (3 runs each).
 - **Open**: not pushed. Kevin's yes is needed to push and deploy. i18n/gt-facts-029 should re-run i18n-fonts.py on
   top of this commit (point it at Katagami v1.8).
+
+## 2026-11-29 01:35 release: the layer-only G1
+- **What**: cards PIN 89ccbf21 -> 445a6c09 (rounds g1-release-2): ground.js keeps the atlas copy and gives each print
+  canvas its own compositing layer; the bitmap hand-off is gone. Deployed with Kevin's yes in this session: main a31890b,
+  nrxjas9he; rollback n4bx0tr74 (f01dd61).
+- **Why**: the hand-off cost Chrome 15x ground.js's main-thread time for no frame. Local preview, alternating, median of
+  3 (tools/gcpu.mjs, CDP sampling, iPhone size): at rest 87 -> 5 ms/s, lens 282 -> 12; WebKit fps unchanged (iPhone
+  60/54, 1440 60/36). Live: Chrome 6 and 9 ms/s; WebKit 58 idle at both sizes; ground.js bytes match the build.
+- **Open**: the card loading states (628a81ca) need one pin that also has layered(); N1 waits on the i3sf key.
+

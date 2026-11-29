@@ -72,6 +72,12 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The layer-only G1 (ground.js from r4/ex 445a6c09: each print canvas its own layer, no bitmap hand-off; `release/g1-layer`,
+fast-forwarded onto `main` 2026-11-29 as deployment `kevinliu-studio-nrxjas9he`, dpl_GQbCRxYMAYRbzn45C1Lq6KqP7cNh, main
+a31890b) replaced production deployment `kevinliu-studio-n4bx0tr74-kl01s-projects.vercel.app`
+(dpl_7b9SSpvX8bpLXQxuRt8QQcGik9iu, main f01dd61). To undo it, promote that deployment again, then revert f01dd61..a31890b
+on `main`.
+
 The WebKit pause default and the arena share image (`arch/entropy`, fast-forwarded onto `main` 2026-11-28 as deployment
 `kevinliu-studio-pftl3sr5q`, dpl_DpF5QMDHXkAYfYD2TsQ9pUPoNYz4, main 494f9ed) replaced production deployment
 `kevinliu-studio-8seob1qsj-kl01s-projects.vercel.app` (dpl_AnR1JYW4mMzt7BdJx9xNkQ5D7yRv, main 1382d4b). To undo it,
