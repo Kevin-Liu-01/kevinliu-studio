@@ -1164,4 +1164,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   Chromium, the H1 build vs this one, twice: the wall's first press starts a sound in 17-20 ms either way and later
   presses at once; the battle's first sound 286-294 vs 288 ms after the first click; 241 -> 248 sound files on the
   battle; no errors. Not measured: input-to-sound latency in WebKit or on a throttled phone.
+- **Compatible with the battle pin f28393ef** (the coordinator asked): no cue removed from either manifest; every literal
+  cue id the shipped page code plays resolves as before (the same 10 unresolved, templated or optional). battle-026's
+  sound.js change moves scene-anchored cues by a held opening (`S0 = compiled.hold - start`); production's
+  public/battle/vendor/broadcast/kit.js has no withOpening, so compiled.hold is undefined, S0 is 0 and timing is
+  unchanged until the battle-026 sync. The knockout tags come from sound.js's own cuesOf on 'ko' scenes
+  (`if (C['sig.<id>.ko'])`), so they play in production's battle.
 
