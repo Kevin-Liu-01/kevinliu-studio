@@ -1231,3 +1231,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: on www once: smoke passes, `pnpm phone-gate` passes (17 layers, none in a wall card, peak 55.2 MB), and
   ex/gallery.js is byte-identical to the build measured. Rollback: promote 12c777v4d.
 - **Open**: the gate's bypass-header commit reaches main with the next main change; the lifted card's live print.
+
+## 2026-11-30 02:40 the lifted card's live print, measured across the whole wall (not pushed)
+- **Asked**: the coordinator: the lift fix ships alone, before E6; prove it across many cards.
+- **What**: 9fa844a (pool of one live print on a touch lift; the tilt's layers off on a touch screen) and `pnpm phone-gate`'s
+  many-card case (every third card down the wall, scrolled to, lifted and dropped; and a hand-off between two cards).
+- **Checked**: production f9125e7 grows about 25 layers a dropped card (72 -> 266 after nine cards; each card's ~24 MB
+  backed again on screen); 9fa844a returns to 17 layers and 11.0-11.1 MB after every drop, held 70-85 MB, hand-off clean.
+- **Open**: Kevin's phone on the preview; E6 waits on branch e6/desktop-safari for its own pin and preview.
