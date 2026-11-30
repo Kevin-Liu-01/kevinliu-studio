@@ -13,9 +13,11 @@
 //   - any element of a resting wall card computes a filter, a will-change, a zoom, or a scaled face.
 // It prints how much of the variation between places is the page's own root tiles and the deck and pack tiles, which
 // are not cards. Masks on a card are counted and printed, not failed: unlayered, WebKit paints them in the page's raster.
-// Local builds or previews only, never production.
+// Local builds or previews only, never production. A protected preview takes VERCEL_OIDC_TOKEN or
+// VERCEL_AUTOMATION_BYPASS_SECRET from the environment, as scripts/smoke.mjs does.
 import fs from 'node:fs';
 import { KEY } from '../../src/lib/state.mjs';
+import { bypassHeaders } from '../lib/http.mjs';
 if (!process.env.PLAYWRIGHT_CORE) { console.error('set PLAYWRIGHT_CORE to a playwright-core folder'); process.exit(2); }
 const pw = await import(new URL('index.mjs', `file://${process.env.PLAYWRIGHT_CORE.replace(/\/?$/, '/')}`).href);
 const base = (process.argv[2] || '').replace(/\/$/, '');
@@ -27,6 +29,9 @@ const browser = await pw.webkit.launch(process.env.WEBKIT_PATH ? { executablePat
 const ctx = await browser.newContext({ ...pw.devices['iPhone 15 Pro'] });
 // the grounds animating, as a visitor who chose motion sees them
 await ctx.addInitScript((k) => { try { localStorage.setItem(k, '0'); } catch {} }, KEY.pause);
+// a protected preview's bypass header (scripts/lib/http.mjs), on requests to the build's own origin only
+const bypass = bypassHeaders();
+if (Object.keys(bypass).length) await ctx.route((u) => u.origin === new URL(base).origin, (route) => route.continue({ headers: { ...route.request().headers(), ...bypass } }));
 const page = await ctx.newPage();
 // the raw inspector protocol, through Playwright's in-process server page
 const impl = page._connection && page._connection.toImpl ? page._connection.toImpl(page) : null;
