@@ -28,13 +28,13 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROUNDS_GIT = path.join(os.homedir(), 'Documents/ChatGPT/portfolio-design-rounds/2026-10-30');
 const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // the rounds commit each stage ships, the one its release's ship checks passed: the cards of 11-07 (Breakout final)
-// with the card loading states, ground.js's WebKit layers and the quick lens close (6ff5a40a, branch p2-close); the
-// sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
-// upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
-// phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
+// with the card loading states, ground.js's WebKit layers, the quick lens close and WebKit's face layers (6e620721,
+// branch e6-faces); the sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's
+// six sound.js patches upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music
+// in 8 s pieces on a phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: '6ff5a40a', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: '6e620721', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

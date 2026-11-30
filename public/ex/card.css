@@ -517,6 +517,10 @@
 /* the subject's glow (markup.js glow(), round ex.4): additive light laid over the print and the subject, right after
    .pop and above it, never clipped */
 .card .face > img.glw { position: absolute; z-index: 6; display: block; height: auto; max-width: none; pointer-events: none; user-select: none; mix-blend-mode: plus-lighter; }
+/* WebKit's face layers while its ground is painted (ground.js FACE_LAYERS sets data-layered): the stacking children are
+   layers, and the five groups without a z-index join the type's z 7, so one layer holds each group's text */
+.card[data-layered] .face > :is(.rim, .rimo, .pane, .glarebox, .sill, .pop, .fx, .glw) { will-change: transform; }
+.card[data-layered] .face > :is(.top, .band, .foot, .no, .what) { will-change: transform; z-index: 7; }
 /* pixel art (Agent Pets) keeps its whole blocks once a block is at least a device px */
 @container (width >= 120px) { .card .pop[data-pixel] img { image-rendering: pixelated; } }
 /* turned in 3D the picture is resampled at its own scale, where nearest keeps or drops a block by a thousandth of a

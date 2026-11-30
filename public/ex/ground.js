@@ -445,6 +445,15 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // copy's drawImage was only where the page waited on that repaint, and handing prints over as bitmaps instead cost
   // Chrome 15 times the main-thread time for no frame).
   function layered(el) { if (el && el.style.willChange !== 'transform') el.style.willChange = 'transform'; return el; }
+  // In WebKit a layered canvas also promotes every positioned span of the face that overlaps it (about 20 at z 7 and 8),
+  // one by one as they move: scrolling at 1440 x 900 held 40 fps. So there, while a card's ground is painted, its card
+  // carries data-layered and card.css groups the face into its stacking parts as layers of their own (E6: 54 to 59 at
+  // iPhone size, 40 to 56 at 1440 x 900, kevinliu-studio docs/entropy.md G1). Chrome keeps its face as it was: there the
+  // grouping moved text anti-aliasing at the layer edges (10 to 28% of pixels on some cards) for frames it already had.
+  // A held (off-screen) card drops the mark, so its face layers are freed with its canvases. The engine is told by a
+  // keyword only WebKit's CSS parser knows; every iPhone browser is WebKit.
+  const FACE_LAYERS = !!(root.CSS && CSS.supports && CSS.supports('font', '-apple-system-body'));
+  function faceLayers(s, on) { if (s && s.cardEl && s.cardEl.hasAttribute('data-layered') !== on) s.cardEl.toggleAttribute('data-layered', on); }
   // opts: pass [foil, emboss, metal, glint], k (place in tier 0..1), subject [x, y, hw, hh] (face units from the top left)
   // A card's canvases are composited layers, so a print that is not on screen holds them display none and its posters
   // show (the poster is its t = 0 frame); the first frame drawn shows them again. Only a canvas inside a card's .en
@@ -465,6 +474,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // off-screen card's ground and fx at full size, 74 to 80 MB of canvas); hiding it is done once, zeroing every time
   function hold(L) {
     if (!L || L.box === L.el) return;
+    faceLayers(L, false);
     if (L.el.style.display !== 'none') {
       L.el.style.display = 'none';
       L.painted = false;
@@ -477,7 +487,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     if (surfaces.has(id)) remove(id);
     const box = el.parentElement && el.parentElement.classList.contains('en') ? el.parentElement : el;
     const s = {
-      id, card, el: layered(el), box, S: typeof S === 'number' ? S : 1, px: DENSITY, fit: S === 'fit',
+      id, card, el: layered(el), box, cardEl: FACE_LAYERS ? el.closest('.card') : null, S: typeof S === 'number' ? S : 1, px: DENSITY, fit: S === 'fit',
       ctx: el.getContext('2d', { alpha: false }), fx: fxOf(el),
       paper: rgbOf((hueOf(card) || { deep: '#333333' }).deep), chip: rgbOf((hueOf(card) || { energy: '#888888' }).energy),
       band: bandOf(card).seed, pass: opts.pass || [0, 0, 0, 0], k: opts.k || 0, subject: opts.subject || null,
@@ -500,6 +510,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     const s = surfaces.get(id);
     if (!s) return;
     surfaces.delete(id);
+    faceLayers(s, false);
     if (s.ubo && gl) gl.deleteBuffer(s.ubo);
     const box = s.box || s.el;
     if (byCanvas.get(box) === s) { byCanvas.delete(box); if (io) io.unobserve(box); }
@@ -644,6 +655,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
       L.painted = true;
       L.el.style.display = '';
       L.el.style.opacity = 1;
+      if (kind === 'ground') faceLayers(L, true);
       if (kind === 'fx' && L.poster) L.poster.style.visibility = 'hidden';
     }
   }
