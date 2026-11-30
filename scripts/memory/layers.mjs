@@ -6,7 +6,8 @@
 // (exit 1) when
 //   - any composited layer belongs to a wall card (.wall > .pocket .card or inside one);
 //   - the layer backing at any reading is 80 MB or more;
-//   - the second pass holds more than the first at the same place (by 10% and 2 MB): the cost follows scroll history;
+//   - the second pass holds more than the first at the same place outside the page's root tiles (by 10% and 2 MB): the
+//     cost follows scroll history;
 //   - any element of a resting wall card computes a filter, a will-change, a zoom, or a scaled face.
 // It prints how much of the variation between places is the page's own root tiles and the deck and pack tiles, which
 // are not cards. Masks on a card are counted and printed, not failed: unlayered, WebKit paints them in the page's raster.
@@ -104,7 +105,9 @@ const peak = rows.reduce((a, r) => (r.total > a.total ? r : a));
 if (MB(peak.total) >= 80) fail.push(`peak ${MB(peak.total)} MB at ${peak.label} y=${peak.y} (bar 80)`);
 const byY = (p) => new Map(rows.filter((r) => r.label === `p${p}-settled`).map((r) => [r.y, r]));
 const p1 = byY(1), p2 = byY(2);
-for (const [y, b] of p2) { const a = p1.get(y); if (a && b.total > a.total * 1.1 && b.total - a.total > 2 * 1048576) fail.push(`y=${y}: the second pass holds ${MB(b.total)} MB against ${MB(a.total)} MB`); }
+// the page's root layer tiles its own coverage, which moves with each reading, so history is judged without it
+const held = (r) => r.total - r.root;
+for (const [y, b] of p2) { const a = p1.get(y); if (a && held(b) > held(a) * 1.1 && held(b) - held(a) > 2 * 1048576) fail.push(`y=${y}: the second pass holds ${MB(held(b))} MB outside the root against ${MB(held(a))} MB`); }
 for (const b of style.bad.slice(0, 12)) fail.push(`resting wall card: ${b}`);
 const range = (k) => { const v = rows.map((r) => MB(r[k])); return `${Math.min(...v)}-${Math.max(...v)}`; };
 const rest = (r) => MB(r.total - r.root - r.tile);
