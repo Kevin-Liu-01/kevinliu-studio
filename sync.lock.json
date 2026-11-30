@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "4be1a6b3 + e581f231 + f28393ef",
+ "head": "a7b936f1 + e581f231 + f28393ef",
  "pins": {
-  "cards": "4be1a6b3",
+  "cards": "a7b936f1",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-11-30T04:53:21.642Z",
+ "synced": "2026-11-30T05:31:14.288Z",
  "stages": {
   "cards": {
    "files": 1092,
-   "bytes": 107680858,
+   "bytes": 107680941,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -19,8 +19,8 @@
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "ca4c6a2bf293d37f1027a823296221807f67d49e98e17307f8866b522791e6c4",
-     "bytes": 144194
+     "sha256": "92c21671691de7c8e1392e6b1258364d6e6193ca949289faba3762e5da6634f8",
+     "bytes": 144267
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -69,8 +69,8 @@
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
-     "sha256": "56281110ec29dccaaacd913a2b98ee310922f89dd68d3af51ba36e18740e3c29",
-     "bytes": 56234
+     "sha256": "a34d529f42eb29b70301eaa642aeadf9f5bda74e4c9d03e44230df27f3dd84ec",
+     "bytes": 56244
     },
     "public/ex/grounds/shell.js": {
      "src": "r4/ex/grounds/shell.js",
@@ -5454,7 +5454,7 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "95ad4f5f052235ef737a4ca97d387701f28480ef265944c7bc65f737eb2d975a",
+     "sha256": "0e82b322a4822cccd7fb8a0f3fd5e83a7681416ae2eb07094fcac6c1ace8969f",
      "bytes": 5608
     },
     "vendor/ex/posters/previews.json": {

@@ -447,12 +447,12 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   function layered(el) { if (el && el.style.willChange !== 'transform') el.style.willChange = 'transform'; return el; }
   // In WebKit a layered canvas also promotes every positioned span of the face that overlaps it (about 20 at z 7 and 8),
   // one by one as they move: scrolling at 1440 x 900 held 40 fps. So there every card with a ground carries
-  // data-layered for as long as it has one, and card.css groups its face into its stacking parts as layers of their own
-  // (E6: 55 to 60 at iPhone size, 42 to 57 at 1440 x 900, kevinliu-studio docs/entropy.md G1). The mark is set with the
-  // surface, not when it paints: a face made layers mid-scroll cost what it saved (43 at 1440 x 900). WebKit keeps no
-  // backing for a layer off screen. Chrome keeps its face as it was: there the grouping moved text anti-aliasing at the
-  // layer edges (10 to 28% of pixels on some cards) for frames it already had. The engine is told by a keyword only
-  // WebKit's CSS parser knows; every iPhone browser is WebKit.
+  // data-layered for as long as it has one, and card.css makes the face's own z-indexed parts layers of their own, paint
+  // order unchanged (scroll 54 to 60 at iPhone size, 39 to 54 at 1440 x 900, 5 runs interleaved; kevinliu-studio
+  // docs/entropy.md E6). The mark is set with the surface, not when it paints: faces made layers mid-scroll cost what
+  // they saved (43 at 1440 x 900). The phone's memory held (iPhone simulator, the whole wall and five lenses). Chrome
+  // keeps its face as it was: it scrolls at 60 already, and layers moved its text anti-aliasing. The engine is told by a
+  // keyword only WebKit's CSS parser knows; every iPhone browser is WebKit.
   const FACE_LAYERS = !!(root.CSS && CSS.supports && CSS.supports('font', '-apple-system-body'));
   function faceLayers(s, on) { if (s && s.cardEl && s.cardEl.hasAttribute('data-layered') !== on) s.cardEl.toggleAttribute('data-layered', on); }
   // opts: pass [foil, emboss, metal, glint], k (place in tier 0..1), subject [x, y, hw, hh] (face units from the top left)
