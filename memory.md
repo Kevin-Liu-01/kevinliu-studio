@@ -1239,3 +1239,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: production f9125e7 grows about 25 layers a dropped card (72 -> 266 after nine cards; each card's ~24 MB
   backed again on screen); 9fa844a returns to 17 layers and 11.0-11.1 MB after every drop, held 70-85 MB, hand-off clean.
 - **Open**: Kevin's phone on the preview; E6 waits on branch e6/desktop-safari for its own pin and preview.
+
+## 2026-11-30 03:15 branch e6/safari: desktop Safari's face layers on the lift fix (not pushed)
+- **Asked**: the coordinator: E6 as its own pin and preview after the lift fix shipped.
+- **What**: 35008c0 on main f811435: cards pin 5b56f0b0 (FACE_LAYERS needs WebKit and a fine pointer; card.css's rule
+  under @media (pointer: fine)).
+- **Checked**: `pnpm phone-gate` identical to production (nine-card case included); marks 26/26 desktop WebKit, 0 on an
+  iPhone or in Chromium; WebKit 1440 scroll 39 -> 55 (5 runs, load 25-27), iPhone 58 -> 57, Chromium 60/60; desktop
+  WebKit page shots equal, Chromium within its noise.
+- **Open**: Kevin's yes for its preview, then for production.
