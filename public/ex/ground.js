@@ -446,12 +446,13 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // Chrome 15 times the main-thread time for no frame).
   function layered(el) { if (el && el.style.willChange !== 'transform') el.style.willChange = 'transform'; return el; }
   // In WebKit a layered canvas also promotes every positioned span of the face that overlaps it (about 20 at z 7 and 8),
-  // one by one as they move: scrolling at 1440 x 900 held 40 fps. So there, while a card's ground is painted, its card
-  // carries data-layered and card.css groups the face into its stacking parts as layers of their own (E6: 54 to 59 at
-  // iPhone size, 40 to 56 at 1440 x 900, kevinliu-studio docs/entropy.md G1). Chrome keeps its face as it was: there the
-  // grouping moved text anti-aliasing at the layer edges (10 to 28% of pixels on some cards) for frames it already had.
-  // A held (off-screen) card drops the mark, so its face layers are freed with its canvases. The engine is told by a
-  // keyword only WebKit's CSS parser knows; every iPhone browser is WebKit.
+  // one by one as they move: scrolling at 1440 x 900 held 40 fps. So there every card with a ground carries
+  // data-layered for as long as it has one, and card.css groups its face into its stacking parts as layers of their own
+  // (E6: 55 to 60 at iPhone size, 42 to 57 at 1440 x 900, kevinliu-studio docs/entropy.md G1). The mark is set with the
+  // surface, not when it paints: a face made layers mid-scroll cost what it saved (43 at 1440 x 900). WebKit keeps no
+  // backing for a layer off screen. Chrome keeps its face as it was: there the grouping moved text anti-aliasing at the
+  // layer edges (10 to 28% of pixels on some cards) for frames it already had. The engine is told by a keyword only
+  // WebKit's CSS parser knows; every iPhone browser is WebKit.
   const FACE_LAYERS = !!(root.CSS && CSS.supports && CSS.supports('font', '-apple-system-body'));
   function faceLayers(s, on) { if (s && s.cardEl && s.cardEl.hasAttribute('data-layered') !== on) s.cardEl.toggleAttribute('data-layered', on); }
   // opts: pass [foil, emboss, metal, glint], k (place in tier 0..1), subject [x, y, hw, hh] (face units from the top left)
@@ -474,7 +475,6 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // off-screen card's ground and fx at full size, 74 to 80 MB of canvas); hiding it is done once, zeroing every time
   function hold(L) {
     if (!L || L.box === L.el) return;
-    faceLayers(L, false);
     if (L.el.style.display !== 'none') {
       L.el.style.display = 'none';
       L.painted = false;
@@ -496,6 +496,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     };
     size(s);
     surfaces.set(id, s);
+    faceLayers(s, true);
     byCanvas.set(box, s);
     // the card canvases are 2D: Chrome can drop and restore their backing (a GPU process lost under load), blank and opaque
     el.oncontextlost = () => { unshow(s); s.dirty = true; };
@@ -655,7 +656,6 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
       L.painted = true;
       L.el.style.display = '';
       L.el.style.opacity = 1;
-      if (kind === 'ground') faceLayers(L, true);
       if (kind === 'fx' && L.poster) L.poster.style.visibility = 'hidden';
     }
   }
