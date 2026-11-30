@@ -28,9 +28,27 @@ export const PHONE = {
   // The wall (r4/ex gallery.js) asks the browser to prerender the whole battle the moment both teams exist
   // (speculationrules, eagerness immediate). On a touch screen or a small-memory device that boots a second heavy
   // page behind the wall before any press, so the rule is left out there; Play still navigates.
+  // The wall's cards (r4/ex gallery.js bootGround) each made a live ground surface. In WebKit each such canvas is a
+  // compositing layer (ground.js layered), so everything painted above it in the card was composited too: at an iPhone
+  // 15 Pro's size the wall held 141 to 202 layers and 425 to 895 MB of layer backing while it scrolled, 17 layers and
+  // 39 to 46 MB without them (Inspector LayerTree, 2026-11-30, docs/performance.md); on a phone those are IOSurfaces,
+  // and the page was killed. On a touch screen a wall card is its poster: no surface, so no canvas is backed, layered,
+  // held or shown. The lens, the pack and the stage make their own surfaces and stay live.
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
+    ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
+      if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     ["      if (url && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {", `      // ${MARK}: no battle prerender on a touch screen or a small-memory device (scripts/phone-memory.mjs)
       if (url && !(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {`],
+  ]),
+  // The wall's face (r4/ex rituals.css) is laid out at zoom 2 and drawn at scale 0.5, so a tilt resamples 2x pictures.
+  // Every layer inside it rasters in the face's own coordinates: at DPR 3 four times the screen's pixels (49 MB for one
+  // card's glass layer). Only a fine pointer tilts a wall card toward the hand, so only there is the face zoomed; on a
+  // touch screen it is its plain size, and the turn's nearest-neighbour sampling (meant for the 2x raster) goes with it.
+  'public/ex/rituals.css': (t) => patch('rituals.css', t, [
+    ['.wall .card .body > .face { zoom: 2; inset: auto; left: 0; top: 0; width: 100cqw; height: calc(100cqw * 88 / 63); transform: scale(0.5); transform-origin: 0 0; z-index: 1; }', `.wall .card .body > .face { inset: auto; left: 0; top: 0; width: 100cqw; height: calc(100cqw * 88 / 63); z-index: 1; }
+/* ${MARK}: the 2x face only for a fine pointer (scripts/phone-memory.mjs) */
+@media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }`],
+    ['.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }', '@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }'],
   ]),
   // The rituals (r4/ex rituals.js) keep the next pack rastered at all times on a desktop: three full 3D card copies
   // and the packet on the stage at opacity 0.001, and their well cards in the dock. On a touch screen or a

@@ -1,0 +1,65 @@
+// The phone wall's static gate (docs/performance.md, Memory): on a touch screen a wall card costs one raster and no
+// composited layer. scripts/memory/layers.mjs checks that in WebKit; this checks, without a browser, that the shipped
+// CSS and the wall's boot still say so, so a sync or an edit that brings one back fails the build:
+//   - no zoom outside @media (pointer: fine) (the 2x face rastered every layer inside it at 4x a phone's pixels);
+//   - a will-change on a card or its face only in a state (lifted, turned, flipped, lit, the stage, the lens) or under a
+//     fine pointer, never on a resting wall card;
+//   - site.css drops every filter and the pictures' arrival fade on every wall card under (pointer: coarse);
+//   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited).
+// Masks are not checked: unlayered, WebKit paints a mask into the page's own raster (layers.mjs counts them).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+// every rule of a stylesheet with the @media conditions around it
+function rules(css) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [], stack = [];
+  let i = 0, start = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === '{') {
+      const head = css.slice(start, i).trim();
+      if (head.startsWith('@')) { stack.push(head); start = i + 1; i++; continue; }
+      const end = css.indexOf('}', i);
+      out.push({ selector: head, body: css.slice(i + 1, end), media: [...stack] });
+      i = end + 1; start = i; continue;
+    }
+    if (ch === '}') { stack.pop(); start = i + 1; }
+    i++;
+  }
+  return out;
+}
+const SHEETS = ['public/ex/ui.css', 'public/ex/card.css', 'public/ex/rituals.css'];
+const fine = (r) => r.media.some((m) => /\(pointer:\s*fine\)/.test(m));
+const STATE = /\.(lift|turned|flipped|lit)\b|\.stage\b|\.ins-card\b|\.flyer\b|#lifted\b/;
+
+test('no zoom reaches a wall card on a touch screen', () => {
+  for (const f of SHEETS) for (const r of rules(read(f))) {
+    if (/(^|[;\s])zoom\s*:/.test(r.body)) assert.ok(fine(r), `${f}: ${r.selector} sets zoom outside @media (pointer: fine)`);
+  }
+});
+
+test('a will-change on a card or its face only in a state or under a fine pointer', () => {
+  for (const f of SHEETS) for (const r of rules(read(f))) {
+    if (!/will-change\s*:/.test(r.body)) continue;
+    for (const sel of r.selector.split(/,(?![^(]*\))/)) {
+      if (!/\.card\b|\.face\b/.test(sel)) continue;
+      assert.ok(fine(r) || STATE.test(sel), `${f}: "${sel.trim()}" sets will-change on a resting card`);
+    }
+  }
+});
+
+test('site.css drops every filter and the arrival fade on a touch screen wall card', () => {
+  const coarse = rules(read('src/styles/site.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
+  assert.ok(coarse.some((r) => r.selector === '.wall > .pocket :is(.card, .card *)' && /filter:\s*none\s*!important/.test(r.body)), 'no coarse-pointer filter: none for every wall card');
+  assert.ok(coarse.some((r) => r.selector.startsWith('.wall > .pocket .card[data-in="fade"]') && /transition:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the arrival fade off wall cards');
+});
+
+test('the wall makes no ground surface for its cards on a touch screen', () => {
+  const js = read('public/ex/gallery.js');
+  const loops = js.split('\n').filter((l) => l.includes('Ground.surface(c.id, c.canvas'));
+  assert.equal(loops.length, 1, 'the wall surface loop moved: re-check scripts/phone-memory.mjs');
+  assert.match(loops[0], /^\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches\) for \(/, 'the wall surface loop is not guarded to a fine pointer');
+});

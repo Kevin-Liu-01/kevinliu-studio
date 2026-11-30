@@ -106,10 +106,12 @@
    Elo at 0.70 and Agent Pets at 0.40). Measured (.work/room-ex5/t/tilt.mjs, sharp.py, the craft's crops): tilted over
    rest Turboslide 1.38, Agent Pets 0.67, Elo 1.21, Loop 1.26 (were 0.43, 0.16, 0.59, 0.48), saturation within 2.7%.
    The lens, the dock and the stage keep their own rasters. */
-.wall .card .body > .face { zoom: 2; inset: auto; left: 0; top: 0; width: 100cqw; height: calc(100cqw * 88 / 63); transform: scale(0.5); transform-origin: 0 0; z-index: 1; }
+.wall .card .body > .face { inset: auto; left: 0; top: 0; width: 100cqw; height: calc(100cqw * 88 / 63); z-index: 1; }
+/* kevinliu.studio phone memory: the 2x face only for a fine pointer (scripts/phone-memory.mjs) */
+@media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }
 .wall .card.turned .body > .face { will-change: transform; }
 .wall .card.turned .body .pop.art { will-change: transform; }
-.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }
+@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }
 /* and each copy's subject is drawn through an effect of its own (an opacity a ten-thousandth under 1: under half a level
    on any pixel), so the browser filters its picture the same way in every raster of the card, in the reveal's frames, at
    the climax and after any restyle round it; drawn straight into the card's raster, a later restyle rastered it again

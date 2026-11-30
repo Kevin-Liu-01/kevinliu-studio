@@ -1214,3 +1214,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   scheduled, 0 late, music PCM 5.9 MB, only phone pieces fetched; Chromium 1440 decodes lap 1 as before (29 MB). The
   wall-music and phone-tap checks give the same results as their releases; no errors. Not checked: a real iPhone, iOS 27,
   and whether this is what crashed Kevin's phone (no crash report yet; the simulator does not reproduce it).
+
+## 2026-11-30 01:30 branch fix/phone-wall: the phone wall stopgap on production's Astro main (not pushed)
+- **Asked**: the coordinator, after Kevin's phone crashed on www and on the next/rebuild preview.
+- **What**: the same bytes as next/rebuild 330f757 + its gate fix: phone-memory.mjs (no wall surface on a touch screen,
+  the 2x face only for a fine pointer), site.css (no wall filter or arrival fade on a touch screen), the gates
+  scripts/phone-wall.test.mjs and `pnpm phone-gate`. Cards pin unchanged (6ff5a40a).
+- **Checked**: pnpm build passes; phone-gate: 17 layers, none in a wall card, peak 55.2 MB (production's wall: up to
+  194 layers, 895 MB). docs/performance.md, "The phone wall's layers".
+- **Open**: Kevin's phone on a preview, then his yes for production.
+

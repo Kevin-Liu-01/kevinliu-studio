@@ -1111,7 +1111,8 @@
     return Ground.init().then((ok) => {
       if (!ok) { root.dataset.nogpu = ''; return false; }
       Ground.table = getComputedStyle(root).getPropertyValue('--clay').trim() ? '#e6e2dc' : '#e6e2dc';
-      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));
+      // kevinliu.studio phone memory: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
+      if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));
       const tick = (dt) => Ground.frame(dt);
       Ground.driver = () => M.add(tick);
       Ground.paused = pauseBtn.getAttribute('aria-pressed') === 'true';

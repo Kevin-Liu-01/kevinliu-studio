@@ -160,6 +160,29 @@ What held the memory, measured in WebKit at iPhone 14 (390 x 844 at 3x):
 | The battle's media warm-up kept every fetched clip and picture as a Blob | the bytes of every warmed file, up to 111 MB of scene media | The Blob is dropped once it arrives |
 | The cards' live prints drew behind the result and under the Log | a frame loop with nothing to show | They pause there |
 
+### The phone wall's layers (2026-11-30)
+
+Kevin, 2026-11-30, iPhone 15 Pro, iOS 27, Google app: the preview and production both crashed, and cards "keep flashing
+in and out as i scroll". The simulator's 209 to 233 MB did not show it: it backs IOSurfaces on the host and counts them
+as 0 bytes. WebKit's own Inspector LayerTree did (Playwright WebKit, iPhone 15 Pro at 3x, two scrolls end to end):
+
+| Cause | Held | Fix (touch screens only) |
+| --- | --- | --- |
+| Each wall card's ground canvas was a compositing layer (ground.js layered, G1, 11-29), so WebKit composited everything painted over it in the card: glass, rim, shards, cracks, panels | 141 to 202 layers, 425 MB median and 895 MB peak of layer backing (about 300 MB a card in view); 17 layers and 39 to 46 MB without | A wall card is its poster: no ground surface, so no canvas (`scripts/phone-memory.mjs`, gallery.js). The lens, the pack and the stage keep their own live prints |
+| The face is laid out at zoom 2 and drawn at scale 0.5 for a fine pointer's tilt, so every layer inside it rastered at four times a phone's pixels | 49 MB for one card's glass layer | The 2x face only under `(pointer: fine)` (rituals.css) |
+| The pictures' 0.24 s arrival fade (card loading states, 11-29): an opacity transition is composited while it runs, and everything over it too | 261 layers and 168 MB just after a jump | No fade on a touch screen, as under reduced motion (`site.css`) |
+| Filters on near cards (cracks, symbols, a cost 4 card's colour), switched on and off as each card crossed FAR's margin | a filter buffer per near card, and churn at the margin | No filter on any wall card on a touch screen (`site.css`) |
+
+After: 17 layers at every reading, none in a wall card, 24.9 to 55.2 MB (the page's root tiles 13.8 to 34.5, the deck and
+pack tiles up to 23.4, everything else 11.0 to 11.1), the same on both passes; WebKit phone scroll 54 to 59 fps. The
+desktop is unchanged (WebKit card shots equal, Chromium within its run-to-run noise), and so are the battle (byte
+identical) and the lens opened on a card's page (pixel identical; opened from the wall, a subject's edges differ by up
+to 0.09% of pixels over 24 levels, from the wall's 1x decode). On a phone the wall's energy is its still poster, its
+cards lose their glow and a cost 4 card's colour step, and a line of card text can wrap at another word without the 2x
+face. Gates: `scripts/phone-wall.test.mjs` in every build, and `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
+(`scripts/memory/layers.mjs`) before a release. Not yet confirmed on Kevin's phone.
+
+
 ### How it was measured
 
 `scripts/memory/soak.mjs` (Playwright: WebKit for the iPhone profiles, Chromium on the Metal GPU for Pixel 7) serves
