@@ -517,11 +517,6 @@
 /* the subject's glow (markup.js glow(), round ex.4): additive light laid over the print and the subject, right after
    .pop and above it, never clipped */
 .card .face > img.glw { position: absolute; z-index: 6; display: block; height: auto; max-width: none; pointer-events: none; user-select: none; mix-blend-mode: plus-lighter; }
-/* WebKit's face layers on every card with a ground (ground.js FACE_LAYERS sets data-layered): the face's own z-indexed
-   parts are layers. The five groups (.top, .band, .foot, .no, .what) stay without a stacking context, so their glass
-   (z 4) and their type (z 7) still sit on either side of .pop (z 5); grouped at z 7, a subject's overhang went under
-   the panels (OMMC's cube, Local Search's box). */
-.card[data-layered] .face > :is(.rim, .rimo, .pane, .glarebox, .sill, .pop, .fx, .glw) { will-change: transform; }
 /* pixel art (Agent Pets) keeps its whole blocks once a block is at least a device px */
 @container (width >= 120px) { .card .pop[data-pixel] img { image-rendering: pixelated; } }
 /* turned in 3D the picture is resampled at its own scale, where nearest keeps or drops a block by a thousandth of a

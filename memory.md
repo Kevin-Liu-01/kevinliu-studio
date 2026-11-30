@@ -1227,3 +1227,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   base-vs-base noise; WebKit page shots equal; simulator memory peak in range, mean +7 MB. Raw: ~/k7-rescue/next-rebuild/e6.
 - **Open**: clean-window re-run after battle-026; a real iPhone; preview push needs Kevin's yes.
 
+## 2026-11-30 01:30 branch next/rebuild: the phone wall stopgap (not released)
+- **Asked**: the coordinator, after Kevin's phone crashed on the preview and on www (iPhone 15 Pro, iOS 27, Google app).
+- **What**: on a touch screen a wall card is its poster (phone-memory.mjs: no wall surface in gallery.js; the 2x face only
+  under a fine pointer in rituals.css); site.css drops every wall card filter and the arrival fade there. Cards pin back
+  to 6ff5a40a (production's), E6 parked. Gates: scripts/phone-wall.test.mjs (every build), `pnpm phone-gate`.
+- **Checked**: LayerTree 141-202 layers / 425-895 MB -> 17 layers / 24.9-55.2 MB, none in a wall card; phone scroll 54 ->
+  59; desktop and battle unchanged; lens unchanged on a card page. docs/performance.md, "The phone wall's layers".
+- **Open**: Kevin's phone on a preview; the same change on Astro main for production.
+

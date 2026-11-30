@@ -12,6 +12,8 @@ Measuring what a phone tab costs (`docs/performance.md`, Memory), before and aft
 ## Mental model & key files
 <!-- agent-docs:fill:model -->
 - `soak.mjs` (pages or soak mode), `probe.js` (the in-page probe), `summarize.py`.
+- `layers.mjs` (`pnpm phone-gate <base-url>`): the phone wall's layer gate from WebKit's Inspector LayerTree; no wall
+  card may hold a composited layer. Its static half is `scripts/phone-wall.test.mjs`, run by every build.
 
 ## Patterns to follow / invariants
 <!-- agent-docs:fill:patterns -->
@@ -24,3 +26,4 @@ Measuring what a phone tab costs (`docs/performance.md`, Memory), before and aft
 ## Gotchas
 <!-- agent-docs:fill:gotchas -->
 - Output goes to `scripts/memory/out/` (ignored).
+- The simulator counts IOSurfaces (layer backing) as 0 bytes; read layer memory from the LayerTree instead.

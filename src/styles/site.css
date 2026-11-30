@@ -12,6 +12,16 @@
    contentful paints meanwhile, so a visitor arriving from another page keeps seeing it until the whole wall is ready */
 [data-hold] .human { visibility: hidden; }
 
+/* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
+   it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
+   card's colour; the lens keeps them). With the posters-only wall (scripts/phone-memory.mjs) a phone's wall card is one
+   raster and no composited layer (docs/performance.md, Memory) */
+@media (pointer: coarse) {
+  .wall > .pocket :is(.card, .card *) { filter: none !important; }
+  /* and its pictures arrive without the 0.24 s fade, as under reduced motion (card.css): an opacity transition is
+     composited while it runs, and so is everything over it in the card (261 layers, 168 MB just after a jump) */
+  .wall > .pocket .card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
+}
 /* a wall card more than a screen away paints no filters (Home.astro): WebKit keeps a buffer the size of each filtered
    box once painted (the cracks' glow covers the whole card), so 26 cards held about 190 MB on an iPhone. Nothing on
    screen changes: the card takes them back a screen before it shows (docs/performance.md, Memory). Every pocket is
