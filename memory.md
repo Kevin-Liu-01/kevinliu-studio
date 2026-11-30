@@ -1239,3 +1239,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: production f9125e7 grows about 25 layers a dropped card (72 -> 266 after nine cards; each card's ~24 MB
   backed again on screen); 9fa844a returns to 17 layers and 11.0-11.1 MB after every drop, held 70-85 MB, hand-off clean.
 - **Open**: Kevin's phone on the preview; E6 waits on branch e6/desktop-safari for its own pin and preview.
+
+## 2026-11-30 03:05 the lift fix in production
+- **Asked**: Kevin, "no crash, yes deploy the lift fix" (his phone on preview dpl_BMuxSESWmD59ZufeXEjV95r2Nwov).
+- **What**: main f811435 (pushed by the coordinator); deployment dpl_3YPrPw2b64WGHVaaQmPSSzskiPKw serves www.
+- **Checked**: on www once: smoke and `pnpm phone-gate` (nine-card case included) pass; ex/gallery.js equals the build.
+  Rollback: promote kevinliu-studio-e2xicf3o6 (f9125e7).
