@@ -178,8 +178,10 @@ pack tiles up to 23.4, everything else 11.0 to 11.1), the same on both passes; W
 desktop is unchanged (WebKit card shots equal, Chromium within its run-to-run noise), and so are the battle (byte
 identical) and the lens opened on a card's page (pixel identical; opened from the wall, a subject's edges differ by up
 to 0.09% of pixels over 24 levels, from the wall's 1x decode). On a phone the wall's energy is its still poster, its
-cards lose their glow and a cost 4 card's colour step, and a line of card text can wrap at another word without the 2x
-face. Gates: `scripts/phone-wall.test.mjs` in every build, and `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
+cards lose their glow and a cost 4 card's colour step, and without the 2x face `text-wrap: pretty` settles near-ties
+otherwise: 7 of the 26 cards' 182 text blocks at 393 px break one word earlier (Turboslide, Prototemplate, bday.land and
+Princeton TD's descriptions; Agent Pets', Relay's and Kevin Wiki's trait text), each still two lines. The text and its
+box measure the same to four decimals; greedy wrapping would move 104 blocks, so it stays a known difference. Gates: `scripts/phone-wall.test.mjs` in every build, and `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
 (`scripts/memory/layers.mjs`) before a release. Not yet confirmed on Kevin's phone.
 
 

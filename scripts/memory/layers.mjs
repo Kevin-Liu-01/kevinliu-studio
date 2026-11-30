@@ -6,8 +6,10 @@
 // (exit 1) when
 //   - any composited layer belongs to a wall card (.wall > .pocket .card or inside one);
 //   - the layer backing at any reading is 80 MB or more;
-//   - the second pass holds more than the first at the same place outside the page's root tiles (by 10% and 2 MB): the
-//     cost follows scroll history;
+//   - the layer backing outside the page's root tiles and the deck and pack tiles moves more than 10% from its median at
+//     any reading (it should be flat wherever the wall is scrolled), or the second pass differs from the first at the
+//     same place (by 10% and 2 MB): the cost would follow scroll position or history. The root and the deck and pack
+//     tiles are exempt: the root tiles its own coverage, which moves with each reading, and the tiles are not cards;
 //   - any element of a resting wall card computes a filter, a will-change, a zoom, or a scaled face.
 // It prints how much of the variation between places is the page's own root tiles and the deck and pack tiles, which
 // are not cards. Masks on a card are counted and printed, not failed: unlayered, WebKit paints them in the page's raster.
@@ -105,12 +107,14 @@ const peak = rows.reduce((a, r) => (r.total > a.total ? r : a));
 if (MB(peak.total) >= 80) fail.push(`peak ${MB(peak.total)} MB at ${peak.label} y=${peak.y} (bar 80)`);
 const byY = (p) => new Map(rows.filter((r) => r.label === `p${p}-settled`).map((r) => [r.y, r]));
 const p1 = byY(1), p2 = byY(2);
-// the page's root layer tiles its own coverage, which moves with each reading, so history is judged without it
-const held = (r) => r.total - r.root;
-for (const [y, b] of p2) { const a = p1.get(y); if (a && held(b) > held(a) * 1.1 && held(b) - held(a) > 2 * 1048576) fail.push(`y=${y}: the second pass holds ${MB(held(b))} MB outside the root against ${MB(held(a))} MB`); }
+// what the wall holds outside the exempt root and deck and pack tiles: flat at every reading, and pass 2 equals pass 1
+const held = (r) => r.total - r.root - r.tile;
+const sorted = rows.map(held).sort((a, c) => a - c), median = sorted[sorted.length >> 1];
+const off = rows.filter((r) => Math.abs(held(r) - median) > median * 0.1);
+if (off.length) fail.push(`${off.length} readings move more than 10% from the median ${MB(median)} MB outside the root and the tiles (e.g. ${off[0].label} y=${off[0].y}: ${MB(held(off[0]))} MB)`);
+for (const [y, b] of p2) { const a = p1.get(y); if (a && Math.abs(held(b) - held(a)) > Math.max(held(a) * 0.1, 2 * 1048576)) fail.push(`y=${y}: the second pass holds ${MB(held(b))} MB outside the root and the tiles against ${MB(held(a))} MB`); }
 for (const b of style.bad.slice(0, 12)) fail.push(`resting wall card: ${b}`);
 const range = (k) => { const v = rows.map((r) => MB(r[k])); return `${Math.min(...v)}-${Math.max(...v)}`; };
-const rest = (r) => MB(r.total - r.root - r.tile);
-console.log(`${rows.length} readings, ${style.cards} wall cards. Layers ${Math.min(...rows.map((r) => r.layers))}-${Math.max(...rows.map((r) => r.layers))}; backing ${range('total')} MB (root tiles ${range('root')}, deck and pack tiles ${range('tile')}, wall cards ${range('card')}, the rest ${Math.min(...rows.map(rest))}-${Math.max(...rows.map(rest))}); peak ${MB(peak.total)} MB at ${peak.label} y=${peak.y}. Masks on wall cards: ${style.masks}.`);
+console.log(`${rows.length} readings, ${style.cards} wall cards. Layers ${Math.min(...rows.map((r) => r.layers))}-${Math.max(...rows.map((r) => r.layers))}; backing ${range('total')} MB (root tiles ${range('root')}, deck and pack tiles ${range('tile')}, wall cards ${range('card')}, the rest ${MB(sorted[0])}-${MB(sorted[sorted.length - 1])}); peak ${MB(peak.total)} MB at ${peak.label} y=${peak.y}. Masks on wall cards: ${style.masks}.`);
 if (fail.length) { console.log('FAIL\n  ' + fail.join('\n  ')); process.exit(1); }
-console.log('PASS: no wall card holds a layer, nothing grows with scroll history, peak under 80 MB, resting cards unfiltered and unzoomed');
+console.log('PASS: no wall card holds a layer, the rest is flat and the same on both passes, peak under 80 MB, resting cards unfiltered and unzoomed');
