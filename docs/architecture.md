@@ -1,16 +1,33 @@
 # Architecture
 
-The site is Astro 7 with static output. Every page is HTML at build time; the card gallery, the battle and the sound
-player are the only scripts, and each page loads only its own.
+The site is Next.js 16 (App Router, `output: 'export'`, TypeScript at the strictest flags) with static output. Every
+page is HTML at build time; the card gallery, the battle and the sound player are the only scripts, and each page loads
+only its own. No page ships React or Next's client runtime.
 
-## Why Astro
+## Why Next.js, and why no runtime
 
 The card system the design rounds built (`r4/ex`) prints cards with plain functions (`markup.js` `card(f, opts, env)`)
-that also run in Node. Astro calls them at build time, so every card's name, moves, numbers and receipts are in the
-HTML a crawler or an agent reads, and the gallery script only wakes cards that are already there. Astro has no client
-framework to ship, writes one file per page, and builds the sitemap, Markdown twins and `llms.txt` from the same data.
-Next.js would have added a React runtime that none of the round code uses; plain HTML would have meant a second
-generator for metadata.
+that also run in Node. Server components call them at build time, so every card's name, moves, numbers and receipts are
+in the HTML a crawler or an agent reads, and the gallery script only wakes cards that are already there. Every page is
+a server component; there is no client component.
+
+Next's export still adds its client runtime to every page: React DOM and the router (about 174 KB gzip), an inline
+copy of the page as RSC data (it doubled the wall's HTML), and a hidden metadata outlet. React's hydration then undid
+what the rounds' parse-time scripts do to the wall (React error 418). So `scripts/static-shell.ts` removes that runtime
+after `next build`, parsing and writing each page with parse5, and deletes the RSC payload files and the client chunks
+no page names. It fails the build if a page does not carry the runtime in the shape it knows (a Next upgrade that
+changes the output stops there instead of shipping half a runtime), and checks each result again. Next's CSS stays.
+
+Each page group is its own root layout under `src/app/[lang]/(group)/` (`generateStaticParams` over the languages,
+`dynamicParams = false`); `scripts/flatten.mjs` moves the English tree (`out/en/**`) to the root, so every address is
+what it was. The site's own small modules (`src/client/*.ts`: prefetch, analytics, the signature) are bundled by
+`scripts/client.mjs` (esbuild) into `public/js/` and loaded by content address.
+
+## Build order
+
+`pnpm build`: lint, types, tests, the lock, the translation source, `scripts/client.mjs`, `next build`,
+`scripts/flatten.mjs`, `scripts/static-shell.ts`, `scripts/minify-dist.mjs`, `scripts/lastmod.mjs`,
+`scripts/verify-build.mjs`, and the Release check. `pnpm preview` serves `dist/` with `scripts/serve.mjs`.
 
 ## Layers
 
@@ -19,8 +36,10 @@ generator for metadata.
 | Round material (cards, battle, sound) | `public/ex`, `public/battle`, `public/sound`, `public/og`, `vendor/` | `scripts/sync.mjs`, never edited by hand |
 | Build-time card loader | `src/lib/cards.ts` | loads `markup.js`, `fighters.js`, `face.gen.js` and the rest through a CommonJS shim (`node:vm` contexts, which are not isolation) |
 | Twins and agent files | `src/lib/twins.ts`, `src/lib/machine.ts` | every `.md` endpoint, `llms.txt`, `llms-full.txt` and the Machine view's forms |
-| Page frame and SEO | `src/layouts/Base.astro`, `src/components/Seo.astro`, `src/lib/schema.ts`, `src/lib/share.ts` | title, canonical, share image (and loop), one JSON-LD graph; `docs/seo.md` |
-| Pages | `src/pages/` | home (the wall), `/cards/<id>`, `/battle`, `/battle/arena`, `/about`, `/404` |
+| Page frame and SEO | `src/frame/Frame.tsx`, `src/frame/seo.ts`, `src/lib/schema.ts`, `src/lib/share.ts` | title, canonical, hreflang, share image (and loop), one JSON-LD graph; `docs/seo.md` |
+| Page bodies | `src/site/` | home (the wall), `/cards/<id>`, `/battle`, `/battle/arena`, `/about`, `/cards`, `/404` |
+| Routes | `src/app/` | the page groups, the `.md` twins, `llms*.txt`, `robots.txt`, `/share/<name>.jpg`, the sitemap |
+| Static output | `scripts/static-shell.ts` | removes Next's client runtime from every page; tested in `static-shell.test.ts` |
 | Release guard | `scripts/verify-build.mjs` | runs after every build; see `docs/deploy.md` |
 
 ## Paths and `<base>`
@@ -57,7 +76,7 @@ How it holds:
   nested in the element it describes, so it keys to `.pocket`, `.card` and the card's id, never to the art, and a card
   redesign moves it with the card.
 - A region that swaps text (`.sw`) keeps its human form (`.hx`) laid out exactly as in Human mode, only hidden
-  (`display: contents`, `visibility: hidden`), and lays the machine form over the same box. Base.astro's `fit()` lets
+  (`display: contents`, `visibility: hidden`), and lays the machine form over the same box. the mode switch's `fit()` (`src/frame/inline.ts`, MODE_SWITCH) lets
   the form use the empty room below the box, up to the next element, then shrinks its text half a pixel at a time
   (10 px at the least) until it fits; what still does not fit scrolls inside its box. It runs on a switch, on a Machine
   load once the face is ready, and after a resize. So no box changes size and switching moves nothing.

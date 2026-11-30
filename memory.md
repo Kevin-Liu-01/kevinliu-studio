@@ -1201,3 +1201,17 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   manifest and boot.gallery.js (7,434 -> 8,480 B) list three. The ship list reads the manifest, so tap-3 ships unasked.
 - **Checked**: pnpm build (0 pages re-date, all checks pass); tools/tapcheck.mjs on the build, Chromium 390x844 touch:
   tapping an ordinary dock button plays ui.tap, the three tap files load, no errors. Not checked: a real phone.
+
+## 2026-11-29 19:30 branch next/rebuild: the site on Next.js 16, no client runtime (not released)
+- **Asked**: Kevin, relayed by the coordinator session: rebuild in Next.js and TypeScript, phone first, so the site never
+  crashes on his iPhone; URLs, Markdown twins and JSON-LD identical; cutover only on his explicit yes.
+- **What**: f9d077a, d6c48e9, 251450d (every page, route handler and build check on Next; Astro code deleted on this
+  branch), 1479808 (sound pin e581f231, cherry-picked from main), then the docs for Next (architecture, deploy, seo,
+  performance, entropy maps, AGENTS.md, six new SKILL.md files).
+- **Decided**: no client component anywhere; `scripts/static-shell.ts` removes Next's runtime (174 KB gzip JS, the RSC
+  copy that doubled the wall's HTML, React error 418 undoing the rounds' parse-time scripts) with parse5 and a shape
+  guard. `lastmod.mjs` fingerprints a canonical parse5 form, so the framework change re-dates no page (248 dates equal).
+- **Checked**: 256 pages against the Astro build of c4da5f3: 0 missing files, 0 differing text files, 0 head or JSON-LD
+  differences; `pnpm build` passes its whole gate; Chromium and WebKit smoke on sampled pages.
+- **Open**: trial 1 (phone wall memory) in progress, plan and pass rules in ~/k7-rescue/next-rebuild/PLAN.md; gt-next
+  not wired (the GT CLI plus `L()` still translate); hero tank; Vercel preview needs Kevin's direct yes.

@@ -18,12 +18,12 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
   title, a description of 50 to 170 characters, a production canonical (the 404 page is noindex instead), an existing
   share image and loop, parsing JSON-LD or a Markdown twin; on any broken local reference or a link that `<base>`
   would misroute; on location metadata in any image, video or audio file; and on banned names or routes.
-- `pnpm check` runs `astro check` (TypeScript 5.9, `tsconfig.json` on Astro's strictest preset, `src/`) and `tsc -p
-  tsconfig.scripts.json` (the build scripts and `.mjs` modules as checked JavaScript at strict). `pnpm build` runs it
+- `pnpm check` runs `tsc --noEmit -p tsconfig.json` (`src/` at the strictest flags: `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`) and `tsc -p tsconfig.scripts.json` (the build scripts and `.mjs` modules as checked JavaScript at strict). `pnpm build` runs it
   second, after the lint, so Vercel type-checks every deploy.
 - `.github/workflows/check.yml` runs `pnpm build` on every pull request and every push to `main`. The
   build is the one gate, so Vercel and CI enforce the same contract: `package.json` `build` lists its steps (the lint
-  (`oxlint`, correctness rules, `.oxlintrc.json`), the tests, the lock, the translation source, Astro, the minifier, the release guard and the Release script). It needs no secret
+  (`oxlint`, correctness rules, `.oxlintrc.json`), the tests, the lock, the translation source, the client modules, Next, the flatten, the static shell, the minifier, `lastmod`, the release guard and the Release script). It needs no secret
   and deploys nothing.
 - `node scripts/smoke.mjs <base-url>` checks a deployed copy: every route answers 200 with a canonical, Markdown
   negotiation works, the text files, share files and redirects answer, and a miss is a 404. Set
@@ -34,9 +34,9 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
   `Link: <its page>; rel="canonical"`), the Markdown negotiation (`/`, `/cards`, `/about`, the battle and each card: the
   twin is served when `text/markdown` comes before any `text/html` in `Accept` and is not `q=0`;
   `scripts/negotiation.test.mjs` checks the rule without a deployment, and that every language and page list in
-  `vercel.json` matches `src/i18n/locales.mjs` and `src/pages`),
+  `vercel.json` matches `src/i18n/locales.mjs` and `src/app/[lang]`),
   the filesystem, clean URLs (`/x` serves `x.html`), then the 404 page.
-- Caching: `_astro/` is immutable, and so is a `fonts/` file asked for with `?v=`; any `/ex/`, `/sound/` or `/battle/` stylesheet or script asked for
+- Caching: `_next/static/` is immutable, and so is a `/js/` module asked for with `?v=`, and so is a `fonts/` file asked for with `?v=`; any `/ex/`, `/sound/` or `/battle/` stylesheet or script asked for
   with `?v=` (the content address `src/lib/assets.ts` writes) is immutable too; the `/ex/borders/` and `/ex/fx/` drawings asked for with `?v=` are immutable as well (`scripts/cache-rules.test.mjs`); media under those folders keeps a day
   with a week of stale-while-revalidate; pages revalidate.
 - A protected preview: `VERCEL_OIDC_TOKEN="$(vercel project token kevinliu-studio --scope kl01s-projects)" node

@@ -1,19 +1,23 @@
 # kevinliu.studio: agent index
 
-Kevin Liu's site. 26 of his projects as collectible cards, a Mat and Arena battle, and their sound. Astro 7, static.
+Kevin Liu's site. 26 of his projects as collectible cards, a Mat and Arena battle, and their sound. Next.js 16 static export, TypeScript, no client runtime
+(`docs/architecture.md`).
 Read `memory.md` before acting and append to it after every meaningful change.
 
 ## Where things are
 
 | Path | What | Edit? |
 | --- | --- | --- |
-| `src/pages/` | home (the wall), `/cards` (the index), `/cards/<id>`, `/battle`, `/battle/arena`, `/about`, `/404`, the `.md` twins, `llms*.txt`, `robots.txt`, `/share/<name>.jpg` | yes |
+| `src/app/` | the routes: one root layout per page group under `[lang]/(group)/` (home, `/cards`, `/cards/<id>`, `/battle`, `/battle/arena`, `/about`, `/404`), the `.md` twins, `llms*.txt`, `robots.txt`, `/share/<name>.jpg`, the sitemap | yes |
+| `src/site/` | each page kind's body and metadata, taking a language code | yes |
 | `src/lib/cards.ts` | loads the round card code at build through a CommonJS shim (not isolation); `card()`, `fighters`, `whatOf()`, `factLines()`, the battle roster | yes |
 | `src/lib/twins.ts` | the Markdown twin of every page; `.md` endpoints, `llms*.txt` and the Machine view print from it | yes |
 | `src/lib/site.ts` | name, bio, the public facts about Kevin with their sources, links, the previous site | yes |
 | `src/lib/schema.ts`, `src/lib/share.ts` | the JSON-LD graph of every page; the share images built at build time (`docs/seo.md`) | yes |
-| `src/lib/battle.ts`, `src/components/BattlePage.astro` | the battle page split into head and body, with its paths pointed here | yes |
-| `src/layouts/Base.astro`, `src/components/` | the frame, SEO head, header, footer, Machine view, analytics | yes |
+| `src/lib/battle.ts`, `src/site/battle.tsx` | the battle page split into head and body, with its paths pointed here | yes |
+| `src/frame/` | the frame (`Frame.tsx`), SEO head (`seo.ts`), header, footer, the inline pre-paint scripts | yes |
+| `src/client/` | the site's own small browser modules (prefetch, analytics, signature), bundled by `scripts/client.mjs` | yes |
+| `scripts/static-shell.ts`, `scripts/flatten.mjs` | after `next build`: remove Next's client runtime from every page (parse5, with a shape guard); move the English tree to the root | yes, carefully |
 | `src/lib/machine.ts`, `src/styles/machine.css` | the Machine view: each region's machine form, nested in the element it describes (`docs/architecture.md`, Machine view) | yes |
 | `vercel.json` | one `routes` list: redirects, headers, Markdown negotiation, files, clean URLs, 404 | yes |
 | `src/styles/site.css` | the site's layer over the card room's `ui.css` | yes |
@@ -49,17 +53,16 @@ Read `memory.md` before acting and append to it after every meaningful change.
 - Ask Kevin before creating the GitHub repo, pushing, deploying, touching Vercel domains or DNS, adding a paid service
   or entering a credential. The swap runbook is `docs/deploy.md`.
 - Commit as `66856750+Kevin-Liu-01@users.noreply.github.com`, by explicit path, at each milestone.
-- No `.md` file under `src/pages/`: Astro publishes it as a page. The routes skill is `src/SKILL.md`. `agent-docs
-  scaffold` re-creates `src/pages/SKILL.md` because the kit does not know this; delete it, and `pnpm build` fails until
-  you do.
+- No client component (`'use client'`) and no page that needs Next's runtime: `scripts/static-shell.ts` removes it,
+  and an interaction is a plain module (`src/client/`) or round script. The routes skill is `src/SKILL.md`.
 
 ## Commands
 
 - `pnpm sync` and `pnpm sync --check`
 - `pnpm i18n:translate` (extract, then GT), `python3 scripts/i18n-fonts.py`, `node scripts/i18n-extract.mjs --check`
-- `pnpm test` (the content rules' tests, `scripts/*.test.mjs`)
-- `pnpm check` (`astro check` at the strictest preset for `src/`, `tsc -p tsconfig.scripts.json` for the scripts; `pnpm build` runs it). Read an index or key the code knows is there with `nth`/`entry` (`src/lib/checked.ts`), never `!`
-- `pnpm dev`, `pnpm build` (runs the guard), `pnpm preview`
+- `pnpm test` (the content rules' tests, `scripts/*.test.mjs` and `*.test.ts`)
+- `pnpm check` (`tsc --noEmit` at the strictest flags for `src/`, `tsc -p tsconfig.scripts.json` for the scripts; `pnpm build` runs it). Read an index or key the code knows is there with `nth`/`entry` (`src/lib/checked.ts`), never `!`
+- `pnpm dev`, `pnpm build` (runs the guard), `pnpm preview` (serves `dist/` on 4321)
 - `node scripts/smoke.mjs <base-url>` and `node scripts/check-seo.mjs <base-url> --external` against a deployment
 - `node scripts/icons.mjs` after the kl mark changes
 
@@ -71,15 +74,16 @@ Read `memory.md` before acting and append to it after every meaningful change.
 - **Name:** kevinliu-studio
 - **Package manager:** pnpm
 - **Languages:** typescript
-- **Framework:** n/a
+- **Framework:** next
 <!-- agent-docs:auto:stack end -->
 
 <!-- agent-docs:auto:commands start -->
-- Package scripts detected: 9. Use `package.json` as the exhaustive source.
-- `pnpm run dev` - astro dev
-- `pnpm run build` - node scripts/lock-check.mjs && astro build && node scripts/verify-build.mjs
-- `pnpm run test` - node --test "scripts/**/*.test.mjs"
-- `pnpm run check` - astro check
+- Package scripts detected: 10. Use `package.json` as the exhaustive source.
+- `pnpm run dev` - node scripts/client.mjs && next dev
+- `pnpm run build` - pnpm lint && pnpm check && pnpm test && node scripts/lock-check.mjs && node scripts/i18n-extract.mjs --check && node scripts/client.mjs && next build && node scripts/flatten.mjs && node scripts/static-shell.ts dist && node scripts/minify-dist.mjs && node scripts/lastmod.mjs && node scripts/verify-build.mjs && node scripts/check-release.mjs dist/index.html
+- `pnpm run test` - node --test "scripts/**/*.test.mjs" "scripts/**/*.test.ts"
+- `pnpm run check` - tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json
+- `pnpm run lint` - oxlint --deny-warnings src scripts next.config.ts
 - Keep this block compact. Put full command catalogs in a generated command index, not in AGENTS.md.
 <!-- agent-docs:auto:commands end -->
 
@@ -87,8 +91,13 @@ Read `memory.md` before acting and append to it after every meaningful change.
 | Directory | Skill | Purpose |
 |---|---|---|
 | `scripts/` | [`scripts/SKILL.md`](scripts/SKILL.md) | Procedure for scripts/ in kevinliu-studio: the round sync, the release guard, the smoke check, the paint capture and the icon builder. Read before editing a script. |
+| `scripts/lib/` | [`scripts/lib/SKILL.md`](scripts/lib/SKILL.md) | Shared helpers for the kevinliu-studio scripts: the checks the release guard and the deployed checks both make, the protected-preview request headers, and error text. Read before editing here. |
+| `scripts/memory/` | [`scripts/memory/SKILL.md`](scripts/memory/SKILL.md) | Phone memory measurement for kevinliu-studio: soak.mjs loads pages on phone profiles and records phys_footprint, summarize.py prints the runs. Read before editing here. |
+| `src/client/` | [`src/client/SKILL.md`](src/client/SKILL.md) | The site's own browser modules in kevinliu-studio (prefetch, analytics, the signature favicon), bundled by scripts/client.mjs into public/js. Read before editing here. |
+| `src/frame/` | [`src/frame/SKILL.md`](src/frame/SKILL.md) | The document every HTML page of kevinliu-studio renders: Frame.tsx, the SEO head (seo.ts), header, footer, the language key and the inline pre-paint scripts. Read before editing here. |
+| `src/i18n/` | [`src/i18n/SKILL.md`](src/i18n/SKILL.md) | Languages of kevinliu-studio: the locale list, English source strings, the GT-translated JSON per language, the faces each language needs, and L() for pages. Read before editing here. |
 | `src/lib/` | [`src/lib/SKILL.md`](src/lib/SKILL.md) | Build-time data for kevinliu-studio. cards.ts loads the rounds' card code in CommonJS sandboxes, twins.ts writes every Markdown twin and llms file, site.ts holds Kevin's facts, battle.ts splits the battle page. Read before editing here. |
-| `src/pages/` | [`src/SKILL.md`](src/SKILL.md) | Routes of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/arena wrap the round battle page, plus about, 404, the .md twins, llms files and robots. Read before editing here. |
+| `src/site/` | [`src/site/SKILL.md`](src/site/SKILL.md) | Each page kind of kevinliu-studio as data for its route: home (the wall), card, about, the cards index, 404 and battle, each taking a language code. Read before editing here. |
 <!-- agent-docs:auto:dirmap end -->
 
 <!-- agent-docs:auto:env start -->

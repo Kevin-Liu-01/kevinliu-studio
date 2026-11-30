@@ -1,6 +1,6 @@
 ---
 name: kevinliu-studio
-description: How to work in Kevin Liu's site repo (Astro 7, static). Read before any edit here. Cards, battle and sound come from the design rounds through pnpm sync; never edit the synced folders.
+description: How to work in Kevin Liu's site repo (Next.js 16, static export with no client runtime). Read before any edit here. Cards, battle and sound come from the design rounds through pnpm sync; never edit the synced folders.
 ---
 
 # Working in kevinliu-studio

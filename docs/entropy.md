@@ -18,9 +18,9 @@ anchored text patches) and prints them at build.
 | Facts (`src/lib/site.ts`, `src/i18n/`) | Kevin's bio, links, per-card site overrides; the locales; the translated strings | cards.ts |
 | Text model (`src/lib/twins.ts`) | every Markdown twin, `llms*.txt`, the TWINS route registry | cards, site, i18n |
 | Derived surfaces (`schema.ts`, `machine.ts`, `share.ts`, `i18n-room.ts`, `i18n-battle.ts`) | JSON-LD, the Machine view, share images, the translated wall and battle | twins, cards, i18n |
-| Frame and views (`src/layouts/Base.astro`, `src/components/`, `src/views/`) | the page head, header, footer; each page kind | everything above |
-| Routes (`src/pages/`, `src/pages/[lang]/`) | thin shells: a view plus a language code | views, twins |
-| Gate (`package.json` build, `scripts/`) | lint, tests, lock, translation source, Astro, minify, release guard | dist, the repo |
+| Frame and views (`src/frame/`, `src/site/`) | the page head, header, footer; each page kind | everything above |
+| Routes (`src/app/[lang]/(group)/`, route handlers) | thin root layouts and pages: a view plus a language code | views, twins |
+| Gate (`package.json` build, `scripts/`) | lint, tests, lock, translation source, Next, flatten, static shell, minify, lastmod, release guard | dist, the repo |
 
 No import cycles among `src/lib` and `src/i18n` (checked import by import).
 
@@ -28,16 +28,16 @@ No import cycles among `src/lib` and `src/i18n` (checked import by import).
 
 | State | Writers | Note |
 | --- | --- | --- |
-| `html[data-mode]`, `localStorage ill-mode` | `Base.astro` boot and click handler; `gallery.js` `setMode` on the wall | two writers for one switch on `/` |
-| `html[data-paused]`, `ill-pause` | `Base.astro` boot only; `gallery.js` `setPaused` writes `ill-pause` but not the flag | the favicon loop ignores Pause on the wall (bug, round side) |
+| `html[data-mode]`, `localStorage ill-mode` | `src/frame/inline.ts` boot and MODE_SWITCH; `gallery.js` `setMode` on the wall | two writers for one switch on `/` |
+| `html[data-paused]`, `ill-pause` | `src/frame/inline.ts` boot only; `gallery.js` `setPaused` writes `ill-pause` but not the flag | the favicon loop ignores Pause on the wall (bug, round side) |
 | `kevin-liu-studio:sound`, `ill-mode`, `ill-pause` | keys in `src/lib/state.mjs` (with the one sound-wanted rule); `sound.js` and `gallery.js` use the same keys, checked by `architecture.test.mjs` | `html[data-sound]` is now written only by `sound.js`, and read nowhere |
-| `html[data-hold]` | `Home.astro` | the wall's first-paint hold |
-| `self.__table` | `gallery.js` | read by `Home.astro` (Machine dock) and `Release.astro` (bfcache address) |
-| wall address `#you=&rival=&seed=` | `gallery.js`; `Release.astro` re-serializes it | two writers of one format |
+| `html[data-hold]` | `src/site/home.tsx` | the wall's first-paint hold |
+| `self.__table` | `gallery.js` | read by `src/site/home.tsx` (Machine dock) and RELEASE in `src/frame/inline.ts` (bfcache address) |
+| wall address `#you=&rival=&seed=` | `gallery.js`; RELEASE (`src/frame/inline.ts`) re-serializes it | two writers of one format |
 
 ### Technical solutions in use
 
-Astro 7 static output; inline scripts for pre-paint work; round HTML built as strings and patched with exact-once
+Next.js 16 static export with its client runtime removed (`scripts/static-shell.ts`); inline scripts for pre-paint work; round HTML built as strings and patched with exact-once
 string and regex swaps; translation by reverse-matching the rounds' English (wall) and by a string table (battle);
 content addresses (`?v=sha256[0:10]`); `html[data-*]` flags as the cross-script state bus; Vercel's legacy `routes`
 list; `node:test`; `oxlint`; esbuild for minifying round code; satori and sharp for share images.

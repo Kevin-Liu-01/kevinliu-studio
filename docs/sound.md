@@ -9,7 +9,7 @@ ledger and the generation receipts stay in the rounds and never come here; the s
 - Sound answers the visitor's own actions: a press, a hover, a tilt, a flip, adding or removing a card, tearing a pack,
   and the battle they start.
 - Nothing but the player and its manifest is fetched before the first gesture. The player unlocks audio on that gesture.
-- The home page makes one silent `AudioContext` at idle after load and closes it at once (`src/pages/index.astro`,
+- The home page makes one silent `AudioContext` at idle after load and closes it at once (`src/site/home.tsx`,
   only when sound would be on). A browser's first context waits on its audio service starting, which took 4.7 s inside
   the first press on a busy machine (2026-11-05); started at idle, the press makes its own context in about 1 ms.
   Nothing plays and nothing is fetched.
@@ -23,14 +23,14 @@ ledger and the generation receipts stay in the rounds and never come here; the s
 ## Where it is wired
 
 - Home: `/sound/boot.gallery.js` sets `globalThis.Sound` and binds `#sound`. It loads after the first screen (Kevin,
-  2026-11-28): `Home.astro` adds it at idle once the page has loaded, or at the visitor's first press or key if that
+  2026-11-28): `src/site/home.tsx` adds it at idle once the page has loaded, or at the visitor's first press or key if that
   comes sooner. A press before it runs makes no sound; the key still flips and saves the choice, which the player reads
   when it starts.
   `gallery.js` and `rituals.js` carry the hooks from r4/sound `INTEGRATION.md` section 2, applied by the sync as
   anchored patches. Each call goes through `globalThis.Sound?.`, so a page whose sound fails behaves as before.
 - A card page (`/cards/<id>`, in every language): the header's speaker key is there too, and a press on the card
   plays `card.lift` and that card's `sig.<id>.lift`. Nothing under `/sound/` is fetched before the visitor's first
-  press of the card (or of the key, turning sound on): the page's inline script (`src/views/Card.astro`) then
+  press of the card (or of the key, turning sound on): the page's inline script (`src/site/card.tsx`) then
   imports the player by its content address with `manifest.gallery.json` and the card's own `sig:<id>` group, and
   sets `globalThis.Sound` as the home page does. It does not use `bindToggle`, which would load the gallery's whole
   kit. In the Machine view the card is not shown, so only the key works.
