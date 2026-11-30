@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      gt-next:
-        specifier: 11.4.23
-        version: 11.4.23(next@16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -309,13 +306,6 @@ packages:
   '@generaltranslation/api@0.6.0':
     resolution: {integrity: sha512-6wO2caNXTWhf3EJrlQUFIiBMR9usQvP4uiQ/u5XwdeR6kcIcH3H/qrC9JglU0Ha3fkOzFGsCcxKBbKuRHZuLGw==}
 
-  '@generaltranslation/compiler@1.3.69':
-    resolution: {integrity: sha512-TDhTsKFMi7pUNuTSMADRh0E7pwKzobboZvc6u63MH2J25ncmCzGkVpzTXMf/WfghY2fqv3H7nXhPOeXyeJz54w==}
-    engines: {node: '>=16.0.0'}
-
-  '@generaltranslation/format@0.1.10':
-    resolution: {integrity: sha512-uYh9FF0riud0ZjOZloz/irYB8CGSDpVVuKsZ2s/1kMn2cnQnelTGMVdoR7Dir1vaXQE6kbzfDkXPGwexGl7vWQ==}
-
   '@generaltranslation/format@0.1.9':
     resolution: {integrity: sha512-GwXbdajc7pIBsnrxVXE4PqjBHRwgKef4GyauH7CLaXSormRLU8G58ahqfwmQRL6ie1xt5KMMb6UAekdj1i9Sxg==}
 
@@ -325,11 +315,6 @@ packages:
   '@generaltranslation/python-extractor@0.2.66':
     resolution: {integrity: sha512-ygQN9I3N2qNs+etqmqn3Da3g3WyhK7IKoOZCCBh+7KEy8gnypoTQPqFY+dFGZfGEDZOiUA3MfdOJ4jLyIkeK2g==}
     engines: {node: '>=16.0.0'}
-
-  '@generaltranslation/react-core@11.4.23':
-    resolution: {integrity: sha512-RWeJxocmnoQsN9nNqqOAEeAUa693ksRyoMfZADdLiMN5QVPytXrdjw8sL+JfZvqCqGqdn3f/GF5+kx48bWkbow==}
-    peerDependencies:
-      react: '>=18.0.0'
 
   '@generaltranslation/supported-locales@2.1.47':
     resolution: {integrity: sha512-qjQNTHl2x0/wetSGPGcRe3BxhSYU5wD8sUFj9a629LOxJnGWKNm3lJIRKV4Zlk8ZnXdJeCgShJukobROjsFkaw==}
@@ -1012,9 +997,6 @@ packages:
   generaltranslation@9.5.11:
     resolution: {integrity: sha512-wBW4jIz/E/qjlwAqB9vIupZ+86RmvUE0h2atQfw78Kwmfs86dCRa3pb0CHaM5d8eh3BFi6Y4uXNoVbYtRvEPQg==}
 
-  generaltranslation@9.5.12:
-    resolution: {integrity: sha512-TmCBM+EpldPKRwuEHtflr+hbLobizt0ngzFEv38YGsZPGOPJ5QTRvq+16FH2xTKTxoNzCXNjK1qKBws4irQiow==}
-
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -1025,22 +1007,6 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
-
-  gt-i18n@1.0.44:
-    resolution: {integrity: sha512-XKAuVwbYeCCBj+rew63Lf55SjeARSzYoLKPBF2l6w8AH5edb7y9/p6SplAHHVf9T8Esxl5WMOeHQi16ZO1j+9A==}
-
-  gt-next@11.4.23:
-    resolution: {integrity: sha512-y8AhP8SzUuWIYbXGnEszqrEqexuLqAqn9kQiwXMDqwSdbOtk7P+M+2/i4Xq0+4XQELyvnL4XqXS7mLO/hLdFNw==}
-    peerDependencies:
-      next: '>=13.0.0 <15.2.1 || >15.2.2'
-      react: '>=16.8.0 <20.0.0'
-      react-dom: '>=16.8.0 <20.0.0'
-
-  gt-react@11.4.23:
-    resolution: {integrity: sha512-SrajVbrF/zqSoLbYezvKaXHgZ3H3T1lNZSMs76GaWmSwqchdekEDkaxfaCux8CH4KwpOtnT+5AfsnQWC/L7YFA==}
-    peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
 
   gt-remark@1.0.12:
     resolution: {integrity: sha512-mqW6BkvfLGHwtIIdsy3C0QW26HbZDJ7EdQz7c7pL8KZrLIBzbcu2rHVqWEoleeB5+TsqMQIFWRhsUt5UpbrDWw==}
@@ -1403,10 +1369,6 @@ packages:
     resolution: {integrity: sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==}
     engines: {node: '>=8.6'}
 
-  picomatch@4.0.7:
-    resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
-    engines: {node: '>=12'}
-
   pino-abstract-transport@3.0.0:
     resolution: {integrity: sha512-wlfUczU+n7Hy/Ha5j9a/gZNy7We5+cXp8YL+X+PG8S0KXxw7n/JXA3c46Y0zQznIJ83URJiwy7Lh56WLokNuxg==}
 
@@ -1618,10 +1580,6 @@ packages:
   unist-util-visit@5.2.0:
     resolution: {integrity: sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ==}
 
-  unplugin@2.3.11:
-    resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}
-    engines: {node: '>=18.12.0'}
-
   update-browserslist-db@1.3.4:
     resolution: {integrity: sha512-t8wonIOdQyOjtPd2VktlBu6QjTVTks6v8bSi7kd0r2Vll8TK1JYDZtRRdbmCHOAMphkZgrzK+L+vXK4pyZ8t4A==}
     hasBin: true
@@ -1636,9 +1594,6 @@ packages:
 
   web-tree-sitter@0.26.13:
     resolution: {integrity: sha512-5bUZ7vbQ1kcondet96wzP974+JfCZDeQ7bTpacICm2nnvHpa5cO0ByRsoMcAhUP+743vpkb4m0BFlVSm+Ye9VA==}
-
-  webpack-virtual-modules@0.6.2:
-    resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
@@ -1878,22 +1833,6 @@ snapshots:
 
   '@generaltranslation/api@0.6.0': {}
 
-  '@generaltranslation/compiler@1.3.69':
-    dependencies:
-      '@babel/generator': 7.29.13
-      '@babel/parser': 7.29.13
-      '@babel/traverse': 7.29.13
-      '@babel/types': 7.29.11
-      '@generaltranslation/format': 0.1.10
-      generaltranslation: 9.5.12
-      unplugin: 2.3.11
-    transitivePeerDependencies:
-      - supports-color
-
-  '@generaltranslation/format@0.1.10':
-    dependencies:
-      '@generaltranslation/icu': 0.1.2
-
   '@generaltranslation/format@0.1.9':
     dependencies:
       '@generaltranslation/icu': 0.1.2
@@ -1904,13 +1843,6 @@ snapshots:
     dependencies:
       generaltranslation: 9.5.11
       web-tree-sitter: 0.26.13
-
-  '@generaltranslation/react-core@11.4.23(react@19.3.1)':
-    dependencies:
-      '@generaltranslation/format': 0.1.10
-      generaltranslation: 9.5.12
-      gt-i18n: 1.0.44
-      react: 19.3.1
 
   '@generaltranslation/supported-locales@2.1.47':
     dependencies:
@@ -2424,13 +2356,6 @@ snapshots:
       '@generaltranslation/icu': 0.1.2
       '@noble/hashes': 2.4.0
 
-  generaltranslation@9.5.12:
-    dependencies:
-      '@generaltranslation/api': 0.6.0
-      '@generaltranslation/format': 0.1.10
-      '@generaltranslation/icu': 0.1.2
-      '@noble/hashes': 2.4.0
-
   gensync@1.0.0-beta.2: {}
 
   glob-parent@5.1.2:
@@ -2438,33 +2363,6 @@ snapshots:
       is-glob: 4.0.3
 
   graceful-fs@4.2.11: {}
-
-  gt-i18n@1.0.44:
-    dependencies:
-      '@generaltranslation/format': 0.1.10
-      generaltranslation: 9.5.12
-
-  gt-next@11.4.23(next@16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      '@generaltranslation/compiler': 1.3.69
-      '@generaltranslation/format': 0.1.10
-      '@generaltranslation/react-core': 11.4.23(react@19.3.1)
-      generaltranslation: 9.5.12
-      gt-i18n: 1.0.44
-      gt-react: 11.4.23(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      next: 16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    transitivePeerDependencies:
-      - supports-color
-
-  gt-react@11.4.23(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      '@generaltranslation/react-core': 11.4.23(react@19.3.1)
-      generaltranslation: 9.5.12
-      gt-i18n: 1.0.44
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   gt-remark@1.0.12:
     dependencies:
@@ -3125,8 +3023,6 @@ snapshots:
 
   picomatch@2.3.2: {}
 
-  picomatch@4.0.7: {}
-
   pino-abstract-transport@3.0.0:
     dependencies:
       split2: 4.2.0
@@ -3395,13 +3291,6 @@ snapshots:
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.1.0
 
-  unplugin@2.3.11:
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      acorn: 8.19.0
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
-
   update-browserslist-db@1.3.4(browserslist@4.29.5):
     dependencies:
       browserslist: 4.29.5
@@ -3419,8 +3308,6 @@ snapshots:
       vfile-message: 4.0.3
 
   web-tree-sitter@0.26.13: {}
-
-  webpack-virtual-modules@0.6.2: {}
 
   wrappy@1.0.2: {}
 

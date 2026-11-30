@@ -19,7 +19,6 @@
     "test": "node --test \"scripts/**/*.test.mjs\" \"scripts/**/*.test.ts\""
   },
   "dependencies": {
-    "gt-next": "11.4.23",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
