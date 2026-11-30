@@ -1215,3 +1215,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   differences; `pnpm build` passes its whole gate; Chromium and WebKit smoke on sampled pages.
 - **Open**: trial 1 (phone wall memory) in progress, plan and pass rules in ~/k7-rescue/next-rebuild/PLAN.md; gt-next
   not wired (the GT CLI plus `L()` still translate); hero tank; Vercel preview needs Kevin's direct yes.
+
+## 2026-11-30 00:50 branch next/rebuild: WebKit face layers (E6), cards pin a7b936f1 (not released)
+- **Asked**: Kevin via the coordinator ("yes to ur recommendations on e6"): ship E6 in WebKit only, gated in code.
+- **What**: r4/ex e6-faces 6e620721 -> 4be1a6b3 -> a7b936f1, pinned here in 787232a, 23c6f8c, 073bc56. ground.js marks a
+  card `data-layered` with its ground surface where `CSS.supports('font', '-apple-system-body')`; card.css layers
+  .rim, .rimo, .pane, .glarebox, .sill, .pop, .fx and .glw. Posters re-baked byte-identical; test-grounds 22 pass.
+- **Decided**: not the grouped E6 (the five groups at z 7 lifted row glass over the subject's overhang: OMMC's cube,
+  Local Search's box), not a mark at first paint (no gain). docs/entropy.md E6 has the numbers.
+- **Checked**: G1 WebKit iPhone 52 -> 59 scroll, 1440 39 -> 51; Chromium 60/60, 0 cards marked, card shots at the
+  base-vs-base noise; WebKit page shots equal; simulator memory peak in range, mean +7 MB. Raw: ~/k7-rescue/next-rebuild/e6.
+- **Open**: clean-window re-run after battle-026; a real iPhone; preview push needs Kevin's yes.
+
