@@ -1243,3 +1243,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: on www once: smoke passes, `pnpm phone-gate` passes (17 layers, none in a wall card, peak 55.2 MB), and
   ex/gallery.js is byte-identical to the build measured. Rollback: promote 12c777v4d.
 - **Open**: the gate's bypass-header commit reaches main with the next main change; the lifted card's live print.
+
+## 2026-11-30 02:30 the lifted card's live print and desktop Safari's face layers (not pushed)
+- **Asked**: the coordinator: a pool of one live print for a touch-lifted card, then E6 as fine-pointer WebKit only.
+- **What**: lift pool (phone-memory.mjs, gallery.js) and the tilt's layers off on a touch screen (site.css); cards pin
+  5b56f0b0 (e6-faces: FACE_LAYERS needs WebKit and a fine pointer, card.css rule under @media (pointer: fine)).
+- **Checked**: phone-gate with ten lifts: held 47 layers / 76.8 MB (production 75 / 188), after each drop 17 layers;
+  E6 marks 26 of 26 desktop WebKit cards, 0 on an iPhone or in Chromium; WebKit 1440 scroll 38 -> 51 (5 runs), iPhone
+  58 = 58, Chromium 60/60; desktop WebKit page shots equal.
+- **Open**: Kevin's yes for one preview of both branches; production lift residue (25 layers / 24 MB a dropped card).
