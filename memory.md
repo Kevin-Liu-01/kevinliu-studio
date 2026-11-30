@@ -1224,3 +1224,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   194 layers, 895 MB). docs/performance.md, "The phone wall's layers".
 - **Open**: Kevin's phone on a preview, then his yes for production.
 
+
+## 2026-11-30 02:05 the phone wall fix in production
+- **Asked**: Kevin, "no crash on either, yes deploy the phone fix" (iPhone 15 Pro, iOS 27, Google app, both previews).
+- **What**: the coordinator fast-forwarded main to f9125e7; deployment dpl_3PiZTZRoadDwdT9btyjUT21CgVfm serves www.
+- **Checked**: on www once: smoke passes, `pnpm phone-gate` passes (17 layers, none in a wall card, peak 55.2 MB), and
+  ex/gallery.js is byte-identical to the build measured. Rollback: promote 12c777v4d.
+- **Open**: the gate's bypass-header commit reaches main with the next main change; the lifted card's live print.
