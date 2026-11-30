@@ -21,6 +21,14 @@
   /* and its pictures arrive without the 0.24 s fade, as under reduced motion (card.css): an opacity transition is
      composited while it runs, and so is everything over it in the card (261 layers, 168 MB just after a jump) */
   .wall > .pocket .card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
+  /* a touch-lifted card is dragged flat to the dock (rituals.js aims a tilt for a mouse only), so the tilt's layers draw
+     nothing here: the glitter's and the rim's sliding streaks, the gloss (whose translate3d at opacity 0 outlived every
+     drop and kept the card's face composited, 25 layers and 24 MB a card), and the body's 3D context. The one live print
+     a lift makes (scripts/phone-memory.mjs) paints into the card's own layer instead of making its parts composite: held,
+     188 MB -> 77 MB, and after the drop the wall is as it was */
+  .wall > .pocket .card :is(.tw, .spec, .glare) { will-change: auto !important; transform: none !important; }
+  .wall > .pocket .card .body { transform-style: flat !important; will-change: auto !important; }
+  .wall > .pocket .card canvas { will-change: auto !important; }
 }
 /* a wall card more than a screen away paints no filters (Home.astro): WebKit keeps a buffer the size of each filtered
    box once painted (the cracks' glow covers the whole card), so 26 cards held about 190 MB on an iPhone. Nothing on

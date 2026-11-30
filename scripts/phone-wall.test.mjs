@@ -5,7 +5,8 @@
 //   - a will-change on a card or its face only in a state (lifted, turned, flipped, lit, the stage, the lens) or under a
 //     fine pointer, never on a resting wall card;
 //   - site.css drops every filter and the pictures' arrival fade on every wall card under (pointer: coarse);
-//   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited).
+//   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited), and a
+//     touch-lifted card prints live from a pool of one that the drop releases whole.
 // Masks are not checked: unlayered, WebKit paints a mask into the page's own raster (layers.mjs counts them).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,11 +56,23 @@ test('site.css drops every filter and the arrival fade on a touch screen wall ca
   const coarse = rules(read('src/styles/site.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket :is(.card, .card *)' && /filter:\s*none\s*!important/.test(r.body)), 'no coarse-pointer filter: none for every wall card');
   assert.ok(coarse.some((r) => r.selector.startsWith('.wall > .pocket .card[data-in="fade"]') && /transition:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the arrival fade off wall cards');
+  assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card :is(.tw, .spec, .glare)' && /will-change:\s*auto\s*!important/.test(r.body) && /transform:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the tilt\'s streaks and gloss off the layer tree');
+  assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card .body' && /transform-style:\s*flat\s*!important/.test(r.body)), 'no coarse-pointer flat body for a lifted wall card');
+  assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card canvas' && /will-change:\s*auto\s*!important/.test(r.body)), 'no coarse-pointer rule keeping a lifted card\'s live print off its own layer');
+});
+
+test('a touch-lifted card prints live from a pool of one, released whole at the drop', () => {
+  const js = read('public/ex/gallery.js');
+  assert.match(js, /function liftLive\(c\) \{\n\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches/, 'no coarse-pointer liftLive in gallery.js');
+  assert.match(js, /freeLive\(\);\n\s*const s = Ground\.surface\(c\.id/, 'liftLive does not free the pool before it prints');
+  assert.match(js, /Ground\.remove\(c\.id\);\n.*cv\.width = cv\.height = 0; cv\.style\.display = 'none'; cv\.style\.willChange = '';/, 'freeLive does not release the canvases whole');
+  assert.match(js, /startDrag\(e\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
+  assert.match(js, /rest\(c\);\n\s*dropLive\(c\);/, 'the drop does not give the pool back');
 });
 
 test('the wall makes no ground surface for its cards on a touch screen', () => {
   const js = read('public/ex/gallery.js');
-  const loops = js.split('\n').filter((l) => l.includes('Ground.surface(c.id, c.canvas'));
+  const loops = js.split('\n').filter((l) => l.includes('for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas'));
   assert.equal(loops.length, 1, 'the wall surface loop moved: re-check scripts/phone-memory.mjs');
   assert.match(loops[0], /^\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches\) for \(/, 'the wall surface loop is not guarded to a fine pointer');
 });

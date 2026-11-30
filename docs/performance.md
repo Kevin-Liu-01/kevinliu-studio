@@ -184,6 +184,15 @@ Princeton TD's descriptions; Agent Pets', Relay's and Kevin Wiki's trait text), 
 box measure the same to four decimals; greedy wrapping would move 104 blocks, so it stays a known difference. Gates: `scripts/phone-wall.test.mjs` in every build, and `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
 (`scripts/memory/layers.mjs`) before a release. Not yet confirmed on Kevin's phone.
 
+The lifted card (2026-11-30, after the release): a touch hold lifts a wall card to drag it to the dock. Even with the
+posters-only wall a lift held 56 layers and 188 MB (the desktop tilt's streak and gloss layers and the body's 3D
+context, none of which draws anything on a touch drag), and every drop left 25 layers and 24 MB on the card, for good:
+the gloss kept a `translate3d` at opacity 0. Now a lift prints the card live from a pool of one (gallery.js through
+`scripts/phone-memory.mjs`: made at the lift, removed once the card is home, its canvases released whole), the tilt's
+layers are off on a touch screen and the live print paints into the card's own layer (`site.css`). Ten lifts and drops:
+held 47 layers (the wall's 17 and the card's 30) and 76.8 MB; after each drop 17 layers and no live surface, the
+tenth as the first. `pnpm phone-gate` runs those ten lifts.
+
 
 ### How it was measured
 
