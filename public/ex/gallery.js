@@ -357,6 +357,30 @@
 
   // press, click and drag. A drag starts after 3 px (mouse) or a 300 ms hold (touch), yields to scroll
   const dockEl = $('.dock');
+  // kevinliu.studio phone memory: a touch-lifted wall card's live print, a pool of one (scripts/phone-memory.mjs)
+  let liveId = null;
+  function freeLive() {
+    const c = liveId && cards[liveId];
+    liveId = null;
+    if (!c) return;
+    Ground.remove(c.id);
+    for (const cv of $$('canvas.ground, canvas.fx, .fx canvas', c.el)) { cv.width = cv.height = 0; cv.style.display = 'none'; cv.style.willChange = ''; }
+    for (const im of $$('.fx > img, .en > img', c.el)) im.style.visibility = '';
+  }
+  function liftLive(c) {
+    if (!matchMedia('(pointer: coarse)').matches || !Ground.available || liveId === c.id) return;
+    freeLive();
+    const s = Ground.surface(c.id, c.canvas, c.id, 'fit', optsOf(c.id));
+    if (s) { s.active = true; liveId = c.id; }
+  }
+  function dropLive(c) {
+    if (liveId !== c.id) return;
+    M.add(() => {
+      if (liveId !== c.id) return false;
+      if (c.drag || Math.abs(c.rise.x) + Math.abs(c.rx.x) + Math.abs(c.ry.x) + Math.abs(c.flip.x) > 0.01) return true;
+      freeLive(); return false;
+    });
+  }
   function bindPress(c) {
     let st = null;
     c.el.addEventListener('pointerdown', (e) => {
@@ -367,6 +391,7 @@
     });
     function startDrag(e) {
       st.drag = true;
+      liftLive(c); // kevinliu.studio phone memory
       try { c.el.setPointerCapture(st.id); } catch (err) {}
       c.drag = { x: 0, y: 0 };
       c.el.classList.add('lift'); c.pocket.classList.add('up', 'dragging');
@@ -400,6 +425,7 @@
         if (into) { if (!add(c.id, { from })) refuse(c.id); }
         c.el.classList.remove('lift'); c.pocket.classList.remove('up');
         rest(c);
+        dropLive(c); // kevinliu.studio phone memory
         return;
       }
       if (!cancel && !was.moved) openInspect(c.id);

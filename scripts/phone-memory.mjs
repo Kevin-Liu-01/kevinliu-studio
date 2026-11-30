@@ -37,6 +37,37 @@ export const PHONE = {
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
+    // and a card lifted by a touch (the hold that starts a drag) prints live while it is held: one surface at a time,
+    // made at the lift and taken away once the card is home after the drop, its canvases released whole (no size, no
+    // layer, its effects' poster back), so a phone's wall holds at most one card's live stack
+    ["  const dockEl = $('.dock');\n  function bindPress(c) {", `  const dockEl = $('.dock');
+  // ${MARK}: a touch-lifted wall card's live print, a pool of one (scripts/phone-memory.mjs)
+  let liveId = null;
+  function freeLive() {
+    const c = liveId && cards[liveId];
+    liveId = null;
+    if (!c) return;
+    Ground.remove(c.id);
+    for (const cv of $$('canvas.ground, canvas.fx, .fx canvas', c.el)) { cv.width = cv.height = 0; cv.style.display = 'none'; cv.style.willChange = ''; }
+    for (const im of $$('.fx > img, .en > img', c.el)) im.style.visibility = '';
+  }
+  function liftLive(c) {
+    if (!matchMedia('(pointer: coarse)').matches || !Ground.available || liveId === c.id) return;
+    freeLive();
+    const s = Ground.surface(c.id, c.canvas, c.id, 'fit', optsOf(c.id));
+    if (s) { s.active = true; liveId = c.id; }
+  }
+  function dropLive(c) {
+    if (liveId !== c.id) return;
+    M.add(() => {
+      if (liveId !== c.id) return false;
+      if (c.drag || Math.abs(c.rise.x) + Math.abs(c.rx.x) + Math.abs(c.ry.x) + Math.abs(c.flip.x) > 0.01) return true;
+      freeLive(); return false;
+    });
+  }
+  function bindPress(c) {`],
+    ['    function startDrag(e) {\n      st.drag = true;', `    function startDrag(e) {\n      st.drag = true;\n      liftLive(c); // ${MARK}`],
+    ["        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        return;", `        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        dropLive(c); // ${MARK}\n        return;`],
     ["      if (url && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {", `      // ${MARK}: no battle prerender on a touch screen or a small-memory device (scripts/phone-memory.mjs)
       if (url && !(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {`],
   ]),
