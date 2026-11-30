@@ -72,7 +72,7 @@ Value and effort are 1 to 5. "After sync" means the fix edits files the battle-0
 | P4 | battle.ts and BattlePage.astro move to `src/lib/patch.ts` swap and machine.ts esc | 2 | 1 | after sync |
 | C1 | One card cost: the battle's number, printed by the wall too, with an architecture rule (Kevin, 2026-11-28; 7 cards' faces change) | 3 | 2 | after sync, through r4/ex |
 | H1 | The English home description is 169 characters, over the 160 a result shows; English is printed uncut | 1 | 1 | Kevin (copy) |
-| E6 | Card faces on their own compositing layer, for scrolling an animating wall at 1440 x 900 in WebKit (40 fps after G1) | 2 | 2 | the card wall speed task (r4/ex) |
+| E6 | Card faces on their own compositing layers, for scrolling an animating wall at 1440 x 900 in WebKit (40 fps after G1). Shipped for desktop Safari only (fine pointer and WebKit; rounds e6-faces 5b56f0b0, 2026-11-30): ground.js marks a card `data-layered` with its ground surface, card.css layers the face's own z-indexed parts under `@media (pointer: fine)`. A touch screen never gets the mark (its posters-only wall and one live print stay off extra layers). The grouped version put row glass over subjects (OMMC, Local Search); marking at first paint gained nothing | 2 | 2 | done: cards pin 5b56f0b0 |
 | M12 | Rounds as a checked package, synced by pin with no JS transforms (design below) | 5 | 5 | after sync |
 | B1-B3 | Upstream the 15 sound.js, ~40 wall and ~30 battle patches | 5 | 4 | after sync |
 | A1-A3 | Mount paths and site adaptations become config the round code reads | 4 | 3 | after sync |

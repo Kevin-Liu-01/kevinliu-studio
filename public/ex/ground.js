@@ -445,6 +445,18 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // copy's drawImage was only where the page waited on that repaint, and handing prints over as bitmaps instead cost
   // Chrome 15 times the main-thread time for no frame).
   function layered(el) { if (el && el.style.willChange !== 'transform') el.style.willChange = 'transform'; return el; }
+  // In WebKit a layered canvas also promotes every positioned span of the face that overlaps it (about 20 at z 7 and 8),
+  // one by one as they move: scrolling at 1440 x 900 held 40 fps. So there every card with a ground carries
+  // data-layered for as long as it has one, and card.css makes the face's own z-indexed parts layers of their own, paint
+  // order unchanged (scroll 54 to 60 at iPhone size, 39 to 54 at 1440 x 900, 5 runs interleaved; kevinliu-studio
+  // docs/entropy.md E6). The mark is set with the surface, not when it paints: faces made layers mid-scroll cost what
+  // they saved (43 at 1440 x 900). The phone's memory held (iPhone simulator, the whole wall and five lenses). Chrome
+  // keeps its face as it was: it scrolls at 60 already, and layers moved its text anti-aliasing. The engine is told by a
+  // keyword only WebKit's CSS parser knows; every iPhone browser is WebKit.
+  // and only for a fine pointer: on a touch screen the site prints its wall cards as posters, one live print at a time,
+  // and keeps that print and the lens off extra layers (kevinliu-studio scripts/phone-memory.mjs, site.css)
+  const FACE_LAYERS = !!(root.CSS && CSS.supports && CSS.supports('font', '-apple-system-body')) && !!(root.matchMedia && matchMedia('(pointer: fine)').matches);
+  function faceLayers(s, on) { if (s && s.cardEl && s.cardEl.hasAttribute('data-layered') !== on) s.cardEl.toggleAttribute('data-layered', on); }
   // opts: pass [foil, emboss, metal, glint], k (place in tier 0..1), subject [x, y, hw, hh] (face units from the top left)
   // A card's canvases are composited layers, so a print that is not on screen holds them display none and its posters
   // show (the poster is its t = 0 frame); the first frame drawn shows them again. Only a canvas inside a card's .en
@@ -477,7 +489,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     if (surfaces.has(id)) remove(id);
     const box = el.parentElement && el.parentElement.classList.contains('en') ? el.parentElement : el;
     const s = {
-      id, card, el: layered(el), box, S: typeof S === 'number' ? S : 1, px: DENSITY, fit: S === 'fit',
+      id, card, el: layered(el), box, cardEl: FACE_LAYERS ? el.closest('.card') : null, S: typeof S === 'number' ? S : 1, px: DENSITY, fit: S === 'fit',
       ctx: el.getContext('2d', { alpha: false }), fx: fxOf(el),
       paper: rgbOf((hueOf(card) || { deep: '#333333' }).deep), chip: rgbOf((hueOf(card) || { energy: '#888888' }).energy),
       band: bandOf(card).seed, pass: opts.pass || [0, 0, 0, 0], k: opts.k || 0, subject: opts.subject || null,
@@ -486,6 +498,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     };
     size(s);
     surfaces.set(id, s);
+    faceLayers(s, true);
     byCanvas.set(box, s);
     // the card canvases are 2D: Chrome can drop and restore their backing (a GPU process lost under load), blank and opaque
     el.oncontextlost = () => { unshow(s); s.dirty = true; };
@@ -500,6 +513,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     const s = surfaces.get(id);
     if (!s) return;
     surfaces.delete(id);
+    faceLayers(s, false);
     if (s.ubo && gl) gl.deleteBuffer(s.ubo);
     const box = s.box || s.el;
     if (byCanvas.get(box) === s) { byCanvas.delete(box); if (io) io.unobserve(box); }
