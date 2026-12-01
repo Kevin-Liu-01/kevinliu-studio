@@ -1,7 +1,6 @@
 // The card system at build time. The rounds' own modules print every card (markup.js), so the static HTML is the
 // settled first paint and the gallery script only wakes it. This mirrors r4/ex build.mjs's env; the files come from
 // `pnpm sync` (public/ex is served, vendor/ex is build-only).
-import { LEAN } from './device.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -98,7 +97,10 @@ const POSTERS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/posters.json')
 // the card's .pv and the head's ARRIVE script (M.ARRIVE, inlined by every page that prints cards) shows until the
 // card's pictures are decoded.
 const PREVIEWS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/previews.json'), 'utf8'));
-export const env = { recipes: RECIPES, bands: BANDS, media: MEDIA, art: ART, size: webpSize, face: FACE, order: FIGHTERS.map((f) => f.id), set: FIGHTERS.length, posters: POSTERS, previews: PREVIEWS };
+// The rim bake (r4/ex tools/bake-rims.mjs): design/card.js prints a card's rim at rest from the atlas when the record was
+// struck from that card's exact rim
+const BAKE = JSON.parse(fs.readFileSync(path.join(EX, 'design/bake/rims.json'), 'utf8'));
+export const env = { recipes: RECIPES, bands: BANDS, media: MEDIA, art: ART, size: webpSize, face: FACE, order: FIGHTERS.map((f) => f.id), set: FIGHTERS.length, posters: POSTERS, previews: PREVIEWS, bake: BAKE };
 // A card page draws its card up to 440 px wide and has no gallery.js to keep `sizes` at the drawn width, so a
 // caller may ask for the whole posters only (opts.ladder === false).
 const NO_LADDER = { ...env, posters: { half: {} } };
@@ -118,70 +120,19 @@ export const wallCss: string = WALL.css();
 export const masks = ART.masks();
 
 const framedCard = (f: Fighter, opts: Record<string, unknown> = {}, e: typeof env = env) => M.card(f, { sizes: GALLERY_SIZES, ...opts }, e) as string;
-// A card's element children as [start, end) slices of its HTML, the open tag that holds them and where they end.
-// markup.js writes well-formed HTML: every element closed or void, no "<" in text or attributes.
-const VOID = new Set(['img', 'br', 'input', 'source', 'wbr', 'hr', 'meta', 'link', 'area', 'col', 'embed', 'track']);
-function kidsOf(html: string) {
-  const tag = /<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g;
-  const first = tag.exec(html)!;
-  const kids: [number, number][] = [];
-  let depth = 1, at = -1;
-  for (let m: RegExpExecArray | null; (m = tag.exec(html)); ) {
-    if (m[1]) { if (--depth === 0) return { kids, body: first.index + first[0].length, end: m.index }; if (depth === 1) kids.push([at, m.index + m[0].length]); }
-    else if (m[3] || VOID.has(nth(m, 2).toLowerCase())) { if (depth === 1) kids.push([m.index, m.index + m[0].length]); }
-    else { if (depth === 1) at = m.index; depth++; }
-  }
-  throw new Error('card markup is not balanced');
-}
-const keyOf = (h: string) => /^<([\w-]+)(?:[^>]*?\sclass="([^"]*)")?/.exec(h)?.slice(1).join('.') ?? '';
-// The framed print with every subtree it shares with the plain print replaced by <b data-same="i.j.k">, the path of
-// element children that reaches the same subtree in the plain card. Never inside an <svg> (a <b> there leaves SVG).
-function delta(plain: string, framed: string, at: number[] = []): string {
-  const P = kidsOf(plain), F = kidsOf(framed);
-  const pk = P.kids.map(([a, b]) => plain.slice(a, b));
-  const used = new Set<number>();
-  let out = framed.slice(0, F.body), from = F.body;
-  F.kids.forEach(([a, b]) => {
-    const s = framed.slice(a, b);
-    out += framed.slice(from, a);
-    from = b;
-    let j = pk.findIndex((x, i) => !used.has(i) && x === s);
-    if (j >= 0 && s.length > 40) { used.add(j); out += `<b data-same="${[...at, j].join('.')}"></b>`; return; }
-    j = /^<svg\b|\/>$/.test(s) || VOID.has(nth(keyOf(s).split('.'), 0)) ? -1 : pk.findIndex((x, i) => !used.has(i) && keyOf(x) === keyOf(s));
-    if (j >= 0) { used.add(j); out += delta(nth(pk, j), s, [...at, j]); return; }
-    out += s;
-  });
-  return out + framed.slice(from);
-}
-// the framed print again from the plain print and its delta, as FRAMED rebuilds it in the page
-function undelta(plain: string, d: string) {
-  return d.replace(/<b data-same="([\d.]+)"><\/b>/g, (_, p: string) => p.split('.').reduce((h, i) => { const [a, b] = nth(kidsOf(h).kids, +i, 'kid'); return h.slice(a, b); }, plain));
-}
-// Frames print on desktop only (Kevin, 11-07). On the wall a phone held about 250 MB more for the frames' SVG layers,
-// so a card prints plain (markup.js's own card) with its framed print waiting in an inert template; FRAMED, run right
-// after the cards, swaps the framed print in on a fine pointer and drops the template everywhere else.
-// The two prints share most of a card (its words, art and icons), so the template holds only what differs and points
-// at the rest (data-same); FRAMED moves those nodes from the plain print into the framed one. Each delta is rebuilt
-// here and must give back the framed print exactly. The plain print's front-effect poster (-fx.webp) carries its
-// address in data-plainfx, so a desktop never fetches it (Chromium lays out a streamed wall before FRAMED runs, so
-// loading="lazy" was not enough); FRAMED gives it its src where the plain print stays, lazy where the card's poster is.
-// A delta whose paths do not all resolve in the page keeps the plain print.
+// Every screen prints the framed card, its family and its own border (Kevin, 12-01: "add borders"). At rest its rim is
+// the rounds' rim bake (design/bake/rims.json, env.bake): each strip one box showing its slice of one atlas for the
+// set, with no mask, no filter and no layer, so a phone's wall card stays one raster (the 11-08 "desktop-only frames"
+// held a plain print on phones because the SVG frames' layers took about 250 MB there). gallery.js swaps a desktop card
+// drawn wider than the bake back to its SVG frame; a touch wall card keeps the bake.
 export const card = (f: Fighter, opts: Record<string, unknown> = {}) => {
   const { ladder = true, ...o } = opts;
   const e = ladder ? env : NO_LADDER;
-  // the plain print's front-effects poster waits in data attributes (its src, and its srcset when the ladder prints
-  // one: an <img> with a srcset and no src still fetches), so a desktop never fetches it; FRAMED gives both back
   // the card's print (its poster) names its card, for image search; the other pictures (subject, cast, logo beside the
   // printed name, effects) stay decorative. A wall card is a button named by its aria-label and a card page's stand is
   // hidden from assistive technology, so no screen reader reads the name twice
-  const named = (h: string) => h.replace(/(<img class="poster" [^>]*?) alt=""/, (_m: string, a: string) => `${a} alt="${f.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
-  const plain = named(M.baseCard(f, { sizes: GALLERY_SIZES, ...o }, e) as string).replace(/(<span class="fx"[^>]*><img )src="(posters\/[\w-]+-fx\.webp)"(?: srcset="([^"]*)")?/, (_m: string, a: string, src: string, set?: string) => `${a}data-plainfx="${src}"${set ? ` data-plainfxset="${set}"` : ''}`);
-  const framed = named(framedCard(f, o, e));
-  const d = delta(plain, framed);
-  if (undelta(plain, d) !== framed) throw new Error(`card ${f.id}: the framed print's delta does not rebuild it`);
-  return `${plain}<template class="framed">${d}</template>`;
+  return framedCard(f, o, e).replace(/(<img class="poster" [^>]*?) alt=""/, (_m: string, x: string) => `${x} alt="${f.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
 };
-export const FRAMED = `(function(){var d=!(${LEAN});document.querySelectorAll("template.framed").forEach(function(t){var c=t.previousElementSibling;var ms=t.content.querySelectorAll("b[data-same]"),ns=d?[].map.call(ms,function(m){return m.dataset.same.split(".").reduce(function(n,i){return n&&n.children[i]},c)}):[];if(d&&ns.every(Boolean)){ms.forEach(function(m,k){m.replaceWith(ns[k])});c.replaceWith(t.content)}else c.querySelectorAll("img[data-plainfx]").forEach(function(i){var p=c.querySelector("img.poster");if(p&&p.loading==="lazy")i.loading="lazy";if(i.dataset.plainfxset){i.srcset=i.dataset.plainfxset;i.removeAttribute("data-plainfxset")}i.src=i.dataset.plainfx;i.removeAttribute("data-plainfx")});t.remove()})})()`;
 export const sheet = (f: Fighter) => M.sheet(f, MEDIA) as string;
 
 // The text a card says about itself, for page copy, meta descriptions and twins: the face's own "what" line.

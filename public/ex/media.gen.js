@@ -3379,17 +3379,22 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/podium/pop.webp",
     "hi": "media/podium/pop@2x.webp",
-    "w": 1973,
-    "h": 1189,
-    "lw": 987,
+    "w": 1637,
+    "h": 1034,
+    "lw": 818,
     "box": [
-     0.116,
-     0.184,
-     0.8698,
-     0.6383
+     0.11,
+     0.148,
+     0.9394,
+     0.6719
     ],
     "cross": {
-     "foot": [],
+     "foot": [
+      [
+       0.5487,
+       0.7086
+      ]
+     ],
      "left": [],
      "right": []
     },
@@ -3398,24 +3403,24 @@ globalThis.MEDIA = {
      [
       0.25,
       "media/podium/pop@0.25x.webp",
-      247
+      204
      ],
      [
       0.5,
       "media/podium/pop@0.5x.webp",
-      494
+      409
      ]
     ],
     "cast": {
      "src": "media/podium/cast.webp",
      "box": [
-      0.1052,
-      0.1806,
-      0.8956,
-      0.6704
+      0.0992,
+      0.1447,
+      0.9652,
+      0.7045
      ],
-     "w": 518,
-     "h": 321
+     "w": 427,
+     "h": 276
     }
    },
    "logo": {

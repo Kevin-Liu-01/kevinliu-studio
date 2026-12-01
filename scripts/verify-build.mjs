@@ -168,7 +168,7 @@ for (const f of htmls) {
   // (SVG <use href="#icon"> stays in the document, so only <a> is checked)
   if (/<base href=/.test(html)) for (const m of html.matchAll(/<a\b[^>]*\shref="(#[^"]*)"/g)) fail(page, `link ${m[1]} resolves against <base>`);
   const base = html.match(/<base href="([^"]+)"/)?.[1] ?? page.replace(/[^/]*$/, '');
-  for (const m of html.replace(/<base [^>]*>/, '').matchAll(/\s(?:src|href|poster|data-plainfx)="([^"]+)"|url\(["']?([^"')]+)["']?\)/g)) {
+  for (const m of html.replace(/<base [^>]*>/, '').matchAll(/\s(?:src|href|poster)="([^"]+)"|url\(["']?([^"')]+)["']?\)/g)) {
     const u = m[1] ?? m[2];
     // %23 is an encoded fragment inside an inline SVG data URI (a filter or gradient id), not a file
     if (!u || /^(https?:|mailto:|data:|#|%23|javascript:|blob:)/.test(u) || u.includes('${')) continue;
@@ -179,26 +179,12 @@ for (const f of htmls) {
     const v = /^\/fonts\/|^\/ex\/(?:borders|fx)\/.*\.svg$/.test(abs) ? /[?&]v=([0-9a-f]+)/.exec(u)?.[1] : null;
     if (v && exists(abs) && !sha256(path.join(DIST, abs)).startsWith(v)) fail(page, `${abs}?v=${v} is not the file's sha-256, and it is kept for a year`);
   }
-  // every card prints plain with its framed print in a template right after it (frames on desktop only,
-  // src/lib/cards.ts): the same card, in its family (design/card.js, data-fam), never the plain fallback markup.js prints
-  // when the family modules are missing. A card printed in a style has that style's sheet (the sync's page closure)
-  const cardTag = /<div class="card\b[^"]*"[^>]*\sdata-id="([\w-]+)"[^>]*>/g;
-  const parts = html.split('<template class="framed">');
-  for (let i = 1; i < parts.length; i++) {
-    const end = parts[i].indexOf('</template>');
-    const framed = parts[i].slice(0, end), before = parts[i - 1].slice(parts[i - 1].lastIndexOf('</template>') + 1);
-    const plain = [...before.matchAll(cardTag)].at(-1), fr = [...framed.matchAll(cardTag)];
-    if (!plain) { fail(page, 'a framed print with no plain card before it'); continue; }
-    if (fr.length !== 1 || fr[0][1] !== plain[1]) { fail(page, `card ${plain[1]}: its template holds ${fr.map((m) => m[1]).join(', ') || 'no card'}`); continue; }
-    if (!/\sdata-fam="/.test(fr[0][0])) fail(page, `card ${plain[1]} prints without its family (design/card.js)`);
-    // what the framed print shares with the plain one it names by path (src/lib/cards.ts delta), never by a fresh copy
-    if (!/<b data-same="[\d.]+"><\/b>/.test(framed)) fail(page, `card ${plain[1]}: its framed print repeats the plain print`);
-  }
-  const outside = html.replace(/<template class="framed">[\s\S]*?<\/template>/g, '');
-  const printed = [...outside.matchAll(cardTag)].length;
-  if (printed !== parts.length - 1) fail(page, `${printed} cards outside templates and ${parts.length - 1} framed prints`);
+  // every card prints framed (src/lib/cards.ts): in its family (design/card.js, data-fam), never the plain fallback
+  // markup.js prints when the family modules are missing. A card printed in a style has that style's sheet (the sync's
+  // page closure)
+  for (const m of html.matchAll(/<div class="card\b[^"]*"[^>]*\sdata-id="([\w-]+)"[^>]*>/g)) if (!/\sdata-fam="/.test(m[0])) fail(page, `card ${m[1]} prints without its family (design/card.js)`);
   if (/\sdata-card-style="breakout"/.test(html) && !/href="\/ex\/styles\/breakout\/breakout\.css\?v=/.test(html)) fail(page, 'a Breakout card without breakout.css');
-  for (const m of html.matchAll(/\s(?:srcset|data-plainfxset)="([^"]+)"/g)) {
+  for (const m of html.matchAll(/\s(?:srcset)="([^"]+)"/g)) {
     for (const part of m[1].split(',')) {
       const u = part.trim().split(/\s+/)[0];
       if (u && !/^(https?:|data:)/.test(u) && !exists(new URL(u, `https://x${base}`).pathname)) fail(page, `broken srcset ${u}`);

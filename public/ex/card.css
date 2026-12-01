@@ -1247,4 +1247,140 @@
 .card.dz[data-cost="4"] :is(.foot, .no)::before { box-shadow: inset 0 0 0 0.3cqw rgb(255 255 255 / 0.62), inset 0.15cqw 0.3cqw 0 rgb(255 255 255 / 0.3); }
 .card.dz[data-cost="4"]:is(.is-hover, .lift) :is(.foot, .no)::before { box-shadow: inset 0 0 0 0.3cqw oklch(0.95 0.08 calc(var(--hue) + 120)), inset 0.15cqw 0.3cqw 0 rgb(255 255 255 / 0.4); }
 .card.dz[data-cost="4"]:is(.is-hover, .lift) :is(.foot, .no)::after { background-image: var(--fp-on), var(--fp-on); }
+
+/* ---------- direction A, the paper plates (12-01, cards/legibility-a; design/assign.json paper, data-paper) ----------
+   Kevin, 12-01: "lets create better card backgrounds that work better with the subjects and card borders and the card
+   text and so on. make the cards (and the text in them) a lot better and more legible!" On a paper card every text run
+   stands on a plate that is solid or absent, never a veil: the frost grain, the 34 to 76% tints and the graph-paper grid
+   under the type are gone. The ground stays the card's own energy field and room (Kevin, 12-01, picking A: "brin back the
+   backgrounds behind the cards"), so the pilot's flat signal field is not carried. The plates are paper in the card's
+   light tint (--pap), cut out by a 0.35cqw die line in the card's deep tone (--cut), so each reads as an object on the
+   field; the bars are solid deep. Each
+   family keeps its construction (the K sheet's margin rules, the S sheet's keyline and ruled rows, the D key caps on a
+   deck, the B bands), now opaque. Paint only: backgrounds and box-shadows, no filter and no layer on a touch screen. */
+.card.dz[data-paper] {
+  --pap: color-mix(in oklab, var(--p), white 66%); --pap2: color-mix(in oklab, var(--p), white 40%);
+  --cut: color-mix(in oklab, var(--d) 78%, black); --bar: color-mix(in oklab, var(--d) 92%, black);
+  --die: 0 0 0 0.35cqw var(--cut), 0.5cqw 0.7cqw 0 -0.05cqw color-mix(in oklab, var(--d) 45%, transparent);
+}
+/* the bars, the foot and the collector chip: solid deep, a lit top edge, no grain */
+.card.dz[data-paper] :is(.top, .foot, .no)::before {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bar), white 10%), var(--bar)); background-blend-mode: normal;
+  box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.22), 0 0 0 0.35cqw var(--cut); }
+.card.dz[data-paper][data-fam="S"] .foot::before {
+  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.4) 33.9cqw 34.25cqw, transparent 34.25cqw 61.9cqw, rgb(255 255 255 / 0.4) 61.9cqw 62.25cqw, transparent 62.25cqw),
+    linear-gradient(180deg, color-mix(in oklab, var(--bar), white 10%), var(--bar)); background-blend-mode: normal; }
+.card.dz[data-paper][data-fam="B"] :is(.nm, .hp)::before { background: var(--bar); background-blend-mode: normal; box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.22), 0 0 0 0.35cqw var(--cut); }
+/* the slips (the trait, the moves and the what line): opaque paper on its die line */
+.card.dz[data-paper] :is(.trait, .move, .what)::before { background: var(--pap); background-blend-mode: normal; box-shadow: var(--die); }
+.card.dz[data-paper] .what::before { background: var(--pap); }
+/* K and S: one opaque sheet from the window's foot to the bottom line */
+.card.dz[data-paper][data-fam="K"] .band::before {
+  background:
+    linear-gradient(90deg, transparent 1.5cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 1.5cqw 1.85cqw, transparent 1.85cqw 2.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 2.3cqw 2.5cqw, transparent 2.5cqw),
+    linear-gradient(270deg, transparent 1.5cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 1.5cqw 1.85cqw, transparent 1.85cqw 2.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 2.3cqw 2.5cqw, transparent 2.5cqw),
+    var(--pap);
+  background-blend-mode: normal; box-shadow: inset 0 0.4cqw 0 var(--cut), var(--die); }
+.card.dz[data-paper][data-fam="S"] .band::before {
+  background:
+    linear-gradient(90deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) 2cqw 50% / 2cqw 100% no-repeat,
+    linear-gradient(270deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) calc(100% - 2cqw) 50% / 2cqw 100% no-repeat,
+    var(--pap);
+  background-blend-mode: normal; box-shadow: inset 0 0 0 0.4cqw var(--cut), var(--die); }
+/* on a sheet the rows keep their own rules, so their slips print no paper of their own */
+.card.dz[data-paper]:is([data-fam="K"], [data-fam="S"]) :is(.trait, .move)::before { background-color: transparent; box-shadow: inset 0 -0.3cqw 0 color-mix(in oklab, var(--d) 60%, transparent); }
+.card.dz[data-paper][data-fam="K"] :is(.trait, .move)::before {
+  background: linear-gradient(var(--cut), var(--cut)) 2.4cqw 4.9cqw / calc(100% - 4.8cqw) 0.3cqw no-repeat; box-shadow: none; }
+.card.dz[data-paper][data-fam="S"] .mp { background: var(--pap); box-shadow: -0.8cqw 0 0 var(--pap); }
+/* D: the key deck, opaque, its caps raised a tone lighter on a deep lip; no scanlines under the type */
+.card.dz[data-paper][data-fam="D"] .band::before { background: var(--pap2); box-shadow: inset 0 0.35cqw 0.6cqw color-mix(in oklab, var(--d) 45%, transparent), var(--die); }
+.card.dz[data-paper][data-fam="D"] :is(.trait, .move)::before { background: var(--pap);
+  box-shadow: inset 0.125cqw 0.25cqw 0 rgb(255 255 255 / 0.8), inset 0 -0.6cqw 0 color-mix(in oklab, var(--d) 55%, transparent), 0 0 0 0.3cqw var(--cut); }
+.card.dz[data-paper][data-fam="D"] .what::before { background: var(--pap); }
+/* B: each line's band and each head's band opaque, on its die line */
+.card.dz[data-paper][data-fam="B"] :is(.ln, .mn, .mp) { --pp: var(--pap); box-shadow: 0 0 0 0.3cqw var(--cut); }
+/* 050525's set is the screen inside its whole case, trim to trim across the window (tools/art/crt-case.py, direction A
+   12-01: "the computer is being cut off my the backgrounds"): its span runs the whole card, so the side walls reach both
+   trims and meet the case the border draws above and below the window */
+.card.dz[data-id="dedalus-terminal"] .set { inset: 0; border-radius: 0; }
+/* B on paper: the line bands are solid and carry no die line of their own (a line round every line of a description
+   boxed the copy); the head's bands keep it */
+.card.dz[data-paper][data-fam="B"] .ln { box-shadow: none; }
+/* on solid paper the descriptions and the trait's rule set at weight 560, not 500: a heavier stroke at the same size
+   (direction A's type measure, 12-01); the size itself is the bigger type's below */
+.card.dz[data-paper] :is(.tr, .md) { font-weight: 560; }
+
+/* ---------- bigger type (Kevin, 12-01: "go with A, bigger type") ----------
+   One scale for every family card. The descriptions (the trait's rule and both moves) set as large as each card's own
+   copy fits the panel, up to 4.8cqw, 0.20 over the 4cqw they had (cap 7.5 px at 215 px, was 6.25), on a pitch of 1.04
+   of their size (markup.js bodySize: the card's --tb and --tl). The heads (trait and move names) set at 4.9cqw and the
+   powers at 5.4cqw, so a head still leads its lines; a title up to 7.6cqw where its one-line fit allows (markup.js --nfx:
+   the long titles already fill their slot and keep their size); the health number at 8cqw; weak and resist at 4.9cqw;
+   the what line at 4cqw on a 4.3cqw pitch where it sets in two lines (markup.js whatStep, data-ws); the set number at
+   3.9cqw.
+   The room comes from the panel and its edges, never from the picture: the leading (1.10 to 1.04), the band's pads (0.3
+   and 2 to 0.2 and 0.4, 1.4 to 0.6 at the sides), the gaps between rows (0.8 to 0.3), each description's own pad, the
+   slips' side pads (1.8 and 2.2 to 1.2 and 1.4), the band's sides (0.034W to 0.022W from the trim) and 0.5cqw of the
+   footer's strip: a 91.8cqw column (was 86.4) and 40.2cqw of lines (was 35.2). The panel does not start any higher: the
+   placed subjects stand on the window's foot, and tools/art/text-keepout.mjs put the trait's rule over 7 of 54 printings
+   with the panel 1.2cqw higher (the window's own margin) and over 54 of 54 with it 6.2cqw higher, the rise that nine
+   lines at 4.8cqw need. So a card whose copy needs more sets smaller (NOTES.md lists them). --lift stays at 0 for that
+   reading. */
+.card.dz { --lift: 0cqw; --tb: 4.8cqw; --tl: 5cqw; }
+.card.dz .band { top: calc(65.8cqw - var(--dz-bt) - var(--lift)); height: calc(56.1cqw + var(--dz-bt) + var(--dz-bb) + var(--lift));
+  left: calc(2.2cqw - var(--dz-bx)); right: calc(2.2cqw - var(--dz-bx));
+  padding: calc(0.2cqw + var(--dz-bt)) calc(0.6cqw + var(--dz-bx)) calc(0.4cqw + var(--dz-bb)); }
+@container (width >= 225px) { .card.dz .band { gap: 0.3cqw; padding: calc(0.2cqw + var(--dz-bt)) calc(0.6cqw + var(--dz-bx)) calc(0.4cqw + var(--dz-bb)); } }
+.card.dz :is(.trait, .move) { padding: 0 1.4cqw 0 1.2cqw; }
+.card.dz :is(.tr, .md) { font-size: var(--tb); line-height: var(--tl); padding: 0 0 0.05cqw; }
+.card.dz :is(.tn, .mn) { font-size: 4.9cqw; }
+.card.dz .mp { font-size: 5.4cqw; }
+.card.dz .name { font-size: max(9px, min(7.6cqw, calc(var(--nfx, var(--nf)) * 100cqw))); }
+.card.dz .hpn { font-size: 8cqw; }
+/* the footer's strip gives the panel 0.5cqw: 5.2cqw tall from 1.219W, its icons and figures unchanged in place */
+.card.dz .foot { top: 121.9cqw; height: 5.2cqw; }
+.card.dz .foot b { font-size: 4.9cqw; }
+.card.dz .what { padding: 0 1.2cqw 0 1.4cqw; }
+.card.dz .what p { font-size: 4cqw; line-height: 4.3cqw; }
+/* a what line that would take a third line at 4cqw steps down until it sets in two (markup.js whatStep, data-ws) */
+.card.dz[data-ws="1"] .what p { font-size: 3.9cqw; line-height: 4.2cqw; }
+.card.dz[data-ws="2"] .what p { font-size: 3.8cqw; line-height: 4.1cqw; }
+.card.dz[data-ws="3"] .what p { font-size: 3.75cqw; line-height: 4cqw; }
+.card.dz .no b { font-size: max(9.5px, 3.9cqw); }
+/* the gloss runs at full strength over the panel from where it now starts */
+.card.dz .glarebox { --gm: linear-gradient(transparent 14.6cqw, rgb(0 0 0 / 0.167) 16cqw, rgb(0 0 0 / 0.167) calc(64.6cqw - var(--lift)), #000 calc(66cqw - var(--lift)), #000 120.6cqw, transparent 121.4cqw); }
+/* a caption card's head tab is drawn out of the row's flow (under 300 px it stood in the grid as a 0.75cqw row of its
+   own, so Elo, Sevenfold and Atlas ran 1.8 px a row longer at 244 px) */
+.card.dz[data-fam="Y"] :is(.trait, .move)::after { position: absolute; }
+/* the panel's own drawing follows its wider column (the type now starts 1.8cqw inside the band, was 3.2): the Rail's
+   double margin rule stands 0.3 to 1.15cqw in from each side, the Schematic's paper side rules 1cqw, and a caption
+   card's deep tab is 0.8cqw wide, so no line of type touches them */
+.card.dz[data-fam="K"] .band::before {
+  background:
+    linear-gradient(90deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
+    linear-gradient(270deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
+    var(--dz-tint);
+  background-blend-mode: normal, normal, soft-light, normal; }
+.card.dz[data-paper][data-fam="K"] .band::before {
+  background:
+    linear-gradient(90deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
+    linear-gradient(270deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
+    var(--pap);
+  background-blend-mode: normal; }
+.card.dz[data-paper][data-fam="S"] .band::before {
+  background:
+    linear-gradient(90deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) 1cqw 50% / 1cqw 100% no-repeat,
+    linear-gradient(270deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) calc(100% - 1cqw) 50% / 1cqw 100% no-repeat,
+    var(--pap);
+  background-blend-mode: normal; }
+.card.dz[data-fam="Y"] :is(.trait, .move)::before { background: linear-gradient(90deg, var(--d) 0 0.8cqw, transparent 0.8cqw), var(--frost-tile) 0 0 / 180px 180px,
+    linear-gradient(180deg, color-mix(in oklab, color-mix(in oklab, var(--p), white 62%) 88%, transparent), color-mix(in oklab, color-mix(in oklab, var(--p), white 48%) 86%, transparent));
+  background-blend-mode: normal, soft-light, normal; }
+
+/* ---------- the border on a touch screen (Kevin, 12-01: "add borders") ----------
+   A phone prints every card's own border, the primary frame Kevin picked on 11-06, as the desktop does. At rest it is the
+   rim bake: each strip one box showing its slice of the set's atlas (design/bake/rims.webp and its rungs), with no mask,
+   no filter and no layer. The tilt streak is the only masked part of a baked strip and a touch screen never tilts a card,
+   so it does not print there; gallery.js keeps a wall card's bake at any width on a touch screen */
+@media (pointer: coarse) { .card.dz .rim[data-bake] > .bk > .bks { display: none; } }
 /* ===== end of the families ===== */

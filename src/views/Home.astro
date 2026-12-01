@@ -2,7 +2,7 @@
 import { swap } from '../lib/patch';
 import { KEY, SOUND_WANTED } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
-import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts, FRAMED } from '../lib/cards';
+import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
 import { roomIn, galleryShim, shimHash } from '../lib/i18n-room';
 import { L } from '../i18n';
@@ -76,7 +76,6 @@ const HOLD = String.raw`/* the page shows once the pictures of the cards on scre
   </Fragment>
   <main class="gallery" id="gallery">
     <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>\n<li class="pocket tile" data-far>${pack}</li>`} />
-    <script is:inline set:html={FRAMED} />
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
     <script is:inline set:html={HOLD} />

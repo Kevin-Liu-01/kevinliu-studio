@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "1e53fbb1 + e581f231 + f28393ef",
+ "head": "e0366ef4 + e581f231 + f28393ef",
  "pins": {
-  "cards": "1e53fbb1",
+  "cards": "e0366ef4",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-01T07:48:12.670Z",
+ "synced": "2026-12-01T09:50:24.946Z",
  "stages": {
   "cards": {
-   "files": 1092,
-   "bytes": 107486101,
+   "files": 1102,
+   "bytes": 110363447,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -19,8 +19,8 @@
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "4ad27c238f2665d8a16c5d7c4270297f16023de920a099d31e99a882bf531c37",
-     "bytes": 144320
+     "sha256": "1c41f83cbc665bd923383d7f689f53d9ccb8d486c6a8f52bf613c52493806f57",
+     "bytes": 156884
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "70f2c4acaf09f10bbfec3c2f269e71544f1af0826f9f54c7cb10557618b0f409",
-     "bytes": 64761
+     "sha256": "19978a35e0c960b53c829f9f991a793b3ac2dbe3e575541a61edbd59f10bcdc3",
+     "bytes": 64811
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "5cb08a8a2ac3bdaadbc8788b169fef45534059e51392b838fd7ff70568668d80",
-     "bytes": 59191
+     "sha256": "a97065ca3d0dace469aa0f859a27be8c04734eabbeca437de5b0755b2ae471b2",
+     "bytes": 61783
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "6fc7dc46504550cc26fe34cc53083f1531ba20daec41ab8ac6b07f7b4d2bdeb5",
-     "bytes": 76152
+     "sha256": "5862fe6e1b686eead20aeb1d1e5fe284bdfd1eb91354cee58a42a00ebc74764d",
+     "bytes": 76752
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "a39a3fa392ea210f52cbb9280e675771acc9d91bec378f95d2f2a9588575fc5b",
-     "bytes": 84947
+     "sha256": "4d825116695df499a1df1f6f265283cc4756ca4082b086c57f3e511c0e4bc1ec",
+     "bytes": 84946
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -429,23 +429,23 @@
     },
     "public/ex/posters/podium-fx.webp": {
      "src": "r4/ex/posters/podium-fx.webp",
-     "sha256": "978461df280f582af94d15153c88f17b72d8f99c8c96d28101f5c923a14e464d",
-     "bytes": 11398
+     "sha256": "8ca49cfe4acb4c230f31187e718f71d8b96cbd015209c540175c978865a56feb",
+     "bytes": 12360
     },
     "public/ex/posters/podium-fx@0.5x.webp": {
      "src": "r4/ex/posters/podium-fx@0.5x.webp",
-     "sha256": "2e2f4a699686b541258feb39ccf548609b6e85ebbfe1f70b12ef842631a724a0",
-     "bytes": 5366
+     "sha256": "72add09e9d91f037e87c92da0aff20a833d6e7a010101b121f4de0130bc44923",
+     "bytes": 5826
     },
     "public/ex/posters/podium.webp": {
      "src": "r4/ex/posters/podium.webp",
-     "sha256": "20aa406ebcd34e22b9efd4c4f177266888f9eb390d2b69925af5022f4b3d354c",
-     "bytes": 54642
+     "sha256": "6b1f005ae5225acdb129bc213e31d1db8139f16fcfb6440b72eb3f1df850c9d0",
+     "bytes": 53956
     },
     "public/ex/posters/podium@0.5x.avif": {
      "src": "r4/ex/posters/podium@0.5x.avif",
-     "sha256": "d3a73a86715d69e42f163ac50baaebe608cd026f5a34eeb340c38a619363941f",
-     "bytes": 20379
+     "sha256": "5546286b800acdb4f5465de8172203bb8b22140fa427fd113a93997c8599d633",
+     "bytes": 20175
     },
     "public/ex/posters/powerlifting-fx.webp": {
      "src": "r4/ex/posters/powerlifting-fx.webp",
@@ -694,8 +694,8 @@
     },
     "public/ex/grounds/podium.webp": {
      "src": "r4/ex/grounds/podium.webp",
-     "sha256": "6fbb5570456a984abf1717d77ab0ecbb2086f3706ba531fa715105f93d56f1c7",
-     "bytes": 323560
+     "sha256": "9863f26026db0abc8adbe8f9efcadc04ddfbe79e4f2c9b829bb6c6a06c3b0529",
+     "bytes": 323442
     },
     "public/ex/grounds/powerlifting.webp": {
      "src": "r4/ex/grounds/powerlifting.webp",
@@ -999,8 +999,8 @@
     },
     "public/ex/media/dedalus-terminal/set@2x.webp": {
      "src": "r4/ex/media/dedalus-terminal/set@2x.webp",
-     "sha256": "04f998fbd6b91512f39e888fa870b329407ec02518e864fbfe26a50d8b67f446",
-     "bytes": 76698
+     "sha256": "9b9bd4c8b0d7e5a22352ac6e3cdeb844a014bcb6ca8094a859c2975bd6edaa8d",
+     "bytes": 87434
     },
     "public/ex/media/elo/cast.webp": {
      "src": "r4/ex/media/elo/cast.webp",
@@ -1284,8 +1284,8 @@
     },
     "public/ex/media/podium/cast.webp": {
      "src": "r4/ex/media/podium/cast.webp",
-     "sha256": "7c36ccdf917e069da2b7b7d0c70897de00df7074e32d9f34a6bd02190b8eff08",
-     "bytes": 13290
+     "sha256": "cd51eddafe0bb73a2775bc5f4e24dbb18b69dafda630b7b0aec88a4ad8a18920",
+     "bytes": 14696
     },
     "public/ex/media/podium/logo.webp": {
      "src": "r4/ex/media/podium/logo.webp",
@@ -1294,23 +1294,23 @@
     },
     "public/ex/media/podium/pop.webp": {
      "src": "r4/ex/media/podium/pop.webp",
-     "sha256": "c3dd8df4b16082e901bfe963f677cd82bf894709616ff6261bff72f67175244f",
-     "bytes": 146530
+     "sha256": "db59926bb8523ebdaec5cb494f07ea4bbb4a43cd875029b120e37446168b66f6",
+     "bytes": 274786
     },
     "public/ex/media/podium/pop@0.25x.webp": {
      "src": "r4/ex/media/podium/pop@0.25x.webp",
-     "sha256": "285b8c6929ce28e8df18bd4aac251b82182d7fd3833f0e0c0ad41879ccf155b6",
-     "bytes": 19638
+     "sha256": "7a5e1369663c8ac59fe2e9c9cd51511dfa16d73c61e89bafe79c597f42cbcf85",
+     "bytes": 31738
     },
     "public/ex/media/podium/pop@0.5x.webp": {
      "src": "r4/ex/media/podium/pop@0.5x.webp",
-     "sha256": "92355554d96cf6fa8192a8400e8c942b463735fe70386fbe428da266bfd31c07",
-     "bytes": 56198
+     "sha256": "2a13805e5780b08616402954b3e0bc1522cc39c959b14a9cb5915e238a099b14",
+     "bytes": 93022
     },
     "public/ex/media/podium/pop@2x.webp": {
      "src": "r4/ex/media/podium/pop@2x.webp",
-     "sha256": "ded4c115856a27810024053a6c692ad2a146f446a66132442900d2d6330ad43d",
-     "bytes": 346152
+     "sha256": "a53aebd493a647f3b5718b81f953f8a9c0a33d34d9b33eabdac9e4d397847c66",
+     "bytes": 654100
     },
     "public/ex/media/powerlifting/cast.webp": {
      "src": "r4/ex/media/powerlifting/cast.webp",
@@ -2149,8 +2149,8 @@
     },
     "public/ex/design/fxcut/podium.svg": {
      "src": "r4/ex/design/fxcut/podium.svg",
-     "sha256": "ef10b9f372d1417d837983ce8a5bc5a867300cc2ea3ee1c00ca7dc1bdb3b0638",
-     "bytes": 4337
+     "sha256": "18901dd0419e93213518107bea03527a6145be965b2cd929fb19e97bfe934452",
+     "bytes": 6333
     },
     "public/ex/design/fxcut/powerlifting.svg": {
      "src": "r4/ex/design/fxcut/powerlifting.svg",
@@ -2399,8 +2399,8 @@
     },
     "public/ex/fx/podium/fx.svg": {
      "src": "r4/ex/fx/podium/fx.svg",
-     "sha256": "c21bbb715b72c30ef19b547c5b18d6c0d1c906362c3489fb20bb95cd6da5ff6e",
-     "bytes": 1198
+     "sha256": "9ffef6f7b341bd32315bc341bedda5d68d477ba642426dad0b4db82d85876861",
+     "bytes": 1186
     },
     "public/ex/fx/powerlifting/fx.svg": {
      "src": "r4/ex/fx/powerlifting/fx.svg",
@@ -3127,10 +3127,60 @@
      "sha256": "404567432d1e879029453816143b62e5daf8b49ebb67e67843a8fd5bda621828",
      "bytes": 49119
     },
+    "public/ex/design/bake/fx.webp": {
+     "src": "r4/ex/design/bake/fx.webp",
+     "sha256": "df9daff40610511a6f2aed038e3b04db216a8ae40487a71f2d0ef1320177a78f",
+     "bytes": 134504
+    },
+    "public/ex/design/bake/rims-150.webp": {
+     "src": "r4/ex/design/bake/rims-150.webp",
+     "sha256": "2c5772f83d72ebcc31f8f8a66ed3f0db7b840d2c3678ea530ba9f076f90833d5",
+     "bytes": 93084
+    },
+    "public/ex/design/bake/rims-180.webp": {
+     "src": "r4/ex/design/bake/rims-180.webp",
+     "sha256": "8176f37f770c5bb791b78c23c600bc80554427e964be3959a51ee185c9045eb5",
+     "bytes": 119612
+    },
+    "public/ex/design/bake/rims-240.webp": {
+     "src": "r4/ex/design/bake/rims-240.webp",
+     "sha256": "18ec25828b0bd9c5a7db0fccf1724984b1ac84d654950250bf8a535578aeb324",
+     "bytes": 171828
+    },
+    "public/ex/design/bake/rims-300.webp": {
+     "src": "r4/ex/design/bake/rims-300.webp",
+     "sha256": "c9f1807feea2c2b3f4f7a2c1073083782e188547b78b8fc79c6866cca9627465",
+     "bytes": 237776
+    },
+    "public/ex/design/bake/rims-360.webp": {
+     "src": "r4/ex/design/bake/rims-360.webp",
+     "sha256": "b66b577bdd7b9b9adfcc75b1c55b929effae9f7baef50cbc1ed79a14d48d8587",
+     "bytes": 304992
+    },
+    "public/ex/design/bake/rims-420.webp": {
+     "src": "r4/ex/design/bake/rims-420.webp",
+     "sha256": "76fff1980188443bfde2a2d013dcd961fc013f250b60871439620d7167db82f8",
+     "bytes": 366306
+    },
+    "public/ex/design/bake/rims-480.webp": {
+     "src": "r4/ex/design/bake/rims-480.webp",
+     "sha256": "69c82e0ff288aa62c135a1d3d8cc72cc217573c3d3477d30b689b913fe68f36e",
+     "bytes": 435736
+    },
+    "public/ex/design/bake/rims.json": {
+     "src": "r4/ex/design/bake/rims.json",
+     "sha256": "eefd4a35a55e760526f76c659fa44bec2142a1b0e25108a822da24cc1b5b0e2b",
+     "bytes": 19859
+    },
+    "public/ex/design/bake/rims.webp": {
+     "src": "r4/ex/design/bake/rims.webp",
+     "sha256": "d48b5aaf16d658c4d0fd757ba882068780713e81a6f774d8de646b0896a4fb53",
+     "bytes": 486492
+    },
     "public/ex/design/card.js": {
      "src": "r4/ex/design/card.js",
-     "sha256": "b15d9eed2368b82b7066d22c454413f6d6a9a811a4abeff5a8b18492517ccf43",
-     "bytes": 20078
+     "sha256": "3e1997b7360ce13354075caa6063211827b66a77c7dd3bbc6eea2f34d26e84d7",
+     "bytes": 20275
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
@@ -3234,8 +3284,8 @@
     },
     "public/ex/design/fxcut/podium@studio.svg": {
      "src": "r4/ex/design/fxcut/podium@studio.svg",
-     "sha256": "2bbd1bb572331afd543eded16932151982d1bff43d45ecfe19367d084fbc0d89",
-     "bytes": 3541
+     "sha256": "4338fc08359845c80c1969b943784a22cacb26bcb78fb9eda5a9922353317e0f",
+     "bytes": 3597
     },
     "public/ex/design/fxcut/powerlifting@b-final.svg": {
      "src": "r4/ex/design/fxcut/powerlifting@b-final.svg",
@@ -3494,8 +3544,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "b9897c128e13822890bbd3c36e9ba6bbde2be178defb3155b0ebaee61a032872",
-     "bytes": 50240
+     "sha256": "8b35436c61d5b0cce8e98c6af0a66e135a86d76f8f65e98b777be33875f44301",
+     "bytes": 50492
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -3984,8 +4034,8 @@
     },
     "public/ex/media/dedalus-terminal/set.webp": {
      "src": "r4/ex/media/dedalus-terminal/set.webp",
-     "sha256": "79042db9b36afc51b3537bc934c9daff9269bcc56a0f9894d4d4060305056347",
-     "bytes": 47074
+     "sha256": "1f17aea4841900f2f4948af7a968cc5c22fca2a4151bc6e79a84cf96d7e1073d",
+     "bytes": 38254
     },
     "public/ex/media/elo/alt/ex3/cast.webp": {
      "src": "r4/ex/media/elo/alt/ex3/cast.webp",
@@ -5454,13 +5504,13 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "be5c66b5dbdc75abcff7ada714e00b712844f6eab5b59e97705282065d82cf6c",
+     "sha256": "6ce130eb922407369620fcccd8d5d0b8b6f0b72442ae0d9c9a193b9872141667",
      "bytes": 5608
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "1167999428aafd0a97a8b74a3a50fc52e2d318b5020cd42484c41134a7258833",
-     "bytes": 8136
+     "sha256": "dbf227141d11d4c338800634d6d3597f7ffd36b933eca08df931af724674d2c2",
+     "bytes": 8135
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",

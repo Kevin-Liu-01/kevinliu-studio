@@ -11,7 +11,7 @@
  "t": 0,
  "count": 26,
  "lossless": [],
- "total": 1796860,
+ "total": 1797136,
  "bytes": {
   "turboslide": 66536,
   "glyphfield": 123226,
@@ -36,7 +36,7 @@
   "sigil-ui": 43450,
   "dedalus-terminal": 66576,
   "sevenfold": 54234,
-  "podium": 54642,
+  "podium": 53956,
   "ommc": 64488,
   "atlas": 55792
  },
@@ -64,7 +64,7 @@
   "sigil-ui": 12558,
   "dedalus-terminal": 13508,
   "sevenfold": 12464,
-  "podium": 11398,
+  "podium": 12360,
   "ommc": 15492,
   "atlas": 12640
  },
@@ -77,7 +77,7 @@
    288,
    156
   ],
-  "total": 682440,
+  "total": 682696,
   "bytes": {
    "turboslide": 21125,
    "glyphfield": 40983,
@@ -102,7 +102,7 @@
    "sigil-ui": 16460,
    "dedalus-terminal": 21480,
    "sevenfold": 21273,
-   "podium": 20379,
+   "podium": 20175,
    "ommc": 24383,
    "atlas": 19109
   },
@@ -130,7 +130,7 @@
    "sigil-ui": 6132,
    "dedalus-terminal": 6454,
    "sevenfold": 6020,
-   "podium": 5366,
+   "podium": 5826,
    "ommc": 7304,
    "atlas": 5832
   }
@@ -159,7 +159,7 @@
   "sigil-ui": "32f61da95a1237f9",
   "dedalus-terminal": "ecd1321b63506ed9",
   "sevenfold": "c6401abc125e631f",
-  "podium": "8f92dabb7b289594",
+  "podium": "b1b570e84759d622",
   "ommc": "68047ec029dd244c",
   "atlas": "8140d0ac9c71706f"
  },
@@ -264,8 +264,8 @@
    "bytes": 250386
   },
   "podium": {
-   "source": "2f13c60f4ced0efc",
-   "bytes": 323560
+   "source": "56dfabd8627c26aa",
+   "bytes": 323442
   },
   "ommc": {
    "source": "90c920e1aaee5201",

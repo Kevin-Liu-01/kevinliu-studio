@@ -134,7 +134,7 @@
       let h = M.baseCard(f, opts, e2);
       const id = f.id;
       h = once(h, /^<div class="card/, '<div class="card dz', 'card class', id);
-      h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
+      h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.paper ? ' data-paper' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
       // the border: the card's primary frame (rimOf), masked to the family's frame, its own alpha and its trim
       const q = (v) => (v ? '?v=' + v : '');
       const F0 = c.frames && c.frame ? c.frames[c.frame] : { kind: 'border', dir: `borders/${id}/`, layers: c.layers, lit: c.lit };
@@ -145,7 +145,8 @@
       // for the gallery's pages) and the bake was struck from this exact rim (data-rk, the rim's markup and the card's
       // own tones); a hi print and every other frame keep their SVGs (gallery.js swaps a card drawn wider than the bake
       // back to them). The tilt streak stays live in each strip, masked by the atlas itself.
-      const rk = hash(rimHtml + '|' + ((h.match(/^<div class="card[^>]*?\sstyle="([^"]*)"/) || [])[1] || ''));
+      // (the key reads the card's tones, not its type: --nfx, --tb and --tl, the bigger type's sizes of 12-01, strike no rim)
+      const rk = hash(rimHtml + '|' + ((h.match(/^<div class="card[^>]*?\sstyle="([^"]*)"/) || [])[1] || '').replace(/;--(?:nfx|tb|tl):[^;]*/g, ''));
       const B = env && env.bake, b = B && B.cards && B.cards[id];
       const baked = !!(b && b.key === rk && !opts.hi);
       if (baked) {

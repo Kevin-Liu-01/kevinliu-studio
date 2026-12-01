@@ -193,7 +193,13 @@
     const urls = [...new Set([...html.matchAll(/(?:src="|url\(["']?)([^"')]+\.svg[^"')]*)/g)].map((m) => m[1]))];
     warm[id].p = Promise.all(urls.map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })).then(() => { warm[id].done = true; });
   }
+  // On a touch screen a wall card keeps its baked rim at any drawn width (Kevin, 12-01: "add borders", the frames on every
+  // screen): the atlas is one flat raster, where the SVG rim is a masked stack per card that WebKit composites (about 250
+  // MB over a phone's wall, the 11-08 "desktop-only frames" read). A 3x phone draws the 600 px strike up to 1.75 times
+  // its size; the lens and a card's own page still take the SVGs
+  const COARSE = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : { matches: false };
   function unbake(el, w) {
+    if (COARSE.matches && el && el.closest('.wall')) return;
     const rim = el && $('.rim[data-bake]', el), fx = el && $('.fx.dzfx[data-fx]', el);
     if ((!rim && !fx) || !(w * DPR > (rim ? +rim.dataset.bake : 600) * 1.15)) return;
     if (fx) { fx.innerHTML = `<img src="${fx.dataset.fx}" alt="" draggable="false">`; delete fx.dataset.fx; }
