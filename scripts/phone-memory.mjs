@@ -98,7 +98,8 @@ export const PHONE = {
   // <video preload="auto"> it never lets go, so every cutscene left decoders and buffers behind until a collection. Once
   // its first frame has loaded (the cache is warm and its size is known) the element drops its source.
   'public/battle/vendor/broadcast/kit.js': (t) => patch('kit.js', t, [
-    ['i.addEventListener("loadeddata",s,{once:!0}),i.addEventListener("error",s,{once:!0})', `i.addEventListener("loadeddata",()=>{i.removeAttribute("src"),i.load(),s()},{once:!0}),i.addEventListener("error",s,{once:!0})/* ${MARK} */`],
+    // (the kit of battle pin c5c7a994 names the preload's settle callback `a`; f28393ef's named it `s`)
+    ['i.addEventListener("loadeddata",a,{once:!0}),i.addEventListener("error",a,{once:!0})', `i.addEventListener("loadeddata",()=>{i.removeAttribute("src"),i.load(),a()},{once:!0}),i.addEventListener("error",a,{once:!0})/* ${MARK} */`],
   ]),
   // Princeton TD's live sprite (round 6, r4/play arena/ptd-figure.js): its worker and 722 KB sprite add about 150 MB to
   // a phone Arena's renderer (624 MB against production's 448 and the 500 MB phone budget, release ship check
