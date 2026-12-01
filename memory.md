@@ -1278,3 +1278,16 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   560, body 4.8 on all 26 (was 4.25 to 4.8). pnpm phone-gate on a local preview, WebKit iPhone 15 Pro: PASS three times;
   17 layers, 0 on wall cards, peak 55.2 MB, held 74.8 to 84.2 MB. Sheets: ~/k7-rescue/card-round/2026-12-01/rollout/site/.
 - **Open**: Kevin's yes is needed before the push and the deploy.
+
+## 2026-12-01 18:20 release prep (local, not pushed): the verifiers' fixes on reading 2
+
+- **Type**: release prep, branch release/cards-redesign-1201, worktree .claude/worktrees/cards-redesign-1201.
+- **What**: cards PIN 37329238 -> a82ea354 (rounds cards/redesign-final): the trait name's descenders stay on its tab
+  (they had fallen white on the paper, 1.1 to 1.3:1, on ten cards), the Schematic footer's second rule moves clear of
+  "×0.67" (Podium, Agent Machines, Mailroom), and 050525's case keeps its lower bezel under the raised panel. Synced from
+  a git-archive export at the pins (~/k7-rescue/card-round/2026-12-01/rollout/site/export-a82ea354): 4 files written.
+- **Checked**: pnpm build (lint 0, astro check 0, 51 tests, lock-check 3283, verify-build 256 pages, release 7 cases;
+  wall html 52.9/62 KB, css 32.8/35, js 105.7/116). pnpm phone-gate on a local preview, WebKit iPhone 15 Pro: PASS three
+  times; 17 layers, 0 on wall cards, peak 55.2 MB, held 74.8 to 84.2 MB. Sheets:
+  ~/k7-rescue/card-round/2026-12-01/rollout/site/fix2/.
+- **Open**: Kevin's yes is needed before the push and the deploy.

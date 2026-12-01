@@ -31,13 +31,15 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // with the card loading states, ground.js's WebKit layers, the quick lens close and desktop Safari's face layers (fine
 // pointer only; 5b56f0b0, branch e6-faces), and on it the Claude of Tanks scene 1.31x larger and 050525's cursor one
 // cell after the final 5 (Kevin, 12-01; 1e53fbb1, branch cards/art-1201), then reading 2's grounds, every description
-// at 4.8 units and the art refitted under the raised text panel (Kevin, 12-01; 37329238, branch cards/redesign-final); the
+// at 4.8 units and the art refitted under the raised text panel, with the verifiers' fixes: the trait name's descenders on
+// its tab, the Schematic footer's rule clear of its figure and 050525's case foot (Kevin, 12-01; a82ea354, branch
+// cards/redesign-final); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: '37329238', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: 'a82ea354', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

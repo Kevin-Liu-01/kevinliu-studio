@@ -1032,8 +1032,11 @@
 .card.dz[data-fam="S"] .mp { background: color-mix(in oklab, color-mix(in oklab, var(--p), white 58%) 94%, transparent); box-shadow: -0.8cqw 0 0 color-mix(in oklab, color-mix(in oklab, var(--p), white 58%) 94%, transparent); }
 .card.dz[data-fam="S"] :is(.trait, .move)::after { content: none; }
 .card.dz[data-fam="S"] :is(.what)::before, .card.dz[data-fam="S"] :is(.what)::after, .card.dz[data-fam="S"] :is(.foot, .no)::before { border-radius: 0; }
+/* the footer's column rules: one 0.3cqw before the resist icons, one 4.3cqw past the resist figure. The figures grew to
+   4.9cqw (cards/redesign-a), so "×0.67" ends on 63.7cqw and a rule on 61.9cqw ran through its 7 (Podium, Agent
+   Machines, Mailroom); the cost pips start on 74.1cqw at the earliest */
 .card.dz[data-fam="S"] .foot::before {
-  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.5) 33.9cqw 34.25cqw, transparent 34.25cqw 61.9cqw, rgb(255 255 255 / 0.5) 61.9cqw 62.25cqw, transparent 62.25cqw),
+  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.5) 33.9cqw 34.25cqw, transparent 34.25cqw 68cqw, rgb(255 255 255 / 0.5) 68cqw 68.35cqw, transparent 68.35cqw),
     var(--frost-tile) 0 0 / 180px 180px, linear-gradient(180deg, color-mix(in oklab, var(--d) 92%, transparent), color-mix(in oklab, var(--d) 96%, transparent));
   background-blend-mode: normal, soft-light, normal; box-shadow: inset 0 0 0 0.35cqw color-mix(in oklab, var(--g) 50%, transparent);
 }
@@ -1268,7 +1271,7 @@
   background: linear-gradient(180deg, color-mix(in oklab, var(--bar), white 10%), var(--bar)); background-blend-mode: normal;
   box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.22), 0 0 0 0.35cqw var(--cut); }
 .card.dz[data-paper][data-fam="S"] .foot::before {
-  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.4) 33.9cqw 34.25cqw, transparent 34.25cqw 61.9cqw, rgb(255 255 255 / 0.4) 61.9cqw 62.25cqw, transparent 62.25cqw),
+  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.4) 33.9cqw 34.25cqw, transparent 34.25cqw 68cqw, rgb(255 255 255 / 0.4) 68cqw 68.35cqw, transparent 68.35cqw),
     linear-gradient(180deg, color-mix(in oklab, var(--bar), white 10%), var(--bar)); background-blend-mode: normal; }
 .card.dz[data-paper][data-fam="B"] :is(.nm, .hp)::before { background: var(--bar); background-blend-mode: normal; box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.22), 0 0 0 0.35cqw var(--cut); }
 /* the slips (the trait, the moves and the what line): opaque paper on its die line */
@@ -1436,4 +1439,12 @@
    the first line's band, so the name's caps and descenders stay on the tab (Glyphfield's and Ariadne's at 244 px stood
    1.2:1 on the picture at their edges) */
 .card.dz[data-fam="B"] .tn::before { inset: -0.6cqw 0; z-index: 1; }
+/* every other family's name stands on its slip, so a descender that left the tab landed on paper in the name's white
+   (Kevin Wiki's "Compounding", Atlas's "Two-Page Spread": 1.1 to 1.3:1). Katagami Sans hangs g 0.216em under its
+   baseline, and centred on its caps the name's g ended 0.23 to 0.44cqw below the 4.9cqw tab from 215 to 560 px, while
+   the first line under it starts its ascenders 0.38cqw below the tab at 244 px and 0.54cqw from 333. So the name sits
+   0.3cqw higher (a 0.6cqw foot pad inside its 4.9cqw box) and the tab reaches 0.25cqw lower: every descender ends 0.11cqw
+   or more inside the tab and the tab stops 0.13cqw or more above the first line's ascenders. */
+.card.dz:not([data-fam="B"]) .tn { box-sizing: border-box; padding-bottom: 0.6cqw; }
+.card.dz:not([data-fam="B"]) .tn::before { inset: 0 0 -0.25cqw; }
 /* ===== end of the families ===== */

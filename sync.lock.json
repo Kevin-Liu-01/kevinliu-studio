@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "37329238 + e581f231 + f28393ef",
+ "head": "a82ea354 + e581f231 + f28393ef",
  "pins": {
-  "cards": "37329238",
+  "cards": "a82ea354",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-01T20:25:10.683Z",
+ "synced": "2026-12-01T23:13:36.657Z",
  "stages": {
   "cards": {
    "files": 1102,
-   "bytes": 110626492,
+   "bytes": 110630126,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -19,8 +19,8 @@
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "7abe2135746d850533ad6b521959cd7e6814809e92a4e7e1f3673ed43615335d",
-     "bytes": 162236
+     "sha256": "9091ab9520de184b41bfb6a54e0cd6a12bc4fa25a220d2f73ef010bb863553d6",
+     "bytes": 163377
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -999,8 +999,8 @@
     },
     "public/ex/media/dedalus-terminal/set@2x.webp": {
      "src": "r4/ex/media/dedalus-terminal/set@2x.webp",
-     "sha256": "94b4c704413fe492ed40b8b2983d2a1a7e7987fef213811b875bbdcd25348107",
-     "bytes": 80010
+     "sha256": "e91e4d7c5035ee86f83e20516e9206af26fefed92c776d7cf76c19505ad4335a",
+     "bytes": 81038
     },
     "public/ex/media/elo/cast.webp": {
      "src": "r4/ex/media/elo/cast.webp",
@@ -3544,8 +3544,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "1eb8e7c30c01681ffe1c1e9aea481a471e7e4eda45c01e06d640746d1710c3b0",
-     "bytes": 50811
+     "sha256": "d6ab053448f354d7baef6494262fc48824a923acc127ef05bb60faebfa39bafe",
+     "bytes": 51028
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -4034,8 +4034,8 @@
     },
     "public/ex/media/dedalus-terminal/set.webp": {
      "src": "r4/ex/media/dedalus-terminal/set.webp",
-     "sha256": "db20d57d73372b17333d0b1c07d6defc9bf5fdb4016017fd557a4e7176088da4",
-     "bytes": 33986
+     "sha256": "f7f2fb23d61491f038397be4a06adaea4ca13d768f585349b3697690d9138334",
+     "bytes": 35234
     },
     "public/ex/media/elo/alt/ex3/cast.webp": {
      "src": "r4/ex/media/elo/alt/ex3/cast.webp",
