@@ -1254,12 +1254,14 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Type**: release prep, branch release/cards-redesign-1201 from d50769e, worktree .claude/worktrees/cards-redesign-1201.
 - **Decisions**: Kevin, 2026-12-01: "go with A, bigger type, add borders ... yes deploy cards". This replaces the
   2026-11-08 "Desktop-only frames": every screen prints the framed card.
-- **What**: cards PIN 1e53fbb1 -> e0366ef4 (rounds cards/redesign-a: direction A's plates, the bigger type, the flat rim
-  bake on a touch screen), synced from a git-archive export at the pins. src/lib/cards.ts prints the framed card on every
+- **What**: cards PIN 1e53fbb1 -> 196b7557 (rounds cards/redesign-a: direction A's plates, the bigger type, the flat rim
+  bake on a touch screen, a poster's head bands inside the site's auto head rows), synced from a git-archive export at the pins. src/lib/cards.ts prints the framed card on every
   screen with the rim bake (env.bake, design/bake/rims.json); the plain print, its template, the delta and the FRAMED
   script are gone (Home.astro, Card.astro, verify-build.mjs). scripts/sync.mjs ships design/bake/ (2.3 MB, a phone's
   wall fetches rims.webp, 486 KB, and fx.webp, 135 KB).
-- **Checked**: pnpm build (verify-build 256 pages, release 7 cases). pnpm phone-gate on a local preview, WebKit iPhone 15
-  Pro: PASS twice; 17 layers, 0 on wall cards, peak 55.2 MB backing, held 74.9 to 84.6 MB, 135 unlayered masks on wall
+- **Checked**: pnpm build (verify-build 256 pages, release 7 cases). Every text run fits on all 26 cards at 215, 244, 333
+  and 560 px on the built wall (the round's fit probe; the site's auto head rows first put Glyphfield's and
+  Prototemplate's last row 10.8 px into the footer at 560, fixed in the rounds at 196b7557). pnpm phone-gate on a local
+  preview, WebKit iPhone 15 Pro: PASS four times; 17 layers, 0 on wall cards, peak 55.2 MB backing, held 74.9 to 84.6 MB, 135 unlayered masks on wall
   cards. Production's build (cards-1201) under the same run: PASS, 17 layers, peak 55.2 MB, 94 masks.
 - **Open**: Kevin's yes is needed before the push and the deploy.
