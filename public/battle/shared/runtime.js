@@ -261,10 +261,26 @@ export function softenCuts(c) {
   return { ...c, tracks, softened: cuts.length };
 }
 /** The scene a shot plays: the registry's, with the finish's hit-stop or the second use's framing when the plan says. */
-export function sceneOf(shot) { return softenCuts(sceneOf0(shot)); }
+export function sceneOf(shot) { return softenCuts(shot?.ownPace ? ownPace(sceneOf0(shot)) : sceneOf0(shot)); }
+/** Under Auto a form card's tower short (Princeton TD's; the Director marks the shot `ownPace`) plays at its own pace,
+ *  never slower (Kevin, 2026-11-13: Auto keeps 1.85 s a turn; the tower short is the page's to shorten). The kit plays
+ *  a repeat's short at a length drawn from 760-960 ms (r3 cutscene.ts framedShort, so a battle never keeps one
+ *  metronome), which slows a short written shorter than that (the tower's board ending runs its impact + 300: about
+ *  680 ms) by up to a third; round 6's kit played it as written. Here its rate goes back to 1, its framing kept, and
+ *  its opening hold is laid again for that rate (r3 withOpening), so the held frame still lasts the full 250 ms of real
+ *  time; a short the window quickens, and a cut (`start`), keep the kit's rate. Every other card's short keeps the
+ *  kit's rate. */
+export function ownPace(c) {
+  if (!c || c.variant !== 'short' || !(c.rate < 1) || c.hold === undefined || c.start !== undefined || typeof runtime.withOpening !== 'function') return c;
+  const want = Math.round(runtime.OPENING ?? 250), d = want - c.hold;
+  if (d <= 0) return { ...c, rate: 1 };
+  // every time the hold moved on (all but a cue at 0) moves on by the difference, at rate 1
+  const out = runtime.withOpening({ ...c, hold: undefined, rate: 1 }, d);
+  return { ...out, hold: want, paced: c.rate };
+}
 function sceneOf0(shot) {
   const s = shot.scene, open = shot.box?.open;
-  if (s.kind === 'transform' && s.variant !== 'off' && transformDefOf) return runtime.compileScene(s, transformDefOf(s));
+  if (s.kind === 'transform' && s.variant !== 'off' && transformDefOf) return runtime.compileScene(s, transformDefOf(s, { auto: Boolean(shot.auto) }));
   // a brief still (a repeat, or an attack under Auto, in reduced motion) holds no longer than its short scene runs,
   // and never less than its number needs (read 640 ms, gone 80 ms before the still ends, Stage.play)
   if (s.variant === 'reduced' && shot.brief) {
@@ -540,6 +556,13 @@ export class Stage extends runtime.Stage {
     if (!scene || scene.variant === 'off') return;
     for (const r of this.refsOf(scene)) this.fetchOnce(r.src);
   }
+  /** Load a coming scene's pictures and footage as `prepare` will ask for them (loadOnce), so its prepare does not
+   *  wait: the Director asks as the shot before it starts (its held frame), under Auto. A form's still is cropped
+   *  already (the batch's plan starts it, `warmForms`). */
+  ready(scene) {
+    if (!scene || scene.variant === 'off' || scene.variant === 'reduced') return;
+    this.loadOnce(this.refsOf(scene).filter((r) => !r.form));
+  }
   refsOf(scene) {
     const still = scene.variant === 'reduced', x = this.mediaOf(scene, still, undefined, this.shaderOn && scene.variant === 'full');
     return [x.plate, x.cutout, x.target, x.feature, x.groundImage].filter(Boolean);
@@ -636,6 +659,17 @@ export class Stage extends runtime.Stage {
       Object.defineProperty(cv, 'clientWidth', { configurable: true, get: () => this.W });
       Object.defineProperty(cv, 'clientHeight', { configurable: true, get: () => this.H });
     }
+    // and it draws only in a frame whose world can be seen: the runtime draws it every frame of its scene, and where a
+    // scene holds its world at opacity 0 (an entrance's first part), a software WebGL (SwiftShader: headless, a machine
+    // without a GPU) queued each of those draws until the first frame that shows the world, whose readback then ran
+    // them all in one task (the rival's Powerlifting ground: 28 draws, one 5-20 s task, past the boot watchdog). The
+    // render writes the layer's opacity before it draws, so only frames nobody sees are skipped.
+    const sh = this.shader;
+    if (sh && !sh.seenOnly) {
+      sh.seenOnly = true;
+      const draw = sh.draw, layer = this.els.ground;
+      sh.draw = (t) => { if (layer.style.opacity !== '0') draw.call(sh, t); };
+    }
     return r;
   }
   /** At the board moment the scene marks itself, so what the board now carries (the HP, the number) stands down. */
@@ -673,6 +707,46 @@ export function verbsOf(shot) {
 }
 const ANCHORED = new Set(['attack', 'switch', 'trait', 'status', 'item', 'guard', 'transform']);
 
+/** A trait the board carries alone (every trait shot is `off`, plan.js) rides the blow beside it (plan 026 fix 2): its
+ *  plate is stamped inside that attack's own board beat, so it reads on the board, never under the next scene, and the
+ *  turn keeps its length (Auto 1.85 s). The attacker's own traits (before its blow: Two-Page Spread, Fused Rank, Upset;
+ *  or its graze's Half) at the board ending; the defender's (Exactly Once, a cap) just after the contact; a turn-end
+ *  clear (Fresh Sandbox) with the condition it clears, on the blow that gave it, when nothing with a scene stands
+ *  between. A trait with no blow to ride (a turn-end gain) keeps its own shot. The trait shot still delivers its event
+ *  (the log and chips) where it always did; only its plate moves (`rode`). */
+function rideTraits(shots) {
+  const attack = (x) => x?.scene?.kind === 'attack';
+  shots.forEach((t, i) => {
+    const s = t.scene, e = s?.kind === 'trait' && s.variant === 'off' ? s.post?.[0] : null;
+    if (!e) return;
+    let host = null, at = 'impact';
+    if (/ Cleared$/.test(e.detail ?? '')) {
+      for (let k = i - 1; k >= 0 && !host; k--) {
+        const x = shots[k];
+        if (attack(x) && x.post.some((p) => p.kind === 'status' && p.change === 'applied' && p.fighter === e.fighter)) { host = x; at = 'status'; }
+        // (never past a scene, nor past the card acting under the condition: then the clear is news of its own)
+        else if ((x.scene && x.scene.kind !== 'trait' && x.scene.variant !== 'off') || [...x.pre, ...x.post].some((p) => (p.kind === 'status' && p.fighter === e.fighter) || (p.kind === 'move' && p.actor === e.fighter))) break;
+      }
+    } else if (t.post.length) {
+      // before the blow: the next shot that is not another of its traits is the attack
+      let k = i + 1;
+      while (shots[k]?.scene?.kind === 'trait') k++;
+      if (attack(shots[k]) && shots[k].scene.side === e.side) { host = shots[k]; at = 'board'; }
+    } else {
+      // after the blow: its event is already in the attack's post
+      let k = i - 1;
+      while (shots[k]?.scene?.kind === 'trait') k--;
+      if (attack(shots[k]) && shots[k].post.includes(e)) { host = shots[k]; at = shots[k].scene.side === e.side ? 'board' : 'impact'; }
+    }
+    // (a turn-end gain with no blow to ride, Driving Gain's "Pace +1", Top Teams Advance's "Reach +1", a bench heal:
+    // the log alone tells it, in both modes; on the board it was a zero-length beat under the next scene. Kevin,
+    // 2026-12-01: "Log only". A clear with nothing to ride is still news of its own and keeps its plate.)
+    if (!host) { if (e.act === 3 && !/ Cleared$/.test(e.detail ?? '')) t.logOnly = true; return; }
+    t.rode = host;
+    (host.plates ??= []).push({ fighter: e.fighter, side: e.side, title: s.title, label: s.label, detail: e.detail ?? '', at });
+    if (e.detail === 'Half' && host.post.some((p) => p.kind === 'hit' && p.graze)) host.graze = true;
+  });
+}
 export class Director {
   /** o: { cardOf, titleOf, reduced(), session (a Set kept across battles), seen (this battle's minor beats), plan(shot,
    *  auto), shaderGrounds, hold(shot), hooks: { event(e, shot), box(shot), before(shot), anchors(shot), shot(shot,
@@ -684,7 +758,13 @@ export class Director {
     const my = this.gen, h = this.o.hooks;
     const shots = (this.o.scenes ?? runtime.scenesFrom)(events, { mode: 'auto', auto: Boolean(o.auto), reduced: this.o.reduced(), cardOf: this.o.cardOf, titleOf: this.o.titleOf, seen: this.o.seen(), session: o.replay ? undefined : this.o.session });
     // the whole batch is planned first, in order, so a blow knows whether a knockout scene follows it
-    for (const shot of shots) this.o.plan?.(shot, Boolean(o.auto));
+    // (under Auto a form card's attack, the tower's short, plays at its own pace: `ownPace`)
+    for (const shot of shots) {
+      shot.auto = Boolean(o.auto);
+      shot.ownPace = shot.auto && shot.scene?.kind === 'attack' && this.stage.formRef?.(shot.scene, 'subject') !== undefined;
+      this.o.plan?.(shot, shot.auto);
+    }
+    rideTraits(shots);
     shots.forEach((shot, i) => {
       shot.kos = new Map();
       for (const k of shots.slice(i + 1)) if (k.scene?.kind === 'ko') { const f = k.post[0]?.fighter; if (f && !shot.kos.has(f)) shot.kos.set(f, k); }
@@ -693,6 +773,8 @@ export class Director {
     });
     for (const [i, shot] of shots.entries()) {
       if (my !== this.gen) return;
+      // (by hand, a trait plate the last blow carried is read before anything of this shot starts: plan 026 fix 3)
+      if (shot.scene && h.settle) { await h.settle(shot); if (my !== this.gen) return; }
       for (const e of shot.pre) h.event(e, shot);
       if (!shot.scene) { h.flush(shot); continue; }
       // the next shot with a scene loads its media while this one plays, and is compiled once this one has landed
@@ -729,6 +811,9 @@ export class Director {
       if (my !== this.gen) return;
       if (!ok) { s.variant = 'off'; shot.cut = true; shot.framing = undefined; shot.ahead = null; shot.formCut = true; }
     }
+    // a lead's entrance whose pop-up pictures have not loaded plays on the board, as a mid-battle switch does (Kevin,
+    // 2026-12-01), decided before anything of the shot has started
+    if (s.kind === 'switch' && (s.variant === 'full' || s.variant === 'short') && this.o.boardEntrance?.(shot)) { s.variant = 'off'; shot.ahead = null; shot.framing = undefined; }
     // the layout may stage the scene in a band over its board (the Mat); else it plays over the whole window
     shot.box = s.variant === 'full' || s.variant === 'short' ? h.box?.(shot) ?? null : null;
     this.stage.box(shot.box);
@@ -747,7 +832,14 @@ export class Director {
     const t0 = performance.now(), took = (k) => () => { shot[k] = Math.round(performance.now() - t0); };
     // (once its pictures are set, the page dresses the scene and readies its cut-in while the pre-roll runs: phase
     // 'prepared', so the scene's first frame does only the scene's own work)
-    await Promise.all([Promise.resolve(h.before?.(shot)).then(took('preMs')), compiled.variant !== 'off' ? this.stage.prepare(s, compiled).then(took('prepMs')).then(() => { if (my === this.gen) h.shot?.(shot, 'prepared'); }) : null]);
+    const pre = Promise.resolve(h.before?.(shot)).then(took('preMs'));
+    const media = compiled.variant !== 'off' ? this.stage.prepare(s, compiled).then(took('prepMs')).then(() => { if (my === this.gen) h.shot?.(shot, 'prepared'); }) : null;
+    // under Auto a short scene's opening hold (the kit's 250 ms on its first frame, r3 timeline.ts withOpening) takes
+    // the pre-roll's place: the scene cuts in once its media is ready and the board's pre-roll (90 ms: the actor tag,
+    // the wind-up, the camera) plays on inside the held frame, so the hold costs the turn no time the pre-roll did not
+    // (Kevin, 2026-11-13: Auto keeps 1.85 s a turn; the hold stays). By hand, and for a full scene, the pre-roll leads.
+    const inHold = shot.auto && compiled.variant === 'short' && (compiled.hold ?? 0) - (compiled.start ?? 0) > 0;
+    await (inHold ? media : Promise.all([pre, media]));
     await this.o.hold?.(shot);
     if (my !== this.gen) return;
     this.stage.anchors = compiled.variant !== 'off' && ANCHORED.has(s.kind) ? (h.anchors?.(shot) ?? { source: null, target: null }) : { source: null, target: null };
@@ -763,6 +855,10 @@ export class Director {
       // the next scene compiles in the first idle time after this contact, never in a scene's opening frames
       this.compileAhead(this.upcoming);
     };
+    // under Auto the next scene's pictures and footage load from this scene's held first frame (its cut no longer
+    // waits behind a pre-roll: the pre-roll plays inside its hold), so it starts the moment this one ends; the bytes
+    // were fetched while the shot before played (`warm`), and nothing in the scene moves while they decode
+    if (shot.auto) this.stage.ready?.(this.upcoming?.scene);
     const t1 = performance.now();
     await this.stage.play(s, compiled, { onCue: (name) => { if (name === 'impact') land(); else if (name === 'board' && my === this.gen) h.shot?.(shot, 'board'); } });
     land();
@@ -770,6 +866,8 @@ export class Director {
     if (my !== this.gen) return;
     const t2 = performance.now();
     shot.playMs = Math.round(t2 - t1);
+    // (a pre-roll that played inside the hold has long ended; it never outlives its shot)
+    if (inHold) await pre;
     await h.after?.(shot);
     shot.afterMs = Math.round(performance.now() - t2);
     h.shot?.(shot, 'end');

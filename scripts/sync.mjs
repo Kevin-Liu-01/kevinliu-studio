@@ -33,10 +33,10 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // cell after the final 5 (Kevin, 12-01; 1e53fbb1, branch cards/art-1201); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
-// phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
-// table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
-// no round 6)
-const PIN = { cards: '1e53fbb1', sound: 'e581f231', battle: 'f28393ef' };
+// phone); the battle's 26 cards (plan 026 Route C, c5c7a994 commit D, branch battle-026: r4/play BATTLE026.md, judges
+// at 0b63a615), with production's two battle commits it was cut before carried as transforms (hud.css 67842bc9,
+// cardText f28393ef)
+const PIN = { cards: '1e53fbb1', sound: 'e581f231', battle: 'c5c7a994' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -100,8 +100,9 @@ const STAGES = {
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('shared/pace.js', 'shared/hud.js', 'shared/icons.js', 'shared/excard.js', 'shared/hud.css', 'shared/room.css') },
     // round 6: each Princeton TD still's ink box, read by shared/runtime.js and arena/ptd-worker.js
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('arena/ptd-ink.json') },
-    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks and the kit's card sprite
-    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^vendor\/(cards|broadcast|fonts)\//.test(f) && !/\.md$/.test(f)) },
+    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks and the kit's card sprite; and the
+    // frozen 2026-11-01 engine (battle-026), fetched only to replay a saved battle whose address has no v= or v=1
+    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^vendor\/((cards|broadcast|fonts)\/|engine-v1\.js$)/.test(f) && !/\.md$/.test(f)) },
     // each move's loop and its poster at the contact, for the move tooltip (shared/hud.js PREVIEWS)
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^previews\/[\w.-]+\.(webm|webp)$/.test(f)) },
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^media\//.test(f) && !/(proof\.png|@3x\.)/.test(f) && !SKIP.test(f) && /\.(webp|png|json)$/.test(f)) },
@@ -247,16 +248,7 @@ const TRANSFORMS = {
     ["const EX = new URL('../../../r4/ex/', document.currentScript.src).href;", "const EX = new URL('/ex/', document.currentScript.src).href;\n  const PLAIN = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4; // kevinliu.studio: frames on desktop only"],
     ['card: (f, opts, e) => resolve(M.card(', 'card: (f, opts, e) => resolve((PLAIN ? M.baseCard : M.card)('],
   ]),
-  // A board card (the kit's "mini" print, both modes) prints with the wall's subject ladder: markup.js takes the
-  // smallest cut at least as wide as the subject's device px, where the battle printed the full cut (941 to 1200 px)
-  // for a card 46 to 220 px wide. The sizes are the widest a board card is ever drawn, measured through Auto battles in
-  // both modes at 320 to 1440 wide (0.52 of the width standing, 0.36 of the height lying down; Auto's lunges and the
-  // phone Mat's enlarged turn included), so no card draws a cut smaller than its device px. Scene cards print as
-  // before. On the throttled phone the Mat shows 13.8 -> 11.0 s (docs/performance.md, 2026-11-26)
-  'public/battle/vendor/broadcast/kit.js': (t) => patch('kit.js', t, [
-    ['function O2(t){Ml();const a=tr(t),r=_2.card(a,{id:`bcc-${++Bl}`,focusable:!1},', 'function O2(t,z){Ml();const a=tr(t),r=_2.card(a,{id:`bcc-${++Bl}`,focusable:!1,...(z==="mini"?{sizes:[["(orientation: landscape)","37vh"],[null,"53vw"]]}:{})},'],
-    ['const s=O2(t);e.append(s)', 'const s=O2(t,r);e.append(s)'],
-  ]),
+  // (a board card's subject ladder, the kit's "mini" print sizes, is the rounds' own code from battle pin c5c7a994)
   // the battle's media manifest: the two dropped captures give way to clean ones from the same project (the rounds'
   // gate notes and the Prototemplate loop's address are their own from battle pin c5c7a994: 0 gate lists, and the loop
   // points at media-moves/prototemplate/every-sentence.mp4)
@@ -290,7 +282,25 @@ const TRANSFORMS = {
   #app .panel .key.tw-tile kbd { display: none; }
 }
 @media (max-width: 359px) { #app .panel .key.tw-tile .tw-still { --h: 44px !important; } }
-`)]]),
+`)],
+    // the Switch panel's bench row at 320 px: rounds 67842bc9 (main), which battle pin c5c7a994 (battle-026) was cut
+    // before. The head, the foot and the matchup pair wrap onto a second line, and the row keeps 9 px on both sides
+    ['.bn-head { display: flex; align-items: center; gap: 5px; }', '.bn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; }'],
+    ['.bn-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px;', '.bn-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px;'],
+    ['.bn-mx { display: inline-flex; gap: 4px; }', '.bn-mx { display: inline-flex; flex-wrap: wrap; gap: 4px; }'],
+    ['grid-template-rows: auto auto auto; column-gap: 10px; padding-left: 9px; }', 'grid-template-rows: auto auto auto; column-gap: 10px; padding-inline: 9px; }'],
+  ]),
+  // a translated battle's card text in the move panel and tooltips (src/i18n/index.ts writes card.<id>.move.<name>.feature
+  // and card.<id>.trait.rule into BATTLE_STRINGS): rounds f28393ef (cardText), the production battle pin, which battle-026
+  // does not carry. Without it a translated page prints those lines in English. Drop both once the rounds merge it
+  'public/battle/shared/strings.js': (t) => patch('strings.js', t, [
+    ["/** A trainer's title and quotes in the page's words", before("// kevinliu.studio: a card's own words off the card face, in the page's words (scripts/sync.mjs)\nexport const cardText = (id, key, english) => override(`card.${id}.${key}`) ?? english;\n")],
+  ]),
+  'public/battle/shared/hud.js': (t) => patch('hud.js', t, [
+    ["import { t as txt, word, engineWords } from './strings.js';", "import { t as txt, word, engineWords, cardText } from './strings.js';"],
+    ['esc(words(d.trait.rule))', "esc(cardText(a, 'trait.rule', words(d.trait.rule)))"],
+    ['  function cardMoveText(id, m) {\n', after("    const own = cardText(id, `move.${m.name}.feature`); // kevinliu.studio (scripts/sync.mjs)\n    if (own !== undefined) return own;\n")],
+  ]),
   // the battle's wordmark (a paragraph; the page's h1 is the site's own rules section, BattlePage.astro) leaves the layout
   // on phones but stays in the accessibility tree
   // a key's raise and colour change at once; only its press moves (transform), so no frame repaints a shadow

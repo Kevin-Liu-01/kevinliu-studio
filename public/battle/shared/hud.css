@@ -31,6 +31,8 @@
 .hx { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px 2px 4px; border-radius: 6px; font: 800 12px/1.1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
 .hx .bi { width: 12px; height: 12px; }
 .hx i { font: 600 11.5px/1.1 var(--sans); font-style: normal; opacity: .9; }
+/* plan 026 fix 3: the ring a trait lifted the hit from, struck through before the ring it carries */
+.hx s { font-weight: 600; opacity: .6; }
 .hx[data-tone="up"] { background: var(--up-soft); color: var(--up-ink); }
 .hx[data-tone="down"] { background: var(--down-soft); color: var(--down-ink); }
 .hx[data-tone="even"] { background: var(--room-fill); color: var(--ink-2); }
@@ -207,7 +209,6 @@ dialog#log .lg-r { font-size: 11.5px; }
 .bn-hp i { display: block; height: 100%; background: var(--hp-ok); transform-origin: 0 50%; }
 .bn-hp[data-band="mid"] i { background: var(--hp-mid); }
 .bn-hp[data-band="low"] i { background: var(--hp-low); }
-/* a narrow bench row (a 320 px phone) breaks its head and foot onto a second line rather than run past the panel */
 .bn-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; font: 700 12px/1 var(--sans); color: var(--ink-2); }
 #app .panel .key.item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 200px; padding: 9px 12px; }
 .it-i { width: 22px; height: 22px; }
@@ -467,6 +468,8 @@ button.pk-left { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .move-thumb { position: absolute; right: 10px; bottom: calc(100% + 8px); width: 128px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; box-shadow: 0 10px 24px oklch(0% 0 0 / .3); opacity: 0; transform: translateY(6px); transition: opacity .14s, transform .14s; pointer-events: none; }
 @media (hover: hover) and (min-width: 720px) { #app .cmove:is(:hover, [data-keyed]:focus):not([aria-disabled="true"]) .move-thumb { opacity: 1; transform: none; } }
 body:has(.tip[data-on="true"]) #app .cmove .move-thumb { opacity: 0 !important; }
+/* a poster that failed to load (hud.js moveFill sets data-none) leaves no broken-image box */
+#app .cmove .move-thumb[data-none] { display: none; }
 /* the flags drop whole when they do not fit */
 .ms-flags { flex-wrap: wrap; max-height: 21px; overflow: hidden; }
 /* the turn tab sits at the console's right end, clear of your leader's name (its right edge held by a left anchor and a

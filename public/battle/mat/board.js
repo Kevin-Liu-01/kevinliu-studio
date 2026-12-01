@@ -4,7 +4,7 @@
 // (MODES.md section 2): prepare, mount, set, land, flush, cue, anchor, skip, hold, unmount, layout.
 // Every motion writes transform and opacity only, so the page never shifts (CLS 0).
 import { Leader, loadLeaders, tallOf, finalePoses } from '../shared/leaders.js';
-import { Layout, el, wait, clamp, lerp, R, SIDES, EASE, perHit, chipsHtml, setChips, countTo, numeral, hitTags, NUMBER_HOLD, frameOn, inkOn, postTags, TICK_MS } from '../shared/fx.js';
+import { Layout, el, wait, clamp, lerp, R, SIDES, EASE, perHit, chipsHtml, setChips, countTo, numeral, hitTags, NUMBER_HOLD, frameOn, inkOn, postTags, TICK_MS, plateText, PLATE_MS, chipPost, fadePlate } from '../shared/fx.js';
 import { ico } from '../shared/icons.js';
 import { formInfo, formKey, stillHtml, pipsHtml, levelWord, levelParts } from '../shared/tower.js';
 import { specials } from './specials.js';
@@ -15,6 +15,8 @@ const K = window.bcKit;
 const STATUS_COLOR = { burn: '#e8603c', poison: '#a64ac9', sleep: '#7c8aa6', stun: '#d9b21f' };
 const E = window.showdown.engine;
 const { SLAM, OUT, IN_OUT } = EASE;
+// how near a read (px) an actor-tag spot is checked against the tag as drawn (tagOn's keep)
+const NEAR = 4;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** The 4x4 Bayer at each level (1 to 15) as a 12 px mask tile: the cells whose threshold is under the level. */
 const MASK = Array.from({ length: 16 }, (_, L) => {
@@ -244,6 +246,7 @@ export class MatBoard extends Layout {
     const leaders = loadLeaders(ctx.leaders);
     this.printed = new Map();
     if (ctx.dealing) {
+      ctx.beforePrints?.();
       // each card is printed into an unseen box at its slot's size, so the gallery fits it there, one card a frame
       const g = geometry(innerWidth, innerHeight, Boolean(ctx.turn?.()));
       const hold = el('div', 'mat-print', document.body);
@@ -316,6 +319,16 @@ export class MatBoard extends Layout {
     document.fonts?.ready?.then(() => { if (this.alive) for (const sl of this.slots.values()) this.fitChip(sl); });
   }
 
+  /** Every board motion goes through these (fx.js Motion). A move the board starts after the tag's frame look (the
+   *  contact's shake, a camera push, a sidestep) would stand a read under the tag for that frame, so the tag looks
+   *  again once the starting code is done (a microtask: before the frame paints), as it does for a call-out. */
+  anim(e, frames, opts) { const a = super.anim(e, frames, opts); this.retagSoon(); return a; }
+  tween(e, to, ms, easing) { this.retagSoon(); return super.tween(e, to, ms, easing); }
+  retagSoon() {
+    if (this.retagging || !this.tagKeep) return;
+    this.retagging = true;
+    queueMicrotask(() => { this.retagging = false; this.onCall?.(); });
+  }
   makeSlot(side, i, f) {
     const sl = { uid: f.uid, id: f.id, side, i, live: false, zone: '', faceDown: false, hp: f.hp, maxHp: f.maxHp, tokens: [] };
     const root = el('div', 'slot', this.cardLayer);
@@ -772,7 +785,7 @@ export class MatBoard extends Layout {
     if (!this.fx.chips || !shot?.post?.length || this.chipped === shot) return;
     this.chipped = shot;
     const g = this.g, imp = this.impactAt?.shot === shot ? this.impactAt.t : performance.now();
-    postTags(shot.post, {
+    postTags(chipPost(shot), {
       motion: this.motion, auto: Boolean(this.ctx.auto?.()), at: imp, icon: (n) => ico(n),
       chip: (c) => (c.kind === 'transform' ? `${stillHtml(formKey(c.form.form, c.form.level ?? 1), { h: 20, hi: true, accent: c.form.accent, cls: 'tw-still tw-plate' })}<b>${c.text}</b>${pipsHtml(c.form.level ?? 1, { accent: c.form.accent })}` : c.kind === 'status' ? `<span style="--s:${STATUS_COLOR[c.status] ?? 'currentColor'}">${ico(c.icon)}</span><b>${c.text}</b>` : ''),
       anchorOf: (uid, { self }) => {
@@ -797,12 +810,13 @@ export class MatBoard extends Layout {
     sl.flash.style.background = color;
     this.anim(sl.flash, [{ opacity: 0.85 }, { opacity: 0.85, offset: 0.25 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' });
   }
-  stampText(sl, text, kind, ms = 600) {
+  stampText(sl, text, kind, ms = 600, easing = SLAM, spot = '') {
     const s = sl.stamp;
-    s.textContent = text; s.dataset.kind = kind;
+    s.textContent = text; s.dataset.kind = kind; delete s.dataset.ridden;
+    if (spot) s.dataset.spot = spot; else delete s.dataset.spot;
     const tilt = kind === 'crit' ? -8 : -4;
     if (this.reduced()) { s.style.opacity = '1'; setTimeout(() => { s.style.opacity = '0'; }, 1400); return wait(0); }
-    return this.anim(s, [{ opacity: 0, transform: `rotate(${tilt}deg) scale(${kind === 'crit' ? 2 : 1.5})` }, { opacity: 1, transform: `rotate(${tilt}deg) scale(1)`, offset: 0.18 }, { opacity: 1, transform: `rotate(${tilt}deg) scale(1)`, offset: 0.82 }, { opacity: 0, transform: `rotate(${tilt}deg) scale(.96)` }], { duration: ms, easing: SLAM }).finished.catch(() => {});
+    return this.anim(s, [{ opacity: 0, transform: `rotate(${tilt}deg) scale(${kind === 'crit' ? 2 : 1.5})` }, { opacity: 1, transform: `rotate(${tilt}deg) scale(1)`, offset: 0.18 }, { opacity: 1, transform: `rotate(${tilt}deg) scale(1)`, offset: 0.82 }, { opacity: 0, transform: `rotate(${tilt}deg) scale(.96)` }], { duration: ms, easing }).finished.catch(() => {});
   }
   ring(sl, kind) {
     const r = sl.ring;
@@ -891,8 +905,13 @@ export class MatBoard extends Layout {
     for (const e of [d.top, d.bottom]) {
       const to = on ? 1 : 0;
       if (Number(e.style.opacity || 0) === to) continue;
+      // (from where it stands now: under Auto a short's scene starts in the frame the last one's post began to lift the
+      // dim, and a fade from 0 over the lift's 180 ms snapped the band light, then light again for two frames as the
+      // shorter fade ended first: four transitions in the scene's first 250 ms, fix 5)
+      const from = Number(getComputedStyle(e).opacity);
+      for (const a of e.getAnimations()) a.cancel();
       e.style.opacity = String(to);
-      if (!this.reduced()) this.anim(e, [{ opacity: 1 - to }, { opacity: to }], { duration: on ? 140 : 180, easing: OUT });
+      if (!this.reduced() && Math.abs(from - to) > 0.01) this.anim(e, [{ opacity: from }, { opacity: to }], { duration: on ? 140 : 180, easing: OUT });
     }
   }
 
@@ -987,7 +1006,8 @@ export class MatBoard extends Layout {
           return undefined;
         }
         case 'item': { const e = shot.post[0]; await this.untilRead(e?.target, rd ? 0 : auto ? 200 : 300); await this.itemFly(side, this.slots.get(e?.target), e?.name ?? '', rd ? 0 : auto ? 200 : 300); return undefined; }
-        case 'ko': return undefined;
+        // (a knockout scene covers the board: the beaten card's ridden plate ends with it, never under it; fix 3)
+        case 'ko': if (s?.variant !== 'off') this.dropPlates(shot.post[0]?.fighter); return undefined;
         case 'transform': {
           L.act('command');
           if (s?.variant !== 'off') this.lift(me, true, Math.min(160, budget));
@@ -1019,6 +1039,7 @@ export class MatBoard extends Layout {
       // the board ending: the attacker's card is back in its well, set down, as the world clears, and the camera pushes
       // on the defender (impact - 130 ms): nothing stands over the defender's name or its HP tab at the contact
       this.back();
+      this.ridePlates(shot, 'board', them);
       if (verb === 'support') return this.pushOn(me, 1.18, 200);
       this.lift(me, false, 120);
       this.special(shot, me, them, verb);
@@ -1026,6 +1047,7 @@ export class MatBoard extends Layout {
     }
     if (at === 'impact') {
       this.impactAt = { shot, t: performance.now() };
+      this.ridePlates(shot, 'impact', them);
       // the actor tag leaves after the contact (+ 400, Auto + 300), the reticle at + 300
       // (under reduced motion a build or upgrade keeps its tag's own 1200 ms hold: its still's impact comes at once and
       // carries no call-out, and who builds must read; an attack's still names its own actor)
@@ -1047,7 +1069,7 @@ export class MatBoard extends Layout {
         case 'support': if (shot.board) { this.ring(me, 'support'); this.flush(shot); this.supportChip(me, s); } return undefined;
         case 'status': { this.flush(shot); this.fallNow(); const sl = this.slots.get(shot.post[0]?.fighter); if (sl && !rd) this.anim(sl.chips, [{ rotate: '-6deg' }, { rotate: '5deg' }, { rotate: '0deg' }], { duration: 240 }); return undefined; }
         case 'guard': { const sl = this.slots.get(shot.post[0]?.fighter); if (sl) this.press(sl); this.flush(shot); return undefined; }
-        case 'trait': { const sl = this.slots.get(shot.post[0]?.fighter) ?? me; this.flush(shot); if (sl && s.variant === 'off') this.stampText(sl, s.title, 'trait', 600); return undefined; }
+        case 'trait': { const sl = this.slots.get(shot.post[0]?.fighter) ?? me; this.flush(shot); if (sl && s.variant === 'off' && !shot.rode && !shot.logOnly) this.stampText(sl, plateText(s.title, s.label), 'trait', 600); return undefined; }
         case 'item': { this.flush(shot); const sl = this.slots.get(shot.post[0]?.target); if (sl) this.ring(sl, 'heal'); return undefined; }
         case 'transform': {
           // the tower chip swaps through the 4x4 Bayer (240 ms, Auto 200) and the card lifts 1.03 for 120 ms; the art
@@ -1071,6 +1093,7 @@ export class MatBoard extends Layout {
           if (verb === 'support') { this.ring(me, 'support'); this.supportChip(me, s); }
           this.flush(shot);
           if (verb !== 'support') this.special(shot, me, them, verb);
+          this.ridePlates(shot, 'post', them);
         }
         const settle = () => Promise.all([this.rest(budget), this.lift(me, false, budget)]);
         // a cut holds its push on the defender while its number lands, then settles unless the next shot has begun
@@ -1097,6 +1120,64 @@ export class MatBoard extends Layout {
       case 'victory': case 'defeat': case 'draw': { const f = this.finaling ?? this.finale(s?.side ?? 'player', verb); this.finaling = null; return f; }
       default: this.flush(shot); if (this.reviving) return this.reviving; return s?.variant === 'off' ? undefined : wait(Math.min(budget, 120));
     }
+  }
+  /** The trait plates a blow carries (shared/runtime.js rideTraits, plan 026 fix 2): the attacker's at the board ending,
+   *  the defender's and a turn-end clear 150 ms after the contact, inside the blow's own post window (no time added to
+   *  the turn). A graze shows Miss on the defender first, then its Half plate and the half number. A full scene covers
+   *  the board until its post, so its plates wait for that. */
+  ridePlates(shot, phase, them) {
+    const plates = shot?.plates;
+    if (!plates?.length) return;
+    const v = shot.scene?.variant, bare = Boolean(shot.board || shot.cut || v === 'off' || v === 'reduced');
+    if (phase === 'board' ? !shot.board : phase === 'impact' && !bare) return;
+    const rd = this.reduced();
+    // (a graze's Miss stands at the card's foot, where a plate stands, clear of the half number that lands on its top)
+    if (shot.graze && !shot.grazed && them) { shot.grazed = true; if (!rd) this.anim(them.shake, [{ transform: 'none' }, { transform: `translate3d(${18 * (them.side === 'rival' ? -1 : 1)}px,-3px,0) rotate(${3 * (them.side === 'rival' ? -1 : 1)}deg)`, offset: 0.4 }, { transform: 'none' }], { duration: 240, easing: OUT }); this.stampText(them, txt('scene.miss'), 'graze', 700, 'linear'); }
+    for (const p of plates) {
+      if (p.done || (phase === 'board' && p.at !== 'board')) continue;
+      p.done = true;
+      const sl = this.slots.get(p.fighter);
+      if (!sl) continue;
+      // (your attacker's plate at the board ending stands on its art: the camera is pushed on the rival's card above, so
+      // its foot is under the window's edge; a rival attacker's foot is the edge nearer the middle)
+      const spot = phase === 'board' && sl.side === 'player' ? 'art' : '';
+      // (a card this blow knocks out goes to its KO stack under the plate: the plate stays on the board where the card
+      // stood at the contact, for its whole 900 ms, over the actor tag; plan 026 fix 3, game UI 2)
+      const go = () => {
+        if (this.slots.get(p.fighter) !== sl) return;
+        const text = plateText(p.title, p.label);
+        if (shot.kos?.has(p.fighter)) this.loosePlate(sl, text);
+        else { this.stampText(sl, text, 'trait', PLATE_MS, 'linear', spot); sl.stamp.dataset.ridden = ''; }
+      };
+      // (a graze's Half follows its Miss by 67 ms, so Miss, then Half, then the half number read in that order inside
+      // the 133 ms before the contact: plan 026 fix 3, drama 4)
+      const ms = rd ? 0 : phase !== 'post' && p.at !== 'board' ? 150 : shot.graze && p.detail === 'Half' ? 67 : 0;
+      this.plated(ms);
+      if (ms) wait(ms).then(go); else go();
+    }
+  }
+  /** A ridden plate on a card its blow knocks out: printed as the card's own plate would stand at this moment (its
+   *  rect read off the card's plate, camera and tilt included), on the board's top layer, so the card's flight to its
+   *  KO stack never carries it away or shrinks it. */
+  loosePlate(sl, text) {
+    const s = sl.stamp;
+    s.textContent = text; s.dataset.kind = 'trait'; delete s.dataset.spot; delete s.dataset.ridden;
+    const q = s.getBoundingClientRect(), h = this.host.getBoundingClientRect(), k = s.offsetWidth ? q.width / s.offsetWidth : 1;
+    const fs = parseFloat(getComputedStyle(s).fontSize) * k;
+    s.textContent = '';
+    if (!q.width || !(fs > 0)) return;
+    const e = el('b', 'slot-stamp mat-loose', this.host, text);
+    e.dataset.kind = 'trait'; e.dataset.side = sl.side; e.dataset.uid = sl.uid; e.dataset.ridden = '';
+    e.style.left = `${R(q.left + q.width / 2 - h.left)}px`; e.style.top = `${R(q.top + q.height / 2 - h.top)}px`;
+    e.style.font = `800 ${fs.toFixed(1)}px/1 var(--sans)`;
+    if (this.reduced()) { e.style.opacity = '1'; setTimeout(() => e.remove(), 1400); return; }
+    this.anim(e, [{ opacity: 0, transform: 'rotate(-4deg) scale(1.5)' }, { opacity: 1, transform: 'rotate(-4deg) scale(1)', offset: 0.18 }, { opacity: 1, transform: 'rotate(-4deg) scale(1)', offset: 0.82 }, { opacity: 0, transform: 'rotate(-4deg) scale(.96)' }], { duration: PLATE_MS, easing: 'linear', fill: 'forwards' }).finished.catch(() => {}).then(() => e.remove());
+  }
+  /** The ridden plates leave (120 ms): all of them before the next shot by hand (Layout.settlePlates), or one beaten
+   *  card's as its knockout scene starts (plan 026 fix 3). */
+  dropPlates(uid = null) {
+    for (const sl of this.slots.values()) if ((!uid || sl.uid === uid) && sl.stamp.dataset.ridden !== undefined) fadePlate(this.motion, sl.stamp);
+    for (const e of this.host.querySelectorAll(':scope > .mat-loose')) if (!uid || e.dataset.uid === uid) fadePlate(this.motion, e, true);
   }
   /** A miss: the defender slides 18 px aside and back, and a Miss plate sits where the token would. */
   sidestep(sl) {
@@ -1547,11 +1628,12 @@ export class MatBoard extends Layout {
       }
       let lb = null; try { lb = innerWidth >= 1280 ? this.logBox?.() : null; } catch { lb = null; }
       if (lb?.w) reads.push({ left: lb.x, top: lb.y, right: lb.x + lb.w, bottom: lb.y + lb.h });
-      const cost = (x, y) => {
-        let k = (y < 4 || y + h > innerHeight - 4 || x < 4 || x + w > innerWidth - 4) ? 1e6 : 0;
-        for (const r of reads) k += Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));
+      const cost = (x, y, ww = w, hh = h, pad = 0) => {
+        let k = (y < 4 || y + hh > innerHeight - 4 || x < 4 || x + ww > innerWidth - 4) ? 1e6 : 0;
+        for (const r of reads) k += Math.max(0, Math.min(x + ww, r.right + pad) - Math.max(x, r.left - pad)) * Math.max(0, Math.min(y + hh, r.bottom + pad) - Math.max(y, r.top - pad));
         return k;
       };
+      const near = (x, y) => cost(x, y, w, h, NEAR) > 0;
       // (centred on the card first; beside it, level with its top or its bottom row, only when every centred spot is
       // taken, as a phone's call-out can take them all)
       const L = c.left - w - 4, R = c.right + 4;
@@ -1559,11 +1641,28 @@ export class MatBoard extends Layout {
         ['in', L, c.top + 3], ['in', R, c.top + 3], ['low', L, c.bottom - h - 3], ['low', R, c.bottom - h - 3]];
       let best = spots[0], bk = cost(best[1], best[2]);
       for (const sp of spots.slice(1)) { const k = cost(sp[1], sp[2]); if (k < bk) { best = sp; bk = k; } }
-      const at = best[0] === 'top' ? '' : best[0], tx = `${Math.round((best[1] - x) * (sl.shake.offsetWidth / (c.width || 1)))}px`;
       const sh = `${sl.shake.offsetHeight}px`;
       if (e.style.getPropertyValue('--sh') !== sh) e.style.setProperty('--sh', sh);
-      if ((e.dataset.at ?? '') !== at) { if (at) e.dataset.at = at; else delete e.dataset.at; }
-      if (e.style.getPropertyValue('--tx') !== tx) e.style.setProperty('--tx', tx);
+      const put = (sp) => {
+        const at = sp[0] === 'top' ? '' : sp[0], tx = `${Math.round((sp[1] - x) * (sl.shake.offsetWidth / (c.width || 1)))}px`;
+        if ((e.dataset.at ?? '') !== at) { if (at) e.dataset.at = at; else delete e.dataset.at; }
+        if (e.style.getPropertyValue('--tx') !== tx) e.style.setProperty('--tx', tx);
+      };
+      put(best);
+      // (the spots are the card's box less 3 px; a pushed, lifted or tilted card draws its tag a px or two off them, so
+      // a clear spot within NEAR of a read is checked against the tag as drawn, and the next clear spot taken if it
+      // touches one; S3 Mat 1440 H8-2 #18: 1 px² of plate)
+      if (bk === 0 && near(best[1], best[2])) {
+        bk = -1;
+        for (const sp of spots) {
+          if (cost(sp[1], sp[2]) > 0) continue;
+          if (sp !== best) put(sp);
+          if (sp !== best && !near(sp[1], sp[2])) { bk = 0; break; }
+          const r = e.getBoundingClientRect();
+          if (!cost(r.left, r.top, r.width, r.height)) { bk = 0; break; }
+        }
+        if (bk < 0) { put(best); const r = e.getBoundingClientRect(); bk = cost(r.left, r.top, r.width, r.height); }
+      }
       // (as on the Arena: once read, a tag with nowhere clear to stand steps aside until there is)
       const hide = !first && bk > 0 ? 'true' : 'false';
       if (e.dataset.blocked !== hide) e.dataset.blocked = hide;
@@ -1591,6 +1690,8 @@ export class MatBoard extends Layout {
     }
     const r = sl.rtc;
     sl.rtcShot = o.shot ?? null;
+    // (its corners are a read: the tag steps off them in this frame, not the next one's look)
+    this.retagSoon();
     r.dataset.skin = o.skin ?? '';
     r.style.setProperty('--sc', o.side === 'player' ? 'var(--you)' : 'var(--rival)');
     r.style.setProperty('--leg', `${Math.max(10, Math.round(0.14 * Math.min(this.g?.sW ?? 100, this.g?.sH ?? 140)))}px`);

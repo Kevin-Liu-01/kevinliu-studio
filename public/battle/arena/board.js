@@ -14,7 +14,7 @@
 // stands the game's own tower (arena/ptd-figure.js), built and upgraded on its pad (`cue('transform')`).
 import { Leader, loadLeaders, POSE, leaderData, finalePoses } from '../shared/leaders.js';
 import * as FX from '../shared/fx.js';
-import { Layout, el, sv, wait, clamp, lerp, R, SIDES, other, EASE, numeral, hitTags, frameOn, inkOn } from '../shared/fx.js';
+import { Layout, el, sv, wait, clamp, lerp, R, SIDES, other, EASE, numeral, hitTags, frameOn, inkOn, plateText, PLATE_MS, chipPost, fadePlate } from '../shared/fx.js';
 import { specials } from './specials.js';
 import { loadGround, groundNow, stage, stageAsync, project, ppm, unproject, floorH, mul3, matrix3d, grade, castAt, envelope, leaderEnv, figureMpp, formView, formScale, drawnH, paintOf, frameOf, deskPlate, rivalPlate, rivalSpots, stageFrame, rivalInRail, FIG, FIG_PHONE, LEADER, PAD, PHONE_W } from './ground.js';
 import { classOf, verbsOf, breathOf, hitSize, ENERGY } from './body.js';
@@ -266,6 +266,7 @@ export class ArenaBoard extends Layout {
     // boot's mount only places what is already printed (a mode switch prints at its mount); as the Mat does
     this.printed = new Map();
     if (ctx.dealing) {
+      ctx.beforePrints?.();
       const { w, h } = this.handSize(g), hold = el('div', 'arena-print', document.body);
       for (const s of SIDES) for (const f of ctx.view.sides[s].team) {
         await yieldTask();
@@ -1075,34 +1076,123 @@ export class ArenaBoard extends Layout {
     const s = el('b', 'stamp', this.fx, text);
     s.dataset.kind = kind; s.dataset.side = fig.side; s.dataset.uid = fig.uid;
     if (mid) s.dataset.slot = 'mid';
-    let y = pos ? pos.y : fig.foot.y - fig.h * 0.6;
+    // (a trait plate on a beaten figure sits under its "Out" numeral, not over the empty floor where it stood: plan 026
+    // fix 3, drama 6)
+    const under = !pos && kind === 'trait' && fig.fallen ? fig.box.y - (g.phone ? 8 : 14) - 6 + (g.phone ? 62 : 76) + (1.7 * 15 + 4) / 2 + 2 : null;
+    let y = pos ? pos.y : under ?? fig.foot.y - fig.h * 0.6;
     let x = pos ? pos.x : fig.box.x + fig.box.w / 2;
-    ({ x, y } = this.clearOfLeaders(s, x, y));
+    ({ x, y } = this.clearOfLeaders(s, x, y, mid ? fig : null));
     if (pos) s.style.setProperty('--c', K.accent(fig.id));
     const at = (k, dy = 0) => `translate3d(${R(x)}px,${R(y)}px,0) translate(-50%,${-50 + dy}%) scale(${k})`;
     s.style.transform = at(1);
-    if (this.reduced()) { setTimeout(() => s.remove(), Math.max(ms, 1400)); return; }
+    if (this.reduced()) { setTimeout(() => s.remove(), Math.max(ms, 1400)); return s; }
     this.anim(s, [{ transform: at(1.5), opacity: 0 }, { transform: at(1), opacity: 1, offset: 0.16 }, { transform: at(1), opacity: 1, offset: 0.8 }, { transform: at(1, -10), opacity: 0 }], { duration: ms, easing: 'linear', fill: 'forwards' }).finished.catch(() => {}).then(() => s.remove());
+    return s;
+  }
+  /** The ridden plates leave (120 ms): all of them before the next shot by hand (Layout.settlePlates), or one beaten
+   *  card's as its knockout scene starts (plan 026 fix 3). */
+  dropPlates(uid = null) {
+    for (const x of this.fx.querySelectorAll(':scope > .stamp[data-ridden]')) if (!uid || x.dataset.uid === uid) fadePlate(this.motion, x, true);
+  }
+  /** The trait plates a blow carries (shared/runtime.js rideTraits, plan 026 fix 2), as on the Mat: the attacker's at
+   *  the board ending, the defender's and a turn-end clear 150 ms after the contact, inside the blow's own post window;
+   *  a graze's Miss plate on the defender first. A full scene covers the board until its post. */
+  ridePlates(shot, phase, them) {
+    const plates = shot?.plates;
+    if (!plates?.length) return;
+    const v = shot.scene?.variant, bare = Boolean(shot.board || shot.cut || v === 'off' || v === 'reduced');
+    if (phase === 'board' ? !shot.board : phase === 'impact' && !bare) return;
+    const rd = this.reduced();
+    if (shot.graze && !shot.grazed && them) { shot.grazed = true; this.stamp(them, txt('scene.miss'), 'miss', 700); }
+    for (const p of plates) {
+      if (p.done || (phase === 'board' && p.at !== 'board')) continue;
+      p.done = true;
+      // (a beaten figure gone down under a full scene keeps its plate, at its last box under its "Out": plan 026 fix 3)
+      const go = () => {
+        const f = this.figs.get(p.fighter);
+        if (!f || (f.el.hidden && !(f.fallen && f.box))) return;
+        const x = this.stamp(f, plateText(p.title, p.label), 'trait', PLATE_MS);
+        if (x) x.dataset.ridden = '';
+      };
+      // (a graze's Half follows its Miss by 67 ms, so Miss, then Half, then the half number read in that order inside
+      // the 133 ms before the contact: plan 026 fix 3, drama 4)
+      const ms = rd ? 0 : phase !== 'post' && p.at !== 'board' ? 150 : shot.graze && p.detail === 'Half' ? 67 : 0;
+      this.plated(ms);
+      if (ms) wait(ms).then(go); else go();
+    }
   }
   /** A plate centred at (x, y) moved the least way that keeps it, at its entrance's 1.5 scale, off both leaders in
    *  every pose of their sides (MODES.md section 4) and inside the frame. Its size is reckoned from its text and its
    *  type (arena.css .stamp: 800 weight, 15 px, 17 px for a move's name, 13 px on a phone; .32em .7em .38em padding),
-   *  never read, so a plate never forces a layout mid-shot. */
-  clearOfLeaders(e, x, y) {
+   *  never read, so a plate never forces a layout mid-shot.
+   *  (plan 026 fix 2: a middle-slot plate also keeps off its own figure's number, where a knockout's "Out" hangs; and it
+   *  settles inside the frame at its resting scale 1, so a long trait plate on a 360 or 390 phone is never cut. Its
+   *  1.5 entrance, the first 100 ms of fading in, may reach past the edge.) */
+  clearOfLeaders(e, x, y, fig = null) {
     const g = this.g, kind = e.dataset.kind, fs = kind === 'move' ? (g.phone ? 13 : 17) : 15;
     const w = ([...e.textContent].length * 0.64 + 1.4) * fs * 1.5 + 4, h = 1.7 * fs * 1.5 + 4;
+    const w1 = (w - 4) / 1.5 + 4, h1 = (h - 4) / 1.5 + 4;
     const boxes = SIDES.map((t) => this.reach(t));
-    const hit = (cx, cy) => boxes.some((b) => cx + w / 2 > b.x && cx - w / 2 < b.x + b.w && cy + h / 2 > b.y && cy - h / 2 < b.y + b.h);
-    const inFrame = (cx, cy) => cx - w / 2 >= 4 && cx + w / 2 <= g.W - 4 && cy - h / 2 >= g.rail + g.team && cy + h / 2 <= g.floor;
-    if (!hit(x, y)) return { x, y };
-    let best = null;
-    for (let i = 1; i <= 24; i++) for (const [dx, dy] of [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
-      const cx = x + dx * i * 8, cy = y + dy * i * 6;
-      if (hit(cx, cy) || !inFrame(cx, cy)) continue;
-      const d = Math.hypot(cx - x, cy - y);
-      if (!best || d < best.d) best = { x: cx, y: cy, d };
+    const numBox = (f) => { const cx = f.box.x + f.box.w / 2, top = f.box.y - (g.phone ? 8 : 14); return { x: cx - 60, y: top - 6, w: 120, h: (g.phone ? 30 : 44) + 32 }; };
+    // (plan 026 fix 3, drama 2 and 5 at Arena 390: what a trait plate may never stand on at its resting scale, wherever
+    // the frame pushes it: the other figure's number, where the blow it rides lands, and the actor tags; its own
+    // figure's number stays in `boxes`, as for every middle-slot plate)
+    const hard = [];
+    if (fig?.box) {
+      if (kind === 'trait') { hard.push(numBox(fig)); const o = this.active(other(fig.side)); if (o?.box && o !== fig) hard.push(numBox(o)); hard.push(...this.tagBoxes()); }
+      else boxes.push(numBox(fig));
     }
-    return best ?? { x, y };
+    const over = (cx, cy, b, ww, hh) => cx + ww / 2 > b.x && cx - ww / 2 < b.x + b.w && cy + hh / 2 > b.y && cy - hh / 2 < b.y + b.h;
+    // (a number drifts up as it fades, about 12 px: the boxes keep that margin over it, 6 px elsewhere)
+    const onHard = (cx, cy) => hard.some((b) => over(cx, cy, { x: b.x - 6, y: b.y - 12, w: b.w + 12, h: b.h + 18 }, w1, h1));
+    const hit = (cx, cy) => boxes.some((b) => over(cx, cy, b, w, h)) || onHard(cx, cy);
+    // (the plate stands in the camera's world: on screen its x is cam.x + k x, so its edges are kept inside the window at
+    // the framing the camera is going to, a push on the defender included)
+    const c = this.cam ?? { x: 0, k: 1 }, k = c.k || 1;
+    let lo = (4 - c.x) / k + w1 / 2, hi = (g.W - 4 - c.x) / k - w1 / 2;
+    if (lo > hi) lo = hi = (lo + hi) / 2;
+    const inFrame = (cx, cy) => cx >= lo && cx <= hi && cy - h1 / 2 >= g.rail + g.team && cy + h1 / 2 <= g.floor;
+    const inside = (p) => ({ x: Math.max(lo, Math.min(hi, p.x)), y: p.y });
+    if (!hit(x, y) && inFrame(x, y)) return { x, y };
+    const DIRS = [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]];
+    const near = (ok) => {
+      let best = null;
+      for (let i = 1; i <= 24; i++) for (const [dx, dy] of DIRS) {
+        const cx = x + dx * i * 8, cy = y + dy * i * 6;
+        if (!ok(cx, cy) || !inFrame(cx, cy)) continue;
+        const d = Math.hypot(cx - x, cy - y);
+        if (!best || d < best.d) best = { x: cx, y: cy, d };
+      }
+      return best;
+    };
+    // clear of everything; else (a phone's push leaves no such spot for a long plate) clear of the numbers and tags at
+    // least, the leaders' poses given up
+    let best = near((cx, cy) => !hit(cx, cy)) ?? (hard.length ? near((cx, cy) => !onHard(cx, cy)) : null);
+    // a plate kept with its owner: where the search took it more than half its width off its own figure, the spot over
+    // the figure's head (over its number) is tried first, as far into the frame as the edge allows
+    if (kind === 'trait' && fig?.box && (!best || Math.abs(best.x - x) > w1 / 2)) {
+      const top = numBox(fig).y, cx = Math.max(lo, Math.min(hi, x));
+      for (let i = 0; i <= 12; i++) {
+        const cy = top - h1 / 2 - 2 - i * 6;
+        if (!onHard(cx, cy) && inFrame(cx, cy)) { best = { x: cx, y: cy }; break; }
+      }
+    }
+    return inside(best ?? { x, y });
+  }
+  /** The actor tags on the board now (shared/beats.js), as boxes in the camera's world (the live camera, a tween in
+   *  flight included), padded 6 px: a trait plate keeps off them (plan 026 fix 3). */
+  tagBoxes() {
+    const out = [];
+    try {
+      const tags = [...document.querySelectorAll('.beats .atag[data-on="true"]')].filter((t) => t.dataset.blocked !== 'true');
+      if (!tags.length || !this.host || !this.camEl) return out;
+      const r = this.host.getBoundingClientRect(), m = new DOMMatrixReadOnly(getComputedStyle(this.camEl).transform), k = m.a || 1;
+      for (const t of tags) {
+        const q = t.getBoundingClientRect();
+        if (q.width && q.height) out.push({ x: (q.left - r.left - m.e) / k - 6, y: (q.top - r.top - m.f) / k - 6, w: q.width / k + 12, h: q.height / k + 12 });
+      }
+    } catch { /* no tags */ }
+    return out;
   }
   /** A move of the figure on the floor: `a` metres along the duel axis (toward its foe when positive) and `b` across,
    *  as its screen offset and its scale there (farther is smaller), so it moves in the painting's perspective. */
@@ -1734,7 +1824,8 @@ export class ArenaBoard extends Layout {
         }
         case 'guard': L?.act('command'); return off ? undefined : wait(Math.min(budget, 120));
         case 'trait': if (!off) { L?.act('special'); L?.say('special'); } return off ? undefined : wait(Math.min(budget, 120));
-        case 'ko': return undefined;
+        // (a knockout scene covers the board: the beaten card's ridden plate ends with it, never under it; fix 3)
+        case 'ko': if (!off) this.dropPlates(shot.post[0]?.fighter); return undefined;
         case 'victory': case 'defeat': case 'draw': return undefined;
         default: return off ? undefined : wait(Math.min(budget, 120));
       }
@@ -1742,6 +1833,7 @@ export class ArenaBoard extends Layout {
     if (at === 'board') {
       // the result is staged from the board: the camera pulls back on both leaders as they pose, while the title holds
       if (verb === 'victory' || verb === 'defeat' || verb === 'draw') { this.finaling = this.finale(s?.side ?? 'player', verb); return undefined; }
+      this.ridePlates(shot, 'board', them);
       // the board ending (impact - 130 ms): the camera whips to put the defender at 58% of the width, pushes 1.12
       if (rd) return undefined;
       if (verb === 'support') { if (me) return this.camTo(this.frameOn(me, 1.1, side === 'player' ? 0.42 : 0.58), 120, WHIP); return undefined; }
@@ -1755,6 +1847,7 @@ export class ArenaBoard extends Layout {
       return undefined;
     }
     if (at === 'impact') {
+      this.ridePlates(shot, 'impact', them);
       if (shot.cut && verb !== 'support') this.special(shot, me, them, verb);
       switch (verb) {
         case 'hit': case 'crit': {
@@ -1784,7 +1877,7 @@ export class ArenaBoard extends Layout {
           return undefined;
         }
         case 'guard': { this.shield(side); this.flush(shot); this.tags(shot); return undefined; }
-        case 'trait': { this.flush(shot); if (off) this.stamp(this.figs.get(shot.post[0]?.fighter) ?? me, s.title, 'trait', 600); this.tags(shot); return undefined; }
+        case 'trait': { this.flush(shot); if (off && !shot.rode && !shot.logOnly) this.stamp(this.figs.get(shot.post[0]?.fighter) ?? me, plateText(s.title, s.label), 'trait', 600); this.tags(shot); return undefined; }
         case 'item': { this.flush(shot); this.tags(shot); return undefined; }
         default: this.flush(shot); this.fallNow(); this.tags(shot); return undefined;
       }
@@ -1804,11 +1897,14 @@ export class ArenaBoard extends Layout {
             // the attacker re-lit in the settle (its rim 0.6, its card a touch brighter), and what changed in chips
             if (me && !rd) { this.rimPulse(me, hueOf(me.id).energy, 0.6); me.aura?.beat('release', { relight: this.ctx.auto?.() ? 140 : 200 }); }
             this.tags(shot);
+            // (its plates land with it: by hand they came after the landing's wait, a beaten card's never; fix 3)
+            this.ridePlates(shot, 'post', them);
             // a beaten figure has already gone down under the scene: its knockout follows at once. Under Auto the
             // landing takes as long as a short attack's (the whip lands on the defender), as on the Mat
             // By hand it holds until the recoil has played (340 ms), as long as the Mat's settle
             await wait(rd ? 0 : this.ctx.auto?.() ? Math.min(budget, 140) : them.fallen ? budget : 340);
           } else if (verb === 'support') { this.ring(side, 'support'); if (s?.label) this.stamp(me, s.label, 'support', 900); this.tags(shot); }
+          this.ridePlates(shot, 'post', them);
           // the camera's return overlaps the next shot's pre-roll (which takes the camera from wherever it is): under
           // Auto at once, by hand after one beat
           if (this.ctx.auto?.()) { this.rest(260); return undefined; }
@@ -2154,7 +2250,7 @@ export class ArenaBoard extends Layout {
     if (!shot || shot.tagged || !FX.postTags) return;
     shot.tagged = true;
     const g = this.g;
-    FX.postTags(shot.post ?? [], {
+    FX.postTags(chipPost(shot), {
       motion: this.motion, reduced: this.reduced(), auto: this.ctx.auto?.(), at: performance.now(), icon: this.ctx.icon,
       anchorOf: (uid, o) => {
         const fig = this.figs.get(uid);
@@ -2381,7 +2477,8 @@ export class ArenaBoard extends Layout {
       // (the board's own transform, a later build or Level 2 or 3 under Auto, holds its 420 (section 5.4: sink, swap,
       // rise, badge by 370) so the tower stands before it fires and the tag reads before the next shot; reduced, its
       // still holds 360)
-      const done = v === 'off' ? wait(rd ? 360 : auto ? 280 : 300) : rd ? Promise.resolve() : wait(auto ? 0 : 100);
+      // (under Auto a scene's build settles inside the next shot: nothing to wait for, not even a timer's turn)
+      const done = v === 'off' ? wait(rd ? 360 : auto ? 280 : 300) : rd || auto ? Promise.resolve() : wait(100);
       // (the rival's dim ends with the post, ruling 15)
       return done.then(() => this.dimFoe(null, false, rd ? 0 : 160));
     }

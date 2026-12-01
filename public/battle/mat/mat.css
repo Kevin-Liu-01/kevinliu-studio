@@ -171,6 +171,11 @@ button.well:focus-visible { outline: 2px solid var(--ink); outline-offset: 9px; 
 .slot-stamp { position: absolute; left: 50%; bottom: 17%; translate: -50% 0; padding: .32em .7em .38em; background: oklch(14% 0.01 75); color: #fbf9f4; font: 800 calc(var(--ah) * .07)/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; transform-origin: 50% 50%; }
 .slot-stamp[data-kind="crit"] { bottom: auto; top: 30%; background: var(--rival); font-size: calc(var(--ah) * .11); }
 .slot-stamp[data-kind="miss"] { bottom: auto; top: 34%; background: #fbf9f4; color: oklch(14% 0.01 75); box-shadow: 0 0 0 2px oklch(14% 0.01 75); }
+/* plan 026 fix 2: a graze's Miss, the miss plate at the card's foot (its half number lands on the card's top) */
+.slot-stamp[data-kind="graze"] { background: #fbf9f4; color: oklch(14% 0.01 75); box-shadow: 0 0 0 2px oklch(14% 0.01 75); }
+.slot-stamp[data-spot="art"] { bottom: auto; top: 32%; }
+/* plan 026 fix 3: a ridden plate on a card its blow knocks out stands on the board's top layer where the card stood */
+.slot-stamp.mat-loose { z-index: 3; bottom: auto; translate: -50% -50%; transform-origin: 50% 50%; }
 .slot-stamp[data-kind="support"] { background: var(--tab); color: var(--tab-ink); }
 /* a repeat played on the board alone: the move's name stamped across the attacking card */
 .slot-stamp[data-kind="move"] { background: var(--tab); color: var(--tab-ink); font-size: calc(var(--ah) * .085); }

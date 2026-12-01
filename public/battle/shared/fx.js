@@ -137,6 +137,24 @@ export class Layout {
     const left = t === undefined ? 0 : t + (this.reduced() ? READ_STILL : ms) - (performance.now() + lead);
     return left > 0 ? wait(left) : Promise.resolve();
   }
+  /** A ridden trait plate is stamped now or `lead` ms from now (plan 026 fix 3): when, so by hand it is read. */
+  plated(lead = 0) { this.plateAt = Math.max(this.plateAt ?? 0, performance.now() + lead); }
+  /** By hand, the blow that carried a ridden plate ends only once the plate has stood PLATE_READ ms (the page's
+   *  `after`, as the Mat's numbers wait for their read): a beaten card's plate read 0 to 2 frames before its knockout
+   *  scene (drama, sitting 3). Under Auto nothing waits (the page never asks). */
+  untilPlated(ms = PLATE_READ) {
+    const t = this.plateAt;
+    const left = t === undefined ? 0 : t + ms - performance.now();
+    return left > 0 ? wait(left) : Promise.resolve();
+  }
+  /** By hand, before anything of the next shot starts (its actor tag, its sound, its pre-roll): the ridden plates,
+   *  read by then, leave (`dropPlates`, 120 ms), so none stands under the next scene or its actor tag. */
+  async settlePlates() {
+    if (this.plateAt === undefined) return;
+    await this.untilPlated();
+    this.plateAt = undefined;
+    this.dropPlates?.();
+  }
   /** Run `f` after `ms` unless the next shot has begun by then (a cut holds its push on the defender a moment). */
   later(ms, f) { const n = this.cueN; return wait(this.reduced() ? 0 : ms).then(() => (n === this.cueN ? f() : null)); }
   /** What a special needs from its board: its motion and its marks. */
@@ -330,6 +348,33 @@ function keepAll() {
  *  hits in 450 ms, slow enough to count), else it pulses once per further hit, `every` ms apart. Its count of hits joins
  *  its tags at the last one. Its tags (hitTags) sit right under it, so why the hit mattered moves and fades with the
  *  number itself. */
+/** A trait plate's words: the trait and what it did as a count or a word ("Half", "1 Hit", "Stun Cleared", "Pace +1");
+ *  the engine's factors ("x0.996", "x1") stay in the receipt and the log (owner, plan 026 sitting 2). */
+export const plateText = (title, label) => (label && !/^\u00d7/.test(label) ? `${title} \u00b7 ${label}` : PLATE_WORD[title] ? `${title} \u00b7 ${txt(PLATE_WORD[title])}` : title);
+/** A trait whose event carries only a factor says what it did in its card's words (plan 026 fix 3, drama 7: Fused
+ *  Rank's card reads "its hits are never resisted"). */
+const PLATE_WORD = { 'Fused Rank': 'plate.word.fusedRank' };
+/** How long a ridden trait plate stands (plan 026 fix 2): the blow's post window, about 530 ms under Auto, reads it. */
+export const PLATE_MS = 900;
+/** How long a ridden plate stands before the next shot starts, by hand (plan 026 fix 3; the Mat's numbers wait so). */
+export const PLATE_READ = 600;
+/** A plate that leaves before its time (the next shot by hand, or its card's knockout scene): from where it stands to
+ *  gone in 120 ms, then removed when `remove` (the Arena's own element) or left at the CSS rest (the Mat's slot plate). */
+export function fadePlate(motion, e, remove = false) {
+  if (!e?.isConnected) return;
+  const o = Number(getComputedStyle(e).opacity);
+  for (const a of e.getAnimations()) a.cancel();
+  delete e.dataset.ridden;
+  if (motion.reduced() || !(o > 0.02)) { if (remove) e.remove(); else e.style.opacity = ''; return; }
+  const a = motion.anim(e, [{ opacity: o }, { opacity: 0 }], { duration: 120, easing: 'linear', fill: 'forwards' });
+  a.finished.catch(() => {}).then(() => { if (remove) e.remove(); else { try { a.cancel(); } catch { /* gone */ } } });
+}
+/** The events a shot's chips are made from: a condition a turn-end trait clears (its plate rode this blow, `status`)
+ *  makes no chip, so the board never says Stunned beside "Fresh Sandbox · Stun Cleared". */
+export const chipPost = (shot) => {
+  const c = shot?.plates?.filter((p) => p.at === 'status');
+  return c?.length ? shot.post.filter((e) => !(e.kind === 'status' && e.change === 'applied' && c.some((p) => p.fighter === e.fighter))) : shot?.post ?? [];
+};
 export function numeral(motion, layer, o) {
   // a card or figure carries one number at a time: a new hit's replaces the last one's
   const rd = motion.reduced(), prev = o.uid ? [...layer.querySelectorAll(':scope > .num')].filter((x) => x.dataset.uid === o.uid) : [];
