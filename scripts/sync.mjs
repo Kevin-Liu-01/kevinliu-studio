@@ -271,19 +271,13 @@ const TRANSFORMS = {
     ['function O2(t){Ml();const a=tr(t),r=_2.card(a,{id:`bcc-${++Bl}`,focusable:!1},', 'function O2(t,z){Ml();const a=tr(t),r=_2.card(a,{id:`bcc-${++Bl}`,focusable:!1,...(z==="mini"?{sizes:[["(orientation: landscape)","37vh"],[null,"53vw"]]}:{})},'],
     ['const s=O2(t);e.append(s)', 'const s=O2(t,r);e.append(s)'],
   ]),
-  // the battle's media manifest: the rounds' gate notes ship empty (the page never shows them), the two dropped
-  // captures give way to clean ones from the same project, and the Prototemplate loop points at the clip that exists
-  'public/battle/vendor/broadcast/media.js': (t) => {
-    const keys = t.split('"gates":').length - 1;
-    let n = 0;
-    t = t.replace(/"gates":\[(?:"(?:[^"\\]|\\.)*",?)*\]/g, () => (n++, '"gates":[]'));
-    if (!keys || n !== keys) throw new Error(`media.js: emptied ${n} of ${keys} gate lists`);
-    return patch('media.js', t, [
-      ['"card":{"src":"media/elo/card-elo-hub.png","kind":"image","w":2880,"h":1800}', '"card":{"src":"media-moves/elo/blind-pair.webp","kind":"image","w":1920,"h":1080}'],
-      ['"card":{"src":"media/turboslide/ts-hero-agents-repo.webp","kind":"image","w":2560,"h":1280}', '"card":{"src":"media/turboslide/ts-same-actions.webp","kind":"image","w":2564,"h":1178}'],
-      ['"src":"media/prototemplate/pt-every-sentence.mp4"', '"src":"media-moves/prototemplate/every-sentence.mp4"'],
-    ]);
-  },
+  // the battle's media manifest: the two dropped captures give way to clean ones from the same project (the rounds'
+  // gate notes and the Prototemplate loop's address are their own from battle pin c5c7a994: 0 gate lists, and the loop
+  // points at media-moves/prototemplate/every-sentence.mp4)
+  'public/battle/vendor/broadcast/media.js': (t) => patch('media.js', t, [
+    ['"card":{"src":"media/elo/card-elo-hub.png","kind":"image","w":2880,"h":1800}', '"card":{"src":"media-moves/elo/blind-pair.webp","kind":"image","w":1920,"h":1080}'],
+    ['"card":{"src":"media/turboslide/ts-hero-agents-repo.webp","kind":"image","w":2560,"h":1280}', '"card":{"src":"media/turboslide/ts-same-actions.webp","kind":"image","w":2564,"h":1178}'],
+  ]),
   // round 5's rail (the mode pair, the speed key, the speaker, Log and Leave) fits down to 360 px; at 320 Leave ran 15 px
   // off the screen (next-release ship checks), so under 360 the keys and gaps tighten until it ends 8 px in
   'public/battle/shared/hud.css': (t) => patch('hud.css', t, [['  #app .rail-keys .seg .key { min-width: 0; }\n}\n', after(`/* kevinliu.studio: the rail at 320 px (scripts/sync.mjs) */
