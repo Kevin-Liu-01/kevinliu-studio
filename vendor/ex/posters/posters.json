@@ -11,13 +11,13 @@
  "t": 0,
  "count": 26,
  "lossless": [],
- "total": 1798354,
+ "total": 1796860,
  "bytes": {
   "turboslide": 66536,
   "glyphfield": 123226,
   "jarhead": 42918,
   "katagami": 67952,
-  "claude-of-tanks": 67660,
+  "claude-of-tanks": 66366,
   "mailroom": 41452,
   "local-search": 36832,
   "agent-pets": 55942,
@@ -34,7 +34,7 @@
   "sandbox-arena": 114522,
   "ariadne": 85850,
   "sigil-ui": 43450,
-  "dedalus-terminal": 66900,
+  "dedalus-terminal": 66576,
   "sevenfold": 54234,
   "podium": 54642,
   "ommc": 64488,
@@ -62,7 +62,7 @@
   "sandbox-arena": 14220,
   "ariadne": 48,
   "sigil-ui": 12558,
-  "dedalus-terminal": 13384,
+  "dedalus-terminal": 13508,
   "sevenfold": 12464,
   "podium": 11398,
   "ommc": 15492,
@@ -77,13 +77,13 @@
    288,
    156
   ],
-  "total": 682866,
+  "total": 682440,
   "bytes": {
    "turboslide": 21125,
    "glyphfield": 40983,
    "jarhead": 19179,
    "katagami": 24731,
-   "claude-of-tanks": 25019,
+   "claude-of-tanks": 24733,
    "mailroom": 16968,
    "local-search": 14528,
    "agent-pets": 22059,
@@ -100,7 +100,7 @@
    "sandbox-arena": 31910,
    "ariadne": 25146,
    "sigil-ui": 16460,
-   "dedalus-terminal": 21746,
+   "dedalus-terminal": 21480,
    "sevenfold": 21273,
    "podium": 20379,
    "ommc": 24383,
@@ -128,7 +128,7 @@
    "sandbox-arena": 7162,
    "ariadne": 44,
    "sigil-ui": 6132,
-   "dedalus-terminal": 6328,
+   "dedalus-terminal": 6454,
    "sevenfold": 6020,
    "podium": 5366,
    "ommc": 7304,
@@ -140,7 +140,7 @@
   "glyphfield": "99d8cdea224bacb2",
   "jarhead": "681543294591ae94",
   "katagami": "371202ca20365de2",
-  "claude-of-tanks": "0565238457aaaa95",
+  "claude-of-tanks": "72ccb5af3e38e7f5",
   "mailroom": "b1b7cd335e49d4ba",
   "local-search": "cfa34ffa0bdecb73",
   "agent-pets": "84ab507e43df8694",
@@ -157,7 +157,7 @@
   "sandbox-arena": "34ce765f201e5134",
   "ariadne": "c51921cdc0c2b603",
   "sigil-ui": "32f61da95a1237f9",
-  "dedalus-terminal": "32e2d40c4842e380",
+  "dedalus-terminal": "ecd1321b63506ed9",
   "sevenfold": "c6401abc125e631f",
   "podium": "8f92dabb7b289594",
   "ommc": "68047ec029dd244c",
@@ -188,8 +188,8 @@
    "bytes": 264776
   },
   "claude-of-tanks": {
-   "source": "00eeecf38aba9c37",
-   "bytes": 304356
+   "source": "d4368c9e904a9d14",
+   "bytes": 306456
   },
   "mailroom": {
    "source": "ce0daae0c8a0cc59",
@@ -256,8 +256,8 @@
    "bytes": 193928
   },
   "dedalus-terminal": {
-   "source": "4b24bb3ee33e5eb5",
-   "bytes": 309106
+   "source": "2769cdf629e25c27",
+   "bytes": 309090
   },
   "sevenfold": {
    "source": "e0ff53c5e15ffe32",

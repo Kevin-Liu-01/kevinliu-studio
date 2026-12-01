@@ -687,53 +687,66 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/claude-of-tanks/pop.webp",
     "hi": "media/claude-of-tanks/pop@2x.webp",
-    "w": 2246,
-    "h": 1296,
-    "lw": 1123,
+    "w": 1856,
+    "h": 1088,
+    "lw": 1305,
     "box": [
-     -0.008,
-     0.106,
-     1.0364,
-     0.7086
+     -0.0655,
+     0.0861,
+     1.0651,
+     0.7489
     ],
     "cross": {
      "foot": [
       [
-       0.385,
-       0.4591
+       0.3655,
+       0.4903
       ]
      ],
      "left": [
       [
        0.1795,
-       0.2673
+       0.2841
       ]
      ],
-     "right": []
+     "right": [
+      [
+       0.2883,
+       0.2945
+      ],
+      [
+       0.3029,
+       0.3406
+      ],
+      [
+       0.4159,
+       0.5498
+      ]
+     ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/claude-of-tanks/pop@0.25x.webp",
-      281
+      326
      ],
      [
       0.5,
       "media/claude-of-tanks/pop@0.5x.webp",
-      562
+      652
      ]
     ],
     "cast": {
      "src": "media/claude-of-tanks/cast.webp",
      "box": [
-      -0.0191,
-      0.1024,
-      1.0625,
-      0.7417
+      -0.0771,
+      0.082,
+      1.0917,
+      0.7826
      ],
-     "w": 582,
-     "h": 344
+     "w": 674,
+     "h": 404
     },
     "glow": {
      "src": "media/claude-of-tanks/glow.webp",
@@ -3146,48 +3159,48 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/dedalus-terminal/pop.webp",
     "hi": "media/dedalus-terminal/pop@2x.webp",
-    "w": 1682,
-    "h": 1022,
-    "lw": 841,
+    "w": 1911,
+    "h": 1074,
+    "lw": 956,
     "box": [
-     0.08,
-     0.182,
-     0.921,
-     0.693
+     0.05,
+     0.184,
+     0.9768,
+     0.7049
     ],
     "cross": {
      "foot": [
       [
-       0.7944,
-       0.8919
+       0.7983,
+       0.9426
       ]
      ],
      "left": [],
      "right": []
     },
-    "prov": 0.1725,
+    "prov": 0.156,
     "cuts": [
      [
       0.25,
       "media/dedalus-terminal/pop@0.25x.webp",
-      210
+      239
      ],
      [
       0.5,
       "media/dedalus-terminal/pop@0.5x.webp",
-      420
+      478
      ]
     ],
     "cast": {
      "src": "media/dedalus-terminal/cast.webp",
      "box": [
-      0.0695,
-      0.179,
-      0.9465,
-      0.7276
+      0.0381,
+      0.1796,
+      1.0037,
+      0.738
      ],
-     "w": 438,
-     "h": 274
+     "w": 498,
+     "h": 288
     },
     "set": {
      "src": "media/dedalus-terminal/set.webp",

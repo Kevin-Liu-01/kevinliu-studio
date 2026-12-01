@@ -1,7 +1,7 @@
 {
  "/": {
-  "hash": "10a75ceb300fab12",
-  "date": "2026-11-29T07:29:16.000Z"
+  "hash": "99932545f91b054f",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/about": {
   "hash": "60d336604467b107",
@@ -40,16 +40,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/cards/claude-of-tanks": {
-  "hash": "7aa0b275daeed603",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "93adfb00760ea564",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/cards/cotfly": {
   "hash": "d51c429e97bb5fdf",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/cards/dedalus-terminal": {
-  "hash": "57bf0017356e4c89",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "de066f3cdc4a5a6c",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/cards/elo": {
   "hash": "46bb57a4a773e40a",
@@ -124,8 +124,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/de": {
-  "hash": "c671cf632a4a5568",
-  "date": "2026-11-29T07:00:55.000Z"
+  "hash": "b92417c30aff6bd1",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/de/about": {
   "hash": "6f300c7663def71e",
@@ -164,16 +164,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/de/cards/claude-of-tanks": {
-  "hash": "67957475f1b1600a",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "6fcd04b664547b86",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/de/cards/cotfly": {
   "hash": "35ef140d3362f7da",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/de/cards/dedalus-terminal": {
-  "hash": "55331ab4356ae865",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "f6da089d3ccf8af0",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/de/cards/elo": {
   "hash": "243796e33f4d7eb2",
@@ -248,8 +248,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/es": {
-  "hash": "f867709bccc44610",
-  "date": "2026-11-29T07:00:55.000Z"
+  "hash": "6aa29987bd6f63d1",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/es/about": {
   "hash": "07c4820a85a11b8a",
@@ -288,16 +288,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/es/cards/claude-of-tanks": {
-  "hash": "b087bd00b1b1eacb",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "7bc230508a5f7b0b",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/es/cards/cotfly": {
   "hash": "075bcb0d07f862fa",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/es/cards/dedalus-terminal": {
-  "hash": "58240a7fab24bfa0",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "9a7559290d1c840a",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/es/cards/elo": {
   "hash": "8652529840f76405",
@@ -372,8 +372,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/fr": {
-  "hash": "e027cd51918e4ee6",
-  "date": "2026-11-29T07:00:55.000Z"
+  "hash": "33c272c172ce50ec",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/fr/about": {
   "hash": "0affc0421a18e5d8",
@@ -412,16 +412,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/fr/cards/claude-of-tanks": {
-  "hash": "fb605db0670c1742",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "232e13015c4c185c",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/fr/cards/cotfly": {
   "hash": "c643ebbadce56ce7",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/fr/cards/dedalus-terminal": {
-  "hash": "3f33b1c0fabc93b2",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "db35db624ab5a752",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/fr/cards/elo": {
   "hash": "5a3ef85da346a209",
@@ -496,8 +496,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/ja": {
-  "hash": "a90ed8abf26249db",
-  "date": "2026-11-29T07:29:16.000Z"
+  "hash": "2c8169d30bf9c41a",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/ja/about": {
   "hash": "a06a5c0dabb51797",
@@ -536,16 +536,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/ja/cards/claude-of-tanks": {
-  "hash": "b9351d236fb8d854",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "e1418acd98a441cc",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/ja/cards/cotfly": {
   "hash": "4257ba96e273b5bf",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/ja/cards/dedalus-terminal": {
-  "hash": "ebc94539987573f6",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "0751b13ec150ca55",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/ja/cards/elo": {
   "hash": "1afa6f1c7948e29b",
@@ -620,8 +620,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/ko": {
-  "hash": "cd2541f0a6cede25",
-  "date": "2026-11-29T07:29:16.000Z"
+  "hash": "281ff8f1ae57f77d",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/ko/about": {
   "hash": "fea393d646221f7c",
@@ -660,16 +660,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/ko/cards/claude-of-tanks": {
-  "hash": "52699353e5f60ca2",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "1e58cd859cb40e5d",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/ko/cards/cotfly": {
   "hash": "8a8b115ee8d51138",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/ko/cards/dedalus-terminal": {
-  "hash": "519efe47b366aaca",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "7b3f333dbbd5019b",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/ko/cards/elo": {
   "hash": "fa593b85e4e53e0e",
@@ -744,8 +744,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/pt": {
-  "hash": "9c9e7d54a4e827d5",
-  "date": "2026-11-29T07:00:55.000Z"
+  "hash": "fb6987584e790021",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/pt/about": {
   "hash": "42956391c5026d83",
@@ -784,16 +784,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/pt/cards/claude-of-tanks": {
-  "hash": "b435390e377c24a9",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "3459ca011bd34dcc",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/pt/cards/cotfly": {
   "hash": "43cbe6dc162588b5",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/pt/cards/dedalus-terminal": {
-  "hash": "41fc2f9610ddff5d",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "c20921febbb89e20",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/pt/cards/elo": {
   "hash": "f86ec3da7154e689",
@@ -868,8 +868,8 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/zh": {
-  "hash": "e5aebfd9240abd87",
-  "date": "2026-11-29T07:29:16.000Z"
+  "hash": "ff119418338c5f4a",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/zh/about": {
   "hash": "1904e3bc6c1fc28a",
@@ -908,16 +908,16 @@
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/zh/cards/claude-of-tanks": {
-  "hash": "9bb1ff9e27f82e73",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "9f59bc5eff13ae2d",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/zh/cards/cotfly": {
   "hash": "59d7c2cdd815b482",
   "date": "2026-11-29T07:16:48.000Z"
  },
  "/zh/cards/dedalus-terminal": {
-  "hash": "8972f8f54a8ea1d1",
-  "date": "2026-11-29T07:16:48.000Z"
+  "hash": "f465ca6f886d986e",
+  "date": "2026-12-01T07:48:33.862Z"
  },
  "/zh/cards/elo": {
   "hash": "f24eec3d3fa91ee2",

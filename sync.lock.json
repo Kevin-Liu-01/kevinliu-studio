@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "5b56f0b0 + e581f231 + f28393ef",
+ "head": "1e53fbb1 + e581f231 + f28393ef",
  "pins": {
-  "cards": "5b56f0b0",
+  "cards": "1e53fbb1",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-11-30T07:08:01.637Z",
+ "synced": "2026-12-01T07:48:12.670Z",
  "stages": {
   "cards": {
    "files": 1092,
-   "bytes": 107682793,
+   "bytes": 107486101,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "72b394543700dccd5e4f4d4727e189a0e64fcb3050d8383fd50d6e2dbcd94872",
-     "bytes": 64616
+     "sha256": "70f2c4acaf09f10bbfec3c2f269e71544f1af0826f9f54c7cb10557618b0f409",
+     "bytes": 64761
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "8c7c4089f9fdfd77c2b7d8291da63ae383892aceba059694b4003531d978648b",
-     "bytes": 84948
+     "sha256": "a39a3fa392ea210f52cbb9280e675771acc9d91bec378f95d2f2a9588575fc5b",
+     "bytes": 84947
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -199,13 +199,13 @@
     },
     "public/ex/posters/claude-of-tanks.webp": {
      "src": "r4/ex/posters/claude-of-tanks.webp",
-     "sha256": "8a75ef04d94a8857398c7c7c16c553daf325ab6da275a85295d8667bddce6a0a",
-     "bytes": 67660
+     "sha256": "e66402930065e769fc82af9b0f6c764a5c0a735e5656c02fa346af552fefa017",
+     "bytes": 66366
     },
     "public/ex/posters/claude-of-tanks@0.5x.avif": {
      "src": "r4/ex/posters/claude-of-tanks@0.5x.avif",
-     "sha256": "d2b4f65102a9b905274bb705105e87c58ec54379b5e467ed91ea7d1357290122",
-     "bytes": 25019
+     "sha256": "12fb14465eb7483d82630114408a4527586854082770d777c34b521ac977d1eb",
+     "bytes": 24733
     },
     "public/ex/posters/cotfly-fx.webp": {
      "src": "r4/ex/posters/cotfly-fx.webp",
@@ -229,23 +229,23 @@
     },
     "public/ex/posters/dedalus-terminal-fx.webp": {
      "src": "r4/ex/posters/dedalus-terminal-fx.webp",
-     "sha256": "11607f9fda4433f2a5418cdf6e1d7410bbf07934bd9d209d4fded099fddf3e6a",
-     "bytes": 13384
+     "sha256": "7697e7e7a7264719d7f91e888259c1d54a7add15b8db71a38fb390f38d6c7a7d",
+     "bytes": 13508
     },
     "public/ex/posters/dedalus-terminal-fx@0.5x.webp": {
      "src": "r4/ex/posters/dedalus-terminal-fx@0.5x.webp",
-     "sha256": "8eba5b6f84b2f40f052916286c2cd8958e90dee2ae0c0225ecea4b1346fb37d1",
-     "bytes": 6328
+     "sha256": "da8041ab632c07988232d9174a6e2ff52a7cbd2addd785f1ed1482e64899ebc0",
+     "bytes": 6454
     },
     "public/ex/posters/dedalus-terminal.webp": {
      "src": "r4/ex/posters/dedalus-terminal.webp",
-     "sha256": "e94a6ea13ea3c98aae25e601e0d2fd7f0f915a63a2f6fbf514d59dd109ced973",
-     "bytes": 66900
+     "sha256": "62fb09b6ea712f9ff7ee0f68daca9243eacabe24bcf0833797f99fbed519a64b",
+     "bytes": 66576
     },
     "public/ex/posters/dedalus-terminal@0.5x.avif": {
      "src": "r4/ex/posters/dedalus-terminal@0.5x.avif",
-     "sha256": "9be2bfb380d154463f166997a6920bb6f67782ef3d8e759f524a896f18a44b86",
-     "bytes": 21746
+     "sha256": "79c0d4b7f77cb7f53b3fe10c0e9f757468d0061b3fb1d48620c7e6be6ab361f5",
+     "bytes": 21480
     },
     "public/ex/posters/elo-fx.webp": {
      "src": "r4/ex/posters/elo-fx.webp",
@@ -634,8 +634,8 @@
     },
     "public/ex/grounds/claude-of-tanks.webp": {
      "src": "r4/ex/grounds/claude-of-tanks.webp",
-     "sha256": "a661b6530091cf3d419822219b8b63f6d105d1eea7a031d59bc86dd3a73ffaf0",
-     "bytes": 304356
+     "sha256": "508f9a9b0f3ba9ea7c6a51eacc1bf54163bcd646246181950f4b2abd03e6e638",
+     "bytes": 306456
     },
     "public/ex/grounds/cotfly.webp": {
      "src": "r4/ex/grounds/cotfly.webp",
@@ -644,8 +644,8 @@
     },
     "public/ex/grounds/dedalus-terminal.webp": {
      "src": "r4/ex/grounds/dedalus-terminal.webp",
-     "sha256": "d5e38fcfb04bb8d67054dd26b3e5b83291e08db8e22d9a1e41b67284bc66b02e",
-     "bytes": 309106
+     "sha256": "0d21067e99bd037af93c805dce924f22ad5b482e42b7525e296bfd995df0d45f",
+     "bytes": 309090
     },
     "public/ex/grounds/elo.webp": {
      "src": "r4/ex/grounds/elo.webp",
@@ -889,18 +889,18 @@
     },
     "public/ex/media/claude-of-tanks/cast.webp": {
      "src": "r4/ex/media/claude-of-tanks/cast.webp",
-     "sha256": "a1a9a715ee58446984102e71743beb7b6bf08db2394c2ebe65e1c4d86168b40b",
-     "bytes": 18304
+     "sha256": "a1681378173349a1db5afce84028f96a8d6280d555093dc781cfa2faa4a3c15f",
+     "bytes": 21424
     },
     "public/ex/media/claude-of-tanks/glow.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow.webp",
-     "sha256": "67745dda42ae3f3d8113c00ccf7414c205478d58749e65888e1cedcb20907fcd",
-     "bytes": 144240
+     "sha256": "263b49e380ea448bc308fa8e0aed8f82fd37e07cd1406b622ad64fc30b2f4805",
+     "bytes": 186060
     },
     "public/ex/media/claude-of-tanks/glow@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow@2x.webp",
-     "sha256": "31507000455c43e1c0a53ad7d1f6a6b8dc9237e82a69cfb426dff074f8d8adfe",
-     "bytes": 488020
+     "sha256": "fdf30c70a46517a3c49b2e821880064a32aca4dbfd71a1d6553db44f9756c518",
+     "bytes": 272118
     },
     "public/ex/media/claude-of-tanks/logo.svg": {
      "src": "r4/ex/media/claude-of-tanks/logo.svg",
@@ -909,23 +909,23 @@
     },
     "public/ex/media/claude-of-tanks/pop.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop.webp",
-     "sha256": "bde93f648c828fe0c53a898846e1b6800bb73dd770acfea88a8377e36507c46a",
-     "bytes": 204390
+     "sha256": "e3b260401b640cce256a6a95ef2dd65feae53e8f24b4e1a1057fd65e441aabee",
+     "bytes": 256530
     },
     "public/ex/media/claude-of-tanks/pop@0.25x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@0.25x.webp",
-     "sha256": "b3e55dc3ca32ac4f184888416710a46913867d874de7f9ab794682b4e01503d1",
-     "bytes": 25796
+     "sha256": "2d914797982d081db238c62436df7c5610fae17c1716b2fa0d531d00f88291a4",
+     "bytes": 30552
     },
     "public/ex/media/claude-of-tanks/pop@0.5x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@0.5x.webp",
-     "sha256": "a9b6d40fa1f5f23ccbd33f1648242e5880060e284f414fddf1667a9978740b2e",
-     "bytes": 74738
+     "sha256": "286d5552f038f8a717b610abfd295366e4e39e91911eef3f13c17ec5e35c059c",
+     "bytes": 87974
     },
     "public/ex/media/claude-of-tanks/pop@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@2x.webp",
-     "sha256": "a742eaba5f65d031c1ee2a14185a41f1f155dd4559531e3f29e60736a08fcece",
-     "bytes": 572462
+     "sha256": "0716de03ed33cd52ae2c7ae19b2db27bb3a41f240f3e920800b4840bceff94e2",
+     "bytes": 415726
     },
     "public/ex/media/cotfly/cast.webp": {
      "src": "r4/ex/media/cotfly/cast.webp",
@@ -969,8 +969,8 @@
     },
     "public/ex/media/dedalus-terminal/cast.webp": {
      "src": "r4/ex/media/dedalus-terminal/cast.webp",
-     "sha256": "446d3c7f6c21198de604fc2b98b3ffe6c93a622b48c7224cc2b208a5ed87e55f",
-     "bytes": 11856
+     "sha256": "34eaa98e0b700c350b2dbf63998ebdde6efdbce1c734dc6c21fbfbebbcfc66a3",
+     "bytes": 13232
     },
     "public/ex/media/dedalus-terminal/logo.svg": {
      "src": "r4/ex/media/dedalus-terminal/logo.svg",
@@ -979,23 +979,23 @@
     },
     "public/ex/media/dedalus-terminal/pop.webp": {
      "src": "r4/ex/media/dedalus-terminal/pop.webp",
-     "sha256": "db9726ba6810f197e6f4cde251dacbd7ccd882e1f40f1e60d0f8681f68e70c59",
-     "bytes": 107494
+     "sha256": "09069422b5f93e03a4405a25759f8d95922a8f7f63025b428dfc02b90248cfec",
+     "bytes": 125034
     },
     "public/ex/media/dedalus-terminal/pop@0.25x.webp": {
      "src": "r4/ex/media/dedalus-terminal/pop@0.25x.webp",
-     "sha256": "d9fcf75e2386cbb5896a99caadbfa78719e82fde41286c47fae9b87d35a748a8",
-     "bytes": 13872
+     "sha256": "02a1d7a36a8f578e1b5225149b56acbbdbeb649c2e92f18076f32ab0564e9286",
+     "bytes": 16084
     },
     "public/ex/media/dedalus-terminal/pop@0.5x.webp": {
      "src": "r4/ex/media/dedalus-terminal/pop@0.5x.webp",
-     "sha256": "0ee8bdf5d4181b7122a8b2d823efb5033efdcfa2772d143f0a0998d5017e0379",
-     "bytes": 37520
+     "sha256": "bc820a47d84f735757669bb25a2cc16f888abb840730f71975dd20c62e8977b4",
+     "bytes": 44058
     },
     "public/ex/media/dedalus-terminal/pop@2x.webp": {
      "src": "r4/ex/media/dedalus-terminal/pop@2x.webp",
-     "sha256": "62e795e07e16e10221eafb22929aa650c2006ea5904d1ce40faed6ae938a3caf",
-     "bytes": 247036
+     "sha256": "c7c1a2027fd61eb5afeff104b2fedf183289a91945b029ea03ebaf8276364a86",
+     "bytes": 298684
     },
     "public/ex/media/dedalus-terminal/set@2x.webp": {
      "src": "r4/ex/media/dedalus-terminal/set@2x.webp",
@@ -2089,8 +2089,8 @@
     },
     "public/ex/design/fxcut/claude-of-tanks.svg": {
      "src": "r4/ex/design/fxcut/claude-of-tanks.svg",
-     "sha256": "1e835caaebc86f5eef2490363adf8b6cc18b9b2ea69fa706ca49944c900aca74",
-     "bytes": 20541
+     "sha256": "944310737432cf3963fc8c47b732262eaecf71854819f59ea1bcb369086f2053",
+     "bytes": 15761
     },
     "public/ex/design/fxcut/cotfly.svg": {
      "src": "r4/ex/design/fxcut/cotfly.svg",
@@ -2099,8 +2099,8 @@
     },
     "public/ex/design/fxcut/dedalus-terminal.svg": {
      "src": "r4/ex/design/fxcut/dedalus-terminal.svg",
-     "sha256": "9e5d0cbd74617840929fe64aab910280a25ef8510437ee4f1216e6848e349c34",
-     "bytes": 11888
+     "sha256": "9f8e71b6b8baeaae6ebd91233fd41d784720fa4c8c4b2df85935130f0a3aac9f",
+     "bytes": 12004
     },
     "public/ex/design/fxcut/elo.svg": {
      "src": "r4/ex/design/fxcut/elo.svg",
@@ -2339,8 +2339,8 @@
     },
     "public/ex/fx/claude-of-tanks/fx.svg": {
      "src": "r4/ex/fx/claude-of-tanks/fx.svg",
-     "sha256": "4cd292bc7b57d27ad8fc0120ecf1f68c7f2bf3cf6a42b8276340adf0b5e7c30b",
-     "bytes": 15950
+     "sha256": "3cc2302ef3ee03d81b91070b0e781fc005e983f0150040e38f7981b0067e03e7",
+     "bytes": 11258
     },
     "public/ex/fx/cotfly/fx.svg": {
      "src": "r4/ex/fx/cotfly/fx.svg",
@@ -3174,13 +3174,13 @@
     },
     "public/ex/design/fxcut/claude-of-tanks@b4.svg": {
      "src": "r4/ex/design/fxcut/claude-of-tanks@b4.svg",
-     "sha256": "13351c3e409b9c5a0ee0733ea42b505d0c0f2c503efa4c0fb70e02c52a9802ed",
-     "bytes": 20545
+     "sha256": "35d08aca8d8cec61fad5b10190f39365fcafa0c7b6374c29e062fb88b2b053a1",
+     "bytes": 15853
     },
     "public/ex/design/fxcut/claude-of-tanks@v8.svg": {
      "src": "r4/ex/design/fxcut/claude-of-tanks@v8.svg",
-     "sha256": "67ddbdbfab4082355cb03faf5746e8a21a05e8afc5277d21641fb87729fc75c0",
-     "bytes": 20381
+     "sha256": "aa3a866b2796971f01f966e0762be46dd30229fc034c218cc0eb6666dafd42a0",
+     "bytes": 15689
     },
     "public/ex/design/fxcut/cotfly@ex-console.svg": {
      "src": "r4/ex/design/fxcut/cotfly@ex-console.svg",
@@ -3494,7 +3494,7 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "ce91c41fd0dac2bfd645b71abd6f8663762bae820f44c9a5fc3667f16bec2a51",
+     "sha256": "b9897c128e13822890bbd3c36e9ba6bbde2be178defb3155b0ebaee61a032872",
      "bytes": 50240
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
@@ -5454,13 +5454,13 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "60e040b323631ed5b9a9f3ea1a74ab5b8946f6344cf56b1bacab6d829c8ed99c",
+     "sha256": "be5c66b5dbdc75abcff7ada714e00b712844f6eab5b59e97705282065d82cf6c",
      "bytes": 5608
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "df322c0cfabd48412cdfa93e919adbde36b09b727f86a2b8274127ab5a917f25",
-     "bytes": 8144
+     "sha256": "1167999428aafd0a97a8b74a3a50fc52e2d318b5020cd42484c41134a7258833",
+     "bytes": 8136
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",
