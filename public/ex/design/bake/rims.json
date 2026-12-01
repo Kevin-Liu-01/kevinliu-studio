@@ -34,7 +34,7 @@
  "css": "637c243125d5",
  "cards": {
   "turboslide": {
-   "key": "74023e98",
+   "key": "73d29a07",
    "frame": "dir-a",
    "slices": [
     [
@@ -60,7 +60,7 @@
    }
   },
   "glyphfield": {
-   "key": "8540c8db",
+   "key": "6c89ea21",
    "frame": "dir-c",
    "slices": [
     [
@@ -81,7 +81,7 @@
    }
   },
   "jarhead": {
-   "key": "55d395ed",
+   "key": "846c0545",
    "frame": "studio-studio2-before",
    "slices": [
     [
@@ -111,7 +111,7 @@
    "keyline": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20174%201000%20442%22%20preserveAspectRatio%3D%22none%22%3E%3CclipPath%20id%3D%22k%22%3E%3Cpath%20d%3D%22M34%20174H432V196A8%208%200%200%200%20440%20204H560A8%208%200%200%200%20568%20196V174H966A34%2034%200%200%201%201000%20208V582A34%2034%200%200%201%20966%20616H34A34%2034%200%200%201%200%20582V208A34%2034%200%200%201%2034%20174Z%22%2F%3E%3C%2FclipPath%3E%3Cpath%20d%3D%22M34%20174H432V196A8%208%200%200%200%20440%20204H560A8%208%200%200%200%20568%20196V174H966A34%2034%200%200%201%201000%20208V582A34%2034%200%200%201%20966%20616H34A34%2034%200%200%201%200%20582V208A34%2034%200%200%201%2034%20174Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20clip-path%3D%22url%28%23k%29%22%2F%3E%3C%2Fsvg%3E"
   },
   "katagami": {
-   "key": "77ee6357",
+   "key": "544bbb83",
    "frame": "ex",
    "slices": [
     [
@@ -137,7 +137,7 @@
    }
   },
   "claude-of-tanks": {
-   "key": "4c95e072",
+   "key": "7031e9fd",
    "frame": "ex",
    "slices": [
     [
@@ -161,7 +161,7 @@
    }
   },
   "mailroom": {
-   "key": "2947a764",
+   "key": "d61006eb",
    "frame": "dir-a",
    "slices": [
     [
@@ -186,7 +186,7 @@
    }
   },
   "local-search": {
-   "key": "ff0808f0",
+   "key": "f95df384",
    "frame": "studio-studio1-before",
    "slices": [
     [
@@ -214,7 +214,7 @@
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M40.0%200.0H960.0L1000.0%2040.0V1357.0L960.0%201397.0H40.0L0.0%201357.0V40.0Z%22%2F%3E%3C%2Fsvg%3E"
   },
   "agent-pets": {
-   "key": "80183f40",
+   "key": "6c1d51eb",
    "frame": "dir-c",
    "slices": [
     [
@@ -239,7 +239,7 @@
    }
   },
   "loop": {
-   "key": "c58a9a9c",
+   "key": "7723d619",
    "frame": "ex",
    "slices": [
     [
@@ -265,7 +265,7 @@
    }
   },
   "agent-machines": {
-   "key": "7d40d271",
+   "key": "eb08760d",
    "frame": "studio-studio1-before",
    "slices": [
     [
@@ -293,7 +293,7 @@
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%20200V48A48%2048%200%200%201%2048%200H952A48%2048%200%200%201%201000%2048V200Z%22%2F%3E%3Cpath%20d%3D%22M0%201197H1000V1349A48%2048%200%200%201%20952%201397H48A48%2048%200%200%201%200%201349Z%22%2F%3E%3Cpath%20d%3D%22M12%20190H988V1207H12Z%22%2F%3E%3Cpath%20d%3D%22M12%20214L0%20219V243L12%20248Z%22%2F%3E%3Cpath%20d%3D%22M988%20214L1000%20219V243L988%20248Z%22%2F%3E%3Cpath%20d%3D%22M12%20278L0%20283V307L12%20312Z%22%2F%3E%3Cpath%20d%3D%22M988%20278L1000%20283V307L988%20312Z%22%2F%3E%3Cpath%20d%3D%22M12%20342L0%20347V371L12%20376Z%22%2F%3E%3Cpath%20d%3D%22M988%20342L1000%20347V371L988%20376Z%22%2F%3E%3Cpath%20d%3D%22M12%20406L0%20411V435L12%20440Z%22%2F%3E%3Cpath%20d%3D%22M988%20406L1000%20411V435L988%20440Z%22%2F%3E%3Cpath%20d%3D%22M12%20470L0%20475V499L12%20504Z%22%2F%3E%3Cpath%20d%3D%22M988%20470L1000%20475V499L988%20504Z%22%2F%3E%3Cpath%20d%3D%22M12%20534L0%20539V563L12%20568Z%22%2F%3E%3Cpath%20d%3D%22M988%20534L1000%20539V563L988%20568Z%22%2F%3E%3Cpath%20d%3D%22M12%20598L0%20603V627L12%20632Z%22%2F%3E%3Cpath%20d%3D%22M988%20598L1000%20603V627L988%20632Z%22%2F%3E%3Cpath%20d%3D%22M12%20662L0%20667V691L12%20696Z%22%2F%3E%3Cpath%20d%3D%22M988%20662L1000%20667V691L988%20696Z%22%2F%3E%3Cpath%20d%3D%22M12%20726L0%20731V755L12%20760Z%22%2F%3E%3Cpath%20d%3D%22M988%20726L1000%20731V755L988%20760Z%22%2F%3E%3Cpath%20d%3D%22M12%20790L0%20795V819L12%20824Z%22%2F%3E%3Cpath%20d%3D%22M988%20790L1000%20795V819L988%20824Z%22%2F%3E%3Cpath%20d%3D%22M12%20854L0%20859V883L12%20888Z%22%2F%3E%3Cpath%20d%3D%22M988%20854L1000%20859V883L988%20888Z%22%2F%3E%3Cpath%20d%3D%22M12%20918L0%20923V947L12%20952Z%22%2F%3E%3Cpath%20d%3D%22M988%20918L1000%20923V947L988%20952Z%22%2F%3E%3Cpath%20d%3D%22M12%20982L0%20987V1011L12%201016Z%22%2F%3E%3Cpath%20d%3D%22M988%20982L1000%20987V1011L988%201016Z%22%2F%3E%3Cpath%20d%3D%22M12%201046L0%201051V1075L12%201080Z%22%2F%3E%3Cpath%20d%3D%22M988%201046L1000%201051V1075L988%201080Z%22%2F%3E%3Cpath%20d%3D%22M12%201110L0%201115V1139L12%201144Z%22%2F%3E%3Cpath%20d%3D%22M988%201110L1000%201115V1139L988%201144Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
   },
   "prototemplate": {
-   "key": "b7e45256",
+   "key": "fdb31b66",
    "frame": "ex",
    "slices": [
     [
@@ -317,7 +317,7 @@
    }
   },
   "bday-land": {
-   "key": "708de70d",
+   "key": "a2e2ead7",
    "frame": "ex-ex5-before",
    "slices": [
     [
@@ -346,7 +346,7 @@
    }
   },
   "powerlifting": {
-   "key": "96b6a0e2",
+   "key": "de899020",
    "frame": "dir-c",
    "slices": [
     [
@@ -371,7 +371,7 @@
    }
   },
   "elo": {
-   "key": "19533863",
+   "key": "e43acf84",
    "frame": "engraved",
    "slices": [
     [
@@ -392,7 +392,7 @@
    }
   },
   "cotfly": {
-   "key": "56674dd5",
+   "key": "cf6941f1",
    "frame": "dir-a",
    "slices": [
     [
@@ -418,7 +418,7 @@
    }
   },
   "relay": {
-   "key": "0f045751",
+   "key": "a42ffedd",
    "frame": "dir-a",
    "slices": [
     [
@@ -444,7 +444,7 @@
    }
   },
   "princeton-td": {
-   "key": "ef62564e",
+   "key": "31229873",
    "frame": "solid",
    "slices": [
     [
@@ -464,7 +464,7 @@
    }
   },
   "kevin-wiki": {
-   "key": "29905813",
+   "key": "8bde5406",
    "frame": "dir-c",
    "slices": [
     [
@@ -490,7 +490,7 @@
    }
   },
   "sandbox-arena": {
-   "key": "73c5b2ae",
+   "key": "7fdb00b8",
    "frame": "studio-v2",
    "slices": [
     [
@@ -515,7 +515,7 @@
    }
   },
   "ariadne": {
-   "key": "4a520598",
+   "key": "11e87896",
    "frame": "ex",
    "slices": [
     [
@@ -536,7 +536,7 @@
    }
   },
   "sigil-ui": {
-   "key": "a4285b8f",
+   "key": "bff68f5e",
    "frame": "dir-b",
    "slices": [
     [
@@ -561,7 +561,7 @@
    }
   },
   "dedalus-terminal": {
-   "key": "bbdad407",
+   "key": "6866ec8d",
    "frame": "dir-a",
    "slices": [
     [
@@ -586,7 +586,7 @@
    }
   },
   "sevenfold": {
-   "key": "0f65218d",
+   "key": "77f2051c",
    "frame": "studio-t3",
    "slices": [
     [
@@ -606,7 +606,7 @@
    }
   },
   "podium": {
-   "key": "6920e7be",
+   "key": "1a89b397",
    "frame": "studio-final",
    "slices": [
     [
@@ -631,7 +631,7 @@
    }
   },
   "ommc": {
-   "key": "10308720",
+   "key": "4da81f85",
    "frame": "solid",
    "slices": [
     [
@@ -656,7 +656,7 @@
    }
   },
   "atlas": {
-   "key": "bc61b7e6",
+   "key": "6cb95f1c",
    "frame": "studio-final",
    "slices": [
     [
@@ -677,21 +677,21 @@
   }
  },
  "fx": {
-  "src": "design/bake/fx.webp?v=23e36077db8c",
+  "src": "design/bake/fx.webp?v=5c7e99147faf",
   "size": [
-   663,
-   3814
+   596,
+   3361
   ],
   "x0": -39.6,
   "cards": {
    "turboslide": {
-    "src": "design/fxcut/turboslide.svg?v=2a99aa33",
-    "file": "ef1dfe902dc8",
+    "src": "design/fxcut/turboslide.svg?v=ebec7aa7",
+    "file": "a12768253dde",
     "box": [
-     527,
-     146,
-     629,
-     312
+     478,
+     136,
+     558,
+     269
     ],
     "at": [
      0,
@@ -699,353 +699,353 @@
     ]
    },
    "glyphfield": {
-    "src": "design/fxcut/glyphfield.svg?v=887ab006",
-    "file": "93f21abc31cf",
+    "src": "design/fxcut/glyphfield.svg?v=21315084",
+    "file": "68c944221dc9",
     "box": [
-     -2,
+     6,
      94,
-     611,
-     378
+     602,
+     366
     ],
     "at": [
      0,
-     170
+     137
     ]
    },
    "jarhead": {
-    "src": "design/fxcut/jarhead.svg?v=62bfaee1",
-    "file": "c50d139a118c",
+    "src": "design/fxcut/jarhead.svg?v=baf4584b",
+    "file": "b2e370a1c289",
     "box": [
-     412,
-     95,
-     608,
-     207
+     405,
+     86,
+     583,
+     171
     ],
     "at": [
      0,
-     458
+     413
     ]
    },
    "katagami": {
-    "src": "design/fxcut/katagami.svg?v=49aa898e",
-    "file": "ed0df997b45b",
+    "src": "design/fxcut/katagami.svg?v=ae1ffc82",
+    "file": "81969795ec1b",
     "box": [
-     509,
-     96,
-     576,
-     323
+     484,
+     85,
+     544,
+     283
     ],
     "at": [
      0,
-     574
+     502
     ]
    },
    "claude-of-tanks": {
-    "src": "design/fxcut/claude-of-tanks.svg?v=3cc2302e",
-    "file": "66b1b933177b",
+    "src": "design/fxcut/claude-of-tanks.svg?v=1507ec43",
+    "file": "860da4820436",
     "box": [
-     -18,
-     219,
-     642,
-     389
+     30,
+     207,
+     622,
+     358
     ],
     "at": [
      0,
-     805
+     704
     ]
    },
    "mailroom": {
-    "src": "design/fxcut/mailroom.svg?v=e458a605",
-    "file": "557a25dc70af",
+    "src": "design/fxcut/mailroom.svg?v=84f3d770",
+    "file": "f80a7961f7f9",
     "box": [
-     22,
-     131,
-     176,
-     229
+     47,
+     128,
+     187,
+     218
     ],
     "at": [
      0,
-     979
+     859
     ]
    },
    "local-search": {
-    "src": "design/fxcut/local-search.svg?v=e231295a",
-    "file": "7b97e65d3a45",
+    "src": "design/fxcut/local-search.svg?v=520cbda0",
+    "file": "2a8a4d6c9a16",
     "box": [
-     428,
-     265,
-     621,
-     390
+     376,
+     234,
+     538,
+     340
     ],
     "at": [
      0,
-     1081
+     953
     ]
    },
    "agent-pets": {
-    "src": "design/fxcut/agent-pets.svg?v=337b946c",
-    "file": "debc06c58d4d",
+    "src": "design/fxcut/agent-pets.svg?v=e8d148dd",
+    "file": "dfd82933f5eb",
     "box": [
-     -33,
-     86,
-     630,
-     395
-    ],
-    "at": [
-     0,
-     1210
-    ]
-   },
-   "loop": {
-    "src": "design/fxcut/loop.svg?v=6b62a863",
-    "file": "15e924f0c20b",
-    "box": [
-     437,
-     89,
-     641,
-     178
-    ],
-    "at": [
-     0,
-     1523
-    ]
-   },
-   "agent-machines": {
-    "src": "design/fxcut/agent-machines.svg?v=42976c3f",
-    "file": "f2226be405db",
-    "box": [
-     -42,
-     313,
-     225,
-     391
-    ],
-    "at": [
-     0,
-     1616
-    ]
-   },
-   "prototemplate": {
-    "src": "design/fxcut/prototemplate.svg?v=4e0667e0",
-    "file": "4cbd40ef3a92",
-    "box": [
-     531,
-     97,
-     612,
-     377
-    ],
-    "at": [
-     0,
-     1698
-    ]
-   },
-   "bday-land": {
-    "src": "design/fxcut/bday-land.svg?v=216133b3",
-    "file": "2c068464e15f",
-    "box": [
-     -42,
-     308,
-     51,
-     395
-    ],
-    "at": [
-     0,
-     1982
-    ]
-   },
-   "powerlifting": {
-    "src": "design/fxcut/powerlifting.svg?v=e0507011",
-    "file": "1a01ecc44507",
-    "box": [
-     -37,
-     229,
-     76,
-     299
-    ],
-    "at": [
-     0,
-     2073
-    ]
-   },
-   "elo": {
-    "src": "design/fxcut/elo.svg?v=bbd0d628",
-    "file": "8a178fef200d",
-    "box": [
-     0,
-     102,
-     89,
-     199
-    ],
-    "at": [
-     0,
-     2147
-    ]
-   },
-   "cotfly": {
-    "src": "design/fxcut/cotfly.svg?v=edabcdab",
-    "file": "a3742569c146",
-    "box": [
-     26,
-     86,
-     611,
-     121
-    ],
-    "at": [
-     0,
-     2248
-    ]
-   },
-   "relay": {
-    "src": "design/fxcut/relay.svg?v=616c1770",
-    "file": "7f3d7afec182",
-    "box": [
-     452,
-     231,
-     618,
-     395
-    ],
-    "at": [
-     0,
-     2287
-    ]
-   },
-   "princeton-td": {
-    "src": "design/fxcut/princeton-td.svg?v=3f1414d1",
-    "file": "3e265fe995c1",
-    "box": [
-     81,
-     112,
-     495,
-     227
-    ],
-    "at": [
-     0,
-     2455
-    ]
-   },
-   "kevin-wiki": {
-    "src": "design/fxcut/kevin-wiki.svg?v=1f1bc3e7",
-    "file": "a1874d665955",
-    "box": [
-     56,
-     100,
-     164,
-     157
-    ],
-    "at": [
-     0,
-     2574
-    ]
-   },
-   "sandbox-arena": {
-    "src": "design/fxcut/sandbox-arena.svg?v=3923193a",
-    "file": "e4108ab1e411",
-    "box": [
-     -42,
-     236,
-     168,
-     395
-    ],
-    "at": [
-     0,
-     2635
-    ]
-   },
-   "ariadne": {
-    "src": "design/fxcut/ariadne.svg?v=2fba505d",
-    "file": "2273b100439b",
-    "box": [
-     -31,
-     86,
-     174,
-     201
-    ],
-    "at": [
-     0,
-     2798
-    ]
-   },
-   "sigil-ui": {
-    "src": "design/fxcut/sigil-ui.svg?v=31115378",
-    "file": "1ae8e228529a",
-    "box": [
-     519,
-     246,
-     616,
-     395
-    ],
-    "at": [
-     0,
-     2917
-    ]
-   },
-   "dedalus-terminal": {
-    "src": "design/fxcut/dedalus-terminal.svg?v=dd192998",
-    "file": "7dca1bce917d",
-    "box": [
-     68,
-     299,
-     354,
+     6,
+     87,
+     590,
      361
     ],
     "at": [
      0,
-     3070
+     1063
     ]
    },
-   "sevenfold": {
-    "src": "design/fxcut/sevenfold.svg?v=5f348c4b",
-    "file": "43c95b306b99",
+   "loop": {
+    "src": "design/fxcut/loop.svg?v=f09cc494",
+    "file": "1d2d0952e19f",
     "box": [
-     289,
-     93,
-     446,
-     270
+     419,
+     88,
+     587,
+     162
     ],
     "at": [
      0,
-     3136
+     1341
+    ]
+   },
+   "agent-machines": {
+    "src": "design/fxcut/agent-machines.svg?v=ea4ec77c",
+    "file": "fdb97e01b509",
+    "box": [
+     9,
+     277,
+     236,
+     343
+    ],
+    "at": [
+     0,
+     1419
+    ]
+   },
+   "prototemplate": {
+    "src": "design/fxcut/prototemplate.svg?v=8e15ea86",
+    "file": "68f203fa5c8a",
+    "box": [
+     505,
+     98,
+     578,
+     347
+    ],
+    "at": [
+     0,
+     1489
+    ]
+   },
+   "bday-land": {
+    "src": "design/fxcut/bday-land.svg?v=601326ac",
+    "file": "391b550f0e3a",
+    "box": [
+     23,
+     268,
+     102,
+     345
+    ],
+    "at": [
+     0,
+     1742
+    ]
+   },
+   "powerlifting": {
+    "src": "design/fxcut/powerlifting.svg?v=ffadce65",
+    "file": "83888d9556f0",
+    "box": [
+     -3,
+     214,
+     100,
+     277
+    ],
+    "at": [
+     0,
+     1823
+    ]
+   },
+   "elo": {
+    "src": "design/fxcut/elo.svg?v=c7fb5721",
+    "file": "a807bf7e2269",
+    "box": [
+     0,
+     102,
+     95,
+     199
+    ],
+    "at": [
+     0,
+     1890
+    ]
+   },
+   "cotfly": {
+    "src": "design/fxcut/cotfly.svg?v=e79824b9",
+    "file": "d53d0f22f8bf",
+    "box": [
+     17,
+     86,
+     601,
+     121
+    ],
+    "at": [
+     0,
+     1991
+    ]
+   },
+   "relay": {
+    "src": "design/fxcut/relay.svg?v=f614d755",
+    "file": "025df110f612",
+    "box": [
+     427,
+     199,
+     575,
+     356
+    ],
+    "at": [
+     0,
+     2030
+    ]
+   },
+   "princeton-td": {
+    "src": "design/fxcut/princeton-td.svg?v=6bbc228e",
+    "file": "14a9ecc6d884",
+    "box": [
+     118,
+     110,
+     474,
+     210
+    ],
+    "at": [
+     0,
+     2191
+    ]
+   },
+   "kevin-wiki": {
+    "src": "design/fxcut/kevin-wiki.svg?v=d34832c0",
+    "file": "d48b4f781165",
+    "box": [
+     92,
+     101,
+     184,
+     149
+    ],
+    "at": [
+     0,
+     2295
+    ]
+   },
+   "sandbox-arena": {
+    "src": "design/fxcut/sandbox-arena.svg?v=47aa11be",
+    "file": "58d9b62a35b1",
+    "box": [
+     1,
+     219,
+     195,
+     364
+    ],
+    "at": [
+     0,
+     2347
+    ]
+   },
+   "ariadne": {
+    "src": "design/fxcut/ariadne.svg?v=9b78e970",
+    "file": "4571af4b852e",
+    "box": [
+     6,
+     86,
+     203,
+     180
+    ],
+    "at": [
+     0,
+     2496
+    ]
+   },
+   "sigil-ui": {
+    "src": "design/fxcut/sigil-ui.svg?v=19cb8bec",
+    "file": "742aea823dc4",
+    "box": [
+     502,
+     207,
+     592,
+     355
+    ],
+    "at": [
+     0,
+     2594
+    ]
+   },
+   "dedalus-terminal": {
+    "src": "design/fxcut/dedalus-terminal.svg?v=b9fac6cc",
+    "file": "9acef3f28577",
+    "box": [
+     94,
+     277,
+     348,
+     332
+    ],
+    "at": [
+     0,
+     2746
+    ]
+   },
+   "sevenfold": {
+    "src": "design/fxcut/sevenfold.svg?v=13807339",
+    "file": "b7c5174ec7f6",
+    "box": [
+     293,
+     86,
+     446,
+     223
+    ],
+    "at": [
+     0,
+     2805
     ]
    },
    "podium": {
-    "src": "design/fxcut/podium.svg?v=9ffef6f7",
-    "file": "9f7664c179ba",
+    "src": "design/fxcut/podium.svg?v=fe19a016",
+    "file": "d5356bef4423",
     "box": [
      19,
      217,
      581,
-     384
+     353
     ],
     "at": [
      0,
-     3317
+     2946
     ]
    },
    "ommc": {
-    "src": "design/fxcut/ommc.svg?v=a00482c5",
-    "file": "764f08cb74d2",
+    "src": "design/fxcut/ommc.svg?v=b0c233e7",
+    "file": "e9eaf68fcd1a",
     "box": [
-     532,
-     88,
-     622,
-     206
+     498,
+     86,
+     574,
+     184
     ],
     "at": [
      0,
-     3488
+     3086
     ]
    },
    "atlas": {
-    "src": "design/fxcut/atlas.svg?v=c3ce966e",
-    "file": "a8af5cff0fe4",
+    "src": "design/fxcut/atlas.svg?v=520dccff",
+    "file": "d1ddebc43c5a",
     "box": [
-     -23,
-     182,
-     177,
-     382
+     42,
+     159,
+     211,
+     328
     ],
     "at": [
      0,
-     3610
+     3188
     ]
    }
   }

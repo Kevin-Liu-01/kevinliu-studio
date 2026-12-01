@@ -134,8 +134,21 @@
     return n(f.trait.rule) + (face.idx || []).reduce((a, i) => a + (f.moves[i] ? n(f.moves[i].feature) : 0), 0);
   }
   const pitchOf = (size) => Math.round(size * 104) / 100;
+  // The text room (Kevin, 12-01: "go with 2, shrink the art a little"): every card sets its descriptions at 4.8cqw, and
+  // the panel's top rises into the window by the least that holds them (the card's --lift; design/families.css moves
+  // the aperture's foot and the sills with it). Measured in Chromium with every description at 4.8 on a 4.99 pitch, at
+  // 215, 224, 225, 244, 299, 300, 333, 400, 480 and 560 px, with fixed and auto head rows
+  // (~/k7-rescue/card-round/2026-12-01/rollout/layout/): 4.85cqw leaves the nine-line cards 0.01cqw past the panel and
+  // 4.9 fits them all, so one shared 4.9cqw holds every card of eight or nine lines; Turboslide's ten lines take
+  // 9.85cqw, its own panel. LIFT_MORE holds a lift by line count for a card past the shared nine.
+  const LIFT = 4.9, LIFT_MORE = { 10: 9.85 };
+  function liftOf(f, face) {
+    const need = bodyLines(f, face, BODY_MAX);
+    return need * pitchOf(BODY_MAX) <= BODY_ROOM + LIFT ? LIFT : LIFT_MORE[need] || LIFT;
+  }
   function bodySize(f, face) {
-    for (let s = BODY_MAX; s > BODY_MIN; s = Math.round((s - 0.05) * 100) / 100) if (bodyLines(f, face, s) * pitchOf(s) <= BODY_ROOM) return s;
+    const room = BODY_ROOM + liftOf(f, face);
+    for (let s = BODY_MAX; s > BODY_MIN; s = Math.round((s - 0.05) * 100) / 100) if (bodyLines(f, face, s) * pitchOf(s) <= room) return s;
     return BODY_MIN;
   }
   // The what line's size (12-01): 4cqw (0.07 over 3.75) wherever it sets in its slip's two lines, else 3.9, 3.8, then
@@ -471,11 +484,11 @@
     const p = popOf(f, env);
     const pv = previewOf(f, env);
     const pin = pinOf(f, face), what = whatOf(f, face);
-    const tb = bodySize(f, face), ws = what ? whatStep(what) : 0;
+    const tb = bodySize(f, face), lift = liftOf(f, face), ws = what ? whatStep(what) : 0;
     // the burst's centre in card widths, as ground.js subjectOf() takes it (the subject's centre, else the window's), so
     // the cost 4 etch runs along the energy's own rays
     const [bu, bv] = (p && (p.centre || (p.box && [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]))) || [0.5, (WIN.v0 + WIN.v1) / 2];
-    const vars = `--hue:${Math.round(hu.h)};--e:${hu.energy};--d:${hu.deep};--p:${hu.panel};--g:${hu.glint};--k:${hu.ink};--mh:${hu.metalHi};--ml:${hu.metalLo};--nf:${fit.nf};--nfx:${fitOf(faceTitle(f), 0.076)};--tb:${tb}cqw;--tl:${pitchOf(tb)}cqw;--bu:${r4(bu)}cqw;--bv:${r4(bv)}cqw`;
+    const vars = `--hue:${Math.round(hu.h)};--e:${hu.energy};--d:${hu.deep};--p:${hu.panel};--g:${hu.glint};--k:${hu.ink};--mh:${hu.metalHi};--ml:${hu.metalLo};--nf:${fit.nf};--nfx:${fitOf(faceTitle(f), 0.076)};--tb:${tb}cqw;--tl:${pitchOf(tb)}cqw;--lift:${lift}cqw;--bu:${r4(bu)}cqw;--bv:${r4(bv)}cqw`;
     const desc = STATS_SR.map(([k, n]) => `${n} ${f.stats[k]}`).join(', ');
     const a11y = focusable
       ? ` role="button" tabindex="0" aria-label="${esc(f.title)}, ${f.cost} ink${f.cost > 1 ? 's' : ''}" aria-describedby="d-${f.id}" aria-keyshortcuts="Enter A Space F"`
@@ -703,5 +716,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, fillLines, bodyLines, bodySize, pitchOf, whatStep, WHAT, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, fillLines, bodyLines, bodySize, liftOf, LIFT, pitchOf, whatStep, WHAT, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
 });

@@ -145,8 +145,9 @@
       // for the gallery's pages) and the bake was struck from this exact rim (data-rk, the rim's markup and the card's
       // own tones); a hi print and every other frame keep their SVGs (gallery.js swaps a card drawn wider than the bake
       // back to them). The tilt streak stays live in each strip, masked by the atlas itself.
-      // (the key reads the card's tones, not its type: --nfx, --tb and --tl, the bigger type's sizes of 12-01, strike no rim)
-      const rk = hash(rimHtml + '|' + ((h.match(/^<div class="card[^>]*?\sstyle="([^"]*)"/) || [])[1] || '').replace(/;--(?:nfx|tb|tl):[^;]*/g, ''));
+      // (the key reads the card's tones, not its type: --nfx, --tb and --tl, the bigger type's sizes of 12-01, and --lift,
+      // the panel's rise of 12-01, strike no rim)
+      const rk = hash(rimHtml + '|' + ((h.match(/^<div class="card[^>]*?\sstyle="([^"]*)"/) || [])[1] || '').replace(/;--(?:nfx|tb|tl|lift):[^;]*/g, ''));
       const B = env && env.bake, b = B && B.cards && B.cards[id];
       const baked = !!(b && b.key === rk && !opts.hi);
       if (baked) {
@@ -157,7 +158,7 @@
       } else rimHtml = rimHtml.replace('<i class="rim" ', `<i class="rim" data-rk="${rk}" `);
       const [x0, y0, x1, y1] = c.pic;
       h = once(h, '<i class="rim"><i class="spec"></i></i><i class="pane"></i>',
-        `${rimHtml}<i class="pane" style="left:${r4(x0 / 1000)}cqw;top:${r4(y0 / 1000)}cqw;width:${r4((x1 - x0) / 1000)}cqw;height:${r4((y1 - y0) / 1000)}cqw"></i>`, 'rim', id);
+        `${rimHtml}<i class="pane" style="left:${r4(x0 / 1000)}cqw;top:${r4(y0 / 1000)}cqw;width:${r4((x1 - x0) / 1000)}cqw;height:calc(${r4((y1 - y0) / 1000)}cqw - var(--lift, 0cqw))"></i>`, 'rim', id);
       if (trim) {
         h = once(h, '<span class="en">', `<span class="en" style="${maskOf([trim])}">`, 'energy trim', id);
         // the card's cast and its sleeve follow the trim, not the rounded box: the cast is a drop shadow of the trimmed
@@ -209,8 +210,13 @@
       if (c.fam === 'B') {
         const n = (h.match(/<span class="(?:tr|md)"(?: data-bal)?>/g) || []).length;
         if (n !== 3) throw new Error(`design card ${id}: poster lines matched ${n} times, expected 3`);
-        h = h.replace(/(<span class="(?:tr|md)"(?: data-bal)?>)((?:[^<]|<span class="kw">[^<]*<\/span>)*)(<\/span>)/g, '$1<span class="ln">$2</span>$3');
+        // and every glyph on a poster's plates sits in .lt, one layer over all of them (card.css: the band is the type's one
+        // stacking context, the plates paint in it at z auto and .lt at z 1), so no line's band, and no head's, paints
+        // over the descenders of the line above it (12-01: Claude of Tanks' "aqainst", "throuqh")
+        h = h.replace(/(<span class="(?:tr|md)"(?: data-bal)?>)((?:[^<]|<span class="kw">[^<]*<\/span>)*)(<\/span>)/g, '$1<span class="ln"><span class="lt">$2</span></span>$3');
         if ((h.match(/<span class="ln">/g) || []).length !== 3) throw new Error(`design card ${id}: poster bands wrapped ${(h.match(/<span class="ln">/g) || []).length} lines, expected 3`);
+        h = h.replace(/(<span class="(?:tn|mn|mp)">)((?:[^<]|<small>[^<]*<\/small>)*)(<\/span>)/g, '$1<span class="lt">$2</span>$3');
+        if ((h.match(/<span class="lt">/g) || []).length !== 8) throw new Error(`design card ${id}: poster type wrapped ${(h.match(/<span class="lt">/g) || []).length} runs, expected 8`);
       }
       return h;
     }

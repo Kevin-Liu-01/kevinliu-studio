@@ -1265,3 +1265,16 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   preview, WebKit iPhone 15 Pro: PASS four times; 17 layers, 0 on wall cards, peak 55.2 MB backing, held 74.9 to 84.6 MB, 135 unlayered masks on wall
   cards. Production's build (cards-1201) under the same run: PASS, 17 layers, peak 55.2 MB, 94 masks.
 - **Open**: Kevin's yes is needed before the push and the deploy.
+
+## 2026-12-01 15:50 release prep (local, not pushed): reading 2 with every description at 4.8 and the art refitted
+
+- **Type**: release prep, branch release/cards-redesign-1201, worktree .claude/worktrees/cards-redesign-1201.
+- **Decisions**: Kevin, 2026-12-01: "go with 2, shrink the art a little" and "these are good".
+- **What**: cards PIN 196b7557 -> 37329238 (rounds cards/redesign-final: reading 2's grounds, every description at 4.8
+  units on all 26 cards, the text panel raised and each printing refitted under it), synced from a git-archive export at
+  the pins (~/k7-rescue/card-round/2026-12-01/rollout/site/export-37329238). The phone-memory anchors still apply.
+- **Checked**: pnpm build (lint 0, astro check 0/0/0, 51 tests, lock-check 3283, verify-build 256 pages, release 7 cases,
+  budgets under: wall html 52.9/62 KB, css 32.7/35, js 105.7/116). Fit probe on the built wall: 0 faults at 244, 333 and
+  560, body 4.8 on all 26 (was 4.25 to 4.8). pnpm phone-gate on a local preview, WebKit iPhone 15 Pro: PASS three times;
+  17 layers, 0 on wall cards, peak 55.2 MB, held 74.8 to 84.2 MB. Sheets: ~/k7-rescue/card-round/2026-12-01/rollout/site/.
+- **Open**: Kevin's yes is needed before the push and the deploy.

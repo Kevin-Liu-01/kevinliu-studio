@@ -1180,14 +1180,14 @@
     linear-gradient(90deg, transparent 49.8%, color-mix(in oklab, var(--d) 60%, black) 49.8% 50.2%, transparent 50.2%),
     linear-gradient(180deg, color-mix(in oklab, var(--e) 55%, var(--d)), var(--d)); }
 .card.dz:is([data-fam="S"], [data-fam="T"]) .sill { display: block; left: 0; right: 0; box-shadow: none; background-blend-mode: normal; }
-.card.dz[data-fam="S"] .sill { top: 58cqw; height: 6.6cqw;
+.card.dz[data-fam="S"] .sill { top: calc(58cqw - var(--lift)); height: 6.6cqw;
   background:
     linear-gradient(var(--d), var(--d)) 50% 50% / 100% 0.3cqw no-repeat,
     linear-gradient(var(--d), var(--d)) 3cqw 50% / 0.3cqw 2.6cqw no-repeat, linear-gradient(var(--d), var(--d)) calc(100% - 3cqw) 50% / 0.3cqw 2.6cqw no-repeat,
     repeating-linear-gradient(90deg, color-mix(in oklab, var(--d) 28%, transparent) 0 0.15cqw, transparent 0.15cqw 1.5cqw),
     repeating-linear-gradient(0deg, color-mix(in oklab, var(--d) 28%, transparent) 0 0.15cqw, transparent 0.15cqw 1.5cqw),
     color-mix(in oklab, var(--p) 70%, var(--e)); }
-.card.dz[data-fam="T"] .sill { top: 56.6cqw; height: 8cqw;
+.card.dz[data-fam="T"] .sill { top: calc(56.6cqw - var(--lift)); height: 8cqw;
   background: linear-gradient(color-mix(in oklab, var(--d) 70%, black), color-mix(in oklab, var(--d) 70%, black)) 0 0 / 100% 0.4cqw no-repeat, linear-gradient(var(--g), var(--g)) 0 100% / 100% 0.35cqw no-repeat,
     linear-gradient(90deg, transparent 24.8%, color-mix(in oklab, var(--d) 60%, black) 24.8% 25.2%, transparent 25.2% 74.8%, color-mix(in oklab, var(--d) 60%, black) 74.8% 75.2%, transparent 75.2%),
     linear-gradient(180deg, var(--d), color-mix(in oklab, var(--e) 45%, var(--d))); }
@@ -1321,12 +1321,13 @@
    The room comes from the panel and its edges, never from the picture: the leading (1.10 to 1.04), the band's pads (0.3
    and 2 to 0.2 and 0.4, 1.4 to 0.6 at the sides), the gaps between rows (0.8 to 0.3), each description's own pad, the
    slips' side pads (1.8 and 2.2 to 1.2 and 1.4), the band's sides (0.034W to 0.022W from the trim) and 0.5cqw of the
-   footer's strip: a 91.8cqw column (was 86.4) and 40.2cqw of lines (was 35.2). The panel does not start any higher: the
-   placed subjects stand on the window's foot, and tools/art/text-keepout.mjs put the trait's rule over 7 of 54 printings
-   with the panel 1.2cqw higher (the window's own margin) and over 54 of 54 with it 6.2cqw higher, the rise that nine
-   lines at 4.8cqw need. So a card whose copy needs more sets smaller (NOTES.md lists them). --lift stays at 0 for that
-   reading. */
-.card.dz { --lift: 0cqw; --tb: 4.8cqw; --tl: 5cqw; }
+   footer's strip: a 91.8cqw column (was 86.4) and 40.2cqw of lines (was 35.2).
+   The text room (Kevin, 12-01: "go with 2, shrink the art a little"): every card's descriptions set at 4.8cqw, and the
+   panel's top rises into the window by the least that holds them, --lift (markup.js liftOf, measured in Chromium):
+   4.9cqw on every card of eight or nine lines, 9.85cqw on Turboslide's ten. The aperture's foot (design/card.js .pane),
+   the Schematic's and the Tower's sills and the gloss rise with it, so the window is 4.9cqw shorter and the picture never
+   runs on under the panel's top; the subjects are refitted into the shorter window in their own step. */
+.card.dz { --lift: 4.9cqw; --tb: 4.8cqw; --tl: 4.99cqw; }
 .card.dz .band { top: calc(65.8cqw - var(--dz-bt) - var(--lift)); height: calc(56.1cqw + var(--dz-bt) + var(--dz-bb) + var(--lift));
   left: calc(2.2cqw - var(--dz-bx)); right: calc(2.2cqw - var(--dz-bx));
   padding: calc(0.2cqw + var(--dz-bt)) calc(0.6cqw + var(--dz-bx)) calc(0.4cqw + var(--dz-bb)); }
@@ -1387,4 +1388,52 @@
    no filter and no layer. The tilt streak is the only masked part of a baked strip and a touch screen never tilts a card,
    so it does not print there; gallery.js keeps a wall card's bake at any width on a touch screen */
 @media (pointer: coarse) { .card.dz .rim[data-bake] > .bk > .bks { display: none; } }
+
+/* ---------- paper on every card (Kevin, 12-01: "go with 2 ... these are good"; cards/redesign-final) ----------
+   Direction A's plates go on all 26 cards (design/assign.json paper), each in its own card's paper (--pap, its panel
+   colour with white) on a die line in its own deep tone (--cut). The Window's slips, the Rail's and the Schematic's
+   sheets, the Device's deck and the Poster's bands take A's rules above; the three families A did not pilot keep their
+   construction, now opaque:
+   the Tower, one paper plinth from rim to rim under its deep cornice and lit fillet, its rows parted by incised joints;
+   the Panorama, square strips from rim to rim, paper and deeper paper in turn, each with its lit seam and a cut line;
+   the Storyboard, paper caption cards with the deep tab down the left and the hard shadow down and right. */
+.card.dz[data-paper][data-fam="T"] .band::before {
+  background: var(--pap); background-blend-mode: normal;
+  box-shadow: inset 0 1.2cqw 0 var(--d), inset 0 1.55cqw 0 color-mix(in oklab, var(--g), white 30%), var(--die); }
+.card.dz[data-paper][data-fam="T"] :is(.trait, .move)::before { background: none; box-shadow: none; }
+.card.dz[data-paper][data-fam="T"] .move::before { border-top: 0.3cqw solid var(--cut); box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.7); }
+.card.dz[data-paper][data-fam="P"] :is(.trait, .move)::before { background: var(--pap); background-blend-mode: normal;
+  box-shadow: inset 0 0.3cqw 0 rgb(255 255 255 / 0.7), inset 0 -0.35cqw 0 var(--cut); }
+.card.dz[data-paper][data-fam="P"] .move:nth-child(2)::before { background: var(--pap2); background-blend-mode: normal; }
+.card.dz[data-paper][data-fam="Y"] :is(.trait, .move)::before { background: linear-gradient(90deg, var(--d) 0 0.8cqw, transparent 0.8cqw), var(--pap);
+  background-blend-mode: normal; box-shadow: 0 0 0 0.3cqw var(--cut), 0.55cqw 0.55cqw 0 0.3cqw color-mix(in oklab, var(--d) 70%, transparent); }
+
+/* ---------- no plate over a glyph (12-01, cards/redesign-final) ----------
+   A poster's plates are per line: each line of a description is a fragment of .ln with its own band, and each head is its
+   own band. A band is the line's whole content area (1.21em of Katagami Sans) on a 1.04em pitch, so each band reached
+   0.17em over the line above it, and an inline's backgrounds and glyphs paint line by line: each band covered the
+   descenders of the line before it (Claude of Tanks' "aqainst", "throuqh"), and a description's first band the head's.
+   Every glyph on a poster's plates now sits in .lt (design/card.js), and the band is the type's one stacking context, at
+   the type's own z 7 over the subject: the rows' runs paint in it at z auto with their plates, and every .lt at z 1 over
+   all of them (z 9, over the chips' 7 and 8 too). The plates keep their size, so the bands still meet edge to edge and the picture still shows beside the
+   short lines. A stacking context only: no filter, no transform, no layer. */
+.card.dz[data-fam="B"] .band { z-index: 7; }
+.card.dz[data-fam="B"] :is(.trait, .move) > :is(.tn, .tr, .mn, .mp, .md) { z-index: auto; }
+.card.dz[data-fam="B"] .lt { position: relative; z-index: 9; }
+/* inside the band the order the face gave them holds: a row's own plates (a card style's slips, z 4 on the face) lowest,
+   then the name's tab, the line and head bands, the chips (7 and 8) and every glyph over all of them */
+/* (a card style's sheet, styles/breakout/breakout.css, strikes its slips at id weight with :not(#_), so this holds at the
+   same weight and one class more) */
+.card.dz.card[data-fam="B"]:not(#_) :is(.trait, .move)::before, .card.dz.card[data-fam="B"]:not(#_) :is(.trait, .move)::after { z-index: -2; }
+/* the trait's name tab drew its slant with a clip-path on the name itself, so at 4.9cqw on its 4.9cqw tab the clip cut
+   the tails of a name's descenders (Ariadne's "Exactly"): the tab is now the name's ::before, under its glyphs, and the
+   name is never clipped */
+.card.dz .tn { clip-path: none; background: none; }
+.card.dz .tn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 0.6cqw;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--d) 78%, white), var(--d) 55%, color-mix(in oklab, var(--d) 80%, black));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.5cqw) 100%, 0 100%); }
+/* a poster's name tab stands on the picture, not on a slip: it reaches 0.6cqw past the name's box above and below, over
+   the first line's band, so the name's caps and descenders stay on the tab (Glyphfield's and Ariadne's at 244 px stood
+   1.2:1 on the picture at their edges) */
+.card.dz[data-fam="B"] .tn::before { inset: -0.6cqw 0; z-index: 1; }
 /* ===== end of the families ===== */
