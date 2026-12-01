@@ -1248,3 +1248,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   iPhone or in Chromium; WebKit 1440 scroll 39 -> 55 (5 runs, load 25-27), iPhone 58 -> 57, Chromium 60/60; desktop
   WebKit page shots equal, Chromium within its noise.
 - **Open**: Kevin's yes for its preview, then for production.
+
+## 2026-12-01 17:50 release prepared: the 26-card battle (branch release/battle-026, not pushed)
+- **Asked**: the coordinator, plan 026 Route C (rounds r4/play REQUESTS.md at c5c7a994, "play -> site: plan 026 Route C").
+- **What**: battle PIN f28393ef -> c5c7a994 (cards 1e53fbb1 and sound e581f231 unchanged), synced from an export of the
+  three pins (~/k7-rescue/battle-026/release/export-sync): 244 written, 9 removed. (1) phone-memory's kit anchor takes
+  `a`; (2) media.js loses the gates step and the Prototemplate pair, keeps Elo and Turboslide and both paint-outs;
+  the kit.js board-card sizes transform is upstream and gone; engine-v1.js ships; production's 67842bc9 (bench row at
+  320 px) and f28393ef (cardText) ride as transforms; rules.mjs lets the battle's engine and kit carry Atlas's record;
+  en/battle.json re-extracted (495 keys).
+- **Checked**: lint, astro check + tsc, 51 tests (architecture 9/9), lock-check, anchors-check M5 PASS. Build passes
+  budgets: battle JS 486.3 -> 530.3 KB of 540 (no budget change). phone-gate x3 identical to production (161
+  readings, 17 layers, 0 on wall cards, peak 55.2 MB, lift 30 layers / 76.8 MB). Every card led once a mode, Mat and
+  Arena, Chromium 1440 and WebKit iPhone 15 Pro 390x844: 52/52 results, 0 errors, 0 4xx. v1 replay ends Defeat in 9
+  turns and gains v=1; a plain team gains v=2.
+- **Open**: the build stops until the 19 new battle strings are translated (`pnpm i18n:translate`, Kevin's GT
+  project); the checks above ran with gt-lock.json's battle hash bumped locally, not committed. lastmod.json not
+  committed (88 pages re-date; commit it from the build after the translate run). Kevin's yes for a preview.
