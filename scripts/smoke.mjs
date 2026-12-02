@@ -22,19 +22,25 @@ for (const p of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap-index.x
   const { r } = await get(p);
   if (r.status !== 200) fails.push(`${p}: ${r.status}`);
 }
-// what a page names by content address is kept for a year (vercel.json): its stylesheets and scripts, both faces, and
-// the frame and effect drawings whose ?v= is their own hash; the same face or drawing asked for without ?v= is not
+// what a page names by content address is kept for a year (vercel.json): its stylesheets and scripts and both faces;
+// the same face asked for without ?v= is not
 const { text: home } = await get('/');
-const border = home.match(/borders\/[\w/-]+\.svg\?v=[0-9a-f]+/)?.[0];
-for (const u of [home.match(/\/ex\/ui\.css\?v=[0-9a-f]+/)?.[0], home.match(/\/fonts\/katagami-sans-site\.woff2\?v=[0-9a-f]+/)?.[0], home.match(/\/fonts\/katagami-mono-site\.woff2\?v=[0-9a-f]+/)?.[0], border && `/ex/${border}`]) {
-  if (!u) { fails.push('/: no versioned /ex/ui.css, face, Machine face or border drawing'); continue; }
+for (const [what, u] of [['ui.css', home.match(/\/ex\/ui\.css\?v=[0-9a-f]+/)?.[0]], ['Sans face', home.match(/\/fonts\/katagami-sans-site\.woff2\?v=[0-9a-f]+/)?.[0]], ['Mono face', home.match(/\/fonts\/katagami-mono-site\.woff2\?v=[0-9a-f]+/)?.[0]]]) {
+  if (!u) { fails.push(`/: no versioned ${what}`); continue; }
   const { r } = await get(u);
   if (r.status !== 200 || !/immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`${u}: ${r.status} cache-control ${r.headers.get('cache-control')}`);
 }
-for (const u of ['/fonts/katagami-sans-site.woff2', border && `/ex/${border.split('?')[0]}`]) {
-  if (!u) continue;
+{
+  const { r } = await get('/fonts/katagami-sans-site.woff2');
+  if (r.status !== 200 || /immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`/fonts/katagami-sans-site.woff2 without ?v=: ${r.status} cache-control ${r.headers.get('cache-control')}, expected 200 and no immutable`);
+}
+// the card frames print from the baked atlases the wall names (url(design/bake/*.webp?v=) under <base href="/ex/">);
+// every one it names must load as an image
+const rims = [...new Set(home.match(/design\/bake\/[\w-]+\.webp\?v=[0-9a-f]+/g) ?? [])].map((u) => `/ex/${u}`);
+if (!rims.length) fails.push('/: names no baked frame atlas (design/bake/*.webp?v=)');
+for (const u of rims) {
   const { r } = await get(u);
-  if (r.status !== 200 || /immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`${u} without ?v=: ${r.status} cache-control ${r.headers.get('cache-control')}, expected 200 and no immutable`);
+  if (r.status !== 200 || !(r.headers.get('content-type') ?? '').startsWith('image/webp')) fails.push(`${u}: ${r.status} ${r.headers.get('content-type')}`);
 }
 const { r: nf } = await get('/no-such-page');
 if (nf.status !== 404) fails.push(`/no-such-page: ${nf.status}, expected 404`);
