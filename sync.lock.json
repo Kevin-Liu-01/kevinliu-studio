@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "252691ee + e581f231 + f28393ef",
+ "head": "1a7f7237 + e581f231 + f28393ef",
  "pins": {
-  "cards": "252691ee",
+  "cards": "1a7f7237",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-02T07:03:47.940Z",
+ "synced": "2026-12-02T11:41:41.210Z",
  "stages": {
   "cards": {
-   "files": 1102,
-   "bytes": 110156210,
+   "files": 1100,
+   "bytes": 110112307,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -19,8 +19,8 @@
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "0496e28b3445d769a645b7932868a2b11c492dba2b5cb433f21dc49e5c60dcce",
-     "bytes": 169712
+     "sha256": "3a813fa7b4e9e5dc63a5ff2a27afc8ba865b97f4bca7a8abdd8f387f249625c0",
+     "bytes": 171699
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "e742b762cab7aa67a2a68bc67fb7230f9feed07b3401269e43484d8f5692783f",
-     "bytes": 58120
+     "sha256": "bfe4b9c26b34c84a60de220cbdcaa20a0d19e93df07c3594f611a4c7577d933d",
+     "bytes": 58122
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "58bfa3d55c2231a9b22d5e215a1a45fde0bc194b2a1ff3f556d6262d3f2b8995",
-     "bytes": 86815
+     "sha256": "5c3144a073620d2cd9fb106ee4fd0abfc9d514f56a063891d6c9bd0e204527d6",
+     "bytes": 86812
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -289,23 +289,23 @@
     },
     "public/ex/posters/jarhead-fx.webp": {
      "src": "r4/ex/posters/jarhead-fx.webp",
-     "sha256": "3e496bc731d7fd31652d0e1dc4562b236a57c51b4f7db067d94a7f2e08f28888",
-     "bytes": 11082
+     "sha256": "3968386e97b1604bd69198149f37cccc42b37096b356a45d933723f1422b9199",
+     "bytes": 11934
     },
     "public/ex/posters/jarhead-fx@0.5x.webp": {
      "src": "r4/ex/posters/jarhead-fx@0.5x.webp",
-     "sha256": "7a1e68e38ed3855be1c97ac5bea97932a78a48ec030bc5ecd9eeba63c3eb8228",
-     "bytes": 5890
+     "sha256": "d8a658ac1cf62385073c117a0ee3c0dc7693a1560c580580081a7341811dc3f1",
+     "bytes": 6220
     },
     "public/ex/posters/jarhead.webp": {
      "src": "r4/ex/posters/jarhead.webp",
-     "sha256": "ae3855df049accbe2c791de6c1e920d44f8d2285ade80c4bb9f263faa2ab2316",
-     "bytes": 42508
+     "sha256": "3c9c09ba9f0567d8a2da0c53075c477b99d7bdbd47f05e573671992134b45264",
+     "bytes": 42644
     },
     "public/ex/posters/jarhead@0.5x.avif": {
      "src": "r4/ex/posters/jarhead@0.5x.avif",
-     "sha256": "0350a302d1e551d36a7a19a0a6397a73d1554f7a3c1bf52fc51931761df02992",
-     "bytes": 19103
+     "sha256": "aec8dc077913e1198994a523aff22b6c2b8ac082c46ccece87717349effb6bb8",
+     "bytes": 19518
     },
     "public/ex/posters/katagami-fx.webp": {
      "src": "r4/ex/posters/katagami-fx.webp",
@@ -659,8 +659,8 @@
     },
     "public/ex/grounds/jarhead.webp": {
      "src": "r4/ex/grounds/jarhead.webp",
-     "sha256": "f8fe2b3c31a9fc5e4b7a5c17ff304ea06a1811f67facc0d399fdf57c2fa6878e",
-     "bytes": 151418
+     "sha256": "e7bb34fef407d1b9792b8a050f521c500af63ff13dedbe961052d215d3e89710",
+     "bytes": 153466
     },
     "public/ex/grounds/katagami.webp": {
      "src": "r4/ex/grounds/katagami.webp",
@@ -889,8 +889,8 @@
     },
     "public/ex/media/claude-of-tanks/cast.webp": {
      "src": "r4/ex/media/claude-of-tanks/cast.webp",
-     "sha256": "2b547f43b7bc34768bd87f25b2d44123e0f3d49d4b79ab26a6f86027d025d402",
-     "bytes": 21026
+     "sha256": "eb0c5906ca39134ab27f7af4e5856dd9e25f4f8b4ef780af6a8abc3e1fcfb7a7",
+     "bytes": 20974
     },
     "public/ex/media/claude-of-tanks/glow.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow.webp",
@@ -909,23 +909,23 @@
     },
     "public/ex/media/claude-of-tanks/pop.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop.webp",
-     "sha256": "177202e736801afe6f85292ca00fdc17ab7adc1cc1c562e3faa6faeb3b60af43",
-     "bytes": 255920
+     "sha256": "9f22df719f2bd2d7ee80aa2e81a78545c45995db363f8e15809222a557e4ec8a",
+     "bytes": 253702
     },
     "public/ex/media/claude-of-tanks/pop@0.25x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@0.25x.webp",
-     "sha256": "24032fbef06b83b72f1e8175f885d2b3e8d38af926a2a76ad171417098ad14d6",
-     "bytes": 30580
+     "sha256": "c164c6f800baee0fcf9294883f1e0f6c61872fb6a25dacc612f0e35728d9ee91",
+     "bytes": 30296
     },
     "public/ex/media/claude-of-tanks/pop@0.5x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@0.5x.webp",
-     "sha256": "52aa021fbaa0063ad652e7ccfa6b5c5148e6b085bb8aa0f81cb6549181a30942",
-     "bytes": 87686
+     "sha256": "57d2693312d76732b38e2c9f0d49abb8a7cce499857b6f2804f9b0e7b5d5c5f5",
+     "bytes": 87246
     },
     "public/ex/media/claude-of-tanks/pop@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@2x.webp",
-     "sha256": "bc1b81533fc0278c72349c6a5c1029e669edc8779c2fb06ea31fe7927115f6b1",
-     "bytes": 414552
+     "sha256": "746ecdf70236be393b5d6a1313983e378036835ed0216017b0b9380c4dd81774",
+     "bytes": 410280
     },
     "public/ex/media/cotfly/cast.webp": {
      "src": "r4/ex/media/cotfly/cast.webp",
@@ -1074,8 +1074,8 @@
     },
     "public/ex/media/jarhead/cast.webp": {
      "src": "r4/ex/media/jarhead/cast.webp",
-     "sha256": "7dc27ac444a4a515e87a10fccba5d63d9d7054dc2822a22bc0d369670c34db4a",
-     "bytes": 14928
+     "sha256": "b97cc59c622f4f1f39bbf21df2d17372be3582908a548b36e419377b795516bb",
+     "bytes": 13790
     },
     "public/ex/media/jarhead/logo.webp": {
      "src": "r4/ex/media/jarhead/logo.webp",
@@ -1084,23 +1084,23 @@
     },
     "public/ex/media/jarhead/pop.webp": {
      "src": "r4/ex/media/jarhead/pop.webp",
-     "sha256": "4d2a4b786fff95ee7f1d4bce90be17d338f87bdde1591e4bda4136ccd667af33",
-     "bytes": 166426
+     "sha256": "761a0e1d1c1dd80413bdf4b94a2154b64dab8a7b18e91c9efa628992e47502c7",
+     "bytes": 162004
     },
     "public/ex/media/jarhead/pop@0.25x.webp": {
      "src": "r4/ex/media/jarhead/pop@0.25x.webp",
-     "sha256": "12bfb0e0f3907ece07e60db4932369bf8519da612aef3a54ba6c2911eaf451ae",
-     "bytes": 34460
+     "sha256": "16537ed03eaac524e776fce67516bc0a99d0a84f82aa73a9b981c20431fa53b2",
+     "bytes": 33252
     },
     "public/ex/media/jarhead/pop@0.5x.webp": {
      "src": "r4/ex/media/jarhead/pop@0.5x.webp",
-     "sha256": "ea8cbaca150eb8a759a6aeb9581620d23fdbc114cbbe4447a4c07527eb8c2447",
-     "bytes": 81388
+     "sha256": "8e4f5d530cba99c1b58344aa603b69ec82079cfa34c68ba3f103eb6408a5bfba",
+     "bytes": 79072
     },
     "public/ex/media/jarhead/pop@2x.webp": {
      "src": "r4/ex/media/jarhead/pop@2x.webp",
-     "sha256": "35d8a0cf61eb4d03792c3ce34e08e32b422f96fe77e139e44aaf95640aeb5aac",
-     "bytes": 317922
+     "sha256": "c79c34a805b486c2f707110a329c3823b3f5747b002f4f0b5e06f6126cf26e2a",
+     "bytes": 304482
     },
     "public/ex/media/katagami/cast.webp": {
      "src": "r4/ex/media/katagami/cast.webp",
@@ -1899,18 +1899,18 @@
     },
     "public/ex/design/frames/jarhead-key.svg": {
      "src": "r4/ex/design/frames/jarhead-key.svg",
-     "sha256": "6d4372323b26b22681d45ddb6af7cbc17fa59bc8e9b2527891909212f377e664",
-     "bytes": 520
+     "sha256": "4a07fd2af7e439517722b45bf9354b87c5361d1d08c6c904d2edfb2aee726357",
+     "bytes": 406
     },
     "public/ex/design/frames/jarhead-over.svg": {
      "src": "r4/ex/design/frames/jarhead-over.svg",
-     "sha256": "b987d1285607b9f6651905a8aa232e6eef8e63973b781940a381f11fe446eb99",
-     "bytes": 400
+     "sha256": "ebb57f39170a4310f78c1c840b1eefb1d3386f31c168cf8a7a9447a99449e0e7",
+     "bytes": 344
     },
     "public/ex/design/frames/jarhead.svg": {
      "src": "r4/ex/design/frames/jarhead.svg",
-     "sha256": "0ab4c0f44b185ce86924a4d26b072b1e0379c5b1538e2a6bfdb1d63ef0263225",
-     "bytes": 411
+     "sha256": "9042fd52c7f41dafe5d2967e5493f1dc611c84a75104ffc4fcf59cdc84b85303",
+     "bytes": 354
     },
     "public/ex/design/frames/katagami-over.svg": {
      "src": "r4/ex/design/frames/katagami-over.svg",
@@ -2089,8 +2089,8 @@
     },
     "public/ex/design/fxcut/claude-of-tanks.svg": {
      "src": "r4/ex/design/fxcut/claude-of-tanks.svg",
-     "sha256": "ba1940a1b898932f3d98d78785a782db67ea870cfa7d9d70a58751386d0e8aa2",
-     "bytes": 15353
+     "sha256": "5a1d05a4495bbeeedf27ae82a7ca5b8c448f9673191f72a46ba09bf607e6068a",
+     "bytes": 15397
     },
     "public/ex/design/fxcut/cotfly.svg": {
      "src": "r4/ex/design/fxcut/cotfly.svg",
@@ -2114,8 +2114,8 @@
     },
     "public/ex/design/fxcut/jarhead.svg": {
      "src": "r4/ex/design/fxcut/jarhead.svg",
-     "sha256": "f5526c4bf109188d67e26bdf119ef3d42d07195fbd65ceb1536ade12c653b632",
-     "bytes": 4459
+     "sha256": "cfc0c770f3fddcaa9137dc2dfa486fb35efe0907de9b916e6e564237f0410b65",
+     "bytes": 4274
     },
     "public/ex/design/fxcut/katagami.svg": {
      "src": "r4/ex/design/fxcut/katagami.svg",
@@ -2364,8 +2364,8 @@
     },
     "public/ex/fx/jarhead/fx.svg": {
      "src": "r4/ex/fx/jarhead/fx.svg",
-     "sha256": "29cdc472161ced08bfe8253fae3b973bfa7d9e982f97e39409e6c06aa2c744f5",
-     "bytes": 1820
+     "sha256": "1b6d79d74cc23766f54c7fe90698177dd51b714324639de6d1922220bdfab999",
+     "bytes": 1819
     },
     "public/ex/fx/katagami/fx.svg": {
      "src": "r4/ex/fx/katagami/fx.svg",
@@ -2879,23 +2879,18 @@
     },
     "public/ex/borders/jarhead/frames/dir-a/border.svg": {
      "src": "r4/ex/borders/jarhead/frames/dir-a/border.svg",
-     "sha256": "f89a619a9293f0be457c01d032721c733eaf5221d1d87144085de0483fc83b87",
-     "bytes": 7904
+     "sha256": "a4ff547b628495dbadd0f3e16f8e022cca94abc18661dbbb3912d7e5266c2939",
+     "bytes": 4762
     },
     "public/ex/borders/jarhead/frames/dir-b/border.svg": {
      "src": "r4/ex/borders/jarhead/frames/dir-b/border.svg",
-     "sha256": "762f324772c103b51b831a1566c6945e9d7e71875bdaeae749307de158047375",
-     "bytes": 4657
+     "sha256": "cef535700647805af3d7f2934c4c5b241ad1649ae25df59627401d18a87ca8da",
+     "bytes": 1984
     },
     "public/ex/borders/jarhead/frames/studio-studio2-before/border.svg": {
      "src": "r4/ex/borders/jarhead/frames/studio-studio2-before/border.svg",
      "sha256": "76171e4bca64871ea236f242c75543a1134baf7501dba6bd33e3efb8abf858d8",
      "bytes": 42509
-    },
-    "public/ex/borders/jarhead/frames/studio-studio2-before/over.svg": {
-     "src": "r4/ex/borders/jarhead/frames/studio-studio2-before/over.svg",
-     "sha256": "e45b4c46930195c6b39c0fa3ebdd4ae49da9e1114d2c8b989c633a6b3f336735",
-     "bytes": 3236
     },
     "public/ex/borders/katagami/frames/dir-a/border.svg": {
      "src": "r4/ex/borders/katagami/frames/dir-a/border.svg",
@@ -3129,53 +3124,53 @@
     },
     "public/ex/design/bake/fx.webp": {
      "src": "r4/ex/design/bake/fx.webp",
-     "sha256": "9d02405c6cc6af40bc7fb018a5f4958bb5af97c4d01c8cf585344b4768e988e5",
-     "bytes": 115612
+     "sha256": "e9df866a640565de712032b20c2631c3aac542d713aee1e11d4908c6012d6c3a",
+     "bytes": 116496
     },
     "public/ex/design/bake/rims-150.webp": {
      "src": "r4/ex/design/bake/rims-150.webp",
-     "sha256": "2c5772f83d72ebcc31f8f8a66ed3f0db7b840d2c3678ea530ba9f076f90833d5",
-     "bytes": 93084
+     "sha256": "b1208ab4158395b8303b1e20ed26ede17d16c8524152ef3d62802bd3b36cf242",
+     "bytes": 92230
     },
     "public/ex/design/bake/rims-180.webp": {
      "src": "r4/ex/design/bake/rims-180.webp",
-     "sha256": "8176f37f770c5bb791b78c23c600bc80554427e964be3959a51ee185c9045eb5",
-     "bytes": 119612
+     "sha256": "f5e4967130e235a06f4fa93c667135d4571b05c2379568f90edfa2aa4c1225e7",
+     "bytes": 119606
     },
     "public/ex/design/bake/rims-240.webp": {
      "src": "r4/ex/design/bake/rims-240.webp",
-     "sha256": "18ec25828b0bd9c5a7db0fccf1724984b1ac84d654950250bf8a535578aeb324",
-     "bytes": 171828
+     "sha256": "a2ddcd6f474acac8ad6a04329049f6dc99b6eb8bbacadbc890aa5b0c5f7995c3",
+     "bytes": 168670
     },
     "public/ex/design/bake/rims-300.webp": {
      "src": "r4/ex/design/bake/rims-300.webp",
-     "sha256": "c9f1807feea2c2b3f4f7a2c1073083782e188547b78b8fc79c6866cca9627465",
-     "bytes": 237776
+     "sha256": "e9b48eca7c8985a6eccee33e77f4a8e1aad8fb429f9b73b11ede235607b87c66",
+     "bytes": 236084
     },
     "public/ex/design/bake/rims-360.webp": {
      "src": "r4/ex/design/bake/rims-360.webp",
-     "sha256": "b66b577bdd7b9b9adfcc75b1c55b929effae9f7baef50cbc1ed79a14d48d8587",
-     "bytes": 304992
+     "sha256": "8b6f3958a01e3ba0bb5998408b610545a2a8c88a2e5e975e115a89cc7f56d74f",
+     "bytes": 302410
     },
     "public/ex/design/bake/rims-420.webp": {
      "src": "r4/ex/design/bake/rims-420.webp",
-     "sha256": "76fff1980188443bfde2a2d013dcd961fc013f250b60871439620d7167db82f8",
-     "bytes": 366306
+     "sha256": "76ff03ace1476fc99a79ca1f95ccfdf898c76ed7c81ff309c5d5ec2fb53481bf",
+     "bytes": 364366
     },
     "public/ex/design/bake/rims-480.webp": {
      "src": "r4/ex/design/bake/rims-480.webp",
-     "sha256": "69c82e0ff288aa62c135a1d3d8cc72cc217573c3d3477d30b689b913fe68f36e",
-     "bytes": 435736
+     "sha256": "d0c3ab14525a476992ee35e8fed9833b2f2333a0f2666dbd823c537ba1ae618d",
+     "bytes": 433462
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "6c6426294cc559fc790f1eb1de1ac3a02d68b40b65e9c965be1c1a1c117cc6b1",
-     "bytes": 19852
+     "sha256": "74f71523eadbf88eae537527380efcfb1190e1a41eb9cb2a26df5dc01d8c7b8c",
+     "bytes": 19486
     },
     "public/ex/design/bake/rims.webp": {
      "src": "r4/ex/design/bake/rims.webp",
-     "sha256": "d48b5aaf16d658c4d0fd757ba882068780713e81a6f774d8de646b0896a4fb53",
-     "bytes": 486492
+     "sha256": "b90d698f57e4d62274be9ee0f766395cbfa1fd06048cbef6c4f8c3d5797482b1",
+     "bytes": 486808
     },
     "public/ex/design/card.js": {
      "src": "r4/ex/design/card.js",
@@ -3184,8 +3179,8 @@
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
-     "sha256": "5f99dbf9e76e262000e35aec314a56862fa4c83db1573004ba86dbc2db69f58f",
-     "bytes": 67976
+     "sha256": "b731c270aac6dda3711f2e16a34de05c5400db531ab90369955ac4f6da120ba4",
+     "bytes": 67542
     },
     "public/ex/design/fxcut/agent-machines@ex1.svg": {
      "src": "r4/ex/design/fxcut/agent-machines@ex1.svg",
@@ -3259,8 +3254,8 @@
     },
     "public/ex/design/fxcut/jarhead@fix1.svg": {
      "src": "r4/ex/design/fxcut/jarhead@fix1.svg",
-     "sha256": "c09ba062fd390c5f0fd1b87ff8aad8432fda11831da264d2f84f5b3efeb61d77",
-     "bytes": 3951
+     "sha256": "9cb232d22c66ed9cd2c9d6eba86afd509e04ee7e889fc520aabc2e66fbc9105e",
+     "bytes": 3935
     },
     "public/ex/design/fxcut/kevin-wiki@studio.svg": {
      "src": "r4/ex/design/fxcut/kevin-wiki@studio.svg",
@@ -3409,18 +3404,13 @@
     },
     "public/ex/design/lit/jarhead@dir-a.svg": {
      "src": "r4/ex/design/lit/jarhead@dir-a.svg",
-     "sha256": "2cf8db6ab08dccece85eddc0ef5d639012eb2cca434c30f09764b440eb0e10e2",
-     "bytes": 9268
+     "sha256": "6f2a4fcb027ec7e164774407e35f7d8473390ef3a7f3a4c5b497aeea0f15544e",
+     "bytes": 6126
     },
     "public/ex/design/lit/jarhead@dir-b.svg": {
      "src": "r4/ex/design/lit/jarhead@dir-b.svg",
-     "sha256": "e2b9d9696ae606c460ba2c5ca78bdae824ae231f26f1aa131d1fc32bbad1709f",
-     "bytes": 6021
-    },
-    "public/ex/design/lit/jarhead@studio-studio2-before-over.svg": {
-     "src": "r4/ex/design/lit/jarhead@studio-studio2-before-over.svg",
-     "sha256": "0e1cbadfa2316f7d9009638b020b1fe340be669a699f67cee9c0070ceae4e39a",
-     "bytes": 4600
+     "sha256": "162b5900b0d11fc749be9459e532b9267424146311ad2409445430d39ac42d74",
+     "bytes": 3348
     },
     "public/ex/design/lit/jarhead@studio-studio2-before.svg": {
      "src": "r4/ex/design/lit/jarhead@studio-studio2-before.svg",
@@ -3544,8 +3534,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "c9e9f62bd422c055f700e18b52025accc50a2db3bc908470cef7a369bdd4c2eb",
-     "bytes": 51231
+     "sha256": "54e68830d4785a18dc5aa23b9076da2d45645211aff27650da4462474d8362e2",
+     "bytes": 51158
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -4179,28 +4169,28 @@
     },
     "public/ex/media/jarhead/alt/fix1/cast.webp": {
      "src": "r4/ex/media/jarhead/alt/fix1/cast.webp",
-     "sha256": "d674c35e3660e025123ea65d7fe6bd7d0c5b8af2f68086ebf032738f2d85e85c",
-     "bytes": 10742
+     "sha256": "36fe36b508583c8bc314cccb418f51d89cb461b6c2a7605a5c6290d815164aff",
+     "bytes": 11000
     },
     "public/ex/media/jarhead/alt/fix1/pop.webp": {
      "src": "r4/ex/media/jarhead/alt/fix1/pop.webp",
-     "sha256": "6cb18984b8e846c1792e89cb4ec5bc452fc684544440942b63669da4bcb8af4b",
-     "bytes": 148004
+     "sha256": "8820e1036cb79b0344352c4d231b38fa16f798bdf0cf31294f49f7d8b2ba00e3",
+     "bytes": 150412
     },
     "public/ex/media/jarhead/alt/fix1/pop@0.25x.webp": {
      "src": "r4/ex/media/jarhead/alt/fix1/pop@0.25x.webp",
-     "sha256": "a4300beb261d78714a852c8dcb5918b756fd66cde48a74e0c326a36e6bbeabe4",
-     "bytes": 23716
+     "sha256": "934f710e135a4e45d300a424fd771696305608588a4aa08665cb067fc10b05df",
+     "bytes": 23802
     },
     "public/ex/media/jarhead/alt/fix1/pop@0.5x.webp": {
      "src": "r4/ex/media/jarhead/alt/fix1/pop@0.5x.webp",
-     "sha256": "e64ffeab5bb53ce8abb229ff08adcf94977614c86a78543242192209c0d9cb96",
-     "bytes": 63158
+     "sha256": "d8784a5b2419a514358826aa3ed01f125a58af0d9ba0d5a24320f89bc909f0d2",
+     "bytes": 64316
     },
     "public/ex/media/jarhead/alt/fix1/pop@2x.webp": {
      "src": "r4/ex/media/jarhead/alt/fix1/pop@2x.webp",
-     "sha256": "44c185c857b57a639a67984296071456bc045115fac56bc9e483aec3b2f3413a",
-     "bytes": 333272
+     "sha256": "bcd56c867b6981fb3d91071742115f65d290a047e056da2ad1d34fddafd5e871",
+     "bytes": 341512
     },
     "public/ex/media/jarhead/emblem.webp": {
      "src": "r4/ex/media/jarhead/emblem.webp",
@@ -5504,12 +5494,12 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "3acd2ec72f8c57752e18a8bca3bea4391b1d81c7a2ecf28437da5f93fc913b04",
+     "sha256": "4d2ed87d2a22e760f9bd06b5e47c9d008668edb7affeaa4f7714424ec3bb82cd",
      "bytes": 5592
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "5b3d325d302ce440901f2746c851dca6aed56e6beb69947f20c6981750e9159f",
+     "sha256": "37ea046f6fc4015aa22f67695291d4becdebf6eff3226ec6b5de926e4546164d",
      "bytes": 8166
     },
     "public/ex/face.gen.js": {

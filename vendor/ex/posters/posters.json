@@ -11,11 +11,11 @@
  "t": 0,
  "count": 26,
  "lossless": [],
- "total": 1654838,
+ "total": 1655826,
  "bytes": {
   "turboslide": 68996,
   "glyphfield": 123170,
-  "jarhead": 42508,
+  "jarhead": 42644,
   "katagami": 67948,
   "claude-of-tanks": 66774,
   "mailroom": 41846,
@@ -43,7 +43,7 @@
  "fx": {
   "turboslide": 14840,
   "glyphfield": 48,
-  "jarhead": 11082,
+  "jarhead": 11934,
   "katagami": 12332,
   "claude-of-tanks": 48,
   "mailroom": 12768,
@@ -77,11 +77,11 @@
    288,
    156
   ],
-  "total": 626376,
+  "total": 627121,
   "bytes": {
    "turboslide": 21753,
    "glyphfield": 40891,
-   "jarhead": 19103,
+   "jarhead": 19518,
    "katagami": 24604,
    "claude-of-tanks": 24848,
    "mailroom": 17002,
@@ -109,7 +109,7 @@
   "fx": {
    "turboslide": 7892,
    "glyphfield": 44,
-   "jarhead": 5890,
+   "jarhead": 6220,
    "katagami": 5906,
    "claude-of-tanks": 44,
    "mailroom": 6476,
@@ -138,7 +138,7 @@
  "source": {
   "turboslide": "15fb08f6b08852f5",
   "glyphfield": "916485dad95ab0b3",
-  "jarhead": "7edf757d123095ed",
+  "jarhead": "ee1ff98d04b2e433",
   "katagami": "dcbd81ec2c901426",
   "claude-of-tanks": "993283d062b9eca3",
   "mailroom": "1e493ec4bea6ee7e",
@@ -180,8 +180,8 @@
    "bytes": 1051042
   },
   "jarhead": {
-   "source": "43e7901cc576c3d1",
-   "bytes": 151418
+   "source": "259b88830126ffa8",
+   "bytes": 153466
   },
   "katagami": {
    "source": "02b485ac9bd6bdf9",

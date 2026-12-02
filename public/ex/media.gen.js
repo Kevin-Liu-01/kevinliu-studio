@@ -354,16 +354,16 @@ globalThis.MEDIA = {
     "lw": 1200,
     "box": [
      0.082,
-     0.1,
+     0.145,
      0.9349,
-     0.5918
+     0.6368
     ],
     "cross": {
      "foot": [],
      "left": [],
      "right": []
     },
-    "prov": null,
+    "prov": 0.156,
     "cuts": [
      [
       0.25,
@@ -380,9 +380,9 @@ globalThis.MEDIA = {
      "src": "media/jarhead/cast.webp",
      "box": [
       0.071,
-      0.0965,
+      0.1415,
       0.9609,
-      0.6253
+      0.6703
      ],
      "w": 626,
      "h": 372
@@ -409,16 +409,16 @@ globalThis.MEDIA = {
       "lw": 1200,
       "box": [
        0.088,
-       0.152,
+       0.192,
        0.9094,
-       0.5873
+       0.6273
       ],
       "cross": {
        "foot": [],
        "left": [],
        "right": []
       },
-      "prov": 0.5725,
+      "prov": 0.415,
       "cuts": [
        [
         0.25,
@@ -435,9 +435,9 @@ globalThis.MEDIA = {
        "src": "media/jarhead/alt/fix1/cast.webp",
        "box": [
         0.0763,
-        0.1478,
+        0.1878,
         0.9361,
-        0.6215
+        0.6615
        ],
        "w": 628,
        "h": 346

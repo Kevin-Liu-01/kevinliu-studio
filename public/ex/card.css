@@ -1445,6 +1445,25 @@
    or more inside the tab and the tab stops 0.13cqw or more above the first line's ascenders. */
 .card.dz:not([data-fam="B"]) .tn { box-sizing: border-box; padding-bottom: 0.6cqw; }
 .card.dz:not([data-fam="B"]) .tn::before { inset: 0 0 -0.25cqw; }
+/* air under the tab (12-02): the tab's dark foot stood on the first line of the trait's rule. The name's ink fills its
+   tab (an ascender's top 0 to 0.14cqw under the tab's top, a g's tail 0.1cqw over its foot), so the tab cannot shorten,
+   and the first line stood 0.16 to 0.6cqw under the tab's 4.9cqw row (its ascenders and i dots snap with the pixel grid),
+   so the tab's foot, 0.25cqw under the row, touched them: Kevin Wiki's and Sandbox Arena's 0.44 css px at 244 px on a 3x
+   screen, and on a poster, whose tab reached 0.6cqw under the row, the I, t and i dots of Prototemplate, Ariadne,
+   Princeton TD and Glyphfield ran into it. The room comes from the panel's drawing, not its rows: the chip and the
+   name's tab stand 0.4cqw proud of the slip's top edge, as an index tab stands on its card's top, into the band's top
+   pad and the paper or picture over it (text-keepout reads the moved tab), and no row, line or picture moves. A poster's
+   name sits 0.3cqw high on its tab like every other family's, and its tab keeps its top where it was (0.6cqw over the
+   row) and reaches only 0.25cqw under the name's box: every first line's ascenders and dots end at least 1 css px under
+   the tab's foot from 225 to 560 px, and every descender of a name stays inside its tab. */
+.card.dz .trait > :is(.ti, .tn) { top: -0.4cqw; }
+.card.dz[data-fam="B"] .tn { box-sizing: border-box; padding-bottom: 0.6cqw; }
+.card.dz[data-fam="B"] .tn::before { inset: -0.2cqw 0 -0.25cqw; }
+/* the Rail heads each row with a 0.3cqw rule at the head's foot (4.9cqw), and under the risen tab it stood alone over the
+   trait's first line, 0.78 css px over its ascenders at 244 px (Katagami, Loop, Turboslide): the trait's rule rises
+   0.45cqw with the tab, so its foot meets the tab's and the tab stands on its own rule. A move keeps its rule where it
+   was, under its power's figures. Paint only. */
+.card.dz[data-paper][data-fam="K"] .trait::before { background-position: 2.4cqw 4.45cqw; }
 
 /* ---------- every tail on paper (12-01, fix3) ----------
    At 4.8cqw on a 4.99cqw pitch a line's g, y and p hang 0.25cqw under its line box (Katagami Sans: g 0.216em under the

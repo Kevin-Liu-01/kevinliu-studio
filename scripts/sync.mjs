@@ -35,13 +35,14 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // its tab, the Schematic footer's rule clear of its figure and 050525's case foot, then every description's tails on its
 // own paper (the panel lifted per family, the art refit by the least), crisp picture edges, Sevenfold's papers whole and
 // the page under its gzip budget, then every tail 1 css px clear on a 3x screen, move names' tails off the dark rules and
-// Katagami's g off the ruler's white tick (Kevin, 12-01; 252691ee, branch cards/redesign-final); the
+// Katagami's g off the ruler's white tick, then the trait's text clear of its tab, Jarhead's art lower with the screen
+// notch gone and Claude of Tanks' front tank on its whole near track (Kevin, 12-02; 1a7f7237, branch cards/redesign-final); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: '252691ee', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: '1a7f7237', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
