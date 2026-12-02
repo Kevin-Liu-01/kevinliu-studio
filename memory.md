@@ -1265,3 +1265,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the build stops until the 19 new battle strings are translated (`pnpm i18n:translate`, Kevin's GT
   project); the checks above ran with gt-lock.json's battle hash bumped locally, not committed. lastmod.json not
   committed (88 pages re-date; commit it from the build after the translate run). Kevin's yes for a preview.
+
+## 2026-12-01 22:05 battle-026 release, fix step: no site-layer code fix; the translate run still blocks the build
+- **Asked**: the coordinator, after the phone, play and parity verifiers on release/battle-026 (c572e0d).
+- **Outcome**: every verifier finding is either rounds-owned, pre-existing on production d50769e, or a test artifact;
+  none needs a site patch. No synced file, script or page changed. Outputs: ~/k7-rescue/battle-026/release/fix/.
+- **Measured**: production under the same frozen-clock flash harness reads worse than battle-026 (Mat 1440 CoT lead 12
+  transitions in 1 s, 69 windows over 5; Arena 1440 Elo lead 10, 57 over 5; battle-026 read 7/16 and 8/31), so the
+  flashes are real, pre-existing and rounds-owned. The Chromium drawImage stall is SwiftShader: Mat 1440 after Auto
+  reads 9.1 fps (026) and 8.5 fps (main) on software WebGL, 103 and 114 fps on Metal, and 110 fps at 390x844 x3. The
+  battle's 3 WebGL contexts and canvas over 64 MB also read 3 and 84 MB on production.
+- **Checked**: lint, astro check + tsc, 51 tests, lock-check, i18n-extract --check, phone-memory --check, sync --check
+  (cards 1092, sound 1184, battle 1067, in sync), budgets (battle JS 530.3 of 540 KB), verify-build 3893 files,
+  release 7 cases; dist byte-equal to the 17:18 build except the sitemaps. phone-gate x3 PASS, identical to production.
+- **Open**: `pnpm build` stops at src/i18n/index.ts until `pnpm i18n:translate` (Kevin's GT project, his yes). It must
+  cover 19 added and 18 changed battle keys (the changed ones are trait rules); a bumped gt-lock versionId would ship
+  the old translations of those 18 rules in 7 languages, so it is only for local checks. Then commit lastmod.json
+  from that build.
