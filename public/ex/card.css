@@ -906,11 +906,15 @@
 /* ---------- the top bar's plate, by family (its contents never move) ---------- */
 /* K, a ruled bar: a scale of ticks along its foot, every fifth long (variety ex6: the scale along its head printed a ruler
    inside the ring band of all three Rail cards, and Turboslide and Loop read blind as a toolbar and a tread; the Rail's
-   ruled strip across the window's top stays, EX.md 25.2) */
+   ruled strip across the window's top stays, EX.md 25.2). The long ticks start on the fourth short one (4.65cqw in, was
+   the first): with every name solid white (12-01) Katagami's g stood on a white long tick 0.6 to 1.1cqw tall under its
+   bowl, glyph and tick one shape (verify-type 12-02: 21 to 77 px at 244 to 560, 25 on the phone). Now no long tick
+   stands under a Rail name's descender (Katagami's g, Loop's p; Turboslide has none), and the short ticks stand 1cqw
+   (1.3), so the g's bowl, 1.03 to 1.13cqw over the bar's foot, clears them too */
 .card.dz[data-fam="K"] .top::before { border-radius: 0.8cqw 0.8cqw 0 0; }
 .card.dz[data-fam="K"] .top::after { top: 0; bottom: 0; height: auto; background:
-  repeating-linear-gradient(90deg, var(--m1) 0 0.25cqw, transparent 0.25cqw 1.55cqw) 0 100% / 100% 1.3cqw no-repeat,
-  repeating-linear-gradient(90deg, var(--white) 0 0.3cqw, transparent 0.3cqw 7.75cqw) 0 100% / 100% 2.2cqw no-repeat,
+  repeating-linear-gradient(90deg, var(--m1) 0 0.25cqw, transparent 0.25cqw 1.55cqw) 0 100% / 100% 1cqw no-repeat,
+  repeating-linear-gradient(90deg, var(--white) 0 0.3cqw, transparent 0.3cqw 7.75cqw) 4.65cqw 100% / 100% 2.2cqw no-repeat,
   linear-gradient(var(--m3), var(--m3)) 0 100% / 100% 0.3cqw no-repeat; }
 /* S, a title strip on the plate's graph paper: square, keylined, the health block in its own cell */
 .card.dz[data-fam="S"] .top::before { border-radius: 0;
@@ -1273,11 +1277,26 @@
 .card.dz[data-paper]:is([data-fam="K"], [data-fam="S"]) :is(.trait, .move)::before { background-color: transparent; box-shadow: inset 0 -0.3cqw 0 color-mix(in oklab, var(--d) 60%, transparent); }
 .card.dz[data-paper][data-fam="K"] :is(.trait, .move)::before {
   background: linear-gradient(var(--cut), var(--cut)) 2.4cqw 4.9cqw / calc(100% - 4.8cqw) 0.3cqw no-repeat; box-shadow: none; }
+/* a move's head stands on that rule, and its g, y and p cross it (Katagami's "Weight Axis", Turboslide's "Perfect Export"):
+   ink on the rule's dark cut read as one stroke, the tail lost in the line (12-02, verify-type). The head knocks the rule
+   out round its glyphs, as an underline skips ink: eight hard copies of each glyph in the sheet's own paper, max(1.2px,
+   0.25cqw) out, under the glyph and over the rule, so the rule stops at least 1 css px either side of a tail and under it.
+   The sheet is flat paper there, so the copies print nothing but the gap. Paint only: no blur, no filter, no layer */
+.card.dz[data-paper][data-fam="K"] .mn { --ko: max(1.2px, 0.25cqw); --ko2: max(0.85px, 0.177cqw);
+  text-shadow: var(--ko) 0 0 var(--pap), calc(-1 * var(--ko)) 0 0 var(--pap), 0 var(--ko) 0 var(--pap), 0 calc(-1 * var(--ko)) 0 var(--pap),
+    var(--ko2) var(--ko2) 0 var(--pap), calc(-1 * var(--ko2)) var(--ko2) 0 var(--pap), var(--ko2) calc(-1 * var(--ko2)) 0 var(--pap),
+    calc(-1 * var(--ko2)) calc(-1 * var(--ko2)) 0 var(--pap); }
 .card.dz[data-paper][data-fam="S"] .mp { background: var(--pap); box-shadow: -0.8cqw 0 0 var(--pap); }
-/* D: the key deck, opaque, its caps raised a tone lighter on a deep lip; no scanlines under the type */
+/* D: the key deck, opaque, its caps raised a tone lighter on a deep lip; no scanlines under the type. Each cap draws its
+   0.3cqw die inside its top and sides, its highlight under it, and none at its foot, where its deep lip is its edge on the
+   deck (12-02, verify-type): a ring round the cap put a dark line 0.3cqw under the lip, so a move name's p or g ran
+   through the lip onto it and its foot read as part of the line (Jarhead's "Computer Use", 050525's "Tab Complete"), and
+   the next cap's die stood in the gap 0.94 css px under a trait's tails at 244 px on a 3x screen. Now a head's tail
+   crosses its own lip onto the deck, as production printed it, and the die under a description stands 0.3cqw lower */
 .card.dz[data-paper][data-fam="D"] .band::before { background: var(--pap2); box-shadow: inset 0 0.35cqw 0.6cqw color-mix(in oklab, var(--d) 45%, transparent), var(--die); }
 .card.dz[data-paper][data-fam="D"] :is(.trait, .move)::before { background: var(--pap);
-  box-shadow: inset 0.125cqw 0.25cqw 0 rgb(255 255 255 / 0.8), inset 0 -0.6cqw 0 color-mix(in oklab, var(--d) 55%, transparent), 0 0 0 0.3cqw var(--cut); }
+  box-shadow: inset 0 0.3cqw 0 var(--cut), inset 0.3cqw 0 0 var(--cut), inset -0.3cqw 0 0 var(--cut),
+    inset 0.425cqw 0.55cqw 0 rgb(255 255 255 / 0.8), inset 0 -0.6cqw 0 color-mix(in oklab, var(--d) 55%, transparent); }
 .card.dz[data-paper][data-fam="D"] .what::before { background: var(--pap); }
 /* B: each line's band and each head's band opaque, on its die line */
 .card.dz[data-paper][data-fam="B"] :is(.ln, .mn, .mp) { --pp: var(--pap); box-shadow: 0 0 0 0.3cqw var(--cut); }
@@ -1438,11 +1457,11 @@
    content box still centred on 1.245W), and the Rail's and Schematic's sheets start their first row 0.4cqw nearer their
    head rule (1cqw under the sheet's top, its 0.4cqw rule inside it). What is left comes off the window, by family
    (markup.js TAILS, the card's --lift).
-   - W, Y, D and P: a die line under each plate (W and Y the plate's own 0.35 and 0.3cqw die and its hard shadow; D the
-     next key cap's 0.3cqw die in the 0.3cqw gap; P its cut, now drawn under the strip, in the gap, instead of over the
+   - W, Y, D and P (Y 0.82 since 12-02, below): a die line under each plate (W and Y the plate's own 0.35 and 0.3cqw die and its hard shadow; D the
+     next key cap's 0.3cqw die, inside its top since 12-02; P its cut, now drawn under the strip, in the gap, instead of over the
      strip's foot): 0.72cqw, W 0.75 (the next slip's die reaches 0.05cqw up onto it).
-   - B: the line bands reach 0.35cqw lower, so the last line's tails end 0.46cqw inside its band, and each head band pads
-     its caps 0.6cqw (was 1cqw) so the next head's die line stands clear under them: 0.65cqw.
+   - B: the line bands reach 0.5cqw lower (0.35 until 12-02), so the last line's tails end 0.6cqw inside its band, and each
+     head band pads its caps 0.5cqw (1cqw, then 0.6) so the next head's die line stands clear under them: 0.65cqw.
    - K, S and T: the sheet's paper runs on under each row, through the 0.3cqw gap, to the next row's head (its chip and
      tab), its rule (S's closing hairline now heads the next move) or its joint (T's, which stood 0.45cqw up in the
      gap and now heads the move): 0.4cqw.
@@ -1460,6 +1479,17 @@
 .card.dz:is([data-fam="K"], [data-fam="S"], [data-fam="T"]) .band { height: calc(56.1cqw + var(--dz-bt) + var(--dz-bb) + var(--lift));
   padding-bottom: calc(0.05cqw + var(--dz-bb)); }
 .card.dz:is([data-fam="K"], [data-fam="S"]) .band { padding-top: calc(var(--dz-bt) - 0.2cqw); }
+/* Y: 0.82cqw under the lines of the trait and the first move (12-02): at 244 px on a 3x screen a tail stood 0.81 to 0.90
+   css px over the slip's die, whose top row is antialiased while a glyph's foot lands on a whole device pixel. The last
+   row keeps 0.72cqw over the footer's die line. The 0.2cqw it takes comes off the band's top pad, and only on a card
+   with no room to spare, one whose lines lifted its panel past the shared 4.9cqw (markup.js liftOf): there the pad is 0
+   and the first card's tab and die stand that much further over the window's foot, clear of every subject. An eight-line
+   card keeps its pad, so its rows stand where they stood */
+.card.dz[data-fam="Y"] { --dr: 0.82cqw; }
+.card.dz[data-fam="Y"] .band > .move:last-child .md { padding-bottom: 0.72cqw; }
+@container (width >= 225px) {
+  .card.dz[data-fam="Y"] .band { padding-top: calc(var(--dz-bt) + clamp(0cqw, 5.1cqw - var(--lift), 0.2cqw)); }
+}
 /* D: the deck runs 0.2cqw under the last row (was 0.6cqw short of the band's foot) */
 .card.dz[data-fam="D"] .band::before { inset: 0 0 0.2cqw; }
 /* P: the strip's cut under it, in the gap */
@@ -1473,7 +1503,10 @@
 .card.dz[data-fam="S"] .move::before, .card.dz[data-paper][data-fam="S"] .move::before { box-shadow: inset 0 0.3cqw 0 color-mix(in oklab, var(--d) 60%, transparent); }
 /* T: the joint heads the move, under the gap */
 .card.dz[data-fam="T"] .move::before { top: 0; }
-/* B: the line bands under the tails, the head bands slimmer */
-.card.dz[data-fam="B"] .ln { padding-bottom: 0.35cqw; }
-.card.dz[data-fam="B"] :is(.mn, .mp) { padding-block: 0.6cqw; margin-block: -0.6cqw; }
+/* B: the line bands under the tails, the head bands slimmer. 12-02: a band reaches 0.5cqw under its line (was 0.35; at 244
+   px on a 3x screen Glyphfield's "graphics" and Prototemplate's "pointer" ended 0.81 and 0.90 css px over the band's foot,
+   where the picture starts) and a head band pads its caps 0.5cqw (was 0.6), so the next head's die line stands lower; paint
+   only, the rows keep their places */
+.card.dz[data-fam="B"] .ln { padding-bottom: 0.5cqw; }
+.card.dz[data-fam="B"] :is(.mn, .mp) { padding-block: 0.5cqw; margin-block: -0.5cqw; }
 /* ===== end of the families ===== */

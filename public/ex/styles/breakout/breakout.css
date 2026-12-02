@@ -99,6 +99,9 @@
   background-blend-mode: normal;
   box-shadow: inset 0 0.2cqw 0 rgb(255 255 255 / 0.5), 0.2cqw 0.45cqw 0.8cqw -0.3cqw rgb(0 0 0 / 0.45);
 }
+/* each scrim reaches 0.12cqw under its row, into the 0.3cqw gap (12-02): its foot and its shadow stood 0.89 css px under
+   the last line's tails at 333 px on a 3x screen (Princeton TD's "spacing."); the rows keep their places */
+:is([data-card-style="breakout"] .card:not([data-card-style="ex"]), .card[data-card-style="breakout"]):not(#_) :is(.trait, .move)::before { bottom: -0.12cqw; }
 /* the printing's mark: a chamfered stud holding a crop of the card's own burst a quarter card below its core, where the
    streams run (tools/css.mjs), so it names this printing at every size, the mat's included, and is made of nothing but
    the card; never on the frame's trim, whose strip carries marks of its own. From 240 px the trait row carries it, at one
