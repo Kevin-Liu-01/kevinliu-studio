@@ -70,9 +70,6 @@
    a 1 px floor, so the word art holds on the mat at 140 px; every cost alike, since the rarity is the border's ---------- */
 :is([data-card-style="breakout"] .card:not([data-card-style="ex"]), .card[data-card-style="breakout"]):not(#_) :is(.name, .hpn) {
   color: var(--white, #fff); text-shadow: none;
-  background: linear-gradient(180deg, #fff 0%, #fff 48%, color-mix(in oklab, var(--g) 55%, var(--mh)) 58%, #fff 100%) 0 0 / 100% 0.9em repeat-y;
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  padding-block: 0.06em 0.3em; margin-block: -0.06em -0.3em;
   --kl: max(1px, 0.42cqw); --kd: calc(var(--kl) * 0.7071); --kn: calc(-1 * var(--kl)); --kdn: calc(-1 * var(--kd));
   --ex: max(1px, 0.45cqw); --dr: max(1px, 0.5cqw); --kk: color-mix(in oklab, var(--k) 38%, black);
   filter: drop-shadow(var(--kl) 0 0 var(--kk)) drop-shadow(var(--kn) 0 0 var(--kk)) drop-shadow(0 var(--kl) 0 var(--kk)) drop-shadow(0 var(--kn) 0 var(--kk))

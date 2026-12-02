@@ -81,7 +81,7 @@
    }
   },
   "jarhead": {
-   "key": "846c0545",
+   "key": "e86e2d41",
    "frame": "studio-studio2-before",
    "slices": [
     [
@@ -186,7 +186,7 @@
    }
   },
   "local-search": {
-   "key": "f95df384",
+   "key": "1028c481",
    "frame": "studio-studio1-before",
    "slices": [
     [
@@ -214,7 +214,7 @@
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M40.0%200.0H960.0L1000.0%2040.0V1357.0L960.0%201397.0H40.0L0.0%201357.0V40.0Z%22%2F%3E%3C%2Fsvg%3E"
   },
   "agent-pets": {
-   "key": "6c1d51eb",
+   "key": "ae86684f",
    "frame": "dir-c",
    "slices": [
     [
@@ -239,7 +239,7 @@
    }
   },
   "loop": {
-   "key": "7723d619",
+   "key": "88a33a29",
    "frame": "ex",
    "slices": [
     [
@@ -265,7 +265,7 @@
    }
   },
   "agent-machines": {
-   "key": "eb08760d",
+   "key": "f1edd39e",
    "frame": "studio-studio1-before",
    "slices": [
     [
@@ -317,7 +317,7 @@
    }
   },
   "bday-land": {
-   "key": "a2e2ead7",
+   "key": "bb7e471c",
    "frame": "ex-ex5-before",
    "slices": [
     [
@@ -371,7 +371,7 @@
    }
   },
   "elo": {
-   "key": "e43acf84",
+   "key": "f9a459e3",
    "frame": "engraved",
    "slices": [
     [
@@ -418,7 +418,7 @@
    }
   },
   "relay": {
-   "key": "a42ffedd",
+   "key": "0a30d0d2",
    "frame": "dir-a",
    "slices": [
     [
@@ -444,7 +444,7 @@
    }
   },
   "princeton-td": {
-   "key": "31229873",
+   "key": "75e330ab",
    "frame": "solid",
    "slices": [
     [
@@ -515,7 +515,7 @@
    }
   },
   "ariadne": {
-   "key": "11e87896",
+   "key": "9f037888",
    "frame": "ex",
    "slices": [
     [
@@ -536,7 +536,7 @@
    }
   },
   "sigil-ui": {
-   "key": "bff68f5e",
+   "key": "446b406e",
    "frame": "dir-b",
    "slices": [
     [
@@ -561,7 +561,7 @@
    }
   },
   "dedalus-terminal": {
-   "key": "6866ec8d",
+   "key": "74c4b649",
    "frame": "dir-a",
    "slices": [
     [
@@ -606,7 +606,7 @@
    }
   },
   "podium": {
-   "key": "1a89b397",
+   "key": "cf777f55",
    "frame": "studio-final",
    "slices": [
     [
@@ -631,7 +631,7 @@
    }
   },
   "ommc": {
-   "key": "4da81f85",
+   "key": "b818550f",
    "frame": "solid",
    "slices": [
     [
@@ -656,7 +656,7 @@
    }
   },
   "atlas": {
-   "key": "6cb95f1c",
+   "key": "71fa37ab",
    "frame": "studio-final",
    "slices": [
     [
@@ -677,21 +677,21 @@
   }
  },
  "fx": {
-  "src": "design/bake/fx.webp?v=5c7e99147faf",
+  "src": "design/bake/fx.webp?v=379586e2403c",
   "size": [
    596,
-   3361
+   3350
   ],
   "x0": -39.6,
   "cards": {
    "turboslide": {
     "src": "design/fxcut/turboslide.svg?v=ebec7aa7",
-    "file": "a12768253dde",
+    "file": "e381af9a47e0",
     "box": [
      478,
      136,
      558,
-     269
+     266
     ],
     "at": [
      0,
@@ -709,26 +709,26 @@
     ],
     "at": [
      0,
-     137
+     134
     ]
    },
    "jarhead": {
-    "src": "design/fxcut/jarhead.svg?v=baf4584b",
-    "file": "b2e370a1c289",
+    "src": "design/fxcut/jarhead.svg?v=29cdc472",
+    "file": "f4e704e82c42",
     "box": [
-     405,
+     401,
      86,
-     583,
-     171
+     572,
+     170
     ],
     "at": [
      0,
-     413
+     410
     ]
    },
    "katagami": {
-    "src": "design/fxcut/katagami.svg?v=ae1ffc82",
-    "file": "81969795ec1b",
+    "src": "design/fxcut/katagami.svg?v=bd9e3cea",
+    "file": "5bcec8f52666",
     "box": [
      484,
      85,
@@ -737,21 +737,21 @@
     ],
     "at": [
      0,
-     502
+     498
     ]
    },
    "claude-of-tanks": {
-    "src": "design/fxcut/claude-of-tanks.svg?v=1507ec43",
-    "file": "860da4820436",
+    "src": "design/fxcut/claude-of-tanks.svg?v=de3cac28",
+    "file": "4c263f69b518",
     "box": [
      30,
      207,
      622,
-     358
+     357
     ],
     "at": [
      0,
-     704
+     700
     ]
    },
    "mailroom": {
@@ -765,68 +765,68 @@
     ],
     "at": [
      0,
-     859
+     854
     ]
    },
    "local-search": {
-    "src": "design/fxcut/local-search.svg?v=520cbda0",
-    "file": "2a8a4d6c9a16",
+    "src": "design/fxcut/local-search.svg?v=a039a06d",
+    "file": "20b372b138e7",
     "box": [
-     376,
-     234,
-     538,
-     340
+     375,
+     229,
+     531,
+     332
     ],
     "at": [
      0,
-     953
+     948
     ]
    },
    "agent-pets": {
-    "src": "design/fxcut/agent-pets.svg?v=e8d148dd",
-    "file": "dfd82933f5eb",
+    "src": "design/fxcut/agent-pets.svg?v=f085b0b5",
+    "file": "4477f25fc1e4",
     "box": [
-     6,
-     87,
-     590,
-     361
+     20,
+     89,
+     581,
+     352
     ],
     "at": [
      0,
-     1063
+     1055
     ]
    },
    "loop": {
-    "src": "design/fxcut/loop.svg?v=f09cc494",
-    "file": "1d2d0952e19f",
+    "src": "design/fxcut/loop.svg?v=5f6ac47c",
+    "file": "592736677659",
     "box": [
-     419,
-     88,
-     587,
-     162
+     416,
+     90,
+     581,
+     163
     ],
     "at": [
      0,
-     1341
+     1322
     ]
    },
    "agent-machines": {
-    "src": "design/fxcut/agent-machines.svg?v=ea4ec77c",
-    "file": "fdb97e01b509",
+    "src": "design/fxcut/agent-machines.svg?v=0c09fa05",
+    "file": "13ab46d36b96",
     "box": [
-     9,
-     277,
+     12,
+     273,
      236,
-     343
+     339
     ],
     "at": [
      0,
-     1419
+     1399
     ]
    },
    "prototemplate": {
     "src": "design/fxcut/prototemplate.svg?v=8e15ea86",
-    "file": "68f203fa5c8a",
+    "file": "7105fffcdea0",
     "box": [
      505,
      98,
@@ -835,26 +835,26 @@
     ],
     "at": [
      0,
-     1489
+     1469
     ]
    },
    "bday-land": {
-    "src": "design/fxcut/bday-land.svg?v=601326ac",
-    "file": "391b550f0e3a",
+    "src": "design/fxcut/bday-land.svg?v=d87a0609",
+    "file": "1bbaa380e3f4",
     "box": [
-     23,
-     268,
-     102,
-     345
+     34,
+     262,
+     110,
+     336
     ],
     "at": [
      0,
-     1742
+     1722
     ]
    },
    "powerlifting": {
-    "src": "design/fxcut/powerlifting.svg?v=ffadce65",
-    "file": "83888d9556f0",
+    "src": "design/fxcut/powerlifting.svg?v=cb8165d0",
+    "file": "ef488c9dd3ab",
     "box": [
      -3,
      214,
@@ -863,26 +863,26 @@
     ],
     "at": [
      0,
-     1823
+     1800
     ]
    },
    "elo": {
-    "src": "design/fxcut/elo.svg?v=c7fb5721",
-    "file": "a807bf7e2269",
+    "src": "design/fxcut/elo.svg?v=5ad7cb3a",
+    "file": "3d873f48596f",
     "box": [
      0,
      102,
-     95,
+     87,
      199
     ],
     "at": [
      0,
-     1890
+     1867
     ]
    },
    "cotfly": {
-    "src": "design/fxcut/cotfly.svg?v=e79824b9",
-    "file": "d53d0f22f8bf",
+    "src": "design/fxcut/cotfly.svg?v=0affd9dd",
+    "file": "92bf47727857",
     "box": [
      17,
      86,
@@ -891,35 +891,35 @@
     ],
     "at": [
      0,
-     1991
+     1968
     ]
    },
    "relay": {
-    "src": "design/fxcut/relay.svg?v=f614d755",
-    "file": "025df110f612",
+    "src": "design/fxcut/relay.svg?v=eadda48e",
+    "file": "45b4990c001d",
     "box": [
-     427,
-     199,
-     575,
-     356
+     424,
+     196,
+     570,
+     350
     ],
     "at": [
      0,
-     2030
+     2007
     ]
    },
    "princeton-td": {
-    "src": "design/fxcut/princeton-td.svg?v=6bbc228e",
-    "file": "14a9ecc6d884",
+    "src": "design/fxcut/princeton-td.svg?v=4e4af5f6",
+    "file": "990a9950fd30",
     "box": [
-     118,
-     110,
-     474,
-     210
+     125,
+     108,
+     471,
+     204
     ],
     "at": [
      0,
-     2191
+     2165
     ]
    },
    "kevin-wiki": {
@@ -933,12 +933,12 @@
     ],
     "at": [
      0,
-     2295
+     2265
     ]
    },
    "sandbox-arena": {
     "src": "design/fxcut/sandbox-arena.svg?v=47aa11be",
-    "file": "58d9b62a35b1",
+    "file": "2d6efb29ac8b",
     "box": [
      1,
      219,
@@ -947,105 +947,105 @@
     ],
     "at": [
      0,
-     2347
+     2317
     ]
    },
    "ariadne": {
-    "src": "design/fxcut/ariadne.svg?v=9b78e970",
-    "file": "4571af4b852e",
+    "src": "design/fxcut/ariadne.svg?v=c760e2ff",
+    "file": "127200f3ea46",
     "box": [
-     6,
+     18,
      86,
-     203,
-     180
+     208,
+     177
     ],
     "at": [
      0,
-     2496
+     2466
     ]
    },
    "sigil-ui": {
-    "src": "design/fxcut/sigil-ui.svg?v=19cb8bec",
-    "file": "742aea823dc4",
+    "src": "design/fxcut/sigil-ui.svg?v=badf758f",
+    "file": "3f60059ef493",
     "box": [
-     502,
-     207,
-     592,
-     355
+     499,
+     206,
+     589,
+     352
     ],
     "at": [
      0,
-     2594
+     2561
     ]
    },
    "dedalus-terminal": {
-    "src": "design/fxcut/dedalus-terminal.svg?v=b9fac6cc",
-    "file": "9acef3f28577",
+    "src": "design/fxcut/dedalus-terminal.svg?v=b7d8a9f8",
+    "file": "b67a58a41ab2",
     "box": [
-     94,
-     277,
-     348,
-     332
+     103,
+     269,
+     346,
+     323
     ],
     "at": [
      0,
-     2746
+     2711
     ]
    },
    "sevenfold": {
-    "src": "design/fxcut/sevenfold.svg?v=13807339",
-    "file": "b7c5174ec7f6",
+    "src": "design/fxcut/sevenfold.svg?v=77e97618",
+    "file": "279b14a548ef",
     "box": [
-     293,
-     86,
-     446,
-     223
+     253,
+     90,
+     403,
+     267
     ],
     "at": [
      0,
-     2805
+     2769
     ]
    },
    "podium": {
-    "src": "design/fxcut/podium.svg?v=fe19a016",
-    "file": "d5356bef4423",
+    "src": "design/fxcut/podium.svg?v=bca3705f",
+    "file": "3665ea9c3ee9",
     "box": [
      19,
-     217,
+     220,
      581,
-     353
+     349
     ],
     "at": [
      0,
-     2946
+     2950
     ]
    },
    "ommc": {
-    "src": "design/fxcut/ommc.svg?v=b0c233e7",
-    "file": "e9eaf68fcd1a",
+    "src": "design/fxcut/ommc.svg?v=12728297",
+    "file": "44e02f6b9e2f",
     "box": [
-     498,
+     491,
      86,
-     574,
-     184
+     566,
+     183
     ],
     "at": [
      0,
-     3086
+     3083
     ]
    },
    "atlas": {
-    "src": "design/fxcut/atlas.svg?v=520dccff",
-    "file": "d1ddebc43c5a",
+    "src": "design/fxcut/atlas.svg?v=b4dd2791",
+    "file": "5a5f0534d7a6",
     "box": [
-     42,
-     159,
-     211,
-     328
+     55,
+     158,
+     218,
+     320
     ],
     "at": [
      0,
-     3188
+     3184
     ]
    }
   }

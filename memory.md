@@ -1291,3 +1291,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   times; 17 layers, 0 on wall cards, peak 55.2 MB, held 74.8 to 84.2 MB. Sheets:
   ~/k7-rescue/card-round/2026-12-01/rollout/site/fix2/.
 - **Open**: Kevin's yes is needed before the push and the deploy.
+
+## 2026-12-01 23:40 release prep (local, not pushed): every tail on paper, crisp edges, Sevenfold whole
+
+- **Type**: release prep, branch release/cards-redesign-1201, worktree .claude/worktrees/cards-redesign-1201.
+- **What**: cards PIN a82ea354 -> a0419c74 (rounds cards/redesign-final, fix3): every description's g, y and p end at
+  least 1 css px over the first pixel that is not its own paper (the die lines and the footer's strip), with the panel
+  lifted per family by what the panel's own spacing could not give (eight-line cards keep 4.9cqw; nine lines 5.5 to
+  6.65; Turboslide 10.5) and 33 printings re-placed at 0.96 to 1.00 of a82ea354 (Claude of Tanks unchanged); no fade
+  toward a picture's file edge (crisp, as production); Sevenfold's flying papers whole under the header; the round page
+  under its 64 KB gzip budget. The pin also carries 4564e022, another session's commit on the same rounds branch: names
+  and health numbers print solid white at every cost, no chrome type (Kevin: the metal text on Jarhead and Claude of
+  Tanks is bad). Synced from a git-archive export at the pins
+  (~/k7-rescue/card-round/2026-12-01/rollout/site/export-a0419c74).
+- **Checked**: pnpm build (lint 0, astro check 0, 51 tests, lock-check 3283, verify-build 256 pages, release 7 cases;
+  wall html 53.0/62 KB, css 32.8/35, js 105.7/116). pnpm phone-gate on a local preview, WebKit iPhone 15 Pro: PASS three
+  times; 17 layers, 0 on wall cards, peak 55.2 MB, held 74.9 to 84.2 MB. Phone wall descender probe 0 runs under 1 css
+  px. Sheets: ~/k7-rescue/card-round/2026-12-01/rollout/fix3/site/.
+- **Open**: Kevin's yes is needed before the push and the deploy.

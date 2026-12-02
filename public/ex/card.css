@@ -342,30 +342,9 @@
   font-size: max(9px, min(7.15cqw, calc(var(--nf) * 100cqw))); text-box: trim-both cap alphabetic;
   text-shadow: 0.125cqw 0.25cqw 0.6cqw color-mix(in oklab, var(--d) 60%, black);
 }
-/* cost 4: the name and the number foiled. A clipped fill paints only inside its own box, and the box ends at the cap
-   line and the baseline, so it is padded past the ascenders (f, 0.034em over the cap) and the descenders (g, y, p,
-   0.21em) and pulled back by the same
-   margin: the type keeps its place and every stroke takes the foil. The foil is chrome, so it reads as metal at rest
-   (round ex.2, collector: it read plain white): sky light over each line's caps, a dark horizon in the card's deep metal
-   across the middle of the cap height (light enough that a bar there, as in G, still reads on the smoked bar), the
-   metal's own light below it, one band per 0.9em line */
-.card[data-cost="4"] .name, .card[data-cost="4"] .hpn {
-  background: linear-gradient(180deg, var(--white) 0%, var(--g) 16%, var(--white) 34%, color-mix(in oklab, var(--ml) 72%, var(--mh)) 45%,
-    color-mix(in oklab, var(--ml) 40%, var(--mh)) 54%, var(--mh) 68%, var(--white) 84%, var(--g) 100%) 0 0 / 100% 0.9em repeat-y;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  padding-block: 0.06em 0.3em; margin-block: -0.06em -0.3em;
-  text-shadow: none; filter: drop-shadow(0.125cqw 0.25cqw 0.4cqw color-mix(in oklab, var(--d) 60%, black));
-}
-/* under 300 px the chrome's dark horizon greyed the chase names (round ex.4, craft: median ink luminance 0.52 to 0.64
-   and 4.0 to 4.6:1 on the bar at 215 and 250 px, the weakest names on the wall): there the foil keeps only its light
-   stops, white, glint and the light metal, and the bar under it runs from the card's metal into its deep tone with no
-   light sheen, so the rarest name is also among the brightest (0.81 to 0.93 and 6.7 to 8.3:1). From 300 px the full
-   chrome and the bar's sheen return */
+/* every name and health number prints solid white on its shadow, at every cost (Kevin 12-01: no chrome type).
+   Under 300 px the cost 4 bar runs from the card's metal into its deep tone with no light sheen; from 300 px its sheen returns */
 @container (width < 300px) {
-  .card[data-cost="4"] .name, .card[data-cost="4"] .hpn {
-    background-image: linear-gradient(180deg, var(--white) 0%, color-mix(in oklab, var(--g) 60%, var(--white)) 30%, var(--white) 50%,
-      color-mix(in oklab, var(--mh) 40%, var(--white)) 74%, var(--white) 92%, var(--g) 100%);
-  }
   .card[data-cost="4"] .top::before {
     background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 0.2cqw, transparent 0.2cqw 0.5cqw),
       linear-gradient(172deg, var(--ml) 0%, color-mix(in oklab, var(--d) 80%, black) 55%, color-mix(in oklab, var(--ml) 70%, black) 100%);
@@ -1447,4 +1426,54 @@
    or more inside the tab and the tab stops 0.13cqw or more above the first line's ascenders. */
 .card.dz:not([data-fam="B"]) .tn { box-sizing: border-box; padding-bottom: 0.6cqw; }
 .card.dz:not([data-fam="B"]) .tn::before { inset: 0 0 -0.25cqw; }
+
+/* ---------- every tail on paper (12-01, fix3) ----------
+   At 4.8cqw on a 4.99cqw pitch a line's g, y and p hang 0.25cqw under its line box (Katagami Sans: g 0.216em under the
+   baseline, the box 0.156em), so the last line of each description ran its tails onto what follows the row: the die
+   line or the next row's rule on the plates, and the footer's dark strip under the last row (14 to 15 cards on 0 css px,
+   Sandbox Arena's 'long' 3 css px into the strip). Each description now keeps --dr under its last line box, so every
+   tail ends at least 1 css px (0.444cqw at 225 px, where the descriptions start to print) above the first pixel that is
+   not its own paper: 0.25 + 0.444, held at 0.7cqw where the next thing is a die line, less where the paper runs on.
+   The room, before any of the picture: the footer's strip starts 0.35cqw lower with its figures where they were (its
+   content box still centred on 1.245W), and the Rail's and Schematic's sheets start their first row 0.4cqw nearer their
+   head rule (1cqw under the sheet's top, its 0.4cqw rule inside it). What is left comes off the window, by family
+   (markup.js TAILS, the card's --lift).
+   - W, Y, D and P: a die line under each plate (W and Y the plate's own 0.35 and 0.3cqw die and its hard shadow; D the
+     next key cap's 0.3cqw die in the 0.3cqw gap; P its cut, now drawn under the strip, in the gap, instead of over the
+     strip's foot): 0.72cqw, W 0.75 (the next slip's die reaches 0.05cqw up onto it).
+   - B: the line bands reach 0.35cqw lower, so the last line's tails end 0.46cqw inside its band, and each head band pads
+     its caps 0.6cqw (was 1cqw) so the next head's die line stands clear under them: 0.65cqw.
+   - K, S and T: the sheet's paper runs on under each row, through the 0.3cqw gap, to the next row's head (its chip and
+     tab), its rule (S's closing hairline now heads the next move) or its joint (T's, which stood 0.45cqw up in the
+     gap and now heads the move): 0.4cqw.
+   The last row, on every family, ends 0.05cqw over the footer's die line (0.35cqw over its strip): 0.7cqw. */
+.card.dz { --dr: 0.72cqw; }
+.card.dz[data-fam="W"] { --dr: 0.75cqw; }
+.card.dz[data-fam="B"] { --dr: 0.65cqw; }
+.card.dz:is([data-fam="K"], [data-fam="S"], [data-fam="T"]) { --dr: 0.4cqw; }
+.card.dz :is(.tr, .md) { padding-bottom: var(--dr); }
+.card.dz .band > .move:last-child .md { padding-bottom: max(var(--dr), 0.7cqw); }
+/* the footer's strip from 1.2225W, 4.85cqw tall, its content box where it was (1.219W to 1.271W less the 0.35cqw pad) */
+.card.dz .foot { top: 122.25cqw; height: 4.85cqw; padding-bottom: 0.35cqw; }
+/* the band ends on the strip's new top (the sheets and the plinth, which run on under the strip, keep their foot) */
+.card.dz .band { height: calc(56.45cqw + var(--dz-bt) + var(--dz-bb) + var(--lift)); }
+.card.dz:is([data-fam="K"], [data-fam="S"], [data-fam="T"]) .band { height: calc(56.1cqw + var(--dz-bt) + var(--dz-bb) + var(--lift));
+  padding-bottom: calc(0.05cqw + var(--dz-bb)); }
+.card.dz:is([data-fam="K"], [data-fam="S"]) .band { padding-top: calc(var(--dz-bt) - 0.2cqw); }
+/* D: the deck runs 0.2cqw under the last row (was 0.6cqw short of the band's foot) */
+.card.dz[data-fam="D"] .band::before { inset: 0 0 0.2cqw; }
+/* P: the strip's cut under it, in the gap */
+.card.dz[data-paper][data-fam="P"] :is(.trait, .move)::before { box-shadow: inset 0 0.3cqw 0 rgb(255 255 255 / 0.7), 0 0.35cqw 0 var(--cut); }
+/* P and W: from 300 px the strip's or slip's refracting rim (card.css's slip ::after, a 0.3cqw ring deepening to 40% of the card's
+   deep at its foot) drew a tinted band under the last line (on the phone, WebKit at 333 px, Kevin Wiki's "entry" ended
+   0.67 css px over it); on paper the die line under the plate is its foot, so the rim keeps its top and sides only */
+.card.dz[data-paper]:is([data-fam="P"], [data-fam="W"]) :is(.trait, .move)::after { padding-bottom: 0; }
+/* S: the closing hairline heads the next row */
+.card.dz[data-fam="S"] :is(.trait, .move)::before, .card.dz[data-paper][data-fam="S"] :is(.trait, .move)::before { box-shadow: none; }
+.card.dz[data-fam="S"] .move::before, .card.dz[data-paper][data-fam="S"] .move::before { box-shadow: inset 0 0.3cqw 0 color-mix(in oklab, var(--d) 60%, transparent); }
+/* T: the joint heads the move, under the gap */
+.card.dz[data-fam="T"] .move::before { top: 0; }
+/* B: the line bands under the tails, the head bands slimmer */
+.card.dz[data-fam="B"] .ln { padding-bottom: 0.35cqw; }
+.card.dz[data-fam="B"] :is(.mn, .mp) { padding-block: 0.6cqw; margin-block: -0.6cqw; }
 /* ===== end of the families ===== */

@@ -140,14 +140,22 @@
   // 215, 224, 225, 244, 299, 300, 333, 400, 480 and 560 px, with fixed and auto head rows
   // (~/k7-rescue/card-round/2026-12-01/rollout/layout/): 4.85cqw leaves the nine-line cards 0.01cqw past the panel and
   // 4.9 fits them all, so one shared 4.9cqw holds every card of eight or nine lines; Turboslide's ten lines take
-  // 9.85cqw, its own panel. LIFT_MORE holds a lift by line count for a card past the shared nine.
-  const LIFT = 4.9, LIFT_MORE = { 10: 9.85 };
-  function liftOf(f, face) {
-    const need = bodyLines(f, face, BODY_MAX);
-    return need * pitchOf(BODY_MAX) <= BODY_ROOM + LIFT ? LIFT : LIFT_MORE[need] || LIFT;
+  // 9.85cqw, its own panel.
+  // Every tail on paper (12-01, fix3): each description now keeps room under its last line for its g, y and p
+  // (design/families.css --dr), so a family's three descriptions take more of the panel, and the panel holds ROOM[fam]
+  // cqw of lines at no lift: measured in Chromium (~/k7-rescue/card-round/2026-12-01/rollout/fix3/, need.mjs) at 225,
+  // 244, 300, 333, 400, 480 and 560 px, the band's content box against its rows' own heights. A card's lift is the least
+  // that holds its lines, 0.02cqw over, in steps of 0.05, and never under LIFT (reading 2's 4.9cqw: no window grows
+  // past it, so a card that already fits keeps its art as printed). Turboslide's ten lines take 10.5cqw.
+  const LIFT = 4.9;
+  const ROOM = { W: 38.3, Y: 38.38, D: 38.38, P: 38.38, B: 38.55, T: 39.05, S: 39.45, K: 39.45 };
+  const roomOf = (fam) => ROOM[fam] || ROOM.K;
+  function liftOf(f, face, fam) {
+    const need = bodyLines(f, face, BODY_MAX) * pitchOf(BODY_MAX) - roomOf(fam);
+    return Math.max(LIFT, Math.ceil(Math.round((need + 0.02) * 1000) / 50) / 20);
   }
-  function bodySize(f, face) {
-    const room = BODY_ROOM + liftOf(f, face);
+  function bodySize(f, face, fam) {
+    const room = roomOf(fam) + liftOf(f, face, fam);
     for (let s = BODY_MAX; s > BODY_MIN; s = Math.round((s - 0.05) * 100) / 100) if (bodyLines(f, face, s) * pitchOf(s) <= room) return s;
     return BODY_MIN;
   }
@@ -484,7 +492,7 @@
     const p = popOf(f, env);
     const pv = previewOf(f, env);
     const pin = pinOf(f, face), what = whatOf(f, face);
-    const tb = bodySize(f, face), lift = liftOf(f, face), ws = what ? whatStep(what) : 0;
+    const tb = bodySize(f, face, (env || {}).fam), lift = liftOf(f, face, (env || {}).fam), ws = what ? whatStep(what) : 0;
     // the burst's centre in card widths, as ground.js subjectOf() takes it (the subject's centre, else the window's), so
     // the cost 4 etch runs along the energy's own rays
     const [bu, bv] = (p && (p.centre || (p.box && [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]))) || [0.5, (WIN.v0 + WIN.v1) / 2];

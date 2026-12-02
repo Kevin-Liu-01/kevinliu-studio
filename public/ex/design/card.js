@@ -131,7 +131,8 @@
         if (pop.cast && c.picture.cast) pop.cast = { ...pop.cast, src: own(c.picture.cast) };
         e2 = { ...env, media: { ...((env && env.media) || {}), [f.id]: { ...m, pop } } };
       }
-      let h = M.baseCard(f, opts, e2);
+      // the family sizes the panel's lift (markup.js liftOf: each family's descriptions keep their own room for their tails)
+      let h = M.baseCard(f, opts, { ...e2, fam: c.fam });
       const id = f.id;
       h = once(h, /^<div class="card/, '<div class="card dz', 'card class', id);
       h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.paper ? ' data-paper' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
