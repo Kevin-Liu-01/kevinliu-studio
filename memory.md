@@ -1309,3 +1309,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   times; 17 layers, 0 on wall cards, peak 55.2 MB, held 74.9 to 84.2 MB. Phone wall descender probe 0 runs under 1 css
   px. Sheets: ~/k7-rescue/card-round/2026-12-01/rollout/fix3/site/.
 - **Open**: Kevin's yes is needed before the push and the deploy.
+
+## 2026-12-02 06:50 release prep (local, not pushed): the trait tab's air, Jarhead lower, Claude of Tanks' track
+
+- **Type**: release prep, branch release/cards-redesign-1201, worktree .claude/worktrees/cards-redesign-1201.
+- **Decisions**: Kevin, 12-02: "move the whole jarhead art in the hero a lil downwards theres just a bunch of empty
+  space at bottom of the header".
+- **What**: cards PIN 252691ee -> 1a7f7237 (rounds cards/redesign-final, the trait-tab and art-nudge lines folded):
+  the trait's tab stands 0.4cqw proud of its slip so every first line clears it by 1 css px; Jarhead's art moves down
+  in a screen run on to 0.646, the capture clear of its Save, and no Jarhead frame draws the screen notch, so the sync
+  removed borders/jarhead/frames/studio-studio2-before/over.svg and design/lit/jarhead@studio-studio2-before-over.svg
+  (nothing names them now); Claude of Tanks' front tank keeps its whole near track. Synced from a git-archive export
+  at the pins (~/k7-rescue/card-round/2026-12-02/fold/site/export-1a7f7237, the two lock-matching untracked frame
+  files copied in): 48 written, 2 removed, no --admit-unpinned. Commit 3b6edf9.
+- **Checked**: pnpm build (lint 0, astro check 0, 51 tests, lock-check 3281, verify-build 256 pages, release 7 cases;
+  wall html 53.0/62 KB, css 33.0/35, js 105.7/116). pnpm phone-gate on a local preview, WebKit iPhone 15 Pro: PASS three
+  times; 17 layers, 0 on wall cards, peak 55.2 MB, held 74.9 to 84.2 MB. Logs and phone shots:
+  ~/k7-rescue/card-round/2026-12-02/fold/site/.
+- **Open**: Kevin's yes is needed before the push and the deploy.
