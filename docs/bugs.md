@@ -5,8 +5,8 @@ the test that holds (or will hold) the class, or the reason no test can. The cla
 specified in the hundredx bug map (2026-12-03); the plan items named in the Test column (H, A, P, W, K, R) are
 the work that turns each class into a property test.
 
-Snapshot 2026-12-03 11:03 UTC. Site: `git log --all` over 376 commits (origin/main 0a5d975).
-Rounds: `git log --all -- r3 r4` over 603 commits (main cfc4c9fc).
+Snapshot 2026-12-03 12:20 UTC. Site: `git log --all` over 387 commits (origin/main 0a5d975).
+Rounds: `git log --all -- r3 r4` over 606 commits (main cfc4c9fc).
 
 ## How a row was chosen and classified
 
@@ -31,23 +31,23 @@ their own commit rows.
 
 | Source | Rows | Classified |
 | --- | --- | --- |
-| Site commits | 141 | 141 (100%) |
+| Site commits | 147 | 147 (100%) |
 | Bug-map ids | 101 | 101 (100%) |
-| Rounds commits (r3, r4) | 338 | 338 (100%) |
+| Rounds commits (r3, r4) | 339 | 339 (100%) |
 | Rounds REQUESTS and NOTES items | 430 | 430 (100%) |
 | Kevin-Wiki notes | 7 | 7 (100%) |
-| **All** | **1017** | **1017 (100%), 0 unclassified** |
+| **All** | **1024** | **1024 (100%), 0 unclassified** |
 
 ## Classes
 
 | Class | What the property says | Test | Tier | Site | Map | Rounds | Notes | Wiki |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | C1 | Anchored patches apply exactly once | W4 `scripts/sync.test.mjs` patch property (after battle-026); r4/play tools/anchors-check.mjs today | NODE | 6 | 5 | 2 | 5 | 0 |
-| C2 | The sync plan and the lock | W4 sync-plan property; P7 `lock-check` pins (`scripts/lock-check.test.mjs`) | NODE | 8 | 5 | 0 | 0 | 1 |
+| C2 | The sync plan and the lock | W4 sync-plan property; P7 `lock-check` pins (`scripts/lock-check.test.mjs`) | NODE | 9 | 5 | 0 | 0 | 1 |
 | C3 | Content rules (banned names, the employer, location metadata) | P1 `scripts/rules.test.mjs` obfuscation property | NODE | 4 | 5 | 0 | 8 | 1 |
 | C4 | Bare-address links end where the address ends | A6 `linkify()` property | NODE | 5 | 3 | 0 | 0 | 0 |
-| C5 | Translation shims reach a fixed point in one pass | A3 `tr(tr(s))` property | NODE | 2 | 4 | 0 | 0 | 0 |
-| C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm | NODE | 8 | 5 | 0 | 2 | 0 |
+| C5 | Translation shims reach a fixed point in one pass | A3 `tr(tr(s))` property | NODE | 3 | 4 | 0 | 0 | 0 |
+| C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm | NODE | 9 | 5 | 0 | 2 | 0 |
 | C7 | Battle link parsing and the record codec | W1 (r4/play rules-test R4/R5 on `prop.mjs`) | NODE | 1 | 5 | 5 | 1 | 0 |
 | C8 | Battle rules, determinism and timing caps | W1 engine properties; r4/play speed-check S2 flash scan | NODE + BROWSER | 0 | 5 | 44 | 24 | 0 |
 | C9 | One action at a time; late events act only on their own generation | browser walk today (r4/play dbl and auto checks); NODE after the controllers are extracted (W5/K) | BROWSER | 0 | 6 | 7 | 5 | 0 |
@@ -55,7 +55,7 @@ their own commit rows.
 | C11 | Text fitting by the advance-table model | K4 text-model properties (r4/ex markup.js) | NODE | 1 | 2 | 4 | 7 | 0 |
 | C12 | Ink stays on its own paper; nothing paints over a read | K4 fit and keep-out renders; r4/play S3 clear and legibility | BROWSER | 4 | 4 | 63 | 24 | 0 |
 | C13 | Nothing leaves the screen or shifts, at any width, language or state | C13 browser walk (widths 320-1920 x languages); `scripts/machine-check.mjs` | BROWSER | 19 | 6 | 21 | 10 | 0 |
-| C14 | Content addresses, cache rules and build determinism | A5 `?v=` names the served bytes; P2 lastmod and cache-rule properties | NODE | 7 | 4 | 1 | 8 | 0 |
+| C14 | Content addresses, cache rules and build determinism | A5 `?v=` names the served bytes; P2 lastmod and cache-rule properties | NODE | 8 | 4 | 1 | 8 | 0 |
 | C15 | Routes and content negotiation | A2 `scripts/routes.test.mjs`; P3 locale paths; A7 Accept property | NODE | 8 | 3 | 0 | 2 | 0 |
 | C16 | Records validated where they are made; one source per fact | P4 facts, repoOf and cardIds properties; W2 printed stats | NODE | 7 | 5 | 7 | 24 | 1 |
 | C17 | What is fetched, and when | `scripts/budgets.test.mjs` static half; request-log walk (W5, K2) | NODE + BROWSER | 9 | 6 | 9 | 11 | 0 |
@@ -70,14 +70,14 @@ their own commit rows.
 
 | Not a test, and why | Site | Rounds | Notes | Wiki |
 | --- | --- | --- | --- | --- |
-| not a defect: adds tests | 1 | 0 | 0 | 0 |
+| not a defect: adds tests | 3 | 0 | 0 | 0 |
 | not a defect: refactor | 0 | 0 | 5 | 0 |
 | not testable: decision or open | 0 | 3 | 52 | 1 |
 | not testable: gate run | 0 | 15 | 38 | 0 |
 | not testable: heading | 0 | 0 | 10 | 0 |
 | not testable: merge | 6 | 0 | 0 | 0 |
 | not testable: other codebase | 0 | 0 | 0 | 1 |
-| not testable: record | 10 | 22 | 62 | 1 |
+| not testable: record | 10 | 23 | 62 | 1 |
 | not testable: revert | 0 | 3 | 2 | 0 |
 | not testable: snapshot | 0 | 2 | 0 | 0 |
 
@@ -85,6 +85,12 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| 08e3486 | 2026-12-03 | no | C14 | A5, P2 | hand | fix(cache): a year-kept stylesheet or script is named by the bytes served |
+| d511ada | 2026-12-03 | no | C2 | W4, P7 | hand | fix(lock-check): the lock's pins and head must be scripts/sync.mjs PIN |
+| f23a71d | 2026-12-03 | no | not a defect: adds tests |  | rule | test(prop): pen geometry, inline scripts, the minifier and the checkers' negative controls |
+| 54543df | 2026-12-03 | no | C6 | A4, P5 | hand | fix(sound): the page's sound rule says what sound.js preference() says |
+| 82cb165 | 2026-12-03 | no | C5 | A3 | hand | fix(i18n): the room's label rewrite is a fixed point in every language |
+| 8c56b2c | 2026-12-03 | no | not a defect: adds tests |  | rule | test(prop): facts, closed repositories and card id lists as properties |
 | e737ed0 | 2026-12-03 | no | not a defect: adds tests |  | rule | test(prop): the content rules as properties, each with a mutation control |
 | d0792d7 | 2026-12-03 | no | C15 | A2, P3 | rule | fix(routes): /en/<path> goes to /<path>, and <page>/index to its page |
 | 18a8f01 | 2026-12-02 | no | C1 | W4 | hand | fix(smoke): check the baked frame atlases the wall names, not a border drawing |
@@ -337,6 +343,7 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| ab32c7c3 | 2026-12-03 | no | not testable: record |  | rule | r4/ex: NOTES on the verify's fixes: the Breakout plate, four heroes grown, the Spec… |
 | 2b752d47 | 2026-12-02 | no | not testable: record |  | rule | r4/ex: NOTES on before, whole: 1e53fbb1's look, the fixes that keep it, two-line de… |
 | 04562baa | 2026-12-02 | no | C12 | K4 | rule | r4/ex: on 1e53fbb1's panel, the trait name's descenders stay on its tab and the Sch… |
 | b815074f | 2026-12-02 | no | not testable: record |  | hand | r4/ex: the derived files for the carried fixes, Podium, 050525, Claude of Tanks and… |
