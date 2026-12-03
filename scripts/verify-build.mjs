@@ -242,7 +242,15 @@ sizes.save();
 
 if (errors.length) {
   console.error(`verify-build: ${errors.length} problem(s)`);
-  for (const e of errors.slice(0, 60)) console.error(`  ${e}`);
+  // the first 60, then up to 3 of every other kind (the reason with its paths, hashes and numbers blanked), so one
+  // problem is never hidden behind hundreds of another: a changed shared file fails every page's ?v= token at once
+  const shown = new Map();
+  let more = 0;
+  errors.forEach((e, i) => {
+    const kind = e.slice(e.indexOf(': ') + 2).replace(/\/\S*|[0-9a-f]{8,}|\d+/g, '#'), n = shown.get(kind) ?? 0;
+    if (i < 60 || n < 3) { console.error(`  ${e}`); shown.set(kind, n + 1); } else more++;
+  });
+  if (more) console.error(`  and ${more} more of the kinds above`);
   process.exit(1);
 }
 console.log(`verify-build: ${htmls.length} pages, ${listed.length} sitemap URLs, ${files.length} files: all checks pass`);

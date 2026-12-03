@@ -46,7 +46,7 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
   fail on it, so no property passes vacuously; `PROP_CONTROLS=1 pnpm test` prints each control's shrunk case.
 - `controls.mjs`: verify-build's negative controls. After a build, `node scripts/controls.mjs` plants one change at a
   time in a clone of dist (a missing h1, a moved font under its ?v=, a franchise name...) and verify-build must fail
-  every one. Run it after changing verify-build.mjs; it takes about a minute, so it is not in `pnpm build`.
+  every one, naming the problem that control aims at (a failure for another reason does not count). Run it after changing verify-build.mjs; it takes about a minute, so it is not in `pnpm build`.
 - `bugs-ledger.mjs`: checks that `docs/bugs.md` has a row for every fix commit on every branch (message says fix,
   revert or "no longer"). Not in the build; after a merge, classify each commit it lists (class and test, or the reason
   none can hold it) and add its row.
