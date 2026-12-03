@@ -1375,3 +1375,16 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   when the inputs held still during the build (lastmod.json aside) and is removed when a build starts.
 - **Checked**: a second unchanged `pnpm build` 0.35 to 0.45 s (full 8 to 13.6 s, load 17 to 28), dist hash identical;
   `CI=1` and `VERCEL=1` and `--force` build in full; an edited source, and a touched dist file, build in full.
+
+## 2026-12-03 hundredx S4: the wall's hold finds its first screen with an observer (local, not pushed)
+
+- **Type**: wall speed, branch perf/hundredx-s (plan item S4).
+- **What**: `src/views/Home.astro` HOLD: the pockets on screen come from an IntersectionObserver's first callback, not
+  getBoundingClientRect over every pocket in the middle of the parse; the touch poster warm queue takes the observer's
+  widths. Only the 8 wall pages' inline script changes in dist.
+- **Checked**: Chromium 4x, Metal GPU, phone network, 6 interleaved cold runs each, twice: LCP 4,564 -> 4,322 and
+  4,314 ms (-5.5%), FCP 2,274 to 2,302 -> 2,146 to 2,168 ms; TBT unchanged (340.5 -> 341, 284.5 -> 281.5): the removed
+  layout fell before FCP. Phone gate PASS (17 layers, peak 55.2 MB, held 74.9 to 84.2 MB).
+- **Open**: the plan's TBT <= 60 ms is not met. Long tasks after FCP, by profile: the idle AudioContext warm-up 151 to
+  162 ms (removing it in a scratch copy: TBT 141 to 156; S5, Kevin's decision), gallery.js measure/rectOf 134 to 179 ms,
+  rituals.js warmLens 89 to 101 ms, ground.js boot 53 to 64 ms (synced round code; a fix is a sync TRANSFORM).
