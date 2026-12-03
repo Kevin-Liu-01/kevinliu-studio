@@ -131,11 +131,11 @@ for (const name of ONLY) {
       await page.locator(target).first().scrollIntoViewIfNeeded({ timeout: 20000 });
       await sleep(1000);
       if (A.before) await A.before(page);
-    } catch (e) { err = String(e.message).slice(0, 160); }
+    } catch (e) { err = String(e.message).slice(0, 200); }
     let r = null;
     if (!err) {
       const t0 = await page.evaluate(startRec, A.feedback);
-      try { await A.run(page, cdp); } catch (e) { err = String(e.message).slice(0, 160); }
+      try { await A.run(page, cdp); } catch (e) { err = String(e.message).slice(0, 200); }
       await sleep(WINDOW);
       r = await page.evaluate((t0) => {
         const W = window.__ix; W.rec = false;

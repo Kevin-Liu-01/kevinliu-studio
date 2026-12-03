@@ -59,7 +59,7 @@ for (const route of ROUTES) {
     try {
       const res = await page.goto(new URL(route, BASE).href, { waitUntil: 'load', timeout: CAP });
       if (!res || !res.ok()) err = `HTTP ${res ? res.status() : 'none'}`;
-    } catch (e) { err = String(e.message).slice(0, 160); }
+    } catch (e) { err = String(e.message).slice(0, 200); }
     // settle: the battle until live, a page until nothing new (long task, request, mark) for QUIET ms
     let last = Date.now(), sig = '';
     let settled = null;
