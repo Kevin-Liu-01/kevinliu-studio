@@ -142,15 +142,13 @@ for (const f of htmls) {
   if (is404(page)) { if (canon || !/<meta name="robots" content="noindex/.test(html)) fail(page, 'the 404 page must be noindex without a canonical'); }
   else if (!canon?.startsWith(SITE)) fail(page, `canonical ${canon}`);
   const meta = (k) => html.match(new RegExp(`<meta (?:property|name)="${k}" content="([^"]*)"`))?.[1];
-  for (const k of ['og:image', 'og:video']) {
-    const u = meta(k);
-    if (!u && k === 'og:video') continue; // only the rounds' share images have a loop
-    if (!u?.startsWith(SITE) || !exists(u.slice(SITE.length))) { fail(page, `${k} ${u} does not exist in dist`); continue; }
-    if (k === 'og:image') {
-      const b = fs.readFileSync(path.join(DIST, u.slice(SITE.length)));
-      const size = jpegSize(b);
-      if (!size || size[0] !== 1200 || size[1] !== 630) fail(page, `og:image ${u} is ${size ? size.join(' x ') : 'not a JPEG'}, not 1200 x 630`);
-    }
+  // the share card is one picture; the 27 share videos left on 12-03 (Kevin: metadata, not pages, 30 MB)
+  if (meta('og:video')) fail(page, 'og:video: the site ships no share video');
+  const u = meta('og:image');
+  if (!u?.startsWith(SITE) || !exists(u.slice(SITE.length))) fail(page, `og:image ${u} does not exist in dist`);
+  else {
+    const size = jpegSize(fs.readFileSync(path.join(DIST, u.slice(SITE.length))));
+    if (!size || size[0] !== 1200 || size[1] !== 630) fail(page, `og:image ${u} is ${size ? size.join(' x ') : 'not a JPEG'}, not 1200 x 630`);
   }
   for (const why of shareTagProblems(html)) fail(page, why);
   const lds = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

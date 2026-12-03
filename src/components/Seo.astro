@@ -10,7 +10,7 @@ interface Props {
   fullTitle?: string; // the whole <title>, where "title | Kevin Liu" would repeat the name
   description: string;
   path: string;
-  og?: string; // a round's share pair: og/<name>.jpg (1200x630) and og/<name>.mp4 (2400x1260)
+  og?: string; // a round's share image: og/<name>.jpg (1200x630)
   share?: string; // a share image built at build time instead: share/<name>.jpg (1200x630, src/lib/share.ts)
   imageAlt: string;
   type?: 'website' | 'profile' | 'article';
@@ -40,7 +40,6 @@ const fit = (s: string) => {
 };
 const url = abs(path);
 const image = share ? `${SITE}/share/${share}.jpg` : `${SITE}/og/${og}.jpg`;
-const video = og ? `${SITE}/og/${og}.mp4` : null;
 
 const ld = jsonld.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonld }).replace(/</g, '\\u003c') : null;
 ---
@@ -70,10 +69,6 @@ const ld = jsonld.length ? JSON.stringify({ '@context': 'https://schema.org', '@
 {type === 'profile' && <meta property="profile:first_name" content="Kevin" />}
 {type === 'profile' && <meta property="profile:last_name" content="Liu" />}
 {type === 'profile' && <meta property="profile:username" content={HANDLE.slice(1)} />}
-{video && <meta property="og:video" content={video} />}
-{video && <meta property="og:video:type" content="video/mp4" />}
-{video && <meta property="og:video:width" content="2400" />}
-{video && <meta property="og:video:height" content="1260" />}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content={HANDLE} />
 <meta name="twitter:creator" content={HANDLE} />

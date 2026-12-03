@@ -31,12 +31,12 @@ their own commit rows.
 
 | Source | Rows | Classified |
 | --- | --- | --- |
-| Site commits | 154 | 154 (100%) |
+| Site commits | 155 | 155 (100%) |
 | Bug-map ids | 101 | 101 (100%) |
 | Rounds commits (r3, r4) | 339 | 339 (100%) |
 | Rounds REQUESTS and NOTES items | 430 | 430 (100%) |
 | Kevin-Wiki notes | 7 | 7 (100%) |
-| **All** | **1031** | **1031 (100%), 0 unclassified** |
+| **All** | **1032** | **1032 (100%), 0 unclassified** |
 
 ## Classes
 
@@ -77,7 +77,7 @@ their own commit rows.
 | not testable: heading | 0 | 0 | 10 | 0 |
 | not testable: merge | 7 | 0 | 0 | 0 |
 | not testable: other codebase | 0 | 0 | 0 | 1 |
-| not testable: record | 11 | 23 | 62 | 1 |
+| not testable: record | 12 | 23 | 62 | 1 |
 | not testable: revert | 0 | 3 | 2 | 0 |
 | not testable: snapshot | 0 | 2 | 0 | 0 |
 
@@ -85,6 +85,7 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| fdbe84c | 2026-12-03 | yes | not testable: record |  | hand | docs(perf): S4 measured again; what verification fixed and what stays open |
 | bf43950 | 2026-12-03 | no | C6 | hold.prop.test.mjs | hand | home: the wall shows after 1 s whatever its observer does |
 | 35a3568 | 2026-12-03 | no | C14 | smoke.test.mjs | hand | test(smoke): the baked atlases are cached for a day at least |
 | 83cd2b9 | 2026-12-03 | no | C22 | P5 | hand | test(controls): each planted change must fail verify-build for its own reason |

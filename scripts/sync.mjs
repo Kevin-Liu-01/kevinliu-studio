@@ -80,7 +80,7 @@ const STAGES = {
     { from: EX, to: 'public/ex', files: only('grounds/matter.js') },
     { from: EX, to: 'public/ex', files: (l) => l.filter((f) => CARD_MEDIA.test(f) || f === 'media/prototemplate/window@2x.webp') },
     { from: EX, to: 'public/ex', files: (l) => l.filter((f) => /^(borders\/[\w-]+\/(border|over|trim)\.svg|fx\/[\w-]+\/fx\.svg|design\/(frames|lit|fxcut)\/[\w.-]+\.svg|icons\/frost(@2x)?\.webp)$/.test(f)) },
-    { from: `${EX}/og`, to: 'public/og', files: (l) => l.filter((f) => /^[\w-]+\.(jpg|mp4)$/.test(f)) },
+    { from: `${EX}/og`, to: 'public/og', files: (l) => l.filter((f) => /^[\w-]+\.jpg$/.test(f)) },
     // everything the round's own page loads and prints: its sheets and scripts, the card families markup.js prints
     // through at build (design/card.js, design/plan.gen.js), and every file those name (pageFiles below). A file the round
     // adds to its page ships with no new rule here, so the wall never falls back to plain cards again.

@@ -1457,3 +1457,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   off (351 → 195). The rest is the synced gallery.js, rituals.js and ground.js, which belong to the card rebuild.
   Numbers are in docs/performance.md, "What verification found".
 - **Open**: Speed Insights p75 (needs Kevin's Vercel authorization), and the A1 and A2 preview checks.
+
+## 2026-12-03 hundredx round 2: share videos, dead vendor copies, sound warm-up, service worker (local, not pushed)
+
+- **Type**: deletions and speed, branch perf/hundredx-r2 from main fdbe84c, one commit per item. Logs and numbers in
+  ~/k7-rescue/hundredx-1203/build/r2-main.md.
+- **O1, the share videos** (Kevin, 12-03: drop them): the cards stage syncs only `og/*.jpg`, so `pnpm sync` (from an
+  export at the pins) removed the 27 `public/og/*.mp4` (29.6 MB; the plan's 36 MB was the whole og folder). Seo.astro
+  prints no `og:video`, verify-build fails a page that does and still checks every `og:image`, smoke no longer asks for
+  `/og/home.mp4`. dist: 216 pages lose their four og:video tags and nothing else; lastmod dates those 216 pages (its
+  fingerprint keeps head meta, ADR 0003).
