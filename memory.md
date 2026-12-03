@@ -1341,3 +1341,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: lint 0, `tsc -p tsconfig.scripts.json` 0, 57 tests; `pnpm test` 1.1 to 1.3 s at PROP_RUNS=200 (load
   about 54); two runs with one PROP_SEED print the same; the example property holds at PROP_RUNS=10000 for five seeds;
   mutation controls (shrinking off, wrong seed printed, hostname-only or prefix origin check in `get`) all fail.
+
+## 2026-12-03 hundredx P: property tests on free ground, each with a mutation control (local, not pushed)
+
+- **Type**: tests and two small fixes, branch perf/hundredx-p (plan items P1-P7 of ~/k7-rescue/hundredx-1203/plan.md).
+- **What**: one `scripts/<class>.prop.test.mjs` per bug class: rules (C3), cache (C14, C2, C3), locales (C15, I2),
+  records (C16), pen, inline, minify, checkers (C24, C6, C20, C22), site-graph (P6), pins (Y1). `lib/mutant.mjs`
+  imports a copy of a module with one planted change (often the reverted fix) and `refuted()` must see each property
+  fail on it; `PROP_CONTROLS=1` prints the shrunk controls. `scripts/controls.mjs` plants 26 changes in a clone of
+  dist and verify-build fails all 26 (run it after changing verify-build; about a minute).
+- **Fixed**: BOOT (Base.astro) skipped the reduced-motion pause when storage throws (4 of 512 cases); no llms.txt named
+  the Arena's twin (twins.ts, existing strings); lock-check now fails when sync.lock.json's pins or head differ from
+  sync.mjs PIN. verify-build runs `lib/site-graph.mjs`: self-canonical, img alt, unique ids, reciprocal hreflang, the
+  sitemap and every llms.txt equal to the page set. lock-check exports `lockProblems`; pen.ts exports `passOffsets`.
+- **Limits found, not fixed**: rules.mjs misses semicolon-less entities (`&#233` renders é) but rules.mjs is the battle
+  rebuild's file; esbuild drops an unreferenced function-expression name (no shipped script has one; a test pins it).
+- **Checked**: 112 tests, `pnpm test` 1.4 to 1.6 s wall at load 22-28 (2,000 runs a property: 6.5 s); same output for
+  one PROP_SEED twice; `pnpm build` rc 0, lastmod 0 changed, dist differs from H1's only by the BOOT fix, the
+  Signature chunk name and the 8 llms.txt.
