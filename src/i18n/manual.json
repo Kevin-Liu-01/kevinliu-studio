@@ -1,0 +1,4 @@
+{
+  "note": "English files whose current translations were written by hand, not by General Translation, with the sha-256 of the English they translate. The build accepts a file whose hash matches either gt-lock.json or this record. The next pnpm i18n:translate replaces them (Kevin, 12-03: the Kevin-GT project's free monthly limit refused the card release's run, and Claude translated its 93 changed card strings).",
+  "content": "adddf77dba5d2c66b40bcb467d257a0af30b893fccc5380390834da7cbce209a"
+}

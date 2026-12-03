@@ -16,6 +16,7 @@ import enContentRaw from './en/content.json?raw';
 import enBattle from './en/battle.json';
 import enBattleRaw from './en/battle.json?raw';
 import gtLock from '../../gt-lock.json';
+import manual from './manual.json';
 import crypto from 'node:crypto';
 
 export { DEFAULT, LOCALES, CODES, localeOf, lp, split };
@@ -33,7 +34,8 @@ const freshBattle = (await battleSource(process.cwd(), cardLib.fighters)) as Rec
 for (const [name, raw] of [['ui', enUiRaw], ['content', enContentRaw], ['battle', enBattleRaw]] as const) {
   const entry = gtLock.entries.find((e) => Object.values(e.translations).some((x) => x.fileName.endsWith(`/${name}.json`)));
   const hash = crypto.createHash('sha256').update(raw).digest('hex');
-  if (entry?.versionId !== hash) throw new Error(`i18n: src/i18n/en/${name}.json changed after its translations were made (gt-lock.json); run pnpm i18n:translate, or restore the file`);
+  // or a file translated by hand when General Translation could not run (src/i18n/manual.json records its English's hash)
+  if (entry?.versionId !== hash && (manual as Record<string, string>)[name] !== hash) throw new Error(`i18n: src/i18n/en/${name}.json changed after its translations were made (gt-lock.json); run pnpm i18n:translate, or restore the file`);
 }
 
 const marks = (s: string) => [...s.matchAll(/\{\w+\}|\]\([^)]*\)/g)].map((m) => m[0]).sort().join('|');

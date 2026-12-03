@@ -40,14 +40,14 @@
       "answer": "Turboslide est un éditeur de diapositives en ligne où humains et agents IA travaillent sur une même présentation.",
       "rule": "Turboslide charge chaque page avant même votre clic : sa première capacité après son entrée en jeu est donc prioritaire.",
       "features": [
-        "Des personnes et des agents IA modifient une même présentation en même temps, chacun avec un pointeur à son nom ; les changements apparaissent en moins d'une seconde.",
-        "Les diapositives PowerPoint sont exportées sous forme de captures d'écran, comparées à l'affichage avant l'enregistrement pour que le fichier corresponde à ce que montre l'éditeur.",
+        "Humains et agents IA modifient une même présentation en simultané, chacun avec un pointeur à son nom.",
+        "L'export PowerPoint compare chaque page à l'écran : le fichier correspond à l'éditeur.",
         "Les images s'impriment en deux couleurs grâce à une trame de 8 par 8 points, et le résultat exporté correspond à l'affichage de l'éditeur au pixel près.",
         "Chaque modification précise la version de la présentation sur laquelle elle s'appuie. Toute modification fondée sur une ancienne version est refusée, pour éviter d'écraser le travail plus récent."
       ],
       "moves": [
-        "{move} inflige deux fois 30 points de dégâts, avec 95 % de réussite. Humains et agents IA modifient une même présentation en simultané, chacun avec un pointeur à son nom ; les modifications apparaissent en moins d'une seconde.",
-        "{move} inflige 60 points de dégâts. Les diapositives PowerPoint sont exportées sous forme de captures d'écran, comparées à l'affichage avant l'enregistrement pour que le fichier soit fidèle au rendu dans l'éditeur.",
+        "{move} inflige deux fois 30 points de dégâts, avec 95 % de réussite. Humains et agents IA modifient une même présentation en simultané, chacun avec un pointeur à son nom.",
+        "{move} inflige 60 points de dégâts. L'export PowerPoint compare chaque page à l'écran : le fichier correspond à l'éditeur.",
         "{move} inflige 50 points de dégâts. Les images sont rendues en deux couleurs à l'aide d'une trame de 8 points sur 8, avec un résultat identique au pixel près dans l'éditeur et à l'export.",
         "{move} dresse une barrière de 50 %. Chaque modification indique la version de la présentation sur laquelle elle s'appuie. Toute modification fondée sur une ancienne version est refusée, pour que personne n'écrase un travail plus récent."
       ]
@@ -57,14 +57,14 @@
       "answer": "Glyphfield est un studio gratuit qui décline une marque en visuels, animations et modèles.",
       "rule": "Une même requête produit toujours le même visuel : ses capacités ne ratent donc jamais leur cible.",
       "features": [
-        "Design Lab superpose le logo d'une marque à l'un des 197 shaders en temps réel, des textures animées par la carte graphique.",
-        "L'outil Animation transforme le texte, le logo et les images de la marque en scènes à la durée définie, exportées en GIF ou MP4.",
+        "Design Lab superpose le logo d'une marque à l'un des 197 shaders en temps réel de la carte graphique.",
+        "L'outil Animation transforme le texte, le logo et les images d'une marque en scènes minutées, en GIF ou MP4.",
         "Chaque outil donne accès à son état sous forme de code modifiable ; toute modification de ce code se répercute sur les commandes visuelles.",
         "Les agents IA créent des modèles et des arrière-plans en une seule requête web et reçoivent un visuel vectoriel, sans avoir besoin de navigateur."
       ],
       "moves": [
-        "{move} inflige 70 points de dégâts, avec 95 % de réussite. Design Lab superpose le logo d'une marque à l'un des 197 shaders en temps réel : des textures animées par la carte graphique.",
-        "{move} inflige 55 points de dégâts et augmente sa Cadence. L'outil Animation transforme le texte, le logo et les images de la marque en scènes à la durée définie, exportées au format GIF ou MP4.",
+        "{move} inflige 70 points de dégâts, avec 95 % de réussite. Design Lab superpose le logo d'une marque à l'un des 197 shaders en temps réel de la carte graphique.",
+        "{move} inflige 55 points de dégâts et augmente sa Cadence. L'outil Animation transforme le texte, le logo et les images d'une marque en scènes minutées, en GIF ou MP4.",
         "{move} dresse une barrière de 40 %. Chaque outil donne accès à son état sous forme de code modifiable ; toute modification de ce code se répercute sur les commandes visuelles correspondantes.",
         "{move} inflige 45 dégâts et agit en premier. Les agents IA créent des modèles et des arrière-plans en une seule requête web et récupèrent un graphique vectoriel, sans avoir besoin de navigateur."
       ]
@@ -89,16 +89,16 @@
     "katagami": {
       "what": "Une famille de polices gratuite en cinq styles pour les interfaces, la lecture prolongée et le code.",
       "answer": "Katagami est une famille de polices gratuite en cinq styles pour les interfaces, la lecture prolongée et le code.",
-      "rule": "Ses graisses vont de 100 à 900 : à vous de régler l’axe de graisse. Plus elle est élevée, plus les coups sont puissants, mais plus ils risquent de rater.",
+      "rule": "Ses graisses vont de 100 à 900 : montez l’axe de graisse pour frapper plus fort et rater plus souvent.",
       "features": [
-        "Le site trace les contours du mot Katagami ; faites glisser un point d'une courbe et la lettre change de forme.",
-        "Chaque style de Katagami est une police variable : un seul fichier réunit toutes les graisses, avec une italique assortie.",
+        "Le site trace les contours de Katagami ; faites glisser un point d'une courbe et la lettre change de forme.",
+        "Chaque style de Katagami est une police variable : un seul fichier pour toutes les graisses, plus une italique assortie.",
         "Sans, Round, Text, Serif et Mono reposent sur une même ossature : le curseur du site fait ainsi passer un mot par chacun des cinq styles.",
         "Katagami Mono, le style destiné au code, donne à 0, O, 1, l et I des formes bien distinctes, pour lire le code sans confusion."
       ],
       "moves": [
-        "{move} inflige 120 dégâts dans 95 % des cas. Le site trace les contours du mot Katagami ; faites glisser un point d’une courbe pour remodeler la lettre.",
-        "{move} inflige 135 dégâts à wght 600. Chaque style Katagami est une police variable : un seul fichier regroupe toutes les graisses, avec une version italique assortie.",
+        "{move} inflige 120 dégâts dans 95 % des cas. Le site trace les contours de Katagami ; faites glisser un point d’une courbe et la lettre change de forme.",
+        "{move} inflige 135 dégâts à wght 600. Chaque style de Katagami est une police variable : un seul fichier pour toutes les graisses, plus une italique assortie.",
         "{move} restaure 60 points de santé. Sans, Round, Text, Serif et Mono reposent sur une même ossature : le curseur du site fait ainsi passer un mot par les cinq styles.",
         "{move} inflige 100 dégâts. Katagami Mono, le style conçu pour le code, donne à 0, O, 1, l et I des formes bien distinctes pour lire le code sans confusion."
       ]
@@ -108,14 +108,14 @@
       "answer": "Claude of Tanks est un jeu de chars gratuit sur navigateur : 7 contre 7 en ligne, 33 champs de bataille destructibles, 13 modes.",
       "rule": "La simulation du jeu repose sur une graine aléatoire : les dégâts de cette carte ne varient donc qu’en cas de coup critique.",
       "features": [
-        "Tire un obus-flèche perforant, l'un des cinq types d'obus, dont l'effet est calculé selon la plaque de blindage touchée et l'angle d'impact.",
-        "Un ralenti aux rayons X montre pourquoi un char a été détruit : la trajectoire de l'obus à travers son blindage et les pièces qu'il a détruites.",
+        "Tire un obus-flèche perforant, dont l'effet est calculé selon la plaque de blindage touchée et l'angle d'impact.",
+        "Un ralenti aux rayons X montre la trajectoire de l'obus à travers le blindage et les pièces détruites.",
         "Chaque char possède une fiche unique regroupant blindage, canon, équipage et apparence, pour que le garage, les bots et le combat utilisent toujours les mêmes données.",
         "Les combats se jouent à 7 contre 7 et un simple réglage les fait passer à 14 contre 14, avec des bots ou des amis dans des salons multijoueurs."
       ],
       "moves": [
-        "{move} inflige 80 dégâts dans 95 % des cas et traverse 50 % d’une barrière. Tire un obus-flèche perforant, l’un des cinq types d’obus, dont l’effet dépend de la plaque de blindage touchée et de l’angle d’impact.",
-        "{move} inflige 65 dégâts et achève une cible à moins de 35 % de santé. Un ralenti aux rayons X montre pourquoi un char a été détruit : le trajet de l’obus à travers son blindage et les composants endommagés.",
+        "{move} inflige 80 dégâts dans 95 % des cas et traverse 50 % d’une barrière. Tire un obus-flèche perforant, dont l’effet est calculé selon la plaque de blindage touchée et l’angle d’impact.",
+        "{move} inflige 65 dégâts et achève une cible à moins de 35 % de santé. Un ralenti aux rayons X montre la trajectoire de l’obus à travers le blindage et les pièces détruites.",
         "{move} augmente sa Preuve. Chaque char possède une fiche unique regroupant blindage, canon, équipage et apparence : le garage, les bots et les combats utilisent ainsi toujours les mêmes données.",
         "{move} inflige 25 dégâts, 2 à 3 fois, dans 90 % des cas. Les combats se jouent à 7 contre 7 et un simple réglage les fait passer à 14 contre 14, avec des bots ou des amis dans des salons multijoueurs."
       ]
@@ -126,14 +126,14 @@
       "rule": "Les règles de mise à la corbeille ne s’exécutent pas si leur plafond est dépassé : aucun coup ne lui retire donc plus de la moitié de sa Santé.",
       "features": [
         "Des règles qui tiennent sur un seul écran deviennent des filtres Gmail : les nouveaux messages reçoivent un libellé dès leur arrivée, sans frais.",
-        "Un modèle d'IA répond sous forme de probabilités à cinq questions sur chaque message non traité par les règles, comme « nécessite-t-il une action ? ».",
-        "Formulez votre demande simplement, comme « qui ne m'a pas répondu », et obtenez une recherche Gmail modifiable avec des résultats classés par pertinence.",
+        "Un modèle d'IA note chaque message non traité par les règles selon cinq questions, comme « nécessite une action ».",
+        "Formulez votre demande simplement, comme « qui ne m'a pas répondu », et obtenez une recherche Gmail modifiable.",
         "Chaque exécution affiche d'abord un aperçu, puis produit un compte rendu. La fonction Annuler rétablit les libellés, les filtres et la politique de traitement, pour l'ensemble ou message par message."
       ],
       "moves": [
         "{move} inflige 65 dégâts et agit en premier. Des règles qui tiennent sur un seul écran deviennent des filtres Gmail : les nouveaux messages reçoivent ainsi un libellé dès leur arrivée, sans frais.",
-        "{move} inflige 21 dégâts cinq fois, dans 95 % des cas. Pour chaque e-mail non traité par les règles, un modèle d’IA répond à cinq questions, comme « nécessite une action », sous forme de probabilités.",
-        "{move} inflige 105 dégâts dans 95 % des cas. Formulez une demande en langage courant, comme « qui ne m’a pas répondu », et obtenez une recherche Gmail modifiable avec des résultats classés par pertinence.",
+        "{move} inflige 21 dégâts cinq fois, dans 95 % des cas. Un modèle d’IA note chaque e-mail non traité par les règles selon cinq questions, comme « nécessite une action ».",
+        "{move} inflige 105 dégâts dans 95 % des cas. Formulez votre demande simplement, comme « qui ne m’a pas répondu », et obtenez une recherche Gmail modifiable.",
         "{move} restaure 50 points de santé. Chaque exécution présente d’abord un aperçu, puis produit un compte rendu. La fonction Annuler rétablit les libellés, les filtres et la politique de tri, pour l’ensemble des messages ou au cas par cas."
       ]
     },
@@ -142,14 +142,14 @@
       "answer": "Local Search est un outil en ligne de commande permettant aux agents IA d’effectuer des recherches sur le web dans votre propre navigateur.",
       "rule": "Les recherches répétées renvoient les résultats enregistrés en un temps médian de 6,5 ms : une capacité réutilisée agit donc en premier.",
       "features": [
-        "Votre agent effectue ses recherches sur le web dans votre navigateur habituel, sans service de recherche distinct.",
-        "Les résultats arrivent en JSON dans un format fixe, et les échecs sont accompagnés d'un code d'erreur que les agents peuvent exploiter.",
+        "Votre agent cherche sur le web dans votre navigateur habituel, sans service de recherche.",
+        "Les résultats arrivent en JSON dans un format fixe, et les échecs portent des codes d'erreur exploitables par les agents.",
         "Son banc d’essai de juillet 2026 a mesuré un temps de recherche médian de 148,7 ms, en combinant nouvelles recherches et réponses issues de résultats enregistrés.",
         "Chaque résultat est court : une médiane de 53,4 jetons (les fragments de mots lus par les modèles d'IA), ce qui permet aux agents d'en traiter davantage."
       ],
       "moves": [
-        "{move} inflige 61 dégâts dans 95 % des cas. Votre agent effectue ses recherches sur le web dans le navigateur que vous utilisez déjà, sans service de recherche distinct.",
-        "{move} inflige 57 dégâts. Les résultats sont renvoyés en JSON selon une structure fixe, et chaque échec s’accompagne d’un code d’erreur que les agents peuvent exploiter.",
+        "{move} inflige 61 dégâts dans 95 % des cas. Votre agent cherche sur le web dans votre navigateur habituel, sans service de recherche.",
+        "{move} inflige 57 dégâts. Les résultats arrivent en JSON dans un format fixe, et les échecs portent des codes d’erreur exploitables par les agents.",
         "{move} inflige 55 dégâts et augmente sa Cadence. Son banc d’essai de juillet 2026 a mesuré un temps de recherche médian de 148,7 ms, en combinant de nouvelles recherches et des réponses tirées de résultats enregistrés.",
         "{move} restaure 45 points de Santé. Chaque résultat est court : une longueur médiane de 53,4 jetons (les fragments de mots que lisent les modèles d’IA), ce qui permet aux agents d’assimiler davantage de résultats."
       ]
@@ -160,13 +160,13 @@
       "rule": "Les animaux répètent chaque action trois fois : les capacités à coups multiples frappent donc trois fois.",
       "features": [
         "Au repos, l'animal se tourne vers votre pointeur grâce à 16 poses dessinées, une par direction.",
-        "L'animation de course affiche huit images en pixel art pendant 120 ms chacune, puis maintient la dernière pendant 220 ms.",
+        "La course affiche huit images en pixel art de 120 ms chacune, puis garde la dernière 220 ms.",
         "Quand votre agent a besoin de vous, un script local facultatif fait patienter l'animal, dont la pastille de notification reste visible jusqu'à ce que vous lisiez le message.",
         "Chaque image laisse une marge d'au moins 16 pixels autour de l'animal, et un contrôle rejette toute image où il touche le bord."
       ],
       "moves": [
         "{move} inflige 100 dégâts et agit en premier. Au repos, l’animal regarde vers votre pointeur grâce à 16 poses dessinées, une par direction.",
-        "{move} inflige 40 dégâts, 2 à 3 fois, avec 95 % de réussite. L’animation de course affiche huit images en pixel art pendant 120 ms chacune, puis garde la dernière à l’écran pendant 220 ms.",
+        "{move} inflige 40 dégâts, 2 à 3 fois, avec 95 % de réussite. La course affiche huit images en pixel art de 120 ms chacune, puis garde la dernière 220 ms.",
         "{move} inflige 70 dégâts avec 95 % de réussite et étourdit dans 30 % des cas. Quand votre agent a besoin de vous, un script local facultatif fait patienter l’animal, et son badge reste affiché jusqu’à ce que vous le lisiez.",
         "{move} dresse une barrière de 40 %. Chaque image laisse une marge d’au moins 16 pixels autour de l’animal, et un contrôle rejette toute image où il touche le bord."
       ]
@@ -177,15 +177,15 @@
       "rule": "Les compétences s’améliorent à chaque actualisation : sa Portée augmente donc tous les trois tours, deux fois au maximum.",
       "features": [
         "Chaque compétence répertorie les sources dont elle dépend, comme les flux, la documentation, les blogs et GitHub, et chaque actualisation commence par les examiner.",
-        "Un agent IA examine les changements, effectue des recherches sur le web et réécrit la compétence pour en créer une nouvelle version.",
+        "Un agent IA examine les changements, cherche sur le web et rédige la nouvelle version de la compétence.",
         "Chaque actualisation affiche la compétence avant et après, en signalant chaque ligne supprimée ou ajoutée pour vérification.",
-        "Une tâche quotidienne met en file d'attente les actualisations des compétences arrivées à échéance, puis des processus dans le cloud les exécutent sans intervention."
+        "Une tâche quotidienne met en file les compétences arrivées à échéance, et des processus cloud les actualisent sans intervention."
       ],
       "moves": [
         "{move} inflige 60 dégâts et renforce sa prochaine frappe. Chaque compétence répertorie les sources dont elle dépend, comme les flux, la documentation, les blogs et GitHub, et chaque actualisation commence par les analyser.",
-        "{move} inflige 85 dégâts avec 95 % de réussite. Un agent d’IA examine les changements, effectue des recherches sur le Web et réécrit la compétence pour en créer une nouvelle version.",
+        "{move} inflige 85 dégâts avec 95 % de réussite. Un agent IA examine les changements, cherche sur le web et rédige la nouvelle version de la compétence.",
         "{move} inflige 75 dégâts et traverse 50 % d’une barrière. Chaque actualisation présente la compétence avant et après, en signalant chaque ligne supprimée ou ajoutée pour vérification.",
-        "{move} inflige 32 dégâts, 2 à 3 fois, avec 95 % de réussite. Une tâche quotidienne met en file d’attente l’actualisation des compétences à mettre à jour, puis des processus dans le cloud s’en chargent sans intervention."
+        "{move} inflige 32 dégâts, 2 à 3 fois, avec 95 % de réussite. Une tâche quotidienne met en file les compétences arrivées à échéance, et des processus cloud les actualisent sans intervention."
       ]
     },
     "agent-machines": {
@@ -196,13 +196,13 @@
         "Il démarre une machine dans le cloud pour un agent, y exécute ses tâches, affiche ses fichiers et ses journaux, puis supprime la machine.",
         "Une interface commune permet d'exécuter Claude Code, Codex, Hermes ou OpenClaw : il suffit de modifier un seul paramètre pour changer d'agent.",
         "Un seul paramètre définit le fournisseur cloud utilisé pour exécuter un agent sur Daytona, E2B, Sprites ou Vercel Sandbox.",
-        "Les agents peuvent charger les compétences et les serveurs d'outils de leur choix parmi les 161 compétences et les 39 serveurs disponibles ; le tableau de bord indique lesquels sont vérifiés."
+        "Les agents puisent parmi 161 compétences et 39 serveurs d'outils ; les éléments vérifiés sont signalés."
       ],
       "moves": [
         "{move} augmente sa Preuve. Le service démarre une machine dans le cloud pour un agent, lui fait exécuter ses tâches, affiche ses fichiers et ses journaux, puis supprime la machine.",
         "{move} inflige 22 dégâts, 1 à 4 fois, avec 95 % de réussite. Une interface commune permet d’exécuter Claude Code, Codex, Hermes ou OpenClaw : un seul changement suffit pour passer d’un agent à l’autre.",
         "{move} inflige 60 dégâts et adopte la discipline qui frappe le plus fort. Un seul paramètre définit le cloud utilisé : l’agent peut ainsi fonctionner sur Daytona, E2B, Sprites ou Vercel Sandbox.",
-        "{move} inflige 55 dégâts. Les agents peuvent charger les compétences et les serveurs d’outils de leur choix parmi les 161 compétences et 39 serveurs disponibles, et le tableau de bord indique lesquels sont vérifiés."
+        "{move} inflige 55 dégâts. Les agents puisent parmi 161 compétences et 39 serveurs d’outils ; les éléments vérifiés sont signalés."
       ]
     },
     "prototemplate": {
@@ -210,14 +210,14 @@
       "answer": "Prototemplate est un laboratoire de design proposant 27 designs de sites Web fonctionnels et ses propres moteurs graphiques.",
       "rule": "Ses animations se mettent en pause hors écran : hors jeu, cette carte récupère donc 6 % de Santé par tour.",
       "features": [
-        "Un trou noir dessiné en temps réel déforme les lignes de la page en arcs de cercle, et votre pointeur peut en faire autant.",
-        "Dix motifs animés de points carrés partagent une même surface de rendu graphique, ce qui permet à une page d'en afficher plusieurs à la fois.",
+        "Un trou noir en temps réel courbe les lignes de la page en arcs, et votre pointeur aussi.",
+        "Dix motifs animés de points carrés partagent un même canevas : une page en affiche plusieurs à la fois.",
         "Des glyphes issus de huit systèmes d'écriture tombent en pluie et se rassemblent pour former le mot « langue », d'une écriture à l'autre.",
         "Un titre se décompose en glyphes qui se réassemblent pour former la même phrase dans la langue suivante, y compris dans les langues qui s'écrivent de droite à gauche."
       ],
       "moves": [
-        "{move} inflige 85 dégâts avec 90 % de réussite. Un trou noir dessiné en temps réel courbe les lignes du quadrillage de la page en arcs, et votre pointeur peut lui aussi les déformer.",
-        "{move} inflige 28 dégâts, 2 à 3 fois, avec 95 % de réussite. Dix motifs animés de points carrés partagent une même surface de dessin, ce qui permet à une page d’en afficher plusieurs à la fois.",
+        "{move} inflige 85 dégâts avec 90 % de réussite. Un trou noir en temps réel courbe les lignes de la page en arcs, et votre pointeur aussi.",
+        "{move} inflige 28 dégâts, 2 à 3 fois, avec 95 % de réussite. Dix motifs animés de points carrés partagent un même canevas : une page en affiche plusieurs à la fois.",
         "{move} inflige 55 dégâts et renforce sa prochaine frappe. Des glyphes de huit systèmes d’écriture tombent en pluie et s’assemblent pour former le mot « langue » dans chacun de ces systèmes à tour de rôle.",
         "{move} inflige 65 dégâts et étourdit dans 20 % des cas. Un titre se décompose en glyphes, puis se reconstitue dans la langue suivante, y compris dans les langues qui s’écrivent de droite à gauche."
       ]
@@ -229,13 +229,13 @@
       "features": [
         "Sur l'île, le blob d'un ami vous bombarde des gribouillis que cet ami a dessinés sur sa carte, puis récite son message.",
         "Le premier des douze jeux du festival : tapez sur des gnomes pendant 45 secondes, mais jamais sur un lama.",
-        "Les amis ouvrent un simple lien, sans créer de compte, et composent une carte en sept étapes, du message au selfie.",
+        "Les amis ouvrent un simple lien, sans compte, et composent une carte, du message au selfie.",
         "Le gâteau compte une bougie par ami : chacune s'allume quand vous faites un câlin au blob de cet ami, pour montrer qui vous avez retrouvé."
       ],
       "moves": [
         "{move} inflige 27 dégâts, 1 à 5 fois, avec 95 % de réussite. Sur l’île, la créature gélatineuse d’un ami vous bombarde des gribouillis qu’il a dessinés sur sa carte, puis récite son message.",
         "{move} inflige 105 dégâts dans 90 % des cas. Le premier de douze jeux de fête : tapez sur des gnomes pendant 45 secondes, mais jamais sur un lama.",
-        "{move} inflige 85 dégâts et agit en premier. Les amis ouvrent un simple lien, sans créer de compte, et composent une carte en sept étapes, du message au selfie.",
+        "{move} inflige 85 dégâts et agit en premier. Les amis ouvrent un simple lien, sans compte, et composent une carte, du message au selfie.",
         "{move} restaure 50 points de santé. Le gâteau porte une bougie par ami : chacune s’allume quand vous enlacez la petite créature de cet ami, pour indiquer qui vous avez retrouvé."
       ]
     },
@@ -244,14 +244,14 @@
       "answer": "Princeton Powerlifting est le site du club de force athlétique de Princeton, dont toute l’identité visuelle est dessinée en code.",
       "rule": "Les valeurs en kg et en lb sont toutes présentes sur la page : changer d’unité ne provoque donc aucun clignotement, et cette carte ne peut pas être étourdie.",
       "features": [
-        "Le logo principal du club, dessiné en code : une tête de tigre surmontant une barre de musculation chargée, au-dessus du nom du club.",
-        "Un alphabet de lettres massives aux coins coupés, dessiné en code à partir de formes, pour créer des logos typographiques sans fichier de police.",
+        "Le logo du club, dessiné en code : une tête de tigre sur une barre chargée, au-dessus du nom du club.",
+        "Un alphabet de lettres massives aux coins coupés, dessiné en code : les logos n'ont besoin d'aucun fichier de police.",
         "84 icônes pour la musculation, les compétitions et le club, dessinées sur une même grille avec une épaisseur de trait uniforme, ainsi que des silhouettes pleines pour le squat, le développé couché et le soulevé de terre.",
         "Chaque logo se décline en six versions colorées pour fonds sombres et clairs, toutes générées par le même code pour garantir leur cohérence."
       ],
       "moves": [
-        "{move} inflige 130 dégâts. Le logo principal du club, dessiné en code : une tête de tigre surmontant une barre chargée, au-dessus du nom du club.",
-        "{move} inflige 105 dégâts et agit en premier. Un alphabet de lettres massives aux coins coupés, composé de formes dessinées en code : les logos typographiques n’ont ainsi besoin d’aucun fichier de police.",
+        "{move} inflige 130 dégâts. Le logo du club, dessiné en code : une tête de tigre sur une barre chargée, au-dessus du nom du club.",
+        "{move} inflige 105 dégâts et agit en premier. Un alphabet de lettres massives aux coins coupés, dessiné en code : les logos n’ont besoin d’aucun fichier de police.",
         "{move} inflige 30 dégâts, 2 à 5 fois, dans 95 % des cas. 84 icônes consacrées à la musculation, aux compétitions et au club, dessinées sur une même grille avec une épaisseur de trait uniforme, plus des silhouettes pleines pour le squat, le développé couché et le soulevé de terre.",
         "{move} augmente sa Preuve. Chaque logo existe en six variantes de couleur pour les fonds sombres et clairs, toutes générées par le même code pour garantir leur cohérence."
       ]
@@ -261,14 +261,14 @@
       "answer": "Elo est un outil de vote à l’aveugle qui classe les options d’une équipe selon un système de scores inspiré des échecs.",
       "rule": "Elo récompense les victoires inattendues : ses coups frappent plus fort les cartes dont le total des statistiques est supérieur au sien, et moins fort celles dont le total est inférieur.",
       "features": [
-        "Chaque duel présente deux options sous des codes de 12 caractères, afin qu'aucun nom ne puisse influencer le vote.",
-        "Les scores sont recalculés à partir du journal des votes : les options démarrent à 1000, et chaque vote comptabilisé les fait évoluer de 32 points au maximum.",
+        "Chaque duel présente deux options sous forme de codes, afin qu'aucun nom n'influence le vote.",
+        "Les scores se recalculent depuis le journal des votes : les options partent de 1000 et un vote pèse 32 points au plus.",
         "Les 16 actions d'administration sont aussi accessibles sous forme d'outils aux agents IA, qui peuvent ainsi faire tout ce que fait l'administrateur.",
         "Chaque votant peut revenir sur n'importe quel duel et modifier son choix ; seul le dernier vote compte, avec un maximum de 10 par paire."
       ],
       "moves": [
-        "{move} inflige 85 dégâts. Chaque duel présente deux options identifiées par des codes de 12 caractères, pour qu’aucun nom ne puisse influencer le votant.",
-        "{move} inflige 110 dégâts dans 95 % des cas. Les scores sont recalculés à partir du journal des votes : les options commencent à 1000, et chaque vote comptabilisé fait varier le score de 32 points au maximum.",
+        "{move} inflige 85 dégâts. Chaque duel présente deux options sous forme de codes, afin qu’aucun nom n’influence le vote.",
+        "{move} inflige 110 dégâts dans 95 % des cas. Les scores se recalculent depuis le journal des votes : les options partent de 1000 et un vote pèse 32 points au plus.",
         "{move} inflige 75 dégâts et agit en premier. Les 16 actions d’administration sont aussi accessibles sous forme d’outils aux agents d’IA : un agent peut donc faire tout ce que fait l’administrateur.",
         "{move} restaure 50 points de santé. Un votant peut revenir à n’importe quel duel et modifier son choix ; seul son dernier vote est retenu, dans la limite de 10 votes par paire."
       ]
@@ -278,16 +278,16 @@
       "answer": "CoTFly est une drosophile en 3D dans Claude of Tanks, dont l’accélération est contrôlée par 124 neurones simulés.",
       "rule": "Les décharges neuronales modulent son accélération : après deux tours en jeu, sa Cadence est multipliée par 1,5.",
       "features": [
-        "Chacun des 124 neurones se charge, perd progressivement sa charge et émet une impulsion au-delà d'un seuil de tension, le tout calculé en temps réel chaque milliseconde.",
+        "124 neurones se chargent, perdent leur charge et émettent une impulsion au-delà d'un seuil, le tout calculé en temps réel chaque milliseconde.",
         "75 neurones inhibiteurs freinent 49 neurones moteurs via 1,106 connexions cartographiées dans un véritable cerveau de mouche, ce qui réduit l'accélération.",
         "Les commandes de pilotage offrent à la mouche un apport de sucre pendant 15 secondes : ses neurones moteurs s'activent plus vite et elle se rapproche davantage des cibles.",
-        "Le char ne tire que lorsqu'une patte avant maintient la visée et l'autre la commande de tir, après 90 ms de déplacement."
+        "Le char ne tire que lorsqu'une patte avant maintient la visée et l'autre le bouton de tir."
       ],
       "moves": [
-        "{move} inflige 120 dégâts dans 95 % des cas. Chacun des 124 neurones accumule une charge, en perd progressivement et émet une décharge au-delà d’un seuil de tension, le tout calculé en temps réel à chaque milliseconde.",
+        "{move} inflige 120 dégâts dans 95 % des cas. 124 neurones se chargent, perdent leur charge et émettent une impulsion au-delà d’un seuil, le tout calculé en temps réel chaque milliseconde.",
         "{move} inflige 75 dégâts et étourdit dans 30 % des cas. 75 neurones inhibiteurs freinent l’activité de 49 neurones moteurs via 1 106 connexions cartographiées dans un véritable cerveau de mouche, ce qui réduit l’accélération.",
         "{move} augmente sa Portée. Les commandes de pilotage offrent à la mouche un apport de sucre de 15 secondes : ses neurones moteurs émettent des décharges plus rapidement et elle s’approche davantage des cibles.",
-        "{move} inflige 145 dégâts dans 90 % des cas et agit en dernier. Le char ne tire que lorsqu’une patte avant maintient la commande de visée et l’autre celle de tir, après 90 ms de déplacement."
+        "{move} inflige 145 dégâts dans 90 % des cas et agit en dernier. Le char ne tire que lorsqu’une patte avant maintient la visée et l’autre le bouton de tir."
       ]
     },
     "relay": {
@@ -296,13 +296,13 @@
       "rule": "Une vérification cachée ne prend en compte que l’état final : ses coups ignorent donc les barrières et les augmentations de Preuve.",
       "features": [
         "Choisissez un modèle et une tâche, puis observez chacune de ses actions dans un véritable navigateur.",
-        "Deux modèles exécutent côte à côte la même tâche, à partir des mêmes données initiales et dans des espaces de travail vierges, puis sont évalués séparément.",
+        "Deux modèles exécutent côte à côte la même tâche, chacun dans un espace vierge, évalués séparément.",
         "Un modèle d'IA choisit une action dans un menu d'actions visibles, et le panneau affiche la probabilité qu'il a attribuée à chacune.",
         "Toute exécution enregistrée peut être rejouée dans l'interface réelle, étape par étape, avec ses boîtes de dialogue, le texte saisi et les éléments ciblés."
       ],
       "moves": [
         "{move} inflige 100 dégâts dans 95 % des cas. Choisissez un modèle et une tâche, puis observez chacune de ses actions dans un véritable navigateur.",
-        "{move} inflige 45 dégâts deux fois, dans 95 % des cas. Deux modèles exécutent côte à côte la même tâche à partir des mêmes données initiales, chacun dans un espace de travail vierge et avec une note distincte.",
+        "{move} inflige 45 dégâts deux fois, dans 95 % des cas. Deux modèles exécutent côte à côte la même tâche, chacun dans un espace vierge, évalués séparément.",
         "{move} inflige 80 dégâts. Un modèle d’IA choisit une action dans un menu d’actions visibles, et le panneau affiche la probabilité qu’il a attribuée à chacune.",
         "{move} renforce sa prochaine frappe. Toute exécution enregistrée peut être rejouée dans l’interface réelle, étape par étape, avec ses boîtes de dialogue, le texte saisi et les cibles."
       ]
@@ -313,31 +313,31 @@
       "rule": "Les vagues ennemies suivent des listes prédéfinies : ses capacités à coups multiples touchent donc à chaque coup.",
       "features": [
         "L'amélioration finale du Palmer Mortar peut prendre la forme d'un lanceur guidé à six modules tirant des salves, avec une visée automatique ou manuelle.",
-        "Le premier niveau, Poe Field, commence par trois groupes d'ennemis qui apparaissent à des moments définis, chacun avec un effectif et un espacement fixes.",
+        "Le premier niveau commence par trois groupes d'ennemis minutés, chacun avec un effectif et un espacement fixes.",
         "Le terrain et les chemins sont dessinés une seule fois et conservés jusqu'au prochain zoom : seuls les tours, les ennemis et les effets sont redessinés à chaque image.",
-        "Le mode bac à sable propose une arène sans fin pour tester des configurations de tours, avec un boss toutes les cinq manches."
+        "Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
       ],
       "moves": [
         "{move} inflige 100 dégâts dans 90 % des cas et agit en premier. L’amélioration finale du Palmer Mortar peut le transformer en lanceur de missiles guidés à six modules, qui tire des salves à visée automatique ou manuelle.",
-        "{move} inflige 45 dégâts trois fois. Le premier niveau, Poe Field, commence par trois groupes ennemis arrivant à des moments précis, chacun avec un effectif et un espacement définis.",
+        "{move} inflige 45 dégâts trois fois. Le premier niveau commence par trois groupes d’ennemis minutés, chacun avec un effectif et un espacement fixes.",
         "{move} dresse une barrière de 40 %. Le terrain et les chemins sont dessinés une seule fois et conservés jusqu’au prochain zoom : à chaque image, seuls les tours, les ennemis et les effets sont redessinés.",
-        "{move} inflige 145 dégâts, avec 80 % de chances de toucher. Le mode bac à sable est une arène sans fin pour tester des configurations de tours, avec un boss toutes les cinq manches."
+        "{move} inflige 145 dégâts, avec 80 % de chances de toucher. Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
       ]
     },
     "kevin-wiki": {
       "what": "Un wiki personnel que des agents IA rédigent et tiennent à jour à partir de sources enregistrées.",
       "answer": "Kevin Wiki est un wiki personnel que des agents IA rédigent et tiennent à jour à partir de sources enregistrées.",
-      "rule": "Les pages renvoient aux pages précédentes : chaque capacité différente qui touche en jeu ajoute 10 % de dégâts, jusqu’à 30 %.",
+      "rule": "Les pages renvoient aux précédentes : chaque capacité différente qui touche en jeu ajoute 10 % de dégâts, jusqu’à 30 %.",
       "features": [
         "Un graphe 3D en temps réel représente les pages publiques par des points et leurs liens par des lignes.",
         "La recherche s'effectue sur la machine, sans recours au cloud : elle combine les résultats par mots-clés et par sens, puis un modèle d'IA local les reclasse.",
-        "Collez un lien et demandez son ajout ; un agent IA rédige la page correspondante, les pages associées, les liens entrants, les citations et l'entrée d'index.",
+        "Collez un lien et un agent IA rédige sa page, les liens entrants, les citations et l'entrée d'index.",
         "Son script de diagnostic évalue la santé du wiki de 0 à 100 ; la réparation automatique applique les correctifs sans risque, puis relance le diagnostic pour en vérifier le résultat."
       ],
       "moves": [
         "{move} inflige 85 dégâts, avec 90 % de chances de toucher. Un graphe 3D en temps réel représente les pages publiques par des points et leurs liens par des lignes.",
         "{move} inflige 60 dégâts et agit en premier. La recherche s’effectue sur la machine, sans cloud : elle combine les résultats par mots-clés et par proximité de sens, puis un modèle d’IA local les reclasse.",
-        "{move} inflige 25 dégâts, 2 à 4 fois, avec 95 % de chances de toucher. Collez un lien et demandez son ajout ; un agent IA rédige la page correspondante, les pages connexes, les liens retour, les citations et l’entrée dans l’index.",
+        "{move} inflige 25 dégâts, 2 à 4 fois, avec 95 % de chances de toucher. Collez un lien et un agent IA rédige sa page, les liens entrants, les citations et l’entrée d’index.",
         "{move} restaure 50 points de santé. Son script de diagnostic évalue la santé du wiki de 0 à 100 ; la réparation automatique applique les correctifs sans risque et relance le diagnostic pour vérifier le résultat."
       ]
     },
@@ -347,14 +347,14 @@
       "rule": "Chaque exécution dispose d’un nouveau bac à sable, supprimé ensuite : ses altérations d’état sont donc dissipées à chaque tour.",
       "features": [
         "Deux bacs à sable lancent la même tâche simultanément et diffusent leurs journaux côte à côte, pour vous permettre de suivre la course en direct.",
-        "Chaque tâche se termine par une comparaison de son résultat à une réponse connue : une exécution rapide mais incorrecte obtient donc zéro.",
-        "Les classements peuvent trier les fournisseurs selon le temps que dépasse 1 exécution sur 20, car les moyennes masquent les rares blocages prolongés.",
+        "Le résultat de chaque tâche est comparé à une réponse connue : une exécution incorrecte obtient zéro.",
+        "Les classements peuvent trier selon le temps que dépasse 1 exécution sur 20, car les moyennes masquent les longs blocages.",
         "Vos propres clés de compte servent à un seul essai réel : elles sont lues une seule fois, expirent au bout de dix minutes et ne sont jamais consignées dans les journaux ni transmises au bac à sable."
       ],
       "moves": [
         "{move} inflige 40 dégâts deux fois, avec 95 % de chances de toucher. Deux bacs à sable démarrent la même tâche simultanément et affichent leurs journaux côte à côte en temps réel, pour vous permettre de suivre la course en direct.",
-        "{move} inflige 80 dégâts et achève une cible ayant moins de 35 % de santé. Chaque tâche se termine par une comparaison du résultat à une réponse connue : une exécution rapide mais incorrecte ne rapporte donc aucun point.",
-        "{move} inflige 95 dégâts, avec 90 % de chances de toucher. Les classements peuvent trier les fournisseurs selon le temps que dépasse une exécution sur 20, car les moyennes masquent les rares blocages prolongés.",
+        "{move} inflige 80 dégâts et achève une cible ayant moins de 35 % de santé. Le résultat de chaque tâche est comparé à une réponse connue : une exécution incorrecte obtient zéro.",
+        "{move} inflige 95 dégâts, avec 90 % de chances de toucher. Les classements peuvent trier selon le temps que dépasse 1 exécution sur 20, car les moyennes masquent les longs blocages.",
         "{move} dresse une barrière de 40 %. Les clés de votre propre compte servent à lancer un essai réel, sont lues une seule fois, expirent au bout de dix minutes et ne sont jamais transmises aux journaux ni au bac à sable."
       ]
     },
@@ -364,15 +364,15 @@
       "rule": "Il ignore les messages répétés : une capacité à coups multiples ne le touche donc qu’une seule fois.",
       "features": [
         "Les invités signalent leur arrivée en envoyant un prénom par SMS, sans application, et reçoivent une gemme colorée, un mot secret et une quête.",
-        "Trouvez deux invités dont les gemmes forment un triangle avec la vôtre sur le cercle chromatique, puis envoyez leurs identifiants par SMS pour gagner 100 points.",
+        "Envoyez par SMS les identifiants de deux invités dont les gemmes forment un triangle de couleurs avec la vôtre : 100 points.",
         "Commandez une boisson par SMS avec vos propres mots ; la commande est associée à une boisson de la carte et mise en file d'attente, puis vous recevez un SMS lorsqu'elle est prête.",
-        "Un grand écran classe les vignettes des invités par points, s'actualise toutes les 1,5 secondes et conserve son état après un rechargement."
+        "Un grand écran classe les vignettes des invités par points, actualisé toutes les 1,5 secondes."
       ],
       "moves": [
         "{move} inflige 65 dégâts et agit en premier. Les invités signalent leur arrivée en envoyant un prénom par SMS, sans application, et reçoivent une gemme de couleur, un mot secret et une quête.",
-        "{move} inflige 30 dégâts trois fois, avec 95 % de chances de toucher. Trouvez deux invités dont les gemmes forment un triangle avec la vôtre sur le cercle chromatique, puis envoyez leurs identifiants par SMS pour gagner 100 points.",
+        "{move} inflige 30 dégâts trois fois, avec 95 % de chances de toucher. Envoyez par SMS les identifiants de deux invités dont les gemmes forment un triangle de couleurs avec la vôtre : 100 points.",
         "{move} restaure 50 points de santé. Commandez une boisson par SMS avec vos propres mots ; votre demande est associée à une boisson de la carte puis ajoutée à la file des commandes. Un SMS vous prévient quand elle est prête.",
-        "{move} inflige 85 dégâts. Un grand écran classe les vignettes des invités par points. Le classement s’actualise toutes les 1,5 secondes et reste intact après un rechargement."
+        "{move} inflige 85 dégâts. Un grand écran classe les vignettes des invités par points, actualisé toutes les 1,5 secondes."
       ]
     },
     "sigil-ui": {
@@ -381,14 +381,14 @@
       "rule": "Les préréglages sont vérifiés au chargement et les valeurs dangereuses refusées, ce qui l’immunise contre le poison.",
       "features": [
         "Une seule commande applique l'une des 44 apparences complètes en changeant les 519 valeurs de style, sans avoir à modifier le moindre composant.",
-        "Les 519 valeurs de style, des couleurs aux animations, sont regroupées dans un seul fichier Markdown, et une seule compilation suffit à modifier l'apparence de tous les composants.",
-        "L'installation ajoute dix compétences : des fichiers guides qui enseignent aux agents IA de programmation les valeurs de style, les mises en page et les règles de finition de Sigil.",
+        "Les 519 valeurs de style tiennent dans un seul fichier Markdown ; une compilation change le style de tous les composants.",
+        "L'installation ajoute dix compétences qui enseignent aux agents IA de programmation les styles, mises en page et finitions de Sigil.",
         "Doctor effectue sept vérifications de la configuration d'un projet, des paramètres aux fichiers des agents, et attribue à chacune le statut pass, warn ou fail."
       ],
       "moves": [
         "{move} inflige 60 dégâts et adopte la discipline qui frappe le plus fort. Une seule commande applique l’un des 44 styles complets en modifiant les 519 valeurs de style, sans retoucher aucun composant.",
-        "{move} inflige 85 dégâts, avec 90 % de chances de toucher. Les 519 valeurs de style, des couleurs aux animations, sont réunies dans un seul fichier Markdown, et une compilation suffit à modifier l’apparence de tous les composants.",
-        "{move} inflige 25 dégâts, 2 à 4 fois, avec 95 % de chances de toucher. L’installation ajoute dix compétences : des fichiers guides qui enseignent aux agents de programmation IA les valeurs de style, les mises en page et les règles de finition de Sigil.",
+        "{move} inflige 85 dégâts, avec 90 % de chances de toucher. Les 519 valeurs de style tiennent dans un seul fichier Markdown ; une compilation change le style de tous les composants.",
+        "{move} inflige 25 dégâts, 2 à 4 fois, avec 95 % de chances de toucher. L’installation ajoute dix compétences qui enseignent aux agents IA de programmation les styles, mises en page et finitions de Sigil.",
         "{move} restaure 50 points de santé. L’outil de diagnostic effectue sept vérifications de l’installation d’un projet, de la configuration aux fichiers des agents, et attribue à chacune le statut pass, warn ou fail."
       ]
     },
@@ -397,14 +397,14 @@
       "answer": "050525 est un terminal d’anniversaire rétro où les mots de passe saisis déclenchent des effets cachés.",
       "rule": "Les mots de passe sont reconnus quels que soient la casse et les espaces, ce qui augmente sa précision de 5 points, jusqu’à 100.",
       "features": [
-        "Saisissez n'importe quel mot : 143 mots de passe, pour la plupart non répertoriés, déclenchent des confettis, de la musique, des bougies ou un nouveau mode d'affichage.",
-        "La touche Tab complète les 432 mots et commandes reconnus, pour saisir un mot de passe en quelques touches seulement.",
+        "Saisissez n'importe quel mot : 143 mots de passe, pour la plupart non répertoriés, déclenchent confettis, musique ou bougies.",
+        "La touche Tab complète les 432 mots et commandes reconnus : un mot de passe tient en quelques touches.",
         "Le gâteau apparaît avec quatre bougies allumées ; utilisez le clavier ou cliquez pour les allumer ou les souffler. Les bougies allumées réchauffent l'écran.",
         "44 succès vous sont envoyés sous forme de courriers à l’écran pendant que vous jouez. Votre boîte de réception et vos récompenses sont sauvegardées pour votre prochaine visite."
       ],
       "moves": [
-        "{move} inflige 90 dégâts, avec 90 % de chances de toucher. Saisissez n’importe quel mot : 143 mots de passe, pour la plupart non répertoriés, déclenchent des confettis, de la musique, des bougies ou un nouveau mode d’affichage.",
-        "{move} inflige 60 dégâts et agit en premier. La touche Tab complète automatiquement les 432 mots et commandes reconnus : quelques touches suffisent donc à saisir un mot de passe.",
+        "{move} inflige 90 dégâts, avec 90 % de chances de toucher. Saisissez n’importe quel mot : 143 mots de passe, pour la plupart non répertoriés, déclenchent confettis, musique ou bougies.",
+        "{move} inflige 60 dégâts et agit en premier. La touche Tab complète les 432 mots et commandes reconnus : un mot de passe tient en quelques touches.",
         "{move} inflige 22 dégâts, 1 à 4 fois, dans 95 % des cas. Le gâteau apparaît avec quatre bougies allumées ; utilisez le clavier ou cliquez pour les allumer ou les éteindre. Les bougies allumées réchauffent l’écran.",
         "{move} restaure 50 points de santé. Au fil du jeu, 44 succès arrivent sous forme de courrier à l’écran. La boîte de réception et les récompenses sont sauvegardées pour votre prochaine visite."
       ]
@@ -414,15 +414,15 @@
       "answer": "Sevenfold est un espace de travail où les chercheurs peuvent rechercher, lire et rédiger des articles scientifiques avec une IA.",
       "rule": "Les trois listes de résultats ne peuvent qu’améliorer le classement d’un article : ses coups ne rencontrent donc jamais de résistance.",
       "features": [
-        "La recherche classe les articles scientifiques selon trois critères à la fois — mots-clés, sens et pertinence pour votre projet — puis fusionne les trois listes.",
+        "Les articles sont classés à la fois par mots-clés, sens et pertinence pour votre projet, en une seule liste.",
         "Un modèle d’IA lit le titre, les auteurs et l’année d’un PDF importé, puis propose de l’associer à un article correspondant déjà présent dans la bibliothèque.",
-        "Posez des questions sur les articles joints : un modèle d’IA lit chaque PDF en entier, compare les articles et met en forme les expressions mathématiques.",
+        "Un modèle d’IA lit en entier les PDF joints, les compare et met en forme les formules.",
         "Recherche, discussion, sources et brouillons sont autant de vues d’un même projet. Chacune conserve ses résultats lorsque vous passez d’une vue à l’autre ou rechargez la page."
       ],
       "moves": [
-        "{move} inflige 30 dégâts trois fois, dans 95 % des cas. La recherche classe les articles selon leurs mots-clés, leur sens et leur pertinence pour votre projet, puis fusionne les trois listes.",
+        "{move} inflige 30 dégâts trois fois, dans 95 % des cas. Les articles sont classés à la fois par mots-clés, sens et pertinence pour votre projet, en une seule liste.",
         "{move} dresse une barrière de 40 %. Un modèle d’IA lit le titre, les auteurs et l’année d’un PDF importé, puis propose de l’associer à un article correspondant déjà présent dans la bibliothèque.",
-        "{move} inflige 85 dégâts, dans 95 % des cas. Posez des questions sur les articles joints : un modèle d’IA lit chaque PDF en entier, les compare et met en forme les formules mathématiques.",
+        "{move} inflige 85 dégâts, dans 95 % des cas. Un modèle d’IA lit en entier les PDF joints, les compare et met en forme les formules.",
         "{move} restaure 50 points de santé. Recherche, discussion, sources et brouillons sont les différentes vues d’un même projet. Chacune conserve ses résultats lorsque vous changez de vue ou rechargez la page."
       ]
     },
@@ -431,32 +431,32 @@
       "answer": "Podium est un outil d’évaluation de hackathon qui attribue équitablement à chaque juge des groupes de cinq équipes.",
       "rule": "Un second passage aux critères plus souples trouve toujours des équipes à évaluer pour un juge : même ses coups manqués infligent donc la moitié des dégâts.",
       "features": [
-        "Les juges sont envoyés en priorité auprès des équipes les moins évaluées, pour que tous les projets obtiennent suffisamment d’évaluations au même moment.",
+        "Les juges vont d’abord aux équipes les moins évaluées, pour que chaque projet ait assez d’évaluations.",
         "Chaque juge se voit attribuer cinq équipes proches les unes des autres au même étage, à visiter en un seul passage pour limiter les déplacements.",
-        "Chaque juge établit son trio de tête parmi cinq équipes et leur attribue respectivement 3, 2 et 1 points. Les équipes sont ensuite classées selon leur moyenne.",
+        "Les juges donnent 3, 2 et 1 points à leurs trois meilleures équipes sur cinq ; les équipes sont classées par moyenne.",
         "Chaque équipe est représentée par un point qui reste gris jusqu’à sa première évaluation, puis prend une teinte orange de plus en plus vive à chaque évaluation : les équipes oubliées sont ainsi faciles à repérer."
       ],
       "moves": [
-        "{move} inflige 85 dégâts. Les juges sont envoyés en priorité aux équipes les moins évaluées, afin que tous les projets atteignent en même temps un nombre suffisant d’évaluations.",
+        "{move} inflige 85 dégâts. Les juges vont d’abord aux équipes les moins évaluées, pour que chaque projet ait assez d’évaluations.",
         "{move} inflige 16 dégâts cinq fois, dans 95 % des cas. Un juge se voit attribuer cinq équipes voisines au même étage, à visiter en un seul passage pour limiter les déplacements.",
-        "{move} inflige 90 dégâts, dans 90 % des cas. Chaque juge classe ses trois meilleures équipes parmi cinq et leur attribue respectivement 3, 2 et 1 points. Les équipes sont ensuite classées selon leur moyenne.",
+        "{move} inflige 90 dégâts, dans 90 % des cas. Les juges donnent 3, 2 et 1 points à leurs trois meilleures équipes sur cinq ; les équipes sont classées par moyenne.",
         "{move} inflige 60 dégâts et agit en premier. Chaque équipe est représentée par un point qui reste gris jusqu’à sa première évaluation, puis prend un orange de plus en plus vif à chaque évaluation, ce qui fait ressortir les équipes oubliées."
       ]
     },
     "ommc": {
       "what": "Un concours de mathématiques en ligne à but non lucratif pour des équipes d’élèves de 18 ans ou moins.",
       "answer": "OMMC est un concours de mathématiques en ligne à but non lucratif pour des équipes d’élèves de 18 ans ou moins.",
-      "rule": "Les meilleures équipes accèdent à une épreuve de démonstration : lorsque sa Santé tombe à la moitié, sa Portée est donc multipliée par 1,5.",
+      "rule": "Les meilleures équipes accèdent à une épreuve de démonstration : à la moitié de sa Santé, sa Portée est multipliée par 1,5.",
       "features": [
-        "Le PDF de l’épreuve s’ouvre à côté de 25 champs de réponse, et le bouton Envoyer reste désactivé tant que les 25 champs ne sont pas remplis.",
+        "Le PDF de l’épreuve s’ouvre à côté de 25 champs de réponse, et Envoyer attend qu’ils soient tous remplis.",
         "Jusqu’à quatre élèves peuvent s’inscrire dans une même équipe, chacun indiquant son âge, sa classe et son établissement, ou le mot anonymous.",
-        "Recherchez des problèmes d’éditions précédentes par texte, thème et difficulté, puis consultez leurs solutions mises en forme quand vous le souhaitez.",
+        "Recherchez des problèmes d’éditions précédentes par texte, thème et difficulté, puis ouvrez chaque solution mise en forme.",
         "Chaque réponse est enregistrée dans le navigateur au fil de la saisie et récupérée depuis le serveur lorsque vous vous connectez, pour que rien ne soit perdu."
       ],
       "moves": [
-        "{move} inflige 90 dégâts, dans 95 % des cas. Le PDF de l’épreuve s’ouvre à côté de 25 champs de réponse, et le bouton Envoyer reste désactivé tant que les 25 champs ne sont pas remplis.",
+        "{move} inflige 90 dégâts, dans 95 % des cas. Le PDF de l’épreuve s’ouvre à côté de 25 champs de réponse, et Envoyer attend qu’ils soient tous remplis.",
         "{move} inflige 28 dégâts, 1 à 4 fois, dans 95 % des cas. Jusqu’à quatre élèves peuvent s’inscrire dans une même équipe, chacun indiquant son âge, sa classe et son établissement, ou le mot anonymous.",
-        "{move} inflige 80 dégâts. Recherchez des problèmes d’éditions précédentes par texte, thème et difficulté, puis ouvrez les solutions mises en forme quand vous le souhaitez.",
+        "{move} inflige 80 dégâts. Recherchez des problèmes d’éditions précédentes par texte, thème et difficulté, puis ouvrez chaque solution mise en forme.",
         "{move} restaure 50 points de santé. Chaque réponse est enregistrée dans le navigateur au fil de la saisie et récupérée depuis le serveur à votre connexion : rien n’est perdu."
       ]
     },
@@ -465,15 +465,15 @@
       "answer": "Atlas est le magazine de General Translation, où chaque article constitue un numéro à la couverture animée.",
       "rule": "Une double page fait tourner deux pages : ses capacités à coups multiples touchent donc au moins deux fois.",
       "features": [
-        "La couverture de chaque numéro est une simulation de fluide en temps réel, déclinée dans les trois couleurs du numéro et animée par les mouvements de votre pointeur.",
+        "Chaque couverture est une simulation de fluide en temps réel aux trois couleurs du numéro, animée par votre pointeur.",
         "Chaque récit est présenté sur des pages de magazine à deux colonnes de texte. Un clic fait tourner la page autour de la reliure.",
-        "Choisissez l’une des neuf langues sur le cadran du globe : tous les titres des récits s’affichent alors dans cette langue.",
+        "Choisissez l’une des neuf langues sur le cadran du globe et tous les titres s’affichent dans cette langue.",
         "Un globe composé de points pivote vers la ville associée à la langue choisie et en marque les coordonnées, puis suspend son rendu jusqu’à sa prochaine rotation."
       ],
       "moves": [
-        "{move} inflige 90 dégâts, dans 95 % des cas. La couverture de chaque numéro est une simulation de fluide en temps réel dans ses trois couleurs propres, que votre pointeur met en mouvement.",
+        "{move} inflige 90 dégâts, dans 95 % des cas. Chaque couverture est une simulation de fluide en temps réel aux trois couleurs du numéro, animée par votre pointeur.",
         "{move} inflige 28 dégâts, 1 à 4 fois, dans 95 % des cas. Chaque article est mis en page comme dans un magazine, sur deux colonnes de texte, et un clic fait tourner chaque page autour de la reliure.",
-        "{move} inflige 75 dégâts. Choisissez l’une des neuf langues sur le cadran du globe : tous les titres des articles s’affichent alors dans cette langue.",
+        "{move} inflige 75 dégâts. Choisissez l’une des neuf langues sur le cadran du globe et tous les titres s’affichent dans cette langue.",
         "{move} renforce sa prochaine frappe. Un globe dessiné en points pivote vers la ville associée à la langue choisie et en marque les coordonnées, puis suspend son rendu jusqu’à sa prochaine rotation."
       ]
     }
