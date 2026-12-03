@@ -40,6 +40,31 @@ recordings come from local runs, where only the order and count of paints are me
    the ffmpeg line in that script's header, then run the `ui-recording-timeline` skill (rauchg/skills) on it. Look at
    the sheets: the living grounds' 1 to 3% shimmer after the wall is complete is ambient, not a paint.
 
+### The perf harness (scripts/perf)
+
+Local measurements of one build, for comparing two builds on this Mac; never part of `pnpm build`, never against
+www. Run each under the load gate, one at a time, and stop the server when done.
+
+- `node scripts/perf/serve.mjs dist <port> --h2 [--rtt=150 --kbps=1600]` serves `dist/` with clean addresses and
+  Brotli over HTTP/2; `--rtt=150 --kbps=1600` is Lighthouse's slow 4G (one shared downlink, two more RTTs per new
+  connection). Each run first asks `/__reset`, which cuts the last run's streams so they never share the next run's
+  downlink.
+- `PLAYWRIGHT_CORE=<dir> node scripts/perf/load.mjs <base> <route...> [--profile=iphone|desktop] [--engine=webkit]
+  [--runs=3] [--out=a.jsonl]`: cold loads in a fresh context each, FCP, LCP, load, TBT, CLS, bytes and, on a
+  `/battle` route, `live` (the move buttons answer). `iphone` is Playwright's iPhone 15 Pro (393 x 852 at 3x, touch)
+  with Chromium at 4x CPU; `desktop` is 1440 x 900 at 2x with a fine pointer.
+- `node scripts/perf/interact.mjs <base> [--profile=] [--reps=5] [--only=pack,lift,lens,move]`: INP (Event Timing)
+  for Open Pack, a card lifted (a 450 ms touch hold and a drag, or a mouse drag), the lens opened and the Mat's first
+  move, with the long animation frames in the 2.5 s after each press (blocking time and the scripts that ran), frames
+  over 34 ms, and the time to visible feedback. It prints p75 per interaction. WebKit has neither Event Timing nor
+  long-animation-frame entries, so there INP falls back to event time to the next frame and lift is skipped.
+- `node scripts/perf/compare.mjs a.jsonl b.jsonl [--tol=0.10]`: route medians side by side; exit 1 past the tolerance.
+  Two runs of one build agree before a difference between two builds means anything: on 2026-12-03 two passes of three
+  cold runs (iPhone profile, slow 4G; the wall, a card page and the Mat) agreed within 8.1% on FCP, LCP and `live`.
+- Both measuring scripts refuse to run (exit 3) when WebGL reports a software renderer: headless Chromium falls back
+  to SwiftShader without `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`, and its readback made the wall look
+  like 12 s of blocking time against 0.24 s on the GPU.
+
 ## 2026-11-05 round
 
 Previews: before `kevinliu-studio-ompzcprnp` (main 9c6dcba), after `kevinliu-studio-bdtg9om9u` (eaaa07e), both
