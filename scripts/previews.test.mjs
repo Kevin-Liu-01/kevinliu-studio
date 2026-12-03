@@ -4,11 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 process.chdir(ROOT);
 const { fighters, battleRoster, previewOf } = await import('../src/lib/cards.ts');
-const engine = await import('../vendor/battle/vendor/engine.js');
+// The engine is synced round code outside the type check, so it loads by URL and is read as untyped data.
+const engine = await import(pathToFileURL(path.join(ROOT, 'vendor/battle/vendor/engine.js')).href);
 
 test('a move has a preview exactly when the battle fields a move of the same name on that card', () => {
   let shown = 0;
@@ -29,6 +31,7 @@ test('a move has a preview exactly when the battle fields a move of the same nam
 test('a move the card renamed never shows the loop of the battle move at the same place in the list', () => {
   for (const e of engine.FIGHTERS) {
     const f = fighters.find((x) => x.id === e.id);
+    assert.ok(f, `${e.id}: the battle fields a card the room does not have`);
     e.moves.forEach((m, i) => {
       if (f.moves.some((mv) => mv.name.toLowerCase() === m.name.toLowerCase())) return;
       assert.equal(previewOf(f, f.moves[i]), null, `${f.id}: "${f.moves[i].name}" must not show the loop of "${m.name}"`);
@@ -37,9 +40,12 @@ test('a move the card renamed never shows the loop of the battle move at the sam
 });
 
 test('a preview the sync did not ship stops the build', () => {
-  const f = fighters.find((x) => battleRoster.moves[x.id]);
-  const name = Object.keys(battleRoster.moves[f.id])[0];
-  const id = battleRoster.moves[f.id][name];
-  battleRoster.moves[f.id][name] = `${id}-not-shipped`;
-  try { assert.throws(() => previewOf(f, { name, receipt: '' }), /has no preview/); } finally { battleRoster.moves[f.id][name] = id; }
+  assert.ok(battleRoster, 'the build found no battle engine');
+  const roster = battleRoster;
+  const f = fighters.find((x) => roster.moves[x.id]);
+  assert.ok(f, 'no card has a battle move');
+  const name = Object.keys(roster.moves[f.id])[0];
+  const id = roster.moves[f.id][name];
+  roster.moves[f.id][name] = `${id}-not-shipped`;
+  try { assert.throws(() => previewOf(f, { name, receipt: '' }), /has no preview/); } finally { roster.moves[f.id][name] = id; }
 });
