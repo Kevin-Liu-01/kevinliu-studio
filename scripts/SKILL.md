@@ -33,3 +33,6 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
   `PROP_RUNS` and `PROP_SEED` override every test. A failure prints its seed, the shrunk case and the one-line replay.
   Pin a found counterexample as a plain example test beside its property. `lib/prop.test.mjs` runs the planted failure
   in `lib/prop.fixture.mjs` to prove the report.
+- `bugs-ledger.mjs`: checks that `docs/bugs.md` has a row for every fix commit on every branch (message says fix,
+  revert or "no longer"). Not in the build; after a merge, classify each commit it lists (class and test, or the reason
+  none can hold it) and add its row.
