@@ -8,9 +8,13 @@
 //   - the minifier, lastmod, the release guard and the Release script check follow Astro in turn, and lastmod (which
 //     rewrites the checked-in lastmod.json) waits for every gate, as it did when the gates ran first.
 // Each step's output prints whole when it ends, under a line with its name, time and result.
-//   node scripts/build.mjs
+// Locally, a build whose inputs (scripts/lib/inputs.mjs: every file git sees, the installed packages, Node and the
+// build's variables) and dist/ are what the last green build left is skipped. Never under CI or VERCEL, or with --force.
+//   node scripts/build.mjs [--force]
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
+import { inputs, keyOf, distPrint } from './lib/inputs.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const bin = (name) => path.join(ROOT, 'node_modules/.bin', name);
@@ -36,6 +40,24 @@ const STEPS = [
 
 const t0 = performance.now();
 const secs = (t) => ((t - t0) / 1000).toFixed(1);
+
+// the no-op gate. lastmod.json is an input the build itself may rewrite, so it is left out of the comparison that
+// decides whether the inputs held still while the build ran (an edit made meanwhile leaves no stamp)
+const DIST = path.join(ROOT, 'dist');
+const STAMP = path.join(ROOT, 'node_modules/.cache/build/stamp.json');
+const OWN = ['lastmod.json'];
+const full = Boolean(process.env.CI || process.env.VERCEL || process.argv.includes('--force'));
+const before = full ? null : inputs(ROOT);
+if (before) {
+  /** @type {{ key?: string, dist?: string, at?: string }} */
+  let stamp = {};
+  try { stamp = JSON.parse(fs.readFileSync(STAMP, 'utf8')); } catch { /* no green build recorded */ }
+  if (stamp.key === keyOf(before) && stamp.dist && stamp.dist === distPrint(DIST)) {
+    console.log(`build: nothing changed since the green build of ${stamp.at}, dist/ kept (${secs(performance.now())} s; pnpm build --force builds anyway)`);
+    process.exit(0);
+  }
+}
+fs.rmSync(STAMP, { force: true });
 /** @type {Map<string, Promise<boolean>>} */
 const done = new Map();
 /** @type {Map<string, (line: string) => void>} */
@@ -98,6 +120,11 @@ for (const s of STEPS) {
 const results = await Promise.all(done.values());
 const bad = results.filter((ok) => !ok).length;
 if (results.every(Boolean)) {
+  const after = before && inputs(ROOT);
+  if (before && after && keyOf(before, OWN) === keyOf(after, OWN)) {
+    fs.mkdirSync(path.dirname(STAMP), { recursive: true });
+    fs.writeFileSync(STAMP, JSON.stringify({ key: keyOf(after), dist: distPrint(DIST), at: new Date().toISOString() }));
+  }
   console.log(`\nbuild: ${STEPS.length} steps pass in ${secs(performance.now())} s`);
 } else {
   console.error(`\nbuild: FAILED (${bad} of ${STEPS.length} steps failed or did not run) in ${secs(performance.now())} s`);

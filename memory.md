@@ -1364,3 +1364,14 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   builds 1.1 to 1.3 s with 241 of 3,831 files rescanned (load 17). Planted franchise names in a synced css and js file,
   General Translation in markup.js and a broken reference in a page all fail it with a warm memo. The `public/` copy in
   `astro build` is 1.4 to 2.8 s (birth-time window 1.58 s in a real build), under the 3 s line, so no clone step.
+
+## 2026-12-03 hundredx S3: a local no-op build is skipped (local, not pushed)
+
+- **Type**: build speed, branch perf/hundredx-s (plan item S3).
+- **What**: `scripts/build.mjs` keys the build's inputs (`scripts/lib/inputs.mjs`: git's blob id of every file it
+  sees, tracked or untracked-not-ignored, the installed `node_modules/.pnpm/lock.yaml`, root `.env*`, Node, `PROP_*`,
+  `PUBLIC_*`, `ASTRO_*`, `NODE_ENV`, `NODE_OPTIONS`) and dist/ (path, size, mtime) after a green build; the same key and
+  dist next time prints "nothing changed" and exits 0. Never under `CI` or `VERCEL` or `--force`; a stamp is written only
+  when the inputs held still during the build (lastmod.json aside) and is removed when a build starts.
+- **Checked**: a second unchanged `pnpm build` 0.35 to 0.45 s (full 8 to 13.6 s, load 17 to 28), dist hash identical;
+  `CI=1` and `VERCEL=1` and `--force` build in full; an edited source, and a touched dist file, build in full.

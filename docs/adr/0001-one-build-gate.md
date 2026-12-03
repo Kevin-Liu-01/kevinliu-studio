@@ -44,3 +44,9 @@ from 23.0 to 40.3 s (median 24.0 s, five runs) to 15.4 to 23.5 s (median 19.5 s)
 error in `src/`, one in a script, a failing test and a lint error each still fail the build.
 
 The rule in Consequences holds: a new check is a step in `scripts/build.mjs` or a test in `pnpm test`, never only in CI.
+
+## Amendment 2026-12-03: a local no-op build is skipped
+
+Accepted. Locally, `pnpm build` exits at once when every input it reads (`scripts/lib/inputs.mjs`) and `dist/` are what
+the last green build left; that build ran every gate on exactly these inputs. Under `CI` or `VERCEL`, or with
+`--force`, every build runs in full, so the gate a deploy passes is unchanged.
