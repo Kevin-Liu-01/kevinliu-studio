@@ -32,7 +32,9 @@ FILES.forEach((rel, i) => {
   write(rel, buf);
   list[rel] = { bytes: buf.length, sha256: sha(buf) };
 });
-const LOCK = { rounds: 'x', head: null, pins: {}, synced: null, stages: { cards: { list: Object.fromEntries(Object.entries(list).slice(0, 12)) }, battle: { list: Object.fromEntries(Object.entries(list).slice(12)) } } };
+// the sync's PIN, which the lock's pins and head must equal (lock-check reads scripts/sync.mjs)
+write('scripts/sync.mjs', "const PIN = { cards: 'aaaa1111', battle: 'bbbb2222' };\n");
+const LOCK = { rounds: 'x', head: 'aaaa1111 + bbbb2222', pins: { cards: 'aaaa1111', battle: 'bbbb2222' }, synced: null, stages: { cards: { list: Object.fromEntries(Object.entries(list).slice(0, 12)) }, battle: { list: Object.fromEntries(Object.entries(list).slice(12)) } } };
 const writeLock = (lock) => fs.writeFileSync(path.join(repo, 'sync.lock.json'), JSON.stringify(lock));
 writeLock(LOCK);
 
