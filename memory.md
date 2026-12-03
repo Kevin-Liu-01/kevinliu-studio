@@ -1352,3 +1352,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: content-change builds (one new CSS rule), alternating, load 49 to 61: old chain 23.0 to 40.3 s (median
   24.0), new 15.4 to 23.5 s (median 19.5). Planted type error in src, type error in a script, failing test, lint error:
   each fails the build (rc 1). Clean build 21.6 s, dist byte-identical to H1's (3,831 files).
+
+## 2026-12-03 hundredx S2: the release guard remembers its scans by content (local, not pushed)
+
+- **Type**: build speed, branch perf/hundredx-s (plan item S2).
+- **What**: `scripts/lib/memo.mjs`: verify-build's content scan (per site path and sha-256 of the bytes) and brotli
+  sizes (per sha-256) are remembered in `node_modules/.cache/verify-build` under a fingerprint of `rules.mjs` /
+  `budgets.mjs` and every module they import; a missing memo means a full scan (CI, Vercel). verify-build also looks
+  dist paths up in its walk (case-sensitive, as Vercel) and builds each language's face set once.
+- **Checked**: verify-build on an unchanged dist 3.8 to 4.6 s -> 1.05 to 1.46 s (load 36 to 55); inside content-change
+  builds 1.1 to 1.3 s with 241 of 3,831 files rescanned (load 17). Planted franchise names in a synced css and js file,
+  General Translation in markup.js and a broken reference in a page all fail it with a warm memo. The `public/` copy in
+  `astro build` is 1.4 to 2.8 s (birth-time window 1.58 s in a real build), under the 3 s line, so no clone step.

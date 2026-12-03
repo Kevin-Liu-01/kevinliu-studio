@@ -10,7 +10,9 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
   on the synced folders to see that only what you meant moved.
 - `phone-memory.mjs`: the patches that keep a phone's tab under its memory limit. Add one as an anchored pair in `PHONE`;
   restore the patched files from git and run `node scripts/phone-memory.mjs` to re-apply all of them without the rounds.
-- `verify-build.mjs`: a new site-wide rule goes here so it fails the build, not in a checklist.
+- `verify-build.mjs`: a new site-wide rule goes here so it fails the build, not in a checklist. The content scan and
+  the brotli sizes are remembered by each file's sha-256 under a fingerprint of the code that makes them (`lib/memo.mjs`,
+  `node_modules/.cache/verify-build`): a pure per-file check can use the same memo; a check that reads other files cannot.
 - `build.mjs`: `pnpm build`. Every gate runs beside `astro build` and any failure fails it (ADR 0001, amendment
   2026-12-03). A new gate is a step in its `STEPS` list; give it `after` only when it reads what an earlier step writes.
 - `lock-check.mjs`: runs first in `pnpm build`; the synced folders must hold exactly what `sync.lock.json` records. A new synced folder goes in its `SYNCED` list and in `sync.mjs` STAGES together.

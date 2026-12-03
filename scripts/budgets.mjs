@@ -13,10 +13,11 @@ import { fileURLToPath } from 'node:url';
 
 const BUDGETS = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'budgets.json'), 'utf8'));
 const sizes = new Map();
-const br = (f) => sizes.get(f) ?? sizes.set(f, zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }).length).get(f);
+/** A file's size under brotli at quality 5, in bytes. */
+export const br = (f) => sizes.get(f) ?? sizes.set(f, zlib.brotliCompressSync(fs.readFileSync(f), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }).length).get(f);
 
 /** Each budgeted page's bytes: { page, kind, html, css, js } in bytes, and the files it names. */
-export function measure(dist) {
+export function measure(dist, size = br) {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
   const out = [];
   for (const file of walk(dist)) {
@@ -28,16 +29,16 @@ export function measure(dist) {
     const local = (u) => { if (/^(https?:|data:|\/\/)/.test(u)) return null; const p = new URL(u, `https://x${base}`).pathname; const f = path.join(dist, decodeURIComponent(p)); return fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
     const css = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g)].map((m) => local(m[1])).filter(Boolean);
     const js = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g), ...html.matchAll(/<link\b[^>]*\brel="modulepreload"[^>]*\bhref="([^"]+)"/g)].map((m) => local(m[1])).filter(Boolean);
-    const sum = (fs_) => [...new Set(fs_)].reduce((a, f) => a + br(f), 0);
-    out.push({ page, kind: rule.kind, html: br(file), css: sum(css), js: sum(js) });
+    const sum = (fs_) => [...new Set(fs_)].reduce((a, f) => a + size(f), 0);
+    out.push({ page, kind: rule.kind, html: size(file), css: sum(css), js: sum(js) });
   }
   return out;
 }
 
-/** The pages over their kind's budget, as guard messages. */
-export function check(dist) {
+/** The pages over their kind's budget, as guard messages (size: a memo of br, verify-build.mjs). */
+export function check(dist, size = br) {
   const problems = [];
-  for (const m of measure(dist)) {
+  for (const m of measure(dist, size)) {
     const b = BUDGETS.pages.find((r) => r.kind === m.kind);
     for (const k of ['html', 'css', 'js']) if (b[k] !== undefined && m[k] > b[k] * 1024) problems.push([m.page, `${k} is ${(m[k] / 1024).toFixed(1)} KB on the wire, over the ${m.kind} budget of ${b[k]} KB (scripts/budgets.json)`]);
   }
