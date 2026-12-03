@@ -77,6 +77,7 @@
     "numbers": "수치",
     "trait": "특성",
     "moves": "기술",
+    "playPreview": "{move} 배틀 미리보기 재생",
     "related": "관련 항목",
     "pinned": "수치는 {sha} 기준입니다.",
     "pinnedOn": "수치는 {sha}, {date} 기준입니다.",

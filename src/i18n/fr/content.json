@@ -13,14 +13,15 @@
   ],
   "facts": [
     "Kevin Liu est ingénieur design chez General Translation à San Francisco depuis juillet 2026.",
-    "Il étudie l'informatique à Princeton University (B.S.E., promotion 2028).",
-    "Il code et conçoit depuis l'âge de 12 ans.",
-    "Avant de rejoindre General Translation, il était ingénieur fondateur chez Dedalus Labs (de janvier à juillet 2026), où il a développé une infrastructure pour agents IA, et chez Sevenfold AI (de juin à novembre 2025).",
+    "General Translation a été lancé le 10 novembre 2026 après avoir levé $27m lors de ses tours de financement d’amorçage et de série A ; Andreessen Horowitz a mené le tour de série A et Upfront Ventures celui d’amorçage ([annonce](https://generaltranslation.com/en-US/blog/a), [publication de lancement](https://x.com/archiemckenzie_/status/2120195855840059638)). L’entreprise traduit des applications, des sites, de la documentation, des diaporamas et des vidéos de présentation de produits pour des entreprises comme Ramp, Cursor et Sierra.",
+    "Il étudie l’informatique à l’université de Princeton (B.S.E., promotion 2028).",
+    "Il code et fait du design depuis l’âge de 12 ans.",
+    "Avant de rejoindre General Translation, il a fait partie des premiers ingénieurs de Dedalus Labs (de janvier à juillet 2026), où il a développé l’infrastructure des agents, ainsi que de Sevenfold AI (de juin à novembre 2025).",
     "Il a effectué des stages chez Amazon (2025), Bloomberg (2023 et 2024) et AT&T Labs Research (2023).",
-    "Il a cofondé l'Online Monmouth Math Competition (OMMC), un concours de mathématiques à but non lucratif bénéficiant du statut 501(c)(3), dont il assure la direction technique.",
-    "Il a été le développeur principal des sites web de HackPrinceton et a créé Podium, son outil d'évaluation.",
-    "Il a remporté 13 hackathons d'affilée ; RecyclAIble, le projet de son équipe, a décroché la première place dans la catégorie matériel à PennApps XXIII (2022).",
-    "Il est l'auteur d'un article sur la transcription de la parole dans le contexte de la maladie de Huntington (IYRC 2023), récompensé par un prix Sigma Xi, et coauteur d'un article sur les flux thermiques dans les batteries lithium-ion polymère (IEEE MIT URTC 2024)."
+    "Il a cofondé l’Online Monmouth Math Competition (OMMC), un concours de mathématiques à but non lucratif bénéficiant du statut 501(c)(3), dont il assure la direction technique.",
+    "Il était le développeur principal des sites web de HackPrinceton et a créé Podium, son outil d’évaluation des projets.",
+    "Il a remporté 13 hackathons d’affilée ; RecyclAIble, le projet de son équipe, a décroché la première place dans la catégorie matériel à PennApps XXIII (2022).",
+    "Il est l’auteur d’un article sur la transcription de la parole dans le contexte de la maladie de Huntington (IYRC 2023), récompensé par un prix Sigma Xi, et coauteur d’un article sur les flux thermiques dans les batteries lithium-ion polymère (IEEE MIT URTC 2024)."
   ],
   "qa": [
     {

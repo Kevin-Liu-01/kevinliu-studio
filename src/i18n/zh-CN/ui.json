@@ -77,6 +77,7 @@
     "numbers": "数据",
     "trait": "特性",
     "moves": "招式",
+    "playPreview": "播放{move}的战斗预览",
     "related": "相关内容",
     "pinned": "数据以 {sha} 版本为准。",
     "pinnedOn": "数据以 {sha} 版本为准，日期为 {date}。",
