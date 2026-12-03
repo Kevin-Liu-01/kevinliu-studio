@@ -46,6 +46,14 @@ for (const u of rims) {
   if (r.status !== 200 || !(r.headers.get('content-type') ?? '').startsWith('image/webp')) fails.push(`${u}: ${r.status} ${r.headers.get('content-type')}`);
   else if (age < 86400) fails.push(`${u}: cache-control ${cc}, expected a max-age of a day or more`);
 }
+// the service worker (src/lib/sw.mjs): a script that revalidates, stamped with a build id, or the kill switch
+{
+  const { r, text } = await get('/sw.js');
+  const cc = r.headers.get('cache-control') ?? '';
+  if (r.status !== 200 || !/javascript/.test(r.headers.get('content-type') ?? '')) fails.push(`/sw.js: ${r.status} ${r.headers.get('content-type')}`);
+  else if (!/^const BUILD="[0-9a-f]{12}";$/m.test(text) && !text.includes('switched off')) fails.push('/sw.js: neither a stamped worker nor the kill switch');
+  if (/immutable|max-age=[1-9]/.test(cc)) fails.push(`/sw.js: cache-control ${cc}, a new worker would wait for it`);
+}
 const { r: nf } = await get('/no-such-page');
 if (nf.status !== 404) fails.push(`/no-such-page: ${nf.status}, expected 404`);
 // a miss under a language answers that language's 404

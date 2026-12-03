@@ -49,21 +49,44 @@ const ADDRESS = map(record({
   return { href: `${a.origin}${p}${a.query}`, navigate: a.navigate };
 });
 
-/** what the routing must answer, from the oracle */
-const expected = (/** @type {{ href: string, navigate: boolean }} */ c) => {
-  const u = new URL(c.href);
-  if (u.origin !== SITE || battle(u.pathname)) return 'network';
-  if (!/\.\w+$/.test(u.pathname)) return c.navigate ? 'page' : 'warm';
-  if (c.navigate) return 'network';
-  return u.pathname.startsWith('/_astro/') || u.searchParams.has('v') ? 'file' : 'network';
+// The labelled oracle: each address is built from what it is, so the answer it must get is known by construction and
+// never recomputed from the address the way strategy() reads it.
+//   kind 'away'   another origin (or http, or the apex)                         network
+//   kind 'battle' a battle page, twin, module or language's battle-strings.js   network
+//   kind 'page'   a path with no extension                                      page (navigation) or warm (fetch)
+//   kind 'coded'  a file with a ?v= token, or any file under /_astro/           file (never on a navigation)
+//   kind 'plain'  a file without one                                            network
+const PLAIN_SEG = oneOf(pick(['arena', 'cards', 'ex', 'sound', 'fonts', 'og', 'share', 'design', 'borders', 'fx', 'about', 'index', 'combat', 'battles-old']), map(string('acdefghijklmnopqrstuvwxyz0123456789-_', { min: 1, max: 8 }), (s) => `x${s}`));
+const LANG = pick(['', '', ...OTHER]);
+const TOKEN = map(string('0123456789abcdef', { min: 6, max: 12 }), (h) => h);
+const LABELLED = oneOf(
+  map(record({ o: pick(['https://cdn.example.com', 'http://www.kevinliu.studio', 'https://kevinliu.studio']), segs: array(PLAIN_SEG, { min: 0, max: 3 }), ext: EXT, nav: bool() }),
+    (a) => ({ href: `${a.o}/${a.segs.join('/')}${a.segs.length ? a.ext : ''}`, navigate: a.nav, want: 'network', kind: 'away' })),
+  map(record({ lang: LANG, head: pick(['battle', 'battle.md', 'battle-strings.js', 'battle/arena', 'battle/arena.md', 'battle/shared/kit.js', 'battle/vendor/broadcast/x.css']), q: QUERY, nav: bool() }),
+    (a) => ({ href: `${SITE}/${a.lang ? `${a.lang}/` : ''}${a.head}${a.q}`, navigate: a.nav, want: 'network', kind: 'battle' })),
+  map(record({ lang: LANG, segs: array(PLAIN_SEG, { min: 0, max: 3 }), q: pick(['', '?utm_source=x', '?fbclid=abc', '?v=0123456789']), nav: bool() }),
+    (a) => ({ href: `${SITE}/${[a.lang, ...a.segs].filter(Boolean).join('/')}${a.q}`, navigate: a.nav, want: a.nav ? 'page' : 'warm', kind: 'page' })),
+  map(record({ lang: LANG, segs: array(PLAIN_SEG, { min: 1, max: 3 }), ext: pick(['.js', '.css', '.svg', '.woff2', '.webp', '.json']), v: TOKEN, astro: bool(), nav: bool() }),
+    (a) => ({ href: `${SITE}/${a.astro ? '_astro/' : a.lang ? `${a.lang}/` : ''}${a.segs.join('/')}${a.ext}${a.astro ? '' : `?v=${a.v}`}`, navigate: a.nav, want: a.nav ? 'network' : 'file', kind: 'coded' })),
+  map(record({ lang: LANG, segs: array(PLAIN_SEG, { min: 1, max: 3 }), ext: pick(['.js', '.css', '.svg', '.woff2', '.webp', '.json', '.md', '.txt', '.m4a']), q: pick(['', '?a=1', '?vv=1']), nav: bool() }),
+    (a) => ({ href: `${SITE}/${[a.lang, ...a.segs].filter(Boolean).join('/')}${a.ext}${a.q}`, navigate: a.nav, want: 'network', kind: 'plain' })),
+);
+const routesRight = (/** @type {typeof strategy} */ f) => (/** @type {{ href: string, navigate: boolean, want: string, kind: string }} */ c) => {
+  const got = f(c.href, SITE, c.navigate);
+  if (got !== c.want) throw new Error(`${c.kind}: ${c.navigate ? 'navigation to ' : ''}${c.href}: ${got}, expected ${c.want}`);
+  return true;
 };
-const routesRight = (/** @type {typeof strategy} */ f) => (/** @type {{ href: string, navigate: boolean }} */ c) => {
-  const got = f(c.href, SITE, c.navigate), want = expected(c);
-  if (got !== want) throw new Error(`${c.navigate ? 'navigation to ' : ''}${c.href}: ${got}, expected ${want}`);
+// and over arbitrary addresses, the safety half alone: a battle or another site's address is never handled, and only a
+// content-addressed file is ever kept cache first
+const safe = (/** @type {typeof strategy} */ f) => (/** @type {{ href: string, navigate: boolean }} */ c) => {
+  const u = new URL(c.href), got = f(c.href, SITE, c.navigate);
+  if ((u.origin !== SITE || battle(u.pathname)) && got !== 'network') throw new Error(`${c.href}: ${got}, a battle or another site's address must go to the network`);
+  if (got === 'file' && !(u.pathname.startsWith('/_astro/') || u.searchParams.has('v'))) throw new Error(`${c.href}: cache first without a content address`);
   return true;
 };
 
-property('the worker leaves battle and other sites to the network, pages are SWR, ?v= files cache first', ADDRESS, routesRight(strategy), { runs: 3000 });
+property('the worker routes each kind of address as its label says: battle and other sites network, pages SWR, coded files cache first', LABELLED, routesRight(strategy), { runs: 3000 });
+property('over arbitrary addresses, no battle or foreign request is handled and only coded files are cache first', ADDRESS, safe(strategy), { runs: 3000 });
 
 // every address vercel.json keeps a year is cache first, unless it is the battle's
 const YEAR_FILE = map(record({
@@ -89,7 +112,7 @@ const shipped = (/** @type {string} */ src) => {
   vm.runInNewContext(`${src};this.__strategy=strategy`, g);
   return /** @type {typeof strategy} */ (g.__strategy);
 };
-property('the worker as shipped routes every address as the module does', ADDRESS, routesRight(shipped(worker('test'))), { runs: 1000 });
+property('the worker as shipped routes every address as the module does', oneOf(LABELLED, map(ADDRESS, (c) => ({ ...c, want: strategy(c.href, SITE, c.navigate), kind: 'module' }))), routesRight(shipped(worker('0123456789ab'))), { runs: 1000 });
 
 test('the kill switch deletes this site\'s caches only and unregisters; pages switched off unregister', async () => {
   const deleted = /** @type {string[]} */ ([]), on = /** @type {Record<string, Function>} */ ({});
@@ -137,5 +160,6 @@ test('over dist: pages SWR (battle pages network), every ?v= a page names cache 
 
 test('control: a worker that does not exclude the battle is caught', async () => {
   const loose = await mutant(path.join(ROOT, 'src/lib/sw.mjs'), ['if (u.origin !== origin || BATTLE.test(u.pathname)) return', 'if (u.origin !== origin) return']);
-  refuted('the worker leaves battle and other sites to the network, pages are SWR, ?v= files cache first (control: battle cached)', ADDRESS, routesRight(loose.strategy), { runs: 3000 });
+  refuted('the worker routes each kind as labelled (control: battle cached)', LABELLED, routesRight(loose.strategy), { runs: 3000 });
+  refuted('no battle or foreign request is handled (control: battle cached)', ADDRESS, safe(loose.strategy), { runs: 3000 });
 });
