@@ -31,12 +31,12 @@ their own commit rows.
 
 | Source | Rows | Classified |
 | --- | --- | --- |
-| Site commits | 147 | 147 (100%) |
+| Site commits | 150 | 150 (100%) |
 | Bug-map ids | 101 | 101 (100%) |
 | Rounds commits (r3, r4) | 339 | 339 (100%) |
 | Rounds REQUESTS and NOTES items | 430 | 430 (100%) |
 | Kevin-Wiki notes | 7 | 7 (100%) |
-| **All** | **1024** | **1024 (100%), 0 unclassified** |
+| **All** | **1027** | **1027 (100%), 0 unclassified** |
 
 ## Classes
 
@@ -45,7 +45,7 @@ their own commit rows.
 | C1 | Anchored patches apply exactly once | W4 `scripts/sync.test.mjs` patch property (after battle-026); r4/play tools/anchors-check.mjs today | NODE | 6 | 5 | 2 | 5 | 0 |
 | C2 | The sync plan and the lock | W4 sync-plan property; P7 `lock-check` pins (`scripts/lock-check.test.mjs`) | NODE | 9 | 5 | 0 | 0 | 1 |
 | C3 | Content rules (banned names, the employer, location metadata) | P1 `scripts/rules.test.mjs` obfuscation property | NODE | 4 | 5 | 0 | 8 | 1 |
-| C4 | Bare-address links end where the address ends | A6 `linkify()` property | NODE | 5 | 3 | 0 | 0 | 0 |
+| C4 | Bare-address links end where the address ends | A6 `linkify()` property | NODE | 6 | 3 | 0 | 0 | 0 |
 | C5 | Translation shims reach a fixed point in one pass | A3 `tr(tr(s))` property | NODE | 3 | 4 | 0 | 0 | 0 |
 | C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm | NODE | 9 | 5 | 0 | 2 | 0 |
 | C7 | Battle link parsing and the record codec | W1 (r4/play rules-test R4/R5 on `prop.mjs`) | NODE | 1 | 5 | 5 | 1 | 0 |
@@ -75,9 +75,9 @@ their own commit rows.
 | not testable: decision or open | 0 | 3 | 52 | 1 |
 | not testable: gate run | 0 | 15 | 38 | 0 |
 | not testable: heading | 0 | 0 | 10 | 0 |
-| not testable: merge | 6 | 0 | 0 | 0 |
+| not testable: merge | 7 | 0 | 0 | 0 |
 | not testable: other codebase | 0 | 0 | 0 | 1 |
-| not testable: record | 10 | 23 | 62 | 1 |
+| not testable: record | 11 | 23 | 62 | 1 |
 | not testable: revert | 0 | 3 | 2 | 0 |
 | not testable: snapshot | 0 | 2 | 0 | 0 |
 
@@ -85,6 +85,9 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| b6da1ac | 2026-12-03 | no | not testable: merge |  | hand | merge: track A, real counterexamples fixed (A1-A6) |
+| bd1a8c1 | 2026-12-03 | no | C4 | A6 | hand | refactor(links): one linkify() for the Machine view and the battle rules |
+| e6833e2 | 2026-12-03 | no | not testable: record |  | hand | docs(memory): the P track's property tests, fixes and limits |
 | 08e3486 | 2026-12-03 | no | C14 | A5, P2 | hand | fix(cache): a year-kept stylesheet or script is named by the bytes served |
 | d511ada | 2026-12-03 | no | C2 | W4, P7 | hand | fix(lock-check): the lock's pins and head must be scripts/sync.mjs PIN |
 | f23a71d | 2026-12-03 | no | not a defect: adds tests |  | rule | test(prop): pen geometry, inline scripts, the minifier and the checkers' negative controls |
