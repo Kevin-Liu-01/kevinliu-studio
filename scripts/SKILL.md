@@ -37,7 +37,8 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
 - `lib/checks.mjs` (the JPEG reader, the share-tag check, the sitemap's least page count per language) and `lib/http.mjs` (preview bypass headers, one request without following redirects, redirects followed by hand) are shared by `verify-build.mjs`, `check-seo.mjs` and `smoke.mjs`; `lib/checks.test.mjs` tests both. `check-seo.mjs` takes `VERCEL_AUTOMATION_BYPASS_SECRET` too now.
 - `lib/prop.mjs`: seeded property tests with no dependency (sfc32, generators, `forAll`/`property`, shrinking over the
   recorded draws). A property's default seed is a hash of its test name, so `pnpm test` is the same on every run;
-  `PROP_RUNS` and `PROP_SEED` override every test. A failure prints its seed, the shrunk case and the one-line replay.
+  `PROP_RUNS` raises every test's run count and never lowers a test's own; `PROP_SEED` overrides every seed, and with
+  it `PROP_RUNS` is exact. A failure prints its seed, the shrunk case and the one-line replay.
   Pin a found counterexample as a plain example test beside its property. `lib/prop.test.mjs` runs the planted failure
   in `lib/prop.fixture.mjs` to prove the report.
 - `*.prop.test.mjs`: one file per bug class (docs/bugs.md). Every property has a mutation control: `lib/mutant.mjs`

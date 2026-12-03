@@ -3,9 +3,11 @@
 // toward 0) and every generator, map and oneOf included, shrinks for free: ints go to their low end, arrays and
 // strings lose elements, picks move to the list's first entry.
 //
-// Seeds: each test's default seed is a hash of its name, so `pnpm test` is the same on every run. PROP_RUNS (200 by
-// default) and PROP_SEED override every test; case i runs on seed + i, so a failure's printed seed with PROP_RUNS=1
-// replays exactly that case. A property fails when it throws or returns false. Properties are synchronous.
+// Seeds: each test's default seed is a hash of its name, so `pnpm test` is the same on every run. A test runs its own
+// `runs` count (200 when it names none); PROP_RUNS raises every count to at least that many and never lowers a test's
+// own, so `PROP_RUNS=200` is plain `pnpm test`. PROP_SEED overrides every seed, and with it PROP_RUNS is exact: case i
+// runs on seed + i, so a failure's printed seed with PROP_RUNS=1 replays exactly that case. A property fails when it
+// throws or returns false. Properties are synchronous.
 import test from 'node:test';
 import { inspect } from 'node:util';
 import path from 'node:path';
@@ -83,7 +85,8 @@ const caller = () => {
  */
 export function forAll(name, gen, prop, opts = {}) {
   const env = process.env;
-  const runs = Number(env.PROP_RUNS || opts.runs || 200);
+  const asked = Number(env.PROP_RUNS) || 0;
+  const runs = env.PROP_SEED && asked ? asked : Math.max(asked, opts.runs ?? 0) || 200;
   const base = Number(env.PROP_SEED || (opts.seed ?? hash(name))) >>> 0;
   for (let i = 0; i < runs; i++) {
     const seed = (base + i) >>> 0, next = rng(seed), draws = [];

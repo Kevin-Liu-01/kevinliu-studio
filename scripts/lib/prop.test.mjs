@@ -56,6 +56,25 @@ test('a passing property passes, and PROP_RUNS sets how many cases run', () => {
   assert.equal(n, 37);
 });
 
+test('PROP_RUNS never lowers a test\'s own count, and with PROP_SEED it is exact', () => {
+  let n = 0;
+  forAll('own', int(0, 9), () => { n++; }, { runs: 500 });
+  assert.equal(n, 500);
+  n = 0;
+  process.env.PROP_RUNS = '200';
+  try { forAll('own', int(0, 9), () => { n++; }, { runs: 500 }); } finally { delete process.env.PROP_RUNS; }
+  assert.equal(n, 500, 'PROP_RUNS=200 is plain pnpm test');
+  n = 0;
+  process.env.PROP_RUNS = '700';
+  try { forAll('own', int(0, 9), () => { n++; }, { runs: 500 }); } finally { delete process.env.PROP_RUNS; }
+  assert.equal(n, 700);
+  n = 0;
+  process.env.PROP_RUNS = '3';
+  process.env.PROP_SEED = '5';
+  try { forAll('own', int(0, 9), () => { n++; }, { runs: 500 }); } finally { delete process.env.PROP_RUNS; delete process.env.PROP_SEED; }
+  assert.equal(n, 3, 'a replay runs exactly the cases it asks for');
+});
+
 test('one seed prints one failure, word for word, and the printed seed replays it as case 1', () => {
   const p = (/** @type {number[]} */ xs) => xs.every((x) => x < 990);
   const a = failure(() => forAll('same', array(int(0, 1000)), p, { file: FIXTURE }));
