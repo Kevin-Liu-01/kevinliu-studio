@@ -75,6 +75,8 @@ function page(c) {
     URLSearchParams, innerWidth: 1440, setTimeout: () => 0, clearTimeout() {},
   };
   Object.defineProperty(ctx, 'localStorage', { get() { if (c.throws) throw new Error('SecurityError'); return storage; } });
+  // a page's global is also self (the sound expression reads self.matchMedia)
+  /** @type {any} */ (ctx).self = ctx;
   Object.assign(p, { ctx: vm.createContext(ctx), root, header, goes, seg, sound, pause });
   return p;
 }
