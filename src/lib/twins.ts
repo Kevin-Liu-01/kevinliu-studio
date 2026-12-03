@@ -246,6 +246,7 @@ export function llmsTxt(code = DEFAULT) {
 - [${t('cards.title')}](${at(code, '/cards')}.md): ${t('twin.pageCards', { n: fighters.length })}
 - [${t('frame.about')}](${at(code, '/about')}.md): ${t('twin.pageAbout', { name: NAME })}
 - [${t('battle.title')}](${at(code, '/battle')}.md): ${t('twin.pageBattle')}
+- [${t('battle.titleArena')}](${at(code, '/battle/arena')}.md): ${t('battle.descriptionArena', { name: NAME })}
 - [${t('twin.everyCardInFull')}](${at(code, '/llms-full.txt')})
 
 ## ${t('twin.projects')}
