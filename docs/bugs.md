@@ -31,12 +31,12 @@ their own commit rows.
 
 | Source | Rows | Classified |
 | --- | --- | --- |
-| Site commits | 155 | 155 (100%) |
+| Site commits | 157 | 157 (100%) |
 | Bug-map ids | 101 | 101 (100%) |
 | Rounds commits (r3, r4) | 339 | 339 (100%) |
 | Rounds REQUESTS and NOTES items | 430 | 430 (100%) |
 | Kevin-Wiki notes | 7 | 7 (100%) |
-| **All** | **1032** | **1032 (100%), 0 unclassified** |
+| **All** | **1034** | **1034 (100%), 0 unclassified** |
 
 ## Classes
 
@@ -71,7 +71,7 @@ their own commit rows.
 | Not a test, and why | Site | Rounds | Notes | Wiki |
 | --- | --- | --- | --- | --- |
 | not a defect: adds tests | 3 | 0 | 0 | 0 |
-| not a defect: refactor | 0 | 0 | 5 | 0 |
+| not a defect: refactor | 2 | 0 | 5 | 0 |
 | not testable: decision or open | 0 | 3 | 52 | 1 |
 | not testable: gate run | 0 | 15 | 38 | 0 |
 | not testable: heading | 0 | 0 | 10 | 0 |
@@ -85,6 +85,8 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| 872d592 | 2026-12-03 | no | not a defect: refactor | scripts/state.test.mjs, hold.prop.test.mjs | hand | S5: the sound kit's AudioContext is made at the first press only |
+| 62d0a3e | 2026-12-03 | no | not a defect: refactor | verify-build (no og:video) | hand | O1: drop the share videos (public/og/*.mp4) |
 | fdbe84c | 2026-12-03 | yes | not testable: record |  | hand | docs(perf): S4 measured again; what verification fixed and what stays open |
 | bf43950 | 2026-12-03 | no | C6 | hold.prop.test.mjs | hand | home: the wall shows after 1 s whatever its observer does |
 | 35a3568 | 2026-12-03 | no | C14 | smoke.test.mjs | hand | test(smoke): the baked atlases are cached for a day at least |

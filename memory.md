@@ -1477,3 +1477,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   iPhone profile fell 147 ms (408 → 261, median of 5) and 91 ms (345 → 254) in a reversed-order set, so the plan's
   ≥ 150 ms is missed; WebKit's first press to first sound went 148 → 169 ms (+21, inside +50). interact.mjs reports that
   latency (`audio`, `ctxNew`). SOUND_WANTED, sound.js and the mute default are untouched; state.test passes.
+- **S6, the service worker** (Kevin, 12-03: add one): `src/lib/sw.mjs` → `/sw.js` (src/pages/sw.js.ts), registered at
+  idle from Base.astro. Pages SWR, page prefetches kept, open pages cached at activation, `?v=`/`_astro` cache first,
+  the battle and everything else through the worker's fetch to the network (WebKit skips its HTTP cache for a request a
+  worker leaves alone: the first version re-fetched 3.4 to 5.5 MB of pictures on a second visit). Caches per deploy id
+  (`DEPLOY_ID` / `VERCEL_DEPLOYMENT_ID` / commit); `SW=off` builds the kill switch (docs/deploy.md, Rollback). WebKit
+  repeat wall LCP 520 → 388 ms (rule ≤ 150: NOT met; the wall's own scripts and decode), in-site card navigation 220 →
+  112 ms (met); deploy n2 visible on the second navigation; kill switch clears registration and caches; phone gate
+  PASS. New tools: `scripts/perf/repeat.mjs`, `serve.mjs --cache`; `scripts/sw.prop.test.mjs`. Never pushed.

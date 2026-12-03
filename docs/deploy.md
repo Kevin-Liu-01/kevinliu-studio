@@ -74,6 +74,13 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The service worker (from 2026-12-03, `src/lib/sw.mjs`) outlives a rollback: a returning visitor's worker serves the page
+it has once more and fetches the promoted deployment's behind it, so a promoted deployment shows from that visitor's
+second navigation, as any release does. To take the worker away, build with `SW=off` (a Vercel environment variable,
+then redeploy): `/sw.js` becomes the kill switch, which deletes the site's caches and unregisters at the visitor's next
+navigation, and every page unregisters any worker it finds. Leave `SW=off` in place for as long as old workers may come
+back (a phone can keep one for weeks); removing it later ships the worker again.
+
 The re-made phone tap (r4/sound d294a734) (`sound/phone-tap`, fast-forwarded onto `main` 2026-11-29 as deployment
 `kevinliu-studio-9cns3u0vr`, dpl_HbSG5pSuM4wnCjPdp6Hp67Q3pK7s, main c4da5f3) replaced production deployment
 `kevinliu-studio-d1h5ckqbk-kl01s-projects.vercel.app` (dpl_EyZW1wioB4yeqXTXCmvVwbPdtz53, main 8b08906). To undo it,

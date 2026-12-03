@@ -647,3 +647,37 @@ Branch perf/hundredx-r2 from main fdbe84c; logs and raw runs in `~/k7-rescue/hun
   - **The TBT half is not met** (−147 and −91 against −150); the latency half is. J's three-run attribution (−156)
     was at the top of the range. The change stays as its own commit: it removes a long task with no cost to the first
     sound worth hearing, and the coordinator can drop it.
+- **S6, a service worker** (Kevin: add one). `src/lib/sw.mjs`, served as `/sw.js`, registered at idle after load from
+  every page but the battle's. A navigation is stale-while-revalidate; a fetch of a page (Astro's prefetch on WebKit) is
+  kept for the click that follows; the pages open when the worker first takes over are cached then, so the second
+  visit is already a cached one; `?v=` and `/_astro/` files are cache first; every battle page and battle module (C5)
+  and every other file of the site go to the network through the worker's own fetch; another site's requests are left
+  alone. Caches are named by the deploy (`DEPLOY_ID`, else `VERCEL_DEPLOYMENT_ID`, else the commit) and a new worker
+  deletes the old ones. `SW=off` builds the kill switch. Pass rule, written before: WebKit repeat-visit wall LCP 150
+  ms or less, in-site card navigation 150 ms or less, deploy N+1 visible by the second navigation, offline first visit
+  unaffected, the kill switch removes the worker and its caches, phone gate PASS, and a routing property.
+  - One WebKit finding shaped it: a request a worker leaves alone skips the browser's cache in WebKit. With the
+    first version, a second visit fetched the wall's pictures again in full (5.5 MB in an ephemeral context, 3.4 MB in
+    a persistent one, by the server's own log). Forwarding them through the worker's fetch, which reads that cache, took
+    it to the posters the faster page asks for sooner (0.5 MB, unthrottled). `scripts/perf/repeat.mjs` uses a fresh
+    persistent profile a run for that reason, and `scripts/perf/serve.mjs --cache` answers with vercel.json's
+    Cache-Control and ETags.
+  - Measured (WebKit, iPhone 15 Pro profile, slow 4G over HTTP/2 with production's cache rules, 5 interleaved runs,
+    main fdbe84c → S6, load 36 to 57): wall repeat visit LCP 420, 532, 732, 520, 472 → 756, 388, 460, 364, 368
+    (median **520 → 388 ms**); in-site card navigation (the pager's next card, prefetched) 244, 224, 220, 212, 212 → 112,
+    96, 92, 168, 120 (median **220 → 112 ms**); a card page not seen before 332 → 320; cold wall unchanged (2,700 →
+    2,504, 2.38 MB both).
+  - **The wall's repeat LCP misses 150 ms.** The page now comes from the cache in 10 to 85 ms, but DOMContentLoaded
+    lands at 190 to 490 ms (the wall's deferred round scripts) and the hold waits for the first card's poster to
+    decode, so the paint is the wall's own work: the card rebuild's K2 and K3, not the network. In-site navigation
+    meets its rule.
+  - Deploys, one WebKit profile on one origin (`build/r2-work/s6-func.*`): deploy n1 → n2 shows n1 on the first
+    navigation and n2 on the second and after; the kill switch build leaves no registration after the first navigation
+    and no cache after the second, and the page is no longer controlled. An offline first visit fails the same way with
+    and without the worker. (Playwright's WebKit offline mode also fails a cached page, so offline reads from the cache
+    are not measured here.)
+  - Phone gate PASS (17 layers, 55.2 MB peak, held 74.9 to 84.2 MB). `scripts/sw.prop.test.mjs`: 3,000 generated
+    addresses (every battle path and module network, other sites network, pages SWR, page fetches kept, ?v= and
+    /_astro/ cache first, the rest network), every year-kept address in vercel.json cache first unless the battle's
+    (through the route emulator), the worker's shipped text routing as the module does, the kill switch, and over dist
+    every page and every ?v= reference; a control without the battle exclusion fails.

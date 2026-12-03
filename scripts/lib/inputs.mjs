@@ -12,8 +12,9 @@ import { sha256 } from './memo.mjs';
 // git's own id for a file's bytes, so a changed file and the same bytes once staged have one id
 const blob = (/** @type {Buffer} */ b) => createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
 
-// the variables a build step reads (the tests' PROP_*, Astro's public and config variables)
-const ENV = /^(PROP_|PUBLIC_|ASTRO_|NODE_ENV$|NODE_OPTIONS$)/;
+// the variables a build step reads (the tests' PROP_*, Astro's public and config variables, the service worker's
+// DEPLOY_ID and SW, src/lib/sw.mjs)
+const ENV = /^(PROP_|PUBLIC_|ASTRO_|NODE_ENV$|NODE_OPTIONS$|DEPLOY_ID$|SW$)/;
 
 /**
  * Every input of a build, path -> content id, or null where git cannot say (not a work tree, git missing).

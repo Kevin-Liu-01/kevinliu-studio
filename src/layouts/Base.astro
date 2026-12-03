@@ -3,6 +3,7 @@
 // <base href="/ex/"> so every relative path the rounds' code writes (media/, posters/, borders/) resolves as authored.
 // Every link this site writes is absolute for that reason.
 import { KEY } from '../lib/state.mjs';
+import { register, swOn } from '../lib/sw.mjs';
 import Seo from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Analytics from '../components/Analytics.astro';
@@ -98,5 +99,6 @@ const MODE_SWITCH = String.raw`/* Human and Machine on every page (gallery.js do
 <Fragment set:html={sprite} />
 <slot name="foot" />
 <script is:inline set:html={MODE_SWITCH} />
+<script is:inline set:html={register(swOn(process.env))} />
 </body>
 </html>
