@@ -10,7 +10,8 @@
 // Each rep reports the interaction's INP (the longest Event Timing entry of the gesture; a gesture with no entry over
 // the 16 ms floor counts as 16), the long animation frames that overlap the 2.5 s after it (their blocking time and
 // worst scripts), the frames over 34 ms in that window, and the time to visible feedback (lens open, card lifted,
-// battle busy). The summary gives p75 and the worst rep. WebKit has no Event Timing or LoAF: there INP falls back to
+// battle busy), and the time from the press to its first sound (`audio`: the later of the first audio source started
+// and its context running; `ctxNew` lists each AudioContext constructor's own time). The summary gives p75 and the worst rep. WebKit has no Event Timing or LoAF: there INP falls back to
 // event time to the frame after the handlers ("np"), and a touch hold cannot be sent, so lift runs on Chromium only.
 import fs from 'node:fs';
 import { playwright, profile, launch, newContext, reset, sleep, quantile, arg } from './lib.mjs';
@@ -19,7 +20,7 @@ const BASE = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!BASE) { console.error('usage: interact.mjs <base-url> [--engine=] [--profile=] [--reps=] [--only=]'); process.exit(2); }
 const ENGINE = arg('engine', 'chromium'), REPS = +arg('reps', 5), OUT = arg('out', '');
 const ONLY = arg('only', 'pack,lift,lens,move').split(',');
-const WINDOW = 2500;
+const WINDOW = +arg('window', 2500);
 
 const pw = await playwright();
 const prof = profile(pw, arg('profile', 'iphone'));
@@ -39,18 +40,44 @@ const init = () => {
     }).observe({ type: 'long-animation-frame', buffered: true });
     W.loafOk = true;
   } catch { W.loafOk = false; }
+  // the first sound after the press: every AudioContext made (and how long its constructor blocked), when one first
+  // runs, and the first audio source started while recording
+  W.au = { press: 0, start: 0, running: 0, ctxNew: [] };
+  for (const k of ['AudioContext', 'webkitAudioContext']) {
+    const C = window[k];
+    if (!C || C.__perf) continue;
+    const P = new Proxy(C, { construct(t, a, nt) {
+      const t0 = performance.now(), c = Reflect.construct(t, a, nt);
+      W.au.ctxNew.push([Math.round(t0), Math.round(performance.now() - t0)]);
+      const run = () => { if (c.state === 'running' && W.rec && !W.au.running) W.au.running = performance.now(); };
+      c.addEventListener('statechange', run);
+      return c;
+    } });
+    P.__perf = true;
+    window[k] = P;
+  }
+  for (const k of ['AudioScheduledSourceNode', 'AudioBufferSourceNode']) {
+    const proto = window[k] && window[k].prototype;
+    if (!proto || !Object.prototype.hasOwnProperty.call(proto, 'start')) continue;
+    const st = proto.start;
+    proto.start = function (...a) {
+      if (W.rec && !W.au.start) { W.au.start = performance.now(); if (this.context.state === 'running' && !W.au.running) W.au.running = W.au.start; }
+      return st.apply(this, a);
+    };
+  }
   // next paint after the handlers, for an engine without Event Timing: a capture listener runs first, so its frame
   // callback is queued before any handler's and fires in the frame that shows their work
   for (const t of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(t, (e) => {
     if (!W.rec) return;
     const ts = e.timeStamp;
+    if (t === 'pointerdown' && !W.au.press) W.au.press = ts;
     requestAnimationFrame(() => setTimeout(() => W.np.push({ name: t, start: ts, dur: performance.now() - ts }), 0));
   }, true);
 };
 // recording: every frame's time, and the first frame each feedback selector matches
 const startRec = (sel) => {
   const W = window.__ix;
-  W.rec = true; W.frames = []; W.marks = {}; W.sel = sel;
+  W.rec = true; W.frames = []; W.marks = {}; W.sel = sel; W.au.press = W.au.start = W.au.running = 0;
   const t0 = performance.now();
   const loop = (t) => {
     if (!W.rec) return;
@@ -139,7 +166,7 @@ for (const name of ONLY) {
       await sleep(WINDOW);
       r = await page.evaluate((t0) => {
         const W = window.__ix; W.rec = false;
-        return { eventTiming: W.eventTiming, loafOk: W.loafOk, marks: W.marks, frames: W.frames,
+        return { eventTiming: W.eventTiming, loafOk: W.loafOk, marks: W.marks, frames: W.frames, au: W.au,
           ev: W.ev.filter((e) => e.start >= t0 - 5), np: W.np.filter((e) => e.start >= t0 - 5), loaf: W.loaf.filter((e) => e.start + e.dur >= t0) };
       }, t0);
     }
@@ -165,6 +192,9 @@ for (const name of ONLY) {
       }
       const d = r.frames.slice(1).map((t, i) => t - r.frames[i]);
       out.frames = d.length; out.longFrames = d.filter((x) => x > 34).length; out.frameP95 = Math.round(quantile(d, 0.95) ?? 0);
+      const a = r.au;
+      out.audio = a.press && a.start && a.running ? Math.round(Math.max(a.start, a.running) - a.press) : null;
+      out.ctxNew = a.ctxNew;
       out.feedback = Object.fromEntries(Object.entries(r.marks).map(([k, v]) => [k, Math.round(v)]));
     }
     rows.push(out);
@@ -176,12 +206,13 @@ for (const name of ONLY) {
 }
 await browser.close();
 
-console.log(['interaction', 'n', 'INP p75', 'INP max', 'LoAF block p75', 'long frames p75', 'feedback p75'].join('\t'));
+console.log(['interaction', 'n', 'INP p75', 'INP max', 'LoAF block p75', 'long frames p75', 'feedback p75', 'audio median'].join('\t'));
 for (const name of ONLY) {
   const rs = rows.filter((r) => r.interaction === name && !r.err && r.inp != null);
   if (!rs.length) continue;
   const q = (k) => Math.round(quantile(rs.map((r) => r[k]), 0.75) ?? NaN);
   const fb = Object.keys(rs[0].feedback || {})[0];
   console.log([name, rs.length, `${q('inp')}${rs.every((r) => r.inpFloor) ? ' (all under 16)' : ''}`, Math.max(...rs.map((r) => r.inp)),
-    rs[0].loafs == null ? 'n/a' : q('loafBlock'), q('longFrames'), fb ? `${fb} ${Math.round(quantile(rs.map((r) => r.feedback[fb]), 0.75) ?? NaN)}` : '-'].join('\t'));
+    rs[0].loafs == null ? 'n/a' : q('loafBlock'), q('longFrames'), fb ? `${fb} ${Math.round(quantile(rs.map((r) => r.feedback[fb]), 0.75) ?? NaN)}` : '-',
+    rs.some((r) => r.audio != null) ? `${Math.round(quantile(rs.filter((r) => r.audio != null).map((r) => r.audio), 0.5))} (${rs.filter((r) => r.audio != null).length} of ${rs.length})` : '-'].join('\t'));
 }

@@ -1472,3 +1472,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   `face.gen.js`, `icons/icons.svg` and `icons/card-symbols.svg`; `src/lib/cards.ts` reads the byte-identical
   `public/ex` copies. dist byte-identical, 5,500 tracked lines gone (4,312 + 1,188). The served `OFL.txt` files and
   rules.mjs's allow-list strings stay.
+- **S5, the sound warm-up** (Kevin, 12-03: move it to the first press): Home.astro's hold script no longer makes and
+  closes a silent AudioContext at idle; the kit's own context at the first press is the only one. Wall TBT on the
+  iPhone profile fell 147 ms (408 → 261, median of 5) and 91 ms (345 → 254) in a reversed-order set, so the plan's
+  ≥ 150 ms is missed; WebKit's first press to first sound went 148 → 169 ms (+21, inside +50). interact.mjs reports that
+  latency (`audio`, `ctxNew`). SOUND_WANTED, sound.js and the mute default are untouched; state.test passes.

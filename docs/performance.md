@@ -17,7 +17,7 @@ fallback, motion uses only `transform` and `opacity`, canvases and loops cost no
 | Key states | `src/components/Header.astro` | The Human and Machine switch, sound and pause keys take the state their scripts give them after load as the header parses, so no icon flips on screen. |
 | View Transitions | `src/layouts/Base.astro` | `rituals.css` (which declares `@view-transition`) loads only where `rituals.js` runs. On card pages it made every return to the wall a default root crossfade through a pale frame. |
 | Prefetch | `Header.astro`, `views/Card.astro` | The header's links and the card pager (`data-prefetch-later`) prefetch their page when in view, so the next HTML is in hand when the visitor clicks, but only once this page has loaded, at idle: Astro's own viewport strategy started as its module ran, and on the throttled phone a card page's poster landed about 0.2 s later for it (2026-11-26). |
-| The first press | `src/pages/index.astro`, `docs/sound.md` | A silent `AudioContext` at idle starts the browser's audio service; the sound kit's first press no longer waits on it. |
+| The first press | `public/sound/sound.js`, `docs/sound.md` | The sound kit makes its one `AudioContext` at the visitor's first press. The wall's idle warm-up context (11-05 to 12-03) cost about 90 to 150 ms of blocking time on the phone profile and saved WebKit's first sound about 20 ms, so it went (Kevin, 12-03; "Round 2" below). |
 | Idle cost | `public/ex/ground.js`, `gallery.js` (rounds) | The living grounds draw only on screen (`IntersectionObserver`), stop in a hidden tab and under Pause or reduced motion. |
 | The signature | `src/components/Signature.astro`, `src/lib/pen.ts` | The tab icon starts whole, undraws the kl mark in its stroke order, redraws it and holds: one added SVG `<link>` whose `href` changes every 90 ms only while the ink moves (0.3 ms a frame at most, about 8 ms of script in 10 s, measured 2026-11-18), the whole mark in a hidden tab, nothing under Pause or reduced motion. It starts at idle after load, so first paint never waits on it. The header's mark undraws and redraws in one seamless loop while the mouse or keyboard focus is on it, and finishes its pass whole on leave, with Web Animations on the mask's dash offsets; its mask is built on the first hover, so pages carry no extra markup. Chrome never shows a sizeless PNG next to `favicon.svg` and the 32 px `.ico`, so the frames are SVG. Safari keeps the static icon. |
 | Battle keys | `scripts/sync.mjs` transforms | A key's raise and colour change at once; only its press moves. |
@@ -625,3 +625,25 @@ An independent pass re-measured each item's pass rule on the merged head. What i
 Still open, and none of it is estimated: Speed Insights' field p75 is unread until Kevin authorizes the Vercel
 connector, so H4 is not complete. A1's smoke run against a preview of the new main, and A2's three preview requests
 (`/en/cards/elo`, `/cards/index` and `/en` should each answer 308), are the coordinator's. Locally both hold.
+
+## Round 2 (2026-12-03): the share videos, the vendor copies, the sound warm-up, a service worker
+
+Branch perf/hundredx-r2 from main fdbe84c; logs and raw runs in `~/k7-rescue/hundredx-1203/build/r2-main.md`.
+
+- **O1, share videos**: 27 `public/og/*.mp4` gone, 29.6 MB of `public/` (the plan's 36 MB was the whole og folder).
+  No page prints `og:video`; every page keeps its `og:image`.
+- **B1 and B2, vendor copies**: seven `vendor/ex` files the build never read, or read as copies of `public/ex` files.
+  dist byte-identical, 5,500 tracked lines gone.
+- **S5, the sound warm-up** (Kevin: move it to the first press). Pass rule, written before: wall TBT on the iPhone
+  profile falls by 150 ms or more (median of 5 interleaved cold runs against main fdbe84c), and WebKit's first press to
+  first sound rises by 50 ms at most. `scripts/perf/interact.mjs` now reports that latency (`audio`: the later of the
+  first audio source started and its context running, from the press's pointerdown) and each AudioContext
+  constructor's own time (`ctxNew`).
+  - Wall TBT, Chromium 4x, Metal, slow 4G over HTTP/2, load 17 to 59: main 346, 344, 457, 408, 1019 → 241, 293, 261,
+    221, 266 ms (median 408 → 261, **−147**). A second set with the order reversed, load 30 to 45: main 376, 435, 339,
+    344, 345 → 283, 217, 187, 254, 256 (median 345 → 254, **−91**). LCP unchanged (4,332 → 4,336; 4,324 → 4,308).
+  - WebKit (iPhone profile, unthrottled HTTP/2, 7 interleaved reps): first press to first sound, median 148 → 169 ms
+    (+21). The constructor itself takes 0 to 3 ms in headless WebKit, before and after.
+  - **The TBT half is not met** (−147 and −91 against −150); the latency half is. J's three-run attribution (−156)
+    was at the top of the range. The change stays as its own commit: it removes a long task with no cost to the first
+    sound worth hearing, and the coordinator can drop it.
