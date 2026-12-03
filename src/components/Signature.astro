@@ -12,7 +12,7 @@
 // Nothing runs under reduced motion.
 ---
 <script>
-  import { penLine, penRuns, type Pen } from '../lib/pen';
+  import { penLine, penRuns, passOffsets, type Pen } from '../lib/pen';
 
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,18 +59,12 @@
       loop.forEach((a) => a.effect?.updateTiming({ iterations: Infinity }));
       return;
     }
-    const runs = runsOf(mark, ink), total = runs.reduce((s, p) => s + Number(p.dataset.len), 0);
-    let at = 0;
-    loop = runs.map((p) => {
-      const end = Math.min(1, at + Number(p.dataset.len) / total); // summed floats can pass 1 and break the offsets
-      const u0 = (at * UNDRAW) / PASS, u1 = (end * UNDRAW) / PASS, r0 = (UNDRAW + at * REDRAW) / PASS, r1 = (UNDRAW + end * REDRAW) / PASS;
-      at = end;
-      // waiting runs sit at -1.02 to -1.98, clear of both dash ends: a zero-length dash there draws a round-cap dot
-      return p.animate([
+    // waiting runs sit at -1.02 to -1.98, clear of both dash ends: a zero-length dash there draws a round-cap dot
+    loop = passOffsets(runsOf(mark, ink), (p) => Number(p.dataset.len), UNDRAW, REDRAW).map(({ item: p, u0, u1, r0, r1 }) =>
+      p.animate([
         { offset: 0, strokeDashoffset: 0 }, { offset: u0, strokeDashoffset: 0 }, { offset: u1, strokeDashoffset: -1.02 },
         { offset: r0, strokeDashoffset: -1.98 }, { offset: r1, strokeDashoffset: -3 }, { offset: 1, strokeDashoffset: -3 },
-      ], { duration: PASS, iterations: Infinity, easing: 'linear' });
-    });
+      ], { duration: PASS, iterations: Infinity, easing: 'linear' }));
     const mine = loop;
     mine[0]?.finished.then(() => { if (loop === mine) { mine.forEach((a) => a.cancel()); loop = []; } }, () => {});
   }

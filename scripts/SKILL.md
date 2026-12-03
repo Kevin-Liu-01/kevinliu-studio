@@ -33,3 +33,9 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
   `PROP_RUNS` and `PROP_SEED` override every test. A failure prints its seed, the shrunk case and the one-line replay.
   Pin a found counterexample as a plain example test beside its property. `lib/prop.test.mjs` runs the planted failure
   in `lib/prop.fixture.mjs` to prove the report.
+- `*.prop.test.mjs`: one file per bug class (docs/bugs.md). Every property has a mutation control: `lib/mutant.mjs`
+  imports a copy of a module with one planted change (often the reverted fix) and `refuted()` must see the property
+  fail on it, so no property passes vacuously; `PROP_CONTROLS=1 pnpm test` prints each control's shrunk case.
+- `controls.mjs`: verify-build's negative controls. After a build, `node scripts/controls.mjs` plants one change at a
+  time in a clone of dist (a missing h1, a moved font under its ?v=, a franchise name...) and verify-build must fail
+  every one. Run it after changing verify-build.mjs; it takes about a minute, so it is not in `pnpm build`.

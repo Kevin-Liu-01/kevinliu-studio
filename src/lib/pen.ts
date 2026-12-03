@@ -78,3 +78,17 @@ export function penRuns(line: Pen, a = 0, b = 1): Run[] {
   }
   return runs;
 }
+
+// Each run's share of one pass of the header's loop (Signature.astro), as keyframe offsets: the run undraws over
+// [u0, u1] of the first `undraw` ms in writing order and redraws over [r0, r1] after, in proportion to its length.
+// Summed float fractions can pass 1 and break the keyframe order (18e8a39), so each end is clamped to 1.
+export function passOffsets<T>(items: readonly T[], lenOf: (item: T) => number, undraw: number, redraw: number) {
+  const total = items.reduce((s, x) => s + lenOf(x), 0), pass = undraw + redraw;
+  let at = 0;
+  return items.map((item) => {
+    const end = Math.min(1, at + lenOf(item) / total);
+    const o = { item, u0: (at * undraw) / pass, u1: (end * undraw) / pass, r0: (undraw + at * redraw) / pass, r1: (undraw + end * redraw) / pass };
+    at = end;
+    return o;
+  });
+}

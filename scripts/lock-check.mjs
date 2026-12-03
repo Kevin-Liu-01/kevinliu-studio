@@ -13,9 +13,8 @@ export const SYNCED = ['public/ex', 'public/og', 'public/sound', 'public/battle'
 export const safeKey = (k) => typeof k === 'string' && !k.includes('\\') && !path.isAbsolute(k)
   && !k.split('/').some((s) => s === '..' || s === '.' || s === '') && SYNCED.some((d) => k.startsWith(d + '/'));
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
-  const REPO = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+/** Every way the synced folders under `REPO` differ from its sync.lock.json, and how many files the lock lists. */
+export function lockProblems(REPO) {
   const sha = (buf) => createHash('sha256').update(buf).digest('hex');
   const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
   const problems = [];
@@ -36,10 +35,17 @@ if (isMain) {
     const rel = path.relative(REPO, f).split(path.sep).join('/');
     if (!listed.has(rel)) problems.push(`${rel}: in a synced folder but not in the lock (a stray file, or a .tmp a stopped sync left)`);
   }
+  return { problems, listed: listed.size };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const REPO = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  const { problems, listed } = lockProblems(REPO);
   if (problems.length) {
     console.error(`lock-check: ${problems.length} problem(s). The synced folders change only through pnpm sync (docs/sync.md):`);
     for (const p of problems.slice(0, 60)) console.error(`  ${p}`);
     process.exit(1);
   }
-  console.log(`lock-check: ${listed.size} synced files match sync.lock.json, nothing extra`);
+  console.log(`lock-check: ${listed} synced files match sync.lock.json, nothing extra`);
 }

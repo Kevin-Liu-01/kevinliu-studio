@@ -9,7 +9,7 @@ import path from 'node:path';
 import { scanBuffer, gtAllowed, sitePath } from './rules.mjs';
 import { hasLocation } from './location.mjs';
 import { OTHER } from '../src/i18n/locales.mjs';
-import { property, forAll, int, bool, pick, oneOf, map, array, record } from './lib/prop.mjs';
+import { property, int, bool, pick, oneOf, map, array, record } from './lib/prop.mjs';
 import { mutant, refuted } from './lib/mutant.mjs';
 
 const RULES = path.join(import.meta.dirname, 'rules.mjs'), LOCATION = path.join(import.meta.dirname, 'location.mjs');
@@ -84,10 +84,17 @@ const text = (xs) => xs.map(({ w, gap }, i) => (i ? gap : '') + w).join('');
 const flags = (scan, p, s) => scan(p, Buffer.from(s)).filter((h) => h === FRANCHISE || h === GT_HIT);
 
 // ---- the properties, as functions of the scanner so the controls can run them on a mutant
+// the forms the name properties wrote, so a later edit cannot quietly narrow the domain (checked after them below)
+const seen = new Set();
+const note = (s) => {
+  for (const f of [...E_ACUTE, ...INVISIBLE, ...SEPARATOR]) if (f.length > 1 && s.includes(f)) seen.add(f);
+  if (/[\uff21-\uff5a]/.test(s)) seen.add('full width');
+  if (/\p{M}/u.test(s)) seen.add('combining mark');
+};
+// the text around the name is benign (the next property shows benign text alone is never flagged)
 const catches = (scan, name) => ({ words, at, before, spelled: s }) => {
-  const xs = words.map((x) => ({ ...x }));
-  const plain = text(xs);
-  if (flags(scan, 'public/ex/gallery.js', plain).length) throw new Error(`the benign text alone is flagged: ${JSON.stringify(plain)}`);
+  if (scan === scanBuffer) note(s);
+  const xs = words;
   const k = Math.min(at, xs.length);
   // the name goes in as its own word, after a word's start
   const withName = text(xs.slice(0, k)) + (k ? ' ' : '') + before + s + (k < xs.length ? ' ' : '') + text(xs.slice(k));
@@ -188,14 +195,7 @@ test('mutation controls: every content-rule property fails on its planted change
   refuted('a GPS block is found wherever it sits (control: first entry only)', gpsCase, findsGps(M.firstEntry.hasLocation), { runs: RUNS });
 });
 
-// the domain the name properties sweep, so a later edit cannot quietly narrow it to nothing
-test('the name generator writes every form it lists', () => {
-  const seen = new Set();
-  forAll('the name generator writes every form it lists', caseOf(NAMES[0]), (c) => {
-    for (const s of [...E_ACUTE, ...INVISIBLE, ...SEPARATOR]) if (c.spelled.includes(s) && s.length > 1) seen.add(s);
-    if (/[Ａ-ｚ]/.test(c.spelled)) seen.add('full width');
-    if (/\p{M}/u.test(c.spelled)) seen.add('combining mark');
-    return true;
-  }, { runs: RUNS });
+// the domain the name properties swept
+test('the name properties wrote every form the generator lists', () => {
   for (const want of ['&eacute;', '&#233;', '\\u00e9', '&shy;', '&nbsp;', '&ndash;', 'full width', 'combining mark']) assert.ok(seen.has(want), want);
 });

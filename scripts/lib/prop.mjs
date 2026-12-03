@@ -78,7 +78,8 @@ const caller = () => {
 /**
  * Runs `prop` on generated cases; on a failure, shrinks it and throws with the seed, the shrunk case and the replay.
  * @template T @param {string} name the test's name @param {Gen<T>} gen @param {(v: T) => unknown} prop
- * @param {{ runs?: number, seed?: number, file?: string }} [opts]
+ * @param {{ runs?: number, seed?: number, file?: string, shrink?: boolean }} [opts] `shrink: false` reports the first
+ * failing case as found (a mutation control only needs to know that one fails)
  */
 export function forAll(name, gen, prop, opts = {}) {
   const env = process.env;
@@ -99,7 +100,7 @@ export function forAll(name, gen, prop, opts = {}) {
       best = { draws: r.used, value: r.value, error: e }; steps++;
       return true;
     };
-    for (let improved = true; improved && steps < 500 && tries <= 20000;) {
+    for (let improved = opts.shrink !== false; improved && steps < 500 && tries <= 20000;) {
       improved = false;
       for (const size of [8, 4, 2, 1])
         for (let at = best.draws.length - size; at >= 0; at--)
