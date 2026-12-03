@@ -1406,3 +1406,18 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the plan's TBT <= 60 ms is not met. Long tasks after FCP, by profile: the idle AudioContext warm-up 151 to
   162 ms (removing it in a scratch copy: TBT 141 to 156; S5, Kevin's decision), gallery.js measure/rectOf 134 to 179 ms,
   rituals.js warmLens 89 to 101 ms, ground.js boot 53 to 64 ms (synced round code; a fix is a sync TRANSFORM).
+
+## 2026-12-03 hundredx H2 and H3: the bug ledger and the perf harness (local, not pushed)
+
+- **Type**: docs and tooling, branch perf/hundredx-h (plan items H2 and H3 of ~/k7-rescue/hundredx-1203/plan.md).
+- **H2**: `docs/bugs.md` classifies 1,024 bug records, 0 unclassified: 147 site commits on every branch, the bug map's
+  101 ids, 339 rounds commits on r3 and r4, 430 rounds REQUESTS/NOTES items and 7 Kevin-Wiki notes, each with its
+  property class (C1-C25) and test, or the reason none can hold it. `node scripts/bugs-ledger.mjs` lists any fix
+  commit without a row (111 of 111 at 16fb6ca); run it after a merge. The generator reads private sources and stays in
+  ~/k7-rescue/hundredx-1203/build/H2/.
+- **H3**: `scripts/perf/` (serve, load, interact, compare; docs/performance.md, The perf harness). It refuses a
+  software WebGL renderer (exit 3; `PERF_GPU=off` is the control). Two passes on the iPhone profile and slow 4G agreed
+  within 8.1% on FCP, LCP and playable; INP p75 on the iPhone profile: Open Pack 136 ms, lift 64, lens 64, battle
+  move 104; desktop 88, 40, 64, 56.
+- **Checked**: lint 0, tsc 0, 57 tests, pnpm build green with dist byte-identical to the base build.
+- **Open**: preview checks are the coordinator's; H4 takes the first baselines with this harness.

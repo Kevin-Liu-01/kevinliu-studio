@@ -39,6 +39,8 @@ Read `memory.md` before acting and append to it after every meaningful change.
 - A phone's tab stays under its memory budget (`docs/performance.md`, Memory): one WebGL context a page, canvases only
   on screen, nothing rastered ahead on a touch screen. Fixes to round code for it go in `PHONE` in
   `scripts/phone-memory.mjs`; measure before and after on the phone profiles.
+- Speed is measured with `scripts/perf/` (`docs/performance.md`, The perf harness): cold loads and INP per press on the
+  iPhone and desktop profiles, on the GPU (it refuses SwiftShader), two passes agreeing before any comparison.
 - Every page keeps one h1, a canonical, a share image and loop, JSON-LD and a Markdown twin. `pnpm build` fails
   otherwise.
 - Languages (docs/i18n.md): English at the root, unchanged; es, fr, de, pt, ja, ko and zh under their codes. A new
