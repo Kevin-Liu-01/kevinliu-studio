@@ -1485,3 +1485,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   repeat wall LCP 520 → 388 ms (rule ≤ 150: NOT met; the wall's own scripts and decode), in-site card navigation 220 →
   112 ms (met); deploy n2 visible on the second navigation; kill switch clears registration and caches; phone gate
   PASS. New tools: `scripts/perf/repeat.mjs`, `serve.mjs --cache`; `scripts/sw.prop.test.mjs`. Never pushed.
+
+## 2026-12-03 hundredx round 2 under verification: the worker's repairs measured (local, not pushed)
+
+- **Type**: verification record, branch perf/hundredx-r2 at bb6e4d0 plus this docs commit. Raw rows in
+  ~/k7-rescue/hundredx-1203/build/r2c-work/out/ (r2d.tsv, p1-p4 run logs) and build/r2-main.md.
+- **Changed files**: docs/performance.md ("Round 2 under verification"; the cache-name sentence now says build hash,
+  not deploy id), docs/bugs.md (rows for dfb4ffe, beda4ab, cdd4f5f, b5c652c, bb6e4d0; totals 162 site rows).
+- **Measured on bb6e4d0**: deploy rehearsal, kill switch and rollback to fdbe84c all clean by the second navigation;
+  in-site card navigation 276 → 104 ms (rule met); repeat wall LCP not reachable by any worker (no-network floor 300
+  to 460 ms on main and head alike: the wall's own render, K2/K3); head vs beda4ab repeat LCP equal within noise (15
+  pairs); battle "extra bytes" were WebKit Resource Timing duplicates (server log: 3,152 vs 3,160 KB); S5 TBT −156 ms
+  (met in 4 of 6 sets today); phone gate PASS 56.4 MB; pnpm test 174/174.
+- **Decisions**: battle-page requests for content-addressed `?v=`//_astro/ files stay cache-first (a hash-checked file
+  cannot skew); the 10-minute stale window stays (skew safety over repeat-visit speed past ten minutes).
+- **Open**: video Range requests on a controlled WebKit page and offline reads from the cache are unmeasured;
+  bugs-ledger lists 9136cde (another branch's phone-memory commit) without a row.

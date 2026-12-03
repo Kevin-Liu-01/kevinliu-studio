@@ -652,8 +652,9 @@ Branch perf/hundredx-r2 from main fdbe84c; logs and raw runs in `~/k7-rescue/hun
   kept for the click that follows; the pages open when the worker first takes over are cached then, so the second
   visit is already a cached one; `?v=` and `/_astro/` files are cache first; every battle page and battle module (C5)
   and every other file of the site go to the network through the worker's own fetch; another site's requests are left
-  alone. Caches are named by the deploy (`DEPLOY_ID`, else `VERCEL_DEPLOYMENT_ID`, else the commit) and a new worker
-  deletes the old ones. `SW=off` builds the kill switch. Pass rule, written before: WebKit repeat-visit wall LCP 150
+  alone. Caches are named by the build (since b5c652c: the hash of every page, stamped into `dist/sw.js` by
+  `scripts/minify-dist.mjs`; beda4ab used the deploy id and fell back to `local`) and a new worker deletes the old
+  ones. `SW=off` builds the kill switch. Pass rule, written before: WebKit repeat-visit wall LCP 150
   ms or less, in-site card navigation 150 ms or less, deploy N+1 visible by the second navigation, offline first visit
   unaffected, the kill switch removes the worker and its caches, phone gate PASS, and a routing property.
   - One WebKit finding shaped it: a request a worker leaves alone skips the browser's cache in WebKit. With the
@@ -681,3 +682,46 @@ Branch perf/hundredx-r2 from main fdbe84c; logs and raw runs in `~/k7-rescue/hun
     /_astro/ cache first, the rest network), every year-kept address in vercel.json cache first unless the battle's
     (through the route emulator), the worker's shipped text routing as the module does, the kill switch, and over dist
     every page and every ?v= reference; a control without the battle exclusion fails.
+
+### Round 2 under verification (2026-12-03, b5c652c to bb6e4d0)
+
+The coordinator's check of beda4ab found the worker could blank pages and outlive its deploy; b5c652c and bb6e4d0
+answer it (each change is in `src/lib/sw.mjs`'s header and in `scripts/sw.worker.prop.test.mjs`, which runs the
+shipped worker text against generated visits, deploys, clock steps and cache faults). cdd4f5f keeps the 216 pages'
+`lastmod` dates: share tags (`og:*`, `twitter:*`) date no page. Raw rows: `~/k7-rescue/hundredx-1203/build/r2c-work/`.
+
+- **What changed in the worker.** Every cache step fails soft to the network. A page answering 404, 410 or a redirect
+  is dropped from the cache. A new build's worker takes over at once (`skipWaiting`, `clients.claim`) and a replaced
+  worker never writes again, so no cache outlives its deploy. A cached page is served before the network only for
+  ten minutes; after that the network comes first, so an old page never runs beside a new deploy's unversioned modules
+  (`shell.js` → `ground.js`, `boot.gallery.js` → `sound.js`). A `?v=` file is kept only when its bytes hash to its
+  token (sha-256, or sha-1 for the rim bake's atlases). A page is kept once per path (no copy per `utm_`/`fbclid`
+  query), 48 at most. A page without the register script (a rollback to a deployment from before the worker, or
+  `SW=off`) makes the worker delete its caches and unregister. The cache name is the hash of every page, stamped
+  into `dist/sw.js`; verify-build fails an unstamped worker and smoke checks `/sw.js`.
+- **Deploy rehearsal** (one WebKit profile, bb6e4d0's dist restamped as n1 and n2): n1 on the first navigation, n2 on
+  the second, caches only n2's after the switch; the kill switch build leaves no registration and no cache after one
+  navigation; a rollback to fdbe84c (its `/sw.js` a 404) shows the cached n1 page once, then leaves no registration
+  and no cache by the second navigation.
+  An offline first visit fails the same way with and without the worker.
+- **Repeat visit** (WebKit, iPhone 15 Pro profile, slow 4G over HTTP/2, `--cache`, 5 interleaved runs at load 47 to
+  76): wall LCP main 488, 576, 540, 524, 464 → 468, 552, 448, 568, 520 (median 524 → 520); in-site card navigation 420,
+  276, 268, 224, 404 → 88, 100, 120, 104, 104 (median 276 → **104, met**); a card not seen before 332 → 324. That set
+  ran at a higher load than the earlier ones (beda4ab 520 → 388, coordinator 512 → 404). Head against beda4ab in 15
+  interleaved pairs with the server's log: medians 404 and 416 in one three-way set (the worker with the cache read
+  moved before the network: 408), so the fixes cost the repeat visit nothing measurable.
+- **The repeat LCP rule (150 ms) is out of the worker's reach.** With no network at all (unthrottled, warm caches) the
+  wall's repeat LCP is 464, 420, 300 on main and 312, 460, 424 with the worker: the page comes from the cache in 8 to
+  11 ms, then the wall's DOM, deferred scripts and the first poster's decode take the rest (the LCP element is the
+  first card's poster). K2 and K3 own that.
+- **Battle bytes were a WebKit Resource Timing artifact.** With the worker, WebKit lists each forwarded request more
+  than once (148 entries, 93 distinct, against 99 and 93 on main) and gives those entries a nonzero `transferSize`.
+  The server's own log for the same visits: first battle visit after the wall 78 responses, 3,152 KB on main and 79,
+  3,160 KB with the worker; second visit 10 responses, 0 KB, and 11, 2 KB (the extra one is `/sw.js`'s update check).
+  Time to live unchanged (5,587 to 6,072 against 5,369 to 5,476 ms).
+- **S5 TBT** (Chromium 4x, Metal, slow 4G over HTTP/2, 7 interleaved cold runs, each started below load 60): main 508,
+  493, 458, 476, 466, 452, 483 → 281, 265, 294, 326, 323, 320, 333 (median 476 → 320, **−156**). Six sets today:
+  −147 and −91 (the builder's), −322 and −275 (the coordinator's), −315 (S5's build alone, 7 runs) and −156: met in
+  four of six. With the warm-up gone the median is 254 to 340 in every set; main's moves from 345 to 655.
+- Phone gate PASS (17 layers, peak 56.4 MB, held 74.9 to 84.2 MB). `pnpm test` 174 of 174. verify-build: 256 pages,
+  3,805 files.

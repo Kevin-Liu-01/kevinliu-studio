@@ -31,12 +31,12 @@ their own commit rows.
 
 | Source | Rows | Classified |
 | --- | --- | --- |
-| Site commits | 157 | 157 (100%) |
+| Site commits | 162 | 162 (100%) |
 | Bug-map ids | 101 | 101 (100%) |
 | Rounds commits (r3, r4) | 339 | 339 (100%) |
 | Rounds REQUESTS and NOTES items | 430 | 430 (100%) |
 | Kevin-Wiki notes | 7 | 7 (100%) |
-| **All** | **1034** | **1034 (100%), 0 unclassified** |
+| **All** | **1039** | **1039 (100%), 0 unclassified** |
 
 ## Classes
 
@@ -55,10 +55,10 @@ their own commit rows.
 | C11 | Text fitting by the advance-table model | K4 text-model properties (r4/ex markup.js) | NODE | 1 | 2 | 4 | 7 | 0 |
 | C12 | Ink stays on its own paper; nothing paints over a read | K4 fit and keep-out renders; r4/play S3 clear and legibility | BROWSER | 4 | 4 | 63 | 24 | 0 |
 | C13 | Nothing leaves the screen or shifts, at any width, language or state | C13 browser walk (widths 320-1920 x languages); `scripts/machine-check.mjs` | BROWSER | 19 | 6 | 21 | 10 | 0 |
-| C14 | Content addresses, cache rules and build determinism | A5 `?v=` names the served bytes; P2 lastmod and cache-rule properties | NODE | 9 | 4 | 1 | 8 | 0 |
+| C14 | Content addresses, cache rules and build determinism | A5 `?v=` names the served bytes; P2 lastmod and cache-rule properties; `scripts/sw.worker.prop.test.mjs` | NODE | 12 | 4 | 1 | 8 | 0 |
 | C15 | Routes and content negotiation | A2 `scripts/routes.test.mjs`; P3 locale paths; A7 Accept property | NODE | 8 | 3 | 0 | 2 | 0 |
 | C16 | Records validated where they are made; one source per fact | P4 facts, repoOf and cardIds properties; W2 printed stats | NODE | 7 | 5 | 7 | 24 | 1 |
-| C17 | What is fetched, and when | `scripts/budgets.test.mjs` static half; request-log walk (W5, K2) | NODE + BROWSER | 9 | 6 | 9 | 11 | 0 |
+| C17 | What is fetched, and when | `scripts/budgets.test.mjs` static half; request-log walk (W5, K2) | NODE + BROWSER | 10 | 6 | 9 | 11 | 0 |
 | C18 | Composited layers and GPU memory on WebKit | `pnpm phone-gate`; `scripts/phone-wall.test.mjs` static CSS | BROWSER | 10 | 4 | 1 | 10 | 0 |
 | C19 | Accessibility in every reachable state | P6 static half over dist; browser walk for live regions | NODE + BROWSER | 5 | 4 | 0 | 4 | 0 |
 | C20 | Build-step contracts (minify, faces, types, CI) | P5 minify equivalence; the i18n face guard in `verify-build` | NODE | 8 | 4 | 6 | 4 | 0 |
@@ -71,7 +71,7 @@ their own commit rows.
 | Not a test, and why | Site | Rounds | Notes | Wiki |
 | --- | --- | --- | --- | --- |
 | not a defect: adds tests | 3 | 0 | 0 | 0 |
-| not a defect: refactor | 2 | 0 | 5 | 0 |
+| not a defect: refactor | 3 | 0 | 5 | 0 |
 | not testable: decision or open | 0 | 3 | 52 | 1 |
 | not testable: gate run | 0 | 15 | 38 | 0 |
 | not testable: heading | 0 | 0 | 10 | 0 |
@@ -85,6 +85,11 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| bb6e4d0 | 2026-12-03 | no | C14 | sw.worker.prop.test.mjs (a sha-256 and a sha-1 token are kept, a version token is not) | hand | S6: a ?v= token may name its bytes by sha-1 too (the rim bake's atlases are kept again) |
+| b5c652c | 2026-12-03 | no | C14 | sw.worker.prop.test.mjs (cache model over generated visits, faults and deploys; 6 controls) | hand | S6 fix: the worker fails soft, forgets gone pages, rotates and leaves on its own |
+| cdd4f5f | 2026-12-03 | no | C14 | lastmod.test.mjs (share tags date no page) | hand | O1 fix: share tags date no page; the 216 pages keep their dates |
+| beda4ab | 2026-12-03 | no | C17 | sw.worker.prop.test.mjs (the worker forwards this site's other GETs) | hand | S6: a service worker, pages stale-while-revalidate, the battle network only |
+| dfb4ffe | 2026-12-03 | no | not a defect: refactor | dist byte-identical | hand | B1, B2: drop the vendor/ex files the build never reads and its duplicate copies |
 | 872d592 | 2026-12-03 | no | not a defect: refactor | scripts/state.test.mjs, hold.prop.test.mjs | hand | S5: the sound kit's AudioContext is made at the first press only |
 | 62d0a3e | 2026-12-03 | no | not a defect: refactor | verify-build (no og:video) | hand | O1: drop the share videos (public/og/*.mp4) |
 | fdbe84c | 2026-12-03 | yes | not testable: record |  | hand | docs(perf): S4 measured again; what verification fixed and what stays open |
