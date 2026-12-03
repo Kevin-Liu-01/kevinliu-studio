@@ -31,12 +31,12 @@ their own commit rows.
 
 | Source | Rows | Classified |
 | --- | --- | --- |
-| Site commits | 150 | 150 (100%) |
+| Site commits | 154 | 154 (100%) |
 | Bug-map ids | 101 | 101 (100%) |
 | Rounds commits (r3, r4) | 339 | 339 (100%) |
 | Rounds REQUESTS and NOTES items | 430 | 430 (100%) |
 | Kevin-Wiki notes | 7 | 7 (100%) |
-| **All** | **1027** | **1027 (100%), 0 unclassified** |
+| **All** | **1031** | **1031 (100%), 0 unclassified** |
 
 ## Classes
 
@@ -47,7 +47,7 @@ their own commit rows.
 | C3 | Content rules (banned names, the employer, location metadata) | P1 `scripts/rules.test.mjs` obfuscation property | NODE | 4 | 5 | 0 | 8 | 1 |
 | C4 | Bare-address links end where the address ends | A6 `linkify()` property | NODE | 6 | 3 | 0 | 0 | 0 |
 | C5 | Translation shims reach a fixed point in one pass | A3 `tr(tr(s))` property | NODE | 3 | 4 | 0 | 0 | 0 |
-| C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm | NODE | 9 | 5 | 0 | 2 | 0 |
+| C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm; `scripts/hold.prop.test.mjs` | NODE | 10 | 5 | 0 | 2 | 0 |
 | C7 | Battle link parsing and the record codec | W1 (r4/play rules-test R4/R5 on `prop.mjs`) | NODE | 1 | 5 | 5 | 1 | 0 |
 | C8 | Battle rules, determinism and timing caps | W1 engine properties; r4/play speed-check S2 flash scan | NODE + BROWSER | 0 | 5 | 44 | 24 | 0 |
 | C9 | One action at a time; late events act only on their own generation | browser walk today (r4/play dbl and auto checks); NODE after the controllers are extracted (W5/K) | BROWSER | 0 | 6 | 7 | 5 | 0 |
@@ -55,7 +55,7 @@ their own commit rows.
 | C11 | Text fitting by the advance-table model | K4 text-model properties (r4/ex markup.js) | NODE | 1 | 2 | 4 | 7 | 0 |
 | C12 | Ink stays on its own paper; nothing paints over a read | K4 fit and keep-out renders; r4/play S3 clear and legibility | BROWSER | 4 | 4 | 63 | 24 | 0 |
 | C13 | Nothing leaves the screen or shifts, at any width, language or state | C13 browser walk (widths 320-1920 x languages); `scripts/machine-check.mjs` | BROWSER | 19 | 6 | 21 | 10 | 0 |
-| C14 | Content addresses, cache rules and build determinism | A5 `?v=` names the served bytes; P2 lastmod and cache-rule properties | NODE | 8 | 4 | 1 | 8 | 0 |
+| C14 | Content addresses, cache rules and build determinism | A5 `?v=` names the served bytes; P2 lastmod and cache-rule properties | NODE | 9 | 4 | 1 | 8 | 0 |
 | C15 | Routes and content negotiation | A2 `scripts/routes.test.mjs`; P3 locale paths; A7 Accept property | NODE | 8 | 3 | 0 | 2 | 0 |
 | C16 | Records validated where they are made; one source per fact | P4 facts, repoOf and cardIds properties; W2 printed stats | NODE | 7 | 5 | 7 | 24 | 1 |
 | C17 | What is fetched, and when | `scripts/budgets.test.mjs` static half; request-log walk (W5, K2) | NODE + BROWSER | 9 | 6 | 9 | 11 | 0 |
@@ -63,7 +63,7 @@ their own commit rows.
 | C19 | Accessibility in every reachable state | P6 static half over dist; browser walk for live regions | NODE + BROWSER | 5 | 4 | 0 | 4 | 0 |
 | C20 | Build-step contracts (minify, faces, types, CI) | P5 minify equivalence; the i18n face guard in `verify-build` | NODE | 8 | 4 | 6 | 4 | 0 |
 | C21 | Sound scheduling and level | r4/sound tools/check.mjs; W (battle cue timing) | NODE | 0 | 4 | 5 | 0 | 0 |
-| C22 | Checks that cannot pass vacuously | P5 negative controls per checker | NODE | 4 | 3 | 23 | 40 | 0 |
+| C22 | Checks that cannot pass vacuously | P5 negative controls per checker | NODE | 6 | 3 | 23 | 40 | 0 |
 | C23 | Wall order and grid geometry | r4/ex tools/wall-order and wall-rule properties (track R) | NODE | 0 | 1 | 1 | 0 | 0 |
 | C24 | Pen geometry of the signature | P5 `src/lib/pen.ts` property | NODE | 1 | 1 | 0 | 0 | 0 |
 | C25 | Authored look of a scene or card | not testable: an art-direction judgment with no invariant a property can state; held by the frame review and the judges | none | 3 | 0 | 89 | 67 | 0 |
@@ -85,6 +85,10 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| bf43950 | 2026-12-03 | no | C6 | hold.prop.test.mjs | hand | home: the wall shows after 1 s whatever its observer does |
+| 35a3568 | 2026-12-03 | no | C14 | smoke.test.mjs | hand | test(smoke): the baked atlases are cached for a day at least |
+| 83cd2b9 | 2026-12-03 | no | C22 | P5 | hand | test(controls): each planted change must fail verify-build for its own reason |
+| 66c4f96 | 2026-12-03 | no | C22 | H1 | hand | test(prop): PROP_RUNS raises a property's run count and never lowers it |
 | b6da1ac | 2026-12-03 | no | not testable: merge |  | hand | merge: track A, real counterexamples fixed (A1-A6) |
 | bd1a8c1 | 2026-12-03 | no | C4 | A6 | hand | refactor(links): one linkify() for the Machine view and the battle rules |
 | e6833e2 | 2026-12-03 | no | not testable: record |  | hand | docs(memory): the P track's property tests, fixes and limits |
