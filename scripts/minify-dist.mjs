@@ -13,6 +13,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
 import { why } from './lib/why.mjs';
+import { OTHER } from '../src/i18n/locales.mjs';
+import { contentHash } from '../src/lib/assets.ts';
 
 /** @type {import('esbuild').TransformOptions} */
 const JS = { loader: 'js', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, treeShaking: false, target: 'esnext', charset: 'utf8', legalComments: 'inline' };
@@ -27,6 +29,46 @@ export function minify(src, kind) {
   // patched code itself is kept, so the marker goes back on the end
   if (src.includes(PHONE_MARK)) out += `/* ${PHONE_MARK} */\n`;
   return out;
+}
+
+// A stylesheet or script kept for a year (vercel.json): /ex, /sound and /battle css and js, and each language's
+// gallery.js and battle-strings.js. Its ?v= must name the bytes served, which are the minified ones.
+export const YEAR_CODE = new RegExp(`^/(?:(?:ex|sound|battle)/.*\\.(?:css|js)|(?:${OTHER.join('|')})/(?:gallery|battle-strings)\\.js)$`);
+// a ?v= reference in a page's text: the address, after a quote, bracket, space or comma, and its token
+const REF = /(?<=["'(\s,])((?:\/|\.\.?\/|[\w-]+\/)?[\w@./-]*\.(?:css|m?js))\?v=([0-9a-f]{6,})/g;
+/** Every ?v= reference to year-kept code in a page, resolved against its <base> (or its folder) */
+export function codeRefs(/** @type {string} */ html, /** @type {string} */ page) {
+  const base = html.match(/<base href="([^"]+)"/)?.[1] ?? page.replace(/[^/]*$/, '');
+  return [...html.matchAll(REF)].map((m) => ({ at: m.index ?? 0, ref: m[0], v: m[2], abs: new URL(m[1], `https://x${base}`).pathname })).filter((r) => YEAR_CODE.test(r.abs));
+}
+
+/**
+ * Names each year-kept stylesheet and script by the bytes dist serves: the build hashed public/'s bytes (or the
+ * generated text) before this file minified them, so every page's token is rewritten to the minified file's hash.
+ * Only pages name such code (verify-build fails if a stylesheet or script does), so pages are the only files read.
+ * @returns {{ pages: number, refs: number, rewritten: number }}
+ */
+export function readdress(/** @type {string} */ dist, /** @type {string[]} */ pages) {
+  const hashOf = new Map();
+  let refs = 0, rewritten = 0;
+  for (const file of pages) {
+    const page = '/' + path.relative(dist, file).split(path.sep).join('/');
+    const html = fs.readFileSync(file, 'utf8');
+    let out = '', from = 0;
+    for (const r of codeRefs(html, page)) {
+      const f = path.join(dist, r.abs);
+      if (!fs.existsSync(f)) continue; // verify-build names a missing file
+      refs++;
+      if (!hashOf.has(r.abs)) hashOf.set(r.abs, contentHash(fs.readFileSync(f)));
+      const v = hashOf.get(r.abs);
+      if (v === r.v) continue;
+      out += html.slice(from, r.at) + r.ref.slice(0, -r.v.length) + v;
+      from = r.at + r.ref.length;
+      rewritten++;
+    }
+    if (from) fs.writeFileSync(file, out + html.slice(from));
+  }
+  return { pages: pages.length, refs, rewritten };
 }
 
 function run(dist) {
@@ -48,6 +90,9 @@ function run(dist) {
   }
   if (failed.length) { console.error(`minify-dist: ${failed.length} file(s) did not parse:\n  ${failed.join('\n  ')}`); process.exit(1); }
   console.log(`minify-dist: ${written} files minified, ${(before / 1048576).toFixed(2)} -> ${(after / 1048576).toFixed(2)} MB before compression`);
+  const pages = (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : [])); })(dist);
+  const a = readdress(dist, pages);
+  console.log(`minify-dist: ${a.rewritten} of ${a.refs} year-kept code addresses in ${a.pages} pages renamed to the served bytes`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) run(path.resolve(process.argv[2] ?? 'dist'));

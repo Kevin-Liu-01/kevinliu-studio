@@ -10,6 +10,7 @@ import { M, sheet, factLines, type Fighter } from './cards';
 import { L } from '../i18n';
 import { ruleIn, whatIn } from './twins';
 import { nth, entry } from './checked.ts';
+import { rulesOf, splitter, tr } from './relabel.mjs';
 
 // one exact piece of a round's markup swapped for its translation: it must be there, so a changed round fails the build
 
@@ -37,59 +38,22 @@ export function sheetIn(f: Fighter, code: string) {
   return h;
 }
 
-// English label or status line → its translation. `$1` is a group as written; `$L1` a list of card names ("a, b and
-// c"), joined again in the language. Order matters: the first rule that matches wins.
+// English label or status line → its translation, by the rules in relabel.mjs, which the shim runs too
 type Rule = [string, string];
 export function labelRules(code: string): Rule[] {
-  const t = L(code).t;
-  const card = (n: string) => t(n === '1' ? 'home.cardInk' : 'home.cardInks', { title: '$1', n });
-  return [
-    ['^(.+), 1 ink, in your team$', t('home.inYourTeam', { label: card('1') })],
-    ['^(.+), 1 ink, in their team$', t('home.inTheirTeam', { label: card('1') })],
-    ['^(.+), 1 ink$', card('1')],
-    ['^(.+), (\\d+) inks, in your team$', t('home.inYourTeam', { label: card('$2') })],
-    ['^(.+), (\\d+) inks, in their team$', t('home.inTheirTeam', { label: card('$2') })],
-    ['^(.+), (\\d+) inks$', card('$2')],
-    ['^Remove (.+)$', t('home.removeCard', { title: '$1' })],
-    ['^Fill Team, Slot (\\d+)$', t('home.fillSlot', { n: '$1' })],
-    ['^(\\d+) of (\\d+) inks$', t('home.gauge', { n: '$1', budget: '$2' })],
-    ['^Open Pack, Team Full$', t('home.openPackFull')],
-    ['^Open Pack: Team Full$', t('home.refused', { title: t('home.openPack'), why: t('home.teamFull') })],
-    ['^Open Pack$', t('home.openPack')],
-    ['^Play, Pick Three$', t('home.playPickThree')],
-    ['^Play, (.+) Not In The Battle Yet$', t('home.playHeld', { list: '$L1' })],
-    ['^Play$', t('home.play')],
-    ['^Add To Team, Team Full$', t('home.addFull')],
-    ['^Add To Team, Over Budget$', t('home.addOver')],
-    ['^Add To Team$', t('home.addToTeam')],
-    ['^(.+) joined your team, (\\d+) of (\\d+) inks$', t('home.joined', { title: '$1', n: '$2', budget: '$3' })],
-    ['^(.+) left your team, (\\d+) of (\\d+) inks$', t('home.left', { title: '$1', n: '$2', budget: '$3' })],
-    ['^Rival: (.+)$', t('home.rivalDealt', { list: '$L1' })],
-    ['^Pack: (.+), (\\d+) of (\\d+) inks$', t('home.packDealt', { list: '$L1', n: '$2', budget: '$3' })],
-    ['^Pack: (.+)$', t('home.packOnly', { list: '$L1' })],
-    ['^(.+): Team Full$', t('home.refused', { title: '$1', why: t('home.teamFull') })],
-    ['^(.+): Over Budget$', t('home.refused', { title: '$1', why: t('home.overBudget') })],
-    ['^(.+) are not in the battle yet$', t('home.notYetMany', { list: '$L1' })],
-    ['^(.+) is not in the battle yet$', t('home.notYetOne', { list: '$L1' })],
-    ['^Health (\\d+), Reach (\\d+), Proof (\\d+), Pace (\\d+)$', t('home.statsSr', { hp: '$1', atk: '$2', def: '$3', spd: '$4' })],
-    ['^Previous site$', t('home.previousSite')],
-    ['^Teams$', t('home.teams')],
-    ['^Rival$', t('home.rival')],
-    ['^Card$', t('home.card')],
-    ['^Close$', t('home.close')],
-    ['^Art$', t('home.art')],
-    ['^Frame$', t('home.frame')],
-    // sound.js names its key at run time
-    ['^Sound$', t('frame.sound')],
-  ];
-}
-const listOf = (s: string, code: string) => L(code).and(s.split(/, | and /));
-export function relabel(s: string, rules: Rule[], code: string) {
+  const rules = rulesOf(L(code).t) as Rule[];
+  // every $1 or $L1 an output names is a group its pattern has: a missing one would print "undefined" in the shim
   for (const [re, out] of rules) {
-    const m = new RegExp(re).exec(s);
-    if (m) return out.replace(/\$L(\d)/g, (_, i) => listOf(nth(m, +i, `${re} group`), code)).replace(/\$(\d)/g, (_, i) => nth(m, +i, `${re} group`));
+    const groups = (new RegExp(`${re}|`).exec('') ?? []).length - 1;
+    for (const m of out.matchAll(/\$L?(\d)/g)) if (+nth(m, 1) > groups) throw new Error(`i18n room: ${code} rule ${re} names group ${nth(m, 1)}`);
   }
-  return null;
+  return rules;
+}
+const conj = new Map<string, { F: Intl.ListFormat; SEP: RegExp }>();
+export function relabel(s: string, rules: Rule[], code: string) {
+  let c = conj.get(code);
+  if (!c) { const F = new Intl.ListFormat(L(code).lang, { type: 'conjunction' }); conj.set(code, (c = { F, SEP: splitter(F) })); }
+  return tr(s, rules.map(([re, out]) => [new RegExp(re), out]), c.F, c.SEP);
 }
 
 /** A piece of the room's HTML (the wall, the deck, the pack, the dock, the lens) with its labels in the language */
@@ -119,19 +83,20 @@ export function galleryShim(code: string, fighters: Fighter[]) {
   const sheets = Object.fromEntries(fighters.map((f) => [f.id, sheetIn(f, code)]));
   const add = { add: l.t('home.addToTeam'), remove: l.t('home.remove'), full: l.t('home.addFull'), over: l.t('home.addOver') };
   return `/* kevinliu.studio, ${l.name}: the lens's sheets and the room's labels in this language (src/lib/i18n-room.ts) */
-(function(){var M=globalThis.MARKUP;if(!M)return;var S=${JSON.stringify(sheets)},R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null;
+(function(){var M=globalThis.MARKUP;if(!M)return;
+/* src/lib/relabel.mjs, as written (bound to local names, so a bundler's renaming cannot reach the calls): a list splits on this language's joins too, so a rule that meets its own output (es and pt keep "Rival") gives it back unchanged */
+var splitter=${splitter.toString()},tr=${tr.toString()};
+var S=${JSON.stringify(sheets)},R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
 var o=M.sheet;M.sheet=function(f,m){return S[f.id]||o(f,m)};
 /* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) */
 var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}
 /* gallery.js writes the lens's address as /cards/<id> and the wall's as /: in this language they are ${l.p('/cards/<id>')} and ${l.p('/')} */
 var P=${JSON.stringify(l.p('/'))};["pushState","replaceState"].forEach(function(k){var f=history[k];history[k]=function(s,t,u){if(typeof u==="string"){if(/^\\/cards\\//.test(u))u=P+u;else if(/^\\/(?=[?#]|$)/.test(u))u=P+u.slice(1);else if(u.indexOf(P+"/")===0&&/^(?:[?#]|$)/.test(u.slice(P.length+1)))u=P+u.slice(P.length+1)}return f.call(history,s,t,u)}});Object.assign(M.ADD_LABEL,${JSON.stringify(add)});
-function list(s){var p=s.split(/, | and /);return F?F.format(p):p.join(", ")}
-function tr(s){for(var i=0;i<R.length;i++){var m=R[i][0].exec(s);if(m)return R[i][1].replace(/\\$L(\\d)/g,function(_,k){return list(m[+k])}).replace(/\\$(\\d)/g,function(_,k){return m[+k]})}return null}
-/* a rule can match its own output (es and pt keep "Rival"), so each node remembers what this script wrote and skips it: no rewrite loop */
+/* and each node remembers what this script wrote and skips it, so even a rewrite that were not a fixed point could not loop */
 var WA=new WeakMap(),WT=new WeakMap();
-function fix(n){if(n.nodeType!==1)return;var a=n.getAttribute("aria-label");if(a&&WA.get(n)!==a){var r=tr(a);if(r!==null&&r!==a){WA.set(n,r);n.setAttribute("aria-label",r)}}}
+function fix(n){if(n.nodeType!==1)return;var a=n.getAttribute("aria-label");if(a&&WA.get(n)!==a){var r=tr(a,R,F,SEP);if(r!==null&&r!==a){WA.set(n,r);n.setAttribute("aria-label",r)}}}
 /* gallery.js says the lines of one moment as one, joined by ". " (a pack's "Rival: ..." and "Pack: ..."): each line is translated on its own; no rule and no card title holds ". " */
-function said(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var ps=s.split(". "),hit=false,r=ps.map(function(p){var t=tr(p);if(t!==null&&t!==p){hit=true;return t}return p}).join(". ");if(hit&&r!==s){WT.set(e,r);e.textContent=r}}
+function said(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var ps=s.split(". "),hit=false,r=ps.map(function(p){var t=tr(p,R,F,SEP);if(t!==null&&t!==p){hit=true;return t}return p}).join(". ");if(hit&&r!==s){WT.set(e,r);e.textContent=r}}
 function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
 if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
 `;

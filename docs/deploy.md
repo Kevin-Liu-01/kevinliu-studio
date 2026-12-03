@@ -29,8 +29,9 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
   negotiation works, the text files, share files and redirects answer, and a miss is a 404. Set
   `VERCEL_AUTOMATION_BYPASS_SECRET` to test a protected preview.
 - `vercel.json` uses one `routes` list, because Vercel runs `rewrites` only after a static file misses, which would
-  make `Accept: text/markdown` negotiation unreachable. In order: redirects (trailing slash, `.html`, `/index`, the old
-  site's `/en`, and its resume and `projects.md` to portfoliomon.kevinliu.studio), headers (no other site may frame a page; the negotiated pages send `Vary: Accept`; each `.md` twin carries
+  make `Accept: text/markdown` negotiation unreachable. In order: redirects (trailing slash, `.html`, `/index` and `<page>/index`, the old
+  site's `/en` and `/en/<path>` to `/<path>` (`scripts/routes.test.mjs` walks every page's spellings through
+  `scripts/lib/route-emulator.mjs`), and its resume and `projects.md` to portfoliomon.kevinliu.studio), headers (no other site may frame a page; the negotiated pages send `Vary: Accept`; each `.md` twin carries
   `Link: <its page>; rel="canonical"`), the Markdown negotiation (`/`, `/cards`, `/about`, the battle and each card: the
   twin is served when `text/markdown` comes before any `text/html` in `Accept` and is not `q=0`;
   `scripts/negotiation.test.mjs` checks the rule without a deployment, and that every language and page list in
