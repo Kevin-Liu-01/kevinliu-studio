@@ -10,6 +10,7 @@ import { versioned } from '../lib/assets';
 import { FACES } from '../i18n/faces';
 import { battleStringsSrc } from '../lib/i18n-battle';
 import { battleMd } from '../lib/twins';
+import { linkify } from '../lib/linkify.mjs';
 interface Props { mode: 'mat' | 'arena'; code?: string }
 const { mode, code = 'en' } = Astro.props;
 const l = L(code), t = l.t;
@@ -79,11 +80,10 @@ const fixScript = l.en ? '' : String.raw`(function(P,T,S){var d=Object.getOwnPro
 // language), outside #app so the boot never hides them. They are for screen readers and crawlers; the battle shows the
 // same rules by playing. Without scripts the battle cannot start, so they show instead (noscript, below)
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const inline = (s: string) => escHtml(s)
+// a bare address as a link by linkify.mjs (a CJK sentence runs on with no space after it), not one already in a link
+const inline = (s: string) => linkify(escHtml(s)
   .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
-  .replace(/`([^`]+)`/g, '<code>$1</code>')
-  // a bare address is ASCII up to its last letter, digit or slash: a CJK sentence runs on with no space after it
-  .replace(/(^|[^\w"/>])(https?:\/\/[\w\-.~:/?#@!$&'*+,;=%]*[\w/])/g, '$1<a href="$2">$2</a>');
+  .replace(/`([^`]+)`/g, '<code>$1</code>'));
 const rulesHtml = battleMd(code).trim().split(/\n\n+/)
   .filter((b) => !b.startsWith('# ') && !b.includes('/battle.md>'))
   .map((b) => (b.startsWith('- ') ? `<ul>${b.split('\n').filter(Boolean).map((x) => `<li>${inline(x.replace(/^- /, ''))}</li>`).join('')}</ul>` : `<p>${inline(b)}</p>`))

@@ -6,6 +6,7 @@ import { cardPath, cardParts, host } from './twins';
 import { workType } from './schema';
 import { PREVIOUS } from './site';
 import { L, DEFAULT } from '../i18n';
+import { linkify } from './linkify.mjs';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // a value breaks only after a path's slashes and hyphens, before its dots (so .md stays whole), or between a type's
@@ -63,11 +64,10 @@ export function recordHtml(title: string, fields: Field[], { links = true, label
   return `<span class="mx rec">${head}<span class="t">${esc(title)}</span>${fields.map(line).join('')}</span>`;
 }
 
-/** Markdown source as markup: its marks (#, -, **, `) quieter than its words, its bare addresses as links (a comma or
- * full stop after an address ends the sentence, not the address). */
+/** Markdown source as markup: its marks (#, -, **, `) quieter than its words, its bare addresses as links (linkify.mjs:
+ * a full stop, comma or CJK text after an address is not part of it). */
 export function mdHtml(s: string) {
-  return esc(s)
-    .replace(/https?:\/\/[^\s)<`]*[^\s)<`.,;:!?]/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`)
+  return linkify(esc(s), ' rel="noopener"')
     .replace(/^(#{1,3} |- |\| )/gm, '<span class="mk">$1</span>')
     .replace(/\*\*|`/g, '<span class="mk">$&</span>');
 }
