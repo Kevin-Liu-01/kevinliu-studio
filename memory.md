@@ -1327,3 +1327,17 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   times; 17 layers, 0 on wall cards, peak 55.2 MB, held 74.9 to 84.2 MB. Logs and phone shots:
   ~/k7-rescue/card-round/2026-12-02/fold/site/.
 - **Open**: Kevin's yes is needed before the push and the deploy.
+
+## 2026-12-03 hundredx H1: a property-test harness in `pnpm test` (local, not pushed)
+
+- **Type**: test harness, branch perf/hundredx-1203 (plan item H1 of ~/k7-rescue/hundredx-1203/plan.md).
+- **What**: `scripts/lib/prop.mjs` (no dependency): sfc32, generators (int, bool, pick, oneOf, map, array, string,
+  record), `forAll(name, gen, prop, { runs, seed })` and `property()`; the default seed is a hash of the test name,
+  `PROP_RUNS` (200) and `PROP_SEED` override; shrinking works on the recorded draws (shortlex, at most 500 steps), and a
+  failure prints the case seed, the shrunk case, the original and a replay command. `lib/prop.test.mjs` pins the
+  generator and shrinking and runs the planted failure in `lib/prop.fixture.mjs` in its own process. The first real
+  property, in `lib/checks.test.mjs`: the preview bypass header reaches the base origin however it is spelled, and no
+  other origin.
+- **Checked**: lint 0, `tsc -p tsconfig.scripts.json` 0, 57 tests; `pnpm test` 1.1 to 1.3 s at PROP_RUNS=200 (load
+  about 54); two runs with one PROP_SEED print the same; the example property holds at PROP_RUNS=10000 for five seeds;
+  mutation controls (shrinking off, wrong seed printed, hostname-only or prefix origin check in `get`) all fail.

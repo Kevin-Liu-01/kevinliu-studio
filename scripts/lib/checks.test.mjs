@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { jpegSize, metaOf, shareTagProblems, PAGES_MIN } from './checks.mjs';
 import { bypassHeaders, get, follow } from './http.mjs';
+import { forAll, pick, string, record } from './prop.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const page = (tags) => `<html><head>${Object.entries(tags).map(([k, v]) => `<meta ${k.startsWith('og:') ? 'property' : 'name'}="${k}" content="${v}">`).join('')}</head></html>`;
@@ -51,4 +52,27 @@ test('a redirect that leaves the site never carries the bypass header', async (t
   const loop = await follow('https://site.test', 'https://site.test/loop');
   assert.equal(loop.r.status, 302);
   assert.equal(seen.length, 6);
+});
+
+// The first property on scripts/lib/prop.mjs. Whether two origins match is worked out from the generated parts, not
+// by URL, so any spelling get() misreads is caught: case, a default port written out, user info that names the site.
+const ORIGIN = { scheme: pick(['https', 'http', 'HTTPS']), host: pick(['site.test', 'SITE.test', 'elsewhere.test', 'site.test.elsewhere.test']), port: pick(['', ':443', ':80', ':8443']) };
+const PORT = { https: '443', http: '80' };
+const same = (a, b) => {
+  const scheme = (o) => o.scheme.toLowerCase(), port = (o) => o.port.slice(1) || PORT[scheme(o)];
+  return scheme(a) === scheme(b) && a.host.toLowerCase() === b.host.toLowerCase() && port(a) === port(b);
+};
+const at = (o, user = '', rest = '') => `${o.scheme}://${user}${o.host}${o.port}${rest}`;
+const ONLY_OURS = 'the bypass header goes to the base origin however it is spelled, and to no other origin';
+test(ONLY_OURS, (t) => {
+  const seen = [];
+  t.mock.method(globalThis, 'fetch', (_url, init) => { seen.push(init.headers['x-vercel-protection-bypass'] ?? null); });
+  const before = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  process.env.VERCEL_AUTOMATION_BYPASS_SECRET = 's';
+  t.after(() => { if (before === undefined) delete process.env.VERCEL_AUTOMATION_BYPASS_SECRET; else process.env.VERCEL_AUTOMATION_BYPASS_SECRET = before; });
+  forAll(ONLY_OURS, record({ base: record(ORIGIN), url: record(ORIGIN), user: pick(['', '', 'site.test@', 'u:p@']), rest: string('ab/?#.@') }), ({ base, url, user, rest }) => {
+    seen.length = 0;
+    void get(at(base), at(url, user, '/' + rest));
+    assert.deepEqual(seen, [same(base, url) ? 's' : null]);
+  });
 });
