@@ -113,7 +113,7 @@
   function masks() { return { win: bayerMask(PANEL.featherTop, PANEL.featherBottom) }; }
   // EX.md 5's art window in card widths (x0, y0, x1, y1), and the front effects' canvas on the card's 504 px grid
   // (ground.js FXBOX): 36 px past each side, from 50 px down, 576 x 312
-  const WINDOW = [0.034, 0.146, 0.966, 0.646];
+  const WINDOW = [0.034, 0.146, 0.966, 0.690];
   const FXBOX = { x: -36, y: 50, w: 576, h: 312 };
   return { RATIO, PANEL, PANEL_W, PANEL_H, CELL, HEADROOM, FRAME, WINDOW, FXBOX, passOf, places, subjectOf, masks };
 });

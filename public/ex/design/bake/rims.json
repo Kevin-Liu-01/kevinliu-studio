@@ -1,40 +1,40 @@
 {
  "w": 600,
- "src": "design/bake/rims.webp?v=263c1552da35",
+ "src": "design/bake/rims.webp?v=17a3534a4816",
  "rungs": [
   {
    "w": 480,
-   "src": "design/bake/rims-480.webp?v=74eb8d09d228"
+   "src": "design/bake/rims-480.webp?v=0f7dd3ed44dc"
   },
   {
    "w": 420,
-   "src": "design/bake/rims-420.webp?v=7042a4529d78"
+   "src": "design/bake/rims-420.webp?v=894a687151ad"
   },
   {
    "w": 360,
-   "src": "design/bake/rims-360.webp?v=6f37d77acfe2"
+   "src": "design/bake/rims-360.webp?v=05c59d6926aa"
   },
   {
    "w": 300,
-   "src": "design/bake/rims-300.webp?v=bd94149dd633"
+   "src": "design/bake/rims-300.webp?v=4e740293ee16"
   },
   {
    "w": 240,
-   "src": "design/bake/rims-240.webp?v=e73f591e5b35"
+   "src": "design/bake/rims-240.webp?v=aea4c7052f96"
   },
   {
    "w": 180,
-   "src": "design/bake/rims-180.webp?v=273bf87a9378"
+   "src": "design/bake/rims-180.webp?v=9f3a66a05362"
   },
   {
    "w": 150,
-   "src": "design/bake/rims-150.webp?v=705fed76e646"
+   "src": "design/bake/rims-150.webp?v=fd72d7e15a09"
   }
  ],
  "css": "637c243125d5",
  "cards": {
   "turboslide": {
-   "key": "73d29a07",
+   "key": "53678cd9",
    "frame": "dir-a",
    "slices": [
     [
@@ -43,35 +43,35 @@
      0
     ],
     [
-     380,
      400,
+     440,
      160
     ],
     [
      720,
      840,
-     200
+     220
     ]
    ],
    "files": {
-    "design/frames/turboslide.svg": "a62ce2513573",
+    "design/frames/turboslide.svg": "72d76b640d0c",
     "borders/turboslide/frames/dir-a/border.svg": "cc8607c9a0cf",
     "design/lit/turboslide@dir-a.svg": "2fae01dd4dea"
    }
   },
   "glyphfield": {
-   "key": "6c89ea21",
+   "key": "8b32bd4a",
    "frame": "dir-c",
    "slices": [
     [
      0,
      40,
-     340
+     360
     ],
     [
      800,
      840,
-     400
+     420
     ]
    ],
    "files": {
@@ -81,71 +81,71 @@
    }
   },
   "jarhead": {
-   "key": "c98a6e22",
+   "key": "b524ec6d",
    "frame": "studio-studio2-before",
    "slices": [
     [
      0,
      140,
-     460
+     480
     ],
     [
-     360,
      400,
-     620
+     440,
+     640
     ],
     [
      720,
      840,
-     680
+     700
     ]
    ],
    "files": {
-    "design/frames/jarhead.svg": "cca577ef786d",
+    "design/frames/jarhead.svg": "dce8854dbe18",
     "borders/jarhead/frames/studio-studio2-before/border.svg": "8ea9afafd085",
     "design/lit/jarhead@studio-studio2-before.svg": "23c9c6d5417a"
    },
-   "keyline": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20174%201000%20472%22%20preserveAspectRatio%3D%22none%22%3E%3CclipPath%20id%3D%22k%22%3E%3Cpath%20d%3D%22M0%20208A34%2034%200%200%201%2034%20174H966A34%2034%200%200%201%201000%20208V626A20%2020%200%200%201%20980%20646H20A20%2020%200%200%201%200%20626Z%22%2F%3E%3C%2FclipPath%3E%3Cpath%20d%3D%22M0%20208A34%2034%200%200%201%2034%20174H966A34%2034%200%200%201%201000%20208V626A20%2020%200%200%201%20980%20646H20A20%2020%200%200%201%200%20626Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20clip-path%3D%22url%28%23k%29%22%2F%3E%3C%2Fsvg%3E"
+   "keyline": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20174%201000%20516%22%20preserveAspectRatio%3D%22none%22%3E%3CclipPath%20id%3D%22k%22%3E%3Cpath%20d%3D%22M0%20208A34%2034%200%200%201%2034%20174H966A34%2034%200%200%201%201000%20208V670A20%2020%200%200%201%20980%20690H20A20%2020%200%200%201%200%20670Z%22%2F%3E%3C%2FclipPath%3E%3Cpath%20d%3D%22M0%20208A34%2034%200%200%201%2034%20174H966A34%2034%200%200%201%201000%20208V670A20%2020%200%200%201%20980%20690H20A20%2020%200%200%201%200%20670Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20clip-path%3D%22url%28%23k%29%22%2F%3E%3C%2Fsvg%3E"
   },
   "katagami": {
-   "key": "544bbb83",
+   "key": "6aef983d",
    "frame": "ex",
    "slices": [
     [
      0,
      140,
-     820
+     840
     ],
     [
-     380,
      400,
-     980
+     440,
+     1000
     ],
     [
      720,
      840,
-     1020
+     1060
     ]
    ],
    "files": {
-    "design/frames/katagami.svg": "a62ce2513573",
+    "design/frames/katagami.svg": "72d76b640d0c",
     "borders/katagami/border.svg": "0fc9aa171358",
     "design/lit/katagami.svg": "0fcceaca9a2d"
    }
   },
   "claude-of-tanks": {
-   "key": "7031e9fd",
+   "key": "1957a0c4",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     1160
+     1200
     ],
     [
      800,
      840,
-     1220
+     1260
     ]
    ],
    "files": {
@@ -158,52 +158,52 @@
    }
   },
   "mailroom": {
-   "key": "d61006eb",
+   "key": "542ae371",
    "frame": "dir-a",
    "slices": [
     [
      0,
      100,
-     1280
+     1320
     ],
     [
-     340,
-     400,
-     1400
+     360,
+     440,
+     1440
     ],
     [
      720,
      840,
-     1480
+     1540
     ]
    ],
    "files": {
-    "design/frames/mailroom.svg": "607fb141b6de",
+    "design/frames/mailroom.svg": "e6c261f891da",
     "borders/mailroom/frames/dir-a/border.svg": "243ef6a7ade0"
    }
   },
   "local-search": {
-   "key": "1028c481",
+   "key": "234bbed2",
    "frame": "studio-studio1-before",
    "slices": [
     [
      0,
      140,
-     1620
+     1680
     ],
     [
-     320,
-     400,
-     1780
+     360,
+     440,
+     1840
     ],
     [
      720,
      840,
-     1880
+     1940
     ]
    ],
    "files": {
-    "design/frames/local-search.svg": "f4eec8b9faca",
+    "design/frames/local-search.svg": "b2d810c39fb0",
     "borders/local-search/frames/studio-studio1-before/border.svg": "f1a4b2d96679",
     "borders/local-search/frames/studio-studio1-before/trim.svg": "f01200f99ea7",
     "design/lit/local-search@studio-studio1-before.svg": "171bd852ba5f"
@@ -211,78 +211,78 @@
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M40.0%200.0H960.0L1000.0%2040.0V1357.0L960.0%201397.0H40.0L0.0%201357.0V40.0Z%22%2F%3E%3C%2Fsvg%3E"
   },
   "agent-pets": {
-   "key": "ae86684f",
+   "key": "bb67e3c1",
    "frame": "dir-c",
    "slices": [
     [
      0,
      120,
-     2020
+     2080
     ],
     [
-     360,
-     400,
-     2160
+     380,
+     440,
+     2220
     ],
     [
      720,
      840,
-     2220
+     2300
     ]
    ],
    "files": {
-    "design/frames/agent-pets.svg": "05d689154996",
+    "design/frames/agent-pets.svg": "acf16fca0b41",
     "borders/agent-pets/frames/dir-c/border.svg": "fb004f67d4f2"
    }
   },
   "loop": {
-   "key": "88a33a29",
+   "key": "bde69346",
    "frame": "ex",
    "slices": [
     [
      0,
      140,
-     2360
+     2440
     ],
     [
-     380,
      400,
-     2520
+     440,
+     2600
     ],
     [
      720,
      840,
-     2560
+     2660
     ]
    ],
    "files": {
-    "design/frames/loop.svg": "a62ce2513573",
+    "design/frames/loop.svg": "72d76b640d0c",
     "borders/loop/border.svg": "e480ee4b5648",
     "design/lit/loop.svg": "ece42b4b09c1"
    }
   },
   "agent-machines": {
-   "key": "f1edd39e",
+   "key": "068f3345",
    "frame": "studio-studio1-before",
    "slices": [
     [
      0,
      100,
-     2700
+     2800
     ],
     [
-     340,
-     400,
-     2820
+     360,
+     440,
+     2920
     ],
     [
      720,
      840,
-     2900
+     3020
     ]
    ],
    "files": {
-    "design/frames/agent-machines.svg": "607fb141b6de",
+    "design/frames/agent-machines.svg": "e6c261f891da",
     "borders/agent-machines/frames/studio-studio1-before/border.svg": "53d4d9d0752e",
     "borders/agent-machines/frames/studio-studio1-before/trim.svg": "0b13e9a3fcf4",
     "design/lit/agent-machines@studio-studio1-before.svg": "cf5823b9c98a"
@@ -290,18 +290,18 @@
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%20200V48A48%2048%200%200%201%2048%200H952A48%2048%200%200%201%201000%2048V200Z%22%2F%3E%3Cpath%20d%3D%22M0%201197H1000V1349A48%2048%200%200%201%20952%201397H48A48%2048%200%200%201%200%201349Z%22%2F%3E%3Cpath%20d%3D%22M12%20190H988V1207H12Z%22%2F%3E%3Cpath%20d%3D%22M12%20214L0%20219V243L12%20248Z%22%2F%3E%3Cpath%20d%3D%22M988%20214L1000%20219V243L988%20248Z%22%2F%3E%3Cpath%20d%3D%22M12%20278L0%20283V307L12%20312Z%22%2F%3E%3Cpath%20d%3D%22M988%20278L1000%20283V307L988%20312Z%22%2F%3E%3Cpath%20d%3D%22M12%20342L0%20347V371L12%20376Z%22%2F%3E%3Cpath%20d%3D%22M988%20342L1000%20347V371L988%20376Z%22%2F%3E%3Cpath%20d%3D%22M12%20406L0%20411V435L12%20440Z%22%2F%3E%3Cpath%20d%3D%22M988%20406L1000%20411V435L988%20440Z%22%2F%3E%3Cpath%20d%3D%22M12%20470L0%20475V499L12%20504Z%22%2F%3E%3Cpath%20d%3D%22M988%20470L1000%20475V499L988%20504Z%22%2F%3E%3Cpath%20d%3D%22M12%20534L0%20539V563L12%20568Z%22%2F%3E%3Cpath%20d%3D%22M988%20534L1000%20539V563L988%20568Z%22%2F%3E%3Cpath%20d%3D%22M12%20598L0%20603V627L12%20632Z%22%2F%3E%3Cpath%20d%3D%22M988%20598L1000%20603V627L988%20632Z%22%2F%3E%3Cpath%20d%3D%22M12%20662L0%20667V691L12%20696Z%22%2F%3E%3Cpath%20d%3D%22M988%20662L1000%20667V691L988%20696Z%22%2F%3E%3Cpath%20d%3D%22M12%20726L0%20731V755L12%20760Z%22%2F%3E%3Cpath%20d%3D%22M988%20726L1000%20731V755L988%20760Z%22%2F%3E%3Cpath%20d%3D%22M12%20790L0%20795V819L12%20824Z%22%2F%3E%3Cpath%20d%3D%22M988%20790L1000%20795V819L988%20824Z%22%2F%3E%3Cpath%20d%3D%22M12%20854L0%20859V883L12%20888Z%22%2F%3E%3Cpath%20d%3D%22M988%20854L1000%20859V883L988%20888Z%22%2F%3E%3Cpath%20d%3D%22M12%20918L0%20923V947L12%20952Z%22%2F%3E%3Cpath%20d%3D%22M988%20918L1000%20923V947L988%20952Z%22%2F%3E%3Cpath%20d%3D%22M12%20982L0%20987V1011L12%201016Z%22%2F%3E%3Cpath%20d%3D%22M988%20982L1000%20987V1011L988%201016Z%22%2F%3E%3Cpath%20d%3D%22M12%201046L0%201051V1075L12%201080Z%22%2F%3E%3Cpath%20d%3D%22M988%201046L1000%201051V1075L988%201080Z%22%2F%3E%3Cpath%20d%3D%22M12%201110L0%201115V1139L12%201144Z%22%2F%3E%3Cpath%20d%3D%22M988%201110L1000%201115V1139L988%201144Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
   },
   "prototemplate": {
-   "key": "fdb31b66",
+   "key": "fab89e8b",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     3040
+     3160
     ],
     [
      800,
      840,
-     3100
+     3220
     ]
    ],
    "files": {
@@ -314,145 +314,145 @@
    }
   },
   "bday-land": {
-   "key": "bb7e471c",
+   "key": "0c1ce761",
    "frame": "ex-ex5-before",
    "slices": [
     [
      0,
      120,
-     3160
+     3280
     ],
     [
-     380,
      400,
-     3300
+     440,
+     3420
     ],
     [
      720,
      840,
-     3340
+     3480
     ]
    ],
    "files": {
-    "design/frames/bday-land.svg": "eecb00817601",
+    "design/frames/bday-land.svg": "41621fbd57ee",
     "borders/bday-land/frames/ex-ex5-before/border.svg": "21279e9d6e93",
     "design/lit/bday-land@ex-ex5-before.svg": "78847b4860dc",
-    "design/frames/bday-land-over.svg": "eca00a587776",
+    "design/frames/bday-land-over.svg": "f4af72690141",
     "borders/bday-land/frames/ex-ex5-before/over.svg": "790a1f6ff231",
     "design/lit/bday-land@ex-ex5-before-over.svg": "b286952d1a45"
    }
   },
   "powerlifting": {
-   "key": "de899020",
+   "key": "1f38fc45",
    "frame": "dir-c",
    "slices": [
     [
      0,
      120,
-     3480
+     3620
     ],
     [
-     360,
-     400,
-     3620
+     380,
+     440,
+     3760
     ],
     [
      720,
      840,
-     3680
+     3840
     ]
    ],
    "files": {
-    "design/frames/powerlifting.svg": "05d689154996",
+    "design/frames/powerlifting.svg": "acf16fca0b41",
     "borders/powerlifting/frames/dir-c/border.svg": "616865994a5c"
    }
   },
   "elo": {
-   "key": "f9a459e3",
+   "key": "c779b220",
    "frame": "engraved",
    "slices": [
     [
      0,
-     400,
-     3820
+     440,
+     3980
     ],
     [
      720,
      840,
-     4240
+     4440
     ]
    ],
    "files": {
-    "design/frames/elo.svg": "9abe6dd59ac6",
+    "design/frames/elo.svg": "49c5200e6287",
     "borders/elo/border.svg": "457e67d6928d",
     "borders/elo/band.svg": "5cdf3e3c4415"
    }
   },
   "cotfly": {
-   "key": "cf6941f1",
+   "key": "d85f9b02",
    "frame": "dir-a",
    "slices": [
     [
      0,
      100,
-     4380
+     4580
     ],
     [
-     380,
      400,
-     4500
+     440,
+     4700
     ],
     [
      720,
      840,
-     4540
+     4760
     ]
    ],
    "files": {
-    "design/frames/cotfly.svg": "eecb00817601",
+    "design/frames/cotfly.svg": "41621fbd57ee",
     "borders/cotfly/frames/dir-a/border.svg": "13a636a0ed77",
     "design/lit/cotfly@dir-a.svg": "2787e7efddc9"
    }
   },
   "relay": {
-   "key": "0a30d0d2",
+   "key": "a9d06147",
    "frame": "dir-a",
    "slices": [
     [
      0,
      140,
-     4680
+     4900
     ],
     [
-     320,
-     400,
-     4840
+     360,
+     440,
+     5060
     ],
     [
      720,
      840,
-     4940
+     5160
     ]
    ],
    "files": {
-    "design/frames/relay.svg": "f4eec8b9faca",
+    "design/frames/relay.svg": "b2d810c39fb0",
     "borders/relay/frames/dir-a/border.svg": "2864b00632be",
     "design/lit/relay@dir-a.svg": "fc067cf2b16e"
    }
   },
   "princeton-td": {
-   "key": "75e330ab",
+   "key": "eecde8fa",
    "frame": "solid",
    "slices": [
     [
      0,
      40,
-     5080
+     5300
     ],
     [
      800,
      840,
-     5140
+     5360
     ]
    ],
    "files": {
@@ -461,69 +461,69 @@
    }
   },
   "kevin-wiki": {
-   "key": "8bde5406",
+   "key": "8be23ab1",
    "frame": "dir-c",
    "slices": [
     [
      0,
      100,
-     5200
+     5420
     ],
     [
-     380,
      400,
-     5320
+     440,
+     5540
     ],
     [
      720,
      840,
-     5360
+     5600
     ]
    ],
    "files": {
-    "design/frames/kevin-wiki.svg": "eecb00817601",
+    "design/frames/kevin-wiki.svg": "41621fbd57ee",
     "borders/kevin-wiki/frames/dir-c/border.svg": "9c991f5c5e54",
     "design/lit/kevin-wiki@dir-c.svg": "7592ad74a8ca"
    }
   },
   "sandbox-arena": {
-   "key": "7fdb00b8",
+   "key": "c93f4c37",
    "frame": "studio-v2",
    "slices": [
     [
      0,
      120,
-     5500
+     5740
     ],
     [
-     340,
-     400,
-     5640
+     380,
+     440,
+     5880
     ],
     [
      720,
      840,
-     5720
+     5960
     ]
    ],
    "files": {
-    "design/frames/sandbox-arena.svg": "05d689154996",
+    "design/frames/sandbox-arena.svg": "acf16fca0b41",
     "borders/sandbox-arena/frames/studio-v2/border.svg": "bdb79f402727"
    }
   },
   "ariadne": {
-   "key": "9f037888",
+   "key": "b9d8e350",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     5860
+     6100
     ],
     [
      800,
      840,
-     5920
+     6160
     ]
    ],
    "files": {
@@ -533,162 +533,162 @@
    }
   },
   "sigil-ui": {
-   "key": "446b406e",
+   "key": "073aaa16",
    "frame": "dir-b",
    "slices": [
     [
      0,
      100,
-     5980
+     6220
     ],
     [
-     340,
-     400,
-     6100
+     360,
+     440,
+     6340
     ],
     [
      720,
      840,
-     6180
+     6440
     ]
    ],
    "files": {
-    "design/frames/sigil-ui.svg": "607fb141b6de",
+    "design/frames/sigil-ui.svg": "e6c261f891da",
     "borders/sigil-ui/frames/dir-b/border.svg": "97b5c644be61"
    }
   },
   "dedalus-terminal": {
-   "key": "74c4b649",
+   "key": "95b84cd5",
    "frame": "dir-a",
    "slices": [
     [
      0,
      120,
-     6320
+     6580
     ],
     [
-     360,
-     400,
-     6460
+     380,
+     440,
+     6720
     ],
     [
      720,
      840,
-     6520
+     6800
     ]
    ],
    "files": {
-    "design/frames/dedalus-terminal.svg": "271daa274a81",
+    "design/frames/dedalus-terminal.svg": "b7be46735820",
     "borders/dedalus-terminal/frames/dir-a/border.svg": "0e4aebc85f55"
    }
   },
   "sevenfold": {
-   "key": "77f2051c",
+   "key": "24d137a4",
    "frame": "studio-t3",
    "slices": [
     [
      0,
-     400,
-     6660
+     440,
+     6940
     ],
     [
      720,
      840,
-     7080
+     7400
     ]
    ],
    "files": {
-    "design/frames/sevenfold.svg": "fed8d675430e",
+    "design/frames/sevenfold.svg": "20513636fba8",
     "borders/sevenfold/frames/studio-t3/border.svg": "c112465d957e"
    }
   },
   "podium": {
-   "key": "cf777f55",
+   "key": "6c0520dd",
    "frame": "studio-final",
    "slices": [
     [
      0,
      100,
-     7220
+     7540
     ],
     [
-     340,
-     400,
-     7340
+     360,
+     440,
+     7660
     ],
     [
      720,
      840,
-     7420
+     7760
     ]
    ],
    "files": {
-    "design/frames/podium.svg": "607fb141b6de",
+    "design/frames/podium.svg": "e6c261f891da",
     "borders/podium/frames/studio-final/border.svg": "e6eead99d7fd"
    }
   },
   "ommc": {
-   "key": "b818550f",
+   "key": "369e75ec",
    "frame": "solid",
    "slices": [
     [
      0,
      140,
-     7560
+     7900
     ],
     [
-     320,
-     400,
-     7720
+     360,
+     440,
+     8060
     ],
     [
      720,
      840,
-     7820
+     8160
     ]
    ],
    "files": {
-    "design/frames/ommc.svg": "f4eec8b9faca",
+    "design/frames/ommc.svg": "b2d810c39fb0",
     "borders/ommc/band.svg": "ecc5ed6eb125"
    }
   },
   "atlas": {
-   "key": "71fa37ab",
+   "key": "2917315b",
    "frame": "studio-final",
    "slices": [
     [
      0,
-     400,
-     7960
+     440,
+     8300
     ],
     [
      720,
      840,
-     8380
+     8760
     ]
    ],
    "files": {
-    "design/frames/atlas.svg": "9abe6dd59ac6",
+    "design/frames/atlas.svg": "49c5200e6287",
     "borders/atlas/frames/studio-final/border.svg": "83b834bd58ea"
    }
   }
  },
  "fx": {
-  "src": "design/bake/fx.webp?v=953e53bf7296",
+  "src": "design/bake/fx.webp?v=f03520e87da7",
   "size": [
-   596,
-   3364
+   675,
+   4048
   ],
   "x0": -39.6,
   "cards": {
    "turboslide": {
-    "src": "design/fxcut/turboslide.svg?v=ebec7aa7",
-    "file": "e381af9a47e0",
+    "src": "design/fxcut/turboslide.svg?v=e9f62f89",
+    "file": "2bf46f2a7de6",
     "box": [
-     478,
-     136,
-     558,
-     266
+     548,
+     152,
+     642,
+     331
     ],
     "at": [
      0,
@@ -696,353 +696,353 @@
     ]
    },
    "glyphfield": {
-    "src": "design/fxcut/glyphfield.svg?v=21315084",
-    "file": "68c944221dc9",
+    "src": "design/fxcut/glyphfield.svg?v=dd8ada7d",
+    "file": "6d6c73ecd500",
     "box": [
-     6,
-     94,
-     602,
-     366
+     -26,
+     95,
+     635,
+     401
     ],
     "at": [
      0,
-     134
+     183
     ]
    },
    "jarhead": {
-    "src": "design/fxcut/jarhead.svg?v=1b6d79d7",
-    "file": "22f102fab2bb",
+    "src": "design/fxcut/jarhead.svg?v=20844d2d",
+    "file": "e020b10fcbe2",
     "box": [
-     401,
-     102,
-     572,
-     200
+     421,
+     106,
+     633,
+     227
     ],
     "at": [
      0,
-     410
+     493
     ]
    },
    "katagami": {
-    "src": "design/fxcut/katagami.svg?v=bd9e3cea",
-    "file": "5bcec8f52666",
+    "src": "design/fxcut/katagami.svg?v=c02d29e7",
+    "file": "6e89e6a673b7",
     "box": [
-     484,
-     85,
-     544,
-     283
+     527,
+     97,
+     599,
+     342
     ],
     "at": [
      0,
-     512
+     618
     ]
    },
    "claude-of-tanks": {
-    "src": "design/fxcut/claude-of-tanks.svg?v=de3cac28",
-    "file": "858b3f056ab8",
+    "src": "design/fxcut/claude-of-tanks.svg?v=76e7eccb",
+    "file": "daab30fcbc06",
     "box": [
-     30,
-     207,
-     622,
-     357
+     -11,
+     223,
+     642,
+     399
     ],
     "at": [
      0,
-     714
+     867
     ]
    },
    "mailroom": {
-    "src": "design/fxcut/mailroom.svg?v=84f3d770",
-    "file": "f80a7961f7f9",
+    "src": "design/fxcut/mailroom.svg?v=d73b8b0d",
+    "file": "20f60f81c356",
     "box": [
-     47,
-     128,
-     187,
-     218
+     -2,
+     136,
+     165,
+     242
     ],
     "at": [
      0,
-     868
+     1047
     ]
    },
    "local-search": {
-    "src": "design/fxcut/local-search.svg?v=a039a06d",
-    "file": "20b372b138e7",
+    "src": "design/fxcut/local-search.svg?v=09f78b00",
+    "file": "f92edb3d2ca3",
     "box": [
-     375,
-     229,
-     531,
-     332
+     437,
+     280,
+     642,
+     415
     ],
     "at": [
      0,
-     962
+     1157
     ]
    },
    "agent-pets": {
-    "src": "design/fxcut/agent-pets.svg?v=f085b0b5",
-    "file": "4477f25fc1e4",
+    "src": "design/fxcut/agent-pets.svg?v=af75e8ff",
+    "file": "503f27e66714",
     "box": [
-     20,
+     -33,
      89,
-     581,
-     352
+     642,
+     421
     ],
     "at": [
      0,
-     1069
+     1296
     ]
    },
    "loop": {
-    "src": "design/fxcut/loop.svg?v=5f6ac47c",
-    "file": "592736677659",
+    "src": "design/fxcut/loop.svg?v=084acede",
+    "file": "3f09a52fc308",
     "box": [
-     416,
-     90,
-     581,
-     163
+     448,
+     91,
+     642,
+     186
     ],
     "at": [
      0,
-     1336
+     1632
     ]
    },
    "agent-machines": {
-    "src": "design/fxcut/agent-machines.svg?v=0c09fa05",
-    "file": "13ab46d36b96",
+    "src": "design/fxcut/agent-machines.svg?v=e652e176",
+    "file": "c48998448a5d",
     "box": [
-     12,
-     273,
-     236,
-     339
+     -42,
+     332,
+     219,
+     416
     ],
     "at": [
      0,
-     1413
+     1731
     ]
    },
    "prototemplate": {
-    "src": "design/fxcut/prototemplate.svg?v=8e15ea86",
-    "file": "7105fffcdea0",
+    "src": "design/fxcut/prototemplate.svg?v=d8ee6afb",
+    "file": "292790ad5b53",
     "box": [
-     505,
+     552,
      98,
-     578,
-     347
+     640,
+     402
     ],
     "at": [
      0,
-     1483
+     1819
     ]
    },
    "bday-land": {
-    "src": "design/fxcut/bday-land.svg?v=d87a0609",
-    "file": "1bbaa380e3f4",
+    "src": "design/fxcut/bday-land.svg?v=f8615ceb",
+    "file": "bcaef05899bb",
     "box": [
-     34,
-     262,
-     110,
-     336
+     -42,
+     333,
+     48,
+     422
     ],
     "at": [
      0,
-     1736
+     2127
     ]
    },
    "powerlifting": {
-    "src": "design/fxcut/powerlifting.svg?v=cb8165d0",
-    "file": "ef488c9dd3ab",
+    "src": "design/fxcut/powerlifting.svg?v=1c2cf47e",
+    "file": "8d9018b72b64",
     "box": [
-     -3,
-     214,
-     100,
-     277
-    ],
-    "at": [
-     0,
-     1814
-    ]
-   },
-   "elo": {
-    "src": "design/fxcut/elo.svg?v=5ad7cb3a",
-    "file": "3d873f48596f",
-    "box": [
-     0,
-     102,
-     87,
-     199
-    ],
-    "at": [
-     0,
-     1881
-    ]
-   },
-   "cotfly": {
-    "src": "design/fxcut/cotfly.svg?v=0affd9dd",
-    "file": "92bf47727857",
-    "box": [
-     17,
-     86,
-     601,
-     121
-    ],
-    "at": [
-     0,
-     1982
-    ]
-   },
-   "relay": {
-    "src": "design/fxcut/relay.svg?v=eadda48e",
-    "file": "45b4990c001d",
-    "box": [
-     424,
-     196,
-     570,
-     350
-    ],
-    "at": [
-     0,
-     2021
-    ]
-   },
-   "princeton-td": {
-    "src": "design/fxcut/princeton-td.svg?v=4e4af5f6",
-    "file": "990a9950fd30",
-    "box": [
-     125,
-     108,
-     471,
-     204
-    ],
-    "at": [
-     0,
-     2179
-    ]
-   },
-   "kevin-wiki": {
-    "src": "design/fxcut/kevin-wiki.svg?v=d34832c0",
-    "file": "d48b4f781165",
-    "box": [
-     92,
-     101,
-     184,
-     149
-    ],
-    "at": [
-     0,
-     2279
-    ]
-   },
-   "sandbox-arena": {
-    "src": "design/fxcut/sandbox-arena.svg?v=47aa11be",
-    "file": "2d6efb29ac8b",
-    "box": [
-     1,
-     219,
-     195,
-     364
-    ],
-    "at": [
-     0,
-     2331
-    ]
-   },
-   "ariadne": {
-    "src": "design/fxcut/ariadne.svg?v=c760e2ff",
-    "file": "127200f3ea46",
-    "box": [
-     18,
-     86,
-     208,
-     177
-    ],
-    "at": [
-     0,
-     2480
-    ]
-   },
-   "sigil-ui": {
-    "src": "design/fxcut/sigil-ui.svg?v=badf758f",
-    "file": "3f60059ef493",
-    "box": [
-     499,
-     206,
-     589,
-     352
-    ],
-    "at": [
-     0,
-     2575
-    ]
-   },
-   "dedalus-terminal": {
-    "src": "design/fxcut/dedalus-terminal.svg?v=b7d8a9f8",
-    "file": "b67a58a41ab2",
-    "box": [
-     103,
-     269,
-     346,
-     323
-    ],
-    "at": [
-     0,
-     2725
-    ]
-   },
-   "sevenfold": {
-    "src": "design/fxcut/sevenfold.svg?v=77e97618",
-    "file": "279b14a548ef",
-    "box": [
-     253,
-     90,
-     403,
-     267
-    ],
-    "at": [
-     0,
-     2783
-    ]
-   },
-   "podium": {
-    "src": "design/fxcut/podium.svg?v=bca3705f",
-    "file": "3665ea9c3ee9",
-    "box": [
-     19,
-     220,
-     581,
-     349
-    ],
-    "at": [
-     0,
-     2964
-    ]
-   },
-   "ommc": {
-    "src": "design/fxcut/ommc.svg?v=12728297",
-    "file": "44e02f6b9e2f",
-    "box": [
-     491,
-     86,
-     566,
-     183
-    ],
-    "at": [
-     0,
-     3097
-    ]
-   },
-   "atlas": {
-    "src": "design/fxcut/atlas.svg?v=b4dd2791",
-    "file": "5a5f0534d7a6",
-    "box": [
-     55,
-     158,
-     218,
+     -42,
+     247,
+     62,
      320
     ],
     "at": [
      0,
-     3198
+     2220
+    ]
+   },
+   "elo": {
+    "src": "design/fxcut/elo.svg?v=dddbe571",
+    "file": "984be9873b5b",
+    "box": [
+     -25,
+     103,
+     71,
+     208
+    ],
+    "at": [
+     0,
+     2297
+    ]
+   },
+   "cotfly": {
+    "src": "design/fxcut/cotfly.svg?v=b61d6f34",
+    "file": "3be1d4f68fcd",
+    "box": [
+     12,
+     86,
+     642,
+     123
+    ],
+    "at": [
+     0,
+     2406
+    ]
+   },
+   "relay": {
+    "src": "design/fxcut/relay.svg?v=6f56bff4",
+    "file": "451e728756d1",
+    "box": [
+     465,
+     244,
+     642,
+     422
+    ],
+    "at": [
+     0,
+     2447
+    ]
+   },
+   "princeton-td": {
+    "src": "design/fxcut/princeton-td.svg?v=f44b2e2b",
+    "file": "49dd5e417c94",
+    "box": [
+     67,
+     114,
+     508,
+     238
+    ],
+    "at": [
+     0,
+     2629
+    ]
+   },
+   "kevin-wiki": {
+    "src": "design/fxcut/kevin-wiki.svg?v=70d9a459",
+    "file": "769b53f96414",
+    "box": [
+     36,
+     101,
+     153,
+     162
+    ],
+    "at": [
+     0,
+     2757
+    ]
+   },
+   "sandbox-arena": {
+    "src": "design/fxcut/sandbox-arena.svg?v=d60374a5",
+    "file": "159797797dcf",
+    "box": [
+     -42,
+     256,
+     162,
+     422
+    ],
+    "at": [
+     0,
+     2822
+    ]
+   },
+   "ariadne": {
+    "src": "design/fxcut/ariadne.svg?v=7e7fcb13",
+    "file": "dcceb06ea389",
+    "box": [
+     -42,
+     86,
+     165,
+     210
+    ],
+    "at": [
+     0,
+     2992
+    ]
+   },
+   "sigil-ui": {
+    "src": "design/fxcut/sigil-ui.svg?v=a57515f7",
+    "file": "ed8725ed5383",
+    "box": [
+     537,
+     260,
+     642,
+     422
+    ],
+    "at": [
+     0,
+     3120
+    ]
+   },
+   "dedalus-terminal": {
+    "src": "design/fxcut/dedalus-terminal.svg?v=ab1a5371",
+    "file": "b582e6ed6348",
+    "box": [
+     68,
+     325,
+     354,
+     387
+    ],
+    "at": [
+     0,
+     3286
+    ]
+   },
+   "sevenfold": {
+    "src": "design/fxcut/sevenfold.svg?v=bc1a7e11",
+    "file": "0cf17b14a6e1",
+    "box": [
+     288,
+     105,
+     453,
+     290
+    ],
+    "at": [
+     0,
+     3352
+    ]
+   },
+   "podium": {
+    "src": "design/fxcut/podium.svg?v=428aaae5",
+    "file": "d17041ddc949",
+    "box": [
+     19,
+     239,
+     581,
+     402
+    ],
+    "at": [
+     0,
+     3541
+    ]
+   },
+   "ommc": {
+    "src": "design/fxcut/ommc.svg?v=585a7a79",
+    "file": "7436b1408651",
+    "box": [
+     541,
+     101,
+     635,
+     225
+    ],
+    "at": [
+     0,
+     3708
+    ]
+   },
+   "atlas": {
+    "src": "design/fxcut/atlas.svg?v=0dc28db1",
+    "file": "1ec3c84f3379",
+    "box": [
+     -36,
+     199,
+     172,
+     407
+    ],
+    "at": [
+     0,
+     3836
     ]
    }
   }

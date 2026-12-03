@@ -45,7 +45,7 @@
   root.Ground = {
     __shell: st,
     GRID, FXBOX: { x: -36, y: 50, w: 576, h: 312 }, DENSITY: 2, IDLE: 1 / 15, DCELL: 3, MAXCELL: 3, BAND_TOP: 0.8, RAMP: 0.12, ROOM,
-    WINDOW: [0.034, 0.146, 0.966, 0.646], RING: ['Infra', 'Agent', 'Data', 'Game', 'Shader', 'Type', 'Interface'],
+    WINDOW: [0.034, 0.146, 0.966, 0.690], RING: ['Infra', 'Agent', 'Data', 'Game', 'Shader', 'Type', 'Interface'],
     // the energy, once its files are here; false where it cannot run (?nogpu, a failed fetch, no WebGL2)
     init() {
       if (nogpu() || !doc) return Promise.resolve(false);

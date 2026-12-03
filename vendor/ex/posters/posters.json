@@ -11,62 +11,62 @@
  "t": 0,
  "count": 26,
  "lossless": [],
- "total": 1655826,
+ "total": 1761244,
  "bytes": {
-  "turboslide": 68996,
-  "glyphfield": 123170,
-  "jarhead": 42644,
-  "katagami": 67948,
-  "claude-of-tanks": 66774,
-  "mailroom": 41846,
-  "local-search": 37286,
-  "agent-pets": 55840,
-  "loop": 33844,
-  "agent-machines": 63858,
-  "prototemplate": 59172,
-  "bday-land": 50426,
-  "powerlifting": 49086,
-  "elo": 58382,
-  "cotfly": 53086,
-  "relay": 34768,
-  "princeton-td": 26948,
-  "kevin-wiki": 58170,
-  "sandbox-arena": 116838,
-  "ariadne": 85442,
-  "sigil-ui": 43484,
-  "dedalus-terminal": 2260,
-  "sevenfold": 54362,
-  "podium": 2088,
-  "ommc": 63462,
-  "atlas": 55764
+  "turboslide": 66694,
+  "glyphfield": 122628,
+  "jarhead": 43538,
+  "katagami": 66564,
+  "claude-of-tanks": 67440,
+  "mailroom": 42652,
+  "local-search": 36414,
+  "agent-pets": 56440,
+  "loop": 32858,
+  "agent-machines": 63402,
+  "prototemplate": 61162,
+  "bday-land": 50130,
+  "powerlifting": 49232,
+  "elo": 58574,
+  "cotfly": 51980,
+  "relay": 33936,
+  "princeton-td": 26156,
+  "kevin-wiki": 60346,
+  "sandbox-arena": 112654,
+  "ariadne": 88206,
+  "sigil-ui": 43410,
+  "dedalus-terminal": 33018,
+  "sevenfold": 52930,
+  "podium": 54248,
+  "ommc": 66494,
+  "atlas": 55926
  },
  "fx": {
-  "turboslide": 14840,
+  "turboslide": 15910,
   "glyphfield": 48,
-  "jarhead": 11934,
-  "katagami": 12332,
+  "jarhead": 13316,
+  "katagami": 12386,
   "claude-of-tanks": 48,
-  "mailroom": 12768,
-  "local-search": 8566,
-  "agent-pets": 13726,
-  "loop": 13366,
-  "agent-machines": 11146,
+  "mailroom": 14066,
+  "local-search": 9210,
+  "agent-pets": 14850,
+  "loop": 13390,
+  "agent-machines": 11384,
   "prototemplate": 48,
-  "bday-land": 15264,
-  "powerlifting": 9256,
-  "elo": 15808,
-  "cotfly": 10724,
-  "relay": 10976,
+  "bday-land": 14354,
+  "powerlifting": 9714,
+  "elo": 16908,
+  "cotfly": 11414,
+  "relay": 11888,
   "princeton-td": 48,
-  "kevin-wiki": 13864,
-  "sandbox-arena": 15764,
+  "kevin-wiki": 14036,
+  "sandbox-arena": 14830,
   "ariadne": 48,
-  "sigil-ui": 10966,
+  "sigil-ui": 13168,
   "dedalus-terminal": 48,
-  "sevenfold": 12386,
-  "podium": 48,
-  "ommc": 13976,
-  "atlas": 11884
+  "sevenfold": 11326,
+  "podium": 13008,
+  "ommc": 15858,
+  "atlas": 12908
  },
  "half": {
   "grid": [
@@ -77,91 +77,91 @@
    288,
    156
   ],
-  "total": 627121,
+  "total": 669823,
   "bytes": {
-   "turboslide": 21753,
-   "glyphfield": 40891,
-   "jarhead": 19518,
-   "katagami": 24604,
-   "claude-of-tanks": 24848,
-   "mailroom": 17002,
-   "local-search": 14253,
-   "agent-pets": 22046,
-   "loop": 13665,
-   "agent-machines": 21213,
-   "prototemplate": 21136,
-   "bday-land": 18828,
-   "powerlifting": 20661,
-   "elo": 21639,
-   "cotfly": 19615,
-   "relay": 14935,
-   "princeton-td": 10126,
-   "kevin-wiki": 22921,
-   "sandbox-arena": 32284,
-   "ariadne": 25032,
-   "sigil-ui": 16487,
-   "dedalus-terminal": 955,
-   "sevenfold": 21583,
-   "podium": 920,
-   "ommc": 24036,
-   "atlas": 19108
+   "turboslide": 21215,
+   "glyphfield": 40862,
+   "jarhead": 19636,
+   "katagami": 24366,
+   "claude-of-tanks": 25325,
+   "mailroom": 17145,
+   "local-search": 14461,
+   "agent-pets": 22160,
+   "loop": 13279,
+   "agent-machines": 21284,
+   "prototemplate": 21709,
+   "bday-land": 18849,
+   "powerlifting": 20863,
+   "elo": 21884,
+   "cotfly": 19188,
+   "relay": 14493,
+   "princeton-td": 10380,
+   "kevin-wiki": 23482,
+   "sandbox-arena": 31366,
+   "ariadne": 25743,
+   "sigil-ui": 16442,
+   "dedalus-terminal": 11919,
+   "sevenfold": 20943,
+   "podium": 20343,
+   "ommc": 24929,
+   "atlas": 19107
   },
   "fx": {
-   "turboslide": 7892,
+   "turboslide": 8500,
    "glyphfield": 44,
-   "jarhead": 6220,
-   "katagami": 5906,
+   "jarhead": 6908,
+   "katagami": 6038,
    "claude-of-tanks": 44,
-   "mailroom": 6476,
-   "local-search": 4000,
-   "agent-pets": 6964,
-   "loop": 6716,
-   "agent-machines": 5492,
+   "mailroom": 6896,
+   "local-search": 4240,
+   "agent-pets": 7356,
+   "loop": 6792,
+   "agent-machines": 5726,
    "prototemplate": 44,
-   "bday-land": 7134,
-   "powerlifting": 4398,
-   "elo": 7568,
-   "cotfly": 4864,
-   "relay": 5432,
+   "bday-land": 6478,
+   "powerlifting": 4662,
+   "elo": 8208,
+   "cotfly": 5250,
+   "relay": 5598,
    "princeton-td": 44,
-   "kevin-wiki": 6590,
-   "sandbox-arena": 7744,
+   "kevin-wiki": 6808,
+   "sandbox-arena": 7326,
    "ariadne": 44,
-   "sigil-ui": 5134,
+   "sigil-ui": 6164,
    "dedalus-terminal": 44,
-   "sevenfold": 5982,
-   "podium": 44,
-   "ommc": 6794,
-   "atlas": 5448
+   "sevenfold": 5622,
+   "podium": 6116,
+   "ommc": 7518,
+   "atlas": 5980
   }
  },
  "source": {
-  "turboslide": "15fb08f6b08852f5",
-  "glyphfield": "916485dad95ab0b3",
-  "jarhead": "ee1ff98d04b2e433",
-  "katagami": "dcbd81ec2c901426",
-  "claude-of-tanks": "993283d062b9eca3",
-  "mailroom": "1e493ec4bea6ee7e",
-  "local-search": "57ce14b6af1e0d26",
-  "agent-pets": "5c7360f6f9b11ae8",
-  "loop": "e0a8bc0f8fbaaa42",
-  "agent-machines": "0152977f2d116c83",
-  "prototemplate": "763c91d29459c33a",
-  "bday-land": "94b4e09c25090cf7",
-  "powerlifting": "b8699b44868ba4fe",
-  "elo": "c2bdd0c85c881454",
-  "cotfly": "143861d15b8658dd",
-  "relay": "1f5ddbc8e488cd97",
-  "princeton-td": "df9e06de630bc1c4",
-  "kevin-wiki": "a70f69593d867320",
-  "sandbox-arena": "7a11ab8a631580e8",
-  "ariadne": "b89e8395379c666e",
-  "sigil-ui": "b6c70f7765497d2c",
-  "dedalus-terminal": "ce3b2a32a2782901",
-  "sevenfold": "7d4eeddc9f988163",
-  "podium": "4db984e324ce3f6b",
-  "ommc": "d92650927b7627e9",
-  "atlas": "28ffa8576c5235c2"
+  "turboslide": "03347ce4c71e7d4f",
+  "glyphfield": "ab44070eb9433869",
+  "jarhead": "ecb99b83ce2813b1",
+  "katagami": "89e232a1af149bc6",
+  "claude-of-tanks": "014468a5e91a44b8",
+  "mailroom": "a1dcbd69fa3f2590",
+  "local-search": "962062aff973ec48",
+  "agent-pets": "a3f90f8c28f1ed2d",
+  "loop": "012ccb3eb4de2b8a",
+  "agent-machines": "41403387f7f01ab1",
+  "prototemplate": "20b48857acfbb3aa",
+  "bday-land": "ef971a8b9fbc914c",
+  "powerlifting": "1b79e474ea47c910",
+  "elo": "61704b30c64b7c67",
+  "cotfly": "acc27bb62bba54dc",
+  "relay": "98dcba4fbc5d2df9",
+  "princeton-td": "784a486e61bdf333",
+  "kevin-wiki": "214921307a36b33a",
+  "sandbox-arena": "047564f5d02ec8aa",
+  "ariadne": "6c099c5ab6fc6d13",
+  "sigil-ui": "d915a85cacc46dff",
+  "dedalus-terminal": "50806f4de3a0d727",
+  "sevenfold": "71dcae1123658e6b",
+  "podium": "98480133d61d6a24",
+  "ommc": "0809cae71dfdc703",
+  "atlas": "c74dee9cf038656a"
  },
  "room": {
   "W": 560,
@@ -172,108 +172,108 @@
  },
  "rooms": {
   "turboslide": {
-   "source": "425936a8ba2b8715",
-   "bytes": 319176
+   "source": "9ff8687f02644655",
+   "bytes": 317472
   },
   "glyphfield": {
-   "source": "be0efa181ec76ec9",
-   "bytes": 1051042
+   "source": "a42bcca74dc68d71",
+   "bytes": 1047210
   },
   "jarhead": {
-   "source": "259b88830126ffa8",
-   "bytes": 153466
+   "source": "7344f5576f5ff436",
+   "bytes": 155272
   },
   "katagami": {
-   "source": "02b485ac9bd6bdf9",
-   "bytes": 264250
+   "source": "4dea58e5c678b1eb",
+   "bytes": 266436
   },
   "claude-of-tanks": {
-   "source": "58c39da67b737990",
-   "bytes": 305522
+   "source": "3803d5398f5885bb",
+   "bytes": 307762
   },
   "mailroom": {
-   "source": "706931e851aaa295",
-   "bytes": 183164
+   "source": "9b0fcf91d8079e09",
+   "bytes": 180178
   },
   "local-search": {
-   "source": "267366bbb8025898",
-   "bytes": 159632
+   "source": "6fa64b23782cb00e",
+   "bytes": 157942
   },
   "agent-pets": {
-   "source": "d5aeba029fac6fc4",
-   "bytes": 249712
+   "source": "a83cedc0dcc6bb59",
+   "bytes": 249542
   },
   "loop": {
-   "source": "88565a042f91a0cc",
-   "bytes": 157522
+   "source": "1021887f9ce29a58",
+   "bytes": 154130
   },
   "agent-machines": {
-   "source": "fa1c4719f3dfb581",
-   "bytes": 272852
+   "source": "3c239544655133cf",
+   "bytes": 270150
   },
   "prototemplate": {
-   "source": "86c2d7a8b9f22d37",
-   "bytes": 215868
+   "source": "d295fddf2ce6ef95",
+   "bytes": 219930
   },
   "bday-land": {
-   "source": "91c79c108a1be994",
-   "bytes": 213262
+   "source": "853cffbd98c0dc51",
+   "bytes": 209044
   },
   "powerlifting": {
-   "source": "85c90c74f2cefe8c",
-   "bytes": 227164
+   "source": "a6f7db585f5ba59e",
+   "bytes": 231358
   },
   "elo": {
-   "source": "d651f1533f053b87",
-   "bytes": 242054
+   "source": "36e479dfec3b1bff",
+   "bytes": 245426
   },
   "cotfly": {
-   "source": "b8607f252a8af98a",
-   "bytes": 172114
+   "source": "b1290d2b102d5031",
+   "bytes": 170016
   },
   "relay": {
-   "source": "bfaafbb1f73660e0",
-   "bytes": 128770
+   "source": "b6c96c23ddba0287",
+   "bytes": 127502
   },
   "princeton-td": {
-   "source": "0a5db43d27f1435a",
-   "bytes": 121030
+   "source": "d30c10eac794f4f2",
+   "bytes": 117792
   },
   "kevin-wiki": {
-   "source": "b55baeb75df54150",
-   "bytes": 268120
+   "source": "1cc7997ddba126f8",
+   "bytes": 270396
   },
   "sandbox-arena": {
-   "source": "1bb3c99cb96c6a1d",
-   "bytes": 739716
+   "source": "91aaafab8f901307",
+   "bytes": 747340
   },
   "ariadne": {
-   "source": "ff3ff58714c438bc",
-   "bytes": 667592
+   "source": "377bde88dc8c55e6",
+   "bytes": 673584
   },
   "sigil-ui": {
-   "source": "5eaebc3dea8542fc",
-   "bytes": 193968
+   "source": "b1aa002d81fdf2f6",
+   "bytes": 194050
   },
   "dedalus-terminal": {
-   "source": "8c27fb8d0e044eee",
-   "bytes": 309662
+   "source": "a959384d29d72235",
+   "bytes": 316568
   },
   "sevenfold": {
-   "source": "515a2ff170c56a11",
-   "bytes": 250386
+   "source": "347ee5efd3dc7ee2",
+   "bytes": 248270
   },
   "podium": {
-   "source": "e63ae2b95e0f70ad",
-   "bytes": 321554
+   "source": "4506639911b682e9",
+   "bytes": 322422
   },
   "ommc": {
-   "source": "e376be8e6cbfccdd",
-   "bytes": 265532
+   "source": "bb39a93fac74097e",
+   "bytes": 263258
   },
   "atlas": {
-   "source": "24f20398e0012c97",
-   "bytes": 246578
+   "source": "e54fb561930be830",
+   "bytes": 247378
   }
  }
 }

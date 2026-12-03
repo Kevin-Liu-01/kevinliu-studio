@@ -42,7 +42,7 @@
   const SALT = 1655;              // the gloss's resting jitter
   const AR = 88 / 63;
   const RING = ['Infra', 'Agent', 'Data', 'Game', 'Shader', 'Type', 'Interface'];
-  const WINDOW = [0.034, 0.146, 0.966, 0.646]; // EX.md 5, card widths (0.500W tall since round ex.2)
+  const WINDOW = [0.034, 0.146, 0.966, 0.690]; // EX.md 5, card widths (0.544W tall since 12-03, 0.500W since round ex.2)
   // A phone's memory (the release's touch fixes, kevinliu-studio docs/performance.md "Memory (phones)", ported 11-08):
   // on a touch screen or a small-memory device the shared canvas stops at 2048 and the density at 1.5; a frame that
   // does not fit copies out and reuses it. Canvas backing on a 390 x 844 phone at 3x was 150 MB at rest.
@@ -209,7 +209,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
     b.set(em2, 68);
     // the family's text band (x0, top, x1, foot; grounds/programs.gen.js cards[id].band): under it the matter reads its
     // calm form, the tile with no letters (energy.glsl e_tile)
-    b.set(E.band || [WINDOW[0], 0.658, WINDOW[2], 1.214], 92);
+    b.set(E.band || [WINDOW[0], 0.702, WINDOW[2], 1.214], 92);
     // the text band's look (grounds/flows.json sweep, amp, rows and lift, carried as vary.sw, sa, tr, sl): the direction its
     // light sweeps (radians, dark to light), the sweep's range in tone, the tile's rows per card width behind the type, and
     // 1 where the sweep may only lift the band (a card whose type sits near 4.5:1, E10)

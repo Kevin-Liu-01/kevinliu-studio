@@ -93,7 +93,7 @@
 .en > .pv {
   position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; pointer-events: none;
   background: radial-gradient(closest-side, transparent 52%, color-mix(in oklab, var(--d) 42%, transparent) 80%) 0 0 / 1.9cqw 1.9cqw,
-    var(--pw) 3.4cqw 14.6cqw / 93.2cqw 50cqw no-repeat, var(--pp);
+    var(--pw) 3.4cqw 14.6cqw / 93.2cqw 54.4cqw no-repeat, var(--pp);
 }
 :root[data-arrive] .card:not([data-in]) .en > .pv { opacity: 1; visibility: inherit; }
 :root[data-arrive] .card:not([data-in]) :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { opacity: 0; }
@@ -127,7 +127,7 @@
 .card:is(.lift, .turned) .gl > .tw { will-change: transform; }
 /* the print's soft glitter, two tiles, 38cqw (.gp) and 50cqw (.gq), so the print never shows one repeat. From 225 px,
    where the descriptions and the what line print, neither tile lies under the type: each keeps out of the text panel's
-   type column (0.060W to 0.936W, 0.658W to 1.214W) and the what line's (0.060W to 0.770W, 1.275W to 1.359W), so the
+   type column (0.060W to 0.936W, 0.702W to 1.214W) and the what line's (0.060W to 0.770W, 1.275W to 1.359W), so the
    frosted slips show clear glass behind the type and the glitter round it (craft ex.5: under the frost the print's
    flakes still touched 1.2 to 5.2% of the ink at 300 and 480 px). Each is its own field, because a mask folds its
    layers in order and one fold cannot cut both tiles by the same frame. The frame's rects are in the field's own box
@@ -137,8 +137,8 @@
 .card .gl.gq { mask: var(--fl) 17cqw 9cqw / 50cqw 50cqw repeat; }
 @container (width >= 225px) {
   .card .gl:is(.gp, .gq) {
-    --frame: linear-gradient(#000 0 0) 0 0 / 100% 69.8cqw no-repeat, linear-gradient(#000 0 0) 0 69.8cqw / 10cqw 55.6cqw no-repeat,
-      linear-gradient(#000 0 0) 97.6cqw 69.8cqw / 10.4cqw 55.6cqw no-repeat, linear-gradient(#000 0 0) 0 125.4cqw / 100% 6.1cqw no-repeat,
+    --frame: linear-gradient(#000 0 0) 0 0 / 100% 74.2cqw no-repeat, linear-gradient(#000 0 0) 0 74.2cqw / 10cqw 51.2cqw no-repeat,
+      linear-gradient(#000 0 0) 97.6cqw 74.2cqw / 10.4cqw 51.2cqw no-repeat, linear-gradient(#000 0 0) 0 125.4cqw / 100% 6.1cqw no-repeat,
       linear-gradient(#000 0 0) 0 131.5cqw / 10cqw 8.4cqw no-repeat, linear-gradient(#000 0 0) 81cqw 131.5cqw / 27cqw 8.4cqw no-repeat,
       linear-gradient(#000 0 0) 0 139.9cqw / 100% 7.8cqw no-repeat; }
   /* (the shorthand resets mask-composite, so the fold follows it in each rule: the tile intersects the frame's union) */
@@ -213,10 +213,11 @@
       50% 50% / 200% 200% no-repeat;
 }
 
-/* ---------- 3. the window, 0.146W to 0.646W (0.500W, round ex.2: the owner's squint read 0.454W as a text card): a clear
+/* ---------- 3. the window, 0.146W to 0.690W (0.544W since 12-03, Kevin: "bigger hero", then "hero images should be not as huge"; 0.500W since round ex.2, when the
+   owner's squint read 0.454W as a text card): a clear
    pane on a 0.005W foil keyline, four mitred bevel faces, reflections; cracks ---------- */
 .pane {
-  position: absolute; left: 3.4cqw; right: 3.4cqw; top: 14.6cqw; height: 50cqw; z-index: 3; border-radius: 1.2cqw; pointer-events: none;
+  position: absolute; left: 3.4cqw; right: 3.4cqw; top: 14.6cqw; height: 54.4cqw; z-index: 3; border-radius: 1.2cqw; pointer-events: none;
   background: linear-gradient(116deg, transparent 0 10%, rgb(255 255 255 / 0.22) 10.4% 13.4%, transparent 13.8% 16.8%,
     rgb(255 255 255 / 0.15) 17.1% 18.3%, transparent 18.6% 71%, rgb(255 255 255 / 0.1) 71.4% 75.5%, transparent 75.9%);
   /* the foil keyline (frame C's 0.005W): a bright line over a dark one, so the window still reads at 140 to 215 px */
@@ -239,9 +240,9 @@
 .crk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; overflow: visible; pointer-events: none;
   fill: none; stroke: rgb(255 255 255 / 0.9); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round;
   filter: drop-shadow(0 0 0.25cqw color-mix(in oklab, var(--d) 70%, transparent)); }
-/* the window's foot: a brushed lip, 0.646W to 0.658W, square ends, a bright 0.002W upper edge and a contact shadow (frame A) */
+/* the window's foot: a brushed lip, 0.690W to 0.702W, square ends, a bright 0.002W upper edge and a contact shadow (frame A) */
 .sill {
-  position: absolute; left: 3.4cqw; right: 3.4cqw; top: 64.6cqw; height: 1.2cqw; z-index: 4; pointer-events: none;
+  position: absolute; left: 3.4cqw; right: 3.4cqw; top: 69cqw; height: 1.2cqw; z-index: 4; pointer-events: none;
   background: linear-gradient(180deg, var(--white) 0 0.2cqw, var(--m1) 0.2cqw, var(--m2) 42%, var(--m4) 82%, var(--m3) 100%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 0.12cqw, transparent 0.12cqw 0.35cqw);
   background-blend-mode: soft-light, normal;
@@ -364,10 +365,11 @@
   background: color-mix(in oklab, var(--d) 94%, transparent); text-box: trim-both cap alphabetic;
 }
 
-/* ---------- the text panel: 0.658W to 1.214W. Slips from 0.048W to 0.952W; one type column: descriptions at 0.066W,
-   names at 0.156W, power right on 0.930W ---------- */
+/* ---------- the text panel: 0.702W to 1.214W (0.658W until 12-03: with every description in two lines, Kevin 12-03, the
+   panel holds six body lines where it held eight, and half the 0.088W it frees goes to the window, Kevin 12-03: "hero images should be not as huge"). Slips from 0.048W to 0.952W;
+   one type column: descriptions at 0.066W, names at 0.156W, power right on 0.930W ---------- */
 .card .band {
-  position: absolute; left: 3.4cqw; right: 3.4cqw; top: 65.8cqw; height: 55.6cqw; box-sizing: border-box; padding: 0.4cqw 1.4cqw;
+  position: absolute; left: 3.4cqw; right: 3.4cqw; top: 70.2cqw; height: 51.2cqw; box-sizing: border-box; padding: 0.4cqw 1.4cqw;
   display: flex; flex-direction: column; justify-content: space-evenly;
 }
 .card :is(.trait, .move) { position: relative; display: none; padding: 0 2.2cqw 0 1.8cqw; column-gap: 0; margin: 0; }
@@ -392,9 +394,18 @@
 .card .tn { justify-self: start; align-self: stretch; display: flex; align-items: center; height: 4.9cqw; margin: 0 0 0 calc(-1 * var(--chip)); padding: 0 2cqw 0 calc(var(--chip) + 1.4cqw); font-weight: 700; font-size: 4.7cqw; line-height: 1; color: var(--white); white-space: nowrap;
   background: linear-gradient(180deg, color-mix(in oklab, var(--d) 78%, white), var(--d) 55%, color-mix(in oklab, var(--d) 80%, black));
   clip-path: polygon(0 0, 100% 0, calc(100% - 1.5cqw) 100%, 0 100%); border-radius: 0.6cqw; align-self: center; }
-/* the panel holds 0.556W (round ex.2, 0.046W given to the window): a 0.003W top pad, three 0.049W headers, at most
-   eight 0.044W lines (EX.md 10), 0.006W of padding a row and two 0.008W gaps come to 0.536W, so the last slip ends
-   0.020W above the footer; a face with fewer lines spreads the rest between its rows */
+/* the name's descenders stay on its tab (12-02, cards/before-whole-1202): centred on its 4.9cqw box, a g, y or p hung
+   0.1 to 0.32cqw past the tab's foot, where its own clip-path cut the tail (11 trait names: "Any Spelling", "Compounding",
+   "Two-Page Spread", ...). The name sits 0.35cqw higher in the same box (a 0.7cqw foot pad), and the tab is painted
+   0.12cqw past the box above and below (two flat shadows in its end colours, inside the clip): every tail ends on the
+   tab, the first line under it keeps 1 css px of air at 244 px, and no box moves, so the keep-outs and the art stand */
+.card .tn { box-sizing: border-box; padding-bottom: 0.7cqw;
+  clip-path: polygon(0 -0.12cqw, 100% -0.12cqw, calc(100% - 1.5cqw) calc(100% + 0.12cqw), 0 calc(100% + 0.12cqw));
+  box-shadow: 0 0.12cqw 0 color-mix(in oklab, var(--d) 80%, black), 0 -0.12cqw 0 color-mix(in oklab, var(--d) 78%, white); }
+/* the panel holds 0.512W (12-03, 0.044W given to the window; 0.556W since round ex.2): a 0.003W top pad, three 0.049W
+   headers, at most six 0.044W lines (EX.md 10: two to the trait, two to each move), 0.006W of padding a row and two
+   0.008W gaps come to 0.448W of its 0.512W, so the last slip still ends 0.020W above the footer and the rows share the other 0.044W (Kevin 12-03, "hero images should be not as huge": the panel keeps half the room the two-line descriptions freed); a face with fewer lines spreads the rest
+   between its rows */
 .card :is(.tr, .md) { display: none; grid-column: 1 / -1; font-weight: 500; font-size: 4cqw; line-height: 4.4cqw; color: var(--k); padding: 0.1cqw 0 0.5cqw; text-wrap: pretty; }
 /* (round ex.5, craft: balance narrowed the move blocks, 37 of 104 multi-line blocks with their longest line under 0.80 of
    the column under a full-width trait line; pretty fills each line, and markup.js kept() holds a block's last words
@@ -470,7 +481,7 @@
    panel's two side margins, outside the type column (0.034W to 0.060W and 0.936W to 0.966W), so no flake touches a
    glyph (craft ex.5: 3.0 to 5.7% of the ink touched a flake at 300 and 480 px); the print's soft glitter (.gp) still
    shows between the slips and through their frost */
-.card .gl.gt { left: 3.4cqw; right: 3.4cqw; top: 65.8cqw; height: 55.6cqw; z-index: 4; display: none; opacity: 0.9; -webkit-mask: none;
+.card .gl.gt { left: 3.4cqw; right: 3.4cqw; top: 70.2cqw; height: 51.2cqw; z-index: 4; display: none; opacity: 0.9; -webkit-mask: none;
   mask: var(--fl) 3cqw 2cqw / 66cqw 66cqw repeat; }
 .card .gl.gt > .tw {
   background:
@@ -524,7 +535,7 @@
    contrast. Over the window it shows at a sixth of its strength and at full over the text panel, so the picture leads,
    and it never blends over the smoked glass that carries white type (the top bar, the footer and the collector line) */
 .glarebox { position: absolute; inset: 0; z-index: 4; border-radius: var(--r); overflow: hidden; pointer-events: none; visibility: hidden;
-  --gm: linear-gradient(transparent 14.6cqw, rgb(0 0 0 / 0.167) 16cqw, rgb(0 0 0 / 0.167) 64.6cqw, #000 66cqw, #000 120.6cqw, transparent 121.4cqw);
+  --gm: linear-gradient(transparent 14.6cqw, rgb(0 0 0 / 0.167) 16cqw, rgb(0 0 0 / 0.167) 69cqw, #000 70.4cqw, #000 120.6cqw, transparent 121.4cqw);
   -webkit-mask: var(--gm); mask: var(--gm); }
 .face.lit .glarebox { visibility: visible; mix-blend-mode: overlay; }
 .glare {
@@ -715,7 +726,7 @@
 /* The card families (EX.md 23; r4/studio/DESIGN.md, ported 11-03). tools/design.mjs prints this file as the last
    section of card.css, so the gallery, the components sheet and the battle's scoped copy (broadcast/card.gen.css) carry
    it; edit this file, never that section. Every card prints the same zones at the same sizes, places and tiers (EX.md 5
-   to 7): the top bar's contents, the text column (0.070W to 0.930W, slips 0.048W to 0.952W, 0.658W to 1.214W), the
+   to 7): the top bar's contents, the text column (0.070W to 0.930W, slips 0.048W to 0.952W, 0.702W to 1.214W since 12-03), the
    footer and the bottom line. A family changes what holds them: the aperture (.pane marks its box), the frame (the
    card's own border in .rim, masked to design/frames/<id>.svg), the top bar's plate and the text's construction. Sizes
    are cqw of the card: design/families.js's numbers divided by ten.
@@ -888,18 +899,18 @@
 /* ---------- the text zone's box, by family (collector and craft, studio-1: the lower half printed as one template).
    Each construction owns its own box; the band's padding takes the difference, so the trait, both moves and every type
    line keep the same places, sizes and tiers on every card (zones.json: top, logo, hp, trait, moves, foot, no, seal and
-   what identical). --dz-bt and --dz-bb are how far the box reaches above 0.658W and below 1.214W, --dz-bx how far past
+   what identical). --dz-bt and --dz-bb are how far the box reaches above 0.702W (0.658W until 12-03) and below 1.214W, --dz-bx how far past
    0.034W on each side:
-     W, Y, D, B  0.034 to 0.966, 0.658 to 1.214: slips, caption cards, key caps on a deck, a band behind each type line
-     K, S        0.034 to 0.966, 0.646 to 1.357: one sheet from the window's foot to the bottom line
-     T           0.034 to 0.966, 0.646 to 1.271: a plinth from rim to rim, under the footer
-     P           0.034 to 0.966, 0.590 to 1.214: strips from rim to rim, from the panorama's sill
+     W, Y, D, B  0.034 to 0.966, 0.702 to 1.214: slips, caption cards, key caps on a deck, a band behind each type line
+     K, S        0.034 to 0.966, 0.690 to 1.357: one sheet from the window's foot to the bottom line
+     T           0.034 to 0.966, 0.690 to 1.271: a plinth from rim to rim, under the footer
+     P           0.034 to 0.966, 0.634 to 1.214: strips from rim to rim, from the panorama's sill
    (no construction covers the rim: the border's own material stays beside the text on every card) ---------- */
 .card.dz { --dz-bt: 0cqw; --dz-bb: 0cqw; --dz-bx: 0cqw; }
 .card.dz:is([data-fam="K"], [data-fam="S"]) { --dz-bt: 1.2cqw; --dz-bb: 14.3cqw; }
 .card.dz[data-fam="T"] { --dz-bt: 1.2cqw; --dz-bb: 5.7cqw; }
 .card.dz[data-fam="P"] { --dz-bt: 6.8cqw; }
-.card.dz .band { top: calc(65.8cqw - var(--dz-bt)); height: calc(55.6cqw + var(--dz-bt) + var(--dz-bb)); left: calc(3.4cqw - var(--dz-bx)); right: calc(3.4cqw - var(--dz-bx));
+.card.dz .band { top: calc(70.2cqw - var(--dz-bt)); height: calc(51.2cqw + var(--dz-bt) + var(--dz-bb)); left: calc(3.4cqw - var(--dz-bx)); right: calc(3.4cqw - var(--dz-bx));
   padding: calc(0.4cqw + var(--dz-bt)) calc(1.4cqw + var(--dz-bx)) calc(0.4cqw + var(--dz-bb)); }
 @container (width >= 225px) { .card.dz .band { padding: calc(0.3cqw + var(--dz-bt)) calc(1.4cqw + var(--dz-bx)) calc(2cqw + var(--dz-bb)); } }
 
@@ -993,6 +1004,10 @@
   background: linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)) 2.4cqw 100% / calc(100% - 4.8cqw) 0.2cqw no-repeat;
 }
 .card.dz[data-fam="K"] :is(.trait, .move)::after { content: none; }
+/* the move's name and power stand 0.25cqw higher on their header than the other families' (12-03 verify: a g or p in
+   "Weight Axis" and "Perfect Export" hung onto the header's 0.3cqw ink rule at 4.9cqw, dark on dark, 34 ink px at 333 px
+   and 156 at 560 under 1.5:1); a 2D translate, so the grid and its rows keep their places and no layer is made */
+.card.dz[data-fam="K"] .move :is(.mn, .mp) { translate: 0 -0.25cqw; }
 .card.dz[data-fam="K"] :is(.foot, .no, .what)::before, .card.dz[data-fam="K"] .what::after { border-radius: 0.3cqw; }
 /* S, the drafting sheet: one sheet of the plate's graph paper from the window's foot to the bottom line, its lines in
    the card's deep tone (a fine grid under a coarse one), the rows its ruled cells, every power on its own pale cell; keylined
@@ -1015,11 +1030,11 @@
 .card.dz[data-fam="S"] .mp { background: color-mix(in oklab, color-mix(in oklab, var(--p), white 58%) 94%, transparent); box-shadow: -0.8cqw 0 0 color-mix(in oklab, color-mix(in oklab, var(--p), white 58%) 94%, transparent); }
 .card.dz[data-fam="S"] :is(.trait, .move)::after { content: none; }
 .card.dz[data-fam="S"] :is(.what)::before, .card.dz[data-fam="S"] :is(.what)::after, .card.dz[data-fam="S"] :is(.foot, .no)::before { border-radius: 0; }
-/* the footer's column rules: one 0.3cqw before the resist icons, one 4.3cqw past the resist figure. The figures grew to
-   4.9cqw (cards/redesign-a), so "×0.67" ends on 63.7cqw and a rule on 61.9cqw ran through its 7 (Podium, Agent
-   Machines, Mailroom); the cost pips start on 74.1cqw at the earliest */
+/* the footer's column rules: one 0.3cqw before the resist icons, one 4.3cqw past the resist figure (12-02, as 56425933
+   set it for the bigger type): "×0.67" ends on 62.5cqw of the footer at 4.5cqw, so a rule on 61.9cqw ran through its 7
+   (Podium, Agent Machines, Mailroom); the cost pips start on 74.1cqw at the earliest */
 .card.dz[data-fam="S"] .foot::before {
-  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.5) 33.9cqw 34.25cqw, transparent 34.25cqw 68cqw, rgb(255 255 255 / 0.5) 68cqw 68.35cqw, transparent 68.35cqw),
+  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.5) 33.9cqw 34.25cqw, transparent 34.25cqw 66.8cqw, rgb(255 255 255 / 0.5) 66.8cqw 67.15cqw, transparent 67.15cqw),
     var(--frost-tile) 0 0 / 180px 180px, linear-gradient(180deg, color-mix(in oklab, var(--d) 92%, transparent), color-mix(in oklab, var(--d) 96%, transparent));
   background-blend-mode: normal, soft-light, normal; box-shadow: inset 0 0 0 0.35cqw color-mix(in oklab, var(--g) 50%, transparent);
 }
@@ -1166,14 +1181,14 @@
     linear-gradient(90deg, transparent 49.8%, color-mix(in oklab, var(--d) 60%, black) 49.8% 50.2%, transparent 50.2%),
     linear-gradient(180deg, color-mix(in oklab, var(--e) 55%, var(--d)), var(--d)); }
 .card.dz:is([data-fam="S"], [data-fam="T"]) .sill { display: block; left: 0; right: 0; box-shadow: none; background-blend-mode: normal; }
-.card.dz[data-fam="S"] .sill { top: calc(58cqw - var(--lift)); height: 6.6cqw;
+.card.dz[data-fam="S"] .sill { top: 62.4cqw; height: 6.6cqw;
   background:
     linear-gradient(var(--d), var(--d)) 50% 50% / 100% 0.3cqw no-repeat,
     linear-gradient(var(--d), var(--d)) 3cqw 50% / 0.3cqw 2.6cqw no-repeat, linear-gradient(var(--d), var(--d)) calc(100% - 3cqw) 50% / 0.3cqw 2.6cqw no-repeat,
     repeating-linear-gradient(90deg, color-mix(in oklab, var(--d) 28%, transparent) 0 0.15cqw, transparent 0.15cqw 1.5cqw),
     repeating-linear-gradient(0deg, color-mix(in oklab, var(--d) 28%, transparent) 0 0.15cqw, transparent 0.15cqw 1.5cqw),
     color-mix(in oklab, var(--p) 70%, var(--e)); }
-.card.dz[data-fam="T"] .sill { top: calc(56.6cqw - var(--lift)); height: 8cqw;
+.card.dz[data-fam="T"] .sill { top: 61cqw; height: 8cqw;
   background: linear-gradient(color-mix(in oklab, var(--d) 70%, black), color-mix(in oklab, var(--d) 70%, black)) 0 0 / 100% 0.4cqw no-repeat, linear-gradient(var(--g), var(--g)) 0 100% / 100% 0.35cqw no-repeat,
     linear-gradient(90deg, transparent 24.8%, color-mix(in oklab, var(--d) 60%, black) 24.8% 25.2%, transparent 25.2% 74.8%, color-mix(in oklab, var(--d) 60%, black) 74.8% 75.2%, transparent 75.2%),
     linear-gradient(180deg, var(--d), color-mix(in oklab, var(--e) 45%, var(--d))); }
@@ -1234,155 +1249,6 @@
 .card.dz[data-cost="4"]:is(.is-hover, .lift) :is(.foot, .no)::before { box-shadow: inset 0 0 0 0.3cqw oklch(0.95 0.08 calc(var(--hue) + 120)), inset 0.15cqw 0.3cqw 0 rgb(255 255 255 / 0.4); }
 .card.dz[data-cost="4"]:is(.is-hover, .lift) :is(.foot, .no)::after { background-image: var(--fp-on), var(--fp-on); }
 
-/* ---------- direction A, the paper plates (12-01, cards/legibility-a; design/assign.json paper, data-paper) ----------
-   Kevin, 12-01: "lets create better card backgrounds that work better with the subjects and card borders and the card
-   text and so on. make the cards (and the text in them) a lot better and more legible!" On a paper card every text run
-   stands on a plate that is solid or absent, never a veil: the frost grain, the 34 to 76% tints and the graph-paper grid
-   under the type are gone. The ground stays the card's own energy field and room (Kevin, 12-01, picking A: "brin back the
-   backgrounds behind the cards"), so the pilot's flat signal field is not carried. The plates are paper in the card's
-   light tint (--pap), cut out by a 0.35cqw die line in the card's deep tone (--cut), so each reads as an object on the
-   field; the bars are solid deep. Each
-   family keeps its construction (the K sheet's margin rules, the S sheet's keyline and ruled rows, the D key caps on a
-   deck, the B bands), now opaque. Paint only: backgrounds and box-shadows, no filter and no layer on a touch screen. */
-.card.dz[data-paper] {
-  --pap: color-mix(in oklab, var(--p), white 66%); --pap2: color-mix(in oklab, var(--p), white 40%);
-  --cut: color-mix(in oklab, var(--d) 78%, black); --bar: color-mix(in oklab, var(--d) 92%, black);
-  --die: 0 0 0 0.35cqw var(--cut), 0.5cqw 0.7cqw 0 -0.05cqw color-mix(in oklab, var(--d) 45%, transparent);
-}
-/* the bars, the foot and the collector chip: solid deep, a lit top edge, no grain */
-.card.dz[data-paper] :is(.top, .foot, .no)::before {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--bar), white 10%), var(--bar)); background-blend-mode: normal;
-  box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.22), 0 0 0 0.35cqw var(--cut); }
-.card.dz[data-paper][data-fam="S"] .foot::before {
-  background: linear-gradient(90deg, transparent 33.9cqw, rgb(255 255 255 / 0.4) 33.9cqw 34.25cqw, transparent 34.25cqw 68cqw, rgb(255 255 255 / 0.4) 68cqw 68.35cqw, transparent 68.35cqw),
-    linear-gradient(180deg, color-mix(in oklab, var(--bar), white 10%), var(--bar)); background-blend-mode: normal; }
-.card.dz[data-paper][data-fam="B"] :is(.nm, .hp)::before { background: var(--bar); background-blend-mode: normal; box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.22), 0 0 0 0.35cqw var(--cut); }
-/* the slips (the trait, the moves and the what line): opaque paper on its die line */
-.card.dz[data-paper] :is(.trait, .move, .what)::before { background: var(--pap); background-blend-mode: normal; box-shadow: var(--die); }
-.card.dz[data-paper] .what::before { background: var(--pap); }
-/* K and S: one opaque sheet from the window's foot to the bottom line */
-.card.dz[data-paper][data-fam="K"] .band::before {
-  background:
-    linear-gradient(90deg, transparent 1.5cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 1.5cqw 1.85cqw, transparent 1.85cqw 2.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 2.3cqw 2.5cqw, transparent 2.5cqw),
-    linear-gradient(270deg, transparent 1.5cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 1.5cqw 1.85cqw, transparent 1.85cqw 2.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 2.3cqw 2.5cqw, transparent 2.5cqw),
-    var(--pap);
-  background-blend-mode: normal; box-shadow: inset 0 0.4cqw 0 var(--cut), var(--die); }
-.card.dz[data-paper][data-fam="S"] .band::before {
-  background:
-    linear-gradient(90deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) 2cqw 50% / 2cqw 100% no-repeat,
-    linear-gradient(270deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) calc(100% - 2cqw) 50% / 2cqw 100% no-repeat,
-    var(--pap);
-  background-blend-mode: normal; box-shadow: inset 0 0 0 0.4cqw var(--cut), var(--die); }
-/* on a sheet the rows keep their own rules, so their slips print no paper of their own */
-.card.dz[data-paper]:is([data-fam="K"], [data-fam="S"]) :is(.trait, .move)::before { background-color: transparent; box-shadow: inset 0 -0.3cqw 0 color-mix(in oklab, var(--d) 60%, transparent); }
-.card.dz[data-paper][data-fam="K"] :is(.trait, .move)::before {
-  background: linear-gradient(var(--cut), var(--cut)) 2.4cqw 4.9cqw / calc(100% - 4.8cqw) 0.3cqw no-repeat; box-shadow: none; }
-/* a move's head stands on that rule, and its g, y and p cross it (Katagami's "Weight Axis", Turboslide's "Perfect Export"):
-   ink on the rule's dark cut read as one stroke, the tail lost in the line (12-02, verify-type). The head knocks the rule
-   out round its glyphs, as an underline skips ink: eight hard copies of each glyph in the sheet's own paper, max(1.2px,
-   0.25cqw) out, under the glyph and over the rule, so the rule stops at least 1 css px either side of a tail and under it.
-   The sheet is flat paper there, so the copies print nothing but the gap. Paint only: no blur, no filter, no layer */
-.card.dz[data-paper][data-fam="K"] .mn { --ko: max(1.2px, 0.25cqw); --ko2: max(0.85px, 0.177cqw);
-  text-shadow: var(--ko) 0 0 var(--pap), calc(-1 * var(--ko)) 0 0 var(--pap), 0 var(--ko) 0 var(--pap), 0 calc(-1 * var(--ko)) 0 var(--pap),
-    var(--ko2) var(--ko2) 0 var(--pap), calc(-1 * var(--ko2)) var(--ko2) 0 var(--pap), var(--ko2) calc(-1 * var(--ko2)) 0 var(--pap),
-    calc(-1 * var(--ko2)) calc(-1 * var(--ko2)) 0 var(--pap); }
-.card.dz[data-paper][data-fam="S"] .mp { background: var(--pap); box-shadow: -0.8cqw 0 0 var(--pap); }
-/* D: the key deck, opaque, its caps raised a tone lighter on a deep lip; no scanlines under the type. Each cap draws its
-   0.3cqw die inside its top and sides, its highlight under it, and none at its foot, where its deep lip is its edge on the
-   deck (12-02, verify-type): a ring round the cap put a dark line 0.3cqw under the lip, so a move name's p or g ran
-   through the lip onto it and its foot read as part of the line (Jarhead's "Computer Use", 050525's "Tab Complete"), and
-   the next cap's die stood in the gap 0.94 css px under a trait's tails at 244 px on a 3x screen. Now a head's tail
-   crosses its own lip onto the deck, as production printed it, and the die under a description stands 0.3cqw lower */
-.card.dz[data-paper][data-fam="D"] .band::before { background: var(--pap2); box-shadow: inset 0 0.35cqw 0.6cqw color-mix(in oklab, var(--d) 45%, transparent), var(--die); }
-.card.dz[data-paper][data-fam="D"] :is(.trait, .move)::before { background: var(--pap);
-  box-shadow: inset 0 0.3cqw 0 var(--cut), inset 0.3cqw 0 0 var(--cut), inset -0.3cqw 0 0 var(--cut),
-    inset 0.425cqw 0.55cqw 0 rgb(255 255 255 / 0.8), inset 0 -0.6cqw 0 color-mix(in oklab, var(--d) 55%, transparent); }
-.card.dz[data-paper][data-fam="D"] .what::before { background: var(--pap); }
-/* B: each line's band and each head's band opaque, on its die line */
-.card.dz[data-paper][data-fam="B"] :is(.ln, .mn, .mp) { --pp: var(--pap); box-shadow: 0 0 0 0.3cqw var(--cut); }
-/* 050525's set is the screen inside its whole case, trim to trim across the window (tools/art/crt-case.py, direction A
-   12-01: "the computer is being cut off my the backgrounds"): its span runs the whole card, so the side walls reach both
-   trims and meet the case the border draws above and below the window */
-.card.dz[data-id="dedalus-terminal"] .set { inset: 0; border-radius: 0; }
-/* B on paper: the line bands are solid and carry no die line of their own (a line round every line of a description
-   boxed the copy); the head's bands keep it */
-.card.dz[data-paper][data-fam="B"] .ln { box-shadow: none; }
-/* on solid paper the descriptions and the trait's rule set at weight 560, not 500: a heavier stroke at the same size
-   (direction A's type measure, 12-01); the size itself is the bigger type's below */
-.card.dz[data-paper] :is(.tr, .md) { font-weight: 560; }
-
-/* ---------- bigger type (Kevin, 12-01: "go with A, bigger type") ----------
-   One scale for every family card. The descriptions (the trait's rule and both moves) set as large as each card's own
-   copy fits the panel, up to 4.8cqw, 0.20 over the 4cqw they had (cap 7.5 px at 215 px, was 6.25), on a pitch of 1.04
-   of their size (markup.js bodySize: the card's --tb and --tl). The heads (trait and move names) set at 4.9cqw and the
-   powers at 5.4cqw, so a head still leads its lines; a title up to 7.6cqw where its one-line fit allows (markup.js --nfx:
-   the long titles already fill their slot and keep their size); the health number at 8cqw; weak and resist at 4.9cqw;
-   the what line at 4cqw on a 4.3cqw pitch where it sets in two lines (markup.js whatStep, data-ws); the set number at
-   3.9cqw.
-   The room comes from the panel and its edges, never from the picture: the leading (1.10 to 1.04), the band's pads (0.3
-   and 2 to 0.2 and 0.4, 1.4 to 0.6 at the sides), the gaps between rows (0.8 to 0.3), each description's own pad, the
-   slips' side pads (1.8 and 2.2 to 1.2 and 1.4), the band's sides (0.034W to 0.022W from the trim) and 0.5cqw of the
-   footer's strip: a 91.8cqw column (was 86.4) and 40.2cqw of lines (was 35.2).
-   The text room (Kevin, 12-01: "go with 2, shrink the art a little"): every card's descriptions set at 4.8cqw, and the
-   panel's top rises into the window by the least that holds them, --lift (markup.js liftOf, measured in Chromium):
-   4.9cqw on every card of eight or nine lines, 9.85cqw on Turboslide's ten. The aperture's foot (design/card.js .pane),
-   the Schematic's and the Tower's sills and the gloss rise with it, so the window is 4.9cqw shorter and the picture never
-   runs on under the panel's top; the subjects are refitted into the shorter window in their own step. */
-.card.dz { --lift: 4.9cqw; --tb: 4.8cqw; --tl: 4.99cqw; }
-.card.dz .band { top: calc(65.8cqw - var(--dz-bt) - var(--lift)); height: calc(56.1cqw + var(--dz-bt) + var(--dz-bb) + var(--lift));
-  left: calc(2.2cqw - var(--dz-bx)); right: calc(2.2cqw - var(--dz-bx));
-  padding: calc(0.2cqw + var(--dz-bt)) calc(0.6cqw + var(--dz-bx)) calc(0.4cqw + var(--dz-bb)); }
-@container (width >= 225px) { .card.dz .band { gap: 0.3cqw; padding: calc(0.2cqw + var(--dz-bt)) calc(0.6cqw + var(--dz-bx)) calc(0.4cqw + var(--dz-bb)); } }
-.card.dz :is(.trait, .move) { padding: 0 1.4cqw 0 1.2cqw; }
-.card.dz :is(.tr, .md) { font-size: var(--tb); line-height: var(--tl); padding: 0 0 0.05cqw; }
-.card.dz :is(.tn, .mn) { font-size: 4.9cqw; }
-.card.dz .mp { font-size: 5.4cqw; }
-.card.dz .name { font-size: max(9px, min(7.6cqw, calc(var(--nfx, var(--nf)) * 100cqw))); }
-.card.dz .hpn { font-size: 8cqw; }
-/* the footer's strip gives the panel 0.5cqw: 5.2cqw tall from 1.219W, its icons and figures unchanged in place */
-.card.dz .foot { top: 121.9cqw; height: 5.2cqw; }
-.card.dz .foot b { font-size: 4.9cqw; }
-.card.dz .what { padding: 0 1.2cqw 0 1.4cqw; }
-.card.dz .what p { font-size: 4cqw; line-height: 4.3cqw; }
-/* a what line that would take a third line at 4cqw steps down until it sets in two (markup.js whatStep, data-ws) */
-.card.dz[data-ws="1"] .what p { font-size: 3.9cqw; line-height: 4.2cqw; }
-.card.dz[data-ws="2"] .what p { font-size: 3.8cqw; line-height: 4.1cqw; }
-.card.dz[data-ws="3"] .what p { font-size: 3.75cqw; line-height: 4cqw; }
-.card.dz .no b { font-size: max(9.5px, 3.9cqw); }
-/* the gloss runs at full strength over the panel from where it now starts */
-.card.dz .glarebox { --gm: linear-gradient(transparent 14.6cqw, rgb(0 0 0 / 0.167) 16cqw, rgb(0 0 0 / 0.167) calc(64.6cqw - var(--lift)), #000 calc(66cqw - var(--lift)), #000 120.6cqw, transparent 121.4cqw); }
-/* a poster's head bands (the move name and power on their own plate) pad 1cqw round their caps outside the row's box,
-   so an auto head row (the site's WebKit fix, kevinliu.studio scripts/sync.mjs) stays as tall as the chip: with the pad
-   inside it, each of Glyphfield's and Prototemplate's rows grew 1.3cqw and the last ran 10.8 px past the panel at 560 */
-.card.dz[data-fam="B"] :is(.mn, .mp) { margin-block: -1cqw; }
-/* a caption card's head tab is drawn out of the row's flow (under 300 px it stood in the grid as a 0.75cqw row of its
-   own, so Elo, Sevenfold and Atlas ran 1.8 px a row longer at 244 px) */
-.card.dz[data-fam="Y"] :is(.trait, .move)::after { position: absolute; }
-/* the panel's own drawing follows its wider column (the type now starts 1.8cqw inside the band, was 3.2): the Rail's
-   double margin rule stands 0.3 to 1.15cqw in from each side, the Schematic's paper side rules 1cqw, and a caption
-   card's deep tab is 0.8cqw wide, so no line of type touches them */
-.card.dz[data-fam="K"] .band::before {
-  background:
-    linear-gradient(90deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
-    linear-gradient(270deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
-    var(--dz-tint);
-  background-blend-mode: normal, normal, soft-light, normal; }
-.card.dz[data-paper][data-fam="K"] .band::before {
-  background:
-    linear-gradient(90deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
-    linear-gradient(270deg, transparent 0.3cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.3cqw 0.65cqw, transparent 0.65cqw 0.95cqw, color-mix(in oklab, var(--e) 55%, var(--d)) 0.95cqw 1.15cqw, transparent 1.15cqw),
-    var(--pap);
-  background-blend-mode: normal; }
-.card.dz[data-paper][data-fam="S"] .band::before {
-  background:
-    linear-gradient(90deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) 1cqw 50% / 1cqw 100% no-repeat,
-    linear-gradient(270deg, var(--cut) 0 0.3cqw, transparent 0.3cqw) calc(100% - 1cqw) 50% / 1cqw 100% no-repeat,
-    var(--pap);
-  background-blend-mode: normal; }
-.card.dz[data-fam="Y"] :is(.trait, .move)::before { background: linear-gradient(90deg, var(--d) 0 0.8cqw, transparent 0.8cqw), var(--frost-tile) 0 0 / 180px 180px,
-    linear-gradient(180deg, color-mix(in oklab, color-mix(in oklab, var(--p), white 62%) 88%, transparent), color-mix(in oklab, color-mix(in oklab, var(--p), white 48%) 86%, transparent));
-  background-blend-mode: normal, soft-light, normal; }
-
 /* ---------- the border on a touch screen (Kevin, 12-01: "add borders") ----------
    A phone prints every card's own border, the primary frame Kevin picked on 11-06, as the desktop does. At rest it is the
    rim bake: each strip one box showing its slice of the set's atlas (design/bake/rims.webp and its rungs), with no mask,
@@ -1390,142 +1256,8 @@
    so it does not print there; gallery.js keeps a wall card's bake at any width on a touch screen */
 @media (pointer: coarse) { .card.dz .rim[data-bake] > .bk > .bks { display: none; } }
 
-/* ---------- paper on every card (Kevin, 12-01: "go with 2 ... these are good"; cards/redesign-final) ----------
-   Direction A's plates go on all 26 cards (design/assign.json paper), each in its own card's paper (--pap, its panel
-   colour with white) on a die line in its own deep tone (--cut). The Window's slips, the Rail's and the Schematic's
-   sheets, the Device's deck and the Poster's bands take A's rules above; the three families A did not pilot keep their
-   construction, now opaque:
-   the Tower, one paper plinth from rim to rim under its deep cornice and lit fillet, its rows parted by incised joints;
-   the Panorama, square strips from rim to rim, paper and deeper paper in turn, each with its lit seam and a cut line;
-   the Storyboard, paper caption cards with the deep tab down the left and the hard shadow down and right. */
-.card.dz[data-paper][data-fam="T"] .band::before {
-  background: var(--pap); background-blend-mode: normal;
-  box-shadow: inset 0 1.2cqw 0 var(--d), inset 0 1.55cqw 0 color-mix(in oklab, var(--g), white 30%), var(--die); }
-.card.dz[data-paper][data-fam="T"] :is(.trait, .move)::before { background: none; box-shadow: none; }
-.card.dz[data-paper][data-fam="T"] .move::before { border-top: 0.3cqw solid var(--cut); box-shadow: inset 0 0.25cqw 0 rgb(255 255 255 / 0.7); }
-.card.dz[data-paper][data-fam="P"] :is(.trait, .move)::before { background: var(--pap); background-blend-mode: normal;
-  box-shadow: inset 0 0.3cqw 0 rgb(255 255 255 / 0.7), inset 0 -0.35cqw 0 var(--cut); }
-.card.dz[data-paper][data-fam="P"] .move:nth-child(2)::before { background: var(--pap2); background-blend-mode: normal; }
-.card.dz[data-paper][data-fam="Y"] :is(.trait, .move)::before { background: linear-gradient(90deg, var(--d) 0 0.8cqw, transparent 0.8cqw), var(--pap);
-  background-blend-mode: normal; box-shadow: 0 0 0 0.3cqw var(--cut), 0.55cqw 0.55cqw 0 0.3cqw color-mix(in oklab, var(--d) 70%, transparent); }
-
-/* ---------- no plate over a glyph (12-01, cards/redesign-final) ----------
-   A poster's plates are per line: each line of a description is a fragment of .ln with its own band, and each head is its
-   own band. A band is the line's whole content area (1.21em of Katagami Sans) on a 1.04em pitch, so each band reached
-   0.17em over the line above it, and an inline's backgrounds and glyphs paint line by line: each band covered the
-   descenders of the line before it (Claude of Tanks' "aqainst", "throuqh"), and a description's first band the head's.
-   Every glyph on a poster's plates now sits in .lt (design/card.js), and the band is the type's one stacking context, at
-   the type's own z 7 over the subject: the rows' runs paint in it at z auto with their plates, and every .lt at z 1 over
-   all of them (z 9, over the chips' 7 and 8 too). The plates keep their size, so the bands still meet edge to edge and the picture still shows beside the
-   short lines. A stacking context only: no filter, no transform, no layer. */
-.card.dz[data-fam="B"] .band { z-index: 7; }
-.card.dz[data-fam="B"] :is(.trait, .move) > :is(.tn, .tr, .mn, .mp, .md) { z-index: auto; }
-.card.dz[data-fam="B"] .lt { position: relative; z-index: 9; }
-/* inside the band the order the face gave them holds: a row's own plates (a card style's slips, z 4 on the face) lowest,
-   then the name's tab, the line and head bands, the chips (7 and 8) and every glyph over all of them */
-/* (a card style's sheet, styles/breakout/breakout.css, strikes its slips at id weight with :not(#_), so this holds at the
-   same weight and one class more) */
-.card.dz.card[data-fam="B"]:not(#_) :is(.trait, .move)::before, .card.dz.card[data-fam="B"]:not(#_) :is(.trait, .move)::after { z-index: -2; }
-/* the trait's name tab drew its slant with a clip-path on the name itself, so at 4.9cqw on its 4.9cqw tab the clip cut
-   the tails of a name's descenders (Ariadne's "Exactly"): the tab is now the name's ::before, under its glyphs, and the
-   name is never clipped */
-.card.dz .tn { clip-path: none; background: none; }
-.card.dz .tn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 0.6cqw;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--d) 78%, white), var(--d) 55%, color-mix(in oklab, var(--d) 80%, black));
-  clip-path: polygon(0 0, 100% 0, calc(100% - 1.5cqw) 100%, 0 100%); }
-/* a poster's name tab stands on the picture, not on a slip: it reaches 0.6cqw past the name's box above and below, over
-   the first line's band, so the name's caps and descenders stay on the tab (Glyphfield's and Ariadne's at 244 px stood
-   1.2:1 on the picture at their edges) */
-.card.dz[data-fam="B"] .tn::before { inset: -0.6cqw 0; z-index: 1; }
-/* every other family's name stands on its slip, so a descender that left the tab landed on paper in the name's white
-   (Kevin Wiki's "Compounding", Atlas's "Two-Page Spread": 1.1 to 1.3:1). Katagami Sans hangs g 0.216em under its
-   baseline, and centred on its caps the name's g ended 0.23 to 0.44cqw below the 4.9cqw tab from 215 to 560 px, while
-   the first line under it starts its ascenders 0.38cqw below the tab at 244 px and 0.54cqw from 333. So the name sits
-   0.3cqw higher (a 0.6cqw foot pad inside its 4.9cqw box) and the tab reaches 0.25cqw lower: every descender ends 0.11cqw
-   or more inside the tab and the tab stops 0.13cqw or more above the first line's ascenders. */
-.card.dz:not([data-fam="B"]) .tn { box-sizing: border-box; padding-bottom: 0.6cqw; }
-.card.dz:not([data-fam="B"]) .tn::before { inset: 0 0 -0.25cqw; }
-/* air under the tab (12-02): the tab's dark foot stood on the first line of the trait's rule. The name's ink fills its
-   tab (an ascender's top 0 to 0.14cqw under the tab's top, a g's tail 0.1cqw over its foot), so the tab cannot shorten,
-   and the first line stood 0.16 to 0.6cqw under the tab's 4.9cqw row (its ascenders and i dots snap with the pixel grid),
-   so the tab's foot, 0.25cqw under the row, touched them: Kevin Wiki's and Sandbox Arena's 0.44 css px at 244 px on a 3x
-   screen, and on a poster, whose tab reached 0.6cqw under the row, the I, t and i dots of Prototemplate, Ariadne,
-   Princeton TD and Glyphfield ran into it. The room comes from the panel's drawing, not its rows: the chip and the
-   name's tab stand 0.4cqw proud of the slip's top edge, as an index tab stands on its card's top, into the band's top
-   pad and the paper or picture over it (text-keepout reads the moved tab), and no row, line or picture moves. A poster's
-   name sits 0.3cqw high on its tab like every other family's, and its tab keeps its top where it was (0.6cqw over the
-   row) and reaches only 0.25cqw under the name's box: every first line's ascenders and dots end at least 1 css px under
-   the tab's foot from 225 to 560 px, and every descender of a name stays inside its tab. */
-.card.dz .trait > :is(.ti, .tn) { top: -0.4cqw; }
-.card.dz[data-fam="B"] .tn { box-sizing: border-box; padding-bottom: 0.6cqw; }
-.card.dz[data-fam="B"] .tn::before { inset: -0.2cqw 0 -0.25cqw; }
-/* the Rail heads each row with a 0.3cqw rule at the head's foot (4.9cqw), and under the risen tab it stood alone over the
-   trait's first line, 0.78 css px over its ascenders at 244 px (Katagami, Loop, Turboslide): the trait's rule rises
-   0.45cqw with the tab, so its foot meets the tab's and the tab stands on its own rule. A move keeps its rule where it
-   was, under its power's figures. Paint only. */
-.card.dz[data-paper][data-fam="K"] .trait::before { background-position: 2.4cqw 4.45cqw; }
-
-/* ---------- every tail on paper (12-01, fix3) ----------
-   At 4.8cqw on a 4.99cqw pitch a line's g, y and p hang 0.25cqw under its line box (Katagami Sans: g 0.216em under the
-   baseline, the box 0.156em), so the last line of each description ran its tails onto what follows the row: the die
-   line or the next row's rule on the plates, and the footer's dark strip under the last row (14 to 15 cards on 0 css px,
-   Sandbox Arena's 'long' 3 css px into the strip). Each description now keeps --dr under its last line box, so every
-   tail ends at least 1 css px (0.444cqw at 225 px, where the descriptions start to print) above the first pixel that is
-   not its own paper: 0.25 + 0.444, held at 0.7cqw where the next thing is a die line, less where the paper runs on.
-   The room, before any of the picture: the footer's strip starts 0.35cqw lower with its figures where they were (its
-   content box still centred on 1.245W), and the Rail's and Schematic's sheets start their first row 0.4cqw nearer their
-   head rule (1cqw under the sheet's top, its 0.4cqw rule inside it). What is left comes off the window, by family
-   (markup.js TAILS, the card's --lift).
-   - W, Y, D and P (Y 0.82 since 12-02, below): a die line under each plate (W and Y the plate's own 0.35 and 0.3cqw die and its hard shadow; D the
-     next key cap's 0.3cqw die, inside its top since 12-02; P its cut, now drawn under the strip, in the gap, instead of over the
-     strip's foot): 0.72cqw, W 0.75 (the next slip's die reaches 0.05cqw up onto it).
-   - B: the line bands reach 0.5cqw lower (0.35 until 12-02), so the last line's tails end 0.6cqw inside its band, and each
-     head band pads its caps 0.5cqw (1cqw, then 0.6) so the next head's die line stands clear under them: 0.65cqw.
-   - K, S and T: the sheet's paper runs on under each row, through the 0.3cqw gap, to the next row's head (its chip and
-     tab), its rule (S's closing hairline now heads the next move) or its joint (T's, which stood 0.45cqw up in the
-     gap and now heads the move): 0.4cqw.
-   The last row, on every family, ends 0.05cqw over the footer's die line (0.35cqw over its strip): 0.7cqw. */
-.card.dz { --dr: 0.72cqw; }
-.card.dz[data-fam="W"] { --dr: 0.75cqw; }
-.card.dz[data-fam="B"] { --dr: 0.65cqw; }
-.card.dz:is([data-fam="K"], [data-fam="S"], [data-fam="T"]) { --dr: 0.4cqw; }
-.card.dz :is(.tr, .md) { padding-bottom: var(--dr); }
-.card.dz .band > .move:last-child .md { padding-bottom: max(var(--dr), 0.7cqw); }
-/* the footer's strip from 1.2225W, 4.85cqw tall, its content box where it was (1.219W to 1.271W less the 0.35cqw pad) */
-.card.dz .foot { top: 122.25cqw; height: 4.85cqw; padding-bottom: 0.35cqw; }
-/* the band ends on the strip's new top (the sheets and the plinth, which run on under the strip, keep their foot) */
-.card.dz .band { height: calc(56.45cqw + var(--dz-bt) + var(--dz-bb) + var(--lift)); }
-.card.dz:is([data-fam="K"], [data-fam="S"], [data-fam="T"]) .band { height: calc(56.1cqw + var(--dz-bt) + var(--dz-bb) + var(--lift));
-  padding-bottom: calc(0.05cqw + var(--dz-bb)); }
-.card.dz:is([data-fam="K"], [data-fam="S"]) .band { padding-top: calc(var(--dz-bt) - 0.2cqw); }
-/* Y: 0.82cqw under the lines of the trait and the first move (12-02): at 244 px on a 3x screen a tail stood 0.81 to 0.90
-   css px over the slip's die, whose top row is antialiased while a glyph's foot lands on a whole device pixel. The last
-   row keeps 0.72cqw over the footer's die line. The 0.2cqw it takes comes off the band's top pad, and only on a card
-   with no room to spare, one whose lines lifted its panel past the shared 4.9cqw (markup.js liftOf): there the pad is 0
-   and the first card's tab and die stand that much further over the window's foot, clear of every subject. An eight-line
-   card keeps its pad, so its rows stand where they stood */
-.card.dz[data-fam="Y"] { --dr: 0.82cqw; }
-.card.dz[data-fam="Y"] .band > .move:last-child .md { padding-bottom: 0.72cqw; }
-@container (width >= 225px) {
-  .card.dz[data-fam="Y"] .band { padding-top: calc(var(--dz-bt) + clamp(0cqw, 5.1cqw - var(--lift), 0.2cqw)); }
-}
-/* D: the deck runs 0.2cqw under the last row (was 0.6cqw short of the band's foot) */
-.card.dz[data-fam="D"] .band::before { inset: 0 0 0.2cqw; }
-/* P: the strip's cut under it, in the gap */
-.card.dz[data-paper][data-fam="P"] :is(.trait, .move)::before { box-shadow: inset 0 0.3cqw 0 rgb(255 255 255 / 0.7), 0 0.35cqw 0 var(--cut); }
-/* P and W: from 300 px the strip's or slip's refracting rim (card.css's slip ::after, a 0.3cqw ring deepening to 40% of the card's
-   deep at its foot) drew a tinted band under the last line (on the phone, WebKit at 333 px, Kevin Wiki's "entry" ended
-   0.67 css px over it); on paper the die line under the plate is its foot, so the rim keeps its top and sides only */
-.card.dz[data-paper]:is([data-fam="P"], [data-fam="W"]) :is(.trait, .move)::after { padding-bottom: 0; }
-/* S: the closing hairline heads the next row */
-.card.dz[data-fam="S"] :is(.trait, .move)::before, .card.dz[data-paper][data-fam="S"] :is(.trait, .move)::before { box-shadow: none; }
-.card.dz[data-fam="S"] .move::before, .card.dz[data-paper][data-fam="S"] .move::before { box-shadow: inset 0 0.3cqw 0 color-mix(in oklab, var(--d) 60%, transparent); }
-/* T: the joint heads the move, under the gap */
-.card.dz[data-fam="T"] .move::before { top: 0; }
-/* B: the line bands under the tails, the head bands slimmer. 12-02: a band reaches 0.5cqw under its line (was 0.35; at 244
-   px on a 3x screen Glyphfield's "graphics" and Prototemplate's "pointer" ended 0.81 and 0.90 css px over the band's foot,
-   where the picture starts) and a head band pads its caps 0.5cqw (was 0.6), so the next head's die line stands lower; paint
-   only, the rows keep their places */
-.card.dz[data-fam="B"] .ln { padding-bottom: 0.5cqw; }
-.card.dz[data-fam="B"] :is(.mn, .mp) { padding-block: 0.5cqw; margin-block: -0.5cqw; }
+/* 050525's set is the screen inside its whole case, trim to trim across the window (tools/art/crt-case.py, direction A
+   12-01, Kevin: "the computer is being cut off my the backgrounds"): its span runs the whole card, so the side walls reach
+   both trims and meet the case the border draws above and below the window */
+.card.dz[data-id="dedalus-terminal"] .set { inset: 0; border-radius: 0; }
 /* ===== end of the families ===== */

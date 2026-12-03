@@ -41,7 +41,7 @@
   // the subject's three boxes (.pop, .cast, .glw) moved by the family's fit
   const reBox = (cls) => new RegExp(`(<(?:span|img|i) class="${cls}[^"]*"[^>]*?style=")left:(-?[\\d.]+)cqw;top:(-?[\\d.]+)cqw;width:(-?[\\d.]+)cqw`);
   function move(h, fit, id) {
-    const U = (u) => fit.cu + fit.s * (u - 0.5), V = (v) => fit.foot + fit.s * (v - 0.646);
+    const U = (u) => fit.cu + fit.s * (u - 0.5), V = (v) => fit.foot + fit.s * (v - 0.690);
     for (const cls of ['pop art obj', 'cast', 'glw']) {
       const re = reBox(cls);
       if (!re.test(h)) { if (cls === 'pop art obj' && !/<span class="pop art obj" data-pending>/.test(h)) throw new Error(`design card ${id}: no subject box`); continue; }
@@ -131,11 +131,10 @@
         if (pop.cast && c.picture.cast) pop.cast = { ...pop.cast, src: own(c.picture.cast) };
         e2 = { ...env, media: { ...((env && env.media) || {}), [f.id]: { ...m, pop } } };
       }
-      // the family sizes the panel's lift (markup.js liftOf: each family's descriptions keep their own room for their tails)
-      let h = M.baseCard(f, opts, { ...e2, fam: c.fam });
+      let h = M.baseCard(f, opts, e2);
       const id = f.id;
       h = once(h, /^<div class="card/, '<div class="card dz', 'card class', id);
-      h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.paper ? ' data-paper' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
+      h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
       // the border: the card's primary frame (rimOf), masked to the family's frame, its own alpha and its trim
       const q = (v) => (v ? '?v=' + v : '');
       const F0 = c.frames && c.frame ? c.frames[c.frame] : { kind: 'border', dir: `borders/${id}/`, layers: c.layers, lit: c.lit };
@@ -146,9 +145,7 @@
       // for the gallery's pages) and the bake was struck from this exact rim (data-rk, the rim's markup and the card's
       // own tones); a hi print and every other frame keep their SVGs (gallery.js swaps a card drawn wider than the bake
       // back to them). The tilt streak stays live in each strip, masked by the atlas itself.
-      // (the key reads the card's tones, not its type: --nfx, --tb and --tl, the bigger type's sizes of 12-01, and --lift,
-      // the panel's rise of 12-01, strike no rim)
-      const rk = hash(rimHtml + '|' + ((h.match(/^<div class="card[^>]*?\sstyle="([^"]*)"/) || [])[1] || '').replace(/;--(?:nfx|tb|tl|lift):[^;]*/g, ''));
+      const rk = hash(rimHtml + '|' + ((h.match(/^<div class="card[^>]*?\sstyle="([^"]*)"/) || [])[1] || ''));
       const B = env && env.bake, b = B && B.cards && B.cards[id];
       const baked = !!(b && b.key === rk && !opts.hi);
       if (baked) {
@@ -159,7 +156,7 @@
       } else rimHtml = rimHtml.replace('<i class="rim" ', `<i class="rim" data-rk="${rk}" `);
       const [x0, y0, x1, y1] = c.pic;
       h = once(h, '<i class="rim"><i class="spec"></i></i><i class="pane"></i>',
-        `${rimHtml}<i class="pane" style="left:${r4(x0 / 1000)}cqw;top:${r4(y0 / 1000)}cqw;width:${r4((x1 - x0) / 1000)}cqw;height:calc(${r4((y1 - y0) / 1000)}cqw - var(--lift, 0cqw))"></i>`, 'rim', id);
+        `${rimHtml}<i class="pane" style="left:${r4(x0 / 1000)}cqw;top:${r4(y0 / 1000)}cqw;width:${r4((x1 - x0) / 1000)}cqw;height:${r4((y1 - y0) / 1000)}cqw"></i>`, 'rim', id);
       if (trim) {
         h = once(h, '<span class="en">', `<span class="en" style="${maskOf([trim])}">`, 'energy trim', id);
         // the card's cast and its sleeve follow the trim, not the rounded box: the cast is a drop shadow of the trimmed
@@ -192,7 +189,7 @@
       h = once(h, /<span class="fx" aria-hidden="true">[\s\S]*?<\/span>(?=<span class="glarebox">)/, fx, 'front effect', id);
       // the subject in its family
       if (c.hero) h = hero(h, { ...c.hero, src: own(c.hero.src), hi: own(c.hero.hi) }, id, !!opts.hi, M.sizesOf, opts.sizes);
-      else if (c.fit && !(c.fit.s === 1 && c.fit.cu === 0.5 && c.fit.foot === 0.646)) h = move(h, c.fit, id);
+      else if (c.fit && !(c.fit.s === 1 && c.fit.cu === 0.5 && c.fit.foot === 0.690)) h = move(h, c.fit, id);
       // the provenance strip does not print on the face in any family (originality, studio-2: at 480 px and up it hung
       // under the name bar at the window's top left, the reference's stage-line slot); the hash stays in the collector chip.
       // A def with no pin prints no strip at all (the battle's engine defs)
@@ -211,13 +208,8 @@
       if (c.fam === 'B') {
         const n = (h.match(/<span class="(?:tr|md)"(?: data-bal)?>/g) || []).length;
         if (n !== 3) throw new Error(`design card ${id}: poster lines matched ${n} times, expected 3`);
-        // and every glyph on a poster's plates sits in .lt, one layer over all of them (card.css: the band is the type's one
-        // stacking context, the plates paint in it at z auto and .lt at z 1), so no line's band, and no head's, paints
-        // over the descenders of the line above it (12-01: Claude of Tanks' "aqainst", "throuqh")
-        h = h.replace(/(<span class="(?:tr|md)"(?: data-bal)?>)((?:[^<]|<span class="kw">[^<]*<\/span>)*)(<\/span>)/g, '$1<span class="ln"><span class="lt">$2</span></span>$3');
+        h = h.replace(/(<span class="(?:tr|md)"(?: data-bal)?>)((?:[^<]|<span class="kw">[^<]*<\/span>)*)(<\/span>)/g, '$1<span class="ln">$2</span>$3');
         if ((h.match(/<span class="ln">/g) || []).length !== 3) throw new Error(`design card ${id}: poster bands wrapped ${(h.match(/<span class="ln">/g) || []).length} lines, expected 3`);
-        h = h.replace(/(<span class="(?:tn|mn|mp)">)((?:[^<]|<small>[^<]*<\/small>)*)(<\/span>)/g, '$1<span class="lt">$2</span>$3');
-        if ((h.match(/<span class="lt">/g) || []).length !== 8) throw new Error(`design card ${id}: poster type wrapped ${(h.match(/<span class="lt">/g) || []).length} runs, expected 8`);
       }
       return h;
     }

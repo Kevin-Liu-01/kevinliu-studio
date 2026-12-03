@@ -51,7 +51,7 @@
   // type 7. Nothing that holds .pop or .fx clips. Every size is cqw of the card (1cqw = W / 100), on EX.md 5's zone map.
   //   env = { face (face.gen.js FACE, else globalThis.FACE), media (media.gen.js), order (Kevin's order of ids, for the
   //   collector number), set (the roster's size), art, recipes } ; opts = { id, focusable, hi, extra, cls, style, back }
-  const WIN = { u0: 0.034, u1: 0.966, v0: 0.146, v1: 0.646 }; // round ex.2: 0.500W tall (the owner's squint), was 0.454W
+  const WIN = { u0: 0.034, u1: 0.966, v0: 0.146, v1: 0.690 }; // 12-03: 0.544W tall (Kevin: "bigger hero", then "hero images should be not as huge"), 0.500W since round ex.2, 0.454W before
   // Name fit (EX.md 5), decided from the face's own advances so nothing measures at run time and a new card needs no
   // step (round ex.2, engineer: the hand-typed table is gone). ADV is Katagami Sans at weight 800 for U+0020 to U+007E,
   // in thousandths of an em, measured in Chromium from fonts/katagami-sans-cards.woff2 with kerning off
@@ -69,7 +69,7 @@
     for (const ch of String(s)) { const c = ch.codePointAt(0); w += (c >= 32 && c < 127 ? ADV[c - 32] : 700) / 1000; }
     return w;
   };
-  const fitOf = (title, cap = 0.0715) => Math.min(cap, Math.floor(((0.993 * SLOT) / Math.max(advOf(title), 0.001)) * 10000) / 10000);
+  const fitOf = (title) => Math.min(0.0715, Math.floor(((0.993 * SLOT) / Math.max(advOf(title), 0.001)) * 10000) / 10000);
   // The face title (owner ex.4, Kevin 11-02: "i meant make them ONE line"): a title whose one-line fit falls under 0.05W
   // (10.7 px on the 215 px wall) prints a short form on the face, so it reads as a name and not as a label. The full title
   // stays in the card's label, the info back, the inspect sheet and the twins, and the what line keeps the rest
@@ -95,10 +95,7 @@
   };
   // each column in ems of its own type: the trait rule and a move's description run 86.4cqw at 4cqw (the band's
   // 93.2cqw less its 1.4cqw pads and the slip's 1.8 and 2.2), the what line 68.7cqw at 3.75cqw (72.1 less 1.8 and 1.6)
-  // Bigger type (Kevin, 12-01: "go with A, bigger type"): a family card (design/families.css) sets its descriptions at
-  // 4.8cqw at most (bodySize) in a 91.8cqw column (the band runs 0.022W to 0.978W, its pads 0.6cqw and the slip's 1.2 and 1.4), and its what line at
-  // 4cqw in a 69.5cqw column (72.1 less 1.2 and 1.4); kept() and linesOf() read those columns
-  const COL = { body: 91.8 / 4.8, what: 69.5 / 4 };
+  const COL = { body: 86.4 / 4, what: 68.7 / 3.75 };
   // the block's last line as a greedy fill would set it, in its column's share; the face's kerning tightens a line by up
   // to 2%, so the advances are taken at 0.985
   function lastLine(words, col) {
@@ -120,52 +117,6 @@
     let cur = '', n = 1;
     for (const x of words) { const t = cur ? cur + ' ' + x : x; if (1.02 * adv5(t) <= col || !cur) cur = t; else { cur = x; n++; } }
     return n;
-  }
-  // The descriptions' size (12-01, Kevin: "go with A, bigger type"): as large as the card's own copy sets in the panel, up
-  // to 4.8cqw (0.20 over the 4cqw before), in steps of 0.05cqw, never shorter copy. The panel holds BODY_ROOM cqw of
-  // description lines under its three heads (design/families.css: the band's pads, gaps and heads taken out of its
-  // 55.6cqw, and 0.5cqw of the footer's strip added); a size's pitch is 1.04 of it. The estimate
-  // is a greedy fill at 1.01 of the advances on the column (91.8cqw) in ems of each size: at 4.8 it gives every one of the
-  // 26 cards the line count Chromium sets (12-01). The card carries its size as --tb and its pitch as --tl.
-  const BODY_COL = 91.8, BODY_MAX = 4.8, BODY_MIN = 4, BODY_ROOM = 40.2;
-  const fillLines = (text, col, k) => { let cur = '', n = 1; for (const x of typeset(String(text ?? '')).split(' ')) { const t2 = cur ? cur + ' ' + x : x; if (k * adv5(t2) <= col || !cur) cur = t2; else { cur = x; n++; } } return n; };
-  function bodyLines(f, face, size) {
-    const n = (text) => fillLines(text, BODY_COL / size, 1.01);
-    return n(f.trait.rule) + (face.idx || []).reduce((a, i) => a + (f.moves[i] ? n(f.moves[i].feature) : 0), 0);
-  }
-  const pitchOf = (size) => Math.round(size * 104) / 100;
-  // The text room (Kevin, 12-01: "go with 2, shrink the art a little"): every card sets its descriptions at 4.8cqw, and
-  // the panel's top rises into the window by the least that holds them (the card's --lift; design/families.css moves
-  // the aperture's foot and the sills with it). Measured in Chromium with every description at 4.8 on a 4.99 pitch, at
-  // 215, 224, 225, 244, 299, 300, 333, 400, 480 and 560 px, with fixed and auto head rows
-  // (~/k7-rescue/card-round/2026-12-01/rollout/layout/): 4.85cqw leaves the nine-line cards 0.01cqw past the panel and
-  // 4.9 fits them all, so one shared 4.9cqw holds every card of eight or nine lines; Turboslide's ten lines take
-  // 9.85cqw, its own panel.
-  // Every tail on paper (12-01, fix3): each description now keeps room under its last line for its g, y and p
-  // (design/families.css --dr), so a family's three descriptions take more of the panel, and the panel holds ROOM[fam]
-  // cqw of lines at no lift: measured in Chromium (~/k7-rescue/card-round/2026-12-01/rollout/fix3/, need.mjs) at 225,
-  // 244, 300, 333, 400, 480 and 560 px, the band's content box against its rows' own heights. A card's lift is the least
-  // that holds its lines, 0.02cqw over, in steps of 0.05, and never under LIFT (reading 2's 4.9cqw: no window grows
-  // past it, so a card that already fits keeps its art as printed). Turboslide's ten lines take 10.5cqw.
-  const LIFT = 4.9;
-  const ROOM = { W: 38.3, Y: 38.38, D: 38.38, P: 38.38, B: 38.55, T: 39.05, S: 39.45, K: 39.45 };
-  const roomOf = (fam) => ROOM[fam] || ROOM.K;
-  function liftOf(f, face, fam) {
-    const need = bodyLines(f, face, BODY_MAX) * pitchOf(BODY_MAX) - roomOf(fam);
-    return Math.max(LIFT, Math.ceil(Math.round((need + 0.02) * 1000) / 50) / 20);
-  }
-  function bodySize(f, face, fam) {
-    const room = roomOf(fam) + liftOf(f, face, fam);
-    for (let s = BODY_MAX; s > BODY_MIN; s = Math.round((s - 0.05) * 100) / 100) if (bodyLines(f, face, s) * pitchOf(s) <= room) return s;
-    return BODY_MIN;
-  }
-  // The what line's size (12-01): 4cqw (0.07 over 3.75) wherever it sets in its slip's two lines, else 3.9, 3.8, then
-  // the 3.75 it had; the estimate is a greedy fill at 0.99 of the advances (its type is set 0.006em tight), which at 4cqw
-  // gives every card the line count Chromium sets. data-ws carries the step
-  const WHAT = [4, 3.9, 3.8, 3.75];
-  function whatStep(text) {
-    for (let i = 0; i < WHAT.length; i++) if (fillLines(text, 69.5 / WHAT[i], 0.99) <= 2) return i;
-    return WHAT.length - 1;
   }
   function kept(text, col) {
     const s = typeset(String(text ?? ''));
@@ -209,7 +160,7 @@
   }
   const P = (x, y) => `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
   // a shard never lands on type: the provenance strip, the trait header and every text row below the foot
-  const KEEP = [[0.146, 0.139, 0.48, 0.192], [0.04, 0.658, 0.96, 1.4], [0.03, 0.03, 0.97, 0.15]];
+  const KEEP = [[0.146, 0.139, 0.48, 0.192], [0.04, 0.702, 0.96, 1.4], [0.03, 0.03, 0.97, 0.15]];
   function glass(f, pop) {
     const R = rng('glass:' + f.id);
     const clear = (cx, cy, r) => KEEP.every(([a, b, c, d]) => cx + r < a || cx - r > c || cy + r < b || cy - r > d);
@@ -492,11 +443,10 @@
     const p = popOf(f, env);
     const pv = previewOf(f, env);
     const pin = pinOf(f, face), what = whatOf(f, face);
-    const tb = bodySize(f, face, (env || {}).fam), lift = liftOf(f, face, (env || {}).fam), ws = what ? whatStep(what) : 0;
     // the burst's centre in card widths, as ground.js subjectOf() takes it (the subject's centre, else the window's), so
     // the cost 4 etch runs along the energy's own rays
     const [bu, bv] = (p && (p.centre || (p.box && [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]))) || [0.5, (WIN.v0 + WIN.v1) / 2];
-    const vars = `--hue:${Math.round(hu.h)};--e:${hu.energy};--d:${hu.deep};--p:${hu.panel};--g:${hu.glint};--k:${hu.ink};--mh:${hu.metalHi};--ml:${hu.metalLo};--nf:${fit.nf};--nfx:${fitOf(faceTitle(f), 0.076)};--tb:${tb}cqw;--tl:${pitchOf(tb)}cqw;--lift:${lift}cqw;--bu:${r4(bu)}cqw;--bv:${r4(bv)}cqw`;
+    const vars = `--hue:${Math.round(hu.h)};--e:${hu.energy};--d:${hu.deep};--p:${hu.panel};--g:${hu.glint};--k:${hu.ink};--mh:${hu.metalHi};--ml:${hu.metalLo};--nf:${fit.nf};--bu:${r4(bu)}cqw;--bv:${r4(bv)}cqw`;
     const desc = STATS_SR.map(([k, n]) => `${n} ${f.stats[k]}`).join(', ');
     const a11y = focusable
       ? ` role="button" tabindex="0" aria-label="${esc(f.title)}, ${f.cost} ink${f.cost > 1 ? 's' : ''}" aria-describedby="d-${f.id}" aria-keyshortcuts="Enter A Space F"`
@@ -515,7 +465,7 @@
     const chase = f.cost >= 4;
     // a face move that adapts carries both icons, so every chip on that card takes its width and the names keep one column
     const col2 = face.idx.some((i) => f.moves[i].adapts);
-    return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${ws ? ` data-ws="${ws}"` : ''}${a11y} style="${vars}${style}">
+    return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${a11y} style="${vars}${style}">
 <div class="body"><div class="face">
 <span class="en"><img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
 <i class="rim"><i class="spec"></i></i><i class="pane"></i>${g.crk}<i class="sill"></i>
@@ -724,5 +674,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, fillLines, bodyLines, bodySize, liftOf, LIFT, pitchOf, whatStep, WHAT, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
 });

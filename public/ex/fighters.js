@@ -63,7 +63,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Live Pointers',
-        feature: 'People and AI agents edit one deck at once, each with a named pointer; changes appear within a second.',
+        feature: 'People and AI agents edit one deck at once, each with a named pointer.',
         discipline: 'Agent',
         power: 30,
         accuracy: 0.95,
@@ -73,7 +73,7 @@ const FIGHTERS = [
       },
       {
         name: 'Perfect Export',
-        feature: 'PowerPoint pages export as screenshots, checked against the screen before saving, so the file matches the editor.',
+        feature: 'PowerPoint export checks each page against the screen, so files match the editor.',
         discipline: 'Interface',
         power: 60,
         accuracy: 1,
@@ -162,7 +162,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Material Lab',
-        feature: "Design Lab sets a brand's logo over any of 197 live shaders, animated textures from the graphics card.",
+        feature: "Design Lab sets a brand's logo over any of 197 live shaders from the graphics card.",
         discipline: 'Shader',
         power: 70,
         accuracy: 0.95,
@@ -171,7 +171,7 @@ const FIGHTERS = [
       },
       {
         name: 'Motion Study',
-        feature: "The Animation tool turns the brand's text, logo and images into timed scenes, exported as GIF or MP4.",
+        feature: "The Animation tool turns a brand's text, logo and images into timed GIF or MP4 scenes.",
         discipline: 'Type',
         power: 55,
         accuracy: 1,
@@ -349,13 +349,13 @@ const FIGHTERS = [
     },
     trait: {
       name: 'Variable',
-      rule: 'Its weights run 100 to 900, so you set Weight Axis: heavier hits harder, misses more.',
+      rule: 'Its weights run 100 to 900: set Weight Axis heavier to hit harder and miss more.',
       receipt: 'Katagami@3f3a0ea:README.md:36',
     },
     moves: [
       {
         name: 'Bezier Points',
-        feature: 'The site draws the word Katagami as outlines; drag any curve point and the letter reshapes.',
+        feature: 'The site draws Katagami as outlines; drag any curve point and the letter reshapes.',
         discipline: 'Type',
         power: 120,
         accuracy: 0.95,
@@ -364,7 +364,7 @@ const FIGHTERS = [
       },
       {
         name: 'Weight Axis',
-        feature: 'Each Katagami style is a variable font: one file holding every weight, plus a matching Italic.',
+        feature: 'Each Katagami style is a variable font: one file with every weight, plus a matching Italic.',
         discipline: 'Type',
         power: 135,
         accuracy: 0.75,
@@ -463,7 +463,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Sabot Round',
-        feature: 'Fires an armor-piercing dart, one of five shell types, checked against the armor plate and angle it hits.',
+        feature: 'Fires an armor-piercing dart, checked against the armor plate and the angle it hits.',
         discipline: 'Game',
         power: 80,
         accuracy: 0.95,
@@ -473,7 +473,7 @@ const FIGHTERS = [
       },
       {
         name: 'Killcam',
-        feature: "An X-ray replay shows why a tank died: the shell's path through its armor and the parts it wrecked.",
+        feature: "An X-ray replay shows the shell's path through the armor and the parts it wrecked.",
         discipline: 'Shader',
         power: 65,
         accuracy: 1,
@@ -573,7 +573,7 @@ const FIGHTERS = [
       },
       {
         name: 'Five Questions',
-        feature: 'An AI model answers five questions about each email the rules miss, like "needs action", as probabilities.',
+        feature: 'An AI model scores each email the rules miss on five questions, like "needs action".',
         discipline: 'Agent',
         power: 21,
         accuracy: 0.95,
@@ -583,7 +583,7 @@ const FIGHTERS = [
       },
       {
         name: 'Ask In Plain Words',
-        feature: "Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search with ranked results.",
+        feature: "Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search.",
         discipline: 'Data',
         power: 105,
         accuracy: 0.95,
@@ -663,7 +663,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Browser Query',
-        feature: 'Your agent searches the web in the browser you already use, with no separate search service.',
+        feature: 'Your agent searches the web in the browser you already use, with no search service.',
         discipline: 'Infra',
         power: 61,
         accuracy: 0.95,
@@ -672,7 +672,7 @@ const FIGHTERS = [
       },
       {
         name: 'Stable JSON',
-        feature: 'Results arrive as JSON in one fixed shape, and failures carry an error code agents can act on.',
+        feature: 'Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.',
         discipline: 'Agent',
         power: 57,
         accuracy: 1,
@@ -771,7 +771,7 @@ const FIGHTERS = [
       },
       {
         name: 'Run Cycle',
-        feature: 'The run animation plays eight pixel-art frames at 120 ms each, then holds the last one for 220 ms.',
+        feature: 'The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.',
         discipline: 'Game',
         power: 40,
         accuracy: 0.95,
@@ -871,7 +871,7 @@ const FIGHTERS = [
       },
       {
         name: 'Refresh Run',
-        feature: 'An AI agent reads what changed, searches the web and rewrites the skill as a new version.',
+        feature: "An AI agent reads what changed, searches the web and writes the skill's new version.",
         discipline: 'Agent',
         power: 85,
         accuracy: 0.95,
@@ -890,7 +890,7 @@ const FIGHTERS = [
       },
       {
         name: 'Queue Fan-out',
-        feature: 'A daily job queues a refresh for each skill that is due, and cloud workers run them unattended.',
+        feature: 'A daily job queues each skill that is due, and cloud workers refresh them unattended.',
         discipline: 'Agent',
         power: 32,
         accuracy: 0.95,
@@ -990,7 +990,7 @@ const FIGHTERS = [
       },
       {
         name: 'Worker Library',
-        feature: 'Agents can load any of 161 skills and 39 tool servers, and the dashboard shows which are verified.',
+        feature: 'Agents load any of 161 skills and 39 tool servers, with the verified ones marked.',
         discipline: 'Agent',
         power: 55,
         accuracy: 1,
@@ -1060,7 +1060,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Horizon Field',
-        feature: "A black hole drawn live bends the page's ruled lines into arcs, and your pointer can bend them too.",
+        feature: "A live black hole bends the page's ruled lines into arcs, and so does your pointer.",
         discipline: 'Shader',
         power: 85,
         accuracy: 0.9,
@@ -1069,7 +1069,7 @@ const FIGHTERS = [
       },
       {
         name: 'Studio Field',
-        feature: 'Ten animated patterns of square dots share one graphics canvas, so a page can run many at once.',
+        feature: 'Ten animated patterns of square dots share one canvas, so a page runs many at once.',
         discipline: 'Shader',
         power: 28,
         accuracy: 0.95,
@@ -1179,7 +1179,7 @@ const FIGHTERS = [
       },
       {
         name: 'Leave a Card',
-        feature: 'Friends open one link, with no account, and build a card in seven steps, from a message to a selfie.',
+        feature: 'Friends open one link, no account needed, and build a card from a message to a selfie.',
         discipline: 'Interface',
         power: 85,
         accuracy: 1,
@@ -1259,7 +1259,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Primary Mark',
-        feature: "The club's main logo, drawn in code: a tiger head over a loaded barbell above the club name.",
+        feature: "The club's logo, drawn in code: a tiger head over a loaded barbell above the club name.",
         discipline: 'Type',
         power: 130,
         accuracy: 1,
@@ -1268,7 +1268,7 @@ const FIGHTERS = [
       },
       {
         name: 'Chamfered Alphabet',
-        feature: 'A block alphabet with cut corners, drawn as shapes in code, so wordmarks need no font file.',
+        feature: 'A block alphabet with cut corners, drawn in code, so wordmarks need no font file.',
         discipline: 'Type',
         power: 105,
         accuracy: 1,
@@ -1358,7 +1358,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Blind Pair',
-        feature: 'Each matchup shows two options under 12-character codes, so no name can sway the voter.',
+        feature: 'Each matchup shows two options as codes, so no name can sway the voter.',
         discipline: 'Data',
         power: 85,
         accuracy: 1,
@@ -1367,7 +1367,7 @@ const FIGHTERS = [
       },
       {
         name: 'Elo Replay',
-        feature: 'Ratings are rebuilt from the vote log: options start at 1000, and each counted vote moves up to 32 points.',
+        feature: 'Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.',
         discipline: 'Data',
         power: 110,
         accuracy: 0.95,
@@ -1456,7 +1456,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Integrate and Fire',
-        feature: 'Each of 124 neurons charges, leaks and fires past a voltage threshold, computed live every millisecond.',
+        feature: '124 neurons charge, leak and fire past a threshold, computed live every millisecond.',
         discipline: 'Data',
         power: 120,
         accuracy: 0.95,
@@ -1485,7 +1485,7 @@ const FIGHTERS = [
       },
       {
         name: 'Fire Button',
-        feature: 'The tank fires only while one foreleg holds aim and the other holds fire, after 90 ms of travel.',
+        feature: 'The tank fires only while one foreleg holds aim and the other holds the fire button.',
         discipline: 'Agent',
         power: 145,
         accuracy: 0.9,
@@ -1565,7 +1565,7 @@ const FIGHTERS = [
       },
       {
         name: 'Head To Head',
-        feature: 'Two models run the same task from the same starting data in fresh workspaces, side by side, each graded separately.',
+        feature: 'Two models run the same task side by side, each in a fresh workspace, graded alone.',
         discipline: 'Agent',
         power: 45,
         accuracy: 0.95,
@@ -1664,7 +1664,7 @@ const FIGHTERS = [
       },
       {
         name: 'Wave Schedule',
-        feature: 'The first level, Poe Field, opens with three timed enemy groups, each with a set count and spacing.',
+        feature: 'The first level opens with three timed enemy groups, each with a set count and spacing.',
         discipline: 'Data',
         power: 45,
         accuracy: 1,
@@ -1684,7 +1684,7 @@ const FIGHTERS = [
       },
       {
         name: 'Boss Wave',
-        feature: 'Sandbox mode is an endless arena for testing tower builds, and every fifth round sends a boss.',
+        feature: 'Sandbox mode is an endless test arena for towers, and every fifth round sends a boss.',
         discipline: 'Game',
         power: 145,
         accuracy: 0.8,
@@ -1747,7 +1747,7 @@ const FIGHTERS = [
     },
     trait: {
       name: 'Compounding',
-      rule: 'Pages link earlier pages: each different move landed in play adds 10% damage, up to 30%.',
+      rule: 'Pages link back: each different move landed in play adds 10% damage, up to 30%.',
       receipt: 'Kevin-Wiki@c7f288149:README.md:9, 39',
     },
     moves: [
@@ -1772,7 +1772,7 @@ const FIGHTERS = [
       },
       {
         name: 'Capture Ingest',
-        feature: 'Paste a link and say add it; an AI agent writes its page, related pages, backlinks, citations and index entry.',
+        feature: 'Paste a link and an AI agent writes its page, backlinks, citations and index entry.',
         discipline: 'Agent',
         power: 25,
         accuracy: 0.95,
@@ -1862,7 +1862,7 @@ const FIGHTERS = [
       },
       {
         name: 'Verified Finish',
-        feature: 'Every task ends by checking its output against a known answer, so a fast but broken run scores zero.',
+        feature: "Each task's output is checked against a known answer, so a broken run scores zero.",
         discipline: 'Data',
         power: 80,
         accuracy: 1,
@@ -1872,7 +1872,7 @@ const FIGHTERS = [
       },
       {
         name: 'Slowest Runs',
-        feature: 'Rankings can sort providers by the time that 1 run in 20 exceeds, because averages hide rare long stalls.',
+        feature: 'Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.',
         discipline: 'Data',
         power: 95,
         accuracy: 0.9,
@@ -1961,7 +1961,7 @@ const FIGHTERS = [
       },
       {
         name: 'Color Quest',
-        feature: 'Find two guests whose gems form a color-wheel triangle with yours, then text their IDs for 100 points.',
+        feature: 'Text the IDs of two guests whose gems form a color triangle with yours for 100 points.',
         discipline: 'Game',
         power: 30,
         accuracy: 0.95,
@@ -1981,7 +1981,7 @@ const FIGHTERS = [
       },
       {
         name: 'Room Board',
-        feature: "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds and surviving a reload.",
+        feature: "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds.",
         discipline: 'Game',
         power: 85,
         accuracy: 1,
@@ -2060,7 +2060,7 @@ const FIGHTERS = [
       },
       {
         name: 'One Design File',
-        feature: 'All 519 style values, from colors to motion, live in one markdown file, and one compile restyles every component.',
+        feature: 'All 519 style values live in one markdown file; one compile restyles every component.',
         discipline: 'Interface',
         power: 85,
         accuracy: 0.9,
@@ -2069,7 +2069,7 @@ const FIGHTERS = [
       },
       {
         name: 'Agent Skills',
-        feature: "Setup installs ten skills, guide files that teach AI coding agents Sigil's style values, layouts and polish rules.",
+        feature: "Setup installs ten skills that teach AI coding agents Sigil's styles, layouts and polish.",
         discipline: 'Agent',
         power: 25,
         accuracy: 0.95,
@@ -2149,7 +2149,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Password Hunt',
-        feature: 'Type any word: 143 passwords, most unlisted, set off confetti, music, candles or a new screen mode.',
+        feature: 'Type any word: 143 passwords, most unlisted, set off confetti, music or candles.',
         discipline: 'Game',
         power: 90,
         accuracy: 0.9,
@@ -2158,7 +2158,7 @@ const FIGHTERS = [
       },
       {
         name: 'Tab Complete',
-        feature: 'Tab completes any of 432 known words and commands, so a password takes only a few keys.',
+        feature: 'Tab completes any of 432 known words and commands, so passwords take a few keys.',
         discipline: 'Interface',
         power: 60,
         accuracy: 1,
@@ -2248,7 +2248,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Hybrid Search',
-        feature: 'Search ranks papers by keywords, meaning and fit with your project at once, then merges the three lists.',
+        feature: 'Papers rank by keywords, meaning and fit with your project at once, in one merged list.',
         discipline: 'Data',
         power: 30,
         accuracy: 0.95,
@@ -2268,7 +2268,7 @@ const FIGHTERS = [
       },
       {
         name: 'Chat With Papers',
-        feature: 'Ask about attached papers: an AI model reads each PDF in full, compares them and typesets the math.',
+        feature: 'An AI model reads attached PDFs in full, compares them and typesets the math.',
         discipline: 'Interface',
         power: 85,
         accuracy: 0.95,
@@ -2347,7 +2347,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Fewest Reviews First',
-        feature: 'The least-reviewed teams get judges first, so all projects reach enough reviews at once.',
+        feature: 'Judges go to the least-reviewed teams first, so every project reaches enough reviews.',
         discipline: 'Data',
         power: 85,
         accuracy: 1,
@@ -2366,7 +2366,7 @@ const FIGHTERS = [
       },
       {
         name: 'Rank Top Three',
-        feature: 'Each judge ranks a top three from five teams, for 3, 2 and 1 points, and teams are ordered by average.',
+        feature: 'Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.',
         discipline: 'Data',
         power: 90,
         accuracy: 0.9,
@@ -2439,13 +2439,13 @@ const FIGHTERS = [
     },
     trait: {
       name: 'Top Teams Advance',
-      rule: 'Top teams advance to a proof round, so once at half Health, its Reach rises to 1.5 times.',
+      rule: 'Top teams advance to a proof round: at half Health, its Reach rises to 1.5 times.',
       receipt: 'OMMC-Website@91ae7740f:src/Pages/Main.tsx:199-203,230-241',
     },
     moves: [
       {
         name: 'Test Portal',
-        feature: 'The test PDF opens beside 25 answer boxes, and Submit stays locked until all 25 are answered.',
+        feature: 'The test PDF opens beside 25 answer boxes, and Submit waits until all are filled.',
         discipline: 'Game',
         power: 90,
         accuracy: 0.95,
@@ -2464,7 +2464,7 @@ const FIGHTERS = [
       },
       {
         name: 'Problem Atlas',
-        feature: 'Search past problems by text, topic and difficulty, then open each typeset solution when you want it.',
+        feature: 'Search past problems by text, topic and difficulty, then open each typeset solution.',
         discipline: 'Data',
         power: 80,
         accuracy: 1,
@@ -2547,7 +2547,7 @@ const FIGHTERS = [
     moves: [
       {
         name: 'Fluid Cover',
-        feature: "Every issue's cover is a live fluid simulation in its own three colors, stirred by your pointer.",
+        feature: "Each cover is a live fluid simulation in its issue's three colors, stirred by your pointer.",
         discipline: 'Shader',
         power: 90,
         accuracy: 0.95,
@@ -2566,7 +2566,7 @@ const FIGHTERS = [
       },
       {
         name: 'Translated Titles',
-        feature: "Pick one of nine languages on the globe's dial, and every story title resets in that language.",
+        feature: "Pick one of nine languages on the globe's dial and every story title resets in it.",
         discipline: 'Type',
         power: 75,
         accuracy: 1,

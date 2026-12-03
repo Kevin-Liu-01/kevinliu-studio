@@ -16,9 +16,9 @@
       "moves": {
         "Live Pointers": {
           "feature": {
-            "to": "People and AI agents edit one deck at once, each with a named pointer; changes appear within a second.",
+            "to": "People and AI agents edit one deck at once, each with a named pointer.",
             "was": "Claude Code and Codex edit the open deck at once, each with a named pointer and chip",
-            "why": "Says what a visitor sees and why it matters. Editing together and the pointers are pages-copy.ts:254 and 704 (the product page's hero shows two agents' pointers on a slide); external writes reach an open editor within a second (AGENTS.md:104-107). The third-party names leave the face; the two hits stay one per agent."
+            "why": "Says what a visitor sees and why it matters. Editing together and the pointers are pages-copy.ts:254 and 704 (the product page's hero shows two agents' pointers on a slide); external writes reach an open editor within a second (AGENTS.md:104-107). The third-party names leave the face; the two hits stay one per agent. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"People and AI agents edit one deck at once, each with a named pointer; changes appear within a second.\"."
           },
           "receipt": {
             "to": "Turboslide@3e22c8f54:AGENTS.md:104-107; README.md:40; apps/studio/src/components/site/pages-copy.ts:254,704; apps/studio/home-deck/recorded-chips/chips.json:2",
@@ -28,9 +28,9 @@
         },
         "Perfect Export": {
           "feature": {
-            "to": "PowerPoint pages export as screenshots, checked against the screen before saving, so the file matches the editor.",
+            "to": "PowerPoint export checks each page against the screen, so files match the editor.",
             "was": "PowerPoint, PDF and editable-text downloads checked against the screen before the file is written",
-            "why": "README.md:66: Perfect PowerPoint rasterises each page at twice the sheet size, decodes it again and compares it with the shot before the file is written; facts.json:45-48 holds the worst page, 0.003 percent. The old line said PDF and editable text are checked the same way, which README.md:66 does not claim, so the line now names only what is checked."
+            "why": "README.md:66: Perfect PowerPoint rasterises each page at twice the sheet size, decodes it again and compares it with the shot before the file is written; facts.json:45-48 holds the worst page, 0.003 percent. The old line said PDF and editable text are checked the same way, which README.md:66 does not claim, so the line now names only what is checked. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"PowerPoint pages export as screenshots, checked against the screen before saving, so the file matches the editor.\"."
           }
         },
         "Two Tone": {
@@ -79,9 +79,9 @@
       "moves": {
         "Material Lab": {
           "feature": {
-            "to": "Design Lab sets a brand's logo over any of 197 live shaders, animated textures from the graphics card.",
+            "to": "Design Lab sets a brand's logo over any of 197 live shaders from the graphics card.",
             "was": "A mark set in three dimensions over a shader",
-            "why": "Explains a shader in the same sentence and gives the library's size, which is the picture Kevin asked for on this card. Drops \"three dimensions\", which no line at either commit supports. README.md:41 (Design Lab composes marks and live shaders), README.md:55-57 (a shader is a live GPU-rendered material; the library listed 197 on 2026-10-14) and src/app/page.tsx:203-206 (Material lab: shader materials behind any mark). Copy edit: Names the tool (README.md:41) and puts the count where it reads; 'graphics card' is the set's one term for GPU. Draft: \"Glyphfield sets a brand's logo over live shaders, animated textures the graphics card draws, chosen from 197.\"."
+            "why": "Explains a shader in the same sentence and gives the library's size, which is the picture Kevin asked for on this card. Drops \"three dimensions\", which no line at either commit supports. README.md:41 (Design Lab composes marks and live shaders), README.md:55-57 (a shader is a live GPU-rendered material; the library listed 197 on 2026-10-14) and src/app/page.tsx:203-206 (Material lab: shader materials behind any mark). Copy edit: Names the tool (README.md:41) and puts the count where it reads; 'graphics card' is the set's one term for GPU. Draft: \"Glyphfield sets a brand's logo over live shaders, animated textures the graphics card draws, chosen from 197.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Design Lab sets a brand's logo over any of 197 live shaders, animated textures from the graphics card.\"."
           },
           "receipt": {
             "to": "Glyphfield@0fb6cbd71:README.md:41, 55-57; src/app/page.tsx:203-206",
@@ -91,9 +91,9 @@
         },
         "Motion Study": {
           "feature": {
-            "to": "The Animation tool turns the brand's text, logo and images into timed scenes, exported as GIF or MP4.",
+            "to": "The Animation tool turns a brand's text, logo and images into timed GIF or MP4 scenes.",
             "was": "Animation that exports to Lottie",
-            "why": "At the pin, Animation exports GIF, MP4, a poster frame and JSON, and Lottie is a separate tool (README.md:39-40), so \"exports to Lottie\" is no longer accurate. README.md:39: it sequences text, logo and image scenes with keyframes, transitions and shader backgrounds."
+            "why": "At the pin, Animation exports GIF, MP4, a poster frame and JSON, and Lottie is a separate tool (README.md:39-40), so \"exports to Lottie\" is no longer accurate. README.md:39: it sequences text, logo and image scenes with keyframes, transitions and shader backgrounds. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The Animation tool turns the brand's text, logo and images into timed scenes, exported as GIF or MP4.\"."
           },
           "receipt": {
             "to": "Glyphfield@0fb6cbd71:README.md:39",
@@ -192,17 +192,17 @@
       },
       "trait": {
         "rule": {
-          "to": "Its weights run 100 to 900, so you set Weight Axis: heavier hits harder, misses more.",
+          "to": "Its weights run 100 to 900: set Weight Axis heavier to hit harder and miss more.",
           "was": "Its Weight Axis move uses the weight the visitor sets on the live font, from 100 to 900: heavier hits harder and less accurately.",
-          "why": "Same rule in 18 words (EX.md 10 caps a trait at 18; the old line has 24). The product behaviour is the font's own weight range, Thin 100 to Black 900 (README.md:36, 51); the game effect is the axis in the battle engine (engine.ts moveNumbers: power 75 + 0.1 x wght, accuracy 1.05 - wght / 2000, capped at 1, so heavier is stronger and less accurate). No number changes. Copy edit: Fact first, then the rule. Holds two lines at 0.040W, so the face keeps its 8 (Chromium, .work/copy-editor/lines.cjs). Draft: \"You set Weight Axis's weight anywhere on the font's 100 to 900 range: heavier hits harder, misses more.\"."
+          "why": "Same rule in 18 words (EX.md 10 caps a trait at 18; the old line has 24). The product behaviour is the font's own weight range, Thin 100 to Black 900 (README.md:36, 51); the game effect is the axis in the battle engine (engine.ts moveNumbers: power 75 + 0.1 x wght, accuracy 1.05 - wght / 2000, capped at 1, so heavier is stronger and less accurate). No number changes. Copy edit: Fact first, then the rule. Holds two lines at 0.040W, so the face keeps its 8 (Chromium, .work/copy-editor/lines.cjs). Draft: \"You set Weight Axis's weight anywhere on the font's 100 to 900 range: heavier hits harder, misses more.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Its weights run 100 to 900, so you set Weight Axis: heavier hits harder, misses more.\"."
         }
       },
       "moves": {
         "Bezier Points": {
           "feature": {
-            "to": "The site draws the word Katagami as outlines; drag any curve point and the letter reshapes.",
+            "to": "The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
             "was": "Every point on the drawing can be dragged",
-            "why": "Says what a visitor does and sees, and explains a Bezier point as a curve point. README.md:20 (the word drawn as outlines with every Bezier point and handle) and README.md:25 (the first thing on the website; every point can be dragged)."
+            "why": "Says what a visitor does and sees, and explains a Bezier point as a curve point. README.md:20 (the word drawn as outlines with every Bezier point and handle) and README.md:25 (the first thing on the website; every point can be dragged). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The site draws the word Katagami as outlines; drag any curve point and the letter reshapes.\"."
           },
           "receipt": {
             "to": "Katagami@3f3a0ea:README.md:20, 25",
@@ -212,9 +212,9 @@
         },
         "Weight Axis": {
           "feature": {
-            "to": "Each Katagami style is a variable font: one file holding every weight, plus a matching Italic.",
+            "to": "Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
             "was": "Weights from 100 to 900",
-            "why": "Says what the weight axis is and why it matters (one file covers every weight), and leaves the 100 to 900 range to the trait so the face does not repeat it. README.md:23 (each member is a variable roman and a variable Italic with a weight axis), README.md:36-40 (one [wght] file per member and style) and README.md:51 (every weight a named instance)."
+            "why": "Says what the weight axis is and why it matters (one file covers every weight), and leaves the 100 to 900 range to the trait so the face does not repeat it. README.md:23 (each member is a variable roman and a variable Italic with a weight axis), README.md:36-40 (one [wght] file per member and style) and README.md:51 (every weight a named instance). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Each Katagami style is a variable font: one file holding every weight, plus a matching Italic.\"."
           },
           "receipt": {
             "to": "Katagami@3f3a0ea:README.md:23, 36-40, 51",
@@ -268,9 +268,9 @@
       "moves": {
         "Sabot Round": {
           "feature": {
-            "to": "Fires an armor-piercing dart, one of five shell types, checked against the armor plate and angle it hits.",
+            "to": "Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
             "was": "APFSDS, one of five shell classes",
-            "why": "'APFSDS' is an initialism a visitor cannot read. claude-of-tanks@bf44a5c07:docs/HOW-IT-WORKS.md:257-262: the gun fires the selected AP, APCR, HEAT, HE or APFSDS shell, ballistics flies it with its own muzzle velocity, gravity and distance behavior, collision finds the struck plate, and armor resolves impact angle, normalization, ricochet, overmatch, spaced armor, composites and ERA; README.md:155-157 says the same as plate-level armor and five ammunition families. The plate and angle are what the move's piercing models (it ignores half of a raised defense), so the row now names them instead of speed and drop. Round ex.4 merge (art lane hero): 'exact' dropped so the face's trait and two moves hold 52 words, tools/etest.mjs E16's budget (53 with it); the sentence keeps its receipt, HOW-IT-WORKS.md:257-262 (collision finds the struck plate, armor resolves the impact angle)."
+            "why": "'APFSDS' is an initialism a visitor cannot read. claude-of-tanks@bf44a5c07:docs/HOW-IT-WORKS.md:257-262: the gun fires the selected AP, APCR, HEAT, HE or APFSDS shell, ballistics flies it with its own muzzle velocity, gravity and distance behavior, collision finds the struck plate, and armor resolves impact angle, normalization, ricochet, overmatch, spaced armor, composites and ERA; README.md:155-157 says the same as plate-level armor and five ammunition families. The plate and angle are what the move's piercing models (it ignores half of a raised defense), so the row now names them instead of speed and drop. Round ex.4 merge (art lane hero): 'exact' dropped so the face's trait and two moves hold 52 words, tools/etest.mjs E16's budget (53 with it); the sentence keeps its receipt, HOW-IT-WORKS.md:257-262 (collision finds the struck plate, armor resolves the impact angle). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Fires an armor-piercing dart, one of five shell types, checked against the armor plate and angle it hits.\"."
           },
           "receipt": {
             "to": "claude-of-tanks@ccb2041c4:docs/HOW-IT-WORKS.md:257-262; README.md:155-157",
@@ -280,9 +280,9 @@
         },
         "Killcam": {
           "feature": {
-            "to": "An X-ray replay shows why a tank died: the shell's path through its armor and the parts it wrecked.",
+            "to": "An X-ray replay shows the shell's path through the armor and the parts it wrecked.",
             "was": "The X-ray replay of a resolved kill",
-            "why": "Unchanged words: the game's killcam does what the draft said. claude-of-tanks@bf44a5c07:docs/FEATURES.md:426-427: the X-ray killcam reconstructs the resolved shot path, struck armor, effective protection, penetration result, damaged internals and destruction cause; docs/HOW-IT-WORKS.md:344-345: killcam and shot panels project resolved combat events, never a second damage calculation. The live site leads with it ('X-ray killcams', cot.kevinliu.studio/home, read 2026-11-01)."
+            "why": "Unchanged words: the game's killcam does what the draft said. claude-of-tanks@bf44a5c07:docs/FEATURES.md:426-427: the X-ray killcam reconstructs the resolved shot path, struck armor, effective protection, penetration result, damaged internals and destruction cause; docs/HOW-IT-WORKS.md:344-345: killcam and shot panels project resolved combat events, never a second damage calculation. The live site leads with it ('X-ray killcams', cot.kevinliu.studio/home, read 2026-11-01). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"An X-ray replay shows why a tank died: the shell's path through its armor and the parts it wrecked.\"."
           },
           "receipt": {
             "to": "claude-of-tanks@ccb2041c4:docs/FEATURES.md:426-427; docs/HOW-IT-WORKS.md:344-345",
@@ -348,9 +348,9 @@
         },
         "Five Questions": {
           "feature": {
-            "to": "An AI model answers five questions about each email the rules miss, like \"needs action\", as probabilities.",
+            "to": "An AI model scores each email the rules miss on five questions, like \"needs action\".",
             "was": "Jev's five typed questions per email",
-            "why": "src/lib/ai/triage.ts:43-67 holds the five questions (category, automated, needs action, time-sensitive, disposable); README.md:9-12: whatever the rules cannot place goes to the model, which answers with probabilities instead of prose. The model's name (a third-party product a visitor cannot read) leaves the line; the five hits stay one per question."
+            "why": "src/lib/ai/triage.ts:43-67 holds the five questions (category, automated, needs action, time-sensitive, disposable); README.md:9-12: whatever the rules cannot place goes to the model, which answers with probabilities instead of prose. The model's name (a third-party product a visitor cannot read) leaves the line; the five hits stay one per question. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"An AI model answers five questions about each email the rules miss, like \"needs action\", as probabilities.\"."
           },
           "receipt": {
             "to": "mailroom@bc389e255:src/lib/ai/triage.ts:43-67; README.md:9-12",
@@ -360,9 +360,9 @@
         },
         "Ask In Plain Words": {
           "feature": {
-            "to": "Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search with ranked results.",
+            "to": "Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search.",
             "was": "A plain-words question compiles to an editable Gmail query, then Jev reranks the results",
-            "why": "README.md:24: a question such as \"who hasn't replied to me\" becomes a Gmail query you can edit, and the conversations come back ranked by the signal asked for (src/lib/search/compile.ts, src/lib/search/rerank.ts). The example is the README's own; \"compiles\" and \"reranks\" were engineering words, and the model's name leaves the line."
+            "why": "README.md:24: a question such as \"who hasn't replied to me\" becomes a Gmail query you can edit, and the conversations come back ranked by the signal asked for (src/lib/search/compile.ts, src/lib/search/rerank.ts). The example is the README's own; \"compiles\" and \"reranks\" were engineering words, and the model's name leaves the line. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search with ranked results.\"."
           }
         },
         "Undo": {
@@ -389,9 +389,9 @@
       "moves": {
         "Browser Query": {
           "feature": {
-            "to": "Your agent searches the web in the browser you already use, with no separate search service.",
+            "to": "Your agent searches the web in the browser you already use, with no search service.",
             "was": "A search through your own Chrome",
-            "why": "Says why it matters: no hosted service or search key. README.md:3-7 (the browser you already use; without a hosted browser service or a search API key). The browser's name is left out (third party)."
+            "why": "Says why it matters: no hosted service or search key. README.md:3-7 (the browser you already use; without a hosted browser service or a search API key). The browser's name is left out (third party). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Your agent searches the web in the browser you already use, with no separate search service.\"."
           },
           "receipt": {
             "to": "Local-Search@7047959:README.md:3-7",
@@ -401,9 +401,9 @@
         },
         "Stable JSON": {
           "feature": {
-            "to": "Results arrive as JSON in one fixed shape, and failures carry an error code agents can act on.",
+            "to": "Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.",
             "was": "A contract an agent can parse",
-            "why": "Says what the contract is. README.md:99-100: piped output and --json are stable JSON; failures exit nonzero with a structured error code."
+            "why": "Says what the contract is. README.md:99-100: piped output and --json are stable JSON; failures exit nonzero with a structured error code. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Results arrive as JSON in one fixed shape, and failures carry an error code agents can act on.\"."
           }
         },
         "148.7 ms": {
@@ -454,9 +454,9 @@
         },
         "Run Cycle": {
           "feature": {
-            "to": "The run animation plays eight pixel-art frames at 120 ms each, then holds the last one for 220 ms.",
+            "to": "The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.",
             "was": "The 8-frame run row, 120 ms a frame with a 220 ms hold",
-            "why": "A plain sentence with the same numbers, without \"row\". codex-pet-runtime.mjs:26-27 (Run right and Run left: 8 frames, 120 ms, the last 220 ms)."
+            "why": "A plain sentence with the same numbers, without \"row\". codex-pet-runtime.mjs:26-27 (Run right and Run left: 8 frames, 120 ms, the last 220 ms). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The run animation plays eight pixel-art frames at 120 ms each, then holds the last one for 220 ms.\"."
           }
         },
         "Needs Attention": {
@@ -507,9 +507,9 @@
         },
         "Refresh Run": {
           "feature": {
-            "to": "An AI agent reads what changed, searches the web and rewrites the skill as a new version.",
+            "to": "An AI agent reads what changed, searches the web and writes the skill's new version.",
             "was": "A refresh run and the diff it landed",
-            "why": "README.md:33 (every refresh lands as a versioned diff with the run attached) and README.md:185-187 (a research-first agent analyzes the source signals, searches the web, revises the skill and saves a new version, never changing the old one). Copy edit: 'AI agent' across the set; keeps the face within 52 words. Draft: \"An agent reads source changes, searches the web and rewrites the skill, saving it as a new version.\"."
+            "why": "README.md:33 (every refresh lands as a versioned diff with the run attached) and README.md:185-187 (a research-first agent analyzes the source signals, searches the web, revises the skill and saves a new version, never changing the old one). Copy edit: 'AI agent' across the set; keeps the face within 52 words. Draft: \"An agent reads source changes, searches the web and rewrites the skill, saving it as a new version.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"An AI agent reads what changed, searches the web and rewrites the skill as a new version.\"."
           },
           "receipt": {
             "to": "Loop@b81262add:README.md:33, 185-187",
@@ -531,9 +531,9 @@
         },
         "Queue Fan-out": {
           "feature": {
-            "to": "A daily job queues a refresh for each skill that is due, and cloud workers run them unattended.",
+            "to": "A daily job queues each skill that is due, and cloud workers refresh them unattended.",
             "was": "Cron decides what is due; workers refresh one skill at a time",
-            "why": "README.md:49 (the daily refresh cron fans out through @vercel/queue; cron decides what is due and workers refresh one skill at a time), README.md:130-132 (09:00 UTC daily; the worker runs in its own function invocation) and README.md:39 (automations run unattended, with no laptop). \"Cron\" becomes \"a daily job\"; the two to three hits stay one per queued skill. The name is the README's own (\"fan-out dispatcher\")."
+            "why": "README.md:49 (the daily refresh cron fans out through @vercel/queue; cron decides what is due and workers refresh one skill at a time), README.md:130-132 (09:00 UTC daily; the worker runs in its own function invocation) and README.md:39 (automations run unattended, with no laptop). \"Cron\" becomes \"a daily job\"; the two to three hits stay one per queued skill. The name is the README's own (\"fan-out dispatcher\"). Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"A daily job queues a refresh for each skill that is due, and cloud workers run them unattended.\"."
           },
           "receipt": {
             "to": "Loop@b81262add:README.md:39, 49, 130-132",
@@ -599,9 +599,9 @@
         },
         "Worker Library": {
           "feature": {
-            "to": "Agents can load any of 161 skills and 39 tool servers, and the dashboard shows which are verified.",
+            "to": "Agents load any of 161 skills and 39 tool servers, with the verified ones marked.",
             "was": "161 skills and 39 MCP servers",
-            "why": "README.md:30 (select skills and tools for an agent) and README.md:34-37 (161 skills and 39 MCP servers in the bundled catalog; the dashboard separates discovery, installation attempts and verification, so a listed tool is never claimed installed). \"Tool servers\" explains MCP servers. Copy edit: README.md:34-37: the dashboard separates discovery, installation and verification; keeps the face within 52 words. Draft: \"Each agent can load any of 161 skills and 39 tool servers, and the dashboard tracks which are installed and verified.\"."
+            "why": "README.md:30 (select skills and tools for an agent) and README.md:34-37 (161 skills and 39 MCP servers in the bundled catalog; the dashboard separates discovery, installation attempts and verification, so a listed tool is never claimed installed). \"Tool servers\" explains MCP servers. Copy edit: README.md:34-37: the dashboard separates discovery, installation and verification; keeps the face within 52 words. Draft: \"Each agent can load any of 161 skills and 39 tool servers, and the dashboard tracks which are installed and verified.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Agents can load any of 161 skills and 39 tool servers, and the dashboard shows which are verified.\"."
           },
           "receipt": {
             "to": "Agent-Machines@49447b5:README.md:30, 34-37",
@@ -626,9 +626,9 @@
       "moves": {
         "Horizon Field": {
           "feature": {
-            "to": "A black hole drawn live bends the page's ruled lines into arcs, and your pointer can bend them too.",
+            "to": "A live black hole bends the page's ruled lines into arcs, and so does your pointer.",
             "was": "A lensing black hole drawn analytically in one WebGL canvas; the pointer bends the light",
-            "why": "src/lib/horizon-field.ts:1-21 (one lensing shader bends the hero's own ruled hairlines into arcs against the rim) and :45-52 (the lens cursor mode: the pointer is a second body the light and rules swirl around). \"Lensing\" and \"analytically\" were jargon. Copy edit: 'GPU-drawn' is jargon; 'live' says the same to a visitor. Draft: \"A GPU-drawn black hole bends the page's ruled lines into arcs, and the pointer can bend them too.\"."
+            "why": "src/lib/horizon-field.ts:1-21 (one lensing shader bends the hero's own ruled hairlines into arcs against the rim) and :45-52 (the lens cursor mode: the pointer is a second body the light and rules swirl around). \"Lensing\" and \"analytically\" were jargon. Copy edit: 'GPU-drawn' is jargon; 'live' says the same to a visitor. Draft: \"A GPU-drawn black hole bends the page's ruled lines into arcs, and the pointer can bend them too.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"A black hole drawn live bends the page's ruled lines into arcs, and your pointer can bend them too.\"."
           },
           "receipt": {
             "to": "Prototemplate@d8ebecaa1:src/lib/horizon-field.ts:1-21, 38-40, 45-52",
@@ -638,9 +638,9 @@
         },
         "Studio Field": {
           "feature": {
-            "to": "Ten animated patterns of square dots share one graphics canvas, so a page can run many at once.",
+            "to": "Ten animated patterns of square dots share one canvas, so a page runs many at once.",
             "was": "Ten Bayer presets on one shared WebGL context",
-            "why": "src/lib/studio-field.ts:122-152 (BAYER_PRESETS, ten ordered dither presets) and :44-49 (one WebGL context shared by every field, because a context per field exhausted the browser's budget and went black); dither.mdx:100 (the ten presets). \"Bayer\" becomes \"dither patterns of square dots\", and the shared canvas says why it matters. Copy edit: 'dither' and 'GPU' explained away; studio-field.ts:44-49, 122-152 (one shared context). Draft: \"Ten animated dither patterns of square dots, drawn on one shared GPU canvas so many fit on a page.\"."
+            "why": "src/lib/studio-field.ts:122-152 (BAYER_PRESETS, ten ordered dither presets) and :44-49 (one WebGL context shared by every field, because a context per field exhausted the browser's budget and went black); dither.mdx:100 (the ten presets). \"Bayer\" becomes \"dither patterns of square dots\", and the shared canvas says why it matters. Copy edit: 'dither' and 'GPU' explained away; studio-field.ts:44-49, 122-152 (one shared context). Draft: \"Ten animated dither patterns of square dots, drawn on one shared GPU canvas so many fit on a page.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Ten animated patterns of square dots share one graphics canvas, so a page can run many at once.\"."
           },
           "receipt": {
             "to": "Prototemplate@d8ebecaa1:src/lib/studio-field.ts:44-49, 122-152; content/docs/components/(fields)/dither.mdx:100",
@@ -713,9 +713,9 @@
         },
         "Leave a Card": {
           "feature": {
-            "to": "Friends open one link, with no account, and build a card in seven steps, from a message to a selfie.",
+            "to": "Friends open one link, no account needed, and build a card from a message to a selfie.",
             "was": "The seven-step card wizard friends open from one link",
-            "why": "src/features/contribute/types.ts:142-150 (seven steps: who, message, draw, photo, video, face, review), README.md:24-26 (a note, doodles, photos and a short video, with a selfie step so every friend has a face) and README.md:17-18, 88 (no accounts; friends need nothing but the URL). Copy edit: types.ts:142-150: seven steps from name and message to the face photo; keeps the face within 52 words. Draft: \"Friends open one link, no account needed, and build a card in seven steps, from a message to a selfie.\"."
+            "why": "src/features/contribute/types.ts:142-150 (seven steps: who, message, draw, photo, video, face, review), README.md:24-26 (a note, doodles, photos and a short video, with a selfie step so every friend has a face) and README.md:17-18, 88 (no accounts; friends need nothing but the URL). Copy edit: types.ts:142-150: seven steps from name and message to the face photo; keeps the face within 52 words. Draft: \"Friends open one link, no account needed, and build a card in seven steps, from a message to a selfie.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Friends open one link, with no account, and build a card in seven steps, from a message to a selfie.\"."
           },
           "receipt": {
             "to": "birthdayland@6ebac76e9:src/features/contribute/types.ts:142-150; README.md:17-18, 24-26, 88",
@@ -747,16 +747,16 @@
       "moves": {
         "Primary Mark": {
           "feature": {
-            "to": "The club's main logo, drawn in code: a tiger head over a loaded barbell above the club name.",
+            "to": "The club's logo, drawn in code: a tiger head over a loaded barbell above the club name.",
             "was": "The tiger over a loaded bar above the chamfered wordmark",
-            "why": "marks.ts:235-245 composes the primary lockup from the emblem (the head-on tiger over the bar, emblemArt, marks.ts:165-171) and the stacked wordmark; tiger-front.ts:1-4 is the head. 'chamfered wordmark' becomes 'the club name' for a visitor. Copy edit: 'drawn in code' across the card. Draft: \"The club's main logo, drawn by code: a tiger head over a loaded barbell above the club name.\"."
+            "why": "marks.ts:235-245 composes the primary lockup from the emblem (the head-on tiger over the bar, emblemArt, marks.ts:165-171) and the stacked wordmark; tiger-front.ts:1-4 is the head. 'chamfered wordmark' becomes 'the club name' for a visitor. Copy edit: 'drawn in code' across the card. Draft: \"The club's main logo, drawn by code: a tiger head over a loaded barbell above the club name.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The club's main logo, drawn in code: a tiger head over a loaded barbell above the club name.\"."
           }
         },
         "Chamfered Alphabet": {
           "feature": {
-            "to": "A block alphabet with cut corners, drawn as shapes in code, so wordmarks need no font file.",
+            "to": "A block alphabet with cut corners, drawn in code, so wordmarks need no font file.",
             "was": "The club lettering, every glyph a list of closed polygons",
-            "why": "letters.ts:1-15: a chamfered block alphabet on a 100-unit cap height, every glyph a list of closed polygons; marks.ts:198-208: the wordmarks are set with textPath from it, so they carry no font. 'Chamfered' is kept in the name and explained as cut corners. Copy edit: Plainer: the wordmarks need no font file (marks.ts:198-208). Draft: \"A block alphabet with cut corners, drawn as shapes in code, so every club wordmark needs no font.\"."
+            "why": "letters.ts:1-15: a chamfered block alphabet on a 100-unit cap height, every glyph a list of closed polygons; marks.ts:198-208: the wordmarks are set with textPath from it, so they carry no font. 'Chamfered' is kept in the name and explained as cut corners. Copy edit: Plainer: the wordmarks need no font file (marks.ts:198-208). Draft: \"A block alphabet with cut corners, drawn as shapes in code, so every club wordmark needs no font.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"A block alphabet with cut corners, drawn as shapes in code, so wordmarks need no font file.\"."
           },
           "receipt": {
             "to": "Princeton-Powerlifting@ca20b1059:lib/brand/letters.ts:1-15; lib/brand/marks.ts:198-208; README.md:42",
@@ -800,16 +800,16 @@
       "moves": {
         "Blind Pair": {
           "feature": {
-            "to": "Each matchup shows two options under 12-character codes, so no name can sway the voter.",
+            "to": "Each matchup shows two options as codes, so no name can sway the voter.",
             "was": "Two options at a time under opaque aliases",
-            "why": "Says what blind means and why it matters: optionAlias is the first 12 characters of an HMAC per decision, because an option key could name it (src/lib/identity.ts:138-145). Face move: 15 words."
+            "why": "Says what blind means and why it matters: optionAlias is the first 12 characters of an HMAC per decision, because an option key could name it (src/lib/identity.ts:138-145). Face move: 15 words. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Each matchup shows two options under 12-character codes, so no name can sway the voter.\"."
           }
         },
         "Elo Replay": {
           "feature": {
-            "to": "Ratings are rebuilt from the vote log: options start at 1000, and each counted vote moves up to 32 points.",
+            "to": "Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.",
             "was": "Ratings replayed over the counted votes, start 1000, K 32",
-            "why": "\"K 32\" becomes what it does: delta = 32 x (1 - expected), at most 32 (src/lib/elo.ts:106; src/lib/config.ts:6-7). \"Counted\" is the latest vote per voter per pair (src/lib/elo.ts:1-5). Face move: 20 words."
+            "why": "\"K 32\" becomes what it does: delta = 32 x (1 - expected), at most 32 (src/lib/elo.ts:106; src/lib/config.ts:6-7). \"Counted\" is the latest vote per voter per pair (src/lib/elo.ts:1-5). Face move: 20 words. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Ratings are rebuilt from the vote log: options start at 1000, and each counted vote moves up to 32 points.\"."
           },
           "receipt": {
             "to": "Elo@a6a460a61:src/lib/elo.ts:1-5,79-81,83-116; src/lib/config.ts:6-7",
@@ -853,9 +853,9 @@
       "moves": {
         "Integrate and Fire": {
           "feature": {
-            "to": "Each of 124 neurons charges, leaks and fires past a voltage threshold, computed live every millisecond.",
+            "to": "124 neurons charge, leak and fire past a threshold, computed live every millisecond.",
             "was": "Leaky integrate-and-fire neurons stepped in 1 ms substeps",
-            "why": "Unpacks \"leaky integrate-and-fire\" into what each cell does: voltage integrates and decays toward -65 mV, spikes at -50 mV, in a 1 ms loop (src/fly/connectome.ts:27-74), with no recorded spike playback (docs/FLY-OF-TANKS.md:19). Face move: 16 words."
+            "why": "Unpacks \"leaky integrate-and-fire\" into what each cell does: voltage integrates and decays toward -65 mV, spikes at -50 mV, in a 1 ms loop (src/fly/connectome.ts:27-74), with no recorded spike playback (docs/FLY-OF-TANKS.md:19). Face move: 16 words. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Each of 124 neurons charges, leaks and fires past a voltage threshold, computed live every millisecond.\"."
           },
           "receipt": {
             "to": "CoTFly@72f5c8fab:src/fly/connectome.ts:27-74; src/fly/connectome.selftest.mjs:8; docs/FLY-OF-TANKS.md:19",
@@ -889,9 +889,9 @@
         },
         "Fire Button": {
           "feature": {
-            "to": "The tank fires only while one foreleg holds aim and the other holds fire, after 90 ms of travel.",
+            "to": "The tank fires only while one foreleg holds aim and the other holds the fire button.",
             "was": "The fly reaches out and presses its fire button",
-            "why": "States the real rule: fire needs the right foreleg in contact with fire and the left in contact (src/fly/runtime.ts:252-256), the left on aim when a target is seen (runtime.ts:225-229), and contact comes after 0.09 s of travel (src/fly/actuators.ts:33-42). Face move: 20 words. Copy edit: 'ms' after a number across the set; keeps the face within 52 words. Draft: \"The tank fires only while one foreleg holds aim and the other holds fire, each after 90 milliseconds of travel.\"."
+            "why": "States the real rule: fire needs the right foreleg in contact with fire and the left in contact (src/fly/runtime.ts:252-256), the left on aim when a target is seen (runtime.ts:225-229), and contact comes after 0.09 s of travel (src/fly/actuators.ts:33-42). Face move: 20 words. Copy edit: 'ms' after a number across the set; keeps the face within 52 words. Draft: \"The tank fires only while one foreleg holds aim and the other holds fire, each after 90 milliseconds of travel.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The tank fires only while one foreleg holds aim and the other holds fire, after 90 ms of travel.\"."
           },
           "receipt": {
             "to": "CoTFly@72f5c8fab:src/fly/actuators.ts:1,33-42; src/fly/runtime.ts:225-229,252-256; docs/FLY-OF-TANKS.md:11",
@@ -923,9 +923,9 @@
         },
         "1v1": {
           "feature": {
-            "to": "Two models run the same task from the same starting data in fresh workspaces, side by side, each graded separately.",
+            "to": "Two models run the same task side by side, each in a fresh workspace, graded alone.",
             "was": "Same task and seed, two fresh workspaces, side by side",
-            "why": "README.md:94-97: same task and seed, two fresh workspaces, side-by-side action feeds and independently checked outcomes. \"Seed\" becomes \"starting data\", since the seed sets the workspace facts (README.md:201-202). Face move: 20 words."
+            "why": "README.md:94-97: same task and seed, two fresh workspaces, side-by-side action feeds and independently checked outcomes. \"Seed\" becomes \"starting data\", since the seed sets the workspace facts (README.md:201-202). Face move: 20 words. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Two models run the same task from the same starting data in fresh workspaces, side by side, each graded separately.\"."
           },
           "name": {
             "to": "Head To Head",
@@ -986,9 +986,9 @@
         },
         "Wave Schedule": {
           "feature": {
-            "to": "The first level, Poe Field, opens with three timed enemy groups, each with a set count and spacing.",
+            "to": "The first level opens with three timed enemy groups, each with a set count and spacing.",
             "was": "Poe Field, wave 1",
-            "why": "Says what a wave schedule is, using the move's own data (three groups, so three hits). waves.ts:21-27 (Poe Field wave 1: three groups with count, interval and delay) and maps.ts:972-979 (Poe Field, difficulty 1, the tutorial level). Copy edit: waves.ts:21-27: the first group has no delay, so 'each defined by a count, spacing and delay' overclaimed; every group has a count and an interval. Draft: \"Poe Field, the first level, opens with three enemy groups, each defined by a count, spacing and delay.\"."
+            "why": "Says what a wave schedule is, using the move's own data (three groups, so three hits). waves.ts:21-27 (Poe Field wave 1: three groups with count, interval and delay) and maps.ts:972-979 (Poe Field, difficulty 1, the tutorial level). Copy edit: waves.ts:21-27: the first group has no delay, so 'each defined by a count, spacing and delay' overclaimed; every group has a count and an interval. Draft: \"Poe Field, the first level, opens with three enemy groups, each defined by a count, spacing and delay.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The first level, Poe Field, opens with three timed enemy groups, each with a set count and spacing.\"."
           },
           "receipt": {
             "to": "Princeton-Tower-Defense@e76bdf8:src/app/constants/waves.ts:21-27; src/app/constants/maps.ts:972-979",
@@ -1015,9 +1015,9 @@
         },
         "Boss Wave": {
           "feature": {
-            "to": "Sandbox mode is an endless arena for testing tower builds, and every fifth round sends a boss.",
+            "to": "Sandbox mode is an endless test arena for towers, and every fifth round sends a boss.",
             "was": "A boss every five sandbox rounds",
-            "why": "Says what sandbox mode is and why it exists. README.md:255: an endless wave arena for testing builds, with boss waves every 5 rounds."
+            "why": "Says what sandbox mode is and why it exists. README.md:255: an endless wave arena for testing builds, with boss waves every 5 rounds. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Sandbox mode is an endless arena for testing tower builds, and every fifth round sends a boss.\"."
           }
         }
       }
@@ -1029,9 +1029,9 @@
       },
       "trait": {
         "rule": {
-          "to": "Pages link earlier pages: each different move landed in play adds 10% damage, up to 30%.",
+          "to": "Pages link back: each different move landed in play adds 10% damage, up to 30%.",
           "was": "Each different move it lands adds 10% to its damage for the rest of the battle, up to 30%, the way each ingest adds to pages already cross-linked.",
-          "why": "Supersedes the battle line deliberately: 18 words. The hook is x(1 + 0.1 x distinct moves landed), cap 1.3, reset on switch-out (r3/battle/engine/src/traits.ts:86, engine.ts:445), so \"in play\" keeps the reset true. The product fact is README.md:37,39: each ingest writes backlinks into pages already there. Copy edit: One sentence, fact first, then the rule; 'in play' keeps the reset on switch-out (engine.ts:445). Draft: \"Each new source cross-links earlier pages. Each different move landed adds 10% damage in play, up to 30%.\". Closer ex.2: shortened to two face lines (owner ex.2; measured on the face at 225 to 480 px). Same rule (x(1 + 0.1 x distinct moves landed), cap 1.3, reset on switch-out) and the same product fact (README.md:37,39: each ingest writes backlinks into pages already there). 15 words."
+          "why": "Supersedes the battle line deliberately: 18 words. The hook is x(1 + 0.1 x distinct moves landed), cap 1.3, reset on switch-out (r3/battle/engine/src/traits.ts:86, engine.ts:445), so \"in play\" keeps the reset true. The product fact is README.md:37,39: each ingest writes backlinks into pages already there. Copy edit: One sentence, fact first, then the rule; 'in play' keeps the reset on switch-out (engine.ts:445). Draft: \"Each new source cross-links earlier pages. Each different move landed adds 10% damage in play, up to 30%.\". Closer ex.2: shortened to two face lines (owner ex.2; measured on the face at 225 to 480 px). Same rule (x(1 + 0.1 x distinct moves landed), cap 1.3, reset on switch-out) and the same product fact (README.md:37,39: each ingest writes backlinks into pages already there). 15 words. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Pages link earlier pages: each different move landed in play adds 10% damage, up to 30%.\"."
         }
       },
       "moves": {
@@ -1061,9 +1061,9 @@
         },
         "Capture Ingest": {
           "feature": {
-            "to": "Paste a link and say add it; an AI agent writes its page, related pages, backlinks, citations and index entry.",
+            "to": "Paste a link and an AI agent writes its page, backlinks, citations and index entry.",
             "was": "Paste a source and say add it: the agent writes the primary page, entity pages, backlinks, citations, routing, index, search and log",
-            "why": "README.md:37: paste a URL, post or repo and say add it, and agents write the primary page, entity pages, backlinks, citations, routing, index, search and log. Face move: 19 words. Copy edit: 'AI agent' across the set. Draft: \"Paste a link and say add it; an agent writes its page, related pages, backlinks, citations and index entry.\"."
+            "why": "README.md:37: paste a URL, post or repo and say add it, and agents write the primary page, entity pages, backlinks, citations, routing, index, search and log. Face move: 19 words. Copy edit: 'AI agent' across the set. Draft: \"Paste a link and say add it; an agent writes its page, related pages, backlinks, citations and index entry.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Paste a link and say add it; an AI agent writes its page, related pages, backlinks, citations and index entry.\"."
           }
         },
         "Self Heal": {
@@ -1098,16 +1098,16 @@
         },
         "Verified Finish": {
           "feature": {
-            "to": "Every task ends by checking its output against a known answer, so a fast but broken run scores zero.",
+            "to": "Each task's output is checked against a known answer, so a broken run scores zero.",
             "was": "Every workload ends by checking its own result, and a run that fails the check scores zero however fast it finished.",
-            "why": "scoring.ts:100-101 (a run that did not succeed scores 0) and 117-121 (success decides before speed); workloads.ts:3-7 and each 'verifies' line (a reference digest, checksum, byte count or HEAD); methodology/page.tsx:88-89 ('so a fast-but-broken run cannot win'). Face move: 19 words, 3 lines. Copy edit: Opens apart from the trait. Draft: \"Each task ends by checking its output against a known answer, so a fast but broken run scores zero.\"."
+            "why": "scoring.ts:100-101 (a run that did not succeed scores 0) and 117-121 (success decides before speed); workloads.ts:3-7 and each 'verifies' line (a reference digest, checksum, byte count or HEAD); methodology/page.tsx:88-89 ('so a fast-but-broken run cannot win'). Face move: 19 words, 3 lines. Copy edit: Opens apart from the trait. Draft: \"Each task ends by checking its output against a known answer, so a fast but broken run scores zero.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Every task ends by checking its output against a known answer, so a fast but broken run scores zero.\"."
           }
         },
         "Tail Latency": {
           "feature": {
-            "to": "Rankings can sort providers by the time that 1 run in 20 exceeds, because averages hide rare long stalls.",
+            "to": "Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.",
             "was": "Rankings show the slowest runs and the sample size beside every median, so rare long stalls stay visible instead of averaged away.",
-            "why": "BenchmarkExplorer.tsx:13 (the Tail ranking: lowest p95 first), 40-44 and 93-94 (p95 and p99 beside the median); app/benchmarks/page.tsx:46 ('p95 and p99 expose jitter, queueing and slow recovery paths that averages hide'). p95 is said in plain words: the time 1 run in 20 exceeds. Face move: 19 words, 3 lines."
+            "why": "BenchmarkExplorer.tsx:13 (the Tail ranking: lowest p95 first), 40-44 and 93-94 (p95 and p99 beside the median); app/benchmarks/page.tsx:46 ('p95 and p99 expose jitter, queueing and slow recovery paths that averages hide'). p95 is said in plain words: the time 1 run in 20 exceeds. Face move: 19 words, 3 lines. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Rankings can sort providers by the time that 1 run in 20 exceeds, because averages hide rare long stalls.\". Verify 12-03: \"their slowest run in 20\" was not p95 (the receipt's time 1 run in 20 exceeds), so the line says that again, in two lines; was \"Rankings can sort providers by their slowest run in 20, since averages hide long stalls.\"."
           },
           "name": {
             "to": "Slowest Runs",
@@ -1147,9 +1147,9 @@
         },
         "Color Quest": {
           "feature": {
-            "to": "Find two guests whose gems form a color-wheel triangle with yours, then text their IDs for 100 points.",
+            "to": "Text the IDs of two guests whose gems form a color triangle with yours for 100 points.",
             "was": "Find two guests whose gems make a triangle with yours on the color wheel; code, not the model, checks the answer.",
-            "why": "src/domain/gem-wheel.ts:19-31 (three different hues, all primary or all secondary); src/constants/missions.ts:187-200 (text the two game IDs; 100 points at line 194). The old line's 'code, not the model' was an X-not-Y contrast; the fixed check stays in the receipt and the specials. Face move: 22 words, 3 lines. Copy edit: keeps the face within 52 words; gem-wheel.ts:19-31, missions.ts:187-200 unchanged. Draft: \"Find two guests whose gems make a triangle with yours on the color wheel, then text their game IDs for 100 points.\"."
+            "why": "src/domain/gem-wheel.ts:19-31 (three different hues, all primary or all secondary); src/constants/missions.ts:187-200 (text the two game IDs; 100 points at line 194). The old line's 'code, not the model' was an X-not-Y contrast; the fixed check stays in the receipt and the specials. Face move: 22 words, 3 lines. Copy edit: keeps the face within 52 words; gem-wheel.ts:19-31, missions.ts:187-200 unchanged. Draft: \"Find two guests whose gems make a triangle with yours on the color wheel, then text their game IDs for 100 points.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Find two guests whose gems form a color-wheel triangle with yours, then text their IDs for 100 points.\". Verify 12-03: the two-line text had dropped texting the two game IDs (missions.ts:187-200), so it leads with it; \"color triangle\" stands for the gem wheel's triangle (gem-wheel.ts:19-31) to keep two lines; was \"Two guests whose gems form a color-wheel triangle with yours earn you 100 points.\"."
           }
         },
         "Drink Order": {
@@ -1161,9 +1161,9 @@
         },
         "Room Board": {
           "feature": {
-            "to": "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds and surviving a reload.",
+            "to": "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds.",
             "was": "The room's big screen ranks every guest by points, updates every 1.5 seconds and recovers its full state after a reload.",
-            "why": "src/app/projection/page.tsx:191-193 (polls every 1.5 s, re-fetches the snapshot every 15 s) and 205 (tiles sorted by score); README.md:134-138 (reload-safe). Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words; projection/page.tsx:191-193, 205 unchanged. Draft: \"The big screen shows each guest as a tile ranked by points, refreshes every 1.5 seconds and recovers after a reload.\"."
+            "why": "src/app/projection/page.tsx:191-193 (polls every 1.5 s, re-fetches the snapshot every 15 s) and 205 (tiles sorted by score); README.md:134-138 (reload-safe). Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words; projection/page.tsx:191-193, 205 unchanged. Draft: \"The big screen shows each guest as a tile ranked by points, refreshes every 1.5 seconds and recovers after a reload.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"A big screen ranks every guest's tile by points, refreshing every 1.5 seconds and surviving a reload.\"."
           },
           "receipt": {
             "to": "Ariadne@9118fb0db:src/app/projection/page.tsx:191-193, 205; README.md:134-138",
@@ -1196,16 +1196,16 @@
         },
         "One Design File": {
           "feature": {
-            "to": "All 519 style values, from colors to motion, live in one markdown file, and one compile restyles every component.",
+            "to": "All 519 style values live in one markdown file; one compile restyles every component.",
             "was": "One markdown file holds every color, font, size and motion setting, and compiles into the code every component reads.",
-            "why": "README.md:6-9, 21-29 (DESIGN.md holds 519 tokens and compiles to CSS, Tailwind and JSON that 350+ components read); packages/cli/src/commands/design.ts:103-141 (sigil design compile). Face move: 19 words, 3 lines."
+            "why": "README.md:6-9, 21-29 (DESIGN.md holds 519 tokens and compiles to CSS, Tailwind and JSON that 350+ components read); packages/cli/src/commands/design.ts:103-141 (sigil design compile). Face move: 19 words, 3 lines. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"All 519 style values, from colors to motion, live in one markdown file, and one compile restyles every component.\"."
           }
         },
         "Agent Skills": {
           "feature": {
-            "to": "Setup installs ten skills, guide files that teach AI coding agents Sigil's style values, layouts and polish rules.",
+            "to": "Setup installs ten skills that teach AI coding agents Sigil's styles, layouts and polish.",
             "was": "Setup writes agent instructions and installs ten skills that teach a coding agent the tokens, layouts and polish rules.",
-            "why": "packages/cli/src/utils/setup.ts:95-105 (writes .sigil/AGENTS.md and installs the skills); packages/cli/src/utils/skills.ts:13-84 (ten skills: tokens, preset, design, messaging, component, layout, playbook, migration, polish, audit). 'Skills' is explained in the same sentence. Face move: 18 words, 3 lines."
+            "why": "packages/cli/src/utils/setup.ts:95-105 (writes .sigil/AGENTS.md and installs the skills); packages/cli/src/utils/skills.ts:13-84 (ten skills: tokens, preset, design, messaging, component, layout, playbook, migration, polish, audit). 'Skills' is explained in the same sentence. Face move: 18 words, 3 lines. Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Setup installs ten skills, guide files that teach AI coding agents Sigil's style values, layouts and polish rules.\"."
           }
         },
         "Doctor": {
@@ -1233,16 +1233,16 @@
       "moves": {
         "Password Hunt": {
           "feature": {
-            "to": "Type any word: 143 passwords, most unlisted, set off confetti, music, candles or a new screen mode.",
+            "to": "Type any word: 143 passwords, most unlisted, set off confetti, music or candles.",
             "was": "Any word that is not a command is checked against 143 passwords, most of them hidden, and a match fires its effect.",
-            "why": "bday-shell.ts:17-20 (anything that is not a built-in goes to the password registry); passwords.ts:1747-1758. Recounted 2026-11-01 by importing PASSWORDS with node --experimental-strip-types: 143 passwords, 431 aliases, 95 in the merch, machines, lore and secret categories that ls does not list (bday-shell.ts:64-68). Effects named from passwords.ts:471, 504, 511, 544, 555 and the music tracks. Face move: 19 words, 3 lines. Copy edit: keeps the face within 52 words; 95 of the 143 sit in categories ls does not list, so 'unlisted' is the exact word. Draft: \"Type any word: 143 passwords, most of them unlisted, set off confetti, music, candles or a new screen mode.\"."
+            "why": "bday-shell.ts:17-20 (anything that is not a built-in goes to the password registry); passwords.ts:1747-1758. Recounted 2026-11-01 by importing PASSWORDS with node --experimental-strip-types: 143 passwords, 431 aliases, 95 in the merch, machines, lore and secret categories that ls does not list (bday-shell.ts:64-68). Effects named from passwords.ts:471, 504, 511, 544, 555 and the music tracks. Face move: 19 words, 3 lines. Copy edit: keeps the face within 52 words; 95 of the 143 sit in categories ls does not list, so 'unlisted' is the exact word. Draft: \"Type any word: 143 passwords, most of them unlisted, set off confetti, music, candles or a new screen mode.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Type any word: 143 passwords, most unlisted, set off confetti, music, candles or a new screen mode.\"."
           }
         },
         "Tab Complete": {
           "feature": {
-            "to": "Tab completes any of 432 known words and commands, so a password takes only a few keys.",
+            "to": "Tab completes any of 432 known words and commands, so passwords take a few keys.",
             "was": "Press Tab and the shell finishes any of 432 known words, so a visitor reaches a password in a few keys.",
-            "why": "BdayTerminal.tsx:181-206 (Tab completes a unique match or the common prefix); passwords.ts:1789-1798 (ALL_COMPLETIONS, recounted 432: every alias plus the commands). Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Press Tab and the shell completes any of 432 known words and commands, so a password takes only a few keys.\"."
+            "why": "BdayTerminal.tsx:181-206 (Tab completes a unique match or the common prefix); passwords.ts:1789-1798 (ALL_COMPLETIONS, recounted 432: every alias plus the commands). Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Press Tab and the shell completes any of 432 known words and commands, so a password takes only a few keys.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Tab completes any of 432 known words and commands, so a password takes only a few keys.\"."
           }
         },
         "Four Candles": {
@@ -1282,9 +1282,9 @@
       "moves": {
         "Hybrid Search": {
           "feature": {
-            "to": "Search ranks papers by keywords, meaning and fit with your project at once, then merges the three lists.",
+            "to": "Papers rank by keywords, meaning and fit with your project at once, in one merged list.",
             "was": "Finds papers three ways at once, by your words, by meaning and by fit with your project, and merges the rankings.",
-            "why": "hybrid_search.sql:17-53 (keyword, meaning and project-context lists) and 55-70 (reciprocal rank fusion merges them); search_router.py:37-87 (the context is the mean embedding of the project's papers). 'Your words' becomes 'keywords': the lexical list is full-text search, not exact match. Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Search ranks papers three ways at once, by keywords, by meaning and by fit with your project, then merges the lists.\"."
+            "why": "hybrid_search.sql:17-53 (keyword, meaning and project-context lists) and 55-70 (reciprocal rank fusion merges them); search_router.py:37-87 (the context is the mean embedding of the project's papers). 'Your words' becomes 'keywords': the lexical list is full-text search, not exact match. Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Search ranks papers three ways at once, by keywords, by meaning and by fit with your project, then merges the lists.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Search ranks papers by keywords, meaning and fit with your project at once, then merges the three lists.\"."
           }
         },
         "Duplicate Check": {
@@ -1296,9 +1296,9 @@
         },
         "Chat With Papers": {
           "feature": {
-            "to": "Ask about attached papers: an AI model reads each PDF in full, compares them and typesets the math.",
+            "to": "An AI model reads attached PDFs in full, compares them and typesets the math.",
             "was": "Ask about attached papers: the model reads each PDF in full, compares them when there are several, and typesets the math.",
-            "why": "chatbot_router.py:286-328 (each attached PDF is sent whole as a document; with several, the prompt asks for their relationships); ChatViewer.tsx:14-16 (KaTeX renders the math). Face move: 21 words, 3 lines. Copy edit: 'AI model' across the set; keeps the face within 52 words. Draft: \"Attach papers and ask questions: the AI reads each PDF in full, compares them, and shows the math as typeset equations.\"."
+            "why": "chatbot_router.py:286-328 (each attached PDF is sent whole as a document; with several, the prompt asks for their relationships); ChatViewer.tsx:14-16 (KaTeX renders the math). Face move: 21 words, 3 lines. Copy edit: 'AI model' across the set; keeps the face within 52 words. Draft: \"Attach papers and ask questions: the AI reads each PDF in full, compares them, and shows the math as typeset equations.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Ask about attached papers: an AI model reads each PDF in full, compares them and typesets the math.\"."
           }
         },
         "Saved Workbench": {
@@ -1326,9 +1326,9 @@
       "moves": {
         "Fewest Reviews First": {
           "feature": {
-            "to": "The least-reviewed teams get judges first, so all projects reach enough reviews at once.",
+            "to": "Judges go to the least-reviewed teams first, so every project reaches enough reviews.",
             "was": "Judges go to the teams with the fewest reviews so far, which brings every project to its review count together.",
-            "why": "AssignmentDashboard.tsx:512-514, 603-613 (a block's cost is its reviews x 1000 plus its spread, lowest wins); README.md:21 ('all projects reach the required review threshold simultaneously'). Face move: 21 words, 3 lines. Copy edit: README.md:21 ('reach the required review threshold simultaneously'); keeps the face within 52 words. Draft: \"Judges go first to the teams with the fewest reviews, so every project reaches enough reviews at about the same time.\"."
+            "why": "AssignmentDashboard.tsx:512-514, 603-613 (a block's cost is its reviews x 1000 plus its spread, lowest wins); README.md:21 ('all projects reach the required review threshold simultaneously'). Face move: 21 words, 3 lines. Copy edit: README.md:21 ('reach the required review threshold simultaneously'); keeps the face within 52 words. Draft: \"Judges go first to the teams with the fewest reviews, so every project reaches enough reviews at about the same time.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The least-reviewed teams get judges first, so all projects reach enough reviews at once.\"."
           }
         },
         "Block of Five": {
@@ -1340,9 +1340,9 @@
         },
         "Rank Top Three": {
           "feature": {
-            "to": "Each judge ranks a top three from five teams, for 3, 2 and 1 points, and teams are ordered by average.",
+            "to": "Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.",
             "was": "Judges rank their top three of five teams for 3, 2 and 1 points, and teams are ordered by average score.",
-            "why": "ScoreEntryForm.tsx:101-125 (one first, second and third among five) and 164-186 (3, 2 and 1 points; average = total / reviews); ResultsView.tsx:199-207 (sorted by average score). Face move: 22 words, 3 lines. Copy edit: ScoreEntryForm.tsx:164-169 (3, 2, 1); keeps the face within 52 words. Draft: \"Judges pick first, second and third of their five teams for 3, 2 and 1 points, and results rank teams by average.\"."
+            "why": "ScoreEntryForm.tsx:101-125 (one first, second and third among five) and 164-186 (3, 2 and 1 points; average = total / reviews); ResultsView.tsx:199-207 (sorted by average score). Face move: 22 words, 3 lines. Copy edit: ScoreEntryForm.tsx:164-169 (3, 2, 1); keeps the face within 52 words. Draft: \"Judges pick first, second and third of their five teams for 3, 2 and 1 points, and results rank teams by average.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Each judge ranks a top three from five teams, for 3, 2 and 1 points, and teams are ordered by average.\"."
           }
         },
         "Status Matrix": {
@@ -1362,17 +1362,17 @@
       },
       "trait": {
         "rule": {
-          "to": "Top teams advance to a proof round, so once at half Health, its Reach rises to 1.5 times.",
+          "to": "Top teams advance to a proof round: at half Health, its Reach rises to 1.5 times.",
           "was": "Top teams from the 25-question main round advance to a proof round: at half health or less, its Reach grows to 1.5 times.",
-          "why": "OMMC-Website@91ae7740f:src/Pages/Main.tsx:199-203 ('Top teams advance to the final round, where they solve 7 challenging proof questions'). Unchanged effect: at half health or less, Reach to 1.5 times. 17 words, 2 lines. Copy edit: 'times' replaces 'x' across the set; Health is the card's word for the stat. Draft: \"Top teams advance to a proof round: at half health or less, its Reach rises to 1.5x.\"."
+          "why": "OMMC-Website@91ae7740f:src/Pages/Main.tsx:199-203 ('Top teams advance to the final round, where they solve 7 challenging proof questions'). Unchanged effect: at half health or less, Reach to 1.5 times. 17 words, 2 lines. Copy edit: 'times' replaces 'x' across the set; Health is the card's word for the stat. Draft: \"Top teams advance to a proof round: at half health or less, its Reach rises to 1.5x.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Top teams advance to a proof round, so once at half Health, its Reach rises to 1.5 times.\"."
         }
       },
       "moves": {
         "Test Portal": {
           "feature": {
-            "to": "The test PDF opens beside 25 answer boxes, and Submit stays locked until all 25 are answered.",
+            "to": "The test PDF opens beside 25 answer boxes, and Submit waits until all are filled.",
             "was": "The test PDF opens beside 25 answer boxes, and Submit stays locked until every one of them is filled in.",
-            "why": "OMMC-Test-Portal@f8c3b7eb2:src/portal/pdfViewer.tsx:24-33 (the test PDF); src/portal/test.tsx:157-283 (25 answer boxes) and 331-371 (SUBMIT only when all 25 are filled; otherwise 'Complete all questions'). Face move: 18 words, 3 lines. Copy edit: test.tsx:331-371 requires all 25; keeps the face within 52 words. Draft: \"The test PDF opens beside 25 answer boxes, and Submit stays locked until all 25 have an answer.\"."
+            "why": "OMMC-Test-Portal@f8c3b7eb2:src/portal/pdfViewer.tsx:24-33 (the test PDF); src/portal/test.tsx:157-283 (25 answer boxes) and 331-371 (SUBMIT only when all 25 are filled; otherwise 'Complete all questions'). Face move: 18 words, 3 lines. Copy edit: test.tsx:331-371 requires all 25; keeps the face within 52 words. Draft: \"The test PDF opens beside 25 answer boxes, and Submit stays locked until all 25 have an answer.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"The test PDF opens beside 25 answer boxes, and Submit stays locked until all 25 are answered.\"."
           }
         },
         "Team of Four": {
@@ -1384,9 +1384,9 @@
         },
         "Problem Atlas": {
           "feature": {
-            "to": "Search past problems by text, topic and difficulty, then open each typeset solution when you want it.",
+            "to": "Search past problems by text, topic and difficulty, then open each typeset solution.",
             "was": "Search past problems by their text, filter by topic and difficulty, and open each typeset solution only when you want it.",
-            "why": "OMMC-Atlas@94847f913:src/Pages/Atlas/Atlas.tsx:68-105, 126-220 (text search and topic and difficulty filters); src/Components/AtlasComponents/Question.tsx:7, 48-67 (the LaTeX solution stays hidden until View Solution). Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Search past contest problems by text, filter by topic and difficulty, and open each typeset solution only when you want it.\"."
+            "why": "OMMC-Atlas@94847f913:src/Pages/Atlas/Atlas.tsx:68-105, 126-220 (text search and topic and difficulty filters); src/Components/AtlasComponents/Question.tsx:7, 48-67 (the LaTeX solution stays hidden until View Solution). Face move: 21 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Search past contest problems by text, filter by topic and difficulty, and open each typeset solution only when you want it.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Search past problems by text, topic and difficulty, then open each typeset solution when you want it.\"."
           }
         },
         "Saved Locally": {
@@ -1414,9 +1414,9 @@
       "moves": {
         "Fluid Cover": {
           "feature": {
-            "to": "Every issue's cover is a live fluid simulation in its own three colors, stirred by your pointer.",
+            "to": "Each cover is a live fluid simulation in its issue's three colors, stirred by your pointer.",
             "was": "Each issue's cover is a live fluid in its own colors, so no two issues look alike, and a pointer stirs it.",
-            "why": "gpu/covers.ts:34-67 (four covers, each with its own three colors and seed); gpu/fluid-wgsl.ts:1-7 (a fluid solver printed in three of the cover's inks); ui/Cover.tsx:29-32 (a pointer stirs it). 'Live fluid' is said as 'live fluid simulation' for a visitor. Face move: 22 words, 3 lines. Copy edit: keeps the face within 52 words; covers.ts:34-67 (three colors each). Draft: \"Each issue's cover is a live fluid simulation in its own three colors, so no two match, and your pointer stirs it.\"."
+            "why": "gpu/covers.ts:34-67 (four covers, each with its own three colors and seed); gpu/fluid-wgsl.ts:1-7 (a fluid solver printed in three of the cover's inks); ui/Cover.tsx:29-32 (a pointer stirs it). 'Live fluid' is said as 'live fluid simulation' for a visitor. Face move: 22 words, 3 lines. Copy edit: keeps the face within 52 words; covers.ts:34-67 (three colors each). Draft: \"Each issue's cover is a live fluid simulation in its own three colors, so no two match, and your pointer stirs it.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Every issue's cover is a live fluid simulation in its own three colors, stirred by your pointer.\"."
           }
         },
         "Magazine Pages": {
@@ -1428,9 +1428,9 @@
         },
         "Translated Titles": {
           "feature": {
-            "to": "Pick one of nine languages on the globe's dial, and every story title resets in that language.",
+            "to": "Pick one of nine languages on the globe's dial and every story title resets in it.",
             "was": "Pick a language and every title resets in it, in its own script, with Chinese and Japanese titles set upright.",
-            "why": "stories.ts:152-224 (each title in nine languages: en, es, pt, de, ar, hi, zh, ko, ja); ui/LanguageRing.tsx:32-44 (the codes round the globe's dial); Landing.tsx:84-99 (a pick sets the titles' language). The upright Chinese, Japanese and Korean spines stay in the receipt. Face move: 19 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Pick one of nine languages on the globe's dial, and every story title resets in that language's own script.\"."
+            "why": "stories.ts:152-224 (each title in nine languages: en, es, pt, de, ar, hi, zh, ko, ja); ui/LanguageRing.tsx:32-44 (the codes round the globe's dial); Landing.tsx:84-99 (a pick sets the titles' language). The upright Chinese, Japanese and Korean spines stay in the receipt. Face move: 19 words, 3 lines. Copy edit: keeps the face within 52 words. Draft: \"Pick one of nine languages on the globe's dial, and every story title resets in that language's own script.\". Two lines (Kevin, 12-03: \"move descriptions should be max 2 lines\"): at 1e53fbb1's 4cqw weight 500 in the 86.4cqw column; was \"Pick one of nine languages on the globe's dial, and every story title resets in that language.\"."
           }
         },
         "Dot Globe": {
