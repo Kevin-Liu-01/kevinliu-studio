@@ -1341,3 +1341,14 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: lint 0, `tsc -p tsconfig.scripts.json` 0, 57 tests; `pnpm test` 1.1 to 1.3 s at PROP_RUNS=200 (load
   about 54); two runs with one PROP_SEED print the same; the example property holds at PROP_RUNS=10000 for five seeds;
   mutation controls (shrinking off, wrong seed printed, hostname-only or prefix origin check in `get`) all fail.
+
+## 2026-12-03 hundredx S1: the build's gates run side by side (local, not pushed)
+
+- **Type**: build speed, branch perf/hundredx-s (plan item S1 of ~/k7-rescue/hundredx-1203/plan.md).
+- **What**: `pnpm build` is `node scripts/build.mjs`: lint, `astro check --noSync` (started on `astro build`'s
+  `[types] Generated` line), `tsc -p tsconfig.scripts.json`, the tests, lock-check and the i18n check run beside
+  `astro build`; minify, lastmod (after every gate), verify-build and check-release follow. ADR 0001 gains an amendment
+  that keeps every gate.
+- **Checked**: content-change builds (one new CSS rule), alternating, load 49 to 61: old chain 23.0 to 40.3 s (median
+  24.0), new 15.4 to 23.5 s (median 19.5). Planted type error in src, type error in a script, failing test, lint error:
+  each fails the build (rc 1). Clean build 21.6 s, dist byte-identical to H1's (3,831 files).
