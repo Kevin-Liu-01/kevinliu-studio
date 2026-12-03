@@ -4,7 +4,7 @@
 // deploy's unversioned modules (sound.js, ground.js) a day later. A page the site fetches ahead (Astro's prefetch is a
 // fetch() on WebKit) goes to the network and lands in the same cache, so the click that follows paints from it; the
 // pages open when the worker takes over are put there too. A content-addressed file (?v=, /_astro/) comes from the cache
-// first, and a ?v= file is kept only when its bytes hash to its token. Every battle page and battle module (their modules
+// first, and a ?v= file is kept only when its bytes hash to its token (sha-256 or sha-1). Every battle page and battle module (their modules
 // import each other without a token, plan C5) and every other file of this site go to the network through the worker's
 // own fetch, which reads the browser's cache (WebKit skips that cache for a request a worker leaves alone); another
 // site's requests are left alone.
@@ -93,14 +93,16 @@ async function warm(e){
   e.waitUntil(learn(keyOf(e.request.url),r.clone()));
   return r;
 }
-// a ?v= file is kept only when its bytes are the ones its token names (the first 10 hex of their sha-256, as
-// src/lib/assets.ts writes it); an /_astro/ file's name is Vite's hash of it
+// a ?v= file is kept only when its bytes are the ones its token names: a prefix (8 hex or more) of their sha-256 (the
+// site's own tokens, src/lib/assets.ts) or sha-1 (the rounds' rim bake). A token that names no bytes (the effect
+// drawings' shared version) is never kept, so it goes to the network and the browser's cache. An /_astro/ file's name
+// is Vite's hash of it
+const hex=(a)=>[...new Uint8Array(a)].map((x)=>x.toString(16).padStart(2,"0")).join("");
 async function keep(url,r){try{
-  const u=new URL(url),b=await r.arrayBuffer();
+  const u=new URL(url),b=await r.arrayBuffer(),v=u.searchParams.get("v")||"";
   if(!u.pathname.startsWith("/_astro/")){
-    const d=new Uint8Array(await crypto.subtle.digest("SHA-256",b));
-    let h="";for(let i=0;i<5;i++)h+=d[i].toString(16).padStart(2,"0");
-    if(h!==u.searchParams.get("v"))return;
+    if(!/^[0-9a-f]{8,40}$/.test(v))return;
+    if(!hex(await crypto.subtle.digest("SHA-256",b)).startsWith(v)&&!hex(await crypto.subtle.digest("SHA-1",b)).startsWith(v))return;
   }
   return put(FILES,url,new Response(b,{status:200,statusText:r.statusText,headers:copy(r)}));
 }catch(err){}}

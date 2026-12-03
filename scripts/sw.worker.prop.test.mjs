@@ -270,7 +270,7 @@ const CONTROLS = /** @type {[string, [string, string]][]} */ ([
   ['a gone page kept', ['if(r.status===404||r.status===410||r.redirected||r.type==="opaqueredirect")return drop(key);', '']],
   ['the worker stays after a rollback', ['if(!text.includes(MARK))return leave();', '']],
   ['a page kept under its query', ['return u.origin+u.pathname};', 'return u.href};']],
-  ['a ?v= file kept without its hash', ['if(h!==u.searchParams.get("v"))return;', '']],
+  ['a ?v= file kept without its hash', ['if(!hex(await crypto.subtle.digest("SHA-256",b)).startsWith(v)&&!hex(await crypto.subtle.digest("SHA-1",b)).startsWith(v))return;', '']],
 ]);
 for (const [what, edit] of CONTROLS) {
   test(`control: ${what} is caught`, async () => {
@@ -307,4 +307,16 @@ test("the worker forwards this site's other GETs and leaves another site's, Rang
   assert.equal(await w.fetch(`${SITE}/ex/media/elo.mp4`, 'cors', { range: 'bytes=0-' }), 'UNHANDLED');
   assert.equal(await w.fetch(`${SITE}/battle`, 'navigate'), 'UNHANDLED');
   assert.equal(await w.fetch(`${SITE}/cards.md`, 'navigate'), 'UNHANDLED');
+});
+
+// a token is a prefix of the bytes' sha-256 (the site's, 10 hex) or sha-1 (the rounds' rim bake, 12 hex); a version
+// token that names no bytes (the effect drawings') is never kept
+test('a ?v= file is kept for a sha-256 or sha-1 token of its bytes, never for a token that names no bytes', async () => {
+  const world = /** @type {any} */ ({ now: 0, caches: cacheStorage(), windows: [], unregistered: false, skipped: 0, claimed: 0 });
+  world.fetch = async () => answer({ status: 200, body: 'rim atlas', html: false });
+  const w = boot(worker('0123456789ab'), world);
+  await w.install(); await w.activate();
+  const sha1 = crypto.createHash('sha1').update('rim atlas').digest('hex').slice(0, 12);
+  for (const v of [sha10('rim atlas'), sha1, '5ad7cb3a']) await w.fetch(`${SITE}/ex/design/x.webp?v=${v}`, 'cors');
+  assert.deepEqual([...world.caches.store.get('kl-files-0123456789ab').keys()], [`${SITE}/ex/design/x.webp?v=${sha10('rim atlas')}`, `${SITE}/ex/design/x.webp?v=${sha1}`]);
 });
