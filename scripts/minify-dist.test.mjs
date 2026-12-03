@@ -3,7 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { minify } from './minify-dist.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { minify, readdress, codeRefs } from './minify-dist.mjs';
 
 test('a classic script keeps its globals, names and unused code', () => {
   const src = `// a comment\nconst FIGHTERS = [{ id: 'a' }];\nvar unused = 2;\nfunction card(f) { return f.id + 'é'; }\n(function () { 'use strict'; globalThis.got = card(FIGHTERS[0]) + card.name; })();\n`;
@@ -39,4 +43,23 @@ test('a stylesheet loses only whitespace and comments', () => {
 
 test('text that does not parse fails loudly', () => {
   assert.throws(() => minify('const = ;', 'js'));
+});
+
+test('a page names year-kept code by the served bytes, and nothing else it names changes', () => {
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'readdress-'));
+  const put = (/** @type {string} */ p, /** @type {string} */ t) => { fs.mkdirSync(path.dirname(path.join(dist, p)), { recursive: true }); fs.writeFileSync(path.join(dist, p), t); };
+  const h = (/** @type {string} */ p) => createHash('sha256').update(fs.readFileSync(path.join(dist, p))).digest('hex').slice(0, 10);
+  put('ex/ui.css', '.a{}'); put('sound/sound.js', 'x()'); put('es/gallery.js', 'y()'); put('ex/design/lit/a.svg', '<svg/>'); put('fonts/f.woff2', 'w');
+  const page = '<html><head><base href="/ex/"><link rel="stylesheet" href="ui.css?v=0000000000"><script src="/es/gallery.js?v=1111111111"></script></head>'
+    + '<body data-player="/sound/sound.js?v=2222222222"><img src="design/lit/a.svg?v=3333333333"><link href="/fonts/f.woff2?v=4444444444">'
+    + '<script>import("/sound/sound.js?v=2222222222")</script><a href="https://www.kevinliu.studio/ex/ui.css?v=5555555555">x</a></body></html>';
+  put('es.html', page);
+  const r = readdress(dist, [path.join(dist, 'es.html')]);
+  const out = fs.readFileSync(path.join(dist, 'es.html'), 'utf8');
+  assert.deepEqual(r, { pages: 1, refs: 4, rewritten: 4 });
+  assert.equal(out, page.replace('0000000000', h('ex/ui.css')).replace('1111111111', h('es/gallery.js')).replaceAll('2222222222', h('sound/sound.js')));
+  assert.deepEqual(codeRefs(out, '/es.html').map((x) => [x.abs, x.v === h(x.abs.slice(1))]), [['/ex/ui.css', true], ['/es/gallery.js', true], ['/sound/sound.js', true], ['/sound/sound.js', true]]);
+  // a second pass finds every address already right
+  assert.deepEqual(readdress(dist, [path.join(dist, 'es.html')]), { pages: 1, refs: 4, rewritten: 0 });
+  fs.rmSync(dist, { recursive: true });
 });

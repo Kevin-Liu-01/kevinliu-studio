@@ -6,8 +6,8 @@
 // references exists in dist (resolved against its <base>), the sitemap, robots.txt and llms files exist, no image
 // carries GPS metadata, no image, video or audio file carries location metadata, no banned name or route appears, and
 // every round file scripts/phone-memory.mjs patches carries its patches (a phone's tab stays under its memory limit).
-// A face under /fonts is named with ?v=, and that token, like a /ex/borders or /ex/fx drawing's, is the file's own sha-256
-// (they are kept for a year).
+// A face under /fonts is named with ?v=, and that token, like a /ex/borders or /ex/fx drawing's and a year-kept
+// stylesheet's or script's, is the served file's own sha-256 (they are kept for a year).
 // Each llms.txt keeps the llms.txt shape: an H1, a summary, and ## sections that are lists of links.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -19,6 +19,7 @@ import { jpegSize, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
 import { LOCALES, OTHER, localeOf } from '../src/i18n/locales.mjs';
 import { SITE } from '../src/lib/site.ts';
 import { why } from './lib/why.mjs';
+import { codeRefs } from './minify-dist.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist'));
@@ -189,6 +190,17 @@ for (const f of htmls) {
       const u = part.trim().split(/\s+/)[0];
       if (u && !/^(https?:|data:)/.test(u) && !exists(new URL(u, `https://x${base}`).pathname)) fail(page, `broken srcset ${u}`);
     }
+  }
+}
+
+// a stylesheet or script kept for a year (minify-dist.mjs YEAR_CODE) is named by the sha-256 of the bytes served, the
+// minified ones, so a change to the minifier or its options changes the address too; only pages may name such code,
+// since minify-dist reads only pages when it renames it
+for (const f of files.filter((f) => /\.(?:html|css|m?js)$/.test(f) && !rel(f).startsWith('/_astro/'))) {
+  const page = rel(f), text = fs.readFileSync(f, 'utf8');
+  for (const r of codeRefs(text, page)) {
+    if (!f.endsWith('.html')) fail(page, `names ${r.abs}?v=${r.v}, and only pages may name year-kept code (minify-dist.mjs readdress)`);
+    else if (exists(r.abs) && !sha256(path.join(DIST, r.abs)).startsWith(r.v)) fail(page, `${r.abs}?v=${r.v} is not the served file's sha-256, and it is kept for a year`);
   }
 }
 
