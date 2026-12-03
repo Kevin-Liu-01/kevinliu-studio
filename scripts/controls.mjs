@@ -52,6 +52,13 @@ export const PLANTED = [
   ['a round stylesheet named without its ?v=', ['/cards.html'], edit('/cards.html', '</head>', '<link rel="stylesheet" href="/ex/ui.css"></head>')],
   ['a link to a bare fragment under <base>', ['/index.html'], edit('/index.html', '</body>', '<a href="#top">top</a></body>')],
   ['a round file without its phone memory patches', [phoneFile], edit(phoneFile, 'kevinliu.studio phone memory', 'kevinliu.studio', true)],
+  // the site graph (scripts/lib/site-graph.mjs)
+  ['an img without alt', ['/about.html'], edit('/about.html', '</body>', '<img src="/favicon.svg"></body>')],
+  ['an id used twice', ['/cards.html'], edit('/cards.html', '</body>', '<i id="x-twice"></i><i id="x-twice"></i></body>')],
+  ['a page with two canonicals', ['/cards/elo.html'], edit('/cards/elo.html', '</head>', '<link rel="canonical" href="https://www.kevinliu.studio/cards/elo"></head>')],
+  ['hreflang one way', ['/es/about.html'], edit('/es/about.html', 'hreflang="ja" href="https://www.kevinliu.studio/ja/about"', 'hreflang="ja" href="https://www.kevinliu.studio/ja/cards"')],
+  ['a sitemap that misses a card page', ['/sitemap-0.xml'], () => { const t = read('/sitemap-0.xml').toString(); const n = t.replace(/<url><loc>https:\/\/www\.kevinliu\.studio\/cards\/elo<\/loc>.*?<\/url>/, ''); if (n === t) throw new Error('control: no elo entry'); fs.writeFileSync(at('/sitemap-0.xml'), n); }],
+  ['an llms.txt that leaves the Arena out', ['/fr/llms.txt'], edit('/fr/llms.txt', 'https://www.kevinliu.studio/fr/battle/arena.md', 'https://www.kevinliu.studio/fr/battle.md', true)],
   ['a card printed without its family', ['/cards/elo.html'], edit('/cards/elo.html', ' data-fam="', ' data-x="', true)],
 ];
 

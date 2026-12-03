@@ -19,6 +19,7 @@ import { jpegSize, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
 import { LOCALES, OTHER, localeOf } from '../src/i18n/locales.mjs';
 import { SITE } from '../src/lib/site.ts';
 import { why } from './lib/why.mjs';
+import { readSite, siteProblems } from './lib/site-graph.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist'));
@@ -206,6 +207,10 @@ if ((sitemap.match(/<xhtml:link rel="alternate" hreflang=/g) ?? []).length < lis
 // lastmod is left out where git history cannot date a page (astro.config.mjs), so only its shape is checked
 for (const m of sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) if (Number.isNaN(Date.parse(m[1])) || Date.parse(m[1]) > Date.now() + 864e5) fail('sitemap', `lastmod ${m[1]}`);
 for (const u of listed) if (/\/404$|\/$(?<!studio\/)/.test(u)) fail('sitemap', `lists ${u}`);
+
+// the site as a whole (scripts/lib/site-graph.mjs): one self-canonical, alt on every img, no repeated id, reciprocal
+// hreflang, the sitemap and each language's llms.txt naming exactly its pages
+for (const why of siteProblems(readSite(DIST, OTHER), { SITE, OTHER })) fail('site', why);
 
 // each page's bytes on the wire stay inside its kind's budget (scripts/budgets.json, docs/performance.md)
 for (const [page, why] of budgets(DIST)) fail(page, why);
