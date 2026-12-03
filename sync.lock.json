@@ -6,11 +6,11 @@
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-03T22:22:05.634Z",
+ "synced": "2026-12-03T23:02:29.110Z",
  "stages": {
   "cards": {
-   "files": 1100,
-   "bytes": 110199191,
+   "files": 1066,
+   "bytes": 80310515,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -2457,270 +2457,135 @@
      "sha256": "e41f8e6d772a31bd6b1d89818b117e5381fcc24a98d68c4a6fb9622f7b1e6b6f",
      "bytes": 233621
     },
-    "public/og/agent-machines.mp4": {
-     "src": "r4/ex/og/agent-machines.mp4",
-     "sha256": "044c6db3bb4e8311af797f045e56a6cf286b42e44984cf276216211a48287c4b",
-     "bytes": 1297620
-    },
     "public/og/agent-pets.jpg": {
      "src": "r4/ex/og/agent-pets.jpg",
      "sha256": "8a6e9da3a00a2643bdf39ccf181fc0197033caaf9f6d1204e09e2c25e799ac8d",
      "bytes": 229049
-    },
-    "public/og/agent-pets.mp4": {
-     "src": "r4/ex/og/agent-pets.mp4",
-     "sha256": "7e02513e3fe60dfc30fddff44716c9baf3305b7636e1f49b66da95ce75581cfe",
-     "bytes": 1184022
     },
     "public/og/ariadne.jpg": {
      "src": "r4/ex/og/ariadne.jpg",
      "sha256": "c02dd4ec876b652a1d4e7b19aba1acdb1d7663eee3e57386e5da179274604b8b",
      "bytes": 296429
     },
-    "public/og/ariadne.mp4": {
-     "src": "r4/ex/og/ariadne.mp4",
-     "sha256": "ecb42fd83cb72d24e3262a34db027842759e747f4cb58e3ed2789fa41bf0127e",
-     "bytes": 1306963
-    },
     "public/og/atlas.jpg": {
      "src": "r4/ex/og/atlas.jpg",
      "sha256": "8a04ba370edfcd5df5a69435487a236b712d4fc15865c2008232803c55d4a687",
      "bytes": 243027
-    },
-    "public/og/atlas.mp4": {
-     "src": "r4/ex/og/atlas.mp4",
-     "sha256": "bb883464037a8e42649ad77f14ad708018b79edec78d5d34bc104d4eabdaa164",
-     "bytes": 996062
     },
     "public/og/bday-land.jpg": {
      "src": "r4/ex/og/bday-land.jpg",
      "sha256": "0f016f99981c65b31dbc9e8fe7d3b28d3840ff9590f820dccdae4c8f74f580ff",
      "bytes": 224653
     },
-    "public/og/bday-land.mp4": {
-     "src": "r4/ex/og/bday-land.mp4",
-     "sha256": "6c94aa498396d5e2a7c185b42acc221e916460dc2a93d6ec31bee1698a703349",
-     "bytes": 1165425
-    },
     "public/og/claude-of-tanks.jpg": {
      "src": "r4/ex/og/claude-of-tanks.jpg",
      "sha256": "0f97857be85025abea5fa0a45df417518ffe3b7b77b983beed76320fcef15237",
      "bytes": 276766
-    },
-    "public/og/claude-of-tanks.mp4": {
-     "src": "r4/ex/og/claude-of-tanks.mp4",
-     "sha256": "9a2dadd831c4765be5aaff16d53c5c8a9d30a7817fc0311cdedae7ab5f1bc0bb",
-     "bytes": 1187016
     },
     "public/og/cotfly.jpg": {
      "src": "r4/ex/og/cotfly.jpg",
      "sha256": "8172beb4395bc87a0b1de16a8a2936e9b05ee827748caa076f64de31029de926",
      "bytes": 185083
     },
-    "public/og/cotfly.mp4": {
-     "src": "r4/ex/og/cotfly.mp4",
-     "sha256": "8ed89988d38317e7834b1e2347553f6f8519d1cc911e37d77431f1848648426b",
-     "bytes": 950348
-    },
     "public/og/dedalus-terminal.jpg": {
      "src": "r4/ex/og/dedalus-terminal.jpg",
      "sha256": "eb3affb660c22c490181b21d5316434fb655351d99d348dbf5accd35eb8950a4",
      "bytes": 280299
-    },
-    "public/og/dedalus-terminal.mp4": {
-     "src": "r4/ex/og/dedalus-terminal.mp4",
-     "sha256": "beb828eabf771ff0affda3647ad90347ca630e2529c03763a8f63591931fe106",
-     "bytes": 1086490
     },
     "public/og/elo.jpg": {
      "src": "r4/ex/og/elo.jpg",
      "sha256": "46d727190d3b4284de0889ded3f8529977be96fd778fb1c4c09bfcbaeb097432",
      "bytes": 191585
     },
-    "public/og/elo.mp4": {
-     "src": "r4/ex/og/elo.mp4",
-     "sha256": "b09f3158b9379ec1891b33dce7942bb72ea59ebcfd485bb3e6eb3f01e67913b9",
-     "bytes": 868400
-    },
     "public/og/glyphfield.jpg": {
      "src": "r4/ex/og/glyphfield.jpg",
      "sha256": "fd53466facf390afd4c03475c6fe0bded96385347e7a738ad19ca54b9621566d",
      "bytes": 355753
-    },
-    "public/og/glyphfield.mp4": {
-     "src": "r4/ex/og/glyphfield.mp4",
-     "sha256": "6d9c1c3b0cd0dbf6c1393ec30eeacc87d532e995774a325f9c00227afd01512e",
-     "bytes": 1294680
     },
     "public/og/home.jpg": {
      "src": "r4/ex/og/home.jpg",
      "sha256": "89ac8573a401bac72ff1d31496ea9f2f2b2c11f386d17e93217cb3c12277b07e",
      "bytes": 248413
     },
-    "public/og/home.mp4": {
-     "src": "r4/ex/og/home.mp4",
-     "sha256": "7302c34b63cb8c0e639e15986e54a419729de739a4aa1d5e2b2b5bc776f3c6c4",
-     "bytes": 1176517
-    },
     "public/og/jarhead.jpg": {
      "src": "r4/ex/og/jarhead.jpg",
      "sha256": "499652e28a497c03b5d419dacd46ec9024bf0dc2510e8859b077200736667166",
      "bytes": 212208
-    },
-    "public/og/jarhead.mp4": {
-     "src": "r4/ex/og/jarhead.mp4",
-     "sha256": "c21d5ac23fba8d0583b8d767fe078be06ce60c5c16df12666088ee6f27517025",
-     "bytes": 1036073
     },
     "public/og/katagami.jpg": {
      "src": "r4/ex/og/katagami.jpg",
      "sha256": "7f428dd284be9e01942d7cd0d5013f3a4ecec66dc8faa378fc4a399a39179bc5",
      "bytes": 244594
     },
-    "public/og/katagami.mp4": {
-     "src": "r4/ex/og/katagami.mp4",
-     "sha256": "1b2c092d3f91e7fe20f8638a14be6fc3241b1d5335b2506578edc8c6f990a5ec",
-     "bytes": 1233773
-    },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
      "sha256": "0810fc025df0c0ba122639fa0f426247040896833be7dd0f5226ea65fed1b3d6",
      "bytes": 234468
-    },
-    "public/og/kevin-wiki.mp4": {
-     "src": "r4/ex/og/kevin-wiki.mp4",
-     "sha256": "5f08d0ff47cbbf3fcf2034fc18f21e15683522484cfa0568c7a9f647fdc28bbd",
-     "bytes": 1206311
     },
     "public/og/local-search.jpg": {
      "src": "r4/ex/og/local-search.jpg",
      "sha256": "fa58902b6d538ad9dfc0714b3cdf36d8f6a66b1dd89fbc1e8b1344d19770e3b8",
      "bytes": 206015
     },
-    "public/og/local-search.mp4": {
-     "src": "r4/ex/og/local-search.mp4",
-     "sha256": "37baa25f4e31063f7cf0cee631edca97c4b8769862ac40e4ddf6280ec8f0b261",
-     "bytes": 909256
-    },
     "public/og/loop.jpg": {
      "src": "r4/ex/og/loop.jpg",
      "sha256": "c60e38fb24bc334792841979a776a5023aab268334b16fa3e55b22b9f671a859",
      "bytes": 253560
-    },
-    "public/og/loop.mp4": {
-     "src": "r4/ex/og/loop.mp4",
-     "sha256": "653c398802850cc096bc7dec7a994d8de25082f1c47220c2c3337cfb40210de2",
-     "bytes": 1039577
     },
     "public/og/mailroom.jpg": {
      "src": "r4/ex/og/mailroom.jpg",
      "sha256": "63ee5bc71974901b1d47a0e7f0c5dca331b2f0300aa295572405563b8e1453cc",
      "bytes": 210552
     },
-    "public/og/mailroom.mp4": {
-     "src": "r4/ex/og/mailroom.mp4",
-     "sha256": "d495c9f8c8dcac2d1502796e4004c98b63b5c73446e0e592d5ee3127605f1472",
-     "bytes": 1107342
-    },
     "public/og/ommc.jpg": {
      "src": "r4/ex/og/ommc.jpg",
      "sha256": "0cf2896a850a90ba8e6f05521682e49cad00b223970cd7675b58713f9a9ec534",
      "bytes": 251211
-    },
-    "public/og/ommc.mp4": {
-     "src": "r4/ex/og/ommc.mp4",
-     "sha256": "1f3a0aa39959077c123885b6f45583bb376ffd1d9a7e721cd63b453c1a1c7109",
-     "bytes": 1086300
     },
     "public/og/podium.jpg": {
      "src": "r4/ex/og/podium.jpg",
      "sha256": "03c8c4ea851b999e4ee31d422e8a8d6b5caac271700b9426fb75e0b46fe8f939",
      "bytes": 281282
     },
-    "public/og/podium.mp4": {
-     "src": "r4/ex/og/podium.mp4",
-     "sha256": "4b24327ef82c9fdf4a20870c3549664a1a677a52fb7c5f81b5dae71784d8b9c8",
-     "bytes": 1202810
-    },
     "public/og/powerlifting.jpg": {
      "src": "r4/ex/og/powerlifting.jpg",
      "sha256": "5f50702996bf33ddb9b72d6e2c49c009e3200eb6314a0c0c1843f3207ab9b86b",
      "bytes": 249957
-    },
-    "public/og/powerlifting.mp4": {
-     "src": "r4/ex/og/powerlifting.mp4",
-     "sha256": "817be2a525f2be8a0b0acff1eeaceb55434b7a6078607832c6da956448e249c2",
-     "bytes": 1018563
     },
     "public/og/princeton-td.jpg": {
      "src": "r4/ex/og/princeton-td.jpg",
      "sha256": "e90f991d167d6ddad6e1a5f53d54b7265314b486fa67c7a5e81b9abda4a76b23",
      "bytes": 211063
     },
-    "public/og/princeton-td.mp4": {
-     "src": "r4/ex/og/princeton-td.mp4",
-     "sha256": "4addb107f8ac839a5db5f2bc2d8bd7b0b09057c72b130d13a5ac421649c90a03",
-     "bytes": 875729
-    },
     "public/og/prototemplate.jpg": {
      "src": "r4/ex/og/prototemplate.jpg",
      "sha256": "a2f31fbbd1bc3900c97bc97de1e2800636caca7f1551a7a0ac7f441bfa418e41",
      "bytes": 207373
-    },
-    "public/og/prototemplate.mp4": {
-     "src": "r4/ex/og/prototemplate.mp4",
-     "sha256": "a137870a32428f5ba6059e4c82c407ece0381b3ea2fe0054fc69ae12b9c47a4a",
-     "bytes": 1102012
     },
     "public/og/relay.jpg": {
      "src": "r4/ex/og/relay.jpg",
      "sha256": "fc29c08ddbab1fb494936abd2a4d1834f2f9b5e814339e5d70debefcd0390216",
      "bytes": 157464
     },
-    "public/og/relay.mp4": {
-     "src": "r4/ex/og/relay.mp4",
-     "sha256": "472b6f67bd9890f4e8a882b5e05b0377ba2798e47818bee5dea07160f1700c3b",
-     "bytes": 756152
-    },
     "public/og/sandbox-arena.jpg": {
      "src": "r4/ex/og/sandbox-arena.jpg",
      "sha256": "da3ca6adef05810206fd87acdd901ad5d7201ef10e6567ba0dcb289ffba682a7",
      "bytes": 313583
-    },
-    "public/og/sandbox-arena.mp4": {
-     "src": "r4/ex/og/sandbox-arena.mp4",
-     "sha256": "5871b2adb60105aa372ed1ef8bd4b128f328257ef828bf6348a6ac41af2db60d",
-     "bytes": 1251177
     },
     "public/og/sevenfold.jpg": {
      "src": "r4/ex/og/sevenfold.jpg",
      "sha256": "97492b7b75d6ba1f1f14d84ec105fa602103d75af48f2e9ea00a0ae6263bcb19",
      "bytes": 239446
     },
-    "public/og/sevenfold.mp4": {
-     "src": "r4/ex/og/sevenfold.mp4",
-     "sha256": "3ddec82444dc682995b95825f4e59b703df72f66b43302d90a6f2127777dcf2c",
-     "bytes": 907048
-    },
     "public/og/sigil-ui.jpg": {
      "src": "r4/ex/og/sigil-ui.jpg",
      "sha256": "d718ec75d944de5c41fd9d3700bb376a4a1ed384dc0ef3d82f313b7cbbcba0c7",
      "bytes": 238100
     },
-    "public/og/sigil-ui.mp4": {
-     "src": "r4/ex/og/sigil-ui.mp4",
-     "sha256": "d0bffd37ebbddfa754b793e68a3aa2a6e7b7903b30d5cd2f914bf9d5a725c0cd",
-     "bytes": 1134336
-    },
     "public/og/turboslide.jpg": {
      "src": "r4/ex/og/turboslide.jpg",
      "sha256": "81944ccf1ab3e932e4bd8596618a8bee2611e2be3ab535078fdc8e8fe405c3f2",
      "bytes": 292631
-    },
-    "public/og/turboslide.mp4": {
-     "src": "r4/ex/og/turboslide.mp4",
-     "sha256": "94151e3fd27ef10e7f537fe81a57577cb24854f30b325e9999a527afa5c41b01",
-     "bytes": 1227889
     },
     "public/ex/borders/agent-machines/frames/dir-a/border.svg": {
      "src": "r4/ex/borders/agent-machines/frames/dir-a/border.svg",
@@ -5442,55 +5307,20 @@
      "sha256": "3ec22579248f03bd9f2b66916fbe60edc0938f6effd081002936d762c33322f0",
      "bytes": 708
     },
-    "vendor/ex/face.gen.js": {
-     "src": "r4/ex/face.gen.js",
-     "sha256": "fd39fbd9ca523693f75ab0aa3f22c878165f2d030cf8962577810801055d7ffd",
-     "bytes": 16409
-    },
     "vendor/ex/bands.json": {
      "src": "r4/ex/bands.json",
      "sha256": "3d0f6fb126c18f4285f896fb3cf63616889ecd4389716dc27defe75029ac74dc",
      "bytes": 2457
-    },
-    "vendor/ex/fonts/OFL.txt": {
-     "src": "r4/ex/fonts/OFL.txt",
-     "sha256": "a3ed36c6cfebcf82b880583cb3176f597f4be23f6af7b948f82f9061413cb005",
-     "bytes": 4809
     },
     "vendor/ex/vendor/neu-tokens.css": {
      "src": "r4/ex/vendor/neu-tokens.css",
      "sha256": "ab9ea219d0a53226d335fac4869752e7e0aa88ee4d9854a9a44dbc64be4b65df",
      "bytes": 3635
     },
-    "vendor/ex/icons/icons.svg": {
-     "src": "r4/ex/icons/icons.svg",
-     "sha256": "06055ab93ae3f13b05c3e952e31e5328f2e35be26b4226d27f2cc15aef969528",
-     "bytes": 11926
-    },
-    "vendor/ex/icons/card-symbols.svg": {
-     "src": "r4/ex/icons/card-symbols.svg",
-     "sha256": "c336bb7bec11bf15320c1797f760c2afc26008ad73340cfa4ff71bcaee8799c9",
-     "bytes": 1175
-    },
-    "vendor/ex/icons/icons.js": {
-     "src": "r4/ex/icons/icons.js",
-     "sha256": "958d63dd864841b400010e423358d093c4b2d00da1be668146f6a3e4f11c2a01",
-     "bytes": 11879
-    },
     "vendor/ex/tools/wall-rule.mjs": {
      "src": "r4/ex/tools/wall-rule.mjs",
      "sha256": "01766ef25f15c1cbe2da6693e1f48b24a93941d9dcd6f136aa4b3a44c9405536",
      "bytes": 6873
-    },
-    "vendor/ex/roster/battle-roster.json": {
-     "src": "r4/ex/roster/battle-roster.json",
-     "sha256": "92c73ee57b215116077cced9e0706a46457ebf1103b87a22f771e06484f03987",
-     "bytes": 88980
-    },
-    "vendor/ex/copy/overrides.json": {
-     "src": "r4/ex/copy/overrides.json",
-     "sha256": "3afb1d184bcfefd720eaa61d3caf674c31151fbe1eb35138dcf6c98c913bd5b9",
-     "bytes": 145607
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",

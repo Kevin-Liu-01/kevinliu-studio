@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // A page's sitemap lastmod is the day what it prints last changed (Kevin, 2026-11-28; docs/adr/0003-lastmod-from-output.md).
-// What a page prints is its built HTML without its scripts (but its JSON-LD), stylesheets, <link>s, comments and
-// content addresses, plus the bytes of every picture it shows (img, source, video poster, og:image), so a refactor,
-// a stylesheet or a script change dates no page, and a new card art or a reworded line does. lastmod.json (checked
+// What a page prints is its built HTML without its scripts (but its JSON-LD), stylesheets, <link>s, comments, content
+// addresses and share tags (og:*, twitter:*: a link preview's metadata, not the page), plus the bytes of every picture
+// it shows (img, source, video poster, og:image), so a refactor, a stylesheet, a script or a share tag change (12-03:
+// the share videos' og:video tags went) dates no page, and a new card art, a new share picture or a reworded line does. lastmod.json (checked
 // in) holds each page's fingerprint and date. This runs in `pnpm build` after the minifier: a page whose fingerprint
 // differs from the ledger takes the date of HEAD's commit (now, in a tree with uncommitted changes), the ledger is
 // rewritten, and every <lastmod> in the sitemap is written from it. Commit lastmod.json with the change that moved it.
@@ -31,9 +32,10 @@ export function pictures(html) {
   }).filter((x) => x !== null))].sort();
 }
 
-/** The text a page prints: no scripts but its JSON-LD, no styles, links, comments or ?v= content addresses. */
+/** The text a page prints: no scripts but its JSON-LD, no styles, links, comments, share tags or ?v= addresses. */
 export function printed(html) {
   return html
+    .replace(/<meta (?:property|name)="(?:og|twitter):[^"]*" content="[^"]*"\s*\/?>/g, '')
     .replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/g, '')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '')
     .replace(/<link\b[^>]*>/g, '')

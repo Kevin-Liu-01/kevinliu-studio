@@ -77,16 +77,16 @@ const STAGES = {
     { from: EX, to: 'public/ex', files: only('grounds/matter.js') },
     { from: EX, to: 'public/ex', files: (l) => l.filter((f) => CARD_MEDIA.test(f) || f === 'media/prototemplate/window@2x.webp') },
     { from: EX, to: 'public/ex', files: (l) => l.filter((f) => /^(borders\/[\w-]+\/(border|over|trim)\.svg|fx\/[\w-]+\/fx\.svg|design\/(frames|lit|fxcut)\/[\w.-]+\.svg|icons\/frost(@2x)?\.webp)$/.test(f)) },
-    { from: `${EX}/og`, to: 'public/og', files: (l) => l.filter((f) => /^[\w-]+\.(jpg|mp4)$/.test(f)) },
+    { from: `${EX}/og`, to: 'public/og', files: (l) => l.filter((f) => /^[\w-]+\.jpg$/.test(f)) },
     // everything the round's own page loads and prints: its sheets and scripts, the card families markup.js prints
     // through at build (design/card.js, design/plan.gen.js), and every file those name (pageFiles below). A file the round
     // adds to its page ships with no new rule here, so the wall never falls back to plain cards again.
     { from: EX, to: 'public/ex', files: pageFiles },
     // the round page's head alone (its sheets and scripts, in order): src/lib/cards.ts loads the same list
     { from: EX, to: 'vendor/ex', files: only('index.html') },
-    { from: EX, to: 'vendor/ex', files: only('face.gen.js', 'bands.json', 'fonts/OFL.txt', 'vendor/neu-tokens.css', 'icons/icons.svg', 'icons/card-symbols.svg', 'icons/icons.js', 'tools/wall-rule.mjs', 'roster/battle-roster.json', 'copy/overrides.json', 'posters/posters.json', 'posters/previews.json') },
-    // the battle prints the wall's own card (r4/play shared/excard.js), so the page loads these at runtime from /ex/ too:
-    // the faces, and the icon set it inlines beside the card's own symbols
+    { from: EX, to: 'vendor/ex', files: only('bands.json', 'vendor/neu-tokens.css', 'tools/wall-rule.mjs', 'posters/posters.json', 'posters/previews.json') },
+    // the faces and the icon set: src/lib/cards.ts reads them at build, and the battle prints the wall's own card
+    // (r4/play shared/excard.js), so the page loads them at runtime from /ex/ too
     { from: EX, to: 'public/ex', files: only('face.gen.js', 'icons/icons.svg', 'icons/card-symbols.svg') },
   ],
   // r4/sound: the kit's own allow-list (tools/ship.mjs): the player, its types, the gallery boot, two manifests, and

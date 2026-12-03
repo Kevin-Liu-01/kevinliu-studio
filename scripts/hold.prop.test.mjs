@@ -11,14 +11,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { SOUND_WANTED } from '../src/lib/state.mjs';
 import { property, int, bool, pick, array, record } from './lib/prop.mjs';
 import { refuted } from './lib/mutant.mjs';
 
 const HOME = fs.readFileSync(path.resolve(import.meta.dirname, '../src/views/Home.astro'), 'utf8');
 const m = /^const HOLD = (.*);$/m.exec(HOME);
 if (!m) throw new Error('no const HOLD in Home.astro');
-const HOLD = /** @type {string} */ (new Function('SOUND_WANTED', `return ${m[1]};`)(SOUND_WANTED));
+const HOLD = /** @type {string} */ (new Function(`return ${m[1]};`)());
 
 /** a promise that settles synchronously, so a case needs no event loop */
 class P {

@@ -19,7 +19,8 @@ generator for metadata.
 | Round material (cards, battle, sound) | `public/ex`, `public/battle`, `public/sound`, `public/og`, `vendor/` | `scripts/sync.mjs`, never edited by hand |
 | Build-time card loader | `src/lib/cards.ts` | loads `markup.js`, `fighters.js`, `face.gen.js` and the rest through a CommonJS shim (`node:vm` contexts, which are not isolation) |
 | Twins and agent files | `src/lib/twins.ts`, `src/lib/machine.ts` | every `.md` endpoint, `llms.txt`, `llms-full.txt` and the Machine view's forms |
-| Page frame and SEO | `src/layouts/Base.astro`, `src/components/Seo.astro`, `src/lib/schema.ts`, `src/lib/share.ts` | title, canonical, share image (and loop), one JSON-LD graph; `docs/seo.md` |
+| Page frame and SEO | `src/layouts/Base.astro`, `src/components/Seo.astro`, `src/lib/schema.ts`, `src/lib/share.ts` | title, canonical, share image, one JSON-LD graph; `docs/seo.md` |
+| Service worker | `src/lib/sw.mjs`, `src/pages/sw.js.ts`, stamped by `scripts/minify-dist.mjs` | a page seen in the last ten minutes stale-while-revalidate, `?v=` files cache first when their bytes match the token, the battle network only, caches per build id (the hash of the pages), takes over at once; leaves when a page stops registering it; `SW=off` builds the kill switch; `docs/performance.md` "Round 2", `docs/deploy.md` Rollback |
 | Pages | `src/pages/` | home (the wall), `/cards/<id>`, `/battle`, `/battle/arena`, `/about`, `/404` |
 | Release guard | `scripts/verify-build.mjs` | runs after every build; see `docs/deploy.md` |
 
@@ -32,8 +33,8 @@ script keeps its hash-only history writes on `/battle`.
 
 ## First paint and caching
 
-The face, the content-addressed stylesheets and scripts, the wall's held first paint, prefetch and the rest of the
-performance bar are in `docs/performance.md`, with how to measure them.
+The face, the content-addressed stylesheets and scripts, the wall's held first paint, prefetch, the service worker and
+the rest of the performance bar are in `docs/performance.md`, with how to measure them.
 
 ## Machine view
 

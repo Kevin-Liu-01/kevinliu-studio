@@ -63,6 +63,9 @@ export const PLANTED = [
   ['a sitemap that misses a card page', 'site: sitemap: does not list https://www.kevinliu.studio/cards/elo', ['/sitemap-0.xml'], () => { const t = read('/sitemap-0.xml').toString(); const n = t.replace(/<url><loc>https:\/\/www\.kevinliu\.studio\/cards\/elo<\/loc>.*?<\/url>/, ''); if (n === t) throw new Error('control: no elo entry'); fs.writeFileSync(at('/sitemap-0.xml'), n); }],
   ['an llms.txt that leaves the Arena out', 'site: /fr/llms.txt: does not name /fr/battle/arena.md', ['/fr/llms.txt'], edit('/fr/llms.txt', 'https://www.kevinliu.studio/fr/battle/arena.md', 'https://www.kevinliu.studio/fr/battle.md', true)],
   ['a card printed without its family', '/cards/elo.html: card elo prints without its family', ['/cards/elo.html'], edit('/cards/elo.html', ' data-fam="', ' data-x="', true)],
+  ['a worker left unstamped', '/sw.js: neither the kill switch nor a worker stamped', ['/sw.js'], () => { const t = read('/sw.js').toString(); fs.writeFileSync(at('/sw.js'), t.replace(/^const BUILD="[^"]*";$/m, 'const BUILD="unstamped";')); }],
+  ['a worker stamped for other pages', "/sw.js: stamped 000000000000, but this build's pages hash to", ['/sw.js'], () => { const t = read('/sw.js').toString(); fs.writeFileSync(at('/sw.js'), t.replace(/^const BUILD="[^"]*";$/m, 'const BUILD="000000000000";')); }],
+  ['a page the worker serves without its register script', "/about.html: lacks the worker's register script", ['/about.html'], edit('/about.html', 'navigator.serviceWorker.register("/sw.js")', 'navigator.serviceWorker.getRegistration("/sw.js")')],
 ];
 
 const guard = (dir) => spawnSync(process.execPath, [path.join(ROOT, 'scripts/verify-build.mjs'), dir], { encoding: 'utf8' });

@@ -17,7 +17,7 @@ fallback, motion uses only `transform` and `opacity`, canvases and loops cost no
 | Key states | `src/components/Header.astro` | The Human and Machine switch, sound and pause keys take the state their scripts give them after load as the header parses, so no icon flips on screen. |
 | View Transitions | `src/layouts/Base.astro` | `rituals.css` (which declares `@view-transition`) loads only where `rituals.js` runs. On card pages it made every return to the wall a default root crossfade through a pale frame. |
 | Prefetch | `Header.astro`, `views/Card.astro` | The header's links and the card pager (`data-prefetch-later`) prefetch their page when in view, so the next HTML is in hand when the visitor clicks, but only once this page has loaded, at idle: Astro's own viewport strategy started as its module ran, and on the throttled phone a card page's poster landed about 0.2 s later for it (2026-11-26). |
-| The first press | `src/pages/index.astro`, `docs/sound.md` | A silent `AudioContext` at idle starts the browser's audio service; the sound kit's first press no longer waits on it. |
+| The first press | `public/sound/sound.js`, `docs/sound.md` | The sound kit makes its one `AudioContext` at the visitor's first press. The wall's idle warm-up context (11-05 to 12-03) cost about 90 to 150 ms of blocking time on the phone profile and saved WebKit's first sound about 20 ms, so it went (Kevin, 12-03; "Round 2" below). |
 | Idle cost | `public/ex/ground.js`, `gallery.js` (rounds) | The living grounds draw only on screen (`IntersectionObserver`), stop in a hidden tab and under Pause or reduced motion. |
 | The signature | `src/components/Signature.astro`, `src/lib/pen.ts` | The tab icon starts whole, undraws the kl mark in its stroke order, redraws it and holds: one added SVG `<link>` whose `href` changes every 90 ms only while the ink moves (0.3 ms a frame at most, about 8 ms of script in 10 s, measured 2026-11-18), the whole mark in a hidden tab, nothing under Pause or reduced motion. It starts at idle after load, so first paint never waits on it. The header's mark undraws and redraws in one seamless loop while the mouse or keyboard focus is on it, and finishes its pass whole on leave, with Web Animations on the mask's dash offsets; its mask is built on the first hover, so pages carry no extra markup. Chrome never shows a sizeless PNG next to `favicon.svg` and the 32 px `.ico`, so the frames are SVG. Safari keeps the static icon. |
 | Battle keys | `scripts/sync.mjs` transforms | A key's raise and colour change at once; only its press moves. |
@@ -625,3 +625,103 @@ An independent pass re-measured each item's pass rule on the merged head. What i
 Still open, and none of it is estimated: Speed Insights' field p75 is unread until Kevin authorizes the Vercel
 connector, so H4 is not complete. A1's smoke run against a preview of the new main, and A2's three preview requests
 (`/en/cards/elo`, `/cards/index` and `/en` should each answer 308), are the coordinator's. Locally both hold.
+
+## Round 2 (2026-12-03): the share videos, the vendor copies, the sound warm-up, a service worker
+
+Branch perf/hundredx-r2 from main fdbe84c; logs and raw runs in `~/k7-rescue/hundredx-1203/build/r2-main.md`.
+
+- **O1, share videos**: 27 `public/og/*.mp4` gone, 29.6 MB of `public/` (the plan's 36 MB was the whole og folder).
+  No page prints `og:video`; every page keeps its `og:image`.
+- **B1 and B2, vendor copies**: seven `vendor/ex` files the build never read, or read as copies of `public/ex` files.
+  dist byte-identical, 5,500 tracked lines gone.
+- **S5, the sound warm-up** (Kevin: move it to the first press). Pass rule, written before: wall TBT on the iPhone
+  profile falls by 150 ms or more (median of 5 interleaved cold runs against main fdbe84c), and WebKit's first press to
+  first sound rises by 50 ms at most. `scripts/perf/interact.mjs` now reports that latency (`audio`: the later of the
+  first audio source started and its context running, from the press's pointerdown) and each AudioContext
+  constructor's own time (`ctxNew`).
+  - Wall TBT, Chromium 4x, Metal, slow 4G over HTTP/2, load 17 to 59: main 346, 344, 457, 408, 1019 → 241, 293, 261,
+    221, 266 ms (median 408 → 261, **−147**). A second set with the order reversed, load 30 to 45: main 376, 435, 339,
+    344, 345 → 283, 217, 187, 254, 256 (median 345 → 254, **−91**). LCP unchanged (4,332 → 4,336; 4,324 → 4,308).
+  - WebKit (iPhone profile, unthrottled HTTP/2, 7 interleaved reps): first press to first sound, median 148 → 169 ms
+    (+21). The constructor itself takes 0 to 3 ms in headless WebKit, before and after.
+  - **The TBT half is not met** (−147 and −91 against −150); the latency half is. J's three-run attribution (−156)
+    was at the top of the range. The change stays as its own commit: it removes a long task with no cost to the first
+    sound worth hearing, and the coordinator can drop it.
+- **S6, a service worker** (Kevin: add one). `src/lib/sw.mjs`, served as `/sw.js`, registered at idle after load from
+  every page but the battle's. A navigation is stale-while-revalidate; a fetch of a page (Astro's prefetch on WebKit) is
+  kept for the click that follows; the pages open when the worker first takes over are cached then, so the second
+  visit is already a cached one; `?v=` and `/_astro/` files are cache first; every battle page and battle module (C5)
+  and every other file of the site go to the network through the worker's own fetch; another site's requests are left
+  alone. Caches are named by the build (since b5c652c: the hash of every page, stamped into `dist/sw.js` by
+  `scripts/minify-dist.mjs`; beda4ab used the deploy id and fell back to `local`) and a new worker deletes the old
+  ones. `SW=off` builds the kill switch. Pass rule, written before: WebKit repeat-visit wall LCP 150
+  ms or less, in-site card navigation 150 ms or less, deploy N+1 visible by the second navigation, offline first visit
+  unaffected, the kill switch removes the worker and its caches, phone gate PASS, and a routing property.
+  - One WebKit finding shaped it: a request a worker leaves alone skips the browser's cache in WebKit. With the
+    first version, a second visit fetched the wall's pictures again in full (5.5 MB in an ephemeral context, 3.4 MB in
+    a persistent one, by the server's own log). Forwarding them through the worker's fetch, which reads that cache, took
+    it to the posters the faster page asks for sooner (0.5 MB, unthrottled). `scripts/perf/repeat.mjs` uses a fresh
+    persistent profile a run for that reason, and `scripts/perf/serve.mjs --cache` answers with vercel.json's
+    Cache-Control and ETags.
+  - Measured (WebKit, iPhone 15 Pro profile, slow 4G over HTTP/2 with production's cache rules, 5 interleaved runs,
+    main fdbe84c → S6, load 36 to 57): wall repeat visit LCP 420, 532, 732, 520, 472 → 756, 388, 460, 364, 368
+    (median **520 → 388 ms**); in-site card navigation (the pager's next card, prefetched) 244, 224, 220, 212, 212 → 112,
+    96, 92, 168, 120 (median **220 → 112 ms**); a card page not seen before 332 → 320; cold wall unchanged (2,700 →
+    2,504, 2.38 MB both).
+  - **The wall's repeat LCP misses 150 ms.** The page now comes from the cache in 10 to 85 ms, but DOMContentLoaded
+    lands at 190 to 490 ms (the wall's deferred round scripts) and the hold waits for the first card's poster to
+    decode, so the paint is the wall's own work: the card rebuild's K2 and K3, not the network. In-site navigation
+    meets its rule.
+  - Deploys, one WebKit profile on one origin (`build/r2-work/s6-func.*`): deploy n1 → n2 shows n1 on the first
+    navigation and n2 on the second and after; the kill switch build leaves no registration after the first navigation
+    and no cache after the second, and the page is no longer controlled. An offline first visit fails the same way with
+    and without the worker. (Playwright's WebKit offline mode also fails a cached page, so offline reads from the cache
+    are not measured here.)
+  - Phone gate PASS (17 layers, 55.2 MB peak, held 74.9 to 84.2 MB). `scripts/sw.prop.test.mjs`: 3,000 generated
+    addresses (every battle path and module network, other sites network, pages SWR, page fetches kept, ?v= and
+    /_astro/ cache first, the rest network), every year-kept address in vercel.json cache first unless the battle's
+    (through the route emulator), the worker's shipped text routing as the module does, the kill switch, and over dist
+    every page and every ?v= reference; a control without the battle exclusion fails.
+
+### Round 2 under verification (2026-12-03, b5c652c to bb6e4d0)
+
+The coordinator's check of beda4ab found the worker could blank pages and outlive its deploy; b5c652c and bb6e4d0
+answer it (each change is in `src/lib/sw.mjs`'s header and in `scripts/sw.worker.prop.test.mjs`, which runs the
+shipped worker text against generated visits, deploys, clock steps and cache faults). cdd4f5f keeps the 216 pages'
+`lastmod` dates: share tags (`og:*`, `twitter:*`) date no page. Raw rows: `~/k7-rescue/hundredx-1203/build/r2c-work/`.
+
+- **What changed in the worker.** Every cache step fails soft to the network. A page answering 404, 410 or a redirect
+  is dropped from the cache. A new build's worker takes over at once (`skipWaiting`, `clients.claim`) and a replaced
+  worker never writes again, so no cache outlives its deploy. A cached page is served before the network only for
+  ten minutes; after that the network comes first, so an old page never runs beside a new deploy's unversioned modules
+  (`shell.js` → `ground.js`, `boot.gallery.js` → `sound.js`). A `?v=` file is kept only when its bytes hash to its
+  token (sha-256, or sha-1 for the rim bake's atlases). A page is kept once per path (no copy per `utm_`/`fbclid`
+  query), 48 at most. A page without the register script (a rollback to a deployment from before the worker, or
+  `SW=off`) makes the worker delete its caches and unregister. The cache name is the hash of every page, stamped
+  into `dist/sw.js`; verify-build fails an unstamped worker and smoke checks `/sw.js`.
+- **Deploy rehearsal** (one WebKit profile, bb6e4d0's dist restamped as n1 and n2): n1 on the first navigation, n2 on
+  the second, caches only n2's after the switch; the kill switch build leaves no registration and no cache after one
+  navigation; a rollback to fdbe84c (its `/sw.js` a 404) shows the cached n1 page once, then leaves no registration
+  and no cache by the second navigation.
+  An offline first visit fails the same way with and without the worker.
+- **Repeat visit** (WebKit, iPhone 15 Pro profile, slow 4G over HTTP/2, `--cache`, 5 interleaved runs at load 47 to
+  76): wall LCP main 488, 576, 540, 524, 464 → 468, 552, 448, 568, 520 (median 524 → 520); in-site card navigation 420,
+  276, 268, 224, 404 → 88, 100, 120, 104, 104 (median 276 → **104, met**); a card not seen before 332 → 324. That set
+  ran at a higher load than the earlier ones (beda4ab 520 → 388, coordinator 512 → 404). Head against beda4ab in 15
+  interleaved pairs with the server's log: medians 404 and 416 in one three-way set (the worker with the cache read
+  moved before the network: 408), so the fixes cost the repeat visit nothing measurable.
+- **The repeat LCP rule (150 ms) is out of the worker's reach.** With no network at all (unthrottled, warm caches) the
+  wall's repeat LCP is 464, 420, 300 on main and 312, 460, 424 with the worker: the page comes from the cache in 8 to
+  11 ms, then the wall's DOM, deferred scripts and the first poster's decode take the rest (the LCP element is the
+  first card's poster). K2 and K3 own that.
+- **Battle bytes were a WebKit Resource Timing artifact.** With the worker, WebKit lists each forwarded request more
+  than once (148 entries, 93 distinct, against 99 and 93 on main) and gives those entries a nonzero `transferSize`.
+  The server's own log for the same visits: first battle visit after the wall 78 responses, 3,152 KB on main and 79,
+  3,160 KB with the worker; second visit 10 responses, 0 KB, and 11, 2 KB (the extra one is `/sw.js`'s update check).
+  Time to live unchanged (5,587 to 6,072 against 5,369 to 5,476 ms).
+- **S5 TBT** (Chromium 4x, Metal, slow 4G over HTTP/2, 7 interleaved cold runs, each started below load 60): main 508,
+  493, 458, 476, 466, 452, 483 → 281, 265, 294, 326, 323, 320, 333 (median 476 → 320, **−156**). Six sets today:
+  −147 and −91 (the builder's), −322 and −275 (the coordinator's), −315 (S5's build alone, 7 runs) and −156: met in
+  four of six. With the warm-up gone the median is 254 to 340 in every set; main's moves from 345 to 655.
+- Phone gate PASS (17 layers, peak 56.4 MB, held 74.9 to 84.2 MB). `pnpm test` 174 of 174. verify-build: 256 pages,
+  3,805 files.

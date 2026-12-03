@@ -6,6 +6,7 @@
 // references exists in dist (resolved against its <base>), the sitemap, robots.txt and llms files exist, no image
 // carries GPS metadata, no image, video or audio file carries location metadata, no banned name or route appears, and
 // every round file scripts/phone-memory.mjs patches carries its patches (a phone's tab stays under its memory limit).
+// dist/sw.js is the worker stamped with this build's id or the kill switch, and every page registers or unregisters it.
 // A face under /fonts is named with ?v=, and that token, like a /ex/borders or /ex/fx drawing's and a year-kept
 // stylesheet's or script's, is the served file's own sha-256 (they are kept for a year).
 // Each llms.txt keeps the llms.txt shape: an H1, a summary, and ## sections that are lists of links.
@@ -20,7 +21,8 @@ import { jpegSize, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
 import { LOCALES, OTHER, localeOf } from '../src/i18n/locales.mjs';
 import { SITE } from '../src/lib/site.ts';
 import { why } from './lib/why.mjs';
-import { codeRefs } from './minify-dist.mjs';
+import { codeRefs, buildId } from './minify-dist.mjs';
+import { BUILD_LINE, KILL, MARK, UNSTAMPED, register, strategy } from '../src/lib/sw.mjs';
 import { readSite, siteProblems } from './lib/site-graph.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -142,15 +144,13 @@ for (const f of htmls) {
   if (is404(page)) { if (canon || !/<meta name="robots" content="noindex/.test(html)) fail(page, 'the 404 page must be noindex without a canonical'); }
   else if (!canon?.startsWith(SITE)) fail(page, `canonical ${canon}`);
   const meta = (k) => html.match(new RegExp(`<meta (?:property|name)="${k}" content="([^"]*)"`))?.[1];
-  for (const k of ['og:image', 'og:video']) {
-    const u = meta(k);
-    if (!u && k === 'og:video') continue; // only the rounds' share images have a loop
-    if (!u?.startsWith(SITE) || !exists(u.slice(SITE.length))) { fail(page, `${k} ${u} does not exist in dist`); continue; }
-    if (k === 'og:image') {
-      const b = fs.readFileSync(path.join(DIST, u.slice(SITE.length)));
-      const size = jpegSize(b);
-      if (!size || size[0] !== 1200 || size[1] !== 630) fail(page, `og:image ${u} is ${size ? size.join(' x ') : 'not a JPEG'}, not 1200 x 630`);
-    }
+  // the share card is one picture; the 27 share videos left on 12-03 (Kevin: metadata, not pages, 30 MB)
+  if (meta('og:video')) fail(page, 'og:video: the site ships no share video');
+  const u = meta('og:image');
+  if (!u?.startsWith(SITE) || !exists(u.slice(SITE.length))) fail(page, `og:image ${u} does not exist in dist`);
+  else {
+    const size = jpegSize(fs.readFileSync(path.join(DIST, u.slice(SITE.length))));
+    if (!size || size[0] !== 1200 || size[1] !== 630) fail(page, `og:image ${u} is ${size ? size.join(' x ') : 'not a JPEG'}, not 1200 x 630`);
   }
   for (const why of shareTagProblems(html)) fail(page, why);
   const lds = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
@@ -207,6 +207,22 @@ for (const f of files.filter((f) => /\.(?:html|css|m?js)$/.test(f) && !rel(f).st
     if (!f.endsWith('.html')) fail(page, `names ${r.abs}?v=${r.v}, and only pages may name year-kept code (minify-dist.mjs readdress)`);
     else if (exists(r.abs) && !sha256(path.join(DIST, r.abs)).startsWith(r.v)) fail(page, `${r.abs}?v=${r.v} is not the served file's sha-256, and it is kept for a year`);
   }
+}
+
+// the service worker (src/lib/sw.mjs): dist/sw.js is the worker stamped with this build's id (minify-dist.mjs), never
+// a placeholder or a shared literal, and every page the worker serves registers it (a page without the register script
+// makes a worker leave); or, under SW=off, the kill switch, and every such page unregisters. The battle's pages are
+// never served by the worker (network only) and carry neither
+{
+  const f = path.join(DIST, 'sw.js'), src = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+  const id = src && BUILD_LINE.exec(src)?.[1];
+  const off = Boolean(src && src.trim() === KILL.trim());
+  if (!src) fail('/sw.js', 'missing');
+  else if (!off && (!id || id === UNSTAMPED)) fail('/sw.js', 'neither the kill switch nor a worker stamped with a build id (minify-dist.mjs stamp)');
+  else if (!off && id !== buildId(DIST)) fail('/sw.js', `stamped ${id}, but this build's pages hash to ${buildId(DIST)}`);
+  const script = register(!off);
+  const served = (/** @type {string} */ p) => strategy(`${SITE}${p === '/index.html' ? '/' : p.replace(/(\/index)?\.html$/, '')}`, SITE, true) === 'page';
+  for (const h of htmls) if (served(rel(h)) && !fs.readFileSync(h, 'utf8').includes(script)) fail(rel(h), off ? 'lacks the unregister script the kill switch needs' : `lacks the worker's register script (${MARK})`);
 }
 
 // the content rules (scripts/rules.mjs), on every built file and its path: the same scan the sync runs on the way in.

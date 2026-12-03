@@ -7,14 +7,18 @@
 // On the wire (brotli 5, about Vercel's level): the round scripts 953 -> 755 KB, the round stylesheets 103 -> 57 KB;
 // render-blocking CSS on the wall 57 -> 26 KB (docs/performance.md, 2026-11-26). scripts/minify-dist.test.mjs holds
 // the contract.
-//   node scripts/minify-dist.mjs [dist]   runs in `pnpm build`, after astro build and before the guard
+// Last, it stamps dist/sw.js with the build id (buildId below; src/lib/sw.mjs), which it leaves unminified.
+//   node scripts/minify-dist.mjs [dist]           runs in `pnpm build`, after astro build and before the guard
+//   node scripts/minify-dist.mjs --stamp [dist]   stamps the worker again only (a local rehearsal of two deploys)
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
 import { why } from './lib/why.mjs';
 import { OTHER } from '../src/i18n/locales.mjs';
 import { contentHash } from '../src/lib/assets.ts';
+import { BUILD_LINE } from '../src/lib/sw.mjs';
 
 /** @type {import('esbuild').TransformOptions} */
 const JS = { loader: 'js', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, treeShaking: false, target: 'esnext', charset: 'utf8', legalComments: 'inline' };
@@ -71,11 +75,37 @@ export function readdress(/** @type {string} */ dist, /** @type {string[]} */ pa
   return { pages: pages.length, refs, rewritten };
 }
 
+/** Every page of dist, as paths under it. */
+export const pagesOf = (/** @type {string} */ dist) => (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : [])); })(dist);
+
+/**
+ * The build id: the first 12 hex of the sha-256 over every page's path and bytes, in path order. Pages name every
+ * content-addressed file they load, so a deploy that changes what any page shows or loads changes the id, and a rebuild
+ * of the same pages keeps it (no new worker for nothing).
+ */
+export function buildId(/** @type {string} */ dist, pages = pagesOf(dist)) {
+  const h = crypto.createHash('sha256');
+  for (const p of pages.map((f) => path.relative(dist, f).split(path.sep).join('/')).sort()) h.update(`${p}\0`).update(fs.readFileSync(path.join(dist, p))).update('\0');
+  return h.digest('hex').slice(0, 12);
+}
+
+/** Writes the build id into dist/sw.js (the kill switch has no id). @returns {string | null} the id written */
+export function stamp(/** @type {string} */ dist, pages = pagesOf(dist)) {
+  const f = path.join(dist, 'sw.js');
+  if (!fs.existsSync(f)) return null;
+  const src = fs.readFileSync(f, 'utf8');
+  if (!BUILD_LINE.test(src)) return null;
+  const id = buildId(dist, pages);
+  fs.writeFileSync(f, src.replace(BUILD_LINE, `const BUILD="${id}";`));
+  return id;
+}
+
 function run(dist) {
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return p === path.join(dist, '_astro') ? [] : walk(p);
-    return /\.(m?js|css)$/.test(e.name) ? [p] : [];
+    // the worker stays as written: minify-dist stamps its BUILD line below
+    return /\.(m?js|css)$/.test(e.name) && p !== path.join(dist, 'sw.js') ? [p] : [];
   });
   let before = 0, after = 0, written = 0;
   const failed = [];
@@ -90,9 +120,15 @@ function run(dist) {
   }
   if (failed.length) { console.error(`minify-dist: ${failed.length} file(s) did not parse:\n  ${failed.join('\n  ')}`); process.exit(1); }
   console.log(`minify-dist: ${written} files minified, ${(before / 1048576).toFixed(2)} -> ${(after / 1048576).toFixed(2)} MB before compression`);
-  const pages = (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : [])); })(dist);
+  const pages = pagesOf(dist);
   const a = readdress(dist, pages);
   console.log(`minify-dist: ${a.rewritten} of ${a.refs} year-kept code addresses in ${a.pages} pages renamed to the served bytes`);
+  const id = stamp(dist, pages);
+  console.log(`minify-dist: ${id ? `sw.js stamped with build ${id}` : 'no worker to stamp (SW=off or none)'}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) run(path.resolve(process.argv[2] ?? 'dist'));
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2), dist = path.resolve(args.find((a) => !a.startsWith('--')) ?? 'dist');
+  if (args.includes('--stamp')) console.log(`minify-dist: sw.js stamped with build ${stamp(dist)}`);
+  else run(dist);
+}

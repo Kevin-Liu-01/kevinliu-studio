@@ -17,7 +17,7 @@ for (const p of pages) {
   const md = await get(p, { Accept: 'text/markdown' });
   if (md.r.status !== 200 || !/^# /.test(md.text)) fails.push(`${p}: Accept text/markdown gave ${md.r.status}`);
 }
-for (const p of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap-index.xml', '/index.md', '/battle/arena.md', '/cards/elo.md', '/og/home.jpg', '/og/home.mp4', '/share/about.jpg', '/cards.md', '/favicon.ico', '/sound/manifest.gallery.json', '/cb6a3653b4728bdc971aba0603513583.txt',
+for (const p of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap-index.xml', '/index.md', '/battle/arena.md', '/cards/elo.md', '/og/home.jpg', '/share/about.jpg', '/cards.md', '/favicon.ico', '/sound/manifest.gallery.json', '/cb6a3653b4728bdc971aba0603513583.txt',
   '/es/llms.txt', '/ja/llms-full.txt', '/es/index.md', '/zh/cards/elo.md', '/ko/battle/arena.md']) {
   const { r } = await get(p);
   if (r.status !== 200) fails.push(`${p}: ${r.status}`);
@@ -45,6 +45,14 @@ for (const u of rims) {
   const cc = r.headers.get('cache-control') ?? '', age = Number(/max-age=(\d+)/.exec(cc)?.[1] ?? 0);
   if (r.status !== 200 || !(r.headers.get('content-type') ?? '').startsWith('image/webp')) fails.push(`${u}: ${r.status} ${r.headers.get('content-type')}`);
   else if (age < 86400) fails.push(`${u}: cache-control ${cc}, expected a max-age of a day or more`);
+}
+// the service worker (src/lib/sw.mjs): a script that revalidates, stamped with a build id, or the kill switch
+{
+  const { r, text } = await get('/sw.js');
+  const cc = r.headers.get('cache-control') ?? '';
+  if (r.status !== 200 || !/javascript/.test(r.headers.get('content-type') ?? '')) fails.push(`/sw.js: ${r.status} ${r.headers.get('content-type')}`);
+  else if (!/^const BUILD="[0-9a-f]{12}";$/m.test(text) && !text.includes('switched off')) fails.push('/sw.js: neither a stamped worker nor the kill switch');
+  if (/immutable|max-age=[1-9]/.test(cc)) fails.push(`/sw.js: cache-control ${cc}, a new worker would wait for it`);
 }
 const { r: nf } = await get('/no-such-page');
 if (nf.status !== 404) fails.push(`/no-such-page: ${nf.status}, expected 404`);

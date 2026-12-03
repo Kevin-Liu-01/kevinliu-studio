@@ -19,7 +19,7 @@ in `src/`, not `pages/`, because Astro publishes any `.md` file under `pages/` a
 - `pages/cards/[id].astro`: the card at full size on its own colour, numbers, trait, moves and receipts, prev and next.
 - `pages/battle.astro`, `battle/arena.astro`: `components/BattlePage.astro` with the mode.
 - `pages/[...twin].md.ts`: every page's Markdown twin in every language, one endpoint over `TWINS` (`lib/twins.ts`).
-- `llms*.txt.ts`, `robots.txt.ts`: the other text endpoints.
+- `llms*.txt.ts`, `robots.txt.ts`: the other text endpoints. `sw.js.ts`: the service worker (`src/lib/sw.mjs`).
 
 ## Patterns to follow / invariants
 <!-- agent-docs:fill:patterns -->

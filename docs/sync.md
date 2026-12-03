@@ -8,7 +8,7 @@ folders is edited by hand: change the rounds, or change a rule or transform in `
 
 | Stage | Source | Destination | What |
 | --- | --- | --- | --- |
-| cards | `r4/ex` | `public/ex`, `public/og`, `vendor/ex` | the card code and stylesheets, posters, grounds, pop-out cuts, logos, borders, front effects, frames, share images and loops; build-only data in `vendor/ex` |
+| cards | `r4/ex` | `public/ex`, `public/og`, `vendor/ex` | the card code and stylesheets, posters, grounds, pop-out cuts, logos, borders, front effects, frames, share images; build-only data in `vendor/ex` (the round page's head, bands, posters lists, wall rule, neumorphic tokens) |
 | sound | `r4/sound` | `public/sound` | the player, the gallery boot, two manifests and exactly the Opus and AAC files they name (the kit's own `tools/ship.mjs` list) |
 | battle | `r4/play`, `r3/battle`, `r3/cards` | `public/battle`, `vendor/battle` | the Mat and Arena page, its vendored kit, trainer and figure art, maps, move previews, scene media and card pictures; the engine bundle (build-only, the roster) |
 
@@ -54,7 +54,7 @@ patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in 
 - `battle/arena/board.js`: on a deal the Arena's pads start hidden (`data-on="false"`), so they no longer fade out at the reveal (docs/performance.md, "The battle's pops and their causes").
 - `battle/shared/excard.js`: the battle prints the wall's card from `/ex/` (the rounds' `../../../r4/ex/`), and a phone
   prints it plain, as the wall does. `src/lib/battle.ts` maps the page's own `../../../r4/ex/` sheet and scripts to
-  `/ex/` by content address; the cards stage ships `face.gen.js` and the icon set to `public/ex` for it.
+  `/ex/` by content address; the cards stage ships `face.gen.js` and the icon set to `public/ex` for it, and `src/lib/cards.ts` reads those same copies at build.
 - `battle/mat/mat.css`, `battle/arena/arena.css`: the wordmark h1 is visually hidden on phones, not removed.
 - `battle/mat/mat.css`, `battle/arena/arena.css`: a key transitions only its press (`transform`); its raise and colour
   change at once.

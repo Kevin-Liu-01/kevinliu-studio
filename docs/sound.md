@@ -9,10 +9,10 @@ ledger and the generation receipts stay in the rounds and never come here; the s
 - Sound answers the visitor's own actions: a press, a hover, a tilt, a flip, adding or removing a card, tearing a pack,
   and the battle they start.
 - Nothing but the player and its manifest is fetched before the first gesture. The player unlocks audio on that gesture.
-- The home page makes one silent `AudioContext` at idle after load and closes it at once (`src/pages/index.astro`,
-  only when sound would be on). A browser's first context waits on its audio service starting, which took 4.7 s inside
-  the first press on a busy machine (2026-11-05); started at idle, the press makes its own context in about 1 ms.
-  Nothing plays and nothing is fetched.
+- The kit makes its one `AudioContext` at the visitor's first press. From 11-05 to 12-03 the wall also made a silent
+  one at idle and closed it, because a browser's first context once waited 4.7 s on its audio service inside the first
+  press on a busy machine. On the perf harness (12-03) it cost the wall 90 to 150 ms of blocking time on the phone
+  profile and saved WebKit's first sound about 20 ms, so it went (Kevin, 12-03; docs/performance.md, "Round 2").
 - Under `prefers-reduced-motion` sound defaults to off. A saved choice (`localStorage['kevin-liu-studio:sound']`)
   always wins and syncs across tabs. The header's speaker button toggles it. A page that comes back from the back-forward cache reads it again.
 - The wall's room theme (`mus.gallery`, -19.5 dB) starts on the first press with sound on: a tap, a mouse press, or

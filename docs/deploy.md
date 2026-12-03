@@ -74,6 +74,24 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 
 ## Rollback
 
+The service worker (from 2026-12-03, `src/lib/sw.mjs`) and a rollback:
+
+- Promoting a deployment that has the worker (built from S6 or later): its `/sw.js` carries its own build id (the
+  hash of its pages), so a returning visitor's browser installs it at the next navigation, it takes over at once
+  (skipWaiting and clients.claim) and deletes the newer deployment's caches. That first navigation may show the page
+  the visitor already had (from the last ten minutes); the second shows the promoted one.
+- Promoting a deployment from before the worker (fdbe84c or older): its `/sw.js` is a 404, which leaves a worker
+  registered. The worker still fetches every page it serves again behind it, and a page that does not carry its
+  register script makes it delete the site's caches and unregister, so a visitor is back on plain HTTP from their
+  second navigation. Nothing else is needed.
+- To take the worker away while keeping the current code, build with `SW=off` (a Vercel environment variable, then
+  redeploy): `/sw.js` becomes the kill switch, which deletes the site's caches and unregisters at the visitor's next
+  navigation, and every page unregisters any worker it finds. Removing `SW=off` later ships the worker again.
+
+`node scripts/smoke.mjs <url>` checks that `/sw.js` answers with a stamped worker or the kill switch and is not cached
+for long; `verify-build` fails a build whose worker is unstamped, stamped for other pages, or whose pages lack the
+register script.
+
 The re-made phone tap (r4/sound d294a734) (`sound/phone-tap`, fast-forwarded onto `main` 2026-11-29 as deployment
 `kevinliu-studio-9cns3u0vr`, dpl_HbSG5pSuM4wnCjPdp6Hp67Q3pK7s, main c4da5f3) replaced production deployment
 `kevinliu-studio-d1h5ckqbk-kl01s-projects.vercel.app` (dpl_EyZW1wioB4yeqXTXCmvVwbPdtz53, main 8b08906). To undo it,

@@ -1466,3 +1466,46 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: `pnpm test` pass 13, fail 0. Under a scratch `gt-lock.json` (restored afterwards), `pnpm build` ends `verify-build: 256 pages, 248 sitemap URLs, 3565 files: all checks pass` with seven `ui.card.playPreview is not translated` warnings. Built pages: `class="mv"` katagami 4, claude-of-tanks 3, local-search 2, ommc 0; 60 across `dist/cards/*.html` and 60 across `dist/es/cards/*.html`; claude-of-tanks addresses are `sabot-round`, `killcam`, `one-spec` and no `column-fire`; ja katagami prints the English label 4 times; no `<video>` in the HTML; no `previews/` on index, cards or about. With the real lock restored `pnpm build` exits 1 on `i18n: src/i18n/en/ui.json changed after its translations were made (gt-lock.json)`. Logs: `~/k7-rescue/improve-audit/lane-d/029-build-scratch-lock.log` and `029-build-real-lock.log`.
 - **Open**: BLOCKED on translation: `src/i18n/en/ui.json` gained `card.playPreview`, "Play the battle preview of {move}", and the build stops until `pnpm i18n:translate` runs (Kevin's key). The 12 renamed moves and the 8 unfielded cards print no preview until plan 026's roster rebuild.
 - **Checked by the reviewer** (rebuilt under the scratch lock, Playwright Chromium, real pointer input; `scripts/previews.test.mjs` fails when the code pairs by position or skips the missing-file check): `/cards/katagami` at 1280 has four 176 x 99 previews, the Moves list is 646.3 px tall in both views, no `.webm` is requested at load (the four ~10 KB posters are, being within the lazy-load distance), layout shift 0; hover plays one `<video>` and leaving removes it; a press holds it (`aria-pressed` true) and hovering another does nothing meanwhile; focus alone plays nothing and Enter plays; scrolling it off screen removes it; in the Machine view nothing under `/battle/previews/` is requested; with reduced motion hover plays nothing and a press does; iPhone 14 descriptor (coarse pointer): tiles stack at 313 x 176, a tap plays and a second tap stops, same height in both views, layout shift 0. Paint recordings at 1440 x 900 and 390 x 844 show no new pop. With a mouse, pressing a held preview releases it but it keeps playing while the pointer stays on the move (hover).
+## 2026-12-03 hundredx round 2: share videos, dead vendor copies, sound warm-up, service worker (local, not pushed)
+
+- **Type**: deletions and speed, branch perf/hundredx-r2 from main fdbe84c, one commit per item. Logs and numbers in
+  ~/k7-rescue/hundredx-1203/build/r2-main.md.
+- **O1, the share videos** (Kevin, 12-03: drop them): the cards stage syncs only `og/*.jpg`, so `pnpm sync` (from an
+  export at the pins) removed the 27 `public/og/*.mp4` (29.6 MB; the plan's 36 MB was the whole og folder). Seo.astro
+  prints no `og:video`, verify-build fails a page that does and still checks every `og:image`, smoke no longer asks for
+  `/og/home.mp4`. dist: 216 pages lose their four og:video tags and nothing else; lastmod dates those 216 pages (its
+  fingerprint keeps head meta, ADR 0003).
+- **B1 and B2, dead vendor copies**: the cards stage no longer ships `vendor/ex/{copy/overrides.json,
+  roster/battle-roster.json, icons/icons.js, fonts/OFL.txt}` (nothing reads them) or the vendor copies of
+  `face.gen.js`, `icons/icons.svg` and `icons/card-symbols.svg`; `src/lib/cards.ts` reads the byte-identical
+  `public/ex` copies. dist byte-identical, 5,500 tracked lines gone (4,312 + 1,188). The served `OFL.txt` files and
+  rules.mjs's allow-list strings stay.
+- **S5, the sound warm-up** (Kevin, 12-03: move it to the first press): Home.astro's hold script no longer makes and
+  closes a silent AudioContext at idle; the kit's own context at the first press is the only one. Wall TBT on the
+  iPhone profile fell 147 ms (408 → 261, median of 5) and 91 ms (345 → 254) in a reversed-order set, so the plan's
+  ≥ 150 ms is missed; WebKit's first press to first sound went 148 → 169 ms (+21, inside +50). interact.mjs reports that
+  latency (`audio`, `ctxNew`). SOUND_WANTED, sound.js and the mute default are untouched; state.test passes.
+- **S6, the service worker** (Kevin, 12-03: add one): `src/lib/sw.mjs` → `/sw.js` (src/pages/sw.js.ts), registered at
+  idle from Base.astro. Pages SWR, page prefetches kept, open pages cached at activation, `?v=`/`_astro` cache first,
+  the battle and everything else through the worker's fetch to the network (WebKit skips its HTTP cache for a request a
+  worker leaves alone: the first version re-fetched 3.4 to 5.5 MB of pictures on a second visit). Caches per deploy id
+  (`DEPLOY_ID` / `VERCEL_DEPLOYMENT_ID` / commit); `SW=off` builds the kill switch (docs/deploy.md, Rollback). WebKit
+  repeat wall LCP 520 → 388 ms (rule ≤ 150: NOT met; the wall's own scripts and decode), in-site card navigation 220 →
+  112 ms (met); deploy n2 visible on the second navigation; kill switch clears registration and caches; phone gate
+  PASS. New tools: `scripts/perf/repeat.mjs`, `serve.mjs --cache`; `scripts/sw.prop.test.mjs`. Never pushed.
+
+## 2026-12-03 hundredx round 2 under verification: the worker's repairs measured (local, not pushed)
+
+- **Type**: verification record, branch perf/hundredx-r2 at bb6e4d0 plus this docs commit. Raw rows in
+  ~/k7-rescue/hundredx-1203/build/r2c-work/out/ (r2d.tsv, p1-p4 run logs) and build/r2-main.md.
+- **Changed files**: docs/performance.md ("Round 2 under verification"; the cache-name sentence now says build hash,
+  not deploy id), docs/bugs.md (rows for dfb4ffe, beda4ab, cdd4f5f, b5c652c, bb6e4d0; totals 162 site rows).
+- **Measured on bb6e4d0**: deploy rehearsal, kill switch and rollback to fdbe84c all clean by the second navigation;
+  in-site card navigation 276 → 104 ms (rule met); repeat wall LCP not reachable by any worker (no-network floor 300
+  to 460 ms on main and head alike: the wall's own render, K2/K3); head vs beda4ab repeat LCP equal within noise (15
+  pairs); battle "extra bytes" were WebKit Resource Timing duplicates (server log: 3,152 vs 3,160 KB); S5 TBT −156 ms
+  (met in 4 of 6 sets today); phone gate PASS 56.4 MB; pnpm test 174/174.
+- **Decisions**: battle-page requests for content-addressed `?v=`//_astro/ files stay cache-first (a hash-checked file
+  cannot skew); the 10-minute stale window stays (skew safety over repeat-visit speed past ten minutes).
+- **Open**: video Range requests on a controlled WebKit page and offline reads from the cache are unmeasured;
+  bugs-ledger lists 9136cde (another branch's phone-memory commit) without a row.

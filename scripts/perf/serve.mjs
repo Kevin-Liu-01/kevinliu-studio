@@ -1,7 +1,10 @@
 // The perf harness's server (docs/performance.md, "The perf harness"): a static server over a built dist/ with the
 // site's clean addresses (/x serves x.html), Brotli (q5) on text, and an optional phone network: one shared downlink
 // (FIFO by chunk), a fixed RTT before each response's first byte, and two more RTTs on each new connection.
-//   node scripts/perf/serve.mjs <dist> <port> [--h2] [--rtt=150] [--kbps=1600]
+//   node scripts/perf/serve.mjs <dist> <port> [--h2] [--rtt=150] [--kbps=1600] [--cache]
+// --cache answers with production's caching: each address's Cache-Control from vercel.json (lib/route-emulator.mjs;
+// Vercel's max-age=0, must-revalidate where no rule sets one) and an ETag a repeat request revalidates with (304), so a
+// second visit in one browser context is a returning visitor's. Without it every response is no-store (cold runs).
 // Lighthouse's slow 4G is --rtt=150 --kbps=1600. --h2 serves HTTP/2 over TLS as Vercel does, with a throwaway
 // self-signed certificate made by openssl in the temp folder; the browser must ignore certificate errors.
 // GET /__reset before each page load: a closed run's streams leave the downlink, or they slow the next run (a battle
@@ -13,11 +16,21 @@ import http2 from 'node:http2';
 import zlib from 'node:zlib';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { route } from '../lib/route-emulator.mjs';
 
 const [distArg, port] = process.argv.slice(2);
 const dist = path.resolve(distArg); // a relative dist must resolve, or the path guard below refuses every file
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? Number(a.split('=')[1]) : d; };
 const H2 = process.argv.includes('--h2');
+const CACHE = process.argv.includes('--cache');
+const ROUTES = CACHE ? JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../vercel.json'), 'utf8')).routes : [];
+/** production's Cache-Control for an address (the last rule that sets one wins, as on Vercel) */
+const cacheOf = (/** @type {string} */ url) => {
+  const u = new URL(url, 'http://x');
+  const cc = route(ROUTES, new Set(), { path: u.pathname, query: Object.fromEntries(u.searchParams) }).cacheControl;
+  return cc.at(-1) ?? 'public, max-age=0, must-revalidate';
+};
 const RTT = arg('rtt', 0);
 const KBPS = arg('kbps', 0); // kilobits per second, 0 = unthrottled
 const BPS = KBPS * 1000 / 8;
@@ -73,7 +86,12 @@ async function handle(req, res, conn) {
   const type = TYPES[ext] || 'application/octet-stream';
   const br = TEXT.test(type) && /\bbr\b/.test(String(req.headers['accept-encoding'] || ''));
   const body = load(file, br);
-  const headers = { 'content-type': type, 'content-length': String(body.length), 'cache-control': 'no-store', 'access-control-allow-origin': '*' };
+  const headers = /** @type {Record<string, string>} */ ({ 'content-type': type, 'content-length': String(body.length), 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
+  if (CACHE) {
+    const etag = `"${createHash('sha1').update(body).digest('hex').slice(0, 16)}"`;
+    headers['cache-control'] = cacheOf(url); headers.etag = etag;
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, { etag, 'cache-control': headers['cache-control'] }); res.end(); return; }
+  }
   if (br) headers['content-encoding'] = 'br';
   // ranges for media (Safari asks for them)
   const range = req.headers.range;
