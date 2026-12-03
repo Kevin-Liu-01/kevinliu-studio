@@ -590,3 +590,38 @@ The battle is unchanged between the builds, so these are its baseline for battle
 The Mat peaks at about 290 MB of WebContent with two live GL contexts and 78 MB of decoded pictures. The Arena peaks
 at 345 to 446 MB, a spread both builds show from pass to pass, with 94 or 117 MB of decoded pictures. The
 phone gate (wall layers) passed on the after build: 17 layers, a 55.2 MB peak, and 74.9 to 84.2 MB with a card held.
+
+### What verification found, and what is still open (2026-12-03)
+
+An independent pass re-measured each item's pass rule on the merged head. What it changed or settled:
+
+- **S4 misses its own rule, and cannot meet it on free ground.** Five alternating cold runs of the wall on the
+  iPhone profile (Chromium 4x, Metal, slow 4G over HTTP/2, load 21 to 38), 0a5d975 against the fixed head: TBT
+  334, 335, 338, 314, 375 → 225, 291, 319, 406, 339 ms (median 335 → 319), against a 60 ms target. LCP 4,560 → 4,328
+  ms (−5.1%, inside "no worse than +5%"), FCP 2,312 → 2,164, CLS 0. The phone gate passes (17 layers, 55.2 MB peak,
+  74.9 to 84.2 MB with a card held). The forced layout S4 removed ran before first paint, so it never counted toward
+  TBT. To put a number on the rest, a scratch copy of the head's dist with the idle AudioContext warm-up taken out
+  (never shipped) ran three times beside the head: TBT 461, 351, 285 → 195, 192, 223 ms (median 351 → 195), LCP
+  unchanged. So the warm-up is about 155 ms of the wall's TBT. That is the S5 trade, and Kevin decides it. The other
+  ~195 ms are long tasks in the synced `gallery.js` (measure and rectOf), `rituals.js` (warmLens) and `ground.js`
+  (boot), which belong to the card rebuild. S4 stays committed: it is a 5% LCP gain with the gate green, and its TBT
+  half is open until S5 and the card rebuild land.
+- **The wall's hold could have stuck.** S4 had moved the 1 s cap on `data-hold` inside the observer's first callback,
+  and an observer with nothing to observe never calls back. The cap is a plain timer again, and
+  `scripts/hold.prop.test.mjs` holds the rule (it fails the S4 script, shrunk to a wall with no pockets).
+- **verify-build's negative controls now check why a planted change fails.** Since A5, appending to `/ex/markup.js`
+  fails 24 pages' `?v=` tokens. So the planted franchise name failed the build whether or not the content scan
+  caught it. Each control in `scripts/controls.mjs` now names the problem it plants, and it holds only when
+  verify-build names that problem: 26 of 26 hold. With the scan switched off, the franchise and GPS controls report
+  MISSED. verify-build used to print only its first 60 problems, so it could hide a banned name behind 232 token
+  lines. It now prints the first 60, then up to 3 of every other kind.
+- **`PROP_RUNS` no longer lowers a test's own run count.** `PROP_RUNS=200` used to cut P1's, A3's and A6's 2,000 to
+  5,000 cases down to 200. Now a test's own `runs` is its floor, and `PROP_RUNS` only raises it (with `PROP_SEED`
+  set, as in a replay, it is exact). `PROP_RUNS=200 pnpm test` runs the full counts: 153 tests in 1.6 to 1.7 s.
+- **smoke.mjs checks the atlases' cache again.** Each baked atlas must carry a max-age of a day or more (vercel.json's
+  media rule). Locally, through the route emulator: the whole dist passes. With one atlas hidden, smoke names it. With
+  the media rule cut to `max-age=0`, smoke names all nine atlases.
+
+Still open, and none of it is estimated: Speed Insights' field p75 is unread until Kevin authorizes the Vercel
+connector, so H4 is not complete. A1's smoke run against a preview of the new main, and A2's three preview requests
+(`/en/cards/elo`, `/cards/index` and `/en` should each answer 308), are the coordinator's. Locally both hold.

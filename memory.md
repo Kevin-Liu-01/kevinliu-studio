@@ -1439,3 +1439,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   and desktop wall TBT fell from 1,439 ms over nine runs to 16. Cards and battle are unchanged, so those rows are
   baselines.
 - **Open**: Speed Insights p75 waits on Kevin's Vercel authorization. Preview checks for A1 and A2 are the coordinator's.
+
+## 2026-12-03 hundredx verification fixes: the wall's hold, reasoned controls, PROP_RUNS, the atlas cache (local, not pushed)
+
+- **Type**: fixes and measurements, branch perf/hundredx-1203, after an independent re-check of every pass rule.
+- **Fixed**: the wall's 1 s hold cap is a plain timer again, so a wall whose observer never calls back still shows
+  (bf43950, `scripts/hold.prop.test.mjs`). Each verify-build control now names the problem it plants and holds only when
+  verify-build names it, and verify-build shows up to 3 lines of every kind past its first 60 (83cd2b9). PROP_RUNS
+  raises a property's run count and never lowers it (66c4f96). smoke.mjs requires a day's max-age on the atlases
+  (35a3568). Ledger rows for all four (19292af).
+- **Checked**: pnpm build 11 steps green, lastmod 0 changed, dist changed only in the 8 wall pages' hold script;
+  153 tests; controls 26 of 26 with reasons (24 of 26 with the content scan off, as it should be); smoke through the
+  route emulator passes whole, names the hidden atlas, and names all nine atlases under `max-age=0`; phone gate PASS
+  (17 layers, 55.2 MB).
+- **S4**: wall TBT on the iPhone profile is 335 → 319 ms (median of 5 each). That misses the 60 ms target, so S4
+  stays half open. LCP is −5.1%. Removing the idle AudioContext warm-up (S5, Kevin's decision) takes about 155 ms
+  off (351 → 195). The rest is the synced gallery.js, rituals.js and ground.js, which belong to the card rebuild.
+  Numbers are in docs/performance.md, "What verification found".
+- **Open**: Speed Insights p75 (needs Kevin's Vercel authorization), and the A1 and A2 preview checks.
