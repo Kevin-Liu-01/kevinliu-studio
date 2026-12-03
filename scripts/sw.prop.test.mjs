@@ -134,7 +134,8 @@ test('the kill switch deletes this site\'s caches only and unregisters; pages sw
 });
 
 // the built site, when there is one
-const PAGES = fs.existsSync(DIST) ? (() => {
+// (not while the build's own Astro step is writing it: scripts/build.mjs reruns this over the finished dist/)
+const PAGES = fs.existsSync(DIST) && process.env.KL_DIST !== 'building' ? (() => {
   const walk = (/** @type {string} */ d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   return walk(DIST).map((f) => '/' + path.relative(DIST, f).split(path.sep).join('/'));
 })() : null;

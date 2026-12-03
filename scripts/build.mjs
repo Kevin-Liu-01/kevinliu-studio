@@ -22,20 +22,23 @@ const node = (...args) => [process.execPath, ...args];
 // a terminal colour code (Astro colours its log even into a pipe), dropped before a watched line is matched
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 
-/** @typedef {{ name: string, cmd: string[], after?: string[], startOn?: [string, RegExp] }} Step */
+/** @typedef {{ name: string, cmd: string[], after?: string[], startOn?: [string, RegExp], env?: Record<string, string> }} Step */
 /** @type {Step[]} */
 const STEPS = [
   { name: 'astro build', cmd: [bin('astro'), 'build'] },
   { name: 'lint', cmd: [bin('oxlint'), '--deny-warnings', 'src', 'scripts', 'astro.config.mjs'] },
   { name: 'astro check', cmd: [bin('astro'), 'check', '--noSync'], startOn: ['astro build', /\[types\] Generated/] },
   { name: 'tsc scripts', cmd: [bin('tsc'), '-p', 'tsconfig.scripts.json'] },
-  { name: 'test', cmd: node('--test', 'scripts/**/*.test.mjs') },
+  // the tests run while Astro writes dist/, so the ones that read dist/ skip it here (KL_DIST=building) and run again
+  // over the finished dist/ once it is verified
+  { name: 'test', cmd: node('--test', 'scripts/**/*.test.mjs'), env: { KL_DIST: 'building' } },
   { name: 'lock-check', cmd: node('scripts/lock-check.mjs') },
   { name: 'i18n check', cmd: node('scripts/i18n-extract.mjs', '--check') },
   { name: 'minify', cmd: node('scripts/minify-dist.mjs'), after: ['astro build'] },
   { name: 'lastmod', cmd: node('scripts/lastmod.mjs'), after: ['minify', 'lint', 'astro check', 'tsc scripts', 'test', 'lock-check', 'i18n check'] },
   { name: 'verify-build', cmd: node('scripts/verify-build.mjs'), after: ['lastmod'] },
   { name: 'check-release', cmd: node('scripts/check-release.mjs', 'dist/index.html'), after: ['verify-build'] },
+  { name: 'dist tests', cmd: node('--test', 'scripts/sw.prop.test.mjs', 'scripts/cache.prop.test.mjs'), after: ['verify-build'] },
 ];
 
 const t0 = performance.now();
@@ -69,7 +72,7 @@ function run(s) {
   return new Promise((resolve) => {
     const start = performance.now();
     const out = [];
-    const child = spawn(s.cmd[0], s.cmd.slice(1), { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(s.cmd[0], s.cmd.slice(1), { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...s.env } });
     let partial = '';
     const take = (/** @type {Buffer} */ b) => {
       out.push(b);

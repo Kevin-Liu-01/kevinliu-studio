@@ -98,7 +98,7 @@ const cacheOf = (rs) => (p, v) => rs.filter((r) => {
 }).map((r) => r.headers['Cache-Control']);
 const cache = cacheOf(routes);
 const SHIPPED = [...new Set([...walk(PUB).map((f) => '/' + path.relative(PUB, f).split(path.sep).join('/')),
-  ...walk(path.join(ROOT, 'dist')).map((f) => '/' + path.relative(path.join(ROOT, 'dist'), f).split(path.sep).join('/'))])];
+  ...(process.env.KL_DIST === 'building' ? [] : walk(path.join(ROOT, 'dist'))).map((f) => '/' + path.relative(path.join(ROOT, 'dist'), f).split(path.sep).join('/'))])];
 test('no file public/ (or a built dist/) ships meets two cache rules, with or without ?v=', () => {
   assert.ok(SHIPPED.length >= 3000, `${SHIPPED.length} files`);
   const doubles = SHIPPED.flatMap((p) => [false, true].flatMap((v) => (cache(p, v).length > 1 ? [`${p}${v ? '?v' : ''}: ${cache(p, v).join(' + ')}`] : [])));
