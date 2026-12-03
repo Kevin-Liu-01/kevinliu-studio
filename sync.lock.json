@@ -6,11 +6,11 @@
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-03T17:39:41.435Z",
+ "synced": "2026-12-03T17:41:58.865Z",
  "stages": {
   "cards": {
-   "files": 1073,
-   "bytes": 80504416,
+   "files": 1066,
+   "bytes": 80234592,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -5307,55 +5307,20 @@
      "sha256": "3ec22579248f03bd9f2b66916fbe60edc0938f6effd081002936d762c33322f0",
      "bytes": 708
     },
-    "vendor/ex/face.gen.js": {
-     "src": "r4/ex/face.gen.js",
-     "sha256": "fd39fbd9ca523693f75ab0aa3f22c878165f2d030cf8962577810801055d7ffd",
-     "bytes": 16409
-    },
     "vendor/ex/bands.json": {
      "src": "r4/ex/bands.json",
      "sha256": "3d0f6fb126c18f4285f896fb3cf63616889ecd4389716dc27defe75029ac74dc",
      "bytes": 2457
-    },
-    "vendor/ex/fonts/OFL.txt": {
-     "src": "r4/ex/fonts/OFL.txt",
-     "sha256": "a3ed36c6cfebcf82b880583cb3176f597f4be23f6af7b948f82f9061413cb005",
-     "bytes": 4809
     },
     "vendor/ex/vendor/neu-tokens.css": {
      "src": "r4/ex/vendor/neu-tokens.css",
      "sha256": "ab9ea219d0a53226d335fac4869752e7e0aa88ee4d9854a9a44dbc64be4b65df",
      "bytes": 3635
     },
-    "vendor/ex/icons/icons.svg": {
-     "src": "r4/ex/icons/icons.svg",
-     "sha256": "06055ab93ae3f13b05c3e952e31e5328f2e35be26b4226d27f2cc15aef969528",
-     "bytes": 11926
-    },
-    "vendor/ex/icons/card-symbols.svg": {
-     "src": "r4/ex/icons/card-symbols.svg",
-     "sha256": "c336bb7bec11bf15320c1797f760c2afc26008ad73340cfa4ff71bcaee8799c9",
-     "bytes": 1175
-    },
-    "vendor/ex/icons/icons.js": {
-     "src": "r4/ex/icons/icons.js",
-     "sha256": "958d63dd864841b400010e423358d093c4b2d00da1be668146f6a3e4f11c2a01",
-     "bytes": 11879
-    },
     "vendor/ex/tools/wall-rule.mjs": {
      "src": "r4/ex/tools/wall-rule.mjs",
      "sha256": "01766ef25f15c1cbe2da6693e1f48b24a93941d9dcd6f136aa4b3a44c9405536",
      "bytes": 6873
-    },
-    "vendor/ex/roster/battle-roster.json": {
-     "src": "r4/ex/roster/battle-roster.json",
-     "sha256": "92c73ee57b215116077cced9e0706a46457ebf1103b87a22f771e06484f03987",
-     "bytes": 88980
-    },
-    "vendor/ex/copy/overrides.json": {
-     "src": "r4/ex/copy/overrides.json",
-     "sha256": "210cddfa6a3e8855e4a20e56ddf7c5d6bffa084ba498b402885e3a099984204b",
-     "bytes": 134646
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",

@@ -75,7 +75,7 @@ const { RULES, FIGHTERS } = require(path.join(EX, 'fighters.js')) as { RULES: an
 const { RECIPES } = require(path.join(EX, 'grounds/recipes.js'));
 const ART = require(path.join(EX, 'art.js'));
 export const M = require(path.join(EX, 'markup.js'));
-const FACE = require(path.join(VX, 'face.gen.js')).FACE;
+const FACE = require(path.join(EX, 'face.gen.js')).FACE;
 const MEDIA = (require(path.join(EX, 'media.gen.js')).MEDIA || {}).media || {};
 const BANDS = JSON.parse(fs.readFileSync(path.join(VX, 'bands.json'), 'utf8')).cards ?? {};
 const WALL = await import(/* @vite-ignore */ path.join(VX, 'tools/wall-rule.mjs'));
@@ -182,12 +182,12 @@ export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'),
 
 // The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols)
 export const sprite = (() => {
-  const s0 = fs.readFileSync(path.join(VX, 'icons/icons.svg'), 'utf8')
+  const s0 = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8')
     .replace(/<\?xml[^>]*>\s*/, '')
     .replace('<svg xmlns="http://www.w3.org/2000/svg">', '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">')
     .trim();
   const kl = s0.match(/<symbol id="i-kl" viewBox="0 0 24 24"><path fill="currentColor" d="([^"]+)"/)?.[1] ?? '';
-  const cs = fs.readFileSync(path.join(VX, 'icons/card-symbols.svg'), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').trim().replace('{{KL}}', kl);
+  const cs = fs.readFileSync(path.join(EX, 'icons/card-symbols.svg'), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').trim().replace('{{KL}}', kl);
   return s0.replace(/<\/svg>\s*$/, cs + '</svg>');
 })();
 

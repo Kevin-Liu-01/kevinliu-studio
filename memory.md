@@ -1467,3 +1467,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   prints no `og:video`, verify-build fails a page that does and still checks every `og:image`, smoke no longer asks for
   `/og/home.mp4`. dist: 216 pages lose their four og:video tags and nothing else; lastmod dates those 216 pages (its
   fingerprint keeps head meta, ADR 0003).
+- **B1 and B2, dead vendor copies**: the cards stage no longer ships `vendor/ex/{copy/overrides.json,
+  roster/battle-roster.json, icons/icons.js, fonts/OFL.txt}` (nothing reads them) or the vendor copies of
+  `face.gen.js`, `icons/icons.svg` and `icons/card-symbols.svg`; `src/lib/cards.ts` reads the byte-identical
+  `public/ex` copies. dist byte-identical, 5,500 tracked lines gone (4,312 + 1,188). The served `OFL.txt` files and
+  rules.mjs's allow-list strings stay.
