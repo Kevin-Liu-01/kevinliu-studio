@@ -471,3 +471,122 @@ choices once, so a choice made between the hover and the click landed on a stale
 save the stale mode back), and analytics waits for a prerendered page to be opened. Not fixable here without a visual or timing call (pending in
 docs/entropy.md): the frost tile at 1x on phones (89 to 23 KB), and loading the sound kit after the first screen.
 Sent to battle-026 with these numbers: items 1 and 4.
+
+## 2026-12-03 round: baselines on the perf harness
+
+The first numbers from `scripts/perf` beyond the wall, one card page and the Mat. Before is origin/main 0a5d975,
+after is perf/hundredx-1203 (tracks A, P, S and H merged). Both were built with `pnpm build` on this Mac and served
+side by side by the same `scripts/perf/serve.mjs`, then measured with the same `load.mjs`, `interact.mjs` and
+`scripts/memory/soak.mjs` from the after tree. Each block alternated before and after route by route, so drift in this
+Mac's load (5 to 43 during the runs) hit both. Every run reported ANGLE Metal on the Apple M5 Max, and none erred.
+Medians of 3 cold runs (CLS: the worst run; INP: p75 of 5). The raw runs are in the session notes folder
+(`I-work/*.jsonl`). Speed Insights' field p75 is still unread: it waits on Kevin authorizing the Vercel connector.
+
+What the after build changes on these pages: the wall finds its first screen with an IntersectionObserver instead of
+a forced layout (S4), year-kept code is named by its served bytes (A5), and the inline boot and sound rules (A4, P5).
+Nothing on the card pages or in the battle changes beyond those addresses, so their rows are a second baseline as much
+as a comparison.
+
+iPhone 15 Pro profile (393 x 852 at 3x, touch), Chromium at 4x CPU, slow 4G (150 ms RTT, 1.6 Mbps) over HTTP/2:
+
+| Route | FCP ms | LCP ms | load ms | TBT ms | playable ms | KB |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | 2,192 → 2,092 | 4,552 → 4,308 | 9,956 → 9,960 | 153 → 125 | | 4,156 → 4,155 |
+| `/ja` | 2,276 → 2,228 | 5,468 → 5,280 | 11,868 → 11,896 | 133 → 272 | | 4,521 → 4,521 |
+| `/zh` | 2,396 → 2,184 | 5,196 → 5,184 | 12,247 → 12,232 | 354 → 153 | | 4,587 → 4,590 |
+| `/battle` | 10,652 → 10,908 | 15,844 → 15,808 | 3,219 → 3,276 | 12 → 9 | 16,065 → 16,435 | 2,809 → 2,804 |
+| `/battle/arena` | 16,148 → 15,688 | 16,148 → 15,688 | 3,640 → 3,571 | 0 → 0 | 30,280 → 29,803 | 4,122 → 4,122 |
+
+The wall's LCP fell 5.4% (4,552 to 4,308 ms, all three runs). Its TBT did not reach S4's 60 ms: the three walls
+read 125 to 272 ms after against 133 to 354 before, and single runs spread by 2x (`/zh` before: 690, 354, 212). The
+remaining long tasks are the idle AudioContext warm-up and the synced `gallery.js` and `rituals.js` (S4's profile in
+the hundredx notes). The ja and zh walls load their CJK subsets and run 0.6 to 1.0 s behind the English wall on LCP.
+The Mat's `playable` moved within one run's spread (after: 16,435, 18,226, 16,120).
+
+The 24 card pages not measured before (all but turboslide and claude-of-tanks), same profile, page cap 20 s:
+
+| Card | FCP ms | LCP ms | load ms | KB |
+| --- | --- | --- | --- | --- |
+| agent-machines | 1,232 → 1,252 | 1,860 → 1,796 | 5,010 → 5,014 | 1,073 → 1,074 |
+| agent-pets | 1,208 → 1,228 | 1,824 → 1,748 | 4,513 → 4,510 | 981 → 982 |
+| ariadne | 1,244 → 1,176 | 2,596 → 2,572 | 7,191 → 7,172 | 1,482 → 1,482 |
+| atlas | 1,192 → 1,164 | 1,936 → 1,936 | 4,690 → 4,686 | 1,017 → 1,017 |
+| bday-land | 1,192 → 1,172 | 1,892 → 1,892 | 5,247 → 5,246 | 1,121 → 1,122 |
+| cotfly | 1,176 → 1,176 | 1,788 → 1,784 | 5,099 → 5,090 | 1,092 → 1,092 |
+| dedalus-terminal | 1,168 → 1,196 | 1,168 → 1,196 | 4,920 → 4,927 | 1,059 → 1,059 |
+| elo | 1,160 → 1,172 | 1,736 → 1,732 | 4,781 → 4,788 | 1,036 → 1,036 |
+| glyphfield | 1,180 → 1,216 | 3,492 → 3,484 | 5,722 → 5,727 | 1,210 → 1,211 |
+| jarhead | 1,160 → 1,220 | 1,624 → 1,632 | 5,193 → 5,206 | 1,113 → 1,113 |
+| katagami | 1,172 → 1,184 | 2,196 → 2,200 | 4,913 → 4,917 | 1,056 → 1,057 |
+| kevin-wiki | 1,188 → 1,224 | 1,728 → 1,752 | 5,081 → 5,100 | 1,089 → 1,089 |
+| local-search | 1,240 → 1,272 | 1,384 → 1,388 | 4,580 → 4,595 | 994 → 994 |
+| loop | 1,280 → 1,228 | 1,408 → 1,408 | 4,963 → 4,948 | 1,060 → 1,060 |
+| mailroom | 1,228 → 1,232 | 1,400 → 1,412 | 4,900 → 4,912 | 1,051 → 1,051 |
+| ommc | 1,236 → 1,232 | 1,956 → 1,956 | 4,982 → 4,994 | 1,066 → 1,067 |
+| podium | 1,172 → 1,164 | 1,172 → 1,164 | 5,545 → 5,544 | 1,177 → 1,177 |
+| powerlifting | 1,164 → 1,184 | 1,616 → 1,624 | 4,911 → 4,917 | 1,057 → 1,057 |
+| princeton-td | 1,224 → 1,280 | 4,948 → 4,968 | 6,885 → 6,908 | 1,426 → 1,423 |
+| prototemplate | 1,284 → 1,216 | 1,876 → 2,004 | 5,541 → 5,493 | 1,161 → 1,161 |
+| relay | 1,268 → 1,252 | 1,384 → 1,400 | 4,600 → 4,626 | 994 → 993 |
+| sandbox-arena | 1,248 → 1,196 | 3,036 → 3,020 | 5,257 → 5,244 | 1,114 → 1,110 |
+| sevenfold | 1,208 → 1,272 | 1,664 → 1,732 | 4,892 → 4,908 | 1,047 → 1,045 |
+| sigil-ui | 1,212 → 1,188 | 1,688 → 1,684 | 6,059 → 6,039 | 1,266 → 1,266 |
+
+Across the 24, the median card reads FCP 1,208 → 1,216 ms, LCP 1,762 → 1,750 ms, load 4,996 → 5,004 ms, about
+1,070 KB, TBT 0 and CLS 0 on every page: unchanged, as expected. The slow ones are the cards whose largest paint is not
+the poster: princeton-td (LCP 4.9 s), glyphfield (3.5 s), sandbox-arena (3.0 s) and ariadne (2.6 s, 1.48 MB). They
+are the K2 targets once the cards pin moves.
+
+Desktop 1440 x 900 at 2x, fine pointer, Chromium unthrottled, unshaped network over HTTP/2:
+
+| Route | FCP ms | LCP ms | TBT ms | playable ms | KB |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 536 → 564 | 584 → 716 | 0 → 0 | | 5,309 → 5,494 |
+| `/ja` | 948 → 756 | 1,500 → 884 | 168 → 0 | | 5,682 → 5,688 |
+| `/zh` | 536 → 780 | 868 → 852 | 64 → 0 | | 5,812 → 5,848 |
+| `/cards/turboslide` | 124 → 116 | 124 → 116 | 0 → 0 | | 1,132 → 1,132 |
+| `/cards/claude-of-tanks` | 112 → 160 | 112 → 160 | 0 → 0 | | 1,339 → 1,339 |
+| `/battle` | 404 → 372 | 404 → 372 | 0 → 0 | 5,233 → 5,227 | 4,455 → 4,455 |
+| `/battle/arena` | 500 → 504 | 1,440 → 1,444 | 0 → 0 | 5,070 → 5,076 | 5,238 → 5,238 |
+
+On desktop the wall deals a different first screen each visit, so its largest paint is a different picture each run
+(584 to 1,120 ms before, 600 to 988 after on `/`), and three runs do not separate the builds on LCP. Blocking time
+does separate them: the walls' nine before runs summed 1,439 ms of TBT (280, 557, 168, 336, 64, 34 and three 0s),
+the nine after runs 16 ms. Bytes are counted up to the page cap and the wall loads cards as it idles, so they vary
+by run (`/` after: 5,365 to 5,538 KB).
+
+INP p75 per interaction, 5 cold reps (`interact.mjs`; fast network; the LoAF column is the median blocking time of
+long animation frames in the 2.5 s after the press):
+
+| Profile | Interaction | INP p75 ms | INP max ms | LoAF blocking ms | Frames over 34 ms |
+| --- | --- | --- | --- | --- | --- |
+| iPhone | Open Pack | 208 → 128 | 344 → 136 | 18 → 19 | 3 → 2 |
+| iPhone | Lift a card | 64 → 64 | 312 → 88 | 0 → 0 | 0 → 0 |
+| iPhone | Lens | 72 → 104 | 72 → 264 | 0 → 0 | 2 → 2 |
+| iPhone | Battle move | 112 → 96 | 120 → 112 | 64 → 34 | 10 → 9 |
+| Desktop | Open Pack | 88 → 80 | 104 → 120 | 0 → 0 | 1 → 1 |
+| Desktop | Lift a card | 32 → 24 | 40 → 24 | 0 → 0 | 0 → 0 |
+| Desktop | Lens | 80 → 80 | 80 → 80 | 0 → 0 | 1 → 1 |
+| Desktop | Battle move | 72 → 64 | 72 → 64 | 0 → 0 | 1 → 0 |
+
+The iPhone set ran at a load near 39 and its outliers (Open Pack 344 ms before, the lens 264 ms after) are single
+reps; the H3 baseline at load 20 read Open Pack 136, lift 64, lens 64 and move 104. Every interaction stays under
+200 ms at p75 after; Open Pack's remaining time is `gallery.js` pointerdown (33 to 51 ms) and the battle move's is
+`battle.js` `MessagePort.onmessage` (116 to 146 ms), both synced files. Lift is measured from the 450 ms hold's end,
+and the card lifts 371 to 415 ms after the touch.
+
+Battle memory, WebKit with Playwright's iPhone 14 profile (`PAGES=/battle,/battle/arena node scripts/memory/soak.mjs
+<base> <label> pages iphone-14`): peak over a load, ten scroll stops and four battle presses, two passes each.
+Process numbers are macOS phys_footprint of this Mac's WebKit processes, not a phone's:
+
+| Page | Pass | WebContent MB | GPU process MB | canvas MB | GL contexts | textures MB | images MB | nodes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/battle` | 1 | 287 → 290 | 1,041 → 1,002 | 27.6 → 27.8 | 2 → 2 | 11.2 → 11.2 | 78.8 → 78.8 | 1,638 → 1,638 |
+| `/battle` | 2 | 278 → 298 | 1,019 → 1,039 | 27.8 → 27.6 | 2 → 2 | 11.2 → 11.2 | 77.3 → 77.3 | 1,631 → 1,632 |
+| `/battle/arena` | 1 | 345 → 370 | 778 → 772 | 33.2 → 33.2 | 2 → 2 | 8.5 → 8.5 | 94.1 → 117.2 | 1,816 → 1,856 |
+| `/battle/arena` | 2 | 446 → 437 | 777 → 788 | 33.2 → 33.2 | 2 → 2 | 8.5 → 8.5 | 117.2 → 94.1 | 1,856 → 1,816 |
+
+The battle is unchanged between the builds, so these are its baseline for battle-026 (W5: "battle memory no worse").
+The Mat peaks at about 290 MB of WebContent with two live GL contexts and 78 MB of decoded pictures. The Arena peaks
+at 345 to 446 MB, a spread both builds show from pass to pass, with 94 or 117 MB of decoded pictures. The
+phone gate (wall layers) passed on the after build: 17 layers, a 55.2 MB peak, and 74.9 to 84.2 MB with a card held.

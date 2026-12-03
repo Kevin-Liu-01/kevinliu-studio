@@ -1421,3 +1421,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   move 104; desktop 88, 40, 64, 56.
 - **Checked**: lint 0, tsc 0, 57 tests, pnpm build green with dist byte-identical to the base build.
 - **Open**: preview checks are the coordinator's; H4 takes the first baselines with this harness.
+
+## 2026-12-03 hundredx integration and H4: the four tracks merged, baselines measured (local, not pushed)
+
+- **Type**: merge and measurements, branch perf/hundredx-1203 (plan item H4 of ~/k7-rescue/hundredx-1203/plan.md).
+- **Merged**: tracks A, P, S and H with `git merge --no-ff` in that order. Conflicts kept both sides: the imports in
+  verify-build.mjs (A5's codeRefs, P6's site graph) and its scan section (A5's year-kept code check, then S2's
+  remembered scans and brotli sizes), plus memory.md and scripts/SKILL.md. One break across tracks: P5's node:vm page had
+  no `self`, which A4's sound expression reads; the sandbox now sets it (0ba586c). The ledger gained rows for the
+  three commits after H2's refresh (114 of 114).
+- **Gates at the merged head**: `pnpm install --frozen-lockfile` 1 s; `pnpm build --force` 11 steps green in 10.1 s
+  (lastmod 0 changed, verify-build 3,831 files); `pnpm test` 149 of 149 in 1.4 s; `pnpm phone-gate` PASS (17 layers,
+  55.2 MB peak); `scripts/smoke.mjs` through the route emulator passes, and fails naming the atlas when one is hidden.
+- **H4**: docs/performance.md, "2026-12-03 round", before (0a5d975) and after on one harness: walls (en, ja, zh), the Mat
+  and Arena, the 24 other card pages, desktop 1440, INP per interaction on both profiles, and battle memory on WebKit.
+  The wall's phone LCP is 4,552 → 4,308 ms, its TBT is still 125 to 272 ms (S4's 60 ms needs S5 and a sync transform),
+  and desktop wall TBT fell from 1,439 ms over nine runs to 16. Cards and battle are unchanged, so those rows are
+  baselines.
+- **Open**: Speed Insights p75 waits on Kevin's Vercel authorization. Preview checks for A1 and A2 are the coordinator's.
