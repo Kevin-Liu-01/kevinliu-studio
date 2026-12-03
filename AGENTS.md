@@ -58,8 +58,8 @@ Read `memory.md` before acting and append to it after every meaningful change.
 - `pnpm sync` and `pnpm sync --check`
 - `pnpm i18n:translate` (extract, then GT), `python3 scripts/i18n-fonts.py`, `node scripts/i18n-extract.mjs --check`
 - `pnpm test` (`scripts/**/*.test.mjs`; seeded properties on `scripts/lib/prop.mjs`, `PROP_RUNS=10000` for a long run, a failure prints its `PROP_SEED` replay)
-- `pnpm check` (`astro check` at the strictest preset for `src/`, `tsc -p tsconfig.scripts.json` for the scripts; `pnpm build` runs it). Read an index or key the code knows is there with `nth`/`entry` (`src/lib/checked.ts`), never `!`
-- `pnpm dev`, `pnpm build` (runs the guard), `pnpm preview`
+- `pnpm check` (`astro check` at the strictest preset for `src/`, `tsc -p tsconfig.scripts.json` for the scripts; `pnpm build` runs both beside `astro build`, `scripts/build.mjs`). Read an index or key the code knows is there with `nth`/`entry` (`src/lib/checked.ts`), never `!`
+- `pnpm dev`, `pnpm build` (runs the guard; skipped locally when nothing changed since the last green build, `--force` builds anyway), `pnpm preview`
 - `node scripts/smoke.mjs <base-url>` and `node scripts/check-seo.mjs <base-url> --external` against a deployment
 - `node scripts/icons.mjs` after the kl mark changes
 

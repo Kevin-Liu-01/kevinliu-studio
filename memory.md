@@ -1359,3 +1359,50 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: 112 tests, `pnpm test` 1.4 to 1.6 s wall at load 22-28 (2,000 runs a property: 6.5 s); same output for
   one PROP_SEED twice; `pnpm build` rc 0, lastmod 0 changed, dist differs from H1's only by the BOOT fix, the
   Signature chunk name and the 8 llms.txt.
+
+## 2026-12-03 hundredx S1: the build's gates run side by side (local, not pushed)
+
+- **Type**: build speed, branch perf/hundredx-s (plan item S1 of ~/k7-rescue/hundredx-1203/plan.md).
+- **What**: `pnpm build` is `node scripts/build.mjs`: lint, `astro check --noSync` (started on `astro build`'s
+  `[types] Generated` line), `tsc -p tsconfig.scripts.json`, the tests, lock-check and the i18n check run beside
+  `astro build`; minify, lastmod (after every gate), verify-build and check-release follow. ADR 0001 gains an amendment
+  that keeps every gate.
+- **Checked**: content-change builds (one new CSS rule), alternating, load 49 to 61: old chain 23.0 to 40.3 s (median
+  24.0), new 15.4 to 23.5 s (median 19.5). Planted type error in src, type error in a script, failing test, lint error:
+  each fails the build (rc 1). Clean build 21.6 s, dist byte-identical to H1's (3,831 files).
+
+## 2026-12-03 hundredx S2: the release guard remembers its scans by content (local, not pushed)
+
+- **Type**: build speed, branch perf/hundredx-s (plan item S2).
+- **What**: `scripts/lib/memo.mjs`: verify-build's content scan (per site path and sha-256 of the bytes) and brotli
+  sizes (per sha-256) are remembered in `node_modules/.cache/verify-build` under a fingerprint of `rules.mjs` /
+  `budgets.mjs` and every module they import; a missing memo means a full scan (CI, Vercel). verify-build also looks
+  dist paths up in its walk (case-sensitive, as Vercel) and builds each language's face set once.
+- **Checked**: verify-build on an unchanged dist 3.8 to 4.6 s -> 1.05 to 1.46 s (load 36 to 55); inside content-change
+  builds 1.1 to 1.3 s with 241 of 3,831 files rescanned (load 17). Planted franchise names in a synced css and js file,
+  General Translation in markup.js and a broken reference in a page all fail it with a warm memo. The `public/` copy in
+  `astro build` is 1.4 to 2.8 s (birth-time window 1.58 s in a real build), under the 3 s line, so no clone step.
+
+## 2026-12-03 hundredx S3: a local no-op build is skipped (local, not pushed)
+
+- **Type**: build speed, branch perf/hundredx-s (plan item S3).
+- **What**: `scripts/build.mjs` keys the build's inputs (`scripts/lib/inputs.mjs`: git's blob id of every file it
+  sees, tracked or untracked-not-ignored, the installed `node_modules/.pnpm/lock.yaml`, root `.env*`, Node, `PROP_*`,
+  `PUBLIC_*`, `ASTRO_*`, `NODE_ENV`, `NODE_OPTIONS`) and dist/ (path, size, mtime) after a green build; the same key and
+  dist next time prints "nothing changed" and exits 0. Never under `CI` or `VERCEL` or `--force`; a stamp is written only
+  when the inputs held still during the build (lastmod.json aside) and is removed when a build starts.
+- **Checked**: a second unchanged `pnpm build` 0.35 to 0.45 s (full 8 to 13.6 s, load 17 to 28), dist hash identical;
+  `CI=1` and `VERCEL=1` and `--force` build in full; an edited source, and a touched dist file, build in full.
+
+## 2026-12-03 hundredx S4: the wall's hold finds its first screen with an observer (local, not pushed)
+
+- **Type**: wall speed, branch perf/hundredx-s (plan item S4).
+- **What**: `src/views/Home.astro` HOLD: the pockets on screen come from an IntersectionObserver's first callback, not
+  getBoundingClientRect over every pocket in the middle of the parse; the touch poster warm queue takes the observer's
+  widths. Only the 8 wall pages' inline script changes in dist.
+- **Checked**: Chromium 4x, Metal GPU, phone network, 6 interleaved cold runs each, twice: LCP 4,564 -> 4,322 and
+  4,314 ms (-5.5%), FCP 2,274 to 2,302 -> 2,146 to 2,168 ms; TBT unchanged (340.5 -> 341, 284.5 -> 281.5): the removed
+  layout fell before FCP. Phone gate PASS (17 layers, peak 55.2 MB, held 74.9 to 84.2 MB).
+- **Open**: the plan's TBT <= 60 ms is not met. Long tasks after FCP, by profile: the idle AudioContext warm-up 151 to
+  162 ms (removing it in a scratch copy: TBT 141 to 156; S5, Kevin's decision), gallery.js measure/rectOf 134 to 179 ms,
+  rituals.js warmLens 89 to 101 ms, ground.js boot 53 to 64 ms (synced round code; a fix is a sync TRANSFORM).

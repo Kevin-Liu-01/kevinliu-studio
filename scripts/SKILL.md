@@ -10,7 +10,14 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
   on the synced folders to see that only what you meant moved.
 - `phone-memory.mjs`: the patches that keep a phone's tab under its memory limit. Add one as an anchored pair in `PHONE`;
   restore the patched files from git and run `node scripts/phone-memory.mjs` to re-apply all of them without the rounds.
-- `verify-build.mjs`: a new site-wide rule goes here so it fails the build, not in a checklist.
+- `verify-build.mjs`: a new site-wide rule goes here so it fails the build, not in a checklist. The content scan and
+  the brotli sizes are remembered by each file's sha-256 under a fingerprint of the code that makes them (`lib/memo.mjs`,
+  `node_modules/.cache/verify-build`): a pure per-file check can use the same memo; a check that reads other files cannot.
+- `build.mjs`: `pnpm build`. Every gate runs beside `astro build` and any failure fails it (ADR 0001, amendment
+  2026-12-03). A new gate is a step in its `STEPS` list; give it `after` only when it reads what an earlier step writes. Locally
+  it skips when nothing git sees, the installed packages, Node, the build's variables and dist/ changed since the last
+  green build (`lib/inputs.mjs`, `node_modules/.cache/build/stamp.json`); never under `CI` or `VERCEL`, or with `--force`.
+  A new input outside git (an ignored file the build reads) goes in `inputs()`.
 - `lock-check.mjs`: runs first in `pnpm build`; the synced folders must hold exactly what `sync.lock.json` records. A new synced folder goes in its `SYNCED` list and in `sync.mjs` STAGES together.
 - `rules.mjs`: the content rules, read by `sync.mjs` and `verify-build.mjs` alike. A new banned name or allowed path goes here, with a case in `rules.test.mjs` (`pnpm test`).
 - `smoke.mjs`: runs against a deployment; add a route here when a page is added.

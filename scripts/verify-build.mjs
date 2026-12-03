@@ -14,7 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { scanBuffer } from './rules.mjs';
 import { PHONE } from './phone-memory.mjs';
-import { check as budgets } from './budgets.mjs';
+import { check as budgets, br } from './budgets.mjs';
+import { memo, fingerprint, sha256 as shaOf } from './lib/memo.mjs';
 import { jpegSize, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
 import { LOCALES, OTHER, localeOf } from '../src/i18n/locales.mjs';
 import { SITE } from '../src/lib/site.ts';
@@ -28,11 +29,12 @@ const errors = [];
 const fail = (where, what) => errors.push(`${where}: ${what}`);
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const files = walk(DIST);
-const rel = (f) => '/' + path.relative(DIST, f).split(path.sep).join('/');
+const rel = (f) => f.slice(DIST.length).split(path.sep).join('/');
+// a local address is a file in dist, or a page by its clean URL, looked up in the walk (as case-sensitive as Vercel)
+const built = new Set(files.map(rel));
 const exists = (p) => {
-  const clean = decodeURIComponent(p.split(/[?#]/)[0]);
-  const f = path.join(DIST, clean);
-  return fs.existsSync(f) && fs.statSync(f).isFile() || fs.existsSync(f + '.html') || fs.existsSync(path.join(f, 'index.html'));
+  const clean = path.posix.join('/', decodeURIComponent(p.split(/[?#]/)[0]));
+  return built.has(clean) || built.has(clean + '.html') || built.has(path.posix.join(clean, 'index.html'));
 };
 // sha-256 of a dist file, read once
 const hashes = new Map();
@@ -75,7 +77,9 @@ const is404 = (page) => page === '/404.html' || new RegExp(`^/(${OTHER.join('|')
 const langOf = (page) => OTHER.find((c) => page === `/${c}.html` || page.startsWith(`/${c}/`)) ?? 'en';
 // the characters each face holds (scripts/i18n-fonts.py): a translated page prints only what its faces hold
 const FACES = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/fonts.json'), 'utf8'));
-const held = (code, base) => new Set(Object.values(FACES).filter((f) => f.base === base || (f.locales.length && (f.locales.length > 1 || f.locales.includes(code)))).flatMap((f) => [...f.chars]));
+const heldSets = new Map();
+const held = (code, base) => heldSets.get(`${code} ${base}`) ?? heldSets.set(`${code} ${base}`, heldOf(code, base)).get(`${code} ${base}`);
+const heldOf = (code, base) => new Set(Object.values(FACES).filter((f) => f.base === base || (f.locales.length && (f.locales.length > 1 || f.locales.includes(code)))).flatMap((f) => [...f.chars]));
 
 
 
@@ -205,11 +209,17 @@ for (const f of files.filter((f) => /\.(?:html|css|m?js)$/.test(f) && !rel(f).st
   }
 }
 
-// the content rules (scripts/rules.mjs), on every built file and its path: the same scan the sync runs on the way in
+// the content rules (scripts/rules.mjs), on every built file and its path: the same scan the sync runs on the way in.
+// A file scanned before under the same path, bytes (sha-256) and rules is not scanned again (scripts/lib/memo.mjs)
+const MEMO = path.join(ROOT, 'node_modules/.cache/verify-build');
+const scans = memo(path.join(MEMO, 'scan.json'), fingerprint([path.join(ROOT, 'scripts/rules.mjs')]));
 for (const f of files) {
-  const p = rel(f);
-  for (const why of scanBuffer(p, fs.readFileSync(f))) fail(p, why);
+  const p = rel(f), buf = fs.readFileSync(f), h = shaOf(buf);
+  hashes.set(f, h);
+  for (const why of scans.get(`${p}\0${h}`, () => scanBuffer(p, buf))) fail(p, why);
 }
+scans.save();
+console.log(`verify-build: ${scans.hits} of ${files.length} files' scans remembered, ${scans.misses} scanned`);
 
 const sitemap = files.filter((f) => /sitemap-\d+\.xml$/.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('');
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -225,7 +235,10 @@ for (const u of listed) if (/\/404$|\/$(?<!studio\/)/.test(u)) fail('sitemap', `
 for (const why of siteProblems(readSite(DIST, OTHER), { SITE, OTHER })) fail('site', why);
 
 // each page's bytes on the wire stay inside its kind's budget (scripts/budgets.json, docs/performance.md)
-for (const [page, why] of budgets(DIST)) fail(page, why);
+// (each file's brotli size remembered under its sha-256)
+const sizes = memo(path.join(MEMO, 'brotli.json'), fingerprint([path.join(ROOT, 'scripts/budgets.mjs')]));
+for (const [page, why] of budgets(DIST, (f) => sizes.get(sha256(f), () => br(f)))) fail(page, why);
+sizes.save();
 
 if (errors.length) {
   console.error(`verify-build: ${errors.length} problem(s)`);
