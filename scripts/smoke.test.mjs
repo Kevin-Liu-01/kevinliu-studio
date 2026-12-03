@@ -1,6 +1,7 @@
 // The negative control for smoke.mjs's frame-atlas check: run the real script against a local server whose home names
 // baked atlases, and see it pass that check when every atlas loads and fail, naming the one, when an atlas is gone or
-// is not a picture. The server answers nothing else, so only the atlas lines are read from the output.
+// is not a picture or is not cached for a day. The server answers nothing else, so only the atlas lines are read from
+// the output.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -11,13 +12,14 @@ const SMOKE = path.resolve(import.meta.dirname, 'smoke.mjs');
 const ATLASES = ['design/bake/rims.webp?v=263c1552da35', 'design/bake/rims-150.webp?v=705fed76e646', 'design/bake/fx.webp?v=953e53bf7296'];
 const home = (names) => `<!doctype html><html><head><base href="/ex/"><style>${names.map((u) => `.c{background:url(${u})}`).join('')}</style></head><body></body></html>`;
 
-/** @param {string[]} named @param {Record<string, [number, string]>} served address without the query -> [status, type] */
+/** @param {string[]} named @param {Record<string, [number, string, string?]>} served address without the query ->
+ * [status, type, cache-control] */
 async function smoke(named, served) {
   const server = http.createServer((req, res) => {
     const p = (req.url ?? '/').split('?')[0];
     if (p === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(home(named)); return; }
-    const [status, type] = served[p] ?? [404, 'text/plain'];
-    res.writeHead(status, { 'content-type': type }); res.end(status === 200 ? 'RIFF' : 'missing');
+    const [status, type, cache] = served[p] ?? [404, 'text/plain'];
+    res.writeHead(status, { 'content-type': type, ...(cache ? { 'cache-control': cache } : {}) }); res.end(status === 200 ? 'RIFF' : 'missing');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', () => r(undefined)));
   const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
@@ -27,7 +29,9 @@ async function smoke(named, served) {
     return { code, atlas: String(err).split('\n').filter((l) => /baked frame atlas|design\/bake\//.test(l)) };
   } finally { server.close(); }
 }
-const all = Object.fromEntries(ATLASES.map((u) => [`/ex/${u.split('?')[0]}`, /** @type {[number, string]} */ ([200, 'image/webp'])]));
+// vercel.json's media rule
+const DAY = 'public, max-age=86400, stale-while-revalidate=604800';
+const all = Object.fromEntries(ATLASES.map((u) => [`/ex/${u.split('?')[0]}`, /** @type {[number, string, string]} */ ([200, 'image/webp', DAY])]));
 
 test('smoke.mjs: every atlas the home names loads, so no atlas line fails', async () => {
   const { atlas } = await smoke(ATLASES, all);
@@ -43,6 +47,12 @@ test('smoke.mjs: an atlas served as something other than a picture fails', async
   const wrong = `/ex/${ATLASES[2].split('?')[0]}`;
   const { atlas } = await smoke(ATLASES, { ...all, [wrong]: [200, 'text/html; charset=utf-8'] });
   assert.deepEqual(atlas, [`/ex/${ATLASES[2]}: 200 text/html; charset=utf-8`]);
+});
+test('smoke.mjs: an atlas cached for less than a day fails', async () => {
+  const short = `/ex/${ATLASES[0].split('?')[0]}`;
+  const { code, atlas } = await smoke(ATLASES, { ...all, [short]: [200, 'image/webp', 'public, max-age=0, must-revalidate'] });
+  assert.equal(code, 1);
+  assert.deepEqual(atlas, [`/ex/${ATLASES[0]}: cache-control public, max-age=0, must-revalidate, expected a max-age of a day or more`]);
 });
 test('smoke.mjs: a home that names no atlas fails', async () => {
   const { atlas } = await smoke([], all);

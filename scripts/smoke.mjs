@@ -35,12 +35,16 @@ for (const [what, u] of [['ui.css', home.match(/\/ex\/ui\.css\?v=[0-9a-f]+/)?.[0
   if (r.status !== 200 || /immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`/fonts/katagami-sans-site.woff2 without ?v=: ${r.status} cache-control ${r.headers.get('cache-control')}, expected 200 and no immutable`);
 }
 // the card frames print from the baked atlases the wall names (url(design/bake/*.webp?v=) under <base href="/ex/">);
-// every one it names must load as an image
+// every one it names must load as an image, cached for a day at least (vercel.json's media rule), so a repeat visit does
+// not fetch the wall's largest pictures again. (No page names a /ex/borders drawing since 9308b05; only the unused
+// design/frames.gen.js does, so the year rule for drawings has nothing live to check.)
 const rims = [...new Set(home.match(/design\/bake\/[\w-]+\.webp\?v=[0-9a-f]+/g) ?? [])].map((u) => `/ex/${u}`);
 if (!rims.length) fails.push('/: names no baked frame atlas (design/bake/*.webp?v=)');
 for (const u of rims) {
   const { r } = await get(u);
+  const cc = r.headers.get('cache-control') ?? '', age = Number(/max-age=(\d+)/.exec(cc)?.[1] ?? 0);
   if (r.status !== 200 || !(r.headers.get('content-type') ?? '').startsWith('image/webp')) fails.push(`${u}: ${r.status} ${r.headers.get('content-type')}`);
+  else if (age < 86400) fails.push(`${u}: cache-control ${cc}, expected a max-age of a day or more`);
 }
 const { r: nf } = await get('/no-such-page');
 if (nf.status !== 404) fails.push(`/no-such-page: ${nf.status}, expected 404`);
