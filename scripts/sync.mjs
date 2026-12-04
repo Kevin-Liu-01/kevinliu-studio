@@ -34,13 +34,16 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // best"), the later fixes that keep its look, every move and trait description in at most two lines, the panel 0.044W
 // lower with each hero grown half as far as 12-03's first try, Podium's patterned room back and Claude of Tanks' near
 // track whole under a gate (Kevin, 12-03; d4f9ccb4, branch cards/before-whole-1202), and on it a half-size glow
-// (AVIF, WebP fallback) the page picks by drawn size, pixel-identical on a phone (e13456ad, branch cards/glow-half-1203); the
+// (AVIF, WebP fallback) the page picks by drawn size, pixel-identical on a phone (e13456ad, branch cards/glow-half-1203),
+// and on it Kevin's card order (his first ten, Kevin Wiki, Atlas and Sigil UI at 17 to 19, Elo, Relay and Podium last, at
+// every wall width; 050525's card links to 050525.kevinliu.studio) merged with the deck's promo card, Portfoliomon
+// Showdown, that turns to a card of the previous site (Kevin, 12-03 and 12-04; baf08482, branch cards/release-1204); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: 'e13456ad', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: 'baf08482', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -66,7 +69,9 @@ const only = (...names) => (list) => {
 const DROP = new Set(['media/elo/card-elo-hub.png', 'media/turboslide/ts-hero-agents-repo.webp']);
 
 const EX = `${ROUNDS}/r4/ex`;
-const CARD_MEDIA = /^media\/[\w-]+\/(pop(@2x|@0\.5x|@0\.25x)?\.webp|cast\.webp|logo\.(svg|webp)|set@2x\.webp|glow(@2x|@0\.5x)?\.webp|glow@0\.5x\.avif|face@2x\.webp)$/;
+// the deck's promo card (media/previous-site) prints a baked ground with its half, and its turned face is a fragment
+// (card.html) gallery.js fetches at idle near the deck, so it ships by name here (pageFiles skips .html)
+const CARD_MEDIA = /^media\/[\w-]+\/(pop(@2x|@0\.5x|@0\.25x)?\.webp|cast\.webp|logo\.(svg|webp)|set@2x\.webp|glow(@2x|@0\.5x)?\.webp|glow@0\.5x\.avif|ground(@0\.5x)?\.webp|card\.html)$/;
 
 const STAGES = {
   // r4/ex: the 26 cards. Runtime files go to public/ex (served at /ex/); build-only modules go to vendor/ex.

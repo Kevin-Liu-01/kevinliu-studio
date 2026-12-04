@@ -1509,3 +1509,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   cannot skew); the 10-minute stale window stays (skew safety over repeat-visit speed past ten minutes).
 - **Open**: video Range requests on a controlled WebKit page and offline reads from the cache are unmeasured;
   bugs-ledger lists 9136cde (another branch's phone-memory commit) without a row.
+
+## 2026-12-04 card release 1204: Kevin's card order and the deck's Portfoliomon Showdown card (branch release/cards-1204)
+
+- **Type**: release, PIN.cards e13456ad → baf08482 (rounds cards/release-1204: cards/order-1203 9af6f060 merged with
+  cards/previous-card-1203 94e94679). PIN.sound and PIN.battle unchanged.
+- **Changed files**: scripts/sync.mjs (pin; CARD_MEDIA takes `ground(@0.5x)?.webp` and `card.html`, drops `face@2x`,
+  which the rounds no longer have), the synced public/ex and public/og, sync.lock.json, src/i18n (content.json in the
+  new order with no string changed; ui.json drops `home.previousSite`, spells Portfoliomon Showdown in `twin.*` in all
+  eight languages; manual.json records both English hashes), src/lib/relabel.mjs (the deck's `Previous site` rule
+  goes: its label is the name, untranslated), src/views/Home.astro (the deck's Machine record is titled
+  `M.PREVIOUS_NAME`), vercel.json (`/ex/*.html` is not redirected to a clean URL), scripts/lib/pages.mjs (one rule
+  for which dist files are pages, read by minify-dist, verify-build, budgets and the site graph), routes.test.mjs.
+- **Decision**: the rounds ship an HTML fragment (`ex/media/previous-site/card.html`, the deck's turned face, which
+  gallery.js fetches); it is a file, not a page, so the page checks skip `/ex/` and the `.html` redirect skips it too
+  (one hop saved on the turn's fetch).
+- **Open**: none site-side; the 050525 address already comes from the synced fighters.js.

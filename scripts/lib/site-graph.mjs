@@ -7,6 +7,7 @@
 // - each language's llms.txt names every page of that language by its Markdown twin.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isPage } from './pages.mjs';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** @typedef {{ pages: Map<string, string>, sitemap: string, llms: Map<string, string> }} Site
@@ -73,7 +74,7 @@ export function readSite(dist, OTHER) {
   const rel = (f) => '/' + path.relative(dist, f).split(path.sep).join('/');
   const text = (f) => fs.readFileSync(f, 'utf8');
   return {
-    pages: new Map(files.filter((f) => f.endsWith('.html')).map((f) => [rel(f), text(f)])),
+    pages: new Map(files.filter((f) => isPage(rel(f))).map((f) => [rel(f), text(f)])),
     sitemap: files.filter((f) => /\/sitemap-\d+\.xml$/.test(f)).map(text).join(''),
     llms: new Map(['', ...OTHER].flatMap((c) => { const f = path.join(dist, c, 'llms.txt'); return fs.existsSync(f) ? [[c, text(f)]] : []; })),
   };

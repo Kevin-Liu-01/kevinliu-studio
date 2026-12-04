@@ -22,7 +22,6 @@
   "home": {
     "imageAlt": "{name} 的 {n} 张项目卡牌",
     "wall": "卡牌",
-    "previousSite": "旧版网站",
     "openPack": "拆开卡包",
     "teamFull": "队伍已满",
     "overBudget": "超出预算",
@@ -185,7 +184,7 @@
     "roster": "目前对战收录了 {n} 张卡牌：{list}。",
     "playAt": "开始游戏：{mat}（卡垫）或 {arena}（竞技场）。地址支持 {hash}。",
     "aboutCards": "本网站将其中 {n} 个项目制作成可收藏的卡牌。卡牌上的每个数字都能在项目代码仓库中找到依据。",
-    "previousSite": "旧版网站：PortfolioMon Showdown",
+    "previousSite": "旧版网站：Portfoliomon Showdown",
     "everyPageTwin": "每个页面都有对应的 Markdown 版本：在路径后添加 .md（首页为 {home}），或在请求头中优先发送 {accept}。",
     "aka": "他也使用这些名字：{names}。",
     "contact": "联系方式",
@@ -196,7 +195,7 @@
     "everyCardInFull": "所有卡牌的完整信息",
     "projects": "项目",
     "optional": "可选",
-    "previousLine": "PortfolioMon Showdown，此前的作品集网站",
+    "previousLine": "Portfoliomon Showdown，此前的作品集网站",
     "translated": "这是{language}版。英文原版见 {url}。",
     "teamCards": "{n} 张卡牌",
     "budgetInks": "{n} 墨水"

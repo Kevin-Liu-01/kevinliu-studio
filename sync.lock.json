@@ -1,36 +1,36 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "e13456ad + e581f231 + f28393ef",
+ "head": "baf08482 + e581f231 + f28393ef",
  "pins": {
-  "cards": "e13456ad",
+  "cards": "baf08482",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-04T02:20:29.741Z",
+ "synced": "2026-12-04T10:50:19.817Z",
  "stages": {
   "cards": {
-   "files": 1076,
-   "bytes": 80634174,
+   "files": 1084,
+   "bytes": 80776146,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "d85584ac1619367dc6f2c35884bcf787e49b460e97db1fcdaeab8110bf0b65b2",
-     "bytes": 41216
+     "sha256": "d4931c846ce243351c5279e1c84771766652934993870344e37bc51ca9aff0d4",
+     "bytes": 43685
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "f85e137fa678cc6a83c1d7b27ec1073d0e3af56990b89cb5d3661d79ca7cef98",
-     "bytes": 146279
+     "sha256": "2eed1ae0f3a5d5f3f8ec2ce0ab4edc67b8ee6c17fc78c9411a9542cb76540f0d",
+     "bytes": 146538
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "763db06da59d716f8e188a8e4062dc80b9bb12dbe30037234c5d34abe5aaf63f",
-     "bytes": 17248
+     "sha256": "8a62e02a7243820a35637008f9c502ea090f98196c173c0a8c64fc9c9f861e15",
+     "bytes": 17709
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
-     "sha256": "e91447fe9f2dcc95be468c574faf814bf4e970d5c8ce892a4f48b961d3fb4094",
-     "bytes": 110362
+     "sha256": "6a9e70cbe1a7f7fbb96fa90a2c1ad2b576f9d7654e99aebb9a79024f046be258",
+     "bytes": 110367
     },
     "public/ex/engine.js": {
      "src": "r4/ex/engine.js",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "ba4074a286c70d8c4ed729443555e7638c02da05f7fbf0fefea38e427df61885",
-     "bytes": 67032
+     "sha256": "ef9c75aea0f2b532982900b97e25045d8a2db12763a8e4b7d2248ac69587f2af",
+     "bytes": 69312
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "db0ebc6ead9336a8483eb27b687b047a6ce8ea536bc35ae2354457db7baee026",
-     "bytes": 59951
+     "sha256": "b4a432eecd16a44e5268144695e0d72cd00905aecde781602d21e003981b6c8c",
+     "bytes": 61610
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "2c5088b63998982027c9dec67a2b6bebc578587e822e853af10748c3b68af8f3",
-     "bytes": 77035
+     "sha256": "8dfc15b310e36f908415c7f7e2ab321c40be338e3dd88e36739ff80a6430cf17",
+     "bytes": 84533
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -1362,10 +1362,45 @@
      "sha256": "c59eac9b7105f30265bd45e218aa12f071d48a9826b6bb8e78fd87b41ec0e053",
      "bytes": 216706
     },
-    "public/ex/media/previous-site/face@2x.webp": {
-     "src": "r4/ex/media/previous-site/face@2x.webp",
-     "sha256": "08efeac243057842dd68333034f64180744421a6032411136715aeacad6ccc78",
-     "bytes": 45400
+    "public/ex/media/previous-site/card.html": {
+     "src": "r4/ex/media/previous-site/card.html",
+     "sha256": "c9c604199d459c93c0d0875acfd319f90afb59d7ddd3a5aaf18562521b928fbc",
+     "bytes": 7149
+    },
+    "public/ex/media/previous-site/cast.webp": {
+     "src": "r4/ex/media/previous-site/cast.webp",
+     "sha256": "0aa8b961eca17e330a9cd918f75a12e2eecfa4c4af30ebdd3b3be7ded15d1dc7",
+     "bytes": 1452
+    },
+    "public/ex/media/previous-site/ground.webp": {
+     "src": "r4/ex/media/previous-site/ground.webp",
+     "sha256": "07f4796ba3c4febcd03af4e4ce79a86d056efa5dcffda046b54b0db242223e3d",
+     "bytes": 71264
+    },
+    "public/ex/media/previous-site/ground@0.5x.webp": {
+     "src": "r4/ex/media/previous-site/ground@0.5x.webp",
+     "sha256": "de1a50c1728d12c55872a7e7697358e7254024225a6e2cff1f51917cc0f6f6da",
+     "bytes": 32462
+    },
+    "public/ex/media/previous-site/logo.svg": {
+     "src": "r4/ex/media/previous-site/logo.svg",
+     "sha256": "370fb7a082b25ac4feb85db43260a4c385ff29444c7b261ceff708862d1b3500",
+     "bytes": 613
+    },
+    "public/ex/media/previous-site/pop.webp": {
+     "src": "r4/ex/media/previous-site/pop.webp",
+     "sha256": "b62e126c07e6e3b219a4130bffef459e3891509ba771f2c65740874229c73146",
+     "bytes": 93284
+    },
+    "public/ex/media/previous-site/pop@0.25x.webp": {
+     "src": "r4/ex/media/previous-site/pop@0.25x.webp",
+     "sha256": "d022cbbec47ed26f65261d9edb0fe9b64726737cb494f3b776afc0c9f27a9c5b",
+     "bytes": 13830
+    },
+    "public/ex/media/previous-site/pop@0.5x.webp": {
+     "src": "r4/ex/media/previous-site/pop@0.5x.webp",
+     "sha256": "612ec9c8b4d7bf790c5c949914baf5f08dce1571fc1feb7a8ca92cb305e8d23c",
+     "bytes": 36796
     },
     "public/ex/media/princeton-td/cast.webp": {
      "src": "r4/ex/media/princeton-td/cast.webp",
@@ -1772,6 +1807,11 @@
      "sha256": "1cc785e1b85bc2a871f6166eed045371632acbc59232674275bd642673e5a1a4",
      "bytes": 2113
     },
+    "public/ex/borders/previous-site/border.svg": {
+     "src": "r4/ex/borders/previous-site/border.svg",
+     "sha256": "5abce3fa20fd0e519f9b6cd2e3e778c4149e82bb8b7d5730f1a1fdf23be269e9",
+     "bytes": 4984
+    },
     "public/ex/borders/princeton-td/border.svg": {
      "src": "r4/ex/borders/princeton-td/border.svg",
      "sha256": "497350801f8fe59f962e94eae97dd1973cf81a39ee4630dcd0e7fd1f447aadc5",
@@ -2020,6 +2060,16 @@
     "public/ex/design/frames/powerlifting.svg": {
      "src": "r4/ex/design/frames/powerlifting.svg",
      "sha256": "828459da796d3d3d3ece63ff2fbbacace3e160e5d5ef3d5cec9999d9211bef08",
+     "bytes": 276
+    },
+    "public/ex/design/frames/previous-site-over.svg": {
+     "src": "r4/ex/design/frames/previous-site-over.svg",
+     "sha256": "f65e712ea24184f6004ddca509655903589e77110bc219115ebc9ce90ea98afd",
+     "bytes": 276
+    },
+    "public/ex/design/frames/previous-site.svg": {
+     "src": "r4/ex/design/frames/previous-site.svg",
+     "sha256": "aaa0ef5cb81ac7d4b1028592928d7085097472806723505f430123d0ba1d7307",
      "bytes": 276
     },
     "public/ex/design/frames/princeton-td-over.svg": {
@@ -2484,138 +2534,138 @@
     },
     "public/og/agent-machines.jpg": {
      "src": "r4/ex/og/agent-machines.jpg",
-     "sha256": "e41f8e6d772a31bd6b1d89818b117e5381fcc24a98d68c4a6fb9622f7b1e6b6f",
-     "bytes": 233621
+     "sha256": "ae56aecc3942d96ec955cc9db3eb309bbe99d91657bedef290b288e41a7c7dc6",
+     "bytes": 232406
     },
     "public/og/agent-pets.jpg": {
      "src": "r4/ex/og/agent-pets.jpg",
-     "sha256": "8a6e9da3a00a2643bdf39ccf181fc0197033caaf9f6d1204e09e2c25e799ac8d",
-     "bytes": 229049
+     "sha256": "49f17e9ea57346d532b93b60ce9c5579284be0b6ec6d6b367eeb5a4b4fba7c9a",
+     "bytes": 228069
     },
     "public/og/ariadne.jpg": {
      "src": "r4/ex/og/ariadne.jpg",
-     "sha256": "c02dd4ec876b652a1d4e7b19aba1acdb1d7663eee3e57386e5da179274604b8b",
-     "bytes": 296429
+     "sha256": "e5b10e3e6d0df872d9d4c840d6b7a960a7f481137f36fe2ec84a92befadb2252",
+     "bytes": 294783
     },
     "public/og/atlas.jpg": {
      "src": "r4/ex/og/atlas.jpg",
-     "sha256": "8a04ba370edfcd5df5a69435487a236b712d4fc15865c2008232803c55d4a687",
-     "bytes": 243027
+     "sha256": "cfe0666ac5613eed7229d639657df86f25e8597b3978db24b7f6dc77cd8e23a6",
+     "bytes": 242592
     },
     "public/og/bday-land.jpg": {
      "src": "r4/ex/og/bday-land.jpg",
-     "sha256": "0f016f99981c65b31dbc9e8fe7d3b28d3840ff9590f820dccdae4c8f74f580ff",
-     "bytes": 224653
+     "sha256": "fe5f7b1a6e960369a70443000fe59e2eddb90395aaf5d3e98fc1953d8c095aea",
+     "bytes": 222657
     },
     "public/og/claude-of-tanks.jpg": {
      "src": "r4/ex/og/claude-of-tanks.jpg",
-     "sha256": "0f97857be85025abea5fa0a45df417518ffe3b7b77b983beed76320fcef15237",
-     "bytes": 276766
+     "sha256": "f5954c01980316b7100dd164eb51a8c957916f79d441f925474fc1f233afd18f",
+     "bytes": 277145
     },
     "public/og/cotfly.jpg": {
      "src": "r4/ex/og/cotfly.jpg",
-     "sha256": "8172beb4395bc87a0b1de16a8a2936e9b05ee827748caa076f64de31029de926",
-     "bytes": 185083
+     "sha256": "246e788a453f3679cd5617ddfec9d2e2a440c4db788c6ab045b0f17ec03a900a",
+     "bytes": 181185
     },
     "public/og/dedalus-terminal.jpg": {
      "src": "r4/ex/og/dedalus-terminal.jpg",
-     "sha256": "eb3affb660c22c490181b21d5316434fb655351d99d348dbf5accd35eb8950a4",
-     "bytes": 280299
+     "sha256": "3c8004510eabfb44f305a65c6147ceef741e011896743962f7a8fc67f41bbf8b",
+     "bytes": 281894
     },
     "public/og/elo.jpg": {
      "src": "r4/ex/og/elo.jpg",
-     "sha256": "46d727190d3b4284de0889ded3f8529977be96fd778fb1c4c09bfcbaeb097432",
-     "bytes": 191585
+     "sha256": "7535d1e8b5ba1480f5f0cca906c8b86c721ce0ccfbd8388f817ff68510fca030",
+     "bytes": 191406
     },
     "public/og/glyphfield.jpg": {
      "src": "r4/ex/og/glyphfield.jpg",
-     "sha256": "fd53466facf390afd4c03475c6fe0bded96385347e7a738ad19ca54b9621566d",
-     "bytes": 355753
+     "sha256": "41c717a1bfb5ff93cc2bf4a5796fefb6d0a51476fefa8f0d5d12d0a22f503b4e",
+     "bytes": 355127
     },
     "public/og/home.jpg": {
      "src": "r4/ex/og/home.jpg",
-     "sha256": "89ac8573a401bac72ff1d31496ea9f2f2b2c11f386d17e93217cb3c12277b07e",
-     "bytes": 248413
+     "sha256": "f1a3793d2638f98d68b06c1b56b2f718d33ded8199647fc4e6a640b2252b04c2",
+     "bytes": 245645
     },
     "public/og/jarhead.jpg": {
      "src": "r4/ex/og/jarhead.jpg",
-     "sha256": "499652e28a497c03b5d419dacd46ec9024bf0dc2510e8859b077200736667166",
-     "bytes": 212208
+     "sha256": "e0a089ea327fd10b5fce59887eb492d230fec44b9e242569beef8c2e6f45387c",
+     "bytes": 214943
     },
     "public/og/katagami.jpg": {
      "src": "r4/ex/og/katagami.jpg",
-     "sha256": "7f428dd284be9e01942d7cd0d5013f3a4ecec66dc8faa378fc4a399a39179bc5",
-     "bytes": 244594
+     "sha256": "f7f82475420f6845b809de4466fc2b323ac4e18562dea1254450c4304a2d67ce",
+     "bytes": 241974
     },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
-     "sha256": "0810fc025df0c0ba122639fa0f426247040896833be7dd0f5226ea65fed1b3d6",
-     "bytes": 234468
+     "sha256": "7e39f2ba2c00286649743f9378518d3bdd81b4e6702d0e4c195c80107bed6708",
+     "bytes": 235141
     },
     "public/og/local-search.jpg": {
      "src": "r4/ex/og/local-search.jpg",
-     "sha256": "fa58902b6d538ad9dfc0714b3cdf36d8f6a66b1dd89fbc1e8b1344d19770e3b8",
-     "bytes": 206015
+     "sha256": "a1d162e3c090fc97ba1a933040d7530fe48f4f224d66214e59c321d20d861934",
+     "bytes": 204964
     },
     "public/og/loop.jpg": {
      "src": "r4/ex/og/loop.jpg",
-     "sha256": "c60e38fb24bc334792841979a776a5023aab268334b16fa3e55b22b9f671a859",
-     "bytes": 253560
+     "sha256": "242ebe6f1120af533da3bcbd33d3827e0556be4aae95bcaf755aa9a095169dd7",
+     "bytes": 252050
     },
     "public/og/mailroom.jpg": {
      "src": "r4/ex/og/mailroom.jpg",
-     "sha256": "63ee5bc71974901b1d47a0e7f0c5dca331b2f0300aa295572405563b8e1453cc",
-     "bytes": 210552
+     "sha256": "329ccd4878068ea146309c95e58fef9b40688a854e1738cf5857c5b5bae1119c",
+     "bytes": 210065
     },
     "public/og/ommc.jpg": {
      "src": "r4/ex/og/ommc.jpg",
-     "sha256": "0cf2896a850a90ba8e6f05521682e49cad00b223970cd7675b58713f9a9ec534",
-     "bytes": 251211
+     "sha256": "5f09f6a969d6b26476499010aace8d8e81d0e9d11c5edb8265b87df0401a715d",
+     "bytes": 250345
     },
     "public/og/podium.jpg": {
      "src": "r4/ex/og/podium.jpg",
-     "sha256": "03c8c4ea851b999e4ee31d422e8a8d6b5caac271700b9426fb75e0b46fe8f939",
-     "bytes": 281282
+     "sha256": "12297b09c7d4ed72080900030bcdacc845aaa5e6ed125652e2e4f63fc9ee1aa9",
+     "bytes": 282866
     },
     "public/og/powerlifting.jpg": {
      "src": "r4/ex/og/powerlifting.jpg",
-     "sha256": "5f50702996bf33ddb9b72d6e2c49c009e3200eb6314a0c0c1843f3207ab9b86b",
-     "bytes": 249957
+     "sha256": "3b44db4f5fa69b184a76f33c917db9aa9fdb7aa768a845904ae10c94d8ce32eb",
+     "bytes": 252633
     },
     "public/og/princeton-td.jpg": {
      "src": "r4/ex/og/princeton-td.jpg",
-     "sha256": "e90f991d167d6ddad6e1a5f53d54b7265314b486fa67c7a5e81b9abda4a76b23",
-     "bytes": 211063
+     "sha256": "31fda2fe4900ab871e0a76e6b8e9df653023972ad1812c969d3cd542338240a6",
+     "bytes": 208649
     },
     "public/og/prototemplate.jpg": {
      "src": "r4/ex/og/prototemplate.jpg",
-     "sha256": "a2f31fbbd1bc3900c97bc97de1e2800636caca7f1551a7a0ac7f441bfa418e41",
-     "bytes": 207373
+     "sha256": "d4537ab402e9bcc1b630940b2a9c150c94f7dc77ebf4090e159516f52d511e2f",
+     "bytes": 209768
     },
     "public/og/relay.jpg": {
      "src": "r4/ex/og/relay.jpg",
-     "sha256": "fc29c08ddbab1fb494936abd2a4d1834f2f9b5e814339e5d70debefcd0390216",
-     "bytes": 157464
+     "sha256": "3855b825dc08ce3b6caaa4e2e8764e7e682b845179b5debda9f186265d4bc72a",
+     "bytes": 155069
     },
     "public/og/sandbox-arena.jpg": {
      "src": "r4/ex/og/sandbox-arena.jpg",
-     "sha256": "da3ca6adef05810206fd87acdd901ad5d7201ef10e6567ba0dcb289ffba682a7",
-     "bytes": 313583
+     "sha256": "f18fa1e9d30a92a23639417760f673241cb146bc78c80db99011cd28d00d0843",
+     "bytes": 313015
     },
     "public/og/sevenfold.jpg": {
      "src": "r4/ex/og/sevenfold.jpg",
-     "sha256": "97492b7b75d6ba1f1f14d84ec105fa602103d75af48f2e9ea00a0ae6263bcb19",
-     "bytes": 239446
+     "sha256": "66da4c588044894e45d6b408630439f4c1e745efb66b701e3468473abef5411f",
+     "bytes": 243295
     },
     "public/og/sigil-ui.jpg": {
      "src": "r4/ex/og/sigil-ui.jpg",
-     "sha256": "d718ec75d944de5c41fd9d3700bb376a4a1ed384dc0ef3d82f313b7cbbcba0c7",
-     "bytes": 238100
+     "sha256": "0354833d1245530773eece1a4681e73f160f9ea4526d9db927be015b19eab9ba",
+     "bytes": 235801
     },
     "public/og/turboslide.jpg": {
      "src": "r4/ex/og/turboslide.jpg",
-     "sha256": "81944ccf1ab3e932e4bd8596618a8bee2611e2be3ab535078fdc8e8fe405c3f2",
-     "bytes": 292631
+     "sha256": "bb2f5fe765dfe0b5f718c95fa577892d9df1859f47cb34590122e50d9688bfde",
+     "bytes": 293602
     },
     "public/ex/borders/agent-machines/frames/dir-a/border.svg": {
      "src": "r4/ex/borders/agent-machines/frames/dir-a/border.svg",
@@ -3074,7 +3124,7 @@
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
-     "sha256": "415a544c7f1c0af7c2fd0836e038733a78cb2283a697632860dc94344c834219",
+     "sha256": "ffe0a08d05f04d61e29c4ff0f293ec8707b4a040316b478f3e261511fad1bda0",
      "bytes": 67542
     },
     "public/ex/design/fxcut/agent-machines@ex1.svg": {
@@ -3429,8 +3479,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "227f8b9f7af5189ad1e2e6082fcd790240f42a84f2ee8b93a9bf8f176a22475e",
-     "bytes": 50290
+     "sha256": "655690b245d50f4f4f3878a28f15708d88d8a0568283ed56f6c092c4826e60fc",
+     "bytes": 50912
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -4492,16 +4542,6 @@
      "sha256": "54829da8cd3d0c84e6cf510630a91e69255a59e9d316f6f65a6989a0684a3543",
      "bytes": 51488
     },
-    "public/ex/media/previous-site/face.mp4": {
-     "src": "r4/ex/media/previous-site/face.mp4",
-     "sha256": "bcb22039a832dd9692c57ef0538753836f76098d3947e8591c69312c7d9b996e",
-     "bytes": 59257
-    },
-    "public/ex/media/previous-site/face.webp": {
-     "src": "r4/ex/media/previous-site/face.webp",
-     "sha256": "4999ea28230c6737304aac95c34df5033e83a9c0b9ecbcfd6345690e270d956a",
-     "bytes": 19914
-    },
     "public/ex/media/princeton-td/alt/a3/cast.webp": {
      "src": "r4/ex/media/princeton-td/alt/a3/cast.webp",
      "sha256": "f480107104fbe3f6d3a7af9df55b92041bae71a8c62f34bab43e4c0b280c4369",
@@ -5384,7 +5424,7 @@
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",
-     "sha256": "fd39fbd9ca523693f75ab0aa3f22c878165f2d030cf8962577810801055d7ffd",
+     "sha256": "57c58fb9f20b90b8dfb409acd00be7fccb762685757551d0e064a235ee67aa2f",
      "bytes": 16409
     },
     "public/ex/icons/card-symbols.svg": {

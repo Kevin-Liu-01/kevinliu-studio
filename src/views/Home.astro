@@ -41,7 +41,7 @@ const wall = fighters.map((f, i) => {
 }).join('\n');
 // The Machine view's forms of the deck, the pack and the dock, nested in the real controls: where the deck goes, what
 // the pack fills, and the team, rival and seed the dock holds (filled from gallery.js's __table by the script below)
-const deck = swap(roomIn(M.deck(), code), /<\/a>\s*$/, `${recordHtml(l.t('home.previousSite'), deckRecord(), { links: false })}</a>`, 'Home deck record');
+const deck = swap(roomIn(M.deck(), code), /<\/a>\s*$/, `${recordHtml(M.PREVIOUS_NAME, deckRecord(), { links: false })}</a>`, 'Home deck record');
 const pack = swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${recordHtml(l.t('home.openPack'), packRecord(code), { links: false })}</button>`, 'Home pack record');
 let dock = roomIn(M.dock([], [], fighters, rules, env) as string, code);
 dock = swap(dock, /<span class="hold"><\/span>/, `$&${BX}<span class="mx" data-live="slot"></span>`, 'Home dock wells', rules.team.size * 2);

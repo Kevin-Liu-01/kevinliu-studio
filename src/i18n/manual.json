@@ -1,4 +1,5 @@
 {
-  "note": "English files whose current translations were written by hand, not by General Translation, with the sha-256 of the English they translate. The build accepts a file whose hash matches either gt-lock.json or this record. The next pnpm i18n:translate replaces them (Kevin, 12-03: the Kevin-GT project's free monthly limit refused the card release's run, and Claude translated its 93 changed card strings).",
-  "content": "adddf77dba5d2c66b40bcb467d257a0af30b893fccc5380390834da7cbce209a"
+  "note": "English files whose current translations were written by hand, not by General Translation, with the sha-256 of the English they translate. The build accepts a file whose hash matches either gt-lock.json or this record. The next pnpm i18n:translate replaces them (Kevin, 12-03: the Kevin-GT project’s free monthly limit refused the card release’s run, and Claude translated its 93 changed card strings; 12-04: the card order release reorders content.json without changing a string, and ui.json renames the previous site Portfoliomon Showdown in every language, translated by Claude).",
+  "content": "2636577556b1f6a52078e40b6f84b9cefb428d5b0a11cad47c05f3d478e9c748",
+  "ui": "a6815d57e33a08242c5a76d233570f95a2e30176b2983789db9978b3c805f0f6"
 }

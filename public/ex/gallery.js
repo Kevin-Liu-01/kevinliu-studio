@@ -1214,6 +1214,107 @@
   }
   addEventListener('resize', () => { if (I.id) { I.at = rectOf(insCard); placeRoom(I.id); M.add(tickInspect); } });
 
+  // ---------- the deck: its lead card turns to the previous site's own card ----------
+  // The deck is a link to Kevin's previous site (markup.js deck()); its lead card's face is that site as a promo card of
+  // this set (build.mjs prints it into media/previous-site/card.html, so no page carries its markup).
+  // A fine pointer turns it on hover and a key on focus, and Enter opens the site; a touch, which never hovers, turns it
+  // with its first tap and opens the site with the next; a press anywhere else turns it back.
+  {
+    const deck = $('#deck'), turn = deck && $('.turn', deck), prev = deck && $('.prev', deck);
+    if (deck && turn && prev) {
+      // The face is built before it can show: card.html is fetched at idle once the deck nears the screen (or at the first
+      // hover, focus or press, whichever is first), held in the hidden .prev, and its pictures and the rim's masks are
+      // decoded. Only then does a turn start, so the face never shows half-built: a slow network delays the turn, the back
+      // holding meanwhile, never a blank or a bare face. If the face cannot be fetched the card never turns and a tap opens
+      // the site at once (each press fetches again).
+      let ready = null, failed = false, touch = false;
+      // loaded, then decoded: WebKit's decode() of an SVG can settle before the file arrives, so the load is awaited first
+      const loaded = (i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })).then(() => i.decode()).catch(() => {});
+      // a CSS mask is fetched in CORS mode (as the rim's masks are), so its warm copy must be too, or it is fetched again
+      const decoded = (src) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = src; return loaded(i); };
+      const build = () => ready || (ready = fetch(new URL('media/previous-site/card.html', document.baseURI)).then((r) => (r.ok ? r.text() : '')).then((html) => {
+        const t = document.createElement('template');
+        t.innerHTML = html.trim();
+        const c = t.content.firstElementChild;
+        if (!c) throw new Error('no face');
+        prev.replaceChildren(c);
+        const waits = [...c.querySelectorAll('img')].map(loaded);
+        for (const m of new Set([...html.matchAll(/url\(([^)"']+)\)/g)].map((m) => m[1]))) waits.push(decoded(new URL(m, document.baseURI).href));
+        // decoded here, so the card's arrival fade (markup.js ARRIVE) never plays on the face
+        return Promise.all(waits).then(() => { c.setAttribute('data-in', ''); failed = false; return true; });
+      }).catch(() => { ready = null; failed = true; return false; }));
+      {
+        const soon = () => (self.requestIdleCallback ? requestIdleCallback(build, { timeout: 2000 }) : setTimeout(build, 500));
+        const near = new IntersectionObserver((es) => {
+          if (!es.some((e) => e.isIntersecting)) return;
+          near.disconnect();
+          if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+        }, { rootMargin: '100% 0px' });
+        near.observe(deck);
+      }
+      // The turn: .turn narrows to its edge and opens again, a 2D scaleX of |cos| of the turn's angle on ui.css
+      // --ease-move over 350 ms (the picture a rotateY with no perspective draws), sampled into one Web Animation per
+      // half, so the compositor runs it and nothing repaints a frame; at the edge the back hides and the face shows
+      // (.face), the one repaint. The running animation holds the deck's only layer, and only while it runs: at rest,
+      // back or face up, the deck holds no layer, no will-change and no 3D. Reduced motion shows the face at once.
+      const MS = 350, N = 12;
+      const ease = (() => { // cubic-bezier(0.25, 1, 0.5, 1), solved for x by Newton's method
+        const X1 = 0.25, Y1 = 1, X2 = 0.5, Y2 = 1, bz = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+        return (x) => { let t = x; for (let i = 0; i < 8; i++) { const d = 3 * X1 * (1 - t) ** 2 + 6 * (X2 - X1) * t * (1 - t) + 3 * (1 - X2) * t * t; if (Math.abs(d) < 1e-6) break; t -= (bz(t, X1, X2) - x) / d; t = Math.min(1, Math.max(0, t)); } return bz(t, Y1, Y2); };
+      })();
+      const sx = (k) => Math.abs(Math.cos(Math.PI * k));
+      let want = false, seq = 0, rest = 0, run = null; // rest: the turn at rest (0 back, 1 face); run: the half in flight
+      const kAt = () => {
+        if (!run) return rest;
+        const p = Math.min(1, run.p0 + (run.anim.currentTime || 0) / run.ms);
+        return run.k0 + (run.k1 - run.k0) * ease(p);
+      };
+      const stop = () => { if (run) { run.anim.cancel(); run = null; } };
+      // one half: p from p0 to p1 of a turn from k0 to k1, then the next
+      const half = (k0, k1, ms, p0, p1, then) => {
+        const frames = [];
+        for (let i = 0; i <= N; i++) { const p = p0 + ((p1 - p0) * i) / N; frames.push({ transform: `scaleX(${Math.max(0.0001, sx(k0 + (k1 - k0) * ease(p))).toFixed(4)})`, offset: i / N }); }
+        const anim = turn.animate(frames, { duration: Math.max(1, ms * (p1 - p0)), easing: 'linear', fill: 'forwards' });
+        const prevRun = run;
+        run = { k0, k1, ms, p0, anim };
+        if (prevRun) prevRun.anim.cancel(); // after the new half holds the transform, so no frame falls back to the rest state
+        anim.onfinish = then;
+      };
+      const go = async (to) => {
+        want = to;
+        const n = ++seq;
+        if (to && !(await build())) { if (n === seq) want = false; return; }
+        if (n !== seq) return;
+        const k1 = to ? 1 : 0, k0 = kAt();
+        if (RM() || k0 === k1) { stop(); rest = k1; deck.classList.toggle('face', to); return; }
+        const ms = MS * Math.abs(k1 - k0), cross = (k0 - 0.5) * (k1 - 0.5) < 0;
+        deck.classList.toggle('face', k0 >= 0.5);
+        const end = () => { if (n === seq) { stop(); rest = k1; } };
+        if (!cross) return half(k0, k1, ms, 0, 1, end);
+        // the edge: the p where the turn's angle passes 90 degrees (ease is monotone: bisect)
+        let lo = 0, hi = 1;
+        const f = (0.5 - k0) / (k1 - k0);
+        for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < f) lo = m; else hi = m; }
+        half(k0, k1, ms, 0, hi, () => {
+          if (n !== seq) return;
+          deck.classList.toggle('face', to);
+          half(k0, k1, ms, hi, 1, end);
+        });
+      };
+      const up = () => { if (!want) go(true); };
+      const down = () => { if (want) go(false); };
+      deck.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && fine.matches) up(); });
+      deck.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !deck.matches(':focus-visible')) down(); });
+      deck.addEventListener('focus', () => { if (deck.matches(':focus-visible')) up(); });
+      deck.addEventListener('blur', () => { if (!deck.matches(':hover')) down(); });
+      // a touch: the first tap turns the card and the next opens the site
+      deck.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; build(); });
+      deck.addEventListener('click', (e) => { if (touch && !want && !failed) { e.preventDefault(); up(); } touch = false; });
+      // a press anywhere else turns it back
+      addEventListener('pointerdown', (e) => { if (want && !deck.contains(e.target) && !deck.matches(':focus-visible')) down(); }, true);
+    }
+  }
+
   // read-only state for agents (the twins describe it), and the handles the judges' scripts drive
   globalThis.__table = Object.freeze({
     get order() { return FIGHTERS.map((f) => f.id); },

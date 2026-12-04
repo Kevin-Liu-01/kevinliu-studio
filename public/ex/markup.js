@@ -41,6 +41,9 @@
   const BACK = `<div class="back" aria-hidden="true"><i class="tint"></i>${icon('kl', 'emb')}</div>`;
 
   const PREVIOUS = 'https://portfoliomon.kevinliu.studio';
+  // the previous site's own name, the deck's label and its promo card's title (Kevin 12-04: "change previous site to
+  // Portfoliomon Showdown"; tools/art/previous-card.mjs prints the same into the card's record)
+  const PREVIOUS_NAME = 'Portfoliomon Showdown';
   const NOLINK = new Set(["agent-pets","bday-land","powerlifting","elo","kevin-wiki","sandbox-arena","dedalus-terminal"]); // private or unpushed: receipts print as text
   const STAT = [['hp', 'Health'], ['atk', 'Reach'], ['def', 'Proof'], ['spd', 'Pace']];
   const FACT = { hp: 'build', atk: 'reach', def: 'proof', spd: 'pace' };
@@ -69,7 +72,12 @@
     for (const ch of String(s)) { const c = ch.codePointAt(0); w += (c >= 32 && c < 127 ? ADV[c - 32] : 700) / 1000; }
     return w;
   };
-  const fitOf = (title) => Math.min(0.0715, Math.floor(((0.993 * SLOT) / Math.max(advOf(title), 0.001)) * 10000) / 10000);
+  // A card that prints no health number (a promo card: the deck's face) keeps the set's clearance before its type icons
+  // instead: a full slot ends 0.032W before the health block (0.576W, the block at 0.608W), and the icons stand at 0.822W,
+  // so its slot runs 0.156W to 0.790W. Portfoliomon Showdown sets on one line there at 0.0517W, beside the set's longest
+  // names (Agent Machines 0.0515W, Claude of Tanks 0.052W), and under the 9 px floor (below 174 px) it breaks as they do.
+  const SLOT_FREE = 0.634;
+  const fitOf = (title, slot = SLOT) => Math.min(0.0715, Math.floor(((0.993 * slot) / Math.max(advOf(title), 0.001)) * 10000) / 10000);
   // The face title (owner ex.4, Kevin 11-02: "i meant make them ONE line"): a title whose one-line fit falls under 0.05W
   // (10.7 px on the 215 px wall) prints a short form on the face, so it reads as a name and not as a label. The full title
   // stays in the card's label, the info back, the inspect sheet and the twins, and the what line keeps the rest
@@ -77,7 +85,8 @@
   const SHORT = { powerlifting: 'Powerlifting' };
   const faceTitle = (f) => f.short || SHORT[f.id] || f.title;
   // face.gen.js's nf is fitted to the title; a face title takes its own fit
-  const nameFit = (f, face) => { const ft = faceTitle(f); return { nf: ft === f.title && face && face.nf ? face.nf : fitOf(ft) }; };
+  const freeOf = (f) => f.stats.hp == null;
+  const nameFit = (f, face) => { const ft = faceTitle(f); return { nf: freeOf(f) ? fitOf(ft, SLOT_FREE) : ft === f.title && face && face.nf ? face.nf : fitOf(ft) }; };
   const r4 = (v) => Math.round(v * 10000) / 100; // card widths to cqw, two decimals
   // A block never ends on a short line (round ex.5, craft): balance narrowed every line of a block to even them out, and
   // pretty alone still left 38 of 104 blocks ending on a line under 0.40 of the column. So the face fills each line
@@ -335,6 +344,7 @@
   // multipliers print the multiplication sign (U+00D7, in the subset) before tabular figures: 30 ×2, ×1.5
   const TIMES = '×';
   function power(mv) {
+    if (mv.power == null) return ''; // a promo card's move (the deck's face) does not fight: no power prints
     const h = mv.hits;
     const x = !h ? '' : h.min === h.max ? `${TIMES}${h.min}` : `${TIMES}${h.min} to ${h.max}`;
     return `${mv.power}${x ? `<small>${x}</small>` : ''}`;
@@ -448,6 +458,9 @@
     const p = popOf(f, env);
     const pv = previewOf(f, env);
     const pin = pinOf(f, face), what = whatOf(f, face);
+    // a promo card (the deck's face, media.gen.js media['previous-site'].ground) prints its own baked ground with its half,
+    // in place of a fighter's poster and live ground canvas: no shader program draws it
+    const gr = mediaOf(f, env).ground || null;
     // the burst's centre in card widths, as ground.js subjectOf() takes it (the subject's centre, else the window's), so
     // the cost 4 etch runs along the energy's own rays
     const [bu, bv] = (p && (p.centre || (p.box && [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]))) || [0.5, (WIN.v0 + WIN.v1) / 2];
@@ -472,15 +485,15 @@
     const col2 = face.idx.some((i) => f.moves[i].adapts);
     return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${a11y} style="${vars}${style}">
 <div class="body"><div class="face">
-<span class="en"><img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
+<span class="en">${gr ? `<img class="poster" src="${esc(gr.src)}"${gr.half && sizes ? ` srcset="${esc(gr.half)} ${gr.w / 2}w, ${esc(gr.src)} ${gr.w}w" sizes="${esc(sizesOf(sizes, 1))}"` : ''} alt="" width="${gr.w}" height="${gr.h}"${lz} draggable="false">` : `<img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>`}${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
 <i class="rim"><i class="spec"></i></i><i class="pane"></i>${g.crk}<i class="sill"></i>
-<div class="top">${logo(f, env, lz)}<span class="nm"><span class="name">${t(faceTitle(f))}</span></span><span class="hp">${faceIcon('hp', 'hpi')}<b class="hpn">${f.stats.hp}</b><span class="types">${faceIcon(p2.toLowerCase(), 't2')}${faceIcon(p1.toLowerCase(), 't1')}</span></span></div>
+<div class="top">${logo(f, env, lz)}<span class="nm${freeOf(f) ? ' free' : ''}"><span class="name">${t(faceTitle(f))}</span></span><span class="hp">${f.stats.hp == null ? '' : `${faceIcon('hp', 'hpi')}<b class="hpn">${f.stats.hp}</b>`}<span class="types">${faceIcon(p2.toLowerCase(), 't2')}${faceIcon(p1.toLowerCase(), 't1')}</span></span></div>
 ${provOf(f, p, pin)}
 <div class="band"><div class="trait"><span class="ti">${faceIcon('trait')}</span><span class="tn">${t(f.trait.name)}</span><span class="tr">${t(f.trait.rule)}</span></div>${moves}</div>
 <div class="foot">${matchCell('weak', face.weak, 'Weak', faceIcon)}${matchCell('resist', face.resist, 'Resist', faceIcon)}${squares(f.cost)}</div>
-<div class="no">${icon('kl', 'seal')}<b>${no}/${set}</b>${pin ? `<span class="rc">${esc(String(pin.sha).slice(0, 7))}</span>` : ''}</div>
+<div class="no">${icon('kl', 'seal')}<b>${f.promo ? esc(f.promo) : `${no}/${set}`}</b>${pin ? `<span class="rc">${esc(String(pin.sha).slice(0, 7))}</span>` : ''}</div>
 ${what ? `<div class="what"><p>${kept(what, COL.what)}</p></div>` : ''}${chase ? tw('gt') : ''}
-${pop(f, env, hi, lz, sizes)}${g.shards}${fx(f, lz, fxSet(f, env, sizes))}<span class="glarebox"><i class="glare"></i></span>
+${pop(f, env, hi, lz, sizes)}${g.shards}${gr ? '<span class="fx" aria-hidden="true"></span>' : fx(f, lz, fxSet(f, env, sizes))}<span class="glarebox"><i class="glare"></i></span>
 </div>${back === 'info' ? infoBack(f, env.media) : BACK}<i class="sleeve"></i></div>${focusable ? `<span class="sr" id="d-${f.id}">${desc}</span>` : ''}${extra}</div>`;
   }
 
@@ -635,7 +648,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </button>`;
   }
   function deck() {
-    return `<a class="deck" id="deck" href="${PREVIOUS}" target="_blank" rel="noopener" aria-label="Previous site">
+    return `<a class="deck" id="deck" href="${PREVIOUS}" target="_blank" rel="noopener" aria-label="${PREVIOUS_NAME}">
 <span class="pile" aria-hidden="true"><span class="cardlike p2">${BACK}</span><span class="cardlike p1">${BACK}</span></span>
 <span class="cardlike lead" aria-hidden="true"><span class="turn">${BACK}<span class="prev"></span></span></span>
 </a>`;
@@ -679,5 +692,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
 });

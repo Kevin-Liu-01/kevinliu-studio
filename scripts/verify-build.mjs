@@ -24,6 +24,7 @@ import { why } from './lib/why.mjs';
 import { codeRefs, buildId } from './minify-dist.mjs';
 import { BUILD_LINE, KILL, MARK, UNSTAMPED, register, strategy } from '../src/lib/sw.mjs';
 import { readSite, siteProblems } from './lib/site-graph.mjs';
+import { isPage } from './lib/pages.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist'));
@@ -109,7 +110,7 @@ function checkGraph(ld, page) {
   return out;
 }
 
-const htmls = files.filter((f) => f.endsWith('.html'));
+const htmls = files.filter((f) => isPage(rel(f)));
 for (const f of htmls) {
   const page = rel(f);
   const html = fs.readFileSync(f, 'utf8');

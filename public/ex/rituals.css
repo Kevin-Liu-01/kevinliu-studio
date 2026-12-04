@@ -11,19 +11,22 @@
 .deck { color: inherit; -webkit-tap-highlight-color: transparent; }
 .cardlike { position: absolute; inset: 0; border-radius: var(--r); }
 .cardlike .back { transform: none; }
+/* the deck's backs are flat pictures, never the far side of a turned card: the turn hides the lead's back itself (below) */
+.deck .cardlike .back { backface-visibility: visible; -webkit-backface-visibility: visible; }
 .pile .p2 { transform: translate(3.2px, 6.4px); box-shadow: var(--cast-rest); }
 .pile .p1 { transform: translate(1.6px, 3.2px); box-shadow: var(--cast-rest); }
 .deck .lead { box-shadow: var(--cast-rest); transition: scale 220ms var(--ease); }
 .deck:active .lead { scale: 0.97; transition-duration: 90ms; }
-.deck .turn { position: absolute; inset: 0; border-radius: var(--r); transform-style: preserve-3d; transition: transform 350ms var(--ease-move); will-change: transform; }
-.deck .turn > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.deck .prev {
-  position: absolute; inset: 0; border-radius: var(--r); transform: rotateY(180deg); overflow: hidden;
-  background: #0f1729 url(media/previous-site/face@2x.webp) 100% 50% / 333.34% auto no-repeat;
-  box-shadow: var(--edge-print);
-}
-@media (hover: hover) { .deck:hover .turn { transform: rotateY(180deg); } }
-.deck.is-hover .turn, .deck:focus-visible .turn { transform: rotateY(180deg); }
+/* The lead card turns to the previous site's own card (gallery.js, the deck). At rest, back or face up, it holds no 3D
+   group, no will-change and no transform, so it paints in the page's own layer (WebKit iPhone 15 Pro: 0 compositing
+   layers on the deck). gallery.js runs the turn as a 2D scaleX Web Animation on .turn, whose one layer lives only while
+   it runs, and swaps the back for the face at the edge (.face). The face (.prev) holds the promo card
+   (media/previous-site/card.html, built and decoded hidden before the first turn), laid out at the deck's own --card. */
+.deck .turn { position: absolute; inset: 0; border-radius: var(--r); }
+.deck .prev { display: none; position: absolute; inset: 0; border-radius: var(--r); background: #0f172a; box-shadow: var(--edge-print); }
+.deck .prev > .card { position: absolute; inset: 0; }
+.deck.face .prev { display: block; }
+.deck.face .turn > .back { visibility: hidden; }
 .deck:focus-visible { outline-offset: 3px; }
 
 .pack { padding: 0; border: 1px solid transparent; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; font: inherit; user-select: none; }
@@ -182,9 +185,8 @@
    Layerize 761 ms of 2.5 s written straight, 433 through the stepped transition, .work/room-ex4b/t/packtr.log) */
 .stage > .card, .flyer { transition: transform 250ms step-start, opacity 250ms step-start; }
 
-/* reduced motion: the deck holds its back */
+/* reduced motion: the deck's turn shows the face at once, with no turn between (gallery.js) */
 @media (prefers-reduced-motion: reduce) {
-  .deck .turn, .deck .lead, .pk { transition: none; }
-  @media (hover: hover) { .deck:hover .turn { transform: none; } }
+  .deck .lead, .pk { transition: none; }
 }
 @view-transition { navigation: auto; }

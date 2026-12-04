@@ -22,7 +22,6 @@
   "home": {
     "imageAlt": "{name}のプロジェクトカード{n}枚",
     "wall": "カード",
-    "previousSite": "以前のサイト",
     "openPack": "パックを開封",
     "teamFull": "チームが満員です",
     "overBudget": "予算オーバーです",
@@ -185,7 +184,7 @@
     "roster": "現在、対戦で使えるカードは次の{n}枚です：{list}。",
     "playAt": "プレイ: {mat} (Mat) または {arena} (闘技場)。アドレスには {hash} を指定できます。",
     "aboutCards": "このサイトでは、{n}件のプロジェクトをコレクションカードとして紹介しています。カード上の数値にはすべて、各プロジェクトのリポジトリに裏付けがあります。",
-    "previousSite": "以前のサイト、PortfolioMon Showdown",
+    "previousSite": "以前のサイト、Portfoliomon Showdown",
     "everyPageTwin": "各ページにはMarkdown版もあります。パスに.mdを追加するか（ホームページの場合は{home}）、ヘッダーで{accept}を先頭に指定して送信してください。",
     "aka": "{names}という名前でも知られています。",
     "contact": "連絡先",
@@ -196,7 +195,7 @@
     "everyCardInFull": "全カードの詳細",
     "projects": "プロジェクト",
     "optional": "任意",
-    "previousLine": "このサイトの前身となるポートフォリオ、PortfolioMon Showdown",
+    "previousLine": "このサイトの前身となるポートフォリオ、Portfoliomon Showdown",
     "translated": "こちらは{language}版です。英語の原文は{url}でご覧いただけます。",
     "teamCards": "{n}枚のカード",
     "budgetInks": "{n}インク"
