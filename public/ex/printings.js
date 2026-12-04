@@ -40,8 +40,9 @@
     const [u0, v0, u1] = p.box;
     const set = [...(p.cuts || []).map(([k, u, cw]) => `${u} ${cw || Math.round(p.lw * k)}w`), `${p.src} ${p.lw}w`, `${p.hi} ${p.w}w`].join(', ');
     const img = { src: p.src, srcset: p.pixel ? null : set, sizes: !p.pixel && w ? Math.ceil(w * (u1 - u0)) + 'px' : null, width: String(p.lw), height: String(Math.round((p.h * p.lw) / p.w)) };
-    const g = p.glow, gb = g && (g.box || p.box);
-    const glw = g && g.src ? { style: `left:${r4(gb[0])}cqw;top:${r4(gb[1])}cqw;width:${r4(gb[2] - gb[0])}cqw`, src: g.src, srcset: null, sizes: null, width: String(g.lw || p.lw), height: String(Math.round(((g.h || p.h) * (g.lw || p.lw)) / (g.w || p.w))) } : null;
+    // its glow's half with the rest glow by width, where the card's drawn width is known (markup.js glow())
+    const g = p.glow, gb = g && (g.box || p.box), gh = g && w && Array.isArray(g.cuts) && g.cuts.length ? g.cuts[0] : null;
+    const glw = g && g.src ? { style: `left:${r4(gb[0])}cqw;top:${r4(gb[1])}cqw;width:${r4(gb[2] - gb[0])}cqw`, src: g.src, srcset: gh ? `${gh[1]} ${gh[2]}w, ${g.src} ${Math.round(gh[2] / gh[0])}w` : null, sizes: gh ? Math.ceil(w * (gb[2] - gb[0])) + 'px' : null, width: String(g.lw || p.lw), height: String(Math.round(((g.h || p.h) * (g.lw || p.lw)) / (g.w || p.w))) } : null;
     const c = p.cast;
     const cast = c ? { style: `left:${r4(c.box[0])}cqw;top:${r4(c.box[1])}cqw;width:${r4(c.box[2] - c.box[0])}cqw`, src: c.src, srcset: null, sizes: null, width: String(c.w), height: String(c.h) } : null;
     return { pop: { style: `left:${r4(u0)}cqw;top:${r4(v0)}cqw;width:${r4(u1 - u0)}cqw`, pixel: !!p.pixel, img }, glw, cast };

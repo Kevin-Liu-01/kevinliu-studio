@@ -241,18 +241,23 @@
     // Pixel art, a hi print and a caller without sizes or cuts (the battle's env, components.html) print src alone.
     const cuts = sz && !hiNow && !p.pixel && Array.isArray(p.cuts) && p.cuts.length ? [...p.cuts].sort((a, b) => a[0] - b[0]) : null;
     const set = cuts ? ` srcset="${cuts.map(([k, u, w]) => `${esc(u)} ${w || Math.round(p.lw * k)}w`).join(', ')}, ${esc(p.src)} ${p.lw}w" sizes="${esc(sizesOf(sz, u1 - u0))}"` : '';
-    return `<span class="pop art obj"${p.pixel ? ' data-pixel' : ''} style="left:${r4(u0)}cqw;top:${r4(v0)}cqw;width:${r4(u1 - u0)}cqw"><img src="${hiNow ? p.hi : p.src}"${set} alt="" width="${p.lw}" height="${h}"${lz} draggable="false"></span>${glow(p, hiNow, lz)}`;
+    return `<span class="pop art obj"${p.pixel ? ' data-pixel' : ''} style="left:${r4(u0)}cqw;top:${r4(v0)}cqw;width:${r4(u1 - u0)}cqw"><img src="${hiNow ? p.hi : p.src}"${set} alt="" width="${p.lw}" height="${h}"${lz} draggable="false"></span>${glow(p, hiNow, lz, sz)}`;
   }
   // The subject's glow (r4/stage/cot HANDOFF 2a, round ex.4): additive light its own picture cannot hold (muzzle fire,
   // fireball cores), media.gen.js pop.glow { src, hi, box? }, on the subject's box unless it carries its own. It is a
   // direct child of .face right after .pop, because .pop is its own stacking context and plus-lighter inside it would
-  // have no backdrop. A subject without a glow prints nothing.
-  function glow(p, hiNow, lz = '') {
+  // have no backdrop. A subject without a glow prints nothing. Its half (battle boot speed, 12-03: media.gen.js pop.glow.cuts
+  // [[0.5, avif, w, webp]], tools/media.py glow_half) prints with the rest glow as srcset by width where the caller knows
+  // how wide its card draws (sz), as the subject's cut ladder does, so a card drawn at half the rest glow's width or less
+  // takes the half and every larger draw (a 3x phone's wall card, a 480 px card) the rest glow as before.
+  function glow(p, hiNow, lz = '', sz = null) {
     const g = p.glow;
     if (!g || !g.src) return '';
     const [u0, v0, u1] = g.box || p.box;
     const w = g.w || p.w, h = g.h || p.h, lw = g.lw || p.lw;
-    return `<img class="glw" src="${hiNow && g.hi ? g.hi : g.src}" alt="" width="${lw}" height="${Math.round((h * lw) / w)}"${lz} draggable="false" style="left:${r4(u0)}cqw;top:${r4(v0)}cqw;width:${r4(u1 - u0)}cqw">`;
+    const half = sz && !hiNow && Array.isArray(g.cuts) && g.cuts.length ? g.cuts[0] : null;
+    const set = half ? ` srcset="${esc(half[1])} ${half[2]}w, ${esc(g.src)} ${Math.round(half[2] / half[0])}w" sizes="${esc(sizesOf(sz, u1 - u0))}"` : '';
+    return `<img class="glw" src="${hiNow && g.hi ? g.hi : g.src}"${set} alt="" width="${lw}" height="${Math.round((h * lw) / w)}"${lz} draggable="false" style="left:${r4(u0)}cqw;top:${r4(v0)}cqw;width:${r4(u1 - u0)}cqw">`;
   }
   // The subject's cast shadow lies on the print, not on the room (round ex.1, collector and energy): its own silhouette
   // (the same picture as a mask), offset on the room's 1:2 vector and blurred, inside .en, which clips to the card, so

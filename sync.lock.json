@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "d4f9ccb4 + e581f231 + f28393ef",
+ "head": "e13456ad + e581f231 + f28393ef",
  "pins": {
-  "cards": "d4f9ccb4",
+  "cards": "e13456ad",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-03T23:02:29.110Z",
+ "synced": "2026-12-04T02:20:29.741Z",
  "stages": {
   "cards": {
-   "files": 1066,
-   "bytes": 80310515,
+   "files": 1076,
+   "bytes": 80634174,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "0209ca3a0f00be2bdd2d2a8458ef6784b65ecdb8215cbb5e74f533d63b913c88",
-     "bytes": 66224
+     "sha256": "ba4074a286c70d8c4ed729443555e7638c02da05f7fbf0fefea38e427df61885",
+     "bytes": 67032
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "e3e8f95ecf4dc769ef1f5f75ba78fa31390fc8503a1ec3a9b6010b1b8846d63c",
-     "bytes": 59267
+     "sha256": "db0ebc6ead9336a8483eb27b687b047a6ce8ea536bc35ae2354457db7baee026",
+     "bytes": 59951
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "5862fe6e1b686eead20aeb1d1e5fe284bdfd1eb91354cee58a42a00ebc74764d",
-     "bytes": 76752
+     "sha256": "2c5088b63998982027c9dec67a2b6bebc578587e822e853af10748c3b68af8f3",
+     "bytes": 77035
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -897,6 +897,16 @@
      "sha256": "9b32fd70b855f9149007758c3969f5bb72e84d396af599498e1834da18c7fba6",
      "bytes": 171950
     },
+    "public/ex/media/claude-of-tanks/glow@0.5x.avif": {
+     "src": "r4/ex/media/claude-of-tanks/glow@0.5x.avif",
+     "sha256": "e724bab1df30cad7a8c6b98a57c5150aebece8b443757bfbcdab89fde6562a5d",
+     "bytes": 35679
+    },
+    "public/ex/media/claude-of-tanks/glow@0.5x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/glow@0.5x.webp",
+     "sha256": "dba943d7f8fb7fbb4e6f6dfd638186040e9b6f7d5f142429b70fbe5323db4fd2",
+     "bytes": 62352
+    },
     "public/ex/media/claude-of-tanks/glow@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow@2x.webp",
      "sha256": "e52bfb2ff5504a5d8e260760038a908b1481d14599580fa36716747e2014518c",
@@ -936,6 +946,16 @@
      "src": "r4/ex/media/cotfly/glow.webp",
      "sha256": "4b4f52ffe75cd989fba971039300560ec95d035b43e456267d3162415d00e935",
      "bytes": 18808
+    },
+    "public/ex/media/cotfly/glow@0.5x.avif": {
+     "src": "r4/ex/media/cotfly/glow@0.5x.avif",
+     "sha256": "b086ff40ebccb6a5d44ce5c7b6ed3132414a4b0216b65862bbdfdaab665af4f5",
+     "bytes": 7104
+    },
+    "public/ex/media/cotfly/glow@0.5x.webp": {
+     "src": "r4/ex/media/cotfly/glow@0.5x.webp",
+     "sha256": "e231679eb99f797842b36fac01906a204c11d5869d1128d7d569a0509e275855",
+     "bytes": 6494
     },
     "public/ex/media/cotfly/glow@2x.webp": {
      "src": "r4/ex/media/cotfly/glow@2x.webp",
@@ -1521,6 +1541,16 @@
      "src": "r4/ex/media/sigil-ui/glow.webp",
      "sha256": "32705cbf60d345a633758df1ba08837587d2b18a7b7757f500ed0669e873f4bb",
      "bytes": 66994
+    },
+    "public/ex/media/sigil-ui/glow@0.5x.avif": {
+     "src": "r4/ex/media/sigil-ui/glow@0.5x.avif",
+     "sha256": "ba218a0859a33bfe3adb3e7be6727e682104494ce03dfe7e836c4a7c0bdcdb35",
+     "bytes": 18381
+    },
+    "public/ex/media/sigil-ui/glow@0.5x.webp": {
+     "src": "r4/ex/media/sigil-ui/glow@0.5x.webp",
+     "sha256": "aeb310dea7aa226ac8b741476f238de0e6f575db28eb34681a36db9d437fcdec",
+     "bytes": 27918
     },
     "public/ex/media/sigil-ui/glow@2x.webp": {
      "src": "r4/ex/media/sigil-ui/glow@2x.webp",
@@ -3707,6 +3737,16 @@
      "sha256": "7236ea4f11185e53d8a627a13bd2d2eaf4a1c69958f8b59959ad9520d80ed7fd",
      "bytes": 141484
     },
+    "public/ex/media/claude-of-tanks/alt/b4/glow@0.5x.avif": {
+     "src": "r4/ex/media/claude-of-tanks/alt/b4/glow@0.5x.avif",
+     "sha256": "7f511a84550f71227d5bcdd28094bc1d5058abdeefa2123fb89eeadbf391f4e3",
+     "bytes": 38643
+    },
+    "public/ex/media/claude-of-tanks/alt/b4/glow@0.5x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/b4/glow@0.5x.webp",
+     "sha256": "a09dcc169809087ed846abdb9b0c8dc0c6ad7368de6193127ce57fa5602f3ae1",
+     "bytes": 52868
+    },
     "public/ex/media/claude-of-tanks/alt/b4/glow@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/alt/b4/glow@2x.webp",
      "sha256": "4e25ffc649b442346eb53050483370865e77032daa27df69ecc0abddebbb4c87",
@@ -3741,6 +3781,16 @@
      "src": "r4/ex/media/claude-of-tanks/alt/v8/glow.webp",
      "sha256": "d7368b97836debb203415b261504cb448bb8c7d827f1a5b420f10c47e8a7f05c",
      "bytes": 108890
+    },
+    "public/ex/media/claude-of-tanks/alt/v8/glow@0.5x.avif": {
+     "src": "r4/ex/media/claude-of-tanks/alt/v8/glow@0.5x.avif",
+     "sha256": "e97dc159f81d7bca6da4974752d2b2660975be9764d774e8bde05025a97d1e60",
+     "bytes": 26019
+    },
+    "public/ex/media/claude-of-tanks/alt/v8/glow@0.5x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/v8/glow@0.5x.webp",
+     "sha256": "3df149717f789d367aae4aa767d483fcbee1a4fd8c95f5f5080221b489a64183",
+     "bytes": 46130
     },
     "public/ex/media/claude-of-tanks/alt/v8/glow@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/alt/v8/glow@2x.webp",
@@ -4774,8 +4824,8 @@
     },
     "public/ex/printings.js": {
      "src": "r4/ex/printings.js",
-     "sha256": "6983e1b75abe2b2d2e633565f05496fa200ddce6574d9a4df28e69ff95b6c3f1",
-     "bytes": 7046
+     "sha256": "431b04507f84615d012a2acb42e94cc0a8a6caea28789abbdb020dd83e5312e0",
+     "bytes": 7342
     },
     "public/ex/styles/breakout/breakout.css": {
      "src": "r4/ex/styles/breakout/breakout.css",

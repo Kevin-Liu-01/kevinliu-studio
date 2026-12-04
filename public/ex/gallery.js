@@ -165,7 +165,7 @@
     // a storyboard's earlier panels (design/card.js, .sb > .sbp) are cut from the same picture: they take the same file
     const was = img && img.getAttribute('src'), panels = was ? $$('.sb > .sbp > img', el).filter((i) => i.getAttribute('src') === was) : [];
     if (img && was === src && !img.hasAttribute('srcset') && !glw) return;
-    const set = () => { if (img) { img.removeAttribute('srcset'); img.src = src; } for (const i of panels) { i.removeAttribute('srcset'); i.src = src; } if (glw) glw.src = g; };
+    const set = () => { if (img) { img.removeAttribute('srcset'); img.src = src; } for (const i of panels) { i.removeAttribute('srcset'); i.src = src; } if (glw) { glw.removeAttribute('srcset'); glw.src = g; } };
     // a copy that takes a cut not yet decoded shows its preview until the cut arrives (markup.js ARRIVE), never a blank subject
     if (!late) { set(); if (img && !img.complete && $('.en > .pv', el)) { el.removeAttribute('data-in'); if (globalThis.Arrive) Arrive.check(el); } if (img) img.decode().catch(() => {}); return; }
     const load = (u) => { const i = new Image(); i.src = u; return i.decode(); };
@@ -234,7 +234,7 @@
     const ro = new ResizeObserver((es) => {
       for (const e of es) {
         if (e.target.classList.contains('card')) { wide.set(e.target, e.contentRect.width); continue; }
-        const img = e.target.firstElementChild, w = Math.ceil(e.contentRect.width);
+        const img = e.target.tagName === 'IMG' ? e.target : e.target.firstElementChild, w = Math.ceil(e.contentRect.width);
         if (img && img.hasAttribute('srcset') && w > 0 && img.getAttribute('sizes') !== w + 'px') {
           want.set(img, w + 'px');
           // a storyboard's panels draw the subject's picture at its width: they keep its sizes, so both choose one file
@@ -248,6 +248,8 @@
     // first child is its picture; a card with a baked rim is watched for a draw wider than its bake
     const watch = (n) => {
       for (const img of n.querySelectorAll('.pop > img[srcset], .en > img.poster[srcset], .fx > img[srcset]')) ro.observe(img.parentElement);
+      // the glow's half (markup.js glow()) is no box's first child: the glow is watched itself, at its own drawn width
+      for (const img of n.querySelectorAll('.face > img.glw[srcset]')) ro.observe(img);
       for (const b of n.querySelectorAll('.card .rim[data-bake], .card .fx[data-fx]')) ro.observe(b.closest('.card'));
     };
     watch(document);

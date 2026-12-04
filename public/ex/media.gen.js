@@ -769,7 +769,15 @@ globalThis.MEDIA = {
     },
     "glow": {
      "src": "media/claude-of-tanks/glow.webp",
-     "hi": "media/claude-of-tanks/glow@2x.webp"
+     "hi": "media/claude-of-tanks/glow@2x.webp",
+     "cuts": [
+      [
+       0.5,
+       "media/claude-of-tanks/glow@0.5x.avif",
+       646,
+       "media/claude-of-tanks/glow@0.5x.webp"
+      ]
+     ]
     }
    },
    "logo": {
@@ -851,7 +859,15 @@ globalThis.MEDIA = {
       },
       "glow": {
        "src": "media/claude-of-tanks/alt/b4/glow.webp",
-       "hi": "media/claude-of-tanks/alt/b4/glow@2x.webp"
+       "hi": "media/claude-of-tanks/alt/b4/glow@2x.webp",
+       "cuts": [
+        [
+         0.5,
+         "media/claude-of-tanks/alt/b4/glow@0.5x.avif",
+         574,
+         "media/claude-of-tanks/alt/b4/glow@0.5x.webp"
+        ]
+       ]
       }
      }
     },
@@ -932,7 +948,15 @@ globalThis.MEDIA = {
       },
       "glow": {
        "src": "media/claude-of-tanks/alt/v8/glow.webp",
-       "hi": "media/claude-of-tanks/alt/v8/glow@2x.webp"
+       "hi": "media/claude-of-tanks/alt/v8/glow@2x.webp",
+       "cuts": [
+        [
+         0.5,
+         "media/claude-of-tanks/alt/v8/glow@0.5x.avif",
+         553,
+         "media/claude-of-tanks/alt/v8/glow@0.5x.webp"
+        ]
+       ]
       }
      }
     }
@@ -2453,7 +2477,15 @@ globalThis.MEDIA = {
     },
     "glow": {
      "src": "media/cotfly/glow.webp",
-     "hi": "media/cotfly/glow@2x.webp"
+     "hi": "media/cotfly/glow@2x.webp",
+     "cuts": [
+      [
+       0.5,
+       "media/cotfly/glow@0.5x.avif",
+       570,
+       "media/cotfly/glow@0.5x.webp"
+      ]
+     ]
     }
    },
    "logo": {
@@ -3923,7 +3955,15 @@ globalThis.MEDIA = {
     },
     "glow": {
      "src": "media/sigil-ui/glow.webp",
-     "hi": "media/sigil-ui/glow@2x.webp"
+     "hi": "media/sigil-ui/glow@2x.webp",
+     "cuts": [
+      [
+       0.5,
+       "media/sigil-ui/glow@0.5x.avif",
+       600,
+       "media/sigil-ui/glow@0.5x.webp"
+      ]
+     ]
     }
    },
    "logo": {
