@@ -35,21 +35,38 @@
   ],
   "ringRule": "An attack is 1.5x against the next discipline on the ring and 0.67x against the previous one; every other pairing is 1x. Dual disciplines multiply.",
   "cards": {
-    "turboslide": {
-      "what": "A browser slides editor where people and AI agents edit one deck.",
-      "answer": "Turboslide is a browser slides editor where people and AI agents edit one deck.",
-      "rule": "Turboslide loads each page before you click, so its first move after entering goes first.",
+    "claude-of-tanks": {
+      "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
+      "answer": "Claude of Tanks is a free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
+      "rule": "The game's simulation is seeded, so this card's damage varies only on a critical hit.",
       "features": [
-        "People and AI agents edit one deck at once, each with a named pointer.",
-        "PowerPoint export checks each page against the screen, so files match the editor.",
-        "Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
-        "Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work."
+        "Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
+        "An X-ray replay shows the shell's path through the armor and the parts it wrecked.",
+        "Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
+        "Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
       ],
       "moves": [
-        "{move} hits for 30 twice, 95% of the time. People and AI agents edit one deck at once, each with a named pointer.",
-        "{move} hits for 60. PowerPoint export checks each page against the screen, so files match the editor.",
-        "{move} hits for 50. Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
-        "{move} raises a 50% barrier. Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work."
+        "{move} hits for 80, 95% of the time and cuts through 50% of a barrier. Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
+        "{move} hits for 65 and finishes a target under 35% health. An X-ray replay shows the shell’s path through the armor and the parts it wrecked.",
+        "{move} raises its Proof. Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
+        "{move} hits for 25, 2 to 3 times, 90% of the time. Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
+      ]
+    },
+    "katagami": {
+      "what": "A free font family in five styles for interfaces, long reading and code.",
+      "answer": "Katagami is a free font family in five styles for interfaces, long reading and code.",
+      "rule": "Its weights run 100 to 900: set Weight Axis heavier to hit harder and miss more.",
+      "features": [
+        "The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
+        "Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
+        "Sans, Round, Text, Serif and Mono are built on one shared skeleton, so the site's slider morphs a word through all five.",
+        "Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
+      ],
+      "moves": [
+        "{move} hits for 120, 95% of the time. The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
+        "{move} hits for 135 at wght 600. Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
+        "{move} restores 60 health. Sans, Round, Text, Serif and Mono are built on one shared skeleton, so the site’s slider morphs a word through all five.",
+        "{move} hits for 100. Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
       ]
     },
     "glyphfield": {
@@ -86,89 +103,38 @@
         "{move} hits for 55. It takes a screenshot, finds a button by its label and clicks it, using 71 tools for the Mac."
       ]
     },
-    "katagami": {
-      "what": "A free font family in five styles for interfaces, long reading and code.",
-      "answer": "Katagami is a free font family in five styles for interfaces, long reading and code.",
-      "rule": "Its weights run 100 to 900: set Weight Axis heavier to hit harder and miss more.",
+    "turboslide": {
+      "what": "A browser slides editor where people and AI agents edit one deck.",
+      "answer": "Turboslide is a browser slides editor where people and AI agents edit one deck.",
+      "rule": "Turboslide loads each page before you click, so its first move after entering goes first.",
       "features": [
-        "The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
-        "Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
-        "Sans, Round, Text, Serif and Mono are built on one shared skeleton, so the site's slider morphs a word through all five.",
-        "Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
+        "People and AI agents edit one deck at once, each with a named pointer.",
+        "PowerPoint export checks each page against the screen, so files match the editor.",
+        "Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
+        "Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work."
       ],
       "moves": [
-        "{move} hits for 120, 95% of the time. The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
-        "{move} hits for 135 at wght 600. Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
-        "{move} restores 60 health. Sans, Round, Text, Serif and Mono are built on one shared skeleton, so the site’s slider morphs a word through all five.",
-        "{move} hits for 100. Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
+        "{move} hits for 30 twice, 95% of the time. People and AI agents edit one deck at once, each with a named pointer.",
+        "{move} hits for 60. PowerPoint export checks each page against the screen, so files match the editor.",
+        "{move} hits for 50. Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
+        "{move} raises a 50% barrier. Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work."
       ]
     },
-    "claude-of-tanks": {
-      "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
-      "answer": "Claude of Tanks is a free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
-      "rule": "The game's simulation is seeded, so this card's damage varies only on a critical hit.",
+    "sandbox-arena": {
+      "what": "A benchmark that races two cloud code sandboxes on the same task.",
+      "answer": "Sandbox Arena is a benchmark that races two cloud code sandboxes on the same task.",
+      "rule": "Each run gets a fresh sandbox, deleted after, so its conditions clear every turn.",
       "features": [
-        "Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
-        "An X-ray replay shows the shell's path through the armor and the parts it wrecked.",
-        "Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
-        "Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
+        "Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
+        "Each task's output is checked against a known answer, so a broken run scores zero.",
+        "Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.",
+        "Your own account keys run one real trial, are read once, expire in ten minutes and never reach logs or the sandbox."
       ],
       "moves": [
-        "{move} hits for 80, 95% of the time and cuts through 50% of a barrier. Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
-        "{move} hits for 65 and finishes a target under 35% health. An X-ray replay shows the shell’s path through the armor and the parts it wrecked.",
-        "{move} raises its Proof. Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
-        "{move} hits for 25, 2 to 3 times, 90% of the time. Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
-      ]
-    },
-    "mailroom": {
-      "what": "A Gmail sorter that uses readable rules and low-cost AI, all undoable.",
-      "answer": "Mailroom is a Gmail sorter that uses readable rules and low-cost AI, all undoable.",
-      "rule": "Trash rules past their cap refuse to run, so no hit takes over half its Health.",
-      "features": [
-        "Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
-        "An AI model scores each email the rules miss on five questions, like \"needs action\".",
-        "Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search.",
-        "Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message."
-      ],
-      "moves": [
-        "{move} hits for 65 and goes first. Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
-        "{move} hits for 21 five times, 95% of the time. An AI model scores each email the rules miss on five questions, like “needs action”.",
-        "{move} hits for 105, 95% of the time. Ask in plain words, like “who hasn’t replied to me”, and get an editable Gmail search.",
-        "{move} restores 50 health. Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message."
-      ]
-    },
-    "local-search": {
-      "what": "A command-line tool for AI agents to search the web in your own browser.",
-      "answer": "Local Search is a command-line tool for AI agents to search the web in your own browser.",
-      "rule": "Repeat searches return saved results in a median 6.5 ms, so a reused move goes first.",
-      "features": [
-        "Your agent searches the web in the browser you already use, with no search service.",
-        "Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.",
-        "Its July 2026 benchmark measured a 148.7 ms median search, mixing fresh searches with answers from saved results.",
-        "Each result is short, a median 53.4 tokens (the word pieces AI models read), so agents can take in more results."
-      ],
-      "moves": [
-        "{move} hits for 61, 95% of the time. Your agent searches the web in the browser you already use, with no search service.",
-        "{move} hits for 57. Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.",
-        "{move} hits for 55 and raises its Pace. Its July 2026 benchmark measured a 148.7 ms median search, mixing fresh searches with answers from saved results.",
-        "{move} restores 45 health. Each result is short, a median 53.4 tokens (the word pieces AI models read), so agents can take in more results."
-      ]
-    },
-    "agent-pets": {
-      "what": "Pixel pets that sit beside your coding agent and show what it is doing.",
-      "answer": "Agent Pets: Pixel pets that sit beside your coding agent and show what it is doing.",
-      "rule": "Pets play every action three times, so moves that hit more than once hit three times.",
-      "features": [
-        "An idle pet looks toward your pointer, using 16 drawn poses, one per direction.",
-        "The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.",
-        "When your agent needs you, an optional local script makes the pet wait, and its badge stays until you read it.",
-        "Every frame keeps at least 16 clear pixels around the pet, and an audit rejects any frame that touches the edge."
-      ],
-      "moves": [
-        "{move} hits for 100 and goes first. An idle pet looks toward your pointer, using 16 drawn poses, one per direction.",
-        "{move} hits for 40, 2 to 3 times, 95% of the time. The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.",
-        "{move} hits for 70, 95% of the time and stuns 30% of the time. When your agent needs you, an optional local script makes the pet wait, and its badge stays until you read it.",
-        "{move} raises a 40% barrier. Every frame keeps at least 16 clear pixels around the pet, and an audit rejects any frame that touches the edge."
+        "{move} hits for 40 twice, 95% of the time. Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
+        "{move} hits for 80 and finishes a target under 35% health. Each task’s output is checked against a known answer, so a broken run scores zero.",
+        "{move} hits for 95, 90% of the time. Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.",
+        "{move} raises a 40% barrier. Your own account keys run one real trial, are read once, expire in ten minutes and never reach logs or the sandbox."
       ]
     },
     "loop": {
@@ -186,6 +152,23 @@
         "{move} hits for 85, 95% of the time. An AI agent reads what changed, searches the web and writes the skill’s new version.",
         "{move} hits for 75 and cuts through 50% of a barrier. Every refresh shows the skill before and after, with each removed and added line marked for review.",
         "{move} hits for 32, 2 to 3 times, 95% of the time. A daily job queues each skill that is due, and cloud workers refresh them unattended."
+      ]
+    },
+    "agent-pets": {
+      "what": "Pixel pets that sit beside your coding agent and show what it is doing.",
+      "answer": "Agent Pets: Pixel pets that sit beside your coding agent and show what it is doing.",
+      "rule": "Pets play every action three times, so moves that hit more than once hit three times.",
+      "features": [
+        "An idle pet looks toward your pointer, using 16 drawn poses, one per direction.",
+        "The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.",
+        "When your agent needs you, an optional local script makes the pet wait, and its badge stays until you read it.",
+        "Every frame keeps at least 16 clear pixels around the pet, and an audit rejects any frame that touches the edge."
+      ],
+      "moves": [
+        "{move} hits for 100 and goes first. An idle pet looks toward your pointer, using 16 drawn poses, one per direction.",
+        "{move} hits for 40, 2 to 3 times, 95% of the time. The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.",
+        "{move} hits for 70, 95% of the time and stuns 30% of the time. When your agent needs you, an optional local script makes the pet wait, and its badge stays until you read it.",
+        "{move} raises a 40% barrier. Every frame keeps at least 16 clear pixels around the pet, and an audit rejects any frame that touches the edge."
       ]
     },
     "agent-machines": {
@@ -222,6 +205,40 @@
         "{move} hits for 65 and stuns 20% of the time. A headline breaks into glyphs and regroups as the same sentence in the next language, right-to-left included."
       ]
     },
+    "mailroom": {
+      "what": "A Gmail sorter that uses readable rules and low-cost AI, all undoable.",
+      "answer": "Mailroom is a Gmail sorter that uses readable rules and low-cost AI, all undoable.",
+      "rule": "Trash rules past their cap refuse to run, so no hit takes over half its Health.",
+      "features": [
+        "Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
+        "An AI model scores each email the rules miss on five questions, like \"needs action\".",
+        "Ask in plain words, like \"who hasn't replied to me\", and get an editable Gmail search.",
+        "Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message."
+      ],
+      "moves": [
+        "{move} hits for 65 and goes first. Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
+        "{move} hits for 21 five times, 95% of the time. An AI model scores each email the rules miss on five questions, like “needs action”.",
+        "{move} hits for 105, 95% of the time. Ask in plain words, like “who hasn’t replied to me”, and get an editable Gmail search.",
+        "{move} restores 50 health. Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message."
+      ]
+    },
+    "local-search": {
+      "what": "A command-line tool for AI agents to search the web in your own browser.",
+      "answer": "Local Search is a command-line tool for AI agents to search the web in your own browser.",
+      "rule": "Repeat searches return saved results in a median 6.5 ms, so a reused move goes first.",
+      "features": [
+        "Your agent searches the web in the browser you already use, with no search service.",
+        "Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.",
+        "Its July 2026 benchmark measured a 148.7 ms median search, mixing fresh searches with answers from saved results.",
+        "Each result is short, a median 53.4 tokens (the word pieces AI models read), so agents can take in more results."
+      ],
+      "moves": [
+        "{move} hits for 61, 95% of the time. Your agent searches the web in the browser you already use, with no search service.",
+        "{move} hits for 57. Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.",
+        "{move} hits for 55 and raises its Pace. Its July 2026 benchmark measured a 148.7 ms median search, mixing fresh searches with answers from saved results.",
+        "{move} restores 45 health. Each result is short, a median 53.4 tokens (the word pieces AI models read), so agents can take in more results."
+      ]
+    },
     "bday-land": {
       "what": "A birthday site friends fill with cards, which turns into a 3D island.",
       "answer": "bday.land is a birthday site friends fill with cards, which turns into a 3D island.",
@@ -256,23 +273,6 @@
         "{move} raises its Proof. Every logo comes in six color versions for dark and light backgrounds, drawn by the same code so they always match."
       ]
     },
-    "elo": {
-      "what": "A blind voting tool that ranks a team's options with chess-style ratings.",
-      "answer": "Elo is a blind voting tool that ranks a team's options with chess-style ratings.",
-      "rule": "Elo rewards upsets, so it hits cards with higher stat totals harder, lower ones softer.",
-      "features": [
-        "Each matchup shows two options as codes, so no name can sway the voter.",
-        "Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.",
-        "All 16 admin actions are also tools AI agents can call, so an agent can do anything the admin can.",
-        "A voter can go back to any matchup and change the pick; the latest vote counts, up to 10 per pair."
-      ],
-      "moves": [
-        "{move} hits for 85. Each matchup shows two options as codes, so no name can sway the voter.",
-        "{move} hits for 110, 95% of the time. Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.",
-        "{move} hits for 75 and goes first. All 16 admin actions are also tools AI agents can call, so an agent can do anything the admin can.",
-        "{move} restores 50 health. A voter can go back to any matchup and change the pick; the latest vote counts, up to 10 per pair."
-      ]
-    },
     "cotfly": {
       "what": "A 3D fruit fly in Claude of Tanks, its throttle set by 124 simulated neurons.",
       "answer": "CoTFly is a 3D fruit fly in Claude of Tanks, its throttle set by 124 simulated neurons.",
@@ -288,23 +288,6 @@
         "{move} hits for 75 and stuns 30% of the time. 75 inhibiting neurons quiet 49 driving neurons through 1,106 connections mapped in a real fly brain, slowing the throttle.",
         "{move} raises its Reach. Pilot controls give the fly 15 seconds of sugar: its driving neurons fire faster and it drives closer to targets.",
         "{move} hits for 145, 90% of the time and goes last. The tank fires only while one foreleg holds aim and the other holds the fire button."
-      ]
-    },
-    "relay": {
-      "what": "A mock team chat app for testing AI agents, with every run graded.",
-      "answer": "Relay is a mock team chat app for testing AI agents, with every run graded.",
-      "rule": "A hidden check reads only the final state, so its hits ignore barriers and raised Proof.",
-      "features": [
-        "Pick a model and a task, then watch every action it takes in a real browser.",
-        "Two models run the same task side by side, each in a fresh workspace, graded alone.",
-        "An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
-        "Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets."
-      ],
-      "moves": [
-        "{move} hits for 100, 95% of the time. Pick a model and a task, then watch every action it takes in a real browser.",
-        "{move} hits for 45 twice, 95% of the time. Two models run the same task side by side, each in a fresh workspace, graded alone.",
-        "{move} hits for 80. An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
-        "{move} sharpens its next hit. Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets."
       ]
     },
     "princeton-td": {
@@ -341,38 +324,21 @@
         "{move} restores 50 health. Its doctor script scores the wiki’s health from 0 to 100; self-heal applies the safe fixes and reruns it to verify."
       ]
     },
-    "sandbox-arena": {
-      "what": "A benchmark that races two cloud code sandboxes on the same task.",
-      "answer": "Sandbox Arena is a benchmark that races two cloud code sandboxes on the same task.",
-      "rule": "Each run gets a fresh sandbox, deleted after, so its conditions clear every turn.",
+    "atlas": {
+      "what": "General Translation's magazine, each story an issue with a live cover.",
+      "answer": "Atlas is General Translation's magazine, each story an issue with a live cover.",
+      "rule": "A spread turns two pages, so its moves that hit more than once land at least twice.",
       "features": [
-        "Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
-        "Each task's output is checked against a known answer, so a broken run scores zero.",
-        "Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.",
-        "Your own account keys run one real trial, are read once, expire in ten minutes and never reach logs or the sandbox."
+        "Each cover is a live fluid simulation in its issue's three colors, stirred by your pointer.",
+        "Each story is laid out as magazine pages of two text columns, and a click turns each page over at the spine.",
+        "Pick one of nine languages on the globe's dial and every story title resets in it.",
+        "A globe printed in dots turns to the chosen language's city and pins its coordinates, then stops drawing until it turns again."
       ],
       "moves": [
-        "{move} hits for 40 twice, 95% of the time. Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
-        "{move} hits for 80 and finishes a target under 35% health. Each task’s output is checked against a known answer, so a broken run scores zero.",
-        "{move} hits for 95, 90% of the time. Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.",
-        "{move} raises a 40% barrier. Your own account keys run one real trial, are read once, expire in ten minutes and never reach logs or the sandbox."
-      ]
-    },
-    "ariadne": {
-      "what": "An AI host that guests text to check in, play quests and order drinks.",
-      "answer": "Ariadne is an AI host that guests text to check in, play quests and order drinks.",
-      "rule": "It ignores repeated messages, so a move that hits it more than once lands one hit.",
-      "features": [
-        "Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
-        "Text the IDs of two guests whose gems form a color triangle with yours for 100 points.",
-        "Text a drink in your own words; it is matched to the menu and queued, and you get a text when ready.",
-        "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds."
-      ],
-      "moves": [
-        "{move} hits for 65 and goes first. Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
-        "{move} hits for 30 three times, 95% of the time. Text the IDs of two guests whose gems form a color triangle with yours for 100 points.",
-        "{move} restores 50 health. Text a drink in your own words; it is matched to the menu and queued, and you get a text when ready.",
-        "{move} hits for 85. A big screen ranks every guest’s tile by points, refreshing every 1.5 seconds."
+        "{move} hits for 90, 95% of the time. Each cover is a live fluid simulation in its issue’s three colors, stirred by your pointer.",
+        "{move} hits for 28, 1 to 4 times, 95% of the time. Each story is laid out as magazine pages of two text columns, and a click turns each page over at the spine.",
+        "{move} hits for 75. Pick one of nine languages on the globe’s dial and every story title resets in it.",
+        "{move} sharpens its next hit. A globe printed in dots turns to the chosen language’s city and pins its coordinates, then stops drawing until it turns again."
       ]
     },
     "sigil-ui": {
@@ -390,6 +356,23 @@
         "{move} hits for 85, 90% of the time. All 519 style values live in one markdown file; one compile restyles every component.",
         "{move} hits for 25, 2 to 4 times, 95% of the time. Setup installs ten skills that teach AI coding agents Sigil’s styles, layouts and polish.",
         "{move} restores 50 health. Doctor runs seven checks on a project’s setup, from config to agent files, and marks each one pass, warn or fail."
+      ]
+    },
+    "ariadne": {
+      "what": "An AI host that guests text to check in, play quests and order drinks.",
+      "answer": "Ariadne is an AI host that guests text to check in, play quests and order drinks.",
+      "rule": "It ignores repeated messages, so a move that hits it more than once lands one hit.",
+      "features": [
+        "Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
+        "Text the IDs of two guests whose gems form a color triangle with yours for 100 points.",
+        "Text a drink in your own words; it is matched to the menu and queued, and you get a text when ready.",
+        "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds."
+      ],
+      "moves": [
+        "{move} hits for 65 and goes first. Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
+        "{move} hits for 30 three times, 95% of the time. Text the IDs of two guests whose gems form a color triangle with yours for 100 points.",
+        "{move} restores 50 health. Text a drink in your own words; it is matched to the menu and queued, and you get a text when ready.",
+        "{move} hits for 85. A big screen ranks every guest’s tile by points, refreshing every 1.5 seconds."
       ]
     },
     "dedalus-terminal": {
@@ -426,23 +409,6 @@
         "{move} restores 50 health. Search, chat, sources and drafts are views of one project, and each keeps its results when you switch views or reload."
       ]
     },
-    "podium": {
-      "what": "A hackathon judging tool that sends judges to teams in fair blocks of five.",
-      "answer": "Podium is a hackathon judging tool that sends judges to teams in fair blocks of five.",
-      "rule": "A looser second pass always gives a judge work, so its misses still hit at half power.",
-      "features": [
-        "Judges go to the least-reviewed teams first, so every project reaches enough reviews.",
-        "A judge gets five neighboring teams on one floor, visited in a single trip, so walking stays short.",
-        "Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.",
-        "Every team is a dot that stays gray until judged and turns brighter orange with each review, so missed teams stand out."
-      ],
-      "moves": [
-        "{move} hits for 85. Judges go to the least-reviewed teams first, so every project reaches enough reviews.",
-        "{move} hits for 16 five times, 95% of the time. A judge gets five neighboring teams on one floor, visited in a single trip, so walking stays short.",
-        "{move} hits for 90, 90% of the time. Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.",
-        "{move} hits for 60 and goes first. Every team is a dot that stays gray until judged and turns brighter orange with each review, so missed teams stand out."
-      ]
-    },
     "ommc": {
       "what": "A nonprofit online math contest for teams of students 18 and under.",
       "answer": "OMMC is a nonprofit online math contest for teams of students 18 and under.",
@@ -460,21 +426,55 @@
         "{move} restores 50 health. Each answer saves in the browser as you type and reloads from the server when you sign in, so nothing is lost."
       ]
     },
-    "atlas": {
-      "what": "General Translation's magazine, each story an issue with a live cover.",
-      "answer": "Atlas is General Translation's magazine, each story an issue with a live cover.",
-      "rule": "A spread turns two pages, so its moves that hit more than once land at least twice.",
+    "elo": {
+      "what": "A blind voting tool that ranks a team's options with chess-style ratings.",
+      "answer": "Elo is a blind voting tool that ranks a team's options with chess-style ratings.",
+      "rule": "Elo rewards upsets, so it hits cards with higher stat totals harder, lower ones softer.",
       "features": [
-        "Each cover is a live fluid simulation in its issue's three colors, stirred by your pointer.",
-        "Each story is laid out as magazine pages of two text columns, and a click turns each page over at the spine.",
-        "Pick one of nine languages on the globe's dial and every story title resets in it.",
-        "A globe printed in dots turns to the chosen language's city and pins its coordinates, then stops drawing until it turns again."
+        "Each matchup shows two options as codes, so no name can sway the voter.",
+        "Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.",
+        "All 16 admin actions are also tools AI agents can call, so an agent can do anything the admin can.",
+        "A voter can go back to any matchup and change the pick; the latest vote counts, up to 10 per pair."
       ],
       "moves": [
-        "{move} hits for 90, 95% of the time. Each cover is a live fluid simulation in its issue’s three colors, stirred by your pointer.",
-        "{move} hits for 28, 1 to 4 times, 95% of the time. Each story is laid out as magazine pages of two text columns, and a click turns each page over at the spine.",
-        "{move} hits for 75. Pick one of nine languages on the globe’s dial and every story title resets in it.",
-        "{move} sharpens its next hit. A globe printed in dots turns to the chosen language’s city and pins its coordinates, then stops drawing until it turns again."
+        "{move} hits for 85. Each matchup shows two options as codes, so no name can sway the voter.",
+        "{move} hits for 110, 95% of the time. Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.",
+        "{move} hits for 75 and goes first. All 16 admin actions are also tools AI agents can call, so an agent can do anything the admin can.",
+        "{move} restores 50 health. A voter can go back to any matchup and change the pick; the latest vote counts, up to 10 per pair."
+      ]
+    },
+    "relay": {
+      "what": "A mock team chat app for testing AI agents, with every run graded.",
+      "answer": "Relay is a mock team chat app for testing AI agents, with every run graded.",
+      "rule": "A hidden check reads only the final state, so its hits ignore barriers and raised Proof.",
+      "features": [
+        "Pick a model and a task, then watch every action it takes in a real browser.",
+        "Two models run the same task side by side, each in a fresh workspace, graded alone.",
+        "An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
+        "Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets."
+      ],
+      "moves": [
+        "{move} hits for 100, 95% of the time. Pick a model and a task, then watch every action it takes in a real browser.",
+        "{move} hits for 45 twice, 95% of the time. Two models run the same task side by side, each in a fresh workspace, graded alone.",
+        "{move} hits for 80. An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
+        "{move} sharpens its next hit. Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets."
+      ]
+    },
+    "podium": {
+      "what": "A hackathon judging tool that sends judges to teams in fair blocks of five.",
+      "answer": "Podium is a hackathon judging tool that sends judges to teams in fair blocks of five.",
+      "rule": "A looser second pass always gives a judge work, so its misses still hit at half power.",
+      "features": [
+        "Judges go to the least-reviewed teams first, so every project reaches enough reviews.",
+        "A judge gets five neighboring teams on one floor, visited in a single trip, so walking stays short.",
+        "Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.",
+        "Every team is a dot that stays gray until judged and turns brighter orange with each review, so missed teams stand out."
+      ],
+      "moves": [
+        "{move} hits for 85. Judges go to the least-reviewed teams first, so every project reaches enough reviews.",
+        "{move} hits for 16 five times, 95% of the time. A judge gets five neighboring teams on one floor, visited in a single trip, so walking stays short.",
+        "{move} hits for 90, 90% of the time. Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.",
+        "{move} hits for 60 and goes first. Every team is a dot that stays gray until judged and turns brighter orange with each review, so missed teams stand out."
       ]
     }
   }

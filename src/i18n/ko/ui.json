@@ -22,7 +22,6 @@
   "home": {
     "imageAlt": "{name}의 프로젝트 카드 {n}장",
     "wall": "카드",
-    "previousSite": "이전 사이트",
     "openPack": "팩 열기",
     "teamFull": "팀 정원 가득 참",
     "overBudget": "예산 초과",
@@ -185,7 +184,7 @@
     "roster": "현재 대전에서 사용할 수 있는 카드는 {n}장입니다: {list}.",
     "playAt": "플레이: {mat} (Mat) 또는 {arena} (경기장). 주소에 {hash}를 사용할 수 있습니다.",
     "aboutCards": "이 사이트에서는 프로젝트 {n}개를 수집형 카드로 선보입니다. 카드에 표시된 모든 수치는 프로젝트 저장소의 증빙 자료로 뒷받침됩니다.",
-    "previousSite": "이전 사이트, PortfolioMon Showdown",
+    "previousSite": "이전 사이트, Portfoliomon Showdown",
     "everyPageTwin": "모든 페이지에는 Markdown 대응본도 있습니다: 경로에 .md를 추가하거나(홈 페이지는 {home}) 헤더에 {accept}를 먼저 넣어 보내세요.",
     "aka": "그는 {names}라는 이름으로도 알려져 있습니다.",
     "contact": "연락처",
@@ -196,7 +195,7 @@
     "everyCardInFull": "모든 카드의 전체 내용",
     "projects": "프로젝트",
     "optional": "선택 사항",
-    "previousLine": "이 포트폴리오의 이전 버전인 PortfolioMon Showdown",
+    "previousLine": "이 포트폴리오의 이전 버전인 Portfoliomon Showdown",
     "translated": "이 사이트는 {language} 버전입니다. 영어 원문은 {url}에서 볼 수 있습니다.",
     "teamCards": "카드 {n}장",
     "budgetInks": "잉크 {n}"

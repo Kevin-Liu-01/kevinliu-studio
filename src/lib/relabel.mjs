@@ -74,7 +74,6 @@ export function rulesOf(t) {
     ['^(.+) are not in the battle yet$', t('home.notYetMany', { list: '$L1' })],
     ['^(.+) is not in the battle yet$', t('home.notYetOne', { list: '$L1' })],
     ['^Health (\\d+), Reach (\\d+), Proof (\\d+), Pace (\\d+)$', t('home.statsSr', { hp: '$1', atk: '$2', def: '$3', spd: '$4' })],
-    ['^Previous site$', t('home.previousSite')],
     ['^Teams$', t('home.teams')],
     ['^Rival$', t('home.rival')],
     ['^Card$', t('home.card')],

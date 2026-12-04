@@ -343,6 +343,9 @@
   font-size: max(9px, min(7.15cqw, calc(var(--nf) * 100cqw))); text-box: trim-both cap alphabetic;
   text-shadow: 0.125cqw 0.25cqw 0.6cqw color-mix(in oklab, var(--d) 60%, black);
 }
+/* a card with no health number (the deck's promo card) keeps the set's clearance before its type icons: its slot runs to
+   0.790W (markup.js SLOT_FREE), so Portfoliomon Showdown sets on one line (Kevin 12-04) */
+.card .nm.free .name { max-width: 63.4cqw; }
 /* every name and health number prints solid white on its shadow, at every cost (Kevin 12-01: no chrome type).
    Under 300 px the cost 4 bar runs from the card's metal into its deep tone with no light sheen; from 300 px its sheen returns */
 @container (width < 300px) {

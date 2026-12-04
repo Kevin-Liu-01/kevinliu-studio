@@ -22,7 +22,6 @@
   "home": {
     "imageAlt": "{name}'s {n} project cards",
     "wall": "Cards",
-    "previousSite": "Previous site",
     "openPack": "Open Pack",
     "teamFull": "Team Full",
     "overBudget": "Over Budget",
@@ -185,7 +184,7 @@
     "roster": "The battle holds {n} cards today: {list}.",
     "playAt": "Play: {mat} (Mat) or {arena} (Arena). The address takes {hash}.",
     "aboutCards": "This site shows {n} of the projects as collectible cards. Every number on a card has a receipt from the project's repository.",
-    "previousSite": "The previous site, PortfolioMon Showdown",
+    "previousSite": "The previous site, Portfoliomon Showdown",
     "everyPageTwin": "Every page has a Markdown twin: add .md to its path (the home page's is {home}), or send {accept} first in the header.",
     "aka": "He is also known as {names}.",
     "contact": "Contact",
@@ -196,7 +195,7 @@
     "everyCardInFull": "Every card in full",
     "projects": "Projects",
     "optional": "Optional",
-    "previousLine": "PortfolioMon Showdown, the portfolio before this one",
+    "previousLine": "Portfoliomon Showdown, the portfolio before this one",
     "translated": "This is the {language} edition. The English original is {url}.",
     "teamCards": "{n} cards",
     "budgetInks": "{n} inks"

@@ -22,7 +22,6 @@
   "home": {
     "imageAlt": "Les {n} cartes de projets de {name}",
     "wall": "Cartes",
-    "previousSite": "Ancien site",
     "openPack": "Ouvrir un paquet",
     "teamFull": "Équipe complète",
     "overBudget": "Budget dépassé",
@@ -185,7 +184,7 @@
     "roster": "Le combat propose aujourd'hui {n} cartes : {list}.",
     "playAt": "Pour jouer : {mat} (Tapis) ou {arena} (Arène). L'adresse accepte {hash}.",
     "aboutCards": "Ce site présente {n} projets sous forme de cartes à collectionner. Chaque chiffre figurant sur une carte est accompagné d'un justificatif issu du dépôt du projet.",
-    "previousSite": "L'ancien site, PortfolioMon Showdown",
+    "previousSite": "L'ancien site, Portfoliomon Showdown",
     "everyPageTwin": "Chaque page possède une version Markdown : ajoutez .md à son chemin (celui de la page d’accueil est {home}) ou envoyez {accept} en premier dans l’en-tête.",
     "aka": "Il est aussi connu sous les noms de {names}.",
     "contact": "Contact",
@@ -196,7 +195,7 @@
     "everyCardInFull": "Toutes les cartes en détail",
     "projects": "Projets",
     "optional": "Facultatif",
-    "previousLine": "PortfolioMon Showdown, le portfolio qui précédait celui-ci",
+    "previousLine": "Portfoliomon Showdown, le portfolio qui précédait celui-ci",
     "translated": "Vous consultez la version en {language}. La version originale en anglais se trouve à l'adresse {url}.",
     "teamCards": "{n} cartes",
     "budgetInks": "{n} encres"

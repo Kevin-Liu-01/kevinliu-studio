@@ -3,16 +3,66 @@
 // its hue tokens (study/hues.json), its name fit nf (markup.js fitOf), its pin and its what line.
 (function (root) {
   const FACE = {
- "turboslide": {
+ "claude-of-tanks": {
   "idx": [
    0,
    1
   ],
   "moves": [
-   "Live Pointers",
-   "Perfect Export"
+   "Sabot Round",
+   "Killcam"
   ],
   "weak": [
+   [
+    "Data",
+    1.5
+   ],
+   [
+    "Game",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Shader",
+    0.67
+   ],
+   [
+    "Type",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 65.1,
+   "energy": "#f3a859",
+   "deep": "#6f4000",
+   "panel": "#e7bb91",
+   "glint": "#ffebd8",
+   "ink": "#1f1307",
+   "metalHi": "#f6e0cd",
+   "metalLo": "#775e45"
+  },
+  "nf": 0.052,
+  "pinned": {
+   "sha": "ccb2041c4",
+   "date": "2026-10-30"
+  },
+  "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes."
+ },
+ "katagami": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Bezier Points",
+   "Weight Axis"
+  ],
+  "weak": [
+   [
+    "Shader",
+    1.5
+   ],
    [
     "Type",
     1.5
@@ -20,26 +70,30 @@
   ],
   "resist": [
    [
-    "Data",
+    "Infra",
+    0.67
+   ],
+   [
+    "Interface",
     0.67
    ]
   ],
   "hue": {
-   "h": 242.4,
-   "energy": "#368bc6",
-   "deep": "#01527e",
-   "panel": "#99cbf1",
-   "glint": "#e1f1fe",
-   "ink": "#091822",
-   "metalHi": "#d1e8fb",
-   "metalLo": "#4a677e"
+   "h": 1.6,
+   "energy": "#ef558c",
+   "deep": "#822548",
+   "panel": "#eeb0c1",
+   "glint": "#fee8ed",
+   "ink": "#211015",
+   "metalHi": "#fadbe3",
+   "metalLo": "#7c5761"
   },
   "nf": 0.0715,
   "pinned": {
-   "sha": "3e22c8f54",
-   "date": "2026-10-22"
+   "sha": "3f3a0ea50",
+   "date": "2026-10-29"
   },
-  "what": "A browser slides editor where people and AI agents edit one deck."
+  "what": "A free font family in five styles for interfaces, long reading and code."
  },
  "glyphfield": {
   "idx": [
@@ -125,20 +179,16 @@
   },
   "what": "A voice assistant that clicks, types and reads the screen on your Mac."
  },
- "katagami": {
+ "turboslide": {
   "idx": [
    0,
    1
   ],
   "moves": [
-   "Bezier Points",
-   "Weight Axis"
+   "Live Pointers",
+   "Perfect Export"
   ],
   "weak": [
-   [
-    "Shader",
-    1.5
-   ],
    [
     "Type",
     1.5
@@ -146,137 +196,37 @@
   ],
   "resist": [
    [
-    "Infra",
-    0.67
-   ],
-   [
-    "Interface",
+    "Data",
     0.67
    ]
   ],
   "hue": {
-   "h": 1.6,
-   "energy": "#ef558c",
-   "deep": "#822548",
-   "panel": "#eeb0c1",
-   "glint": "#fee8ed",
-   "ink": "#211015",
-   "metalHi": "#fadbe3",
-   "metalLo": "#7c5761"
+   "h": 242.4,
+   "energy": "#368bc6",
+   "deep": "#01527e",
+   "panel": "#99cbf1",
+   "glint": "#e1f1fe",
+   "ink": "#091822",
+   "metalHi": "#d1e8fb",
+   "metalLo": "#4a677e"
   },
   "nf": 0.0715,
   "pinned": {
-   "sha": "3f3a0ea50",
-   "date": "2026-10-29"
+   "sha": "3e22c8f54",
+   "date": "2026-10-22"
   },
-  "what": "A free font family in five styles for interfaces, long reading and code."
+  "what": "A browser slides editor where people and AI agents edit one deck."
  },
- "claude-of-tanks": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Sabot Round",
-   "Killcam"
-  ],
-  "weak": [
-   [
-    "Data",
-    1.5
-   ],
-   [
-    "Game",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Shader",
-    0.67
-   ],
-   [
-    "Type",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 65.1,
-   "energy": "#f3a859",
-   "deep": "#6f4000",
-   "panel": "#e7bb91",
-   "glint": "#ffebd8",
-   "ink": "#1f1307",
-   "metalHi": "#f6e0cd",
-   "metalLo": "#775e45"
-  },
-  "nf": 0.052,
-  "pinned": {
-   "sha": "ccb2041c4",
-   "date": "2026-10-30"
-  },
-  "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes."
- },
- "mailroom": {
+ "sandbox-arena": {
   "idx": [
    1,
    2
   ],
   "moves": [
-   "Five Questions",
-   "Ask In Plain Words"
+   "Verified Finish",
+   "Slowest Runs"
   ],
   "weak": [
-   [
-    "Infra",
-    1.5
-   ],
-   [
-    "Agent",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Data",
-    0.67
-   ],
-   [
-    "Game",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 333,
-   "energy": "#dd60cc",
-   "deep": "#742c6b",
-   "panel": "#e2b3d9",
-   "glint": "#ffe6f9",
-   "ink": "#1e111c",
-   "metalHi": "#f4dcef",
-   "metalLo": "#755970"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "bc389e255",
-   "date": "2026-10-24"
-  },
-  "what": "A Gmail sorter that uses readable rules and low-cost AI, all undoable."
- },
- "local-search": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Browser Query",
-   "Stable JSON"
-  ],
-  "weak": [
-   [
-    "Infra",
-    1.5
-   ],
    [
     "Interface",
     1.5
@@ -284,68 +234,26 @@
   ],
   "resist": [
    [
-    "Agent",
-    0.67
-   ],
-   [
-    "Data",
+    "Game",
     0.67
    ]
   ],
   "hue": {
-   "h": 199.5,
-   "energy": "#48b7bd",
-   "deep": "#04585c",
-   "panel": "#88d3d7",
-   "glint": "#ccf8fa",
-   "ink": "#031a1b",
-   "metalHi": "#cbecee",
-   "metalLo": "#3f6c6e"
+   "h": 28.7,
+   "energy": "#e44336",
+   "deep": "#86281f",
+   "panel": "#f1b2a9",
+   "glint": "#fee9e6",
+   "ink": "#22110e",
+   "metalHi": "#fbdcd7",
+   "metalLo": "#7d5953"
   },
-  "nf": 0.0659,
+  "nf": 0.0548,
   "pinned": {
-   "sha": "46756a027",
-   "date": "2026-10-16"
+   "sha": "0dae422af",
+   "date": "2026-07-27"
   },
-  "what": "A command-line tool for AI agents to search the web in your own browser."
- },
- "agent-pets": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Sixteen Looks",
-   "Run Cycle"
-  ],
-  "weak": [
-   [
-    "Infra",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Shader",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 124.4,
-   "energy": "#a7ce4c",
-   "deep": "#415601",
-   "panel": "#b9cd98",
-   "glint": "#e8f4d4",
-   "ink": "#131809",
-   "metalHi": "#dfe9d0",
-   "metalLo": "#5d6849"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "a3f9fdd85",
-   "date": "2026-10-08"
-  },
-  "what": "Pixel pets that sit beside your coding agent and show what it is doing."
+  "what": "A benchmark that races two cloud code sandboxes on the same task."
  },
  "loop": {
   "idx": [
@@ -392,6 +300,44 @@
    "date": "2026-10-16"
   },
   "what": "A service that updates AI agents' skill files from their sources every day."
+ },
+ "agent-pets": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Sixteen Looks",
+   "Run Cycle"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Shader",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 124.4,
+   "energy": "#a7ce4c",
+   "deep": "#415601",
+   "panel": "#b9cd98",
+   "glint": "#e8f4d4",
+   "ink": "#131809",
+   "metalHi": "#dfe9d0",
+   "metalLo": "#5d6849"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "a3f9fdd85",
+   "date": "2026-10-08"
+  },
+  "what": "Pixel pets that sit beside your coding agent and show what it is doing."
  },
  "agent-machines": {
   "idx": [
@@ -485,6 +431,98 @@
   },
   "what": "A design lab of 27 live website designs and its own graphics engines."
  },
+ "mailroom": {
+  "idx": [
+   1,
+   2
+  ],
+  "moves": [
+   "Five Questions",
+   "Ask In Plain Words"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ],
+   [
+    "Agent",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Data",
+    0.67
+   ],
+   [
+    "Game",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 333,
+   "energy": "#dd60cc",
+   "deep": "#742c6b",
+   "panel": "#e2b3d9",
+   "glint": "#ffe6f9",
+   "ink": "#1e111c",
+   "metalHi": "#f4dcef",
+   "metalLo": "#755970"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "bc389e255",
+   "date": "2026-10-24"
+  },
+  "what": "A Gmail sorter that uses readable rules and low-cost AI, all undoable."
+ },
+ "local-search": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Browser Query",
+   "Stable JSON"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ],
+   [
+    "Interface",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Agent",
+    0.67
+   ],
+   [
+    "Data",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 199.5,
+   "energy": "#48b7bd",
+   "deep": "#04585c",
+   "panel": "#88d3d7",
+   "glint": "#ccf8fa",
+   "ink": "#031a1b",
+   "metalHi": "#cbecee",
+   "metalLo": "#3f6c6e"
+  },
+  "nf": 0.0659,
+  "pinned": {
+   "sha": "46756a027",
+   "date": "2026-10-16"
+  },
+  "what": "A command-line tool for AI agents to search the web in your own browser."
+ },
  "bday-land": {
   "idx": [
    1,
@@ -577,52 +615,6 @@
   },
   "what": "Princeton's powerlifting club website, its whole brand drawn in code."
  },
- "elo": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Blind Pair",
-   "Elo Replay"
-  ],
-  "weak": [
-   [
-    "Infra",
-    1.5
-   ],
-   [
-    "Agent",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Data",
-    0.67
-   ],
-   [
-    "Game",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 286.6,
-   "energy": "#8a7dec",
-   "deep": "#4a3d8f",
-   "panel": "#c0bdf3",
-   "glint": "#ededfe",
-   "ink": "#151423",
-   "metalHi": "#e2e2fc",
-   "metalLo": "#615f7f"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "a6a460a61",
-   "date": "2026-10-30"
-  },
-  "what": "A blind voting tool that ranks a team's options with chess-style ratings."
- },
  "cotfly": {
   "idx": [
    0,
@@ -668,52 +660,6 @@
    "date": "2026-10-16"
   },
   "what": "A 3D fruit fly in Claude of Tanks, its throttle set by 124 simulated neurons."
- },
- "relay": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Live Browser",
-   "Head To Head"
-  ],
-  "weak": [
-   [
-    "Infra",
-    1.5
-   ],
-   [
-    "Agent",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Data",
-    0.67
-   ],
-   [
-    "Game",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 302.4,
-   "energy": "#b68dee",
-   "deep": "#5b3787",
-   "panel": "#cdb9ed",
-   "glint": "#f2ebfe",
-   "ink": "#191321",
-   "metalHi": "#e9e0f9",
-   "metalLo": "#695d7b"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "f50e9e097",
-   "date": "2026-10-17"
-  },
-  "what": "A mock team chat app for testing AI agents, with every run graded."
  },
  "princeton-td": {
   "idx": [
@@ -807,81 +753,51 @@
   },
   "what": "A personal wiki that AI agents write and keep current from saved sources."
  },
- "sandbox-arena": {
+ "atlas": {
   "idx": [
-   1,
+   0,
    2
   ],
   "moves": [
-   "Verified Finish",
-   "Slowest Runs"
+   "Fluid Cover",
+   "Translated Titles"
   ],
   "weak": [
-   [
-    "Interface",
-    1.5
-   ]
-  ],
-  "resist": [
    [
     "Game",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 28.7,
-   "energy": "#e44336",
-   "deep": "#86281f",
-   "panel": "#f1b2a9",
-   "glint": "#fee9e6",
-   "ink": "#22110e",
-   "metalHi": "#fbdcd7",
-   "metalLo": "#7d5953"
-  },
-  "nf": 0.0548,
-  "pinned": {
-   "sha": "0dae422af",
-   "date": "2026-07-27"
-  },
-  "what": "A benchmark that races two cloud code sandboxes on the same task."
- },
- "ariadne": {
-  "idx": [
-   1,
-   3
-  ],
-  "moves": [
-   "Color Quest",
-   "Room Board"
-  ],
-  "weak": [
+    1.5
+   ],
    [
-    "Infra",
+    "Shader",
     1.5
    ]
   ],
   "resist": [
    [
-    "Shader",
+    "Type",
+    0.67
+   ],
+   [
+    "Interface",
     0.67
    ]
   ],
   "hue": {
-   "h": 311.4,
-   "energy": "#cc92f0",
-   "deep": "#643380",
-   "panel": "#d4b7e8",
-   "glint": "#f5e9fe",
-   "ink": "#1a1220",
-   "metalHi": "#ecdef6",
-   "metalLo": "#6d5b78"
+   "h": 267.7,
+   "energy": "#6e8fec",
+   "deep": "#2e4693",
+   "panel": "#afc3f6",
+   "glint": "#e8eeff",
+   "ink": "#101524",
+   "metalHi": "#dae4fd",
+   "metalLo": "#576380"
   },
   "nf": 0.0715,
   "pinned": {
-   "sha": "9118fb0db",
-   "date": "2026-06-15"
+   "sha": "d32d1a830",
+   "date": "2026-10-31"
   },
-  "what": "An AI host that guests text to check in, play quests and order drinks."
+  "what": "General Translation's magazine, each story an issue with a live cover."
  },
  "sigil-ui": {
   "idx": [
@@ -920,6 +836,44 @@
    "date": "2026-10-16"
   },
   "what": "A library of 350+ components, all styled from one markdown file."
+ },
+ "ariadne": {
+  "idx": [
+   1,
+   3
+  ],
+  "moves": [
+   "Color Quest",
+   "Room Board"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Shader",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 311.4,
+   "energy": "#cc92f0",
+   "deep": "#643380",
+   "panel": "#d4b7e8",
+   "glint": "#f5e9fe",
+   "ink": "#1a1220",
+   "metalHi": "#ecdef6",
+   "metalLo": "#6d5b78"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "9118fb0db",
+   "date": "2026-06-15"
+  },
+  "what": "An AI host that guests text to check in, play quests and order drinks."
  },
  "dedalus-terminal": {
   "idx": [
@@ -1013,52 +967,6 @@
   },
   "what": "A workspace for researchers to find, read and write papers with an AI."
  },
- "podium": {
-  "idx": [
-   0,
-   2
-  ],
-  "moves": [
-   "Fewest Reviews First",
-   "Rank Top Three"
-  ],
-  "weak": [
-   [
-    "Agent",
-    1.5
-   ],
-   [
-    "Type",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Infra",
-    0.67
-   ],
-   [
-    "Game",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 111.4,
-   "energy": "#dbe159",
-   "deep": "#4f5101",
-   "panel": "#c5c991",
-   "glint": "#eff2d0",
-   "ink": "#161707",
-   "metalHi": "#e5e7cd",
-   "metalLo": "#646645"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "1181bde41",
-   "date": "2026-06-15"
-  },
-  "what": "A hackathon judging tool that sends judges to teams in fair blocks of five."
- },
  "ommc": {
   "idx": [
    0,
@@ -1105,51 +1013,143 @@
   },
   "what": "A nonprofit online math contest for teams of students 18 and under."
  },
- "atlas": {
+ "elo": {
   "idx": [
    0,
-   2
+   1
   ],
   "moves": [
-   "Fluid Cover",
-   "Translated Titles"
+   "Blind Pair",
+   "Elo Replay"
   ],
   "weak": [
    [
-    "Game",
+    "Infra",
     1.5
    ],
    [
-    "Shader",
+    "Agent",
     1.5
    ]
   ],
   "resist": [
    [
-    "Type",
+    "Data",
     0.67
    ],
    [
-    "Interface",
+    "Game",
     0.67
    ]
   ],
   "hue": {
-   "h": 267.7,
-   "energy": "#6e8fec",
-   "deep": "#2e4693",
-   "panel": "#afc3f6",
-   "glint": "#e8eeff",
-   "ink": "#101524",
-   "metalHi": "#dae4fd",
-   "metalLo": "#576380"
+   "h": 286.6,
+   "energy": "#8a7dec",
+   "deep": "#4a3d8f",
+   "panel": "#c0bdf3",
+   "glint": "#ededfe",
+   "ink": "#151423",
+   "metalHi": "#e2e2fc",
+   "metalLo": "#615f7f"
   },
   "nf": 0.0715,
   "pinned": {
-   "sha": "d32d1a830",
-   "date": "2026-10-31"
+   "sha": "a6a460a61",
+   "date": "2026-10-30"
   },
-  "what": "General Translation's magazine, each story an issue with a live cover."
+  "what": "A blind voting tool that ranks a team's options with chess-style ratings."
+ },
+ "relay": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Live Browser",
+   "Head To Head"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ],
+   [
+    "Agent",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Data",
+    0.67
+   ],
+   [
+    "Game",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 302.4,
+   "energy": "#b68dee",
+   "deep": "#5b3787",
+   "panel": "#cdb9ed",
+   "glint": "#f2ebfe",
+   "ink": "#191321",
+   "metalHi": "#e9e0f9",
+   "metalLo": "#695d7b"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "f50e9e097",
+   "date": "2026-10-17"
+  },
+  "what": "A mock team chat app for testing AI agents, with every run graded."
+ },
+ "podium": {
+  "idx": [
+   0,
+   2
+  ],
+  "moves": [
+   "Fewest Reviews First",
+   "Rank Top Three"
+  ],
+  "weak": [
+   [
+    "Agent",
+    1.5
+   ],
+   [
+    "Type",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Infra",
+    0.67
+   ],
+   [
+    "Game",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 111.4,
+   "energy": "#dbe159",
+   "deep": "#4f5101",
+   "panel": "#c5c991",
+   "glint": "#eff2d0",
+   "ink": "#161707",
+   "metalHi": "#e5e7cd",
+   "metalLo": "#646645"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "1181bde41",
+   "date": "2026-06-15"
+  },
+  "what": "A hackathon judging tool that sends judges to teams in fair blocks of five."
  }
 };
   if (typeof module === 'object' && module.exports) module.exports = { FACE };
