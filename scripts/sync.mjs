@@ -37,13 +37,16 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // (AVIF, WebP fallback) the page picks by drawn size, pixel-identical on a phone (e13456ad, branch cards/glow-half-1203),
 // and on it Kevin's card order (his first ten, Kevin Wiki, Atlas and Sigil UI at 17 to 19, Elo, Relay and Podium last, at
 // every wall width; 050525's card links to 050525.kevinliu.studio) merged with the deck's promo card, Portfoliomon
-// Showdown, that turns to a card of the previous site (Kevin, 12-03 and 12-04; baf08482, branch cards/release-1204); the
+// Showdown, that turns to a card of the previous site (Kevin, 12-03 and 12-04; baf08482, branch cards/release-1204), and on
+// it Kevin Wiki's art redrawn from the wiki's gated public graph only (the 10-30 capture held private pages' positions),
+// its effect in its own atlas so the other 25 cards' atlases stay baf08482's bytes, under the wiki gate (37cfebfa, branch
+// cards/wiki-gate-1204); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: 'baf08482', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: '37cfebfa', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

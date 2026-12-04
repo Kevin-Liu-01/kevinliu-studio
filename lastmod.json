@@ -1,7 +1,7 @@
 {
  "/": {
-  "hash": "b2a392380c27a97c",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "593b981e655c3b44",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/about": {
   "hash": "e83bc567836dd4d1",
@@ -16,8 +16,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/cards": {
-  "hash": "5bb2afcd0c5986db",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "2ceaceb9a080ae7a",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/cards/agent-machines": {
   "hash": "634eb2fab3d832aa",
@@ -68,8 +68,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/cards/kevin-wiki": {
-  "hash": "969b5acc3ffa6305",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "986fe496b5a38d68",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/cards/local-search": {
   "hash": "54f8c0f745fa5649",
@@ -124,8 +124,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/de": {
-  "hash": "43fdef891bc742a5",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "4ec00ca5bd2fb512",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/de/about": {
   "hash": "2a2bdb092531de17",
@@ -140,8 +140,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/de/cards": {
-  "hash": "190d16fabb9f394e",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "cd176f1adb082c80",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/de/cards/agent-machines": {
   "hash": "0fc8ef0990c762a3",
@@ -192,8 +192,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/de/cards/kevin-wiki": {
-  "hash": "178bda416cfb6c1a",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "668126076acd9839",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/de/cards/local-search": {
   "hash": "4cc7edc580d43db4",
@@ -248,8 +248,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/es": {
-  "hash": "2ab5fbed7f377dad",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "6af2dc74b32011e6",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/es/about": {
   "hash": "98e4471598286277",
@@ -264,8 +264,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/es/cards": {
-  "hash": "eaa438fa73634bb7",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "96971eec645f4c1c",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/es/cards/agent-machines": {
   "hash": "b31227100eed5b26",
@@ -316,8 +316,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/es/cards/kevin-wiki": {
-  "hash": "f713415fe656c7db",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "0af2a60055094131",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/es/cards/local-search": {
   "hash": "35fe3836a6653cb8",
@@ -372,8 +372,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/fr": {
-  "hash": "599b79563dcc9e5a",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "f287025bb8e43812",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/fr/about": {
   "hash": "7f0a97bfd92b7d4e",
@@ -388,8 +388,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/fr/cards": {
-  "hash": "f5edf80f825c5682",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "9ebc55c9e44751d0",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/fr/cards/agent-machines": {
   "hash": "3432b554a7d22ee4",
@@ -440,8 +440,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/fr/cards/kevin-wiki": {
-  "hash": "3b9b0eb9c94e49ae",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "8fc69973bcecc68d",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/fr/cards/local-search": {
   "hash": "32004018c5ad48fd",
@@ -496,8 +496,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/ja": {
-  "hash": "2dcefdf1b57a8af1",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "071b2d4bfca96a04",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/ja/about": {
   "hash": "f5e144276b0157bb",
@@ -512,8 +512,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/ja/cards": {
-  "hash": "6161c15732296da3",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "1ac10c726002aca3",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/ja/cards/agent-machines": {
   "hash": "b3c51181c53380ae",
@@ -564,8 +564,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/ja/cards/kevin-wiki": {
-  "hash": "062e7179ab5c7aff",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "458fff5af8db1d59",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/ja/cards/local-search": {
   "hash": "8dce1d53acee92d7",
@@ -620,8 +620,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/ko": {
-  "hash": "7050e5092f7c1bd3",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "b7d1eb1e3f0f3498",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/ko/about": {
   "hash": "b4c3e3e0c22f00f0",
@@ -636,8 +636,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/ko/cards": {
-  "hash": "cc7aa760bacfd7bf",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "0f74f56b051d4fb5",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/ko/cards/agent-machines": {
   "hash": "41152f3476d601fc",
@@ -688,8 +688,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/ko/cards/kevin-wiki": {
-  "hash": "3b4697bee4272926",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "fa65025e1e264a72",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/ko/cards/local-search": {
   "hash": "8ac963f1a055535e",
@@ -744,8 +744,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/pt": {
-  "hash": "296f8f3114f331ed",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "27c63d280d1bd9a2",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/pt/about": {
   "hash": "459e111ea9019603",
@@ -760,8 +760,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/pt/cards": {
-  "hash": "5858a991c25fe0b8",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "2f2f98026286c5b0",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/pt/cards/agent-machines": {
   "hash": "f99627f3a64e2ca6",
@@ -812,8 +812,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/pt/cards/kevin-wiki": {
-  "hash": "941caaa1122eaf18",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "c18c851ac1a2d00e",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/pt/cards/local-search": {
   "hash": "f1b0432d905df7bf",
@@ -868,8 +868,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/zh": {
-  "hash": "1333608dacf649a7",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "b688377fa5b3c7a2",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/zh/about": {
   "hash": "6fb6a15d7065aec8",
@@ -884,8 +884,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/zh/cards": {
-  "hash": "4a6637b90e36b203",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "f5855a0126fd7afb",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/zh/cards/agent-machines": {
   "hash": "d69f508794a10103",
@@ -936,8 +936,8 @@
   "date": "2026-12-04T10:53:32.724Z"
  },
  "/zh/cards/kevin-wiki": {
-  "hash": "5bab02a7bc6cb959",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "817bb3ba1ec395d1",
+  "date": "2026-12-04T19:14:18.359Z"
  },
  "/zh/cards/local-search": {
   "hash": "34b9e7d486e8b8f8",

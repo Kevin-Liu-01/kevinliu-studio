@@ -1525,3 +1525,17 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   gallery.js fetches); it is a file, not a page, so the page checks skip `/ex/` and the `.html` redirect skips it too
   (one hop saved on the turn's fetch).
 - **Open**: none site-side; the 050525 address already comes from the synced fighters.js.
+
+## 2026-12-04 wiki-gate release: Kevin Wiki's card art from the gated public graph only (branch release/wiki-gate-1204)
+
+- **Type**: release, PIN.cards baf08482 → 37cfebfa (rounds cards/wiki-gate-1204). PIN.sound and PIN.battle unchanged.
+- **Why**: Kevin Wiki's card media came from a 10-30 signed-out capture of the wiki graph that holds pages private under
+  today's privacy policy (graph shape counts as a leak). The rounds redrew it from the battle bake's gated graph (wiki
+  a6e8c9107, 1,304 public pages, 7,794 public links) under a new wiki gate in their check.
+- **Changed files**: scripts/sync.mjs (pin), docs/sync.md, the synced public/ex (Kevin Wiki's media, emblem, logo,
+  effect, fxcut, breakout bursts, rims.json, card.js, plan, programs, and the new design/bake/fx-kevin-wiki.webp, picked
+  up by pageFiles' design/bake rule), public/og/kevin-wiki.jpg, vendor/ex/posters, sync.lock.json, lastmod.json.
+  CARD_MEDIA unchanged; i18n extract unchanged.
+- **Open**: battle-side files still carry 10-30 graph material (public/battle/r3/media/kevin-wiki/kw-graph*.webp and the
+  battle's scene graph at f28393ef); the battle lane's 9f85a50f fixes the scene. fighters.js and engine.js still print
+  the 10-30 counts (1,333 and 7,848): counts only, roster lane.

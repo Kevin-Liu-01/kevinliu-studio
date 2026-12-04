@@ -461,7 +461,7 @@
    }
   },
   "kevin-wiki": {
-   "key": "8be23ab1",
+   "key": "80fa75be",
    "frame": "dir-c",
    "slices": [
     [
@@ -920,18 +920,25 @@
     ]
    },
    "kevin-wiki": {
-    "src": "design/fxcut/kevin-wiki.svg?v=70d9a459",
-    "file": "769b53f96414",
+    "src": "design/fxcut/kevin-wiki.svg?v=48a9cc5e",
+    "file": "bdb0db3ecf58",
     "box": [
      36,
-     101,
+     109,
      153,
-     162
+     169
     ],
     "at": [
      0,
-     2757
-    ]
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-kevin-wiki.webp?v=da500e9ae5d2",
+     "size": [
+      117,
+      60
+     ]
+    }
    },
    "sandbox-arena": {
     "src": "design/fxcut/sandbox-arena.svg?v=d60374a5",

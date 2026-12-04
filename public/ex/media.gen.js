@@ -2732,7 +2732,7 @@ globalThis.MEDIA = {
     "src": "media/kevin-wiki/object.webp",
     "hi": "media/kevin-wiki/object@2x.webp",
     "w": 2000,
-    "h": 1846
+    "h": 1995
    },
    "loop": {
     "src": "media/kevin-wiki/loop.mp4",
@@ -2750,20 +2750,24 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/kevin-wiki/pop.webp",
     "hi": "media/kevin-wiki/pop@2x.webp",
-    "w": 2021,
-    "h": 1111,
-    "lw": 1010,
+    "w": 2023,
+    "h": 946,
+    "lw": 1011,
     "box": [
      -0.0231,
-     0.1503,
-     1.0248,
-     0.7264
+     0.2198,
+     1.0258,
+     0.7103
     ],
     "cross": {
      "foot": [
       [
-       0.7203,
+       0.7671,
        0.7827
+      ],
+      [
+       0.8022,
+       0.8295
       ]
      ],
      "left": [
@@ -2774,16 +2778,8 @@ globalThis.MEDIA = {
      ],
      "right": [
       [
-       0.3304,
-       0.3395
-      ],
-      [
-       0.3668,
-       0.4237
-      ],
-      [
-       0.4282,
-       0.4965
+       0.3258,
+       0.4009
       ]
      ]
     },
@@ -2792,24 +2788,24 @@ globalThis.MEDIA = {
      [
       0.25,
       "media/kevin-wiki/pop@0.25x.webp",
-      252
+      253
      ],
      [
       0.5,
       "media/kevin-wiki/pop@0.5x.webp",
-      505
+      506
      ]
     ],
     "cast": {
      "src": "media/kevin-wiki/cast.webp",
      "box": [
       -0.0343,
-      0.1466,
-      1.051,
-      0.7608
+      0.2161,
+      1.052,
+      0.7427
      ],
-     "w": 523,
-     "h": 296
+     "w": 524,
+     "h": 254
     }
    },
    "logo": {
