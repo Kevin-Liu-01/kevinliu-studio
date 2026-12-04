@@ -76,7 +76,7 @@ async function run(/** @type {number} */ n) {
   for (const leg of ['first', 'return']) {
     const page = await ctx.newPage();
     const errors = /** @type {string[]} */ ([]);
-    page.on('pageerror', (e) => errors.push(String(e.message ?? e).slice(0, 160)));
+    page.on('pageerror', (e) => errors.push(String(e.message ?? e).slice(0, 200)));
     page.on('crash', () => errors.push('CRASH'));
     // a refused request (a protected preview's 401 on the worker's own fetch) would measure a different page
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(base)) errors.push(`${r.status()} ${r.url().slice(base.length)}`); });
@@ -127,6 +127,7 @@ async function run(/** @type {number} */ n) {
     const session = page._connection?.toImpl?.(page)?.delegate?._session;
     if (session) await session.send('Heap.gc').catch(() => {});
     await sleep(2000);
+    /** @type {{ mb: number | null }} */
     let warned = { mb: null };
     if (MAC) { try { execFileSync('notifyutil', ['-p', 'org.WebKit.lowMemory']); } catch {} await sleep(5000); warned = read(); }
     legs.push({ leg, sw, scrollPeak: MAC ? peak : null, settled: settled.mb, graphics: settled.gfx, warned: warned.mb, ...pics, errors });
@@ -144,6 +145,7 @@ const fails = /** @type {string[]} */ ([]);
 const summary = /** @type {Record<string, any>} */ ({});
 for (const leg of ['first', 'return']) {
   const ls = runs.map((r) => /** @type {any} */ (r.find((l) => l.leg === leg)));
+  /** @type {Record<string, any>} */
   const s = summary[leg] = Object.fromEntries(['scrollPeak', 'settled', 'graphics', 'warned'].map((k) => [k, median(ls.map((l) => l[k]))]));
   s.repeats = ls.map((l) => l.repeats); s.sw = ls.map((l) => l.sw);
   for (const l of ls) {
