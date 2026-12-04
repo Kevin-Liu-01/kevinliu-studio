@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { isPage } from './lib/pages.mjs';
 
 const BUDGETS = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'budgets.json'), 'utf8'));
 const sizes = new Map();
@@ -18,7 +19,7 @@ export const br = (f) => sizes.get(f) ?? sizes.set(f, zlib.brotliCompressSync(fs
 
 /** Each budgeted page's bytes: { page, kind, html, css, js } in bytes, and the files it names. */
 export function measure(dist, size = br) {
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : isPage(path.relative(dist, path.join(d, e.name)).split(path.sep).join('/')) ? [path.join(d, e.name)] : []));
   const out = [];
   for (const file of walk(dist)) {
     const page = '/' + path.relative(dist, file).split(path.sep).join('/');

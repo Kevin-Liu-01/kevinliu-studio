@@ -19,6 +19,7 @@ import { why } from './lib/why.mjs';
 import { OTHER } from '../src/i18n/locales.mjs';
 import { contentHash } from '../src/lib/assets.ts';
 import { BUILD_LINE } from '../src/lib/sw.mjs';
+import { isPage } from './lib/pages.mjs';
 
 /** @type {import('esbuild').TransformOptions} */
 const JS = { loader: 'js', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, treeShaking: false, target: 'esnext', charset: 'utf8', legalComments: 'inline' };
@@ -75,8 +76,8 @@ export function readdress(/** @type {string} */ dist, /** @type {string[]} */ pa
   return { pages: pages.length, refs, rewritten };
 }
 
-/** Every page of dist, as paths under it. */
-export const pagesOf = (/** @type {string} */ dist) => (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : [])); })(dist);
+/** Every page of dist, as paths under it (lib/pages.mjs: not the rounds' fragments under /ex/). */
+export const pagesOf = (/** @type {string} */ dist) => (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : isPage(path.relative(dist, path.join(dir, e.name)).split(path.sep).join('/')) ? [path.join(dir, e.name)] : [])); })(dist);
 
 /**
  * The build id: the first 12 hex of the sha-256 over every page's path and bytes, in path order. Pages name every

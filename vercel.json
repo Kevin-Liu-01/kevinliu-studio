@@ -7,7 +7,7 @@
     { "src": "^/(.+)/$", "status": 308, "headers": { "Location": "/$1" } },
     { "src": "^/index(?:\\.html)?$", "status": 308, "headers": { "Location": "/" } },
     { "src": "^/(.+)/index(?:\\.html)?$", "status": 308, "headers": { "Location": "/$1" } },
-    { "src": "^/(.+)\\.html$", "status": 308, "headers": { "Location": "/$1" } },
+    { "src": "^/(?!ex/)(.+)\\.html$", "status": 308, "headers": { "Location": "/$1" } },
     { "src": "^/en$", "status": 308, "headers": { "Location": "/" } },
     { "src": "^/en/(.+)$", "status": 308, "headers": { "Location": "/$1" } },
     { "src": "^/sitemap\\.xml$", "status": 308, "headers": { "Location": "/sitemap-index.xml" } },

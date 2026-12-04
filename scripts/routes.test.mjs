@@ -68,6 +68,16 @@ test('a client that prefers Markdown gets every page\'s twin, with Vary: Accept'
   }
 });
 
+// the rounds' HTML fragments under /ex/ (the deck's turned face, which gallery.js fetches) are files, not pages: served
+// where they are, never redirected to a clean address that would cost the fetch a hop
+test('a fragment under /ex/ is served as itself, with no redirect', () => {
+  const frag = '/ex/media/previous-site/card.html';
+  const r = land(routes, new Set([...FILES, frag]), { path: frag });
+  assert.equal(r.status, 200);
+  assert.equal(r.file, frag);
+  assert.equal(r.hops, 0);
+});
+
 // /en/<any path> answers what <any path> answers, one redirect later: a page, a file, or the 404
 // (no empty segment: a path with // is not an address anyone links to)
 const SEG = oneOf(pick(['cards', 'about', 'battle', 'arena', 'es', 'ja', 'en', 'index', 'index.html', 'elo', 'llms.txt', 'og', 'home.jpg', 'x.md']), string('abz09-_.', { min: 1, max: 6 }), pick(IDS));
