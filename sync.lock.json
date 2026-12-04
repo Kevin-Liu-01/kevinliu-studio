@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "baf08482 + e581f231 + f28393ef",
+ "head": "37cfebfa + e581f231 + f28393ef",
  "pins": {
-  "cards": "baf08482",
+  "cards": "37cfebfa",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-04T10:50:19.817Z",
+ "synced": "2026-12-04T19:12:50.943Z",
  "stages": {
   "cards": {
-   "files": 1084,
-   "bytes": 80776146,
+   "files": 1085,
+   "bytes": 78052821,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "ef9c75aea0f2b532982900b97e25045d8a2db12763a8e4b7d2248ac69587f2af",
-     "bytes": 69312
+     "sha256": "e861060ea17cb2e6fa13886c2cb63d13ecd5ee711ab6b9f5e544d7c3421dfb7e",
+     "bytes": 69265
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,7 +84,7 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "f9ba26698a5d1cfca8508f79c79bf88fb2e7a0e81dbac7ee3a6a0fdf4f31b866",
+     "sha256": "fb8f175f1f1cd89c7ffecdcbf2b346b6e228b4c9ef2cb0765cdc5847d04d5ca2",
      "bytes": 87035
     },
     "public/ex/posters/agent-machines-fx.webp": {
@@ -1154,33 +1154,33 @@
     },
     "public/ex/media/kevin-wiki/cast.webp": {
      "src": "r4/ex/media/kevin-wiki/cast.webp",
-     "sha256": "2ca2161abdcb7d0b1dbbde3bce8773b07d2b8e8c94a2e9332e314817a30a1311",
-     "bytes": 12954
+     "sha256": "9cb5f242402c7100968477ddbc98137847099a7175b2c7876675b7f663afa7e7",
+     "bytes": 10334
     },
     "public/ex/media/kevin-wiki/logo.svg": {
      "src": "r4/ex/media/kevin-wiki/logo.svg",
-     "sha256": "229434d215e8b477f075458e6c0366c53839bb2a02a6bde5fc6d9535780d80f3",
-     "bytes": 1133
+     "sha256": "2805da5947b073b501476b32c7fcf94207d6c5d50c1f201be88e80bbba4a6bbf",
+     "bytes": 1126
     },
     "public/ex/media/kevin-wiki/pop.webp": {
      "src": "r4/ex/media/kevin-wiki/pop.webp",
-     "sha256": "641d66398db4185c75c5625051c41f93fb00a14a5f77a581fd36d459bde87b7a",
-     "bytes": 134622
+     "sha256": "2e1d4dfdebadbe340e139a9a1b9dfffbe6c9a29db3e27e7392c74361249634c3",
+     "bytes": 104230
     },
     "public/ex/media/kevin-wiki/pop@0.25x.webp": {
      "src": "r4/ex/media/kevin-wiki/pop@0.25x.webp",
-     "sha256": "d58a27096bee8af2c3c94b093b47e55129333550518f853caccf2247b8c1d47d",
-     "bytes": 16964
+     "sha256": "5185fdbe2f85edde74414cae6e9eb6f23d4be16d881d632f6eeb296b12a5016f",
+     "bytes": 13090
     },
     "public/ex/media/kevin-wiki/pop@0.5x.webp": {
      "src": "r4/ex/media/kevin-wiki/pop@0.5x.webp",
-     "sha256": "ff9277e572fdeb503ca7af8a434187fbd7aa034daebfd03a1c77735cf12eb635",
-     "bytes": 49582
+     "sha256": "6254aa66c1e8043a044000a9ff8210eb0c40d47db49266a2ba766669b6394d0d",
+     "bytes": 38556
     },
     "public/ex/media/kevin-wiki/pop@2x.webp": {
      "src": "r4/ex/media/kevin-wiki/pop@2x.webp",
-     "sha256": "3d1f98a36c598af7104760b5dfaec31f6a2e7120b42b25a6e7ef9d88e3e81f32",
-     "bytes": 334742
+     "sha256": "f38980359311deae2164c12747175a87ec0a594935702165a00d7c0e7e4c998d",
+     "bytes": 253956
     },
     "public/ex/media/local-search/cast.webp": {
      "src": "r4/ex/media/local-search/cast.webp",
@@ -2204,8 +2204,8 @@
     },
     "public/ex/design/fxcut/kevin-wiki.svg": {
      "src": "r4/ex/design/fxcut/kevin-wiki.svg",
-     "sha256": "320e1d4e00b171761d4145c117c42e03fd99f72c43ee391ce2df9601e4521481",
-     "bytes": 5080
+     "sha256": "c144313bb7163f1e2569f66457a4ab0e59d8655febb4780a3660f3b4774119c5",
+     "bytes": 4551
     },
     "public/ex/design/fxcut/local-search.svg": {
      "src": "r4/ex/design/fxcut/local-search.svg",
@@ -2454,8 +2454,8 @@
     },
     "public/ex/fx/kevin-wiki/fx.svg": {
      "src": "r4/ex/fx/kevin-wiki/fx.svg",
-     "sha256": "70d9a4598334899b4359642d6bdf8e42163307b0c49f2eaf821d7d6912a7d5a5",
-     "bytes": 973
+     "sha256": "48a9cc5eebda2b60803957ec6686a29af4fbb497d5ea13e94d1a09d5d45dfbbe",
+     "bytes": 972
     },
     "public/ex/fx/local-search/fx.svg": {
      "src": "r4/ex/fx/local-search/fx.svg",
@@ -2599,8 +2599,8 @@
     },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
-     "sha256": "7e39f2ba2c00286649743f9378518d3bdd81b4e6702d0e4c195c80107bed6708",
-     "bytes": 235141
+     "sha256": "82aa6de095936c733a3506d65f5b1e8e5c969a230b16bddc5fb8979c70a8da18",
+     "bytes": 227229
     },
     "public/og/local-search.jpg": {
      "src": "r4/ex/og/local-search.jpg",
@@ -3067,6 +3067,11 @@
      "sha256": "404567432d1e879029453816143b62e5daf8b49ebb67e67843a8fd5bda621828",
      "bytes": 49119
     },
+    "public/ex/design/bake/fx-kevin-wiki.webp": {
+     "src": "r4/ex/design/bake/fx-kevin-wiki.webp",
+     "sha256": "51223f2ad53d84e49d7928c834365d82bce6055f668754ac1a137d14e3ab72bf",
+     "bytes": 1252
+    },
     "public/ex/design/bake/fx.webp": {
      "src": "r4/ex/design/bake/fx.webp",
      "sha256": "5bb8838e286995c3ac8050d260726ed30a32df0e16ff061a5be622c42316da68",
@@ -3109,8 +3114,8 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "2b6b5624c16aece8d962dbe7645421230eb4570406c30df8438e30ae684341b2",
-     "bytes": 19500
+     "sha256": "0f3d1a9c76014e1db2320c3d970cf1e7a35cbc3238d34af66eaebc0dd8cfa256",
+     "bytes": 19622
     },
     "public/ex/design/bake/rims.webp": {
      "src": "r4/ex/design/bake/rims.webp",
@@ -3119,8 +3124,8 @@
     },
     "public/ex/design/card.js": {
      "src": "r4/ex/design/card.js",
-     "sha256": "c5486126e8781466afd4d343c09baec45198edc392a0bd8bee71c1d3b96b6c83",
-     "bytes": 20078
+     "sha256": "3107ff89c29b48c6f3622578e2abd653b43b8a0d510c129a8a50cc130ace8f64",
+     "bytes": 20224
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
@@ -3204,8 +3209,8 @@
     },
     "public/ex/design/fxcut/kevin-wiki@studio.svg": {
      "src": "r4/ex/design/fxcut/kevin-wiki@studio.svg",
-     "sha256": "3dd0b972aa11b18bbcd642a7dd83f305605a22414d22c81d8a5daa4cda103681",
-     "bytes": 5268
+     "sha256": "172dd1636f247cf894c9b1e7f38efa6d50ad43bd38e20ec15dbc4c39dbd1d3ce",
+     "bytes": 5267
     },
     "public/ex/design/fxcut/local-search@c6.svg": {
      "src": "r4/ex/design/fxcut/local-search@c6.svg",
@@ -3479,7 +3484,7 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "655690b245d50f4f4f3878a28f15708d88d8a0568283ed56f6c092c4826e60fc",
+     "sha256": "d08b29daccc484fadd341617ffa7075dec7b24803fd980118660dbca05198405",
      "bytes": 50912
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
@@ -4254,38 +4259,38 @@
     },
     "public/ex/media/kevin-wiki/emblem.svg": {
      "src": "r4/ex/media/kevin-wiki/emblem.svg",
-     "sha256": "229434d215e8b477f075458e6c0366c53839bb2a02a6bde5fc6d9535780d80f3",
-     "bytes": 1133
+     "sha256": "2805da5947b073b501476b32c7fcf94207d6c5d50c1f201be88e80bbba4a6bbf",
+     "bytes": 1126
     },
     "public/ex/media/kevin-wiki/loop.jpg": {
      "src": "r4/ex/media/kevin-wiki/loop.jpg",
-     "sha256": "a997ffe7f2716ee86231ddbcbcc4cc168d46f545ee3483c6263cb9a60f1e6775",
-     "bytes": 196976
+     "sha256": "1db11e148ed7cc3faf79659c1d22e038560580efad8624c7656232d235ff8ad4",
+     "bytes": 105275
     },
     "public/ex/media/kevin-wiki/loop.mp4": {
      "src": "r4/ex/media/kevin-wiki/loop.mp4",
-     "sha256": "919c1893901a34e82948a6d0c2e3172f3c1ef0726ac461dd98c8a19c7eb1dc5c",
-     "bytes": 3083475
+     "sha256": "3fb9d352cc9d3a1e21601aba59cc182cf2226cb48a8d5f290869a0ac93c97456",
+     "bytes": 1459541
     },
     "public/ex/media/kevin-wiki/object.webp": {
      "src": "r4/ex/media/kevin-wiki/object.webp",
-     "sha256": "15dc29b231435d4eaff59e97530f04bb16a5cae7c0604712272ffd95d21c8df2",
-     "bytes": 178974
+     "sha256": "2c50f731ff1ebca8791a6e1a07fb644ea268ebf9ec053bb382be61754c9893d0",
+     "bytes": 108238
     },
     "public/ex/media/kevin-wiki/object@2x.webp": {
      "src": "r4/ex/media/kevin-wiki/object@2x.webp",
-     "sha256": "820cf1e655eba2f4a71e58806a0808f59cbbca1ceaa4118022e5f990261ea171",
-     "bytes": 1776118
+     "sha256": "1cb66bb2a7ace1abcf5498d53c71dcdec81f2cbe350fab23852315cbcab82fd7",
+     "bytes": 1107010
     },
     "public/ex/media/kevin-wiki/window.webp": {
      "src": "r4/ex/media/kevin-wiki/window.webp",
-     "sha256": "071f76f8f7f141ae831de260a2c664cfc52c5702cd31232a4657e72b583fb25d",
-     "bytes": 48876
+     "sha256": "073c59b1f7035b5b20e916b4129ce1c87a08ca13e1b3c97c6d4bea826a603c11",
+     "bytes": 32462
     },
     "public/ex/media/kevin-wiki/window@2x.webp": {
      "src": "r4/ex/media/kevin-wiki/window@2x.webp",
-     "sha256": "27c358ca27d814a3a9204633bc70c0944938d2807b18d71609106dc32e71b190",
-     "bytes": 289008
+     "sha256": "336beb3d9af38f04c8289dee4167cab4c1cd588e9d11fc8616d10f7764418fbe",
+     "bytes": 171658
     },
     "public/ex/media/local-search/alt/c6/cast.webp": {
      "src": "r4/ex/media/local-search/alt/c6/cast.webp",
@@ -4869,7 +4874,7 @@
     },
     "public/ex/styles/breakout/breakout.css": {
      "src": "r4/ex/styles/breakout/breakout.css",
-     "sha256": "6d547cc5d444f528084993fcbe71092c2d6605922346139481a1c07cb9d38e3c",
+     "sha256": "be42ae5e7a39c322a4c7f404295e02758cdbbcfaa405e670d1900604c3abeb78",
      "bytes": 68109
     },
     "public/ex/styles/breakout/bursts/agent-machines.webp": {
@@ -5054,18 +5059,18 @@
     },
     "public/ex/styles/breakout/bursts/kevin-wiki.webp": {
      "src": "r4/ex/styles/breakout/bursts/kevin-wiki.webp",
-     "sha256": "a2599a4d9b18cbd2a1f63d5277d3724ae3f16a6592a9c51921c2023b9cf544e1",
-     "bytes": 23394
+     "sha256": "4fb22c374db64b9dcc9c699547db738a71d82f38ff16903e941b1fce76ed4e32",
+     "bytes": 24148
     },
     "public/ex/styles/breakout/bursts/kevin-wiki@0.5x.webp": {
      "src": "r4/ex/styles/breakout/bursts/kevin-wiki@0.5x.webp",
-     "sha256": "59cd64606d74a2a647732d90d4c632130a71b38c360682e28ed7c4d473a0d73d",
-     "bytes": 10282
+     "sha256": "c9d6590c2bcf663d1adece5dcb22d86e4eb6168978b4d9f8688a6975e7e78b3c",
+     "bytes": 10404
     },
     "public/ex/styles/breakout/bursts/kevin-wiki@2x.webp": {
      "src": "r4/ex/styles/breakout/bursts/kevin-wiki@2x.webp",
-     "sha256": "49751a623f47b0efe656c230b7439209e690dcbb241a031a22b12f0a111f18dd",
-     "bytes": 63316
+     "sha256": "c580a0607e4a83f707e96ca27c2fd105110eaf8e5e2ece4773a921ecc4f28d78",
+     "bytes": 64036
     },
     "public/ex/styles/breakout/bursts/local-search.webp": {
      "src": "r4/ex/styles/breakout/bursts/local-search.webp",
@@ -5414,13 +5419,13 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "d581ac95dc61b1b390847782cbce9e201455c07c80cd53c7ca2925d51c7e4898",
+     "sha256": "a729a1c7877906fe81ca281be9777103ae5aa938eb0def370c7c8976a5925ed0",
      "bytes": 5603
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "0c907d98558ef9d52bd7004b9db7e284f53c42d92359d5c14e71078eb0d39afc",
-     "bytes": 8139
+     "sha256": "8160d22a1ada00207a187a734fc502f8d269b0c4fc2909c82b151c168d65aa37",
+     "bytes": 8143
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",

@@ -183,8 +183,9 @@
       const fxp = c.fx.alts ? ` data-fxp="${Object.entries(c.fx.alts).map(([l, r]) => `${l}|${own(r)}${q(c.fx.v)}`).join(' ')}"` : '';
       let fx = c.fx.layer ? `<span class="fx dzfx" aria-hidden="true"${fxp}><img src="${own(fxRel)}" alt="" draggable="false"></span>` : '<span class="fx dzfx" aria-hidden="true"></span>';
       if (fb && fb.src === fxRel && !opts.hi) {
-        const cq = (px) => r4(px / B.w), F = B.fx;
-        fx = `<span class="fx dzfx" aria-hidden="true"${fxp} data-fx="${own(fxRel)}">${fb.box ? `<i class="fxb" style="left:${r4((fb.box[0] - F.x0) / B.w)}cqw;top:${cq(fb.box[1])}cqw;width:${cq(fb.box[2] - fb.box[0])}cqw;height:${cq(fb.box[3] - fb.box[1])}cqw;background-image:url(${R}${F.src});background-size:${cq(F.size[0])}cqw auto;background-position:${-cq(fb.at[0])}cqw ${-cq(fb.at[1])}cqw"></i>` : ''}</span>`;
+        // an effect struck after the set's atlas has its own (fb.atlas, tools/bake-rims.mjs), so the others keep their pixels
+        const cq = (px) => r4(px / B.w), F = B.fx, A = fb.atlas || F;
+        fx = `<span class="fx dzfx" aria-hidden="true"${fxp} data-fx="${own(fxRel)}">${fb.box ? `<i class="fxb" style="left:${r4((fb.box[0] - F.x0) / B.w)}cqw;top:${cq(fb.box[1])}cqw;width:${cq(fb.box[2] - fb.box[0])}cqw;height:${cq(fb.box[3] - fb.box[1])}cqw;background-image:url(${R}${A.src});background-size:${cq(A.size[0])}cqw auto;background-position:${-cq(fb.at[0])}cqw ${-cq(fb.at[1])}cqw"></i>` : ''}</span>`;
       }
       h = once(h, /<span class="fx" aria-hidden="true">[\s\S]*?<\/span>(?=<span class="glarebox">)/, fx, 'front effect', id);
       // the subject in its family
