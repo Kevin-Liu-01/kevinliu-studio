@@ -4,11 +4,12 @@
 // cards on a clay mat) or the Arena (the leaders and their cards on a dimetric dais). The page talks to a layout only
 // through the seam: prepare, mount, set, land, flush, cue, anchor, skip, hold, unmount and layout (MODES.md section 2).
 // Switching modes is an unmount, a mount and a set(view) in one frame under the 4x4 Bayer dissolve (section 5).
-import { install, Stage, Director, boardShort } from './runtime.js';
+import { install, defineScenes, Stage, Director, boardShort } from './runtime.js';
 import { createStore, createPlan } from './plan.js';
 import { leaderData, leadersFor, faceOf, POSE } from './leaders.js';
 import { createHud, tone as hudTone } from './hud.js';
 import { createRules } from './rules.js';
+import { engineFor } from './engines.js';
 import { createBeats } from './beats.js';
 import { createTowerUi } from './tower.js';
 import { ico } from './icons.js';
@@ -27,12 +28,32 @@ function layoutOf(name) {
 }
 const TITLES = { mat: 'Battle | Kevin Liu', arena: 'Battle, Arena | Kevin Liu' };
 const K = window.bcKit;
+// a card the kit's gallery has no cut-out for (the eight r4/ex added, plan 026) shows its ex card's own cut-out, r4/ex
+// media.gen.js `pop` at half size, so the team rail, the Switch panel and the Mat's fx never ask for an empty src. One
+// wrapper at the seam for every page caller (arena/board.js, hud.js, mat/board.js); the kit's own scenes keep theirs.
+{
+  const own = K.subjectOf;
+  const exCut = (id) => {
+    const p = globalThis.MEDIA?.media?.[id]?.pop, base = globalThis.EX_CARD?.base;
+    if (!p || !base) return null;
+    const half = p.cuts?.find(([k]) => k === 0.5);
+    const w = half ? half[2] : p.lw ?? p.w;
+    return { src: new URL(half ? half[1] : p.src, base).href, w, h: Math.round((w * p.h) / p.w), window: false };
+  };
+  K.subjectOf = (id, ...a) => { const s = own(id, ...a); return s?.src ? s : exCut(id) ?? s; };
+}
 const sd = window.showdown;
 const { runtime } = sd;
-const R = createRules(sd.engine, { runtime });
+// the engine this address plays on: today's, or the frozen one an older saved replay was written by (shared/engines.js).
+// A recorded fixture (?fixture=N, the tools') names its own.
+const FIXTURE = new URLSearchParams(location.search).get('fixture');
+const fixtureData = FIXTURE ? await fetch(`../fixtures/replay-${FIXTURE}.json`).then((r) => r.json()).catch(() => null) : null;
+const BOOT = await engineFor(location.hash, sd.engine, { fixture: fixtureData?.engine });
+const R = createRules(BOOT.engine, { runtime });
 const engine = R.engine;
-/** A battle's address without the leading # (the engine's toHash has one), with forms=1 when forms are on (decision 8). */
-const hashOf = (m) => R.toHash({ team: m.team, rival: m.rival, seed: m.seed, forms: Boolean(m.forms) }).replace(/^#/, '');
+/** A battle's address without the leading # (the engine's toHash has one), with forms=1 when forms are on (decision 8)
+ *  and v=<n> naming the engine that plays it, so a saved replay keeps its engine (shared/engines.js). */
+const hashOf = (m) => R.toHash({ team: m.team, rival: m.rival, seed: m.seed, forms: Boolean(m.forms), stamp: true }).replace(/^#/, '');
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
 const app = $('#app');
@@ -59,7 +80,19 @@ const groundCards = new Set();
 })();
 
 // ============================================================ the runtime: effects and scenes, the Stage, the matte HUD
-install(K, { ...engine, FIGHTERS: [...engine.FIGHTERS, ...R.moveDefs()] }, q.get('scenes') === 'three' ? K.SCENES.filter((d) => /^(claude-of-tanks|jarhead|katagami)\//.test(d.id)) : K.SCENES);
+// Each card's own scene files load with its hand (kit.js loadScenes: a chunk per card), and are defined over the
+// grammar's defaults before the entrance; a ?debug page loads every card's first, so the tools that read
+// bcKit.SCENES see them all. ?scenes=three keeps only three cards' own files (a test page).
+const SCENE_THREE = q.get('scenes') === 'three' ? new Set(['claude-of-tanks', 'jarhead', 'katagami']) : null;
+const scenesDefined = new Set();
+function cardScenes(ids) {
+  const want = [...new Set(ids)].filter((id) => !scenesDefined.has(id) && (!SCENE_THREE || SCENE_THREE.has(id)));
+  if (!want.length || !K.loadScenes) return Promise.resolve();
+  for (const id of want) scenesDefined.add(id);
+  return K.loadScenes(want).then(defineScenes, (err) => { for (const id of want) scenesDefined.delete(id); console.warn('battle: card scenes did not load; their moves play the defaults', err); });
+}
+install(K, { ...engine, FIGHTERS: [...engine.FIGHTERS, ...R.moveDefs()] }, K.loadScenes ? [] : SCENE_THREE ? K.SCENES.filter((d) => SCENE_THREE.has(d.id.split('/')[0])) : K.SCENES);
+if (q.has('debug') && K.loadScenes) await cardScenes(K.sceneCardIds);
 const media = runtime.createMedia(window.BROADCAST_MEDIA, window.MAT_BATTLE_BASE);
 const shaderOn = q.get('gpu') !== '0' && q.get('shader') !== '0';
 const stage = new Stage($('#stage'), { media, input: false, shaderGrounds: shaderOn, fit: (ref) => (narrow() || ref.kind === 'image' ? 'contain' : 'cover') });
@@ -324,9 +357,13 @@ let layout = null, switching = null;
 
 // ============================================================ sound (r4/sound, INTEGRATION.md section 3)
 // A dynamic import, so a page whose player fails to load still deals and plays in silence; every hook calls `Sound?.`,
-// and what a battle's start asks for waits for the import through `soundReady`.
+// and what a battle's start asks for waits for the import through `soundReady`. The player, its manifest, its kits and
+// the theme load once the first deal goes live: on a phone network they had taken about 2.3 MB of the line while the
+// deal and the entrance waited for their pictures (battle perf, 12-03: Mat 13.8 to 11.5 s, Arena 28.6 to 20.8 s).
 let Sound = null, shotSound = null, soundCards = new Set();
-const soundReady = import('../../sound/sound.js').then((m) => {
+let wentLive = null;
+const firstLive = new Promise((done) => { wentLive = done; });
+const soundReady = firstLive.then(() => import('../../sound/sound.js')).then((m) => {
   Sound = m.default;
   Sound.init({ manifest: new URL('../../sound/manifest.battle.json', import.meta.url).href, page: 'battle', resumeAtLoad: true, groups: ['battle', mode, `music:mus.${mode}`] });
   Sound.bindToggle(document.getElementById('sound'));
@@ -466,7 +503,7 @@ function sceneSound(s, shot) {
 // ============================================================ instrumentation the tests read, only with ?debug
 // (window.__battle and its names __mat and __arena, window.__battleApi, and the capture hook window.__hold)
 const DEBUG = q.has('debug');
-const M = { lands: [], shots: [], impacts: [], errors: [], phase: 'boot', firstCommandAt: 0, resultAt: 0, batches: 0, switches: [] };
+const M = { lands: [], shots: [], impacts: [], errors: [], phase: 'boot', firstCommandAt: 0, resultAt: 0, batches: 0, switches: [], engine: { v: BOOT.v, frozen: Boolean(BOOT.frozen), refused: BOOT.refused ?? null } };
 if (DEBUG) {
   window.__battle = window.__mat = window.__arena = M;
   addEventListener('error', (e) => M.errors.push(String(e.message)));
@@ -477,6 +514,37 @@ if (DEBUG) {
 M.hpShown = () => Object.fromEntries(['player', 'rival'].map((s) => [s, ($(`#board [data-hp-shown="${s}"]`) ?? $(`.plate[data-side="${s}"] .pl-hpnum b`))?.textContent ?? '']));
 
 // ============================================================ the stage layout, behind the seam
+/** The boot's request for the leads' pop-up pictures, made when the board starts printing the hands (ctx.beforePrints),
+ *  so they are asked for after everything the board's reveal waits on and ahead of the six cards' prints. */
+let leadKick = null;
+/** The Arena boot's cropping of the forms at the deal, started once its floor shows (ctx.showFloor), so Princeton TD's
+ *  worker does not compete with the painting (battle-026 release check D2); else at once, as before. */
+let formsKick = null;
+/** The boot's floor (battle-026 release check D2): the Arena's painting, once decoded and placed (ArenaBoard.prepare),
+ *  shows where the board will lay it while the rest of the board is still behind the boot's curtain (html[data-boot]),
+ *  in one 240 ms rise from the night (one gradual step under the 5 a second flash limit; at once in reduced motion).
+ *  The board's own painting lands on the same pixels at the reveal, and this one goes once that one is drawn. The same
+ *  picture, already decoded: no canvas, no context. Only while the page is still unseen. */
+let bootFloor = null;
+function showFloor(src, box) {
+  if (document.documentElement.dataset.boot === undefined) return;
+  const im = bootFloor ??= app.insertBefore(Object.assign(document.createElement('img'), { className: 'boot-floor', alt: '', decoding: 'async' }), app.firstChild);
+  if (im.getAttribute('src') !== src) im.src = src;
+  im.dataset.letterbox = box.letterbox ? 'true' : 'false';
+  Object.assign(im.style, { width: `${box.w}px`, height: `${box.h}px`, transform: `translate3d(${box.x}px,${box.y}px,0)` });
+  if (reduced()) im.style.transition = 'none';
+  // (a frame at 0 first, so the rise is drawn)
+  requestAnimationFrame(() => { if (bootFloor === im) im.dataset.on = ''; });
+  const k = formsKick; formsKick = null; k?.();
+}
+/** It stays under the board (#app's first child, below the board's layer) until the board's own painting is drawn. */
+function dropFloor() {
+  const im = bootFloor;
+  bootFloor = null;
+  if (!im) return;
+  const map = $('#board .arena-map');
+  Promise.resolve(map?.decode?.()).catch(() => {}).then(() => requestAnimationFrame(() => im.remove()));
+}
 function ctxFor(dealing) {
   return {
     view, dealing, leaders: leadersNow, map: mapNow, rail: $('#team'), said,
@@ -486,6 +554,10 @@ function ctxFor(dealing) {
     // the gallery's ground once the page has started it (null until the board first waits for a command)
     ground: () => groundG,
     onQuote,
+    // the board is about to print the hands for a deal: the leads' pop-up pictures go first (start, leadKick)
+    beforePrints: () => { const k = leadKick; leadKick = null; k?.(); },
+    // the Arena's painting is decoded and placed: it may show before the rest of the board (boot only)
+    showFloor,
     onBench: (slot) => { if (match?.mustReplace) { if (!busy) present(match.replace(slot)); return; } if (!busy && match?.state.phase === 'command') openPanel('switch', slot); },
     onKit: () => { if (!busy && match?.state.phase === 'command') openPanel('kit'); },
   };
@@ -575,6 +647,8 @@ const STILL_BEATS = new Set(['ko', 'switch', 'item']), STILL_BEAT = 360;
 const director = new Director(stage, {
   cardOf: (uid) => match.cardOf(uid), titleOf: title, reduced, scenes: (ev, o) => R.scenesOf(ev, o), session: store.session, seen: () => store.seen, plan: (shot, a) => { try { warmForms(shot); } catch (err) { if (DEBUG) M.errors.push(String(err)); } plan(shot, a); },
   shaderGrounds: shaderOn, hold: DEBUG ? (shot) => window.__hold?.(shot) : null, // a test hook: a capture can stop between pre-roll and scene
+  // a lead whose pop-up pictures are not in enters on the board (leadLoaded)
+  boardEntrance: (shot) => { const e = shot.post[0]; if (e?.reason !== 'lead') return false; const id = e.card ?? shot.scene?.card; if (leadLoaded(id)) return false; (M.boardEntrances ??= []).push(id); return true; },
   hooks: {
     event: onEvent,
     // the layout may stage a scene in a band over its board (the Mat: first uses and minor beats on the mat)
@@ -596,11 +670,15 @@ const director = new Director(stage, {
       staging = null;
       const p = cue(shot.verbs.land, shot, 'post');
       if (reduced() && shot.variant === 'off' && (shot.cut || STILL_BEATS.has(shot.scene.kind))) return Promise.all([p, new Promise((r) => setTimeout(r, STILL_BEAT))]);
+      // by hand a blow's ridden trait plate is read before the shot ends (shared/fx.js untilPlated; plan 026 fix 3)
+      const read = auto || reduced() || !shot.plates?.length ? null : layout.untilPlated?.();
       // an item the board carries alone keeps its post window, so its number is seen in its own shot (plan.js)
-      if (shot.postMs) return Promise.all([p, new Promise((r) => setTimeout(r, shot.postMs))]);
-      return shot.board && auto && !shot.cut ? undefined : p;
+      if (shot.postMs) return Promise.all([p, new Promise((r) => setTimeout(r, shot.postMs)), read]);
+      return shot.board && auto && !shot.cut ? undefined : read ? Promise.all([p, read]) : p;
     },
     flush: (shot) => layout.flush(shot),
+    // by hand a ridden trait plate stands its read before the next shot (shared/fx.js settlePlates); Auto never waits
+    settle: () => (auto || reduced() ? undefined : layout.settlePlates?.()),
     // the deciding blow's hit-stop: the board's reaction holds on its first frame (the contact) as the scene does
     stop: (shot, ms) => { if (reduced()) return; const l = layout; l.hold(true); setTimeout(() => l.hold(false), ms); },
   },
@@ -695,7 +773,8 @@ function onShot(shot, phase) {
       return;
     case 'end':
       clearTimeout(rushT); pace?.unrush();
-      if (shot.rec) { shot.rec.end = performance.now(); shot.rec.playMs = shot.playMs; shot.rec.afterMs = shot.afterMs; }
+      hud.endScene?.(); // (a call-out on this scene's number leaves with the scene, text390 T2-d)
+      if (shot.rec) { shot.rec.end = performance.now(); shot.rec.playMs = shot.playMs; shot.rec.afterMs = shot.afterMs; shot.rec.preMs ??= shot.preMs; }
       delete app.dataset.landed;
       // the batch's next shot, when it is a full or letterboxed scene, takes the scene over at once (and its band, where
       // it plays in one), so the plates, log, turn tab, rail and console never fade in for its pre-roll and out again
@@ -1164,6 +1243,7 @@ function bootFailed(err) {
   // boot curtain had lifted); once it is live, the page's own error paths report it
   if (document.documentElement.dataset.boot === undefined && (M.phase === 'live' || M.phase === 'result')) return;
   delete document.documentElement.dataset.boot;
+  dropFloor();
   M.errors.push(`boot: ${String(err?.message ?? err)} (at ${M.stage ?? M.phase})`);
   $('#error').textContent = txt('boot.failed', { reason: String(err?.message ?? err) });
 }
@@ -1201,6 +1281,54 @@ async function untilStanding() {
   if (!stood) { (M.stalls ??= []).push({ at: M.stage ?? M.phase, cap: 10000, layout: layout?.dealStall ?? null }); console.warn('battle: went live before both figures stood (10 s cap)'); }
   return stood;
 }
+/** The leads' entrance pop-ups print each lead's full card with its inside (fx.ts popup: its world, its subject's large
+ *  cut and the printed face's full cut). The board prints smaller cuts (MINI_SIZES), so without this the pop-up asked
+ *  for all three on its first frame, and on a throttled phone the whole held opening played with no subject (game UI
+ *  judge, plan 026 sitting 1). Asked for at high priority as the battle starts, before the board asks for its own
+ *  cuts, and one lead at a time in the order they enter (plan 026 fix 2: both at once split a slow phone's link, and the
+ *  first entrance waited on the second lead's pictures too); each is decoded; never throws. Resolves when the first
+ *  entrance's pictures are in; the second lead's follow. */
+const popupSrcs = new Map();
+/** The decoded pictures are held until the leads have entered (asked for at the hands' print, a second or more before
+ *  the entrance, a decoded picture nobody held was dropped and the pop-up's first frame decoded it again). */
+let leadHeld = new Map();
+function leadPictures(ids) {
+  const [first, ...rest] = ids.filter(Boolean);
+  leadHeld = new Map();
+  const one = (id) => { const ims = srcsOf([id]).map((p) => { const im = new Image(); im.fetchPriority = 'high'; im.decoding = 'async'; if (p.srcset) { im.sizes = p.sizes; im.srcset = p.srcset; } im.src = p.src; return im; }); leadHeld.set(id, ims); return Promise.all(ims.map((im) => im.decode().catch(() => {}))); };
+  const head = first ? one(first) : Promise.resolve();
+  head.then(() => rest.reduce((p, id) => p.then(() => one(id)), Promise.resolve())).catch(() => {});
+  return head;
+}
+function srcsOf(ids) {
+  const srcs = new Map();
+  for (const id of ids) {
+    if (!id) continue;
+    if (!popupSrcs.has(id)) {
+      // printed once per card per page, never live (no WebGL print), never attached
+      try {
+        const parts = K.cardParts(id, { inside: true, live: false });
+        // each picture as the pop-up asks for it: a srcset's choice, not its src (the full file, which the pop-up's
+        // srcset then took from the cache)
+        popupSrcs.set(id, [...parts.root.querySelectorAll('img')].filter((im) => im.getAttribute('src')).map((im) => ({ src: im.src, srcset: im.getAttribute('srcset') ?? '', sizes: im.getAttribute('sizes') ?? '' })));
+      } catch (err) { popupSrcs.set(id, []); if (DEBUG) M.errors.push(`lead pictures: ${String(err?.message ?? err)}`); }
+    }
+    for (const p of popupSrcs.get(id)) srcs.set(`${p.src} ${p.srcset}`, p);
+  }
+  return [...srcs.values()];
+}
+/** Whether a lead's pop-up pictures are all in at its entrance: each one asked for, loaded and sized. Else that
+ *  entrance plays on the board, as a mid-battle switch does, and adds no time (Kevin, 2026-12-01: "Board entrance if not
+ *  loaded"; on a slow phone the pop-up played its whole entrance with no subject). A card with no pictures to wait on
+ *  keeps its pop-up. */
+function leadLoaded(id) {
+  if (!id || !srcsOf([id]).length) return true;
+  const ims = leadHeld.get(id);
+  return Boolean(ims?.length) && ims.every((im) => im.complete && im.naturalWidth > 0);
+}
+/** How long the first entrance waits for the leads' pictures at most (the formCut rule's 1.5 s); past it the entrance
+ *  plays with what has landed. */
+const LEAD_PICTURES_MS = 1500;
 async function start(p, replay = false, resume = false, retried = false) {
   let next;
   try { next = R.start({ team: p.team, rival: p.rival, seed: p.seed, log: replay || resume ? p.log : undefined, forms: p.forms }); }
@@ -1216,6 +1344,8 @@ async function start(p, replay = false, resume = false, retried = false) {
   director.stop();
   clearTimeout(rushT); pace?.unrush();
   match = next;
+  // the hand's own scene files, asked for with the deal (awaited before the entrance, and before live)
+  const sceneLoad = cardScenes([...match.team, ...match.rival]);
   if (groundG) groundG.paused = false;
   if (handoff) { handoff = null; delete app.dataset.scene; delete app.dataset.band; }
   // a new hand stops the last one's sound and loads this one's six cards (a hand replaced before the import lands does nothing)
@@ -1245,18 +1375,30 @@ async function start(p, replay = false, resume = false, retried = false) {
   $('#leave').href = leaveHref();
   const opening = match.opening;
   view = resume ? engine.snapshot(match.state) : opening.at(-1)?.state ?? engine.snapshot(match.state);
-  // the forms standing at the deal start cropping now, so the first tower scene has its picture (I1)
-  try { if (!warmForms({ post: [{ state: view }] })) stage.releaseForms(); else stage.keepForms?.(); } catch (err) { if (DEBUG) M.errors.push(String(err)); }
+  // the forms standing at the deal start cropping now, so the first tower scene has its picture (I1); the Arena's boot
+  // starts them as its floor shows (showFloor), or after its layout if it showed none
+  const warmDeal = () => { try { if (!warmForms({ post: [{ state: view }] })) stage.releaseForms(); else stage.keepForms?.(); } catch (err) { if (DEBUG) M.errors.push(String(err)); } };
+  formsKick = mode === 'arena' && document.documentElement.dataset.boot !== undefined ? warmDeal : (warmDeal(), null);
   app.dataset.phase = 'deal';
   M.phase = 'deal';
   M.stage = 'layout';
   watchDeal(my, (again) => start(p, replay, resume, again), retried);
+  // the leads' pop-up pictures, in the order the leads enter, asked for as the board starts printing the hands (asked
+  // for after the hands, they queued behind the six cards' prints on a slow phone; asked for before the layout, they
+  // held back the board's own reveal)
+  let leadAt = 0, leadsReady = null;
+  const entering = opening.filter((e) => e.kind === 'switch' && e.reason === 'lead').map((e) => e.card);
+  leadKick = resume ? null : () => { leadAt = performance.now(); leadsReady = leadPictures(entering.length ? entering : ['player', 'rival'].map((x) => view.sides[x].team[view.sides[x].active]?.id)); };
   const swap = await nextLayout(mode, !resume);
+  // (a board that printed nothing ahead asks for them here)
+  if (leadKick) { const k = leadKick; leadKick = null; if (my === gen) k(); }
+  if (formsKick) { const k = formsKick; formsKick = null; if (my === gen) k(); }
   if (my !== gen) return;
   M.stage = 'swap';
   if (document.documentElement.dataset.boot !== undefined) await swap.steps(); else swap();
   if (my !== gen) return;
   delete document.documentElement.dataset.boot;
+  dropFloor();
   drawMhud(view);
   hud.draw(view, false);
   $('#moves').dataset.card = '';
@@ -1277,19 +1419,36 @@ async function start(p, replay = false, resume = false, retried = false) {
     M.stage = 'deal cue';
     await cue('deal', null, 'pre');
     if (my !== gen) return;
+    if (leadsReady) {
+      M.stage = 'lead pictures';
+      let capT;
+      await Promise.race([leadsReady, new Promise((r) => { capT = setTimeout(r, Math.max(0, LEAD_PICTURES_MS - (performance.now() - leadAt))); })]);
+      clearTimeout(capT);
+      if (my !== gen) return;
+    }
+    // the hand's own scene files (asked for when the hand was dealt): the entrance plays the leads' own
+    M.stage = 'card scenes';
+    await sceneLoad;
+    if (my !== gen) return;
     app.dataset.phase = 'entrance';
     M.phase = 'entrance';
     M.stage = 'entrance';
     await director.play(opening, { replay });
     if (my !== gen) return;
   }
-  // live only with both figures standing and both hands dealt (fixes-3 I2)
+  // live only with both figures standing and both hands dealt (fixes-3 I2), and the hand's scene files defined
+  await sceneLoad;
+  if (my !== gen) return;
   M.stage = 'standing';
   await untilStanding();
   if (my !== gen) return;
   M.stage = 'live';
+  leadHeld = new Map();
   app.dataset.phase = 'live';
   M.phase = 'live';
+  wentLive?.(); wentLive = null;
+  // the board's bench cards take their full art once the page is idle (mat/board.js upgradeArt)
+  (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => { if (my === gen) layout?.upgradeArt?.(); }, { timeout: 2000 });
   // a stall this deal reported, and the deal went live after all: the line comes down, the record keeps a note
   if (stallError && $('#error').textContent === stallError) { $('#error').textContent = ''; M.errors.push('boot recovered: the deal went live after its stall'); }
   stallError = '';
@@ -1306,7 +1465,7 @@ async function start(p, replay = false, resume = false, retried = false) {
 
 // ============================================================ fixtures: a recorded match's batches through the Director
 async function runFixture(n) {
-  const fixture = await (await fetch(`../fixtures/replay-${n}.json`)).json();
+  const fixture = fixtureData ?? await (await fetch(`../fixtures/replay-${n}.json`)).json();
   await start({ team: fixture.team, rival: fixture.rival, seed: fixture.seed, leaders: hashParams.get('leaders') ?? undefined });
   const my = gen;
   auto = true; busy = true; render();
@@ -1324,6 +1483,8 @@ async function runFixture(n) {
 
 // ============================================================ boot
 const first = R.parseHash(location.hash);
+// a log this page's engines cannot replay plays its hand from the start, and the log says why (shared/engines.js)
+if (BOOT.refused !== undefined && first.log) { keptError = `${txt('boot.version')} ${txt('boot.retryHand')}`; first.log = undefined; first.forms = null; }
 const resuming = Boolean(first.log) && hashParams.get('resume') === '1';
 if (q.get('fixture')) runFixture(q.get('fixture')).catch(bootFailed);
 else start({ ...DEFAULT, ...first, leaders: hashParams.get('leaders') ?? undefined, map: hashParams.get('map') ?? undefined }, Boolean(first.log) && !resuming, resuming).catch(bootFailed);
@@ -1338,5 +1499,41 @@ async function previewScene(s, o = {}) {
   const done = stage.play(s, c, {});
   return { duration: c.duration, impact: c.impact ?? 0, done: done.then(() => { delete app.dataset.scene; endLook(); }) };
 }
+// ============================================================ leaving
+/** A page that leaves for good gives back what the battle holds: any leave but a desktop's into the back-forward cache
+ *  (a touch screen's cached page reloads on its return: the site's Release.astro, and `pageshow` below). The old page's
+ *  heap stayed 130-260 MB 16 s after leaving the Arena for the wall (battle-026 release check, 2026-12-01), and in the
+ *  regate (2026-12-02) WebKit kept a page it had not cached, its document and every module with it, after one leave
+ *  in four, on production too: about 53 MB after a forced GC, 29 MB of it decoded sound. So the teardown no longer
+ *  waits for the cache: the scene stops, the sound stops, lets every group's decoded audio go and closes its context,
+ *  every live ground (the stage's and the cards' gallery Ground) loses its context, every canvas on the page gives its
+ *  backing back, a playing clip lets its file go, the lead pictures go and the board empties, so a kept page holds
+ *  little. The Princeton TD worker ends itself (arena/ptd-figure.js). A desktop's back keeps the battle as it was. */
+let leftForCache = false;
+addEventListener('pagehide', (e) => {
+  if (e.persisted && !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)) return;
+  leftForCache = e.persisted;
+  gen++;
+  if (Sound) {
+    try { Sound.stop(undefined, 0); } catch { /* stopped */ }
+    for (const g of Object.keys(Sound.manifest?.groups ?? {})) { try { Sound.unload(g); } catch { /* not loaded */ } }
+    try { Sound.context?.close?.()?.catch?.(() => {}); } catch { /* closed */ }
+  }
+  for (const v of document.querySelectorAll('video')) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* gone */ } }
+  try { director.stop(); } catch { /* already stopped */ }
+  try { stage.dropGrounds(); } catch { /* no ground */ }
+  if (groundG) groundG.paused = true;
+  // (the cards' live prints draw on the gallery Ground's own WebGL2 canvas, 1024 x 1024 and never on the page, so the
+  // sweep below never reaches it: its context is lost and its backing zeroed here; the page reloads on its return)
+  const gc = groundG?.canvas;
+  if (gc) { try { gc.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* lost */ } gc.width = gc.height = 0; }
+  for (const ims of leadHeld.values()) for (const im of ims) im.src = '';
+  leadHeld = new Map();
+  popupSrcs.clear();
+  for (const c of document.querySelectorAll('canvas')) { c.width = 0; c.height = 0; }
+  app.textContent = '';
+});
+addEventListener('pageshow', (e) => { if (e.persisted && leftForCache) location.reload(); });
+
 const api = { R, beats, tower, previewScene, stage, director, start, skip, setMode, boardShort, get sound() { return Sound; }, get layout() { return layout; }, get board() { return layout; }, get mode() { return mode; }, get match() { return match; }, get view() { return view; } };
 if (DEBUG) window.__battleApi = window.__matApi = window.__arenaApi = api;

@@ -18,10 +18,14 @@ let DATA = null, dataP = null;
 const atlases = new Map();
 export const atlasUrl = (id) => new URL(`${id}.png`, BASE).href;
 
+/** The roster alone (each leader's cells and anchors, what a layout solves with), without any atlas. */
+export function loadRoster() {
+  dataP ??= fetch(new URL('roster.json', BASE)).then((r) => r.json()).then((d) => { DATA = { atlas: d.atlas, byId: Object.fromEntries(d.trainers.map((t) => [t.id, backInward(leaderWords(t))])) }; });
+  return dataP;
+}
 /** The roster, and the named leaders' atlases decoded, so no pose ever waits on a picture. */
 export async function loadLeaders(ids) {
-  dataP ??= fetch(new URL('roster.json', BASE)).then((r) => r.json()).then((d) => { DATA = { atlas: d.atlas, byId: Object.fromEntries(d.trainers.map((t) => [t.id, backInward(leaderWords(t))])) }; });
-  await dataP;
+  await loadRoster();
   await Promise.all(ids.map((id) => {
     if (!atlases.has(id)) { const im = new Image(); im.src = atlasUrl(id); atlases.set(id, im.decode().catch(() => {})); }
     return atlases.get(id);

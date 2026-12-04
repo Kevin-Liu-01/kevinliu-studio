@@ -81,7 +81,9 @@ export const ppm = (P, X, Z) => { const a = project(P, X, Z), b = upright(P, X, 
 /** The floor's homography (X, Z, 1) to board px. */
 export const floorH = (P) => P.map((r) => [r[0], r[2], r[3]]);
 export function unproject(P, x, y) {
-  const [[a, b, c], [d, e, f], [g, h, i]] = floorH(P);
+  // (floorH's numbers read in place: the duel's search unprojects every step of its grid, and four arrays a step were
+  // garbage a phone's heap carried through the battle; memfix, 2026-12-02)
+  const a = P[0][0], b = P[0][2], c = P[0][3], d = P[1][0], e = P[1][2], f = P[1][3], g = P[2][0], h = P[2][2], i = P[2][3];
   const X = (e * i - f * h) * x - (b * i - c * h) * y + (b * f - c * e);
   const Z = -(d * i - f * g) * x + (a * i - c * g) * y - (a * f - c * d);
   const w = (d * h - e * g) * x - (a * h - b * g) * y + (a * e - b * d);
@@ -96,7 +98,7 @@ export function circle(P, X, Z, r, n = 24) {
 export function inside(poly, x, y) {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    const pi = poly[i], pj = poly[j], xi = pi[0], yi = pi[1], xj = pj[0], yj = pj[1];
     if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi) c = !c;
   }
   return c;
@@ -394,7 +396,8 @@ function* duelSteps(g, P, fr, step = 4) {
   const L0 = { l: LEADER.w / 2, r: LEADER.w / 2, t: LEADER.h }, lead = { near: fr.env?.lead?.near ?? { rest: L0, reach: L0 }, far: fr.env?.lead?.far ?? { rest: L0, reach: L0 } };
   const leadBox = (X, Z, near) => {
     const f = project(P, X, Z), k = ppm(P, X, Z), e = lead[near ? 'near' : 'far'], b = (q) => ({ x0: f.x - q.l * k, x1: f.x + q.r * k, y0: f.y - q.t * k, y1: f.y });
-    return { ...b(e.rest), k, reach: b(e.reach), poses: (e.poses ?? [e.rest]).map(b) };
+    // (every pose's box only for your side, the one `side` reads them for: the rival's twelve poses a step were garbage)
+    return { ...b(e.rest), k, reach: b(e.reach), poses: near ? (e.poses ?? [e.rest]).map(b) : null };
   };
   // (your figure, the one that stands first, at least minH px on a phone: test 34)
   const minK = fr.phone ? T.minH / Math.max(0.5, env.near.h0 || env.near.minH) : 0;

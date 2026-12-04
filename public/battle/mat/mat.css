@@ -150,6 +150,10 @@ button.well:focus-visible { outline: 2px solid var(--ink); outline-offset: 9px; 
 .tab-max { font-size: .44em; font-weight: 700; opacity: .72; }
 .tab[data-low="true"] { background: repeating-linear-gradient(-45deg, var(--tab) 0 4px, color-mix(in oklab, var(--tab) 55%, #000) 4px 6px); }
 .chips { position: absolute; left: 7%; top: 9%; display: flex; flex-wrap: wrap; gap: 4px; max-width: 86%; pointer-events: none; }
+/* (while its damage number stands over the card, slammed from 1.6 over the chip row, the chips step back: board.js flush,
+   text390 T2-b) */
+.slot[data-num] .chips { opacity: 0; }
+:root:not([data-reduced="true"]) .slot:is([data-zone="active"], [data-zone="bench"]) .chips { transition: opacity .12s; }
 .chips i { display: inline-flex; align-items: center; gap: 3px; height: calc(var(--ah) * .075); padding: 0 .55em; border-radius: 999px; background: oklch(19% 0.012 75 / .86); color: #fbf9f4; font: 700 calc(var(--ah) * .046)/1 var(--sans); font-style: normal; white-space: nowrap; }
 .chips i[data-down] { background: var(--rival); }
 .chips .i { width: 1.1em; height: 1.1em; }
@@ -164,13 +168,20 @@ button.well:focus-visible { outline: 2px solid var(--ink); outline-offset: 9px; 
 .token[data-i="1"] { left: 8%; top: 22%; }
 .token[data-i="2"] { right: 14%; top: 50%; }
 .token[data-fold] { right: 50%; top: 18%; translate: 50% 0; width: calc(var(--aw) * .34); font-size: calc(var(--aw) * .1); }
-.slot-flash { position: absolute; inset: 0; border-radius: 4.8% / 3.44%; background: #fff; opacity: 0; pointer-events: none; }
+/* the hit: a 3 px ring inside the struck card's edge, never a fill (a white card made two block flashes a hit on the
+   light board, battle-026 release check F1; 3 px of a phone bench card is under 0.1 of a block's light) */
+.slot-flash { position: absolute; inset: 0; border-radius: 4.8% / 3.44%; box-shadow: inset 0 0 0 3px var(--flash, #fff); opacity: 0; pointer-events: none; }
 .slot-ring { position: absolute; inset: -5px; border-radius: 7% / 5%; border: 3px solid var(--tab); opacity: 0; pointer-events: none; }
 .slot-ring[data-kind="heal"] { border-color: oklch(98% 0 0); box-shadow: 0 0 18px var(--tab); }
 .slot-shield { position: absolute; inset: -9% -12%; border-radius: 50% / 46%; border: 3px solid var(--tab); box-shadow: inset 0 0 22px color-mix(in oklab, var(--tab) 50%, transparent); opacity: 0; pointer-events: none; }
 .slot-stamp { position: absolute; left: 50%; bottom: 17%; translate: -50% 0; padding: .32em .7em .38em; background: oklch(14% 0.01 75); color: #fbf9f4; font: 800 calc(var(--ah) * .07)/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; transform-origin: 50% 50%; }
 .slot-stamp[data-kind="crit"] { bottom: auto; top: 30%; background: var(--rival); font-size: calc(var(--ah) * .11); }
 .slot-stamp[data-kind="miss"] { bottom: auto; top: 34%; background: #fbf9f4; color: oklch(14% 0.01 75); box-shadow: 0 0 0 2px oklch(14% 0.01 75); }
+/* plan 026 fix 2: a graze's Miss, the miss plate at the card's foot (its half number lands on the card's top) */
+.slot-stamp[data-kind="graze"] { background: #fbf9f4; color: oklch(14% 0.01 75); box-shadow: 0 0 0 2px oklch(14% 0.01 75); }
+.slot-stamp[data-spot="art"] { bottom: auto; top: 32%; }
+/* plan 026 fix 3: a ridden plate on a card its blow knocks out stands on the board's top layer where the card stood */
+.slot-stamp.mat-loose { z-index: 3; bottom: auto; translate: -50% -50%; transform-origin: 50% 50%; }
 .slot-stamp[data-kind="support"] { background: var(--tab); color: var(--tab-ink); }
 /* a repeat played on the board alone: the move's name stamped across the attacking card */
 .slot-stamp[data-kind="move"] { background: var(--tab); color: var(--tab-ink); font-size: calc(var(--ah) * .085); }

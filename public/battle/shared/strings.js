@@ -117,6 +117,8 @@ export const EN = {
   'plate.aria.you': 'Your card in play',
   'plate.aria.rival': 'Rival card in play',
   'plate.trait': 'Trait',
+  // a trait plate's word where its event carries only a factor (shared/fx.js plateText): the card's own words
+  'plate.word.fusedRank': 'Never Resisted',
   'plate.seen': 'Seen',
   'plate.seen.none': 'no moves yet',
   'kit.word': 'Kit',
@@ -176,6 +178,11 @@ export const EN = {
   'tip.priority': 'Priority {n}',
   'tip.hits.one': '{n} hits',
   'tip.hits.other': '{n} hits',
+  // a range a trait shapes says so, in the card's words (plan 026 fix 3)
+  'tip.hits.trait': '1 hit · {trait}',
+  'tip.capped': 'Capped at {n} · {trait}',
+  'tip.vs.trait': '{trait} · {ring} vs {card}',
+  'tip.damage.graze': '{hit} on a hit, {miss} on a miss · {trait}, {pct} of {card}\'s HP',
   'tip.effect': '{status} {n}%',
   'tip.critical': 'Critical {n}%',
   'tip.pierces': 'Pierces {n}% of barrier',
@@ -293,6 +300,11 @@ export const EN = {
   'log.trait.upset': 'hits up a class ({d})',
   'log.trait.variable': 'sets its weight ({d})',
   'log.trait.immune': 'shrugs the condition off',
+  // the four trait hooks of the 26-card engine (plan 026; shared/hud.js TRAIT_SAYS reads them)
+  'log.trait.freshSandbox': 'clears its condition',
+  'log.trait.exactlyOnce': 'takes one hit from a multi-hit move',
+  'log.trait.fusedRank': 'is never resisted',
+  'log.trait.zeroIdleTime': 'still lands half on a miss',
   'log.build': '{who} builds {tower}',
   'log.upgrade': '{who} upgrades {tower} to {level}',
   'log.upgrade.branch': '{who} upgrades {tower} to {move}, {level}',
@@ -321,6 +333,8 @@ export const EN = {
   'boot.failed': 'The battle could not start ({reason}). Reload the page, or Leave.',
   'boot.retryHand': 'Playing this hand from its start.',
   'boot.retryDefault': 'Playing the default hand.',
+  // a saved link whose engine this page does not have (shared/engines.js): newer, unreadable, or its file did not load
+  'boot.version': 'This link was saved by a version of the battle this page does not have.',
 
   // the result
   'result.victory': 'Victory',
