@@ -12,8 +12,10 @@
 // registers this worker (a rollback to a deployment from before it, or SW=off) makes the worker delete its caches and
 // unregister. A cache that fails (quota, eviction, WebKit's UnknownError) is skipped, never a page: every path falls
 // back to the network. Caches carry the build's id, the hash of every page dist ships (scripts/minify-dist.mjs stamps
-// it into dist/sw.js), so a deploy that changes a page ships a new worker, which takes over at once (skipWaiting and
-// clients.claim) and deletes the old caches; a worker that has been replaced never writes a cache again.
+// it into dist/sw.js), so a deploy that changes a page ships a new worker, which takes over the pages the old one
+// controls at once (skipWaiting) and deletes the old caches; a worker that has been replaced never writes a cache again.
+// It never claims a page it did not load (clients.claim): WebKit then decodes a picture again for every use of it
+// (docs/performance.md, "The worker's claim (2026-12-04)"), so a first visit stays plain HTTP until its next navigation.
 // `pnpm build` writes dist/sw.js from here (src/pages/sw.js.ts); `SW=off pnpm build` writes the kill switch instead: a
 // worker that deletes this site's caches and unregisters, and pages that unregister any worker.
 // scripts/sw.prop.test.mjs holds the routing against generated addresses and vercel.json's cache rules, and runs the
@@ -119,7 +121,10 @@ self.addEventListener("activate",(e)=>e.waitUntil((async()=>{
     for(const k of await caches.keys())if(k.startsWith("kl-")&&k!==PAGES&&k!==FILES)await caches.delete(k);
     await caches.open(PAGES);await caches.open(FILES);
   }catch(err){}
-  try{await self.clients.claim()}catch(err){}
+  // no clients.claim(): a page WebKit loaded without a worker and that a worker then claims gets none of its pictures
+  // from the memory cache again: each card that lays one out fetches and decodes its own copy (12-04: 87 repeats, 336 MB
+  // on the phone wall against 181). A page the worker did not load stays the network's until its next navigation; a
+  // page an older worker controls passes to this one when it activates (skipWaiting), with no claim
   try{
     for(const w of await self.clients.matchAll({type:"window",includeUncontrolled:true})){
       if(strategy(w.url,location.origin,true)!=="page")continue;

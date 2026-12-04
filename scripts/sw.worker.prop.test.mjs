@@ -9,7 +9,8 @@
 // - a page that no longer registers the worker (a rollback past it, SW=off) removes the worker and every kl- cache;
 // - a ?v= file comes from the cache only with bytes that hash to its token;
 // - a page's copies are one per path, whatever its query;
-// and, apart: install takes over at once, activate claims the pages, deletes only the old kl- caches and keeps the open
+// and, apart: install takes over at once, activate never claims a page (WebKit decodes a claimed page's pictures again
+// for every use: 336 MB against 181 on the phone wall, 12-04), deletes only the old kl- caches and keeps the open
 // pages, a worker a newer one replaced never makes its deleted caches again, and planted changes fail these checks.
 // The cases are drawn from scripts/lib/prop.mjs's generator (PROP_RUNS, PROP_SEED); the worker is async, so the loop is
 // this file's own and a failure prints its seed and steps instead of a shrunk case.
@@ -224,7 +225,7 @@ test(NAME, async () => {
   assert.equal(why, null);
 });
 
-test('install takes over at once; activate claims, deletes only old kl- caches and keeps the open pages', async () => {
+test('install takes over at once; activate never claims, deletes only old kl- caches and keeps the open pages', async () => {
   const world = /** @type {any} */ ({ now: 0, caches: cacheStorage(), windows: [`${SITE}/cards?utm_source=x`, `${SITE}/battle`, 'https://other.example/'], unregistered: false, skipped: 0, claimed: 0 });
   for (const n of ['kl-pages-old', 'kl-files-old', 'someone-else']) await world.caches.api.open(n);
   const fetched = /** @type {string[]} */ ([]);
@@ -233,7 +234,7 @@ test('install takes over at once; activate claims, deletes only old kl- caches a
   await w.install();
   assert.equal(world.skipped, 1, 'install calls skipWaiting');
   await w.activate();
-  assert.equal(world.claimed, 1, 'activate claims the open pages');
+  assert.equal(world.claimed, 0, 'activate never claims a page it did not load (WebKit would decode its pictures again for every use)');
   assert.deepEqual([...world.caches.store.keys()].sort(), ['kl-files-0123456789ab', 'kl-pages-0123456789ab', 'someone-else']);
   assert.deepEqual(fetched, [`${SITE}/cards?utm_source=x`], 'only the open page that is a page is kept, and only once');
   assert.deepEqual([...world.caches.store.get('kl-pages-0123456789ab').keys()], [`${SITE}/cards`]);
