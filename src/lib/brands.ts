@@ -18,19 +18,6 @@ const BRANDS: Record<string, string> = {
   'github.com': themed(svg('github')),
   'www.linkedin.com': themed(svg('linkedin')),
 };
-// A project logo /about draws inline so its black figure can take the text's colour on the dark theme (site.ts
-// ABOUT_INK_FIGURE): only pure black changes; every other colour, and the file itself, stay as the card prints them
-export const inlineLogo = (file: string) => fs.readFileSync(path.join(process.cwd(), 'public', file), 'utf8')
-  .replace(/<\?xml[^>]*>\s*|<!--[\s\S]*?-->\s*/g, '')
-  .replace(/\s(?:role|aria-label)="[^"]*"/g, '')
-  .replace(/<svg\b/, '<svg aria-hidden="true" focusable="false"')
-  .replace(/\b(fill|stroke)(=")?(:)?\s*(?:#000000|#000|black)\b/gi, (_m, a, eq, colon) => `${a}${eq ?? ''}${colon ?? ''}currentColor`)
-  .trim();
-
-// A mark drawn twice, for the light and the dark theme, each inlined; site.css shows the one the theme asks for
-export const markPair = ([light, dark]: readonly [string, string]) =>
-  svg(light).replace('<svg ', '<svg class="on-light" ') + svg(dark).replace('<svg ', '<svg class="on-dark" ');
-
 export const brandOf = (href: string): string | null => {
   try { return BRANDS[new URL(href).host] ?? null; } catch { return null; }
 };

@@ -32,6 +32,13 @@ his /about sentence, the first fact and `jobTitle`. Translated homes and twins k
   Kevin sets up mail or forwarding for the domain.
 - Analytics stay Vercel Web Analytics and Speed Insights only. No PostHog.
 
+Added on 2026-12-08 (branch `design/about-trainer-1208`, a design for Kevin to pick): `/about` opens on Kevin as a
+card of his own set, `src/lib/me.ts`, printed by the rounds' card code in the Window family with pictures drawn only
+from his kl signature (`node scripts/me-art.mjs` writes `src/assets/me/`). It is no fighter: no pack, battle, roster or
+n/26 count; its collector mark is `00/26`. Every line on its face is a fact of `FACT_LIST` or the set's own count, and
+`ME_NUMBERS` prints the same four numbers beside it in the visitor's language. The project list is a binder of every
+card's face (`src/lib/share.ts` `renderThumb`, cut from its share image) in `/about`'s order, each over its name and line.
+
 Added on 2026-11-07 (`docs/seo.md`): `FACTS`, public facts about Kevin with their sources, for the About section of
 the llms files and the questions on `/about`; `ALSO_KNOWN_AS`; Devpost among the profiles. Kevin may strike any line.
 

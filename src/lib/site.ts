@@ -15,18 +15,6 @@ export const ABOUT: readonly (readonly Run[])[] = [
 // /about's project list opens on these six, in this order, then the rest in the roster's order (Kevin, 2026-11-18). Only
 // /about and its twin read it; the wall, /cards and the battle keep the roster's order.
 export const ABOUT_FIRST = ['claude-of-tanks', 'katagami', 'glyphfield', 'jarhead', 'turboslide', 'agent-machines'] as const;
-// Projects /about prints without a logo (Kevin, 2026-11-11, improve plan 027): Kevin Wiki has none, and Atlas's
-// monogram stays on its card.
-export const ABOUT_NO_LOGO: readonly string[] = ['kevin-wiki', 'atlas'];
-// Project logos whose black parts are figure, not ground (Sigil UI's squares, Sevenfold's circle): /about draws them
-// inline so that black takes the text's colour and still reads on the dark theme (Kevin 11-18: no tile behind logos)
-export const ABOUT_INK_FIGURE: readonly string[] = ['sigil-ui', 'sevenfold'];
-// Project logos /about draws from its own pair of files (src/assets/about/<name>.svg) instead of the card's: Claude of
-// Tanks' commander mark, the Claude soldier on a tank, ink on the light theme and paper on the dark (Kevin 11-18: "use
-// the correct new logo for claude of tanks"); the card itself still prints the v3 shield (11-11)
-export const ABOUT_LOGO_PAIR: Readonly<Record<string, readonly [string, string]>> = {
-  'claude-of-tanks': ['claude-of-tanks-light', 'claude-of-tanks-dark'],
-};
 // The answer to "who is Kevin Liu": the About section of llms.txt, llms-full.txt and /about.md. Each line is a public
 // fact with its source beside it, so any of them can be struck. Sources: this site's /about; his previous site
 // (portfoliomon.kevinliu.studio llms.txt, experience.md, awards.md, certifications.md); github.com/Kevin-Liu-01; the
@@ -54,6 +42,15 @@ export function factsFor(q: NonNullable<Fact['q']>): string[] {
   if (!xs.length) throw new Error(`site.ts: no fact is filed under q: '${q}'. File one under it, or delete that question from QA in src/lib/site.ts`);
   return xs;
 }
+// /about's numbers beside Kevin's card (About.astro), each the number of a fact above with the words that follow it in
+// the page's language (src/i18n ui.json about.<key>): coding since 12, the 26 projects of this set (counted from the
+// roster where it prints), 13 hackathons in a row, two papers
+export const ME_NUMBERS: readonly { value: number | 'cards'; key: 'since' | 'shipped' | 'wins' | 'papers' }[] = [
+  { value: 12, key: 'since' },
+  { value: 'cards', key: 'shipped' },
+  { value: 13, key: 'wins' },
+  { value: 2, key: 'papers' },
+];
 // Questions /about asks and answers below Kevin's own words: only those the words above do not already answer. Each
 // answer is the facts filed under it, never a position in the list (prose, no FAQ markup). The page, its twin
 // (twins.ts) and the English source of the translations (src/i18n/source.mjs) all read this one list.

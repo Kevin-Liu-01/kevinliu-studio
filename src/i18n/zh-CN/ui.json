@@ -107,7 +107,11 @@
     "imageAlt": "{name} 与 Claude of Tanks、Katagami 和 Turboslide 卡牌",
     "elsewhere": "您可以在 {x}、{github} 和 {linkedin} 找到我，或发邮件至 {email}。",
     "projects": "项目",
-    "questions": "问题"
+    "questions": "问题",
+    "since": "开始编程和设计时的年龄",
+    "shipped": "已发布的项目，每个都是本站的一张卡牌",
+    "wins": "连续获胜的黑客马拉松",
+    "papers": "研究论文"
   },
   "notFound": {
     "title": "未找到页面",

@@ -107,7 +107,11 @@
     "imageAlt": "{name}, com as cartas de Claude of Tanks, Katagami e Turboslide",
     "elsewhere": "Encontre-me no {x}, no {github} e no {linkedin}, ou escreva para {email}.",
     "projects": "Projetos",
-    "questions": "Perguntas"
+    "questions": "Perguntas",
+    "since": "a idade em que começou a programar e a desenhar",
+    "shipped": "projetos lançados, cada um uma carta deste site",
+    "wins": "hackathons vencidos seguidos",
+    "papers": "artigos de pesquisa"
   },
   "notFound": {
     "title": "Página não encontrada",

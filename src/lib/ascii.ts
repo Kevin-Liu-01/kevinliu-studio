@@ -19,12 +19,15 @@ function source(id: string) {
 }
 
 /** The card's art `cols` characters wide, its rows joined by newlines, trailing blanks cut. */
-export function asciiArt(id: string, cols: number): Promise<string> {
-  const key = `${id}:${cols}`;
+export const asciiArt = (id: string, cols: number): Promise<string> => asciiOf(source(id), cols);
+
+/** A picture's art as text, the same way (/about's card: its subject, src/assets/me/kl.svg). */
+export function asciiOf(file: string, cols: number): Promise<string> {
+  const key = `${file}:${cols}`;
   let hit = cache.get(key);
   if (!hit) {
     hit = (async () => {
-      const img = sharp(source(id)).ensureAlpha();
+      const img = sharp(file).ensureAlpha();
       const { width = 1, height = 1 } = await img.metadata();
       const rows = Math.max(1, Math.round((cols * (height / width) * CELL)));
       const { data } = await img.resize(cols, rows, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });

@@ -4,6 +4,7 @@
 // weights, instanced from public/fonts/katagami-sans-site.woff2 (so it holds exactly the characters the site prints):
 //   python3 -c "from fontTools.ttLib import TTFont; from fontTools.varLib import instancer as i
 //   for w in (500, 800): f = i.instantiateVariableFont(TTFont('public/fonts/katagami-sans-site.woff2'), {'wght': w}); f.flavor = None; f.save(f'src/share/katagami-sans-{w}.ttf')"
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
@@ -27,6 +28,21 @@ async function cardArt(id: string) {
   }
   return cardCache.get(id)!;
 }
+// /about's binder (About.astro): each card's face from its own share image, cut at the same place, as a WebP at the
+// share image's own resolution (396 px) and at half of it. Named by the share image's sha-256 (thumbOf), so a sync that
+// changes a card's art changes its address, and the bytes sharp writes on Vercel never date the page (lastmod).
+export const THUMB = { w: CARD.width, h: CARD.height, half: Math.round(CARD.width / 2) };
+export const thumbs = () => fighters.flatMap((f) => [f.id, `${f.id}@0.5x`]);
+export async function renderThumb(name: string) {
+  const [id = '', half] = name.split('@');
+  cardIds([id], 'share.ts thumb');
+  return sharp(path.join(ROOT, `public/og/${id}.jpg`)).extract(CARD).resize(half ? THUMB.half : THUMB.w).webp({ quality: 82, effort: 6 }).toBuffer();
+}
+const ogHash = new Map<string, string>();
+export const thumbOf = (id: string, half = false) => {
+  if (!ogHash.has(id)) ogHash.set(id, crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, `public/og/${id}.jpg`))).digest('hex').slice(0, 8));
+  return `/share/pocket/${id}${half ? '@0.5x' : ''}.webp?v=${ogHash.get(id)}`;
+};
 // The Arena share image’s ground: the battle’s archive map, blurred and darkened once and checked in, because sharp’s
 // blur rasters different bytes on Vercel (Linux) than on a Mac and would date /battle/arena on every deploy
 // (scripts/lastmod.mjs). Made again after that map changes with:

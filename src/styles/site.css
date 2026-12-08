@@ -198,6 +198,27 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
   .cardpage .stand { position: sticky; top: 24px; }
 }
 
+/* ---------- /about: Kevin's own card on its stand with his words beside it (a card page's layout, .cardpage), then
+   every project's card in the binder, then the questions ---------- */
+.me .cardpage .info p { margin: 0 0 16px; }
+.me .cardpage .cp-facts { margin-bottom: 4px; }
+.me .cardpage .cp-facts span { display: block; margin-top: 2px; }
+/* the binder runs the page's full width: each card's face (its share image's own cut, lib/share.ts) over its name and
+   what it is, in the roster's order, linking to its page */
+.binder { padding: 56px var(--g) 0; }
+.binder h2, .me > .prose h2 { margin: 0 0 20px; font: 700 18px/24px var(--sans); }
+.pockets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 32px 20px; }
+.pockets a { display: grid; gap: 10px; color: var(--ink-1); text-decoration: none; }
+.pockets img { display: block; width: 100%; height: auto; aspect-ratio: 396 / 553; border-radius: 4.5% / 3.2%; background: var(--clay); box-shadow: var(--raise-s); }
+.pockets b { font: 700 15px/20px var(--sans); }
+.pockets .w { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pockets img { transition: transform 0.18s ease-out; }
+  .pockets a:hover img { transform: translateY(-4px); }
+}
+@media (max-width: 559px) { .pockets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; } }
+.me > .prose { padding-top: 56px; }
+
 /* ---------- plain pages: about, the battle's notes, 404 ---------- */
 .prose { max-width: var(--measure); margin: 0 auto; padding: 40px var(--g) 0; font: 400 17px/1.6 var(--site); color: var(--ink-1); }
 .prose h1 { margin: 0 0 16px; font: 800 clamp(34px, 5vw, 48px)/1.05 var(--sans); }
@@ -208,32 +229,20 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .prose .lede { font-size: 20px; line-height: 1.45; }
 .prose dt { margin-top: 18px; font: 700 17px/24px var(--sans); }
 .prose dd { margin: 4px 0 0; }
-/* /about's marks: a project's logo as its card prints it, and the brand marks of the paragraph and elsewhere links
-   (lib/brands.ts), straight on the page with no tile (Kevin 11-18), a little over one cap height and centred on the
-   caps, before its underlined text. A mark drawn in dark ink alone follows the text's colour (lib/ink.ts), so it reads
-   on both themes; a mark drawn for a dark ground keeps that ground. In the project list the mark hangs in a fixed
-   column, so a name without a logo starts at the same x */
-.prose { --cap: 1cap; --pad: 2px; --tile: calc(var(--cap) + 2 * var(--pad)); --slot: calc(var(--tile) + 0.5em); }
-@supports not (width: 1cap) { .prose { --cap: 0.7em; } }
-.prose .projects { list-style: none; padding-left: 0; }
-.prose .projects li { padding-left: var(--slot); }
-.prose a.pl { text-decoration: none; }
-.prose a.pl .pt { text-decoration: underline; text-underline-offset: 3px; }
-.prose a.pl .nw { white-space: nowrap; }
+/* /about's marks: the brand marks of the paragraph and elsewhere links (lib/brands.ts), straight on the page with no
+   tile (Kevin 11-18), a little over one cap height and centred on the caps, before their underlined text. A mark drawn
+   in dark ink alone follows the text's colour (lib/ink.ts), so it reads on both themes */
+.me { --cap: 1cap; --pad: 2px; --tile: calc(var(--cap) + 2 * var(--pad)); }
+@supports not (width: 1cap) { .me { --cap: 0.7em; } }
+.me a { color: inherit; text-underline-offset: 3px; }
+.me a.pl { text-decoration: none; }
+.me a.pl .pt { text-decoration: underline; text-underline-offset: 3px; }
+.me a.pl .nw { white-space: nowrap; }
 .plogo {
   --w: var(--tile); display: inline-block; box-sizing: border-box; width: var(--w); height: var(--tile); padding: calc(var(--pad) / 2);
   margin-right: 0.3em; vertical-align: calc(-1 * var(--pad)); color: var(--ink-1);
 }
-.projects .plogo { margin: 0 calc(var(--slot) - var(--w)) 0 calc(-1 * var(--slot)); }
-/* a wide mark (Claude of Tanks' commander on its tank) takes the column's width less a small gap, so it reads at its height */
-.plogo.wide { --w: calc(var(--slot) - 0.3em); padding: 0; }
-.plogo .on-dark, [data-theme='dark'] .plogo .on-light { display: none; }
-[data-theme='dark'] .plogo .on-dark { display: block; }
-.plogo.on { padding: 0; border-radius: calc(var(--tile) * 0.2); background: var(--lg); }
-[data-theme='dark'] .plogo.ink img { filter: invert(1); }
-.plogo.fill { padding: 0; overflow: hidden; }
 .plogo :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
-.plogo.fill img { object-fit: cover; }
 /* 𝕏: no Katagami face holds it, so it is the system's own symbol, at the line's height */
 .sym { font-family: 'Apple Symbols', 'STIX Two Math', 'Cambria Math', 'Segoe UI Symbol', 'Noto Sans Math', math, sans-serif; line-height: 1; }
 .index { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
