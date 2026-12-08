@@ -28,6 +28,12 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
 - `node scripts/smoke.mjs <base-url>` checks a deployed copy: every route answers 200 with a canonical, Markdown
   negotiation works, the text files, share files and redirects answer, and a miss is a 404. Set
   `VERCEL_AUTOMATION_BYPASS_SECRET` to test a protected preview.
+- Before a release, on macOS, `PLAYWRIGHT_CORE=<playwright-core with WebKit> pnpm phone-gate <base-url>` on a local serve
+  of the build or its preview (never production): the phone's layers (`scripts/memory/layers.mjs`) and the WebContent
+  process's memory (`scripts/memory/footprint.mjs`), WebKit as iPhone 15 Pro (docs/performance.md, Memory). It is not
+  part of `pnpm build`. A protected preview needs `VERCEL_AUTOMATION_BYPASS_SECRET` (its cookie reaches the service
+  worker's own fetches); the OIDC token below sets no cookie, so with it alone, reach the preview through a local proxy
+  that adds `x-vercel-trusted-oidc-idp-token` to every request (12-08: `~/k7-rescue/phone-mem-1204/fix/tools/proxy.mjs`).
 - `vercel.json` uses one `routes` list, because Vercel runs `rewrites` only after a static file misses, which would
   make `Accept: text/markdown` negotiation unreachable. In order: redirects (trailing slash, `.html`, `/index` and `<page>/index`, the old
   site's `/en` and `/en/<path>` to `/<path>` (`scripts/routes.test.mjs` walks every page's spellings through

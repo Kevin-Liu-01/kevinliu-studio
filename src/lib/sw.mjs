@@ -7,7 +7,8 @@
 // first, and a ?v= file is kept only when its bytes hash to its token (sha-256 or sha-1). Every battle page and battle module (their modules
 // import each other without a token, plan C5) and every other file of this site go to the network through the worker's
 // own fetch, which reads the browser's cache (WebKit skips that cache for a request a worker leaves alone); another
-// site's requests are left alone.
+// site's requests are left alone, and so is every picture (an <img>, a CSS background or mask), whatever its address:
+// WebKit decodes a picture a worker answered again for every use of it (docs/performance.md, "The worker's claim").
 // What the network says is kept: a page that answers 404 or 410 or redirects is forgotten, and a page that no longer
 // registers this worker (a rollback to a deployment from before it, or SW=off) makes the worker delete its caches and
 // unregister. A cache that fails (quota, eviction, WebKit's UnknownError) is skipped, never a page: every path falls
@@ -136,6 +137,10 @@ self.addEventListener("activate",(e)=>e.waitUntil((async()=>{
 self.addEventListener("fetch",(e)=>{
   const r=e.request;
   if(r.method!=="GET"||r.headers.has("range"))return;
+  // a picture is never the worker's: WebKit shares no picture a worker answered through its memory cache, so each card
+  // that lays one out fetches and decodes its own copy (12-08: a wall opened again in the same tab held 395 to 447 MB,
+  // 224 to 238 repeated pictures, against 295 with pictures left alone and 321 with no worker at all)
+  if(r.destination==="image")return;
   const s=strategy(r.url,location.origin,r.mode==="navigate");
   if(s==="page")e.respondWith(page(e));
   else if(s==="warm")e.respondWith(warm(e));
