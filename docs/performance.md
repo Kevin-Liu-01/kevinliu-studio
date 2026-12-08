@@ -206,8 +206,9 @@ to 0.09% of pixels over 24 levels, from the wall's 1x decode). On a phone the wa
 cards lose their glow and a cost 4 card's colour step, and without the 2x face `text-wrap: pretty` settles near-ties
 otherwise: 7 of the 26 cards' 182 text blocks at 393 px break one word earlier (Turboslide, Prototemplate, bday.land and
 Princeton TD's descriptions; Agent Pets', Relay's and Kevin Wiki's trait text), each still two lines. The text and its
-box measure the same to four decimals; greedy wrapping would move 104 blocks, so it stays a known difference. Gates: `scripts/phone-wall.test.mjs` in every build, and `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
-(`scripts/memory/layers.mjs`) before a release. Not yet confirmed on Kevin's phone.
+box measure the same to four decimals; greedy wrapping would move 104 blocks, so it stays a known difference. Gates: `scripts/phone-wall.test.mjs` in every build, and before a release both `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
+(`scripts/memory/layers.mjs`, the layers) and `PLAYWRIGHT_CORE=... pnpm phone-memory <served build>`
+(`scripts/memory/footprint.mjs`, the WebContent process, "The worker's claim (2026-12-04)" below). Not yet confirmed on Kevin's phone.
 
 The lifted card (2026-11-30, after the release): a touch hold lifts a wall card to drag it to the dock. Even with the
 posters-only wall a lift held 56 layers and 188 MB (the desktop tilt's streak and gloss layers and the body's 3D
@@ -691,7 +692,8 @@ shipped worker text against generated visits, deploys, clock steps and cache fau
 `lastmod` dates: share tags (`og:*`, `twitter:*`) date no page. Raw rows: `~/k7-rescue/hundredx-1203/build/r2c-work/`.
 
 - **What changed in the worker.** Every cache step fails soft to the network. A page answering 404, 410 or a redirect
-  is dropped from the cache. A new build's worker takes over at once (`skipWaiting`, `clients.claim`) and a replaced
+  is dropped from the cache. A new build's worker takes over at once (`skipWaiting`, `clients.claim`; the claim went on 2026-12-04, "The worker's
+  claim" below) and a replaced
   worker never writes again, so no cache outlives its deploy. A cached page is served before the network only for
   ten minutes; after that the network comes first, so an old page never runs beside a new deploy's unversioned modules
   (`shell.js` → `ground.js`, `boot.gallery.js` → `sound.js`). A `?v=` file is kept only when its bytes hash to its

@@ -77,8 +77,8 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 The service worker (from 2026-12-03, `src/lib/sw.mjs`) and a rollback:
 
 - Promoting a deployment that has the worker (built from S6 or later): its `/sw.js` carries its own build id (the
-  hash of its pages), so a returning visitor's browser installs it at the next navigation, it takes over at once
-  (skipWaiting and clients.claim) and deletes the newer deployment's caches. That first navigation may show the page
+  hash of its pages), so a returning visitor's browser installs it at the next navigation, it takes over the pages the old worker
+  controls at once (skipWaiting; it never claims a page it did not load) and deletes the newer deployment's caches. That first navigation may show the page
   the visitor already had (from the last ten minutes); the second shows the promoted one.
 - Promoting a deployment from before the worker (fdbe84c or older): its `/sw.js` is a 404, which leaves a worker
   registered. The worker still fetches every page it serves again behind it, and a page that does not carry its
