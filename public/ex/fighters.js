@@ -1702,7 +1702,7 @@ const FIGHTERS = [
       },
       {
         feature: 'A live 3D knowledge graph with private pages filtered out',
-        fact: '3d-force-graph renders pages and typed backlinks; every node passes isPageVisible before it is drawn (1,333 of 1,709 indexed pages and 7,848 edges in the public view on 2026-10-30)',
+        fact: '3d-force-graph renders pages and typed backlinks; every node passes isPageVisible before it is drawn (1,304 public pages and 7,794 links in the public view at commit a6e8c9107, counted 2026-12-04)',
         receipt: 'Kevin-Wiki@c7f288149:ui/src/components/wiki-graph.tsx:289-293; ui/src/lib/wiki-graph.ts:80-90',
       },
       {
