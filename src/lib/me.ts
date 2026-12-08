@@ -25,7 +25,7 @@ const record = {
   year: 2026,
   hue: box.hue,
   disciplines: ['Interface', 'Type'],
-  what: 'A design engineer and Princeton student who has written two research papers.',
+  what: 'A Princeton student and design engineer with two research papers.',
   stats: { hp: null, atk: null, def: null, spd: null },
   cost: 4,
   trait: { name: 'Since 12', rule: 'He has coded and designed since he was 12.', receipt: 'site.ts FACT_LIST' },
@@ -37,8 +37,8 @@ const record = {
 
 // the subject stands in the window (0.146 to 0.690 card widths down) and rises past its top edge into the name bar's
 // lower half, as the set's subjects break their windows; its box is its file's, the ink with the edge around it
-const SUBJECT_W = 0.7;
-const sub = { u0: (1 - SUBJECT_W) / 2, v0: 0.118 };
+const SUBJECT_W = 0.64;
+const sub = { u0: (1 - SUBJECT_W) / 2, v0: 0.12 };
 const sv = SUBJECT_W * (box.subject.h / box.subject.w);
 const media = {
   ...env.media,
@@ -69,7 +69,7 @@ export const ME_SUBJECT = path.join(process.cwd(), 'src/assets/me/kl.svg');
  *  it says every word on it). */
 export function meCard(): string {
   let html = M.card(record, { id: `c-${ID}`, focusable: false }, { ...env, media, plan, dzRoot: ROOT, bake: null }) as string;
-  html = swap(html, `${ROOT}design/frames/${ID}.svg`, frame, 'me card frame');
-  html = swap(html, `${ROOT}borders/${ID}/border.svg`, border, 'me card border', 'some');
+  html = swap(html, `${ROOT}design/frames/${ID}.svg`, frame, 'me card frame', 2);
+  html = swap(html, `${ROOT}borders/${ID}/border.svg`, border, 'me card border', 3);
   return html;
 }

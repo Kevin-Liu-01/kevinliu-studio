@@ -36,7 +36,7 @@ export const thumbs = () => fighters.flatMap((f) => [f.id, `${f.id}@0.5x`]);
 export async function renderThumb(name: string) {
   const [id = '', half] = name.split('@');
   cardIds([id], 'share.ts thumb');
-  return sharp(path.join(ROOT, `public/og/${id}.jpg`)).extract(CARD).resize(half ? THUMB.half : THUMB.w).webp({ quality: 82, effort: 6 }).toBuffer();
+  return sharp(path.join(ROOT, `public/og/${id}.jpg`)).extract(CARD).resize(half ? THUMB.half : THUMB.w).webp({ quality: 72, effort: 6 }).toBuffer();
 }
 const ogHash = new Map<string, string>();
 export const thumbOf = (id: string, half = false) => {
