@@ -156,6 +156,25 @@ export const logoOf = (f: Fighter): Logo | null => {
   return { src: `/ex/${l.src}`, ground: l.ground, fill: !!l.fill, ink };
 };
 
+// A card's print without its frame, for /about: the poster it prints on (the half beside it where the ladder has one) and
+// its subject at the box markup.js pop() places it in, in card widths (left, top, right; top is a width too), with the
+// subject's cut ladder. The same files at the same addresses as the wall's, so either page fills the other's cache.
+export type Print = {
+  poster: string; posterSet: string | null;
+  pop: { src: string; set: string | null; left: number; top: number; width: number; w: number; h: number; pixel: boolean } | null;
+};
+export const printOf = (f: Fighter): Print => {
+  const ex = (u: string) => `/ex/${u}`;
+  const poster = ex(`posters/${f.id}.webp`);
+  const posterSet = POSTERS.half?.bytes?.[f.id] ? `${ex(`posters/${f.id}@0.5x.avif`)} 252w, ${poster} 504w` : null;
+  const p = MEDIA[f.id]?.pop;
+  if (!p?.src || !Array.isArray(p.box)) return { poster, posterSet, pop: null };
+  const [u0, v0, u1] = p.box as number[];
+  const cuts: [number, string, number?][] = !p.pixel && Array.isArray(p.cuts) ? [...p.cuts].sort((a, b) => a[0] - b[0]) : [];
+  const set = cuts.length ? `${cuts.map(([k, u, w]) => `${ex(u)} ${w || Math.round(p.lw * k)}w`).join(', ')}, ${ex(p.src)} ${p.lw}w` : null;
+  return { poster, posterSet, pop: { src: ex(p.src), set, left: u0 ?? 0, top: v0 ?? 0, width: (u1 ?? 1) - (u0 ?? 0), w: p.lw, h: Math.round((p.h * p.lw) / p.w), pixel: !!p.pixel } };
+};
+
 // The card's own colours, for the page around it (face.gen.js: energy, deep, panel, glint, ink)
 export const hueOf = (f: Fighter): Record<string, string> => (FACE?.[f.id]?.hue ?? {}) as Record<string, string>;
 

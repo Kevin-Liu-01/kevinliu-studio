@@ -245,3 +245,45 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .minis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
 .minis a { display: grid; gap: 8px; text-decoration: none; color: var(--ink-1); font: 600 14px/18px var(--sans); }
 .minis img { width: 100%; height: auto; aspect-ratio: 63 / 88; border-radius: 10px; box-shadow: var(--raise-s); background: var(--clay); }
+
+/* ---------- /about: Kevin's words, then the collection he made, newest year first (views/About.astro) ----------
+   The words keep the reading measure at the page's left edge; the collection runs the page's full width. Each year is
+   its figure set as large as the page allows, striped with one band of each card's own colour (one band in 2022,
+   twenty-two in 2026), and that year's cards stand over its foot, the first one printed large. A print is the card's
+   poster with its subject at the box the card places it in (cards.ts printOf), so the subject breaks out of the edges as
+   it does on the card. Nothing moves at rest; a subject lifts a little under a mouse. No filter, mask or will-change, so
+   no print is a composited layer on a phone */
+.about { max-width: none; margin: 0; padding-inline: var(--g); overflow-x: clip; }
+/* a subject that reaches past its print into the gutter is cut at the screen's edge, never widening the page */
+.about > :not(.spread) { max-width: var(--measure); }
+.about h1 { font-size: clamp(40px, 6vw, 80px); line-height: 1; }
+.spread { --cw: clamp(148px, 14vw, 232px); --cg: clamp(20px, 2.2vw, 36px); margin: 8px 0 72px; }
+.spread .yr { --yh: clamp(112px, 30vw, 480px); margin-top: clamp(24px, 4vw, 64px); }
+.spread .yn > h3 {
+  width: fit-content; margin: 0; font: 800 var(--yh)/0.8 var(--sans); font-variant-numeric: tabular-nums;
+  color: transparent; background: linear-gradient(90deg, var(--bands)); -webkit-background-clip: text; background-clip: text;
+}
+.spread .deck {
+  position: relative; list-style: none; margin: calc(var(--yh) * -0.3) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cw)), 1fr)); gap: 40px var(--cg); align-items: start;
+}
+.spread .deck > li { margin: 0; }
+.spread .deck > li.lead { grid-column: span 2; grid-row: span 2; }
+.spread .pl { display: grid; gap: 14px; color: var(--ink-1); text-decoration: none; }
+.spread .print { position: relative; display: block; aspect-ratio: 63 / 88; container-type: inline-size; }
+.spread .print .gr { position: absolute; inset: 0; overflow: hidden; border-radius: 4.8cqw; background: var(--e); box-shadow: var(--raise-s); }
+.spread .print img { display: block; width: 100%; height: auto; }
+.spread .print .gr img { height: 100%; object-fit: cover; }
+.spread .print .pop { position: absolute; display: block; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.spread .print img[data-pixel] { image-rendering: pixelated; }
+.spread .cap { font: 700 17px/22px var(--sans); }
+.spread .lead .cap { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.2; }
+.spread .pt { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.spread .nw { white-space: nowrap; }
+.spread .what { display: block; margin-top: 6px; font: 400 14px/1.45 var(--site); color: var(--ink-2); }
+.spread .lead .what { font-size: 16px; max-width: 40ch; }
+@media (hover: hover) { :root:not([data-paused]) .spread .pl:hover .pop { transform: translateY(-3cqw); } }
+@media (prefers-reduced-motion: reduce) { .spread .print .pop { transition: none; } }
+@media (max-width: 639px) { .spread .yr { --yh: 34vw; } .spread .deck { gap: 32px var(--cg); margin-top: calc(var(--yh) * -0.2); } .spread .cap { font-size: 16px; line-height: 21px; } .spread .what { font-size: 13px; } }
+:root[data-mode='machine'] .spread .yn > h3 { background: none; }
+:root[data-mode='machine'] .spread .print .gr { background: none; box-shadow: none; }

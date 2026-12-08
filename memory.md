@@ -1539,3 +1539,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: battle-side files still carry 10-30 graph material (public/battle/r3/media/kevin-wiki/kw-graph*.webp and the
   battle's scene graph at f28393ef); the battle lane's 9f85a50f fixes the scene. fighters.js and engine.js still print
   the 10-30 counts (1,333 and 7,848): counts only, roster lane.
+
+## 2026-12-08 /about as the collection by year (branch design/about-spread-1208, Claude Code)
+
+- **Type**: design direction B for Kevin's "how to enhance the /about aesthetic" (12-08). Not a trainer card.
+- **Idea**: the project list becomes the collection he made, newest year first. Each year is its figure set as large as
+  the page allows and striped with one band per card made that year, in each card's own energy colour (2026 has 22
+  bands, 2025 three, 2022 one); that year's cards stand over the figure's foot, the first printed large (Claude of Tanks
+  leads 2026, as `ABOUT_FIRST` orders it). A print is the card's poster with its subject at the box the card places it
+  in (`printOf` in `src/lib/cards.ts`, the wall's own files and addresses), its logo, underlined name and what line
+  below. The bio, the "Find me" line and the questions are unchanged at the reading measure.
+- **Changed**: `src/views/About.astro`, `src/lib/cards.ts` (`printOf`), `src/styles/site.css` (`.about`, `.spread`),
+  `docs/architecture.md`, `docs/content.md`.
+- **Kept**: every string (no new interface string, so no translation and no `manual.json` change), JSON-LD, `/about.md`
+  and llms files (the twin keeps one list in /about's order; each print's Machine form is its twin line by id), the
+  Machine view's swaps (year headings show `### <year>`; the stripes and grounds clear there).
+- **Open**: Kevin to pick; push for a Vercel preview waits on his OK (CLAUDE.md: ask before a publishing push).

@@ -20,6 +20,10 @@ To change a card's words or numbers, change the rounds (r4/ex `copy/overrides.js
 
 Decided by Kevin on 2026-11-05:
 - `/about` prints Kevin's own bio (`ABOUT`), first person, word for word.
+- Its projects are the collection by year, newest first (design/about-spread-1208, not yet decided by Kevin): each year's
+  figure striped with one band per card made that year in the card's own colour, the cards in `ABOUT_FIRST` order, the
+  first of each year printed large. A print is the card's poster and subject only (`printOf`), no frame or text; the
+  twin keeps its single list.
 - `BIO` is one third-person line from the same facts with no employer. Metadata, JSON-LD and the other twins use it.
 
 Changed by Kevin on 2026-11-13 (the SEO and answer-engine audit he pasted): the English home page's title is
