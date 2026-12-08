@@ -1539,3 +1539,25 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: battle-side files still carry 10-30 graph material (public/battle/r3/media/kevin-wiki/kw-graph*.webp and the
   battle's scene graph at f28393ef); the battle lane's 9f85a50f fixes the scene. fighters.js and engine.js still print
   the 10-30 counts (1,333 and 7,848): counts only, roster lane.
+
+## 2026-12-08 about trainer card: Kevin as one ex card, his numbers beside it, every card in a binder (branch design/about-trainer-1208)
+
+- **Type**: design round (Direction A), not pushed; waits on Kevin's OK for a Vercel preview.
+- **Why**: /about read as a text list; the site's own card system can present Kevin the way it presents his projects.
+- **Changed files**: scripts/me-art.mjs (new; writes src/assets/me/ kl.svg, ground.svg, border.svg, frame.svg,
+  box.json from the favicon path), src/lib/me.ts (new; Kevin's record and meCard() through env.plan/env.media/dzRoot
+  overrides plus URL swaps, no edits to synced round files), src/views/About.astro (card on a stand plus Machine
+  record, bio, four numbers, binder, Questions), src/lib/share.ts and src/pages/share/pocket/[name].webp.ts (396w and
+  198w WebP card crops of public/og), src/lib/ascii.ts (asciiOf), src/lib/site.ts (ME_NUMBERS; the logo-pair
+  constants gone), src/lib/brands.ts (inlineLogo, markPair gone), src/assets/about/claude-of-tanks-* deleted,
+  src/styles/site.css (.cardpage, .cp-facts, .binder, .pockets), all eight ui.json plus manual.json (hand
+  translations of since/shipped/wins/papers), scripts/budgets.json and budgets.test.mjs (kind `about`: html 28,
+  css 27, js 8), AGENTS.md, docs/architecture.md, docs/content.md, scripts/SKILL.md, lastmod.json.
+- **Numbers** (local `serve.mjs dist --cache`, Chromium unless noted): CLS 0 at 1440, 730 and 390 (3 s after load,
+  one wheel screen, then the whole page); LCP 156 ms at 1440, 60 at 730, 52 at 390; first view 47 requests / 1287 KB
+  at 1440, 35 / 712 KB at 390 (all binder pictures lazy, 47 / 712 KB after a full scroll at 390); WebKit iPhone 15
+  Pro via Inspector LayerTree: 1 composited layer at rest, while scrolling, and back at the top.
+- **Decisions**: binder follows ABOUT_FIRST so the .md twin and Machine lines match; the page stays script-free
+  (rituals.js tilt needs gallery state); the card is a promo (`00/26`, no HP).
+- **Open**: tilt; binder order vs wall order; the project logo column and Claude of Tanks commander logo are gone;
+  General Translation is in the bio, not on the card face; hue 262; push approval.
