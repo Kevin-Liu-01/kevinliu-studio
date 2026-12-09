@@ -1575,3 +1575,24 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Kept**: every string (no new string, no `manual.json` change), JSON-LD, `/about.md`, llms files, Machine swaps.
 - **Open**: push for a Vercel preview waits on Kevin's OK. The about html budget rose from 28 to 31 KB. The phone
   first screen is mostly type (47% covered). The service worker serves a stale page for up to 10 minutes after deploy.
+
+## 2026-12-09 /about round 3: Kevin's own card heads the spread (branch design/about-combined-1209, Claude Code)
+
+- **Type**: combined round on top of spread round 2 (c7715b6), with the trainer card pieces from af596e9 by path.
+- **Idea**: the spread opens with Kevin's own kl card beside the striped name and his words, so the page reads as a
+  person first; below it the collection runs newest first with no year slabs, each year marked by a small label on its
+  first card. Claude of Tanks and Katagami print as full framed cards at 2x2 at every width (`src/lib/spread.ts` now
+  picks one layout across 2, 4 and 7 columns with no holes); the rest stay prints.
+- **Changed**: `src/views/About.astro`, `src/lib/spread.ts`, `src/styles/site.css` (`sp-` block), `src/layouts/Base.astro`
+  (`cardStyle` takes a list), `src/lib/me.ts`, `src/lib/ascii.ts`, `src/assets/me/*`, `scripts/me-art.mjs` (no field
+  tile, no stat row), `scripts/budgets.json` (about html 36 KB, css 34 KB), `docs/content.md`, `docs/architecture.md`,
+  `docs/performance.md`, `AGENTS.md`, `scripts/SKILL.md`, `lastmod.json`.
+- **Decisions**: collection cells use `content-visibility: auto` and lazy logos to keep the phone first view down; the
+  phone sizes cap DPR at 2; light year bands darkened to at least 3.5:1.
+- **Measured** (local build, own probe): covered 76/78/82% at 1440/730/393 (today 18/35/40%, round 2 74/72/67%, home
+  wall 79/64/82%); largest empty 3.3/2.5/4.9%; CLS 0 at 1440/730/390; LCP 96/56/44 ms; first view at 390 DPR 3
+  38 requests and 1,705 KB in Chromium, 23 and 1,042 KB in iPhone WebKit; 1 composited layer at rest and at peak.
+- **Kept**: every fact, link and string (no `manual.json` change), JSON-LD, `/about.md`, llms files byte-identical.
+- **Open**: push for a preview waits on Kevin. Phone first view in Chromium is above the 1.2 MB target because the
+  framed Claude of Tanks card (rim atlas 463 KB) sits just below the fold. Safari has no `overflow-clip-margin`, so card
+  spill is clipped at the cell edge there.
