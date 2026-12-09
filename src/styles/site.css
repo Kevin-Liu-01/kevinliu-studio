@@ -377,8 +377,9 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .prose .sp-qa dd { margin: 0.5em 0 0; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.55; }
 
 :root[data-mode='machine'] :is(.sp-hd h1 .st, .sp-cards .yr h3) { background: none; box-shadow: none; }
-/* a year's label stays laid over its card (machine.css makes a swap relative), so the cell keeps its height */
-:root[data-mode='machine'] .sp-cards .yr { position: absolute; }
+/* a year's label stays laid over its card (machine.css makes a swap relative), so the cell keeps its height, at the
+   cell's foot, below the card's twin line */
+:root[data-mode='machine'] .sp-cards .yr { position: absolute; top: auto; bottom: 0; right: 0; }
 /* the Machine view of Kevin's words from 640 px: the heading's box keeps one line of its twin, and the room it frees
    is shared by the paragraphs, so their twin lines (their links written out) keep a readable size and the last is
    never cut by the row below */

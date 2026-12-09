@@ -1615,3 +1615,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   1.2 MB because it renders the first framed card (about 1 MB of rim atlas, subject and effect atlas) a screen ahead.
 - **Open**: push for a preview waits on Kevin. Phone Machine view still scrolls the last "Find me" lines inside their
   box (pre-existing).
+- **Measured** (local build, the check's own probe, 12-09): covered 75.4/78.5/81.6% at 1440/730/393, largest empty
+  3.8/2.5/4.9%, light and dark alike (judge's probe 76/79/82%); no grid hole at 393/730/1000/1440/1920; CLS 0 at
+  390/730/1440 after load, one scroll and a full scroll; 390 DPR 3 first view 38 requests, 1,626 KB (Chromium);
+  iPhone WebKit 23 requests, 1,042 KB, one layer, 13.8 MB at rest and 20.7 MB peak (the check had 27.6/34.5 MB on
+  round 3: the framed cards' art now stops at their cells). Machine view: a year label sits at its cell's foot.
