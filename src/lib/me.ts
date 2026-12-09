@@ -2,12 +2,16 @@
 // (markup.js through design/card.js, the same call that prints every project card), so its frame, type, slips, foot
 // and collector chip are the set's. It is not a fighter: it is in no pack, battle, roster or n/26 count, and its
 // collector mark is 00 of the set. Its pictures are drawn from the kl signature alone (scripts/me-art.mjs writes
-// src/assets/me/, Vite names them by content address). The face is English like every card face (docs/i18n.md); each
-// fact on it is one of src/lib/site.ts FACT_LIST, and the page beside it says the same in the visitor's language.
+// src/assets/me/, Vite names them by content address). It says what is true of the set and the site, not his life: his
+// age, his school, his wins and his papers are on the page beside it (Kevin's words and the questions, from
+// src/lib/site.ts), and a card that retold them would say each twice. Its four lines are about.me in src/i18n/*/ui.json:
+// the face prints the English like every card face (docs/i18n.md), and a translated /about prints them in its language
+// under the card (meLines, About.astro).
 import path from 'node:path';
 import { M, env, fighters } from './cards';
 import { swap } from './patch';
 import { NAME } from './site';
+import { L } from '../i18n';
 import box from '../assets/me/box.json';
 import subject from '../assets/me/kl.svg?url&no-inline';
 import ground from '../assets/me/ground.svg?url&no-inline';
@@ -15,9 +19,17 @@ import border from '../assets/me/border.svg?url&no-inline';
 import frame from '../assets/me/frame.svg?url&no-inline';
 
 const ID = 'kevin';
-// the card's record in markup.js card()'s shape. No health: like the deck's promo card it never fights, so its name
-// takes the health block's room. Each line is a fact of site.ts FACT_LIST (13 hackathons, coding since 12, two papers)
-// or of the set itself (its 26 cards)
+// the card's record in markup.js card()'s shape. No health and no power on its type move: like the deck's promo card it
+// never fights, so its name takes the health block's room. Each line is a fact of the set (its cards, their years, the
+// face they are set in, Katagami) or of the site (every page reads as Human or Machine)
+const years = fighters.map((f) => f.year);
+const lines = (code: string) => {
+  const t = L(code).t;
+  return { what: t('about.me.what'), trait: t('about.me.trait'), ship: t('about.me.ship', { n: fighters.length, from: Math.min(...years), to: Math.max(...years) }), typeset: t('about.me.typeset') };
+};
+const en = lines('en');
+/** The card's four lines in a language, in the card's order (its trait, its moves, its foot). */
+export const meLines = (code: string) => { const x = lines(code); return [x.trait, x.ship, x.typeset, x.what]; };
 const record = {
   id: ID,
   title: NAME,
@@ -25,13 +37,13 @@ const record = {
   year: 2026,
   hue: box.hue,
   disciplines: ['Interface', 'Type'],
-  what: 'A Princeton student and design engineer with two research papers.',
+  what: en.what,
   stats: { hp: null, atk: null, def: null, spd: null },
   cost: 4,
-  trait: { name: 'Since 12', rule: 'He has coded and designed since he was 12.', receipt: 'site.ts FACT_LIST' },
+  trait: { name: 'Two Views', rule: en.trait, receipt: 'Base.astro MODE_SWITCH' },
   moves: [
-    { name: 'Ship', power: fighters.length, accuracy: 1, discipline: 'Interface', feature: `Built and shipped ${fighters.length} projects, and each one is a card on this site.`, receipt: 'fighters.js' },
-    { name: 'Win Streak', power: 13, accuracy: 1, discipline: 'Game', feature: 'Won 13 hackathons in a row, with first in hardware at PennApps XXIII.', receipt: 'site.ts FACT_LIST' },
+    { name: 'Ship', power: fighters.length, accuracy: 1, discipline: 'Interface', feature: en.ship, receipt: 'fighters.js' },
+    { name: 'Typeset', power: null, accuracy: 1, discipline: 'Type', feature: en.typeset, receipt: 'markup.js ADV' },
   ],
 };
 

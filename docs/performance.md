@@ -379,7 +379,11 @@ Fixed:
   and 34 KB of CSS: /zh/about measured 32.3 KB of HTML and every /about 30.8 KB of CSS on the wire (the card kind
   allows 32). Every cell of the collection is `content-visibility: auto`, so a phone's first view fetches the cells
   near the screen (38 requests at 390 in Chromium, 23 in WebKit) instead of the 2,500 px Chromium starts lazy pictures
-  ahead; a phone's sizes ask for two device pixels at most.
+  ahead; a phone's sizes ask for two device pixels at most. Fix round (12-09): the phone's cap had multiplied only the
+  gap (`a + b * 2 / 3`), now the whole width; a large card's glow prints from its half file (soft, it looks the same).
+  A phone's first view in Chromium still fetches the first framed card, Claude of Tanks (about 1 MB: the rim atlas
+  463 KB, its subject 233 KB, the front-effect atlas 138 KB), because Chromium renders a content-visibility cell about
+  a screen ahead and that card starts 250 px below the 844 px screen; the card's own page fetches the same files.
 - 7c54797, 47fda96, the build minifies the round code (`scripts/minify-dist.mjs`, tested): whitespace and syntax
   only, every name kept, nothing removed, nothing lowered, written only when smaller. Brotli at Vercel's level: round
   scripts 953 to 755 KB, round stylesheets 103 to 57 KB, the wall's render-blocking CSS 57 to 26 KB, a card page's

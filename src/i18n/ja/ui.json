@@ -107,7 +107,13 @@
     "imageAlt": "Claude of Tanks、Katagami、Turboslideのカードと{name}",
     "elsewhere": "{x}、{github}、{linkedin}でも活動しています。ご連絡は{email}までお願いします。",
     "projects": "プロジェクト",
-    "questions": "質問"
+    "questions": "質問",
+    "me": {
+      "what": "このカードセットの作者。カード00は対戦に参加しません。",
+      "trait": "このサイトのすべてのページに、人間向け表示と機械向け表示を用意しました。",
+      "ship": "{from}年から{to}年にかけて、このセットの{n}件のプロジェクトを作りました。",
+      "typeset": "すべてのカードに使われている書体、Katagamiをデザインしました。"
+    }
   },
   "notFound": {
     "title": "見つかりません",

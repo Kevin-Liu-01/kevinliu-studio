@@ -275,26 +275,28 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .sp-cards > li { --cs: var(--c2, 1); position: relative; min-width: 0; margin: 0; grid-column: span var(--c2, 1); grid-row: span var(--r2, 1); }
 /* a framed card's width in its cell: two by two, or one cell (a card is 1000 by 1397, a cell 63 by 88: the same) */
 .sp-cards > li.big { --cardw: calc(var(--big) * (var(--cs) - 1) + var(--cw) * (2 - var(--cs))); }
+/* from 640 px Kevin's words are one column over the first two rows (the heading and lede, then the rest), so the room
+   they leave is one gap above the rest and not one in each row */
 @media (min-width: 640px) {
   .sp { --n: 4; grid-template-rows: none; }
-  .sp-hd { grid-column: 1 / 3; grid-row: 1; }
-  .sp-rest { grid-column: 1 / 3; grid-row: 2; }
+  .sp-me { display: flex; flex-direction: column; justify-content: space-between; gap: 0.9em; min-width: 0; grid-column: 1 / 3; grid-row: 1 / 3; }
   .sp-k { grid-column: 3 / 5; grid-row: 1 / 3; }
   .sp-cards > li { --cs: var(--c4, 1); grid-column: span var(--c4, 1); grid-row: span var(--r4, 1); }
 }
 @media (min-width: 1200px) {
   .sp { --n: 7; }
-  .sp-hd { grid-column: 1 / 4; }
-  .sp-rest { grid-column: 1 / 4; }
+  .sp-me { grid-column: 1 / 4; }
   .sp-k { grid-column: 4 / 6; }
   .sp-cards > li { --cs: var(--c7, 1); grid-column: span var(--c7, 1); grid-row: span var(--r7, 1); }
 }
 
 /* every cell of the collection is laid out and painted only near the screen (content-visibility), so a first view
    fetches the pictures and the framed cards' rim atlas of the cells near it, not the 2,500 px a browser starts lazy
-   pictures ahead. Its size is the grid's (the cell stretches to its area), so skipping it moves nothing; a subject's
-   spill past its cell is kept in Chromium (overflow-clip-margin, as the wall's far cards) */
+   pictures ahead. Its size is the grid's (the cell stretches to its area), so skipping it moves nothing; a print's
+   subject may rise past its cell in Chromium (overflow-clip-margin, as the wall's far cards), and a framed card's art
+   stops at its cell, as in Safari, so it never runs off the page or over its neighbour */
 .sp-cards > li { content-visibility: auto; contain-intrinsic-size: auto 100px auto 100px; overflow-clip-margin: 160px; }
+.sp-cards > li.big { overflow-clip-margin: 0px; }
 
 /* Kevin's words, their type sized to their cell (and --k, smaller for a language that runs longer): the heading and lede
    at the top of the first, the rest of his words in the second */
@@ -304,14 +306,14 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .sp-hd h1 .st { color: transparent; background: linear-gradient(90deg, var(--bl)); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 [data-theme='dark'] .sp-hd h1 .st { background-image: linear-gradient(90deg, var(--bd)); }
 .prose .sp-hd .lede { margin: 0; font: 600 calc(var(--lb, 19px) * var(--k))/1.3 var(--sans); }
-.sp-rest { --b: 16px; align-self: end; }
+.sp-rest { --b: 16px; }
 /* the size is set on each paragraph, so a cqw is the words' cell and not the page */
 .sp-rest p { margin: 0 0 0.7em; font-size: calc(var(--b) * var(--k)); line-height: 1.5; }
 .sp-rest p:last-child { margin-bottom: 0; }
 @media (min-width: 640px) {
   .prose .sp-hd h1 { --h: 21cqw; }
-  .sp-hd { --lb: max(15px, 5.5cqw); }
-  .sp-rest { --b: max(12.5px, 3.95cqw); }
+  .sp-hd { --lb: max(15px, 5.9cqw); }
+  .sp-rest { --b: max(12.5px, 4cqw); }
   .sp-rest p { line-height: 1.45; }
 }
 @media (min-width: 1200px) {
@@ -326,6 +328,17 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .sp-c > .card { --card: var(--cardw); width: var(--card); }
 .prose a.sp-c { position: relative; z-index: 0; display: block; color: inherit; text-decoration: none; border-radius: calc(var(--cardw) * 0.048); }
 .sp-c:focus-visible { outline: 3px solid var(--ink-1); outline-offset: 3px; }
+/* on a translated page a large card's face stays English (docs/i18n.md) and its line in the visitor's language stands
+   under it: the card gives up --tlh of its cell's height to it */
+.sp-cards > li.big.tr { --tlh: calc(var(--rh) * 0.34); --cardw: calc((2 * var(--rh) + var(--gap) - var(--tlh)) * 1000 / 1397); }
+.tr a.sp-c { display: grid; justify-items: center; }
+.sp-c .tl { box-sizing: border-box; width: var(--cardw); height: var(--tlh); padding: 0.5em 0.2em 0; overflow: hidden; color: var(--ink-1); font: 600 max(12.5px, calc(var(--cardw) * 0.046))/1.3 var(--sans); text-wrap: pretty; }
+/* Kevin's card the same way, with its four lines */
+.sp-k.tr { --mlh: calc(var(--rh) * 0.5); --mecw: calc((2 * var(--rh) + var(--gap) - var(--mlh)) * 1000 / 1397); }
+.sp-k.tr > .card { --card: var(--mecw); }
+.prose .sp-k.tr > .tl { box-sizing: border-box; width: var(--mecw); height: var(--mlh); margin: 0; padding: 0.5em 0.2em 0; overflow: hidden; color: var(--ink-1); font: 500 max(12.5px, calc(var(--mecw) * 0.046))/1.3 var(--sans); text-wrap: pretty; }
+:root[data-mode='machine'] .sp-k > .tl { display: none; }
+.sp-cards li.big.tr .yr { top: calc(50% - (var(--cardw) * 1.397 + var(--tlh)) / 2 + var(--cardw) * 0.17); }
 :root[data-mode='machine'] .sp-k > .card { display: none; }
 :root[data-mode='machine'] .sp-k > .rec { --card: var(--big); width: var(--card); aspect-ratio: 63 / 88; font-size: max(10px, calc(var(--card) * 0.034)); }
 
@@ -356,7 +369,7 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 @media (prefers-reduced-motion: reduce) { .sp-p .pop { transition: none; } }
 
 /* the questions, across the page */
-.sp-qa { margin: clamp(36px, 3.4vw, 56px) 0 clamp(40px, 6vw, 96px); }
+.sp-qa { margin: clamp(32px, 2.6vw, 44px) 0 clamp(40px, 6vw, 96px); }
 .prose .sp-qa h2 { margin: 0 0 0.5em; font: 800 clamp(30px, 4.4vw, 64px)/1 var(--sans); }
 .sp-qa dl { display: grid; gap: 32px clamp(24px, 4vw, 72px); margin: 0; }
 @media (min-width: 900px) { .sp-qa dl { grid-template-columns: 1fr 1fr; } }
@@ -364,3 +377,14 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .prose .sp-qa dd { margin: 0.5em 0 0; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.55; }
 
 :root[data-mode='machine'] :is(.sp-hd h1 .st, .sp-cards .yr h3) { background: none; box-shadow: none; }
+/* a year's label stays laid over its card (machine.css makes a swap relative), so the cell keeps its height */
+:root[data-mode='machine'] .sp-cards .yr { position: absolute; }
+/* the Machine view of Kevin's words from 640 px: the heading's box keeps one line of its twin, and the room it frees
+   is shared by the paragraphs, so their twin lines (their links written out) keep a readable size and the last is
+   never cut by the row below */
+@media (min-width: 640px) {
+  :root[data-mode='machine'] .prose .sp-hd h1 { font-size: min(48px, 10cqw); line-height: 1.08; }
+  :root[data-mode='machine'] .sp-me { justify-content: flex-start; }
+  :root[data-mode='machine'] .sp-rest { flex: 1; display: flex; flex-direction: column; }
+  :root[data-mode='machine'] .sp-rest p { flex: 1 1 auto; margin: 0; }
+}

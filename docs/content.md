@@ -26,7 +26,11 @@ Decided by Kevin on 2026-11-05:
   first, the cards in `ABOUT_FIRST` order; each year is marked by a small label on its first card. `lib/spread.ts`
   picks which cards print two by two for 2, 4 and 7 columns so the grid has no hole; a large cell prints the framed card
   as the wall does, a small one its poster and subject (`printOf`) with its name and what line on a panel in the card's
-  colours. The heading carries a band of every card's colour. The twin keeps its single list.
+  colours. The heading carries a band of every card's colour. The page and its twin read one list
+  (`twins.ts aboutProjects`): `ABOUT_FIRST`, then the roster, grouped by year, newest first, so `/about.md` holds the
+  cards in the page's order. Kevin's card says what is true of the set and the site (its 26 projects and their years,
+  Katagami, the Human and Machine views; `about.me` in `src/i18n/*/ui.json`), never a fact the words or the questions
+  beside it already say.
 - `BIO` is one third-person line from the same facts with no employer. Metadata, JSON-LD and the other twins use it.
 
 Changed by Kevin on 2026-11-13 (the SEO and answer-engine audit he pasted): the English home page's title is

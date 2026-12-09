@@ -107,7 +107,13 @@
     "imageAlt": "{name}, mit den Karten Claude of Tanks, Katagami und Turboslide",
     "elsewhere": "Sie finden mich auf {x}, {github} und {linkedin}. Oder schreiben Sie mir an {email}.",
     "projects": "Projekte",
-    "questions": "Fragen"
+    "questions": "Fragen",
+    "me": {
+      "what": "Er hat diese Sammlung gemacht. Karte 00 kämpft nie.",
+      "trait": "Gab jeder Seite hier eine Ansicht für Menschen und eine Maschinenansicht.",
+      "ship": "Baute die {n} Projekte dieser Sammlung, von {from} bis {to}.",
+      "typeset": "Zeichnete Katagami, die Schriftfamilie, in der jede Karte gesetzt ist."
+    }
   },
   "notFound": {
     "title": "Nicht gefunden",

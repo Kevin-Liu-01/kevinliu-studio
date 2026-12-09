@@ -107,7 +107,13 @@
     "imageAlt": "{name}, avec les cartes Claude of Tanks, Katagami et Turboslide",
     "elsewhere": "Retrouvez-moi sur {x}, {github} et {linkedin}, ou écrivez-moi à {email}.",
     "projects": "Projets",
-    "questions": "Questions"
+    "questions": "Questions",
+    "me": {
+      "what": "Le créateur de cette collection. La carte 00 ne combat jamais.",
+      "trait": "A donné à chaque page du site une vue humaine et une vue machine.",
+      "ship": "A créé les {n} projets de cette collection, de {from} à {to}.",
+      "typeset": "A dessiné Katagami, la famille de polices de chaque carte."
+    }
   },
   "notFound": {
     "title": "Page introuvable",

@@ -1596,3 +1596,22 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: push for a preview waits on Kevin. Phone first view in Chromium is above the 1.2 MB target because the
   framed Claude of Tanks card (rim atlas 463 KB) sits just below the fold. Safari has no `overflow-clip-margin`, so card
   spill is clipped at the cell edge there.
+
+## 2026-12-09 /about round 3 fix: the independent check's findings (branch design/about-combined-1209, Claude Code)
+
+- **Type**: fix round on c9ca69f/61cb638 after the check (check-r1) failed it.
+- **Fixed**: Kevin's card no longer retells the page (no "Since 12", hackathons or papers): its four lines say what is
+  true of the set and the site (Two Views, Ship 26 from 2022 to 2026, Typeset Katagami, card 00 never battles), as
+  `about.me` in every `ui.json`, translated by hand (manual.json holds the new English hash). A translated /about prints
+  a large card's what line and Kevin's card's lines under the card (`.tl`); the large card's link is named by title and
+  line. The page and `/about.md` read one list grouped by year (`twins.ts aboutProjects`). From 640 px Kevin's words
+  are one flex column over the first two rows (one gap, not one per row); the Machine view gives the paragraphs the
+  heading's freed room, so the links' last line is no longer cut at 1440, and a year label stays absolute there (the
+  cells kept a few px more in Machine before). A framed card's art stops at its cell (no run off the page or over
+  Katagami). The phone's 2-device-pixel cap multiplied only the gap; it now caps the width. A large card's glow
+  prints from its half file.
+- **Judged not a defect**: the WebKit memory difference is the measurement point (13.8 MB at rest after scrolling back,
+  27.6 MB right after load); one layer throughout, under the 35.7 MB bar. Chromium's 390 first view stays above
+  1.2 MB because it renders the first framed card (about 1 MB of rim atlas, subject and effect atlas) a screen ahead.
+- **Open**: push for a preview waits on Kevin. Phone Machine view still scrolls the last "Find me" lines inside their
+  box (pre-existing).

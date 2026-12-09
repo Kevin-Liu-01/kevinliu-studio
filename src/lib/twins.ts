@@ -174,11 +174,12 @@ ${t('twin.everyCard')}: ${at(code, '/cards')}
 
 export const aboutParas = (code = DEFAULT) => L(code).c.about;
 
-// /about's projects: ABOUT_FIRST, then every other card in roster order. The page and its twin both read this list
+// /about's projects: ABOUT_FIRST, then every other card in roster order, grouped by year, newest first (a stable sort,
+// so each year keeps that order). The page and its twin both read this list, so they hold the cards in one order
 export const aboutProjects: Fighter[] = [
   ...cardIds(ABOUT_FIRST, 'site.ts ABOUT_FIRST').map((id) => entry(byId, id, 'card')),
   ...fighters.filter((f) => !(ABOUT_FIRST as readonly string[]).includes(f.id)),
-];
+].sort((a, b) => b.year - a.year);
 
 // /about's twin as the blocks its page shows, by name (About.astro reads these; aboutMd joins them)
 export function aboutParts(code = DEFAULT) {

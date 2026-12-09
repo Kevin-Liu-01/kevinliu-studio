@@ -107,7 +107,13 @@
     "imageAlt": "{name}, with the Claude of Tanks, Katagami and Turboslide cards",
     "elsewhere": "Find me on {x}, {github}, and {linkedin}, or write to {email}.",
     "projects": "Projects",
-    "questions": "Questions"
+    "questions": "Questions",
+    "me": {
+      "what": "The maker of this set. Card 00 never battles.",
+      "trait": "Gave every page here a Human view and a Machine view.",
+      "ship": "Built the {n} projects in this set, from {from} to {to}.",
+      "typeset": "Drew Katagami, the type family every card is set in."
+    }
   },
   "notFound": {
     "title": "Not found",

@@ -98,7 +98,7 @@ export function widthsOf(s: Record<Cols, Span>, k = 1): [string | null, string][
     const n = s[nth(COLS, i, 'spread cols')][0];
     const len = `${n} * (${cw}) + ${n - 1} * ${gap}`;
     const scaled = k === 1 ? len : `${k} * (${len})`;
-    const cap: [string, string] = [m ? `${m} and ${DPR_CAP}` : DPR_CAP, `${scaled} * 2 / 3`];
+    const cap: [string, string] = [m ? `${m} and ${DPR_CAP}` : DPR_CAP, `(${scaled}) * 2 / 3`];
     return m ? (i === 0 ? [cap, [m, scaled]] : [[m, scaled]]) : [[null, scaled]];
   });
 }

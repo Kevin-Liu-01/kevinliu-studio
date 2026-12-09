@@ -107,7 +107,13 @@
     "imageAlt": "{name}, con las cartas de Claude of Tanks, Katagami y Turboslide",
     "elsewhere": "Puede encontrarme en {x}, {github} y {linkedin}, o escribirme a {email}.",
     "projects": "Proyectos",
-    "questions": "Preguntas"
+    "questions": "Preguntas",
+    "me": {
+      "what": "El creador de esta colección. La carta 00 nunca combate.",
+      "trait": "Dio a cada página de este sitio una vista para humanos y una vista para máquinas.",
+      "ship": "Creó los {n} proyectos de esta colección, de {from} a {to}.",
+      "typeset": "Dibujó Katagami, la familia tipográfica en la que está compuesta cada carta."
+    }
   },
   "notFound": {
     "title": "Página no encontrada",
