@@ -198,26 +198,74 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
   .cardpage .stand { position: sticky; top: 24px; }
 }
 
-/* ---------- /about: Kevin's own card on its stand with his words beside it (a card page's layout, .cardpage), then
-   every project's card in the binder, then the questions ---------- */
-.me .cardpage .info p { margin: 0 0 16px; }
-.me .cardpage .cp-facts { margin-bottom: 4px; }
-.me .cardpage .cp-facts span { display: block; margin-top: 2px; }
+/* ---------- /about: Kevin's own card at the height of the first screen, on its own border continued to the screen's
+   edges (the card's monogram paper, src/assets/me/field.svg, at the card's scale: 92 units of its 1000), his words and
+   numbers beside it in the card page's parts (.stand, .info, .cp-what, .cp-facts, which the Machine view reads), then
+   every project's card in a binder across the page, then the questions side by side ----------
+   --cw is the card's width: the first screen's height less its padding, as a card's 1000 by 1397, and never wider
+   than its share of the screen. The page has no script, so the ground and the card are its first paint whole */
+.me .cardpage {
+  --py: clamp(20px, 4vh, 40px); --px: clamp(16px, 3.4vw, 56px);
+  --cw: min(calc(100vw - 2 * var(--px)), calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 480px);
+  --paper: oklch(97% 0.02 262); --paper-2: oklch(86% 0.05 262);
+  position: relative; isolation: isolate; overflow: clip; max-width: none; margin: 0; padding: var(--py) var(--px) calc(var(--py) + 8px);
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: 'card' 'head' 'nums' 'body'; gap: 28px; align-items: start;
+  color: var(--paper);
+}
+@supports (height: 100svh) { .me .cardpage { --cw: min(calc(100vw - 2 * var(--px)), calc((100svh - var(--hdr) - 2 * var(--py)) / 1.397), 480px); } }
+:root:not([data-mode='machine']) .me .cardpage { background: var(--field) 0 0 / calc(var(--cw) * 0.092) auto repeat var(--dp); }
+.me .cardpage .stand { grid-area: card; justify-self: center; width: var(--cw); padding: 0; border-radius: 0; background: none; position: relative; top: auto; }
+/* the card's own light behind it, as its ground lights its subject */
+:root:not([data-mode='machine']) .me .cardpage .stand::before { content: ''; position: absolute; z-index: -1; inset: -28% -40%; background: radial-gradient(closest-side, color-mix(in oklab, var(--e) 62%, transparent), color-mix(in oklab, var(--e) 18%, transparent) 62%, transparent); }
+.me .cardpage .stand .card { --card: var(--cw); }
+.me .cardpage .info { max-width: none; color: inherit; }
+.me .cardpage .head { grid-area: head; }
+.me .cardpage .body { grid-area: body; max-width: 40em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; }
+.me .cardpage .nums { grid-area: nums; }
+.me .cardpage h1 { margin: 0 0 clamp(14px, 2.2vh, 24px); font: 800 clamp(48px, min(8.4vw, 13vh), 132px)/0.9 var(--sans); text-wrap: balance; }
+.me .cardpage .cp-what { margin: 0; max-width: 26em; font: 500 clamp(19px, 1.75vw, 26px)/1.34 var(--site); color: inherit; }
+.me .cardpage .body p { margin: 0 0 0.9em; }
+.me .cardpage .body p:last-child { margin-bottom: 0; }
+.me .cardpage a { color: inherit; text-decoration-color: color-mix(in oklab, var(--paper) 55%, transparent); text-decoration-thickness: 1px; }
+.me .cardpage .plogo { color: var(--paper); }
+/* the four numbers: numerals at the scale of the heading, each over its words, no tiles */
+.me .cardpage .cp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin: 0; }
+.me .cardpage .cp-facts > li:not(.mx) { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.me .cardpage .cp-facts b { font: 800 clamp(52px, min(6.4vw, 10vh), 104px)/0.88 var(--sans); font-variant-numeric: tabular-nums; }
+.me .cardpage .cp-facts span { display: block; margin-top: 8px; max-width: 15em; font: 500 clamp(13px, 1.05vw, 15px)/1.35 var(--site); color: var(--paper-2); }
+/* from 680 the card stands at the left, the heading and numbers beside it, the words under both */
+@media (min-width: 680px) {
+  .me .cardpage { --cw: min(46vw, calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 560px); grid-template-columns: var(--cw) minmax(0, 1fr); grid-template-areas: 'card head' 'card nums' 'body body'; grid-template-rows: auto 1fr auto; column-gap: clamp(28px, 4vw, 64px); }
+  .me .cardpage .nums { align-self: end; }
+}
+/* from 1000 the card is the first screen's height and the words fill the column beside it, the numbers on its foot */
+@media (min-width: 1000px) {
+  .me .cardpage { --cw: min(42vw, calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 660px); min-height: calc(100vh - var(--hdr)); box-sizing: border-box; grid-template-areas: 'card head' 'card body' 'card nums'; grid-template-rows: auto 1fr auto; row-gap: clamp(18px, 3vh, 32px); }
+  .me .cardpage .body { align-self: center; }
+  .me .cardpage .cp-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 /* the binder runs the page's full width: each card's face (its share image's own cut, lib/share.ts) over its name and
-   what it is, in the roster's order, linking to its page */
-.binder { padding: 56px var(--g) 0; }
-.binder h2, .me > .prose h2 { margin: 0 0 20px; font: 700 18px/24px var(--sans); }
-.pockets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 32px 20px; }
-.pockets a { display: grid; gap: 10px; color: var(--ink-1); text-decoration: none; }
+   what it is, in the order /about lists them, linking to its page. Its rows are full but the last, which is centred */
+.me .binder { --n: 2; --gx: 14px; padding: clamp(44px, 7vw, 96px) var(--px, clamp(16px, 3.4vw, 56px)) 0; }
+.me .binder h2, .me > .qa h2 { margin: 0 0 clamp(20px, 2.6vw, 40px); font: 800 clamp(32px, 3.6vw, 56px)/1 var(--sans); }
+.pockets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 3vw, 44px) var(--gx); }
+.pockets > li { flex: 0 0 calc((100% - (var(--n) - 1) * var(--gx)) / var(--n)); min-width: 0; }
+.pockets a { display: grid; gap: 12px; color: var(--ink-1); text-decoration: none; }
 .pockets img { display: block; width: 100%; height: auto; aspect-ratio: 396 / 553; border-radius: 4.5% / 3.2%; background: var(--clay); box-shadow: var(--raise-s); }
-.pockets b { font: 700 15px/20px var(--sans); }
-.pockets .w { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.pockets b { font: 750 clamp(16px, 1.25vw, 19px)/1.2 var(--sans); }
+.pockets .w { display: block; margin-top: 6px; font-size: clamp(13px, 0.95vw, 15px); line-height: 1.45; color: var(--ink-2); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .pockets img { transition: transform 0.18s ease-out; }
   .pockets a:hover img { transform: translateY(-4px); }
 }
-@media (max-width: 559px) { .pockets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; } }
-.me > .prose { padding-top: 56px; }
+@media (min-width: 560px) { .me .binder { --n: 3; --gx: 20px; } }
+@media (min-width: 960px) { .me .binder { --n: 5; --gx: 24px; } }
+@media (min-width: 1180px) { .me .binder { --n: 6; --gx: clamp(24px, 2vw, 36px); } }
+/* the questions: each with its answer, side by side across the page on a wide screen */
+.me > .qa { max-width: none; margin: 0; padding: clamp(56px, 8vw, 112px) clamp(16px, 3.4vw, 56px) 0; }
+.me > .qa dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 32px clamp(32px, 5vw, 80px); margin: 0; }
+.me > .qa dt { margin: 0; font: 750 clamp(20px, 1.8vw, 26px)/1.2 var(--sans); }
+.me > .qa dd { margin: 10px 0 0; max-width: 40em; font-size: clamp(16px, 1.2vw, 18px); }
 
 /* ---------- plain pages: about, the battle's notes, 404 ---------- */
 .prose { max-width: var(--measure); margin: 0 auto; padding: 40px var(--g) 0; font: 400 17px/1.6 var(--site); color: var(--ink-1); }

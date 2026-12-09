@@ -1,7 +1,9 @@
 ---
-// /about: Kevin as a card of his own set on its stand, his words and numbers beside it as a card page sets its sheet
-// (the same .cardpage layout), then every project's card in a binder, then the questions. The card is printed by the
-// rounds' card code (src/lib/me.ts); the binder's pictures are each card's face cut from its share image (lib/share.ts).
+// /about: Kevin as a card of his own set, printed at the height of the first screen on a ground that continues its
+// border to the screen's edges, his words and numbers beside it (the card page's .cardpage parts, in its own grid),
+// then every project's card in a binder across the page's width, then the questions side by side. The card is printed
+// by the rounds' card code (src/lib/me.ts); the binder's pictures are each card's face cut from its share image
+// (lib/share.ts).
 import Base from '../layouts/Base.astro';
 import { fighters } from '../lib/cards';
 import Link from '../components/BrandLink.astro';
@@ -9,7 +11,7 @@ import { cardPath, qaOf, aboutParts, aboutProjects, whatIn, bioIn } from '../lib
 import { L } from '../i18n';
 import { mdHtml, recordHtml, BX } from '../lib/machine';
 import { asciiOf } from '../lib/ascii';
-import { meCard, meHue, ME_SUBJECT } from '../lib/me';
+import { meCard, meHue, ME_SUBJECT, ME_FIELD } from '../lib/me';
 import { thumbOf, THUMB } from '../lib/share';
 import { nth } from '../lib/checked.ts';
 import { website, page } from '../lib/schema';
@@ -44,29 +46,36 @@ const record = recordHtml(NAME, [
   { k: 'disciplines', v: ['Interface', 'Type'].map((d) => l.disc(d)).join(', ') },
   { k: 'email', v: EMAIL, href: `mailto:${EMAIL}` },
 ], { label: `00 ${NAME}`, art, cols: 48, color: meHue.energy });
-// the binder's pictures: the half (198 px) to a drawn width of 198 px at 1x, the whole (396 px) above it
-const SIZES = '(max-width: 559px) calc(50vw - 30px), 184px';
+// the binder's pictures at the drawn width of its columns (site.css .pockets: 2, 3, 5 and 6 across); the half (198 px)
+// to a drawn width of 198 px at 1x, the whole (396 px) above it
+const SIZES = '(max-width: 559px) calc(50vw - 24px), (max-width: 959px) calc(33vw - 28px), (max-width: 1179px) calc(20vw - 26px), calc(16.7vw - 28px)';
 const heading = l.t('about.heading', { name: NAME });
 const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePage', name: heading, description: BIO, image: `${SITE}/share/about.jpg`, crumbs: [[l.t('about.title'), l.p('/about')]], mainEntity: { '@id': person['@id'] }, code })];
 ---
 <Base seo={{ title: l.t('about.title'), fullTitle: heading, description: BIO, path: l.p('/about'), type: 'profile', share: 'about', imageAlt: l.t('about.imageAlt', { name: NAME }), jsonld }} room cardStyle={null}>
   <main class="me" id="main">
-    <div class="cardpage" style={`--hue-e:${meHue.energy};--hue-d:${meHue.deep}`}>
+    <div class="cardpage" style={`--hue-e:${meHue.energy};--hue-d:${meHue.deep};--field:url(${ME_FIELD})`}>
       <div class="stand"><Fragment set:html={meCard()} /><Fragment set:html={record} /></div>
-      <article class="info">
+      <div class="info head">
         <div class="sw hw"><h1>{heading}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
-        {ABOUT.map((_, i) => (
-          <p class:list={[i === 0 && 'cp-what', 'sw']}><span class="hx">{runsOf(i).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, i, 'about paragraph'))} /></p>
+        <p class="cp-what sw"><span class="hx">{runsOf(0).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, 0, 'about paragraph'))} /></p>
+      </div>
+      <div class="info body">
+        {ABOUT.slice(1).map((_, j) => (
+          <p class="sw"><span class="hx">{runsOf(j + 1).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, j + 1, 'about paragraph'))} /></p>
         ))}
         {l.en
           ? <p class="sw"><span class="hx">Find me on {['X', 'GitHub', 'LinkedIn'].map((n, i) => <>{i ? (i === 2 ? ', and ' : ', ') : ''}{n === 'X' ? <a href={social(n).url} rel="me" aria-label="X"><span class="sym">𝕏</span></a> : <Link href={social(n).url} text={n} me />}</>)}, or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</span><span class="mx" set:html={mdHtml(elsewhere)} /></p>
           : <p class="sw"><span class="hx">{findMe.map((x) => x === '{email}' ? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> : x === '{x}' ? <a href={social('X').url} rel="me" aria-label="X"><span class="sym">𝕏</span></a> : x === '{github}' ? <Link href={social('GitHub').url} text="GitHub" me /> : x === '{linkedin}' ? <Link href={social('LinkedIn').url} text="LinkedIn" me /> : x)}</span><span class="mx" set:html={mdHtml(elsewhere)} /></p>}
-        <div class="sw hw"><h2>{l.t('card.numbers')}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(H.numbers)} /></div>
+      </div>
+      <div class="info nums">
+        {/* the numbers speak for themselves: their heading is for assistive technology and the Machine view */}
+        <div class="sw hw"><h2 class="sr">{l.t('card.numbers')}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(H.numbers)} /></div>
         <ul class="cp-facts sl">
           {numbers.map((n) => <li><b>{n.value}</b><span>{n.words}</span></li>)}
           <li class="mx" set:html={BX + mdHtml(numbers.map((n) => `- ${n.value} ${n.words}`).join('\n'))} />
         </ul>
-      </article>
+      </div>
     </div>
     <section class="binder">
       <div class="sw hw"><h2>{l.t('about.projects')}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(H.projects)} /></div>
@@ -76,11 +85,11 @@ const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePa
         ))}
       </ul>
     </section>
-    <section class="prose">
+    <section class="prose qa">
       <div class="sw hw"><h2>{l.t('about.questions')}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(H.questions)} /></div>
       <dl>
-        {/* each question and answer is one paragraph of the twin, "**question** answer", split across its dt and dd */}
-        {QA.map(([q, a], i) => { const qa = nth(questions, i, 'about question'); return <Fragment><dt class="sw"><span class="hx">{q}</span><span class="mx" set:html={mdHtml(qa.slice(0, qa.indexOf('** ') + 2))} /></dt><dd class="sw"><span class="hx">{a}</span><span class="mx" set:html={mdHtml(qa.slice(qa.indexOf('** ') + 3))} /></dd></Fragment>; })}
+        {/* each question and answer (a pair, side by side on a wide screen) is one paragraph of the twin, "**question** answer", split across its dt and dd */}
+        {QA.map(([q, a], i) => { const qa = nth(questions, i, 'about question'); return <div><dt class="sw"><span class="hx">{q}</span><span class="mx" set:html={mdHtml(qa.slice(0, qa.indexOf('** ') + 2))} /></dt><dd class="sw"><span class="hx">{a}</span><span class="mx" set:html={mdHtml(qa.slice(qa.indexOf('** ') + 3))} /></dd></div>; })}
       </dl>
     </section>
   </main>

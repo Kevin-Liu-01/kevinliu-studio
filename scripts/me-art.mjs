@@ -7,6 +7,7 @@
 //   ground.svg   the card's ground in its hue: the signature written small in rows, as every card's ground prints its
 //                product's own matter, brighter behind the subject
 //   border.svg   the card's border: the deep tone with the signature in rows a shade lighter, like monogrammed paper
+//   field.svg    the border's monogram rows as one seamless tile, for /about's first screen around the card
 //   frame.svg    the Window family's frame (r4/ex design/families.js W): the card less its window and its text panel
 //   box.json     the subject's ink box in its own units, read by me.ts to place it
 import fs from 'node:fs';
@@ -89,6 +90,19 @@ ${rows(0, 0, W, H, 34, 92, 64, o(0.5, 0.14), 0.55, -10)}
 </svg>
 `;
 
+// the border's monogram paper as one seamless tile (92 by 128 units, two of its staggered rows), so /about's first
+// screen continues the card's border to the screen's edges at the card's own scale (site.css .me .cardpage)
+const TX = 92, TY = 64;
+const tileMarks = [];
+for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) tileMarks.push([i * TX - (j % 2 ? TX / 2 : 0), TY / 2 + j * TY]);
+const tk = r2(34 / (box[3] - box[1]));
+const field = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TX} ${2 * TY}" width="${TX}" height="${2 * TY}">
+<defs><path id="m" d="${KL}"/></defs>
+<rect width="${TX}" height="${2 * TY}" fill="${o(0.27, 0.1)}"/>
+<g fill="${o(0.5, 0.14)}" opacity="0.55">${tileMarks.map(([x, y]) => `<use href="#m" transform="translate(${r2(x)} ${r2(y)}) rotate(-10) scale(${tk}) translate(${r2(-(box[0] + box[2]) / 2)} ${r2(-(box[1] + box[3]) / 2)})"/>`).join('')}</g>
+</svg>
+`;
+
 // the Window family's frame (W: the window 146 to 690, the text panel 702 to 1214, both edge to edge), as the rounds
 // print it for every card of the family (public/ex/design/frames/<id>.svg)
 const frame = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path fill="#fff" fill-rule="evenodd" d="${card.slice(0, -1)}ZM0 146H1000V690H0ZM0 702H1000V1214H0Z"/></svg>\n`;
@@ -98,5 +112,6 @@ fs.writeFileSync(path.join(OUT, 'kl.svg'), subject);
 fs.writeFileSync(path.join(OUT, 'ground.svg'), ground);
 fs.writeFileSync(path.join(OUT, 'border.svg'), border);
 fs.writeFileSync(path.join(OUT, 'frame.svg'), frame);
+fs.writeFileSync(path.join(OUT, 'field.svg'), field);
 fs.writeFileSync(path.join(OUT, 'box.json'), JSON.stringify({ hue: HUE, ink: box, subject: { w: SUBJECT_W, h: Math.round((SUBJECT_W * sh) / sw) } }, null, 2) + '\n');
 console.log(`me-art: wrote ${path.relative(ROOT, OUT)} (ink box ${box.join(' ')}, hue ${HUE})`);

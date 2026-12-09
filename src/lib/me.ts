@@ -13,6 +13,7 @@ import subject from '../assets/me/kl.svg?url&no-inline';
 import ground from '../assets/me/ground.svg?url&no-inline';
 import border from '../assets/me/border.svg?url&no-inline';
 import frame from '../assets/me/frame.svg?url&no-inline';
+import field from '../assets/me/field.svg?url&no-inline';
 
 const ID = 'kevin';
 // the card's record in markup.js card()'s shape. No health: like the deck's promo card it never fights, so its name
@@ -62,6 +63,8 @@ const plan = {
 
 // the card's own tones (markup.js hueTokens of its hue), for the stand behind it
 export const meHue: { energy: string; deep: string } = M.faceOf(record, { ...env, media }).hue;
+// the border's monogram tile, the ground of /about's first screen around the card (site.css .me .cardpage)
+export const ME_FIELD: string = field;
 // the subject's file, for the Machine view's art (lib/ascii.ts)
 export const ME_SUBJECT = path.join(process.cwd(), 'src/assets/me/kl.svg');
 
