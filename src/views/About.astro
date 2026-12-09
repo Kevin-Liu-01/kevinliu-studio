@@ -1,14 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import { logoOf, cardIds, byCard, hueOf, printOf } from '../lib/cards';
+import { logoOf, cardIds, byCard, hueOf, printOf, card } from '../lib/cards';
+import { roomIn } from '../lib/i18n-room';
+import { meCard, meHue, ME_SUBJECT } from '../lib/me';
+import { asciiOf } from '../lib/ascii';
 import Link from '../components/BrandLink.astro';
 import { inlineLogo, markPair } from '../lib/brands';
 import { cardPath, qaOf, aboutParts, aboutProjects, whatIn, bioIn } from '../lib/twins';
 import { L } from '../i18n';
-import { mdHtml } from '../lib/machine';
+import { mdHtml, recordHtml } from '../lib/machine';
 import { swap } from '../lib/patch';
-import { nth, entry } from '../lib/checked.ts';
-import { layout, place, spanStyle, sizesOf, COLS, type Cols, type Span } from '../lib/spread';
+import { nth } from '../lib/checked.ts';
+import { layout, spanStyle, sizesOf, widthsOf, COLS, type Cols, type Span } from '../lib/spread';
 import { website, page } from '../lib/schema';
 import { SITE, NAME, ABOUT, ABOUT_NO_LOGO, ABOUT_INK_FIGURE, ABOUT_LOGO_PAIR, SOCIAL, EMAIL, person } from '../lib/site';
 interface Props { code: string }
@@ -38,26 +41,46 @@ const logos = Object.fromEntries(aboutProjects.map((f) => [f.id, noLogo.includes
 const pairs = Object.fromEntries(Object.entries(byCard(ABOUT_LOGO_PAIR, 'site.ts ABOUT_LOGO_PAIR')).map(([id, files]) => [id, swap(markPair(files), /<svg class="on-dark"[\s\S]*<\/svg>\s*$/, '', `About.astro ${id} light mark`)]));
 // card widths to cqw (markup.js r4), and a share to a percentage, two decimals
 const r4 = (x: number) => Math.round(x * 10000) / 100;
-// The spread: Kevin's words, then the collection he made, newest year first, in one grid (lib/spread.ts picks each
-// cell's size for 2, 4 and 6 columns so the spread has no hole). A year opens on its divider, striped with one band of
-// each of its cards' colours; the heading carries a band of every card's, in the spread's order. The twin keeps its one
-// list in /about's order; each print's machine form is that list's line
+// The spread: Kevin's words and his own card (lib/me.ts) at its head, then the collection he made, newest year first, in
+// one grid (lib/spread.ts picks which cards print large for 2, 4 and 7 columns so the spread has no hole). A large cell
+// prints the card itself, framed as on the wall; a small one prints its poster and subject with its name and line. Each
+// year is marked on its first card. The heading carries a band of every card's colour, in the spread's order. The twin
+// keeps its one list in /about's order; each card's machine form is that list's line
 const years = [...new Set(aboutProjects.map((f) => f.year))].sort((a, b) => b - a).map((y) => ({ y, cards: aboutProjects.filter((f) => f.year === y) }));
 const order = years.flatMap((y) => y.cards);
 // a card's colour for the heading's band on the light theme: its energy and its deep tone mixed, bright enough to read as
-// the card's and dark enough to read on paper
+// the card's, and darkened toward its deep tone and then ink until it holds 3.5:1 on the light paper (#e9e4dc), so every
+// band of the striped heading reads as large text (WCAG 3:1, with room)
 const hex = (c: string, i: number) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16);
-const mid = (f: (typeof order)[number]) => { const h = hueOf(f), e = h.energy, d = h.deep; return e && d ? `#${[0, 1, 2].map((i) => Math.round(hex(e, i) * 0.45 + hex(d, i) * 0.55).toString(16).padStart(2, '0')).join('')}` : 'currentColor'; };
+const lin = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+const lum = (rgb: number[]) => 0.2126 * lin(nth(rgb, 0)) + 0.7152 * lin(nth(rgb, 1)) + 0.0722 * lin(nth(rgb, 2));
+const PAPER = lum([0xe9, 0xe4, 0xdc]);
+const mid = (f: (typeof order)[number]) => {
+  const h = hueOf(f), e = h.energy, d = h.deep;
+  if (!e || !d) return 'currentColor';
+  let rgb = [0, 1, 2].map((i) => hex(e, i) * 0.45 + hex(d, i) * 0.55);
+  for (let k = 0; k < 20 && (PAPER + 0.05) / (lum(rgb) + 0.05) < 3.5; k++) rgb = rgb.map((v) => v * 0.92);
+  return `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+};
 const bands = (fs: typeof order, k: 'energy' | 'mid') => fs.map((f, i) => `${k === 'mid' ? mid(f) : (hueOf(f).energy ?? 'currentColor')} ${r4(i / fs.length)}% ${r4((i + 1) / fs.length)}%`).join(', ');
 const plan = layout(years.map((y) => ({ cards: y.cards.length })));
 const spans = (i: number) => Object.fromEntries(COLS.map((c) => [c, nth(plan[c], i, 'spread cell')])) as Record<Cols, Span>;
-// each year's divider and each card by its index in the spread (0 is Kevin's words)
-const yearAt: Record<string, number> = {}, cardAt: Record<string, number> = {};
-{ let at = 1; for (const { y, cards } of years) { yearAt[y] = at++; for (const f of cards) cardAt[f.id] = at++; } }
-// a print in the first two rows of the six-column spread loads at once; the rest when the browser nears them
-const at6 = place(6, plan[6]).at;
-const near = (i: number) => nth(nth(at6, i, 'spread cell'), 0, 'spread row') < 2;
-const popSizes = (sz: string, k: number) => sz.replace(/(\d+)vw/g, (_m, v: string) => `${Math.round(Number(v) * k)}vw`);
+// a large card is large at every width (lib/spread.ts), printed framed
+const big = (sp: Record<Cols, Span>) => sp[2][0] > 1;
+const firstOf = new Set(years.map((y) => nth(y.cards, 0, 'year card').id));
+// Kevin's card, and its Machine form: his record and the subject as text, as a card page's stand holds its card's
+const art = await asciiOf(ME_SUBJECT, 48);
+const meRecord = recordHtml(NAME, [
+  { k: 'page', v: l.p('/about'), href: l.p('/about') },
+  { k: 'markdown', v: `${l.p('/about')}.md`, href: `${l.p('/about')}.md` },
+  { k: '@type', v: 'Person' },
+  { k: 'disciplines', v: ['Interface', 'Type'].map((d) => l.disc(d)).join(', ') },
+  { k: 'email', v: EMAIL, href: `mailto:${EMAIL}` },
+], { label: `00 ${NAME}`, art, cols: 48, color: meHue.energy });
+// a large card as the wall prints it, its pictures lazy and fetched at the cell's drawn width (two device pixels at most)
+const framed = (f: (typeof order)[number], sp: Record<Cols, Span>) => roomIn(card(f, { id: `a-${f.id}`, focusable: false, lazy: true, sizes: widthsOf(sp) }), code);
+// the card styles the large cards print in (markup.js data-card-style; Breakout for Princeton TD), whose sheets Base links
+const styles = [...new Set(order.flatMap((f, i) => (big(spans(i)) ? [(framed(f, spans(i)).match(/\sdata-card-style="([\w-]+)"/) ?? [])[1] ?? ''] : [])).filter(Boolean))];
 // X prints as 𝕏 in the system's symbol face (no Katagami face holds it), named "X" for screen readers
 const heading = l.t('about.heading', { name: NAME });
 // Kevin's words take the spread's first cells, their type sized to the cell (site.css .sp-me); a language whose words run
@@ -66,31 +89,36 @@ const wordsLen = (c: string) => aboutParts(c).paras.join(' ').replace(/\[([^\]]+
 const k = Math.min(1, Math.max(0.72, Math.sqrt(wordsLen('en') / wordsLen(code)))).toFixed(3);
 const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePage', name: heading, description: BIO, image: `${SITE}/share/about.jpg`, crumbs: [[l.t('about.title'), l.p('/about')]], mainEntity: { '@id': person['@id'] }, code })];
 ---
-<Base seo={{ title: l.t('about.title'), fullTitle: heading, description: BIO, path: l.p('/about'), type: 'profile', share: 'about', imageAlt: l.t('about.imageAlt', { name: NAME }), jsonld }}>
+<Base seo={{ title: l.t('about.title'), fullTitle: heading, description: BIO, path: l.p('/about'), type: 'profile', share: 'about', imageAlt: l.t('about.imageAlt', { name: NAME }), jsonld }} room cardStyle={styles.length ? styles : null}>
   <main class="prose about" id="main">
     <div class="sp">
-      <div class="sp-me" style={[spanStyle(spans(0)), `--k:${k}`].filter(Boolean).join(';')}>
-        <div class="sw hw"><h1 style={`--bl:${bands(order, 'mid')};--bd:${bands(order, 'energy')}`}><span class="st">{heading}</span></h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
-        <div class="words">
-          {ABOUT.map((_, i) => (
-            <p class:list={[i === 0 && 'lede', 'sw']}><span class="hx">{runsOf(i).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, i, 'about paragraph'))} /></p>
+      <div class="sp-me" style={`--k:${k}`}>
+        <div class="sp-hd">
+          <div class="sw hw"><h1 style={`--bl:${bands(order, 'mid')};--bd:${bands(order, 'energy')}`}><span class="st">{heading}</span></h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
+          <p class="lede sw"><span class="hx">{runsOf(0).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, 0, 'about paragraph'))} /></p>
+        </div>
+        <div class="sp-rest">
+          {ABOUT.slice(1).map((_, j) => (
+            <p class="sw"><span class="hx">{runsOf(j + 1).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, j + 1, 'about paragraph'))} /></p>
           ))}
           {l.en
             ? <p class="sw"><span class="hx">Find me on {['X', 'GitHub', 'LinkedIn'].map((n, i) => <>{i ? (i === 2 ? ', and ' : ', ') : ''}{n === 'X' ? <a href={social(n).url} rel="me" aria-label="X"><span class="sym">𝕏</span></a> : <Link href={social(n).url} text={n} me />}</>)}, or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</span><span class="mx" set:html={mdHtml(elsewhere)} /></p>
             : <p class="sw"><span class="hx">{findMe.map((x) => x === '{email}' ? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> : x === '{x}' ? <a href={social('X').url} rel="me" aria-label="X"><span class="sym">𝕏</span></a> : x === '{github}' ? <Link href={social('GitHub').url} text="GitHub" me /> : x === '{linkedin}' ? <Link href={social('LinkedIn').url} text="LinkedIn" me /> : x)}</span><span class="mx" set:html={mdHtml(elsewhere)} /></p>}
         </div>
       </div>
+      <div class="sp-k"><Fragment set:html={meCard()} /><Fragment set:html={meRecord} /></div>
       <div class="sw hw vh"><h2>{l.t('about.projects')}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(H.projects)} /></div>
       {years.map(({ y, cards }) => (
         <section class="sp-y">
-          <div class="sp-yr" style={[spanStyle(spans(entry(yearAt, String(y), 'spread year'))), `--yb:linear-gradient(90deg, ${bands(cards, 'energy')})`].filter(Boolean).join(';')}><div class="sw hw"><h3><span>{String(y).slice(0, 2)}</span><span>{String(y).slice(2)}</span></h3><p class="mx" aria-hidden="true" set:html={mdHtml(`### ${y}`)} /></div></div>
           <ul class="sp-cards">
-            {cards.map((f) => { const at = entry(cardAt, f.id, 'spread card'), sp = spans(at), sz = sizesOf(sp), g = logos[f.id], pr = printOf(f), h = hueOf(f), lz = near(at) ? 'eager' : 'lazy'; return (
-              <li class="sw" style={[spanStyle(sp), `--e:${h.energy ?? 'var(--clay)'};--pn:${h.panel ?? 'var(--clay)'};--ik:${h.ink ?? '#1d1a17'}`].filter(Boolean).join(';')}><span class="hx"><a class="sp-p" href={cardPath(f, code)}>
-                <span class="gr"><img src={pr.poster} srcset={pr.posterSet ?? undefined} sizes={pr.posterSet ? sz : undefined} alt="" width="504" height="704" loading={lz} decoding="async" draggable="false" /></span>
-                {pr.pop && <span class="pop" style={`left:${r4(pr.pop.left)}cqw;top:${r4(pr.pop.top)}cqw;width:${r4(pr.pop.width)}cqw`}><img src={pr.pop.src} srcset={pr.pop.set ?? undefined} sizes={pr.pop.set ? popSizes(sz, pr.pop.width) : undefined} alt="" width={pr.pop.w} height={pr.pop.h} loading={lz} decoding="async" draggable="false" data-pixel={pr.pop.pixel ? '' : undefined} /></span>}
-                <span class="cap"><span class="nm">{pairs[f.id] ? <span class="plogo wide" set:html={pairs[f.id]} /> : g ? <span class:list={['plogo', g.ground && 'on', g.fill && 'fill', g.ink && 'ink']} style={g.ground ? `--lg:${g.ground}` : undefined}>{inkFigure.includes(f.id) ? <Fragment set:html={inlineLogo(g.src)} /> : <img src={g.src} alt="" width="16" height="16" draggable="false" />}</span> : null}<span class="pt">{f.title}</span></span><span class="what">{whatIn(f, code)}</span></span>
-              </a></span><span class="mx" set:html={mdHtml(nth(projects, aboutProjects.indexOf(f), 'about project'))} /></li>
+            {cards.map((f) => { const at = order.indexOf(f), sp = spans(at), g = logos[f.id], pr = printOf(f), h = hueOf(f), yr = firstOf.has(f.id) ? <div class="sw hw yr"><h3>{y}</h3><p class="mx" aria-hidden="true" set:html={mdHtml(`### ${y}`)} /></div> : null; return (
+              big(sp)
+                ? <li class="sw big" style={spanStyle(sp)}><span class="hx"><a class="sp-c" href={cardPath(f, code)} aria-label={f.title} set:html={framed(f, sp)} /></span>{yr}<span class="mx" set:html={mdHtml(nth(projects, aboutProjects.indexOf(f), 'about project'))} /></li>
+                : <li class="sw" style={[spanStyle(sp), `--e:${h.energy ?? 'var(--clay)'};--pn:${h.panel ?? 'var(--clay)'};--ik:${h.ink ?? '#1d1a17'}`].filter(Boolean).join(';')}><span class="hx"><a class="sp-p" href={cardPath(f, code)}>
+                <span class="gr"><img src={pr.poster} srcset={pr.posterSet ?? undefined} sizes={pr.posterSet ? sizesOf(sp) : undefined} alt="" width="504" height="704" loading="lazy" decoding="async" draggable="false" /></span>
+                {pr.pop && <span class="pop" style={`left:${r4(pr.pop.left)}cqw;top:${r4(pr.pop.top)}cqw;width:${r4(pr.pop.width)}cqw`}><img src={pr.pop.src} srcset={pr.pop.set ?? undefined} sizes={pr.pop.set ? sizesOf(sp, Math.round(pr.pop.width * 1000) / 1000) : undefined} alt="" width={pr.pop.w} height={pr.pop.h} loading="lazy" decoding="async" draggable="false" data-pixel={pr.pop.pixel ? '' : undefined} /></span>}
+                <span class="cap"><span class="nm">{pairs[f.id] ? <span class="plogo wide" set:html={pairs[f.id]} /> : g ? <span class:list={['plogo', g.ground && 'on', g.fill && 'fill', g.ink && 'ink']} style={g.ground ? `--lg:${g.ground}` : undefined}>{inkFigure.includes(f.id) ? <Fragment set:html={inlineLogo(g.src)} /> : <img src={g.src} alt="" width="16" height="16" loading="lazy" decoding="async" draggable="false" />}</span> : null}<span class="pt">{f.title}</span></span><span class="what">{whatIn(f, code)}</span></span>
+              </a></span>{yr}<span class="mx" set:html={mdHtml(nth(projects, aboutProjects.indexOf(f), 'about project'))} /></li>
             ); })}
           </ul>
         </section>

@@ -20,12 +20,13 @@ To change a card's words or numbers, change the rounds (r4/ex `copy/overrides.js
 
 Decided by Kevin on 2026-11-05:
 - `/about` prints Kevin's own bio (`ABOUT`), first person, word for word.
-- Its projects are the spread (design/about-spread-1208, round 2, not yet decided by Kevin): one edge-to-edge grid of
-  card-sized cells, Kevin's words in the first cells, then each year newest first, opened by a divider striped with one
-  band per card made that year in the card's own colour, the cards in `ABOUT_FIRST` order, the first of each year printed
-  at twice the size (`lib/spread.ts` picks every cell's size for 2, 4 and 6 columns so the grid has no hole). A print is
-  the card's poster and subject (`printOf`) with its name and what line on a panel in the card's colours; the heading
-  carries a band of every card's colour. The twin keeps its single list.
+- Round 3 (design/about-combined-1209, not yet decided by Kevin): one edge-to-edge grid of card-sized cells. Its head is
+  Kevin's words (the heading and lede, then the rest) and his own card, `00/26` of the set (`src/lib/me.ts`, pictures
+  from the kl signature by `scripts/me-art.mjs`), printed by the rounds' card code. Then the collection, each year newest
+  first, the cards in `ABOUT_FIRST` order; each year is marked by a small label on its first card. `lib/spread.ts`
+  picks which cards print two by two for 2, 4 and 7 columns so the grid has no hole; a large cell prints the framed card
+  as the wall does, a small one its poster and subject (`printOf`) with its name and what line on a panel in the card's
+  colours. The heading carries a band of every card's colour. The twin keeps its single list.
 - `BIO` is one third-person line from the same facts with no employer. Metadata, JSON-LD and the other twins use it.
 
 Changed by Kevin on 2026-11-13 (the SEO and answer-engine audit he pasted): the English home page's title is

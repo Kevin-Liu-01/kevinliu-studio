@@ -24,7 +24,7 @@ interface Props {
   html?: Record<string, string | boolean>;
   main?: string; // the id the skip link lands on
   heavy?: boolean; // gives back its GPU memory and pictures when it leaves on a touch screen (Release.astro)
-  cardStyle?: string | null; // the one card style this page prints (data-card-style), null for none; left out, the page takes every style's sheet (the wall, whose cards can change style)
+  cardStyle?: string | string[] | null; // the card styles this page prints (data-card-style), null for none; left out, the page takes every style's sheet (the wall, whose cards can change style)
 }
 const { seo, room = false, scripts = [], html = {}, main = 'main', heavy = false, cardStyle } = Astro.props;
 const l = of(seo.path);
@@ -75,7 +75,7 @@ const MODE_SWITCH = String.raw`/* Human and Machine on every page (gallery.js do
 {scripts.includes('rituals.js') && <link rel="stylesheet" href={versioned('/ex/rituals.css')} />}
 {/* the round page's other sheets (a card style's, Breakout), so a card printed in that style paints in it: every
    style's on the wall, and on a page that names its card's style (a card page) only that one's */}
-{room && roundSheets.filter((s) => !['ui.css', 'card.css', 'rituals.css'].includes(s.href) && (!s.style || cardStyle === undefined || (!!cardStyle && s.href.startsWith(`styles/${cardStyle}/`)))).map((s) => <link rel="stylesheet" href={versioned(`/ex/${s.href}`)} data-card-style-sheet={s.style ? '' : undefined} />)}
+{room && roundSheets.filter((s) => !['ui.css', 'card.css', 'rituals.css'].includes(s.href) && (!s.style || cardStyle === undefined || (!!cardStyle && [cardStyle].flat().some((c) => s.href.startsWith(`styles/${c}/`))))).map((s) => <link rel="stylesheet" href={versioned(`/ex/${s.href}`)} data-card-style-sheet={s.style ? '' : undefined} />)}
 {scripts.map((s) => <script is:inline defer src={versioned(`/ex/${s}`)}></script>)}
 <slot name="head" />
 <Analytics />

@@ -374,6 +374,12 @@ Fixed:
 - design/about-spread-1208: /about has its own kind ("about", 31 KB of HTML). The spread prints all 26 cards' prints
   (poster and subject with their picture ladders, name and line on a panel, each with its Machine form); /ja/about
   measured 28.1 KB on the wire against the plain pages' 28 KB.
+- design/about-combined-1209: /about prints Kevin's own card and two framed project cards, so it links the card sheet
+  (`/ex/card.css`, and a style's sheet when a large card prints in one) and its kind's budget rose to 36 KB of HTML
+  and 34 KB of CSS: /zh/about measured 32.3 KB of HTML and every /about 30.8 KB of CSS on the wire (the card kind
+  allows 32). Every cell of the collection is `content-visibility: auto`, so a phone's first view fetches the cells
+  near the screen (38 requests at 390 in Chromium, 23 in WebKit) instead of the 2,500 px Chromium starts lazy pictures
+  ahead; a phone's sizes ask for two device pixels at most.
 - 7c54797, 47fda96, the build minifies the round code (`scripts/minify-dist.mjs`, tested): whitespace and syntax
   only, every name kept, nothing removed, nothing lowered, written only when smaller. Brotli at Vercel's level: round
   scripts 953 to 755 KB, round stylesheets 103 to 57 KB, the wall's render-blocking CSS 57 to 26 KB, a card page's
