@@ -9,7 +9,8 @@
 // - a page that no longer registers the worker (a rollback past it, SW=off) removes the worker and every kl- cache;
 // - a ?v= file comes from the cache only with bytes that hash to its token;
 // - a page's copies are one per path, whatever its query;
-// and, apart: install takes over at once, activate claims the pages, deletes only the old kl- caches and keeps the open
+// and, apart: a picture is never the worker's, install takes over at once, activate never claims a page (WebKit decodes a claimed page's pictures again
+// for every use: 336 MB against 181 on the phone wall, 12-04), deletes only the old kl- caches and keeps the open
 // pages, a worker a newer one replaced never makes its deleted caches again, and planted changes fail these checks.
 // The cases are drawn from scripts/lib/prop.mjs's generator (PROP_RUNS, PROP_SEED); the worker is async, so the loop is
 // this file's own and a failure prints its seed and steps instead of a shrunk case.
@@ -94,11 +95,11 @@ function boot(/** @type {string} */ src, /** @type {any} */ world) {
     async install() { const p = []; on.install?.({ waitUntil: (/** @type {Promise<unknown>} */ x) => p.push(x) }); await settle(p); },
     async activate() { const p = []; on.activate?.({ waitUntil: (/** @type {Promise<unknown>} */ x) => p.push(x) }); await settle(p); },
     /** @returns {Promise<string>} the body answered, REJECTED, or UNHANDLED */
-    async fetch(/** @type {string} */ url, /** @type {'navigate' | 'cors'} */ mode, /** @type {Record<string, string>} */ headers = {}) {
+    async fetch(/** @type {string} */ url, /** @type {'navigate' | 'cors' | 'no-cors'} */ mode, /** @type {Record<string, string>} */ headers = {}, destination = mode === 'navigate' ? 'document' : '') {
       /** @type {any} */
       let res = null;
       const p = /** @type {Promise<unknown>[]} */ ([]);
-      on.fetch({ request: { url, mode, method: 'GET', headers: new Headers(headers) }, respondWith: (/** @type {Promise<any>} */ x) => { res = Promise.resolve(x); }, waitUntil: (/** @type {Promise<unknown>} */ x) => p.push(x) });
+      on.fetch({ request: { url, mode, destination, method: 'GET', headers: new Headers(headers) }, respondWith: (/** @type {Promise<any>} */ x) => { res = Promise.resolve(x); }, waitUntil: (/** @type {Promise<unknown>} */ x) => p.push(x) });
       if (!res) { await settle(p); return 'UNHANDLED'; }
       let body;
       try { const r = await res; body = r.type === 'opaqueredirect' ? 'OPAQUE' : `${r.status}:${await r.text()}`; } catch { body = REJECT; }
@@ -224,7 +225,7 @@ test(NAME, async () => {
   assert.equal(why, null);
 });
 
-test('install takes over at once; activate claims, deletes only old kl- caches and keeps the open pages', async () => {
+test('install takes over at once; activate never claims, deletes only old kl- caches and keeps the open pages', async () => {
   const world = /** @type {any} */ ({ now: 0, caches: cacheStorage(), windows: [`${SITE}/cards?utm_source=x`, `${SITE}/battle`, 'https://other.example/'], unregistered: false, skipped: 0, claimed: 0 });
   for (const n of ['kl-pages-old', 'kl-files-old', 'someone-else']) await world.caches.api.open(n);
   const fetched = /** @type {string[]} */ ([]);
@@ -233,7 +234,7 @@ test('install takes over at once; activate claims, deletes only old kl- caches a
   await w.install();
   assert.equal(world.skipped, 1, 'install calls skipWaiting');
   await w.activate();
-  assert.equal(world.claimed, 1, 'activate claims the open pages');
+  assert.equal(world.claimed, 0, 'activate never claims a page it did not load (WebKit would decode its pictures again for every use)');
   assert.deepEqual([...world.caches.store.keys()].sort(), ['kl-files-0123456789ab', 'kl-pages-0123456789ab', 'someone-else']);
   assert.deepEqual(fetched, [`${SITE}/cards?utm_source=x`], 'only the open page that is a page is kept, and only once');
   assert.deepEqual([...world.caches.store.get('kl-pages-0123456789ab').keys()], [`${SITE}/cards`]);
@@ -250,6 +251,17 @@ test('a worker that a newer one replaced never makes its deleted caches again', 
   await old.fetch(`${SITE}/cards`, 'navigate');
   await old.fetch(`${SITE}/ex/ui.css?v=${sha10('bytes')}`, 'cors');
   assert.deepEqual([...world.caches.store.keys()].sort(), ['kl-files-bbbbbbbbbbbb', 'kl-pages-bbbbbbbbbbbb']);
+});
+
+test('a picture is never the worker\'s, whatever its address; the files around it still are', async () => {
+  const world = /** @type {any} */ ({ now: 0, caches: cacheStorage(), windows: [], unregistered: false, skipped: 0, claimed: 0 });
+  world.fetch = async () => answer({ status: 200, body: 'bytes', html: false });
+  const w = boot(worker('0123456789ab'), world);
+  await w.install(); await w.activate();
+  for (const u of ['/ex/icons/frost.webp', `/ex/design/bake/rims.webp?v=${sha10('bytes')}`, '/_astro/a.svg', '/ex/posters/elo.webp'])
+    for (const mode of /** @type {const} */ (['no-cors', 'cors'])) assert.equal(await w.fetch(`${SITE}${u}`, mode, {}, 'image'), 'UNHANDLED', `${u} (${mode})`);
+  assert.equal(await w.fetch(`${SITE}/ex/ui.css?v=${sha10('bytes')}`, 'cors', {}, 'style'), '200:bytes');
+  assert.equal(await w.fetch(`${SITE}/ex/markup.js`, 'cors', {}, 'script'), '200:bytes');
 });
 
 test('a page cache keeps at most KEEP pages, the least recently fetched going first', async () => {

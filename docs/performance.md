@@ -206,8 +206,9 @@ to 0.09% of pixels over 24 levels, from the wall's 1x decode). On a phone the wa
 cards lose their glow and a cost 4 card's colour step, and without the 2x face `text-wrap: pretty` settles near-ties
 otherwise: 7 of the 26 cards' 182 text blocks at 393 px break one word earlier (Turboslide, Prototemplate, bday.land and
 Princeton TD's descriptions; Agent Pets', Relay's and Kevin Wiki's trait text), each still two lines. The text and its
-box measure the same to four decimals; greedy wrapping would move 104 blocks, so it stays a known difference. Gates: `scripts/phone-wall.test.mjs` in every build, and `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`
-(`scripts/memory/layers.mjs`) before a release. Not yet confirmed on Kevin's phone.
+box measure the same to four decimals; greedy wrapping would move 104 blocks, so it stays a known difference. Gates: `scripts/phone-wall.test.mjs` in every build, and before a release `PLAYWRIGHT_CORE=... pnpm phone-gate <served build>`,
+which runs `scripts/memory/layers.mjs` (the layers, `pnpm phone-layers` alone) and then `scripts/memory/footprint.mjs`
+(the WebContent process, `pnpm phone-footprint` alone; "The worker's claim (2026-12-04)" below). Not yet confirmed on Kevin's phone.
 
 The lifted card (2026-11-30, after the release): a touch hold lifts a wall card to drag it to the dock. Even with the
 posters-only wall a lift held 56 layers and 188 MB (the desktop tilt's streak and gloss layers and the body's 3D
@@ -691,7 +692,8 @@ shipped worker text against generated visits, deploys, clock steps and cache fau
 `lastmod` dates: share tags (`og:*`, `twitter:*`) date no page. Raw rows: `~/k7-rescue/hundredx-1203/build/r2c-work/`.
 
 - **What changed in the worker.** Every cache step fails soft to the network. A page answering 404, 410 or a redirect
-  is dropped from the cache. A new build's worker takes over at once (`skipWaiting`, `clients.claim`) and a replaced
+  is dropped from the cache. A new build's worker takes over at once (`skipWaiting`, `clients.claim`; the claim went on 2026-12-04, "The worker's
+  claim" below) and a replaced
   worker never writes again, so no cache outlives its deploy. A cached page is served before the network only for
   ten minutes; after that the network comes first, so an old page never runs beside a new deploy's unversioned modules
   (`shell.js` → `ground.js`, `boot.gallery.js` → `sound.js`). A `?v=` file is kept only when its bytes hash to its
@@ -725,3 +727,54 @@ shipped worker text against generated visits, deploys, clock steps and cache fau
   four of six. With the warm-up gone the median is 254 to 340 in every set; main's moves from 345 to 655.
 - Phone gate PASS (17 layers, peak 56.4 MB, held 74.9 to 84.2 MB). `pnpm test` 174 of 174. verify-build: 256 pages,
   3,805 files.
+
+### The worker's claim (2026-12-04, finished 2026-12-08)
+
+battle-026's phone lens found main 1de31a7 at about twice fdbe84c's memory on the iPhone 15 Pro profile, with the
+battle unchanged: the wall settled at 340 to 424 MB against 190 to 294, every leg over the 500 MB phone budget with the
+arena. The excess was all "untagged (VM_ALLOCATE) (graphics)" in the WebContent process, decoded pictures outside any
+layer, so `scripts/memory/layers.mjs` (47.9 MB of backing in both builds) could not see it. Raw rows, bisect and tools:
+`~/k7-rescue/phone-mem-1204/` (r1 to r3, bisect, fix/logs).
+
+- **Bisect** (WebKit as iPhone 15 Pro, local serves of each build, wall leg, median settled / graphics VM / after
+  WebKit's memory warning): fdbe84c 202 / 91 / 142; dabfd21 206 / 91 / 142; d13939d 204 / 90 / 148; 3666574 (the
+  merge 2c7690d of perf/hundredx-r2, S6's service worker) 345 / 246 / 331; 7d35c75 348 / 248 / 333; 1de31a7 346 / 234
+  / 321. Blocking the worker on 1de31a7 gives 202 / 93 / 150. Canvases (27, 36.7 MB), the one WebGL context, the
+  decoded `<img>` pictures (54 MB), layers, video and audio were equal in both builds.
+- **Cause.** WebKit shares no picture a worker answered (`respondWith`) through its memory cache, and keeps those
+  copies outside the cache's decoded-size pruning. So each card that lays out a CSS picture or poster fetches and
+  decodes its own copy (`frost.webp` 36 to 42 times, the 20 MB `rims.webp` three times), the graphics VM grows with
+  every card scrolled past, and the memory warning frees none of it while the wall is open. Two paths reach it: the
+  worker claimed the first visit's wall halfway through its life (`clients.claim()`), and on the phone's usual path
+  (the wall, a card page, the wall again in the same tab) the worker answered every picture of the second wall while
+  the first load's copies were still in the memory cache. A wall the worker controlled from its first request in a
+  fresh tab did not show it.
+- **Fix** (`src/lib/sw.mjs`). The worker leaves every request whose destination is an image alone (`<img>`, CSS
+  backgrounds and masks, whatever the address), and it never claims a page it did not load. A page an older worker
+  controls still passes to the new one when it activates (`skipWaiting`), so a deploy takes over at once. The page
+  cache, the `?v=` cache for scripts and styles, the pass-through for the rest and the kill switch are unchanged.
+  3e080e3 (the claim alone) fixed the first visit but not the wall seen again after a card page: 395 to 447 MB settled,
+  graphics 287 to 310, 224 to 238 repeated pictures (load 40 to 57, no lifts; 1de31a7 462 to 532 and 361 to 393; no
+  worker at all on the same build 321 and 192 to 194; pictures left alone 295 to 298 and 165 to 166, 1 repeat).
+- **After** (90b01ec, WebKit as iPhone 15 Pro, `scripts/memory/footprint.mjs`, 3 runs each, median scroll peak /
+  settled / graphics VM / after the warning, load 46 to 58). Preview `kevinliu-studio-dat8tpemg` (through a local proxy
+  with the OIDC token): first visit 200 / 192 / 93 / 147, return 194 / 179 / 93 / 143, the wall after a card page
+  288 / 270 / 158 / 150; one repeated picture a leg. Its local build: 197 / 192 / 92 / 147, 195 / 189 / 92 / 144,
+  305 / 304 / 165 / 163. `layers.mjs` on the preview: 14 layers, 51.9 MB peak backing, PASS twice (a third run at load
+  41 caught 13 card layers at its first reading, 4 s after load, and passed every reading after it).
+- **Takeover.** A phone that already runs 1de31a7's worker (which claims): its next wall is answered by the old worker,
+  the new worker installs and takes that page over (one `controllerchange`, one main-frame navigation, no reload loop,
+  only the new build's caches left), and the wall holds 193 to 195 MB settled, 93 graphics, 140 to 141 after the
+  warning (three runs over 3e080e3's build; the picture change does not touch this path). The next wall is the new worker's from its first
+  request.
+- **Trade-off.** Pictures the worker leaves alone no longer reach the browser's HTTP cache through its pass-through:
+  on 12-03 WebKit fetched them again in full on a second visit (3.4 MB of wall pictures). That is bandwidth on a
+  return visit, not memory; it has not been measured again on this build (`~/k7-rescue/phone-mem-1204/fix/tools/
+  repeat.mjs` with `serve-count.mjs` is queued for it).
+- **Gate.** `pnpm phone-gate <served build>` runs `layers.mjs` and then `scripts/memory/footprint.mjs`: the wall's
+  first visit, its return visit and the wall after a card page in one tab (`/cards/claude-of-tanks`), failing on a
+  picture asked for more than twice or more than 5 repeats on a leg and, on macOS, on the WebContent footprint (first
+  and return: scroll peak 300 MB, settled 260, graphics 130, after the warning 200; after a card page 380, 360, 240,
+  260). It fails 1de31a7 (first visit 83 to 91 repeats, 336 / 234 / 284) and passes fdbe84c (no repeats, 181 / 91 /
+  137; 12-04, first and return legs). On the wall after a card page (12-08, the same path without the lifts) 1de31a7
+  had 104 to 201 repeats and 3e080e3 224 to 238, both far over the caps; no worker had 1, pictures left alone 1.

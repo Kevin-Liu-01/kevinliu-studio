@@ -7,13 +7,16 @@
 // first, and a ?v= file is kept only when its bytes hash to its token (sha-256 or sha-1). Every battle page and battle module (their modules
 // import each other without a token, plan C5) and every other file of this site go to the network through the worker's
 // own fetch, which reads the browser's cache (WebKit skips that cache for a request a worker leaves alone); another
-// site's requests are left alone.
+// site's requests are left alone, and so is every picture (an <img>, a CSS background or mask), whatever its address:
+// WebKit decodes a picture a worker answered again for every use of it (docs/performance.md, "The worker's claim").
 // What the network says is kept: a page that answers 404 or 410 or redirects is forgotten, and a page that no longer
 // registers this worker (a rollback to a deployment from before it, or SW=off) makes the worker delete its caches and
 // unregister. A cache that fails (quota, eviction, WebKit's UnknownError) is skipped, never a page: every path falls
 // back to the network. Caches carry the build's id, the hash of every page dist ships (scripts/minify-dist.mjs stamps
-// it into dist/sw.js), so a deploy that changes a page ships a new worker, which takes over at once (skipWaiting and
-// clients.claim) and deletes the old caches; a worker that has been replaced never writes a cache again.
+// it into dist/sw.js), so a deploy that changes a page ships a new worker, which takes over the pages the old one
+// controls at once (skipWaiting) and deletes the old caches; a worker that has been replaced never writes a cache again.
+// It never claims a page it did not load (clients.claim): WebKit then decodes a picture again for every use of it
+// (docs/performance.md, "The worker's claim (2026-12-04)"), so a first visit stays plain HTTP until its next navigation.
 // `pnpm build` writes dist/sw.js from here (src/pages/sw.js.ts); `SW=off pnpm build` writes the kill switch instead: a
 // worker that deletes this site's caches and unregisters, and pages that unregister any worker.
 // scripts/sw.prop.test.mjs holds the routing against generated addresses and vercel.json's cache rules, and runs the
@@ -119,7 +122,10 @@ self.addEventListener("activate",(e)=>e.waitUntil((async()=>{
     for(const k of await caches.keys())if(k.startsWith("kl-")&&k!==PAGES&&k!==FILES)await caches.delete(k);
     await caches.open(PAGES);await caches.open(FILES);
   }catch(err){}
-  try{await self.clients.claim()}catch(err){}
+  // no clients.claim(): a page WebKit loaded without a worker and that a worker then claims gets none of its pictures
+  // from the memory cache again: each card that lays one out fetches and decodes its own copy (12-04: 87 repeats, 336 MB
+  // on the phone wall against 181). A page the worker did not load stays the network's until its next navigation; a
+  // page an older worker controls passes to this one when it activates (skipWaiting), with no claim
   try{
     for(const w of await self.clients.matchAll({type:"window",includeUncontrolled:true})){
       if(strategy(w.url,location.origin,true)!=="page")continue;
@@ -131,6 +137,10 @@ self.addEventListener("activate",(e)=>e.waitUntil((async()=>{
 self.addEventListener("fetch",(e)=>{
   const r=e.request;
   if(r.method!=="GET"||r.headers.has("range"))return;
+  // a picture is never the worker's: WebKit shares no picture a worker answered through its memory cache, so each card
+  // that lays one out fetches and decodes its own copy (12-08: a wall opened again in the same tab held 395 to 447 MB,
+  // 224 to 238 repeated pictures, against 295 with pictures left alone and 321 with no worker at all)
+  if(r.destination==="image")return;
   const s=strategy(r.url,location.origin,r.mode==="navigate");
   if(s==="page")e.respondWith(page(e));
   else if(s==="warm")e.respondWith(warm(e));
