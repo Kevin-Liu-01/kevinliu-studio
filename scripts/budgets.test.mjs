@@ -12,7 +12,7 @@ test('each page is held to its own kind', () => {
     ['/index.html', 'wall'], ['/es.html', 'wall'], ['/pt-BR.html', 'wall'], ['/zh-Hans.html', 'wall'],
     ['/battle.html', 'battle'], ['/battle/arena.html', 'battle'], ['/ja/battle.html', 'battle'], ['/ko/battle/arena.html', 'battle'],
     ['/cards/claude-of-tanks.html', 'card'], ['/zh/cards/atlas.html', 'card'],
-    ['/cards.html', 'page'], ['/about.html', 'page'], ['/es/about.html', 'page'], ['/404.html', 'page'],
+    ['/cards.html', 'page'], ['/about.html', 'about'], ['/es/about.html', 'about'], ['/404.html', 'page'],
   ];
   for (const [p, k] of cases) assert.equal(kind(p), k, p);
 });

@@ -1555,3 +1555,23 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   and llms files (the twin keeps one list in /about's order; each print's Machine form is its twin line by id), the
   Machine view's swaps (year headings show `### <year>`; the stripes and grounds clear there).
 - **Open**: Kevin to pick; push for a Vercel preview waits on his OK (CLAUDE.md: ask before a publishing push).
+
+## 2026-12-09 /about spread round 2: edge to edge (branch design/about-spread-1208, Claude Code)
+
+- **Type**: rework of direction B to Kevin's verdict that every direction must take up the available space and look
+  satisfying.
+- **Root cause of the unstyled round-1 render**: `scripts/perf/serve.mjs` cached files in memory by path only, so a
+  rebuilt page met a stale stylesheet. The cache key now carries size and mtime.
+- **Idea**: /about is one dense grid of the whole collection. Kevin's words are the first cell, under his name striped
+  with every card's colour. Each year opens on a divider striped with that year's cards. The first card of each year
+  prints at 2×2. `src/lib/spread.ts` simulates the sparse grid at build for 2, 4 and 6 columns and picks spans with
+  no holes at any width.
+- **Changed**: `src/views/About.astro`, `src/lib/spread.ts` (new), `src/styles/site.css` (the `sp-` block replaces
+  `.about`/`.spread`), `scripts/perf/serve.mjs`, `scripts/budgets.json` (new `about` kind: 31 KB html), budgets test,
+  `docs/architecture.md`, `docs/content.md`, `docs/performance.md`, `lastmod.json`.
+- **Measured** (local build): CLS 0 at 1440, 730 and 390; LCP 64/40/36 ms; 86 requests; 1,369 KB at 1440;
+  WebKit iPhone 15 Pro has 1 composited layer. Covered share of the first screen 68/62/47% at 1440/730/393 against
+  5/8/10% for today's /about and 27/25/23% for the home wall.
+- **Kept**: every string (no new string, no `manual.json` change), JSON-LD, `/about.md`, llms files, Machine swaps.
+- **Open**: push for a Vercel preview waits on Kevin's OK. The about html budget rose from 28 to 31 KB. The phone
+  first screen is mostly type (47% covered). The service worker serves a stale page for up to 10 minutes after deploy.

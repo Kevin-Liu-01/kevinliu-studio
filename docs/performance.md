@@ -371,6 +371,9 @@ Fixed:
 - 15e9043, byte budgets in the build (`scripts/budgets.json`, `scripts/budgets.mjs`): the guard fails a page whose
   HTML, render-blocking CSS or scripts outgrow its kind's budget, about 10% over today's largest; main fails it on
   272 page checks.
+- design/about-spread-1208: /about has its own kind ("about", 31 KB of HTML). The spread prints all 26 cards' prints
+  (poster and subject with their picture ladders, name and line on a panel, each with its Machine form); /ja/about
+  measured 28.1 KB on the wire against the plain pages' 28 KB.
 - 7c54797, 47fda96, the build minifies the round code (`scripts/minify-dist.mjs`, tested): whitespace and syntax
   only, every name kept, nothing removed, nothing lowered, written only when smaller. Brotli at Vercel's level: round
   scripts 953 to 755 KB, round stylesheets 103 to 57 KB, the wall's render-blocking CSS 57 to 26 KB, a card page's

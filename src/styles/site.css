@@ -246,44 +246,80 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .minis a { display: grid; gap: 8px; text-decoration: none; color: var(--ink-1); font: 600 14px/18px var(--sans); }
 .minis img { width: 100%; height: auto; aspect-ratio: 63 / 88; border-radius: 10px; box-shadow: var(--raise-s); background: var(--clay); }
 
-/* ---------- /about: Kevin's words, then the collection he made, newest year first (views/About.astro) ----------
-   The words keep the reading measure at the page's left edge; the collection runs the page's full width. Each year is
-   its figure set as large as the page allows, striped with one band of each card's own colour (one band in 2022,
-   twenty-two in 2026), and that year's cards stand over its foot, the first one printed large. A print is the card's
-   poster with its subject at the box the card places it in (cards.ts printOf), so the subject breaks out of the edges as
-   it does on the card. Nothing moves at rest; a subject lifts a little under a mouse. No filter, mask or will-change, so
-   no print is a composited layer on a phone */
-.about { max-width: none; margin: 0; padding-inline: var(--g); overflow-x: clip; }
-/* a subject that reaches past its print into the gutter is cut at the screen's edge, never widening the page */
-.about > :not(.spread) { max-width: var(--measure); }
-.about h1 { font-size: clamp(40px, 6vw, 80px); line-height: 1; }
-.spread { --cw: clamp(148px, 14vw, 232px); --cg: clamp(20px, 2.2vw, 36px); margin: 8px 0 72px; }
-.spread .yr { --yh: clamp(112px, 30vw, 480px); margin-top: clamp(24px, 4vw, 64px); }
-.spread .yn > h3 {
-  width: fit-content; margin: 0; font: 800 var(--yh)/0.8 var(--sans); font-variant-numeric: tabular-nums;
-  color: transparent; background: linear-gradient(90deg, var(--bands)); -webkit-background-clip: text; background-clip: text;
+/* ---------- /about: the spread (views/About.astro, lib/spread.ts) ----------
+   Kevin's words, then the collection he made, newest year first, laid edge to edge in one grid of card-sized cells: 2
+   columns on a phone, 4 from 640 px, 6 from 1200 px. A row is one card tall; Kevin's words take the first cells (the
+   first two rows beside 2026 on a wide screen), each year opens on its divider, striped with one band of each of its
+   cards' colours, and each year's first card prints at twice the size. lib/spread.ts picks the spans so the grid has no
+   hole and hands them over as --c<n> and --r<n>. A print is a card's poster with its subject at the box the card places it
+   in (cards.ts printOf), breaking past the edge as it does on the card, and the card's name and line on a panel in the
+   card's own colours, where the card prints its text. The heading carries a band of every card's colour in the spread's
+   order: their bright and deep tones mixed on the light theme, their bright ones on the dark. Nothing moves at rest; a subject lifts a
+   little under a mouse. No filter, mask, transform at rest or will-change, so no print is a composited layer on a phone */
+.prose.about { --sg: clamp(10px, 1.4vw, 28px); --gap: clamp(10px, 1vw, 18px); max-width: none; margin: 0; padding: 8px var(--sg) 0; overflow-x: clip; container-type: inline-size; }
+.about .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sp {
+  --n: 2; --cw: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)); --rh: calc(var(--cw) * 88 / 63);
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: minmax(var(--rh), auto); gap: var(--gap);
 }
-.spread .deck {
-  position: relative; list-style: none; margin: calc(var(--yh) * -0.3) 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cw)), 1fr)); gap: 40px var(--cg); align-items: start;
+.sp-y, .sp-cards { display: contents; }
+.sp-cards { list-style: none; margin: 0; padding: 0; }
+.sp :is(.sp-me, .sp-yr, .sp-cards > li) { min-width: 0; margin: 0; grid-column: span var(--c2, 1); grid-row: span var(--r2, 1); }
+@media (min-width: 640px) { .sp { --n: 4; } .sp :is(.sp-me, .sp-yr, .sp-cards > li) { grid-column: span var(--c4, 1); grid-row: span var(--r4, 1); } }
+@media (min-width: 1200px) { .sp { --n: 6; } .sp :is(.sp-me, .sp-yr, .sp-cards > li) { grid-column: span var(--c6, 1); grid-row: span var(--r6, 1); } }
+
+/* Kevin's words, their type sized to their cell (and --k, smaller for a language that runs longer): the heading at the
+   top, the words at the foot */
+.sp-me { container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 4px 0 2px; }
+.prose .sp-me h1 { --h: 20cqw; margin: 0; font: 800 calc(var(--h) * var(--k))/0.9 var(--sans); text-wrap: balance; }
+.sp-me h1 .st { color: transparent; background: linear-gradient(90deg, var(--bl)); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-theme='dark'] .sp-me h1 .st { background-image: linear-gradient(90deg, var(--bd)); }
+.sp-me .words { --b: 16.5px; font-size: calc(var(--b) * var(--k)); line-height: 1.5; }
+.sp-me .words p { margin: 0 0 0.75em; break-inside: avoid; }
+.sp-me .words p:last-child { margin-bottom: 0; }
+.prose .sp-me .lede { font-size: 1.27em; line-height: 1.32; font-weight: 600; }
+@media (min-width: 640px) {
+  .prose .sp-me h1 { --h: 19cqw; }
+  .sp-me .words { --b: 2.35cqw; columns: 2; column-gap: 4cqw; }
 }
-.spread .deck > li { margin: 0; }
-.spread .deck > li.lead { grid-column: span 2; grid-row: span 2; }
-.spread .pl { display: grid; gap: 14px; color: var(--ink-1); text-decoration: none; }
-.spread .print { position: relative; display: block; aspect-ratio: 63 / 88; container-type: inline-size; }
-.spread .print .gr { position: absolute; inset: 0; overflow: hidden; border-radius: 4.8cqw; background: var(--e); box-shadow: var(--raise-s); }
-.spread .print img { display: block; width: 100%; height: auto; }
-.spread .print .gr img { height: 100%; object-fit: cover; }
-.spread .print .pop { position: absolute; display: block; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.spread .print img[data-pixel] { image-rendering: pixelated; }
-.spread .cap { font: 700 17px/22px var(--sans); }
-.spread .lead .cap { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.2; }
-.spread .pt { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.spread .nw { white-space: nowrap; }
-.spread .what { display: block; margin-top: 6px; font: 400 14px/1.45 var(--site); color: var(--ink-2); }
-.spread .lead .what { font-size: 16px; max-width: 40ch; }
-@media (hover: hover) { :root:not([data-paused]) .spread .pl:hover .pop { transform: translateY(-3cqw); } }
-@media (prefers-reduced-motion: reduce) { .spread .print .pop { transition: none; } }
-@media (max-width: 639px) { .spread .yr { --yh: 34vw; } .spread .deck { gap: 32px var(--cg); margin-top: calc(var(--yh) * -0.2); } .spread .cap { font-size: 16px; line-height: 21px; } .spread .what { font-size: 13px; } }
-:root[data-mode='machine'] .spread .yn > h3 { background: none; }
-:root[data-mode='machine'] .spread .print .gr { background: none; box-shadow: none; }
+@media (min-width: 1200px) {
+  .prose .sp-me h1 { --h: 21cqw; }
+  .sp-me .words { --b: max(15px, 2.62cqw); columns: auto; }
+}
+
+/* a year's divider: its cards' colours as bands, the year across them, stacked on a card-sized divider */
+.sp-yr { container-type: size; display: grid; place-items: center; overflow: hidden; border-radius: calc(var(--cw) * 0.048); background: var(--yb); box-shadow: var(--raise-s); }
+.sp-yr h3 { margin: 0; font: 800 min(42cqh, 72cqw)/0.84 var(--sans); font-variant-numeric: tabular-nums; color: rgb(24 21 18 / 0.9); text-align: center; }
+.sp-yr h3 span { display: block; }
+@container (orientation: landscape) { .sp-yr h3 { font-size: min(72cqh, 37cqw); } .sp-yr h3 span { display: inline; } }
+
+/* a print */
+.prose a.sp-p { position: relative; display: block; height: 100%; container-type: inline-size; color: var(--ik); text-decoration: none; border-radius: calc(var(--cw) * 0.048); }
+.sp-p:focus-visible { outline: 3px solid var(--ink-1); outline-offset: 3px; }
+.sp-p .gr { position: absolute; inset: 0; overflow: hidden; border-radius: 4.8cqw; background: var(--e); box-shadow: var(--raise-s); }
+.sp-p img { display: block; width: 100%; height: auto; }
+.sp-p .gr img { height: 100%; object-fit: cover; }
+.sp-p .pop { position: absolute; display: block; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sp-p img[data-pixel] { image-rendering: pixelated; }
+.sp-p .cap {
+  position: absolute; left: 4cqw; right: 4cqw; bottom: 4cqw; display: grid; gap: 1.4cqw; padding: 3.2cqw 3.8cqw 3.6cqw;
+  border-radius: 3.2cqw; background: var(--pn); box-shadow: inset 0 0 0 0.6cqw color-mix(in oklab, var(--e) 60%, var(--ik));
+}
+.sp-p .nm { display: flex; align-items: center; gap: 0.35em; font: 800 max(14px, 7.4cqw)/1.08 var(--sans); }
+.sp-p .what { font: 500 max(11.5px, 5.1cqw)/1.3 var(--sans); }
+.sp-p .plogo { --tile: 1.05em; width: var(--tile); height: var(--tile); flex: none; margin: 0; padding: 0; color: var(--ik); vertical-align: 0; }
+.sp-p .plogo.wide { width: 1.5em; }
+.sp-p .plogo .on-light, [data-theme='dark'] .sp-p .plogo .on-light { display: block; }
+[data-theme='dark'] .sp-p .plogo.ink img { filter: none; }
+@media (hover: hover) { :root:not([data-paused]) .sp-p:hover .pop { transform: translateY(-2.5cqw); } }
+@media (prefers-reduced-motion: reduce) { .sp-p .pop { transition: none; } }
+
+/* the questions, across the page */
+.sp-qa { margin: clamp(48px, 7vw, 112px) 0 clamp(40px, 6vw, 96px); }
+.prose .sp-qa h2 { margin: 0 0 0.5em; font: 800 clamp(30px, 4.4vw, 64px)/1 var(--sans); }
+.sp-qa dl { display: grid; gap: 32px clamp(24px, 4vw, 72px); margin: 0; }
+@media (min-width: 900px) { .sp-qa dl { grid-template-columns: 1fr 1fr; } }
+.prose .sp-qa dt { margin: 0; font: 700 clamp(19px, 1.7vw, 26px)/1.25 var(--sans); }
+.prose .sp-qa dd { margin: 0.5em 0 0; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.55; }
+
+:root[data-mode='machine'] :is(.sp-me h1 .st, .sp-yr) { background: none; box-shadow: none; }

@@ -49,8 +49,12 @@ function resolve(urlPath) {
   }
   return null;
 }
+// A file's bytes are kept by its path and the stamp of the copy read (size and modified time), so a dist/ rebuilt under
+// a running server is read again. Kept by path alone, the server went on sending the page from before the build while
+// the build had deleted that page's /_astro/ stylesheet, and the page painted unstyled (about-spread, 12-08).
 function load(file, br) {
-  const key = file + (br ? '#br' : '');
+  const st = fs.statSync(file);
+  const key = `${file}#${st.size}:${st.mtimeMs}${br ? '#br' : ''}`;
   if (cache.has(key)) return cache.get(key);
   let body = fs.readFileSync(file);
   if (br) body = zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } });
