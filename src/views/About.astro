@@ -56,11 +56,11 @@ const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePa
   <main class="me" id="main">
     <div class="cardpage" style={`--hue-e:${meHue.energy};--hue-d:${meHue.deep};--field:url(${ME_FIELD})`}>
       <div class="stand"><Fragment set:html={meCard()} /><Fragment set:html={record} /></div>
-      <div class="info head">
+      <div class="info me-head">
         <div class="sw hw"><h1>{heading}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
         <p class="cp-what sw"><span class="hx">{runsOf(0).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, 0, 'about paragraph'))} /></p>
       </div>
-      <div class="info body">
+      <div class="info me-body">
         {ABOUT.slice(1).map((_, j) => (
           <p class="sw"><span class="hx">{runsOf(j + 1).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, j + 1, 'about paragraph'))} /></p>
         ))}
@@ -68,12 +68,13 @@ const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePa
           ? <p class="sw"><span class="hx">Find me on {['X', 'GitHub', 'LinkedIn'].map((n, i) => <>{i ? (i === 2 ? ', and ' : ', ') : ''}{n === 'X' ? <a href={social(n).url} rel="me" aria-label="X"><span class="sym">𝕏</span></a> : <Link href={social(n).url} text={n} me />}</>)}, or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</span><span class="mx" set:html={mdHtml(elsewhere)} /></p>
           : <p class="sw"><span class="hx">{findMe.map((x) => x === '{email}' ? <a href={`mailto:${EMAIL}`}>{EMAIL}</a> : x === '{x}' ? <a href={social('X').url} rel="me" aria-label="X"><span class="sym">𝕏</span></a> : x === '{github}' ? <Link href={social('GitHub').url} text="GitHub" me /> : x === '{linkedin}' ? <Link href={social('LinkedIn').url} text="LinkedIn" me /> : x)}</span><span class="mx" set:html={mdHtml(elsewhere)} /></p>}
       </div>
-      <div class="info nums">
-        {/* the numbers speak for themselves: their heading is for assistive technology and the Machine view */}
-        <div class="sw hw"><h2 class="sr">{l.t('card.numbers')}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(H.numbers)} /></div>
+      <div class="info me-nums">
+        {/* the numbers speak for themselves: their heading is for assistive technology, and the Machine view prints its
+            twin line at the head of the numbers' own form, since a hidden heading has no box to lay it over */}
+        <h2 class="sr">{l.t('card.numbers')}</h2>
         <ul class="cp-facts sl">
           {numbers.map((n) => <li><b>{n.value}</b><span>{n.words}</span></li>)}
-          <li class="mx" set:html={BX + mdHtml(numbers.map((n) => `- ${n.value} ${n.words}`).join('\n'))} />
+          <li class="mx" set:html={BX + mdHtml([H.numbers, '', ...numbers.map((n) => `- ${n.value} ${n.words}`)].join('\n'))} />
         </ul>
       </div>
     </div>

@@ -1561,3 +1561,24 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   (rituals.js tilt needs gallery state); the card is a promo (`00/26`, no HP).
 - **Open**: tilt; binder order vs wall order; the project logo column and Claude of Tanks commander logo are gone;
   General Translation is in the bio, not on the card face; hue 262; push approval.
+
+## 2026-12-09 about trainer card round 2: the first screen composed edge to edge (branch design/about-trainer-1208)
+
+- **Type**: design round (Direction A) after Kevin's 12-08 verdict ("they all need a LOT of work in terms of taking up
+  the available space and looking satisfying"). Not pushed: a push starts a Vercel preview and waits on Kevin's OK.
+- **Changed files**: scripts/me-art.mjs (writes src/assets/me/field.svg, the border's monogram rows as one seamless
+  92 x 128 tile), src/lib/me.ts (ME_FIELD), src/views/About.astro (the card page's parts as .me-head, .me-body,
+  .me-nums grid areas; the numbers' heading is .sr and its twin line heads the numbers' Machine form; the questions as
+  pairs in div), src/styles/site.css (/about block: the band, --cw card width from the screen's height, numerals,
+  binder of 2/3/5/6 per row with the last row centred, questions side by side), docs/content.md, docs/architecture.md,
+  lastmod.json.
+- **Gotcha**: never name a class .head or .body inside .cardpage: the card's own parts use those names, and a
+  `.me .cardpage .body` rule moved the card's face 300 px down inside its frame.
+- **Numbers** (local `serve.mjs dist --cache`, Chromium): CLS 0 at 1440, 730 and 390 (3 s, one scroll, whole page);
+  LCP 60 ms at 1440, 92 at 730, 60 at 390 (the card's ground); first view 48 requests / 1236 KB at 1440, 36 / 769 KB
+  at 390; WebKit iPhone 15 Pro (Inspector LayerTree): 1 composited layer at rest and while scrolling. First-screen
+  space (text line boxes, pictures and cards; ground excluded): 54% / 45% / 68% covered at 1440 / 730 / 393, largest
+  empty 6% / 11% / 6%; home wall 82% / 67% / 82% and 5% / 5% / 4%; today's /about 18% / 35% / 40% and 26% / 8% / 8%.
+  Tools and sheets: ~/k7-rescue/card-round/2026-12-08/about/trainer/tools (space.mjs, sheet.mjs) and round2/.
+- **Open**: tilt (rituals.js needs gallery state; the page stays script-free); ABOUT_FIRST order vs the wall's
+  (Kevin's 11-18 rule kept); the 730 first screen ends in a 128 px strip of band padding and gap.

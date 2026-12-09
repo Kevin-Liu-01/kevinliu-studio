@@ -209,7 +209,7 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
   --cw: min(calc(100vw - 2 * var(--px)), calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 480px);
   --paper: oklch(97% 0.02 262); --paper-2: oklch(86% 0.05 262);
   position: relative; isolation: isolate; overflow: clip; max-width: none; margin: 0; padding: var(--py) var(--px) calc(var(--py) + 8px);
-  grid-template-columns: minmax(0, 1fr); grid-template-areas: 'card' 'head' 'nums' 'body'; gap: 28px; align-items: start;
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: 'card' 'head' 'nums' 'text'; gap: 28px; align-items: start;
   color: var(--paper);
 }
 @supports (height: 100svh) { .me .cardpage { --cw: min(calc(100vw - 2 * var(--px)), calc((100svh - var(--hdr) - 2 * var(--py)) / 1.397), 480px); } }
@@ -219,13 +219,13 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 :root:not([data-mode='machine']) .me .cardpage .stand::before { content: ''; position: absolute; z-index: -1; inset: -28% -40%; background: radial-gradient(closest-side, color-mix(in oklab, var(--e) 62%, transparent), color-mix(in oklab, var(--e) 18%, transparent) 62%, transparent); }
 .me .cardpage .stand .card { --card: var(--cw); }
 .me .cardpage .info { max-width: none; color: inherit; }
-.me .cardpage .head { grid-area: head; }
-.me .cardpage .body { grid-area: body; max-width: 40em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; }
-.me .cardpage .nums { grid-area: nums; }
+.me .cardpage .me-head { grid-area: head; }
+.me .cardpage .me-body { grid-area: text; max-width: 40em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; }
+.me .cardpage .me-nums { grid-area: nums; }
 .me .cardpage h1 { margin: 0 0 clamp(14px, 2.2vh, 24px); font: 800 clamp(48px, min(8.4vw, 13vh), 132px)/0.9 var(--sans); text-wrap: balance; }
 .me .cardpage .cp-what { margin: 0; max-width: 26em; font: 500 clamp(19px, 1.75vw, 26px)/1.34 var(--site); color: inherit; }
-.me .cardpage .body p { margin: 0 0 0.9em; }
-.me .cardpage .body p:last-child { margin-bottom: 0; }
+.me .cardpage .me-body p { margin: 0 0 0.9em; }
+.me .cardpage .me-body p:last-child { margin-bottom: 0; }
 .me .cardpage a { color: inherit; text-decoration-color: color-mix(in oklab, var(--paper) 55%, transparent); text-decoration-thickness: 1px; }
 .me .cardpage .plogo { color: var(--paper); }
 /* the four numbers: numerals at the scale of the heading, each over its words, no tiles */
@@ -235,13 +235,15 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .me .cardpage .cp-facts span { display: block; margin-top: 8px; max-width: 15em; font: 500 clamp(13px, 1.05vw, 15px)/1.35 var(--site); color: var(--paper-2); }
 /* from 680 the card stands at the left, the heading and numbers beside it, the words under both */
 @media (min-width: 680px) {
-  .me .cardpage { --cw: min(46vw, calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 560px); grid-template-columns: var(--cw) minmax(0, 1fr); grid-template-areas: 'card head' 'card nums' 'body body'; grid-template-rows: auto 1fr auto; column-gap: clamp(28px, 4vw, 64px); }
-  .me .cardpage .nums { align-self: end; }
+  .me .cardpage { --cw: min(46vw, calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 560px); grid-template-columns: var(--cw) minmax(0, 1fr); grid-template-areas: 'card head' 'card nums' 'text text'; grid-template-rows: auto 1fr auto; column-gap: clamp(28px, 4vw, 64px); }
+  .me .cardpage .me-nums { align-self: end; }
+  .me .cardpage h1 { font-size: clamp(44px, 6.6vw, 132px); }
 }
 /* from 1000 the card is the first screen's height and the words fill the column beside it, the numbers on its foot */
 @media (min-width: 1000px) {
-  .me .cardpage { --cw: min(42vw, calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 660px); min-height: calc(100vh - var(--hdr)); box-sizing: border-box; grid-template-areas: 'card head' 'card body' 'card nums'; grid-template-rows: auto 1fr auto; row-gap: clamp(18px, 3vh, 32px); }
-  .me .cardpage .body { align-self: center; }
+  .me .cardpage { --cw: min(42vw, calc((100vh - var(--hdr) - 2 * var(--py)) / 1.397), 660px); min-height: calc(100vh - var(--hdr)); box-sizing: border-box; grid-template-areas: 'card head' 'card text' 'card nums'; grid-template-rows: auto 1fr auto; row-gap: clamp(18px, 3vh, 32px); }
+  .me .cardpage h1 { font-size: clamp(56px, min(8.4vw, 13vh), 132px); }
+  .me .cardpage .me-body { align-self: center; }
   .me .cardpage .cp-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* the binder runs the page's full width: each card's face (its share image's own cut, lib/share.ts) over its name and

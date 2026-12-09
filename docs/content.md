@@ -38,6 +38,10 @@ from his kl signature (`node scripts/me-art.mjs` writes `src/assets/me/`). It is
 n/26 count; its collector mark is `00/26`. Every line on its face is a fact of `FACT_LIST` or the set's own count, and
 `ME_NUMBERS` prints the same four numbers beside it in the visitor's language. The project list is a binder of every
 card's face (`src/lib/share.ts` `renderThumb`, cut from its share image) in `/about`'s order, each over its name and line.
+Round 2 (Kevin, 12-08: fill the space): the first screen is the card's border continued to the screen's edges
+(`src/assets/me/field.svg`, its monogram rows as a tile at the card's scale), the card as tall as the screen allows, the
+heading, words and four numerals beside it; the binder sets 2, 3, 5 or 6 cards across the page; the questions sit side
+by side.
 
 Added on 2026-11-07 (`docs/seo.md`): `FACTS`, public facts about Kevin with their sources, for the About section of
 the llms files and the questions on `/about`; `ALSO_KNOWN_AS`; Devpost among the profiles. Kevin may strike any line.

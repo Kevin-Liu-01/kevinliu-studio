@@ -95,7 +95,7 @@ every region's box between the modes; `ENGINE=chromium` adds layout shifts while
 | `/cards` | every card as a plain index with live sites and public sources | `/cards.md` |
 | `/cards/<id>` | one card at full size with its numbers, trait, moves and receipts | `/cards/<id>.md` |
 | `/battle`, `/battle/arena` | the Mat and Arena battle (r4/play) | `/battle.md`, `/battle/arena.md` (the same text) |
-| `/about` | Kevin's own card on a card page's stand (`src/lib/me.ts`) with his bio, links and numbers beside it, every project's card in a binder, the questions | `/about.md` |
+| `/about` | Kevin's own card at the first screen's height on its border's monogram field (`src/lib/me.ts`) with his bio, links and numbers beside it, every project's card in a binder, the questions | `/about.md` |
 | `/llms.txt`, `/llms-full.txt` | agent indexes | |
 
 The home page's lens writes `/cards/<id>` to the address bar, so a shared lens opens that card's own page.
