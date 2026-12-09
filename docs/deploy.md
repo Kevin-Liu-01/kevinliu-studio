@@ -28,6 +28,12 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
 - `node scripts/smoke.mjs <base-url>` checks a deployed copy: every route answers 200 with a canonical, Markdown
   negotiation works, the text files, share files and redirects answer, and a miss is a 404. Set
   `VERCEL_AUTOMATION_BYPASS_SECRET` to test a protected preview.
+- Before a release, on macOS, `PLAYWRIGHT_CORE=<playwright-core with WebKit> pnpm phone-gate <base-url>` on a local serve
+  of the build or its preview (never production): the phone's layers (`scripts/memory/layers.mjs`) and the WebContent
+  process's memory (`scripts/memory/footprint.mjs`), WebKit as iPhone 15 Pro (docs/performance.md, Memory). It is not
+  part of `pnpm build`. A protected preview needs `VERCEL_AUTOMATION_BYPASS_SECRET` (its cookie reaches the service
+  worker's own fetches); the OIDC token below sets no cookie, so with it alone, reach the preview through a local proxy
+  that adds `x-vercel-trusted-oidc-idp-token` to every request (12-08: `~/k7-rescue/phone-mem-1204/fix/tools/proxy.mjs`).
 - `vercel.json` uses one `routes` list, because Vercel runs `rewrites` only after a static file misses, which would
   make `Accept: text/markdown` negotiation unreachable. In order: redirects (trailing slash, `.html`, `/index` and `<page>/index`, the old
   site's `/en` and `/en/<path>` to `/<path>` (`scripts/routes.test.mjs` walks every page's spellings through
@@ -77,8 +83,8 @@ After every production release, with Kevin's go: `node scripts/indexnow.mjs --si
 The service worker (from 2026-12-03, `src/lib/sw.mjs`) and a rollback:
 
 - Promoting a deployment that has the worker (built from S6 or later): its `/sw.js` carries its own build id (the
-  hash of its pages), so a returning visitor's browser installs it at the next navigation, it takes over at once
-  (skipWaiting and clients.claim) and deletes the newer deployment's caches. That first navigation may show the page
+  hash of its pages), so a returning visitor's browser installs it at the next navigation, it takes over the pages the old worker
+  controls at once (skipWaiting; it never claims a page it did not load) and deletes the newer deployment's caches. That first navigation may show the page
   the visitor already had (from the last ten minutes); the second shows the promoted one.
 - Promoting a deployment from before the worker (fdbe84c or older): its `/sw.js` is a 404, which leaves a worker
   registered. The worker still fetches every page it serves again behind it, and a page that does not carry its

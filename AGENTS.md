@@ -39,7 +39,8 @@ Read `memory.md` before acting and append to it after every meaningful change.
   (`docs/performance.md`). Record a change that touches first paint with `scripts/paint-capture.mjs` before and after.
 - A phone's tab stays under its memory budget (`docs/performance.md`, Memory): one WebGL context a page, canvases only
   on screen, nothing rastered ahead on a touch screen. Fixes to round code for it go in `PHONE` in
-  `scripts/phone-memory.mjs`; measure before and after on the phone profiles.
+  `scripts/phone-memory.mjs`; measure before and after on the phone profiles. Before a release `pnpm phone-gate` passes
+  on a served build: the layers (`scripts/memory/layers.mjs`) and the WebContent process's footprint (`footprint.mjs`).
 - Speed is measured with `scripts/perf/` (`docs/performance.md`, The perf harness): cold loads and INP per press on the
   iPhone and desktop profiles, on the GPU (it refuses SwiftShader), two passes agreeing before any comparison.
 - Every page keeps one h1, a canonical, a share image and loop, JSON-LD and a Markdown twin. `pnpm build` fails

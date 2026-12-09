@@ -1620,3 +1620,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   390/730/1440 after load, one scroll and a full scroll; 390 DPR 3 first view 38 requests, 1,626 KB (Chromium);
   iPhone WebKit 23 requests, 1,042 KB, one layer, 13.8 MB at rest and 20.7 MB peak (the check had 27.6/34.5 MB on
   round 3: the framed cards' art now stops at their cells). Machine view: a year label sits at its cell's foot.
+## 2026-12-08 phone memory: pictures never go through the service worker (branch fix/phone-mem-1204)
+
+- **Type**: fix + release gate. Rebased on main 5f7cfb2. Preview kevinliu-studio-dat8tpemg (90b01ec).
+- **Why**: battle-026's phone lens found 1de31a7 at about twice fdbe84c's phone memory. Bisect: 2c7690d (S6's service
+  worker). WebKit shares no picture a worker answered through its memory cache, so each card that lays one out fetches
+  and decodes its own copy (graphics VM 234 MB against 91). 3e080e3 (12-04) removed the worker's clients.claim(), which
+  fixed the first visit; 12-08 found the phone's usual path (wall, card page, wall in one tab) still at 395 to 447 MB
+  with 224 to 238 repeated pictures, so the worker now leaves every image request alone.
+- **Changed files**: src/lib/sw.mjs (no claim; destination image returns early), scripts/sw.worker.prop.test.mjs,
+  scripts/memory/footprint.mjs (first, return and back legs; repeats and WebContent footprint budgets),
+  scripts/memory/gate.mjs (`pnpm phone-gate` runs layers.mjs then footprint.mjs; `phone-layers`, `phone-footprint`
+  alone), package.json, AGENTS.md, docs/performance.md ("The worker's claim"), docs/deploy.md, docs/architecture.md.
+- **Measured**: preview first 192 MB settled / 93 graphics / 147 after the warning, return 179 / 93 / 143, back 270 /
+  158 / 150, one repeat a leg; layers.mjs 14 layers, 51.9 MB. Takeover from 1de31a7's worker: one controllerchange,
+  no reload loop, new caches only, 193 to 195 MB.
+- **Open**: the arena leg and the repeat-visit transfer on 90b01ec, and the back leg on fdbe84c, 1de31a7 and 3e080e3
+  with the final footprint.mjs, are queued (chain12, chain13; logs ~/k7-rescue/phone-mem-1204/fix/logs/c10). Kevin's
+  phone is in the Google app, whose WKWebView may not run service workers at all; not checked on the device.
