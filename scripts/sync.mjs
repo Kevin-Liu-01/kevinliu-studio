@@ -241,9 +241,8 @@ const TRANSFORMS = {
     // one batch's outcomes are announced together: a shot lands all its events in one loop, and each one overwrote
     // the live region, so a hit was lost behind the knockout that followed it
     ["function live(text) { $('#live').textContent = text; }", "// kevinliu.studio: one batch's outcomes are announced together, not only the last one written (scripts/sync.mjs)\nlet liveLines = [];\nfunction live(text) { if (!liveLines.length) queueMicrotask(() => { $('#live').textContent = liveLines.join(' '); liveLines = []; }); liveLines.push(text); }"],
-    // Enter or Space on a focused speed, mode or sound key presses that key instead of skipping the scene, as a
-    // pointer press on them already does (r4/play SPEC.md: "the speed buttons never skip")
-    ["  if (stage.playing && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); skip(); return; }", "  if (stage.playing && (e.key === ' ' || e.key === 'Enter') && !e.target?.closest?.('dialog, .seg, .speed, .tip, #sound')) { e.preventDefault(); e.stopPropagation(); skip(); return; } // kevinliu.studio: a focused speed, mode or sound key is pressed, not skipped (scripts/sync.mjs)"],
+    // (Enter or Space on a focused speed, mode or sound key presses that key instead of skipping the scene: the battle's
+    // own code since battle-026's Skip key, which also skips on Escape)
     // the page's h1 is its wordmark (src/lib/battle.ts); the result's title is the next level down
     ["  el('h1', '', r, txt(win === 'draw' ? 'result.draw' : win === 'player' ? 'result.victory' : 'result.defeat'));", "  el('h2', '', r, txt(win === 'draw' ? 'result.draw' : win === 'player' ? 'result.victory' : 'result.defeat')); // kevinliu.studio: the page keeps one h1 (scripts/sync.mjs)"],
     // a replay that a new battle overtakes leaves that battle's state alone, and one that throws unlocks the console

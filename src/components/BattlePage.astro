@@ -44,8 +44,6 @@ function localize(body: string) {
     ['aria-keyshortcuts="S">Switch</button>', `aria-keyshortcuts="S">${esc(t('battle.switch'))}</button>`],
     ['aria-keyshortcuts="K">Kit</button>', `aria-keyshortcuts="K">${esc(t('battle.kit'))}</button>`],
     ['aria-keyshortcuts="A">Auto</button>', `aria-keyshortcuts="A">${esc(t('battle.auto'))}</button>`],
-    ['<span class="sk-key"><kbd>Space</kbd> skips</span>', `<span class="sk-key">${esc(t('battle.skips', { key: '\u0000' })).replace('\u0000', '<kbd>Space</kbd>')}</span>`],
-    ['<span class="sk-tap">Tap to skip</span>', `<span class="sk-tap">${esc(t('battle.tapToSkip'))}</span>`],
     ['<dialog id="log" aria-label="Log"><div class="log-head"><b>Log</b><button type="button" class="key" id="log-close">Close</button>', `<dialog id="log" aria-label="${esc(t('battle.log'))}"><div class="log-head"><b>${esc(t('battle.log'))}</b><button type="button" class="key" id="log-close">${esc(t('battle.close'))}</button>`],
   ];
   for (const [from, to] of pairs) {
