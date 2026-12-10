@@ -23,9 +23,13 @@ export function fnv1a(text) {
 }
 /** A move's labels: its name, feature, receipt and note never change an outcome, so they are left out of the hash. Every
  *  other key is hashed (fixes-3 I7: an allow-list missed the engine's `axis` and `adapts`), so a key the engine reads
- *  can never change outcomes without moving `FORMS_VERSION`. R1-VERSION greps vendor/engine.js and fails when a denied
- *  key is read anywhere but the event's label (`moveRef`). */
+ *  can never change outcomes without moving `FORMS_VERSION`. R1-VERSION greps vendor/engine.js and the frozen
+ *  vendor/engine-v1.js (shared/engines.js relabels its moves) and fails when a denied key is read anywhere but the
+ *  event's label (`moveRef`). */
 export const LABEL_MOVE_KEYS = ['name', 'feature', 'receipt', 'note'];
+/** A trait's words: its rule and receipt are the card's text, never read by an engine (an engine keys a trait by `name`
+ *  only), so shared/engines.js copies them onto a frozen engine's cards too. R1-VERSION greps both bundles for reads. */
+export const LABEL_TRAIT_KEYS = ['rule', 'receipt'];
 /** The order the hash lists a move's keys in: the keys of record first (fixes-2 I3's order, so every hash and shared link
  *  made before stays the same), then any other key alphabetically. */
 const RULE_MOVE_KEYS = ['id', 'discipline', 'power', 'accuracy', 'pp', 'priority', 'hits', 'critChance', 'piercing', 'executeThreshold', 'selfEffect', 'effect'];
@@ -42,12 +46,18 @@ export const ruleFields = (forms) => Object.fromEntries(Object.entries(forms).ma
   forms: Object.fromEntries(Object.entries(c.forms ?? {}).map(([k, f]) => [k, { code: f.code, discipline: f.discipline,
     moves: Object.fromEntries(Object.entries(f.moves ?? {}).map(([lv, pair]) => [lv, pair.map(ruleMove)])) }])),
 }]));
-/** A record's rules version: the hash of the registry's rule-bearing fields (`ruleFields`), so a change to a form's
- *  moves, a level's numbers or a card's ladder retires every record played under the old one (it takes the loud retry,
- *  never a silent replay of different rules), while a palette, label or CPU retune keeps every shared link. fixes-1 I7,
- *  narrowed by fixes-2 I3. */
-export const formsVersionOf = (forms) => `showdown-v1+forms-${fnv1a(JSON.stringify(ruleFields(forms)))}`;
-export const FORMS_VERSION = formsVersionOf(FORMS);
+/** A record's rules version: the engine's version and the hash of the registry's rule-bearing fields (`ruleFields`), so a
+ *  change to a form's moves, a level's numbers or a card's ladder retires every record played under the old one (it takes
+ *  the loud retry, never a silent replay of different rules), while a palette, label or CPU retune keeps every shared
+ *  link. fixes-1 I7, narrowed by fixes-2 I3. `engine` is the engine's own `VERSION` (createRules passes it), so a
+ *  showdown-v2 engine's records read `showdown-v2+forms-<hash>` (plan 026). Each rules instance holds its own as
+ *  `R.FORMS_VERSION`. */
+export const formsVersionOf = (forms, engine = 'showdown-v1') => `${engine}+forms-${fnv1a(JSON.stringify(ruleFields(forms)))}`;
+/** An engine version's number: 'showdown-v2' and 'showdown-v2+forms-...' are 2, anything else null. The address carries
+ *  it as `v=<n>` (shared/engines.js picks the engine from it). */
+export const engineNumber = (version) => { const m = /^showdown-v(\d+)(?:\+|$)/.exec(String(version ?? '')); return m ? Number(m[1]) : null; };
+/** The `v=` an address names: its number, null without one, NaN when it is not a number. */
+export const versionAsked = (hash) => { const m = /(?:^|[#?&])v=([^&]*)/.exec(String(hash ?? '')); return m ? (/^\d+$/.test(m[1]) ? Number(m[1]) : NaN) : null; };
 
 const SIDES = ['player', 'rival'];
 const LEVELS = [1, 2, 3, '4a', '4b'];
@@ -184,6 +194,11 @@ export function createRules(engine, { runtime, forms = FORMS, debug = false } = 
   const errors = checkForms(E, forms);
   if (errors.length) throw new Error(errors.join(' '));
   const VERSION = E.VERSION ?? 'showdown-v1';
+  // this engine's records: forms carry its version too, so a v2 Princeton TD record is showdown-v2+forms-<hash>. A record
+  // of another engine misses it and goes to E.replay, which refuses any other version; the page picks the engine a
+  // record's base version names before this runs (shared/engines.js), so a v1 record meets the frozen v1 engine here
+  const FORMS_VERSION = formsVersionOf(forms, VERSION);
+  const V = engineNumber(VERSION);
   const hasForms = (id) => Object.hasOwn(forms, id);
   const cardOf = (id) => (hasForms(id) ? forms[id] : null);
   const baseMoves = (id) => {
@@ -801,6 +816,8 @@ export function createRules(engine, { runtime, forms = FORMS, debug = false } = 
     engine: facade,
     /** The registry this rules instance reads (shared/tower.js lists a card's towers from it). */
     forms,
+    /** This instance's engine: its version string, its number (the address's `v=`) and its forms records' version. */
+    VERSION, V, FORMS_VERSION,
     hasForms,
     formOf,
     withForms,
@@ -819,12 +836,16 @@ export function createRules(engine, { runtime, forms = FORMS, debug = false } = 
       return new FormMatch(R, { team: t, rival: r, seed: s, log });
     },
     /** `forms`: true with `forms=1`; false with `forms=0` or a log without the flag (a legacy link); null for a fresh
-     *  battle, where `start` turns forms on when a tower card is on exactly one side. */
+     *  battle, where `start` turns forms on when a tower card is on exactly one side. `v`: the engine number the address
+     *  names (`v=<n>`), null without one (shared/engines.js reads it before this instance exists). */
     parseHash: (h) => {
       const p = api('parseHash')(h), raw = String(h ?? '');
-      return { ...p, forms: FORMS_FLAG.test(raw) ? true : FORMS_OFF.test(raw) || p.log ? false : null };
+      return { ...p, forms: FORMS_FLAG.test(raw) ? true : FORMS_OFF.test(raw) || p.log ? false : null, v: versionAsked(raw) };
     },
-    toHash: (o) => api('toHash')(o) + (o?.forms ? '&forms=1' : ''),
+    /** With `stamp: true`, the address names this engine (`&v=<n>`, after `&forms=1`), so it replays on it after the next
+     *  engine ships. Not `v`: a record's own `v` is its version string, and spreading a record must never stamp it.
+     *  `Match.hash()` and `FormMatch.hash()` stay unstamped: only the page's addresses ask for it. */
+    toHash: (o) => api('toHash')(o) + (o?.forms ? '&forms=1' : '') + (o?.stamp === true && V !== null ? `&v=${V}` : ''),
     replay,
     simulate,
     recordOf,

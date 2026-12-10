@@ -43,6 +43,9 @@ html[data-fonts] body{visibility:hidden}
   if (mode === 'arena' || dark) d.dataset.theme = 'dark';
   var css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = '../' + mode + '/' + mode + '.css'; css.setAttribute('data-mode', mode); css.setAttribute('blocking', 'render');
+  /* the Arena's night from the first frame: a browser that paints before its sheet (WebKit, no blocking=render) showed
+     one white frame, then the night (battle-026 release check D2); its sheet sets the same colour */
+  if (mode === 'arena') { d.style.backgroundColor = 'oklch(14% 0.008 70)'; css.onload = css.onerror = function () { d.style.removeProperty('background-color'); }; }
   var js = document.createElement('link');
   js.rel = 'modulepreload'; js.href = '../' + mode + '/board.js';
   document.head.append(css, js);
@@ -86,7 +89,7 @@ html[data-fonts] body{visibility:hidden}
     <div class="panel" id="panel" hidden></div>
   </nav>
 
-  <p class="skiphint" aria-hidden="true"><span class="sk-key"><kbd>Space</kbd> skips</span><span class="sk-tap">Tap to skip</span></p>
+  <button type="button" class="skiphint" id="skip" aria-keyshortcuts="Space Enter Escape"><kbd aria-hidden="true">Space</kbd><span class="sk-label">Skip</span></button>
   <section class="result" id="result" hidden aria-live="polite"></section>
   <p class="error" id="error" role="alert"></p>
   <dialog id="log" aria-label="Log"><div class="log-head"><b>Log</b><button type="button" class="key" id="log-close">Close</button></div><ol></ol></dialog>
@@ -104,7 +107,7 @@ html[data-fonts] body{visibility:hidden}
 <script src="../vendor/cards/card-env.gen.js"></script>
 <script src="../vendor/cards/card-sprite.gen.js"></script>
 <script src="../vendor/broadcast/media.js"></script>
-<script src="../vendor/broadcast/kit.js"></script>
+<script type="module" src="../vendor/broadcast/kit.js"></script>
 <script type="module" src="../shared/battle.js"></script>
 </body>
 </html>

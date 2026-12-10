@@ -17,13 +17,16 @@ export function hueOf(id) {
   return globalThis.FACE?.[id]?.hue ?? { energy: '#9aa0ad', deep: '#30333b', glint: '#f2f2f4', ink: '#141312', panel: '#c9ccd3' };
 }
 
-/** How each card's matter streams on its card (r4/ex grounds/flows.json, read 2026-11-10): flow and its parameter. */
+/** How each card's matter streams on its card (r4/ex grounds/flows.json, read 2026-11-11; tools/roster-check.mjs compares
+ *  the two): flow and its parameter. */
 export const FLOW = {
   turboslide: ['diagonal', 0.42], glyphfield: ['grid', 0], jarhead: ['fall', 0], katagami: ['rise', 0],
   'claude-of-tanks': ['grid', 0], mailroom: ['diagonal', -0.35], 'local-search': ['lanes', 0], 'agent-pets': ['fall', 0],
   loop: ['lanes', 0], 'agent-machines': ['rise', 0], prototemplate: ['rings', 0.7], 'bday-land': ['fall', 0],
   powerlifting: ['rise', 0], elo: ['diagonal', 0.32], cotfly: ['burst', 0], relay: ['rise', 0], 'kevin-wiki': ['fall', 0],
   'princeton-td': ['diagonal', -0.5],
+  'sandbox-arena': ['diagonal', 0.12], ariadne: ['grid', 0], 'sigil-ui': ['lanes', 0], 'dedalus-terminal': ['rise', 0],
+  sevenfold: ['fall', 0], podium: ['lanes', 0], ommc: ['grid', 0], atlas: ['fall', 0],
 };
 
 /** Idle work, one job a task, never in the frame the page prepares (ROUND6 section 4.1, test 26). */

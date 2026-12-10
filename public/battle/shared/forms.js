@@ -87,8 +87,10 @@ const mortar = (() => {
     // the card's own Missile Battery, now where the game has it: the mortar's 4A branch
     attack('missile-battery', 'Missile Battery', 'A guided launcher rack that fires first', d, 146, 0.9, 5, at(183), { priority: 1 }),
     attack('ember-foundry', 'Ember Foundry', 'A triple-barrel revolver cannon that can burn', d, 50, 1, 5, at(189), { hits: hits(3), effect: { type: 'burn', chance: 0.3 } }),
-    // the card's own Offscreen Layers, kept whole
-    { id: 'offscreen-layers', name: 'Offscreen Layers', feature: 'The static map renders once to an offscreen canvas', discipline: 'Data', power: 0, accuracy: 1, pp: 10, selfEffect: { type: 'barrier', chance: 1, amount: 0.4 }, receipt: 'Princeton-Tower-Defense@e76bdf8:README.md:28' },
+    // the card's own Cached Map (r4/ex/fighters.js, Princeton TD's move 3), kept whole: its id and numbers are the
+    // engine's, and its name, feature and receipt are the card's words (Kevin, 2026-11-11: the card's names win), which
+    // stay outside FORMS_VERSION's hash (LABEL_MOVE_KEYS in shared/rules.js)
+    { id: 'offscreen-layers', name: 'Cached Map', feature: 'Terrain and paths are drawn once and kept until you zoom, so each frame redraws only towers, enemies and effects.', discipline: 'Data', power: 0, accuracy: 1, pp: 10, selfEffect: { type: 'barrier', chance: 1, amount: 0.4 }, receipt: 'Princeton-Tower-Defense@e76bdf8:README.md:28, 195-201' },
   );
 })();
 

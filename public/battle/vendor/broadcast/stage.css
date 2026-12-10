@@ -83,6 +83,24 @@
 .sd-scene[data-kind="switch"] .sd-cutout > img { display: none; }
 /* a knockout: the card held up in front of the bars */
 .bc-kocard { left: calc(50cqw - 21.12cqh); top: 17cqh; height: 59cqh; transform-origin: 50% 90%; -webkit-mask-size: 6px 6px; mask-size: 6px 6px; }
+/* A knockout's frame (looks.ts koFrame): the camera's own place for that card. The card's world holds under the bars
+   (.bc-koworld) while the ground goes out; the card stands in its frame (.bc-koframe), which carries the camera's
+   angle; the slump, the drain and the card's own look still play on the card inside it. Mirrored for the rival. */
+.bc-koframe { position: absolute; inset: 0; transform-origin: 50% 70%; --k: 1; }
+.sd-scene[data-side="rival"] .bc-koframe, .sd-scene[data-side="rival"] .bc-koworld { --k: -1; }
+.bc-koworld { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 70%; --k: 1; }
+/* above: overhead, the world laid out under the lens and the card fallen flat on it */
+.bc-koworld[data-frame="above"] { transform: perspective(70cqh) rotateX(50deg) scale(2.2) translate3d(calc(var(--kw, 0) * 1%), 0, 0); transform-origin: 50% 62%; filter: brightness(.74) saturate(.9); }
+.bc-koframe[data-frame="above"] { transform: translate3d(calc(var(--k) * (4cqw + var(--kx, 0) * 1cqw)), 2cqh, 0) perspective(90cqh) rotateX(42deg) rotateZ(calc(var(--k) * (var(--kr, 0) * 1deg - 9deg))) scale(calc(.9 * var(--ks, 1))); }
+/* low and wide: the camera at the floor, the world rising behind and wide, the card small and near the foot */
+.bc-koworld[data-frame="low"] { transform: scale(1.34) translate3d(0, -9%, 0); transform-origin: 50% 100%; filter: brightness(.8); }
+.bc-koframe[data-frame="low"] { transform: translate3d(calc(var(--k) * (var(--kx, 0) * 1cqw - 22cqw)), 17cqh, 0) perspective(60cqh) rotateX(-12deg) rotate(calc(var(--k) * var(--kr, 0) * 1deg)) scale(calc(.56 * var(--ks, 1))); transform-origin: 50% 100%; }
+/* close: the card fills the frame off centre, its world a soft field behind */
+.bc-koworld[data-frame="close"] { transform: scale(1.7); filter: blur(4px) brightness(.62) saturate(1.1); }
+.bc-koframe[data-frame="close"] { transform: translate3d(calc(var(--k) * (16cqw + var(--kx, 0) * 1cqw)), 15cqh, 0) rotate(calc(var(--k) * (var(--kr, 0) * 1deg - 5deg))) scale(calc(1.52 * var(--ks, 1))); }
+/* inside: the card small in the middle of its own room, framed by the room's dark edges */
+.bc-koworld[data-frame="inside"] { transform: scale(1.12); filter: brightness(.9); -webkit-mask: radial-gradient(ellipse 46% 52% at 50% 52%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 46% 52% at 50% 52%, #000 62%, transparent 100%); }
+.bc-koframe[data-frame="inside"] { transform: translate3d(calc(var(--k) * var(--kx, 0) * 1cqw), 9cqh, 0) rotate(calc(var(--k) * var(--kr, 0) * 1deg)) scale(calc(.46 * var(--ks, 1))); }
 .sd-scene[data-kind="ko"] .sd-target > img, .sd-scene[data-kind="ko"] .sd-target > .sd-sil { display: none; }
 
 /* the call-out: the move's own name, a hard extrusion in the card's colour, straddling the lower matte */
@@ -126,13 +144,16 @@
 .sd-credit:empty { display: none; }
 
 /* ---------- effects ---------- */
-.bc-band { position: absolute; top: -12%; bottom: -12%; left: -24%; right: -24%; background: linear-gradient(90deg, var(--c) 0 61%, var(--paper) 61% 62.2%, var(--ink) 62.2%); overflow: hidden; transform: translate3d(-140%, 0, 0); will-change: transform; }
-.sd-scene[data-side="rival"] .bc-band { background: linear-gradient(270deg, var(--c) 0 61%, var(--paper) 61% 62.2%, var(--ink) 62.2%); }
+/* the stinger band: one field of the card's colour, its world or its material over it, the colour left as its leading
+   edge. No paper rule and no ink tail: those swept light-dark-light through every block of the frame, four luminance
+   transitions in a third of a second before the footage began (the block measure, tools/flashscan.mjs); the band's world
+   is the world the ground brings in under it, so the cut it covers is one change, not four. */
+.bc-band { position: absolute; top: -12%; bottom: -12%; left: -24%; right: -24%; background: var(--c); overflow: hidden; transform: translate3d(-140%, 0, 0); will-change: transform; }
 .bc-band-tex { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .22; mix-blend-mode: multiply; filter: grayscale(.4) contrast(1.4); }
 /* the band's material (looks.ts): the card's world fills its colour field, the colour kept as the leading edge; or the
    card's own marks over the colour */
-.bc-band[data-look="world"] .bc-band-tex { opacity: 1; mix-blend-mode: normal; filter: none; clip-path: inset(0 42% 0 0); }
-.sd-scene[data-side="rival"] .bc-band[data-look="world"] .bc-band-tex { clip-path: inset(0 0 0 42%); }
+.bc-band[data-look="world"] .bc-band-tex { opacity: 1; mix-blend-mode: normal; filter: none; clip-path: inset(0 3% 0 0); }
+.sd-scene[data-side="rival"] .bc-band[data-look="world"] .bc-band-tex { clip-path: inset(0 0 0 3%); }
 .bc-band-marks { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sd-scene[data-side="rival"] .bc-band-marks { transform: scaleX(-1); }
 .bc-rush { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -192,6 +213,7 @@
 .res-team > .bc-card[data-down="true"] { opacity: .32; }
 .sd-scene[data-variant="reduced"] .sd-callout:not([data-style="trait"]) .sd-callout-text { bottom: calc(var(--ap) / 2 - .5em); height: 1em; font-size: min(6.6cqh, 64cqw / (var(--clen, 10) * .64)); }
 @media (max-width: 719px) {
+#stage .sd-credit { display: none; }
 .bc-mhud { display: none; }
 .sd-scene[data-feature="still"][data-kind="attack"] .sd-feature { scale: 1; translate: 0 0; }
 .bc-deal { left: 4cqw; bottom: 5cqh; height: 30cqh; }
@@ -232,4 +254,45 @@
 .bc-axis { right: 5cqw; width: 90cqw; bottom: calc(var(--ap) + 14cqh); }
 .sd-scene[data-side="rival"] .bc-axis { left: 5cqw; }
 .sd-scene[data-variant="reduced"] .sd-callout:not([data-style="trait"]) .sd-callout-text { font-size: min(5.6cqh, 85cqw / (var(--clen, 10) * .64)); }
+}
+.bc-contact-claim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bc-contact-fore { top: 34cqh; left: calc(3cqw - 33cqh); height: 96cqh; transform-origin: 50% 100%; filter: brightness(.78) saturate(.9) drop-shadow(1cqw 0 3cqw rgba(0, 0, 0, .6)); will-change: transform; }
+.bc-contact[data-from="rival"] .bc-contact-fore { left: auto; right: calc(3cqw - 33cqh); }
+.bc-contact[data-ending="versus"] .bc-contact-fore { top: 20cqh; left: calc(28cqw - 20.76cqh); height: 58cqh; filter: none; transform-origin: 50% 60%; }
+.bc-contact[data-ending="versus"][data-from="rival"] .bc-contact-fore { left: auto; right: calc(28cqw - 20.76cqh); }
+.bc-contact-shadow { position: absolute; inset: 2% 1% -1% 2%; border-radius: 5%; background: rgba(0, 0, 0, .9); filter: blur(1.6cqh); opacity: 0; }
+.bc-contact[data-ending="inside"] { background: none; }
+.bc-contact[data-ending="inside"] :is(.bc-contact-world, .bc-contact-shade) { display: none; }
+.bc-contact[data-ending="inside"] .bc-contact-card { filter: drop-shadow(0 1.4cqh 2.4cqh rgba(0, 0, 0, .65)); }
+.bc-ko-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#stage .sd-scene[data-at] { --sd-nh: min(12cqw, 26cqh, 200px); }
+#stage .sd-scene[data-at="card"] { --sd-ax: 56cqw; --sd-ay: 52cqh; --sd-nh: min(8.4cqw, 18cqh, 140px); }
+#stage .sd-scene[data-at="beside"] { --sd-ay: 40cqh; }
+#stage .sd-scene[data-at="center"] { --sd-ax: 50cqw; --sd-ay: 34cqh; }
+#stage .sd-scene[data-at="point"] { --sd-ax: 50cqw; --sd-ay: 34cqh; }
+#stage .sd-scene[data-at="low"] { --sd-ax: 50cqw; --sd-ay: 60cqh; }
+#stage .sd-scene[data-at="top-left"] { --sd-ax: 22cqw; --sd-ay: 40cqh; }
+#stage .sd-scene[data-side="rival"][data-at="card"] { --sd-ax: 44cqw; }
+#stage .sd-scene[data-side="rival"][data-at="top-left"] { --sd-ax: 78cqw; }
+#stage .sd-scene[data-at] .sd-damage { transform-origin: var(--sd-ax) var(--sd-ay); }
+#stage .sd-scene[data-at] .sd-number { left: 0; right: auto; top: 0; text-align: center; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-at="card"] .sd-number { font-size: var(--sd-nh); }
+#stage .sd-scene[data-at] .sd-receipt { left: 0; right: auto; top: 0; width: max-content; max-width: 40cqw; text-align: center; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+#stage .sd-scene[data-at] .bc-stamp { right: auto; left: 0; top: 0; translate: calc(var(--sd-ax) + var(--sd-nh) * .9) calc(var(--sd-ay) - var(--sd-nh) * .8); }
+#stage .sd-scene[data-at="beside"] { --sd-ax: calc(56cqw + 22cqh); }
+#stage .sd-scene[data-side="rival"][data-at="beside"] { --sd-ax: calc(44cqw - 22cqh); }
+#stage .sd-scene[data-at="beside"] .sd-number { text-align: left; translate: var(--sd-ax) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-at="beside"] .sd-receipt { text-align: left; max-width: calc(97cqw - var(--sd-ax)); translate: var(--sd-ax) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+#stage .sd-scene[data-side="rival"][data-at="beside"] .sd-number { text-align: right; translate: calc(var(--sd-ax) - 100%) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-side="rival"][data-at="beside"] .sd-receipt { text-align: right; max-width: calc(var(--sd-ax) - 3cqw); translate: calc(var(--sd-ax) - 100%) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+@media (max-width: 719px) {
+#stage .sd-scene[data-at] { --sd-nh: min(22cqw, 96px); }
+#stage .sd-scene[data-at="card"] { --sd-ax: 50cqw; --sd-ay: 54cqh; --sd-nh: min(16cqw, 72px); }
+#stage .sd-scene[data-side="rival"][data-at="card"] { --sd-ax: 50cqw; }
+#stage .sd-scene[data-at="beside"], #stage .sd-scene[data-side="rival"][data-at="beside"] { --sd-ax: 50cqw; --sd-ay: calc(var(--ap) + 12cqh); }
+#stage .sd-scene[data-at="beside"] .sd-number, #stage .sd-scene[data-side="rival"][data-at="beside"] .sd-number { text-align: center; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-at="beside"] .sd-receipt, #stage .sd-scene[data-side="rival"][data-at="beside"] .sd-receipt { text-align: center; max-width: 88cqw; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+#stage .sd-scene[data-at] .sd-receipt { max-width: 88cqw; }
+.bc-contact-fore { top: 50cqh; left: calc(2cqw - 24cqh); height: 70cqh; }
+.bc-contact[data-ending="versus"] .bc-contact-fore { top: 30cqh; left: calc(26cqw - 15cqh); height: 42cqh; }
 }

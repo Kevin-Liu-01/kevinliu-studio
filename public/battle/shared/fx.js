@@ -137,6 +137,24 @@ export class Layout {
     const left = t === undefined ? 0 : t + (this.reduced() ? READ_STILL : ms) - (performance.now() + lead);
     return left > 0 ? wait(left) : Promise.resolve();
   }
+  /** A ridden trait plate is stamped now or `lead` ms from now (plan 026 fix 3): when, so by hand it is read. */
+  plated(lead = 0) { this.plateAt = Math.max(this.plateAt ?? 0, performance.now() + lead); }
+  /** By hand, the blow that carried a ridden plate ends only once the plate has stood PLATE_READ ms (the page's
+   *  `after`, as the Mat's numbers wait for their read): a beaten card's plate read 0 to 2 frames before its knockout
+   *  scene (drama, sitting 3). Under Auto nothing waits (the page never asks). */
+  untilPlated(ms = PLATE_READ) {
+    const t = this.plateAt;
+    const left = t === undefined ? 0 : t + ms - performance.now();
+    return left > 0 ? wait(left) : Promise.resolve();
+  }
+  /** By hand, before anything of the next shot starts (its actor tag, its sound, its pre-roll): the ridden plates,
+   *  read by then, leave (`dropPlates`, 120 ms), so none stands under the next scene or its actor tag. */
+  async settlePlates() {
+    if (this.plateAt === undefined) return;
+    await this.untilPlated();
+    this.plateAt = undefined;
+    this.dropPlates?.();
+  }
   /** Run `f` after `ms` unless the next shot has begun by then (a cut holds its push on the defender a moment). */
   later(ms, f) { const n = this.cueN; return wait(this.reduced() ? 0 : ms).then(() => (n === this.cueN ? f() : null)); }
   /** What a special needs from its board: its motion and its marks. */
@@ -196,6 +214,18 @@ export function clearCall(o = {}) {
     for (const a of c.getAnimations()) a.cancel();
     if (from > 0.01) { const a = c.animate([{ opacity: from }, { opacity: 0 }], { duration: CLEAR_MS, easing: 'ease-in' }); a.finished.catch(() => {}).then(() => a.cancel()); }
   }
+}
+/** The least a multiplier call-out stands before a scene's end or a knockout on the board takes it off, ms (from its
+ *  contact: hud.js callMultiplier writes the time as the call-out's data-at). */
+export const CALL_READ = 400;
+/** `clearCall` once the call-out has stood CALL_READ ms (at once if it already has); a later call-out is left alone. */
+export function clearCallRead(o = {}) {
+  if (typeof document === 'undefined') return;
+  const c = document.querySelector('.mcall');
+  if (!c) return;
+  const at = c.dataset.at, left = (+at || 0) + CALL_READ - performance.now();
+  if (left <= 0) { clearCall(o); return; }
+  setTimeout(() => { if (c.dataset.at === at) clearCall(o); }, left);
 }
 /** At the pre-roll 0 of an attack or a transform shot: nothing the last shot read stays inside this one. The multiplier
  *  call-out (.mcall) fades over 120 ms; every chip row from an earlier shot fades out over the same 120 ms; a numeral
@@ -291,11 +321,15 @@ export function bodyBox(l, side) {
 
 // ---------- every chip inside the window: 8 px from each edge, whatever the camera does under it
 const EDGE = 8;
+/** Where a kept read is set when it would cross `EDGE`: 6 px further in, so the frame a camera moves before the next
+ *  nudge (the contact's push, one frame behind its number) still leaves it 8 px inside (regate4 H8-4: an Arena 390
+ *  knockout's "Out" stood at 385 of 390 on its impact frame). A read too wide for that room keeps `EDGE`. */
+const AIM = EDGE + 6;
 const kept = new Set();
 let keepRaf = 0;
 /** Keep `e` (a chip row, a number's tags) `EDGE` px inside the viewport while it stands: its CSS `translate` takes the
  *  shift, in its layer's px (the layer's scale is read from the element's own box). `base` is its CSS translate. */
-function keepIn(e, base = ['0px', '0px']) {
+export function keepIn(e, base = ['0px', '0px']) {
   e.__keep = base;
   kept.add(e);
   nudge(e);
@@ -309,8 +343,8 @@ function nudge(e) {
   const L0 = q.left - cur * k, R0 = q.right - cur * k, T0 = q.top - cury * k, B0 = q.bottom - cury * k;
   const W = innerWidth, H = innerHeight;
   let dx = 0, dy = 0;
-  if (R0 - L0 <= W - 2 * EDGE) dx = L0 < EDGE ? EDGE - L0 : R0 > W - EDGE ? W - EDGE - R0 : 0;
-  if (B0 - T0 <= H - 2 * EDGE) dy = T0 < EDGE ? EDGE - T0 : B0 > H - EDGE ? H - EDGE - B0 : 0;
+  const fit = (lo, hi, room) => { for (const m of [AIM, EDGE]) if (hi - lo <= room - 2 * m) return lo < m ? m - lo : hi > room - m ? room - m - hi : 0; return 0; };
+  dx = fit(L0, R0, W); dy = fit(T0, B0, H);
   // (rounded away from the edge, so a shift never stops a pixel short of it)
   const out = (v) => (v > 0 ? Math.ceil(v - 1e-6) : v < 0 ? Math.floor(v + 1e-6) : 0);
   const lx = out(dx / k), ly = out(dy / k);
@@ -330,6 +364,33 @@ function keepAll() {
  *  hits in 450 ms, slow enough to count), else it pulses once per further hit, `every` ms apart. Its count of hits joins
  *  its tags at the last one. Its tags (hitTags) sit right under it, so why the hit mattered moves and fades with the
  *  number itself. */
+/** A trait plate's words: the trait and what it did as a count or a word ("Half", "1 Hit", "Stun Cleared", "Pace +1");
+ *  the engine's factors ("x0.996", "x1") stay in the receipt and the log (owner, plan 026 sitting 2). */
+export const plateText = (title, label) => (label && !/^\u00d7/.test(label) ? `${title} \u00b7 ${label}` : PLATE_WORD[title] ? `${title} \u00b7 ${txt(PLATE_WORD[title])}` : title);
+/** A trait whose event carries only a factor says what it did in its card's words (plan 026 fix 3, drama 7: Fused
+ *  Rank's card reads "its hits are never resisted"). */
+const PLATE_WORD = { 'Fused Rank': 'plate.word.fusedRank' };
+/** How long a ridden trait plate stands (plan 026 fix 2): the blow's post window, about 530 ms under Auto, reads it. */
+export const PLATE_MS = 900;
+/** How long a ridden plate stands before the next shot starts, by hand (plan 026 fix 3; the Mat's numbers wait so). */
+export const PLATE_READ = 600;
+/** A plate that leaves before its time (the next shot by hand, or its card's knockout scene): from where it stands to
+ *  gone in 120 ms, then removed when `remove` (the Arena's own element) or left at the CSS rest (the Mat's slot plate). */
+export function fadePlate(motion, e, remove = false) {
+  if (!e?.isConnected) return;
+  const o = Number(getComputedStyle(e).opacity);
+  for (const a of e.getAnimations()) a.cancel();
+  delete e.dataset.ridden;
+  if (motion.reduced() || !(o > 0.02)) { if (remove) e.remove(); else e.style.opacity = ''; return; }
+  const a = motion.anim(e, [{ opacity: o }, { opacity: 0 }], { duration: 120, easing: 'linear', fill: 'forwards' });
+  a.finished.catch(() => {}).then(() => { if (remove) e.remove(); else { try { a.cancel(); } catch { /* gone */ } } });
+}
+/** The events a shot's chips are made from: a condition a turn-end trait clears (its plate rode this blow, `status`)
+ *  makes no chip, so the board never says Stunned beside "Fresh Sandbox · Stun Cleared". */
+export const chipPost = (shot) => {
+  const c = shot?.plates?.filter((p) => p.at === 'status');
+  return c?.length ? shot.post.filter((e) => !(e.kind === 'status' && e.change === 'applied' && c.some((p) => p.fighter === e.fighter))) : shot?.post ?? [];
+};
 export function numeral(motion, layer, o) {
   // a card or figure carries one number at a time: a new hit's replaces the last one's
   const rd = motion.reduced(), prev = o.uid ? [...layer.querySelectorAll(':scope > .num')].filter((x) => x.dataset.uid === o.uid) : [];
@@ -372,6 +433,9 @@ export function numeral(motion, layer, o) {
     n.dataset.born = String(turn + 16);
     const show = () => { if (!n.isConnected) return; for (const x of wait) x.remove(); n.style.visibility = ''; n.dataset.born = String(performance.now()); placed(n); setTimeout(() => n.remove(), 1600); };
     setTimeout(() => afterFrame(performance.now(), show), turn - now);
+    // (the number itself whole inside the window too, then its tags: a card pushed or carried to its KO pile past the
+    // edge kept "Out" in and cut "126" to "12", text390 T1-c)
+    keepIn(n);
     if (row) keepIn(row, ['-50%', ticks ? '14px' : '3px']);
     return n;
   }
@@ -395,7 +459,10 @@ export function numeral(motion, layer, o) {
   frames.push({ transform: at(-18, restK), opacity: 1, offset: f(lastAt + hold) }, { transform: at(-24, restK), opacity: 0, offset: 1 });
   const a = motion.anim(n, frames, { duration: T, easing: 'linear', fill: 'forwards' });
   placed(n);
-  // (its tags kept inside the window from the frame it lands, measured where its slam stands, not before it is placed)
+  // (the number kept whole inside the window, then its tags, from the frame it lands, measured where its slam stands,
+  // not before it is placed; the shift is its CSS translate, so the keyframed transform's slam and rise are untouched,
+  // and its tags ride it, text390 T1-c)
+  keepIn(n);
   if (row) keepIn(row, ['-50%', ticks ? '14px' : '3px']);
   if (count && last) motion.anim(count, [{ opacity: 0 }, { opacity: 0, offset: f(lastAt) }, { opacity: 1, offset: Math.min(1, f(lastAt) + 0.001) }, { opacity: 1 }], { duration: T, fill: 'forwards' });
   a.finished.catch(() => {}).then(() => n.remove());
@@ -586,6 +653,14 @@ export function frameOn({ box, c, k, W, H, fx = 0.5, fy = 0.5, margin = 16, ap =
     y = cover(y, bottom - k * (fill.y + fill.h), top - k * fill.y);
   }
   return { x: keep(x, margin, W - margin, x0, x1), y: keep(y, top + margin, bottom - margin, y0, y1), k };
+}
+
+/** The least shift (viewport px) that keeps `b` ({x, y, w, h}, viewport px at rest) inside `S` ({x0, x1, y0, y1},
+ *  viewport px) once the camera `cam` ({x, y, k}) stands; null when it is larger than `S` and cannot stand whole there. */
+export function keepShift(b, cam, S) {
+  const x0 = cam.x + cam.k * b.x, y0 = cam.y + cam.k * b.y, x1 = x0 + cam.k * b.w, y1 = y0 + cam.k * b.h;
+  if (x1 - x0 > S.x1 - S.x0 || y1 - y0 > S.y1 - S.y0) return null;
+  return { dx: x0 < S.x0 ? S.x0 - x0 : x1 > S.x1 ? S.x1 - x1 : 0, dy: y0 < S.y0 ? S.y0 - y0 : y1 > S.y1 ? S.y1 - y1 : 0 };
 }
 
 /** A card's answer on the board, by card and move: the most specific definition wins, as the cutscene registry does. */

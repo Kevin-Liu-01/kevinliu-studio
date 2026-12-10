@@ -26,6 +26,13 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .i { width: 18px; height: 18px; fill: currentColor; flex: none; display: block; }
 #app { position: fixed; inset: 0; overflow: hidden; contain: strict; background: var(--night); }
 html[data-boot] #app { visibility: hidden; }
+/* the boot's floor (shared/battle.js showFloor): the painting where the board will lay it, seen through the unseen #app,
+   rising from the night in one 240 ms step while the rest of the board readies; under the board's layer, which covers
+   it at the reveal. Its letterbox fades as the board's does. */
+.boot-floor { position: fixed; z-index: 0; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; user-select: none; visibility: visible; opacity: 0; transition: opacity 240ms linear; }
+.boot-floor[data-on] { opacity: 1; }
+.boot-floor[data-letterbox="true"] { -webkit-mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent); mask: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+@media (prefers-reduced-motion: reduce) { .boot-floor { transition: none; } }
 
 /* ============================================================ the controls: the gallery's, in its dark clay */
 .key {
@@ -147,9 +154,8 @@ html[data-boot] #app { visibility: hidden; }
 .fig[data-ptd="live"] .fig-img { visibility: hidden; }
 .ptd-scaffold { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ptd-badge { position: absolute; left: 50%; top: var(--fig-top, 0px); translate: -50% -110%; pointer-events: none; }
-.fig-img, .fig-flash { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
-.fig[data-pixel="true"] :is(.fig-img, .fig-flash, .lit-shade, .lit-rim), .fig-cast[data-pixel="true"] { image-rendering: pixelated; }
-.fig-flash { filter: brightness(0) invert(1); opacity: 0; }
+.fig-img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.fig[data-pixel="true"] :is(.fig-img, .lit-shade, .lit-rim), .fig-cast[data-pixel="true"] { image-rendering: pixelated; }
 /* your leader breathes about its foot (arena/board.js leaderIdle) */
 .leader[data-side="player"] { will-change: transform; }
 /* the painting's light on a figure or a leader, cut to its own picture: the side toward the key lit in its colour,

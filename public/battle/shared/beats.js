@@ -11,7 +11,7 @@
 import { formInfo, formKey, stillHtml, levelWord } from './tower.js';
 import { t as txt, list as listOf } from './strings.js';
 import { FORMS } from './forms.js';
-import { clearReads, clearCall, drawnBox, bodyBox, noteShot, numeral, NUMBER_HOLD, READ_STILL, CLEAR_MS } from './fx.js';
+import { clearReads, clearCall, clearCallRead, drawnBox, bodyBox, noteShot, numeral, NUMBER_HOLD, READ_STILL, CLEAR_MS } from './fx.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const other = (s) => (s === 'player' ? 'rival' : 'player');
@@ -209,14 +209,40 @@ export function createBeats(host, layout, o = {}) {
   /** A transform whose scene shows its title (a full or short one, moving; a board-only one has none): its tag reads
    *  through the pre-roll and leaves at the scene's start, the frame the title may first show. */
   const titled = (shot) => shot?.scene?.kind === 'transform' && (shot.variant ?? shot.scene.variant) !== 'off' && !shot.cut && !rd();
+  /** The shot plays the grammar's default scene (plan 026 Route C: the eight staged cards), not a scene file of its own
+   *  card: the same test as tools/timings.mjs (one of the card's printed moves, and no registered attack scene of this
+   *  card and move; a form's tower move, Princeton TD's, is a form scene and keeps its placement). */
+  const ownOf = new WeakMap();
+  const defaultScene = (shot) => {
+    const s = shot?.scene, id = shot?.compiled?.def;
+    if (s?.kind !== 'attack' || !id) return false;
+    if (!ownOf.has(shot)) {
+      let own = true;
+      try {
+        const printed = window.showdown.engine.fighterDef(s.card).moves.some((m) => m.id === s.move?.id);
+        const d = (window.bcKit?.SCENES ?? []).find((x) => x.id === id);
+        own = !printed || (!!d && d.card === s.card && (!d.move || d.move === s.move?.id || d.move === s.move?.name));
+      } catch { own = true; }
+      ownOf.set(shot, own);
+    }
+    return !ownOf.get(shot);
+  };
+  /** The figures a default scene's tag keeps off (E2 fix 3, gates D4): the eight stand as flat matter pictures, a white
+   *  page or block, and a tag over one, the actor's or the defender's, moves a sixth-of-the-frame block's light by 0.11
+   *  to 0.12 (S3 light). Their drawn boxes are lit layers: weighed as the defender's box is (3), and a kept spot that
+   *  one has come under is chosen again. A card's own scene keeps the round 6 placement unchanged (none). */
+  const litOf = (side) => (defaultScene(tagShot) ? [drawnOf(side), drawnOf(other(side))].filter((q) => q?.width && q.height) : []);
   function placeTag(side, keep = -1, aim = null, hard = false) {
     const r = boxOf(side), fly = r && flying(side);
     if (fly) keep = -1;
-    if (keep < 0 || !tagGeo) tagGeo = { w: tagEl.offsetWidth || 160, h: tagEl.offsetHeight || 32, open: openRect() };
+    // (its size as drawn, rounded up: offsetWidth rounds a 157.6 px tag down as readily as up)
+    if (keep < 0 || !tagGeo) { const q0 = tagEl.getBoundingClientRect(); tagGeo = { w: Math.ceil(q0.width) || tagEl.offsetWidth || 160, h: Math.ceil(q0.height) || tagEl.offsetHeight || 32, open: openRect() }; }
     const { w, h, open } = tagGeo;
     const reads = readRects(), legs = aim ? rtcLegs(other(side), aim.skin) : [];
     const lap = (c, q) => Math.max(0, Math.min(c.x + w, q.right) - Math.max(c.x, q.left)) * Math.max(0, Math.min(c.y + h, q.bottom) - Math.max(c.y, q.top));
-    const fit = (s0, i) => ({ x: Math.max(open.x0, Math.min(open.x1 - w, s0.x)), y: Math.max(open.y0, Math.min(open.y1 - h, s0.y)), i });
+    // (a spot is weighed where setTag draws it, on whole px: weighed unrounded, a kept spot 0.3 px clear of a number
+    // was drawn 0.3 px onto it, E2 fix 8: H8-1 Arena 390 Auto #6, "156Out" 27 px² at impact)
+    const fit = (s0, i) => ({ x: Math.round(Math.max(open.x0, Math.min(open.x1 - w, s0.x))), y: Math.round(Math.max(open.y0, Math.min(open.y1 - h, s0.y))), i });
     const W = innerWidth, H = innerHeight;
     const cx = r ? r.left + r.width / 2 : W / 2, top = r ? r.top : H * 0.4;
     // the figure's own reads: the spot over the topmost of them
@@ -242,11 +268,14 @@ export function createBeats(host, layout, o = {}) {
     // attack's call-out is not one: a reduced still shows it from its first frame, and weighing it put the tag on the
     // last shot's number, 390 reduced #31, fixes-3 R1 after the critic)
     const marks = [...(tagShot?.scene?.kind === 'transform' ? titles() : []), ...starBoxes()].map((p) => p?.getBoundingClientRect?.() ?? p).filter((q) => q?.width && q.height);
+    // (a default scene's figures, E2 fix 3: a kept spot is taken by index, and a plate hiding at the contact shifts the
+    // plates' spots, so spot 12 under the top plate became the open board's bottom corner on the defender, 390 #7, #17)
+    const lit = litOf(side);
     if (keep >= 0) {
       // a follow: the spot it took, unless a read, a plate or a line has come under it since (the camera moves the
       // figure under the HUD)
       const c = fit(spots[Math.min(keep, spots.length - 1)], keep);
-      if (![...reads, ...legs, ...marks, ...plates, ...lines].some((q) => lap(c, q) > 0)) return setTag(c);
+      if (![...reads, ...legs, ...marks, ...plates, ...lines, ...lit].some((q) => lap(c, q) > 0)) return setTag(c);
     }
     const avoid = [...reads, ...legs, ...marks].map((q) => [q, hard ? 4000 : 4]);
     const foe = aim ? rtcRect(other(side), aim.skin) : boxOf(other(side));
@@ -254,6 +283,7 @@ export function createBeats(host, layout, o = {}) {
     if (open.lb) avoid.push([open.lb, 3]);
     if (open.con) avoid.push([open.con, 3]);
     for (const q of plates) avoid.push([q, 3]);
+    for (const q of lit) avoid.push([q, 3]);
     // (a leader's line or a cut-in weighs over the defender's box: a tag never stands on a line it could clear by
     // standing on the figure, fixes-3 R1 after the critic: #7 stood 78 px² on Tavi's line at its first frame)
     for (const q of lines) avoid.push([q, 12]);
@@ -315,14 +345,23 @@ export function createBeats(host, layout, o = {}) {
   // follow (a reduced still shows its first frame; a follow that has ended no longer looks), fixes-2 R1 after the critic
   // (and a hit's number landing under it: the tag steps off in the number's own frame, fixes-3 after the critic: 390
   // #4's "102" landed 44 px² under the tag for the one frame before the follow looked)
+  // (a default scene's tag that is leaving, its fade still drawn, ends the fade when a read lands on it, E2 fix 3: kept
+  // off the actor's figure, H8-1 #2's tag stood beside it, over the defender's number, and the phone's call-out row,
+  // riding the number, came down onto the fading tag, 1163 px² at + 450)
+  const dropLeaving = () => {
+    const t = tagLive;
+    if (!t || tagEl.dataset.on === 'true' || !defaultScene(t.shot) || !tagEl.getAnimations().length) return;
+    const q = tagEl.getBoundingClientRect();
+    if (readRects().some((r) => Math.min(q.right, r.right) > Math.max(q.left, r.left) && Math.min(q.bottom, r.bottom) > Math.max(q.top, r.top))) tagEl.getAnimations().forEach((a) => a.cancel());
+  };
   document.addEventListener('num:placed', () => {
     const t = tagLive;
-    if (!t || tagShot !== t.shot || tagEl.dataset.on !== 'true') return;
+    if (!t || tagShot !== t.shot || tagEl.dataset.on !== 'true') { dropLeaving(); return; }
     t.spot = placeTag(t.side, t.spot, t.aim).i;
   });
   host.addEventListener('mcall:placed', () => {
     const t = tagLive;
-    if (!t || tagShot !== t.shot || tagEl.dataset.on !== 'true') return;
+    if (!t || tagShot !== t.shot || tagEl.dataset.on !== 'true') { dropLeaving(); return; }
     t.spot = placeTag(t.side, t.spot, t.aim).i;
   });
   function tagIn(shot, wait = false) {
@@ -607,6 +646,10 @@ export function createBeats(host, layout, o = {}) {
       // (a Kit item or a switch is the next action too: the last shot's reads leave at its pre-roll, as at an attack's;
       // any other shot, a knockout, a trait, a status, stays with the blow before it and takes its number, so the
       // blow's chips still due are made and none of it counts as an earlier shot's)
+      // (a knockout on the board alone takes the blow's call-out off first, as a knockout scene's card does: it rode the
+      // beaten card's number to the KO pile, over the tabs and the leaders' names, text390 T2-d; as at a scene's end it
+      // stands its CALL_READ first, so a knockout planned just after the contact never cuts "x1.5 Strong" short)
+      if (phase === 'plan' && s.kind === 'ko' && v === 'off') { try { clearCallRead({ reduced: rd() }); } catch { /* none */ } }
       if (phase === 'plan') { try { if (s.kind === 'item' || s.kind === 'switch') clearReads(shot, { reduced: rd() }); else if (s.kind === 'attack' || s.kind === 'transform') noteShot(shot); else noteShot(shot, { join: true }); } catch { /* none */ } stripAt(shot); tag(shot, 'plan'); if (shot.cut && s.kind === 'attack' && !quietMiss) reticle(shot, null, 'cut'); return; }
       // the reduced read rule (REQUESTS :10): a still number already read leaves at the next still's first frame, so
       // one number reads at a time
@@ -748,7 +791,7 @@ try { globalThis.showdown?.runtime?.registerFx?.('tower-line', { mount: (c) => {
  *                           tower's attack window at 760 (the `fire` cue), bars back 1500-1800
  *    `transform:upgrade`    a Level 2 or 3 upgrade: the same beats, its reduced still held 800
  *  `findCutscene` keeps `transform` for every transform scene (it is registered first, and they tie); the plan picks
- *  the upgrade ones with `transformDefOf(scene)`. */
+ *  the upgrade ones with `transformDefOf(scene)`, and a build's Auto short with `transformDefOf(scene, { auto })`. */
 export const TRANSFORM_SHORT = [
   { at: 0, dur: 110, do: 'bars', to: 0.86, ease: 'matte' },
   { at: 30, dur: 160, do: 'callout', from: { reveal: 0 }, to: { reveal: 1 }, ease: 'snap', style: 'transform' },
@@ -763,6 +806,13 @@ export const TRANSFORM_SHORT = [
 // to leave (fx.js postTags), so it stands about 600 ms before the next pre-roll (fixes-2 R5 after the critic). The title
 // still reads from 30 to 520; the bars and the end are unchanged.
 export const TRANSFORM_SHORT_UPGRADE = TRANSFORM_SHORT.map((b) => (b.do === 'fade' ? { ...b, at: 520, dur: 120 } : b));
+// A build's short under Auto (a side's first build of the battle; Kevin, 2026-11-13: Auto keeps 1.85 s a turn, the
+// kit's 250 ms opening hold stays): its title reads from 30 to 520, as an upgrade's short title does, and the bars come
+// back with it over 110 ms, as they came in, so the scene ends at 630 (impact + 250), not 860. A build makes no chip
+// while its title shows (fx.js postTags), so nothing waits on that tail; the board's own construction (the badge, the
+// turret, the scaffold) runs on through it as before. An upgrade keeps its tail: what it brings stands after its title.
+const AUTO_OUT = 520, AUTO_END = 630;
+export const TRANSFORM_SHORT_AUTO = TRANSFORM_SHORT.map((b) => (b.do === 'fade' || (b.do === 'bars' && b.at > 0) ? { ...b, at: AUTO_OUT, dur: AUTO_END - AUTO_OUT } : b.dur !== undefined && b.at + b.dur > AUTO_END ? { ...b, dur: AUTO_END - b.at } : b));
 export const transformDefs = [{
   id: 'transform', kind: 'transform',
   full: [
@@ -795,10 +845,12 @@ export const transformDefs = [{
 }];
 // (a Level 2 or 3 upgrade plays the short scene by hand and its reduced still holds 800: the same beats, its own hold)
 transformDefs.push({ ...transformDefs[0], id: 'transform:upgrade', short: TRANSFORM_SHORT_UPGRADE, hold: 800 });
+// (a build under Auto: its short as above, the same id, full and still; compiled from here, never registered)
+const AUTO_BUILD = { ...transformDefs[0], short: TRANSFORM_SHORT_AUTO };
 /** The def a transform scene plays (the page's plan passes it to `compile`): `transform:upgrade-4` for an upgrade to
  *  4A or 4B, `transform:upgrade` for one to Level 2 or 3 (its reduced still holds 800), else `transform`. */
-export function transformDefOf(scene) {
+export function transformDefOf(scene, o = {}) {
   const e = eventOf(scene);
-  if ((e?.change ?? '') !== 'upgrade') return transformDefs[0];
+  if ((e?.change ?? '') !== 'upgrade') return o.auto ? AUTO_BUILD : transformDefs[0];
   return /[ab]$/i.test(String(e?.to?.level ?? '')) ? transformDefs[1] : transformDefs[2];
 }

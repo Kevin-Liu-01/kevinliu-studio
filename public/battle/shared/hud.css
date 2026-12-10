@@ -31,6 +31,8 @@
 .hx { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px 2px 4px; border-radius: 6px; font: 800 12px/1.1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
 .hx .bi { width: 12px; height: 12px; }
 .hx i { font: 600 11.5px/1.1 var(--sans); font-style: normal; opacity: .9; }
+/* plan 026 fix 3: the ring a trait lifted the hit from, struck through before the ring it carries */
+.hx s { font-weight: 600; opacity: .6; }
 .hx[data-tone="up"] { background: var(--up-soft); color: var(--up-ink); }
 .hx[data-tone="down"] { background: var(--down-soft); color: var(--down-ink); }
 .hx[data-tone="even"] { background: var(--room-fill); color: var(--ink-2); }
@@ -238,21 +240,28 @@ dialog#log .lg-r { font-size: 11.5px; }
 .speed { display: flex; align-items: center; gap: 2px; }
 .speed .key { min-width: 46px; padding: 0 9px; font-variant-numeric: tabular-nums; }
 .speed .bi { width: 16px; height: 16px; margin: 0 4px 0 6px; color: var(--ink-2); }
-.skiphint { position: absolute; z-index: 41; right: 16px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: oklch(12% 0.01 75 / .72); color: #fbf7ee; font: 700 12px/1 var(--sans); pointer-events: none; opacity: 0; transition: opacity .2s; }
+/* the Skip key: stands only while a pop-up runs (#app[data-pop], battle.js), over the stage, so it never moves a box */
+.skiphint { position: absolute; z-index: 41; right: 16px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border: 0; border-radius: 8px; background: oklch(12% 0.01 75 / .72); color: #fbf7ee; font: 700 12px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
+.skiphint::before { content: ""; position: absolute; inset: -10px -8px; }
 .skiphint kbd { font: 800 11px/1 var(--sans); padding: 2px 5px; border-radius: 4px; background: oklch(100% 0 0 / .18); }
-#app[data-scene] .skiphint { opacity: 1; transition-delay: .4s; }
+.skiphint:focus-visible { outline: 2px solid #fbf7ee; outline-offset: 2px; box-shadow: 0 0 0 2px oklch(12% 0.01 75 / .72); }
+#app[data-pop] .skiphint { opacity: 1; visibility: visible; transition: opacity .2s .4s, visibility 0s linear .4s; }
 
 /* a phone's one-line plate: side, name, the HP bar with its number, then only the chips that changed and the team */
-.plate[data-strip="true"] { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head hp chips"; align-items: center; gap: 7px; height: 36px; padding: 0 8px 0 7px; border-radius: 10px; }
+/* (the HP track never narrower than its readout, "131 / 319": the chips give way, whole chips at a time, text390 T1-e) */
+.plate[data-strip="true"] { grid-template-columns: auto minmax(calc(8ch + 12px), 1fr) minmax(0, auto); grid-template-areas: "head hp chips"; align-items: center; gap: 7px; height: 36px; padding: 0 8px 0 7px; border-radius: 10px; }
 .plate[data-strip="true"]::before { top: 8px; bottom: 8px; }
-.plate[data-strip="true"] .pl-head { grid-area: head; max-width: 128px; gap: 5px; }
+.plate[data-strip="true"] .pl-head { grid-area: head; max-width: 140px; gap: 5px; }
+/* (a one-word name never narrower than itself: the chips give way before "Glyphfield" reads "Glyphfiel", text390 T1) */
+.plate[data-strip="true"] .pl-head, .plate[data-strip="true"] .pl-name { min-width: min-content; }
 .plate[data-strip="true"] .pl-side { font-size: 9.5px; padding: 2px 4px; }
 .plate[data-strip="true"] .pl-name { font-size: 13px; }
 .plate[data-strip="true"] .pl-disc, .plate[data-strip="true"] .pl-kit, .plate[data-strip="true"] .pt { display: none; }
 .plate[data-strip="true"] .pl-hp { grid-area: hp; height: 18px; border-radius: 6px; }
 .plate[data-strip="true"] .pl-hpnum { font-size: 12px; padding: 0 6px; }
 .plate[data-strip="true"] .pl-hpnum small { font-size: 10.5px; }
-.plate[data-strip="true"] .pl-chips { grid-area: chips; min-height: 0; flex-wrap: nowrap; gap: 3px; }
+/* (one row of whole chips: a chip with no room wraps to the hidden second row, never cut mid-word) */
+.plate[data-strip="true"] .pl-chips { grid-area: chips; min-width: 0; height: 20px; min-height: 0; flex-wrap: wrap; overflow: hidden; gap: 3px; }
 .plate[data-strip="true"] .pc[data-tone="stat"] { display: none; }
 .plate[data-strip="true"] .pc { height: 20px; padding: 0 5px 0 3px; font-size: 10.5px; }
 .plate[data-strip="true"] .pc i { display: none; }
@@ -327,8 +336,6 @@ dialog#log .lg-r { font-size: 11.5px; }
 .it-ic[data-kind="revive"] { color: oklch(62% 0.14 75); background: oklch(70% 0.14 80 / .16); }
 #app .panel .key.item { grid-template-columns: 30px minmax(0, 1fr) auto; }
 #app .panel .key.item[aria-disabled="true"] .it-ic { filter: grayscale(1); opacity: .55; }
-/* skip: a key on a wide screen, a tap on a phone */
-.sk-tap { display: none; }
 @media (max-width: 719px) {
   #app .move-pp { padding-right: 70px; }
   #app .move-dmg { display: inline-flex; right: 10px; bottom: 7px; font-size: 11.5px; }
@@ -339,7 +346,8 @@ dialog#log .lg-r { font-size: 11.5px; }
   #app .move-ring { min-width: 0; padding: 3px 5px; font-size: 11.5px; }
   .speed .bi { display: block; margin: 0 2px 0 4px; }
   .skiphint { display: inline-flex; right: 50%; translate: 50% 0; bottom: 12px; }
-  .sk-key { display: none; } .sk-tap { display: inline; }
+  /* skip: a tap on a phone, the key's name only */
+  .skiphint kbd { display: none; }
   /* the turn tab rides the console's first line, at its right */
   .ttab { display: flex; left: calc(var(--console-x, 8px) + var(--console-w, 374px) - 12px); right: auto; translate: -100% 0; top: calc(var(--console-y, 560px) + 9px); height: 24px; padding: 0 8px; gap: 6px; border-radius: 7px; background: var(--room-fill); box-shadow: none; font-size: 11.5px; }
   .tt-main > .bi, .tt-main > b, .tt-first i { display: none; }
@@ -467,6 +475,8 @@ button.pk-left { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .move-thumb { position: absolute; right: 10px; bottom: calc(100% + 8px); width: 128px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; box-shadow: 0 10px 24px oklch(0% 0 0 / .3); opacity: 0; transform: translateY(6px); transition: opacity .14s, transform .14s; pointer-events: none; }
 @media (hover: hover) and (min-width: 720px) { #app .cmove:is(:hover, [data-keyed]:focus):not([aria-disabled="true"]) .move-thumb { opacity: 1; transform: none; } }
 body:has(.tip[data-on="true"]) #app .cmove .move-thumb { opacity: 0 !important; }
+/* a poster that failed to load (hud.js moveFill sets data-none) leaves no broken-image box */
+#app .cmove .move-thumb[data-none] { display: none; }
 /* the flags drop whole when they do not fit */
 .ms-flags { flex-wrap: wrap; max-height: 21px; overflow: hidden; }
 /* the turn tab sits at the console's right end, clear of your leader's name (its right edge held by a left anchor and a
@@ -528,8 +538,8 @@ body:has(.tip[data-on="true"]) #app .cmove .move-thumb { opacity: 0 !important; 
 .pl-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.05; }
 .plate[data-compact="true"] .pl-hpnum small { display: inline; }
 /* a phone's rival strip shows the moves it has seen as icons with their multiplier */
-.plate[data-strip="true"][data-side="rival"] .pl-seen { display: flex; grid-area: seen; padding: 0; border: 0; gap: 2px; }
-.plate[data-strip="true"][data-side="rival"] { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "head hp chips seen"; }
+.plate[data-strip="true"][data-side="rival"] .pl-seen { display: flex; grid-area: seen; min-width: 0; height: 20px; flex-wrap: wrap; padding: 0; border: 0; gap: 2px; }
+.plate[data-strip="true"][data-side="rival"] { grid-template-columns: auto minmax(calc(8ch + 12px), 1fr) minmax(0, auto) minmax(0, auto); grid-template-areas: "head hp chips seen"; }
 .plate[data-strip="true"] .ps-label, .plate[data-strip="true"] .ps b, .plate[data-strip="true"] .ps-none { display: none; }
 .plate[data-strip="true"] .ps { padding: 2px 3px; } .plate[data-strip="true"] .ps em { font-size: 9.5px; padding: 1px 3px; }
 /* the Mat's turn tab between 720 and 1180: back over the console, its short labels (the rail has no room for it) */

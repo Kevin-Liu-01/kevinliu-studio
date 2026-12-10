@@ -7,7 +7,7 @@
 import { ico, ensureIcons, STATUS_INFO } from './icons.js';
 import { words } from './plan.js';
 import { formLine, formInfo, levelWord, levelParts, stillHtml, stillFillHtml, stillUrl, formKey, pipsHtml, ruleOf } from './tower.js';
-import { drawnBox } from './fx.js';
+import { drawnBox, clearCall, CALL_READ } from './fx.js';
 import { t as txt, word, engineWords, cardText } from './strings.js';
 
 const SIDES = ['player', 'rival'];
@@ -61,12 +61,22 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   root.setAttribute('aria-hidden', 'false');
 
   // ======================================================== matchups and numbers
-  /** The ring multiplier a move would carry into a card (an adapting move takes the better of its card's disciplines). */
+  /** The ring multiplier a move would carry into a card (an adapting move takes the better of its card's disciplines).
+   *  An engine that exports its own `ringOf` (showdown-v2) is asked, so the badge reads the number the hit carries: a
+   *  trait that lifts the ring (Fused Rank: a resisted hit counts as ×1) lifts the badge too. The v1 bundle has none,
+   *  and the page's arithmetic below is the v1 engine's own. */
   function ringOf(attId, defId, move) {
     if (!move || move.power <= 0) return 1;
+    if (typeof engine.ringOf === 'function') return engine.ringOf(attId, defId, move).ring;
     const foe = def(defId).disciplines;
     if (move.adapts) return Math.max(...def(attId).disciplines.map((d) => engine.matchup(d, foe)));
     return engine.matchup(move.discipline, foe);
+  }
+  /** The ring a trait lifted the hit from (Fused Rank: a resisted ×0.67 counts as ×1), or undefined: the tooltip strikes
+   *  it through before the ring it carries and names the trait (plan 026 fix 3, game UI 3). showdown-v2 only. */
+  function ringFloorOf(attId, defId, move) {
+    if (!move || move.power <= 0 || typeof engine.ringOf !== 'function') return undefined;
+    try { return engine.ringOf(attId, defId, move).fused; } catch { return undefined; }
   }
   /** The home bonus: a move of one of its own card's disciplines hits ×1.2. */
   const homeOf = (attId, move) => (move && move.power > 0 && def(attId).disciplines.includes(move.discipline) ? 1.2 : 1);
@@ -74,20 +84,34 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   function rangeOf(att, foe, i, wght) {
     // the engine's own arithmetic at both ends: its lowest spread and fewest hits, its highest spread and most hits,
     // each passed through the attacker's trait (Seeded has no spread; Three Repeats and others fix the hits) and the
-    // defender's (Per-Rule Cap caps each hit inside computeDamage). No crit, no guard.
+    // defender's (Per-Rule Cap caps each hit inside computeDamage; Exactly Once takes one hit of a repeated move). No
+    // crit, no guard. The defender's `oneHit` and the attacker's `graze` exist only from showdown-v2: under v1 no trait
+    // carries them, and every number below is v1's.
     try {
       const move = defOf(att).moves[i];
       const nums = engine.moveNumbers(att, move, wght);
       if (nums.power <= 0) return null;
       const at = engine.traitOf?.(def(att.id)) ?? {};
+      const dt = engine.traitOf?.(def(foe.id)) ?? {};
       const sp = (x) => (at.spread ? at.spread(x) : x);
-      const hitsOf = (n) => (move.hits ? (at.hits ? at.hits({ f: att }, move, n) : n) : 1);
-      const dealt = (spread, hits) => engine.computeDamage(att, foe, move, nums.power, { crit: false, spread, hits, guarded: false }).dealt;
-      const lo = dealt(sp(0.92), hitsOf(move.hits?.min ?? 1)), hi = Math.max(lo, dealt(sp(1.08), hitsOf(move.hits?.max ?? 1)));
+      // Exactly Once (the engine's order): the attacker's hit-count trait first, then a repeated move lands one hit
+      const hitsOf = (n) => { if (!move.hits) return 1; const h = at.hits ? at.hits({ f: att }, move, n) : n; return dt.oneHit && h > 1 ? 1 : h; };
+      const dealt = (spread, hits, graze) => engine.computeDamage(att, foe, move, nums.power, { crit: false, spread, hits, guarded: false, ...(graze ? { graze } : {}) }).dealt;
+      const hitLo = dealt(sp(0.92), hitsOf(move.hits?.min ?? 1)), hi = Math.max(hitLo, dealt(sp(1.08), hitsOf(move.hits?.max ?? 1)));
+      // (the defender's Per-Rule Cap at the top of the range: what each hit is held to, when it cut the hit; fix 3)
+      const top = engine.computeDamage(att, foe, move, nums.power, { crit: false, spread: sp(1.08), hits: hitsOf(move.hits?.max ?? 1), guarded: false });
+      const cap = top.capped ? top.perHit : 0;
+      // (and how many hits land when the defender's trait takes them to one: Exactly Once)
+      const oneHit = Boolean(dt.oneHit) && (move.hits?.max ?? 1) > 1 && hitsOf(move.hits.max) === 1;
+      // Zero Idle Time: a miss still lands at its share of the power, so the range's floor is the graze's lowest, and
+      // a knockout that holds even on a miss is sure at any accuracy
+      const grazes = Boolean(at.graze) && nums.accuracy < 1;
+      const grazeLo = grazes ? dealt(sp(0.92), hitsOf(move.hits?.min ?? 1), at.graze) : 0, grazeHi = grazes ? dealt(sp(1.08), hitsOf(move.hits?.max ?? 1), at.graze) : 0;
+      const lo = grazes ? Math.min(hitLo, grazeLo) : hitLo;
       // Relaunch: the first blow that would take its last HP leaves it at 1, so no single hit knocks it out
       const relaunch = def(foe.id).trait.name === 'Relaunch' && !foe.relaunched;
-      const can = !relaunch && hi >= foe.hp, sure = can && lo >= foe.hp && nums.accuracy >= 1;
-      return { lo, hi, pctLo: Math.round((100 * lo) / foe.maxHp), pctHi: Math.round((100 * hi) / foe.maxHp), ko: sure ? 'sure' : can ? 'maybe' : '', relaunch, accuracy: nums.accuracy };
+      const can = !relaunch && hi >= foe.hp, sure = can && lo >= foe.hp && (nums.accuracy >= 1 || grazes);
+      return { lo, hi, hitLo, pctLo: Math.round((100 * lo) / foe.maxHp), pctHi: Math.round((100 * hi) / foe.maxHp), ko: sure ? 'sure' : can ? 'maybe' : '', relaunch, accuracy: nums.accuracy, grazes, grazeLo, grazeHi, cap, oneHit };
     } catch { return null; }
   }
   const activeOf = (side) => { const s = hud.match?.state.sides[side]; return s ? s.team[s.active] : null; };
@@ -95,6 +119,8 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
    *  multiplier that helps the rival is red (side 'rival'), the home bonus is gold either way. */
   const multChip = (m, label = '', side = 'player', kind = '') => `<span class="hx" data-tone="${kind || povTone(m, side)}">${ico(tone(m) === 'up' ? 'strong' : tone(m) === 'down' ? 'weak' : 'even')}<b>${times(m)}</b>${label ? `<i>${esc(label)}</i>` : ''}</span>`;
   const ringWord = (m) => txt(`ring.${tone(m)}`);
+  /** The ring chip of a hit a trait lifted: the ring it would have carried struck through, then the one it carries. */
+  const floorChip = (from, m, label, side = 'player') => `<span class="hx" data-tone="${povTone(m, side)}">${ico(tone(m) === 'up' ? 'strong' : tone(m) === 'down' ? 'weak' : 'even')}<s>${times(from)}</s><b>${times(m)}</b>${label ? `<i>${esc(label)}</i>` : ''}</span>`;
   /** A discipline's name as the page prints it (the engine knows it by its English name). */
   const dname = (x) => word('discipline', x);
   /** "2" or "2 to 5" (the tooltips' words), "2–5" (the compact chips'). */
@@ -373,7 +399,8 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   /** A trait's line in words a player reads at once. */
   const traitLine = (e) => {
     const d = words(e.detail ?? '');
-    const k = TRAIT_SAYS[e.trait], said = k ? txt(k, { n: d.replace(/[^\d]/g, ''), d }) : undefined;
+    // (a key the strings table does not hold yet prints '', so it falls back to the engine's words like an unknown trait)
+    const k = TRAIT_SAYS[e.trait], said = k ? txt(k, { n: d.replace(/[^\d]/g, ''), d }) || undefined : undefined;
     // a trait with nothing to say is an immunity the engine announces (the condition did not land)
     return txt('log.trait', { trait: `<b class="lg-tr">${esc(e.trait)}</b>`, who: esc(owned(e.fighter)), does: esc(said ?? (d ? engineWords(d) : txt('log.trait.immune'))) }, undefined, true);
   };
@@ -472,6 +499,9 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   const callout = el('div', 'mcall', app);
   callout.setAttribute('aria-hidden', 'true');
   let callT = 0, callGen = 0, callKeep = -1;
+  // (the number it was placed on, the board's own or the scene's, and that board number: the call-out is that number's
+  // read, and never moves on to another; text390 T2-d)
+  let callFrom = '', callNum = null, callDone = false, callAt = 0, callPlaced = false;
   /** At a hit's contact: the ring multiplier large (green Strong, red Resisted), the critical under it, near the struck
    *  card (rect, viewport px) or the frame's centre. Holds 900 ms, then fades. */
   function callMultiplier(hit, rect) {
@@ -484,11 +514,31 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
     // where it reads: under the scene's own number and receipt when a full scene holds the screen (the next frame, once
     // they are laid out), else beside the struck card on the board
     const W = innerWidth, H = innerHeight;
+    callFrom = ''; callNum = null; callDone = false; callPlaced = false; callAt = performance.now();
+    callout.dataset.at = String(callAt);
     const at = () => {
       // the number on screen: the board's own (it owns the contact in a band or a board ending) or the scene's
       const shown = (e) => { const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none'; }; // its place, even on its first, transparent frame
-      const vis = (q) => [...document.querySelectorAll(q)].filter(shown).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.bottom > 0 && r.top < H).at(-1);
-      const num = vis('#board .num') ?? (app.dataset.scene ? vis('#stage .sd-damage .sd-number') : null), rec = num ? vis('#stage .sd-receipt') : null;
+      const onScreen = (r) => r.width > 0 && r.bottom > 0 && r.top < H;
+      const visEl = (q) => [...document.querySelectorAll(q)].filter(shown).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => onScreen(r)).at(-1);
+      const vis = (q) => visEl(q)?.[1];
+      // (the board's number it calls: the newest one still read, never one already leaving or cleared as stale, and by
+      // its slam time, not its place in the document, where an older number on a later slot comes last)
+      const liveNum = () => [...document.querySelectorAll('#board .num')].filter((e) => !('leaving' in e.dataset) && !('stale' in e.dataset) && shown(e)).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => onScreen(r)).sort(([a], [b]) => (+a.dataset.born || 0) - (+b.dataset.born || 0)).at(-1);
+      // (bound to the number it was first placed on: a scene's call-out keeps its spot once the scene's number is gone and
+      // leaves at the scene's end (`endScene`), never re-anchoring on the board's number, which rides the beaten card to
+      // its KO pile over the HP tabs and the leaders' names; a board number's call-out stops following it once it leaves)
+      if (callDone) return;
+      const bEl = liveNum(), sR = app.dataset.scene ? vis('#stage .sd-damage .sd-number') : null;
+      if (!callFrom) { if (bEl) { callFrom = 'board'; callNum = bEl[0]; } else if (sR) callFrom = 'stage'; }
+      let num = null;
+      if (callFrom === 'board') {
+        const r = callNum.isConnected && !('leaving' in callNum.dataset) && !('stale' in callNum.dataset) ? callNum.getBoundingClientRect() : null;
+        // (once its number has left it stays where it stood; if it never stood anywhere yet, it is placed once beside
+        // the struck card, never left at the last call-out's spot)
+        if (!r || !onScreen(r)) { callDone = true; if (callPlaced) return; } else num = r;
+      } else if (callFrom === 'stage') { if (!sR) return; num = sR; }
+      const rec = num ? vis('#stage .sd-receipt') : null;
       const cw = callout.offsetWidth || 220, ch = callout.offsetHeight || 60;
       let x, y;
       // a phone (fix1 C2): the call-out takes its own row over the number and every chip beside it (its ring and hit
@@ -529,6 +579,7 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
       else { x = rect ? rect.left + rect.width / 2 : W / 2; y = rect ? rect.top + rect.height * 0.18 : H * 0.3; } // beside the struck card
       x = Math.min(W - cw / 2 - 12, Math.max(cw / 2 + 12, x)); y = Math.min(H - ch / 2 - 12, Math.max(ch / 2 + 60, y));
       const tr = `${Math.round(x)}px ${Math.round(y)}px`;
+      callPlaced = true;
       if (callout.style.translate === tr) return;
       callout.style.translate = tr;
       // (the actor tag steps off it in the same frame: shared/beats.js listens, so a still never shows the tag one frame
@@ -544,7 +595,7 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
     // the figure under a row placed in the window's px, so it is placed again each frame, keeping the kind of spot it took
     const gen = ++callGen;
     callKeep = -1;
-    if (innerWidth < 720) { const ride = () => { if (gen !== callGen || callout.dataset.on !== 'true') return; at(); requestAnimationFrame(ride); }; requestAnimationFrame(ride); }
+    if (innerWidth < 720) { const ride = () => { if (gen !== callGen || callout.dataset.on !== 'true' || callDone) return; at(); requestAnimationFrame(ride); }; requestAnimationFrame(ride); }
     callout.dataset.on = 'true';
     callout.dispatchEvent(new Event('mcall:placed', { bubbles: true }));
     clearTimeout(callT);
@@ -556,7 +607,7 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   const tip = el('div', 'tip', document.body);
   tip.setAttribute('role', 'tooltip');
   tip.id = 'battle-tip';
-  let tipFor = null, tipT = 0, tipVideo = null;
+  let tipFor = null, tipT = 0, tipVideo = null, tipLast = '';
   const PREVIEWS = new URL('../previews/', import.meta.url).href;
   /** A move has a preview clip when it is one of its card's printed moves (previews/<card>.<move>.webm); a form's own
    *  moves have none, so their tooltip and key show the tower's still instead of an empty poster. */
@@ -572,11 +623,14 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
       const d = defOf(att), i = Number(a), m = d.moves[i];
       if (!m) return '';
       const nums = engine.moveNumbers(att, m, m.axis ? 600 : undefined);
-      const ring = tgt ? ringOf(att.id, tgt.id, m) : 1, home = homeOf(att.id, m);
+      const ring = tgt ? ringOf(att.id, tgt.id, m) : 1, home = homeOf(att.id, m), floor = tgt ? ringFloorOf(att.id, tgt.id, m) : undefined;
       const rng = tgt && nums.power > 0 ? rangeOf(att, tgt, i, m.axis ? 600 : undefined) : null;
       const fx = [];
       if (m.priority) fx.push(`<span class="tc">${ico('priority')}${esc(txt('tip.priority', { n: `${m.priority > 0 ? '+' : ''}${m.priority}` }))}</span>`);
-      if (m.hits) fx.push(`<span class="tc">${ico('hits')}${esc(txt('tip.hits', { n: span(m.hits.min, m.hits.max) }, m.hits.max))}</span>`);
+      // (a range a trait shapes names the trait, in its card's words: plan 026 fix 3, game UI 3)
+      const foeTrait = tgt ? def(tgt.id).trait.name : '', myTrait = d.trait.name;
+      if (m.hits) fx.push(rng?.oneHit ? `<span class="tc">${ico('hits')}${esc(txt('tip.hits.trait', { trait: foeTrait }))}</span>` : `<span class="tc">${ico('hits')}${esc(txt('tip.hits', { n: span(m.hits.min, m.hits.max) }, m.hits.max))}</span>`);
+      if (rng?.cap) fx.push(`<span class="tc">${ico('trait')}${esc(txt('tip.capped', { n: rng.cap, trait: foeTrait }))}</span>`);
       if (m.effect) { const s = STATUS_INFO[m.effect.type]; fx.push(`<span class="tc" style="--s:${s.color}">${ico(m.effect.type)}${esc(txt('tip.effect', { status: s.label, n: Math.round(m.effect.chance * 100) }))}</span>`); }
       if (m.selfEffect) fx.push(`<span class="tc" data-tone="${m.selfEffect.type === 'recoil' ? 'down' : 'up'}">${ico(selfIcon(m.selfEffect.type))}${esc(selfWord(m.selfEffect))}</span>`);
       if (m.critChance) fx.push(`<span class="tc">${ico('crit')}${esc(txt('tip.critical', { n: Math.round(m.critChance * 100) }))}</span>`);
@@ -591,8 +645,8 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
         <div class="tp-body">
           <header><span class="tp-d" style="--d:${K.DISCIPLINE_COLOR[m.discipline]}">${disc(m.discipline)}<i>${esc(dname(m.discipline))}</i></span><b>${esc(m.name)}</b><span class="tp-cat">${nums.power > 0 ? `${ico('power')}${esc(txt('tip.attack'))}` : `${ico('support')}${esc(txt('tip.support'))}`}</span></header>
           <div class="tp-nums">${nums.power > 0 ? `<span>${ico('power')}<b>${nums.power}</b><i>${esc(txt('tip.power'))}</i></span>` : ''}<span>${ico('accuracy')}${nums.accuracy > m.accuracy + 1e-9 ? `<s>${Math.round(m.accuracy * 100)}%</s>` : ''}<b>${Math.round(nums.accuracy * 100)}%</b><i>${esc(nums.accuracy > m.accuracy + 1e-9 ? txt('tip.toHit.trait', { trait: d.trait.name }) : txt('tip.toHit'))}</i></span><span data-low="${pp <= Math.ceil(m.pp / 4)}">${ico('pp')}<b>${pp}/${m.pp}</b><i>${esc(txt('tip.pp'))}</i></span></div>
-          ${nums.power > 0 && tgt ? `<div class="tp-vs">${multChip(ring, txt('tip.vs', { ring: ringWord(ring), card: title(tgt.id) }), side)}${home > 1 ? multChip(home, txt('tip.home'), side, 'home') : ''}</div>` : ''}
-          ${rng ? `<p class="tp-dmg">${ico('power')}${txt('tip.damage', { dmg: `<b>${dash(rng.lo, rng.hi)}</b>`, pct: `<b>${esc(txt('pct', { n: dash(rng.pctLo, rng.pctHi) }))}</b>`, card: esc(title(tgt.id)) }, undefined, true)}${rng.ko ? ` <em data-ko="${rng.ko}">${ico('ko')}${esc(txt(rng.ko === 'sure' ? 'tip.ko.sure' : rng.accuracy < 1 && rng.lo >= tgt.hp ? 'tip.ko.ifHits' : 'tip.ko.maybe'))}</em>` : rng.relaunch && rng.hi >= tgt.hp ? ` <em data-ko="maybe">${ico('trait')}${esc(txt('tip.relaunch'))}</em>` : ''}</p>` : ''}
+          ${nums.power > 0 && tgt ? `<div class="tp-vs">${floor !== undefined ? floorChip(floor, ring, txt('tip.vs.trait', { trait: myTrait, ring: ringWord(ring), card: title(tgt.id) }), side) : multChip(ring, txt('tip.vs', { ring: ringWord(ring), card: title(tgt.id) }), side)}${home > 1 ? multChip(home, txt('tip.home'), side, 'home') : ''}</div>` : ''}
+          ${rng ? `<p class="tp-dmg">${ico('power')}${rng.grazes ? txt('tip.damage.graze', { hit: `<b>${dash(rng.hitLo, rng.hi)}</b>`, miss: `<b>${dash(rng.grazeLo, rng.grazeHi)}</b>`, trait: esc(myTrait), pct: `<b>${esc(txt('pct', { n: dash(rng.pctLo, rng.pctHi) }))}</b>`, card: esc(title(tgt.id)) }, undefined, true) : txt('tip.damage', { dmg: `<b>${dash(rng.lo, rng.hi)}</b>`, pct: `<b>${esc(txt('pct', { n: dash(rng.pctLo, rng.pctHi) }))}</b>`, card: esc(title(tgt.id)) }, undefined, true)}${rng.ko ? ` <em data-ko="${rng.ko}">${ico('ko')}${esc(txt(rng.ko === 'sure' ? 'tip.ko.sure' : rng.accuracy < 1 && rng.hitLo >= tgt.hp ? 'tip.ko.ifHits' : 'tip.ko.maybe'))}</em>` : rng.relaunch && rng.hi >= tgt.hp ? ` <em data-ko="maybe">${ico('trait')}${esc(txt('tip.relaunch'))}</em>` : ''}</p>` : ''}
           ${fx.length ? `<div class="tp-fx">${fx.join('')}</div>` : ''}
           ${about ? `<p class="tp-about">${esc(about)}</p>` : ''}
           ${desc ? `<p class="tp-desc">${esc(desc)}</p>` : ''}
@@ -661,7 +715,8 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
     const html = key && tipHtml(key);
     if (!html) return hideTip();
     tipFor = target;
-    if (tip.dataset.k !== key) { tip.dataset.k = key; tip.innerHTML = html; }
+    // (cached on the content, not the key: the same key after a turn or a switch carries new PP, range or card)
+    if (tip.dataset.k !== key || tipLast !== html) { tip.dataset.k = key; tipLast = html; tip.innerHTML = html; }
     tip.dataset.on = 'true';
     target.setAttribute('aria-describedby', tip.id);
     placeTip(target);
@@ -862,22 +917,25 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   document.addEventListener('focusin', (e) => { const t = tipTarget(e); if (t && !tipBusy && rnow() - keyedAt < 150) { staleTip = null; showTip(t); } else if (tipFor && !t) hideTip(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tipFor) hideTip(); }, true);
   document.addEventListener('pointerdown', () => hideTip(), true);
-  // a phone has no hover: a long press (450 ms) opens the tooltip, and the click that ends it does nothing
+  // a phone has no hover: a long press (450 ms) opens the tooltip, and the click that ends that same press does nothing,
+  // however long it was held (a reader of the 425 px tooltip holds past a second: a 700 ms window fired the move at
+  // 1.15 s; game UI judge, plan 026 sitting 1). The swallow lasts until the next press or key, never by time.
   let press = null, swallow = null;
   document.addEventListener('pointerdown', (e) => {
     swallow = null;
     if (e.pointerType !== 'touch') return;
     const t = tipTarget(e);
     if (!t) return;
-    press = { t, x: e.clientX, y: e.clientY, timer: realTimeout(() => { showTip(t); swallow = { t, until: rnow() + 700 }; press = null; }, 450) };
+    press = { t, x: e.clientX, y: e.clientY, timer: realTimeout(() => { showTip(t); swallow = { t }; press = null; }, 450) };
   }, true);
+  document.addEventListener('keydown', () => { swallow = null; }, true);
   const unpress = () => { if (press) { clearTimeout(press.timer); press = null; } };
   document.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) unpress(); }, true);
   document.addEventListener('pointerup', unpress, true);
   document.addEventListener('pointercancel', unpress, true);
   document.addEventListener('click', (e) => {
     const t = swallow; swallow = null;
-    if (t && t.t.contains(e.target) && rnow() < t.until) { e.preventDefault(); e.stopPropagation(); }
+    if (t && t.t.contains(e.target) && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   document.addEventListener('contextmenu', (e) => { if (tipTarget(e) && e.pointerType !== 'mouse') e.preventDefault(); }, true);
   addEventListener('scroll', (e) => { if (!e.target?.closest?.('.blog-list')) hideTip(); }, true);
@@ -1022,6 +1080,10 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
     if (th && th.dataset.for !== thk) {
       th.dataset.for = thk;
       const fo = hasPreview(me.id, m.id) ? null : formOf(me);
+      // a poster that fails to load (a card fielded before its previews are recorded) hides the thumbnail instead of
+      // showing a broken image; a new source clears the mark
+      th.onerror = () => th.setAttribute('data-none', '');
+      th.removeAttribute('data-none');
       th.src = fo ? stillUrl(fo.key, { card: me.id }) : `${PREVIEWS}${me.id}.${m.id}.webp`;
     }
     return { nums, ring, rng };
@@ -1149,6 +1211,14 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   hud.receiptWords = receiptWords;
   hud.turn = (st, busy) => { if (beatTurn === -1 && st && !busy) beatTurn = st.turn; hud.tipBusy(busy && st?.phase !== 'over'); drawTurn(st, busy); };
   hud.callMultiplier = callMultiplier;
+  /** A scene has ended: a call-out placed on its number leaves with it (120 ms), never staying on the board after it;
+   *  one called less than CALL_READ ms before the end stands that long first. */
+  hud.endScene = () => {
+    if (callFrom !== 'stage' || callout.dataset.on !== 'true') return;
+    const gen = callGen, go = () => { if (gen === callGen && callout.dataset.on === 'true') { clearTimeout(callT); clearCall({ reduced: reduced() }); } };
+    const left = callAt + CALL_READ - performance.now();
+    if (left > 0) setTimeout(go, left); else go();
+  };
   hud.moveInner = moveInner;
   hud.moveFill = moveFill;
   hud.benchInner = benchInner;
@@ -1163,8 +1233,9 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   return hud;
 }
 
-/** The traits whose log line says what they did (the engine knows each by its English name). */
-const TRAIT_SAYS = { 'Per-Rule Cap': 'log.trait.perRuleCap', Deterministic: 'log.trait.deterministic', Seeded: 'log.trait.seeded', Preloaded: 'log.trait.preloaded', Cached: 'log.trait.cached', Relaunch: 'log.trait.relaunch', 'Hidden Grader': 'log.trait.hiddenGrader', Upset: 'log.trait.upset', Variable: 'log.trait.variable' };
+/** The traits whose log line says what they did (the engine knows each by its English name). The last four are
+ *  showdown-v2's hooks (Sandbox Arena, Ariadne, Sevenfold, Podium); no v1 card carries them. */
+const TRAIT_SAYS = { 'Per-Rule Cap': 'log.trait.perRuleCap', Deterministic: 'log.trait.deterministic', Seeded: 'log.trait.seeded', Preloaded: 'log.trait.preloaded', Cached: 'log.trait.cached', Relaunch: 'log.trait.relaunch', 'Hidden Grader': 'log.trait.hiddenGrader', Upset: 'log.trait.upset', Variable: 'log.trait.variable', 'Fresh Sandbox': 'log.trait.freshSandbox', 'Exactly Once': 'log.trait.exactlyOnce', 'Fused Rank': 'log.trait.fusedRank', 'Zero Idle Time': 'log.trait.zeroIdleTime' };
 /** Each item's kind, for its icon's colour: restores, a cure, the three boosts, a revive. */
 const BOOSTS = new Set(['overclock', 'firewall', 'turbo-mode']);
 const ITEM_KIND = { 'code-snippet': 'heal', 'api-key': 'heal', 'server-patch': 'heal', 'system-restore': 'heal', debugger: 'cure', overclock: 'boost', firewall: 'boost', 'turbo-mode': 'boost', rollback: 'revive' };

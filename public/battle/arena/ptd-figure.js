@@ -110,6 +110,12 @@ export function ptdRetire(wanted = false) {
   note('worker retired: no figure and no still left');
   return true;
 }
+// A page leaving for good (any leave but a desktop's into the back-forward cache; a touch screen's cached page reloads
+// when it comes back, shared/battle.js): the worker and its sprite heap end now instead of living on in a kept page.
+addEventListener('pagehide', (e) => {
+  if ((e.persisted && !coarse()) || !S.worker) return;
+  S.worker.terminate(); S.worker = null; S.smoke = null; S.mode = null; clearTimeout(S.clockTimer);
+});
 /** A battle with a forms card again (a new deal): a deferred retire is called off. */
 export function ptdKeep() { S.retireWanted = false; }
 /** A form drawn at scene size in the worker and cropped there to its opaque box (`job`: type, level, the view's w, h,
@@ -405,7 +411,7 @@ export function createPtdFigure(fig, { side, live = false, foe } = {}) {
       const t0 = F(), from = st.aim ? rotNow(t0) : st.rotation ?? n;
       st.aim = { from, to: from + angle(to - from), t0, ms };
       st.rotation = st.aim.to;
-      if (mode === 'worker') S.worker.postMessage({ t: 'aim', id, ...st.aim, ...clockOf() });
+      if (mode === 'worker') S.worker?.postMessage({ t: 'aim', id, ...st.aim, ...clockOf() });
     },
     /** The tower's own attack window, its motion peaking at `at` (the battle's clock, performance.now; default now). */
     fire(at = vNow()) {
@@ -413,7 +419,7 @@ export function createPtdFigure(fig, { side, live = false, foe } = {}) {
       if (foe && AIMING.has(form.type)) { aiming = true; self.aim(null, 120); aiming = false; }
       const peak = data.forms[key]?.fire?.[1] ?? 0;
       st.lastAttack = st.base + at - peak;
-      if (mode === 'worker') S.worker.postMessage({ t: 'fire', id, lastAttack: st.lastAttack, ...clockOf() });
+      if (mode === 'worker') S.worker?.postMessage({ t: 'fire', id, lastAttack: st.lastAttack, ...clockOf() });
       firstCommand();
     },
     /** The scaffold while a barrier stands (its strokes at the contract's 0.8), or gone, over `ms`. */
@@ -434,7 +440,7 @@ export function createPtdFigure(fig, { side, live = false, foe } = {}) {
     step(ms = 0) {
       if (st.frozen) st.held += ms; else st.base += ms;
       const n = ++st.step;
-      if (mode === 'worker' && shown) return new Promise((ok) => { steps.set(n, ok); S.worker.postMessage({ t: 'step', id, step: n, base: st.base, held: st.held, frozen: st.frozen, ...clockOf() }); });
+      if (mode === 'worker' && shown && S.worker) return new Promise((ok) => { steps.set(n, ok); S.worker.postMessage({ t: 'step', id, step: n, base: st.base, held: st.held, frozen: st.frozen, ...clockOf() }); });
       if (mode === 'main' && S.sprite) { self.drawMain(); stepMark(n); return Promise.resolve(n); }
       return self.ready.then(() => { stepMark(n); return n; });
     },
@@ -455,11 +461,11 @@ export function createPtdFigure(fig, { side, live = false, foe } = {}) {
     /** Show the tower from view `v` ('front' for the rival's aim, 'rear' for yours). */
     view(v) { if (v === view) return; view = v; if (key) self.set(key); },
     /** The side's grade applied in the worker (when the page's filter on a live canvas costs too much). */
-    tint(t) { if (mode === 'worker') S.worker.postMessage({ t: 'tint', id, tint: t ?? null }); },
+    tint(t) { if (mode === 'worker') S.worker?.postMessage({ t: 'tint', id, tint: t ?? null }); },
     sync() {
       const run = running();
       if (mode === 'worker') {
-        S.worker.postMessage({ t: 'run', id, running: run, frozen: st.frozen, base: st.base, held: st.held, ...clockOf() });
+        S.worker?.postMessage({ t: 'run', id, running: run, frozen: st.frozen, base: st.base, held: st.held, ...clockOf() });
         postClock(true);
       } else if (mode === 'main' && run) kickMain();
     },
@@ -594,7 +600,7 @@ export function createPtdFigure(fig, { side, live = false, foe } = {}) {
         self.sync();
         if (typeof ResizeObserver === 'function') {
           let last = scale;
-          new ResizeObserver(() => { const z = sizeNow(); if (z && Math.abs(z.scale - last) / last > 0.1 && mode === 'worker') { last = z.scale; S.worker.postMessage({ t: 'size', id, size: z }); } }).observe(canvas);
+          new ResizeObserver(() => { const z = sizeNow(); if (z && Math.abs(z.scale - last) / last > 0.1 && mode === 'worker') { last = z.scale; S.worker?.postMessage({ t: 'size', id, size: z }); } }).observe(canvas);
         }
       } else if (S.mode !== 'still') {
         S.mode = 'main';

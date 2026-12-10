@@ -18,7 +18,11 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper); overflow: hidden; }
+/* the dark plate under everything until the arena takes over: the first frame, held before the versus starts its clock,
+   continues the stand Play left (the gallery's entry ends with its house lights down over both worlds) */
+html, body { margin: 0; height: 100%; background: var(--vs-plate); color: var(--paper); overflow: hidden; }
+/* the dark plate the gallery's entry ends on (its scrim over the room), under the page until the worlds pour */
+:root { --vs-plate: #141416; }
 body { font: 400 15px/1.35 var(--sans); font-kerning: normal; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* one ring for every control, ink-1 two px out, on clay and on any world */
@@ -65,6 +69,9 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .arena { position: absolute; inset: 0; --seam: 50; --tilt: 5vh; --stand: 1; transition: --seam .7s cubic-bezier(.2, .8, .2, 1); }
 .world, .stand { position: absolute; inset: 0; overflow: hidden; }
 .world { background: #0b0b0d; }
+/* the versus pours each world over the stand the gallery's entry ended on (the dark plate under its worlds), never over
+   the bare light clay and never over black */
+#bc:is([data-phase="boot"], [data-phase="intro"]), #bc:is([data-phase="boot"], [data-phase="intro"]) .world { background: var(--vs-plate); }
 .world[data-side="player"], .stand[data-side="player"] { clip-path: polygon(0 0, calc(var(--seam) * 1% + var(--tilt)) 0, calc(var(--seam) * 1% - var(--tilt)) 100%, 0 100%); }
 .world[data-side="rival"], .stand[data-side="rival"] { clip-path: polygon(calc(var(--seam) * 1% + var(--tilt)) 0, 100% 0, 100% 100%, calc(var(--seam) * 1% - var(--tilt)) 100%); }
 .world-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-size: 12px 12px; mask-size: 12px 12px; }
@@ -144,6 +151,24 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .sd-scene[data-kind="switch"] .sd-cutout > img { display: none; }
 /* a knockout: the card held up in front of the bars */
 .bc-kocard { left: calc(50cqw - 21.12cqh); top: 17cqh; height: 59cqh; transform-origin: 50% 90%; -webkit-mask-size: 6px 6px; mask-size: 6px 6px; }
+/* A knockout's frame (looks.ts koFrame): the camera's own place for that card. The card's world holds under the bars
+   (.bc-koworld) while the ground goes out; the card stands in its frame (.bc-koframe), which carries the camera's
+   angle; the slump, the drain and the card's own look still play on the card inside it. Mirrored for the rival. */
+.bc-koframe { position: absolute; inset: 0; transform-origin: 50% 70%; --k: 1; }
+.sd-scene[data-side="rival"] .bc-koframe, .sd-scene[data-side="rival"] .bc-koworld { --k: -1; }
+.bc-koworld { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 70%; --k: 1; }
+/* above: overhead, the world laid out under the lens and the card fallen flat on it */
+.bc-koworld[data-frame="above"] { transform: perspective(70cqh) rotateX(50deg) scale(2.2) translate3d(calc(var(--kw, 0) * 1%), 0, 0); transform-origin: 50% 62%; filter: brightness(.74) saturate(.9); }
+.bc-koframe[data-frame="above"] { transform: translate3d(calc(var(--k) * (4cqw + var(--kx, 0) * 1cqw)), 2cqh, 0) perspective(90cqh) rotateX(42deg) rotateZ(calc(var(--k) * (var(--kr, 0) * 1deg - 9deg))) scale(calc(.9 * var(--ks, 1))); }
+/* low and wide: the camera at the floor, the world rising behind and wide, the card small and near the foot */
+.bc-koworld[data-frame="low"] { transform: scale(1.34) translate3d(0, -9%, 0); transform-origin: 50% 100%; filter: brightness(.8); }
+.bc-koframe[data-frame="low"] { transform: translate3d(calc(var(--k) * (var(--kx, 0) * 1cqw - 22cqw)), 17cqh, 0) perspective(60cqh) rotateX(-12deg) rotate(calc(var(--k) * var(--kr, 0) * 1deg)) scale(calc(.56 * var(--ks, 1))); transform-origin: 50% 100%; }
+/* close: the card fills the frame off centre, its world a soft field behind */
+.bc-koworld[data-frame="close"] { transform: scale(1.7); filter: blur(4px) brightness(.62) saturate(1.1); }
+.bc-koframe[data-frame="close"] { transform: translate3d(calc(var(--k) * (16cqw + var(--kx, 0) * 1cqw)), 15cqh, 0) rotate(calc(var(--k) * (var(--kr, 0) * 1deg - 5deg))) scale(calc(1.52 * var(--ks, 1))); }
+/* inside: the card small in the middle of its own room, framed by the room's dark edges */
+.bc-koworld[data-frame="inside"] { transform: scale(1.12); filter: brightness(.9); -webkit-mask: radial-gradient(ellipse 46% 52% at 50% 52%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 46% 52% at 50% 52%, #000 62%, transparent 100%); }
+.bc-koframe[data-frame="inside"] { transform: translate3d(calc(var(--k) * var(--kx, 0) * 1cqw), 9cqh, 0) rotate(calc(var(--k) * var(--kr, 0) * 1deg)) scale(calc(.46 * var(--ks, 1))); }
 .sd-scene[data-kind="ko"] .sd-target > img, .sd-scene[data-kind="ko"] .sd-target > .sd-sil { display: none; }
 
 /* the call-out: the move's own name, a hard extrusion in the card's colour, straddling the lower matte */
@@ -187,13 +212,16 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .sd-credit:empty { display: none; }
 
 /* ---------- effects ---------- */
-.bc-band { position: absolute; top: -12%; bottom: -12%; left: -24%; right: -24%; background: linear-gradient(90deg, var(--c) 0 61%, var(--paper) 61% 62.2%, var(--ink) 62.2%); overflow: hidden; transform: translate3d(-140%, 0, 0); will-change: transform; }
-.sd-scene[data-side="rival"] .bc-band { background: linear-gradient(270deg, var(--c) 0 61%, var(--paper) 61% 62.2%, var(--ink) 62.2%); }
+/* the stinger band: one field of the card's colour, its world or its material over it, the colour left as its leading
+   edge. No paper rule and no ink tail: those swept light-dark-light through every block of the frame, four luminance
+   transitions in a third of a second before the footage began (the block measure, tools/flashscan.mjs); the band's world
+   is the world the ground brings in under it, so the cut it covers is one change, not four. */
+.bc-band { position: absolute; top: -12%; bottom: -12%; left: -24%; right: -24%; background: var(--c); overflow: hidden; transform: translate3d(-140%, 0, 0); will-change: transform; }
 .bc-band-tex { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .22; mix-blend-mode: multiply; filter: grayscale(.4) contrast(1.4); }
 /* the band's material (looks.ts): the card's world fills its colour field, the colour kept as the leading edge; or the
    card's own marks over the colour */
-.bc-band[data-look="world"] .bc-band-tex { opacity: 1; mix-blend-mode: normal; filter: none; clip-path: inset(0 42% 0 0); }
-.sd-scene[data-side="rival"] .bc-band[data-look="world"] .bc-band-tex { clip-path: inset(0 0 0 42%); }
+.bc-band[data-look="world"] .bc-band-tex { opacity: 1; mix-blend-mode: normal; filter: none; clip-path: inset(0 3% 0 0); }
+.sd-scene[data-side="rival"] .bc-band[data-look="world"] .bc-band-tex { clip-path: inset(0 0 0 3%); }
 .bc-band-marks { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sd-scene[data-side="rival"] .bc-band-marks { transform: scaleX(-1); }
 .bc-rush { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -312,7 +340,11 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .pips li[data-state="on"] .sleeve { opacity: 1; --sleeve: var(--c); --clay: var(--ink); }
 .pips li[data-state="bench"] { opacity: .62; }
 .pips li[data-state="down"] { opacity: .2; }
-.tag > .name { grid-area: name; align-self: end; font: 600 15px/18px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tag > .name { grid-area: name; align-self: end; font: 600 15px/18px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; min-height: 18px; }
+/* a long name sets whole: it steps down from 15 px with the room its tag has (the tag is a size container; --nlen is the
+   name's length, set with its text), so "Princeton Powerlifting" reads whole in the bug at 1280 and up */
+.tag { container-type: inline-size; }
+.tag > .name { font-size: max(11px, min(15px, (100cqw - 132px) / (var(--nlen, 10) * .56))); }
 /* the bar: a sunk track, the card's colour in it, the ghost of what was lost behind */
 .hp { grid-area: hp; align-self: start; position: relative; height: 6px; border-radius: 3px; background: var(--ui-clay); box-shadow: var(--ui-sink-s); overflow: hidden; }
 .hp i { position: absolute; inset: 0; transform-origin: left; will-change: transform; border-radius: inherit; }
@@ -359,9 +391,20 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 /* CoTFly's CC BY 4.0 line: over the arena, the versus and the result, whenever its world or footage is in view */
 .credit { position: absolute; z-index: 41; left: 50%; bottom: 178px; translate: -50% 0; margin: 0; width: min(760px, calc(100vw - 2 * var(--gut))); text-align: center; font: 500 11px/1.35 var(--sans); color: oklch(from var(--ui-ink-1) l c h / .72); text-shadow: 0 1px 8px rgba(0, 0, 0, .7); pointer-events: none; }
 .credit:empty { display: none; }
-#bc[data-phase="intro"] .credit { bottom: 16px; }
-#bc[data-phase="result"] .credit { bottom: 8px; }
-#bc[data-scene] .credit, #bc[data-replay] .credit { opacity: 0; }
+/* one place for the whole visit (layout never changes): over the versus and the result, where the console is not, it
+   moves by transform alone; it fades for a scene, a replay and the log, and stands inside an open panel instead */
+.credit { transition: opacity .2s, translate .3s cubic-bezier(.2, .8, .2, 1); }
+#bc:is([data-phase="intro"], [data-phase="result"]) .credit { translate: -50% 162px; }
+/* in the versus the credit stands on the dark plate: over the gallery's dock while its cards stand there, it waits just
+   above them, and steps down to the foot as they are dealt up (before the names come in) */
+@media (min-width: 720px) {
+  #bc[data-phase="intro"] .credit { padding: 3px 10px; border-radius: 8px; background: oklch(from var(--vs-plate) l c h / .9); color: var(--ui-ink-1); text-shadow: none; transition: opacity .2s, translate .15s cubic-bezier(.2, .8, .2, 1); }
+  #bc[data-phase="intro"]:not([data-dealt]) .credit { translate: -50% 66px; }
+}
+#bc[data-scene] .credit, #bc[data-replay] .credit, #bc[data-panel] .credit, #bc:has(dialog#log[open]) .credit { opacity: 0; }
+.panel-credit, .log-credit { margin: 0; font: 500 11px/1.35 var(--sans); color: var(--ui-ink-2); text-align: center; }
+.panel > .panel-credit { flex: 1 0 100%; order: 9; padding: 6px 10px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); color: oklch(from var(--ui-ink-1) l c h / .78); }
+dialog#log .log-credit { padding: 10px 24px 18px; }
 
 /* ============================================================ the console: one clay tray at the foot
    The four moves are raised keys holding their feature's picture in a sunk window; Guard, Switch, Kit and Hard Reset
@@ -383,11 +426,15 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .move-nums { display: block; padding: 0 8px; font: 500 12px/16px var(--sans); font-variant-numeric: tabular-nums; color: var(--ui-ink-2); white-space: pre; }
 .move[aria-disabled='true'] .move-name { color: var(--ui-ink-2); }
 .move[aria-disabled='true'] .move-art img { opacity: .55; }
-.move-ring { position: absolute; top: 4px; right: 4px; min-width: 44px; height: 20px; display: grid; place-items: center; padding: 0 6px; border-radius: 0 calc(var(--ui-r-ctl) - 4px) 0 8px; background: var(--ui-clay); font: 700 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ui-ink-1); }
-.move-ring:empty { display: none; }
-.move[data-ring="up"] .move-ring::before { content: ''; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: oklch(80% .16 145); display: inline-block; }
-.move[data-ring="down"] .move-ring::before { content: ''; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ui-rival); display: inline-block; }
-.move-ring { display: flex; align-items: center; justify-content: center; }
+/* the ring badge: both labels stand in one grid cell, so its width is the wider one's whichever shows (a switch that
+   turned ×1.5 into ×0.67 moved the badge 8 px, the battle's only layout shift); it shows only at the engine's ×1.5 and
+   ×0.67, never for a dual matchup of 1.005 */
+.move-ring { position: absolute; top: 4px; right: 4px; display: grid; grid-template-areas: 'r'; place-items: center; height: 20px; padding: 0 6px; border-radius: 0 calc(var(--ui-r-ctl) - 4px) 0 8px; background: var(--ui-clay); font: 700 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ui-ink-1); visibility: hidden; }
+.move-ring > span { grid-area: r; display: flex; align-items: center; visibility: hidden; }
+.move-ring > span::before { content: ''; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; display: inline-block; }
+.move-ring > .ring-up::before { background: oklch(80% .16 145); }
+.move-ring > .ring-down::before { background: var(--ui-rival); }
+.move:is([data-ring="up"], [data-ring="down"]) .move-ring, .move[data-ring="up"] .ring-up, .move[data-ring="down"] .ring-down { visibility: visible; }
 /* the weight a Weight Axis move is set at: a sunk track with a raised thumb, over its own key */
 .wght { position: absolute; bottom: calc(100% + 18px); left: calc(var(--slot, 1) * (100% + 10px) / 4); width: calc((100% - 30px) / 4); display: flex; align-items: center; gap: 10px; height: calc(var(--ui-ctl) + 2 * var(--ui-inset)); padding: 0 12px 0 14px; border-radius: var(--ui-r-track); background: var(--ui-clay); box-shadow: var(--ui-cast-lift); font: 600 13px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ui-ink-1); }
 .wght input { flex: 1; min-width: 0; height: var(--ui-ctl); margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
@@ -441,9 +488,16 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
    fit, the sheet scrolls rather than cut it off. */
 .result { position: absolute; inset: 0; z-index: 25; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: center; gap: clamp(14px, 3.2vh, 28px); padding: 96px var(--gut) clamp(20px, 5vh, 40px); text-align: center; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
   background: radial-gradient(ellipse at 50% 40%, rgba(5, 5, 6, .35), rgba(5, 5, 6, .92) 70%); }
-/* the seam stands behind the result, never across its title */
-#bc[data-phase="result"] .seam { opacity: 0; transition: opacity .3s; }
+/* the seam stands behind the result, never across its title, and so do the leads' subjects: on a phone the lead stood
+   behind the title and the grey result line (the result's own cards are the teams) */
+#bc[data-phase="result"] :is(.seam, .stand) { opacity: 0; transition: opacity .3s; }
 .result[data-ready] { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+/* the winner's world behind the plate: fixed to the window (the sheet may scroll over it), dimmed under the sheet's own
+   shade, poured in through the 4x4 Bayer order as the sheet rises */
+.res-world { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.res-world > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.5) saturate(.9); -webkit-mask-size: 12px 12px; mask-size: 12px 12px; }
+.res-world::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(5, 5, 6, .2), rgba(5, 5, 6, .74) 72%); }
+.result { isolation: isolate; }
 @keyframes rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
 .res-head { display: grid; gap: clamp(10px, 2.2vh, 20px); }
 .res-title { margin: 0; font: 700 clamp(64px, min(10vw, 15vh), 160px)/.9 var(--sans); color: var(--ui-ink-1); }
@@ -464,7 +518,10 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 @media (hover: hover) { .reel-chip:hover .reel-art { transform: scale(1.05); } }
 .reel-chip:focus-visible .reel-art { transform: scale(1.05); }
 .reel-foot { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; }
-.reel-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1 var(--sans); }
+.reel-name { flex: 1; min-width: 0; overflow: hidden; font: 600 clamp(11px, calc(26px - var(--nlen, 10) * .6px), 14px)/1.05 var(--sans); text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* the name's glyph boxes (1.21 em) stand taller than its 1.05 lines: a tenth of an em above and below keeps a two-line
+   name's last line inside the box that clips it (it reached 0.3 px past, a 1 px cut at 768x1024, tools/topbar.mjs) */
+.reel-name { padding-block: .1em; }
 .reel-num { flex: none; font: 700 15px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .reel-chip[data-ko] .reel-num { color: var(--ui-rival); }
 .res-acts { flex-wrap: wrap; justify-content: center; }
@@ -524,17 +581,39 @@ dialog#log code { display: block; margin-top: 2px; font: 500 12px/16px var(--san
   .stand[data-side="player"] { --floor: 87cqh; }
   .seam { top: 0; bottom: auto; left: -5%; right: -5%; width: auto; height: 2px; margin: -1px 0 0; transform: translate3d(0, calc((100 - var(--seam)) * 1cqh), 0) rotate(-4.6deg); }
   .vignette { background: linear-gradient(to bottom, rgba(5, 5, 6, .72), rgba(5, 5, 6, 0) 26%), linear-gradient(to top, rgba(5, 5, 6, .9), rgba(5, 5, 6, 0) 30%); }
-  .credit { bottom: calc(var(--con) + 116px); font-size: 9.5px; }
+  /* CoTFly's credit rides the seam, set along it on its tilt, small and left-aligned (150 characters are two lines at
+     8 px on 390): never a paragraph over a world's subject, and moved only by transform as the seam moves */
+  .credit { top: 0; bottom: auto; left: var(--gut); right: var(--gut); width: auto; text-align: left; font-size: 8px; line-height: 1.3; transform-origin: 0 0; rotate: -4.6deg;
+    translate: 0 calc((100 - var(--seam)) / 100 * (100dvh - var(--con)) + 12px); transition: opacity .2s, translate .7s cubic-bezier(.2, .8, .2, 1), rotate .3s; }
+  /* over a light world the seam's credit stands on a plate of the clay (5.2:1 over white), in the clay's own ink; the
+     plate is its span's, so the band below keeps this same layout box (left, padding) and a scene's start and end move
+     it by transform alone, never a layout shift */
+  .credit { width: fit-content; max-width: calc(100% - 12px); padding: 0; color: var(--ui-ink-1); text-shadow: none; }
+  .credit > span { display: block; padding: 2px 6px; border-radius: 6px; background: oklch(from var(--ui-clay) l c h / .88); }
+  /* over the result it stands under the top bar's tray, in the world's open sky: the foot is the acts' docked tray */
+  #bc[data-phase="result"] .credit { rotate: 0deg; translate: 0 calc(var(--top) + var(--ui-ctl) + 2 * var(--ui-inset) + 8px); }
+  /* in the versus your tag waits at the foot (12 px up, 50 high): the credit stands 6 px above it, under your hand */
+  #bc[data-phase="intro"] .credit { rotate: 0deg; translate: 0 calc(100dvh - 100% - 68px - env(safe-area-inset-bottom, 0px)); }
+  /* In a scene CoTFly's credit leaves the frame for a band of its own: one line, 10 px high, between the frame's foot
+     (the stage ends 72 px up) and your tag (down at the foot during a scene, 62 px up at its top), so no card, trait
+     detail or scene part ever sets over it; its 157 characters cross the band as a crawl (transform only). The frame's
+     own line steps out (.sd-credit). */
+  #bc[data-scene][data-credited] .credit { opacity: 1; rotate: 0deg; max-width: none; width: 100vw; height: 10px;
+    background: #050506; overflow: hidden; translate: calc(-1 * var(--gut)) calc(100dvh - 72px); transition: none; }
+  #bc[data-scene][data-credited] .credit > span { width: max-content; border-radius: 0; background: none; font: 500 8px/10px var(--sans); color: rgba(255, 255, 255, .82); white-space: nowrap; animation: bc-crawl 22s linear infinite; }
+  #stage .sd-credit { display: none; }
   /* A scene takes the whole screen between the two tags: the rival's stays on top, yours drops to the foot. */
   .stage { inset: 128px 0 72px; }
   #bc[data-replay] .stage { bottom: var(--scrub-h); }
   #bc[data-scene] .stage-black, #bc[data-replay] .stage-black { opacity: 1; }
+  /* the scene's closing fade crosses into the arena: its black goes with it, never a dark frame between them */
+  #bc[data-scene]:has(.sd-scene[data-closing]) .stage-black { opacity: 0; transition: opacity .2s linear; }
   .mark { display: none; }
   .meta { left: auto; }
   .bug { display: contents; }
   #bc[data-scene] .bug, #bc[data-replay] .bug { opacity: 1; transform: none; }
   .clock { display: none; }
-  .tag { position: absolute; z-index: 20; left: var(--gut); right: var(--gut); height: 50px; padding: 0 12px; border-radius: 14px; background: var(--ui-clay); box-shadow: var(--ui-cast-lift); transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+  .tag { position: absolute; z-index: 20; left: var(--gut); right: var(--gut); height: 50px; padding: 0 12px; border-radius: 14px; background: var(--ui-clay); box-shadow: var(--ui-cast-lift); transition: transform .32s cubic-bezier(.2, .8, .2, 1), translate .32s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
   .tag[data-side="player"] { bottom: var(--con); }
   .tag[data-side="rival"] { top: calc(var(--top) + var(--ui-ctl) + 2 * var(--ui-inset) + 8px); }
   /* the chips hang off the arena side of each tag: under the rival's, over yours; a scene takes them away */
@@ -544,7 +623,8 @@ dialog#log code { display: block; margin-top: 2px; font: 500 12px/16px var(--san
   .chips i { height: 20px; padding: 0 7px; font-size: 11.5px; }
   .chips i .i { width: 13px; height: 13px; }
   #bc[data-scene] .chips, #bc[data-replay] .chips { opacity: 0; }
-  .tag > .name { font-size: 14px; line-height: 17px; }
+  /* the empty name holds its line, so a frame painted before the page fills the tag never moves its bar */
+  .tag > .name { font-size: 14px; line-height: 17px; min-height: 17px; }
   .hpn { font-size: 21px; }
   #bc[data-scene] .tag[data-side="player"], #bc[data-replay] .tag[data-side="player"] { transform: translate3d(0, calc(var(--con) - 12px), 0); }
   #bc[data-replay] .tag { opacity: 0; }
@@ -554,18 +634,35 @@ dialog#log code { display: block; margin-top: 2px; font: 500 12px/16px var(--san
   .pips { --pip: 18px; }
   .pips li { height: 25px; }
   .ticker { bottom: calc(var(--con) + 88px); font-size: 12px; }
+  /* never bare over the arena's subjects: at rest the ticker stands on the clay plate the credit uses, sized to its words */
+  .ticker { width: fit-content; max-width: calc(100vw - 2 * var(--gut)); padding: 0 10px; border-radius: 8px; text-shadow: none; }
+  .ticker:not(:empty) { background: oklch(from var(--ui-clay) l c h / .9); box-shadow: var(--ui-cast-rest); }
+  .ticker :is(b, em, s) { color: var(--ui-ink-1); }
+  /* the ticker stands in its event's half: the rival's under the rival's tag and chips (its top 94 px under the tag's),
+     never over your subject; moved by translate from its one box, so it is never a layout shift */
+  .ticker[data-side="rival"] { translate: -50% calc(var(--top) + var(--ui-ctl) + 2 * var(--ui-inset) + 94px + var(--con) + 110px - 100dvh); }
   .ticker span { display: none; }
   .console { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr; gap: 8px; padding: 8px; border-radius: 18px; }
   .moves { grid-template-columns: 1fr 1fr; gap: 8px; }
   .move { height: 76px; grid-template-rows: 28px auto auto; row-gap: 5px; }
   .move-art { height: 28px; }
-  .move-name { font-size: 15px; line-height: 18px; padding: 0 6px; }
+  /* the name has the key's whole width (its discipline's icon stands in the picture's corner instead) and steps down
+     with the window, so every one of the 72 names shows whole at 390 and 360 ("Chamfered Alphabet" was cut) */
+  .move { position: relative; }
+  .move-name { font-size: min(14px, 3.6vw); line-height: 18px; padding: 0 6px; }
+  .move-name > .i { position: absolute; left: 8px; top: 8px; width: 18px; height: 18px; padding: 3px; border-radius: 6px; background: var(--ui-clay); box-sizing: border-box; }
   .move-nums { font-size: 11px; line-height: 14px; padding: 0 6px; }
   .acts { grid-template-columns: repeat(3, 1fr); grid-auto-rows: var(--ui-ctl); gap: 8px; }
   .acts:has(#reset:not([hidden])) { grid-template-columns: repeat(4, 1fr); }
   .acts .key { padding: 0 8px; }
   #kit, #reset { grid-column: auto; }
-  .wght { left: auto; right: 0; width: 64%; bottom: calc(100% + 10px); }
+  /* a Weight Axis lead: the slider stands on the console's top edge across its width, and your tag, its chips, the
+     ticker and the panels step up over it by transform (never a layout change, never over your name or HP) */
+  #bc { --axis-h: calc(var(--ui-ctl) + 2 * var(--ui-inset) + 8px); }
+  .wght { left: 0; right: 0; width: auto; bottom: calc(100% + 16px); }
+  #bc[data-axis]:not([data-scene], [data-replay], [data-phase="intro"]) .tag[data-side="player"] { translate: 0 calc(-1 * var(--axis-h)); }
+  #bc[data-axis]:not([data-scene], [data-replay]) .ticker:not([data-side="rival"]) { translate: -50% calc(-1 * var(--axis-h)); }
+  #bc[data-axis] .panel { bottom: calc(100% + (var(--con) - 236px - env(safe-area-inset-bottom, 0px)) + 60px + var(--axis-h)); }
   /* the bench and the Kit stand above your tag, never over it: the tag's 50 px and 10 more over the console's gap */
   .panel { bottom: calc(100% + (var(--con) - 236px - env(safe-area-inset-bottom, 0px)) + 60px); }
   .panel .bench { width: 112px; height: 186px; border-radius: 12px; }
@@ -573,19 +670,25 @@ dialog#log code { display: block; margin-top: 2px; font: 500 12px/16px var(--san
   .bench-hp { left: 7px; right: 7px; bottom: 24px; }
   .bench-num { left: 7px; bottom: 7px; font-size: 12px; }
   .panel .item { width: calc(50% - 5px); height: 58px; }
+  .panel > .panel-credit { font-size: 8px; line-height: 1.3; padding-top: 2px; }
   .error { top: 158px; }
-  .result { gap: 16px; padding: 72px var(--gut) 20px; }
+  .result { gap: 16px; padding: 72px var(--gut) 0; }
   #bc[data-phase="result"] .tag { opacity: 0; pointer-events: none; }
   .res-head { gap: 12px; }
   .res-title { font-size: 72px; }
   .res-line { font-size: 13px; column-gap: 14px; }
-  .res-teams { --tg: 18px; --rt: 70px; }
-  .res-team { gap: 5px; }
+  /* the two teams in two rows, each card 96 px tall (72 at the least on the narrowest phone), and the sheet set to the foot
+     of the window: the reel and the acts take the bottom fifth, the title the space above */
+  .result { align-content: safe end; }
+  .res-teams { --tg: 10px; --rt: max(72px, min(96px, (100vw - 2 * var(--gut) - 16px) / 3 * 88 / 63)); flex-direction: column; align-items: center; }
+  .res-team { gap: 8px; }
   .reel { grid-template-columns: repeat(var(--n, 2), calc((100% - 8px) / 2)); width: calc(100% + 16px); max-width: none; gap: 8px; }
   .reel:has(> :nth-child(3)) { grid-template-columns: repeat(var(--n, 3), 44%); }
   .reel-foot { height: 30px; padding: 0 6px; }
-  .reel-name { font-size: 13px; }
-  .res-acts { width: 100%; }
+  .reel-name { font-size: clamp(10.5px, calc(24px - var(--nlen, 10) * .6px), 13px); }
+  /* the acts dock to the foot: one tray flush with the bottom edge and both sides, square at the foot, the safe-area
+     inset inside it (never a strip of the plate under it) */
+  .res-acts { justify-self: stretch; width: auto; margin: 0 calc(-1 * var(--gut)); padding-bottom: calc(var(--ui-inset) + env(safe-area-inset-bottom, 0px)); border-radius: var(--ui-r-track) var(--ui-r-track) 0 0; }
   .res-acts .key, .res-acts .plate { flex: 1 1 40%; padding: 0 10px; }
   .scrub { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   /* In the portrait frame everything is shown whole: the stage fits pictures with 'contain'. */
@@ -636,3 +739,93 @@ dialog#log code { display: block; margin-top: 2px; font: 500 12px/16px var(--san
   .sd-scene[data-side="rival"] .bc-axis { left: 5cqw; }
   .sd-scene[data-variant="reduced"] .sd-callout:not([data-style="trait"]) .sd-callout-text { font-size: min(5.6cqh, 85cqw / (var(--clen, 10) * .64)); }
 }
+
+/* ============================================================ the landings (fx.ts contact, SCENES.md "The landings")
+   Six ways to land besides the grammar's one spot: each places the target and the number its own way. */
+.bc-contact-claim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bc-contact-fore { top: 34cqh; left: calc(3cqw - 33cqh); height: 96cqh; transform-origin: 50% 100%; filter: brightness(.78) saturate(.9) drop-shadow(1cqw 0 3cqw rgba(0, 0, 0, .6)); will-change: transform; }
+.bc-contact[data-from="rival"] .bc-contact-fore { left: auto; right: calc(3cqw - 33cqh); }
+.bc-contact[data-ending="versus"] .bc-contact-fore { top: 20cqh; left: calc(28cqw - 20.76cqh); height: 58cqh; filter: none; transform-origin: 50% 60%; }
+.bc-contact[data-ending="versus"][data-from="rival"] .bc-contact-fore { left: auto; right: calc(28cqw - 20.76cqh); }
+.bc-contact-shadow { position: absolute; inset: 2% 1% -1% 2%; border-radius: 5%; background: rgba(0, 0, 0, .9); filter: blur(1.6cqh); opacity: 0; }
+.bc-contact[data-ending="inside"] { background: none; }
+.bc-contact[data-ending="inside"] :is(.bc-contact-world, .bc-contact-shade) { display: none; }
+.bc-contact[data-ending="inside"] .bc-contact-card { filter: drop-shadow(0 1.4cqh 2.4cqh rgba(0, 0, 0, .65)); }
+.bc-ko-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* where the number lands: a landing's own place (or a damage beat's `place`), moved by translate from one origin so a
+   landing never changes the number's layout box. --sd-ax and --sd-ay are the landing's measured point; these are the
+   places a scene names without one. */
+#stage .sd-scene[data-at] { --sd-nh: min(12cqw, 26cqh, 200px); }
+#stage .sd-scene[data-at="card"] { --sd-ax: 56cqw; --sd-ay: 52cqh; --sd-nh: min(8.4cqw, 18cqh, 140px); }
+#stage .sd-scene[data-at="beside"] { --sd-ay: 40cqh; }
+#stage .sd-scene[data-at="center"] { --sd-ax: 50cqw; --sd-ay: 34cqh; }
+#stage .sd-scene[data-at="point"] { --sd-ax: 50cqw; --sd-ay: 34cqh; }
+#stage .sd-scene[data-at="low"] { --sd-ax: 50cqw; --sd-ay: 60cqh; }
+#stage .sd-scene[data-at="top-left"] { --sd-ax: 22cqw; --sd-ay: 40cqh; }
+#stage .sd-scene[data-side="rival"][data-at="card"] { --sd-ax: 44cqw; }
+#stage .sd-scene[data-side="rival"][data-at="top-left"] { --sd-ax: 78cqw; }
+#stage .sd-scene[data-at] .sd-damage { transform-origin: var(--sd-ax) var(--sd-ay); }
+#stage .sd-scene[data-at] .sd-number { left: 0; right: auto; top: 0; text-align: center; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-at="card"] .sd-number { font-size: var(--sd-nh); }
+#stage .sd-scene[data-at] .sd-receipt { left: 0; right: auto; top: 0; width: max-content; max-width: 40cqw; text-align: center; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+#stage .sd-scene[data-at] .bc-stamp { right: auto; left: 0; top: 0; translate: calc(var(--sd-ax) + var(--sd-nh) * .9) calc(var(--sd-ay) - var(--sd-nh) * .8); }
+/* beside: hung from the card's far edge (--sd-ax is that edge), the receipt under it and never past the frame */
+#stage .sd-scene[data-at="beside"] { --sd-ax: calc(56cqw + 22cqh); }
+#stage .sd-scene[data-side="rival"][data-at="beside"] { --sd-ax: calc(44cqw - 22cqh); }
+#stage .sd-scene[data-at="beside"] .sd-number { text-align: left; translate: var(--sd-ax) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-at="beside"] .sd-receipt { text-align: left; max-width: calc(97cqw - var(--sd-ax)); translate: var(--sd-ax) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+#stage .sd-scene[data-side="rival"][data-at="beside"] .sd-number { text-align: right; translate: calc(var(--sd-ax) - 100%) calc(var(--sd-ay) - 50%); }
+#stage .sd-scene[data-side="rival"][data-at="beside"] .sd-receipt { text-align: right; max-width: calc(var(--sd-ax) - 3cqw); translate: calc(var(--sd-ax) - 100%) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+
+/* ============================================================ the versus's clay and the leads' names */
+.vs-ground { position: absolute; inset: 0; background: var(--vs-plate); --seam: 50; --tilt: 5vh; --stand: 1; }
+/* the stand continued: the two worlds and their subjects as the gallery's entry left them, its house lights down */
+.vs-ground > :is(.world, .stand) { filter: brightness(.42) saturate(.85); }
+.vs-ground .world-still { visibility: visible; }
+:is(.vs-name, .vs-shade) { position: absolute; z-index: 4; bottom: 9vh; width: 46vw; text-align: center; white-space: nowrap; opacity: 0; will-change: transform, opacity, clip-path;
+  font: 800 min(5.4vw, 9vh, 92px, 44vw / (var(--clen, 10) * .6))/1 var(--sans); color: #fff; --ex: var(--c);
+  text-shadow: .014em .014em 0 var(--ex), .028em .028em 0 var(--ex), .042em .042em 0 var(--ex), .056em .056em 0 var(--ex), .07em .07em 0 var(--ex), .1em .14em .3em rgba(0, 0, 0, .55); }
+:is(.vs-name, .vs-shade)[data-side="player"] { left: 2vw; }
+:is(.vs-name, .vs-shade)[data-side="rival"] { right: 2vw; text-shadow: -.014em .014em 0 var(--ex), -.028em .028em 0 var(--ex), -.042em .042em 0 var(--ex), -.056em .056em 0 var(--ex), -.07em .07em 0 var(--ex), -.1em .14em .3em rgba(0, 0, 0, .55); }
+/* the house lights stay down under each name: a band of the dark plate across its half, so the white reads over any
+   world the leads pour (4.5:1 over white), fading in with the name ahead of its wipe (tools/contrast.mjs, versus): the
+   band is the name's own box set again, unclipped and without ink */
+.vs-shade, .vs-shade[data-side] { z-index: 3; color: transparent; text-shadow: none; }
+.vs-shade::before { content: ''; position: absolute; z-index: -1; inset: -.5em -2vw; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(20, 20, 22, 0), rgba(20, 20, 22, .64) 16%, rgba(20, 20, 22, .64) 84%, rgba(20, 20, 22, 0)); }
+
+/* ============================================================ the result's title on its own clay
+   Its title and its line stand on a raised clay plate, so they read over any world: ink-1 on the clay is about 17:1 and
+   ink-2 4.8:1 (tools/contrast.mjs measures both on pixels for every lead, Victory and Defeat). */
+.res-head { position: relative; padding: clamp(12px, 2.4vh, 22px) clamp(22px, 3.4vw, 44px); border-radius: 26px; background: var(--ui-clay); box-shadow: var(--ui-cast-lift); }
+
+@media (max-width: 719px) {
+  #stage .sd-scene[data-at] { --sd-nh: min(22cqw, 96px); }
+  #stage .sd-scene[data-at="card"] { --sd-ax: 50cqw; --sd-ay: 54cqh; --sd-nh: min(16cqw, 72px); }
+  #stage .sd-scene[data-side="rival"][data-at="card"] { --sd-ax: 50cqw; }
+  /* a portrait frame has no room beside the card: beside sets the number over it, centred, as the contact measures */
+  #stage .sd-scene[data-at="beside"], #stage .sd-scene[data-side="rival"][data-at="beside"] { --sd-ax: 50cqw; --sd-ay: calc(var(--ap) + 12cqh); }
+  #stage .sd-scene[data-at="beside"] .sd-number, #stage .sd-scene[data-side="rival"][data-at="beside"] .sd-number { text-align: center; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) - 50%); }
+  #stage .sd-scene[data-at="beside"] .sd-receipt, #stage .sd-scene[data-side="rival"][data-at="beside"] .sd-receipt { text-align: center; max-width: 88cqw; translate: calc(var(--sd-ax) - 50%) calc(var(--sd-ay) + var(--sd-nh) * .52); }
+  #stage .sd-scene[data-at] .sd-receipt { max-width: 88cqw; }
+  .bc-contact-fore { top: 50cqh; left: calc(2cqw - 24cqh); height: 70cqh; }
+  .bc-contact[data-ending="versus"] .bc-contact-fore { top: 30cqh; left: calc(26cqw - 15cqh); height: 42cqh; }
+  :is(.vs-name, .vs-shade) { width: auto; left: var(--gut); right: var(--gut); font-size: min(9vw, 40px, 88vw / (var(--clen, 10) * .6)); }
+  :is(.vs-name, .vs-shade)[data-side="rival"] { bottom: auto; top: 46.5vh; translate: 0 -100%; }
+  :is(.vs-name, .vs-shade)[data-side="player"] { bottom: auto; top: 53.5vh; }
+  .vs-shade::before { inset: -.5em calc(-1 * var(--gut)); }
+  .res-head { padding: 12px 18px; border-radius: 20px; }
+  /* the versus on a phone: the tags stay out until the cards fly into their pips, and yours waits at the foot, under
+     your lead (the console is not there yet), rising to its place as the battle goes live */
+  #bc[data-phase="intro"]:not([data-bug]) .tag { opacity: 0; }
+  #bc[data-phase="intro"] .tag[data-side="player"] { transform: translate3d(0, calc(var(--con) - 12px), 0); }
+}
+
+/* A measurement's page (main.ts freeze): nothing on the page moves on a timer of its own, so a page in a pool under load
+   draws what it draws alone (tools/flashscan.mjs). */
+#bc[data-frozen], #bc[data-frozen] * { transition: none !important; }
+/* the crawl: in from the band's right edge, out past its left; the span's 2px 6px (the plate's, kept for its layout box)
+   set back by the transform */
+@keyframes bc-crawl { from { transform: translate3d(calc(100vw - 6px), -2px, 0); } to { transform: translate3d(calc(-100% + 6px), -2px, 0); } }
+@media (prefers-reduced-motion: reduce) { #bc[data-scene][data-credited] .credit > span { animation: none; transform: translate3d(-2px, -2px, 0); } }

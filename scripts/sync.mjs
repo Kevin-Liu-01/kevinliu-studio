@@ -46,8 +46,10 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
-// no round 6)
-const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: 'f28393ef' };
+// no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
+// every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
+// site needs no bench-row, cardText or board-card-size transform
+const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -113,8 +115,9 @@ const STAGES = {
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('shared/pace.js', 'shared/hud.js', 'shared/icons.js', 'shared/excard.js', 'shared/hud.css', 'shared/room.css') },
     // round 6: each Princeton TD still's ink box, read by shared/runtime.js and arena/ptd-worker.js
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('arena/ptd-ink.json') },
-    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks and the kit's card sprite
-    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^vendor\/(cards|broadcast|fonts)\//.test(f) && !/\.md$/.test(f)) },
+    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks and the kit's card sprite; and the
+    // frozen 2026-11-01 engine (battle-026), fetched only to replay a saved battle whose address has no v= or v=1
+    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^vendor\/((cards|broadcast|fonts)\/|engine-v1\.js$)/.test(f) && !/\.md$/.test(f)) },
     // each move's loop and its poster at the contact, for the move tooltip (shared/hud.js PREVIEWS)
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^previews\/[\w.-]+\.(webm|webp)$/.test(f)) },
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^media\//.test(f) && !/(proof\.png|@3x\.)/.test(f) && !SKIP.test(f) && /\.(webp|png|json)$/.test(f)) },
@@ -260,16 +263,7 @@ const TRANSFORMS = {
     ["const EX = new URL('../../../r4/ex/', document.currentScript.src).href;", "const EX = new URL('/ex/', document.currentScript.src).href;\n  const PLAIN = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4; // kevinliu.studio: frames on desktop only"],
     ['card: (f, opts, e) => resolve(M.card(', 'card: (f, opts, e) => resolve((PLAIN ? M.baseCard : M.card)('],
   ]),
-  // A board card (the kit's "mini" print, both modes) prints with the wall's subject ladder: markup.js takes the
-  // smallest cut at least as wide as the subject's device px, where the battle printed the full cut (941 to 1200 px)
-  // for a card 46 to 220 px wide. The sizes are the widest a board card is ever drawn, measured through Auto battles in
-  // both modes at 320 to 1440 wide (0.52 of the width standing, 0.36 of the height lying down; Auto's lunges and the
-  // phone Mat's enlarged turn included), so no card draws a cut smaller than its device px. Scene cards print as
-  // before. On the throttled phone the Mat shows 13.8 -> 11.0 s (docs/performance.md, 2026-11-26)
-  'public/battle/vendor/broadcast/kit.js': (t) => patch('kit.js', t, [
-    ['function O2(t){Ml();const a=tr(t),r=_2.card(a,{id:`bcc-${++Bl}`,focusable:!1},', 'function O2(t,z){Ml();const a=tr(t),r=_2.card(a,{id:`bcc-${++Bl}`,focusable:!1,...(z==="mini"?{sizes:[["(orientation: landscape)","37vh"],[null,"53vw"]]}:{})},'],
-    ['const s=O2(t);e.append(s)', 'const s=O2(t,r);e.append(s)'],
-  ]),
+  // (a board card's subject ladder, the kit's "mini" print sizes, is the rounds' own code from battle pin 223218dd)
   // the battle's media manifest: the two dropped captures give way to clean ones from the same project (the rounds'
   // gate notes and the Prototemplate loop's address are their own from battle pin c5c7a994: 0 gate lists, and the loop
   // points at media-moves/prototemplate/every-sentence.mp4)

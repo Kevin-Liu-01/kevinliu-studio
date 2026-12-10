@@ -5,12 +5,16 @@
 // is damage over the card's max HP. Every verb is transform and opacity only, through the board's motion (skip, hold,
 // pace), and none plays under reduced motion.
 
-/** The body class of each fielded figure. */
+/** The body class of each fielded figure. The eight plan 026 fielded: the terminal and the car are machines (a machine
+ *  settles, braces and recoils; the car never lunges); the three logo marks (Ariadne, Sigil, Sevenfold), the trophy
+ *  (Podium), the cube (OMMC) and the magazine (Atlas) are marks. */
 export const BODY_CLASS = Object.freeze({
   'claude-of-tanks': 'machine', mailroom: 'machine', 'local-search': 'machine', 'agent-machines': 'machine', 'princeton-td': 'machine',
+  'dedalus-terminal': 'machine', 'sandbox-arena': 'machine',
   'agent-pets': 'character', 'bday-land': 'character', cotfly: 'character', powerlifting: 'character',
   jarhead: 'floater', prototemplate: 'floater', 'kevin-wiki': 'floater',
   turboslide: 'mark', glyphfield: 'mark', katagami: 'mark', elo: 'mark', relay: 'mark', loop: 'mark',
+  ariadne: 'mark', 'sigil-ui': 'mark', sevenfold: 'mark', podium: 'mark', ommc: 'mark', atlas: 'mark',
 });
 
 /** Each card's energy colour (its ex card's `hue.energy`, ROUND6.md section 4.1): the fallback when FACE has none, the
@@ -19,6 +23,8 @@ export const ENERGY = Object.freeze({
   turboslide: '#368bc6', glyphfield: '#61f7b6', jarhead: '#66d2f4', katagami: '#ef558c', 'claude-of-tanks': '#f3a859', mailroom: '#dd60cc',
   'local-search': '#48b7bd', 'agent-pets': '#a7ce4c', loop: '#e3763a', 'agent-machines': '#53db69', prototemplate: '#676ce8', 'bday-land': '#f05aa5',
   powerlifting: '#ec8d41', elo: '#8a7dec', cotfly: '#e13e67', relay: '#b68dee', 'kevin-wiki': '#53cfb6', 'princeton-td': '#efb14c',
+  'sandbox-arena': '#e44336', ariadne: '#cc92f0', 'sigil-ui': '#368add', 'dedalus-terminal': '#e6cd52', sevenfold: '#ef6c44',
+  podium: '#dbe159', ommc: '#da3b4c', atlas: '#6e8fec',
 });
 
 /** What every class shares. */
