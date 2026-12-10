@@ -1670,3 +1670,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: `pnpm sync --check` in sync (13 files written, all CoTFly's); `pnpm build --force` 12 steps pass.
   Proof: ~/k7-rescue/card-round/2026-12-09/art/cotfly-media/ (sheet-before-after.png, gates/).
 - **Open**: not pushed. The battle copies need a battle-stage round to re-shoot them.
+
+## 2026-12-10 CoTFly's battle stage and roster media from its specimen rig (branch cotfly-mark-about-1209)
+
+- **Type**: content (round sync).
+- **Asked**: the 12-09 refresh left the battle stage's CoTFly media on the retired cockpit and the old neuron view, and
+  framed the share loop too close. Re-shoot them from CoTFly@088656a.
+- **Changed**: cards pin ed2a8d46 -> 2f3601e3 (rounds branch cotfly-mark-1209: roster media, neuron views, loop pulled
+  back), battle pin f28393ef -> 80fec514 (rounds branch cotfly-battle-1209, a child of f28393ef: r3/battle media,
+  media-moves and broadcast, r3/cards gallery media, r4/play figure, anchors and manifest, CoTFly's previews and
+  Mailroom's, whose rival is CoTFly). `ROUNDS=<export> pnpm sync` wrote 43 files: public/battle/{r3,gallery,media/figures,
+  previews} for CoTFly and the 8 Mailroom previews, public/ex/media/cotfly/loop.{mp4,jpg}; sync.lock.json, docs/sync.md,
+  lastmod.json (the build's own rewrite).
+- **Decisions**: public/battle/vendor (battle-026's) is untouched. Its broadcast/media.js still draws the sugar-boost
+  mask and lists burned rects for the old console layout, so the mask now covers part of the new fly stage's top left.
+  That needs a vendor update from its owner.
+- **Checked**: `pnpm sync --check` in sync; `pnpm build --force` 12 steps pass; dist's CoTFly gallery window, inhibitory
+  cell, figure and loop and a Mailroom preview equal the round files byte for byte.
+- **Open**: not pushed. battle-026 must rebase or merge onto cotfly-battle-1209 before it moves the battle pin.
