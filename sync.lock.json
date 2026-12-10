@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "f9066875 + e581f231 + f28393ef",
+ "head": "ed2a8d46 + e581f231 + f28393ef",
  "pins": {
-  "cards": "f9066875",
+  "cards": "ed2a8d46",
   "sound": "e581f231",
   "battle": "f28393ef"
  },
- "synced": "2026-12-10T01:03:59.752Z",
+ "synced": "2026-12-10T05:03:39.816Z",
  "stages": {
   "cards": {
    "files": 1085,
-   "bytes": 78058095,
+   "bytes": 79001606,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "e861060ea17cb2e6fa13886c2cb63d13ecd5ee711ab6b9f5e544d7c3421dfb7e",
-     "bytes": 69265
+     "sha256": "e348a6c8810d9a3cea39825815a2e56202efaf82fc55ce76c639323d6e4a4b94",
+     "bytes": 69202
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -3179,8 +3179,8 @@
     },
     "public/ex/design/fxcut/cotfly@ex-console.svg": {
      "src": "r4/ex/design/fxcut/cotfly@ex-console.svg",
-     "sha256": "4640d47ddf1fff7b90a88a3af7310293a3dee81a29b12fd2d4a839e81c930288",
-     "bytes": 6338
+     "sha256": "8e9095c3c790cb336d974e4a24d5f7a3bde58fcb2c734786b66207f23ce9edff",
+     "bytes": 6042
     },
     "public/ex/design/fxcut/dedalus-terminal@ex2.svg": {
      "src": "r4/ex/design/fxcut/dedalus-terminal@ex2.svg",
@@ -3909,28 +3909,28 @@
     },
     "public/ex/media/cotfly/alt/ex-console/cast.webp": {
      "src": "r4/ex/media/cotfly/alt/ex-console/cast.webp",
-     "sha256": "e332319968ae9385adf936082113869740507a88e8c8e3fe7c0706d379ae27a5",
-     "bytes": 14090
+     "sha256": "3607c72a82247aee38c60a7b55bb79155eed898edc6787937a675bd2b041bf2c",
+     "bytes": 17806
     },
     "public/ex/media/cotfly/alt/ex-console/pop.webp": {
      "src": "r4/ex/media/cotfly/alt/ex-console/pop.webp",
-     "sha256": "d022dc00dbbbd9b9ec0bea4114dd00014f26287235f32bc425ef8883033e18d1",
-     "bytes": 101434
+     "sha256": "90aea4346a8ddcd60e69c15e1c1ee2e9c0d442134997afe0e9486309129161fe",
+     "bytes": 158264
     },
     "public/ex/media/cotfly/alt/ex-console/pop@0.25x.webp": {
      "src": "r4/ex/media/cotfly/alt/ex-console/pop@0.25x.webp",
-     "sha256": "d89ee0475325164ec0d8828a30fb981e6fe0af43f126e35c837048f0428f9811",
-     "bytes": 14052
+     "sha256": "a5daef9ea4a106e11d235c0becf8d57d2c5e49500e925a5241305dbb2cbc28ad",
+     "bytes": 20484
     },
     "public/ex/media/cotfly/alt/ex-console/pop@0.5x.webp": {
      "src": "r4/ex/media/cotfly/alt/ex-console/pop@0.5x.webp",
-     "sha256": "8afe04167b7e2f1b226ce82a191b76d039e28cf020cb0a7b74da878cd792c313",
-     "bytes": 39064
+     "sha256": "d6f64b11562fed07d178f1f46420f536cba6191d45eae2dfaeba7c1cb4b2c43a",
+     "bytes": 59144
     },
     "public/ex/media/cotfly/alt/ex-console/pop@2x.webp": {
      "src": "r4/ex/media/cotfly/alt/ex-console/pop@2x.webp",
-     "sha256": "1c10a9571484e38db9884116a763c050227abea78be4e97ed99ef0f154e917cf",
-     "bytes": 225920
+     "sha256": "b1ef095209fcab890e01113f0253daab10aa69df0d89bee7f178312fd2803ea1",
+     "bytes": 379308
     },
     "public/ex/media/cotfly/emblem.svg": {
      "src": "r4/ex/media/cotfly/emblem.svg",
@@ -3939,33 +3939,33 @@
     },
     "public/ex/media/cotfly/loop.jpg": {
      "src": "r4/ex/media/cotfly/loop.jpg",
-     "sha256": "e9b4fc62fec126b484e50468c954707e480be439edc4641d7aebff8a437f3e66",
-     "bytes": 48567
+     "sha256": "39041d8310b9c27b3d001e93964fb2f21fa29850926e98e884ef33fb4676f9b6",
+     "bytes": 106416
     },
     "public/ex/media/cotfly/loop.mp4": {
      "src": "r4/ex/media/cotfly/loop.mp4",
-     "sha256": "ea567b76e880e77aaeb8e0b514e6a98264462237dc5d155da2701cc61c026bbe",
-     "bytes": 301747
+     "sha256": "31d022194446ac62ab2d554cf32c1a8cd68c7a6a7a6af47169b289d4026eb696",
+     "bytes": 668038
     },
     "public/ex/media/cotfly/object.webp": {
      "src": "r4/ex/media/cotfly/object.webp",
-     "sha256": "87d65f545cbfc27c98a5ed6b04ca7a376a8c63ba265e34bbe6aa3b01549d2c15",
-     "bytes": 26308
+     "sha256": "e93a7c61b34df6c73a20057a4ba51e16f36cf950671b0924f693dfd94f007dd7",
+     "bytes": 37044
     },
     "public/ex/media/cotfly/object@2x.webp": {
      "src": "r4/ex/media/cotfly/object@2x.webp",
-     "sha256": "6b2ad5e91c902b5c704a4d362c49a32824771bf6bbec0ee93b50858666f6c8e5",
-     "bytes": 138530
+     "sha256": "43992316c9c85c858260c70227c029bfb7854c09070822114e485acabb4137ef",
+     "bytes": 212132
     },
     "public/ex/media/cotfly/window.webp": {
      "src": "r4/ex/media/cotfly/window.webp",
-     "sha256": "7d692d2e70a98b1fedeaca49e7c4375a39e477c34248f4ca2e13e0b82cdf9053",
-     "bytes": 25414
+     "sha256": "17196814ab38979ee86a6cdb725275be9723cee4b3a82a746ae1fc7bd46bbff6",
+     "bytes": 71164
     },
     "public/ex/media/cotfly/window@2x.webp": {
      "src": "r4/ex/media/cotfly/window@2x.webp",
-     "sha256": "73ad1c2d70999ba50ceef1cc55290653d12ff4c74a9584a504b7d29ccc4976b2",
-     "bytes": 80676
+     "sha256": "401132d56315d05fa7e489272d53822990f46736e42e92d6bf482a1fbc04661f",
+     "bytes": 229872
     },
     "public/ex/media/dedalus-terminal/alt/ex2/cast.webp": {
      "src": "r4/ex/media/dedalus-terminal/alt/ex2/cast.webp",

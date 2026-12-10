@@ -1655,3 +1655,18 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   Proof: ~/k7-rescue/card-round/2026-12-09/art/cotfly-mark/change/.
 - **Open**: not pushed. battle-026 moves the battle pin and rewrites sync.mjs; its merge keeps the two emblem
   transforms only if its r3 copies are still the retired mark (otherwise the sync stops and says so).
+
+## 2026-12-09 CoTFly's product captures from its specimen rig (branch cotfly-mark-about-1209)
+
+- **Type**: content (round sync).
+- **Asked**: CoTFly@088656a (fly.kevinliu.studio) replaced the cockpit stage with a specimen rig (the fly on a trackball
+  over its console, tethered). Every portfolio place that shows a CoTFly product image is re-shot from that commit.
+- **Changed**: cards pin f9066875 -> ed2a8d46 (rounds branch cotfly-mark-1209: the ex-console alternate, window, object
+  and loop re-shot from a local git archive of 088656a). `ROUNDS=<export> pnpm sync` wrote the 12 public/ex/media/cotfly
+  files and public/ex/design/fxcut/cotfly@ex-console.svg and the cotfly entry of public/ex/media.gen.js; sync.lock.json.
+- **Decisions**: CoTFly's own share image (public/og.jpg, unchanged since 4f454ff) appears nowhere in the portfolio;
+  public/og/cotfly.jpg is the card's own share film, so nothing was copied. The battle stage's CoTFly captures
+  (public/battle/r3/..., gallery/media/cotfly, previews/cotfly.*) stay at battle pin f28393ef, which battle-026 owns.
+- **Checked**: `pnpm sync --check` in sync (13 files written, all CoTFly's); `pnpm build --force` 12 steps pass.
+  Proof: ~/k7-rescue/card-round/2026-12-09/art/cotfly-media/ (sheet-before-after.png, gates/).
+- **Open**: not pushed. The battle copies need a battle-stage round to re-shoot them.

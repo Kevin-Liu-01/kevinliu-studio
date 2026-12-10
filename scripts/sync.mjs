@@ -43,13 +43,14 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // cards/wiki-gate-1204), and on it Kevin Wiki's card fact counting public pages only (1,304 pages and 7,794 links; the
 // old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and
 // on it CoTFly's logo and emblem as its new mark, CoTFly@cba2d8690e docs/brand/cotfly/mark.svg byte for byte, with its
-// share loop re-filmed (Kevin, 12-09; f9066875, branch cotfly-mark-1209); the
+// share loop re-filmed (Kevin, 12-09; f9066875, branch cotfly-mark-1209), and on it CoTFly's product captures (the
+// ex-console alternate, window, object and loop) re-shot from CoTFly@088656a's specimen rig (12-09; ed2a8d46, same branch); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: 'f9066875', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: 'ed2a8d46', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

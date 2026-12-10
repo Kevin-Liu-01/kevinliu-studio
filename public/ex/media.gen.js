@@ -2402,7 +2402,7 @@ globalThis.MEDIA = {
     "src": "media/cotfly/object.webp",
     "hi": "media/cotfly/object@2x.webp",
     "w": 2000,
-    "h": 1351
+    "h": 1363
    },
    "loop": {
     "src": "media/cotfly/loop.mp4",
@@ -2492,53 +2492,48 @@ globalThis.MEDIA = {
      "pop": {
       "src": "media/cotfly/alt/ex-console/pop.webp",
       "hi": "media/cotfly/alt/ex-console/pop@2x.webp",
-      "w": 2364,
-      "h": 1529,
-      "lw": 1182,
+      "w": 2389,
+      "h": 1886,
+      "lw": 1194,
       "box": [
-       0.123,
-       0.1525,
-       0.9995,
-       0.7194
+       0.192,
+       0.152,
+       0.9095,
+       0.7184
       ],
       "cross": {
        "foot": [
         [
-         0.615,
-         0.7437
+         0.5565,
+         0.6384
         ]
        ],
        "left": [],
-       "right": [
-        [
-         0.5421,
-         0.5534
-        ]
-       ]
+       "right": []
       },
       "prov": 0.156,
       "cuts": [
        [
         0.25,
         "media/cotfly/alt/ex-console/pop@0.25x.webp",
-        296
+        298
        ],
        [
         0.5,
         "media/cotfly/alt/ex-console/pop@0.5x.webp",
-        591
+        597
        ]
       ],
       "cast": {
        "src": "media/cotfly/alt/ex-console/cast.webp",
        "box": [
-        0.1112,
-        0.1482,
-        1.0263,
-        0.7533
+        0.1815,
+        0.149,
+        0.935,
+        0.7523
        ],
-       "w": 617,
-       "h": 408
+       "w": 627,
+       "h": 502
       }
      }
     }
