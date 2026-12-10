@@ -41,13 +41,15 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // it Kevin Wiki's art redrawn from the wiki's gated public graph only (the 10-30 capture held private pages' positions),
 // its effect in its own atlas so the other 25 cards' atlases stay baf08482's bytes, under the wiki gate (37cfebfa, branch
 // cards/wiki-gate-1204), and on it Kevin Wiki's card fact counting public pages only (1,304 pages and 7,794 links; the
-// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204); the
+// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and
+// on it CoTFly's logo and emblem as its new mark, CoTFly@cba2d8690e docs/brand/cotfly/mark.svg byte for byte, with its
+// share loop re-filmed (Kevin, 12-09; f9066875, branch cotfly-mark-1209); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6)
-const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: 'f28393ef' };
+const PIN = { cards: 'f9066875', sound: 'e581f231', battle: 'f28393ef' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -224,7 +226,18 @@ const nolink = (t) => [/  const NOLINK = new Set\(\[[^\]]*\]\);/.exec(t)?.[0] ??
 // render-blocking sheet: about 25 KB less gzipped on every page that prints a card
 const FROST = '.card { --frost-tile: var(--frost, url("data:image/webp;base64,';
 const frost = (t) => { const a = t.indexOf(FROST), e = a < 0 ? -1 : t.indexOf('"))', a); return [e < 0 ? '<none>' : t.slice(a, e + 3), '.card { --frost-tile: var(--frost, none)']; };
+// CoTFly's mark (Kevin, 12-09: its new logo wherever the site shows a CoTFly mark). The battle's two copies of the
+// product's emblem (r3/battle broadcast media, r3/cards media) are the 11-01 fly on its dark tile, which CoTFly retired at
+// cba2d8690e. Each ships as the cards stage's own logo, r4/ex media/cotfly/logo.svg (CoTFly's docs/brand/cotfly/mark.svg
+// byte for byte), and only while the round file is still that retired mark, so a round that redraws it stops the sync.
+const COTFLY_RETIRED = 'd7320c2b9478da3772b013305ee8c7eb49b545849ec4cef59b8f19f1f7b7219d';
+const cotflyMark = (file) => (t) => {
+  if (sha(Buffer.from(t)) !== COTFLY_RETIRED) throw new Error(`${file}: no longer the retired CoTFly mark (sha256 ${COTFLY_RETIRED.slice(0, 12)}); recheck the swap`);
+  return fs.readFileSync(`${EX}/media/cotfly/logo.svg`, 'utf8');
+};
 const TRANSFORMS = {
+  'public/battle/r3/broadcast/media/cotfly/emblem.svg': cotflyMark('r3/battle broadcast/media/cotfly/emblem.svg'),
+  'public/battle/gallery/media/cotfly/emblem.svg': cotflyMark('r3/cards media/cotfly/emblem.svg'),
   // the round page's head only, for src/lib/cards.ts: its body prints every card, which the site prints itself
   'vendor/ex/index.html': (t) => pageHead(t).map((f) => (/\.css$/.test(f) ? `<link rel="stylesheet" href="${f}"${/data-card-style-sheet/.test(t.slice(t.indexOf(`href="${f}"`), t.indexOf('>', t.indexOf(`href="${f}"`)))) ? ' data-card-style-sheet' : ''}>` : `<script defer src="${f}"></script>`)).join('\n') + '\n',
   // the battle page lives at /battle and /battle/arena here, and returns to the cards at /

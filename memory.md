@@ -1638,3 +1638,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the arena leg and the repeat-visit transfer on 90b01ec, and the back leg on fdbe84c, 1de31a7 and 3e080e3
   with the final footprint.mjs, are queued (chain12, chain13; logs ~/k7-rescue/phone-mem-1204/fix/logs/c10). Kevin's
   phone is in the Google app, whose WKWebView may not run service workers at all; not checked on the device.
+## 2026-12-09 CoTFly's new mark (branch cotfly-mark-about-1209, from design/about-combined-1209)
+
+- **Type**: content (round sync).
+- **Asked**: Kevin, 12-09: CoTFly's new logo everywhere the portfolio shows a CoTFly logo or mark, the full mark
+  (CoTFly@cba2d8690e docs/brand/cotfly/mark.svg), not its favicon-16, app-icon or touch-icon variants.
+- **Changed**: cards pin fa40b774 -> f9066875 (rounds branch cotfly-mark-1209: logo.svg and emblem.svg are the mark,
+  og/cotfly re-filmed); `ROUNDS=<export> pnpm sync` wrote public/ex/media/cotfly/{logo,emblem}.svg, public/og/cotfly.jpg
+  and, through a new whole-file TRANSFORM held to the retired mark's sha256, the battle's two emblem copies
+  (public/battle/r3/broadcast/media/cotfly/emblem.svg, public/battle/gallery/media/cotfly/emblem.svg). sync.lock.json,
+  docs/sync.md, lastmod.json (the build's own rewrite).
+- **Decisions**: the mark prints only as <img> (card tile, /about's 16 px plogo), so its cfm-* ids never share a
+  document; CoTFly is not in ABOUT_INK_FIGURE, which would inline it. public/battle/vendor has no CoTFly mark file
+  (broadcast/media.js names broadcast/media/cotfly/emblem.svg only), so battle-026's vendor is untouched.
+- **Checked**: `pnpm sync --check` in sync (5 files changed, nothing else); `pnpm build --force` 12 steps pass.
+  Proof: ~/k7-rescue/card-round/2026-12-09/art/cotfly-mark/change/.
+- **Open**: not pushed. battle-026 moves the battle pin and rewrites sync.mjs; its merge keeps the two emblem
+  transforms only if its r3 copies are still the retired mark (otherwise the sync stops and says so).
