@@ -1,0 +1,16 @@
+---
+name: kevinliu-studio-scripts-lib
+description: Shared helpers for kevinliu-studio's scripts: shared checks, build fingerprint and memo, route emulator, site graph, property tests. Read before editing one.
+---
+
+# scripts/lib/
+
+- `checks.mjs` holds every check that both `verify-build.mjs` (on dist) and `check-seo.mjs`/`smoke.mjs` (over HTTP)
+  make. A rule both sides need goes here once, so the two cannot drift.
+- `inputs.mjs` and `memo.mjs` decide what a local build may skip. Anything new a build reads from outside git goes in
+  `inputs()`; a memo key names the file's sha-256 and a fingerprint of the code that computes the result.
+- `route-emulator.mjs` runs `vercel.json`'s `routes` without a deployment; `pages.mjs` says which dist files are pages
+  (not the `/ex/` fragments); `site-graph.mjs` checks the built site as a whole.
+- `prop.mjs` is the seeded property-test helper (`PROP_RUNS`, `PROP_SEED`); `mutant.mjs` plants one change in a copy of
+  a module so a property test shows it can fail.
+- Each module with logic has a `*.test.mjs` beside it; `pnpm test` runs them.

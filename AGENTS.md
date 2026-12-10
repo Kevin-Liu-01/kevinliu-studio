@@ -1,7 +1,7 @@
 # kevinliu.studio: agent index
 
 Kevin Liu's site. 26 of his projects as collectible cards, a Mat and Arena battle, and their sound. Astro 7, static.
-Read `memory.md` before acting and append to it after every meaningful change.
+Read `memory.md` before acting. Append to it only decisions that outlive the session.
 
 ## Where things are
 
@@ -70,41 +70,14 @@ Read `memory.md` before acting and append to it after every meaningful change.
 
 > Machine-derived facts maintained by `agent-docs`; do not hand-edit inside the markers.
 
-<!-- agent-docs:auto:stack start -->
-- **Name:** kevinliu-studio
-- **Package manager:** pnpm
-- **Languages:** typescript
-- **Framework:** n/a
-<!-- agent-docs:auto:stack end -->
-
-<!-- agent-docs:auto:commands start -->
-- Package scripts detected: 9. Use `package.json` as the exhaustive source.
-- `pnpm run dev` - astro dev
-- `pnpm run build` - node scripts/lock-check.mjs && astro build && node scripts/verify-build.mjs
-- `pnpm run test` - node --test "scripts/**/*.test.mjs"
-- `pnpm run check` - astro check
-- Keep this block compact. Put full command catalogs in a generated command index, not in AGENTS.md.
-<!-- agent-docs:auto:commands end -->
-
 <!-- agent-docs:auto:dirmap start -->
 | Directory | Skill | Purpose |
 |---|---|---|
 | `scripts/` | [`scripts/SKILL.md`](scripts/SKILL.md) | Procedure for scripts/ in kevinliu-studio: the round sync, the release guard, the smoke check, the paint capture and the icon builder. Read before editing a script. |
+| `scripts/lib/` | [`scripts/lib/SKILL.md`](scripts/lib/SKILL.md) | Shared helpers for kevinliu-studio's scripts: shared checks, build fingerprint and memo, route emulator, site graph, property tests. Read before editing one. |
+| `scripts/memory/` | [`scripts/memory/SKILL.md`](scripts/memory/SKILL.md) | Phone memory gates and soaks for kevinliu-studio (pnpm phone-gate). Read before changing a gate or claiming a memory fix. |
+| `scripts/perf/` | [`scripts/perf/SKILL.md`](scripts/perf/SKILL.md) | The perf harness for kevinliu-studio: cold loads, repeat visits and INP on phone and desktop profiles. Read before measuring speed. |
+| `src/` | [`src/SKILL.md`](src/SKILL.md) | Pages, components, layouts and styles of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/arena wrap the round battle page, plus about, 404, the .md twins, llms files and robots. Read before editing here. |
+| `src/i18n/` | [`src/i18n/SKILL.md`](src/i18n/SKILL.md) | Languages for kevinliu-studio: English sources, translated locales, the locale table and font subsets. Read before adding a string, language or face. |
 | `src/lib/` | [`src/lib/SKILL.md`](src/lib/SKILL.md) | Build-time data for kevinliu-studio. cards.ts loads the rounds' card code in CommonJS sandboxes, twins.ts writes every Markdown twin and llms file, site.ts holds Kevin's facts, battle.ts splits the battle page. Read before editing here. |
-| `src/pages/` | [`src/SKILL.md`](src/SKILL.md) | Routes of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/arena wrap the round battle page, plus about, 404, the .md twins, llms files and robots. Read before editing here. |
 <!-- agent-docs:auto:dirmap end -->
-
-<!-- agent-docs:auto:env start -->
-- (none detected)
-<!-- agent-docs:auto:env end -->
-
-<!-- agent-docs:auto:repo-graph start -->
-- Use Graphify for repo topology, path/explain/affected questions, PR risk, and unfamiliar codebase orientation.
-- Use `rg` for exact strings; use Kevin-Wiki `qmd` for people, tools, decisions, and compiled wiki knowledge.
-- Use `agent-browser` for browser/UI work; use Playwright only for committed regression tests.
-- Runtime memories (Hermes/Hindsight/Honcho) are not project truth until written back to AGENTS.md, SKILL.md, or the wiki.
-- Status: `cd ~/repos/Kevin-Wiki && npm run graphify:sidecar -- status --run outputs/graphify/kevinliu-studio`
-- Build from this repo: `PROJECT_ROOT="$(pwd)" && cd ~/repos/Kevin-Wiki && npm run graphify:sidecar -- build "$PROJECT_ROOT" --run outputs/graphify/kevinliu-studio --no-viz`
-- Query after build: `cd ~/repos/Kevin-Wiki && npm run graphify:sidecar -- query "what should I inspect first?" --run outputs/graphify/kevinliu-studio`
-- Never run Graphify installers/hooks or commit generated `graphify-out/` artifacts.
-<!-- agent-docs:auto:repo-graph end -->
