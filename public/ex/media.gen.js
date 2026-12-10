@@ -836,8 +836,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/turboslide/loop.mp4",
     "poster": "media/turboslide/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 832,
+    "h": 468
    },
    "emblem": "media/turboslide/emblem.svg",
    "palette": [
@@ -846,23 +846,41 @@ globalThis.MEDIA = {
     "#F2F2F0",
     "#2F5CE0"
    ],
-   "credit": "Lighthouse photograph: National Park Service, public domain",
    "pop": {
     "src": "media/turboslide/pop.webp",
     "hi": "media/turboslide/pop@2x.webp",
     "w": 2400,
-    "h": 1399,
+    "h": 1272,
     "lw": 1200,
     "box": [
-     0.0542,
-     0.1525,
-     0.9456,
-     0.6722
+     -0.066,
+     0.14,
+     1.066,
+     0.74
     ],
     "cross": {
-     "foot": [],
-     "left": [],
-     "right": []
+     "foot": [
+      [
+       0.5253,
+       0.6423
+      ],
+      [
+       0.6501,
+       0.9192
+      ]
+     ],
+     "left": [
+      [
+       0.1574,
+       0.6832
+      ]
+     ],
+     "right": [
+      [
+       0.1574,
+       0.6832
+      ]
+     ]
     },
     "prov": null,
     "cuts": [
@@ -880,13 +898,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/turboslide/cast.webp",
      "box": [
-      0.0424,
-      0.1482,
-      0.9724,
-      0.7068
+      -0.0774,
+      0.1361,
+      1.0924,
+      0.7738
      ],
-     "w": 626,
-     "h": 376
+     "w": 620,
+     "h": 338
     }
    },
    "logo": {
@@ -960,7 +978,8 @@ globalThis.MEDIA = {
       }
      }
     }
-   ]
+   ],
+   "credit": "Lighthouse photograph: National Park Service, public domain"
   },
   "sandbox-arena": {
    "pop": {
@@ -2069,8 +2088,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/bday-land/loop.mp4",
     "poster": "media/bday-land/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 992,
+    "h": 558
    },
    "emblem": "media/bday-land/emblem.svg",
    "palette": [
@@ -2083,42 +2102,42 @@ globalThis.MEDIA = {
     "src": "media/bday-land/pop.webp",
     "hi": "media/bday-land/pop@2x.webp",
     "w": 2400,
-    "h": 1389,
+    "h": 1410,
     "lw": 1200,
     "box": [
-     -0.058,
-     0.1486,
-     1.058,
-     0.7945
+     -0.066,
+     0.13,
+     1.066,
+     0.7951
     ],
     "cross": {
      "foot": [
       [
-       0.6462,
+       0.9075,
        0.966
       ]
      ],
      "left": [
       [
-       0.3372,
-       0.5534
+       0.187,
+       0.3372
+      ],
+      [
+       0.4465,
+       0.4647
+      ],
+      [
+       0.492,
+       0.6809
       ]
      ],
      "right": [
       [
-       0.2575,
-       0.2621
+       0.2302,
+       0.5238
       ],
       [
-       0.3144,
-       0.3326
-      ],
-      [
-       0.3782,
-       0.558
-      ],
-      [
-       0.5762,
+       0.5512,
        0.69
       ]
      ]
@@ -2139,13 +2158,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/bday-land/cast.webp",
      "box": [
-      -0.0691,
-      0.145,
-      1.0841,
-      0.8276
+      -0.0774,
+      0.1261,
+      1.0924,
+      0.828
      ],
      "w": 620,
-     "h": 367
+     "h": 372
     }
    },
    "logo": {
@@ -2249,8 +2268,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/powerlifting/loop.mp4",
     "poster": "media/powerlifting/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 960,
+    "h": 540
    },
    "emblem": "media/powerlifting/emblem.svg",
    "palette": [
@@ -2263,34 +2282,47 @@ globalThis.MEDIA = {
     "src": "media/powerlifting/pop.webp",
     "hi": "media/powerlifting/pop@2x.webp",
     "w": 2400,
-    "h": 1399,
+    "h": 1493,
     "lw": 1200,
     "box": [
-     0.0124,
-     0.1017,
-     1.0204,
-     0.6893
+     -0.066,
+     0.086,
+     1.066,
+     0.7902
     ],
     "cross": {
-     "foot": [],
+     "foot": [
+      [
+       0.4162,
+       0.5448
+      ],
+      [
+       0.9426,
+       0.966
+      ]
+     ],
      "left": [
       [
-       0.237,
-       0.3281
+       0.3622,
+       0.6081
       ]
      ],
      "right": [
       [
-       0.2211,
-       0.3713
+       0.2279,
+       0.4328
       ],
       [
-       0.492,
-       0.624
+       0.5603,
+       0.5625
+      ],
+      [
+       0.6559,
+       0.69
       ]
      ]
     },
-    "prov": 0.24,
+    "prov": 0.06,
     "cuts": [
      [
       0.25,
@@ -2306,13 +2338,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/powerlifting/cast.webp",
      "box": [
-      0.0014,
-      0.0982,
-      1.0464,
-      0.7232
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.8236
      ],
-     "w": 622,
-     "h": 372
+     "w": 620,
+     "h": 393
     }
    },
    "logo": {
@@ -2750,62 +2782,78 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/kevin-wiki/pop.webp",
     "hi": "media/kevin-wiki/pop@2x.webp",
-    "w": 2023,
-    "h": 946,
-    "lw": 1011,
+    "w": 2153,
+    "h": 1161,
+    "lw": 1076,
     "box": [
-     -0.0231,
-     0.2198,
-     1.0258,
-     0.7103
+     -0.0365,
+     0.1495,
+     1.04,
+     0.73
     ],
     "cross": {
      "foot": [
       [
-       0.7671,
-       0.7827
+       0.5253,
+       0.615
       ],
       [
-       0.8022,
-       0.8295
+       0.6345,
+       0.6696
+      ],
+      [
+       0.6774,
+       0.7086
+      ],
+      [
+       0.8373,
+       0.8997
       ]
      ],
      "left": [
       [
-       0.3235,
-       0.6445
+       0.4851,
+       0.6786
       ]
      ],
      "right": [
       [
-       0.3258,
+       0.2644,
+       0.3235
+      ],
+      [
+       0.3918,
        0.4009
+      ],
+      [
+       0.4874,
+       0.5739
       ]
      ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/kevin-wiki/pop@0.25x.webp",
-      253
+      269
      ],
      [
       0.5,
       "media/kevin-wiki/pop@0.5x.webp",
-      506
+      538
      ]
     ],
     "cast": {
      "src": "media/kevin-wiki/cast.webp",
      "box": [
-      -0.0343,
-      0.2161,
-      1.052,
-      0.7427
+      -0.047,
+      0.1465,
+      1.0655,
+      0.7628
      ],
-     "w": 524,
-     "h": 254
+     "w": 556,
+     "h": 308
     }
    },
    "logo": {

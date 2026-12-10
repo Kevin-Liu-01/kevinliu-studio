@@ -41,7 +41,9 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // it Kevin Wiki's art redrawn from the wiki's gated public graph only (the 10-30 capture held private pages' positions),
 // its effect in its own atlas so the other 25 cards' atlases stay baf08482's bytes, under the wiki gate (37cfebfa, branch
 // cards/wiki-gate-1204), and on it Kevin Wiki's card fact counting public pages only (1,304 pages and 7,794 links; the
-// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204); the
+// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and on it four new pictures (Kevin, 12-08 and 12-10):
+// Turboslide's Tunnel, bday.land's big toss, Princeton Powerlifting's Crossfire and Kevin Wiki's flyover, each card's
+// effect in its own atlas, the other 22 cards unchanged (1b374cf6, branch cards/release-1210a); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
@@ -49,7 +51,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: '1b374cf6', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

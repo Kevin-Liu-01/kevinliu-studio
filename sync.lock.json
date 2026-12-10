@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "fa40b774 + e581f231 + 223218dd",
+ "head": "1b374cf6 + e581f231 + 223218dd",
  "pins": {
-  "cards": "fa40b774",
+  "cards": "1b374cf6",
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-10T18:56:15.009Z",
+ "synced": "2026-12-10T23:37:49.534Z",
  "stages": {
   "cards": {
-   "files": 1085,
-   "bytes": 78052837,
+   "files": 1088,
+   "bytes": 77798230,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "e861060ea17cb2e6fa13886c2cb63d13ecd5ee711ab6b9f5e544d7c3421dfb7e",
-     "bytes": 69265
+     "sha256": "cecbefdb31b2e3471a819374a916b0a2fea47d7b3113c75e1347dd8036b5dea4",
+     "bytes": 69775
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "fb8f175f1f1cd89c7ffecdcbf2b346b6e228b4c9ef2cb0765cdc5847d04d5ca2",
-     "bytes": 87035
+     "sha256": "b68ca60b151fdf5f3d5c5fc2fee893ee5de91a8602f5f7fb6f4b280565092640",
+     "bytes": 87033
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -169,23 +169,23 @@
     },
     "public/ex/posters/bday-land-fx.webp": {
      "src": "r4/ex/posters/bday-land-fx.webp",
-     "sha256": "aa3466737acd5eccf4769e3b5f2c7e1a22000bde04c2221b9e87d786cfcfffd7",
-     "bytes": 14354
+     "sha256": "3a53181d14b2546375cb325292d408a17ece81428a082fac9cf3b11683e730ef",
+     "bytes": 15632
     },
     "public/ex/posters/bday-land-fx@0.5x.webp": {
      "src": "r4/ex/posters/bday-land-fx@0.5x.webp",
-     "sha256": "17868638d1eec5ebeab660a31000f924537d5053ce603a19ceac8eaa5b4e2396",
-     "bytes": 6478
+     "sha256": "da45c11766917631923d8af2ebe6d3eb072d3928a4fefcfff02e40b2ceea5290",
+     "bytes": 7334
     },
     "public/ex/posters/bday-land.webp": {
      "src": "r4/ex/posters/bday-land.webp",
-     "sha256": "07a8333ac504709ec34e989ec1838c2f1498205a7f6cd5831d37af761c068ed3",
-     "bytes": 50130
+     "sha256": "d2c7757b77f642bf9729f1f97ef2c1a88f6bb47135823eb44e4b1c8a99182963",
+     "bytes": 49974
     },
     "public/ex/posters/bday-land@0.5x.avif": {
      "src": "r4/ex/posters/bday-land@0.5x.avif",
-     "sha256": "144fcd527c57c30e4048282611c18d257528d7492d7f573120169e8591f4cd9c",
-     "bytes": 18849
+     "sha256": "5e813ccb48266338f1683a39d82a586499ba990619a1601eb6c69a95ecc9b0ea",
+     "bytes": 21333
     },
     "public/ex/posters/claude-of-tanks-fx.webp": {
      "src": "r4/ex/posters/claude-of-tanks-fx.webp",
@@ -329,23 +329,23 @@
     },
     "public/ex/posters/kevin-wiki-fx.webp": {
      "src": "r4/ex/posters/kevin-wiki-fx.webp",
-     "sha256": "c1c591dac98b886d315ecfa2b748b075514e14a08023a61e71dc5cb2481e4210",
-     "bytes": 14036
+     "sha256": "e29182c5fbf1f8ece11fce0e54aafc2eb54593659b0d8da976f8ae2b906a5bc6",
+     "bytes": 10272
     },
     "public/ex/posters/kevin-wiki-fx@0.5x.webp": {
      "src": "r4/ex/posters/kevin-wiki-fx@0.5x.webp",
-     "sha256": "348077715806d3d12defbb3581ff9f5d17ba6cc297c1f5e8923e117833c3b148",
-     "bytes": 6808
+     "sha256": "4ea39f95aa65712054205902763024712a4f886abf28cef5aa4cf8795af4e3ed",
+     "bytes": 5010
     },
     "public/ex/posters/kevin-wiki.webp": {
      "src": "r4/ex/posters/kevin-wiki.webp",
-     "sha256": "fcfa666edeae838fcdff615b8565fa46566e6019311594ef1d1a31cafb40fea6",
-     "bytes": 60346
+     "sha256": "c4724b3315bdd4f17bf48315c740a0752092a5fe97d4665f3f9e3275a953d5ee",
+     "bytes": 60086
     },
     "public/ex/posters/kevin-wiki@0.5x.avif": {
      "src": "r4/ex/posters/kevin-wiki@0.5x.avif",
-     "sha256": "987b609b83a470625440c9c6a7103b062050e9235b6f143608008fb2c1f40586",
-     "bytes": 23482
+     "sha256": "c9c928aa4417c2134220b23c979cc08b216b23c3f409e5f7eaa043f1ae56563d",
+     "bytes": 23363
     },
     "public/ex/posters/local-search-fx.webp": {
      "src": "r4/ex/posters/local-search-fx.webp",
@@ -449,23 +449,23 @@
     },
     "public/ex/posters/powerlifting-fx.webp": {
      "src": "r4/ex/posters/powerlifting-fx.webp",
-     "sha256": "e5bfd569ddc0f68b7abd385ed56f41287733ac31db09986b3b89cba57e6ee369",
-     "bytes": 9714
+     "sha256": "ab255077241e20cdd86891091800f5a4a8e49b0a92c55e80ae1a6195a0ff76bd",
+     "bytes": 9720
     },
     "public/ex/posters/powerlifting-fx@0.5x.webp": {
      "src": "r4/ex/posters/powerlifting-fx@0.5x.webp",
-     "sha256": "0f957ea375c5ca05442e8a77c4d790b9a0c6422ab932c1f0331614d2b55161d1",
-     "bytes": 4662
+     "sha256": "e5256c42097a0ac502212b07704d9a7817bd138fbdd1a8ce070ebc2aaa335fea",
+     "bytes": 4666
     },
     "public/ex/posters/powerlifting.webp": {
      "src": "r4/ex/posters/powerlifting.webp",
-     "sha256": "e45942a6153c0fb7f9f9e54fc21903bdccff25e8bd6de130b8ff16f8767036ef",
-     "bytes": 49232
+     "sha256": "8b6593ec2843c6c8c1618f7365cb53333bdd214f2ae4a489de859c28c3564c88",
+     "bytes": 49296
     },
     "public/ex/posters/powerlifting@0.5x.avif": {
      "src": "r4/ex/posters/powerlifting@0.5x.avif",
-     "sha256": "44f664ea1b337de57acaaff38cd703845896d669382b6f60be3129207a4caa2c",
-     "bytes": 20863
+     "sha256": "6fb34045ca1638bd570b312e74f4b94c63ac687c60e98af1cba4b063e50d619f",
+     "bytes": 21007
     },
     "public/ex/posters/princeton-td-fx.webp": {
      "src": "r4/ex/posters/princeton-td-fx.webp",
@@ -589,23 +589,23 @@
     },
     "public/ex/posters/turboslide-fx.webp": {
      "src": "r4/ex/posters/turboslide-fx.webp",
-     "sha256": "9624d4f6f9e9712ce4287d83c71a327334689c8a638816b8f41869fe65ff14ff",
-     "bytes": 15910
+     "sha256": "f4f685a3707e0f937a53987b5ba1c28a5b8e488423d79ed865505288f46a5d37",
+     "bytes": 15366
     },
     "public/ex/posters/turboslide-fx@0.5x.webp": {
      "src": "r4/ex/posters/turboslide-fx@0.5x.webp",
-     "sha256": "163039660d1785668bbcc355a4b7228e70dfcb416d8b9d38a24daa7244a51b93",
-     "bytes": 8500
+     "sha256": "5ee03c4baca379a78450914c9a37d7ea78a597e0aaaef406c8ba6efb0b2c1472",
+     "bytes": 8414
     },
     "public/ex/posters/turboslide.webp": {
      "src": "r4/ex/posters/turboslide.webp",
-     "sha256": "3e146321369c67eaad4f47a33bb6e9d298c206c5d2613b1c2b7cd98ed32fd073",
-     "bytes": 66694
+     "sha256": "f944e01f8a9a252189bb14120d277caf2127b625c4bce58f322bd28e42bfbe49",
+     "bytes": 64908
     },
     "public/ex/posters/turboslide@0.5x.avif": {
      "src": "r4/ex/posters/turboslide@0.5x.avif",
-     "sha256": "760bcd2bdd9499d974b93f42987de0231bce6520f3a01b16dcb17a57316147a9",
-     "bytes": 21215
+     "sha256": "3eafa8876bab75ff5654526ae8654dab0e4a83c94100e0361d0398f488f5a813",
+     "bytes": 20734
     },
     "public/ex/grounds/agent-machines.webp": {
      "src": "r4/ex/grounds/agent-machines.webp",
@@ -629,8 +629,8 @@
     },
     "public/ex/grounds/bday-land.webp": {
      "src": "r4/ex/grounds/bday-land.webp",
-     "sha256": "40c20e3bc536f9ae3b74d582e16419fab233e293d2225a8016b8229bc224aad0",
-     "bytes": 209044
+     "sha256": "bbea530348dfdae563fe24cae5342a672cb178b906e4a9eca947bb167dd2e1d3",
+     "bytes": 209354
     },
     "public/ex/grounds/claude-of-tanks.webp": {
      "src": "r4/ex/grounds/claude-of-tanks.webp",
@@ -669,8 +669,8 @@
     },
     "public/ex/grounds/kevin-wiki.webp": {
      "src": "r4/ex/grounds/kevin-wiki.webp",
-     "sha256": "f1d3cd3d66eb5a740121b54317baabfc964c2ab21f101db2942aeddd6706b8eb",
-     "bytes": 270396
+     "sha256": "b89b1341b2276fc6bd5b9d58b7eb34fe5d34cbbaf72b3a09d891f53698c6c27a",
+     "bytes": 270386
     },
     "public/ex/grounds/local-search.webp": {
      "src": "r4/ex/grounds/local-search.webp",
@@ -699,8 +699,8 @@
     },
     "public/ex/grounds/powerlifting.webp": {
      "src": "r4/ex/grounds/powerlifting.webp",
-     "sha256": "6eb1765446a53502893bdf2397e211b3d9eee5792097f8190edccce342dc78f4",
-     "bytes": 231358
+     "sha256": "b7fa2d6fcc0afee60c3d60ba9a14166e8faaa9c0ad340ce66378f7ae0f17f860",
+     "bytes": 231434
     },
     "public/ex/grounds/princeton-td.webp": {
      "src": "r4/ex/grounds/princeton-td.webp",
@@ -734,8 +734,8 @@
     },
     "public/ex/grounds/turboslide.webp": {
      "src": "r4/ex/grounds/turboslide.webp",
-     "sha256": "4e338f088f4777aa559b1e37e64c2e46bf218f1148be8f24ee26ec3cc4aeced4",
-     "bytes": 317472
+     "sha256": "d2fa9132e89deb1628ea731a27d096b3e5138ad636c31542ed5b37fbeebe0d48",
+     "bytes": 316198
     },
     "public/ex/grounds/matter.js": {
      "src": "r4/ex/grounds/matter.js",
@@ -859,8 +859,8 @@
     },
     "public/ex/media/bday-land/cast.webp": {
      "src": "r4/ex/media/bday-land/cast.webp",
-     "sha256": "faa278dfa683c6baf641df9bde896b4269622c0e0c0ac72677ed394c3ea8639f",
-     "bytes": 19138
+     "sha256": "69a73ff78afe536f7365ac3ce11f02fab5994eaec7f0514c5eb57a1bd192949b",
+     "bytes": 14238
     },
     "public/ex/media/bday-land/logo.svg": {
      "src": "r4/ex/media/bday-land/logo.svg",
@@ -869,23 +869,23 @@
     },
     "public/ex/media/bday-land/pop.webp": {
      "src": "r4/ex/media/bday-land/pop.webp",
-     "sha256": "dc25adf4d9e03ca880056db44b80f5c5a9963a68e750c9f68f0cb01cd864d97c",
-     "bytes": 167286
+     "sha256": "0aa188c8dd31a9fd141cf6f230c868272076c18588b6739aba1f5f2bdd1790d2",
+     "bytes": 183094
     },
     "public/ex/media/bday-land/pop@0.25x.webp": {
      "src": "r4/ex/media/bday-land/pop@0.25x.webp",
-     "sha256": "dd6de297b07c8667c586a399795e842c1be212fa4d290166d7f7f4689811a75a",
-     "bytes": 24194
+     "sha256": "8231c6f5055030c7bb7109cc414be8e2a472b872617f6b2033a63e639c0c57b3",
+     "bytes": 24166
     },
     "public/ex/media/bday-land/pop@0.5x.webp": {
      "src": "r4/ex/media/bday-land/pop@0.5x.webp",
-     "sha256": "2f1944942f69b70a4ae47d79e94fceaf764016f56aebcdb869a6458790c528e0",
-     "bytes": 64876
+     "sha256": "134c33d72eecce2e7262cbbd6c0ce72d9ffa8ad9b2ec480cac3363f4532eb955",
+     "bytes": 68554
     },
     "public/ex/media/bday-land/pop@2x.webp": {
      "src": "r4/ex/media/bday-land/pop@2x.webp",
-     "sha256": "d3ea973b67ad123c99773fb866c02b70a22f788b453f32e8a14930d9abef780e",
-     "bytes": 361890
+     "sha256": "9786b848a9258d18b14604e4fa0195751feb64749eda22644889dba454c5d7ff",
+     "bytes": 404834
     },
     "public/ex/media/claude-of-tanks/cast.webp": {
      "src": "r4/ex/media/claude-of-tanks/cast.webp",
@@ -1154,8 +1154,8 @@
     },
     "public/ex/media/kevin-wiki/cast.webp": {
      "src": "r4/ex/media/kevin-wiki/cast.webp",
-     "sha256": "9cb5f242402c7100968477ddbc98137847099a7175b2c7876675b7f663afa7e7",
-     "bytes": 10334
+     "sha256": "74ad8473ec239640a0ae1f0a2d980aa788dffdc260d719488c519dd7b3c93a4b",
+     "bytes": 20526
     },
     "public/ex/media/kevin-wiki/logo.svg": {
      "src": "r4/ex/media/kevin-wiki/logo.svg",
@@ -1164,23 +1164,23 @@
     },
     "public/ex/media/kevin-wiki/pop.webp": {
      "src": "r4/ex/media/kevin-wiki/pop.webp",
-     "sha256": "2e1d4dfdebadbe340e139a9a1b9dfffbe6c9a29db3e27e7392c74361249634c3",
-     "bytes": 104230
+     "sha256": "907f965d189ffee8025e3f4e78dfd1d36e5c4b8b028ba9886e1a6b1c0fcc8d41",
+     "bytes": 216260
     },
     "public/ex/media/kevin-wiki/pop@0.25x.webp": {
      "src": "r4/ex/media/kevin-wiki/pop@0.25x.webp",
-     "sha256": "5185fdbe2f85edde74414cae6e9eb6f23d4be16d881d632f6eeb296b12a5016f",
-     "bytes": 13090
+     "sha256": "8a9ff2ca371e76d2bd292376a5af776cdae9affad6cefbb2d4032a5aa291dcd4",
+     "bytes": 27530
     },
     "public/ex/media/kevin-wiki/pop@0.5x.webp": {
      "src": "r4/ex/media/kevin-wiki/pop@0.5x.webp",
-     "sha256": "6254aa66c1e8043a044000a9ff8210eb0c40d47db49266a2ba766669b6394d0d",
-     "bytes": 38556
+     "sha256": "2b050096acc4fa4b4b1da07c26513dff6ada73a48c7eb03f5de20a929f20b0db",
+     "bytes": 78064
     },
     "public/ex/media/kevin-wiki/pop@2x.webp": {
      "src": "r4/ex/media/kevin-wiki/pop@2x.webp",
-     "sha256": "f38980359311deae2164c12747175a87ec0a594935702165a00d7c0e7e4c998d",
-     "bytes": 253956
+     "sha256": "64f133b5149d3eda05085cdfa6a9bdf517191d9caad0a929ba40443be17e9847",
+     "bytes": 453574
     },
     "public/ex/media/local-search/cast.webp": {
      "src": "r4/ex/media/local-search/cast.webp",
@@ -1334,8 +1334,8 @@
     },
     "public/ex/media/powerlifting/cast.webp": {
      "src": "r4/ex/media/powerlifting/cast.webp",
-     "sha256": "c4e1a66d5c5bd9dce8cd0594697eb629c3c81fa21c55f6acd7019ae233029dbf",
-     "bytes": 15840
+     "sha256": "3586dfc64fe0ce1394e467d122d81d4dde7794b442deb14c87fe4b66d74496ff",
+     "bytes": 12614
     },
     "public/ex/media/powerlifting/logo.svg": {
      "src": "r4/ex/media/powerlifting/logo.svg",
@@ -1344,23 +1344,23 @@
     },
     "public/ex/media/powerlifting/pop.webp": {
      "src": "r4/ex/media/powerlifting/pop.webp",
-     "sha256": "cafe926081ab8519a84b2592719d457848af50f85b9f186c3306ea73a8ae95c4",
-     "bytes": 107606
+     "sha256": "ad55e0835f946543e29b311f119108ad83cc8a8969a161b19b58a45618664593",
+     "bytes": 134334
     },
     "public/ex/media/powerlifting/pop@0.25x.webp": {
      "src": "r4/ex/media/powerlifting/pop@0.25x.webp",
-     "sha256": "a64a668fb68b6183a56f087769d46a050c4b4a1e7fb5cda2ec7da8f0cc5b1682",
-     "bytes": 17264
+     "sha256": "ad8e90c3a072246888ecc6a2c515184aa6a0cf30a9de2e5c879ae666007a882b",
+     "bytes": 21054
     },
     "public/ex/media/powerlifting/pop@0.5x.webp": {
      "src": "r4/ex/media/powerlifting/pop@0.5x.webp",
-     "sha256": "908759cb8a3f9f0ea4d1b0b22370f9a6ecf94bbcc4f00983e36670b20b0a0bb9",
-     "bytes": 44162
+     "sha256": "ed5bb66865a894bdec845da322dc3f40eb0ef377cad9c53b9dc038b876f53747",
+     "bytes": 53854
     },
     "public/ex/media/powerlifting/pop@2x.webp": {
      "src": "r4/ex/media/powerlifting/pop@2x.webp",
-     "sha256": "c59eac9b7105f30265bd45e218aa12f071d48a9826b6bb8e78fd87b41ec0e053",
-     "bytes": 216706
+     "sha256": "cc46d398c2065d5334e165844fb70a5121844328e4337642156d76815ceaa40b",
+     "bytes": 307662
     },
     "public/ex/media/previous-site/card.html": {
      "src": "r4/ex/media/previous-site/card.html",
@@ -1619,8 +1619,8 @@
     },
     "public/ex/media/turboslide/cast.webp": {
      "src": "r4/ex/media/turboslide/cast.webp",
-     "sha256": "b2c8904f7e25874a1971501198f317d6878fd42949921fed1f8b9d4c6d795e15",
-     "bytes": 11680
+     "sha256": "60366d8c8e848e761bb6891399bd3c62b8561d7080886d3b8e72688a5c9401f3",
+     "bytes": 2954
     },
     "public/ex/media/turboslide/logo.svg": {
      "src": "r4/ex/media/turboslide/logo.svg",
@@ -1629,23 +1629,23 @@
     },
     "public/ex/media/turboslide/pop.webp": {
      "src": "r4/ex/media/turboslide/pop.webp",
-     "sha256": "3eeb8bf98cf91c9b493de16aee3cf38ff723eccecd73fe6cb476f66527b7ae53",
-     "bytes": 206424
+     "sha256": "85611b7764ef14f8114e7ff1bfb8bacb462c8bcf30a8844d6f2b8554b8166b5c",
+     "bytes": 150462
     },
     "public/ex/media/turboslide/pop@0.25x.webp": {
      "src": "r4/ex/media/turboslide/pop@0.25x.webp",
-     "sha256": "99d660925ce090f6f4851c8b1f31ad54f5eb714115a5e9c653c3847b4a29fb59",
-     "bytes": 23022
+     "sha256": "b34d12a13e5a6ff6271924757e359f3380f11fd7adee18172b0a4e4fcf0631e6",
+     "bytes": 17796
     },
     "public/ex/media/turboslide/pop@0.5x.webp": {
      "src": "r4/ex/media/turboslide/pop@0.5x.webp",
-     "sha256": "8f27cec0f4bfe3eae13cbcf6b7cfe1b520a57a40e55122762205001a30c89058",
-     "bytes": 68518
+     "sha256": "a5e3c02e1f081f74ef77bd6f54ac37158c116436a2b761a8668fcd655f96aaa9",
+     "bytes": 52020
     },
     "public/ex/media/turboslide/pop@2x.webp": {
      "src": "r4/ex/media/turboslide/pop@2x.webp",
-     "sha256": "704ac45edd0e9302d5cc3c008ed57e768d98132972f71a37f55457ff260b04a3",
-     "bytes": 552234
+     "sha256": "caafb83ef11a961fc90b68e25294dce0865edb0f473c15172109c52432b56959",
+     "bytes": 397206
     },
     "public/ex/borders/agent-machines/border.svg": {
      "src": "r4/ex/borders/agent-machines/border.svg",
@@ -2164,8 +2164,8 @@
     },
     "public/ex/design/fxcut/bday-land.svg": {
      "src": "r4/ex/design/fxcut/bday-land.svg",
-     "sha256": "d0b7a98dfa967a7ada15f5517998ffccd3d119d1fd503c958e49d76814bc0bc8",
-     "bytes": 6801
+     "sha256": "afebdc2a28ee006cad3a7894e309f93db59c585be9f307115faf32775850c905",
+     "bytes": 6063
     },
     "public/ex/design/fxcut/claude-of-tanks.svg": {
      "src": "r4/ex/design/fxcut/claude-of-tanks.svg",
@@ -2204,8 +2204,8 @@
     },
     "public/ex/design/fxcut/kevin-wiki.svg": {
      "src": "r4/ex/design/fxcut/kevin-wiki.svg",
-     "sha256": "c144313bb7163f1e2569f66457a4ab0e59d8655febb4780a3660f3b4774119c5",
-     "bytes": 4551
+     "sha256": "5309948d7f9ebdac244689b3dfcf7707d850b2e14ae3e60ecb0735cf5a32af21",
+     "bytes": 6412
     },
     "public/ex/design/fxcut/local-search.svg": {
      "src": "r4/ex/design/fxcut/local-search.svg",
@@ -2234,8 +2234,8 @@
     },
     "public/ex/design/fxcut/powerlifting.svg": {
      "src": "r4/ex/design/fxcut/powerlifting.svg",
-     "sha256": "939d5dd9e0361be0cbb4291e04b2797681a8ec1ea33e9c0e47e6d9e6ce270af1",
-     "bytes": 5286
+     "sha256": "b62a8899281313296520ba4dd02fdf888a18bf996f82fb3c47796974447e35b4",
+     "bytes": 4619
     },
     "public/ex/design/fxcut/princeton-td.svg": {
      "src": "r4/ex/design/fxcut/princeton-td.svg",
@@ -2269,8 +2269,8 @@
     },
     "public/ex/design/fxcut/turboslide.svg": {
      "src": "r4/ex/design/fxcut/turboslide.svg",
-     "sha256": "bcbfde36e570e63682c7fa54fa64042b7341c2fa48b99430d791946cd21ac49b",
-     "bytes": 4687
+     "sha256": "401c67d7caf142ca0c2c688814bf256cbe68d6bfa84025b9946ec8ced58bb030",
+     "bytes": 2934
     },
     "public/ex/design/lit/agent-machines-over.svg": {
      "src": "r4/ex/design/lit/agent-machines-over.svg",
@@ -2414,8 +2414,8 @@
     },
     "public/ex/fx/bday-land/fx.svg": {
      "src": "r4/ex/fx/bday-land/fx.svg",
-     "sha256": "f8615ceb170f482d63008db74f226f14fe5e15031ebc92666967496d8300214b",
-     "bytes": 1890
+     "sha256": "22fd04591497c2b1291467f4322c70275772c0dad56ec52722d829d83d6ffae4",
+     "bytes": 1892
     },
     "public/ex/fx/claude-of-tanks/fx.svg": {
      "src": "r4/ex/fx/claude-of-tanks/fx.svg",
@@ -2454,8 +2454,8 @@
     },
     "public/ex/fx/kevin-wiki/fx.svg": {
      "src": "r4/ex/fx/kevin-wiki/fx.svg",
-     "sha256": "48a9cc5eebda2b60803957ec6686a29af4fbb497d5ea13e94d1a09d5d45dfbbe",
-     "bytes": 972
+     "sha256": "46b2a550012e333192b75bac73131f1068bc694044e2b7fec5f324bd3405ffd2",
+     "bytes": 957
     },
     "public/ex/fx/local-search/fx.svg": {
      "src": "r4/ex/fx/local-search/fx.svg",
@@ -2484,8 +2484,8 @@
     },
     "public/ex/fx/powerlifting/fx.svg": {
      "src": "r4/ex/fx/powerlifting/fx.svg",
-     "sha256": "1c2cf47e04d650128d19496af75ca48ba3b4a44acbb6d5157c88e649072ffe4e",
-     "bytes": 1119
+     "sha256": "ddcb56c82c28374fa1073a5d6223a0a85555ba866a835c72f92dea9615e1f9d2",
+     "bytes": 964
     },
     "public/ex/fx/princeton-td/fx.svg": {
      "src": "r4/ex/fx/princeton-td/fx.svg",
@@ -2519,8 +2519,8 @@
     },
     "public/ex/fx/turboslide/fx.svg": {
      "src": "r4/ex/fx/turboslide/fx.svg",
-     "sha256": "e9f62f89b6a1b3d3a40d463290e1244492d21803ed00132a85318daebd54b024",
-     "bytes": 1840
+     "sha256": "5bdb0d36ec90d9eb3a6e84e964738cadf89d6a2a80ebf1e9da83e9a36393b3b3",
+     "bytes": 1839
     },
     "public/ex/icons/frost.webp": {
      "src": "r4/ex/icons/frost.webp",
@@ -2554,8 +2554,8 @@
     },
     "public/og/bday-land.jpg": {
      "src": "r4/ex/og/bday-land.jpg",
-     "sha256": "fe5f7b1a6e960369a70443000fe59e2eddb90395aaf5d3e98fc1953d8c095aea",
-     "bytes": 222657
+     "sha256": "45d3a1111f037f68f9a86bf20092609c30b6c40f6210732d269ea72f2bc3445e",
+     "bytes": 230959
     },
     "public/og/claude-of-tanks.jpg": {
      "src": "r4/ex/og/claude-of-tanks.jpg",
@@ -2599,8 +2599,8 @@
     },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
-     "sha256": "82aa6de095936c733a3506d65f5b1e8e5c969a230b16bddc5fb8979c70a8da18",
-     "bytes": 227229
+     "sha256": "58c2f7ad05a6cadb64a03d209fda848bff2eb18b5d0ede396c2b32ada30c7adc",
+     "bytes": 238065
     },
     "public/og/local-search.jpg": {
      "src": "r4/ex/og/local-search.jpg",
@@ -2629,8 +2629,8 @@
     },
     "public/og/powerlifting.jpg": {
      "src": "r4/ex/og/powerlifting.jpg",
-     "sha256": "3b44db4f5fa69b184a76f33c917db9aa9fdb7aa768a845904ae10c94d8ce32eb",
-     "bytes": 252633
+     "sha256": "01bfb59f6a19a74be5d2d10f997462bfe00a88ca5c56c44e629339b9c3189b0c",
+     "bytes": 250918
     },
     "public/og/princeton-td.jpg": {
      "src": "r4/ex/og/princeton-td.jpg",
@@ -2664,8 +2664,8 @@
     },
     "public/og/turboslide.jpg": {
      "src": "r4/ex/og/turboslide.jpg",
-     "sha256": "bb2f5fe765dfe0b5f718c95fa577892d9df1859f47cb34590122e50d9688bfde",
-     "bytes": 293602
+     "sha256": "e24ce395445dd551a5638b49f8ca01af07e47431b0e531e34ef17c4cfd45a3a9",
+     "bytes": 286948
     },
     "public/ex/borders/agent-machines/frames/dir-a/border.svg": {
      "src": "r4/ex/borders/agent-machines/frames/dir-a/border.svg",
@@ -3067,10 +3067,25 @@
      "sha256": "404567432d1e879029453816143b62e5daf8b49ebb67e67843a8fd5bda621828",
      "bytes": 49119
     },
+    "public/ex/design/bake/fx-bday-land.webp": {
+     "src": "r4/ex/design/bake/fx-bday-land.webp",
+     "sha256": "2ff14044b2f9929717de1e3d6cfdd6d9140252a796c7d08fae6392b6929255ee",
+     "bytes": 3572
+    },
     "public/ex/design/bake/fx-kevin-wiki.webp": {
      "src": "r4/ex/design/bake/fx-kevin-wiki.webp",
-     "sha256": "51223f2ad53d84e49d7928c834365d82bce6055f668754ac1a137d14e3ab72bf",
-     "bytes": 1252
+     "sha256": "26b6064746f166ec93dc8ba8b81cd5c6b4eb818ce0f0300dd16a26ad56570ab2",
+     "bytes": 1240
+    },
+    "public/ex/design/bake/fx-powerlifting.webp": {
+     "src": "r4/ex/design/bake/fx-powerlifting.webp",
+     "sha256": "78f261205b673c56be945b18723de5b166ef4c5a1a88ca3a595d9dbd9fe8509a",
+     "bytes": 1268
+    },
+    "public/ex/design/bake/fx-turboslide.webp": {
+     "src": "r4/ex/design/bake/fx-turboslide.webp",
+     "sha256": "ad3c130e8f551c959a02c741f75d4260ae6e7826aa0d27c3b5ac5951c62b6ad1",
+     "bytes": 3950
     },
     "public/ex/design/bake/fx.webp": {
      "src": "r4/ex/design/bake/fx.webp",
@@ -3114,8 +3129,8 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "0f3d1a9c76014e1db2320c3d970cf1e7a35cbc3238d34af66eaebc0dd8cfa256",
-     "bytes": 19622
+     "sha256": "8b0f74221d1a9bd8a53582b1f8fa096af4ae4c345524c5c40ccd3aad47e7aa98",
+     "bytes": 19992
     },
     "public/ex/design/bake/rims.webp": {
      "src": "r4/ex/design/bake/rims.webp",
@@ -3164,8 +3179,8 @@
     },
     "public/ex/design/fxcut/bday-land@ex-1103.svg": {
      "src": "r4/ex/design/fxcut/bday-land@ex-1103.svg",
-     "sha256": "5a1f7d9276452324e0a523094b1ae4a6dd05f83bf3bda22855e2c0263377995b",
-     "bytes": 7657
+     "sha256": "47586a8406e7be3384bcefed00a024320aaed9ad0f2160153fefcaafcbde4868",
+     "bytes": 7659
     },
     "public/ex/design/fxcut/claude-of-tanks@b4.svg": {
      "src": "r4/ex/design/fxcut/claude-of-tanks@b4.svg",
@@ -3209,8 +3224,8 @@
     },
     "public/ex/design/fxcut/kevin-wiki@studio.svg": {
      "src": "r4/ex/design/fxcut/kevin-wiki@studio.svg",
-     "sha256": "172dd1636f247cf894c9b1e7f38efa6d50ad43bd38e20ec15dbc4c39dbd1d3ce",
-     "bytes": 5267
+     "sha256": "52a498cd725baf582ba22f282f601dc133f52feab835a6a7b9d77ab11b5ff793",
+     "bytes": 5252
     },
     "public/ex/design/fxcut/local-search@c6.svg": {
      "src": "r4/ex/design/fxcut/local-search@c6.svg",
@@ -3234,8 +3249,8 @@
     },
     "public/ex/design/fxcut/powerlifting@b-final.svg": {
      "src": "r4/ex/design/fxcut/powerlifting@b-final.svg",
-     "sha256": "e3030c60a1283a7b8efec2845cec2dfd52f973d56145d933dc3bcef747556546",
-     "bytes": 4674
+     "sha256": "7f22b1b4ed0a98318a2fd68d574f1442f4789084bbe53e04603ff19c9872d55c",
+     "bytes": 4551
     },
     "public/ex/design/fxcut/princeton-td@a3.svg": {
      "src": "r4/ex/design/fxcut/princeton-td@a3.svg",
@@ -3269,8 +3284,8 @@
     },
     "public/ex/design/fxcut/turboslide@final.svg": {
      "src": "r4/ex/design/fxcut/turboslide@final.svg",
-     "sha256": "38fe1732ff37f468a4e9027646acefbaf1fff5e4b2d16fecff19e9ce2364654b",
-     "bytes": 4121
+     "sha256": "6d79b4e42a78d23b214d86993a2b10bc046c03c5640696f1b697a8d484741251",
+     "bytes": 4120
     },
     "public/ex/design/lit/agent-machines@dir-a.svg": {
      "src": "r4/ex/design/lit/agent-machines@dir-a.svg",
@@ -3484,7 +3499,7 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "d08b29daccc484fadd341617ffa7075dec7b24803fd980118660dbca05198405",
+     "sha256": "6061fa021dbacbc729c4d7d8df53aefa6b017880093582ef1bc42cf7c41dd83d",
      "bytes": 50912
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
@@ -3754,13 +3769,13 @@
     },
     "public/ex/media/bday-land/loop.jpg": {
      "src": "r4/ex/media/bday-land/loop.jpg",
-     "sha256": "95e339232162513e9ff71e9a578c6aa5c5cfcba39a9399d50d87a5ba49611aa3",
-     "bytes": 152823
+     "sha256": "ca48c6c9eabd0cbed6e4c6fa693ff8b4156dd64b534d797234d302c2bdc7d34e",
+     "bytes": 128828
     },
     "public/ex/media/bday-land/loop.mp4": {
      "src": "r4/ex/media/bday-land/loop.mp4",
-     "sha256": "1cbfcbd1ebb15362886fec280af4182aeabaf4854792f78b8b4f5e4f434d3e47",
-     "bytes": 364870
+     "sha256": "c76f36b3e3fee287ddaeb8af3d77c94615a88dbffdb1a651fd0c8b0722c8077c",
+     "bytes": 247468
     },
     "public/ex/media/bday-land/object.webp": {
      "src": "r4/ex/media/bday-land/object.webp",
@@ -4264,13 +4279,13 @@
     },
     "public/ex/media/kevin-wiki/loop.jpg": {
      "src": "r4/ex/media/kevin-wiki/loop.jpg",
-     "sha256": "1db11e148ed7cc3faf79659c1d22e038560580efad8624c7656232d235ff8ad4",
-     "bytes": 105275
+     "sha256": "bda8a3ffe28f6fd73a1d8346aa01a663a1b4573b374ab6c9ad2b38b678eb928b",
+     "bytes": 107724
     },
     "public/ex/media/kevin-wiki/loop.mp4": {
      "src": "r4/ex/media/kevin-wiki/loop.mp4",
-     "sha256": "3fb9d352cc9d3a1e21601aba59cc182cf2226cb48a8d5f290869a0ac93c97456",
-     "bytes": 1459541
+     "sha256": "5f147a439a9790888f00322efc047044d47361b9f6d4d2f269ab37b784cf3a61",
+     "bytes": 1152634
     },
     "public/ex/media/kevin-wiki/object.webp": {
      "src": "r4/ex/media/kevin-wiki/object.webp",
@@ -4519,13 +4534,13 @@
     },
     "public/ex/media/powerlifting/loop.jpg": {
      "src": "r4/ex/media/powerlifting/loop.jpg",
-     "sha256": "53701d50c109da73c1f071e012981f7b3596d031457d14b86b5fdf4d1ff7f603",
-     "bytes": 50670
+     "sha256": "f1ac9c49d5dd0536b74c4afe9950f6f1f5b95c975a1108c4ab8d880367784431",
+     "bytes": 49212
     },
     "public/ex/media/powerlifting/loop.mp4": {
      "src": "r4/ex/media/powerlifting/loop.mp4",
-     "sha256": "31e457befd65597039e52d2bdc8cf224e3e4b2e9980df40d31335d56b6c7c8fc",
-     "bytes": 118688
+     "sha256": "657bcea03f09d11687a386fe8cd36752e7665bf1dec033032f37eb59c4e696a1",
+     "bytes": 109693
     },
     "public/ex/media/powerlifting/object.webp": {
      "src": "r4/ex/media/powerlifting/object.webp",
@@ -4839,13 +4854,13 @@
     },
     "public/ex/media/turboslide/loop.jpg": {
      "src": "r4/ex/media/turboslide/loop.jpg",
-     "sha256": "fec9e4ffb7d5171e40c460c40224364d0ee5f3984870c30520de6d3ba6d82c16",
-     "bytes": 79771
+     "sha256": "b9417506b0fc6d655edee134a99956ba21b387d14e70c73dee51f9f6d5dbd220",
+     "bytes": 83120
     },
     "public/ex/media/turboslide/loop.mp4": {
      "src": "r4/ex/media/turboslide/loop.mp4",
-     "sha256": "b21150bf0de1d2444646545ea2284e35bb6c1e563bb22d418ed9c7ad7da0046e",
-     "bytes": 479832
+     "sha256": "54bb8e988d7dfa9af1b4ffb5642ed987c5c6a0213c2a825a089b1d9d494cf455",
+     "bytes": 344628
     },
     "public/ex/media/turboslide/object.webp": {
      "src": "r4/ex/media/turboslide/object.webp",
@@ -5419,12 +5434,12 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "a729a1c7877906fe81ca281be9777103ae5aa938eb0def370c7c8976a5925ed0",
+     "sha256": "6943c9fb616c2034877965bb9f0098ab71690e490a3692d38f8cfc68411554da",
      "bytes": 5603
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "8160d22a1ada00207a187a734fc502f8d269b0c4fc2909c82b151c168d65aa37",
+     "sha256": "262032b8461673d9d80d40eb06c4fa4c1fe47e3d2b5454b13488b4ddee3a282e",
      "bytes": 8143
     },
     "public/ex/face.gen.js": {

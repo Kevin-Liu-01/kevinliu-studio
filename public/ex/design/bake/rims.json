@@ -34,7 +34,7 @@
  "css": "637c243125d5",
  "cards": {
   "turboslide": {
-   "key": "53678cd9",
+   "key": "0ad798f0",
    "frame": "dir-a",
    "slices": [
     [
@@ -314,7 +314,7 @@
    }
   },
   "bday-land": {
-   "key": "0c1ce761",
+   "key": "5ff61353",
    "frame": "ex-ex5-before",
    "slices": [
     [
@@ -343,7 +343,7 @@
    }
   },
   "powerlifting": {
-   "key": "1f38fc45",
+   "key": "dfd83e6e",
    "frame": "dir-c",
    "slices": [
     [
@@ -461,7 +461,7 @@
    }
   },
   "kevin-wiki": {
-   "key": "80fa75be",
+   "key": "59153c10",
    "frame": "dir-c",
    "slices": [
     [
@@ -682,18 +682,25 @@
   "x0": -39.6,
   "cards": {
    "turboslide": {
-    "src": "design/fxcut/turboslide.svg?v=e9f62f89",
-    "file": "2bf46f2a7de6",
+    "src": "design/fxcut/turboslide.svg?v=5bdb0d36",
+    "file": "ae323b7849e5",
     "box": [
-     548,
-     152,
+     550,
+     242,
      642,
-     331
+     422
     ],
     "at": [
      0,
      0
-    ]
+    ],
+    "atlas": {
+     "src": "design/bake/fx-turboslide.webp?v=206fc62c38e1",
+     "size": [
+      92,
+      180
+     ]
+    }
    },
    "glyphfield": {
     "src": "design/fxcut/glyphfield.svg?v=dd8ada7d",
@@ -836,32 +843,46 @@
     ]
    },
    "bday-land": {
-    "src": "design/fxcut/bday-land.svg?v=f8615ceb",
-    "file": "bcaef05899bb",
+    "src": "design/fxcut/bday-land.svg?v=22fd0459",
+    "file": "3eb0ac2cdebd",
     "box": [
      -42,
-     333,
-     48,
-     422
+     173,
+     52,
+     278
     ],
     "at": [
      0,
-     2127
-    ]
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-bday-land.webp?v=ca9facd4ca1c",
+     "size": [
+      94,
+      105
+     ]
+    }
    },
    "powerlifting": {
-    "src": "design/fxcut/powerlifting.svg?v=1c2cf47e",
-    "file": "8d9018b72b64",
+    "src": "design/fxcut/powerlifting.svg?v=ddcb56c8",
+    "file": "711d4827666a",
     "box": [
-     -42,
-     247,
-     62,
-     320
+     -33,
+     87,
+     177,
+     116
     ],
     "at": [
      0,
-     2220
-    ]
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-powerlifting.webp?v=f93d1353a98b",
+     "size": [
+      210,
+      29
+     ]
+    }
    },
    "elo": {
     "src": "design/fxcut/elo.svg?v=dddbe571",
@@ -920,23 +941,23 @@
     ]
    },
    "kevin-wiki": {
-    "src": "design/fxcut/kevin-wiki.svg?v=48a9cc5e",
-    "file": "bdb0db3ecf58",
+    "src": "design/fxcut/kevin-wiki.svg?v=46b2a550",
+    "file": "945bfc93b0d9",
     "box": [
-     36,
-     109,
-     153,
-     169
+     20,
+     224,
+     128,
+     281
     ],
     "at": [
      0,
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-kevin-wiki.webp?v=da500e9ae5d2",
+     "src": "design/bake/fx-kevin-wiki.webp?v=b96496e23117",
      "size": [
-      117,
-      60
+      108,
+      57
      ]
     }
    },

@@ -49,14 +49,14 @@
    "src": "f17a1a1f4ae8621c"
   },
   "turboslide": {
-   "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoPAAkABgCIJbACdAEC3vGFAv8AAPzXkzAOnPprwU3MLh1ziJtyNNkIzjGywad9wJ7rScWQFICWNzEbQas/5gFfcAA=",
-   "g": "linear-gradient(#5aa0cd,#6fa7d1,#649cc3)",
+   "w": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoPAAkAB0CWJbAC7ADQ+o77XwAA9GTDfypru3Q5m06x4cFLxRMQulS9KLLmWsvqRml/10ygRAY6zN3oDygAAA==",
+   "g": "linear-gradient(#589fcd,#6fa7d0,#649cc3)",
    "size": [
     15,
     9
    ],
-   "q": 15,
-   "src": "b5edaceb3084b72a"
+   "q": 10,
+   "src": "c50fa4720e7c47af"
   },
   "sandbox-arena": {
    "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoPAAkABIByJbACdADbo43JAAD+JiMcPZ3h6sGpCG0c/FVCOh22SmOxP5WZFP9FkbeZpLp5AtXvCwP94V1+6PwYAAA=",
@@ -129,24 +129,24 @@
    "src": "bf342b93f15539a0"
   },
   "bday-land": {
-   "w": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAQCdASoPAAkABgCIJbACdABV/+AA8K4Jo5I0K/jIznTPYSZ+2i1vkWYXayeqiDG0wKlvgAijKoLK4AF10ToAcsrfEAAA",
-   "g": "linear-gradient(#ed5fa7,#ef7bbb,#ee80b4)",
+   "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACQAQCdASoPAAkAA8BmJbACsABV/+AA/pj3rIpxfb39/lUxecyuGhAn2Wbo86IaiN4uPmgqiitY8+n7/DBAF4JByQETrIToAAA=",
+   "g": "linear-gradient(#ed5fa6,#ef7bbb,#ee7fb4)",
    "size": [
     15,
     9
    ],
-   "q": 15,
-   "src": "c29f773bd4964239"
+   "q": 32,
+   "src": "cd86597386040576"
   },
   "powerlifting": {
-   "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoPAAkABUB8JbACdLoAAodyo+UAAPEHRNsoManNTpK9PCPEA9mGeACbKitUSa47sefNnaR1sqsrb5Mrhwko2gGQAAA=",
+   "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACwAQCdASoPAAkAB0CWJbACdABoXb0AAN+ydzJeKOyF0P4KGWIyg4ogV3pr0sXtTEt1JLjGEA44PmYsaXKug8f3EM1zMwUAAAA=",
    "g": "linear-gradient(#eb934c,#eb9e60,#ea9a59)",
    "size": [
     15,
     9
    ],
-   "q": 20,
-   "src": "c06aa6d9744963f7"
+   "q": 10,
+   "src": "771886a27bb1fe85"
   },
   "cotfly": {
    "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACwAwCdASoTAAsAP3Ggx1k0q6gjsAgCkC4JbACdABrhEfuUMQ1fwADtKWRvp2kGG5G2Uy4NjSjSqeU/dlRaa/G780yKm+tYAAA=",
@@ -169,14 +169,14 @@
    "src": "a58e129ac8e818de"
   },
   "kevin-wiki": {
-   "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoPAAkABIByJbAC7AD0fwJJh1AA/lpZ2GdAgKa2rCr2aMDg/WTpfSB7M7aRjjhLwVvcIGrjwiLn6kAAFn30AmwAAAA=",
+   "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoPAAkABIByJbACdH8AC59cwADMiJjnecTS3WP/gnYphf8tbs9iSh+O44SQWbXV1k/qdyzOtkEk1oVcYJrDjLQAAAA=",
    "g": "linear-gradient(#58ccb3,#6cd6c0,#68d1bf)",
    "size": [
     15,
     9
    ],
    "q": 25,
-   "src": "3abd2f9722beea88"
+   "src": "3e50e2a62ad195d7"
   },
   "atlas": {
    "w": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoPAAkABgCIJbACdH8AFMQH0AD8W/wTbBYiv06g5BZ4vRpo8B/wgX/9vTEKnbDeICfp6FUpV2u7tj+mHAA=",

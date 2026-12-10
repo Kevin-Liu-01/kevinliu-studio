@@ -1,23 +1,23 @@
 {
  "/": {
-  "hash": "7a8472460e5554d8",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "428572d00b4da379",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/about": {
-  "hash": "e83bc567836dd4d1",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "a4259060d1ad4304",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/battle": {
-  "hash": "05cabdcdfd348988",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "38d137c51ac80487",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/battle/arena": {
-  "hash": "cbccedeedee00939",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "49c14c2c1ec21ad7",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/cards": {
-  "hash": "2ceaceb9a080ae7a",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "78df281756ff62b7",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/cards/agent-machines": {
   "hash": "615905a82c609162",
@@ -36,8 +36,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/cards/bday-land": {
-  "hash": "53e9c15499f8aed4",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "e86ab7fb8729ac95",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/cards/claude-of-tanks": {
   "hash": "9f53b13026a4d3d3",
@@ -68,8 +68,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/cards/kevin-wiki": {
-  "hash": "9830b2c53be75fae",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "cab5dd65e2869fd2",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/cards/local-search": {
   "hash": "082f04467d4ec361",
@@ -92,8 +92,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/cards/powerlifting": {
-  "hash": "aa35a25f934cca8b",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "adb2515266a65648",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/cards/princeton-td": {
   "hash": "e8a3b5cbb2caec6f",
@@ -120,28 +120,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/cards/turboslide": {
-  "hash": "e2c35f074579d11b",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "04f2467e4ece4cec",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de": {
-  "hash": "d9885ad698504d9e",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "f2e0df176867a74a",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/about": {
-  "hash": "2a2bdb092531de17",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "878ca462eedae7b7",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/battle": {
-  "hash": "1764ab074ed8ebcd",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "707b8971f42422ee",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/battle/arena": {
-  "hash": "f39c795e86aa370b",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "c292e4178810501d",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/cards": {
-  "hash": "cd176f1adb082c80",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "783f813cddb2cb76",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/cards/agent-machines": {
   "hash": "bddc4f4b507ddd7d",
@@ -160,8 +160,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/de/cards/bday-land": {
-  "hash": "1ed0bd4e26f0f9c6",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "63e6ab5cc92c2c44",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/cards/claude-of-tanks": {
   "hash": "c3f253e0f68d7191",
@@ -192,8 +192,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/de/cards/kevin-wiki": {
-  "hash": "e9eeaf02616cf9dc",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "abfd506933f5265b",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/cards/local-search": {
   "hash": "4b53502342782f59",
@@ -216,8 +216,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/de/cards/powerlifting": {
-  "hash": "e7c62f28893958a1",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "076f8fae859c18ea",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/de/cards/princeton-td": {
   "hash": "63bbbf1db5f44039",
@@ -244,28 +244,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/de/cards/turboslide": {
-  "hash": "bacd6638f46d106f",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "e4e3b746a9e35f9c",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es": {
-  "hash": "34eaee200ef1a824",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "350cd00d08b6421d",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/about": {
-  "hash": "98e4471598286277",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "8b5061226e661493",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/battle": {
-  "hash": "3e8870937967a686",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "9c52a668c76c011a",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/battle/arena": {
-  "hash": "6a984f1c287f39a5",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "24274681be49090b",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/cards": {
-  "hash": "96971eec645f4c1c",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "40f0ffef8b06784a",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/cards/agent-machines": {
   "hash": "30e3f43696381957",
@@ -284,8 +284,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/es/cards/bday-land": {
-  "hash": "3a5dcec5a1c718d5",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "798bd55b4a38694f",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/cards/claude-of-tanks": {
   "hash": "43b748af10df77d1",
@@ -316,8 +316,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/es/cards/kevin-wiki": {
-  "hash": "77140ad838064ce6",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "cab03a9bb41273d4",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/cards/local-search": {
   "hash": "c741ac90569e847b",
@@ -340,8 +340,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/es/cards/powerlifting": {
-  "hash": "dc20e43d79423fb4",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "65c91bef0cc5d2a3",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/es/cards/princeton-td": {
   "hash": "c178d744f4b8922b",
@@ -368,28 +368,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/es/cards/turboslide": {
-  "hash": "8ec3ebec5b94789d",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "7454badc4702e365",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr": {
-  "hash": "106f6d33c3489bc5",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "1b7672bcea0f8b69",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/about": {
-  "hash": "7f0a97bfd92b7d4e",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "24c42bb1b7bcb7eb",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/battle": {
-  "hash": "05533d2f764c6081",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "3f481eee71a3ffe2",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/battle/arena": {
-  "hash": "f7a075332172f3ec",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "00541421b38dc27d",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/cards": {
-  "hash": "9ebc55c9e44751d0",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "bdd4f6dec85e77f6",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/cards/agent-machines": {
   "hash": "28d36a7a280d434f",
@@ -408,8 +408,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/fr/cards/bday-land": {
-  "hash": "e2485332585978bc",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "4ce4b1159970a682",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/cards/claude-of-tanks": {
   "hash": "c81c0c43f8e12551",
@@ -440,8 +440,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/fr/cards/kevin-wiki": {
-  "hash": "dc5f54ef5d17b343",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "a0ef25599d2ea7c0",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/cards/local-search": {
   "hash": "41c941e317767dc2",
@@ -464,8 +464,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/fr/cards/powerlifting": {
-  "hash": "ab7c8795f46e2da6",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "7d24f1504783c247",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/fr/cards/princeton-td": {
   "hash": "c4d94f47a0a27576",
@@ -492,28 +492,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/fr/cards/turboslide": {
-  "hash": "44acf9189c3c7b5f",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "d1909b46118bfe74",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja": {
-  "hash": "ed00b65454ae244c",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "65ad02df05072ee7",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/about": {
-  "hash": "f5e144276b0157bb",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "ec04988320b368c6",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/battle": {
-  "hash": "04aba005ca7c536f",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "23973f6f136626e4",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/battle/arena": {
-  "hash": "0fa63b69eaba1778",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "fa246970fcf57b03",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/cards": {
-  "hash": "1ac10c726002aca3",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "45965b514d31c386",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/cards/agent-machines": {
   "hash": "ec87be126959eb7a",
@@ -532,8 +532,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ja/cards/bday-land": {
-  "hash": "47086c82e1762b34",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "f959e995ef6aef22",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/cards/claude-of-tanks": {
   "hash": "a59ce48b06e7a76f",
@@ -564,8 +564,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ja/cards/kevin-wiki": {
-  "hash": "24b0c02ee36482ec",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "3c36139ac11d0322",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/cards/local-search": {
   "hash": "4285f68f0772e3ba",
@@ -588,8 +588,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ja/cards/powerlifting": {
-  "hash": "b96646d78faf45d3",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "3487c4c7276d67dd",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ja/cards/princeton-td": {
   "hash": "82a4bd698767d858",
@@ -616,28 +616,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ja/cards/turboslide": {
-  "hash": "ade107bf42ec3a00",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "f51335cf45a19257",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko": {
-  "hash": "1ceb997dcf79cd9a",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "6f115157ee8d333b",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/about": {
-  "hash": "b4c3e3e0c22f00f0",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "498325ac9684d290",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/battle": {
-  "hash": "8e30357bee5ae4b8",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "0012d617c2177ea8",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/battle/arena": {
-  "hash": "167cf64c411aaa48",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "8a37bddd00557d97",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/cards": {
-  "hash": "0f74f56b051d4fb5",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "811addc3f5f0bae1",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/cards/agent-machines": {
   "hash": "66d31441cab65322",
@@ -656,8 +656,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ko/cards/bday-land": {
-  "hash": "e7bad70b7aac3ed2",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "fbe7d044f913b8b6",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/cards/claude-of-tanks": {
   "hash": "d9ae391a2671818c",
@@ -688,8 +688,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ko/cards/kevin-wiki": {
-  "hash": "2579ff8d580237ce",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "a3c3c40a31c3f1dc",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/cards/local-search": {
   "hash": "b972867602b830f7",
@@ -712,8 +712,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ko/cards/powerlifting": {
-  "hash": "eaab82cfca298023",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "630f25eff0e85552",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/ko/cards/princeton-td": {
   "hash": "2858f1fd0b4ac4ae",
@@ -740,28 +740,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/ko/cards/turboslide": {
-  "hash": "c38ef2a64e39f4bd",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "1ba73b793f3fcc94",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt": {
-  "hash": "e251a838991ebf09",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "247926b5adcd657d",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/about": {
-  "hash": "459e111ea9019603",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "8b776d2044d7da49",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/battle": {
-  "hash": "c4fdcb9792e5d054",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "a1f9365bee59b2e3",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/battle/arena": {
-  "hash": "9647d0a97bdf7e27",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "f63fb5711ac9f585",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/cards": {
-  "hash": "2f2f98026286c5b0",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "fd4c6df027e55642",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/cards/agent-machines": {
   "hash": "6bee9b16132d7df1",
@@ -780,8 +780,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/pt/cards/bday-land": {
-  "hash": "d69a28e2c18f1b28",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "869251326b554536",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/cards/claude-of-tanks": {
   "hash": "39a25e84882f27db",
@@ -812,8 +812,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/pt/cards/kevin-wiki": {
-  "hash": "6152aedea79e2b14",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "135f09c5d50e63a1",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/cards/local-search": {
   "hash": "7278fddea1009964",
@@ -836,8 +836,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/pt/cards/powerlifting": {
-  "hash": "f0761ecc5b56c1f1",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "b1d825864d60fd60",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/pt/cards/princeton-td": {
   "hash": "41843b26dc558ccc",
@@ -864,28 +864,28 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/pt/cards/turboslide": {
-  "hash": "a59f13839d5873a9",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "b4a7bcdf57d39842",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh": {
-  "hash": "f3d1a9567a2d6049",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "750f7737633e4f9f",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/about": {
-  "hash": "6fb6a15d7065aec8",
-  "date": "2026-12-04T10:53:32.724Z"
+  "hash": "0857ceb0c8350ed4",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/battle": {
-  "hash": "d3ad5c58812fff81",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "0999a9c1025edb83",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/battle/arena": {
-  "hash": "597c13b491c7b498",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "c2ee161ed251431b",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/cards": {
-  "hash": "f5855a0126fd7afb",
-  "date": "2026-12-04T19:14:18.359Z"
+  "hash": "a10c5ce65e52c8e2",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/cards/agent-machines": {
   "hash": "5dc85ae4ee91327f",
@@ -904,8 +904,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/zh/cards/bday-land": {
-  "hash": "e0dba5762b986b0d",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "b81e2861efe08492",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/cards/claude-of-tanks": {
   "hash": "132de5168827acb0",
@@ -936,8 +936,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/zh/cards/kevin-wiki": {
-  "hash": "7fe56f2d2952aa43",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "9183a8824808c350",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/cards/local-search": {
   "hash": "afb94854a2d31ff3",
@@ -960,8 +960,8 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/zh/cards/powerlifting": {
-  "hash": "5f2391dc43f7fcd5",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "04437f09cab274a7",
+  "date": "2026-12-10T23:38:24.750Z"
  },
  "/zh/cards/princeton-td": {
   "hash": "8c03eaf9e77c423c",
@@ -988,7 +988,7 @@
   "date": "2026-12-10T19:00:53.140Z"
  },
  "/zh/cards/turboslide": {
-  "hash": "daa4c2296547ee5e",
-  "date": "2026-12-10T19:00:53.140Z"
+  "hash": "b12caa46975d2828",
+  "date": "2026-12-10T23:38:24.750Z"
  }
 }

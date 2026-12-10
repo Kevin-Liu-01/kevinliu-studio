@@ -1558,3 +1558,18 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the arena leg and the repeat-visit transfer on 90b01ec, and the back leg on fdbe84c, 1de31a7 and 3e080e3
   with the final footprint.mjs, are queued (chain12, chain13; logs ~/k7-rescue/phone-mem-1204/fix/logs/c10). Kevin's
   phone is in the Google app, whose WKWebView may not run service workers at all; not checked on the device.
+
+## 2026-12-10 cards release-1210a: four new card pictures (branch release/cards-1210a)
+
+- **Type**: release, PIN.cards fa40b774 → 1b374cf6 (rounds cards/release-1210a). PIN.sound e581f231 and PIN.battle
+  223218dd (battle-026, already on main 74889f0) unchanged.
+- **Why**: Kevin 12-08 and 12-10 asked for bigger, more dynamic card art. Four art lanes passed verification and ship
+  together: Turboslide's Tunnel, bday.land's big toss, Princeton Powerlifting's Crossfire and Kevin Wiki's flyover. The
+  other 22 cards are unchanged (rounds EX.md 11.1 and NOTES "The 12-10 release").
+- **Changed files**: scripts/sync.mjs (pin and its comment), the synced public/ex (the four cards' media, fx SVGs,
+  fxcut, grounds, posters, plan and programs, and the three new design/bake/fx-{turboslide,bday-land,powerlifting}.webp
+  atlases, picked up by pageFiles' design/bake rule), public/og (the four share jpgs), vendor/ex/posters,
+  sync.lock.json, lastmod.json. Synced from a git-archive export at the pins: 74 written, 0 removed, no
+  --admit-unpinned. CARD_MEDIA unchanged; i18n extract unchanged (no en/*.json diff).
+- **Open**: production waits for Kevin's OK on the sheets. Kevin Wiki's record still names its 11-06 pick (k7) and
+  Turboslide keeps the printing label round2-final: his to confirm or rename (rounds side).
