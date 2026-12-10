@@ -1558,3 +1558,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the arena leg and the repeat-visit transfer on 90b01ec, and the back leg on fdbe84c, 1de31a7 and 3e080e3
   with the final footprint.mjs, are queued (chain12, chain13; logs ~/k7-rescue/phone-mem-1204/fix/logs/c10). Kevin's
   phone is in the Google app, whose WKWebView may not run service workers at all; not checked on the device.
+
+## 2026-12-10 alt text for every card and share picture (branch alts-1210k)
+
+- **Type**: content + accessibility. Kevin 12-10: "be sure to have awesome alts for all too".
+- **Changed files**: src/lib/alts.ts (new: what each card's art shows, one or two plain sentences), src/lib/cards.ts
+  (card() prints opts.alt or the English alt on the poster; the build stops on a card with no alt), src/i18n/source.mjs
+  (content.json cards.<id>.alt), src/lib/twins.ts (altIn), src/views/Home.astro and Card.astro (poster alt and the card
+  page's og:image:alt in the page's language), src/views/NotFound.astro (notFound.imageAlt), src/i18n/*/ui.json (share
+  alts name the cards drawn; card.imageAlt removed), src/i18n/*/content.json, src/i18n/manual.json (hand translations),
+  src/lib/share.ts (unused alt fields removed), scripts/alts.test.mjs, docs/i18n.md.
+- **Decisions**: alts live in the site, not the rounds (the rounds print alt="" and the site named the poster). Written
+  from each face at 333 css px; Glyphfield, Loop and CoTFly describe the 12-09/12-10 heads still being fixed and need a
+  rewrite when their art lands. Move preview posters stay alt="" inside their labelled buttons; the art loops print
+  nowhere on the site, so they carry no alt.
+- **Open**: the next `python3 scripts/i18n-fonts.py` run will cut the alts' CJK characters into the faces although no
+  page shows them (alt is an attribute); trim them there if the faces grow.

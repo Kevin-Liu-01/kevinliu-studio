@@ -20,7 +20,7 @@
     "noTwin": "対応版なし"
   },
   "home": {
-    "imageAlt": "{name}のプロジェクトカード{n}枚",
+    "imageAlt": "Claude of Tanks、Katagami、Agent Petsのカードが並ぶ。{name}のプロジェクトカード{n}枚のうちの3枚。",
     "wall": "カード",
     "openPack": "パックを開封",
     "teamFull": "チームが満員です",
@@ -64,12 +64,11 @@
     "title": "カード",
     "lead": "{name}が{from}から{to}にかけて手がけた{n}件のプロジェクトです。",
     "source": "ソースコード",
-    "imageAlt": "{name}のプロジェクトカード全{n}枚",
+    "imageAlt": "{name}のプロジェクトカード全{n}枚が2列に並び、その下に手書きのklマークと名前がある。",
     "listName": "{name}のプロジェクト",
     "pageName": "{name}のカード"
   },
   "card": {
-    "imageAlt": "{title}のカード：{answer}",
     "open": "{host}を開く",
     "source": "ソースコード",
     "battle": "対戦",
@@ -104,13 +103,14 @@
   "about": {
     "title": "自己紹介",
     "heading": "{name}について",
-    "imageAlt": "Claude of Tanks、Katagami、Turboslideのカードと{name}",
+    "imageAlt": "{name}の手書きのklマークと名前の横に、Katagami、Claude of Tanks、Turboslideの3枚のカードが扇形に広がる。",
     "elsewhere": "{x}、{github}、{linkedin}でも活動しています。ご連絡は{email}までお願いします。",
     "projects": "プロジェクト",
     "questions": "質問"
   },
   "notFound": {
     "title": "見つかりません",
+    "imageAlt": "手書きのklマークの横に「Not found」と「Every card is at kevinliu.studio」の文字。背景は暗い色。",
     "description": "このページは存在しません。Kevin Liuのプロジェクトカードはすべてカード一覧にあります。",
     "body": "このアドレスにカードはありません。[すべてのカード]({cards})は一覧でご覧いただけます。",
     "machine": "HTTP 404。{cards}にすべてのカードを掲載しています。"
@@ -122,8 +122,8 @@
     "descriptionArena": "ペイントされた床の上で、{name}のプロジェクトカード3枚と別の3枚の対戦を楽しめます。8体のオリジナルトレーナーフィギュアが登場し、すべての技にカットシーンが用意されています。",
     "game": "{name}のカード対戦",
     "gameDescription": "カードマットや闘技場で、{name}のプロジェクトカード3枚と別の3枚の対戦を楽しめます。",
-    "alt": "カードマット上でのプロジェクトカード3枚対3枚の対戦",
-    "altArena": "闘技場の床でのプロジェクトカード3枚対3枚の対戦",
+    "alt": "カードマット上で、Claude of Tanks、Katagami、bday.landのカードがvsの文字を挟んでJarhead、Mailroom、CoTFlyと向き合う。",
+    "altArena": "闘技場の床、ランプに照らされた図書館のホールで、Claude of Tanks、Katagami、bday.landのカードがJarhead、Mailroom、CoTFlyと向き合う。",
     "arena": "闘技場",
     "mat": "Mat",
     "mode": "モード",

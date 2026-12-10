@@ -50,15 +50,15 @@ const RIVAL = cardIds(['jarhead', 'mailroom', 'cotfly'], 'share.ts RIVAL');
 // a fan never shrinks to fit its row (satori shrinks flex children by default), so no card leaves the frame
 const fan = async (ids: string[], w: number, tilt: number) => h('div', { alignItems: 'center', flexShrink: 0, padding: '0 12px' }, ...(await Promise.all(ids.map((id, i) => card(id, w, { marginLeft: i ? -w * 0.42 : 0, transform: `rotate(${(i - 1) * tilt}deg) translateY(${i === 1 ? -10 : 8}px)` })))));
 
-export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = {
+// each picture's alt text is its page's imageAlt in src/i18n/en/ui.json, which names the cards drawn here (TEAM, RIVAL, the
+// about fan): change both together
+export const SHARES: Record<string, { draw: () => Promise<El> }> = {
   about: {
-    alt: `${NAME}, with the Claude of Tanks, Katagami and Turboslide cards`,
     draw: async () => h('div', { width: W, height: H, background: CLAY, alignItems: 'center', gap: 64, padding: '0 0 0 88px' },
       h('div', { flexDirection: 'column', gap: 26 }, kl(96, INK), word(NAME, 112, INK), word(`${fighters.length} projects as cards`, 34, '#6b6259', 500)),
       await fan(cardIds(['katagami', 'claude-of-tanks', 'turboslide'], 'share.ts about'), 212, 7)),
   },
   cards: {
-    alt: `All ${fighters.length} of ${NAME}'s project cards`,
     draw: async () => {
       const per = Math.ceil(fighters.length / 2);
       const row = async (ids: string[]) => h('div', { gap: 8 }, ...(await Promise.all(ids.map((id) => card(id, 84, { boxShadow: '0 6px 14px rgba(20,16,12,0.22)' })))));
@@ -69,19 +69,16 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
     },
   },
   battle: {
-    alt: 'Three project cards against three more on the card mat',
     draw: async () => h('div', { width: W, height: H, background: CLAY, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 },
       h('div', { alignItems: 'center', gap: 40 }, await fan(TEAM, 196, 5), word('vs', 64, INK), await fan(RIVAL, 196, 5)),
       signed(INK)),
   },
   arena: {
-    alt: 'Three project cards against three more on the Arena floor',
     draw: async () => h('div', { width: W, height: H, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30, backgroundImage: `url(${arenaGround()})`, backgroundSize: `${W}px ${H}px` },
       h('div', { alignItems: 'center', gap: 40 }, await fan(TEAM, 196, 5), word('vs', 64, CLAY), await fan(RIVAL, 196, 5)),
       signed(CLAY)),
   },
   '404': {
-    alt: 'Not found',
     draw: async () => h('div', { width: W, height: H, background: NIGHT, alignItems: 'center', justifyContent: 'center', gap: 70 },
       kl(180, CLAY),
       h('div', { flexDirection: 'column', gap: 22 }, word('Not found', 104, CLAY), word('Every card is at kevinliu.studio', 34, '#b8afa4', 500))),

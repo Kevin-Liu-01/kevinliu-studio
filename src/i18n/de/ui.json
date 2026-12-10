@@ -20,7 +20,7 @@
     "noTwin": "kein Zwilling"
   },
   "home": {
-    "imageAlt": "Die {n} Projektkarten von {name}",
+    "imageAlt": "Die Karten Claude of Tanks, Katagami und Agent Pets nebeneinander, drei der {n} Projektkarten von {name}.",
     "wall": "Karten",
     "openPack": "Kartenpack öffnen",
     "teamFull": "Team voll",
@@ -64,12 +64,11 @@
     "title": "Karten",
     "lead": "{name} hat diese {n} Projekte zwischen {from} und {to} umgesetzt.",
     "source": "Quellcode",
-    "imageAlt": "Alle {n} Projektkarten von {name}",
+    "imageAlt": "Alle {n} Projektkarten von {name} in zwei Reihen über seinem handgeschriebenen kl-Zeichen und seinem Namen.",
     "listName": "Projekte von {name}",
     "pageName": "Karten von {name}"
   },
   "card": {
-    "imageAlt": "Die Karte {title}: {answer}",
     "open": "{host} öffnen",
     "source": "Quellcode",
     "battle": "Kampf",
@@ -104,13 +103,14 @@
   "about": {
     "title": "Über mich",
     "heading": "Über {name}",
-    "imageAlt": "{name}, mit den Karten Claude of Tanks, Katagami und Turboslide",
+    "imageAlt": "Das handgeschriebene kl-Zeichen und der Name von {name} neben einem Fächer aus drei Karten, Katagami, Claude of Tanks und Turboslide.",
     "elsewhere": "Sie finden mich auf {x}, {github} und {linkedin}. Oder schreiben Sie mir an {email}.",
     "projects": "Projekte",
     "questions": "Fragen"
   },
   "notFound": {
     "title": "Nicht gefunden",
+    "imageAlt": "Das handgeschriebene kl-Zeichen neben den Worten „Not found“ und „Every card is at kevinliu.studio“ auf dunklem Grund.",
     "description": "Diese Seite existiert nicht. Alle Projektkarten von Kevin Liu finden Sie in der Kartenübersicht.",
     "body": "Unter dieser Adresse gibt es keine Karte. [Alle Karten]({cards}) finden Sie in der Übersicht.",
     "machine": "HTTP 404. {cards} listet alle Karten auf."
@@ -122,8 +122,8 @@
     "descriptionArena": "Lassen Sie drei Projektkarten von {name} auf einem bemalten Boden gegen drei weitere antreten – mit acht eigens gestalteten Trainerfiguren und einer Zwischensequenz für jeden Spielzug.",
     "game": "Kartenkampf von {name}",
     "gameDescription": "Lassen Sie drei Projektkarten von {name} gegen drei weitere antreten – auf einer Mat oder in einer Arena.",
-    "alt": "Drei Projektkarten gegen drei weitere auf der Mat",
-    "altArena": "Drei Projektkarten gegen drei weitere auf dem Arenaboden",
+    "alt": "Die Karten Claude of Tanks, Katagami und bday.land treten auf der Mat gegen Jarhead, Mailroom und CoTFly an, dazwischen das Wort vs.",
+    "altArena": "Die Karten Claude of Tanks, Katagami und bday.land treten auf dem Arenaboden, einer von Lampen erhellten Bibliothekshalle, gegen Jarhead, Mailroom und CoTFly an.",
     "arena": "Arena",
     "mat": "Mat",
     "mode": "Modus",

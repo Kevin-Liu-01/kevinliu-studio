@@ -30,6 +30,8 @@ const wordsOf = (f: Fighter, code: string) => L(code).c.cards[f.id as keyof Retu
 export const factIn = (f: Fighter, key: string, code = DEFAULT) => { const l = L(code), x = entry(f.facts, key, `${f.id} fact`); return `${l.num(x.value)} ${l.unit(x.value, x.unit ?? '')}`; };
 export const whatIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).what;
 export const answerIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).answer;
+/** what the card's art shows (src/lib/alts.ts), in the language */
+export const altIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).alt;
 export const ruleIn = (f: Fighter, code = DEFAULT) => (f.trait ? (wordsOf(f, code) as { rule?: string }).rule ?? f.trait.rule : '');
 export const moveLineIn = (f: Fighter, i: number, code = DEFAULT) => L(code).move(f.id, i, nth(f.moves, i, `${f.id} move`).name);
 const discs = (f: Fighter, code: string) => f.disciplines.map((d) => L(code).disc(d));

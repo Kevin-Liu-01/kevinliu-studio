@@ -20,7 +20,7 @@
     "noTwin": "无对应版本"
   },
   "home": {
-    "imageAlt": "{name} 的 {n} 张项目卡牌",
+    "imageAlt": "Claude of Tanks、Katagami 和 Agent Pets 三张卡牌并排摆放，是 {name} 的 {n} 张项目卡牌中的三张。",
     "wall": "卡牌",
     "openPack": "拆开卡包",
     "teamFull": "队伍已满",
@@ -64,12 +64,11 @@
     "title": "卡牌",
     "lead": "{name} 在 {from} 至 {to} 期间完成了这 {n} 个项目。",
     "source": "源码",
-    "imageAlt": "{name} 的全部 {n} 张项目卡牌",
+    "imageAlt": "{name} 的全部 {n} 张项目卡牌排成两行，下方是他手写的 kl 标志和名字。",
     "listName": "{name} 的项目",
     "pageName": "{name} 的卡牌"
   },
   "card": {
-    "imageAlt": "{title} 卡牌：{answer}",
     "open": "打开 {host}",
     "source": "源码",
     "battle": "对战",
@@ -104,13 +103,14 @@
   "about": {
     "title": "关于",
     "heading": "关于 {name}",
-    "imageAlt": "{name} 与 Claude of Tanks、Katagami 和 Turboslide 卡牌",
+    "imageAlt": "{name} 手写的 kl 标志和名字旁，Katagami、Claude of Tanks 和 Turboslide 三张卡牌呈扇形展开。",
     "elsewhere": "您可以在 {x}、{github} 和 {linkedin} 找到我，或发邮件至 {email}。",
     "projects": "项目",
     "questions": "问题"
   },
   "notFound": {
     "title": "未找到页面",
+    "imageAlt": "深色背景上，手写的 kl 标志旁写着“Not found”和“Every card is at kevinliu.studio”。",
     "description": "此页面不存在。Kevin Liu 的所有项目卡牌都在卡牌索引页中。",
     "body": "此地址下没有卡牌。[全部卡牌]({cards})均列于索引页中。",
     "machine": "HTTP 404。{cards} 列出了全部卡牌。"
@@ -122,8 +122,8 @@
     "descriptionArena": "使用 {name} 的三张项目卡牌，在彩绘场地上迎战另外三张卡牌，配有八位原创训练师角色，每个招式都有过场动画。",
     "game": "{name} 的卡牌对战",
     "gameDescription": "使用 {name} 的三张项目卡牌，在卡垫或竞技场中迎战另外三张卡牌。",
-    "alt": "三张项目卡牌在卡垫上迎战另外三张卡牌",
-    "altArena": "三张项目卡牌在竞技场上迎战另外三张卡牌",
+    "alt": "在卡垫上，Claude of Tanks、Katagami 和 bday.land 卡牌隔着 vs 字样迎战 Jarhead、Mailroom 和 CoTFly。",
+    "altArena": "在竞技场上，一座灯火映照的图书馆大厅里，Claude of Tanks、Katagami 和 bday.land 卡牌迎战 Jarhead、Mailroom 和 CoTFly。",
     "arena": "竞技场",
     "mat": "卡垫",
     "mode": "模式",

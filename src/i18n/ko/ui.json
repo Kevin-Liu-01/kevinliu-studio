@@ -20,7 +20,7 @@
     "noTwin": "대응본 없음"
   },
   "home": {
-    "imageAlt": "{name}의 프로젝트 카드 {n}장",
+    "imageAlt": "Claude of Tanks, Katagami, Agent Pets 카드가 나란히 놓여 있습니다. {name}의 프로젝트 카드 {n}장 중 세 장입니다.",
     "wall": "카드",
     "openPack": "팩 열기",
     "teamFull": "팀 정원 가득 참",
@@ -64,12 +64,11 @@
     "title": "카드",
     "lead": "{name}의 이 프로젝트 {n}개는 {from}부터 {to}까지 제작되었습니다.",
     "source": "소스",
-    "imageAlt": "{name}의 프로젝트 카드 전체 {n}장",
+    "imageAlt": "{name}의 프로젝트 카드 {n}장 전체가 두 줄로 놓여 있고, 그 아래에 손글씨 kl 마크와 이름이 있습니다.",
     "listName": "{name}의 프로젝트",
     "pageName": "{name}의 카드"
   },
   "card": {
-    "imageAlt": "{title} 카드: {answer}",
     "open": "{host} 열기",
     "source": "소스",
     "battle": "대전",
@@ -104,13 +103,14 @@
   "about": {
     "title": "소개",
     "heading": "{name} 소개",
-    "imageAlt": "Claude of Tanks, Katagami, Turboslide 카드와 함께 있는 {name}",
+    "imageAlt": "{name}의 손글씨 kl 마크와 이름 옆에 Katagami, Claude of Tanks, Turboslide 카드 세 장이 부채꼴로 펼쳐져 있습니다.",
     "elsewhere": "{x}, {github}, {linkedin}에서 저를 만나보시거나 {email}로 연락해 주세요.",
     "projects": "프로젝트",
     "questions": "질문"
   },
   "notFound": {
     "title": "찾을 수 없음",
+    "imageAlt": "어두운 바탕 위, 손글씨 kl 마크 옆에 'Not found'와 'Every card is at kevinliu.studio'라는 문구가 있습니다.",
     "description": "존재하지 않는 페이지입니다. Kevin Liu의 모든 프로젝트 카드는 카드 목록에서 확인하실 수 있습니다.",
     "body": "이 주소에는 카드가 없습니다. 목록에서 [모든 카드]({cards})를 확인하실 수 있습니다.",
     "machine": "HTTP 404. {cards}에서 모든 카드를 확인하실 수 있습니다."
@@ -122,8 +122,8 @@
     "descriptionArena": "그림이 그려진 바닥 위에서 {name}의 프로젝트 카드 세 장으로 상대 카드 세 장과 대결해 보세요. 오리지널 트레이너 피규어 여덟 종이 등장하고, 기술을 쓸 때마다 컷신이 펼쳐집니다.",
     "game": "{name}의 카드 대전",
     "gameDescription": "카드 매트나 경기장에서 {name}의 프로젝트 카드 세 장으로 상대 카드 세 장과 대결해 보세요.",
-    "alt": "카드 Mat 위에서 펼쳐지는 프로젝트 카드 세 장 대 세 장의 대결",
-    "altArena": "경기장 바닥에서 펼쳐지는 프로젝트 카드 세 장 대 세 장의 대결",
+    "alt": "카드 Mat 위에서 Claude of Tanks, Katagami, bday.land 카드가 vs 글자를 사이에 두고 Jarhead, Mailroom, CoTFly와 맞섭니다.",
+    "altArena": "등불이 밝힌 도서관 홀인 경기장 바닥에서 Claude of Tanks, Katagami, bday.land 카드가 Jarhead, Mailroom, CoTFly와 맞섭니다.",
     "arena": "경기장",
     "mat": "Mat",
     "mode": "모드",

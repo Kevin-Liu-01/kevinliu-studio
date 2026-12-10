@@ -38,6 +38,7 @@
     "claude-of-tanks": {
       "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
       "answer": "Claude of Tanks is a free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
+      "alt": "The Claude of Tanks card shows a Merkava 4B tank firing its gun to the right, with an M1E3 Abrams and a T-90M rolling in behind it.",
       "rule": "The game's simulation is seeded, so this card's damage varies only on a critical hit.",
       "features": [
         "Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
@@ -55,6 +56,7 @@
     "katagami": {
       "what": "A free font family in five styles for interfaces, long reading and code.",
       "answer": "Katagami is a free font family in five styles for interfaces, long reading and code.",
+      "alt": "The Katagami card shows a giant lowercase a in Katagami Sans with its outline points in blue, ringed by letters from the other Katagami styles and its Korean and Chinese faces.",
       "rule": "Its weights run 100 to 900: set Weight Axis heavier to hit harder and miss more.",
       "features": [
         "The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
@@ -72,6 +74,7 @@
     "glyphfield": {
       "what": "A free studio that turns one brand into graphics, animation and templates.",
       "answer": "Glyphfield is a free studio that turns one brand into graphics, animation and templates.",
+      "alt": "The Glyphfield card shows its holographic G and bolt as a solid object in Design Lab selection handles, at the mouth of a tunnel of its own shader tiles and artboards.",
       "rule": "The same request always returns the same graphic, so its moves never miss.",
       "features": [
         "Design Lab sets a brand's logo over any of 197 live shaders from the graphics card.",
@@ -89,6 +92,7 @@
     "jarhead": {
       "what": "A voice assistant that clicks, types and reads the screen on your Mac.",
       "answer": "Jarhead is a voice assistant that clicks, types and reads the screen on your Mac.",
+      "alt": "The Jarhead card shows Jarhead, a dithered blue blob with two dot eyes, beside two smaller Jarheads, his Listening panel, his timers and a cursor clicking Save.",
       "rule": "Jarhead relaunches after a crash, so the first hit that would end it leaves 1 Health.",
       "features": [
         "Asleep, it listens on the Mac only for its name. Touch ID or a password must pass before it takes a command.",
@@ -106,6 +110,7 @@
     "turboslide": {
       "what": "A browser slides editor where people and AI agents edit one deck.",
       "answer": "Turboslide is a browser slides editor where people and AI agents edit one deck.",
+      "alt": "The Turboslide card shows the Northwind deck's title slide flying out of a corridor of its own slides, held in blue selection handles while other authors drag its halftone earth.",
       "rule": "Turboslide loads each page before you click, so its first move after entering goes first.",
       "features": [
         "People and AI agents edit one deck at once, each with a named pointer.",
@@ -123,6 +128,7 @@
     "sandbox-arena": {
       "what": "A benchmark that races two cloud code sandboxes on the same task.",
       "answer": "Sandbox Arena is a benchmark that races two cloud code sandboxes on the same task.",
+      "alt": "The Sandbox Arena card shows three race cars in gold, red and white crossing a checkered finish, each with a sandbox provider's mark on its number board.",
       "rule": "Each run gets a fresh sandbox, deleted after, so its conditions clear every turn.",
       "features": [
         "Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
@@ -140,6 +146,7 @@
     "loop": {
       "what": "A service that updates AI agents' skill files from their sources every day.",
       "answer": "Loop is a service that updates AI agents' skill files from their sources every day.",
+      "alt": "The Loop card shows its orange gear loop mark rolling toward the viewer down a road of skill versions, with diff cards and a daily run calendar flying past.",
       "rule": "Skills improve with each refresh, so its Reach grows every third turn, up to 2 times.",
       "features": [
         "Each skill lists the sources it depends on, like feeds, docs, blogs and GitHub, and each refresh scans them first.",
@@ -157,6 +164,7 @@
     "agent-pets": {
       "what": "Pixel pets that sit beside your coding agent and show what it is doing.",
       "answer": "Agent Pets: Pixel pets that sit beside your coding agent and show what it is doing.",
+      "alt": "The Agent Pets card shows a large pixel art tabby cat pouncing over a picket fence, with four pixel companions leaping out at its sides and hearts above.",
       "rule": "Pets play every action three times, so moves that hit more than once hit three times.",
       "features": [
         "An idle pet looks toward your pointer, using 16 drawn poses, one per direction.",
@@ -174,6 +182,7 @@
     "agent-machines": {
       "what": "An open-source kit and dashboard to run AI agents on cloud machines.",
       "answer": "Agent Machines is an open-source kit and dashboard to run AI agents on cloud machines.",
+      "alt": "The Agent Machines card shows a black gear engine with the pixel ring mark at its core, wired to a fleet of dark cloud machine terminals flying out around it.",
       "rule": "Stopped machines keep files. Out of play, it keeps stat changes but loses conditions.",
       "features": [
         "It starts a cloud machine for an agent, runs its work, shows its files and logs, then tears it down.",
@@ -191,6 +200,7 @@
     "prototemplate": {
       "what": "A design lab of 27 live website designs and its own graphics engines.",
       "answer": "Prototemplate is a design lab of 27 live website designs and its own graphics engines.",
+      "alt": "The Prototemplate card shows its hash mark with a rainbow core standing over a black hole, the lab's dot fields and glyph rain spiraling into it.",
       "rule": "Its animations pause off screen, so out of play it regains 6% Health a turn.",
       "features": [
         "A live black hole bends the page's ruled lines into arcs, and so does your pointer.",
@@ -208,6 +218,7 @@
     "mailroom": {
       "what": "A Gmail sorter that uses readable rules and low-cost AI, all undoable.",
       "answer": "Mailroom is a Gmail sorter that uses readable rules and low-cost AI, all undoable.",
+      "alt": "The Mailroom card shows the sorter tower sending magenta letters along a belt into crates for Work, Receipts, Promos, Social and Trash.",
       "rule": "Trash rules past their cap refuse to run, so no hit takes over half its Health.",
       "features": [
         "Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
@@ -225,6 +236,7 @@
     "local-search": {
       "what": "A command-line tool for AI agents to search the web in your own browser.",
       "answer": "Local Search is a command-line tool for AI agents to search the web in your own browser.",
+      "alt": "The Local Search card shows the /LS box wired to four search engine tiles, Google, Bing, Brave and DuckDuckGo, beside a terminal running lsearch search.",
       "rule": "Repeat searches return saved results in a median 6.5 ms, so a reused move goes first.",
       "features": [
         "Your agent searches the web in the browser you already use, with no search service.",
@@ -242,6 +254,7 @@
     "bday-land": {
       "what": "A birthday site friends fill with cards, which turns into a 3D island.",
       "answer": "bday.land is a birthday site friends fill with cards, which turns into a 3D island.",
+      "alt": "The bday.land card shows a pink birthday friend in a party hat flying over the birthday island, with a three candle cake, photos and more drawn friends around it.",
       "rule": "A friend's blob throws up to five doodles, so when +999 Love lands, all five hit.",
       "features": [
         "On the island, a friend's blob pelts you with the doodles they drew on their card, then says their message.",
@@ -259,6 +272,7 @@
     "powerlifting": {
       "what": "Princeton's powerlifting club website, its whole brand drawn in code.",
       "answer": "Princeton Powerlifting is Princeton's powerlifting club website, its whole brand drawn in code.",
+      "alt": "The Princeton Powerlifting card shows the club's tiger roaring in front of two loaded barbells crossed in an X, with red, blue and yellow plates and chalk flying.",
       "rule": "Both kg and lb are on the page, so switching never flashes, and it cannot be stunned.",
       "features": [
         "The club's logo, drawn in code: a tiger head over a loaded barbell above the club name.",
@@ -276,6 +290,7 @@
     "cotfly": {
       "what": "A 3D fruit fly in Claude of Tanks, its throttle set by 124 simulated neurons.",
       "answer": "CoTFly is a 3D fruit fly in Claude of Tanks, its throttle set by 124 simulated neurons.",
+      "alt": "The CoTFly card shows a red eyed fruit fly riding a Claude of Tanks tank, with more flies riding the tanks beside and behind it.",
       "rule": "Firing neurons scale its throttle, so after two turns in play, its Pace rises to 1.5 times.",
       "features": [
         "124 neurons charge, leak and fire past a threshold, computed live every millisecond.",
@@ -293,6 +308,7 @@
     "princeton-td": {
       "what": "A browser tower defense game set at Princeton, with 26 levels.",
       "answer": "Princeton TD is a browser tower defense game set at Princeton, with 26 levels.",
+      "alt": "The Princeton TD card shows a red dragon flying over the Nassau Hall map while the towers around the path strike it with blue chain lightning.",
       "rule": "Enemy waves are fixed lists, so its moves that hit more than once land every hit.",
       "features": [
         "The Palmer Mortar's final upgrade can be a six-pod guided launcher that fires barrages, aimed automatically or by hand.",
@@ -310,6 +326,7 @@
     "kevin-wiki": {
       "what": "A personal wiki that AI agents write and keep current from saved sources.",
       "answer": "Kevin Wiki is a personal wiki that AI agents write and keep current from saved sources.",
+      "alt": "The Kevin Wiki card shows its knowledge graph as a grey moon of a page with green links, a swarm of orange and teal page spheres rushing past and a page sheet at the left.",
       "rule": "Pages link back: each different move landed in play adds 10% damage, up to 30%.",
       "features": [
         "A live 3D graph draws public pages as points and their links as lines.",
@@ -327,6 +344,7 @@
     "atlas": {
       "what": "General Translation's magazine, each story an issue with a live cover.",
       "answer": "Atlas is General Translation's magazine, each story an issue with a live cover.",
+      "alt": "The Atlas card shows four magazine issues fanned like a hand of cards, the orange Fumadocs cover with its moon in front and a wireframe globe beside them.",
       "rule": "A spread turns two pages, so its moves that hit more than once land at least twice.",
       "features": [
         "Each cover is a live fluid simulation in its issue's three colors, stirred by your pointer.",
@@ -344,6 +362,7 @@
     "sigil-ui": {
       "what": "A library of 350+ components, all styled from one markdown file.",
       "answer": "Sigil UI is a library of 350+ components, all styled from one markdown file.",
+      "alt": "The Sigil UI card shows its four quadrant mark split open by white light, with its real components, calendars, charts and buttons, bursting out around it.",
       "rule": "Presets are checked on load and unsafe values refused, so it cannot be poisoned.",
       "features": [
         "One command swaps in one of 44 complete looks, changing all 519 style values, and no component needs editing.",
@@ -361,6 +380,7 @@
     "ariadne": {
       "what": "An AI host that guests text to check in, play quests and order drinks.",
       "answer": "Ariadne is an AI host that guests text to check in, play quests and order drinks.",
+      "alt": "The Ariadne card shows Ariadne's dark labyrinth disc at the heart of a white maze, its lilac thread winding out past gems to a phone showing a check in reply.",
       "rule": "It ignores repeated messages, so a move that hits it more than once lands one hit.",
       "features": [
         "Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
@@ -378,6 +398,7 @@
     "dedalus-terminal": {
       "what": "A retro birthday terminal where typed passwords set off hidden effects.",
       "answer": "050525 is a retro birthday terminal where typed passwords set off hidden effects.",
+      "alt": "The 050525 card shows a CRT terminal with birthday commands on its screen, the digits 050525 flying out of the glass as glowing pixel blocks.",
       "rule": "Passwords match in any case or spacing, so its accuracy rises 5 points, up to 100.",
       "features": [
         "Type any word: 143 passwords, most unlisted, set off confetti, music or candles.",
@@ -395,6 +416,7 @@
     "sevenfold": {
       "what": "A workspace for researchers to find, read and write papers with an AI.",
       "answer": "Sevenfold is a workspace for researchers to find, read and write papers with an AI.",
+      "alt": "The Sevenfold card shows three panels, a fan of papers, an annotated PDF and ranked search results, with the four colored discs of its mark bursting out.",
       "rule": "Three search lists only add to a paper's rank, so its hits are never resisted.",
       "features": [
         "Papers rank by keywords, meaning and fit with your project at once, in one merged list.",
@@ -412,6 +434,7 @@
     "ommc": {
       "what": "A nonprofit online math contest for teams of students 18 and under.",
       "answer": "OMMC is a nonprofit online math contest for teams of students 18 and under.",
+      "alt": "The OMMC card shows the red OMMC cube tumbling in front of a burst of white contest problem sheets, with small copies of the cube flying out with them.",
       "rule": "Top teams advance to a proof round: at half Health, its Reach rises to 1.5 times.",
       "features": [
         "The test PDF opens beside 25 answer boxes, and Submit waits until all are filled.",
@@ -429,6 +452,7 @@
     "elo": {
       "what": "A blind voting tool that ranks a team's options with chess-style ratings.",
       "answer": "Elo is a blind voting tool that ranks a team's options with chess-style ratings.",
+      "alt": "The Elo card shows a solid and a hollow white plate rising between two blind ballot cards, under a winner chip that reads Orbit 1046.",
       "rule": "Elo rewards upsets, so it hits cards with higher stat totals harder, lower ones softer.",
       "features": [
         "Each matchup shows two options as codes, so no name can sway the voter.",
@@ -446,6 +470,7 @@
     "relay": {
       "what": "A mock team chat app for testing AI agents, with every run graded.",
       "answer": "Relay is a mock team chat app for testing AI agents, with every run graded.",
+      "alt": "The Relay card shows the plum Relay mark facing forward inside a ring of its own tiles, each one turning as it is handed on around the mark.",
       "rule": "A hidden check reads only the final state, so its hits ignore barriers and raised Proof.",
       "features": [
         "Pick a model and a task, then watch every action it takes in a real browser.",
@@ -463,6 +488,7 @@
     "podium": {
       "what": "A hackathon judging tool that sends judges to teams in fair blocks of five.",
       "answer": "Podium is a hackathon judging tool that sends judges to teams in fair blocks of five.",
+      "alt": "The Podium card shows a gold trophy on a three step podium marked 1st, 2nd and 3rd, with judge routes arcing out to numbered team chips.",
       "rule": "A looser second pass always gives a judge work, so its misses still hit at half power.",
       "features": [
         "Judges go to the least-reviewed teams first, so every project reaches enough reviews.",

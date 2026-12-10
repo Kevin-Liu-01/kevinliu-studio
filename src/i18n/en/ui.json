@@ -20,7 +20,7 @@
     "noTwin": "no twin"
   },
   "home": {
-    "imageAlt": "{name}'s {n} project cards",
+    "imageAlt": "The Claude of Tanks, Katagami and Agent Pets cards side by side, three of {name}'s {n} project cards.",
     "wall": "Cards",
     "openPack": "Open Pack",
     "teamFull": "Team Full",
@@ -64,12 +64,11 @@
     "title": "Cards",
     "lead": "{name} made these {n} projects between {from} and {to}.",
     "source": "Source",
-    "imageAlt": "All {n} of {name}'s project cards",
+    "imageAlt": "All {n} of {name}'s project cards laid out in two rows above his handwritten kl mark and name.",
     "listName": "{name}'s projects",
     "pageName": "{name}'s cards"
   },
   "card": {
-    "imageAlt": "The {title} card: {answer}",
     "open": "Open {host}",
     "source": "Source",
     "battle": "Battle",
@@ -104,13 +103,14 @@
   "about": {
     "title": "About",
     "heading": "About {name}",
-    "imageAlt": "{name}, with the Claude of Tanks, Katagami and Turboslide cards",
+    "imageAlt": "{name}'s handwritten kl mark and name beside a fan of three cards, Katagami, Claude of Tanks and Turboslide.",
     "elsewhere": "Find me on {x}, {github}, and {linkedin}, or write to {email}.",
     "projects": "Projects",
     "questions": "Questions"
   },
   "notFound": {
     "title": "Not found",
+    "imageAlt": "The handwritten kl mark beside the words Not found and Every card is at kevinliu.studio, on a dark ground.",
     "description": "This page does not exist. Every one of Kevin Liu's project cards is on the cards index.",
     "body": "This address holds no card. [Every card]({cards}) is on the index.",
     "machine": "HTTP 404. {cards} lists every card."
@@ -122,8 +122,8 @@
     "descriptionArena": "Play three of {name}'s project cards against three more on a painted floor, with eight original trainer figures and a cutscene for every move.",
     "game": "{name}'s card battle",
     "gameDescription": "Play three of {name}'s project cards against three more, on a card mat or in an arena.",
-    "alt": "Three project cards against three more on the card mat",
-    "altArena": "Three project cards against three more on the Arena floor",
+    "alt": "The Claude of Tanks, Katagami and bday.land cards face Jarhead, Mailroom and CoTFly across the word vs on the card mat.",
+    "altArena": "The Claude of Tanks, Katagami and bday.land cards face Jarhead, Mailroom and CoTFly on the Arena floor, a lamplit library hall.",
     "arena": "Arena",
     "mat": "Mat",
     "mode": "Mode",

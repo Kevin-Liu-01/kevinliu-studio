@@ -16,13 +16,15 @@ export function homeParts({ NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_
   return { title: named(HOME_TITLE, 'HOME_TITLE'), lead: named(HOME_LEAD, 'HOME_LEAD'), openSource: rest.replace(list, '{projects}'), projects: HOME_PROJECTS };
 }
 
-export function source({ fighters, rules, whatOf, answerOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS }) {
+export function source({ fighters, rules, whatOf, answerOf, altOf, moveLine, BIO, DESCRIPTION, ABOUT, FACTS, QA, NAME, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOME_PROJECTS }) {
   const run = (r) => (typeof r === 'string' ? r : `[${r[0]}](${r[1]})`);
   const cards = {};
   for (const f of fighters) {
     cards[f.id] = {
       what: whatOf(f),
       answer: answerOf(f),
+      // what the card's art shows (src/lib/alts.ts): its poster's alt and its share image's
+      alt: altOf(f),
       ...(f.trait ? { rule: f.trait.rule } : {}),
       // each move's feature alone, as the battle's move panel and tooltips print it (card.<id>.move.<name>.feature)
       features: f.moves.map((mv) => mv.feature),

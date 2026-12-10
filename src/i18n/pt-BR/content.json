@@ -38,6 +38,7 @@
     "turboslide": {
       "what": "Um editor de apresentações no navegador em que pessoas e agentes de IA editam a mesma apresentação.",
       "answer": "Turboslide é um editor de apresentações no navegador em que pessoas e agentes de IA editam a mesma apresentação.",
+      "alt": "A carta de Turboslide mostra o slide de título da apresentação Northwind saindo de um corredor de seus próprios slides, nas alças de seleção azuis, enquanto outros autores arrastam sua Terra em meio-tom.",
       "rule": "Turboslide carrega cada página antes do clique, então seu primeiro golpe após entrar em batalha tem prioridade.",
       "features": [
         "Pessoas e agentes de IA editam juntos a mesma apresentação, cada um com um ponteiro identificado pelo nome.",
@@ -55,6 +56,7 @@
     "glyphfield": {
       "what": "Um estúdio gratuito que transforma uma marca em peças gráficas, animações e modelos.",
       "answer": "Glyphfield é um estúdio gratuito que transforma uma marca em peças gráficas, animações e modelos.",
+      "alt": "A carta de Glyphfield mostra seu G holográfico com o raio como um objeto sólido nas alças de seleção do Design Lab, na entrada de um túnel de seus próprios blocos de shaders e pranchetas.",
       "rule": "A mesma solicitação sempre gera a mesma peça gráfica, então seus golpes nunca erram.",
       "features": [
         "O Design Lab coloca o logotipo de uma marca sobre qualquer um dos 197 shaders em tempo real da placa de vídeo.",
@@ -72,6 +74,7 @@
     "jarhead": {
       "what": "Um assistente de voz que clica, digita e lê a tela do seu Mac.",
       "answer": "Jarhead é um assistente de voz que clica, digita e lê a tela do seu Mac.",
+      "alt": "A carta de Jarhead mostra Jarhead, uma bolha azul pontilhada com dois olhos de ponto, ao lado de dois Jarheads menores, seu painel Listening, seus timers e um cursor clicando em Save.",
       "rule": "Jarhead reinicia após uma falha, então o primeiro golpe que o derrotaria o deixa com 1 de Vida.",
       "features": [
         "Em repouso, ele fica à escuta apenas do próprio nome no Mac. Antes de aceitar um comando, exige autenticação por Touch ID ou senha.",
@@ -89,6 +92,7 @@
     "katagami": {
       "what": "Uma família de fontes gratuita em cinco estilos para interfaces, leitura prolongada e código.",
       "answer": "Katagami é uma família de fontes gratuita em cinco estilos para interfaces, leitura prolongada e código.",
+      "alt": "A carta de Katagami mostra um a minúsculo gigante em Katagami Sans com seus pontos de contorno em azul, cercado por letras dos outros estilos Katagami e de suas fontes coreana e chinesa.",
       "rule": "Seus pesos vão de 100 a 900: aumente o Eixo de peso para causar mais dano e errar mais.",
       "features": [
         "O site desenha Katagami em contornos; arraste qualquer ponto de uma curva para mudar a forma da letra.",
@@ -106,6 +110,7 @@
     "claude-of-tanks": {
       "what": "Um jogo gratuito de tanques no navegador: 7 contra 7 online, 33 campos de batalha destrutíveis, 13 modos.",
       "answer": "Claude of Tanks é um jogo gratuito de tanques no navegador: 7 contra 7 online, 33 campos de batalha destrutíveis, 13 modos.",
+      "alt": "A carta de Claude of Tanks mostra um tanque Merkava 4B disparando o canhão para a direita, com um M1E3 Abrams e um T-90M avançando atrás.",
       "rule": "A simulação do jogo usa uma semente, então o dano desta carta só varia em um acerto crítico.",
       "features": [
         "Dispara um dardo perfurante; o impacto depende da placa de blindagem atingida e do ângulo.",
@@ -123,6 +128,7 @@
     "mailroom": {
       "what": "Um organizador do Gmail que usa regras fáceis de ler e IA de baixo custo, com todas as ações reversíveis.",
       "answer": "Mailroom é um organizador do Gmail que usa regras fáceis de ler e IA de baixo custo, com todas as ações reversíveis.",
+      "alt": "A carta de Mailroom mostra a torre de triagem enviando cartas magenta por uma esteira para caixas de Work, Receipts, Promos, Social e Trash.",
       "rule": "Regras de envio para a lixeira não são executadas se ultrapassarem o limite, então nenhum golpe tira mais da metade da sua Vida.",
       "features": [
         "Regras que cabem em uma tela viram filtros do Gmail, para que novas mensagens recebam marcadores assim que chegam, sem custo.",
@@ -140,6 +146,7 @@
     "local-search": {
       "what": "Uma ferramenta de linha de comando para agentes de IA pesquisarem na web no seu próprio navegador.",
       "answer": "Local Search é uma ferramenta de linha de comando para agentes de IA pesquisarem na web no seu próprio navegador.",
+      "alt": "A carta de Local Search mostra a caixa /LS ligada a quatro blocos de buscadores, Google, Bing, Brave e DuckDuckGo, ao lado de um terminal executando lsearch search.",
       "rule": "Buscas repetidas retornam resultados salvos em um tempo mediano de 6,5 ms, então um golpe reutilizado age primeiro.",
       "features": [
         "Seu agente pesquisa na web pelo navegador que você já usa, sem serviço de busca.",
@@ -157,6 +164,7 @@
     "agent-pets": {
       "what": "Bichinhos em pixel art que ficam ao lado do seu agente de programação e mostram o que ele está fazendo.",
       "answer": "Agent Pets: Bichinhos em pixel art que ficam ao lado do seu agente de programação e mostram o que ele está fazendo.",
+      "alt": "A carta de Agent Pets mostra um grande gato malhado em pixel art saltando sobre uma cerca de estacas, com quatro companheiros em pixels pulando dos lados e corações acima.",
       "rule": "Os bichinhos repetem cada ação três vezes, então golpes com múltiplos acertos atingem o alvo três vezes.",
       "features": [
         "Quando está parado, o bichinho olha na direção do seu ponteiro, usando 16 poses desenhadas, uma por direção.",
@@ -174,6 +182,7 @@
     "loop": {
       "what": "Um serviço que atualiza diariamente os arquivos de habilidades de agentes de IA com base em suas fontes.",
       "answer": "Loop é um serviço que atualiza diariamente os arquivos de habilidades de agentes de IA com base em suas fontes.",
+      "alt": "A carta de Loop mostra sua marca laranja de engrenagem em laço rolando em direção a quem olha por uma estrada de versões de skills, enquanto passam voando cartões de diff e um calendário de execuções diárias.",
       "rule": "As habilidades melhoram a cada atualização, então seu Alcance aumenta a cada três turnos, até 2 vezes.",
       "features": [
         "Cada habilidade lista as fontes de que depende, como feeds, documentação, blogs e GitHub. Essas fontes são verificadas antes de cada atualização.",
@@ -191,6 +200,7 @@
     "agent-machines": {
       "what": "Um kit de código aberto e um painel para executar agentes de IA em máquinas na nuvem.",
       "answer": "Agent Machines é um kit de código aberto e um painel para executar agentes de IA em máquinas na nuvem.",
+      "alt": "A carta de Agent Machines mostra um motor de engrenagens preto com a marca do anel de pixels no centro, ligado a uma frota de terminais escuros de máquinas na nuvem que saem voando ao redor.",
       "rule": "Máquinas paradas preservam os arquivos. Fora de jogo, mantém as alterações de atributos, mas perde os efeitos de estado.",
       "features": [
         "Ele cria uma máquina na nuvem para um agente, executa o trabalho, mostra os arquivos e logs e depois remove a máquina.",
@@ -208,6 +218,7 @@
     "prototemplate": {
       "what": "Um laboratório de design com 27 modelos de sites funcionais e seus próprios motores gráficos.",
       "answer": "Prototemplate é um laboratório de design com 27 modelos de sites funcionais e seus próprios motores gráficos.",
+      "alt": "A carta de Prototemplate mostra sua marca de cerquilha com núcleo de arco-íris sobre um buraco negro, com os campos de pontos e a chuva de glifos do laboratório caindo em espiral nele.",
       "rule": "Suas animações ficam pausadas quando estão fora da tela, então, fora de jogo, recupera 6% de Vida por turno.",
       "features": [
         "Um buraco negro em tempo real curva as linhas da pauta da página em arcos, assim como seu ponteiro.",
@@ -225,6 +236,7 @@
     "bday-land": {
       "what": "Um site de aniversário que os amigos enchem de cartões e que se transforma em uma ilha 3D.",
       "answer": "bday.land é um site de aniversário que os amigos enchem de cartões e que se transforma em uma ilha 3D.",
+      "alt": "A carta de bday.land mostra um amigo de aniversário rosa com chapéu de festa voando sobre a ilha do aniversário, cercado por um bolo com três velas, fotos e mais amigos desenhados.",
       "rule": "A criaturinha de um amigo arremessa até cinco rabiscos, então, quando +999 de Amor acerta, os cinco atingem o alvo.",
       "features": [
         "Na ilha, a criaturinha de um amigo lança em você os rabiscos que ele desenhou no cartão e depois recita a mensagem dele.",
@@ -242,6 +254,7 @@
     "powerlifting": {
       "what": "O site do clube de powerlifting de Princeton, com toda a identidade visual desenhada em código.",
       "answer": "Princeton Powerlifting é o site do clube de powerlifting de Princeton, com toda a identidade visual desenhada em código.",
+      "alt": "A carta de Princeton Powerlifting mostra o tigre do clube rugindo diante de duas barras carregadas cruzadas em X, com anilhas vermelhas, azuis e amarelas e magnésio voando.",
       "rule": "As versões em kg e lb já estão na página, então alternar entre elas não faz a tela piscar, e esta carta não pode ser atordoada.",
       "features": [
         "O logotipo do clube, desenhado em código: uma cabeça de tigre sobre uma barra com anilhas, acima do nome do clube.",
@@ -259,6 +272,7 @@
     "elo": {
       "what": "Uma ferramenta de votação às cegas que classifica as opções de uma equipe com um sistema de pontuação como o do xadrez.",
       "answer": "Elo é uma ferramenta de votação às cegas que classifica as opções de uma equipe com um sistema de pontuação como o do xadrez.",
+      "alt": "A carta de Elo mostra uma placa branca sólida e outra vazada subindo entre duas cédulas às cegas, sob um selo de vencedor que diz Orbit 1046.",
       "rule": "Elo recompensa as vitórias inesperadas, então causa mais dano a cartas com soma de atributos maior e menos às de soma menor.",
       "features": [
         "Cada confronto mostra duas opções como códigos, para que nenhum nome influencie o voto.",
@@ -276,6 +290,7 @@
     "cotfly": {
       "what": "Uma mosca-das-frutas em 3D no Claude of Tanks, com a aceleração controlada por 124 neurônios simulados.",
       "answer": "CoTFly é uma mosca-das-frutas em 3D no Claude of Tanks, com a aceleração controlada por 124 neurônios simulados.",
+      "alt": "A carta de CoTFly mostra uma mosca-das-frutas de olhos vermelhos montada em um tanque de Claude of Tanks, com mais moscas nos tanques ao lado e atrás dela.",
       "rule": "Os disparos dos neurônios ajustam sua aceleração, então, após dois turnos em jogo, seu Ritmo passa a ser 1,5 vez o valor inicial.",
       "features": [
         "124 neurônios acumulam e perdem carga e disparam acima de um limiar, calculados em tempo real a cada milissegundo.",
@@ -293,6 +308,7 @@
     "relay": {
       "what": "Um aplicativo que simula um chat de equipe para testar agentes de IA, com avaliação de cada execução.",
       "answer": "Relay é um aplicativo que simula um chat de equipe para testar agentes de IA, com avaliação de cada execução.",
+      "alt": "A carta de Relay mostra a marca cor de ameixa de Relay de frente dentro de um anel de seus próprios blocos, cada um girando enquanto é passado adiante ao redor da marca.",
       "rule": "Uma verificação oculta lê apenas o estado final, então seus ataques ignoram barreiras e aumentos de Resistência.",
       "features": [
         "Escolha um modelo e uma tarefa e acompanhe cada ação que ele executa em um navegador real.",
@@ -310,6 +326,7 @@
     "princeton-td": {
       "what": "Um jogo de defesa de torres para navegador ambientado em Princeton, com 26 fases.",
       "answer": "Princeton TD é um jogo de defesa de torres para navegador ambientado em Princeton, com 26 fases.",
+      "alt": "A carta de Princeton TD mostra um dragão vermelho voando sobre o mapa de Nassau Hall enquanto as torres ao longo do caminho o atingem com raios azuis em cadeia.",
       "rule": "As ondas de inimigos seguem listas fixas, então seus ataques de múltiplos golpes acertam todos eles.",
       "features": [
         "A melhoria final do Palmer Mortar pode ser um lançador guiado de seis módulos que dispara salvas, com mira automática ou manual.",
@@ -327,6 +344,7 @@
     "kevin-wiki": {
       "what": "Uma wiki pessoal escrita e mantida atualizada por agentes de IA a partir de fontes salvas.",
       "answer": "Kevin Wiki é uma wiki pessoal escrita e mantida atualizada por agentes de IA a partir de fontes salvas.",
+      "alt": "A carta de Kevin Wiki mostra seu grafo de conhecimento como uma lua cinza de uma página com links verdes, um enxame de esferas de páginas laranja e turquesa passando veloz e uma folha de página à esquerda.",
       "rule": "As páginas têm links de retorno: cada golpe diferente acertado em jogo acrescenta 10% de dano, até 30%.",
       "features": [
         "Um grafo 3D em tempo real representa páginas públicas como pontos e seus links como linhas.",
@@ -344,6 +362,7 @@
     "sandbox-arena": {
       "what": "Um teste de desempenho que coloca dois ambientes isolados de execução de código na nuvem para disputar a mesma tarefa.",
       "answer": "Sandbox Arena é um teste de desempenho que coloca dois ambientes isolados de execução de código na nuvem para disputar a mesma tarefa.",
+      "alt": "A carta de Sandbox Arena mostra três carros de corrida dourado, vermelho e branco cruzando uma chegada quadriculada, cada um com a marca de um provedor de sandbox na placa de número.",
       "rule": "Cada execução usa um ambiente isolado novo, que é excluído ao final, por isso seus efeitos de estado são removidos a cada turno.",
       "features": [
         "Dois sandboxes iniciam a mesma tarefa ao mesmo tempo e transmitem seus logs lado a lado, para você acompanhar a corrida ao vivo.",
@@ -361,6 +380,7 @@
     "ariadne": {
       "what": "Uma anfitriã de IA com quem os convidados trocam mensagens para confirmar a chegada, cumprir missões e pedir bebidas.",
       "answer": "Ariadne é uma anfitriã de IA com quem os convidados trocam mensagens para confirmar a chegada, cumprir missões e pedir bebidas.",
+      "alt": "A carta de Ariadne mostra o disco escuro do labirinto de Ariadne no centro de um labirinto branco, com seu fio lilás serpenteando entre gemas até um celular com uma resposta de check-in.",
       "rule": "Ignora mensagens repetidas, então golpes com múltiplos acertos só a atingem uma vez.",
       "features": [
         "Os convidados confirmam a chegada enviando o primeiro nome por mensagem, sem precisar de aplicativo, e recebem uma gema colorida, uma palavra secreta e uma missão.",
@@ -378,6 +398,7 @@
     "sigil-ui": {
       "what": "Uma biblioteca com mais de 350 componentes, todos estilizados a partir de um único arquivo Markdown.",
       "answer": "Sigil UI é uma biblioteca com mais de 350 componentes, todos estilizados a partir de um único arquivo Markdown.",
+      "alt": "A carta de Sigil UI mostra sua marca de quatro quadrantes aberta por uma luz branca, com seus componentes reais, calendários, gráficos e botões, explodindo ao redor.",
       "rule": "As predefinições são verificadas ao serem carregadas e os valores inseguros são rejeitados, por isso a carta é imune a envenenamento.",
       "features": [
         "Um comando aplica um dos 44 visuais completos, alterando todos os 519 valores de estilo, sem precisar editar nenhum componente.",
@@ -395,6 +416,7 @@
     "dedalus-terminal": {
       "what": "Um terminal retrô de aniversário em que senhas digitadas ativam efeitos ocultos.",
       "answer": "050525 é um terminal retrô de aniversário em que senhas digitadas ativam efeitos ocultos.",
+      "alt": "A carta de 050525 mostra um terminal CRT com comandos de aniversário na tela, de cujo vidro os dígitos 050525 saem voando como blocos de pixels brilhantes.",
       "rule": "As senhas são reconhecidas independentemente de maiúsculas, minúsculas ou espaços, então sua precisão aumenta em 5 pontos, até o limite de 100.",
       "features": [
         "Digite qualquer palavra: 143 senhas, a maioria não listada, ativam confetes, música ou velas.",
@@ -412,6 +434,7 @@
     "sevenfold": {
       "what": "Um espaço de trabalho para pesquisadores encontrarem, lerem e escreverem artigos com a ajuda de uma IA.",
       "answer": "Sevenfold é um espaço de trabalho para pesquisadores encontrarem, lerem e escreverem artigos com a ajuda de uma IA.",
+      "alt": "A carta de Sevenfold mostra três painéis, um leque de artigos, um PDF anotado e resultados de busca ordenados, de onde saltam os quatro discos coloridos de sua marca.",
       "rule": "As três listas de busca só melhoram a classificação de um artigo, por isso seus golpes nunca encontram resistência.",
       "features": [
         "Os artigos são ordenados de uma vez por palavras-chave, significado e adequação ao seu projeto, numa única lista.",
@@ -429,6 +452,7 @@
     "podium": {
       "what": "Uma ferramenta de avaliação de hackathons que distribui equipes entre jurados de forma equilibrada, em grupos de cinco.",
       "answer": "Podium é uma ferramenta de avaliação de hackathons que distribui equipes entre jurados de forma equilibrada, em grupos de cinco.",
+      "alt": "A carta de Podium mostra um troféu dourado sobre um pódio de três degraus marcado 1st, 2nd e 3rd, com rotas de jurados saindo em arco até fichas numeradas de equipes.",
       "rule": "Uma segunda rodada com critérios mais flexíveis sempre encontra equipes para o jurado avaliar, por isso até os golpes que erram causam metade do dano.",
       "features": [
         "Os jurados vão primeiro às equipes com menos avaliações, para que todo projeto alcance avaliações suficientes.",
@@ -446,6 +470,7 @@
     "ommc": {
       "what": "Uma competição de matemática on-line sem fins lucrativos para equipes de estudantes de até 18 anos.",
       "answer": "OMMC é uma competição de matemática on-line sem fins lucrativos para equipes de estudantes de até 18 anos.",
+      "alt": "A carta de OMMC mostra o cubo vermelho de OMMC girando diante de uma explosão de folhas brancas de problemas da competição, com pequenas cópias do cubo voando junto.",
       "rule": "As melhores equipes avançam para uma rodada de demonstrações: com metade da Vida, seu Alcance aumenta para 1,5 vez.",
       "features": [
         "O PDF da prova abre ao lado de 25 campos de resposta, e o botão Enviar só é liberado com todos preenchidos.",
@@ -463,6 +488,7 @@
     "atlas": {
       "what": "A revista da General Translation, em que cada história é uma edição com capa interativa.",
       "answer": "Atlas é a revista da General Translation, em que cada história é uma edição com capa interativa.",
+      "alt": "A carta de Atlas mostra quatro edições da revista em leque como uma mão de cartas, com a capa laranja de Fumadocs e sua lua na frente e um globo de arame ao lado.",
       "rule": "Uma página dupla vira duas páginas, por isso seus golpes de múltiplos acertos atingem o alvo pelo menos duas vezes.",
       "features": [
         "Cada capa é uma simulação de fluidos em tempo real nas três cores da edição, que se agita com o seu ponteiro.",

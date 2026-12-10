@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { CLOSED as CLOSED_IDS } from './closed-repos.mjs';
 import { inkOnly } from './ink.mjs';
 import { nth, entry } from './checked.ts';
+import { ALTS } from './alts.ts';
 
 const ROOT = process.cwd();
 const EX = path.join(ROOT, 'public/ex');
@@ -126,13 +127,19 @@ const framedCard = (f: Fighter, opts: Record<string, unknown> = {}, e: typeof en
 // held a plain print on phones because the SVG frames' layers took about 250 MB there). gallery.js swaps a desktop card
 // drawn wider than the bake back to its SVG frame; a touch wall card keeps the bake.
 export const card = (f: Fighter, opts: Record<string, unknown> = {}) => {
-  const { ladder = true, ...o } = opts;
+  const { ladder = true, alt = altOf(f), ...o } = opts;
   const e = ladder ? env : NO_LADDER;
-  // the card's print (its poster) names its card, for image search; the other pictures (subject, cast, logo beside the
-  // printed name, effects) stay decorative. A wall card is a button named by its aria-label and a card page's stand is
-  // hidden from assistive technology, so no screen reader reads the name twice
-  return framedCard(f, o, e).replace(/(<img class="poster" [^>]*?) alt=""/, (_m: string, x: string) => `${x} alt="${f.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
+  // the card's print (its poster) carries the card's alt text (src/lib/alts.ts, or the page's language's: opts.alt), for
+  // image search and a picture that fails; the other pictures (subject, cast, logo beside the printed name, effects) stay
+  // decorative. A wall card is a button named by its aria-label and a card page's stand is hidden from assistive
+  // technology, so no screen reader reads the card twice
+  return framedCard(f, o, e).replace(/(<img class="poster" [^>]*?) alt=""/, (_m: string, x: string) => `${x} alt="${String(alt).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
 };
+// What a card's art shows, in English (src/lib/alts.ts): its poster's alt and its share image's. The build stops on a card
+// with no alt and on an alt for a card the rounds dropped.
+const ALT = byCard(ALTS, 'src/lib/alts.ts');
+for (const f of FIGHTERS) entry(ALT, f.id, 'card alt (src/lib/alts.ts)');
+export const altOf = (f: Fighter): string => entry(ALT, f.id, 'card alt');
 export const sheet = (f: Fighter) => M.sheet(f, MEDIA) as string;
 
 // The text a card says about itself, for page copy, meta descriptions and twins: the face's own "what" line.
