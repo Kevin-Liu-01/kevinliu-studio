@@ -69,6 +69,7 @@
     "nLeft": "{n} left",
     "swapIn": "Swap In",
     "inkUnit": "ink",
+    "joinedTeam": "{title} joined your team",
     "leftTeam": "{title} left your team"
   },
   "cards": {

@@ -102,10 +102,10 @@ test('es: the redesign\'s toast lines, Swap In rows and over-budget key reach th
   const go = (/** @type {string} */ s) => tr(s, R, F, SEP);
   assert.equal(go('Play'), t('home.play'));
   assert.equal(go('Undo'), t('home.undo'));
-  assert.equal(go('Katagami joined your team, 5 / 7 ink'), t('home.joined', { title: 'Katagami', n: '5', budget: '7' }));
-  assert.equal(go('Loop, Mailroom and Elo, 6 / 7 ink'), `Loop, Mailroom y Elo, 6 / 7 ${t('home.inkUnit')}`);
+  assert.equal(go('Katagami joined your team'), t('home.joinedTeam', { title: 'Katagami' }));
+  assert.equal(go('Loop, Mailroom and Elo joined your team'), t('home.joinedTeam', { title: 'Loop, Mailroom y Elo' }));
   assert.equal(go('Katagami, 5 of 7 inks'), `Katagami, ${t('home.gauge', { n: '5', budget: '7' })}`);
   assert.equal(go('Add To Team, 3 ink left'), `${t('home.addToTeam')}, ${t('home.nLeft', { n: `3 ${t('home.inkUnit')}` })}`);
   assert.equal(go('Katagami joined your team, Elo left, 5 of 7 inks'), `${t('home.leftTeam', { title: 'Elo' })}. ${t('home.joined', { title: 'Katagami', n: '5', budget: '7' })}`);
-  for (const s of ['Katagami joined your team, 5 / 7 ink', 'Loop, Mailroom and Elo, 6 / 7 ink', 'Katagami, 5 of 7 inks']) { const once = go(s); const twice = go(String(once)); assert.ok(twice === null || twice === once, s); }
+  for (const s of ['Katagami joined your team', 'Loop, Mailroom and Elo joined your team', 'Katagami, 5 of 7 inks']) { const once = go(s); const twice = go(String(once)); assert.ok(twice === null || twice === once, s); }
 });
