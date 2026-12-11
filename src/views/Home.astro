@@ -2,7 +2,7 @@
 import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
-import { fighters, rules, card, M, ARRIVE, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
+import { fighters, rules, card, M, ARRIVE, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
 import { roomIn, galleryShim, shimHash } from '../lib/i18n-room';
 import { L } from '../i18n';
@@ -43,11 +43,22 @@ const wall = fighters.map((f, i) => {
 // The Machine view's forms of the deck, the pack and the dock, nested in the real controls: where the deck goes, what
 // the pack fills, and the team, rival and seed the dock holds (filled from gallery.js's __table by the script below)
 const deck = swap(roomIn(M.deck(), code), /<\/a>\s*$/, `${recordHtml(M.PREVIOUS_NAME, deckRecord(), { links: false })}</a>`, 'Home deck record');
-const pack = swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${recordHtml(l.t('home.openPack'), packRecord(code), { links: false })}</button>`, 'Home pack record');
-let dock = roomIn(M.dock([], [], fighters, rules, env) as string, code);
-dock = swap(dock, /<span class="hold"><\/span>/, `$&${BX}<span class="mx" data-live="slot"></span>`, 'Home dock wells', rules.team.size * 2);
+// The default team and rival, printed static (redesign A, 12-11; C's graft): the dock is full and Play is live from the
+// first visit, phone dock included, before any script runs. gallery.js adopts it from meta[name=team] unless the
+// visitor's own team (sessionStorage kl:team, or the address) says otherwise.
+const team = defaultTeam();
+let dock = roomIn(M.dock(team.you, team.rival, fighters, rules, env) as string, code);
+// the Pack key is the dock's from the redesign's rounds on (markup.js M.dock); until the synced rounds print it there,
+// the wall keeps its pack tile, so the pack is never missing
+const packInDock = dock.includes('id="pack"');
+const pack = packInDock ? '' : swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${recordHtml(l.t('home.openPack'), packRecord(code), { links: false })}</button>`, 'Home pack record');
+// each well's Machine form names the card it holds (the default team's, then gallery.js's as the dock changes)
+const slots = [...team.you, ...team.rival];
+let slot = 0;
+dock = swap(dock, /<span class="hold">/g, () => `${BX}<span class="mx" data-live="slot">${slots[slot++] ?? ''}</span><span class="hold">`, 'Home dock wells', rules.team.size * 2);
 dock = swap(dock, /(<nav class="dock"[^>]*>)/, `$1${BX}`, 'Home dock frame');
-dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span>[ ${l.p('/battle')} ]</span><span data-live="seed"></span></span>`, 'Home Play record');
+dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span>[ ${l.p('/battle')} ]</span><span data-live="seed">seed=${team.seed}</span></span>`, 'Home Play record');
+const teamMeta = `you=${team.you.join(',')};rival=${team.rival.join(',')};seed=${team.seed}`;
 const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c]) => `${id}:${c}`).join(' ')} budget:${battleRoster.budget}` : null;
 const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, description: DESCRIPTION, image: `${SITE}/og/home.jpg`, mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // a translated wall's lens and labels (src/lib/i18n-room.ts), one cached file between markup.js and gallery.js
@@ -84,13 +95,14 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
   <Fragment slot="head">
     <script is:inline set:html={ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
+    <meta name="team" content={teamMeta} />
     {shim && <script is:inline defer src={shim}></script>}
     {roster && <meta name="battle-roster" content={roster} />}
     <script is:inline data-src={versioned('/sound/boot.gallery.js')} set:html={SOUND_BOOT} />
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
   </Fragment>
   <main class="gallery" id="gallery">
-    <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>\n<li class="pocket tile" data-far>${pack}</li>`} />
+    <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : ''}`} />
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
     <script is:inline set:html={NEAR} />

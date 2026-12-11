@@ -215,6 +215,31 @@ export function teamFor(lead: string): string[] | null {
   return null;
 }
 
+// The team and rival the wall prints in its dock (redesign A, 12-11; PLAN.md R7/S3), so Play is live from the first
+// visit with no script run. The rounds' markup.js M.defaultTeam(fighters, rules) decides it once it exists; until then
+// this mirrors its contract: deterministic, within the budget, only cards the battle holds. Kevin's first card leads,
+// with the first two after it in his order that fit the budget beside it, and the rival is the engine's own deal for
+// that team and seed (engine.js rivalHand, as gallery.js deals it), so the wall and the battle agree on both.
+const ENGINE = require(path.join(EX, 'engine.js'));
+export const DEFAULT_SEED = 1;
+export type Team = { you: string[]; rival: string[]; seed: number };
+export function defaultTeam(): Team {
+  if (typeof M.defaultTeam === 'function') return M.defaultTeam(FIGHTERS, RULES) as Team;
+  const r = battleRoster;
+  const pool = FIGHTERS.filter((f) => !r || f.id in r.cost);
+  const budget = r?.budget ?? RULES.team.budget;
+  const cost = (f: Fighter) => r?.cost[f.id] ?? f.cost;
+  const lead = nth(pool, 0, 'default team lead');
+  let you: string[] | null = null;
+  for (let i = 1; i < pool.length && !you; i++) for (let j = i + 1; j < pool.length && !you; j++) {
+    const a = nth(pool, i), b = nth(pool, j);
+    if (cost(lead) + cost(a) + cost(b) <= budget) you = [lead.id, a.id, b.id];
+  }
+  if (!you) throw new Error('cards.ts defaultTeam: no team of three fits the battle budget');
+  const rival = ENGINE.rivalHand(RULES, pool, you, DEFAULT_SEED) as string[];
+  return { you, rival, seed: DEFAULT_SEED };
+}
+
 // A move's battle preview for the card page's Moves list: the loop r4/play recorded of it (480 x 270) and its poster
 // at the contact, /battle/previews/<card>.<engine move id>.webm and .webp (the battle's tooltips name them the same
 // way, shared/hud.js). Only where the battle fields a move of the same name on that card: a move the card has since
