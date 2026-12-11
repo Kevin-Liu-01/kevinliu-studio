@@ -79,6 +79,13 @@ export function rulesOf(t) {
     ['^Rival: (.+)$', t('home.rivalDealt', { list: '$L1' })],
     ['^Pack: (.+), (\\d+) of (\\d+) inks$', t('home.packDealt', { list: '$L1', n: '$2', budget: '$3' })],
     ['^Pack: (.+)$', t('home.packOnly', { list: '$L1' })],
+    // redesign A (12-11): the toast's lines (Kit.toast in gallery.js: the budget as "5 / 7 ink"), a swap's status line,
+    // the Swap In rows and an over-budget Add To Team; after the Pack rules, which their patterns would also meet
+    ['^(.+) joined your team, (\\d+) / (\\d+) ink$', t('home.joined', { title: '$1', n: '$2', budget: '$3' })],
+    ['^(.+) joined your team, (.+) left, (\\d+) of (\\d+) inks$', `${t('home.leftTeam', { title: '$2' })}. ${t('home.joined', { title: '$1', n: '$3', budget: '$4' })}`],
+    ['^(.+), (\\d+) / (\\d+) ink$', `$L1, $2 / $3 ${t('home.inkUnit')}`],
+    ['^Add To Team, (\\d+) ink left$', `${t('home.addToTeam')}, ${t('home.nLeft', { n: `$1 ${t('home.inkUnit')}` })}`],
+    ['^(.+), (\\d+) of (\\d+) inks$', `$1, ${t('home.gauge', { n: '$2', budget: '$3' })}`],
     ['^(.+): Team Full$', t('home.refused', { title: '$1', why: t('home.teamFull') })],
     ['^(.+): Over Budget$', t('home.refused', { title: '$1', why: t('home.overBudget') })],
     ['^(.+) are not in the battle yet$', t('home.notYetMany', { list: '$L1' })],

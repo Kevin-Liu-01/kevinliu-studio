@@ -76,8 +76,14 @@ export function roomIn(html: string, code: string) {
     ['New Pack</span>', `${esc(t('home.newPack'))}</span>`],
     ['Card Page</span>', `${esc(t('home.cardPage'))}</span>`],
     ['Swap In</span>', `${esc(t('home.swapIn'))}</span>`],
+    // the lens's Source key (rounds markup.js), as the card page says it
+    ['<span>Source</span>', `<span>${esc(t('card.source'))}</span>`],
   ];
   for (const [from, to] of words) html = html.split(from).join(to);
+  // "{n} left" around the live number a script rolls (a waiting Play's cards, an over-budget Add To Team's inks with
+  // their unit): the language's words go round the same span, so the number stays the one node the scripts write
+  const [before = '', after = ''] = t('home.nLeft', { n: '\u0000' }).split('\u0000');
+  html = html.replace(/(<span class="n"(?: data-roll)?>\d*<\/span>(?: <span class="unit">[^<]*<\/span>)?) left<\/span>/g, (_, n) => `${esc(before)}${n}${esc(after)}</span>`);
   return html;
 }
 
@@ -101,7 +107,10 @@ var WA=new WeakMap(),WT=new WeakMap();
 function fix(n){if(n.nodeType!==1)return;var a=n.getAttribute("aria-label");if(a&&WA.get(n)!==a){var r=tr(a,R,F,SEP);if(r!==null&&r!==a){WA.set(n,r);n.setAttribute("aria-label",r)}}}
 /* gallery.js says the lines of one moment as one, joined by ". " (a pack's "Rival: ..." and "Pack: ..."): each line is translated on its own; no rule and no card title holds ". " */
 function said(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var ps=s.split(". "),hit=false,r=ps.map(function(p){var t=tr(p,R,F,SEP);if(t!==null&&t!==p){hit=true;return t}return p}).join(". ");if(hit&&r!==s){WT.set(e,r);e.textContent=r}}
-function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
+/* Kit.toast (motion.js) writes its line and its action key as text: each is translated where it is written. A line's
+   number (.n, the budget spent) stays its own span inside the translated words */
+function toast(t){t.querySelectorAll(".toast-line,.toast-act").forEach(function(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var r=tr(s,R,F,SEP);if(r===null||r===s)return;var n=e.querySelector(".n"),v=n&&n.textContent,i=-1;if(v)for(var j=r.indexOf(v);j>=0;j=r.indexOf(v,j+1)){var a=r.charAt(j-1),z=r.charAt(j+v.length);if(!(a>="0"&&a<="9")&&!(z>="0"&&z<="9")){i=j;break}}if(i<0){e.textContent=r}else{var k=document.createElement("span");k.className="n";k.textContent=v;e.replaceChildren(r.slice(0,i),k,r.slice(i+v.length))}WT.set(e,e.textContent)})}
+function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement,tt=e&&e.closest&&e.closest("#toast");if(tt){toast(tt);m.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})}else if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
 if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
 `;
 }

@@ -95,3 +95,17 @@ test('the splitter keeps the longest join first and escapes what a join holds', 
   assert.deepEqual('A、B和C'.split(splitter(new Intl.ListFormat('zh-Hans', { type: 'conjunction' }))), ['A', 'B', 'C']);
   assert.deepEqual('A, B 및 C'.split(splitter(new Intl.ListFormat('ko', { type: 'conjunction' }))), ['A', 'B', 'C']);
 });
+
+test('es: the redesign\'s toast lines, Swap In rows and over-budget key reach their translations (fix 1, correctness-1-4)', () => {
+  const F = new Intl.ListFormat('es', { type: 'conjunction' }), SEP = splitter(F), t = tOf('es');
+  const R = rulesOf(t).map(([re, out]) => /** @type {[RegExp, string]} */ ([new RegExp(re), out]));
+  const go = (/** @type {string} */ s) => tr(s, R, F, SEP);
+  assert.equal(go('Play'), t('home.play'));
+  assert.equal(go('Undo'), t('home.undo'));
+  assert.equal(go('Katagami joined your team, 5 / 7 ink'), t('home.joined', { title: 'Katagami', n: '5', budget: '7' }));
+  assert.equal(go('Loop, Mailroom and Elo, 6 / 7 ink'), `Loop, Mailroom y Elo, 6 / 7 ${t('home.inkUnit')}`);
+  assert.equal(go('Katagami, 5 of 7 inks'), `Katagami, ${t('home.gauge', { n: '5', budget: '7' })}`);
+  assert.equal(go('Add To Team, 3 ink left'), `${t('home.addToTeam')}, ${t('home.nLeft', { n: `3 ${t('home.inkUnit')}` })}`);
+  assert.equal(go('Katagami joined your team, Elo left, 5 of 7 inks'), `${t('home.leftTeam', { title: 'Elo' })}. ${t('home.joined', { title: 'Katagami', n: '5', budget: '7' })}`);
+  for (const s of ['Katagami joined your team, 5 / 7 ink', 'Loop, Mailroom and Elo, 6 / 7 ink', 'Katagami, 5 of 7 inks']) { const once = go(s); const twice = go(String(once)); assert.ok(twice === null || twice === once, s); }
+});
