@@ -200,6 +200,15 @@ function everyOf(file, text, find, replace, n) {
   if (got !== n) throw new Error(`${file}: anchor found ${got} times, expected ${n}:\n  ${find.slice(0, 120)}`);
   return text.split(find).join(replace);
 }
+// the text from one anchor up to (not including) another, each found exactly once, as a patch's find: a block whose
+// whole body goes, attached at both ends so a round that changes either end stops the sync
+function span(text, from, to) {
+  const n = (s) => text.split(s).length - 1;
+  if (n(from) !== 1 || n(to) !== 1) throw new Error(`span anchors found ${n(from)} and ${n(to)} times, expected once each:\n  ${from.slice(0, 120)}\n  ${to.slice(0, 120)}`);
+  const a = text.indexOf(from), b = text.indexOf(to);
+  if (b < a) throw new Error(`span anchors out of order:\n  ${from.slice(0, 120)}`);
+  return text.slice(a, b);
+}
 const HIDE = '  .mark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }';
 const KEY_EASE = 'transition: box-shadow 160ms, transform 90ms, background-color 160ms;', KEY_MOVE = 'transition: transform 90ms;';
 const NARROW_ARENA = `/* ============================================================ kevinliu.studio: the rail at 320 px (scripts/sync.mjs) */
@@ -389,8 +398,18 @@ const TRANSFORMS = {
     // reduced motion; the sweep ended where the lamp rests unlit, so the focused card's picture is the same
     ["      c.sweep = 0; wake(c);\n    });", "      wake(c);\n    });"],
     // no time (motion.js above): the deck turns to its other side in the frame after the press, as it always did under
-    // reduced motion
-    ["        if (RM() || k0 === k1) { stop(); rest = k1; deck.classList.toggle('face', to); return; }", "        stop(); rest = k1; deck.classList.toggle('face', to); return; // kevinliu.studio: no time (scripts/sync.mjs)"],
+    // reduced motion, and the 350 ms sampled turn (its easing, its two Web Animation halves, the edge's bisection) goes
+    [span(t, '      // The turn: .turn narrows to its edge', '      const up = () => { if (!want) go(true); };'), `      // The turn (kevinliu.studio, scripts/sync.mjs: no time): the deck shows its other side in the frame after the
+      // press, as it always did under reduced motion; a press while the face is still being built waits for it
+      let want = false, seq = 0;
+      const go = async (to) => {
+        want = to;
+        const n = ++seq;
+        if (to && !(await build())) { if (n === seq) want = false; return; }
+        if (n !== seq) return;
+        deck.classList.toggle('face', to);
+      };
+`],
     ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
     ["if (b) setMode(b.dataset.modeSet); });", "if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });"],
     ["pauseBtn.addEventListener('click', () => setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'));", "pauseBtn.addEventListener('click', () => { snd('ui.toggle'); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],

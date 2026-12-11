@@ -1252,54 +1252,15 @@
         }, { rootMargin: '100% 0px' });
         near.observe(deck);
       }
-      // The turn: .turn narrows to its edge and opens again, a 2D scaleX of |cos| of the turn's angle on ui.css
-      // --ease-move over 350 ms (the picture a rotateY with no perspective draws), sampled into one Web Animation per
-      // half, so the compositor runs it and nothing repaints a frame; at the edge the back hides and the face shows
-      // (.face), the one repaint. The running animation holds the deck's only layer, and only while it runs: at rest,
-      // back or face up, the deck holds no layer, no will-change and no 3D. Reduced motion shows the face at once.
-      const MS = 350, N = 12;
-      const ease = (() => { // cubic-bezier(0.25, 1, 0.5, 1), solved for x by Newton's method
-        const X1 = 0.25, Y1 = 1, X2 = 0.5, Y2 = 1, bz = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-        return (x) => { let t = x; for (let i = 0; i < 8; i++) { const d = 3 * X1 * (1 - t) ** 2 + 6 * (X2 - X1) * t * (1 - t) + 3 * (1 - X2) * t * t; if (Math.abs(d) < 1e-6) break; t -= (bz(t, X1, X2) - x) / d; t = Math.min(1, Math.max(0, t)); } return bz(t, Y1, Y2); };
-      })();
-      const sx = (k) => Math.abs(Math.cos(Math.PI * k));
-      let want = false, seq = 0, rest = 0, run = null; // rest: the turn at rest (0 back, 1 face); run: the half in flight
-      const kAt = () => {
-        if (!run) return rest;
-        const p = Math.min(1, run.p0 + (run.anim.currentTime || 0) / run.ms);
-        return run.k0 + (run.k1 - run.k0) * ease(p);
-      };
-      const stop = () => { if (run) { run.anim.cancel(); run = null; } };
-      // one half: p from p0 to p1 of a turn from k0 to k1, then the next
-      const half = (k0, k1, ms, p0, p1, then) => {
-        const frames = [];
-        for (let i = 0; i <= N; i++) { const p = p0 + ((p1 - p0) * i) / N; frames.push({ transform: `scaleX(${Math.max(0.0001, sx(k0 + (k1 - k0) * ease(p))).toFixed(4)})`, offset: i / N }); }
-        const anim = turn.animate(frames, { duration: Math.max(1, ms * (p1 - p0)), easing: 'linear', fill: 'forwards' });
-        const prevRun = run;
-        run = { k0, k1, ms, p0, anim };
-        if (prevRun) prevRun.anim.cancel(); // after the new half holds the transform, so no frame falls back to the rest state
-        anim.onfinish = then;
-      };
+      // The turn (kevinliu.studio, scripts/sync.mjs: no time): the deck shows its other side in the frame after the
+      // press, as it always did under reduced motion; a press while the face is still being built waits for it
+      let want = false, seq = 0;
       const go = async (to) => {
         want = to;
         const n = ++seq;
         if (to && !(await build())) { if (n === seq) want = false; return; }
         if (n !== seq) return;
-        const k1 = to ? 1 : 0, k0 = kAt();
-        stop(); rest = k1; deck.classList.toggle('face', to); return; // kevinliu.studio: no time (scripts/sync.mjs)
-        const ms = MS * Math.abs(k1 - k0), cross = (k0 - 0.5) * (k1 - 0.5) < 0;
-        deck.classList.toggle('face', k0 >= 0.5);
-        const end = () => { if (n === seq) { stop(); rest = k1; } };
-        if (!cross) return half(k0, k1, ms, 0, 1, end);
-        // the edge: the p where the turn's angle passes 90 degrees (ease is monotone: bisect)
-        let lo = 0, hi = 1;
-        const f = (0.5 - k0) / (k1 - k0);
-        for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < f) lo = m; else hi = m; }
-        half(k0, k1, ms, 0, hi, () => {
-          if (n !== seq) return;
-          deck.classList.toggle('face', to);
-          half(k0, k1, ms, hi, 1, end);
-        });
+        deck.classList.toggle('face', to);
       };
       const up = () => { if (!want) go(true); };
       const down = () => { if (want) go(false); };

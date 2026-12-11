@@ -6,11 +6,11 @@
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-11T19:35:22.650Z",
+ "synced": "2026-12-11T19:42:22.267Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77792668,
+   "bytes": 77789844,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "b2fa406442dfb062a912821ae7e1d883c00dc2096823069c20a07b19e21d92aa",
-     "bytes": 84540
+     "sha256": "4b08f21902fc5f0b7170306aae3d48fe06359fca76be7c72f172ecebd1bc2db6",
+     "bytes": 81716
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
