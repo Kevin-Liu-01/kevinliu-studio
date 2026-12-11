@@ -51,7 +51,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: '1b374cf6', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: '747a12ff', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -219,7 +219,6 @@ const before = (add) => (find) => add + find;
 const SND = "\n  const SND = () => globalThis.Sound || null;\n  const snd = (id, o) => SND()?.play(id, o) ?? null;\n  const pan = (el) => SND()?.panOf(el) ?? 0;";
 const TILT = "\n      { const w = c.box.w, t = e.timeStamp; if (c.tx !== undefined) { const v = ((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000 / w; if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) snd('card.tilt', { key: el.dataset.id, pan: pan(el) }); if (Math.abs(v) > 0.05) c.tdir = Math.sign(v); } c.tx = e.clientX; c.tt = t; }";
 const GRAIN = "\n        { const p = clamp((dx * st.P.dir) / st.P.r.w); if (Math.abs(p - (st.g ?? 0)) >= 0.05) { const speed = Math.abs(p - (st.g ?? 0)) / Math.max(0.001, (e.timeStamp - (st.gt ?? e.timeStamp)) / 1000); snd('pack.tear.grain', { gainDb: Math.max(-6, Math.min(0, 6 * Math.log2(speed / 2))), pan: pan(packEl) }); st.g = p; st.gt = e.timeStamp; } }";
-const REVEAL = "const tier = Math.min(4, top); const S0 = SND(); const sh = S0?.schedule(S0.packCues({ n, top: tier, base, size: G.SIZE }), { t0: S0.context ? S0.context.currentTime - t0 / 1000 : undefined }); { const fin = T.finish; T.finish = () => { const S2 = SND(); if (sh && S2?.context && S2.context.currentTime < sh.t0 + Fj(0) / 1000) { sh.cancel(40); snd(`pack.reveal.${tier}`); snd(base + n >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); } fin.call(T); }; }\n      ";
 // a card's pinned commit links only where a visitor can open its repository (src/lib/closed-repos.mjs), on every card
 // face (the battle prints the wall's markup.js)
 const nolink = (t) => [/  const NOLINK = new Set\(\[[^\]]*\]\);/.exec(t)?.[0] ?? '<none>', `  const NOLINK = new Set(${JSON.stringify(CLOSED)});`];
@@ -372,13 +371,14 @@ const TRANSFORMS = {
     ["if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;", after(" snd('ui.hover', { pan: pan(el), key: el.dataset.id }); SND()?.load('sig:' + el.dataset.id);")],
     ["aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));", after(TILT)],
     ["if (!el.matches(':focus-visible') || RM()) return;", after(" snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);")],
-    ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType, moved: false, hold: 0 };", before("snd('ui.press', { pan: pan(c.el) }); ")],
+    ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };", before("snd('ui.press', { pan: pan(c.el) }); ")],
     ["else if (k === 'f' || k === 'F') { e.preventDefault();", after(" snd('card.flip');")],
     ["function flipLens() {\n    const p = I.print;\n    if (!p) return;", after(" snd('card.flip');")],
     ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', from && !RM() ? {} : { offsetMs: 0 });")],
     ["S.you = S.you.filter((x) => x !== id);", after(" snd('team.remove');")],
     ["const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget';", after(" snd('team.refuse');")],
-    ["if (RM() || !Ground.available) { go(); return; }", "if (RM() || !Ground.available) { snd('ui.tap'); go(); return; }"],
+    // Play answers with a tap as it leaves for the battle (the 12-10 wall goes at once, no entry sequence)
+    ["    go();\n  }\n  $('#play').addEventListener('click', play);", "    snd('ui.tap'); go();\n  }\n  $('#play').addEventListener('click', play);"],
     // the lens's address is the card's own page here (/cards/<id>), not a folder under the page's <base>
     ["if (push) { history.pushState({ card: id }, '', `cards/${id}/`); I.pushed = true; }", "if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();"],
     ["history.replaceState({ card: id }, '', `cards/${id}/`);", "history.replaceState({ card: id }, '', `/cards/${id}`); retitle();"],
@@ -391,16 +391,12 @@ const TRANSFORMS = {
     // the bare P key played from anywhere on the page (WCAG 2.1.4); it plays while focus is in the dock, where the Play
     // button announces it (aria-keyshortcuts)
     ["(e.key === 'p' || e.key === 'P') && !e.target.closest('input, textarea')", "(e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock')"],
-    // a pack says "Rival: ..." and "Pack: ..." in the same instant, and each say() cleared the line the other had asked
-    // for; the messages of one 30 ms window now go out as one line
-    ["  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; setTimeout(() => (s.textContent = text), 30); };", "  let sayQ = [], sayT = 0;\n  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; sayQ.push(text); clearTimeout(sayT); let n = 0; const flush = () => { if (G.ritual && G.ritual.rival && n++ < 20) { sayT = setTimeout(flush, 30); return; } s.textContent = sayQ.join('. '); sayQ = []; }; sayT = setTimeout(flush, 30); };"],
-    // a pack's last landing deals the rival a frame later (dealNext); the say above holds the pack's line until that hold
-    // is over, so the pack and the rival are spoken as one line, not the rival's alone
-    ["    const hold = { kind: 'deal', finish() {", "    const hold = { kind: 'deal', rival: true, finish() {"],
+    // (a pack's "Rival" and "Pack" lines: the 12-10 wall batches one task's lines itself and deals the rival in the press,
+    // so the say() queue and the deal hold this file used to patch are gone upstream)
     // the rival's wells hold copies hidden from assistive technology (copyOf), so each filled well names its card
     ["      w.classList.toggle('full', !!id);\n    });\n    const g = $('.gauge');", "      w.classList.toggle('full', !!id);\n      if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }\n    });\n    const g = $('.gauge');"],
     // the lens's arrow keys step to cards the wall has not scrolled to; the card that takes focus back comes into view
-    ["      focusSoon(() => { if (!I.id) cards[id].el.focus({ preventScroll: true }); });", "      focusSoon(() => { if (!I.id) { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); } });"],
+    ["      cards[id].el.focus({ preventScroll: true });\n    },\n  });", "      { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); }\n    },\n  });"],
     // reduced motion starts the page paused (Base.astro), and the boot call saved that as the visitor's own choice; only
     // the Pause key's press saves now
     ["  function setPaused(on) {", "  function setPaused(on, save) {"],
@@ -416,21 +412,16 @@ const TRANSFORMS = {
     ["  addEventListener('popstate', (e) => {\n    const id = e.state && e.state.card;", "  addEventListener('popstate', (e) => {\n    retitle();\n    const id = e.state && e.state.card;"],
   ]),
   'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    ["const win = M.win;", after(SND.replace(/\n  /g, '\n    '))],
-    // the view-transition probe reads the battle page's stylesheets against that page's own <base>
-    ["if (href && VT.test(await text(new URL(href, url)))) return true;", "if (href && VT.test(await text(new URL(href, new URL((html.match(/<base\\b[^>]*href=[\"']?([^\"' >]+)/i) || [])[1] || '', url))))) return true;"],
+    ["const LAMP = 0.8;", before(SND.replace(/\n  /g, '\n    ').slice(5) + '\n    ')],
+    // (the view-transition probe for the battle entry is gone upstream: Play goes at once)
     // a reduced-motion pack adds its cards at once; it still answers with the reveal (INTEGRATION.md section 2)
-    ["const ids = dealt || G.draw();\n        if (!ids) return;", after(" snd('pack.reveal', { cost: Math.min(4, cost(ids.at(-1))) });")],
-    ["T.kind = 'deal';", before("{ const sh = SND()?.schedule(SND().dealCues()); const fin = T.finish; T.finish = () => { sh?.cancel(40); fin.call(T); }; } ")],
-    ["T.kind = 'entry';", before("SND()?.schedule(SND().entryCues()); SND()?.music(null, { fadeMs: 600 }); ")],
+    ["const ids = dealt || G.draw();\n      if (!ids) return;", after(" { const top = Math.max(1, ...ids.map((x) => ((globalThis.FIGHTERS || []).find((f) => f.id === x) || {}).cost || 1)); snd('pack.reveal', { cost: Math.min(4, top) }); snd(G.S.you.length + ids.length >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); }")],
     ["st.P = ghostPack();", after(" snd('pack.grab', { pan: pan(packEl) });")],
     ["tearTo(st.P, clamp((dx * st.P.dir) / st.P.r.w), st.P.dir, dy);", after(GRAIN)],
-    ["const from = P.p, fdy = P.dy, dir = P.dir;", after(" snd('pack.reseal');")],
-    ["const p0 = P.p, dy0 = P.dy;", after(" snd('pack.rip', { delayMs: ms });")],
-    ["T.skip = true;\n      T.kind = 'pack';", before(REVEAL)],
-    ["if (I.id && !I.closing) { if (id !== I.id) step(id); return; }", after(" if (!instant) { snd('card.lift'); snd('lift', { card: id }); }")],
-    ["function step(id) {\n      while (I.jobs.length) I.jobs.shift()();", after(" snd('card.step');")],
-    ["if (!I.shown) { finish(); return; }\n      I.jobs = [];", after(" snd('card.close');")],
+    ["        dropGhost(s.P);\n        if (open) openPack();", "        snd(open ? 'pack.rip' : 'pack.reseal');\n        dropGhost(s.P);\n        if (open) openPack();"],
+    ["      if (I.id) { if (id !== I.id) step(id); return; }", after(" snd('card.lift'); snd('lift', { card: id });")],
+    ["function step(id) {\n      const { cards } = G;", after(" snd('card.step');")],
+    ["function close(fromPop) {\n      if (!I.id) return;", after(" snd('card.close');")],
   ]),
 };
 

@@ -61,11 +61,10 @@
    nothing) */
 .body::before {
   content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: var(--cast-lift);
-  opacity: 0; transition: opacity 150ms var(--ease); pointer-events: none;
+  opacity: 0; pointer-events: none;
 }
 .card.lift .body::before, .card.is-hover .body::before { opacity: 1; }
-.body { transition: scale 220ms var(--ease); }
-.card:active .body, .card.is-active .body { scale: 0.97; transition-duration: 90ms; }
+.card:active .body, .card.is-active .body { scale: 0.97; }
 .face, .back { position: absolute; inset: 0; border-radius: var(--r); }
 /* each side hides its far side only while the card turns: a flat card's back is hidden outright (below), and a
    backface rule on a flat card would only cost it a layer */
@@ -87,8 +86,7 @@
    the card reads as being printed (the judges' pick of three, ~/k7-rescue/card-loading/NOTES.md). The subject, its cast
    and glow and the front effects wait unseen (not the logo: it lands first, and a narrow copy, a dock well, never
    lays it out, so a lazy one would never load); once all of the card's pictures are decoded they come in
-   together over .pv in one 0.24 s fade (data-in="fade"), or at once (data-in="") when the page had not painted yet,
-   under reduced motion, or from the cache. Opacity only, so no box moves. Without scripts .pv never shows; visibility
+   together over .pv at once (data-in="", Kevin 12-10: every answer on the next paint). Opacity only, so no box moves. Without scripts .pv never shows; visibility
    inherits while it shows, so a held page (the site's data-hold) keeps it hidden too. */
 .en > .pv {
   position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; pointer-events: none;
@@ -97,8 +95,6 @@
 }
 :root[data-arrive] .card:not([data-in]) .en > .pv { opacity: 1; visibility: inherit; }
 :root[data-arrive] .card:not([data-in]) :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { opacity: 0; }
-.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: opacity 0.24s cubic-bezier(0.2, 0, 0, 1), visibility 0s linear 0.24s; }
-@media (prefers-reduced-motion: reduce) { .card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none; } }
 /* cost 4: glitter across the whole print (.gl.gp, in the card's glint family since round ex.5): 116 seeded flakes (.work/face/glitter/gen.py)
    on two tiles, 38cqw and 50cqw, so the print never shows one repeat. Round ex.4 (craft): the flakes are each 1.25x the
    seeded diamond and softened by 0.14 of a tile unit (about half a device px on the 215 px wall at 1x), so they draw the
@@ -119,7 +115,7 @@
    the fields print as before in position, in the card's glint (the prism sweep they had put cyan and pink specks, 6.8%
    of Claude of Tanks' window, over its fire and smoke) */
 .card .gl { position: absolute; display: block; pointer-events: none; overflow: hidden; }
-.card .gl > .tw { position: absolute; inset: -32cqw; display: block; pointer-events: none; transition: transform 250ms step-start;
+.card .gl > .tw { position: absolute; inset: -32cqw; display: block; pointer-events: none;
   background:
     repeating-linear-gradient(63deg, transparent 0, rgb(255 255 255 / 0.6) 1.6cqw, transparent 3.2cqw, transparent 12.4cqw),
     repeating-linear-gradient(153deg, oklch(0.55 0.16 calc(var(--hue) - 12)) 0, var(--e) 2.5cqw, var(--g) 4.5cqw, var(--white) 5.5cqw,
@@ -701,7 +697,7 @@
 .sleeve {
   position: absolute; inset: 0; border-radius: var(--r);
   box-shadow: 0 0 0 var(--slg) var(--clay), 0 0 0 var(--slw) var(--sleeve, var(--ink-1));
-  opacity: 0; transition: opacity 150ms var(--ease); pointer-events: none;
+  opacity: 0; pointer-events: none;
 }
 .card.mine .sleeve { opacity: 1; }
 .card.theirs .sleeve { opacity: 1; --sleeve: var(--rival); }

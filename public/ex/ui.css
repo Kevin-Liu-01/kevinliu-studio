@@ -20,8 +20,6 @@
   --r-ctl: 12px;
   --inset: 4px;
   --r-track: 16px;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-move: cubic-bezier(0.25, 1, 0.5, 1);
   --g: 16px; --gap: 16px; --hdr: 56px; --dock: 82px; --cols: 1;
   /* the wall's card: the narrowest at which every name sets in two lines beside its squares (Prototemplate,
      3 inks, needs 162), and on a short window a cap that keeps two rows on screen, but never below --tw, the
@@ -74,22 +72,20 @@ button, a { font-family: inherit; color: inherit; }
   border: 1px solid transparent; border-radius: var(--r-ctl);
   font: 600 var(--lab)/20px var(--sans); text-decoration: none; letter-spacing: 0;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: transform 220ms var(--ease); /* tone changes are instant: only transform and opacity move */
 }
 .press { background: var(--clay); color: var(--ink-1); }
 .press > span { text-box: trim-both cap alphabetic; }
 :is(.press, .play, .addbtn)::before, :is(.press, .play, .addbtn)::after {
   content: ''; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; pointer-events: none;
-  transition: opacity 220ms var(--ease);
 }
 :is(.press, .play, .addbtn)::before { box-shadow: var(--raise-s); }
 :is(.press, .play, .addbtn)::after { box-shadow: var(--sink-s); opacity: 0; }
 .press.icon { padding: 0; width: var(--ctl); }
 @media (hover: hover) { .press:hover:not(:disabled, [aria-disabled='true']) { background-color: var(--clay-hi); } }
 .press.is-hover { background-color: var(--clay-hi); }
-:is(.press, .play, .addbtn):is(:active, .is-active):not(:disabled, [aria-disabled='true']) { transform: scale(0.97); transition-duration: 90ms; }
-:is(.press, .play, .addbtn):is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true'])::before { opacity: 0; transition-duration: 90ms; }
-:is(.press, .play, .addbtn):is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true'])::after { opacity: 1; transition-duration: 90ms; }
+:is(.press, .play, .addbtn):is(:active, .is-active):not(:disabled, [aria-disabled='true']) { transform: scale(0.97); }
+:is(.press, .play, .addbtn):is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true'])::before { opacity: 0; }
+:is(.press, .play, .addbtn):is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true'])::after { opacity: 1; }
 :is(.press, .play, .addbtn):is(:disabled, [aria-disabled='true']) { background: var(--clay); color: var(--ink-3); cursor: default; }
 /* a control that stays focusable to say why it waits reads its reason in the off ink (4.67:1) */
 :is(.press, .play, .addbtn)[aria-disabled='true'] { color: var(--ink-2); }
@@ -102,7 +98,7 @@ button, a { font-family: inherit; color: inherit; }
 
 /* one cell, two glyphs: Pause Motion swaps to play */
 .swapi { display: grid; }
-.swapi > .i { grid-area: 1 / 1; transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+.swapi > .i { grid-area: 1 / 1; }
 .swapi > .on { opacity: 0; transform: scale(0.25); }
 [aria-pressed='true'] .swapi > .off { opacity: 0; transform: scale(0.25); }
 [aria-pressed='true'] .swapi > .on { opacity: 1; transform: none; }
@@ -114,7 +110,7 @@ button, a { font-family: inherit; color: inherit; }
 .stack2 { display: inline-grid; }
 .stack2 > .lab {
   grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  opacity: 0; transition: opacity 150ms var(--ease); text-box: trim-both cap alphabetic; white-space: nowrap;
+  opacity: 0; text-box: trim-both cap alphabetic; white-space: nowrap;
 }
 .stack2 > .lab:where(:has(> .i:first-child)) { padding-inline-end: 2px; }
 .lab > .t { text-box: trim-both cap alphabetic; }
@@ -138,15 +134,14 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 .seg::before {
   content: ''; position: absolute; z-index: -1; top: var(--inset); bottom: var(--inset); left: var(--inset);
   width: calc((100% - 2 * var(--inset)) / var(--n)); border-radius: var(--r-ctl); background: var(--clay); box-shadow: var(--raise-s);
-  transform: translateX(calc(var(--i) * 100%)); transition: transform 220ms var(--ease-move);
+  transform: translateX(calc(var(--i) * 100%));
 }
 .seg > button {
   display: grid; place-items: center; height: 100%; width: var(--segw); padding: 0; border: 1px solid transparent; border-radius: var(--r-track);
   background: none; font: var(--lab)/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: scale 220ms var(--ease);
 }
-.seg > button:active { scale: 0.97; transition-duration: 90ms; }
-.seg .l-off { opacity: 1; font-weight: 500; color: var(--ink-2); transition: opacity 150ms var(--ease); }
+.seg > button:active { scale: 0.97; }
+.seg .l-off { opacity: 1; font-weight: 500; color: var(--ink-2); }
 .seg .l-on { font-weight: 600; color: var(--ink-1); }
 .seg > button[aria-pressed='true'] .l-off { opacity: 0; }
 .seg > button[aria-pressed='true'] .l-on { opacity: 1; }
@@ -230,7 +225,6 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
   position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0;
   display: flex; align-items: center; gap: 24px; height: var(--dock); padding: 10px; box-sizing: border-box;
   border-radius: 16px; background: var(--clay); box-shadow: var(--cast-lift);
-  transition: opacity 150ms var(--ease);
 }
 /* the cards scroll under the dock: in the dark room its cast is the lift's shape at about half the depth and reach, so it
    no longer darkens the prints beside it by up to 64 levels (judge r4-2) */
@@ -244,8 +238,8 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
   border-radius: var(--wr); background: var(--clay); box-shadow: var(--sink-m); color: var(--ink-2);
   display: grid; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-button.well { cursor: pointer; transition: transform 220ms var(--ease); }
-button.well:active:not(:disabled) { transform: scale(0.97); transition-duration: 90ms; }
+button.well { cursor: pointer; }
+button.well:active:not(:disabled) { transform: scale(0.97); }
 button.well:disabled { color: var(--ink-3); cursor: default; }
 @media (hover: hover) { button.well:hover:not(:disabled) { color: var(--ink-1); } }
 .well.is-hover { color: var(--ink-1); }
@@ -255,13 +249,12 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 /* the next pack's card for this well, cut and laid out ahead and unseen until it lands (gallery.js premini) */
 .well .hold > .card.premini { visibility: hidden; }
 /* Remove: a 16 px chip 1 px inside the card's corner, so its radius is the card's 3 less that 1: concentric */
-.well .rm { position: absolute; z-index: 3; right: 3px; top: 3px; width: 16px; height: 16px; padding: 2px; box-sizing: border-box; border-radius: 2px; background: var(--clay); color: var(--ink-1); opacity: 0; transition: opacity 150ms var(--ease); }
+.well .rm { position: absolute; z-index: 3; right: 3px; top: 3px; width: 16px; height: 16px; padding: 2px; box-sizing: border-box; border-radius: 2px; background: var(--clay); color: var(--ink-1); opacity: 0; }
 .well.full .plus { opacity: 0; }
 .well.full:is(:focus-visible, .is-hover) .rm { opacity: 1; }
 @media (hover: hover) { .well.full:hover .rm { opacity: 1; } }
 @media (pointer: coarse) { .well.full .rm { opacity: 1; } }
 .well:focus-visible, .well.is-focus { outline: 2px solid var(--ink-1); outline-offset: 2px; }
-.well .plus { transition: opacity 150ms var(--ease); }
 .mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .gauge { display: flex; gap: 3px; }
 .gauge i { width: 8px; height: 8px; box-sizing: border-box; border-radius: 2px; border: 1.5px solid var(--ink-2); }
@@ -271,7 +264,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
    That third label is drawn here, so it sizes the cell from the first paint and no state ever moves a box. */
 .play .stack2::after {
   content: 'Battle Soon'; grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center;
-  opacity: 0; transition: opacity 150ms var(--ease); text-box: trim-both cap alphabetic; white-space: nowrap;
+  opacity: 0; text-box: trim-both cap alphabetic; white-space: nowrap;
 }
 .play .l-go { opacity: 1; }
 .play:is([data-state='wait'], [data-state='held']) .l-go { opacity: 0; }
@@ -329,10 +322,9 @@ html.inspecting .dock { opacity: 0; z-index: 29; }
   border-radius: 24px; background: var(--clay); color: var(--ink-1);
   box-shadow: var(--cast-lift), 0 0 0 1px oklch(42% 0.035 70 / 0.12);
   opacity: 0; transform: translateY(12px); visibility: hidden;
-  transition: opacity 150ms var(--ease), transform 150ms var(--ease), visibility 150ms;
 }
-/* the sheet shows on the lift's frame after the card (.open), not with it, so neither frame restyles both */
-.inspect.open .sheet { opacity: 1; transform: none; visibility: visible; transition: opacity 300ms var(--ease) 120ms, transform 300ms var(--ease) 120ms, visibility 0s; }
+/* the sheet shows with the lens card (.open) */
+.inspect.open .sheet { opacity: 1; transform: none; visibility: visible; }
 /* The head never scrolls, so no line runs under Close, and its row keeps Close's axis at either pointer: the
    disciplines' first 22 px line hangs (--ctl - 22) / 2 below the padding, centred on Close, and a wrapped
    line hangs below it. */
@@ -366,7 +358,6 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 /* the tray: sized by what it holds, 8 in from the sheet's corner, its buttons 4 in (16 = 12 + 4) */
 .acts { display: flex; gap: 4px; align-self: flex-start; margin: 0 8px 8px; padding: 4px; border-radius: var(--r-track); background: var(--clay); box-shadow: var(--sink-s); }
 .addbtn { flex: none; }
-.addbtn .rot { transition: transform 300ms var(--ease); }
 .addbtn .l-add { opacity: 1; }
 .addbtn:not([data-state='add']) .l-add { opacity: 0; }
 .addbtn[data-state='remove'] .l-remove, .addbtn[data-state='full'] .l-full, .addbtn[data-state='over'] .l-over { opacity: 1; }
@@ -436,13 +427,6 @@ main.machine .dim { color: var(--crt-dim); }
 main.machine .hi { color: var(--crt-hi); font-weight: 700; }
 main.machine :focus-visible { outline-color: var(--crt-hi); }
 
-/* ---------- reduced motion: every state is a still, crossfaded ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .seg::before, .seg .l-off, .swapi > .i, .stack2 > .lab, .play .stack2::after, .addbtn .rot, .well, .well .rm, .well .plus,
-  .press, .play, .addbtn, :is(.press, .play, .addbtn)::before, :is(.press, .play, .addbtn)::after { transition: none; }
-  .inspect.open .sheet, .sheet { transform: none; transition: opacity 150ms linear, visibility 150ms linear; }
-  .seg > button { transition: none; }
-}
 /* ---------- forced colours: every edge and state by system colour, never by shadow ---------- */
 @media (forced-colors: active) {
   .pocket, .well, .acts, .seg, .dock { border: 1px solid CanvasText; }

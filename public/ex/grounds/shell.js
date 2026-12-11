@@ -220,13 +220,13 @@
     next();
   }
   if (doc && typeof doc.addEventListener === 'function') {
-    let on = false, t = 0;
+    let on = false;
     const start = () => {
       if (on || !nogpu()) return;
       on = true;
       prefetch();
       stills();
-      root.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(stills, 200); });
+      root.addEventListener('resize', stills);
     };
     // ?nogpu from the address, or the gallery's own fallback when the energy cannot start (gallery.js bootGround)
     const loaded = () => doc.readyState === 'complete';

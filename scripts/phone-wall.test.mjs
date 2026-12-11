@@ -65,7 +65,7 @@ test('a touch-lifted card prints live from a pool of one, released whole at the 
   assert.match(js, /function liftLive\(c\) \{\n\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches/, 'no coarse-pointer liftLive in gallery.js');
   assert.match(js, /freeLive\(\);\n\s*const s = Ground\.surface\(c\.id/, 'liftLive does not free the pool before it prints');
   assert.match(js, /Ground\.remove\(c\.id\);\n.*cv\.width = cv\.height = 0; cv\.style\.display = 'none'; cv\.style\.willChange = '';/, 'freeLive does not release the canvases whole');
-  assert.match(js, /startDrag\(e\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
+  assert.match(js, /startDrag\(\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
   assert.match(js, /rest\(c\);\n\s*dropLive\(c\);/, 'the drop does not give the pool back');
 });
 

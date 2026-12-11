@@ -692,9 +692,14 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     // full-screen pass at 6 Mpx or under (1440 x 900 at 2x, 1920 x 1080 at 1.5x), never under half the device's px
     Wd.k = [2, 1.5, 1].find((k) => k <= Math.max(1, dppx()) && cw * ch * k * k <= 6e6 && Math.max(cw, ch) * k <= ATLAS_MAX) || 1;
     Wd.cw = cw; Wd.ch = ch;
-    if (el.width !== cw * Wd.k || el.height !== ch * Wd.k) { el.width = cw * Wd.k; el.height = ch * Wd.k; }
+    // whole px: a 393 css px phone at 1.5 asked for 589.5, the canvas kept 589, and every pour frame found it the wrong
+    // size and allocated it again (WebKit iPhone 15 Pro: 88 to 120 times a lens open)
+    const bw = Math.round(cw * Wd.k), bh = Math.round(ch * Wd.k);
+    if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
     Wd.dirty = true;
   }
+  // the viewport moved on from the world's size (a resize the listener has not seen yet)
+  const worldStale = () => Wd.cw !== Math.round(innerWidth) || Wd.ch !== Math.round(innerHeight);
   function worldCanvas() {
     const el = typeof document !== 'undefined' && document.getElementById('world');
     if (!el) return null;
@@ -753,7 +758,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   }
   function drawPours(time) {
     if (!Wd.el || !prog || !poll(prog)) return;
-    if (Wd.el.width !== Math.round(innerWidth) * Wd.k) sizeWorld();
+    if (worldStale()) sizeWorld();
     const W = Wd.cw * Wd.k, H = Wd.ch * Wd.k;
     ensure(W, H);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -783,7 +788,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   const warmed = new Set();
   function prewarm(ids = []) {
     if (!gl || lost || !worldCanvas() || !prog || !poll(prog)) return false;
-    if (Wd.el.width !== Math.round(innerWidth) * Wd.k) sizeWorld();
+    if (worldStale()) sizeWorld();
     const k = Wd.k, W = Wd.cw * k, H = Wd.ch * k;
     ensure(W, H);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -881,9 +886,16 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     pumpT = t;
     if (step(dt)) requestAnimationFrame(pump); else pumping = false;
   }
+  // A resize relays the prints out as it arrives (no debounce: every answer on the next paint, Kevin 12-10). A print's size
+  // follows the width alone, so a change of height only (a phone's address bar as the page scrolls) sizes none of them; the
+  // world canvas takes its new size now while it holds a pour, else at its next pour (drawPours).
+  let laidW = -1;
   function relayout() {
-    for (const s of surfaces.values()) { if (!s.fx || !s.fx.el.isConnected) s.fx = fxOf(s.el) || s.fx; size(s); }
-    if (Wd.el) sizeWorld();
+    if (innerWidth !== laidW) {
+      laidW = innerWidth;
+      for (const s of surfaces.values()) { if (!s.fx || !s.fx.el.isConnected) s.fx = fxOf(s.el) || s.fx; size(s); }
+    }
+    if (Wd.el && pours.size && worldStale()) sizeWorld();
     want();
   }
   let io = null;
@@ -904,8 +916,8 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     }
     document.addEventListener('visibilitychange', want);
     if (reduced.addEventListener) reduced.addEventListener('change', () => { for (const s of surfaces.values()) s.dirty = true; want(); });
-    let t = 0;
-    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(relayout, 60); });
+    laidW = innerWidth;
+    addEventListener('resize', relayout);
   }
 
   // ---------- posters ----------
