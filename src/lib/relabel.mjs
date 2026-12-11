@@ -65,7 +65,6 @@ export function rulesOf(t) {
     ['^Play, (\\d+) left$', `${t('home.play')}, ${t('home.nLeft', { n: '$1' })}`],
     ['^(\\d+) left$', t('home.nLeft', { n: '$1' })],
     ['^New Pack$', t('home.newPack')],
-    ['^New team$', t('home.newTeam')],
     ['^Card Page$', t('home.cardPage')],
     ['^Swap In$', t('home.swapIn')],
     ['^Undo$', t('home.undo')],
