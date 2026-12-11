@@ -1,12 +1,12 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "fa40b774 + e581f231 + 223218dd",
+ "head": "fa40b774 + e581f231 + 42082168",
  "pins": {
   "cards": "fa40b774",
   "sound": "e581f231",
-  "battle": "223218dd"
+  "battle": "42082168"
  },
- "synced": "2026-12-10T18:56:15.009Z",
+ "synced": "2026-12-11T05:58:57.051Z",
  "stages": {
   "cards": {
    "files": 1085,
@@ -11367,7 +11367,7 @@
   },
   "battle": {
    "files": 1101,
-   "bytes": 148336527,
+   "bytes": 148337255,
    "list": {
     "public/battle/arena/arena.css": {
      "src": "r4/play/arena/arena.css",
@@ -11696,18 +11696,18 @@
     },
     "public/battle/vendor/fonts/katagami-mono.woff2": {
      "src": "r4/play/vendor/fonts/katagami-mono.woff2",
-     "sha256": "8c55f0b915471c42d179b74235197f68cfe63e4dbcce726ea8d1403034c6452e",
-     "bytes": 28144
+     "sha256": "e59bfd7bdf9a57035da55b0bae859626660bf6d5682a939a6a4c0738538aabd3",
+     "bytes": 28504
     },
     "public/battle/vendor/fonts/katagami-sans-battle.woff2": {
      "src": "r4/play/vendor/fonts/katagami-sans-battle.woff2",
-     "sha256": "48d36cf92aa8d6dba1d142146cfeba7e0616677e999abb88d74b6116f705b502",
-     "bytes": 29256
+     "sha256": "265f4ce35db4ef4d36d1d5c0febd850ae44de780b2720e4d2ae07b175a0ae011",
+     "bytes": 29476
     },
     "public/battle/vendor/fonts/katagami-sans-cards.woff2": {
      "src": "r4/play/vendor/fonts/katagami-sans-cards.woff2",
-     "sha256": "26b2859b46e43a0af0e848e346c3228e9a5b57f2dd3f9a996f24a63f351ff1ce",
-     "bytes": 24624
+     "sha256": "ee729c9b06c81408024a16d297e1c017d54266493dc068a4bb6deb8cf1579428",
+     "bytes": 24772
     },
     "public/battle/previews/agent-machines.four-runtimes.webm": {
      "src": "r4/play/previews/agent-machines.four-runtimes.webm",

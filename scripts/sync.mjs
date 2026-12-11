@@ -48,8 +48,9 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
-// site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: '223218dd' };
+// site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
+// 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
+const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: '42082168' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

@@ -1558,3 +1558,27 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the arena leg and the repeat-visit transfer on 90b01ec, and the back leg on fdbe84c, 1de31a7 and 3e080e3
   with the final footprint.mjs, are queued (chain12, chain13; logs ~/k7-rescue/phone-mem-1204/fix/logs/c10). Kevin's
   phone is in the Google app, whose WKWebView may not run service workers at all; not checked on the device.
+
+## 2026-12-10 fonts: every Katagami face from 2.0 (branch fonts/katagami-2-0, not pushed)
+
+- **Type**: fonts. Asked by Kevin: re-cut the site and battle faces from Katagami 2.0 (~/repos/Katagami v2.0-3,
+  a06c3979) with the same subsets, axes and features, and check for shifts and clipped text.
+- **Changed**: katagami-sans-site and katagami-mono-site cut to their own codepoints, features and name IDs (the 1.7
+  recipe, 5880c82); `scripts/i18n-fonts.py ~/repos/Katagami` for sans-ext and the CJK faces; src/share/katagami-sans-500
+  and -800 instanced from the new site face (src/lib/share.ts). The battle's three faces come through the sync: rounds
+  42082168 (branch play/katagami-2-0-on-223218dd, on battle pin 223218dd) holds them, cut by r3/battle tools/fonts.mjs
+  (--check: 7005 runs, 0 differ), r3/fonts/build-subset.py --check (5235 runs, 0 mismatches) and, for mono, the 0.2
+  file's own codepoints and features; PIN.battle moved to it and `ROUNDS=<export> pnpm sync` wrote 3 files.
+- **What changes on screen**: from 1.9, Sans draws the serif I (903 units at Regular, was 550), the tailed l (564, was
+  496) and the spurred G; $ is 18 units wider. cv08, cv05 and cv10 set the plain forms; no subset keeps them. Kerning,
+  vertical metrics and every other advance are unchanged; Mono moves only ©, ¼ and ¾ at 500 to 700. markup.js ADV and
+  ADV5 (cards stage) still hold the plain I, l and G.
+- **Checked**: 40 pages (wall, every card, about, battle, es, fr, de, ja, ko, zh) at 1440 x 900 and iPhone 15 Pro,
+  before and after: CLS 0 everywhere, no text newly clipped, every card title on one line and clear of its health
+  number (closest 0.084W). Six paragraphs gain a line: OMMC (desktop and phone), Jarhead and Prototemplate (phone),
+  French Glyphfield's description and its "Typographie, Interface" row. The battle at two seeds in Mat and Arena: one
+  log line wraps "(24%)"; nothing clipped or off screen. `pnpm build --force`: 12 steps pass, verify-build 256 pages.
+- **Also**: main's src/i18n/fonts.json was stale since 74889f0 (battle strings translated without re-running
+  i18n-fonts.py), so zh set 早 with no Katagami face; the re-run adds it and drops 36 CJK characters no page prints.
+- **Open**: push and deploy need Kevin's yes. battle-026's next PIN.battle must carry 42082168, or the sync brings the
+  old battle faces back. public/ex/fonts/katagami-sans-cards.woff2 (cards stage, loaded by no page) stays 0.2.
