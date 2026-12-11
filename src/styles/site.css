@@ -262,62 +262,10 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
    while focused, as a label at the foot of its pocket */
 .wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
 
-/* ---------- a card's own page: the card at full size on its own colour, its sheet beside it ---------- */
-.cardpage {
-  --e: var(--hue-e, #c9c2b8); --dp: var(--hue-d, #3a332c);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start;
-  padding: 24px var(--g) 0; max-width: 1160px; margin: 0 auto; box-sizing: border-box;
-}
-.cardpage .stand {
-  position: relative; display: grid; place-items: center; padding: clamp(28px, 6vw, 72px) clamp(16px, 4vw, 56px);
-  border-radius: 28px; isolation: isolate;
-  background: radial-gradient(110% 80% at 50% 38%, color-mix(in oklab, var(--e) 78%, white 6%), color-mix(in oklab, var(--e) 40%, var(--clay)) 72%);
-  container-type: inline-size;
-}
-[data-theme='dark'] .cardpage .stand { background: radial-gradient(110% 80% at 50% 38%, color-mix(in oklab, var(--e) 62%, black 8%), color-mix(in oklab, var(--dp) 70%, var(--clay)) 78%); }
-.cardpage .stand .card { --card: min(440px, 100cqw - 8px); width: var(--card); }
-.cardpage .info { max-width: var(--measure); font: 400 16px/1.55 var(--site); color: var(--ink-1); }
-.cardpage h1 { margin: 0 0 12px; font: 800 clamp(34px, 5vw, 52px)/1.04 var(--sans); }
-.cardpage .cp-what { margin: 0 0 20px; font-size: 19px; line-height: 1.45; color: var(--ink-1); }
-.cardpage .cp-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
-.cardpage .cp-go a { text-decoration: none; padding: 0 16px; min-height: var(--ctl); display: inline-flex; align-items: center; gap: 8px; font: 600 var(--lab)/20px var(--sans); }
-.cardpage .cp-go a .i { width: 16px; height: 16px; }
-.cardpage h2 { margin: 28px 0 10px; font: 700 15px/20px var(--sans); color: var(--ink-2); }
-.cardpage .cp-facts, .cardpage .cp-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.cardpage .cp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cardpage .cp-facts li, .cardpage .cp-moves li, .cardpage .cp-trait { padding: 14px 16px; border-radius: 16px; background: var(--clay); box-shadow: var(--raise-s); }
-.cardpage .cp-facts b { display: block; font: 800 24px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
-.cardpage .cp-facts span { color: var(--ink-2); font-size: 14px; }
-.cardpage .cp-moves p, .cardpage .cp-trait p { margin: 0; }
-/* a move's battle preview: its poster at the contact, the loop over it while it plays (views/Card.astro) */
-.cardpage .cp-moves li.pv { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 14px; align-items: start; }
-.cardpage .cp-moves li.pv > .mv { grid-row: 1 / span 2; }
-.cardpage .cp-moves .mv { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--ink-1) 12%, var(--clay)); cursor: pointer; }
-.cardpage .cp-moves .mv :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* a clip loads to its first frame unseen and shows only while it plays (data-on), so loading it ahead changes no pixel */
-.cardpage .cp-moves .mv video:not([data-on]) { opacity: 0; }
-@media (max-width: 559px) {
-  .cardpage .cp-moves li.pv { grid-template-columns: minmax(0, 1fr); }
-  .cardpage .cp-moves li.pv > .mv { grid-row: auto; margin-bottom: 10px; }
-}
-.cardpage code { display: block; margin-top: 8px; font: 500 12px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
-.cardpage .cp-pin { margin-top: 20px; font-size: 14px; color: var(--ink-2); }
-.cardpage .cp-pin a { color: inherit; }
-.cardpage .cp-related { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-.cardpage .cp-related a { display: grid; gap: 2px; padding: 12px 16px; border-radius: 16px; background: var(--clay); box-shadow: var(--raise-s); color: var(--ink-1); text-decoration: none; }
-.cardpage .cp-related a:active { box-shadow: var(--sink-s); }
-.cardpage .cp-related b { font: 700 15px/20px var(--sans); }
-.cardpage .cp-related span { font-size: 13px; color: var(--ink-2); }
-.cardpage .cp-disc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
-.cardpage .cp-disc span { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 32px; border-radius: 999px; background: var(--clay); box-shadow: var(--sink-s); font: 600 13px/20px var(--sans); }
-.cardpage .cp-disc .i { width: 16px; height: 16px; }
-.pager { display: flex; justify-content: space-between; gap: 12px; max-width: 1160px; margin: 40px auto 0; padding: 0 var(--g); box-sizing: border-box; }
-.pager a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: var(--r-ctl); background: var(--clay); box-shadow: var(--raise-s); color: var(--ink-1); text-decoration: none; font: 600 14px/20px var(--sans); }
-.pager a:active { box-shadow: var(--sink-s); }
-@media (min-width: 900px) {
-  .cardpage { grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); gap: 56px; padding-top: 32px; }
-  .cardpage .stand { position: sticky; top: 24px; }
-}
+/* a card's mini (cards.ts miniHtml): its poster ground with its subject standing on it, at the card's own ratio */
+.mini { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 8px; background: var(--pst) center / cover, color-mix(in oklab, var(--ink-1) 10%, var(--clay)); box-shadow: var(--raise-s); }
+.mini .ms { position: absolute; height: auto; max-width: none; pointer-events: none; }
+:active > .mini, :active > .hx > .mini { transform: scale(var(--press-s, .98)); }
 
 /* ---------- plain pages: about, the battle's notes, 404 ---------- */
 .prose { max-width: var(--measure); margin: 0 auto; padding: 40px var(--g) 0; font: 400 17px/1.6 var(--site); color: var(--ink-1); }
@@ -357,12 +305,6 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 .plogo.fill img { object-fit: cover; }
 /* 𝕏: no Katagami face holds it, so it is the system's own symbol, at the line's height */
 .sym { font-family: 'Apple Symbols', 'STIX Two Math', 'Cambria Math', 'Segoe UI Symbol', 'Noto Sans Math', math, sans-serif; line-height: 1; }
-.index { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
-.index li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 0; border-top: 1px solid color-mix(in oklab, var(--ink-2) 22%, transparent); }
-.index .t { font: 700 17px/24px var(--sans); }
-.index .w { grid-column: 1; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
-.index .y { grid-column: 2; grid-row: 1; color: var(--ink-2); font: 500 14px/24px var(--sans); font-variant-numeric: tabular-nums; }
-.index .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .minis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
 .minis a { display: grid; gap: 8px; text-decoration: none; color: var(--ink-1); font: 600 14px/18px var(--sans); }
 .minis img { width: 100%; height: auto; aspect-ratio: 63 / 88; border-radius: 10px; box-shadow: var(--raise-s); background: var(--clay); }

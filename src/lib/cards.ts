@@ -159,6 +159,37 @@ export const logoOf = (f: Fighter): Logo | null => {
   return { src: `/ex/${l.src}`, ground: l.ground, fill: !!l.fill, ink };
 };
 
+// A card as a poster where the card itself is too large (a card page's related cards and pager, the /cards grid): its
+// half-size AVIF where the build has one, else its full poster
+export const posterOf = (id: string): string => (fs.existsSync(path.join(EX, 'posters', `${id}@0.5x.avif`)) ? `/ex/posters/${id}@0.5x.avif` : `/ex/posters/${id}.webp`);
+
+// A mini of a card for the places too small for the card itself (a card page's related cards and pager, the /cards
+// grid; after direction B's studio): its poster ground with its subject's smallest cut standing where the card prints
+// it. The box is the subject's place on the art window (media.gen.js pop.box), the window 63 of the card's 88 high.
+type Pop = { box: [number, number, number, number]; src: string; cuts?: [number, string, number][] };
+export function miniHtml(f: Fighter): string {
+  const p = (MEDIA[f.id] as { pop?: Pop } | undefined)?.pop;
+  const sub = p ? `<img class="ms" src="/ex/${p.cuts?.[0]?.[1] ?? p.src}" alt="" loading="lazy" decoding="async" draggable="false" style="left:${(p.box[0] * 100).toFixed(1)}%;top:${(((p.box[1] * 63) / 88) * 100).toFixed(1)}%;width:${((p.box[2] - p.box[0]) * 100).toFixed(1)}%">` : '';
+  return `<span class="mini" style="--pst:url(${posterOf(f.id)})">${sub}</span>`;
+}
+
+// The card page's one primary key on the card's own colour: its energy where black or white ink reads at 7:1 on it,
+// else its deep colour, with the ink that reads best (WCAG relative luminance)
+const lum = (hex: string) => {
+  const n = hex.replace('#', '');
+  const c = (n.length === 3 ? n.split('').map((x) => x + x).join('') : n).match(/../g)!.map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [r = 0, g = 0, b = 0] = c;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+export function primaryOf(hue: Record<string, string>): { bg: string; ink: string } {
+  for (const bg of [hue.energy, hue.deep, '#1a1714'].filter((x): x is string => /^#[0-9a-f]{3,6}$/i.test(x ?? ''))) {
+    const L = lum(bg), w = ratio(L, 1), k = ratio(L, lum('#111111'));
+    if (Math.max(w, k) >= 7) return { bg, ink: w >= k ? '#ffffff' : '#111111' };
+  }
+  return { bg: '#1a1714', ink: '#ffffff' };
+}
+
 // The card's own colours, for the page around it (face.gen.js: energy, deep, panel, glint, ink)
 export const hueOf = (f: Fighter): Record<string, string> => (FACE?.[f.id]?.hue ?? {}) as Record<string, string>;
 
