@@ -1,33 +1,29 @@
 /* /cards (views/Cards.astro), loaded by that page alone */
-/* ---------- /cards: the record of making over every card as a poster ---------- */
-.cards-page { padding: 40px max(var(--g), (100% - 1160px) / 2) 0; box-sizing: border-box; color: var(--ink-1); }
+.cards-page { padding: 40px max(var(--g), (100% - 1160px) / 2) 0; box-sizing: border-box; }
 .cards-page h1 { margin: 0 0 12px; font: 800 clamp(34px, 5vw, 48px)/1.05 var(--sans); }
 .cards-page .lede { max-width: var(--measure); margin: 0 0 28px; font: 400 19px/1.45 var(--site); }
-/* the timeline: one ruler, uneven years printed on it, each card a span from its first to its last commit date, packed
-   into lanes so every title prints whole; a picture of the grid below, so it is hidden from assistive technology and
-   from narrow screens, where the grid alone says it */
-.tl { --lane: 22px; position: relative; margin: 0 0 28px; padding: 24px 0 0; height: calc(var(--lanes) * var(--lane) + 24px); font: 500 12px/18px var(--mono); }
-.tl .yrs { position: absolute; inset: 0; }
-.tl .yrs span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-left: 1px solid color-mix(in oklab, var(--ink-1) 18%, transparent); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.tl .clips { position: absolute; inset: 24px 0 0; }
-.tl .clips i { font-style: normal; position: absolute; height: 4px; margin-top: 16px; border-radius: 2px; background: var(--e); transition: opacity var(--t-tint, 100ms) var(--ease, ease-out); }
-.tl .clips b { position: absolute; left: 0; bottom: 6px; white-space: nowrap; font-weight: 500; color: var(--ink-1); }
-.tl .clips i.off { opacity: .16; }
+/* the record of making: one ruler with its uneven years printed on it, each card a span from its first to its last
+   commit date, packed into lanes so every title prints whole. A picture of the grid below, so it is hidden from
+   assistive technology, the Machine view and narrow screens, where the grid alone says it */
+.tl { --lane: 22px; position: relative; margin: 0 0 28px; height: calc(var(--lanes) * var(--lane) + 24px); font: 500 12px/18px var(--mono); }
+.tl > div { position: absolute; inset: 0; }
+.tl .yrs span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-left: 1px solid var(--ink-3, #0002); color: var(--ink-2); }
+.tl .clips { top: 24px; }
+.tl i { position: absolute; height: 4px; margin-top: 16px; border-radius: 2px; background: var(--e); font-style: normal; }
+.tl b { position: absolute; bottom: 6px; white-space: nowrap; font-weight: 500; }
+.tl .off { opacity: .16; }
 @media (max-width: 759.98px) { .tl { display: none; } }
-[data-mode='machine'] .tl { display: none; }
-/* the filter: one segmented row; the pressed key is filled, the others plain */
-.filt { position: relative; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 24px; padding: 4px; border-radius: var(--r-key, 12px); background: color-mix(in oklab, var(--ink-1) 6%, var(--clay)); box-shadow: var(--sink-s); width: fit-content; max-width: 100%; box-sizing: border-box; }
-.filt button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-chip, 8px); background: none; color: var(--ink-2); font: 600 14px/20px var(--sans); cursor: pointer; }
+[data-mode='machine'] :is(.tl, .filt) { display: none; }
+/* the filter: one segmented row; the pressed key is raised */
+.filt { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; margin: 0 0 24px; padding: 4px; border-radius: var(--r-key); box-shadow: var(--sink-s); }
+.filt button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-chip); background: none; color: var(--ink-2); font: 600 14px/20px var(--sans); }
 @media (pointer: coarse) { .filt button { min-height: 44px; } }
-.filt button .i { width: 16px; height: 16px; }
-.filt button[aria-pressed='true'] { background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); }
-[data-mode='machine'] .filt { display: none; }
+.filt .i { width: 16px; height: 16px; }
+.filt [aria-pressed='true'] { background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); }
 .posters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 40vw), 1fr)); gap: 24px 16px; }
 .posters li { display: grid; align-content: start; gap: 6px; min-width: 0; }
 .posters li[hidden] { display: none; }
-.posters .t { display: grid; gap: 8px; color: var(--ink-1); text-decoration: none; }
-.posters b { font: 700 15px/20px var(--sans); }
-.posters .go { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-2); }
+.posters .t { display: grid; gap: 8px; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
+.posters .go { display: flex; gap: 12px; font-size: 13px; color: var(--ink-2); }
 .posters .go a { color: inherit; }
-.posters .go a:first-child { font-family: var(--mono); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.posters .go { flex-wrap: nowrap; }
+.posters .go a:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }

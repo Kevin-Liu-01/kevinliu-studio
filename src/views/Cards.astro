@@ -24,7 +24,7 @@ const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l
 const discs = [...new Set(fighters.flatMap((f) => f.disciplines))];
 // the filter: one press commits the choice and shows it in the next frame (the list's hidden flags change in the same
 // task); the thumb's slide is a transform tail. Its last position is kept for the session (kl:seg:cards).
-const FILTER = String.raw`(function(){var g=document.querySelector('.filt'),list=document.querySelector('.posters'),tl=document.querySelector('.tl');if(!g||!list)return;var bs=[].slice.call(g.querySelectorAll('button'));function set(i,save){var d=bs[i].dataset.d||'';bs.forEach(function(b,j){b.setAttribute('aria-pressed',String(j===i))});g.style.setProperty('--i',i);[].forEach.call(list.children,function(li){li.hidden=!!d&&(' '+li.dataset.d+' ').indexOf(' '+d+' ')<0});if(tl)[].forEach.call(tl.querySelectorAll('[data-d]'),function(c){c.classList.toggle('off',!!d&&(' '+c.dataset.d+' ').indexOf(' '+d+' ')<0)});if(save)try{sessionStorage.setItem('kl:seg:cards',String(i))}catch(e){}}g.addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(bs.indexOf(b),true)});var k=null;try{k=sessionStorage.getItem('kl:seg:cards')}catch(e){}if(k&&bs[+k])set(+k,false)})()`;
+const FILTER = String.raw`(function(){var g=document.querySelector('.filt'),list=document.querySelector('.posters'),tl=document.querySelector('.tl');if(!g||!list)return;var bs=[].slice.call(g.querySelectorAll('button'));function set(i,save){var d=bs[i].dataset.d||'';bs.forEach(function(b,j){b.setAttribute('aria-pressed',String(j===i))});[].forEach.call(list.children,function(li){li.hidden=!!d&&(' '+li.dataset.d+' ').indexOf(' '+d+' ')<0});if(tl)[].forEach.call(tl.querySelectorAll('[data-d]'),function(c){c.classList.toggle('off',!!d&&(' '+c.dataset.d+' ').indexOf(' '+d+' ')<0)});if(save)try{sessionStorage.setItem('kl:seg:cards',String(i))}catch(e){}}g.addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(bs.indexOf(b),true)});var k=null;try{k=sessionStorage.getItem('kl:seg:cards')}catch(e){}if(k&&bs[+k])set(+k,false)})()`;
 const words = (d: string) => d.replace(/\s+/g, '-');
 ---
 <Base seo={{ title, description: CARDS_LEAD, path: l.p('/cards'), share: 'cards', imageAlt: l.t('cards.imageAlt', { n: fighters.length, name: NAME }), jsonld }}>
@@ -35,7 +35,7 @@ const words = (d: string) => d.replace(/\s+/g, '-');
       <div class="yrs">{years.map((y) => <span style={`left:${pct(y.x)};width:${pct(y.w)}`}>{y.y}</span>)}</div>
       <div class="clips">{clips.map((c) => <i data-d={c.f.disciplines.map(words).join(' ')} style={`left:${pct(c.x0)};width:max(4px,${pct(c.x1 - c.x0)});top:calc(${c.lane} * var(--lane));--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}><b>{c.f.title}</b></i>)}</div>
     </figure>
-    <div class="filt" role="group" aria-label={title} style="--i:0" data-plates>
+    <div class="filt" role="group" aria-label={title}>
       <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
       {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}
     </div>
