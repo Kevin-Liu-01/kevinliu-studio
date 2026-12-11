@@ -101,7 +101,7 @@
         spec: $$('.rim .spec, .gl > .tw', el),
         rx: { x: 0, v: 0 }, ry: { x: 0, v: 0 }, rise: { x: 0, v: 0 }, flip: { x: 0, v: 0 }, push: { x: 0, v: 0 }, lz: { x: 0, v: 0 },
         lu: { x: 0.5, v: 0 }, lv: { x: 0.4, v: 0 },
-        to: { rx: 0, ry: 0, rise: 0, flip: 0, lz: 0, lu: 0.5, lv: 0.4 }, gu: 0.5, gv: 0.4, sweep: -1, drag: null, extra: '',
+        to: { rx: 0, ry: 0, rise: 0, flip: 0, lz: 0, lu: 0.5, lv: 0.4 }, gu: 0.5, gv: 0.4, drag: null, extra: '',
         w: 0, h: 0, gen: -1,
       };
     }
@@ -118,14 +118,6 @@
     function tickPrints(dt) {
       for (const p of moving) {
         let busy = false;
-        if (p.sweep >= 0) {
-          // focus sweeps the lamp once across the face, 400 ms
-          p.sweep = Math.min(1, p.sweep + dt / 0.4);
-          p.to.lu = p.sweep; p.to.lv = 0.25 + 0.4 * p.sweep; p.to.lz = Math.sin(Math.PI * p.sweep);
-          p.lu.x = p.to.lu; p.lv.x = p.to.lv; p.lz.x = p.to.lz; p.gu = p.lu.x; p.gv = p.lv.x;
-          if (p.sweep >= 1) { p.sweep = -1; p.to.lz = 0; }
-          busy = true;
-        }
         busy = M.spring(p.rx, p.to.rx, 250, 1, dt) | busy;
         busy = M.spring(p.ry, p.to.ry, 250, 1, dt) | busy;
         busy = M.spring(p.rise, p.to.rise, 150, 1, dt) | busy;
@@ -1051,7 +1043,7 @@
     // at 110 ms with this damping is within 1% of home, LANDED, in about 0.1 s, the world drains in DRAIN). It was 360 ms
     // and the wall came back 391 ms after Escape on a throttled phone, where each close frame costs about 60 ms
     // (kevinliu-studio 11-28). An exit is the visitor leaving: it answers at once and never lingers.
-    const CLOSE = 110, DRAIN = 0.1, LANDED = 0.01;
+    const CLOSE = 110, LANDED = 0.01;
     function move(dt) {
       let busy = M.spring(I.p, I.to, I.closing ? CLOSE : 420, 0.9, dt);
       const k = I.p.x;
@@ -1064,8 +1056,8 @@
       // the world prints out over 0.72 s, starting once the lens has printed its own first frame (so the
       // two largest draws never share a frame), and drains back with the close (DRAIN)
       const lens = live() && Ground.surfaces.get('lens');
-      if (I.closing) I.pw = Math.max(0, I.pw - dt / DRAIN);
-      else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = Math.min(1, I.pw + dt / 0.72);
+      if (I.closing) I.pw = 0;
+      else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = 1; // kevinliu.studio: no time (scripts/sync.mjs)
       // without a GPU the poster is the room, and it fades as the world would pour
       if (!live()) room.style.opacity = (I.closing ? ease.in(I.pw) : ease.out(I.pw)).toFixed(3);
       if (live()) {
@@ -1082,7 +1074,7 @@
     // world crossfade in 150 ms each way, on opacity alone, and the close fades from wherever the open was.
     function still(dt) {
       I.p.x = 1; I.pw = 1;
-      I.fade = clamp(I.fade + ((I.closing ? -1 : 1) * dt) / 0.15);
+      I.fade = I.closing ? 0 : 1; // kevinliu.studio: no time (scripts/sync.mjs)
       const o = I.fade >= 1 ? '' : I.fade.toFixed(3);
       ins.style.opacity = o; worldEl.style.opacity = o;
       I.print.el.style.transform = '';

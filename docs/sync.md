@@ -42,6 +42,18 @@ The only edits are in `TRANSFORMS` in `scripts/sync.mjs` and `PHONE` in `scripts
 which anchor moved. A patch whose file no rule shipped also stops the sync: a file the rounds renamed never loses its
 patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in memory before it writes any.
 
+- No time (Kevin, 12-10: "make every single operation ... 100x faster"; docs/speed-2026-12-10.md). Every sheet of the
+  cards stage passes through `scripts/lib/still.mjs`, which deletes each `transition` declaration, every
+  `transition-*` longhand and the `@view-transition` opt-in, and a rule left empty (`scripts/lib/still.test.mjs`;
+  `phone-wall.test.mjs` fails a shipped sheet that still declares one). `ex/motion.js`: a timeline finishes through
+  `T.finish` in the first frame after it starts and a spring stands at its target, so every ritual lands in a frame;
+  ambient `Motion.add` tickers keep the frame's dt. `ex/rituals.js` loses three fade-in Web Animations (a grabbed
+  pack's ghost, the reduced-motion pack's wells, the next sealed packet), pours the lens's world whole in the frame its
+  gate opens and drains it in the close's first frame (its own dt clock, 0.72 s and 0.1 s), shows and hides the
+  reduced-motion lens without its 150 ms crossfade, and drops the lamp's focus sweep; `ex/gallery.js`'s deck turns and
+  keyboard focus lifts a card without that sweep, both as under reduced motion. The rounds' speed lane deletes the same
+  time at the source (`cards/speed-1210`): when a pin carries it, `still()` finds nothing and the anchored patches stop
+  the sync, so they are deleted then.
 - `gallery.js`, `rituals.js`: the sound hooks from `r4/sound/INTEGRATION.md` section 2, and the lens address
   (`/cards/<id>` instead of a folder under `<base>`).
 - `gallery.js`, `ex/markup.js`: Play's P key acts only from the dock, messages sent together are spoken as one line, the rival's side is a group whose wells name their cards, and the card that takes focus back from the lens scrolls into view.

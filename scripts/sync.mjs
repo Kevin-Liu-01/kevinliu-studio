@@ -447,6 +447,15 @@ const TRANSFORMS = {
     ["      if (!visible) g.animate([{ opacity: 0, transform: g.style.transform + ' scale(.96)' }, { opacity: 1, transform: g.style.transform }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });\n", ''],
     ["        G.wells.you.forEach((w) => $('.hold', w).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }));\n", ''],
     ["        $('.pk', packEl).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });\n", ''],
+    // no time (motion.js above): the lens's world, which rituals.js pours on the frame's dt and not through motion.js's
+    // clocks, stands poured in the frame its gate opens (the lens has printed, as before) and is gone in the close's
+    // first frame; under reduced motion the lens, the room and the world show and leave in a frame, not a 150 ms fade
+    ["      if (I.closing) I.pw = Math.max(0, I.pw - dt / DRAIN);\n      else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = Math.min(1, I.pw + dt / 0.72);", "      if (I.closing) I.pw = 0;\n      else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = 1; // kevinliu.studio: no time (scripts/sync.mjs)"],
+    ['    const CLOSE = 110, DRAIN = 0.1, LANDED = 0.01;', '    const CLOSE = 110, LANDED = 0.01;'],
+    ['      I.fade = clamp(I.fade + ((I.closing ? -1 : 1) * dt) / 0.15);', '      I.fade = I.closing ? 0 : 1; // kevinliu.studio: no time (scripts/sync.mjs)'],
+    // the lamp's focus sweep: gallery.js below no longer starts one, so its 400 ms ticker and its state go
+    ['gu: 0.5, gv: 0.4, sweep: -1, drag: null,', 'gu: 0.5, gv: 0.4, drag: null,'],
+    ["        if (p.sweep >= 0) {\n          // focus sweeps the lamp once across the face, 400 ms\n          p.sweep = Math.min(1, p.sweep + dt / 0.4);\n          p.to.lu = p.sweep; p.to.lv = 0.25 + 0.4 * p.sweep; p.to.lz = Math.sin(Math.PI * p.sweep);\n          p.lu.x = p.to.lu; p.lv.x = p.to.lv; p.lz.x = p.to.lz; p.gu = p.lu.x; p.gv = p.lv.x;\n          if (p.sweep >= 1) { p.sweep = -1; p.to.lz = 0; }\n          busy = true;\n        }\n", ''],
     ["const win = M.win;", after(SND.replace(/\n  /g, '\n    '))],
     // the view-transition probe reads the battle page's stylesheets against that page's own <base>
     ["if (href && VT.test(await text(new URL(href, url)))) return true;", "if (href && VT.test(await text(new URL(href, new URL((html.match(/<base\\b[^>]*href=[\"']?([^\"' >]+)/i) || [])[1] || '', url))))) return true;"],
