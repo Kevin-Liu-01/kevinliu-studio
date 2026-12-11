@@ -185,19 +185,30 @@ header.top #sound[aria-pressed='true'] .swapi .off { display: none; }
 @media (max-width: 419px) { html:not([lang='en']) header.top .links a { padding: 0 4px; font-size: 13px; } }
 @media (max-width: 359px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
-/* the shared plate: one per group, sliding between neighbours on --ease over min(180, 120 + d * 0.2) ms (frame.js);
-   it copies the target's size and radius, and never shows on touch */
+/* the shared plate: one per group, sliding between neighbours on --ease over min(180, 120 + d * 0.2) ms (frame.js). It
+   covers its whole group and shows only its key's box and radius through clip-path, so a slide lays out nothing, and
+   it never shows on touch. Its group is its stacking context, so it lies under the keys and over the group's ground */
+:is(.filt, .swapin)[data-plates] { position: relative; isolation: isolate; }
 [data-plates] > .plate {
-  position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none; border-radius: 10px; background: var(--clay-hi);
+  position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--clay-hi);
   opacity: 0; transition: opacity var(--t-out, 90ms) var(--ease, ease-out);
 }
-[data-plates] > .plate.on {
-  opacity: 1;
-  transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--plate-t, 160ms) var(--ease, ease-out),
-    width var(--plate-t, 160ms) var(--ease, ease-out), height var(--plate-t, 160ms) var(--ease, ease-out);
-}
+[data-plates] > .plate.on { opacity: 1; transition: opacity var(--t-in, 140ms) var(--ease, ease-out), clip-path var(--plate-t, 160ms) var(--ease, ease-out); }
+[data-plates] > .plate.on[data-fresh] { transition: opacity var(--t-in, 140ms) var(--ease, ease-out); }
 [data-theme='dark'] [data-plates] > .plate { background: oklch(from var(--clay) calc(l + 0.06) c h); }
 :root[data-mode='machine'] [data-plates] > .plate { display: none; }
+/* Swap In tints its rows on hover itself (ui.css); where the plate stands in its group, the plate is the hover */
+@media (hover: hover) and (pointer: fine) { :root .swapin:has(> .plate) > .swaprow:hover { background: none; } }
+/* the wall's plate is the keyboard's focus as the arrows walk it: an ink ring 2 px outside the focused pocket, sized
+   once (every pocket is the same size) and slid on transform. It stands over the wall rather than under it, since a
+   pocket is opaque clay, and replaces the card's own outline while it shows (a forced-colours ring is its border) */
+.wall[data-plates] { position: relative; }
+.wall[data-plates] > .plate {
+  inset: auto; left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
+}
+.wall[data-plates] > .plate.on { transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--plate-t, 160ms) var(--ease, ease-out); }
+.wall[data-plates] > .plate.on[data-fresh] { transition: opacity var(--t-in, 140ms) var(--ease, ease-out); }
+:root:not([data-mode='machine']) .wall[data-plated] > .pocket > :first-child:focus-visible { outline-color: transparent; }
 
 /* the tooltip: icon-only keys under a mouse, the accessible name and nothing else, 8 px below, 200 ms after intent
    (an affordance, never a gate) and at once on keyboard focus; hidden while pressed or while its menu is open */

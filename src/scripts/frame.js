@@ -36,45 +36,70 @@ import { KEY } from '../lib/state.mjs';
   }, true);
 
   // ---------- the shared plate ----------
+  // One per group ([data-plates]: the header's links and track, the /cards filter, the lens's Swap In rows). The plate
+  // covers its whole group and shows the key under the hand or the keyboard through clip-path: inset(... round r), so a
+  // slide repaints the plate and lays out nothing; no width or height ever moves (review 2, speed-2-3). The wall's
+  // ([data-plates=ring]) is the keyboard's focus as the arrows walk the cards: a ring the size of a pocket, and every
+  // pocket is the same size, so it slides on transform alone and writes its size only when the columns change it.
+  // A first showing comes in where its key is, from .94 and .7 opacity 4 px back, on the spring (BRIEF section 4).
+  var SPRING = 'linear(0, 0.1143, 0.3206, 0.5162, 0.6709, 0.7829, 0.86, 0.9112, 0.9444, 0.9656, 0.9789, 0.9871, 0.9922, 0.9953, 0.9972, 0.9983, 1)';
   function plates(group) {
+    var ring = group.getAttribute('data-plates') === 'ring';
     var plate = d.createElement('i');
     plate.className = 'plate';
     plate.setAttribute('aria-hidden', 'true');
-    group.prepend(plate);
-    var at = null;
-    var keys = 'a, button:not(.seg > button), .seg';
+    var at = null, size = '';
+    var keys = ring ? '.pocket' : 'a, button:not(.seg > button), .seg';
+    // the wall's order rules count its pockets by nth-child, so its ring goes last; a group that reprints its keys
+    // (Swap In) drops the plate with them, and the next showing puts it back
+    function seat() { if (plate.parentNode !== group) { at = null; if (ring) group.append(plate); else group.prepend(plate); } }
+    seat();
     function go(el) {
+      seat();
       var g = group.getBoundingClientRect(), r = el.getBoundingClientRect();
       var x = r.left - g.left, y = r.top - g.top;
-      var dist = at ? Math.hypot(x - at.x, y - at.y) : 0;
-      plate.style.setProperty('--plate-t', Math.min(180, 120 + dist * 0.2) + 'ms');
-      plate.style.borderRadius = getComputedStyle(el).borderRadius;
-      if (!at && !still()) {
-        // its first showing grows from .94, 4 px back along the hand's way in, with no slide from the last place
-        plate.classList.remove('on');
-        plate.style.transition = 'none';
-        plate.style.transform = 'translate(' + x + 'px,' + (y + 4) + 'px) scale(.94)';
-        plate.style.width = r.width + 'px'; plate.style.height = r.height + 'px';
-        void plate.offsetWidth;
-        plate.style.transition = '';
+      var fresh = !at;
+      plate.style.setProperty('--plate-t', still() ? '0ms' : Math.min(180, 120 + (fresh ? 0 : Math.hypot(x - at.x, y - at.y)) * 0.2) + 'ms');
+      // no slide from the last place it left
+      plate.toggleAttribute('data-fresh', fresh);
+      if (ring) {
+        var s = r.width + 'x' + r.height;
+        if (s !== size) { size = s; plate.style.width = r.width + 'px'; plate.style.height = r.height + 'px'; plate.style.borderRadius = 'calc(' + getComputedStyle(el).borderTopLeftRadius + ' + 2px)'; }
+        plate.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        group.toggleAttribute('data-plated', true);
+      } else {
+        plate.style.clipPath = 'inset(' + y + 'px ' + (g.width - x - r.width) + 'px ' + (g.height - y - r.height) + 'px ' + x + 'px round ' + getComputedStyle(el).borderTopLeftRadius + ')';
       }
       plate.classList.add('on');
-      plate.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-      plate.style.width = r.width + 'px'; plate.style.height = r.height + 'px';
+      if (fresh && !still() && plate.animate) {
+        // individual scale and translate compose before the transform, so the origin is the key's centre in the
+        // plate's own box: the group's for a clip, the pocket's translated one for the ring
+        plate.style.transformOrigin = (x + r.width / 2) + 'px ' + (y + r.height / 2) + 'px';
+        try { plate.animate([{ scale: '.94', translate: '0 4px', opacity: 0.7 }, { scale: '1', translate: '0 0', opacity: 1 }], { duration: 180, easing: SPRING }); } catch { /* an engine without linear(): it shows settled */ }
+      }
       at = { x: x, y: y };
     }
-    function off() { plate.classList.remove('on'); at = null; }
-    group.addEventListener('pointerover', function (e) {
-      if (e.pointerType !== 'mouse' || !fine.matches) return;
-      var el = e.target.closest(keys);
-      if (el && group.contains(el) && el.getAttribute('aria-current') !== 'page' && el.offsetParent) go(el); else if (!el) off();
-    });
-    group.addEventListener('pointerleave', off);
+    function off() {
+      plate.classList.remove('on'); at = null;
+      if (ring) group.toggleAttribute('data-plated', false);
+    }
+    if (!ring) {
+      group.addEventListener('pointerover', function (e) {
+        if (e.pointerType !== 'mouse' || !fine.matches) return;
+        var el = e.target.closest(keys);
+        if (el && group.contains(el) && el.getAttribute('aria-current') !== 'page' && el.getAttribute('aria-disabled') !== 'true' && el.offsetParent) go(el); else if (!el) off();
+      });
+      group.addEventListener('pointerleave', off);
+    }
     group.addEventListener('focusin', function (e) {
       var el = e.target.closest(keys);
-      if (el && e.target.matches(':focus-visible') && el.getAttribute('aria-current') !== 'page') go(el); else off();
+      // on the wall, only a pocket's own tile (its card, the deck) is a stop
+      if (ring && el && el.firstElementChild !== e.target) el = null;
+      if (el && group.contains(el) && e.target.matches(':focus-visible') && el.getAttribute('aria-current') !== 'page') go(el); else off();
     });
     group.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) off(); });
+    // a resize moves every pocket, so the ring leaves rather than stand where its card was
+    if (ring) addEventListener('resize', off, { passive: true });
   }
   $$('[data-plates]').forEach(plates);
 

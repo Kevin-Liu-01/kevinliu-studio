@@ -36,7 +36,7 @@ const words = (d: string) => d.replace(/\s+/g, '-');
       <div class="yrs">{years.map((y) => <span style={`left:${pct(y.x)};width:${pct(y.w)}`}>{y.y}</span>)}</div>
       <div class="clips">{clips.map((c) => <i data-d={c.f.disciplines.map(words).join(' ')} style={`left:${pct(c.x0)};width:max(4px,${pct(c.x1 - c.x0)});top:calc(${c.lane} * var(--lane));--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}><b>{c.f.title}</b></i>)}</div>
     </figure>
-    <div class="filt" role="group" aria-label={title}>
+    <div class="filt" data-plates role="group" aria-label={title}>
       <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
       {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}
     </div>

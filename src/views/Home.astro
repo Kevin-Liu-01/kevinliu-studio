@@ -66,6 +66,8 @@ dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="
 // the lens's Source and Card Page keys are printed with href="#" until gallery.js names the card in hand; under <base>
 // that would be /ex/#, so until it does they point at this page (a press without scripts stays here)
 const lens = swap(roomIn(M.inspect(), code), / href="#"/g, ` href="${l.p('/')}"`, 'Home lens links', 'some');
+// Swap In's rows share the frame's plate (frame.js) as every quiet menu row does
+const lensPlated = swap(lens, /<div class="swapin" /, '<div class="swapin" data-plates ', 'Home Swap In plate');
 const teamMeta = `you=${team.you.join(',')};rival=${team.rival.join(',')};seed=${team.seed}`;
 const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c]) => `${id}:${c}`).join(' ')} budget:${battleRoster.budget}` : null;
 const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, description: DESCRIPTION, image: `${SITE}/og/home.jpg`, mainEntity: { '@id': cardList['@id'] }, code }), cardList);
@@ -112,7 +114,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
   </Fragment>
   <main class="gallery" id="gallery">
-    <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : packTile}`} />
+    <ul class="wall" data-plates="ring" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : packTile}`} />
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
     <script is:inline set:html={NEAR} />
@@ -123,7 +125,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
   <Fragment slot="overlay">
     <canvas id="world" aria-hidden="true"></canvas>
     <div class="stage" id="stage" aria-hidden="true"></div>
-    <Fragment set:html={lens} />
+    <Fragment set:html={lensPlated} />
     <p class="sr" role="status" id="status"></p>
   </Fragment>
 </Base>
