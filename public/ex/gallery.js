@@ -333,7 +333,7 @@
     el.addEventListener('focus', () => {
       if (!el.matches(':focus-visible') || RM()) return; snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);
       el.classList.add('lift');
-      c.sweep = 0; wake(c);
+      wake(c);
     });
     el.addEventListener('blur', () => { if (!el.matches(':hover')) el.classList.remove('lift'); });
     el.addEventListener('keydown', (e) => onCardKey(e, c));

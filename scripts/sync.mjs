@@ -385,6 +385,9 @@ const TRANSFORMS = {
   // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
   // upstream since sound pin 523151c7 (r4/sound SOUND.md 15)
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
+    // no time (motion.js above): keyboard focus lifts a wall card without the lamp's 400 ms sweep across its face, as under
+    // reduced motion; the sweep ended where the lamp rests unlit, so the focused card's picture is the same
+    ["      c.sweep = 0; wake(c);\n    });", "      wake(c);\n    });"],
     // no time (motion.js above): the deck turns to its other side in the frame after the press, as it always did under
     // reduced motion
     ["        if (RM() || k0 === k1) { stop(); rest = k1; deck.classList.toggle('face', to); return; }", "        stop(); rest = k1; deck.classList.toggle('face', to); return; // kevinliu.studio: no time (scripts/sync.mjs)"],
