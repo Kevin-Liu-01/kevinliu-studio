@@ -1580,5 +1580,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   log line wraps "(24%)"; nothing clipped or off screen. `pnpm build --force`: 12 steps pass, verify-build 256 pages.
 - **Also**: main's src/i18n/fonts.json was stale since 74889f0 (battle strings translated without re-running
   i18n-fonts.py), so zh set 早 with no Katagami face; the re-run adds it and drops 36 CJK characters no page prints.
-- **Open**: push and deploy need Kevin's yes. battle-026's next PIN.battle must carry 42082168, or the sync brings the
+- **Deploy**: Kevin's yes on 2026-12-10; fast-forwarded onto main over production kevinliu-studio-opwiytgfj
+  (dpl_AjetUE3rSjyygp1r9iBeWkbYmvZR, main 74889f0), the rollback target (docs/deploy.md).
+- **Open**: battle-026's next PIN.battle must carry 42082168, or the sync brings the
   old battle faces back. public/ex/fonts/katagami-sans-cards.woff2 (cards stage, loaded by no page) stays 0.2.
