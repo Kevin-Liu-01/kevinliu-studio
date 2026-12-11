@@ -8,7 +8,10 @@ ledger and the generation receipts stay in the rounds and never come here; the s
 
 - Sound answers the visitor's own actions: a press, a hover, a tilt, a flip, adding or removing a card, tearing a pack,
   and the battle they start.
-- Nothing but the player and its manifest is fetched before the first gesture. The player unlocks audio on that gesture.
+- Before the first gesture a page fetches only the player, its manifest and the few cues its first press plays, which
+  it decodes at idle on an `OfflineAudioContext` (no audio device starts; init `warm`, a sync transform on
+  `sound.js`), so that press sounds in its own frame (Kevin, 12-10: "make every single operation ... 100x faster").
+  The player unlocks audio on that gesture. The battle asks for nothing warm.
 - The kit makes its one `AudioContext` at the visitor's first press. From 11-05 to 12-03 the wall also made a silent
   one at idle and closed it, because a browser's first context once waited 4.7 s on its audio service inside the first
   press on a busy machine. On the perf harness (12-03) it cost the wall 90 to 150 ms of blocking time on the phone
@@ -29,10 +32,10 @@ ledger and the generation receipts stay in the rounds and never come here; the s
   `gallery.js` and `rituals.js` carry the hooks from r4/sound `INTEGRATION.md` section 2, applied by the sync as
   anchored patches. Each call goes through `globalThis.Sound?.`, so a page whose sound fails behaves as before.
 - A card page (`/cards/<id>`, in every language): the header's speaker key is there too, and a press on the card
-  plays `card.lift` and that card's `sig.<id>.lift`. Nothing under `/sound/` is fetched before the visitor's first
-  press of the card (or of the key, turning sound on): the page's inline script (`src/views/Card.astro`) then
-  imports the player by its content address with `manifest.gallery.json` and the card's own `sig:<id>` group, and
-  sets `globalThis.Sound` as the home page does. It does not use `bindToggle`, which would load the gallery's whole
+  plays `card.lift` and that card's `sig.<id>.lift`. At idle once the page has loaded, the page's inline script
+  (`src/views/Card.astro`) imports the player by its content address with `manifest.gallery.json` and the card's own
+  `sig:<id>` group, decodes `card.lift`, `sig.<id>.lift` and `ui.sound.on` warm, and sets `globalThis.Sound` as the
+  home page does. A press before that idle boots it at once. It does not use `bindToggle`, which would load the gallery's whole
   kit. In the Machine view the card is not shown, so only the key works.
 - Battle: round 5 (r4/play 42ff51c7, `SPEC.md` section 10) wires INTEGRATION.md section 3 in `shared/battle.js`: a
   dynamic import of `/sound/sound.js` with `manifest.battle.json`, the rail's speaker key (N) bound to the same saved
