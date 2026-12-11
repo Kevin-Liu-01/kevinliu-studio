@@ -20,7 +20,7 @@
   --r-ctl: 12px;
   --inset: 4px;
   --r-track: 16px;
-  --g: 16px; --gap: 16px; --hdr: 56px; --dock: 82px; --cols: 1;
+  --g: 16px; --gap: 16px; --hdr: 56px; --dock: 82px; --dockh: 64px; --cols: 1;
   /* the wall's card: the narrowest at which every name sets in two lines beside its squares (Prototemplate,
      3 inks, needs 162), and on a short window a cap that keeps two rows on screen, but never below --tw, the
      narrowest card whose collector number sets at its own size (card.css: 3.6cqw reaches 9 px at 250) */
@@ -30,6 +30,48 @@
   --emb-lo: oklch(42% 0.035 70 / 0.42);
   --rival: oklch(52% 0.19 30); /* the rival's ink: their sleeves and their wells' rims */
 }
+/* The motion language (redesign A, 12-11; BRIEF 3). An input commits its state in its own task and the next frame shows it;
+   what moves after is a settle on transform, opacity or clip-path that starts from the frame on screen and never gates
+   the next input (motion.js Kit). One curve for every enter, leave and fade (--ease: it leaves fast and lands soft), one
+   critically damped spring for anything that moves position or size (--spring: zeta 1, 51.3 rad/s, 0.1% from rest at
+   180 ms, sampled into 17 stops, no overshoot). Durations: --t-spring with the spring, --t-in for overlays, toasts and a
+   group's arrival, --t-out for every exit, --t-tint for colour on a fine pointer's hover, --t-roll for a counter's digit.
+   Press scales are set on pointerdown with no transition. Every page that loads this sheet uses these and no others. */
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: linear(0, 0.1143, 0.3206, 0.5162, 0.6709, 0.7829, 0.86, 0.9112, 0.9444, 0.9656, 0.9789, 0.9871, 0.9922, 0.9953, 0.9972, 0.9983, 1);
+  --t-spring: 180ms; --t-in: 140ms; --t-out: 90ms; --t-tint: 100ms; --t-view-in: 180ms; --t-view-out: 90ms; --t-roll: 140ms;
+  --press: 0.97; --press-s: 0.98; --press-l: 0.96;
+  --rise: 4px; --from-in: 0.96; --from-out: 0.98;
+  --r-chip: 8px; --r-key: 12px; --r-menu: 16px; --r-dock: 22px; --r-sheet: 24px;
+  --mono: 'Katagami Mono', var(--sans);
+}
+/* reduced motion is its own state: every duration and distance is zero, so every tail is skipped and the end state shows */
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --t-roll: 0ms; --rise: 0px; }
+}
+html[data-reduced] { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --t-roll: 0ms; --rise: 0px; }
+/* a counter (Kit.roll): one column per digit, the old digit and the new in one cell, so only a changed column moves */
+[data-roll] { display: inline-flex; font-variant-numeric: tabular-nums; }
+[data-roll] > .dg { display: inline-grid; clip-path: inset(0 -0.2em); }
+[data-roll] > .dg > b { grid-area: 1 / 1; font: inherit; }
+/* the one status line (Kit.toast): above the dock, centred on it, updated in place; its action is a key of its own */
+.toast {
+  position: fixed; z-index: 41; left: 50%; bottom: calc(8px + var(--dockh) + 10px); translate: -50% 0;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); box-sizing: border-box; min-height: 40px; padding: 6px 6px 6px 16px;
+  border-radius: var(--r-menu); background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift), 0 0 0 1px oklch(42% 0.035 70 / 0.12);
+  font: 500 14px/20px var(--sans); white-space: nowrap;
+}
+.toast[hidden] { display: none; }
+.toast:not(:has(.toast-act)) { padding-right: 16px; }
+.toast-line { overflow: hidden; text-overflow: ellipsis; }
+.toast-line .unit { color: var(--ink-2); }
+.toast-act {
+  flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-chip); background: var(--ink-1); color: var(--clay);
+  font: 600 14px/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.toast-act:active { scale: var(--press); }
+html[data-lens] .toast { bottom: calc(8px + max(0px, env(safe-area-inset-bottom))); }
 [data-theme='dark'] { --emb-hi: oklch(100% 0 0 / 0.1); --emb-lo: oklch(8% 0.01 70 / 0.8); --rival: oklch(72% 0.15 32); }
 /* From 640 the room's gutters and bars grow, and a card is capped so two rows stand on screen (never under --tw). The
    columns follow in the wall-rule block below the wall. */

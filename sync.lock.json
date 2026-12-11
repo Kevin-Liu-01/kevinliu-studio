@@ -1,21 +1,21 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "747a12ff + e581f231 + 223218dd",
+ "head": "8fa16655 + e581f231 + 223218dd",
  "pins": {
-  "cards": "747a12ff",
+  "cards": "8fa16655",
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-11T08:23:28.970Z",
+ "synced": "2026-12-11T09:09:43.370Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77733247,
+   "bytes": 77749217,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "edf874f39d2c76d21cc81af40f8de2ef925d3dfa8afa0a985062b3dabbf624d9",
-     "bytes": 42053
+     "sha256": "2a077104f924b422854a790213c98ee24ecd2d7190111cd67396e178fe44c43f",
+     "bytes": 45411
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
@@ -49,8 +49,8 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "1e58f677ed4932479f3973c96a54aaca5a16b4d947cd3547fcbcfa90cfad3c66",
-     "bytes": 1860
+     "sha256": "7de5e308528d8f8cc8f4022fae3ef5f8a95d71cd20c4c5156e23a14ccd0221d9",
+     "bytes": 13713
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "802ff46a5a36f9d9cc62fb4a38cf73fa11b556f5955d0f426f4518c620696fd9",
-     "bytes": 79004
+     "sha256": "66de08355035a8fc91556c110b923cf72cd9445e581c4ee78d143b5630cfd309",
+     "bytes": 79763
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -5456,12 +5456,12 @@
   },
   "sound": {
    "files": 1184,
-   "bytes": 23921736,
+   "bytes": 23921887,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
-     "sha256": "06f683f3d683c3278ae7944e299e74cbae5f8aea799de2295dd39ae1ffc4368d",
-     "bytes": 91469
+     "sha256": "fc80382856cf8d509576fa533bbf9ca05ab89eeb2df447f83a8d6b2080fc1743",
+     "bytes": 91620
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",

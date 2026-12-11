@@ -303,6 +303,8 @@ function unlock(e) {
   // the first press's files, when the page's boot carries their entries (init `first`, written by tools/mix.mjs into
   // boot.gallery.js), are fetched now beside the manifest instead of after it: one round trip less before the press
   // sounds (the engineer judge, round four: 249.8 ms worst on fast 4G against the 250 ms line)
+  // kevinliu.studio: the loading leaves the press's task (scripts/sync.mjs, redesign A S8)
+  requestAnimationFrame(() => setTimeout(() => {
   if (S.opts.first && !S.m) {
     ensureManifest().catch(() => {}); // its request goes first
     S.base = baseOf();
@@ -326,6 +328,7 @@ function unlock(e) {
       });
     });
   }).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)
+  }, 0));
 }
 function bindGestures() { if (hasWindow) for (const t of GESTURES) addEventListener(t, unlock, true); }
 function unbindGestures() {

@@ -647,8 +647,20 @@
       prerendered = url;
       const old = $('#prerender');
       if (old) old.remove();
-      // kevinliu.studio phone memory: no battle prerender on a touch screen or a small-memory device (scripts/phone-memory.mjs)
-      if (url && !(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      // kevinliu.studio phone memory: on a touch screen or a small-memory device the battle is not held prerendered while the wall is browsed;
+      // Play's own press (pointerdown, before its click) starts it, so the page it opens is already loading (redesign A, S7)
+      const lean = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;
+      if (url && lean && !playEl.dataset.pr && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        playEl.dataset.pr = '1';
+        playEl.addEventListener('pointerdown', () => {
+          if (!prerendered || playEl.dataset.state !== 'go' || $('#prerender')) return;
+          const s = document.createElement('script');
+          s.type = 'speculationrules'; s.id = 'prerender';
+          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [prerendered], eagerness: 'immediate' }] });
+          document.head.append(s);
+        });
+      }
+      if (url && !lean && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
         // at idle, so the add that completes the teams never shares its frame with the rule
         (globalThis.requestIdleCallback || setTimeout)(() => {
           if (prerendered !== url || $('#prerender')) return;
