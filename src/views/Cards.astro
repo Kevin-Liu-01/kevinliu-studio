@@ -39,7 +39,6 @@ const words = (d: string) => d.replace(/\s+/g, '-');
       <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
       {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}
     </div>
-    <script is:inline set:html={FILTER} />
     <ol class="posters">
       {fighters.map((f, i) => {
         const repo = repoOf(f);
@@ -47,5 +46,7 @@ const words = (d: string) => d.replace(/\s+/g, '-');
           <span class="go">{f.url && <a href={f.url} rel="noopener">{host(f.url)}</a>}{repo && <a href={repo} rel="noopener">{l.t('cards.source')}</a>}</span></span><span class="mx" set:html={mdHtml(nth(rows, i, 'cards row'))} /></li>;
       })}
     </ol>
+    {/* after the list it binds: a classic inline script runs as it is parsed, so printed above the list it found none */}
+    <script is:inline set:html={FILTER} />
   </main>
 </Base>
