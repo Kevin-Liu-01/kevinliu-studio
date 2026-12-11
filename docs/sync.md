@@ -64,9 +64,6 @@ patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in 
 - `battle/vendor/broadcast/media.js`: the rounds' gate notes are emptied (the page never shows them), the Elo and
   Turboslide cards use the captures that replace the dropped ones, and the Prototemplate loop points at the clip that
   exists.
-- `sound/sound.js`, `sound/boot.gallery.js`: a page may ask for a few cues warm (init `warm`): fetched at idle and
-  decoded on an `OfflineAudioContext` before any gesture, so a first press sounds in its own frame. Card pages and the
-  wall ask; the battle does not (Kevin, 12-10).
 - `ex/markup.js`: the lens's Visit link carries no placeholder `#`, which `<base>` would turn into `/ex/`.
 - `ex/card.css`: the frosted slips' inline 1x tile (a 30 KB data URL, the fallback of `--frost`) is left out; every page sets `--frost` itself (`ui.css`, and `BattlePage.astro` for the battle).
 - `rituals.js` also resolves the battle page's stylesheets against that page's own `<base>`, and plays the pack reveal
