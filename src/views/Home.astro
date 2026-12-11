@@ -48,15 +48,20 @@ const deck = swap(roomIn(M.deck(), code), /<\/a>\s*$/, `${recordHtml(M.PREVIOUS_
 const team = defaultTeam();
 let dock = roomIn(M.dock(team.you, team.rival, fighters, rules, env) as string, code);
 // the Pack key is the dock's from the redesign's rounds on (markup.js M.dock); until the synced rounds print it there,
-// the wall keeps its pack tile, so the pack is never missing
+// the wall keeps its pack tile, so the pack is never missing. The Machine view keeps the pack's record where it always
+// printed it, the tile after the deck: a Machine-only tile once the key is the dock's, and the key itself names its
+// form and its shortcut (machine.css), never its human labels
 const packInDock = dock.includes('id="pack"');
-const pack = packInDock ? '' : swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${recordHtml(l.t('home.openPack'), packRecord(code), { links: false })}</button>`, 'Home pack record');
+const packRec = recordHtml(l.t('home.openPack'), packRecord(code, packInDock), { links: false });
+const pack = packInDock ? '' : swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${packRec}</button>`, 'Home pack record');
+const packTile = packInDock ? `\n<li class="pocket tile mx" data-far>${packRec}</li>` : '';
+if (packInDock) dock = swap(dock, /(<button type="button" class="key pack"[^>]*>)/, '$1<span class="mx" aria-hidden="true"><span>pack</span><span>key=N</span></span>', 'Home Pack key record');
 // each well's Machine form names the card it holds (the default team's, then gallery.js's as the dock changes)
 const slots = [...team.you, ...team.rival];
 let slot = 0;
 dock = swap(dock, /<span class="hold">/g, () => `${BX}<span class="mx" data-live="slot">${slots[slot++] ?? ''}</span><span class="hold">`, 'Home dock wells', rules.team.size * 2);
 dock = swap(dock, /(<nav class="dock"[^>]*>)/, `$1${BX}`, 'Home dock frame');
-dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span>[ ${l.p('/battle')} ]</span><span data-live="seed">seed=${team.seed}</span></span>`, 'Home Play record');
+dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span><span class="br">[ </span>${l.p('/battle')}<span class="br"> ]</span></span><span data-live="seed">seed=${team.seed}</span></span>`, 'Home Play record');
 // the lens's Source and Card Page keys are printed with href="#" until gallery.js names the card in hand; under <base>
 // that would be /ex/#, so until it does they point at this page (a press without scripts stays here)
 const lens = swap(roomIn(M.inspect(), code), / href="#"/g, ` href="${l.p('/')}"`, 'Home lens links', 'some');
@@ -91,7 +96,7 @@ const HOLD = String.raw`/* the page shows once the pictures of the cards on scre
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
   </Fragment>
   <main class="gallery" id="gallery">
-    <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : ''}`} />
+    <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : packTile}`} />
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
     <script is:inline set:html={HOLD} />

@@ -45,11 +45,13 @@ export function cardRecord(f: Fighter, { full = false, code = DEFAULT } = {}): F
 
 /** The deck: where it goes. The pack: what it fills, under which budget, from which seed (gallery.js fills the seed). */
 export const deckRecord = (): Field[] => [{ k: 'href', v: host(PREVIOUS) }, { k: 'target', v: '_blank' }];
-export const packRecord = (code = DEFAULT): Field[] => [
+/** The pack's record. Its keys are the control's own: the wall's pack tile is a button (Enter, Space); the dock's Pack
+ *  key answers N from anywhere on the wall (aria-keyshortcuts) as well. */
+export const packRecord = (code = DEFAULT, inDock = false): Field[] => [
   { k: 'team', v: L(code).t('twin.teamCards', { n: rules.team.size }) },
   { k: 'budget', v: L(code).t('twin.budgetInks', { n: rules.team.budget }) },
   { k: 'seed', v: '', live: 'seed' },
-  { k: 'keys', v: 'Enter, Space' },
+  { k: 'keys', v: inDock ? 'N, Enter, Space' : 'Enter, Space' },
 ];
 
 /** A record as markup: a frame with its label, the art as text in the card's colour (`cols` characters wide, set to

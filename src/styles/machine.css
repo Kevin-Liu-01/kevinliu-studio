@@ -98,7 +98,8 @@ html:root[data-mode='machine'] {
 /* the switch: [text/html][text/markdown], the view in force in inverse video */
 :root[data-mode='machine'] .seg::before { display: none; }
 :root[data-mode='machine'] .seg > button > .stack2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root[data-mode='machine'] .seg > button > .mx { display: block; padding: 2px 0.5ch; font: 500 11px/16px var(--mono); color: var(--t-dim); white-space: nowrap; }
+/* each half keeps its human box (76 px in the header's track): a type too long for it breaks after its slash */
+:root[data-mode='machine'] .seg > button > .mx { display: block; max-width: 100%; padding: 1px 0.25ch; box-sizing: border-box; font: 500 11px/13px var(--mono); color: var(--t-dim); text-align: center; white-space: normal; overflow-wrap: normal; }
 :root[data-mode='machine'] .seg > button[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 /* the language key: its code, as the address's own segment */
 :root[data-mode='machine'] .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
@@ -151,9 +152,11 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .dock { background: var(--t-bg); box-shadow: none; border-radius: 0; }
 :root[data-mode='machine'] .dock .well { position: relative; border-radius: 0; }
 :root[data-mode='machine'] .dock .well > :not(.mx) { visibility: hidden; }
+/* a well's id wraps inside the well (the dock sets nowrap for its human row) and never leaves it, so no id reaches its
+   neighbour or the budget */
 :root[data-mode='machine'] .dock .well > .mx:not(.bx) {
-  position: absolute; inset: 0; display: grid; place-items: center; padding: 12px 8px; box-sizing: border-box;
-  font: 600 10px/1.15 var(--mono); color: var(--t-fg); text-align: center; overflow-wrap: anywhere;
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 3px 2px; box-sizing: border-box; overflow: hidden;
+  font: 600 9px/1.15 var(--mono); color: var(--t-fg); text-align: center; white-space: normal; overflow-wrap: anywhere;
 }
 :root[data-mode='machine'] .dock .gauge > i { position: relative; background: none; border-color: transparent; box-shadow: none; }
 :root[data-mode='machine'] .dock .gauge > i::before { content: '.'; position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px/1 var(--mono); color: var(--t-dim); }
@@ -164,9 +167,21 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .dock .play[data-state='go'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 :root[data-mode='machine'] .dock .play > .mx > [data-live] { font-weight: 500; font-size: 11px; color: var(--t-dim); }
 :root[data-mode='machine'] .dock .play[data-state='go'] > .mx > [data-live] { color: var(--t-bg); }
+/* the Pack key: its form and its shortcut over the key's own box (its record is the tile after the deck) */
+:root[data-mode='machine'] .dock .pack > .stack2 { visibility: hidden; }
+:root[data-mode='machine'] .dock .pack > .mx { position: absolute; z-index: 1; inset: 2px; display: grid; place-content: center; text-align: center; font: 600 13px/16px var(--mono); color: var(--t-fg); }
+:root[data-mode='machine'] .dock .pack > .mx > :last-child { font-weight: 500; font-size: 11px; color: var(--t-dim); }
 @media (max-width: 639px) {
-  :root[data-mode='machine'] .dock .play > .mx { font-size: 10px; line-height: 13px; white-space: nowrap; }
-  :root[data-mode='machine'] .dock .play > .mx > [data-live] { font-size: 9px; }
+  /* Play's path drops its brackets to fit the 44 px key; the Pack key's form at the same size */
+  :root[data-mode='machine'] .dock :is(.play, .pack) > .mx { font-size: 9px; line-height: 12px; white-space: nowrap; }
+  :root[data-mode='machine'] .dock :is(.play, .pack) > .mx > :last-child { font-size: 9px; }
+  :root[data-mode='machine'] .dock .play > .mx .br { display: none; }
+  :root[data-mode='machine'] .dock .play > .mx { inset: 2px 1px; letter-spacing: -0.04em; }
+  /* the rival's stack shows 14 px of its first two wells: each id runs down that strip, ended with an ellipsis */
+  :root[data-mode='machine'] .dock .rival .well > .mx:not(.bx) {
+    display: block; inset: 2px auto 2px 1px; width: 12px; padding: 0; writing-mode: vertical-rl;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; line-height: 12px;
+  }
 }
 
 /* ---------- footer: its links as addresses and the files an agent starts from, laid over the footer's own box (clear of
@@ -197,6 +212,8 @@ html:root[data-mode='machine'] {
    edge at 390 and scrolled the page sideways; the record takes its size from the same rules */
 :root[data-mode='machine'] .cardpage .stand > .card { display: none; }
 :root[data-mode='machine'] .cardpage .stand > .rec { --card: min(440px, 100cqw - 8px); grid-area: 1 / 1; width: var(--card); aspect-ratio: 63 / 88; font-size: max(10px, calc(var(--card) * 0.034)); }
+/* the head's logo is the human form's picture: it keeps its box, hidden, under the heading's twin line */
+:root[data-mode='machine'] .cardpage .cp-logo { visibility: hidden; }
 :root[data-mode='machine'] .cardpage .info .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 14px/1.5 var(--mono); }
 /* an address inside a twin line is text, not the tile its human link is (.cp-related a is a padded grid that cannot wrap) */
 :root[data-mode='machine'] .cardpage .info .mx a { display: inline; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; }
