@@ -84,12 +84,10 @@ html:root[data-mode='machine'] {
 /* ---------- header: # Kevin Liu, the addresses of the nav, the type each half asks for, the keys' states ---------- */
 :root[data-mode='machine'] header.top .brand { color: var(--t-hi); }
 :root[data-mode='machine'] header.top .nm > .mx { display: flex; align-items: center; white-space: nowrap; font: 700 20px/1 var(--mono); color: var(--t-hi); }
-@media (max-width: 639px) { :root[data-mode='machine'] header.top .nm > .mx { font-size: 17px; } }
-/* under 380 the name is read but not shown (site.css): its wrapper leaves the brand's row, as the name did, and its
-   machine form goes with it */
-@media (max-width: 379px) { header.top .nm { display: contents; } :root[data-mode='machine'] header.top .nm > .mx { display: none; } }
-/* es, fr and de give the name way below 420 px (site.css), so their Machine name does too */
-@media (max-width: 419px) { html:is([lang='es'], [lang='fr'], [lang='de']) header.top .nm { display: contents; } :root[data-mode='machine']:is([lang='es'], [lang='fr'], [lang='de']) header.top .nm > .mx { display: none; } }
+@media (max-width: 759px) { :root[data-mode='machine'] header.top .nm > .mx { font-size: 16px; } }
+/* the name shows beside the mark down to 360 px in every language (site.css); under 360 it is read but not shown: its
+   wrapper leaves the brand's row, as the name did, and its machine form goes with it */
+@media (max-width: 359px) { header.top .nm { display: contents; } :root[data-mode='machine'] header.top .nm > .mx { display: none; } }
 :root[data-mode='machine'] header.top .brand .kl { display: none; }
 :root[data-mode='machine'] header.top .kl-mx { display: grid; place-items: center; width: 28px; height: 28px; flex: none; font: 700 22px/1 var(--mono); color: var(--t-dim); }
 @media (max-width: 639px) { :root[data-mode='machine'] header.top .kl-mx { width: 24px; height: 24px; font-size: 18px; } }
@@ -102,11 +100,16 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .seg > button > .stack2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root[data-mode='machine'] .seg > button > .mx { display: block; padding: 2px 0.5ch; font: 500 11px/16px var(--mono); color: var(--t-dim); white-space: nowrap; }
 :root[data-mode='machine'] .seg > button[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
-/* sound and pause: snd, and || or > ; on, or paused, in inverse video */
-:root[data-mode='machine'] .press.icon { position: relative; border-color: transparent; }
-:root[data-mode='machine'] .press.icon > .swapi { visibility: hidden; }
-:root[data-mode='machine'] .press.icon > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
-:root[data-mode='machine'] #sound[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
+/* the language key: its code, as the address's own segment */
+:root[data-mode='machine'] .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
+:root[data-mode='machine'] .tk.lang-key { position: relative; }
+:root[data-mode='machine'] .tk.lang-key > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
+:root[data-mode='machine'] header.top .track { background: none; box-shadow: none; }
+/* sound, pause and theme: snd, || or >, thm; on, paused or dark in inverse video */
+:root[data-mode='machine'] :is(.press, .tk).icon { position: relative; border-color: transparent; }
+:root[data-mode='machine'] :is(.press, .tk).icon > :is(.swapi, .i) { visibility: hidden; }
+:root[data-mode='machine'] :is(.press, .tk).icon > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
+:root[data-mode='machine'] :is(#sound, #theme)[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 :root[data-mode='machine'] #pause > .mx > .on, :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .off { display: none; }
 :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .on { display: inline; }
 

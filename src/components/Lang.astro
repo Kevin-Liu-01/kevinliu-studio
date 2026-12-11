@@ -1,18 +1,23 @@
 ---
-// The language key: the same page in every language, as plain links in a disclosure that opens over the page, so
-// nothing moves. In the header (800 px and wider) its face is the two-letter code; below that the header has no room,
-// so the footer holds it (as it holds the Human and Machine switch) and its face names the language. Each language
-// names itself in the system face, which holds every script.
+// The language Select (redesign A, 12-11): one key whose face is the page's code, and one menu in the top layer (the
+// Popover API) that names each language in its own script beside its code. The same page in every language, as plain
+// links, so a choice is a navigation the speculation rules can have drawn already. The header's track holds the key
+// from 760 px; below that the More sheet's Language row opens the same menu (Header.astro). src/scripts/frame.js
+// anchors the menu to the key that opened it and gives it the select-only combobox keys (arrows, Home, End, typeahead,
+// Enter, Space, Escape). No native select: its list cannot take the room's clay or open from its key.
 import { of, LOCALES, lp, split } from '../i18n';
-interface Props { path: string; where: 'head' | 'foot' }
+interface Props { path: string; where: 'key' | 'menu' | 'row' }
 const { path, where } = Astro.props;
 const l = of(path);
 const { path: base } = split(path);
 const pageIn = (code: string) => (base === '/404' ? lp(code, '/') : lp(code, base));
+const codeOf = (code: string) => code.toUpperCase().slice(0, 2);
+// the key's accessible name starts with what it shows, so a voice-control user says what they see (WCAG 2.5.3)
+const label = `${codeOf(l.code)}, ${l.t('frame.language')}: ${l.name}`;
+const CHECK = '<svg class="i ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 ---
-{/* the header key shows its two-letter code, so its accessible name starts with it: a voice-control user says what
-   they see (WCAG 2.5.3) */}
-<details class:list={['lang', `in-${where}`]}>
-  <summary class:list={[where === 'head' && 'press icon']} aria-label={where === 'head' ? `${l.code.toUpperCase()}, ${l.t('frame.language')}: ${l.name}` : `${l.t('frame.language')}: ${l.name}`}><span aria-hidden="true">{where === 'head' ? l.code.toUpperCase() : l.name}</span></summary>
-  <ul>{LOCALES.map((x) => <li><a href={pageIn(x.code)} hreflang={x.lang} lang={x.lang} aria-current={x.code === l.code ? 'true' : undefined}>{x.name}</a></li>)}</ul>
-</details>
+{where === 'key' && <button type="button" class="tk lang-key" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><span aria-hidden="true">{codeOf(l.code)}</span><span class="mx" aria-hidden="true">{l.code}</span></button>}
+{where === 'row' && <button type="button" class="tk lang-key wide" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><span aria-hidden="true">{l.name}</span></button>}
+{where === 'menu' && <div class="menu" id="lang-menu" popover role="listbox" aria-label={l.t('frame.language')}>
+  {LOCALES.map((x) => <a role="option" href={pageIn(x.code)} hreflang={x.lang} lang={x.lang} aria-selected={x.code === l.code ? 'true' : 'false'} aria-current={x.code === l.code ? 'true' : undefined}><span>{x.name}</span><span class="code">{codeOf(x.code)}</span><Fragment set:html={CHECK} /></a>)}
+</div>}

@@ -17,7 +17,10 @@
     "email": "Email",
     "cards": "Cards",
     "markdown": "Markdown",
-    "noTwin": "no twin"
+    "noTwin": "no twin",
+    "theme": "Theme",
+    "more": "More",
+    "motion": "Motion"
   },
   "home": {
     "imageAlt": "{name}'s {n} project cards",
@@ -58,7 +61,15 @@
     "art": "Art",
     "frame": "Frame",
     "altArt": "Alt art",
-    "altArtN": "Alt art {n}"
+    "altArtN": "Alt art {n}",
+    "newPack": "New Pack",
+    "newTeam": "New team",
+    "cardPage": "Card Page",
+    "undo": "Undo",
+    "nLeft": "{n} left",
+    "swapIn": "Swap In",
+    "inkUnit": "ink",
+    "leftTeam": "{title} left your team"
   },
   "cards": {
     "title": "Cards",

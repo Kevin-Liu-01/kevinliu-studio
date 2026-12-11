@@ -8,18 +8,52 @@
    priority beside the first screen's pictures, the 1x 23 KB, and the grain is noise at 180 px either way */
 @media (pointer: coarse) { :root { --frost: url("/ex/icons/frost.webp"); } }
 
-/* No time in the site's frame (Kevin, 12-10: "make every single operation, frontend interaction/transition/animation
-   ... 100x faster"). Every control of the frame (the header's keys, switch and language key, the footer, a card's page
-   and its card, the pager, the plain pages) shows its end state in the frame after the input: the room's press, switch,
-   icon-swap and label transitions (ui.css) and a card's press (card.css) do not run here, and each ends on the picture it
-   always ended on. Ambient motion (the grounds, idle loops, the holo, the brand mark's hover loop) is animation, not
-   transition, and keeps its speed. The wall's own controls (dock, lens, pack) are the rounds' (r4/ex). */
-:is(header.top, .foot, .cardpage, .pager, .prose) *, :is(header.top, .foot, .cardpage, .pager, .prose) *::before,
-:is(header.top, .foot, .cardpage, .pager, .prose) *::after { transition: none !important; }
-/* and no page change crossfades: the wall's rituals.css opts into cross-document View Transitions, so a change of
-   language on the wall (/ to /ja) faded through the old page for about 250 ms; this sheet loads after it, so the next
-   page is simply there */
-@view-transition { navigation: none; }
+/* ---------- motion (redesign A, 12-11; BRIEF.md section 3) ----------
+   Every input commits its state in its own task and shows it in the next frame; what moves after that is a cosmetic
+   tail on transform or opacity that never gates the next input, and a press finishes it (src/scripts/frame.js). The
+   tokens are the rounds' (ui.css :root); each use here names its value too, so the frame keeps its timing on a page
+   whose round sheet predates them. Under reduced motion every duration is 0 and every distance 0: the still is the
+   end state, never a delay. Ambient motion (the grounds, idle loops, the holo, the brand mark's hover loop) is
+   animation, not transition, and keeps its speed. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --t-roll: 0ms; --rise: 0px; }
+}
+/* the frame's height: 56 px, 64 on a touch screen, on every page; the room's lens and wall caps read it as --hdr */
+:root { --frame: 56px; --hdr: var(--frame); --mono: 'Katagami Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
+@media (pointer: coarse) { :root { --frame: 64px; } }
+
+/* Page changes. The root never animates: the old page is gone and the new one is there in the same frame. Only a card
+   that travels is named (vt-card: the lens's card, a related card or a /cards poster into a card page's stand, and
+   the stand into the next stand on the pager, from the side it came from); the frame and the dock hold still under
+   their own names. ::view-transition takes no input, so a click during one lands on the live page. Reduced motion
+   (and ?reduced) has none (Base.astro VT skips them). */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+header.top.site { view-transition-name: frame; }
+nav.dock { view-transition-name: dock; }
+::view-transition-group(frame), ::view-transition-new(frame), ::view-transition-group(dock), ::view-transition-new(dock) { animation: none; }
+::view-transition-old(frame), ::view-transition-old(dock) { display: none; }
+::view-transition-group(*) { animation-duration: var(--t-view-in, 180ms); animation-timing-function: var(--spring, ease-out); }
+::view-transition-old(*) { animation-duration: var(--t-view-out, 90ms); animation-timing-function: var(--ease, ease-out); }
+::view-transition-new(*) { animation-duration: var(--t-view-in, 180ms); animation-timing-function: var(--ease, ease-out); }
+/* a card with no partner on the other page simply is there */
+::view-transition-old(*):only-child { display: none; }
+::view-transition-new(*):only-child { animation: none; }
+/* the pager: the next card arrives 24 px from the side it came from, the old leaves the other way */
+html:active-view-transition-type(next, prev) ::view-transition-group(vt-card) { animation: none; }
+html:active-view-transition-type(next) ::view-transition-old(vt-card) { animation: kl-out-l var(--t-view-out, 90ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(next) ::view-transition-new(vt-card) { animation: kl-in-r var(--t-view-in, 180ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(prev) ::view-transition-old(vt-card) { animation: kl-out-r var(--t-view-out, 90ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animation: kl-in-l var(--t-view-in, 180ms) var(--ease, ease-out) both; }
+@keyframes kl-in-r { from { opacity: 0; transform: translateX(24px); } }
+@keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }
+/* the three well cards land in their mat slots (BattlePage.astro names the slots) */
+::view-transition-group(vt-w0), ::view-transition-group(vt-w1), ::view-transition-group(vt-w2) { animation-duration: var(--t-view-in, 180ms); }
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
@@ -68,86 +102,165 @@
 .skip { position: absolute; left: 12px; top: -48px; z-index: 50; padding: 10px 14px; border-radius: var(--r-ctl); background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font: 600 14px/20px var(--site); text-decoration: none; }
 .skip:focus-visible { top: 12px; }
 
-/* ---------- header ---------- */
-header.top.site { gap: 16px; }
-header.top .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink-1); text-decoration: none; min-height: var(--ctl); }
+/* ---------- the frame (Header.astro) ----------
+   One clay bar the full width of the window, the same on every page. No border: it stands on the clay it is made of. */
+header.top.site {
+  position: relative; z-index: 45; max-width: none; height: var(--frame); margin: 0; box-sizing: border-box;
+  padding: 0 max(var(--g), env(safe-area-inset-right)) 0 max(var(--g), env(safe-area-inset-left));
+  display: flex; align-items: center; gap: 8px; background: var(--clay);
+}
+header.top .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 8px; color: var(--ink-1); text-decoration: none; min-height: 40px; -webkit-tap-highlight-color: transparent; }
 header.top .brand .kl { width: 28px; height: 28px; flex: none; }
-header.top .brand h1, header.top .brand .name { margin: 0; font: 700 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
-header.top .links { display: flex; gap: 4px; }
+header.top .brand h1, header.top .brand .name { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
+/* the three places; the current one is ink-1 at 600, pressed in */
+header.top .links { position: relative; isolation: isolate; display: flex; gap: 2px; margin-right: auto; min-width: 0; }
 header.top .links a {
-  display: grid; place-items: center; min-height: var(--ctl); padding: 0 12px; border-radius: var(--r-ctl);
-  font: 500 var(--lab)/20px var(--sans); color: var(--ink-2); text-decoration: none;
+  position: relative; display: grid; place-items: center; height: 40px; padding: 0 12px; border-radius: var(--r-key, 12px);
+  font: 500 14px/20px var(--sans); color: var(--ink-2); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }
 header.top .links a[aria-current='page'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
-@media (hover: hover) { header.top .links a:hover { color: var(--ink-1); } }
-header.top .spacer { visibility: hidden; pointer-events: none; }
-/* a CJK nav key holds its Machine-view address (/ja/battle) though its word is two characters (対戦); below 900 px the
-   header (with the language key from 800) has no room for it, so there the address scrolls in its key (machine.css
-   data-over) */
-@media (min-width: 900px) { html:is([lang='ja'], [lang='ko'], [lang='zh-Hans']) header.top .links a { min-width: 72px; } }
-header.top .swapi .on { display: none; }
-header.top #sound[aria-pressed='true'] .on { display: block; }
-header.top #sound[aria-pressed='true'] .off { display: none; }
-/* the language key (Lang.astro): in the header a key the size of the sound and pause keys, its face the page's code; on a
-   narrower screen the header is full, so it hides there and the footer's key shows instead, as the Human and Machine
-   switch does on a phone. Its list opens over the page (absolute), so opening it or changing language moves nothing. Each language
-   names itself in the system face, which holds every script */
-.lang { position: relative; flex: none; }
-.lang > summary { list-style: none; cursor: pointer; }
-.lang > summary::-webkit-details-marker { display: none; }
-.lang.in-head > summary { font: 600 13px/1 var(--sans); letter-spacing: 0.04em; }
-.lang.in-head[open] > summary::before { opacity: 0; }
-.lang.in-head[open] > summary::after { opacity: 1; }
-.lang ul { position: absolute; z-index: 60; display: grid; min-width: 168px; margin: 0; padding: 6px; list-style: none; border-radius: var(--r-ctl); background: var(--clay); box-shadow: var(--raise-s); }
-.lang.in-head ul { right: 0; top: calc(100% + 8px); }
-/* the footer's list opens from the footer's line of links, centred on it, not on the key, which may sit at either edge */
-.foot > nav { position: relative; }
-.foot .lang.in-foot { position: static; }
-.lang.in-foot ul { left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); }
-.lang ul a { display: flex; align-items: center; min-height: var(--ctl); padding: 0 12px; border-radius: calc(var(--r-ctl) - 4px); font: 500 15px/20px ui-sans-serif, system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
-.lang ul a[aria-current] { color: var(--ink-1); font-weight: 650; box-shadow: var(--sink-s); }
-@media (hover: hover) { .lang ul a:hover { color: var(--ink-1); background: var(--clay-hi); } }
-.foot .lang.in-foot { display: none; }
-.foot .lang.in-foot > summary { display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; font: 500 14px/20px var(--site); color: var(--ink-2); }
-/* the header holds the key from 800 px: below that a translated nav (Acerca de, Über mich) and the view switch fill it */
-@media (max-width: 799px) {
-  header.top .lang.in-head { display: none; }
-  .foot .lang.in-foot { display: block; }
+@media (hover: hover) and (pointer: fine) { header.top .links a:hover { color: var(--ink-1); } }
+header.top .links a:active { transform: scale(var(--press-s, 0.98)); transition: none; }
+@media (pointer: coarse) { header.top .links a { height: 44px; font-size: 16px; line-height: 22px; } }
+/* the track: one raised clay group for every setting */
+header.top .track {
+  position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: 14px; background: var(--clay); box-shadow: var(--raise-s);
 }
-@media (max-width: 639px) {
-  header.top.site { gap: 6px; }
+.tk {
+  position: relative; display: inline-grid; place-items: center; height: 32px; min-width: 32px; padding: 0 8px; box-sizing: border-box;
+  border: 0; border-radius: 10px; background: none; color: var(--ink-2); font: 600 13px/1 var(--sans); letter-spacing: 0.03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform var(--t-out, 90ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
+}
+.tk.icon { width: 32px; padding: 0; }
+.tk .i { width: 18px; height: 18px; }
+.tk:is([aria-pressed='true'], [aria-expanded='true']) { color: var(--ink-1); }
+@media (hover: hover) and (pointer: fine) { .tk:hover { color: var(--ink-1); } }
+.tk:active { transform: scale(var(--press-s, 0.98)); transition: none; }
+header.top .track .seg { height: 32px; border-radius: 10px; margin: 0 2px; --segw: 76px; }
+header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: 8px; }
+header.top .seg::before, #more-sheet .seg::before { transition: transform var(--t-spring, 180ms) var(--spring, ease-out); }
+header.top .track .seg > button { font-size: 13px; border-radius: 10px; }
+@media (pointer: coarse) { .tk { height: 36px; min-width: 36px; } .tk.icon { width: 36px; } header.top .track .seg { height: 36px; } }
+/* Sound and Motion swap their glyph in the frame they are pressed; Theme shades its circle */
+header.top .swapi > .i { transition: none; }
+header.top #sound .swapi .on { display: none; }
+header.top #sound[aria-pressed='true'] .swapi .on { display: block; opacity: 1; transform: none; }
+header.top #sound[aria-pressed='true'] .swapi .off { display: none; }
+[data-theme-toggle] .shade { opacity: 0; }
+[data-theme='dark'] [data-theme-toggle] .shade { opacity: 1; }
+.track .narrow { display: none; }
+/* below 760 px the track keeps Sound and More; More's sheet holds the rest. Labels clip, they are never removed */
+@media (max-width: 759px) {
+  header.top.site { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  header.top .brand { gap: 8px; margin-right: 4px; }
   header.top .brand .kl { width: 24px; height: 24px; }
-  header.top .brand h1, header.top .brand .name { font-size: 17px; }
-  header.top .links a { padding: 0 8px; }
-  header.top .seg { display: none; }
+  header.top .brand h1, header.top .brand .name { font-size: 17px; line-height: 22px; }
+  header.top .links a { padding: 0 8px; font-size: 15px; }
+  header.top .track .wide, header.top .track .lang-key { display: none; }
+  header.top .track .narrow { display: inline-grid; }
+  header.top .track { padding: 2px; border-radius: 12px; }
 }
-@media (max-width: 379px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-/* a nav word never wraps inside its key (Acerca de, Über mich, À propos); where those languages' longer words leave no
-   room beside the name, below 420 px, the name gives way as it does for every language below 380, and below 380 their
-   keys tighten. The kl mark stays the way home and the name stays the h1 */
-header.top .links a { white-space: nowrap; }
-@media (max-width: 419px) { html:is([lang='es'], [lang='fr'], [lang='de']) header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 379px) { html:is([lang='es'], [lang='fr'], [lang='de']) header.top.site { gap: 4px; } html:is([lang='es'], [lang='fr'], [lang='de']) header.top .links a { padding: 0 6px; } }
-/* from 640 the view switch joins the header (and the language key from 800): there a translated header (longer words,
-   or a CJK face's wider advances) needs its gaps and the keys' padding a little tighter, up to where the full spacing
-   fits again */
-@media (min-width: 640px) and (max-width: 879px) { html:not([lang='en']) header.top.site { gap: 8px; } html:not([lang='en']) header.top .links a { padding: 0 8px; } }
+/* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten
+   before the name gives way, so "Kevin Liu" stays beside the mark */
+@media (max-width: 419px) {
+  header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
+  header.top .links { gap: 0; }
+  header.top .links a { padding: 0 6px; font-size: 14px; }
+  header.top .brand { margin-right: 2px; }
+  header.top .brand h1, header.top .brand .name { font-size: 16px; }
+}
+@media (max-width: 419px) { html:not([lang='en']) header.top .links a { padding: 0 4px; font-size: 13px; } }
+@media (max-width: 359px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
-/* ---------- footer: one line of where else Kevin is ---------- */
-.foot { padding: 32px var(--g) calc(var(--dock) + 40px); }
+/* the shared plate: one per group, sliding between neighbours on --ease over min(180, 120 + d * 0.2) ms (frame.js);
+   it copies the target's size and radius, and never shows on touch */
+[data-plates] > .plate {
+  position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none; border-radius: 10px; background: var(--clay-hi);
+  opacity: 0; transition: opacity var(--t-out, 90ms) var(--ease, ease-out);
+}
+[data-plates] > .plate.on {
+  opacity: 1;
+  transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--plate-t, 160ms) var(--ease, ease-out),
+    width var(--plate-t, 160ms) var(--ease, ease-out), height var(--plate-t, 160ms) var(--ease, ease-out);
+}
+[data-theme='dark'] [data-plates] > .plate { background: oklch(from var(--clay) calc(l + 0.06) c h); }
+:root[data-mode='machine'] [data-plates] > .plate { display: none; }
+
+/* the tooltip: icon-only keys under a mouse, the accessible name and nothing else, 8 px below, 200 ms after intent
+   (an affordance, never a gate) and at once on keyboard focus; hidden while pressed or while its menu is open */
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]::after {
+    content: attr(data-tip); position: absolute; z-index: 70; left: 50%; top: calc(100% + 8px); translate: -50% var(--rise, 4px);
+    padding: 5px 8px; border-radius: var(--r-chip, 8px); background: var(--ink-1); color: var(--clay); font: 500 12px/16px var(--sans);
+    letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0;
+    transition: opacity var(--t-out, 90ms) var(--ease, ease-out), translate var(--t-out, 90ms) var(--ease, ease-out);
+  }
+  [data-tip]:hover::after { opacity: 1; translate: -50% 0; transition: opacity var(--t-in, 140ms) var(--ease, ease-out) 200ms, translate var(--t-in, 140ms) var(--ease, ease-out) 200ms; }
+  [data-tip]:focus-visible::after { opacity: 1; translate: -50% 0; transition-delay: 0ms; }
+  [data-tip]:is(:active, [aria-expanded='true'])::after { opacity: 0; transition: none; }
+  :root[data-mode='machine'] [data-tip]::after { display: none; }
+}
+
+/* the menus: the language Select and the More sheet, popovers in the top layer (frame.js anchors the Select). Opens over
+   --t-in from scale(.96) and 4 px off its key, its origin at the key; closes over --t-out */
+header.top .menu {
+  position: fixed; inset: auto; margin: 0; padding: 6px; border: 0; border-radius: var(--r-menu, 16px); min-width: 220px; box-sizing: border-box;
+  background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s); overflow: visible;
+  transform-origin: var(--ox, 100%) var(--oy, 0%);
+  transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--t-in, 140ms) var(--ease, ease-out), overlay var(--t-in, 140ms) allow-discrete, display var(--t-in, 140ms) allow-discrete;
+}
+header.top .menu:popover-open { display: grid; gap: 2px; }
+header.top .menu:not(:popover-open) { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-out, 0.98)); transition-duration: var(--t-out, 90ms); }
+@starting-style { header.top .menu:popover-open { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-in, 0.96)); } }
+header.top .menu a {
+  display: grid; grid-template-columns: 1fr auto 18px; align-items: center; gap: 12px; min-height: 36px; padding: 0 10px; border-radius: 10px;
+  color: var(--ink-2); text-decoration: none; font: 500 15px/20px ui-sans-serif, system-ui, sans-serif; outline-offset: -2px;
+  transition: background-color var(--t-tint, 100ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
+}
+header.top .menu a:focus { background: var(--clay-hi); color: var(--ink-1); }
+header.top .menu a .code { font: 500 12px/1 var(--mono); color: var(--ink-3); }
+header.top .menu a .ck { width: 16px; height: 16px; opacity: 0; }
+header.top .menu a[aria-selected='true'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
+header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
+@media (pointer: coarse) { header.top .menu a { min-height: 44px; } }
+/* the More sheet: a bottom sheet of spaced rows, over the thumb */
+#more-sheet {
+  position: fixed; inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  width: auto; margin: 0; padding: 8px 16px; border: 0; box-sizing: border-box; border-radius: var(--r-sheet, 24px);
+  background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s);
+  transition: transform var(--t-spring, 180ms) var(--spring, ease-out), opacity var(--t-in, 140ms) var(--ease, ease-out), overlay var(--t-spring, 180ms) allow-discrete, display var(--t-spring, 180ms) allow-discrete;
+}
+#more-sheet:popover-open { display: grid; gap: 4px; }
+#more-sheet:not(:popover-open) { transform: translateY(24px); opacity: 0; transition-duration: var(--t-out, 90ms); }
+@starting-style { #more-sheet:popover-open { transform: translateY(24px); opacity: 0; } }
+#more-sheet::backdrop { background: oklch(20% 0.01 70 / 0.18); }
+#more-sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font: 500 16px/22px var(--sans); }
+#more-sheet .tk { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 12px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font-size: 15px; letter-spacing: 0; }
+#more-sheet .tk.icon { width: 44px; padding: 0; }
+#more-sheet .seg { height: 44px; --segw: 92px; }
+@media (min-width: 760px) { #more-sheet { display: none !important; } }
+
+/* ---------- footer: one row of where else Kevin is ---------- */
+.foot { padding: 32px var(--g) 40px; }
 .foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
-.foot :is(a, button) { display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; font: 500 14px/20px var(--site); color: var(--ink-2); text-decoration: none; }
-@media (hover: hover) { .foot :is(a, button):hover { color: var(--ink-1); } }
+.foot :is(a, button) {
+  display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; border-radius: var(--r-key, 12px);
+  font: 500 14px/20px var(--site); color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .foot :is(a, button):hover { color: var(--ink-1); } }
+.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); transition: none; }
 .foot button { border: 0; background: none; cursor: pointer; }
-/* the header's Human and Machine switch hides on phones; the footer keeps the way in */
-.foot .tomachine { display: none; }
-@media (max-width: 639px) { .foot .tomachine { display: inline-grid; } }
+/* the wall's foot keeps 96 px clear under the last row and the dock, so the last cards scroll clear of it */
+html:has(.dock) .foot { padding-bottom: calc(var(--dock) + 96px); }
 /* focus scrolling keeps a focused control clear of the fixed Pick Three dock */
 html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
    while focused, as a label at the foot of its pocket */
 .wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
-html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 
 /* ---------- a card's own page: the card at full size on its own colour, its sheet beside it ---------- */
 .cardpage {

@@ -49,9 +49,9 @@ function el(attrs = {}, { seg = null, top = 0 } = {}) {
   let page = /** @type {any} */ (null);
   return Object.assign(e, { bind(p) { page = p; return e; } });
 }
-/** @param {{ mode: string | null, pause: string | null, reduced: boolean, dark: boolean, theme: string | null, throws: boolean, path?: string }} c */
+/** @param {{ mode: string | null, pause: string | null, reduced: boolean, dark: boolean, theme: string | null, saved?: string | null, throws: boolean, path?: string }} c */
 function page(c) {
-  const store = new Map(Object.entries({ [KEY.mode]: c.mode, [KEY.pause]: c.pause }).filter(([, v]) => v !== null));
+  const store = new Map(Object.entries({ [KEY.mode]: c.mode, [KEY.pause]: c.pause, [KEY.theme]: c.saved ?? null }).filter(([, v]) => v !== null));
   const p = /** @type {any} */ ({ store, writes: 0, focused: null, head: [], on: {}, don: {}, calls: [] });
   const seg = el();
   const header = ['human', 'machine'].map((m) => el({ modeSet: m }, { seg, top: 10 }).bind(p));
@@ -85,11 +85,12 @@ const run = (p, src) => vm.runInContext(src, p.ctx);
 // ---- BOOT, exhaustively
 const BOOT_DOMAIN = [];
 for (const mode of [null, 'machine', 'human', 'x']) for (const pause of [null, '1', '0', 'true']) for (const reduced of [false, true]) for (const dark of [false, true])
-  for (const theme of [null, 'dark', 'light', '']) for (const throws of [false, true]) BOOT_DOMAIN.push({ mode, pause, reduced, dark, theme, throws });
-// the model: a saved view and pause count only where storage can be read; reduced motion pauses regardless
+  for (const theme of [null, 'dark', 'light', '']) for (const saved of [null, 'dark', 'light', 'x']) for (const throws of [false, true]) BOOT_DOMAIN.push({ mode, pause, reduced, dark, theme, saved, throws });
+// the model: a saved view, pause and theme count only where storage can be read; ?theme= wins over a saved theme, a
+// saved theme (dark or light, nothing else) over the system's; reduced motion pauses regardless
 const bootModel = (c) => ({
   mode: !c.throws && c.mode === 'machine' ? 'machine' : 'human',
-  theme: c.theme || (c.dark ? 'dark' : 'light'),
+  theme: c.theme || (!c.throws && (c.saved === 'dark' || c.saved === 'light') ? c.saved : c.dark ? 'dark' : 'light'),
   paused: c.reduced || (!c.throws && c.pause === '1'),
   preload: !c.throws && c.mode === 'machine' ? 1 : 0,
 });
@@ -100,8 +101,8 @@ const bootMatches = (boot) => (c) => {
   assert.deepEqual(got, bootModel(c), JSON.stringify(c));
   return true;
 };
-test('BOOT sets the view, theme and pause the saved state and the system ask for, in all 512 cases', () => {
-  assert.equal(BOOT_DOMAIN.length, 512);
+test('BOOT sets the view, theme and pause the saved state and the system ask for, in all 2048 cases', () => {
+  assert.equal(BOOT_DOMAIN.length, 2048);
   for (const c of BOOT_DOMAIN) bootMatches(BOOT)(c);
 });
 

@@ -1,6 +1,10 @@
 ---
-// The site's one header, on the wall's rails (ui.css header.top). Home names the page with the h1; elsewhere the
-// name is the way home and each page's own h1 sits in its content.
+// The frame (redesign A, 12-11; BRIEF.md section 4 Frame): 56 px of clay (64 on a touch screen), the same on every page
+// and never moving between them. Left: the kl mark and "Kevin Liu", shown at every width (the h1 on home; elsewhere
+// the way home, each page's own h1 in its content). Then the three places, Cards, Battle and About; the current one
+// reads ink-1 at 600, pressed in. Right: one raised clay track for every setting: the language key, the Human and
+// Machine switch, Sound, Motion and Theme. Below 760 px the track keeps Sound and a More key, whose sheet holds
+// Language, the view, Motion and Theme as spaced rows. src/scripts/frame.js drives the plate, the menus and the keys.
 import { SOUND_WANTED } from '../lib/state.mjs';
 import { KL_PATH, M } from '../lib/cards';
 import { of, split } from '../i18n';
@@ -11,13 +15,24 @@ const { path } = Astro.props;
 const l = of(path);
 const { path: base } = split(path);
 const home = base === '/';
-// a card page has the sound key too: pressing its card plays the card's own sound (src/views/Card.astro)
-const card = /^\/cards\/[\w-]+$/.test(base);
 const NAV = [
+  { href: l.p('/cards'), label: l.t('frame.cards') },
   { href: l.p('/battle'), label: l.t('frame.battle') },
   { href: l.p('/about'), label: l.t('frame.about') },
 ];
-const KEYS_AT_PARSE = String.raw`/* the view switch, sound and pause keys start in the state the page's scripts give them after load (Base.astro's mode script, sound.js preference, gallery.js setPaused), so no key flips on screen; a page prerendered on hover sets them again as it is shown */(function(d){function keys(){var m=d.dataset.mode==='machine';document.querySelectorAll('header.top [data-mode-set]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.modeSet==='machine')===m))});document.querySelector('header.top .seg').style.setProperty('--i',m?1:0);var s=document.getElementById('sound'),p=document.getElementById('pause');if(s&&!self.Sound){s.setAttribute('aria-pressed',String(${SOUND_WANTED}))}if(p)p.setAttribute('aria-pressed',String('paused' in d.dataset))}keys();if(document.prerendering)document.addEventListener('prerenderingchange',keys,{once:true})})(document.documentElement)`;
+const cur = (href: string) => path === href || (path.startsWith(href) && path[href.length] === '/');
+const ICON = {
+  soundOff: '<svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.6L11 5.6c.6-.5 1.5-.1 1.5.7v11.4c0 .8-.9 1.2-1.5.7l-4.4-3.9H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm13.3.2 1.7 1.7 1.7-1.7a1 1 0 1 1 1.4 1.4L19.4 12.8l1.7 1.7a1 1 0 1 1-1.4 1.4L18 14.2l-1.7 1.7a1 1 0 1 1-1.4-1.4l1.7-1.7-1.7-1.7a1 1 0 1 1 1.4-1.4Z"/></svg>',
+  soundOn: '<svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.6L11 5.6c.6-.5 1.5-.1 1.5.7v11.4c0 .8-.9 1.2-1.5.7l-4.4-3.9H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm12.8-1.9a1 1 0 0 1 1.4.1 6.6 6.6 0 0 1 0 8.6 1 1 0 1 1-1.5-1.3 4.6 4.6 0 0 0 0-6 1 1 0 0 1 .1-1.4Zm3-2.6a1 1 0 0 1 1.4 0 10.4 10.4 0 0 1 0 14 1 1 0 1 1-1.4-1.4 8.4 8.4 0 0 0 0-11.2 1 1 0 0 1 0-1.4Z"/></svg>',
+  // Theme: an open circle in light, the same circle half shaded in dark
+  theme: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path class="shade" fill="currentColor" d="M12 4a8 8 0 0 1 0 16Z"/></svg>',
+  more: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>',
+};
+const pause = `${M.icon('pause', 'off')}${M.icon('play', 'on')}`;
+// the view switch: in the Machine view each half names the type it asks for (every address answers text/markdown with
+// its twin, vercel.json), so the links keep their addresses and this switch is the difference
+const seg = [['human', 'text/html'], ['machine', 'text/markdown']].map(([v, t], i) => `<button type="button" data-mode-set="${v}" aria-pressed="${i === 0}">${M.weights(l.t(`frame.${v}`))}<span class="mx">${t}</span></button>`).join('');
+const KEYS_AT_PARSE = String.raw`/* the track's keys start in the state the page's scripts give them after load (Base.astro's mode script, sound.js preference, the saved pause and theme), so no key flips on screen; a page prerendered on hover sets them again as it is shown */(function(d){function keys(){var m=d.dataset.mode==='machine';document.querySelectorAll('header.top [data-mode-set]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.modeSet==='machine')===m))});var g=document.querySelector('header.top .seg');if(g)g.style.setProperty('--i',m?1:0);document.querySelectorAll('#more-sheet .seg').forEach(function(x){x.style.setProperty('--i',m?1:0)});var s=document.getElementById('sound'),p=document.getElementById('pause'),t=document.getElementById('theme');if(s&&!self.Sound){s.setAttribute('aria-pressed',String(${SOUND_WANTED}))}if(p)p.setAttribute('aria-pressed',String('paused' in d.dataset));document.querySelectorAll('[data-proxy="pause"]').forEach(function(x){x.setAttribute('aria-pressed',String('paused' in d.dataset))});if(t)t.setAttribute('aria-pressed',String(d.dataset.theme==='dark'));document.querySelectorAll('#more-sheet [data-theme-toggle]').forEach(function(x){x.setAttribute('aria-pressed',String(d.dataset.theme==='dark'))})}keys();if(document.prerendering)document.addEventListener('prerenderingchange',keys,{once:true})})(document.documentElement)`;
 ---
 <header class="top site">
   <a class="brand" href={l.p('/')} aria-label={l.t('frame.brand')} data-prefetch-later={home ? undefined : ''}>
@@ -26,25 +41,30 @@ const KEYS_AT_PARSE = String.raw`/* the view switch, sound and pause keys start 
     {/* in the Machine view the name is laid over its own box in the terminal face, so the header never moves */}
     <div class="sw hw nm">{home ? <h1>Kevin Liu</h1> : <span class="name">Kevin Liu</span>}<span class="mx" aria-hidden="true">Kevin Liu</span></div>
   </a>
-  <nav class="links" aria-label={l.t('frame.site')}>
-    {NAV.map((n) => <a class="sw" href={n.href} aria-current={path.startsWith(n.href) && (path === n.href || path[n.href.length] === '/') ? 'page' : undefined} data-prefetch-later><span class="hx">{n.label}</span><span class="mx">{n.href}</span></a>)}
+  <nav class="links" aria-label={l.t('frame.site')} data-plates>
+    {NAV.map((n) => <a class="sw" href={n.href} aria-current={cur(n.href) ? 'page' : undefined} data-prefetch-later><span class="hx">{n.label}</span><span class="mx">{n.href}</span></a>)}
   </nav>
-  <Lang path={path} where="head" />
-  <div class="seg" role="group" aria-label={l.t('frame.view')} style="--i:0">
-    {/* in the Machine view each half names the type it asks for: every address on the site answers text/markdown with its
-     twin (vercel.json negotiates on Accept), so the links keep their addresses and this switch is the difference */}
-    {[['human', 'text/html'], ['machine', 'text/markdown']].map(([v, t], i) => <button type="button" data-mode-set={v} aria-pressed={i === 0 ? 'true' : 'false'} set:html={`${M.weights(l.t(`frame.${v}`))}<span class="mx">${t}</span>`} />)}
+  <div class="track" data-plates>
+    <Lang path={path} where="key" />
+    <div class="seg wide" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} />
+    <button type="button" class="tk icon" id="sound" aria-pressed="false" aria-label={l.t('frame.sound')} data-tip={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /><span class="mx" aria-hidden="true">snd</span></button>
+    <button type="button" class="tk icon wide" id="pause" aria-pressed="false" aria-label={l.t('frame.pause')} data-tip={l.t('frame.motion')}><span class="swapi" set:html={pause} /><span class="mx" aria-hidden="true"><span class="off">||</span><span class="on">&gt;</span></span></button>
+    <button type="button" class="tk icon wide" id="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')} data-tip={l.t('frame.theme')}><Fragment set:html={ICON.theme} /><span class="mx" aria-hidden="true">thm</span></button>
+    <button type="button" class="tk icon narrow" id="more" popovertarget="more-sheet" aria-haspopup="dialog" aria-expanded="false" aria-label={l.t('frame.more')} data-tip={l.t('frame.more')}><Fragment set:html={ICON.more} /><span class="mx" aria-hidden="true">...</span></button>
   </div>
-  {(home || card) && <button type="button" class="press icon" id="sound" aria-pressed="false" aria-label={l.t('frame.sound')}><span class="swapi"><svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.6L11 5.6c.6-.5 1.5-.1 1.5.7v11.4c0 .8-.9 1.2-1.5.7l-4.4-3.9H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm13.3.2 1.7 1.7 1.7-1.7a1 1 0 1 1 1.4 1.4L19.4 12.8l1.7 1.7a1 1 0 1 1-1.4 1.4L18 14.2l-1.7 1.7a1 1 0 1 1-1.4-1.4l1.7-1.7-1.7-1.7a1 1 0 1 1 1.4-1.4Z"/></svg><svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.6L11 5.6c.6-.5 1.5-.1 1.5.7v11.4c0 .8-.9 1.2-1.5.7l-4.4-3.9H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm12.8-1.9a1 1 0 0 1 1.4.1 6.6 6.6 0 0 1 0 8.6 1 1 0 1 1-1.5-1.3 4.6 4.6 0 0 0 0-6 1 1 0 0 1 .1-1.4Zm3-2.6a1 1 0 0 1 1.4 0 10.4 10.4 0 0 1 0 14 1 1 0 1 1-1.4-1.4 8.4 8.4 0 0 0 0-11.2 1 1 0 0 1 0-1.4Z"/></svg></span><span class="mx" aria-hidden="true">snd</span></button>}
-  {home && <button type="button" class="press icon" id="pause" aria-pressed="false" aria-label={l.t('frame.pause')}><span class="swapi" set:html={`${M.icon('pause', 'off')}${M.icon('play', 'on')}`} /><span class="mx" aria-hidden="true"><span class="off">||</span><span class="on">&gt;</span></span></button>}
-  {/* the wall's sound and pause keys keep their room on every other page, so the links and the view switch never move between pages */}
-  {card && <span class="press icon spacer" aria-hidden="true"></span>}
-  {!home && !card && <span class="press icon spacer" aria-hidden="true"></span><span class="press icon spacer" aria-hidden="true"></span>}
+  <Lang path={path} where="menu" />
+  <div class="sheet-m" id="more-sheet" popover role="dialog" aria-label={l.t('frame.more')}>
+    <div class="row"><span>{l.t('frame.language')}</span><Lang path={path} where="row" /></div>
+    <div class="row"><span>{l.t('frame.view')}</span><div class="seg" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} /></div>
+    <div class="row"><span>{l.t('frame.motion')}</span><button type="button" class="tk icon" data-proxy="pause" aria-pressed="false" aria-label={l.t('frame.pause')}><span class="swapi" set:html={pause} /></button></div>
+    <div class="row"><span>{l.t('frame.theme')}</span><button type="button" class="tk icon" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><Fragment set:html={ICON.theme} /></button></div>
+  </div>
   <script>
     // The next pages (the header's links, a card page's pager) are prefetched when they are in view, but only once this
     // page has loaded, at idle: Astro's own viewport strategy starts as its module runs, so on a slow line those pages
     // shared it with this page's own pictures (a card page's poster landed about 0.2 s later on the throttled phone).
     import { prefetch } from 'astro:prefetch';
+    import '../scripts/frame.js';
     const later = () => (self.requestIdleCallback ?? setTimeout)(() => {
       const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); prefetch((e.target as HTMLAnchorElement).href); } });
       for (const a of document.querySelectorAll('a[data-prefetch-later]')) seen.observe(a);
@@ -52,6 +72,5 @@ const KEYS_AT_PARSE = String.raw`/* the view switch, sound and pause keys start 
     if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
   </script>
   <script is:inline set:html={PRERENDER_NEXT} />
-  <script is:inline>/* a language key (header and footer) closes on a press outside it (pointerdown: iOS sends no click for a tap on text) or on Escape, and gives focus back to its face */(function(d){d.addEventListener('pointerdown',function(e){d.querySelectorAll('details.lang[open]').forEach(function(x){if(!x.contains(e.target))x.open=false})});d.addEventListener('keydown',function(e){var x=e.key==='Escape'&&e.target.closest&&e.target.closest('details.lang[open]');if(x){x.open=false;x.querySelector('summary').focus()}})})(document)</script>
   <script is:inline set:html={KEYS_AT_PARSE} />
 </header>

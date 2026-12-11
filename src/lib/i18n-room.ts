@@ -72,6 +72,11 @@ export function roomIn(html: string, code: string) {
     ['<span class="t">Play</span>', `<span class="t">${esc(t('home.play'))}</span>`],
     ['<span class="t">Pick Three</span>', `<span class="t">${esc(t('home.pickThree'))}</span>`],
     ['<span>Visit</span>', `<span>${esc(t('home.visit'))}</span>`],
+    // redesign A (12-11): the budget's unit, the dock's New Pack, the lens's Card Page and Swap In (rounds markup.js)
+    ['<span class="unit">ink</span>', `<span class="unit">${esc(t('home.inkUnit'))}</span>`],
+    ['New Pack</span>', `${esc(t('home.newPack'))}</span>`],
+    ['Card Page</span>', `${esc(t('home.cardPage'))}</span>`],
+    ['Swap In</span>', `${esc(t('home.swapIn'))}</span>`],
   ];
   for (const [from, to] of words) html = html.split(from).join(to);
   return html;
