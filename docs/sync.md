@@ -42,6 +42,14 @@ The only edits are in `TRANSFORMS` in `scripts/sync.mjs` and `PHONE` in `scripts
 which anchor moved. A patch whose file no rule shipped also stops the sync: a file the rounds renamed never loses its
 patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in memory before it writes any.
 
+- No CSS transition in the cards' sheets. Every sheet of the cards stage passes through `scripts/lib/still.mjs`, which
+  deletes each `transition` declaration, every `transition-*` longhand and the `@view-transition` opt-in, and a rule
+  left empty (`scripts/lib/still.test.mjs`; `phone-wall.test.mjs` fails a shipped sheet that still declares one). The
+  redesign's rounds (`cards/redesign-a-1211`) ship none, so `still()` finds nothing: their motion is the Kit's settles
+  (`ex/motion.js`), Web Animations on transform and opacity that start from the frame on screen and that the next
+  input finishes. The speed pass's anchored no-time patches to `ex/motion.js`, `ex/markup.js`, `ex/gallery.js` and
+  `ex/rituals.js` target code those rounds no longer carry (the timelines, the lamp's sweep, the deck's turn, the
+  cost squares' stagger, ARRIVE's fade state, the lens's dt-clocked pour), so they are not in this branch.
 - `gallery.js`, `rituals.js`: the sound hooks from `r4/sound/INTEGRATION.md` section 2, and the lens address
   (`/cards/<id>` instead of a folder under `<base>`).
 - `gallery.js`, `ex/markup.js`: Play's P key acts only from the dock, messages sent together are spoken as one line, the rival's side is a group whose wells name their cards, and the card that takes focus back from the lens scrolls into view.

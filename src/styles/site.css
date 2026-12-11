@@ -56,11 +56,6 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 @keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
 @keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }
-/* and a card's pictures arrive at once, the wall's included: ARRIVE (markup.js, the rounds') marks a card whose pictures
-   land after the first paint data-in="fade" for 400 ms, and in that state they run no transition here, so they show
-   in the frame they are decoded and nothing over them is composited meanwhile (on a phone, 261 layers and 168 MB just
-   after a jump). The state names a card at rest, so the wall's stepped writes are not touched */
-.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
