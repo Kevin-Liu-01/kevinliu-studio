@@ -51,9 +51,11 @@ patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in 
   pack's ghost, the reduced-motion pack's wells, the next sealed packet), pours the lens's world whole in the frame its
   gate opens and drains it in the close's first frame (its own dt clock, 0.72 s and 0.1 s), shows and hides the
   reduced-motion lens without its 150 ms crossfade, and drops the lamp's focus sweep; `ex/gallery.js`'s deck turns and
-  keyboard focus lifts a card without that sweep, both as under reduced motion. The rounds' speed lane deletes the same
-  time at the source (`cards/speed-1210`): when a pin carries it, `still()` finds nothing and the anchored patches stop
-  the sync, so they are deleted then.
+  keyboard focus lifts a card without that sweep, both as under reduced motion (the deck's sampled turn is deleted, not
+  skipped), and a team change writes every card's cost squares in its frame instead of one card a frame;
+  `ex/markup.js`'s ARRIVE shows a card's decoded pictures at once, without its 400 ms `data-in="fade"` state. The
+  rounds' speed lane deletes the same time at the source (`cards/speed-1210`): when a pin carries it, `still()` finds
+  nothing and the anchored patches stop the sync, so they are deleted then.
 - `gallery.js`, `rituals.js`: the sound hooks from `r4/sound/INTEGRATION.md` section 2, and the lens address
   (`/cards/<id>` instead of a folder under `<base>`).
 - `gallery.js`, `ex/markup.js`: Play's P key acts only from the dock, messages sent together are spoken as one line, the rival's side is a group whose wells name their cards, and the card that takes focus back from the lens scrolls into view.
