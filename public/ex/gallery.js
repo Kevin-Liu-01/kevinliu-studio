@@ -526,7 +526,7 @@
     if (S.rival.includes(id)) S.rival = [];
     S.you.push(id);
     teamChanged();
-    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', from && !RM() ? {} : { offsetMs: 0 });
+    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 });
     if (!silent) say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
     if (S.you.length === SIZE) formRival();
     return true;

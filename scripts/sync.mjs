@@ -374,7 +374,8 @@ const TRANSFORMS = {
     ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };", before("snd('ui.press', { pan: pan(c.el) }); ")],
     ["else if (k === 'f' || k === 'F') { e.preventDefault();", after(" snd('card.flip');")],
     ["function flipLens() {\n    const p = I.print;\n    if (!p) return;", after(" snd('card.flip');")],
-    ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', from && !RM() ? {} : { offsetMs: 0 });")],
+    // the card is in its well in the press's frame (no flight), so its cue starts at once
+    ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 });")],
     ["S.you = S.you.filter((x) => x !== id);", after(" snd('team.remove');")],
     ["const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget';", after(" snd('team.refuse');")],
     // Play answers with a tap as it leaves for the battle (the 12-10 wall goes at once, no entry sequence)
