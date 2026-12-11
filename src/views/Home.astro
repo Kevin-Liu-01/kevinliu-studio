@@ -58,6 +58,9 @@ let slot = 0;
 dock = swap(dock, /<span class="hold">/g, () => `${BX}<span class="mx" data-live="slot">${slots[slot++] ?? ''}</span><span class="hold">`, 'Home dock wells', rules.team.size * 2);
 dock = swap(dock, /(<nav class="dock"[^>]*>)/, `$1${BX}`, 'Home dock frame');
 dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span>[ ${l.p('/battle')} ]</span><span data-live="seed">seed=${team.seed}</span></span>`, 'Home Play record');
+// the lens's Source and Card Page keys are printed with href="#" until gallery.js names the card in hand; under <base>
+// that would be /ex/#, so until it does they point at this page (a press without scripts stays here)
+const lens = swap(roomIn(M.inspect(), code), / href="#"/g, ` href="${l.p('/')}"`, 'Home lens links', 'some');
 const teamMeta = `you=${team.you.join(',')};rival=${team.rival.join(',')};seed=${team.seed}`;
 const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c]) => `${id}:${c}`).join(' ')} budget:${battleRoster.budget}` : null;
 const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, description: DESCRIPTION, image: `${SITE}/og/home.jpg`, mainEntity: { '@id': cardList['@id'] }, code }), cardList);
@@ -96,6 +99,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     <script is:inline set:html={ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
     <meta name="team" content={teamMeta} />
+    <script is:inline set:html={`self.__cardHref=function(id){return ${JSON.stringify(l.p('/cards/'))}+id}`} />
     {shim && <script is:inline defer src={shim}></script>}
     {roster && <meta name="battle-roster" content={roster} />}
     <script is:inline data-src={versioned('/sound/boot.gallery.js')} set:html={SOUND_BOOT} />
@@ -113,7 +117,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
   <Fragment slot="overlay">
     <canvas id="world" aria-hidden="true"></canvas>
     <div class="stage" id="stage" aria-hidden="true"></div>
-    <Fragment set:html={roomIn(M.inspect(), code)} />
+    <Fragment set:html={lens} />
     <p class="sr" role="status" id="status"></p>
   </Fragment>
 </Base>

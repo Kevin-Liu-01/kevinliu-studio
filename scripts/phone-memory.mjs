@@ -93,15 +93,8 @@ export const PHONE = {
 @media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }`],
     ['.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }', '@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }'],
   ]),
-  // The rituals (r4/ex rituals.js) keep the next pack rastered at all times on a desktop: three full 3D card copies
-  // and the packet on the stage at opacity 0.001, and their well cards in the dock. On a touch screen or a
-  // small-memory device they are cut when the pack is pressed instead (the press path's own prepare()), as under
-  // reduced motion: the first frames of the tear pay for them, and the tab does not hold them.
-  'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    ['        if (packOff()) {\n          if (G.premini) G.premini(null);', `        if (packOff() || LEAN) { // ${MARK} (scripts/phone-memory.mjs)\n          if (G.premini) G.premini(null);`],
-    ['    const live = () => !!(Ground && Ground.available);', "    const live = () => !!(Ground && Ground.available);\n    const LEAN = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;"],
-    // (the battle's opening cast that the rituals built at idle is gone upstream: the 12-10 wall leaves for the battle at once)
-  ]),
+  // (rituals.js no longer keeps a next pack rastered: redesign A's Pack key commits both teams at once and its reveal
+  // is a flourish over the wall, so ready() holds nothing and the touch-screen cut of it is gone)
   // The battle's media preload (r4/play vendor/broadcast/kit.js, preload()) warms each move's clips with a detached
   // <video preload="auto"> it never lets go, so every cutscene left decoders and buffers behind until a collection. Once
   // its first frame has loaded (the cache is warm and its size is known) the element drops its source.

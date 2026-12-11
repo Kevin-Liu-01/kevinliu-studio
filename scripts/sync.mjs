@@ -51,7 +51,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: '8fa16655', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: '29b8400e', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -378,7 +378,9 @@ const TRANSFORMS = {
     ["if (!el.matches(':focus-visible') || RM()) return;", after(" snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);")],
     ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };", before("snd('ui.press', { pan: pan(c.el) }); ")],
     ["else if (k === 'f' || k === 'F') { e.preventDefault();", after(" snd('card.flip');")],
-    ["function flipLens() {\n    const p = I.print;\n    if (!p) return;", after(" snd('card.flip');")],
+    // (the lens no longer turns: redesign A's lens is the record sheet, so flipLens and its cue are gone upstream)
+    // the Pack key commits both teams in its own task (redesign A, gallery.js deal()); its cue starts with it
+    ["    S.you = [...S.you, ...ids];", after(" { const top = Math.max(1, ...ids.map((x) => ((globalThis.FIGHTERS || []).find((f) => f.id === x) || {}).cost || 1)); snd('pack.reveal', { cost: Math.min(4, top) }); snd(S.you.length >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); }")],
     // the card is in its well in the press's frame (no flight), so its cue starts at once
     ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 });")],
     ["S.you = S.you.filter((x) => x !== id);", after(" snd('team.remove');")],
@@ -420,8 +422,6 @@ const TRANSFORMS = {
   'public/ex/rituals.js': (t) => patch('rituals.js', t, [
     ["const LAMP = 0.8;", before(SND.replace(/\n  /g, '\n    ').slice(5) + '\n    ')],
     // (the view-transition probe for the battle entry is gone upstream: Play goes at once)
-    // a reduced-motion pack adds its cards at once; it still answers with the reveal (INTEGRATION.md section 2)
-    ["const ids = dealt || G.draw();\n      if (!ids) return;", after(" { const top = Math.max(1, ...ids.map((x) => ((globalThis.FIGHTERS || []).find((f) => f.id === x) || {}).cost || 1)); snd('pack.reveal', { cost: Math.min(4, top) }); snd(G.S.you.length + ids.length >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); }")],
     ["st.P = ghostPack();", after(" snd('pack.grab', { pan: pan(packEl) });")],
     ["tearTo(st.P, clamp((dx * st.P.dir) / st.P.r.w), st.P.dir, dy);", after(GRAIN)],
     ["        dropGhost(s.P);\n        if (open) openPack();", "        snd(open ? 'pack.rip' : 'pack.reseal');\n        dropGhost(s.P);\n        if (open) openPack();"],
