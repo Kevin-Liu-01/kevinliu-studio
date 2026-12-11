@@ -372,6 +372,11 @@ const TRANSFORMS = {
     ['<a class="press visit" target="_blank" rel="noopener" href="#">', '<a class="press visit" target="_blank" rel="noopener">'],
     // aria-label on a div without a role is ignored: the rival's side is a group
     ['<div class="side rival" aria-label="Rival">', '<div class="side rival" role="group" aria-label="Rival">'],
+    // no time (motion.js above): ARRIVE marked a card whose pictures land after the first paint data-in="fade" for
+    // 400 ms, the state card.css faded them through; no sheet ships that transition (lib/still.mjs), so the state and
+    // its timer go and the card shows its decoded pictures at once, as under reduced motion
+    [",live=0,rm=matchMedia('(prefers-reduced-motion: reduce)');", ',live=0;'],
+    ["function show(c){if(c.hasAttribute('data-in'))return;if(live&&!rm.matches){c.setAttribute('data-in','fade');setTimeout(function(){if(c.getAttribute('data-in')==='fade')c.setAttribute('data-in','')},400)}else c.setAttribute('data-in','')}", "function show(c){if(!c.hasAttribute('data-in'))c.setAttribute('data-in','')}"],
     nolink(t),
   ]),
   // (the phone tray's wrap, 8ea1bfb, is in the rounds' own ui.css from cards pin 8c77bd35: no patch here)
