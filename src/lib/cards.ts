@@ -309,3 +309,17 @@ export function relatedOf(f: Fighter, n = 3): Fighter[] {
     .slice(0, n)
     .map((x) => x.g);
 }
+
+// A card's art printings for its own page (media.gen.js printings, the rounds' printings.js): each key's label and name
+// in order, the primary first, and the record PRINTINGS.apply reads, as inline JSON with only the fields it uses, so the
+// stand prints them as the lens does without the page loading all of media.gen.js; null for a card with one picture
+type Raw = { label: string; name: string; primary?: boolean; pop?: Record<string, any> };
+const pick = (o: Record<string, any> | undefined, keys: string[]) => (o ? Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) : undefined);
+export function printingsOf(f: Fighter): { keys: { label: string; name: string }[]; json: string } | null {
+  const P = (MEDIA[f.id] as { printings?: Raw[] } | undefined)?.printings;
+  if (!Array.isArray(P) || P.length < 2) return null;
+  const rec = P.map(({ label, name, primary, pop: a }) => (primary || !a ? { label, name, primary: true } : {
+    label, name, pop: { ...pick(a, ['src', 'hi', 'w', 'h', 'lw', 'box', 'pixel', 'cuts']), glow: pick(a.glow, ['src', 'box', 'cuts', 'lw', 'w', 'h']), cast: pick(a.cast, ['src', 'box', 'w', 'h']) },
+  }));
+  return { keys: P.map(({ label, name }) => ({ label, name })), json: JSON.stringify(rec).replace(/</g, '\\u003c') };
+}

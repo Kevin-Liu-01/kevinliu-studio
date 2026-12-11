@@ -210,7 +210,7 @@ html:root[data-mode='machine'] {
 /* ---------- a card's page: the stand holds the record, the info column its twin block by block, each tile framed ---------- */
 /* the stand's card is out of layout as on the wall: hidden, its glare and gloss layers still reached past the screen's
    edge at 390 and scrolled the page sideways; the record takes its size from the same rules */
-:root[data-mode='machine'] .cardpage .stand > .card { display: none; }
+:root[data-mode='machine'] .cardpage .stand > :is(.card, .cp-arts) { display: none; }
 :root[data-mode='machine'] .cardpage .stand > .rec { --card: min(440px, 100cqw - 8px); grid-area: 1 / 1; width: var(--card); aspect-ratio: 63 / 88; font-size: max(10px, calc(var(--card) * 0.034)); }
 /* the head's logo is the human form's picture: it keeps its box, hidden, under the heading's twin line */
 :root[data-mode='machine'] .cardpage .cp-logo { visibility: hidden; }

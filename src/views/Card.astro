@@ -3,7 +3,7 @@ import { swap } from '../lib/patch';
 import { KEY, SOUND_WANTED } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
 import '../styles/cardpage.css';
-import { fighters, card, M, factLines, hueOf, repoOf, relatedOf, teamFor, type Fighter, previewOf, logoOf, miniHtml, primaryOf } from '../lib/cards';
+import { fighters, card, M, factLines, hueOf, repoOf, relatedOf, teamFor, type Fighter, previewOf, logoOf, miniHtml, primaryOf, printingsOf } from '../lib/cards';
 import { spanOf, xOf, pct } from '../lib/timeline';
 import { cardPath, answerIn, ruleIn, host } from '../lib/twins';
 import { moveHtml, roomIn } from '../lib/i18n-room';
@@ -47,6 +47,10 @@ const art = await asciiArt(f.id, 48);
 // (.sl) is one panel of its twin lines laid over the whole list, so its lines share the room its tiles take
 const hd = (md: string) => `<p class="mx" aria-hidden="true">${mdHtml(md)}</p>`;
 const facts = factLines(f);
+// the stand's art printings (the lens's art keys): each key named as the lens names it, and the alternates' record for
+// the rounds' printings.js (scripts/stand.js)
+const prints = printingsOf(f);
+const artName = (n: string) => { const m = /^Alt art (\d+)$/.exec(n); return n === 'Art' ? l.t('home.art') : n === 'Alt art' ? l.t('home.altArt') : m ? l.t('home.altArtN', { n: m[1] ?? '' }) : n; };
 // the card style this card prints in (markup.js writes data-card-style on a styled card), so Base links that
 // style's sheet and no other
 const cardStyle = (card(f).match(/\sdata-card-style="([\w-]+)"/) ?? [])[1] ?? null;
@@ -62,7 +66,8 @@ const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (d
 >
   <Fragment slot="head"><script is:inline set:html={M.ARRIVE} /></Fragment>
   <main class="cardpage" id="main">
-    <div class="stand"><Fragment set:html={roomIn(swap(card(f, { id: `c-${f.id}`, focusable: false, ladder: false }), '<img class="poster" ', '<img class="poster" fetchpriority="high" ', `Card ${f.id} poster`), code)} /><Fragment set:html={recordHtml(f.title, cardRecord(f, { full: true, code }), { label: cardLabel(f), art, cols: 48, color: hue.energy })} /></div>
+    <div class="stand" data-motion={versioned('/ex/motion.js')}><Fragment set:html={roomIn(swap(card(f, { id: `c-${f.id}`, focusable: false, ladder: false }), '<img class="poster" ', '<img class="poster" fetchpriority="high" ', `Card ${f.id} poster`), code)} /><Fragment set:html={recordHtml(f.title, cardRecord(f, { full: true, code }), { label: cardLabel(f), art, cols: 48, color: hue.energy })} />{prints && <div class="arts cp-arts" role="group" aria-label={l.t('home.art')} data-src={versioned('/ex/printings.js')}>{prints.keys.map((p, j) => <button type="button" class="press" data-art={p.label} aria-pressed={j === 0 ? 'true' : 'false'}><span>{artName(p.name)}</span></button>)}</div>}{prints && <script is:inline type="application/json" id="cp-prints" set:html={prints.json} />}</div>
+    <script>import '../scripts/stand.js';</script>
     <script is:inline data-player={versioned('/sound/sound.js')} set:html={CARD_SOUND} />
     <article class="info">
       <div class="cp-head sw hw">{logo && <span class:list={['cp-logo', logo.ink && 'ink']} style={logo.ground ? `background:${logo.ground}` : undefined}><img src={logo.src} alt="" width="32" height="32" decoding="async" draggable="false" /></span>}<h1>{f.title}</h1><Fragment set:html={hd(`# ${f.title}`)} /></div>
