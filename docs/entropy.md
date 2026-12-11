@@ -31,6 +31,7 @@ No import cycles among `src/lib` and `src/i18n` (checked import by import).
 | `html[data-mode]`, `localStorage ill-mode` | `Base.astro` boot and click handler; `gallery.js` `setMode` on the wall | two writers for one switch on `/` |
 | `html[data-paused]`, `ill-pause` | `Base.astro` boot only; `gallery.js` `setPaused` writes `ill-pause` but not the flag | the favicon loop ignores Pause on the wall (bug, round side) |
 | `kevin-liu-studio:sound`, `ill-mode`, `ill-pause` | keys in `src/lib/state.mjs` (with the one sound-wanted rule); `sound.js` and `gallery.js` use the same keys, checked by `architecture.test.mjs` | `html[data-sound]` is now written only by `sound.js`, and read nowhere |
+| `html[data-hold]` | `Home.astro` | the wall's first-paint hold |
 | `self.__table` | `gallery.js` | read by `Home.astro` (Machine dock) and `Release.astro` (bfcache address) |
 | wall address `#you=&rival=&seed=` | `gallery.js`; `Release.astro` re-serializes it | two writers of one format |
 

@@ -8,6 +8,10 @@
    priority beside the first screen's pictures, the 1x 23 KB, and the grain is noise at 180 px either way */
 @media (pointer: coarse) { :root { --frost: url("/ex/icons/frost.webp"); } }
 
+/* the home page waits for its first screen's pictures (index.astro; only a page with scripts sets data-hold). Nothing
+   contentful paints meanwhile, so a visitor arriving from another page keeps seeing it until the whole wall is ready */
+[data-hold] .human { visibility: hidden; }
+
 /* ---------- motion (redesign A, 12-11; BRIEF.md section 3) ----------
    Every input commits its state in its own task and shows it in the next frame; what moves after that is a cosmetic
    tail on transform or opacity that never gates the next input, and a press finishes it (src/scripts/frame.js). The
@@ -52,6 +56,11 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 @keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
 @keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }
+/* and a card's pictures arrive at once, the wall's included: ARRIVE (markup.js, the rounds') marks a card whose pictures
+   land after the first paint data-in="fade" for 400 ms, and in that state they run no transition here, so they show
+   in the frame they are decoded and nothing over them is composited meanwhile (on a phone, 261 layers and 168 MB just
+   after a jump). The state names a card at rest, so the wall's stepped writes are not touched */
+.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
@@ -71,8 +80,8 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 /* a wall card more than a screen away paints no filters (Home.astro): WebKit keeps a buffer the size of each filtered
    box once painted (the cracks' glow covers the whole card), so 26 cards held about 190 MB on an iPhone. Nothing on
    screen changes: the card takes them back a screen before it shows (docs/performance.md, Memory). Every pocket is
-   printed far and the script under the wall lets the first screen's near before the first frame, so these rules hold
-   only where scripts run */
+   printed far and the hold lets the ones on screen near before the first frame, so these rules hold only where scripts
+   run */
 @media (scripting: enabled) {
   .wall > .pocket[data-far] :is(.card, .card *) { filter: none !important; }
   /* a card skipped for the first frame (data-skip: every card but those on screen, then every card more than eight

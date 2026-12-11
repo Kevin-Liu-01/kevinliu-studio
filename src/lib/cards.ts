@@ -97,9 +97,6 @@ const POSTERS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/posters.json')
 // the card's .pv and the head's ARRIVE script (M.ARRIVE, inlined by every page that prints cards) shows until the
 // card's pictures are decoded.
 const PREVIEWS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/previews.json'), 'utf8'));
-// That script as this site inlines it. The rounds' 12-10 wall (cards 747a12ff) shows a card's pictures in the frame they
-// are decoded, with no crossfade or timer, so the site inlines it as the rounds wrote it.
-export const ARRIVE = M.ARRIVE as string;
 // The rim bake (r4/ex tools/bake-rims.mjs): design/card.js prints a card's rim at rest from the atlas when the record was
 // struck from that card's exact rim
 const BAKE = JSON.parse(fs.readFileSync(path.join(EX, 'design/bake/rims.json'), 'utf8'));

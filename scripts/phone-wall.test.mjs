@@ -4,7 +4,7 @@
 //   - no zoom outside @media (pointer: fine) (the 2x face rastered every layer inside it at 4x a phone's pixels);
 //   - a will-change on a card or its face only in a state (lifted, turned, flipped, lit, the stage, the lens) or under a
 //     fine pointer, never on a resting wall card;
-//   - site.css drops every filter and the pictures' arrival fade on every wall card under (pointer: coarse);
+//   - site.css drops every filter on every wall card under (pointer: coarse), and the pictures' arrival fade everywhere;
 //   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited), and a
 //     touch-lifted card prints live from a pool of one that the drop releases whole.
 // Masks are not checked: unlayered, WebKit paints a mask into the page's own raster (layers.mjs counts them).
@@ -52,9 +52,11 @@ test('a will-change on a card or its face only in a state or under a fine pointe
   }
 });
 
-test('site.css drops every filter on a touch screen wall card (no page fades a card\'s arrival: lib/cards.ts ARRIVE)', () => {
+test('site.css drops every filter and the arrival fade on a touch screen wall card', () => {
   const coarse = rules(read('src/styles/site.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket :is(.card, .card *)' && /filter:\s*none\s*!important/.test(r.body)), 'no coarse-pointer filter: none for every wall card');
+  // the arrival fade is off on every page and pointer (site.css), so a touch screen's wall card never composites for it
+  assert.ok(rules(read('src/styles/site.css')).some((r) => !r.media.length && r.selector.startsWith('.card[data-in="fade"]') && /transition:\s*none\s*!important/.test(r.body)), 'no rule taking the arrival fade off cards');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card :is(.tw, .spec, .glare)' && /will-change:\s*auto\s*!important/.test(r.body) && /transform:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the tilt\'s streaks and gloss off the layer tree');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card .body' && /transform-style:\s*flat\s*!important/.test(r.body)), 'no coarse-pointer flat body for a lifted wall card');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card canvas' && /will-change:\s*auto\s*!important/.test(r.body)), 'no coarse-pointer rule keeping a lifted card\'s live print off its own layer');

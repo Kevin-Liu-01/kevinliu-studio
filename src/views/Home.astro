@@ -2,7 +2,7 @@
 import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
-import { fighters, rules, card, M, ARRIVE, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
+import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
 import { roomIn, galleryShim, shimHash } from '../lib/i18n-room';
 import { L } from '../i18n';
@@ -28,7 +28,6 @@ const ART_RATIO = 88 / 63;
 // right under the wall (EAGER) makes them eager again on a fine pointer while the page is still parsing.
 const FIRST_SCREEN = 14;
 const TOUCH_FIRST = 2;
-const FINE_NEAR = 21;
 const EAGER = `if(!matchMedia("(pointer: coarse)").matches)document.querySelectorAll('.wall > .pocket:nth-child(-n+${FIRST_SCREEN}) img[loading="lazy"]').forEach(function(i){i.loading="eager"})`;
 const lazy = (html: string) => swap(html, /<img (?!loading=)/, '<img loading="lazy" ', 'Home lazy pictures', 'some');
 // the Machine view's art: each card's subject as text, 40 characters wide (lib/ascii.ts)
@@ -71,22 +70,7 @@ const shim = l.en ? null : `${l.p('/gallery.js')}?v=${shimHash(galleryShim(code,
 // sound (gallery.js and rituals.js call it through globalThis.Sound) and the header's key saves the choice itself, which
 // the player reads when it starts (docs/sound.md)
 const SOUND_BOOT = String.raw`(function(src){var done=0,K=${JSON.stringify(KEY.sound)};function go(){if(done)return;done=1;removeEventListener("pointerdown",go,true);removeEventListener("keydown",go,true);var e=document.createElement("script");e.type="module";e.src=src;document.head.appendChild(e)}addEventListener("pointerdown",go,true);addEventListener("keydown",go,true);function idle(){(self.requestIdleCallback||setTimeout)(go)}if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true});addEventListener("click",function(e){var key=document.getElementById("sound");if(self.Sound||!key||!key.contains(e.target))return;var on=key.getAttribute("aria-pressed")!=="true";key.setAttribute("aria-pressed",String(on));try{localStorage.setItem(K,on?"on":"off")}catch(x){}},true)})(document.currentScript.dataset.src)`;
-// The wall paints at once (Kevin, 12-10: "make every single operation ... 100x faster"): no hold on its pictures. Each
-// card shows its print preview (.pv, ARRIVE) until its pictures are decoded, then them, in the frame they land. Every
-// pocket is printed far and skipped (data-far, data-skip, site.css); this script, right under the wall and before the
-// first frame, lets the first screen near (the first FINE_NEAR on a fine pointer, three rows at the widest, since a
-// 900 px tall window shows the top of a third row; TOUCH_FIRST on a touch screen) without measuring anything (measuring here forced a layout of the whole wall in the middle of
-// the parse). From the first frame an observer lets the cards eight screens ahead be laid out (data-skip), farther
-// than the browser starts a lazy picture on a slow connection, so every card's pictures start loading where they did
-// before the skip, and the far observer below gives each card its filters a screen before it shows. Once the page has
-// loaded, at idle, the cards below fetch (on a touch screen they stay lazy and load as they near the screen, so a phone
-// holds only the pictures it has shown); in the Machine view no picture shows, so none is fetched ahead. On a touch
-// screen that idle instead loads the wall's posters, each at its drawn width, into the page's image cache in wall
-// order, two at a time and never under Save-Data (detached pictures, never drawn, so never decoded): a visitor
-// scrolling fast on a slow line finds each card's poster there and only its subject left to load, and the pack's fan,
-// which prints the same files, is there when it opens. No AudioContext is made here: the sound kit makes its one
-// context at the visitor's first press (Kevin, 12-03; docs/sound.md)
-const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=document.querySelectorAll(".wall > .pocket"),n=matchMedia("(pointer: coarse)").matches?${TOUCH_FIRST}:${FINE_NEAR};for(var k=0;k<n&&k<ps.length;k++){ps[k].removeAttribute("data-far");ps[k].removeAttribute("data-skip")}if("IntersectionObserver"in self){var sk=new IntersectionObserver(function(es){es.forEach(function(e){e.target.toggleAttribute("data-skip",!e.isIntersecting)})},{rootMargin:"800% 0px"});ps.forEach(function(p){sk.observe(p)})}addEventListener("load",function(){(self.requestIdleCallback||setTimeout)(function(){if(!mx&&!matchMedia("(pointer: coarse)").matches)document.querySelectorAll('img[loading="lazy"]').forEach(function(i){i.loading="eager"});else if(!mx&&!(navigator.connection&&navigator.connection.saveData)){var q=[];ps.forEach(function(p){var i=p.querySelector("img.poster[loading=lazy]");if(!i||!i.srcset)return;var w=p.getBoundingClientRect().width*(devicePixelRatio||1),c=i.srcset.split(",").map(function(s){s=s.trim().split(/\s+/);return[s[0],parseFloat(s[1])]}).sort(function(a,b){return a[1]-b[1]});q.push(new URL((c.find(function(x){return x[1]>=w})||c[c.length-1])[0],document.baseURI).href)});var keep=[],go=function(){var u=q.shift();if(!u)return;var m=new Image();m.onload=m.onerror=go;m.src=u;keep.push(m)};go();go()}})},{once:true})})(document.documentElement)`;
+const HOLD = String.raw`/* the page shows once the pictures of the cards on screen are decoded, and 1 s after this script at most whatever the observer finds, so it paints whole instead of card by card; every pocket is printed far and skipped (data-far, data-skip, site.css), and the ones the first layout finds on screen are let near by an observer while the page is held (measuring them here forced a layout of the whole wall in the middle of the parse); once the page shows, an observer lets the cards eight screens ahead be laid out (data-skip), farther than the browser starts a lazy picture on a slow connection, so every card's pictures start loading where they did before the skip; in the Machine view no picture shows, so it waits on none and fetches none ahead; the cards below load unseen, and the rest fetch at idle once the page has loaded (on a touch screen they stay lazy and load as they near the screen, so a phone holds only the pictures it has shown). On a touch screen that idle instead loads the wall's posters, each at the width the observer measured, into the page's image cache in wall order, two at a time and never under Save-Data (detached pictures, never drawn, so never decoded): a visitor scrolling fast on a slow line finds each card's poster there and only its subject left to load, and the pack's fan, which prints the same files, is there when it opens. Before 11-13 the fan fetched them all ahead of the first card; now they come after the page has loaded. No AudioContext is made here: the sound kit makes its one context at the visitor's first press (Kevin, 12-03; docs/sound.md) */(function(d){var mx=d.dataset.mode==="machine",ps=document.querySelectorAll(".wall > .pocket"),IO="IntersectionObserver"in self,ws=new Map(),shown=0;function show(){if(shown)return;shown=1;delete d.dataset.hold;if(IO){var sk=new IntersectionObserver(function(es){es.forEach(function(e){e.target.toggleAttribute("data-skip",!e.isIntersecting)})},{rootMargin:"800% 0px"});ps.forEach(function(p){sk.observe(p)})}}setTimeout(show,1000);if(mx||!IO)show();else{var on=new IntersectionObserver(function(es){on.disconnect();var imgs=[];es.forEach(function(e){ws.set(e.target,e.boundingClientRect.width);if(!e.intersectionRect.height)return;var p=e.target;p.removeAttribute("data-far");p.removeAttribute("data-skip");p.querySelectorAll("img").forEach(function(i){imgs.push(i.decode().catch(function(){}))})});Promise.all(imgs).then(show)});ps.forEach(function(p){on.observe(p)})}addEventListener("load",function(){(self.requestIdleCallback||setTimeout)(function(){if(!mx&&!matchMedia("(pointer: coarse)").matches)document.querySelectorAll('img[loading="lazy"]').forEach(function(i){i.loading="eager"});else if(!mx&&!(navigator.connection&&navigator.connection.saveData)){var q=[];document.querySelectorAll(".wall > .pocket").forEach(function(p){var i=p.querySelector("img.poster[loading=lazy]");if(!i||!i.srcset)return;var w=(ws.get(p)||p.getBoundingClientRect().width)*(devicePixelRatio||1),c=i.srcset.split(",").map(function(s){s=s.trim().split(/\s+/);return[s[0],parseFloat(s[1])]}).sort(function(a,b){return a[1]-b[1]});q.push(new URL((c.find(function(x){return x[1]>=w})||c[c.length-1])[0],document.baseURI).href)});var keep=[],go=function(){var u=q.shift();if(!u)return;var m=new Image();m.onload=m.onerror=go;m.src=u;keep.push(m)};go();go()}})},{once:true})})(document.documentElement)`;
 ---
 <Base
   seo={{ title: NAME, fullTitle: homeTitleIn(code), description: homeDescriptionIn(code), path: l.p('/'), og: 'home', imageAlt: l.t('home.imageAlt', { name: NAME, n: fighters.length }), jsonld }}
@@ -96,7 +80,8 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
   scripts={roundScripts.filter((s) => s !== 'gallery.js')}
 >
   <Fragment slot="head">
-    <script is:inline set:html={ARRIVE} />
+    <script is:inline>document.documentElement.dataset.hold = ''</script>
+    <script is:inline set:html={M.ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
     <meta name="team" content={teamMeta} />
     <script is:inline set:html={`self.__cardHref=function(id){return ${JSON.stringify(l.p('/cards/'))}+id}`} />
@@ -109,7 +94,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     <ul class="wall" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : ''}`} />
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
-    <script is:inline set:html={NEAR} />
+    <script is:inline set:html={HOLD} />
     <script is:inline>/* a card more than a screen away drops its filters (the cracks' glow, the symbols' shadows, a cost 4 card's colour): WebKit keeps a device-size buffer for every filtered box it has painted, about 190 MB for the 26 cards on an iPhone. It takes them back a screen before it shows (site.css, docs/performance.md) */if("IntersectionObserver"in self){var far=new IntersectionObserver(function(es){es.forEach(function(e){e.target.toggleAttribute("data-far",!e.isIntersecting)})},{rootMargin:"100% 0px"});document.querySelectorAll(".wall > .pocket").forEach(function(p){far.observe(p)})}</script>
   </main>
   <Fragment set:html={dock} />

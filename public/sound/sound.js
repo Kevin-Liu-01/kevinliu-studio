@@ -160,9 +160,6 @@ function ensureManifest() {
   })().catch((e) => { S.mp = null; throw e; }); // a manifest that failed is asked for again (the site's request)
   return S.mp;
 }
-// kevinliu.studio: warm cues decode before any gesture on an offline context, which starts no audio device (scripts/sync.mjs)
-let warmC = null;
-const warmCtx = () => warmC ??= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 48000);
 function makeContext() {
   if (S.ctx || !hasWindow) return S.ctx;
   const C = window.AudioContext || window.webkitAudioContext;
@@ -184,7 +181,7 @@ function pickExt() {
 const urlOf = (file, ext) => `${S.base}${file}.${ext}`;
 function decodeData(data) {
   return new Promise((resolve, reject) => {
-    try { const p = (S.ctx || warmCtx()).decodeAudioData(data, resolve, reject); if (p && p.then) p.then(resolve, reject); } catch (e) { reject(e); }
+    try { const p = S.ctx.decodeAudioData(data, resolve, reject); if (p && p.then) p.then(resolve, reject); } catch (e) { reject(e); }
   });
 }
 function recOf(file, group) {
@@ -1338,7 +1335,6 @@ function init(o = {}) {
       reducedQ.addEventListener('change', () => { if (reducedQ.matches && S.enabled && saved() === null) setEnabled(false, { persist: false }); });
     }
     if (o.eager || o.resumeAtLoad || typeof o.manifest === 'object') await ensureManifest().catch(() => {});
-    if (o.warm) ensureManifest().then(() => { for (const id of o.warm) { const c = S.m.cues[id]; if (c) for (const f of c.files) loadFile(f, c.group); } }).catch(() => {}); // kevinliu.studio: the page's cues decoded before its first press (scripts/sync.mjs)
     S.opts.ready = true;
     if (S.gestured) unlock();
     else if (o.resumeAtLoad && S.enabled && makeContext()) {

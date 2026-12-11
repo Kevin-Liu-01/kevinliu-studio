@@ -1593,3 +1593,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   move preview first frame miss (docs/speed-2026-12-10.md). Build, sync check and CLS 0 at three widths pass.
 - **Open**: hover prerender is unproven (headless Chromium: PrerenderingDisabled); check in real Chrome and Safari. The
   wall's Machine switch recalc. Logs: ~/k7-rescue/speed-1210/site.
+
+## 2026-12-11 site chrome speed, fix 1 after review (branch perf/speed-1210)
+
+- **Type**: fix after review 1 of the 12-10 speed pass.
+- **Changed files**: src/layouts/Base.astro (fit steps half a pixel in lockstep, BOOT as released, data-rituals),
+  src/styles/site.css (one no-transition rule for every page but the wall's inside; the data-hold rule back),
+  src/views/Home.astro and scripts/hold.prop.test.mjs (the hold back), src/views/Card.astro (sound and move clips as
+  released), src/lib/device.mjs and src/components/Header.astro (prerender from the press, as released),
+  scripts/sync.mjs, public/sound, sync.lock.json (no warm cues), scripts/fit.prop.test.mjs (new), docs.
+- **Why**: review 1 measured a 1 px fit regression in the Machine header at 390, wall pops without the hold, a 5x
+  slower first press on card pages from the idle sound boot, audio fetched with sound off, clip downloads on phones,
+  and an unverifiable hover prerender that booted the battle.
+- **Decisions**: keep the wall's rituals.css step-start transitions (they are a compositor technique, not time); the
+  wall's own timed controls wait for a zero duration token in r4/ex (cards lane).
+- **Measured**: release and branch on one static server, back to back (docs/speed-2026-12-10.md); logs in
+  ~/k7-rescue/speed-1210/site/fix1.
+- **Open**: wall Human/Machine switch (gallery.js restyle), page loads and navigations, card-page first sound.

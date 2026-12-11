@@ -5465,8 +5465,8 @@
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
-     "sha256": "82f3623d1ebaac4bff2d2c48ca1099d97cc536d3504c00dc834e11f70a017747",
-     "bytes": 8550
+     "sha256": "d4f9d030addfa5a76d01662fe741bbfb38a202cbeab0cbcfb9d64a7354a1e196",
+     "bytes": 8480
     },
     "public/sound/manifest.gallery.json": {
      "src": "r4/sound/manifest.gallery.json",

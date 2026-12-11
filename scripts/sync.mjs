@@ -347,27 +347,15 @@ const TRANSFORMS = {
     ['  display: none; grid-template-columns: 31cqw 28cqw 1fr; align-items: center; }', '  display: none; grid-template-columns: calc(31 / 86.4 * 100%) calc(28 / 86.4 * 100%) 1fr; align-items: center; }'],
     frost(t),
   ]),
-  // public/sound/sound.js: its six earlier site patches (no fetch before an unlocked context, the bfcache re-read, the
-  // battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are upstream since sound pin
-  // 523151c7 (r4/sound SOUND.md 15). A page may now ask for a few cues warm (init `warm`, a list of cue ids; the site's
-  // card pages and the wall): at idle after load the player fetches the manifest and those cues and decodes them on an
-  // OfflineAudioContext, which starts no audio device (the wall's idle AudioContext cost 90 to 150 ms
-  // of blocking on a phone, Kevin 12-03). An AudioBuffer plays on any context, so the first press, which still makes
-  // the one AudioContext, sounds in its own frame instead of after a fetch and a decode (Kevin, 12-10: "make every
-  // single operation ... 100x faster"). A page that does not ask (the battle) loads nothing before its first gesture.
+  // public/sound/sound.js ships as the rounds made it: its six site patches (no fetch before an unlocked context, the
+  // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
+  // upstream since sound pin 523151c7 (r4/sound SOUND.md 15). Its one site patch is redesign A's S8:
   'public/sound/sound.js': (t) => patch('sound.js', t, [
-    ['function makeContext() {', before("// kevinliu.studio: warm cues decode before any gesture on an offline context, which starts no audio device (scripts/sync.mjs)\nlet warmC = null;\nconst warmCtx = () => warmC ??= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 48000);\n")],
-    ['try { const p = S.ctx.decodeAudioData(data, resolve, reject);', 'try { const p = (S.ctx || warmCtx()).decodeAudioData(data, resolve, reject);'],
-    ["    if (o.eager || o.resumeAtLoad || typeof o.manifest === 'object') await ensureManifest().catch(() => {});", after("\n    if (o.warm) ensureManifest().then(() => { for (const id of o.warm) { const c = S.m.cues[id]; if (c) for (const f of c.files) loadFile(f, c.group); } }).catch(() => {}); // kevinliu.studio: the page's cues decoded before its first press (scripts/sync.mjs)")],
     // redesign A, S8: the press that unlocks keeps only the context, its resume and the silent buffer; the manifest and
     // the files start the frame after (a requestAnimationFrame, then a task), so the press's own frame paints first.
     // S.unlocked is set in the press, so its play() and a pending press resolve as before.
     ['  if (S.opts.first && !S.m) {', before('  // kevinliu.studio: the loading leaves the press\'s task (scripts/sync.mjs, redesign A S8)\n  requestAnimationFrame(() => setTimeout(() => {\n')],
     ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
-  ]),
-  // the wall's first-press cues (the ones the boot carries inline) and the sound key's answer decode at the boot, at idle
-  'public/sound/boot.gallery.js': (t) => patch('boot.gallery.js', t, [
-    ["page: 'gallery', groups: ['gallery'], first: ", "page: 'gallery', groups: ['gallery'], warm: ['ui.press', 'ui.tap', 'ui.hover', 'ui.sound.on', 'card.lift'], first: "],
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
