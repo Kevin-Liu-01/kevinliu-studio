@@ -717,7 +717,6 @@
       $('.pk', g).style.scale = scale; // a press holds the packet at 0.97; the tear starts there
       if (!g.isConnected) stage.append(g);
       const strip = $('.strip', g);
-      if (!visible) g.animate([{ opacity: 0, transform: g.style.transform + ' scale(.96)' }, { opacity: 1, transform: g.style.transform }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
       packEl.classList.add('open');
       stage.classList.add('on');
       // the copies' subjects print during the tear, a frame after the press, so the reveal's first frame rasters none
@@ -821,7 +820,6 @@
         const ids = dealt || G.draw();
         if (!ids) return; snd('pack.reveal', { cost: Math.min(4, cost(ids.at(-1))) });
         ids.forEach((id) => G.add(id, { silent: true }));
-        G.wells.you.forEach((w) => $('.hold', w).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }));
         say(`Pack: ${and(ids.map(titleOf))}`);
         return;
       }
@@ -958,7 +956,6 @@
         say(`Pack: ${and(ids.map(titleOf))}, ${G.spent()} of ${G.BUDGET} inks`);
         // a fresh sealed packet waits on the table
         packEl.classList.remove('open');
-        $('.pk', packEl).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
       }, t0);
       begun = true;
       const tier = Math.min(4, top); const S0 = SND(); const sh = S0?.schedule(S0.packCues({ n, top: tier, base, size: G.SIZE }), { t0: S0.context ? S0.context.currentTime - t0 / 1000 : undefined }); { const fin = T.finish; T.finish = () => { const S2 = SND(); if (sh && S2?.context && S2.context.currentTime < sh.t0 + Fj(0) / 1000) { sh.cancel(40); snd(`pack.reveal.${tier}`); snd(base + n >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); } fin.call(T); }; }

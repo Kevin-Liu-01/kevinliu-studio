@@ -6,11 +6,11 @@
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-11T12:14:17.501Z",
+ "synced": "2026-12-11T12:15:25.628Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77793588,
+   "bytes": 77793132,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -59,13 +59,13 @@
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "aac570d47f417712722345377d239993dcee8450ba710272ce47e12f5cc45338",
-     "bytes": 70738
+     "sha256": "3ffe33fa065681950aa577e4e56dec79e713bb57d9cd1bc6375dc18656ed2f83",
+     "bytes": 70262
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "8dfc15b310e36f908415c7f7e2ab321c40be338e3dd88e36739ff80a6430cf17",
-     "bytes": 84533
+     "sha256": "525d2a95f357bb83852f21c1689c70e02ca4d96c13758e5ee408b6a44d5826b5",
+     "bytes": 84553
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",

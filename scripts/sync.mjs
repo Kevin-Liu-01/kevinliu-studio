@@ -385,6 +385,9 @@ const TRANSFORMS = {
   // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
   // upstream since sound pin 523151c7 (r4/sound SOUND.md 15)
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
+    // no time (motion.js above): the deck turns to its other side in the frame after the press, as it always did under
+    // reduced motion
+    ["        if (RM() || k0 === k1) { stop(); rest = k1; deck.classList.toggle('face', to); return; }", "        stop(); rest = k1; deck.classList.toggle('face', to); return; // kevinliu.studio: no time (scripts/sync.mjs)"],
     ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
     ["if (b) setMode(b.dataset.modeSet); });", "if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });"],
     ["pauseBtn.addEventListener('click', () => setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'));", "pauseBtn.addEventListener('click', () => { snd('ui.toggle'); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
@@ -435,6 +438,12 @@ const TRANSFORMS = {
     ["  addEventListener('popstate', (e) => {\n    const id = e.state && e.state.card;", "  addEventListener('popstate', (e) => {\n    retitle();\n    const id = e.state && e.state.card;"],
   ]),
   'public/ex/rituals.js': (t) => patch('rituals.js', t, [
+    // no time (motion.js above): the wall's Web Animations that run outside motion.js's clocks go too, each a fade in
+    // of something that is then simply there: a grabbed pack's ghost, the reduced-motion pack's wells, the next sealed
+    // packet (the deck's turn: gallery.js below)
+    ["      if (!visible) g.animate([{ opacity: 0, transform: g.style.transform + ' scale(.96)' }, { opacity: 1, transform: g.style.transform }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });\n", ''],
+    ["        G.wells.you.forEach((w) => $('.hold', w).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }));\n", ''],
+    ["        $('.pk', packEl).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });\n", ''],
     ["const win = M.win;", after(SND.replace(/\n  /g, '\n    '))],
     // the view-transition probe reads the battle page's stylesheets against that page's own <base>
     ["if (href && VT.test(await text(new URL(href, url)))) return true;", "if (href && VT.test(await text(new URL(href, new URL((html.match(/<base\\b[^>]*href=[\"']?([^\"' >]+)/i) || [])[1] || '', url))))) return true;"],

@@ -1286,7 +1286,7 @@
         if (to && !(await build())) { if (n === seq) want = false; return; }
         if (n !== seq) return;
         const k1 = to ? 1 : 0, k0 = kAt();
-        if (RM() || k0 === k1) { stop(); rest = k1; deck.classList.toggle('face', to); return; }
+        stop(); rest = k1; deck.classList.toggle('face', to); return; // kevinliu.studio: no time (scripts/sync.mjs)
         const ms = MS * Math.abs(k1 - k0), cross = (k0 - 0.5) * (k1 - 0.5) < 0;
         deck.classList.toggle('face', k0 >= 0.5);
         const end = () => { if (n === seq) { stop(); rest = k1; } };
