@@ -24,6 +24,8 @@
 .posters li { display: grid; align-content: start; gap: 6px; min-width: 0; }
 .posters li[hidden] { display: none; }
 .posters .t { display: grid; gap: 8px; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
+.posters .w { color: var(--ink-2); font: 400 13px/18px var(--sans); }
 .posters .go { display: flex; gap: 12px; font-size: 13px; color: var(--ink-2); }
 .posters .go a { color: inherit; }
-.posters .go a:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+.posters .go .y { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.posters .go a:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }

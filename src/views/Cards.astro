@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/cards.css';
 import { fighters, repoOf, miniHtml, hueOf, M } from '../lib/cards';
-import { cardPath, cardsLead, host, cardsRows } from '../lib/twins';
+import { cardPath, cardsLead, host, cardsRows, whatIn } from '../lib/twins';
 import { mdHtml } from '../lib/machine';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
@@ -42,8 +42,8 @@ const words = (d: string) => d.replace(/\s+/g, '-');
     <ol class="posters">
       {fighters.map((f, i) => {
         const repo = repoOf(f);
-        return <li class="sw" data-d={f.disciplines.map(words).join(' ')}><span class="hx"><a class="t" href={cardPath(f, code)}><Fragment set:html={miniHtml(f)} /><b>{f.title}</b></a>
-          <span class="go">{f.url && <a href={f.url} rel="noopener">{host(f.url)}</a>}{repo && <a href={repo} rel="noopener">{l.t('cards.source')}</a>}</span></span><span class="mx" set:html={mdHtml(nth(rows, i, 'cards row'))} /></li>;
+        return <li class="sw" data-d={f.disciplines.map(words).join(' ')}><span class="hx"><a class="t" href={cardPath(f, code)}><Fragment set:html={miniHtml(f)} /><b>{f.title}</b></a><span class="w">{whatIn(f, code)}</span>
+          <span class="go"><span class="y">{f.year}</span>{f.url && <a href={f.url} rel="noopener">{host(f.url)}</a>}{repo && <a href={repo} rel="noopener">{l.t('cards.source')}</a>}</span></span><span class="mx" set:html={mdHtml(nth(rows, i, 'cards row'))} /></li>;
       })}
     </ol>
     {/* after the list it binds: a classic inline script runs as it is parsed, so printed above the list it found none */}
