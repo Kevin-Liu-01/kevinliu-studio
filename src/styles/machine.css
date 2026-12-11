@@ -142,7 +142,11 @@ html:root[data-mode='machine'] {
    still loaded as the wall scrolled (16 MB more on an iPhone 14); now nothing in it loads, paints, decodes or reports
    itself on screen to the grounds */
 :root[data-mode='machine'] .wall > .pocket > .card { display: none; }
-:root[data-mode='machine'] .wall > .pocket > .rec { width: var(--card); aspect-ratio: 63 / 88; }
+:root[data-mode='machine'] .wall > :is(.pocket, .rectile) > .rec { width: var(--card); aspect-ratio: 63 / 88; }
+/* the pack's record, once the Pack key is the dock's: a Machine-only cell after the deck, padded as a pocket is and
+   ordered after it at every column count (ui.css wall-order puts the deck at 26), but no pocket, so the arrow walk
+   never takes it (views/Home.astro) */
+:root[data-mode='machine'] .wall > .rectile { position: relative; padding: 6px; order: 27; }
 /* the deck and the pack: the record sits inside the link and the button, which keep working. The pack's fan paints the
    cards' posters as backgrounds; hidden, they still fetched, and the wall's lazy posters then completed from that cache
    (12 pictures on an iPhone 14), so in the Machine view the fan paints none */

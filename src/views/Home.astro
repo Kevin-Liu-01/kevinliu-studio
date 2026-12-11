@@ -50,11 +50,12 @@ let dock = roomIn(M.dock(team.you, team.rival, fighters, rules, env) as string, 
 // the Pack key is the dock's from the redesign's rounds on (markup.js M.dock); until the synced rounds print it there,
 // the wall keeps its pack tile, so the pack is never missing. The Machine view keeps the pack's record where it always
 // printed it, the tile after the deck: a Machine-only tile once the key is the dock's, and the key itself names its
-// form and its shortcut (machine.css), never its human labels
+// form and its shortcut (machine.css), never its human labels. That tile is a wall cell but not a pocket: gallery.js
+// walks the arrows over `.wall > .pocket`, and a record that only the Machine view shows is no place to land (fix 2)
 const packInDock = dock.includes('id="pack"');
 const packRec = recordHtml(l.t('home.openPack'), packRecord(code, packInDock), { links: false });
 const pack = packInDock ? '' : swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${packRec}</button>`, 'Home pack record');
-const packTile = packInDock ? `\n<li class="pocket tile mx" data-far>${packRec}</li>` : '';
+const packTile = packInDock ? `\n<li class="rectile mx">${packRec}</li>` : '';
 if (packInDock) dock = swap(dock, /(<button type="button" class="key pack"[^>]*>)/, '$1<span class="mx" aria-hidden="true"><span>pack</span><span>key=N</span></span>', 'Home Pack key record');
 // each well's Machine form names the card it holds (the default team's, then gallery.js's as the dock changes)
 const slots = [...team.you, ...team.rival];
