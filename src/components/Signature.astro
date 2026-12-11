@@ -1,7 +1,7 @@
 ---
 // The kl signature writes itself, stroke by stroke in the order it is written (src/lib/pen.ts), in two places.
-// - The header's mark undraws and redraws in a seamless loop while the mouse or keyboard focus is on it, and settles
-//   whole when it leaves. Its mask is built from the mark's own path on the first hover, so pages carry no extra
+// - The header's mark undraws and redraws in a seamless loop while the mouse or keyboard focus is on it, and is whole
+//   again in the frame after it leaves (Kevin, 12-10: every operation 100x faster). Its mask is built from the mark's own path on the first hover, so pages carry no extra
 //   markup, and the drawn mark is the same path as at rest.
 // - The tab icon starts whole, undraws in the same order, redraws, holds and loops. Each frame is an SVG of the mark
 //   through a mask of the pen line so far, with favicon.svg's own light and dark style. Chrome ranks a sizeless PNG below the
@@ -20,9 +20,9 @@
   const lineOf = (d: string) => pens.get(d) ?? pens.set(d, penLine(d)).get(d)!;
 
   // the header: while the pointer or keyboard focus is on it, the mark undraws in writing order and redraws, again
-  // and again with no pause; on leave it finishes the pass it is in, so it always comes to rest whole. Each run's
-  // dash travels one way: offset 0 is drawn, -1 has left the run, -2 to -3 draws it again, and -3 is 0 once more
-  // (dasharray 1 2 on pathLength 1), so every pass ends where the next begins.
+  // and again with no pause (ambient: its speed stays); on leave the loop is cancelled, which puts every run back at
+  // offset 0, the whole mark. Each run's dash travels one way: offset 0 is drawn, -1 has left the run, -2 to -3 draws
+  // it again, and -3 is 0 once more (dasharray 1 2 on pathLength 1), so every pass ends where the next begins.
   const UNDRAW = 700, REDRAW = 900, PASS = UNDRAW + REDRAW;
   const brand = document.querySelector<HTMLAnchorElement>('header.top .brand');
   const mark = brand?.querySelector<SVGSVGElement>('svg.kl');
@@ -54,26 +54,18 @@
   }
 
   function loopMark() {
-    if (still.matches || !mark || !ink) return;
-    if (loop.length) { // back before the last pass ended: keep going
-      loop.forEach((a) => a.effect?.updateTiming({ iterations: Infinity }));
-      return;
-    }
+    if (still.matches || !mark || !ink || loop.length) return;
     // waiting runs sit at -1.02 to -1.98, clear of both dash ends: a zero-length dash there draws a round-cap dot
     loop = passOffsets(runsOf(mark, ink), (p) => Number(p.dataset.len), UNDRAW, REDRAW).map(({ item: p, u0, u1, r0, r1 }) =>
       p.animate([
         { offset: 0, strokeDashoffset: 0 }, { offset: u0, strokeDashoffset: 0 }, { offset: u1, strokeDashoffset: -1.02 },
         { offset: r0, strokeDashoffset: -1.98 }, { offset: r1, strokeDashoffset: -3 }, { offset: 1, strokeDashoffset: -3 },
       ], { duration: PASS, iterations: Infinity, easing: 'linear' }));
-    const mine = loop;
-    mine[0]?.finished.then(() => { if (loop === mine) { mine.forEach((a) => a.cancel()); loop = []; } }, () => {});
   }
 
   function settleMark() {
-    const first = loop[0];
-    if (!first) return;
-    const passes = Math.floor(Number(first.currentTime) / PASS) + 1;
-    loop.forEach((a) => a.effect?.updateTiming({ iterations: passes }));
+    loop.forEach((a) => a.cancel());
+    loop = [];
   }
 
   brand?.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') loopMark(); });
