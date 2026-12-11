@@ -1573,3 +1573,23 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   --admit-unpinned. CARD_MEDIA unchanged; i18n extract unchanged (no en/*.json diff).
 - **Open**: production waits for Kevin's OK on the sheets. Kevin Wiki's record still names its 11-06 pick (k7) and
   Turboslide keeps the printing label round2-final: his to confirm or rename (rounds side).
+
+## 2026-12-10 site chrome speed (branch perf/speed-1210)
+
+- **Type**: performance, from release/cards-1210a 4db3743. Pins unchanged.
+- **Why**: Kevin 12-10: "make every single operation, frontend interaction/transition/animation, battle operation, etc
+  100x faster. make it happen. no excuses". Target per op: max(16.7 ms, before/100).
+- **Changed files**: src/styles/site.css (no chrome transitions, no cross-document View Transition, no data-hold),
+  src/views/Home.astro (no 1000 ms hold; rows near before the first frame), src/lib/cards.ts (ARRIVE without its fade),
+  src/components/Signature.astro (leave cancels the loop), src/layouts/Base.astro (batched fit, prerenderingchange),
+  src/components/Header.astro, src/lib/device.mjs (prerender on hover), src/views/Card.astro (warm cues, ready move
+  clips), scripts/sync.mjs (sound.js warm decode, boot.gallery warm list) with the synced public/sound and
+  sync.lock.json, scripts/hold.prop.test.mjs deleted, phone-wall and inline.prop tests, docs/performance.md,
+  docs/entropy.md, docs/sound.md, docs/sync.md, docs/bugs.md, docs/speed-2026-12-10.md.
+- **Decisions**: one mechanism, no flag or slow mode. Ambient motion untouched. The AudioContext still waits for a
+  gesture (12-03).
+- **Measured**: press, switch, keys, hovers, brand-mark leave (1261 to 14), card art (401 to 0), card first-press sound
+  (94 to 5) pass; page loads and navigations, battle loads, wall Machine switch, card sound-on, phone next-frame keys and
+  move preview first frame miss (docs/speed-2026-12-10.md). Build, sync check and CLS 0 at three widths pass.
+- **Open**: hover prerender is unproven (headless Chromium: PrerenderingDisabled); check in real Chrome and Safari. The
+  wall's Machine switch recalc. Logs: ~/k7-rescue/speed-1210/site.

@@ -316,7 +316,7 @@ After (a new hand unloads the card kits it does not hold; the same three hands w
 
 ## 2026-11-13 round
 
-The speed and usability audit: `docs/speed-usability-2026-11-13.md` (measurements, fixes, what is left).
+The speed and usability audit: `docs/speed-usability-2026-11-13.md` (measurements, fixes, what is left). The 12-10 site chrome speed pass: `docs/speed-2026-12-10.md`.
 
 ## 2026-11-26 round
 
