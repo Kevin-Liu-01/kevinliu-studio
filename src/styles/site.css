@@ -29,6 +29,10 @@
    (and ?reduced) has none (Base.astro VT skips them). */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* a touch screen changes page with none: WebKit's capture of the travelling card held the new page's first frame about
+   60 ms (iPhone 15 Pro pager 138 ms against the speed pass's 63; redesign A fix 1, speed-1-7), so the page is there in
+   the frame it loads, as the speed pass had it */
+@media (pointer: coarse) { @view-transition { navigation: none; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
@@ -274,7 +278,8 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 .wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
 
 /* a card's mini (cards.ts miniHtml): its poster ground with its subject standing on it, at the card's own ratio */
-.mini { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 8px; background: var(--pst) center / cover, color-mix(in oklab, var(--ink-1) 10%, var(--clay)); box-shadow: var(--raise-s); }
+.mini { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 8px; background: color-mix(in oklab, var(--ink-1) 10%, var(--clay)); box-shadow: var(--raise-s); }
+.mini .mp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .mini .ms { position: absolute; height: auto; max-width: none; pointer-events: none; }
 :active > .mini, :active > .hx > .mini { transform: scale(var(--press-s, .98)); }
 

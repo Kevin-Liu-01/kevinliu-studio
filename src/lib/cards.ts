@@ -167,7 +167,10 @@ type Pop = { box: [number, number, number, number]; src: string; cuts?: [number,
 export function miniHtml(f: Fighter): string {
   const p = (MEDIA[f.id] as { pop?: Pop } | undefined)?.pop;
   const sub = p ? `<img class="ms" src="/ex/${p.cuts?.[0]?.[1] ?? p.src}" alt="" loading="lazy" decoding="async" draggable="false" style="left:${(p.box[0] * 100).toFixed(1)}%;top:${(((p.box[1] * 63) / 88) * 100).toFixed(1)}%;width:${((p.box[2] - p.box[0]) * 100).toFixed(1)}%">` : '';
-  return `<span class="mini" style="--pst:url(${posterOf(f.id)})">${sub}</span>`;
+  // the poster is a lazy picture, not a background: a background is never lazy, so a card page's related and pager
+  // posters, screens below, loaded beside the stand's pictures (iPhone 15 Pro pager 138 ms against the speed pass's 63;
+  // redesign A fix 1, speed-1-7), and /cards fetched all 26 with the page
+  return `<span class="mini"><img class="mp" src="${posterOf(f.id)}" alt="" loading="lazy" decoding="async" draggable="false">${sub}</span>`;
 }
 
 // The card page's one primary key on the card's own colour: its energy where black or white ink reads at 7:1 on it,
