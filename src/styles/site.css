@@ -251,18 +251,18 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
 @media (min-width: 760px) { #more-sheet { display: none !important; } }
 
 /* ---------- footer: one row of where else Kevin is ---------- */
-.foot { padding: 32px var(--g) 40px; }
-.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
-.foot :is(a, button) {
+footer.foot { padding: 32px var(--g) 40px; }
+footer.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+footer.foot :is(a, button) {
   display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; border-radius: var(--r-key, 12px);
   font: 500 14px/20px var(--site); color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
   transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }
-@media (hover: hover) and (pointer: fine) { .foot :is(a, button):hover { color: var(--ink-1); } }
-.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); transition: none; }
-.foot button { border: 0; background: none; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { footer.foot :is(a, button):hover { color: var(--ink-1); } }
+footer.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); transition: none; }
+footer.foot button { border: 0; background: none; cursor: pointer; }
 /* the wall's foot keeps 96 px clear under the last row and the dock, so the last cards scroll clear of it */
-html:has(.dock) .foot { padding-bottom: calc(var(--dock) + 96px); }
+html:has(.dock) footer.foot { padding-bottom: calc(var(--dock) + 96px); }
 /* focus scrolling keeps a focused control clear of the fixed Pick Three dock */
 html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows

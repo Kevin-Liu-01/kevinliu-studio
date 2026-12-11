@@ -28,7 +28,7 @@ html:root[data-mode='machine'] {
   color-scheme: dark; background: var(--t-bg);
 }
 :root[data-mode='machine'] body { background: var(--t-bg); }
-:root[data-mode='machine'] body .human { display: block; }
+:root[data-mode='machine'] body .human { display: block; content-visibility: visible; } /* the site's machine forms live in the wall's pockets, so the rounds' skip of the human view (ui.css) stays off here */
 :root[data-mode='machine'] :is(#world, #stage, #inspect) { display: none !important; }
 :root[data-mode='machine'] .mx, :root[data-mode='machine'] .mx * { font-family: var(--mono) !important; font-variant-ligatures: none; }
 :root[data-mode='machine'] .mx { font-variant-numeric: tabular-nums; color: var(--t-fg); text-shadow: 0 0 6px rgb(201 220 205 / 0.16); }
@@ -172,11 +172,11 @@ html:root[data-mode='machine'] {
 /* ---------- footer: its links as addresses and the files an agent starts from, laid over the footer's own box (clear of
    the fixed dock); the last item, the twin's status, type and size, opens the curl commands and the whole twin, which
    then runs on below the footer ---------- */
-:root[data-mode='machine'] .foot { position: relative; }
-:root[data-mode='machine'] .foot > nav { visibility: hidden; }
-:root[data-mode='machine'] .foot > .fm { display: block; position: absolute; inset: 0; padding: 2px var(--g); box-sizing: border-box; overflow: hidden; color: var(--t-dim); font: 500 13px/1.5 var(--mono); }
-:root[data-mode='machine']:has(.dock) .foot > .fm { bottom: calc(var(--dock) + 8px); }
-:root[data-mode='machine'] .foot > .fm:has(details[open]) { bottom: auto; overflow: visible; }
+:root[data-mode='machine'] footer.foot { position: relative; }
+:root[data-mode='machine'] footer.foot > nav { visibility: hidden; }
+:root[data-mode='machine'] footer.foot > .fm { display: block; position: absolute; inset: 0; padding: 2px var(--g); box-sizing: border-box; overflow: hidden; color: var(--t-dim); font: 500 13px/1.5 var(--mono); }
+:root[data-mode='machine']:has(.dock) footer.foot > .fm { bottom: calc(var(--dock) + 8px); }
+:root[data-mode='machine'] footer.foot > .fm:has(details[open]) { bottom: auto; overflow: visible; }
 :root[data-mode='machine'] .fm > nav { visibility: visible; gap: 0; }
 /* the addresses' rows scale with the text the fit step sets, never under the 24 px a target needs */
 :root[data-mode='machine'] .fm :is(a, button) { min-height: max(24px, 2.2em); padding: 0 0.5em; font: inherit; color: var(--t-link); }
