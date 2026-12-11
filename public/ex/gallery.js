@@ -535,15 +535,6 @@
   G.premini = premini;
   let prerendered = null;
   const was = {};
-  // A card whose only change is that it no longer fits (or fits again) has its cost squares written later, one card a
-  // frame from the next frame on: the squares are all that changes (its label does not carry them), and the add that
-  // fills the team hollows every other card's squares at once (engineer ex.5: the pack's last landing restyled, laid
-  // out and repainted 23 wall cards in one frame, 180 to 300 ms of render work with the CPU slowed 4x)
-  const hollow = new Map();
-  function writeHollow() {
-    for (const [id, nofit] of hollow) { hollow.delete(id); cards[id].el.classList.toggle('nofit', nofit); break; }
-    return hollow.size > 0;
-  }
   function teamChanged() {
     const full = S.you.length >= SIZE;
     // each card's state is one key; a card is written only when its key changes, so adding a card restyles
@@ -554,8 +545,6 @@
       const prev = was[id];
       if (prev === key) continue;
       was[id] = key;
-      if (prev != null && !RM() && prev.replace('n', '') === key.replace('n', '')) { hollow.set(id, nofit); M.add(writeHollow); continue; }
-      hollow.delete(id);
       c.el.classList.toggle('mine', mine);
       c.el.classList.toggle('theirs', theirs);
       c.el.classList.toggle('nofit', nofit);

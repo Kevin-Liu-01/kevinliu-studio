@@ -402,6 +402,11 @@ const TRANSFORMS = {
     // no time (motion.js above): keyboard focus lifts a wall card without the lamp's 400 ms sweep across its face, as under
     // reduced motion; the sweep ended where the lamp rests unlit, so the focused card's picture is the same
     ["      c.sweep = 0; wake(c);\n    });", "      wake(c);\n    });"],
+    // no stagger: a card whose only change is that it fits the team or no longer does had its cost squares written one
+    // card a frame (an add, a remove or a pack's landing settled 170 to 220 ms later, card by card); every card is now
+    // written in the frame of the change, as under reduced motion
+    [span(t, '  // A card whose only change is that it no longer fits', '  function teamChanged() {'), ''],
+    ["      if (prev != null && !RM() && prev.replace('n', '') === key.replace('n', '')) { hollow.set(id, nofit); M.add(writeHollow); continue; }\n      hollow.delete(id);\n", ''],
     // no time (motion.js above): the deck turns to its other side in the frame after the press, as it always did under
     // reduced motion, and the 350 ms sampled turn (its easing, its two Web Animation halves, the edge's bisection) goes
     [span(t, '      // The turn: .turn narrows to its edge', '      const up = () => { if (!want) go(true); };'), `      // The turn (kevinliu.studio, scripts/sync.mjs: no time): the deck shows its other side in the frame after the
