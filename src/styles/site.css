@@ -13,25 +13,10 @@
 [data-hold] .human { visibility: hidden; }
 
 /* No time in the site's frame (Kevin, 12-10: "make every single operation, frontend interaction/transition/animation
-   ... 100x faster"): one rule. On every page of the site no CSS transition runs, so a hover, press, switch, toggle or
-   arrival shows its end state, the picture it always ended on, in the frame after the input (the room's press, switch,
-   icon-swap and label transitions in ui.css, a card's press and arrival in card.css). Ambient motion (the grounds, idle
-   loops, the holo, the brand mark's hover loop) is animation, not transition, and keeps its speed. The one exception is
-   the inside of the wall (data-rituals, Base.astro): there rituals.js writes each frame of a tilt, deal or pack through
-   transitions that step at their start (250 ms step-start, rituals.css), which take no time and keep the compositor on
-   the element's own layer; zeroing them would lay out every layer again each frame. The wall's own timed controls
-   (dock, lens, pack) are the rounds' (r4/ex), and its header and footer are the site's, so they take the rule too. */
-html:not([data-rituals]) *, html:not([data-rituals]) *::before, html:not([data-rituals]) *::after,
-:is(header.top, .foot) *, :is(header.top, .foot) *::before, :is(header.top, .foot) *::after { transition: none !important; }
-/* and a card's pictures arrive at once, the wall's included: ARRIVE (markup.js, the rounds') marks a card whose pictures
-   land after the first paint data-in="fade" for 400 ms, and in that state they run no transition here, so they show
-   in the frame they are decoded and nothing over them is composited meanwhile (on a phone, 261 layers and 168 MB just
-   after a jump). The state names a card at rest, so the wall's stepped writes are not touched */
-.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
-/* and no page change crossfades: the wall's rituals.css opts into cross-document View Transitions, so a change of
-   language on the wall (/ to /ja) faded through the old page for about 250 ms; this sheet loads after it, so the next
-   page is simply there */
-@view-transition { navigation: none; }
+   ... 100x faster"): no sheet the site ships declares a transition or opts into a View Transition. The site's own sheets
+   never did; the rounds' lose theirs on the way in (scripts/lib/still.mjs, run by scripts/sync.mjs), and the wall's
+   sequences and springs land in the frame after they start (motion.js, scripts/sync.mjs). So nothing here overrides
+   them, and no selector is matched against every element of a page for it */
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4

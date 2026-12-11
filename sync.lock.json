@@ -6,26 +6,26 @@
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-10T23:37:49.534Z",
+ "synced": "2026-12-11T12:14:17.501Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77798230,
+   "bytes": 77793588,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "d4931c846ce243351c5279e1c84771766652934993870344e37bc51ca9aff0d4",
-     "bytes": 43685
+     "sha256": "9c334ed1f85ba9690b57a5ead1e2773d38889a33ee27ee6cd742b70d3711b877",
+     "bytes": 42446
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "2eed1ae0f3a5d5f3f8ec2ce0ab4edc67b8ee6c17fc78c9411a9542cb76540f0d",
-     "bytes": 146538
+     "sha256": "cff90ac38fbdf6efeaf81a645cb5ccc30287145d7bdd8539e3ff26472b147888",
+     "bytes": 146016
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "8a62e02a7243820a35637008f9c502ea090f98196c173c0a8c64fc9c9f861e15",
-     "bytes": 17709
+     "sha256": "76feb5fded425ea906fdae95b700d69d1d8ee3ff022dbfa9ba0a504b29d12804",
+     "bytes": 15342
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
@@ -49,8 +49,8 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "dafd8d60a0440d5d15c69f819eda72fb01d94120f93dcfb6fa6401b04ef0492d",
-     "bytes": 4637
+     "sha256": "c13f60350ced86079dd6a54013f3817a37a13b4892d92f9fdbbe8035eb3f370f",
+     "bytes": 4123
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",

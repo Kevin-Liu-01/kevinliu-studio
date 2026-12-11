@@ -22,6 +22,7 @@ import { PHONE } from './phone-memory.mjs';
 import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
 import { why } from './lib/why.mjs';
+import { still } from './lib/still.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the rounds' git checkout: the pins are read from it, and the lock names it, whichever folder ROUNDS reads
@@ -319,6 +320,38 @@ const TRANSFORMS = {
     ['/* ============================================================ reduced motion: every step a still */', before(NARROW_ARENA)],
     [KEY_EASE, KEY_MOVE],
   ]),
+  // No time in the wall's own motion either (Kevin, 12-10: "make every single operation ... 100x faster"): every
+  // ritual (the lift and tilt, a flip, the lens opening and closing, the deal, a pack's tear, reseal and reveal, the
+  // entry) runs through motion.js's two clocks, a timeline for a sequence and a spring for a value that follows the hand.
+  // A timeline is a pure function of its time that the rounds already jump to its end (.finish(), the Skip contract), so
+  // each one now finishes in the first frame after it starts, through T.finish so a ritual's own finish (its sound's
+  // cut-over, scripts/sync.mjs REVEAL) runs as on a skip; a spring stands at its target. The end state is the one the
+  // motion always ended on. Ambient motion (the grounds, the lens ground, idle prints) is Motion.add tickers on the
+  // frame's own dt, which this leaves at its speed
+  'public/ex/motion.js': (t) => patch('motion.js', t, [
+    [`  function spring(s, to, ms, zeta = 1, dt) {
+    const w = (zeta >= 1 ? 6.64 : 6.0) / (ms / 1000);
+    const n = Math.max(1, Math.ceil(dt / (1 / 240)));
+    const h = dt / n;
+    for (let i = 0; i < n; i++) {
+      const a = -w * w * (s.x - to) - 2 * zeta * w * s.v;
+      s.v += a * h;
+      s.x += s.v * h;
+    }
+    return !settled(s, to);
+  }`, '  function spring(s, to) { s.x = to; s.v = 0; return false; } // kevinliu.studio: no time (scripts/sync.mjs)'],
+    [`    let at = frameNow >= 0 ? frameNow : performance.now();
+    function tick(dt, now) {
+      if (!T.live) return false;
+      const step = now > at ? (now - at) * M.speed : 0;
+      at = now;
+      const t = T.t + step;
+      T.t = Math.min(dur, t);
+      render(T.t);
+      if (t >= dur) { T.over = t - dur; T.live = false; if (done) done(); return false; }
+      return true;
+    }`, '    function tick() { if (T.live) T.finish(); return false; } // kevinliu.studio: no time (scripts/sync.mjs)'],
+  ]),
   // Local Search and Kevin Wiki moved to their own subdomains after the cards' pin (Kevin, 2026-11-13): the build, the
   // lens and the battle's card faces read their live link from here. Drop this when the rounds carry the new addresses
   'public/ex/fighters.js': (t) => patch('fighters.js', t, [
@@ -475,6 +508,8 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (TRANSFORMS[dest]) buf = Buffer.from(TRANSFORMS[dest](buf.toString('utf8')));
         if (PHONE[dest]) buf = Buffer.from(PHONE[dest](buf.toString('utf8')));
         if (BINARY[dest]) buf = await BINARY[dest](buf);
+        // no transition in any sheet of the cards (scripts/lib/still.mjs), after the anchored patches read the rounds' text
+        if (stage === 'cards' && dest.endsWith('.css')) buf = Buffer.from(still(buf.toString('utf8')).css);
       } catch (e) { problems.push(`${dest}: ${why(e)}`); continue; }
       for (const h of scanBuffer(dest, buf)) problems.push(`${dest}: ${h}`);
       if (at === undefined && !ADMIT && prev.stages[stage]?.list?.[dest]?.sha256 !== sha(buf)) problems.push(`${dest}: ${rel(ROUNDS, src)} is not in the ${stage} pin ${PIN[stage]} and is ${prev.stages[stage]?.list?.[dest] ? 'not the bytes the lock records' : 'new'} (look at it, then --admit-unpinned)`);

@@ -39,17 +39,7 @@
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   // Settling time to about 1% of the distance: omega = 6.64 / T critical, 6.0 / T at zeta 0.9.
-  function spring(s, to, ms, zeta = 1, dt) {
-    const w = (zeta >= 1 ? 6.64 : 6.0) / (ms / 1000);
-    const n = Math.max(1, Math.ceil(dt / (1 / 240)));
-    const h = dt / n;
-    for (let i = 0; i < n; i++) {
-      const a = -w * w * (s.x - to) - 2 * zeta * w * s.v;
-      s.v += a * h;
-      s.x += s.v * h;
-    }
-    return !settled(s, to);
-  }
+  function spring(s, to) { s.x = to; s.v = 0; return false; } // kevinliu.studio: no time (scripts/sync.mjs)
   function settled(s, to, e = 0.0015) {
     if (Math.abs(s.x - to) < e && Math.abs(s.v) < e * 10) { s.x = to; s.v = 0; return true; }
     return false;
@@ -61,17 +51,7 @@
   // the clamped dt, which keeps them stable.
   function timeline(dur, render, done, t0 = 0) {
     const T = { t: Math.min(dur, t0), dur, over: 0, live: true, finish, cancel };
-    let at = frameNow >= 0 ? frameNow : performance.now();
-    function tick(dt, now) {
-      if (!T.live) return false;
-      const step = now > at ? (now - at) * M.speed : 0;
-      at = now;
-      const t = T.t + step;
-      T.t = Math.min(dur, t);
-      render(T.t);
-      if (t >= dur) { T.over = t - dur; T.live = false; if (done) done(); return false; }
-      return true;
-    }
+    function tick() { if (T.live) T.finish(); return false; } // kevinliu.studio: no time (scripts/sync.mjs)
     function finish() { if (!T.live) return; T.live = false; M.remove(tick); T.t = dur; render(dur); if (done) done(); }
     function cancel() { T.live = false; M.remove(tick); }
     render(T.t);

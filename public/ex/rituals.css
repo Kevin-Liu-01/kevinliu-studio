@@ -15,8 +15,8 @@
 .deck .cardlike .back { backface-visibility: visible; -webkit-backface-visibility: visible; }
 .pile .p2 { transform: translate(3.2px, 6.4px); box-shadow: var(--cast-rest); }
 .pile .p1 { transform: translate(1.6px, 3.2px); box-shadow: var(--cast-rest); }
-.deck .lead { box-shadow: var(--cast-rest); transition: scale 220ms var(--ease); }
-.deck:active .lead { scale: 0.97; transition-duration: 90ms; }
+.deck .lead { box-shadow: var(--cast-rest); }
+.deck:active .lead { scale: 0.97; }
 /* The lead card turns to the previous site's own card (gallery.js, the deck). At rest, back or face up, it holds no 3D
    group, no will-change and no transform, so it paints in the page's own layer (WebKit iPhone 15 Pro: 0 compositing
    layers on the deck). gallery.js runs the turn as a 2D scaleX Web Animation on .turn, whose one layer lives only while
@@ -30,10 +30,10 @@
 .deck:focus-visible { outline-offset: 3px; }
 
 .pack { padding: 0; border: 1px solid transparent; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; font: inherit; user-select: none; }
-.pk { position: absolute; inset: -1px; border-radius: var(--r); transform-style: preserve-3d; will-change: transform; transition: scale 220ms var(--ease); }
-.pack:active:not([aria-disabled='true']) .pk { scale: 0.97; transition-duration: 90ms; }
+.pk { position: absolute; inset: -1px; border-radius: var(--r); transform-style: preserve-3d; will-change: transform; }
+.pack:active:not([aria-disabled='true']) .pk { scale: 0.97; }
 .pk::before { content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: var(--cast-rest); }
-.pk::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: var(--cast-lift); opacity: 0; transition: opacity 150ms var(--ease); }
+.pk::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: var(--cast-lift); opacity: 0; }
 .pack.lift .pk::after, .pack.is-hover .pk::after { opacity: 1; }
 .half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; will-change: transform; box-shadow: var(--edge-print); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .half.l { left: 0; border-radius: var(--r) 0 0 var(--r); transform-origin: 0 50%; }
@@ -164,29 +164,4 @@
 /* a dock card's flare as its name carries it into the arena */
 .flare { position: absolute; inset: 0; z-index: 6; border-radius: inherit; opacity: 0; pointer-events: none; will-change: opacity; background: radial-gradient(120% 90% at 28% 22%, oklch(100% 0 0 / 0.95), oklch(100% 0 0 / 0.35) 45%, oklch(100% 0 0 / 0) 80%); }
 
-/* ---------- the compositor takes every value a ritual writes each frame ----------
-   rituals.js writes a transform or an opacity on these elements every frame of a tilt, a lift, the deal, a pack and
-   the entry: a 3D turn, a rotation, or a value inside a turned card or on an element with no layer of its own. Written
-   straight into a style, such a value makes Chrome lay out every layer on the page again in that frame (Layerize: 13
-   to 22 ms with the CPU slowed 6x, every frame, whatever moved). Written through a running transition that steps at
-   its start, the value shows in the same frame exactly as written, and the compositor updates the element's own layer
-   instead. A quarter second outlasts the frames of a busy host (6x CPU: p95 90 ms), so each write lands while the
-   last one still runs. A flat move or scale on an element that already has its layer (will-change: the stage's
-   cards, the lens card, the entry's subjects, shades, scrim and flares, the dimmer) is updated directly by the
-   compositor already, so it stays out of this list. The press's scale keeps its own ease (card.css). */
-.card .body { transition: scale 220ms var(--ease), transform 250ms step-start; }
-.card:active .body, .card.is-active .body { transition-duration: 90ms, 250ms; }
-:is(.card .art, .card .glw, .card .fx, .rim .spec, .card .glare, .card .band, .well .card .sleeve, .well .hold > .card,
-  .ghost :is(.half, .strip, .strip i, .pk-foot), .duel) {
-  transition: transform 250ms step-start, opacity 250ms step-start;
-}
-/* The pack's copies and a flying team card as well: each has its layer (will-change), but a move that also scales, written
-   straight into its style, still laid out every layer on the page again in each frame of a reveal (a 4x pack's trace:
-   Layerize 761 ms of 2.5 s written straight, 433 through the stepped transition, .work/room-ex4b/t/packtr.log) */
-.stage > .card, .flyer { transition: transform 250ms step-start, opacity 250ms step-start; }
 
-/* reduced motion: the deck's turn shows the face at once, with no turn between (gallery.js) */
-@media (prefers-reduced-motion: reduce) {
-  .deck .lead, .pk { transition: none; }
-}
-@view-transition { navigation: auto; }
