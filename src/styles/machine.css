@@ -30,6 +30,9 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] body { background: var(--t-bg); }
 :root[data-mode='machine'] body .human { display: block; content-visibility: visible; } /* the site's machine forms live in the wall's pockets, so the rounds' skip of the human view (ui.css) stays off here */
 :root[data-mode='machine'] :is(#world, #stage, #inspect) { display: none !important; }
+/* the toast is the human view's: the status line (#status) already says each team change for an agent, so the terminal
+   prints no pill over the dock */
+:root[data-mode='machine'] #toast { display: none !important; }
 :root[data-mode='machine'] .mx, :root[data-mode='machine'] .mx * { font-family: var(--mono) !important; font-variant-ligatures: none; }
 :root[data-mode='machine'] .mx { font-variant-numeric: tabular-nums; color: var(--t-fg); text-shadow: 0 0 6px rgb(201 220 205 / 0.16); }
 :root[data-mode='machine'] .mk { color: var(--t-dim); }
