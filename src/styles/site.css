@@ -8,10 +8,6 @@
    priority beside the first screen's pictures, the 1x 23 KB, and the grain is noise at 180 px either way */
 @media (pointer: coarse) { :root { --frost: url("/ex/icons/frost.webp"); } }
 
-/* the home page waits for its first screen's pictures (index.astro; only a page with scripts sets data-hold). Nothing
-   contentful paints meanwhile, so a visitor arriving from another page keeps seeing it until the whole wall is ready */
-[data-hold] .human { visibility: hidden; }
-
 /* ---------- motion (redesign A, 12-11; BRIEF.md section 3) ----------
    Every input commits its state in its own task and shows it in the next frame; what moves after that is a cosmetic
    tail on transform or opacity that never gates the next input, and a press finishes it (src/scripts/frame.js). The
