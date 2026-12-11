@@ -52,10 +52,9 @@ test('a will-change on a card or its face only in a state or under a fine pointe
   }
 });
 
-test('site.css drops every filter and the arrival fade on a touch screen wall card', () => {
+test('site.css drops every filter on a touch screen wall card (no page fades a card\'s arrival: lib/cards.ts ARRIVE)', () => {
   const coarse = rules(read('src/styles/site.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket :is(.card, .card *)' && /filter:\s*none\s*!important/.test(r.body)), 'no coarse-pointer filter: none for every wall card');
-  assert.ok(coarse.some((r) => r.selector.startsWith('.wall > .pocket .card[data-in="fade"]') && /transition:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the arrival fade off wall cards');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card :is(.tw, .spec, .glare)' && /will-change:\s*auto\s*!important/.test(r.body) && /transform:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the tilt\'s streaks and gloss off the layer tree');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card .body' && /transform-style:\s*flat\s*!important/.test(r.body)), 'no coarse-pointer flat body for a lifted wall card');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card canvas' && /will-change:\s*auto\s*!important/.test(r.body)), 'no coarse-pointer rule keeping a lifted card\'s live print off its own layer');

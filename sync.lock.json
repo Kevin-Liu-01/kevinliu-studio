@@ -6,7 +6,7 @@
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-10T23:37:49.534Z",
+ "synced": "2026-12-11T06:10:14.943Z",
  "stages": {
   "cards": {
    "files": 1088,
@@ -5456,17 +5456,17 @@
   },
   "sound": {
    "files": 1184,
-   "bytes": 23921132,
+   "bytes": 23921736,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
-     "sha256": "9259f237a4729cec46111b3fe2224a9e73a854c12b9e1f8295179dc180a39186",
-     "bytes": 90935
+     "sha256": "06f683f3d683c3278ae7944e299e74cbae5f8aea799de2295dd39ae1ffc4368d",
+     "bytes": 91469
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
-     "sha256": "d4f9d030addfa5a76d01662fe741bbfb38a202cbeab0cbcfb9d64a7354a1e196",
-     "bytes": 8480
+     "sha256": "82f3623d1ebaac4bff2d2c48ca1099d97cc536d3504c00dc834e11f70a017747",
+     "bytes": 8550
     },
     "public/sound/manifest.gallery.json": {
      "src": "r4/sound/manifest.gallery.json",

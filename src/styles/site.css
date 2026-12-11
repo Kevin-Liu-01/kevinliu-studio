@@ -16,6 +16,10 @@
    transition, and keeps its speed. The wall's own controls (dock, lens, pack) are the rounds' (r4/ex). */
 :is(header.top, .foot, .cardpage, .pager, .prose) *, :is(header.top, .foot, .cardpage, .pager, .prose) *::before,
 :is(header.top, .foot, .cardpage, .pager, .prose) *::after { transition: none !important; }
+/* and no page change crossfades: the wall's rituals.css opts into cross-document View Transitions, so a change of
+   language on the wall (/ to /ja) faded through the old page for about 250 ms; this sheet loads after it, so the next
+   page is simply there */
+@view-transition { navigation: none; }
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
@@ -177,6 +181,8 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .cardpage .cp-moves li.pv > .mv { grid-row: 1 / span 2; }
 .cardpage .cp-moves .mv { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--ink-1) 12%, var(--clay)); cursor: pointer; }
 .cardpage .cp-moves .mv :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a clip loads to its first frame unseen and shows only while it plays (data-on), so loading it ahead changes no pixel */
+.cardpage .cp-moves .mv video:not([data-on]) { opacity: 0; }
 @media (max-width: 559px) {
   .cardpage .cp-moves li.pv { grid-template-columns: minmax(0, 1fr); }
   .cardpage .cp-moves li.pv > .mv { grid-row: auto; margin-bottom: 10px; }

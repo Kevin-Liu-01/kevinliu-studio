@@ -180,7 +180,7 @@ test('mutation controls: every inline-script property fails on its planted chang
   const swap = (src, from, to) => { assert.equal(src.split(from).length, 2, from); return src.replace(from, to); };
   // the boot before this change: one try around the saved pause and reduced motion, so a storage that throws drops
   // the reduced-motion pause
-  const oneTry = swap(BOOT, "var p=matchMedia('(prefers-reduced-motion: reduce)').matches;try{p=p||localStorage.getItem(\"ill-pause\")==='1'}catch(e){}if(p)d.dataset.paused=''", "try{if(localStorage.getItem(\"ill-pause\")==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.paused=''}catch(e){}");
+  const oneTry = swap(BOOT, "var p=matchMedia('(prefers-reduced-motion: reduce)').matches;try{p=p||localStorage.getItem(\"ill-pause\")==='1'}catch(e){}if(p)d.dataset.paused='';else delete d.dataset.paused", "try{if(localStorage.getItem(\"ill-pause\")==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.paused=''}catch(e){}");
   assert.throws(() => { for (const c of BOOT_DOMAIN) bootMatches(oneTry)(c); }, /"throws":true/);
   // B26 (3b99726) reverted: a restored page keeps the view it was left in
   refuted('the view follows the model over generated visits (control: restore ignored)', visit, visitMatches(swap(MODE_SWITCH, 'if(!e.persisted)return;var m=', 'return;var m=')));
