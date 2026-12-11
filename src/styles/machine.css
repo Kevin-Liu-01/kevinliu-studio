@@ -211,4 +211,5 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .prose .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 var(--mono); }
 :root[data-mode='machine'] .prose .lede > .mx { font-size: 17px; color: var(--t-hi); }
 :root[data-mode='machine'] .prose li.sw::marker { color: transparent; }
-:root[data-mode='machine'] .index > li { border-top-color: var(--t-line); }
+:root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
+:root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
