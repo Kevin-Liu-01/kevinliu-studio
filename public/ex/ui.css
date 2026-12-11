@@ -104,7 +104,7 @@ button, a { font-family: inherit; color: inherit; }
 :focus:not(:focus-visible) { outline: none; }
 
 /* ---------- one press for every pressable: raised at rest, sunk when pressed or on ----------
-   Two shadow layers crossfade by opacity (box-shadow never animates); 0.97 in 90 ms, back in 220.
+   Two shadow layers swap by opacity (box-shadow never changes); a press holds the control at 0.97 from its first frame.
    Flat (both layers off) is disabled: ink-3 when native, ink-2 when it stays focusable to name its
    reason (aria-disabled); disabled never scales. */
 .press, .play, .addbtn {
@@ -141,14 +141,14 @@ button, a { font-family: inherit; color: inherit; }
 /* one cell, two glyphs: Pause Motion swaps to play */
 .swapi { display: grid; }
 .swapi > .i { grid-area: 1 / 1; }
-.swapi > .on { opacity: 0; transform: scale(0.25); }
-[aria-pressed='true'] .swapi > .off { opacity: 0; transform: scale(0.25); }
-[aria-pressed='true'] .swapi > .on { opacity: 1; transform: none; }
+.swapi > .on { opacity: 0; }
+[aria-pressed='true'] .swapi > .off { opacity: 0; }
+[aria-pressed='true'] .swapi > .on { opacity: 1; }
 
 /* one cell, every label: the cell is as wide as the widest, so a state never moves a box. A label that
    leads with an icon and shows words carries the 2 px its icon side gives back; a label of words alone, or
    an icon alone, sits centred. The give-back weighs nothing (:where), so a rule that hides a label's icon or
-   its words takes it back by being later. Labels cross in the 150 ms an exit takes. */
+   its words takes it back by being later. A label swaps on the frame its state changes. */
 .stack2 { display: inline-grid; }
 .stack2 > .lab {
   grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -333,6 +333,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .pack[data-state='new'] .l-open { opacity: 0; }
 .pack[data-state='new'] .l-new { opacity: 1; }
 .play { height: 44px; }
+/* a refused card's reason, from the press until the next press or key (gallery.js refuse): Team Full rings your wells,
+   Over Budget the gauge; nothing moves */
+.dock[data-refused='full'] .side.you { outline: 2px solid var(--ink-1); outline-offset: 2px; border-radius: 8px; }
+.dock[data-refused='over'] .gauge { outline: 2px solid var(--ink-1); outline-offset: 3px; border-radius: 2px; }
 /* Play: its labels share one cell; waiting it reads how many cards are left (data, "2 left"), and held while a team holds
    a card the battle does not hold yet (Battle Soon). That third label is drawn here, so it sizes the cell from the first
    paint and no state ever moves a box. */
@@ -517,7 +521,11 @@ html[data-og] .ins-card { left: calc((100vw - var(--iw)) / 2); }
 
 /* ---------- the machine view: Katagami's CRT tokens in the one face ---------- */
 main.machine { display: none; }
-html[data-mode='machine'] .human { display: none; }
+/* the machine view skips the human view's rendering but keeps its layout (content-visibility, size 0: .human has no box
+   of its own), and the grounds keep their pictures (gallery.js Ground.keep), so Human paints the room as it was on the
+   next frame instead of laying out and drawing every card again (a 65 ms frame, review 12-11) */
+html[data-mode='machine'] .human { content-visibility: hidden; }
+@supports not (content-visibility: hidden) { html[data-mode='machine'] .human { display: none; } }
 html[data-mode='machine'] body { background: #060807; }
 html[data-mode='machine'] main.machine { display: block; }
 main.machine {

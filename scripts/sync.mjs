@@ -51,7 +51,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: '29b8400e', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: '23fb6171', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -217,8 +217,7 @@ const before = (add) => (find) => add + find;
 // r4/sound INTEGRATION.md section 2, the gallery's hooks, as written for the merge run. The player is reached only
 // through globalThis.Sound?. so a page whose sound failed to load behaves as before.
 const SND = "\n  const SND = () => globalThis.Sound || null;\n  const snd = (id, o) => SND()?.play(id, o) ?? null;\n  const pan = (el) => SND()?.panOf(el) ?? 0;";
-const TILT = "\n      { const w = c.box.w, t = e.timeStamp; if (c.tx !== undefined) { const v = ((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000 / w; if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) snd('card.tilt', { key: el.dataset.id, pan: pan(el) }); if (Math.abs(v) > 0.05) c.tdir = Math.sign(v); } c.tx = e.clientX; c.tt = t; }";
-const GRAIN = "\n        { const p = clamp((dx * st.P.dir) / st.P.r.w); if (Math.abs(p - (st.g ?? 0)) >= 0.05) { const speed = Math.abs(p - (st.g ?? 0)) / Math.max(0.001, (e.timeStamp - (st.gt ?? e.timeStamp)) / 1000); snd('pack.tear.grain', { gainDb: Math.max(-6, Math.min(0, 6 * Math.log2(speed / 2))), pan: pan(packEl) }); st.g = p; st.gt = e.timeStamp; } }";
+const CUES = "\n  document.addEventListener('cue', (e) => { const d = e.detail || {}, p = d.el ? pan(d.el) : 0; switch (d.id) {\n    case 'ui.hover': snd('ui.hover', { pan: p, key: d.card }); if (d.card) SND()?.load('sig:' + d.card); break;\n    case 'ui.step': snd('ui.step', { pan: p }); if (d.card) SND()?.load('sig:' + d.card); break;\n    case 'card.tilt': snd('card.tilt', { key: d.card, pan: p }); break;\n    case 'ui.press': case 'pack.grab': snd(d.id, { pan: p }); break;\n    case 'pack.tear.grain': snd(d.id, { gainDb: d.gainDb, pan: p }); break;\n    case 'pack.reveal': snd('pack.reveal', { cost: Math.min(4, Math.max(1, d.cost || 1)) }); snd(d.base + d.n >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); break;\n    case 'team.add': case 'team.complete': snd(d.id, { offsetMs: 0 }); break;\n    case 'card.lift': snd('card.lift'); snd('lift', { card: d.card }); break;\n    case 'ui.mode': case 'ui.toggle': case 'ui.tap': case 'card.flip': case 'card.step': case 'card.close': case 'team.remove': case 'team.refuse': case 'pack.rip': case 'pack.reseal': snd(d.id); break;\n  } });";
 // a card's pinned commit links only where a visitor can open its repository (src/lib/closed-repos.mjs), on every card
 // face (the battle prints the wall's markup.js)
 const nolink = (t) => [/  const NOLINK = new Set\(\[[^\]]*\]\);/.exec(t)?.[0] ?? '<none>', `  const NOLINK = new Set(${JSON.stringify(CLOSED)});`];
@@ -358,23 +357,13 @@ const TRANSFORMS = {
     ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
-    ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
-    ["if (b) setMode(b.dataset.modeSet); });", "if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });"],
-    ["pauseBtn.addEventListener('click', () => setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'));", "pauseBtn.addEventListener('click', () => { snd('ui.toggle'); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
-    ["if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;", after(" snd('ui.hover', { pan: pan(el), key: el.dataset.id }); SND()?.load('sig:' + el.dataset.id);")],
-    ["aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));", after(TILT)],
-    ["if (!el.matches(':focus-visible') || RM()) return;", after(" snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);")],
-    ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };", before("snd('ui.press', { pan: pan(c.el) }); ")],
-    ["else if (k === 'f' || k === 'F') { e.preventDefault();", after(" snd('card.flip');")],
-    // (the lens no longer turns: redesign A's lens is the record sheet, so flipLens and its cue are gone upstream)
-    // the Pack key commits both teams in its own task (redesign A, gallery.js deal()); its cue starts with it
-    ["    S.you = [...S.you, ...ids];", after(" { const top = Math.max(1, ...ids.map((x) => ((globalThis.FIGHTERS || []).find((f) => f.id === x) || {}).cost || 1)); snd('pack.reveal', { cost: Math.min(4, top) }); snd(S.you.length >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); }")],
-    // the card is in its well in the press's frame (no flight), so its cue starts at once
-    ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 });")],
-    ["S.you = S.you.filter((x) => x !== id);", after(" snd('team.remove');")],
-    ["const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget';", after(" snd('team.refuse');")],
-    // Play answers with a tap as it leaves for the battle (the 12-10 wall goes at once, no entry sequence)
-    ["    go();\n  }\n  $('#play').addEventListener('click', play);", "    snd('ui.tap'); go();\n  }\n  $('#play').addEventListener('click', play);"],
+    // The wall sends a cue event at each input it sounds (the rounds' cue(), gallery.js and rituals.js); the site plays
+    // them through the pinned player here, in the input's own task, with the options its manifest takes. One listener
+    // instead of a patch per call site, so a change to the wall's code moves no anchor. Cues the pinned manifest does
+    // not hold (rival.deal) stay silent.
+    ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + CUES + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
+    // only the Pause key's press saves the visitor's choice (setPaused below)
+    ["cue('ui.toggle', pauseBtn); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'); });", "cue('ui.toggle', pauseBtn); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
     // the lens's address is the card's own page here (/cards/<id>), not a folder under the page's <base>
     ["if (push) { history.pushState({ card: id }, '', `cards/${id}/`); I.pushed = true; }", "if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();"],
     ["history.replaceState({ card: id }, '', `cards/${id}/`);", "history.replaceState({ card: id }, '', `/cards/${id}`); retitle();"],
@@ -407,16 +396,7 @@ const TRANSFORMS = {
     ["  const titleOf = (id) => F[id].title;", after("\n  const TITLE0 = document.title;\n  const retitle = () => { const c = history.state && history.state.card; document.title = c && F[c] ? `${F[c].title} | ${TITLE0}` : TITLE0; };")],
     ["  addEventListener('popstate', (e) => {\n    const id = e.state && e.state.card;", "  addEventListener('popstate', (e) => {\n    retitle();\n    const id = e.state && e.state.card;"],
   ]),
-  'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    ["const LAMP = 0.8;", before(SND.replace(/\n  /g, '\n    ').slice(5) + '\n    ')],
-    // (the view-transition probe for the battle entry is gone upstream: Play goes at once)
-    ["st.P = ghostPack();", after(" snd('pack.grab', { pan: pan(packEl) });")],
-    ["tearTo(st.P, clamp((dx * st.P.dir) / st.P.r.w), st.P.dir, dy);", after(GRAIN)],
-    ["        dropGhost(s.P);\n        if (open) openPack();", "        snd(open ? 'pack.rip' : 'pack.reseal');\n        dropGhost(s.P);\n        if (open) openPack();"],
-    ["      if (I.id) { if (id !== I.id) step(id); return; }", after(" snd('card.lift'); snd('lift', { card: id });")],
-    ["function step(id) {\n      const { cards } = G;", after(" snd('card.step');")],
-    ["function close(fromPop) {\n      if (!I.id) return;", after(" snd('card.close');")],
-  ]),
+  // (public/ex/rituals.js ships as the rounds made it: its pack and lens sounds are cue events, played above)
 };
 
 // Binary edits, the same contract for images: the Elo API captures end in a Lifecycle paragraph that names General

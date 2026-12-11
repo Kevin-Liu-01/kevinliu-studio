@@ -40,7 +40,8 @@ export const PHONE = {
     // and a card lifted by a touch (the hold that starts a drag) prints live while it is held: one surface at a time,
     // made at the lift and taken away once the card is home after the drop, its canvases released whole (no size, no
     // layer, its effects' poster back), so a phone's wall holds at most one card's live stack
-    ["  const dockEl = $('.dock');\n  function bindPress(c) {", `  const dockEl = $('.dock');
+    ["  const dockEl = $('.dock');\n  const HOLD = 300;\n  function bindPress(c) {", `  const dockEl = $('.dock');
+  const HOLD = 300;
   // ${MARK}: a touch-lifted wall card's live print, a pool of one (scripts/phone-memory.mjs)
   let liveId = null;
   function freeLive() {

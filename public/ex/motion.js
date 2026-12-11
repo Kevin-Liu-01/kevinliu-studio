@@ -5,6 +5,8 @@
 // --t-out (90 ms) out, never gates the next input, and is finished by it.
 //   Motion.add(fn)   fn(dt, now) runs every frame while it returns true (the grounds' clock, gesture springs)
 //   Motion.RM        reduced motion: the media query, or ?reduced (which also stamps html[data-reduced] for ui.css)
+//   Motion.idle(fn)  fn(deadline) in the page's next idle period, the one scheduler for work nobody waits on; where
+//                    requestIdleCallback is missing (WebKit) it runs right after the next frame is painted, 10 ms budget
 //   Kit.spring(s, to, dt)   one step of the gesture spring (stiffness 900, damping 60, mass 1) on s = { x, v }; a step
 //                           that would cross `to` lands on it with no velocity; dt in seconds, held to 1 to 50 ms.
 //                           Returns true while it still moves
@@ -32,6 +34,10 @@
     add(fn) { tickers.add(fn); kick(); return () => tickers.delete(fn); },
     remove(fn) { tickers.delete(fn); },
     kick,
+    idle(fn, timeout = 1000) {
+      if (globalThis.requestIdleCallback) return requestIdleCallback(fn, { timeout });
+      requestAnimationFrame(() => setTimeout(() => { const t = performance.now(); fn({ didTimeout: false, timeRemaining: () => Math.max(0, 10 - (performance.now() - t)) }); }, 0));
+    },
   };
   function frame(now) {
     raf = 0;

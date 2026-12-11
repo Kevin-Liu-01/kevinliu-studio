@@ -48,7 +48,7 @@
 }
 .card:focus-visible, .card.is-focus { outline: 2px solid var(--ink-1); }
 .card:is(.mine, .theirs):is(:focus-visible, .is-focus) { outline-offset: round(calc(var(--slw) + 3px), 1px); }
-/* At rest a card is flat and paints into the page's own layer; turned (a tilt, a lift, a deal or a flip) it is a 3D
+/* At rest a card is flat and paints into the page's own layer; turned (a tilt, a drag or a flip) it is a 3D
    group of its own, so the face and the back each hide their far side, and its subject and front effects ride their own
    layers, so a tilt moves them without painting the card again */
 .body {

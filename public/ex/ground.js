@@ -225,7 +225,8 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
   const surfaces = new Map();
   const byCanvas = new Map();
   const pours = new Map();
-  let clock = 0, paused = false, allLive = ALL_LIVE_URL ? (ALL_LIVE_URL[1] === 'all' ? 'all' : true) : false;
+  // keep: the page hides every print at once and will show them again (the machine view), so none gives back its canvas
+  let clock = 0, paused = false, keep = false, allLive = ALL_LIVE_URL ? (ALL_LIVE_URL[1] === 'all' ? 'all' : true) : false;
   let table = [0.902, 0.886, 0.862];
   let probing = false;             // a bake of the tile's orientation (bake { probe: true })
 
@@ -406,11 +407,15 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // frame's copied pixels (26 cards all live at 2x: 80 fps at full density, 120 at 1.5)
   const FX_DENSITY = 1.5;
   function sizeLayer(L, base, S, fit, cap) {
-    const box = L.box || L.el, k = Math.min(dppx(), cap || 9), cw = box.clientWidth, ch = box.clientHeight;
     let w = Math.round(base[0] * S), h = Math.round(base[1] * S);
     L.pw = w; L.ph = h;
-    const vw = Math.round(cw * k), vh = Math.round(ch * k);
-    L.view = !fit && S === 1 && vw > 0 && vw < w * 0.8 ? [vw, vh] : null;
+    // the box is read only where a view can apply: a fit layer never takes one, so sizing it reads no layout (the lens's
+    // open sizes its print in the press's task, just after its copy went in)
+    L.view = null;
+    if (!fit && S === 1) {
+      const box = L.box || L.el, k = Math.min(dppx(), cap || 9), vw = Math.round(box.clientWidth * k), vh = Math.round(box.clientHeight * k);
+      if (vw > 0 && vw < w * 0.8) L.view = [vw, vh];
+    }
     if (L.view) [w, h] = L.view;
     L.bw = w; L.bh = h;
     if (L.el.style.display !== 'none') back(L);
@@ -839,7 +844,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     frames++;
     for (const s of surfaces.values()) {
       const held = s.active || (live && allLive === 'all') || (live && allLive && s.seen);
-      if (!held && (!s.seen || covered)) { if (!s.seen && s.box !== s.el) { hold(s); hold(s.fx); } continue; }
+      if (!held && (!s.seen || covered)) { if (!s.seen && s.box !== s.el && !keep) { hold(s); hold(s.fx); } continue; }
       const pending = !s.painted || s.dirty;
       // a pending print draws now; while the clock runs it then idles on, so a print marked dirty (Resume Motion, reduced
       // motion switched off) keeps the driver going instead of stopping it after one frame
@@ -886,13 +891,15 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     pumpT = t;
     if (step(dt)) requestAnimationFrame(pump); else pumping = false;
   }
-  // A resize relays the prints out as it arrives (no debounce: every answer on the next paint, Kevin 12-10). A print's size
-  // follows the width alone, so a change of height only (a phone's address bar as the page scrolls) sizes none of them; the
+  // A resize relays the prints out as it arrives (no debounce: every answer on the next paint, Kevin 12-10). A print is
+  // the card's size, which under 640 px follows the width alone and from 640 px the height too (ui.css --hcap caps a card
+  // by 100vh), so under 640 a change of height only (a phone's address bar as the page scrolls) sizes none of them; the
   // world canvas takes its new size now while it holds a pour, else at its next pour (drawPours).
-  let laidW = -1;
+  const laid = () => (innerWidth < 640 ? innerWidth + '' : innerWidth + 'x' + innerHeight);
+  let laidW = '';
   function relayout() {
-    if (innerWidth !== laidW) {
-      laidW = innerWidth;
+    if (laid() !== laidW) {
+      laidW = laid();
       for (const s of surfaces.values()) { if (!s.fx || !s.fx.el.isConnected) s.fx = fxOf(s.el) || s.fx; size(s); }
     }
     if (Wd.el && pours.size && worldStale()) sizeWorld();
@@ -908,7 +915,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
           if (!s) continue;
           if (en.isIntersecting && !s.seen) wake = true;
           s.seen = en.isIntersecting;
-          if (!s.seen && !s.active && s.box !== s.el) { hold(s); hold(s.fx); }
+          if (!s.seen && !s.active && s.box !== s.el && !keep) { hold(s); hold(s.fx); }
         }
         if (wake) want();
       }, { rootMargin: '64px' });
@@ -916,7 +923,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     }
     document.addEventListener('visibilitychange', want);
     if (reduced.addEventListener) reduced.addEventListener('change', () => { for (const s of surfaces.values()) s.dirty = true; want(); });
-    laidW = innerWidth;
+    laidW = laid();
     addEventListener('resize', relayout);
   }
 
@@ -984,6 +991,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     get available() { return !!gl && !lost; },
     get clock() { return clock; }, set clock(v) { clock = v; },
     get paused() { return paused; }, set paused(v) { paused = !!v; for (const s of surfaces.values()) s.dirty = true; want(); },
+    get keep() { return keep; }, set keep(v) { keep = !!v; if (!keep) want(); },
     get allLive() { return allLive; }, set allLive(v) { allLive = v === 'all' ? 'all' : !!v; want(); },
     set table(hex) { table = rgbOf(hex); },
     get driver() { return driver; }, set driver(fn) { driver = typeof fn === 'function' ? fn : null; if (driver) want(); },
@@ -1001,6 +1009,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     for (const k of Object.keys(G)) delete G[k];
     Object.defineProperties(G, Object.getOwnPropertyDescriptors(api));
     paused = !!shell.paused;
+    keep = !!shell.keep;
     if (!ALL_LIVE_URL && shell.allLive) allLive = shell.allLive;
     if (shell.table) table = rgbOf(shell.table);
     if (shell.driver) driver = shell.driver;

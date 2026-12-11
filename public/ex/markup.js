@@ -667,7 +667,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
   function deck() {
     return `<a class="deck" id="deck" href="${PREVIOUS}" target="_blank" rel="noopener" aria-label="${PREVIOUS_NAME}">
 <span class="pile" aria-hidden="true"><span class="cardlike p2">${BACK}</span><span class="cardlike p1">${BACK}</span></span>
-<span class="cardlike lead" aria-hidden="true"><span class="turn">${BACK}<span class="prev"></span></span></span>
+<span class="cardlike lead" aria-hidden="true">${BACK}<span class="prev"></span></span>
 </a>`;
   }
   // Play: the dock's one primary. Until both teams stand it keeps its place, flat, and reads how many cards are left to

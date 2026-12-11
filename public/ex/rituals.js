@@ -14,16 +14,13 @@
   globalThis.Rituals = function (G) {
     const { Ground, Motion: M } = globalThis;
     const root = document.documentElement;
-    const { $, $$, say, and, optsOf, rectOf, titleOf } = G;
+    const { $, $$, say, cue, and, optsOf, rectOf, titleOf } = G;
     const { clamp } = M;
-    const SND = () => globalThis.Sound || null;
-    const snd = (id, o) => SND()?.play(id, o) ?? null;
-    const pan = (el) => SND()?.panOf(el) ?? 0;
     const LAMP = 0.8; // the hand's lamp on a turned print's ground (write())
     const stage = $('#stage');
     const live = () => !!(Ground && Ground.available);
     const unpour = (re) => { if (live()) for (const k of [...Ground.pours.keys()]) if (re.test(k)) Ground.unpour(k); };
-    const idle = (fn) => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+    const idle = (fn) => M.idle(fn, 1500);
     // The sleeve's gloss, the one writer of every .glare. It blends with the print (card.css: overlay on
     // .glarebox), which needs its face isolated (.face.lit); an isolated face is drawn through a surface of its
     // own, which resamples the poster <img> on a 1x screen, so a face is isolated only while its gloss shows and
@@ -72,8 +69,7 @@
     function measure(p) { p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; p.gen = sizeGen; }
     // or given, by one that knows it (the lens card is the lens's size)
     function size(p, w, h) { p.w = w; p.h = h; p.gen = sizeGen; }
-    // The hand's print draws its ground every frame for the two frames after a write, then at the ground's idle rate, as a
-    // settled spring once let it
+    // The hand's print draws its ground every frame for the two frames after a write, then at the ground's idle rate
     const hot = new Set();
     function cool() {
       for (const p of hot) {
@@ -234,8 +230,8 @@
         s.done = true;
         if (G.ritual === s.R) G.ritual = null;
         if (st === s) st = null;
-        snd(open ? 'pack.rip' : 'pack.reseal');
         dropGhost(s.P);
+        cue(open ? 'pack.rip' : 'pack.reseal', packEl);
         if (open) openPack();
       };
       packEl.addEventListener('pointerdown', (e) => {
@@ -250,15 +246,22 @@
           if (Math.hypot(dx, dy) <= 3) return;
           if (Math.abs(dy) > Math.abs(dx)) { st = null; return; } // upright: not a tear
           try { packEl.setPointerCapture(st.id); } catch (err) {}
-          st.P = ghostPack(); snd('pack.grab', { pan: pan(packEl) });
+          st.P = ghostPack();
           st.P.dir = dx >= 0 ? 1 : -1;
           const s = st;
           s.R = { tear: true, finish() { settle(s, true); }, reverse() { settle(s, false); } };
           G.ritual = s.R;
+          cue('pack.grab', packEl);
         }
         if (st.done) return;
-        tearTo(st.P, clamp((dx * st.P.dir) / st.P.r.w), st.P.dir, dy);
-        { const p = clamp((dx * st.P.dir) / st.P.r.w); if (Math.abs(p - (st.g ?? 0)) >= 0.05) { const speed = Math.abs(p - (st.g ?? 0)) / Math.max(0.001, (e.timeStamp - (st.gt ?? e.timeStamp)) / 1000); snd('pack.tear.grain', { gainDb: Math.max(-6, Math.min(0, 6 * Math.log2(speed / 2))), pan: pan(packEl) }); st.g = p; st.gt = e.timeStamp; } }
+        const p = clamp((dx * st.P.dir) / st.P.r.w);
+        tearTo(st.P, p, st.P.dir, dy);
+        // one grain of tear per 5% of the strip, louder with a faster hand (speed: strips a second)
+        if (Math.abs(p - (st.g || 0)) >= 0.05) {
+          const speed = Math.abs(p - (st.g || 0)) / Math.max(0.001, (e.timeStamp - (st.gt || e.timeStamp)) / 1000);
+          cue('pack.tear.grain', packEl, { gainDb: Math.max(-6, Math.min(0, 6 * Math.log2(speed / 2))) });
+          st.g = p; st.gt = e.timeStamp;
+        }
       });
       const end = (e, cancel) => {
         if (!st || e.pointerId !== st.id) return;
@@ -331,6 +334,7 @@
     // address and the focus. The lens's box is read at idle while it is closed (G.lensRect), so no open reads a layout.
     // The page behind turns inert a piece at a time in idle time once the lens is open (G.inert, gallery.js), and wakes as
     // it closes, the card's own pocket first.
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
     const ins = $('#inspect'), insCard = $('.ins-card', ins), room = $('.room', ins), sheetEl = $('.sheet', ins);
     const I = { id: null, print: null, at: null, key: '', n: 0, pushed: false, settled: false, src: null };
     // the lens card at rest and its world poured past every corner of the room; without a GPU the room is its baked world.
@@ -364,11 +368,12 @@
     // --spring, while the world pours out behind it and the sheet fades in. Nothing waits on the tail; a press finishes it
     function open(id, { push = true } = {}) {
       if (G.ritual) return;
-      if (I.id) { if (id !== I.id) step(id); return; } snd('card.lift'); snd('lift', { card: id });
+      if (I.id) { if (id !== I.id) step(id); return; }
       const src = I.src && I.src.isConnected ? I.src : null;
       const from = src ? src.getBoundingClientRect() : G.cardRect(id);
       I.src = null;
       I.key = 'inspect-' + ++I.n;
+      cue('card.lift', null, { card: id });
       rest(G.cards[id], { now: true });
       G.lensTop();
       I.at = G.lensRect();
@@ -389,9 +394,10 @@
     // a step prints the next card and its sheet together, so the two never disagree; dir (-1 or 1) slides the new card
     // in from that side as a settle, which the next step finishes before it starts its own
     function step(id) {
-      const { cards } = G; snd('card.step');
+      const { cards } = G;
       const dir = arguments.length > 1 ? arguments[1] : 0; // the side the card comes from (-1 or 1); kept off the signature, a site anchor
       if (!I.id || !cards[id] || id === I.id) return;
+      cue('card.step', null, { card: id });
       cards[I.id].el.style.visibility = '';
       G.fill(id);
       G.sheet(id);
@@ -400,14 +406,16 @@
       I.key = 'inspect-' + ++I.n;
       land(false);
       G.stepped(id);
-      if (dir) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)`, opacity: 0.6 }, { transform: 'none', opacity: 1 }], { token: 'in' });
+      // transform only: an opacity on the lens card's masked layers makes WebKit render the whole stack offscreen each frame
+      if (dir) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)` }, { transform: 'none' }], { token: 'in' });
     }
     // close: the lens goes in the press's own task and the wall card is drawn home from the lens's box over --t-out
     function close(fromPop) {
-      if (!I.id) return; snd('card.close');
+      if (!I.id) return;
       const id = I.id, at = I.at;
       // the card's home is read now, while the layout is clean (after the writes below it would force one: 160 ms on WebKit)
       const home = G.cardRect(id);
+      cue('card.close');
       ins.classList.remove('open');
       G.leaving(fromPop);
       if (growing) { growing(); growing = null; }
@@ -425,7 +433,9 @@
       root.classList.remove('inspecting');
       delete root.dataset.lens;
       G.closed(id);
-      if (at && home) K.tail(el, at, { to: home, ms: K.tokens().out });
+      // on a fine pointer only: a phone's wall card drawn from the lens's size re-rasters its masked rim at 1.7x on WebKit
+      // (harness lens-close 169 ms to the next paint against 38 without it)
+      if (at && home && fine.matches) K.tail(el, at, { to: home, ms: K.tokens().out });
     }
     // The lens is printed once at idle after boot, unseen, so the first open pays for no first-time work (its style,
     // layout, type shaping, code paths and canvas): the first card's copy and sheet are written into the closed lens and

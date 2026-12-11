@@ -20,11 +20,10 @@
    face up, it holds no 3D group, no will-change and no transform, so it paints in the page's own layer (WebKit iPhone 15
    Pro: 0 compositing layers on the deck). The face (.prev) holds the promo card (media/previous-site/card.html, built
    and decoded hidden before the first turn), laid out at the deck's own --card. */
-.deck .turn { position: absolute; inset: 0; border-radius: var(--r); }
 .deck .prev { display: none; position: absolute; inset: 0; border-radius: var(--r); background: #0f172a; box-shadow: var(--edge-print); }
 .deck .prev > .card { position: absolute; inset: 0; }
 .deck.face .prev { display: block; }
-.deck.face .turn > .back { visibility: hidden; }
+.deck.face .lead > .back { visibility: hidden; }
 .deck:focus-visible { outline-offset: 3px; }
 
 .pack { padding: 0; border: 1px solid transparent; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; font: inherit; user-select: none; }
