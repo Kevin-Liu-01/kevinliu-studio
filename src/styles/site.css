@@ -116,6 +116,9 @@ header.top.site {
   padding: 0 max(var(--g), env(safe-area-inset-right)) 0 max(var(--g), env(safe-area-inset-left));
   display: flex; align-items: center; gap: 8px; background: var(--clay);
 }
+/* the lens is modal (the frame is inert while it is open): its ground covers the frame, so the frame never paints over
+   the lens's card, its rail or its "1 / 26" (ui.css .inspect is z-index 30) */
+html[data-lens] header.top.site { z-index: 1; }
 header.top .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 8px; color: var(--ink-1); text-decoration: none; min-height: 40px; -webkit-tap-highlight-color: transparent; }
 header.top .brand .kl { width: 28px; height: 28px; flex: none; }
 header.top .brand h1, header.top .brand .name { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
