@@ -52,8 +52,6 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 @keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
 @keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }
-/* the three well cards land in their mat slots (BattlePage.astro names the slots) */
-::view-transition-group(vt-w0), ::view-transition-group(vt-w1), ::view-transition-group(vt-w2) { animation-duration: var(--t-view-in, 180ms); }
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
