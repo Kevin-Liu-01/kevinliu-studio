@@ -7,7 +7,9 @@
    assistive technology, the Machine view and narrow screens, where the grid alone says it */
 .tl { --lane: 22px; position: relative; margin: 0 0 28px; height: calc(var(--lanes) * var(--lane) + 24px); font: 500 12px/18px var(--mono); }
 .tl > div { position: absolute; inset: 0; }
-.tl .yrs span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-left: 1px solid var(--ink-3, #0002); color: var(--ink-2); }
+/* the years are bands of tint, every other one, never rules */
+.tl .yrs span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-radius: 8px; color: var(--ink-2); }
+.tl .yrs span:nth-child(even) { background: color-mix(in oklab, var(--ink-1) 5%, transparent); }
 .tl .clips { top: 24px; }
 .tl i { position: absolute; height: 4px; margin-top: 16px; border-radius: 2px; background: var(--e); font-style: normal; }
 .tl b { position: absolute; bottom: 6px; white-space: nowrap; font-weight: 500; }

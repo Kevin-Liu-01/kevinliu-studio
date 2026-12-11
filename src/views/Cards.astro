@@ -30,7 +30,8 @@ const words = (d: string) => d.replace(/\s+/g, '-');
 <Base seo={{ title, description: CARDS_LEAD, path: l.p('/cards'), share: 'cards', imageAlt: l.t('cards.imageAlt', { n: fighters.length, name: NAME }), jsonld }}>
   <main class="cards-page" id="main">
     <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${title}`)} /></div>
-    <p class="lede sw"><span class="hx">{CARDS_LEAD}</span><span class="mx">{CARDS_LEAD}</span></p>
+    {/* the lead is the page description and the Machine view's line; the human view prints no lead (BRIEF section 5) */}
+    <p class="lede mx">{CARDS_LEAD}</p>
     <figure class="tl" aria-hidden="true" style={`--lanes:${lanes}`}>
       <div class="yrs">{years.map((y) => <span style={`left:${pct(y.x)};width:${pct(y.w)}`}>{y.y}</span>)}</div>
       <div class="clips">{clips.map((c) => <i data-d={c.f.disciplines.map(words).join(' ')} style={`left:${pct(c.x0)};width:max(4px,${pct(c.x1 - c.x0)});top:calc(${c.lane} * var(--lane));--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}><b>{c.f.title}</b></i>)}</div>
