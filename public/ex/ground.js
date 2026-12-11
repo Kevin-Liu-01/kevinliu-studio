@@ -225,7 +225,9 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
   const surfaces = new Map();
   const byCanvas = new Map();
   const pours = new Map();
-  // keep: the page hides every print at once and will show them again (the machine view), so none gives back its canvas
+  // keep: the page hides every print at once and will show them again (the machine view), so none gives back its canvas;
+  // 'back' while they show again, until the observer has said which are on screen (its next callback, or 1 s), so a print
+  // still marked unseen from the hidden page is not given back and sized again on the way in
   let clock = 0, paused = false, keep = false, allLive = ALL_LIVE_URL ? (ALL_LIVE_URL[1] === 'all' ? 'all' : true) : false;
   let table = [0.902, 0.886, 0.862];
   let probing = false;             // a bake of the tile's orientation (bake { probe: true })
@@ -917,6 +919,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
           s.seen = en.isIntersecting;
           if (!s.seen && !s.active && s.box !== s.el && !keep) { hold(s); hold(s.fx); }
         }
+        if (keep === 'back') { keep = false; wake = true; }
         if (wake) want();
       }, { rootMargin: '64px' });
       for (const s of surfaces.values()) io.observe(s.box || s.el);
@@ -991,7 +994,11 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     get available() { return !!gl && !lost; },
     get clock() { return clock; }, set clock(v) { clock = v; },
     get paused() { return paused; }, set paused(v) { paused = !!v; for (const s of surfaces.values()) s.dirty = true; want(); },
-    get keep() { return keep; }, set keep(v) { keep = !!v; if (!keep) want(); },
+    get keep() { return !!keep; },
+    set keep(v) {
+      if (v) keep = true;
+      else if (keep === true) { keep = 'back'; setTimeout(() => { if (keep === 'back') { keep = false; want(); } }, 1000); }
+    },
     get allLive() { return allLive; }, set allLive(v) { allLive = v === 'all' ? 'all' : !!v; want(); },
     set table(hex) { table = rgbOf(hex); },
     get driver() { return driver; }, set driver(fn) { driver = typeof fn === 'function' ? fn : null; if (driver) want(); },
@@ -1009,7 +1016,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     for (const k of Object.keys(G)) delete G[k];
     Object.defineProperties(G, Object.getOwnPropertyDescriptors(api));
     paused = !!shell.paused;
-    keep = !!shell.keep;
+    keep = shell.keep ? true : false;
     if (!ALL_LIVE_URL && shell.allLive) allLive = shell.allLive;
     if (shell.table) table = rgbOf(shell.table);
     if (shell.driver) driver = shell.driver;
