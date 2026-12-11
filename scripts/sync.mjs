@@ -51,7 +51,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: '747a12ff', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: '8fa16655', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -359,6 +359,11 @@ const TRANSFORMS = {
     ['function makeContext() {', before("// kevinliu.studio: warm cues decode before any gesture on an offline context, which starts no audio device (scripts/sync.mjs)\nlet warmC = null;\nconst warmCtx = () => warmC ??= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 48000);\n")],
     ['try { const p = S.ctx.decodeAudioData(data, resolve, reject);', 'try { const p = (S.ctx || warmCtx()).decodeAudioData(data, resolve, reject);'],
     ["    if (o.eager || o.resumeAtLoad || typeof o.manifest === 'object') await ensureManifest().catch(() => {});", after("\n    if (o.warm) ensureManifest().then(() => { for (const id of o.warm) { const c = S.m.cues[id]; if (c) for (const f of c.files) loadFile(f, c.group); } }).catch(() => {}); // kevinliu.studio: the page's cues decoded before its first press (scripts/sync.mjs)")],
+    // redesign A, S8: the press that unlocks keeps only the context, its resume and the silent buffer; the manifest and
+    // the files start the frame after (a requestAnimationFrame, then a task), so the press's own frame paints first.
+    // S.unlocked is set in the press, so its play() and a pending press resolve as before.
+    ['  if (S.opts.first && !S.m) {', before('  // kevinliu.studio: the loading leaves the press\'s task (scripts/sync.mjs, redesign A S8)\n  requestAnimationFrame(() => setTimeout(() => {\n')],
+    ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
   ]),
   // the wall's first-press cues (the ones the boot carries inline) and the sound key's answer decode at the boot, at idle
   'public/sound/boot.gallery.js': (t) => patch('boot.gallery.js', t, [
