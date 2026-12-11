@@ -4,9 +4,9 @@
 // every single operation ... 100x faster"):
 //   hover     the card rises 4 px out of its pocket and tilts toward the hand; its finish answers
 //   lift      a click, Enter or Space: the lens opens with the card over its whole world
-//   flip      F, or a click, Enter or Space on the inspected card
+//   flip      F on a wall card (the lens's card is a picture: its keys are A and the arrows)
 //   team      A, the dock's wells, or a drag onto the dock; a refused card says why
-//   pack      the pack tile or an empty well: its three cards join at once (a drag tears it with the hand)
+//   pack      the pack tile, an empty well, or N from the dock: its three cards join at once (a drag tears it with the hand)
 //   rival     your third card forms the rival
 //   play      the battle opens (prerendered once both teams exist)
 // Esc, a click outside or a second press ends a tear; reduced motion takes the same path.
@@ -87,7 +87,9 @@
   };
   // Sound (r4/sound INTEGRATION.md 2): each moment that sounds sends one 'cue' event on the document from inside the
   // handler of the input that caused it, so the page's sound boot plays it at the input; the cards hold no player. The
-  // detail is { id, el, card, cost }: el places the cue left or right, card names a card's own lift.
+  // detail is { id, el, card, cost }: el places the cue left or right, card names a card's own lift. A card's cues send
+  // its place (placeOf) for el: its box as the idle measure holds it, so a listener that pans by el.getBoundingClientRect()
+  // reads no layout in the input's task, before or after the input's own writes.
   const cue = (id, el, o) => document.dispatchEvent(new CustomEvent('cue', { detail: { id, el: el || null, ...o } }));
   const and = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1));
   const { clamp } = M;
@@ -214,7 +216,16 @@
   // frames, then sharpened at idle): a hand on a wall card, or focus on it, fetches and decodes its primary frame's SVG
   // files; once they are in, the lens builds its copy with the SVG rim before the copy is in the page, so its first
   // frame is sharp and no swap lands in a lift frame. A lens opened before they are in swaps at idle, as before.
-  const warm = {};
+  // Each SVG is warmed once a visit (svgs, by its url and fetch mode) and its Image kept: Blink parses every SVG image
+  // into a document of its own, and a warm copy dropped and made again parsed another (review 2, 12-11: 611 Images over
+  // 242 urls in 26 opens, live documents 84 at base to 327). So the documents are at most the files warmed, never more
+  // with each open; the rasters (warmCut) are the ones given back.
+  const warm = {}, svgs = new Map();
+  const warmSvg = (u, cors) => {
+    const k = (cors ? 'c ' : 'i ') + u;
+    if (!svgs.has(k)) { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.src = u; svgs.set(k, { i, p: i.decode().catch(() => {}) }); }
+    return svgs.get(k).p;
+  };
   // warmRim(id, label): a frame printing's files (EX.md 25) warm under their own key; the primary under the card's id
   function warmRim(id, label) {
     const key = label ? id + '|' + label : id;
@@ -228,15 +239,16 @@
     const html = t.innerHTML.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
     const urls = [...new Set([...html.matchAll(/(src="|url\(["']?)([^"')]+\.svg[^"')]*)/g)].map((m) => (m[1] === 'src="' ? 'i' : 'c') + ' ' + m[2]))];
     const w = warm[key];
-    w.p = Promise.all(urls.map((u) => { const i = new Image(); if (u[0] === 'c') i.crossOrigin = 'anonymous'; i.src = u.slice(2); keep(id, i); return i.decode().catch(() => {}); })).then(() => { w.done = true; });
+    w.p = Promise.all(urls.map((u) => warmSvg(u.slice(2), u[0] === 'c'))).then(() => { w.done = true; });
   }
   // What an open shows is fetched and decoded before it: once the page's boxes are read (measure), one card per idle
   // period, each card within half a screen of the view gets its frame SVGs (warmRim) and the cut its lens copy takes
   // (warmCut), so a lens opens with its sharp rim and its own cut in its first frame and no picture arrives after the
-  // press. An open lens's two neighbours (the arrows' steps) and its other printings (art and frame) are warmed as it
-  // opens. The pictures stay referenced here while their card is near, so their decodes are kept; a card that moves
-  // away gives them back (release), so the page holds a screen's worth of decoded rims, never the whole set's (all 26 held
-  // went from 140 to 385 live documents and 1.6 to 2.0 GB over 78 opens, review 12-11).
+  // press. An open lens's two neighbours (the arrows' steps) and its other art printings are warmed as it opens; a frame
+  // printing's SVGs warm when a hand or focus reaches its button. The cuts stay referenced here while their card is near,
+  // so their decodes are kept; a card that moves away gives them back (release), so the page holds a screen's worth of
+  // decoded cuts, never the whole set's (all 26 held went from 140 to 385 live documents and 1.6 to 2.0 GB over 78 opens,
+  // review 12-11). The queue starts once the first screen's grounds are drawn, so it never competes with the load.
   const ahead = new Set(), held = new Map(), aheadOf = new Map();
   const keep = (id, i, u) => {
     if (!held.has(id)) held.set(id, []);
@@ -260,7 +272,6 @@
     held.delete(id);
     for (const u of aheadOf.get(id) || []) ahead.delete(u);
     aheadOf.delete(id);
-    for (const k of Object.keys(warm)) if (k === id || k.startsWith(id + '|')) delete warm[k];
   }
   function warmCut(el, id) {
     const w = lensAt && lensAt.w, img = el && $('img.art, .art > img', el);
@@ -272,8 +283,16 @@
   const near = new Set();
   let lensNear = new Set(), warmQ = [], warming = false;
   const wanted = (id) => near.has(id) || lensNear.has(id);
+  // the screen's grounds are drawn (as tools' load probe reads them), or the page is six seconds old
+  const groundsUp = () => {
+    const Gd = globalThis.Ground;
+    if (performance.now() > 6000 || !Gd || !Gd.surfaces || document.documentElement.hasAttribute('data-nogpu')) return true;
+    for (const x of Gd.surfaces.values()) if (x.seen && !x.painted) return false;
+    return true;
+  };
   function warmNext() {
     if (!lensAt) { warming = false; return; } // measure() starts the queue again once the lens's width is known
+    if (!groundsUp()) { setTimeout(() => M.idle(warmNext), 100); return; }
     const id = warmQ.shift();
     if (!id) { warming = false; return; }
     if (wanted(id)) { warmRim(id); warmCut(prints[id], id); }
@@ -289,11 +308,10 @@
     for (const x of lensNear) if (!now.has(x) && !near.has(x)) release(x);
     lensNear = now;
     for (const x of now) if (x !== id) warmSoon(x);
-    const P = PR && PR.of(id), Fs = FRS && FRS.of(id);
-    M.idle(() => {
+    const P = PR && PR.of(id);
+    if (P && P.length > 1) M.idle(() => {
       if (!lensNear.has(id)) return;
-      for (const p of P ? P.slice(1) : []) { const t = prints[id].cloneNode(true); PR.apply(t, id, p.label); warmCut(t, id); }
-      for (const f of Fs && Fs.length > 1 ? Fs : []) warmRim(id, f.label);
+      for (const p of P.slice(1)) { const t = prints[id].cloneNode(true); PR.apply(t, id, p.label); warmCut(t, id); }
     });
   }
   function unwarmLens() { for (const x of lensNear) if (!near.has(x)) release(x); lensNear = new Set(); }
@@ -390,23 +408,29 @@
       R.measure(c);
     }
     lensAt = ins.hidden ? rectOf(insCard) : null;
-    snapDock();
+    snapDock(dockBar ? dockBar.getBoundingClientRect().width : 0);
+    measureWells();
     measuredAt = innerWidth; sy = y;
     if (!warming && warmQ.length && lensAt) { warming = true; M.idle(warmNext); }
   };
   // The dock centres itself by translate: -50%, and its width is its Play cell's text, a fraction of a px (526.48 at
   // 1440), so every well card stood at x.26 and printed resampled (E6b: Turboslide's 50 px well card matched 98.9% of
   // its own pixels). Read at idle with the other boxes, the centring is written in whole px, so a well's card stands on
-  // the device grid at scale 1. A phone's dock (no translate) is left alone.
+  // the device grid at scale 1. A phone's dock (no translate) is left alone. w is the dock's width as the caller knows it
+  // (the idle read, or the ResizeObserver's entry): its untranslated left edge is the viewport's centre (left: 50% of the
+  // viewport, wherever the scrollbar gutter puts it), read before the one write, so it forces no layout or style.
   const dockBar = $('.dock');
-  function snapDock() {
+  function snapDock(w) {
     if (!dockBar) return;
-    dockBar.style.translate = '';
-    if (getComputedStyle(dockBar).translate === 'none') return;
-    // its box untranslated: its left edge is the viewport's centre, wherever the scrollbar gutter puts it
-    dockBar.style.translate = '0px 0';
-    const dpr = devicePixelRatio || 1, r = dockBar.getBoundingClientRect();
-    dockBar.style.translate = `${(Math.round((r.left - r.width / 2) * dpr) / dpr - r.left).toFixed(4)}px 0`;
+    if (phoneQ.matches) { dockBar.style.translate = ''; return; }
+    const cx = document.documentElement.clientWidth / 2, dpr = devicePixelRatio || 1;
+    dockBar.style.translate = `${(Math.round((cx - w / 2) * dpr) / dpr - cx).toFixed(4)}px 0`;
+  }
+  // your wells' boxes, read at idle with the rest (the dock is fixed, so a scroll never moves them) and again after the
+  // dock resizes, so a card that lands in its well (land) reads no layout in its press
+  let wellAt = null;
+  function measureWells() {
+    wellAt = dockBar0 ? { size: dockBar0.dataset.size, iw: innerWidth, ih: innerHeight, you: wells.you.map(rectOf), dock: rectOf(dockBar0) } : null;
   }
   const measureLater = () => M.idle(measure);
   // the page's scroll as its scroll events leave it, so no frame reads it (window.scrollY lays the page out first)
@@ -414,6 +438,8 @@
   addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
   const cardRect = (id) => { const c = cards[id]; return measuredAt === innerWidth && c.at ? { x: c.at.x, y: c.at.y - sy, w: c.at.w, h: c.at.h } : rectOf(c.el); };
   const lensRect = () => (measuredAt === innerWidth && lensAt ? { ...lensAt } : rectOf(insCard));
+  // a card's place for a cue's pan: its box read only if a listener asks, and then from the idle measure (cardRect)
+  const placeOf = (id) => ({ getBoundingClientRect() { const r = cardRect(id); return { x: r.x, y: r.y, left: r.x, top: r.y, width: r.w, height: r.h, right: r.x + r.w, bottom: r.y + r.h }; } });
   if (document.readyState === 'complete') measureLater(); else addEventListener('load', measureLater, { once: true });
   addEventListener('resize', () => { measuredAt = -1; measureLater(); });
   // hover and tilt, the active card only; a fine pointer and motion allowed
@@ -427,24 +453,26 @@
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;
       c.sy = sy;
       c.box = measuredAt === innerWidth && c.home ? { x: c.home.x, y: c.home.y - c.sy, w: c.home.w, h: c.home.h } : rectOf(c.pocket);
+      // the cue first, and with the card's place: nothing in this task reads layout after its writes
+      cue('ui.hover', placeOf(c.id), { card: c.id });
       el.classList.add('lift'); c.pocket.classList.add('up');
       c.to.rise = 4; write(c);
-      cue('ui.hover', el, { card: c.id });
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || c.drag) return;
       if (!c.box) { c.box = rectOf(c.pocket); c.sy = sy; }
       const r = c.box, top = r.y - (sy - c.sy);
-      aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));
-      write(c);
-      // a hand that turns back faster than 0.6 card widths a second sounds the tilt (the cue's own cooldown spaces them)
+      // a hand that turns back faster than 0.6 card widths a second sounds the tilt (the cue's own cooldown spaces them),
+      // sent before the tilt's write and with the card's place, so it reads no layout
       const t = e.timeStamp;
       if (c.tx !== undefined) {
         const v = (((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000) / r.w;
-        if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) cue('card.tilt', el, { card: c.id });
+        if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) cue('card.tilt', placeOf(c.id), { card: c.id });
         if (Math.abs(v) > 0.05) c.tdir = Math.sign(v);
       }
       c.tx = e.clientX; c.tt = t;
+      aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));
+      write(c);
     });
     el.addEventListener('pointerleave', () => {
       c.box = null;
@@ -454,7 +482,7 @@
     });
     el.addEventListener('focus', () => {
       if (!el.matches(':focus-visible')) return;
-      cue('ui.step', el, { card: c.id });
+      cue('ui.step', placeOf(c.id), { card: c.id });
       if (!RM()) el.classList.add('lift');
     });
     el.addEventListener('blur', () => { if (!el.matches(':hover')) el.classList.remove('lift'); });
@@ -485,13 +513,12 @@
     for (const k of kinds) addEventListener(k, prime, { capture: true, passive: true });
   }
 
-  // press, click and drag. A mouse drags after 3 px, any way. A touch drags after a 300 ms hold in place, any way (the
-  // dock is below the cards, so the drag onto it runs down), or at once on a move that is plainly sideways (10 px, more
-  // than twice as far across as up or down). Any other move is the page's scroll: a thumb's scroll that leans a few px
-  // sideways never picks a card up. The hold is how a touch says "drag" rather than "scroll"; a tap still opens the lens
-  // on its release.
+  // press, click and drag. A mouse drags after 3 px, any way. A touch drags at once on a move that is plainly sideways
+  // (10 px, more than twice as far across as up or down), then anywhere, down onto the dock included; any other move is
+  // the page's scroll, so a thumb's scroll that leans a few px sideways never picks a card up. No timer gates a touch
+  // (review 2, 12-11: a 300 ms hold lifted a resting thumb's card and swallowed its scroll and its tap): a press of any
+  // length that does not move opens the lens on its release.
   const dockEl = $('.dock');
-  const HOLD = 300;
   // kevinliu.studio phone memory: a touch-lifted wall card's live print, a pool of one (scripts/phone-memory.mjs)
   let liveId = null;
   function freeLive() {
@@ -521,9 +548,8 @@
     c.el.addEventListener('pointerdown', (e) => {
       warmRim(c.id); // a press opens the lens: a touch, which never hovers, starts its rim's decode here (craft ex10)
       if (e.button !== 0 || G.ritual) return;
-      cue('ui.press', c.el);
-      st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false, hold: 0 };
-      if (e.pointerType !== 'mouse') { const s = st; s.hold = setTimeout(() => { if (st === s && !s.moved) startDrag(); }, HOLD); }
+      cue('ui.press', placeOf(c.id));
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };
     });
     function startDrag() {
       st.drag = true;
@@ -537,7 +563,6 @@
       const dx = e.clientX - st.x, dy = e.clientY - st.y;
       if (!st.drag && Math.hypot(dx, dy) > 3) {
         st.moved = true;
-        clearTimeout(st.hold);
         if (st.type === 'mouse' || (Math.abs(dx) > 10 && Math.abs(dx) > 2 * Math.abs(dy))) startDrag();
         else if (Math.hypot(dx, dy) > 10) { st = null; return; }
       }
@@ -550,7 +575,6 @@
     c.el.addEventListener('touchmove', (e) => { if (st && st.drag) e.preventDefault(); }, { passive: false });
     const end = (e, cancel) => {
       if (!st || e.pointerId !== st.id) return;
-      clearTimeout(st.hold);
       const was = st; st = null;
       if (was.drag) {
         dockEl.classList.remove('drop');
@@ -592,7 +616,7 @@
     if (/^Arrow/.test(k)) { e.preventDefault(); walk(c.el, k); }
     else if (k === 'a' || k === 'A') { e.preventDefault(); toggle(c.id); }
     else if (k === 'Enter' || k === ' ') { e.preventDefault(); openInspect(c.id); }
-    else if (k === 'f' || k === 'F') { e.preventDefault(); cue('card.flip', c.el); c.to.flip = c.to.flip ? 0 : 180; write(c); }
+    else if (k === 'f' || k === 'F') { e.preventDefault(); cue('card.flip', placeOf(c.id)); c.to.flip = c.to.flip ? 0 : 180; write(c); }
   }
   for (const t of tiles) if (!t.classList.contains('card')) t.addEventListener('keydown', (e) => { if (/^Arrow/.test(e.key)) { e.preventDefault(); walk(t, e.key); } });
 
@@ -602,7 +626,8 @@
   // in the toast with Undo, which puts it back in its slot.
   const K = globalThis.Kit;
   function toggle(id) { if (S.you.includes(id)) removeCard(id); else if (!add(id)) refuse(id); }
-  function add(id, { silent = false, at = -1 } = {}) {
+  // rival: false leaves the rival to the caller, so a pack names its own cards before the rival they complete
+  function add(id, { silent = false, at = -1, rival = true } = {}) {
     if (S.you.includes(id) || !fits(id)) return false;
     if (S.rival.includes(id)) S.rival = [];
     S.you.push(id);
@@ -610,7 +635,7 @@
     teamChanged();
     if (at >= 0 && at < S.you.length - 1) { S.you.splice(S.you.indexOf(id), 1); S.you.splice(at, 0, id); teamChanged(); }
     if (!silent) say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
-    if (S.you.length === SIZE) formRival({ silent });
+    if (rival && S.you.length === SIZE) formRival({ silent });
     return true;
   }
   function removeCard(id, { silent = false } = {}) {
@@ -621,10 +646,12 @@
     say(`${titleOf(id)} left your team, ${spent()} of ${BUDGET} inks`);
     if (!silent && K) K.toast({ id: 'team', text: `${titleOf(id)} left your team`, action: 'Undo', onAction: () => undo(id, at) });
   }
-  // Undo: the card goes back to the slot it left, and the same toast says so in place
+  // Undo: the card goes back to the slot it left, and the same toast says so in place. A toast never repeats the dock's
+  // count or its Play: the dock shows one team count and one Play at a time (fix 1)
+  const joined = (ids) => `${and(ids.map(titleOf))} joined your team`;
   function undo(id, at) {
     if (!add(id, { silent: true, at })) { refuse(id); return; }
-    if (K) K.toast({ id: 'team', html: `${MARKUP.esc(titleOf(id))} joined your team, <span class="n">${spent()}</span> / ${BUDGET} <span class="unit">ink</span>` });
+    if (K) K.toast({ id: 'team', text: joined([id]) });
   }
   // A refused card names its reason on the dock in the frame of the press, and the reason holds until the next press or
   // key: Team Full rings your three wells, Over Budget rings the gauge (ui.css [data-refused]); the status line says it.
@@ -636,21 +663,47 @@
   }
   const wells = { you: $$('.dock .you .well'), rival: $$('.dock .rival .well') };
   G.add = add;
+  G.formRival = formRival;
   // a well's picture: the card's poster at its half and its logo (markup.js wellPic), never a copy of the card
   const picOf = (w) => $('.pic', w);
+  // logoInto(canvas, id): a card's logo drawn from the wall card's own logo picture, contained and centred, so a well and the
+  // readout ask for no second copy of a picture the wall already holds (phone-1-8: a phone whose
+  // worker answers the pictures fetches and decodes one copy per <img>). A wall logo not yet loaded (a far card's lazy
+  // one) is asked for now, once, and drawn when it lands.
+  function logoInto(cv, id) {
+    const img = cv && cards[id] && $('.logo img', cards[id].el);
+    if (!img) return;
+    cv.dataset.logo = id;
+    const draw = () => {
+      const x = cv.dataset.logo === id && cv.getContext('2d');
+      if (!x) return;
+      const W = cv.width, H = cv.height, iw = img.naturalWidth || W, ih = img.naturalHeight || H, k = Math.min(W / iw, H / ih);
+      x.clearRect(0, 0, W, H);
+      try { x.drawImage(img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k); } catch (e) {}
+    };
+    if (img.complete && img.naturalWidth) draw();
+    else { if (img.loading === 'lazy') img.loading = 'eager'; img.addEventListener('load', draw, { once: true }); }
+  }
+  // the wells the page printed (meta[name=team]) take their logos from the wall the same way
+  for (const w of [...$$('.dock .you .well'), ...$$('.dock .rival .well')]) { const pic = picOf(w), cv = pic && $('.pl canvas', pic); if (cv) logoInto(cv, pic.dataset.id); }
   function setPic(w, id) {
     const p = picOf(w);
     if ((p ? p.dataset.id : '') === (id || '')) return false;
     if (p) p.remove();
-    if (id) $('.hold', w).insertAdjacentHTML('afterend', MARKUP.wellPic(F[id], { media: MEDIA }));
+    if (id) { $('.hold', w).insertAdjacentHTML('afterend', MARKUP.wellPic(F[id], { media: MEDIA })); logoInto($('.pl canvas', w), id); }
     return true;
   }
   let prerendered = null;
   const was = {};
   const dockBar0 = $('.dock'), budgetN = $('.dock .budget [data-roll]'), playLeft = $('#play .l-wait [data-roll]');
   // the team as the visit left it: written on every change, read back at boot (adopt), so a reload, a card page and the
-  // battle's way back all hold the same team
-  const saveTeam = () => { try { sessionStorage.setItem('kl:team', JSON.stringify({ you: S.you, rival: S.rival, seed: S.seed })); } catch (e) {} };
+  // battle's way back all hold the same team. It keeps the packs drawn too (draw's counter), so the visit's next pack is
+  // its next draw, never its first again. A change also lets go an address team the boot did not take (the battle's way
+  // back restored from the back-forward cache, or a hash typed on the wall), so a reload after it keeps the change
+  const saveTeam = () => {
+    try { sessionStorage.setItem('kl:team', JSON.stringify({ you: S.you, rival: S.rival, seed: S.seed, packs: S.packs })); } catch (e) {}
+    if (/(^#|&)you=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
+  };
   function teamChanged() {
     const full = S.you.length >= SIZE;
     unrefuse();
@@ -762,6 +815,7 @@
     const you = ok(o.you) ? o.you.slice(0, SIZE) : null;
     if (!you || spent(you) > BUDGET) return false;
     if (Number(o.seed) > 0) S.seed = Math.floor(Number(o.seed));
+    if (Number(o.packs) > S.packs) S.packs = Math.floor(Number(o.packs));
     S.you = you;
     S.rival = you.length === SIZE && ok(o.rival) && o.rival.length === SIZE && spent(o.rival) <= BUDGET && !o.rival.some((id) => you.includes(id)) ? o.rival.slice() : [];
     if (you.length === SIZE && !S.rival.length) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
@@ -830,7 +884,10 @@
     const before = { you: S.you.slice(), rival: S.rival.slice() };
     if (S.you.length >= SIZE) { S.you = []; S.rival = []; }
     const given = Array.isArray(o.ids) && o.ids.length && o.ids.every((id) => cards[id]) ? o.ids.slice(0, SIZE - S.you.length) : null;
-    const ids = given || draw();
+    let ids = given || draw();
+    // New Pack never deals the team it replaces: a draw of the same three draws again (the next pack, a few at most)
+    const same = (a) => a && a.length === before.you.length && a.every((id) => before.you.includes(id));
+    for (let k = 0; !given && before.you.length === SIZE && same(ids) && k < 8; k++) ids = draw();
     if (!ids || !ids.length || spent([...S.you, ...ids]) > BUDGET) { Object.assign(S, before); return null; }
     S.you = [...S.you, ...ids];
     // the pack sounds once, at its press: its costliest card's reveal and fanfare, and the seat (r4/sound packCues)
@@ -838,7 +895,11 @@
     if (S.you.length === SIZE && !(S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id)))) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
     teamChanged();
     say(`Pack: ${and(ids.map(titleOf))}, ${spent()} of ${BUDGET} inks${S.rival.length === SIZE ? `. Rival: ${and(S.rival.map(titleOf))}` : ''}`);
-    if (K) K.toast({ id: 'pack', html: `${MARKUP.esc(and(ids.map(titleOf)))}, <span class="n">${spent()}</span> / ${BUDGET} <span class="unit">ink</span>`, action: battleUrl() ? 'Play' : null, onAction: play });
+    // the toast names the cards dealt, and Undo puts back the team (and rival) the pack replaced; the dock keeps the one
+    // count and the one Play
+    // (only while the team is still the one the pack dealt)
+    const dealt = S.you.join();
+    if (K) K.toast({ id: 'pack', text: joined(ids), action: 'Undo', onAction: () => { if (S.you.join() !== dealt) return; if (G.ritual) G.ritual.finish(); S.you = before.you; S.rival = before.rival; teamChanged(); } });
     if (!o.quiet && R.reveal) R.reveal(ids);
     return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed };
   }
@@ -851,13 +912,36 @@
   // over the pill (ui.css), so it never moves the dock, and it never describes a card the dock or itself stands over. The dock's width follows its team and morphs by clip-path (a settle).
   const readout = $('.dock .readout'), rLogo = readout && $('.rlogo', readout), rWhat = readout && $('.rwhat', readout), rLive = readout && $('.rlive', readout);
   let readId = null, dockAt = null;
-  // the dock and the readout over it, read once (the dock is fixed and never changes width) and again after a resize: a
-  // card any part of which stands under them is not described, so the readout never covers the card it names
+  // the dock and the readout over it, read once (the dock is fixed) and again after a resize: a card any part of which
+  // stands under them is not described, so the readout never covers the card it names. The readout is as wide as its
+  // line (ui.css), centred on the dock: each card's width is measured once, off the page, in the readout's own fonts
+  // (a canvas, no layout), so the test is the box the readout would take for that card
   addEventListener('resize', () => { dockAt = null; });
+  const readW = {};
+  let measureCx = null, fWhat = '', fLive = '';
+  // the readout's fonts are read at idle, so a first hover reads no style either
+  const fontsOf = () => {
+    if (measureCx || !readout) return;
+    measureCx = document.createElement('canvas').getContext('2d');
+    const a = getComputedStyle(rWhat), b = getComputedStyle(rLive);
+    fWhat = `${a.fontWeight} ${a.fontSize} ${a.fontFamily}`; fLive = `${b.fontWeight} ${b.fontSize} ${b.fontFamily}`;
+  };
+  M.idle(fontsOf);
+  const widthOf = (id) => {
+    if (readW[id] != null) return readW[id];
+    fontsOf();
+    measureCx.font = fWhat; const w1 = measureCx.measureText(F[id].what || '').width;
+    measureCx.font = fLive; const w2 = measureCx.measureText(MARKUP.hostOf(F[id].url || '')).width;
+    return (readW[id] = Math.ceil(6 + 28 + 10 + w1 + 10 + w2 + 14));
+  };
   const under = (id) => {
-    if (!dockAt) { const r = dockBar0.getBoundingClientRect(), cx = r.left + r.width / 2, x0 = Math.min(r.left, cx - 180), x1 = Math.max(r.right, cx + 180); dockAt = { x: x0, y: r.top - 48, w: x1 - x0, h: r.height + 48 }; }
+    // (the dock's box from the idle read with the wells', so a first hover reads no layout either)
+    if (!dockAt) { const r = wellAt && wellAt.iw === innerWidth && wellAt.ih === innerHeight ? wellAt.dock : rectOf(dockBar0); dockAt = { x: r.x, y: r.y, w: r.w, h: r.h, cx: r.x + r.w / 2, max: innerWidth - 32 }; }
     const r = cardRect(id), d = dockAt;
-    return !!(r && r.x < d.x + d.w && r.x + r.w > d.x && r.y < d.y + d.h && r.y + r.h > d.y);
+    if (!r) return false;
+    const hw = Math.min(widthOf(id), d.max) / 2;
+    const hit = (x, y, w, h) => r.x < x + w && r.x + r.w > x && r.y < y + h && r.y + r.h > y;
+    return hit(d.x, d.y, d.w, d.h) || hit(d.cx - hw, d.y - 48, hw * 2, 48);
   };
   function setRead(id) {
     if (!readout) return;
@@ -866,7 +950,7 @@
     readId = id;
     if (!id) { readout.hidden = true; delete dockBar0.dataset.reading; return; }
     const l = (MEDIA[id] || {}).logo;
-    if (l) { rLogo.src = l.src; rLogo.hidden = false; rLogo.style.setProperty('--lg', l.ground || 'transparent'); } else rLogo.hidden = true;
+    if (l) { logoInto(rLogo, id); rLogo.hidden = false; rLogo.style.setProperty('--lg', l.ground || 'transparent'); } else rLogo.hidden = true;
     rWhat.textContent = F[id].what || '';
     rLive.textContent = MARKUP.hostOf(F[id].url || '');
     readout.hidden = false;
@@ -891,7 +975,8 @@
       if (held) return;
       const d = w - w0, first = !w0;
       w0 = w;
-      snapDock();
+      snapDock(w);
+      if (Math.abs(d) >= 0.5) { wellAt = null; dockAt = null; M.idle(measureWells); }
       if (first || Math.abs(d) < 0.5 || !K || phoneQ.matches) return;
       if (d > 0) { K.fade(dockBar0, [{ clipPath: `inset(0 ${(d / 2).toFixed(1)}px round 22px)` }, { clipPath: 'inset(0 0 round 22px)' }], { token: 'spring' }); return; }
       // a shrinking dock holds its width while the clip closes in, then lets go
@@ -961,7 +1046,7 @@
     if (S.rival.includes(id)) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
     teamChanged();
     say(`${titleOf(id)} joined your team, ${titleOf(cur)} left, ${spent()} of ${BUDGET} inks`);
-    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', onAction: () => { swap(slot, cur); if (K) K.toast({ id: 'team', html: `${MARKUP.esc(titleOf(cur))} joined your team, <span class="n">${spent()}</span> / ${BUDGET} <span class="unit">ink</span>` }); } });
+    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', onAction: () => { swap(slot, cur); if (K) K.toast({ id: 'team', text: joined([cur]) }); } });
     land(id);
     return true;
   }
@@ -979,7 +1064,9 @@
     const from = I.id === id ? lensRect() : cardRect(id);
     if (!p || !K || !from) return;
     p.style.zIndex = '5';
-    const a = K.tail(p, from, { uniform: false });
+    // the well's box as the idle read holds it (the press reads no layout); a dock that changed since reads it once
+    const wa = wellAt && wellAt.size === dockBar0.dataset.size && wellAt.iw === innerWidth && wellAt.ih === innerHeight ? wellAt.you[i] : null;
+    const a = K.tail(p, from, { uniform: false, to: wa || undefined });
     const done = () => { p.style.zIndex = ''; };
     if (a) { a.addEventListener('finish', done); a.addEventListener('cancel', done); } else done();
   }
@@ -1003,7 +1090,8 @@
   };
   {
     const queue = FIGHTERS.map((f) => f.id);
-    const next = (d) => { while (queue.length && (!d || d.timeRemaining() > 8)) { sheetOf(queue.shift()); if (!d) break; } if (queue.length) M.idle(next); };
+    // one card per idle period, more while the period has room
+    const next = (d) => { do { const id = queue.shift(); sheetOf(id); } while (queue.length && d && d.timeRemaining() > 3); if (queue.length) M.idle(next); };
     addEventListener('load', () => M.idle(next), { once: true });
   }
   // A card's record, written into the lens in the task that opens or steps it: its head (logo, name, what) beside Close,
@@ -1015,6 +1103,22 @@
   sheetBody.addEventListener('scroll', () => { sheetMoved = sheetBody.scrollTop !== 0; }, { passive: true });
   ins.addEventListener('scroll', () => { lensMoved = ins.scrollTop !== 0; }, { passive: true });
   const top0 = (el, moved) => { if (moved) el.scrollTop = 0; return false; };
+  // The lens's one primary (Add To Team, Swap In) on the card's own colour at 7:1 for its label (BRIEF 4): the card's energy
+  // where white or near-black ink reads at 7:1 on it, else its deep colour, else ink, with the ink that reads best (WCAG
+  // relative luminance). The same rule as the card page's Battle key (kevinliu-studio src/lib/cards.ts primaryOf). The
+  // colours are the wall card's own (markup.js card(): --e and --d on its inline style), read without a layout.
+  const lum = (hex) => { const n = hex.slice(1), c = (n.length === 3 ? [...n].map((x) => x + x).join('') : n).match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const prim = {};
+  function primaryOf(id) {
+    if (prim[id]) return prim[id];
+    const st = cards[id].el.style, INK = '#1a1714', DARK = lum('#111111');
+    for (const bg of [st.getPropertyValue('--e').trim(), st.getPropertyValue('--d').trim(), INK].filter((x) => /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(x))) {
+      const L = lum(bg), w = contrast(L, 1), k = contrast(L, DARK);
+      if (Math.max(w, k) >= 7) return (prim[id] = { bg, ink: w >= k ? '#ffffff' : '#111111' });
+    }
+    return (prim[id] = { bg: INK, ink: '#ffffff' });
+  }
   const printsEl = document.createElement('div');
   printsEl.className = 'prints';
   function writeSheet(id) {
@@ -1037,6 +1141,8 @@
     pageKey.href = pageOf(id);
     $('.pips', addBtn).replaceChildren(...Array.from({ length: cost(id) }, () => document.createElement('i')));
     ins.style.setProperty('--hue', cards[id].el.dataset.hue || '250');
+    const pr = primaryOf(id);
+    ins.style.setProperty('--hc', pr.bg); ins.style.setProperty('--hc-ink', pr.ink); ins.style.setProperty('--hc-away', pr.ink === '#ffffff' ? '#000000' : '#ffffff');
     closeSwap();
     const at = ORDER.indexOf(id) + 1;
     if (K && lposRolls.length === 2) { K.roll(lposRolls[0], at); K.roll(lposRolls[1], ORDER.length); }
@@ -1151,11 +1257,15 @@
     return want;
   }
   frs.addEventListener('click', (e) => { const b = e.target.closest('button[data-frame]'); if (b && I.id) frame(I.id, b.dataset.frame); });
+  // a frame printing's SVGs warm as a hand, a press or focus reaches its button, before the click that prints it
+  const warmFrame = (e) => { const b = e.target.closest && e.target.closest('button[data-frame]'); if (b && I.id) warmRim(I.id, b.dataset.frame); };
+  for (const k of ['pointerover', 'pointerdown', 'focusin']) frs.addEventListener(k, warmFrame, { passive: true });
   function fill(id, { hi = true } = {}) {
     const el = copyOf(id);
     el.id = 'lifted';
     el.removeAttribute('aria-hidden');
-    el.setAttribute('role', 'button');
+    // a picture of the card, named, that holds the lens's focus for its keys (A and the arrows): it has no press of its own
+    el.setAttribute('role', 'img');
     el.tabIndex = 0;
     el.classList.add('lift');
     el.classList.toggle('mine', S.you.includes(id));
@@ -1235,6 +1345,11 @@
   // While the lens is open the page behind it is inert: Tab, the pointer and assistive technology stay in the
   // dialog, and the one status line outside it still speaks.
   const behind = $('#behind');
+  // The status line (#toast) is printed beside the lens, outside #behind. While the lens is open it stands inside the dialog,
+  // so an Undo raised by Remove or Swap In is pressed, tabbed to and read there; the close puts it back, where it stays
+  // over the dock until its time is up.
+  const toastEl = $('#toast');
+  const toastIn = (on) => { if (!toastEl || !ins) return; if (on) { if (toastEl.parentNode !== ins) ins.append(toastEl); } else if (toastEl.parentNode === ins) ins.before(toastEl); };
   // inert is inherited: switched on #behind at once it restyled every element under it in one frame (3,615 with a full
   // dock, 229 to 264 ms with the CPU slowed 4x, engineer ex.3). So it switches a piece at a time, in idle time between
   // frames, each piece's restyle paid there (its computed style read at once) within the idle period's budget: the
@@ -1293,6 +1408,7 @@
     lensTop() { lensMoved = top0(ins, lensMoved); },
     inert: setInert,
     opened(id, push) {
+      toastIn(true);
       if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
       // a key's open shows its ring on the card in the same frame; a pointer's focus goes to the dialog, which draws
       // nothing, right after the open's paint, so the paint does not wait on the focus's style pass (4.9 ms, review 12-11)
@@ -1315,13 +1431,20 @@
       }
       I.pushed = false;
     },
-    // the lens has closed: #behind and the card's own pocket wake now, the rest of the page at idle, and the card takes
-    // the focus back
+    // the lens has closed: #behind and the card's own pocket wake now, the rest of the page at idle; the card takes the
+    // focus back once the close has painted (refocus, from rituals.js close), so the close's task reads no layout
     closed(id) {
+      toastIn(false);
       unwarmLens();
       document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: false } }));
       setInert(false, id);
       for (const n of [behind, cards[id].pocket]) if (n.inert) { n.inert = false; inertTodo = inertTodo.filter((x) => x !== n); }
+    },
+    // the frame after a close: the card it closed takes the focus (unless a lens opened again or the focus moved on)
+    refocus(id) {
+      if (I.id || !cards[id]) return;
+      const a = document.activeElement;
+      if (a && a !== document.body && !ins.contains(a)) return;
       { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); }
     },
   });
@@ -1338,9 +1461,8 @@
     if (id && cards[id] && root.dataset.mode !== 'machine') openInspect(id, { push: false });
     else if (I.id) closeInspect(true);
   });
-  // Keys in the lens, from any focus inside it: arrows step card to card, A adds or removes, F (or Enter and Space
-  // on the card, which press it as a click does) turns it over, the up and down keys scroll the sheet, and Tab
-  // cycles the dialog's own stops.
+  // Keys in the lens, from any focus inside it: arrows step card to card, A adds or removes, the up and down keys
+  // scroll the sheet, and Tab cycles the dialog's own stops.
   ins.addEventListener('keydown', (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || !I.id) return;
     const k = e.key;
@@ -1353,20 +1475,22 @@
       const page = sheetBody.clientHeight * 0.85;
       sheetBody.scrollBy({ top: { ArrowUp: -48, ArrowDown: 48, PageUp: -page, PageDown: page }[k], behavior: 'instant' });
     } else if (k === 'Tab') {
-      const f = $$('#lifted, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary', ins).filter((n) => n.offsetParent || n.id === 'lifted');
+      const f = $$('#lifted, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary, #toast:not([hidden]) .toast-act', ins).filter((n) => n.offsetParent || n.id === 'lifted');
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
     }
   });
 
-  // ---------- the narrow lens's bottom sheet: a 220 px peek and full ----------
+  // ---------- the narrow lens's bottom sheet: a peek and full ----------
   // It follows the finger 1:1 from its head (or from anywhere on it while it peeks); the release commits the detent the
   // position plus 120 ms of the release velocity is nearer, in the release's own task, and the sheet lands there on the
-  // gesture spring carrying that velocity. A tap on the grab or the head toggles it. The sheet's height is read once at
-  // the press. Reduced motion lands at once.
+  // gesture spring carrying that velocity. A tap on the grab or the head toggles it. The sheet's height and its peek (the
+  // registered --peek, ui.css, so it reads in px with the safe area in it) are read once at the press. A phone on its side
+  // has no bottom sheet (ui.css). Reduced motion lands at once.
   {
-    const narrow = matchMedia('(max-width: 1055px)'), PEEK = 220;
+    const narrowQ = matchMedia('(max-width: 1055px)'), sideQ = matchMedia('(orientation: landscape) and (max-height: 560px)');
+    const narrow = { get matches() { return narrowQ.matches && !sideQ.matches; } };
     let g = null, stop = null, swallow = false;
     const setY = (y) => { sheetEl.style.transform = `translateY(${y.toFixed(1)}px)`; };
     const live = (t) => !t.closest('a, button, summary, .swapin');
@@ -1384,7 +1508,7 @@
       const onHead = !!e.target.closest('.grab, .sheet-head');
       if (full ? !onHead : !live(e.target) && !onHead) return;
       if (stop) { stop(); stop = null; }
-      const max = sheetEl.offsetHeight - PEEK;
+      const max = sheetEl.offsetHeight - (parseFloat(getComputedStyle(sheetEl).getPropertyValue('--peek')) || 0);
       g = { id: e.pointerId, y0: e.clientY, at: full ? 0 : max, y: full ? 0 : max, max, t: e.timeStamp, v: 0, on: false, head: onHead && live(e.target) };
     });
     sheetEl.addEventListener('pointermove', (e) => {
@@ -1420,6 +1544,9 @@
     if (e.key === 'Escape') {
       if (I.id) { e.preventDefault(); closeInspect(false); }
     } else if ((e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock') && !I.id && !e.metaKey && !e.ctrlKey) { play(); }
+    // N deals a pack, as the Pack key announces (aria-keyshortcuts), while focus is in the dock: a bare letter key
+    // nowhere else on the page (WCAG 2.1.4)
+    else if ((e.key === 'n' || e.key === 'N') && e.target.closest && e.target.closest('.dock') && !I.id && !G.ritual && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); deal(); }
   });
 
   // ---------- boot ----------
@@ -1430,9 +1557,13 @@
     // the address first: the battle's way back is fresher than anything this visit kept
     const h = new URLSearchParams(location.hash.slice(1));
     const list = (q, k) => (q.get(k) || '').split(',').filter((id) => cards[id]);
-    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) return;
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('kl:team') || 'null'); } catch (e) {}
+    // the packs this visit drew count whichever team wins, so a pack after the battle's way back is still a new draw
+    if (saved && Number(saved.packs) > S.packs) S.packs = Math.floor(Number(saved.packs));
+    // once taken, the address lets the team go (kl:team holds it from here): a change after the battle's way back and a
+    // reload keep the change, where the old address's team came back over it
+    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); return; }
     if (saved && Array.isArray(saved.you) && (saved.you.length === 0 ? (S.you = [], S.rival = [], true) : adopt(saved))) return;
     const m = $('meta[name="team"]');
     if (m) { const q = new URLSearchParams(m.content.replace(/;/g, '&')); adopt({ you: list(q, 'you'), rival: list(q, 'rival'), seed: q.get('seed') }); }

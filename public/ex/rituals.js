@@ -2,7 +2,7 @@
 // paint (Kevin, 12-10: "make every single operation, frontend interaction/transition/animation, battle operation, etc 100x
 // faster"; motion.js keeps only what nobody waits on). gallery.js owns the state and the wiring and calls these:
 //   print     printOf, write, aim, rest: a tiltable print (tilt, rise, flip, the hand's lamp), written as the input arrives
-//   lift      open, step, close: the card stands in the lens over its whole world in the frame after the press
+//   lift      open, step, close: the card stands in the lens in the frame after the press, its whole world on the next
 //   pack      a press adds its three cards at once, cheapest first; a drag tears the strip along the crimp with the hand,
 //             and a release past 55% adds them while one under it seals the packet again (so does Esc)
 //   ready     at idle: the next pack's well cards wait unseen in their wells, and the tear's packet on the stage
@@ -384,15 +384,17 @@
       ins.classList.add('open');
       root.classList.add('inspecting');
       root.dataset.lens = id;
-      land(true);
       G.opened(id, push);
-      I.settled = true;
-      G.inert(true);
+      // the world pours (and grows out of the card's box) on the frame after the lens's first, so the lens's first raster
+      // and the world's first draw never share a frame (speed review 2, 12-11: drawn together, a WebKit phone's tap showed
+      // nothing for 130 to 180 ms); the card's tail and the sheet's fade start from the press's frame
+      pourNext(true);
       K.tail(insCard, from, { to: I.at });
       K.fade(sheetEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
     // a step prints the next card and its sheet together, so the two never disagree; dir (-1 or 1) slides the new card
-    // in from that side as a settle, which the next step finishes before it starts its own
+    // in from that side as a settle, which the next step finishes before it starts its own. The last card's world goes
+    // with it and the new one pours on the next frame, as an open's does
     function step(id) {
       const { cards } = G;
       const dir = arguments.length > 1 ? arguments[1] : 0; // the side the card comes from (-1 or 1); kept off the signature, a site anchor
@@ -404,10 +406,23 @@
       cards[id].el.style.visibility = 'hidden';
       root.dataset.lens = id;
       I.key = 'inspect-' + ++I.n;
-      land(false);
+      unpour(/^inspect-/);
       G.stepped(id);
+      pourNext(false);
       // transform only: an opacity on the lens card's masked layers makes WebKit render the whole stack offscreen each frame
       if (dir) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)` }, { transform: 'none' }], { token: 'in' });
+    }
+    // the world of the lens's card, on the frame after the lens's own (the first rAF runs in that frame, the second in the
+    // next); a close in between pours nothing, and a later step's own call pours its card. grow: an open's world spreads
+    // out of the card's box (land)
+    function pourNext(grow) {
+      const key = I.key;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!I.id) return;
+        if (I.key === key) land(grow);
+        I.settled = true;
+        G.inert(true);
+      }));
     }
     // close: the lens goes in the press's own task and the wall card is drawn home from the lens's box over --t-out
     function close(fromPop) {
@@ -433,6 +448,9 @@
       root.classList.remove('inspecting');
       delete root.dataset.lens;
       G.closed(id);
+      // the focus goes back the frame after this one paints: a focus (and anything a page hangs on it) after the writes
+      // above would lay the page out in this task
+      if (K && K.afterPaint) K.afterPaint(() => G.refocus(id)); else setTimeout(() => G.refocus(id), 0);
       // on a fine pointer only: a phone's wall card drawn from the lens's size re-rasters its masked rim at 1.7x on WebKit
       // (harness lens-close 169 ms to the next paint against 38 without it)
       if (at && home && fine.matches) K.tail(el, at, { to: home, ms: K.tokens().out });

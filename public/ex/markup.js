@@ -679,12 +679,14 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
   // (n inks left, as data on the key)
   const addButton = (state = 'add', cls = '', cost = 0) => `<button type="button" class="addbtn${cls}" data-state="${state}"${/full|over/.test(state) ? ' aria-disabled="true"' : ''} aria-label="${ADD_LABEL[state]}" aria-keyshortcuts="Enter A"><span class="stack2" aria-hidden="true"><span class="lab l-add">${icon('add', 'rot')}Add To Team</span><span class="lab l-remove">${icon('add', 'rot')}Remove</span><span class="lab l-swap">Swap In</span><span class="lab l-full">Team Full</span><span class="lab l-over"><span class="n">0</span> <span class="unit">ink</span> left</span></span><span class="pips" aria-hidden="true">${'<i></i>'.repeat(cost)}</span></button>`;
   const ADD_LABEL = { add: 'Add To Team', remove: 'Remove', swap: 'Swap In', full: 'Add To Team, Team Full', over: 'Add To Team, Over Budget' };
-  // A light well picture (B graft): the card's poster at its half and its logo, never a copy of the whole card, so a
-  // well costs two images. gallery.js writes the same into a well on every team change.
+  // A light well picture (B graft): the card's poster at its half and its logo, never a copy of the whole card. The logo
+  // is a canvas that gallery.js draws from the wall card's own logo picture (logoInto), so a well asks for no second copy
+  // of it (on a phone whose worker answers the pictures, WebKit shares none between two <img>s: phone-1-8). gallery.js
+  // writes the same into a well on every team change.
   function wellPic(f, env = {}) {
     if (!f) return '';
     const l = mediaOf(f, env).logo;
-    return `<span class="pic" data-id="${esc(f.id)}"><img class="pp" src="posters/${esc(f.id)}@0.5x.avif" alt="" width="252" height="352" decoding="async" draggable="false">${l ? `<span class="pl${l.ground ? ' on' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" decoding="async" draggable="false"></span>` : ''}</span>`;
+    return `<span class="pic" data-id="${esc(f.id)}"><img class="pp" src="posters/${esc(f.id)}@0.5x.avif" alt="" width="252" height="352" decoding="async" draggable="false">${l ? `<span class="pl${l.ground ? ' on' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><canvas width="36" height="36"></canvas></span>` : ''}</span>`;
   }
   // The default team and rival (redesign A, C graft): printed into the page, so Play is live from the first visit. Your
   // team is greedy in Kevin's order within the budget (a card is taken while the rest can still be filled at one ink
@@ -727,21 +729,24 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
         : `<span class="well${id ? ' full' : ''}" data-slot="${i}"${id ? ` role="img" aria-label="${esc(byId(id).title)}"` : ''}><span class="hold"></span>${pic}</span>`;
     }).join('');
     return `<nav class="dock" aria-label="Teams" data-size="${you.length ? 'team' : 'compact'}" data-keeps-toast>
-<div class="readout" aria-live="off" hidden><img class="rlogo" alt="" width="28" height="28" decoding="async"><span class="rwhat"></span><span class="rlive"></span></div>
+<div class="readout" aria-live="off" hidden><canvas class="rlogo" width="84" height="84"></canvas><span class="rwhat"></span><span class="rlive"></span></div>
 <div class="side you">${wells('you')}</div>
 <div class="mid"><span class="budget"><span class="roll" data-roll>${n}</span> / ${B} <span class="unit">ink</span></span><span class="gauge" role="img" aria-label="${n} of ${B} inks">${Array.from({ length: B }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>
 <div class="side rival" role="group" aria-label="Rival">${wells('rival')}</div>
 <div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both, '', leftOf(you, SZ))}</div>
-</nav>
-<div class="toast" id="toast" role="status" hidden></div>`;
+</nav>`;
   }
   // The lens: a modal dialog over the card's whole world. The card stands in .ins-card with the step keys at its edges (each
   // named by the card it steps to, gallery.js, so no new word is printed) and
   // its place in the roster ("5 / 26", two counters); the record stands beside it (desktop) or under it as a bottom sheet
   // (phone): its head (logo, name, what, Close), its keys (Add To Team with the card's cost, Live with its address, Source,
   // Card Page), the Swap In chooser, the record, then the printings.
+  // The one status line (#toast, motion.js Kit.toast) is printed with the lens, outside the page that turns inert under it
+  // (#behind): the lens takes it in while it is open (gallery.js), so an Undo raised from the lens is pressed in the lens,
+  // and a press anywhere in the lens keeps it (data-keeps-toast)
   function inspect() {
-    return `<div class="inspect" id="inspect" role="dialog" aria-modal="true" aria-label="Card" tabindex="-1" hidden>
+    return `<div class="toast" id="toast" role="status" hidden></div>
+<div class="inspect" id="inspect" role="dialog" aria-modal="true" aria-label="Card" tabindex="-1" data-keeps-toast hidden>
 <p class="sr" role="status" id="ins-status"></p>
 <i class="room" aria-hidden="true"></i>
 <div class="ins-card"></div>

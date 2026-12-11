@@ -59,7 +59,7 @@ export function css() {
     '   on a short window but never under the floor. The side gutter grows with the screen until g + 6 px holds',
     `   ${PHONE} of the card past its trim (Claude of Tanks' smoke) for the columns it prints, never under 24 px from 640. The root's --cols and --g (media`,
     '   queries) only set the header on the same rails. */',
-    `.wall { --cols: 1; --g: ${vwRule(1, 'cqw')}; --hcap: calc((100vh - var(--hdr) - var(--dock) - 36px) / 1.397); }`, // one column: a whole card on screen; from two the card has no cap
+    `.wall { --cols: 1; --g: ${vwRule(1, 'cqw')}; --hcap: calc((100vh - var(--hdr) - var(--dockcap, var(--dock)) - 36px) / 1.397); }`, // one column: a whole card on screen above the dock's row of keys (--dockcap); from two the card has no cap
     ...t.map(([n, w]) => `@container (min-width: ${w}px) { .wall { --cols: ${n};${n === 2 ? ' --g: inherit; --hcap: inherit;' : ''} } }`),
     `@media (max-width: ${T2 - 0.02}px) { :root { --g: ${vwRule(1, 'vw')}; } }`,
     `@media (min-width: ${T2}px) and (max-width: ${WIDE - 0.02}px) { :root { --g: ${vwRule(2, 'vw')}; } }`,

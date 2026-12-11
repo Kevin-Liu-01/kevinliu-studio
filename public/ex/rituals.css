@@ -69,10 +69,7 @@
   background: var(--clay); color: var(--ink-1); display: grid; place-items: center; box-shadow: var(--raise-s);
   font: 600 var(--lab)/20px var(--sans);
 }
-.pack .lab.on { opacity: 1; }
 .pack[aria-disabled='true'] { cursor: default; }
-.pack[aria-disabled='true'] .lab.on { opacity: 0; }
-.pack[aria-disabled='true'] .lab.off { opacity: 1; color: var(--ink-3); }
 .pack[aria-disabled='true'] .pk-foot { box-shadow: none; }
 .pack[aria-disabled='true'] .pk::before { opacity: 0.4; }
 .pack[aria-disabled='true'] .half { filter: saturate(0.25); opacity: 0.6; }

@@ -408,14 +408,19 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // The front effects print at most 1.5 device px per css px: they are sparks and shards, and on a 2x screen a third of a
   // frame's copied pixels (26 cards all live at 2x: 80 fps at full density, 120 at 1.5)
   const FX_DENSITY = 1.5;
-  function sizeLayer(L, base, S, fit, cap) {
+  function sizeLayer(L, base, S, fit, cap, cssw) {
     let w = Math.round(base[0] * S), h = Math.round(base[1] * S);
     L.pw = w; L.ph = h;
     // the box is read only where a view can apply: a fit layer never takes one, so sizing it reads no layout (the lens's
-    // open sizes its print in the press's task, just after its copy went in)
+    // open sizes its print in the press's task, just after its copy went in). A layer whose css width the caller knows
+    // (cssw: a fit surface's opts.w, the lens) takes its view from that width and its base's shape, so a lens narrower
+    // than the print (a phone's, at S 1) reads no layout either
     L.view = null;
     if (!fit && S === 1) {
-      const box = L.box || L.el, k = Math.min(dppx(), cap || 9), vw = Math.round(box.clientWidth * k), vh = Math.round(box.clientHeight * k);
+      const k = Math.min(dppx(), cap || 9);
+      let vw, vh;
+      if (cssw > 0) { vw = Math.round(cssw * k); vh = Math.round((cssw * k * base[1]) / base[0]); }
+      else { const box = L.box || L.el; vw = Math.round(box.clientWidth * k); vh = Math.round(box.clientHeight * k); }
       if (vw > 0 && vw < w * 0.8) L.view = [vw, vh];
     }
     if (L.view) [w, h] = L.view;
@@ -433,9 +438,12 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
       s.cw0 = 0;
       if (!cw || Math.round((cw * k) / GRID[0]) <= 1) { s.S = 1; s.px = DENSITY; }
       else { s.S = Math.round(cw * k) / GRID[0]; s.px = k; }
+      // the width this size already knows, for a view at S 1 (the fx layer is FXBOX.w wide where the card is GRID[0])
+      s.cssw = cw;
     }
-    sizeLayer(s, GRID, s.S, s.fit && s.S !== 1);
-    if (s.fx) sizeLayer(s.fx, [FXBOX.w, FXBOX.h], s.S, s.fit && s.S !== 1, FX_DENSITY);
+    const cssw = s.fit ? s.cssw : 0;
+    sizeLayer(s, GRID, s.S, s.fit && s.S !== 1, undefined, cssw);
+    if (s.fx) sizeLayer(s.fx, [FXBOX.w, FXBOX.h], s.S, s.fit && s.S !== 1, FX_DENSITY, cssw ? (cssw * FXBOX.w) / GRID[0] : 0);
     s.dirty = true;
   }
   function fxOf(el) {
@@ -894,10 +902,22 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     if (step(dt)) requestAnimationFrame(pump); else pumping = false;
   }
   // A resize relays the prints out as it arrives (no debounce: every answer on the next paint, Kevin 12-10). A print is
-  // the card's size, which under 640 px follows the width alone and from 640 px the height too (ui.css --hcap caps a card
-  // by 100vh), so under 640 a change of height only (a phone's address bar as the page scrolls) sizes none of them; the
-  // world canvas takes its new size now while it holds a pour, else at its next pour (drawPours).
-  const laid = () => (innerWidth < 640 ? innerWidth + '' : innerWidth + 'x' + innerHeight);
+  // the card's size, which under 640 px follows the width alone and from 640 px the height too, as 100vh (ui.css --hcap
+  // caps a card by it). So the key is the width under 640, and from 640 the width and 100vh as CSS resolves it, read from
+  // one unseen fixed box: on iOS 100vh is the large viewport, which the address bar showing or hiding as the page scrolls
+  // never changes, where innerHeight does (an iPhone in landscape is 852 px wide: review 2, 12-11). The world canvas
+  // takes its new size now while it holds a pour, else at its next pour (drawPours).
+  let vhBox = null;
+  const vh = () => {
+    if (!vhBox && document.body) {
+      vhBox = document.createElement('div');
+      vhBox.setAttribute('aria-hidden', 'true');
+      vhBox.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none;contain:strict';
+      document.body.append(vhBox);
+    }
+    return vhBox ? vhBox.offsetHeight : innerHeight;
+  };
+  const laid = () => (innerWidth < 640 ? innerWidth + '' : innerWidth + 'x' + vh());
   let laidW = '';
   function relayout() {
     if (laid() !== laidW) {

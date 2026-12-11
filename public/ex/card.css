@@ -32,7 +32,7 @@
   container-type: inline-size; border-radius: var(--r); outline-offset: 3px; text-align: left;
   font-family: 'Katagami Sans', ui-sans-serif, system-ui, sans-serif; font-synthesis: none; font-kerning: normal;
   cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
-  -webkit-touch-callout: none; /* a held card drags to the dock; it never opens the image menu */
+  -webkit-touch-callout: none; /* a held card opens the lens on release; it never opens the image menu */
   color: var(--k);
   /* cost 1: a cool silver rim */
   --m1: #f2f3f5; --m2: #cdd0d4; --m3: #8f9399; --m4: #55585d; --white: #fff;

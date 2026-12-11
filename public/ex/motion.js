@@ -5,8 +5,12 @@
 // --t-out (90 ms) out, never gates the next input, and is finished by it.
 //   Motion.add(fn)   fn(dt, now) runs every frame while it returns true (the grounds' clock, gesture springs)
 //   Motion.RM        reduced motion: the media query, or ?reduced (which also stamps html[data-reduced] for ui.css)
-//   Motion.idle(fn)  fn(deadline) in the page's next idle period, the one scheduler for work nobody waits on; where
-//                    requestIdleCallback is missing (WebKit) it runs right after the next frame is painted, 10 ms budget
+//   Motion.idle(fn)  fn(deadline) in the page's next idle period, the one scheduler for work nobody waits on. Where
+//                    requestIdleCallback is missing (WebKit, iOS Safari) it runs in a task right after a painted frame,
+//                    with a 6 ms budget, once the page has had no scroll, wheel or touch move for 100 ms (or its timeout
+//                    has passed): run after every frame, the warm queue and the sheets' prebuild took a slice of each
+//                    frame of a scroll (speed review 2, 12-11). A tap or a key is no scroll, so the work an input queues
+//                    still lands on the frame after its own
 //   Kit.spring(s, to, dt)   one step of the gesture spring (stiffness 900, damping 60, mass 1) on s = { x, v }; a step
 //                           that would cross `to` lands on it with no velocity; dt in seconds, held to 1 to 50 ms.
 //                           Returns true while it still moves
@@ -36,9 +40,19 @@
     kick,
     idle(fn, timeout = 1000) {
       if (globalThis.requestIdleCallback) return requestIdleCallback(fn, { timeout });
-      requestAnimationFrame(() => setTimeout(() => { const t = performance.now(); fn({ didTimeout: false, timeRemaining: () => Math.max(0, 10 - (performance.now() - t)) }); }, 0));
+      const due = performance.now() + timeout;
+      const run = () => {
+        const t = performance.now(), late = t >= due;
+        if (!late && t - moved < QUIET) { setTimeout(run, QUIET - (t - moved)); return; }
+        fn({ didTimeout: late, timeRemaining: () => Math.max(0, 6 - (performance.now() - t)) });
+      };
+      requestAnimationFrame(() => setTimeout(run, 0));
     },
   };
+  // the last scroll, wheel or touch move: the fallback idle waits QUIET ms past it
+  const QUIET = 100;
+  let moved = -Infinity;
+  if (!globalThis.requestIdleCallback) for (const k of ['scroll', 'wheel', 'touchmove']) addEventListener(k, () => { moved = performance.now(); }, { capture: true, passive: true });
   function frame(now) {
     raf = 0;
     const real = last ? (now - last) / 1000 : 1 / 60;
@@ -158,6 +172,7 @@
   // roll(el, value): a counter in a box of fixed ch width; each digit is a column, and only the columns whose digit
   // changes move: the old digit leaves 0.6em up and the new rises from 0.6em below over --t-roll (down for a smaller
   // number). A second change starts from the frame on screen; reduced motion swaps
+  const rolling = new WeakMap();
   function roll(el, value) {
     if (!el) return;
     const next = String(value);
@@ -173,7 +188,10 @@
       dg.className = 'dg';
       const keep = dg.firstElementChild && dg.firstElementChild.textContent === c && !dg.children[1];
       if (keep) return dg;
-      for (const n of [...dg.children]) n.getAnimations && n.getAnimations().forEach(end);
+      // the column's own moves, kept by the kit: Element.getAnimations() would restyle the page first, and a roll runs
+      // after its caller's writes (a lens step's new card: 11 to 14 ms of style in the press on a 2x Chromium)
+      for (const a of rolling.get(dg) || []) end(a);
+      rolling.delete(dg);
       const nb = document.createElement('b');
       nb.textContent = c;
       const changed = old[i] !== c && dur > 0 && prev !== '';
@@ -184,7 +202,7 @@
         dg.replaceChildren(nb, ob);
         const a = ob.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-0.6 * up}em)`, opacity: 0 }], { duration: dur, easing: EASE, fill: 'forwards' });
         a.onfinish = a.oncancel = () => ob.remove();
-        nb.animate([{ transform: `translateY(${0.6 * up}em)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: dur, easing: EASE });
+        rolling.set(dg, [a, nb.animate([{ transform: `translateY(${0.6 * up}em)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: dur, easing: EASE })]);
       } else dg.replaceChildren(nb);
       return dg;
     });

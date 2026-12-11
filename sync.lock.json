@@ -1,31 +1,31 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "3e28b556 + e581f231 + 223218dd",
+ "head": "ebe6de9d + e581f231 + 223218dd",
  "pins": {
-  "cards": "3e28b556",
+  "cards": "ebe6de9d",
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-11T11:19:34.821Z",
+ "synced": "2026-12-11T21:09:33.405Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77783784,
+   "bytes": 77804492,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "7a06bc3f763377e361e6596da4e04f4196992aa7ede77ff3a303c1fa4343ef00",
-     "bytes": 47972
+     "sha256": "7418e5b1a462f4a9d7f18a3dbfb35fd2c8c23f03fa808a5f5d834140a712ef49",
+     "bytes": 53806
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "1a30dd92ccbf65dfe22f7ba4e8d40e08dd10e6661ab17ee437f73811f804c58d",
-     "bytes": 145933
+     "sha256": "7cf107a3c8f440202f7a80a964a30c82c060744963bf2783751359375f3bba63",
+     "bytes": 145941
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "15fc3483bc51e1a843fc4e4f9ad617c9a28689361e8d71d08f820d544088ce42",
-     "bytes": 10062
+     "sha256": "4e832ef34b1c740410652df541c8e568e1e11082b5cce2e6c7f576db90cf5874",
+     "bytes": 9906
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
@@ -49,28 +49,28 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "b6c71e56eed4aea4c9fdb0d86122c900dfa92284729c43fba8bc4167c31f0dca",
-     "bytes": 14424
+     "sha256": "b45173387bcee90587eaa307ae61d7ca6f0e44c3da1eebb5411bc2413342f324",
+     "bytes": 15631
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "acb717ce44440e1954dee30e1b56d22391c2efaeeb9a1c715771836d58884e01",
-     "bytes": 67648
+     "sha256": "962e05ddade76429c18c8c5100bc2c49561b99738ab0089a39b63f41fc5d1edf",
+     "bytes": 68153
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "2315c657cec447a2d0078f68c2b3c5cd66e0f5d170e18698b4922fd879790c99",
-     "bytes": 27300
+     "sha256": "3a449d1e11805c5b86007da47ef065fe71a78b55ffd4147798e1f68303f6859e",
+     "bytes": 28560
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "65fb4d2e9fe649b2a97510e3a8982b3554bdcd542b04f58df95d7ab4dc14705e",
-     "bytes": 100043
+     "sha256": "c49bff5a98699dac513610934db08f12744a5f7f6e7fa918ef48390f28f91e4f",
+     "bytes": 110810
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
-     "sha256": "975a759d1cb0cdf28d3613d62847acd18d61304c83dcf2d72fa5d8c9a55a7b7e",
-     "bytes": 58581
+     "sha256": "a5b158749cbc0deebe138d92a89bc2558d2f140fe228563c1deef5a22ccc0128",
+     "bytes": 59807
     },
     "public/ex/grounds/shell.js": {
      "src": "r4/ex/grounds/shell.js",
@@ -5429,12 +5429,12 @@
     },
     "vendor/ex/tools/wall-rule.mjs": {
      "src": "r4/ex/tools/wall-rule.mjs",
-     "sha256": "1708af523379d6f85c677fbfbc306db4cbbe20a41910e2e99bf703b90d67e0db",
-     "bytes": 7624
+     "sha256": "6e76a3c397c65a233c8d1eb4d92e652adfd87d499d440c24171896a67270900d",
+     "bytes": 7681
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "0e2ccf7377b99e5a82494790f9116c34f470a29f8439a0b4875680064e018e6a",
+     "sha256": "d09504d409ce8384e7efa24287435c2594306ab2c3d6f188964a7df6727e871a",
      "bytes": 5603
     },
     "vendor/ex/posters/previews.json": {

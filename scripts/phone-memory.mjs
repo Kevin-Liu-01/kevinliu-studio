@@ -37,11 +37,10 @@ export const PHONE = {
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
-    // and a card lifted by a touch (the hold that starts a drag) prints live while it is held: one surface at a time,
+    // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
     // made at the lift and taken away once the card is home after the drop, its canvases released whole (no size, no
     // layer, its effects' poster back), so a phone's wall holds at most one card's live stack
-    ["  const dockEl = $('.dock');\n  const HOLD = 300;\n  function bindPress(c) {", `  const dockEl = $('.dock');
-  const HOLD = 300;
+    ["  const dockEl = $('.dock');\n  function bindPress(c) {", `  const dockEl = $('.dock');
   // ${MARK}: a touch-lifted wall card's live print, a pool of one (scripts/phone-memory.mjs)
   let liveId = null;
   function freeLive() {
