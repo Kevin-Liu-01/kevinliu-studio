@@ -81,7 +81,41 @@ import { KEY } from '../lib/state.mjs';
   // ---------- Theme ----------
   var metas = $$('meta[name="theme-color"]');
   var paint = { light: metas[0] && metas[0].content, dark: metas[1] && metas[1].content };
+  // A flip changes the room's tokens on the root, so every element restyles: about 4,400 on the wall, 3,900 of them in
+  // its cards, one 40 to 60 ms recalc in answer to the press. A card well off screen (past the 160 px its subject and
+  // effects may reach out of its pocket) takes content-visibility: hidden for the flip (data-flip, site.css): its
+  // subtree's restyle waits, and the press paints with the frame, the cards in view and the grounds only. The others
+  // are let back two a frame once the flip has painted, nearest first, and all at once on any scroll, so none is ever
+  // on screen skipped.
+  var flipQ = [], flipRaf = 0;
+  function letBack() {
+    flipRaf = 0;
+    for (var n = 0; n < 2 && flipQ.length; n++) flipQ.shift().removeAttribute('data-flip');
+    if (flipQ.length) flipRaf = requestAnimationFrame(letBack);
+    else removeEventListener('scroll', letAll, true);
+  }
+  function letAll() {
+    cancelAnimationFrame(flipRaf);
+    flipRaf = 0;
+    flipQ.forEach(function (p) { p.removeAttribute('data-flip'); });
+    flipQ = [];
+    removeEventListener('scroll', letAll, true);
+  }
+  function skipFar() {
+    letAll();
+    // where each card is now: the layout is clean in a click's task, so these reads cost no layout
+    var vh = innerHeight, M = 200;
+    var far = $$('.wall > .pocket:not(.tile)').map(function (p) { var r = p.getBoundingClientRect(); return { p: p, top: r.top, bottom: r.bottom }; })
+      .filter(function (x) { return x.bottom < -M || x.top > vh + M; });
+    if (!far.length) return;
+    far.sort(function (a, b) { return Math.min(Math.abs(a.top - vh), Math.abs(a.bottom)) - Math.min(Math.abs(b.top - vh), Math.abs(b.bottom)); });
+    flipQ = far.map(function (x) { x.p.setAttribute('data-flip', ''); return x.p; });
+    addEventListener('scroll', letAll, { capture: true, passive: true });
+    // the first frame paints the flip; the let-back starts in the frame after it
+    flipRaf = requestAnimationFrame(function () { flipRaf = requestAnimationFrame(letBack); });
+  }
   function setTheme(t, save) {
+    if (root.dataset.theme !== t) skipFar();
     root.dataset.theme = t;
     $$('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(t === 'dark')); });
     // the browser's own chrome takes the chosen clay, not the system's

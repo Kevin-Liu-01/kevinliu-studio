@@ -99,6 +99,11 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
     [data-mode="human"] .wall > .pocket[data-skip]:not(.tile) { content-visibility: auto; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); overflow-clip-margin: 160px; }
   }
 }
+/* a theme flip's cards well off screen (frame.js skipFar): skipped for the flip's own frame at the box they already
+   have, so their restyle waits until frame.js lets them back, two a frame, or all at once on a scroll */
+@media (scripting: enabled) {
+  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
+}
 /* the deck and the pack print every card's poster as a background (the pack's fan, twice over; the deck's previous-site
    face), and a background is never lazy: on a phone those 1.5 MB came with the page, ahead of the first card. Both tiles
    start far in the HTML, so their backgrounds wait until the same observer finds them a screen away, by which time the
