@@ -1610,3 +1610,6 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Measured**: release and branch on one static server, back to back (docs/speed-2026-12-10.md); logs in
   ~/k7-rescue/speed-1210/site/fix1.
 - **Open**: wall Human/Machine switch (gallery.js restyle), page loads and navigations, card-page first sound.
+- **Follow-up (c2a1406)**: the phone gate's layers check failed on the first fix: the ARRIVE swap (data-in="" at once)
+  let the wall's arriving pictures run rituals.css's step-start opacity transition, which holds layers on a phone. The
+  swap is gone and site.css takes the transition off `.card[data-in="fade"]` everywhere; layers pass as released.
