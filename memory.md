@@ -1613,3 +1613,25 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Follow-up (c2a1406)**: the phone gate's layers check failed on the first fix: the ARRIVE swap (data-in="" at once)
   let the wall's arriving pictures run rituals.css's step-start opacity transition, which holds layers on a phone. The
   swap is gone and site.css takes the transition off `.card[data-in="fade"]` everywhere; layers pass as released.
+
+## 2026-12-11 site speed, fix 2 after review 2 (branch perf/speed-1210, de8345e..4c8a5b0)
+
+- **Type**: fix after review 2 of the 12-10 speed pass; the wall's own operations came into scope.
+- **Changed files**: scripts/lib/still.mjs and still.test.mjs (new: every cards sheet loses its transitions and
+  `@view-transition` at sync), scripts/sync.mjs (motion.js timelines finish in their first frame and springs stand at
+  their target; rituals.js loses its fade-in Web Animations, the lens world's own dt clock, the reduced-motion lens
+  crossfade and the lamp's sweep; gallery.js loses the deck's sampled turn and the team change's per-card stagger;
+  markup.js ARRIVE loses its 400 ms fade state), the synced public/ex files, src/styles/site.css (the fix-1 override
+  rules and `data-rituals` gone), src/layouts/Base.astro (fit() on resize once a frame passes with no resize, not for a
+  touch screen's toolbar; the width it keeps read at load), src/views/Card.astro (the sound player made after the
+  press's frame), scripts/phone-wall.test.mjs, scripts/fit.prop.test.mjs, docs/sync.md, docs/speed-2026-12-10.md.
+- **Decisions**: one mechanism at sync (no site-side override, flag or slow mode); ambient `Motion.add` tickers keep
+  their speed; the anchored patches are deleted once the rounds' speed lane (`cards/speed-1210`) carries the same cuts.
+- **Measured** (docs/speed-2026-12-10.md, logs in ~/k7-rescue/speed-1210/site/fix2d and fix2e): wall hover, tilt,
+  flips, arrow walk, deck, pause settle in 10 to 14 ms (release 300 to 806); lens open 54 ms (489), close in its first
+  frame (146); deal 54 (1371), pack 96 (1945). Card-page first paint had slipped 20 to 50 ms behind the release from a
+  parse-time innerWidth read; fixed in 4c8a5b0, loads now match the release interleaved.
+- **Open**: page loads and navigations; the wall's Human/Machine switch (52 / 89 ms, a 5,403-element restyle in the
+  rounds' sheets); Event Timing on the wall sits at 24 ms while ambient grounds run; the first pointer press of a
+  header control (48 to 80 ms on both builds, outside handlers, style and layout); long frames over 50 wall switches
+  rise with the time taken out (the release with transitions stripped matches head); the battle (battle-026).
