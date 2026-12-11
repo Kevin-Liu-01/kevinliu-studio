@@ -583,25 +583,41 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   // Facts with a value lead and a zero follows them (owner ex.4: Powerlifting's sheet opened on '0 GitHub stars'), in
   // STAT's order otherwise; the info back and the sheet list them alike.
   const factOrder = (f) => STAT.map((s, i) => [s, i]).sort(([a, i], [b, j]) => (f.facts[FACT[a[0]]].value === 0) - (f.facts[FACT[b[0]]].value === 0) || i - j).map(([s]) => s);
-  // The sheet opens on what the product is (owner ex.4: "the info boxes explain what it is better"), right under the
-  // disciplines that gallery.js lifts into its head, then the facts, the trait and the moves. While the lens shows the
-  // info back, which prints the what line, the trait and all four moves, the sheet keeps only the facts and their
-  // receipts (card.css, keyed to the lens's side), so no text shows twice.
+  // The commit range a card's work spans, from its pace receipt ("... over 17 distinct commit dates, 2026-10-07 to
+  // 2026-10-29"), else its year (redesign A, the record's range bar; B graft spanOf)
+  const RANGE = /(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)/;
+  function spanOf(f) {
+    const r = String((f.facts && f.facts.pace && f.facts.pace.receipt) || '');
+    const m = r.match(RANGE);
+    const from = m ? m[1] : `${f.year}-01-01`, to = m ? m[2] : `${f.year}-12-31`;
+    const days = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1);
+    return { from, to, days, exact: !!m };
+  }
+  const hostOf = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
+  const sourceOf = (f) => (f.repo && !NOLINK.has(f.id) ? f.repo.replace(/ .*$/, '') : '');
+  // The record (redesign A, 12-11, in B's order): the logo, the name and what it is; then (in the lens, its keys) the four
+  // figures as one row, each its number and unit with its receipt behind its own disclosure; the range of dates its work
+  // spans; the trait and every move once in full, each receipt behind its own disclosure; then the pinned commit and the
+  // credit. The lens lifts .rhead beside Close and puts its keys and printings between the parts.
   function sheet(f, media) {
-    const disc = f.disciplines.map((d) => `<span>${icon(d.toLowerCase())}${t(d)}</span>`).join('');
-    const facts = factOrder(f).map(([k]) => {
+    const face = givenFace(f, {});
+    const m = mediaOf(f, { media });
+    const l = m.logo;
+    const pn = pinOf(f, face), what = whatOf(f, face);
+    const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
+    const figs = factOrder(f).map(([k]) => {
       const fact = f.facts[FACT[k]];
-      return `<li data-stat="${k}">${icon(k)}<div><p><b>${t(num(fact.value))}</b> ${t(unitOf(fact.value, fact.unit))}</p><code>${t(fact.receipt)}</code></div></li>`;
+      return `<details class="fig" data-stat="${k}"><summary><b>${t(num(fact.value))}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span></summary><code>${t(fact.receipt)}</code></details>`;
     }).join('');
-    const moves = f.moves.map((mv) => `<li><p>${moveText(mv)}</p><code>${t(mv.receipt)}</code></li>`).join('');
-    const pn = pinOf(f, givenFace(f, {})), what = whatOf(f, givenFace(f, {}));
+    const sp = spanOf(f);
+    const moves = f.moves.map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
     const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
-    const pin = !pn ? '' : f.repo && !NOLINK.has(f.id) ? `<a href="${esc(f.repo.replace(/ .*$/, ''))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
-    return `<p class="disc">${disc}</p>
-${what ? `<p class="swhat">${t(what)}</p>` : ''}
-<ul class="facts">${facts}</ul>
-${f.trait ? `<div class="trait"><p><b>${t(f.trait.name)}</b> ${t(f.trait.rule)}</p><code>${t(f.trait.receipt)}</code></div>` : ''}
-<ol class="moves">${moves}</ol>
+    const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
+    return `<div class="rhead">${logoHtml}<div class="rname"><h2>${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
+<div class="figs">${figs}</div>
+<p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
+${f.trait ? `<details class="trait"><summary><b>${t(f.trait.name)}</b> ${t(f.trait.rule)}</summary><code>${t(f.trait.receipt)}</code></details>` : ''}
+<div class="moves">${moves}</div>
 ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}).credit].filter(Boolean).map((c) => `<p class="credit">${t(c)}</p>`).join('')}`;
   }
 
@@ -638,12 +654,14 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
     });
     return `<span class="fan">${out}</span>`;
   }
-  function pack(fighters, RATIO, env) {
+  // The Pack key (redesign A, 12-11): the dock's, no longer a tile on the wall. A press deals a whole team and the rival in
+  // its own task (gallery.js deal); once a team stands it reads New Pack (data-state="new"). Its packet is the set's one
+  // spectrum (fan), drawn as the key's face, so the tear (rituals.js) parts the strip across it.
+  function pack(fighters, RATIO, env, used = false) {
     let strip = '';
     for (let i = 0; i < 12; i++) strip += `<i style="--i:${i}"></i>`;
-    return `<button type="button" class="pack" id="pack" aria-label="Open Pack" aria-keyshortcuts="Enter Space">
-<span class="pk"><span class="half l">${fan(fighters, RATIO, env)}</span><span class="half r">${fan(fighters, RATIO, env)}</span><span class="strip" aria-hidden="true">${strip}</span>
-<span class="pk-foot"><span class="stack2"><span class="lab on">${icon('pack')}Open Pack</span><span class="lab off">Team Full</span></span></span></span>
+    return `<button type="button" class="key pack" id="pack" data-state="${used ? 'new' : 'open'}" aria-label="${used ? 'New Pack' : 'Open Pack'}" aria-keyshortcuts="N">
+<span class="pk" aria-hidden="true"><span class="half l">${fan(fighters, RATIO, env)}</span><span class="half r">${fan(fighters, RATIO, env)}</span><span class="strip">${strip}</span></span><span class="stack2" aria-hidden="true"><span class="lab l-open">${icon('pack')}<span class="t">Open Pack</span></span><span class="lab l-new">${icon('pack')}<span class="t">New Pack</span></span></span>
 </button>`;
   }
   function deck() {
@@ -652,44 +670,95 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <span class="cardlike lead" aria-hidden="true"><span class="turn">${BACK}<span class="prev"></span></span></span>
 </a>`;
   }
-  // Play: the dock's one filled control. Until both teams exist it is flat, still focusable, and its cell
-  // reads the reason.
-  const playButton = (ready, cls = '') => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'wait'}"${ready ? '' : ' aria-disabled="true"'} aria-label="${ready ? 'Play' : 'Play, Pick Three'}" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}<span class="t">Pick Three</span></span></span></button>`;
-  // Add To Team: one control, four labels in one cell; the name is the label that shows.
-  const addButton = (state = 'add', cls = '') => `<button type="button" class="addbtn${cls}" data-state="${state}"${/full|over/.test(state) ? ' aria-disabled="true"' : ''} aria-label="${ADD_LABEL[state]}" aria-keyshortcuts="Enter A"><span class="stack2" aria-hidden="true"><span class="lab l-add">${icon('add', 'rot')}Add To Team</span><span class="lab l-remove">${icon('add', 'rot')}Remove</span><span class="lab l-full">Team Full</span><span class="lab l-over">Over Budget</span></span></button>`;
-  const ADD_LABEL = { add: 'Add To Team', remove: 'Remove', full: 'Add To Team, Team Full', over: 'Add To Team, Over Budget' };
+  // Play: the dock's one primary. Until both teams stand it keeps its place, flat, and reads how many cards are left to
+  // pick as data ("2 left"); held while a team holds a card the battle does not hold yet (Battle Soon, ui.css).
+  const leftOf = (you, size = 3) => Math.max(0, size - you.length);
+  const playButton = (ready, cls = '', left = 3) => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'wait'}"${ready ? '' : ' aria-disabled="true"'} aria-label="${ready ? 'Play' : `Play, ${left} left`}" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}<span class="t"><span class="n" data-roll>${left}</span> left</span></span></span></button>`;
+  // Add To Team: the record's primary, in the card's hue, with its cost as pips; one control, its labels in one cell: Add To
+  // Team, Remove, Swap In (a full team: the chooser below it), Team Full, and "{n} left" where the card is over the budget
+  // (n inks left, as data on the key)
+  const addButton = (state = 'add', cls = '', cost = 0) => `<button type="button" class="addbtn${cls}" data-state="${state}"${/full|over/.test(state) ? ' aria-disabled="true"' : ''} aria-label="${ADD_LABEL[state]}" aria-keyshortcuts="Enter A"><span class="stack2" aria-hidden="true"><span class="lab l-add">${icon('add', 'rot')}Add To Team</span><span class="lab l-remove">${icon('add', 'rot')}Remove</span><span class="lab l-swap">Swap In</span><span class="lab l-full">Team Full</span><span class="lab l-over"><span class="n">0</span> <span class="unit">ink</span> left</span></span><span class="pips" aria-hidden="true">${'<i></i>'.repeat(cost)}</span></button>`;
+  const ADD_LABEL = { add: 'Add To Team', remove: 'Remove', swap: 'Swap In', full: 'Add To Team, Team Full', over: 'Add To Team, Over Budget' };
+  // A light well picture (B graft): the card's poster at its half and its logo, never a copy of the whole card, so a
+  // well costs two images. gallery.js writes the same into a well on every team change.
+  function wellPic(f, env = {}) {
+    if (!f) return '';
+    const l = mediaOf(f, env).logo;
+    return `<span class="pic" data-id="${esc(f.id)}"><img class="pp" src="posters/${esc(f.id)}@0.5x.avif" alt="" width="252" height="352" decoding="async" draggable="false">${l ? `<span class="pl${l.ground ? ' on' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" decoding="async" draggable="false"></span>` : ''}</span>`;
+  }
+  // The default team and rival (redesign A, C graft): printed into the page, so Play is live from the first visit. Your
+  // team is greedy in Kevin's order within the budget (a card is taken while the rest can still be filled at one ink
+  // each), led by Claude of Tanks; the rival is the battle's own deal against it at the given seed. o.holds: the battle's
+  // roster (id -> its cost there, plus budget), so both teams are ones the battle holds. Pure and deterministic.
+  function defaultTeam(fighters, rules, o = {}) {
+    const size = rules.team.size, budget = rules.team.budget, seed = o.seed || 30;
+    const H = o.holds || null;
+    const ok = (f) => !H || f.id in H.cost;
+    const costIn = (ids) => (H ? ids.reduce((a, id) => a + H.cost[id], 0) : 0);
+    const pool = fighters.filter(ok);
+    const you = [];
+    let spent = 0;
+    for (const f of pool) {
+      if (you.length === size) break;
+      const rest = size - you.length - 1;
+      if (spent + f.cost + rest > budget) continue;
+      if (H && costIn([...you, f.id]) + rest > H.budget) continue;
+      you.push(f.id); spent += f.cost;
+    }
+    let E = o.engine || null;
+    // eslint-disable-next-line no-undef
+    if (!E) try { E = G.Engine || (typeof require === 'function' ? require('./engine.js') : null); } catch (e) { E = null; }
+    const rival = E && you.length === size ? E.rivalHand(rules, pool, you, seed) : [];
+    return { you, rival, seed };
+  }
+  // The dock (redesign A, 12-11): one element, never remounted, read as one sentence: the readout of the card under the
+  // hand (its logo, what it is and its live address), your three wells, the budget, the rival's three, the Pack key and
+  // Play. With no card picked it is compact (data-size="compact"): the Pack key alone. Each well keeps an empty .hold (the
+  // site prints its Machine line after it) and shows its card's picture beside it (wellPic).
   function dock(you, rival, fighters, rules, env) {
     const byId = (id) => fighters.find((f) => f.id === id);
-    const held = (id, who) => (id ? card(byId(id), { id: `w-${who}-${id}`, focusable: false }, env) : '');
+    const n = you.reduce((a, id) => a + byId(id).cost, 0), B = rules.team.budget, SZ = rules.team.size;
+    const both = you.length === SZ && rival.length === SZ;
     const wells = (who) => [0, 1, 2].map((i) => {
       const id = (who === 'you' ? you : rival)[i];
+      const pic = id ? wellPic(byId(id), env) : '';
       return who === 'you'
-        ? `<button type="button" class="well${id ? ' full' : ''}" data-slot="${i}" aria-label="${id ? 'Remove ' + esc(byId(id).title) : 'Fill Team, Slot ' + (i + 1)}"${id ? '' : ' tabindex="-1"'}>${icon('add', 'plus')}<span class="hold">${held(id, who)}</span>${icon('close', 'rm')}</button>`
-        : `<span class="well${id ? ' full' : ''}" data-slot="${i}"><span class="hold">${id ? card(byId(id), { id: `w-${who}-${id}`, focusable: false, cls: 'theirs' }, env) : ''}</span></span>`;
+        ? `<button type="button" class="well${id ? ' full' : ''}" data-slot="${i}" aria-label="${id ? 'Remove ' + esc(byId(id).title) : 'Fill Team, Slot ' + (i + 1)}"${id ? '' : ' tabindex="-1"'}>${icon('add', 'plus')}<span class="hold"></span>${pic}${icon('close', 'rm')}</button>`
+        : `<span class="well${id ? ' full' : ''}" data-slot="${i}"${id ? ` role="img" aria-label="${esc(byId(id).title)}"` : ''}><span class="hold"></span>${pic}</span>`;
     }).join('');
-    const n = you.reduce((a, id) => a + byId(id).cost, 0);
-    const both = you.length === 3 && rival.length === 3;
-    return `<nav class="dock" aria-label="Teams">
+    return `<nav class="dock" aria-label="Teams" data-size="${you.length ? 'team' : 'compact'}" data-keeps-toast>
+<div class="readout" aria-live="off" hidden><img class="rlogo" alt="" width="28" height="28" decoding="async"><span class="rwhat"></span><span class="rlive"></span></div>
 <div class="side you">${wells('you')}</div>
-<div class="mid"><span class="gauge" role="img" aria-label="${n} of ${rules.team.budget} inks">${Array.from({ length: rules.team.budget }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>${playButton(both)}</div>
+<div class="mid"><span class="budget"><span class="roll" data-roll>${n}</span> / ${B} <span class="unit">ink</span></span><span class="gauge" role="img" aria-label="${n} of ${B} inks">${Array.from({ length: B }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>
 <div class="side rival" role="group" aria-label="Rival">${wells('rival')}</div>
-</nav>`;
+<div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both, '', leftOf(you, SZ))}</div>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>`;
   }
+  // The lens: a modal dialog over the card's whole world. The card stands in .ins-card with the step keys at its edges (each
+  // named by the card it steps to, gallery.js, so no new word is printed) and
+  // its place in the roster ("5 / 26", two counters); the record stands beside it (desktop) or under it as a bottom sheet
+  // (phone): its head (logo, name, what, Close), its keys (Add To Team with the card's cost, Live with its address, Source,
+  // Card Page), the Swap In chooser, the record, then the printings.
   function inspect() {
-    // a modal dialog: the page behind is inert while it is open (gallery.js), and it carries its own status line, so
-    // what the page says while it is open (Team Full, Over Budget) is heard inside it
-    // the sheet: a head that never scrolls (the disciplines on Close's axis), the body that does, the tray
     return `<div class="inspect" id="inspect" role="dialog" aria-modal="true" aria-label="Card" tabindex="-1" hidden>
 <p class="sr" role="status" id="ins-status"></p>
 <i class="room" aria-hidden="true"></i>
 <div class="ins-card"></div>
+<button type="button" class="press icon step" data-step="prev" aria-keyshortcuts="ArrowLeft">${icon('prev')}</button>
+<button type="button" class="press icon step" data-step="next" aria-keyshortcuts="ArrowRight">${icon('next')}</button>
+<p class="lpos" data-lpos aria-hidden="true"><span class="roll" data-roll>1</span> / <span class="roll" data-roll>26</span></p>
 <aside class="sheet">
-<div class="sheet-head"><p class="disc"></p><button type="button" class="press icon close" aria-label="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
-<div class="sheet-body"></div>
-<div class="acts">${addButton()}<a class="press visit" target="_blank" rel="noopener">${icon('visit')}<span>Visit</span></a></div>
+<i class="grab" aria-hidden="true"></i>
+<div class="sheet-head"><div class="rhead"></div><button type="button" class="press icon close" aria-label="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
+<div class="sheet-body">
+<div class="acts">${addButton()}<a class="press visit" target="_blank" rel="noopener">${icon('visit')}<span class="host"></span></a><a class="press src" target="_blank" rel="noopener" href="#"><span>Source</span></a><a class="press page" data-page href="#"><span>Card Page</span></a></div>
+<div class="swapin" role="group" aria-label="Swap In" hidden></div>
+<div class="rec"></div>
+</div>
 </aside>
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, leftOf, weights };
 });

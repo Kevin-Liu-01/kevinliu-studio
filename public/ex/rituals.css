@@ -107,3 +107,6 @@
 /* the packet a tear plays on: a copy of the tile, the same box to the pixel */
 .stage .ghost { position: absolute; left: 0; top: 0; z-index: 30; box-sizing: border-box; aspect-ratio: 63 / 88; container-type: inline-size; border-radius: var(--r); will-change: transform, opacity; }
 .ghost .lab.on { opacity: 1; }
+/* the reveal after a deal (rituals.js): three posters over the wall, a flourish any input ends */
+.stage .reveal { position: absolute; inset: 0; pointer-events: none; }
+.stage .reveal img { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 8px; box-shadow: var(--cast-lift); will-change: transform, opacity; }

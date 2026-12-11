@@ -22,7 +22,6 @@
     const LAMP = 0.8; // the hand's lamp on a turned print's ground (write())
     const stage = $('#stage');
     const live = () => !!(Ground && Ground.available);
-    const LEAN = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;
     const unpour = (re) => { if (live()) for (const k of [...Ground.pours.keys()]) if (re.test(k)) Ground.unpour(k); };
     const idle = (fn) => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
     // The sleeve's gloss, the one writer of every .glare. It blends with the print (card.css: overlay on
@@ -129,6 +128,7 @@
       }
     }
     function aim(p, u, v) {
+      homing.delete(p); // the hand takes the print back from a spring home
       // at most 8 degrees, toward the hand
       let ry = (u - 0.5) * 2 * 8, rx = -(v - 0.5) * 2 * 8;
       const m = Math.hypot(rx, ry);
@@ -137,23 +137,38 @@
       p.to.lu = u; p.to.lv = v; p.to.lz = 1;
       p.gu = u; p.gv = v;
     }
-    function rest(p) { p.to.rx = 0; p.to.ry = 0; p.to.rise = 0; p.to.lz = 0; p.to.lu = 0.5; p.to.lv = 0.4; write(p); }
+    // rest: the hand has left; the tilt springs home on the gesture spring (Kit.spring, 900/60: no overshoot, at rest by
+    // about 400 ms, a long frame held to 50 ms) while the lift, the lamp and the gloss go at once. o.now (a lift, a
+    // close) and reduced motion set it home in the same write. The next aim takes the print back mid-spring
+    const homing = new Map();
+    function rest(p, o = {}) {
+      const Kt = globalThis.Kit, { rx, ry } = p.to;
+      p.to.rise = 0; p.to.lz = 0; p.to.lu = 0.5; p.to.lv = 0.4;
+      if (o.now || !Kt || !Kt.tokens().spring || Math.abs(rx) + Math.abs(ry) < 0.05) { homing.delete(p); p.to.rx = 0; p.to.ry = 0; write(p); return; }
+      const sx = { x: rx, v: 0 }, sy = { x: ry, v: 0 }, tok = {};
+      homing.set(p, tok);
+      write(p);
+      M.add((dt) => {
+        if (homing.get(p) !== tok) return false;
+        const a = Kt.spring(sx, 0, dt), b = Kt.spring(sy, 0, dt);
+        p.to.rx = sx.x; p.to.ry = sy.x; write(p);
+        if (!a && !b) { homing.delete(p); return false; }
+        return true;
+      });
+    }
 
-    // ---------- the pack ----------
+    // ---------- the pack: the dock's key ----------
+    // A press deals (G.deal: your three and the rival, committed in the press's own task). Holding it and dragging sideways
+    // lifts the packet over the key and tears its strip with the hand: a release past 55% deals, one under it (or Esc, or
+    // a cancel) seals the packet again and commits nothing. The reveal after a deal is a flourish over the wall that any
+    // input ends: three posters rise out of the key and land in their wells.
     const packEl = $('#pack');
-    const packOff = () => packEl.getAttribute('aria-disabled') === 'true'; // full: focusable, its reason in its name
-    // The three cards a pack will hold, drawn without spending the draw: the pack's draw is seeded and counted, so
-    // peeking restores the count (ready() puts their well cards in place before the press)
-    function peek() { const S = G.S, n = S.packs; const ids = G.draw ? G.draw() : null; S.packs = n; return ids; }
-    // The packet a tear plays on: a copy of the tile's packet at the tile's size. One waits on the stage at 0.001 (under
-    // half a level on any pixel), so its layers are rasterized before the drag, which only places it. Its packet never
-    // eases its scale: a press's 0.97 is taken as it stands.
-    let spare = null;
+    const K = globalThis.Kit;
+    // the packet a tear plays on: a copy of the key's packet, up to 200 px wide, over the key
     function packet(w) {
-      if (spare) { const s = spare; spare = null; if (s.w === w) return s.el; s.el.remove(); }
       const g = document.createElement('div');
       g.className = 'ghost';
-      g.style.cssText = `width:${w}px;--card:${w}px;--r:max(3px, calc(${w}px * .048));border:1px solid transparent`;
+      g.style.cssText = `width:${w}px;--card:${w}px;--r:max(3px, calc(${w}px * .048))`;
       const k = $('.pk', packEl).cloneNode(true);
       k.style.perspective = Math.round(w * 3) + 'px';
       g.append(k);
@@ -162,51 +177,19 @@
       $('.strip', g).append(sheen);
       return g;
     }
-    // The next pack waits ready whenever one could open: its well cards and the tear's packet are cut and laid out at idle
-    // (after boot and after every team change), so no press, tap or key pays for them. A full team needs no pack, so they go.
-    let readying = false;
-    function ready() {
-      if (readying) return;
-      readying = true;
-      idle(() => {
-        readying = false;
-        if (G.ritual) { ready(); return; }
-        if (packOff() || LEAN) { // kevinliu.studio phone memory (scripts/phone-memory.mjs)
-          if (G.premini) G.premini(null);
-          if (spare) { spare.el.remove(); spare = null; }
-          return;
-        }
-        // the packet's width first, from a clean layout, then the well cards in an idle period of their own
-        const w = packEl.getBoundingClientRect().width;
-        if (w && !(spare && spare.w === w)) {
-          if (spare) spare.el.remove();
-          const el = packet(w);
-          el.style.opacity = '0.001';
-          stage.append(el);
-          spare = { w, el };
-        }
-        idle(() => { if (!packOff() && !G.ritual && G.premini) G.premini(peek()); });
-      });
-    }
     function ghostPack() {
-      const pk = $('.pk', packEl);
       // every read before any write
-      const r = rectOf(packEl);
-      const scale = getComputedStyle(pk).scale, lifted = packEl.classList.contains('lift');
-      const g = packet(r.w);
-      g.className = 'ghost' + (lifted ? ' pack lift' : '');
-      g.style.opacity = '';
+      const kr = rectOf(packEl), w = Math.min(200, Math.max(140, innerWidth * 0.4)), h = (w * 88) / 63;
+      const r = { x: Math.round(Math.min(innerWidth - w - 8, Math.max(8, kr.x + kr.w / 2 - w / 2))), y: Math.round(Math.max(8, kr.y - h - 16)), w, h };
+      const g = packet(w);
       g.style.transform = `translate3d(${r.x}px,${r.y}px,0)`;
-      $('.pk', g).style.scale = scale; // a press holds the packet at 0.97; the tear starts there
-      if (!g.isConnected) stage.append(g);
+      stage.append(g);
       packEl.classList.add('open');
       stage.classList.add('on');
+      if (K) K.fade(g, [{ opacity: 0, transform: `translate3d(${r.x}px,${r.y + 12}px,0) scale(0.96)` }, { opacity: 1, transform: `translate3d(${r.x}px,${r.y}px,0)` }], { token: 'in' });
       return { el: g, r, segs: $$('.strip i', g), sheen: $('.strip .sheen', g), p: 0, dir: 1, dy: 0 };
     }
-    function dropGhost(P) {
-      P.el.remove(); packEl.classList.remove('open'); stage.classList.remove('on');
-      ready();
-    }
+    function dropGhost(P) { P.el.remove(); packEl.classList.remove('open'); stage.classList.remove('on'); }
     // The tear: the strip parts along its perforation at the hand. Behind the tear point the torn strip
     // curls up as one chain, steeper the further from the tear, and rises toward the hand against a rubber
     // band (32 px dead zone, 8 px at most). Each segment is a rigid link pinned at its end nearer the tear.
@@ -240,11 +223,12 @@
       P.sheen.style.transform = `translate3d(${(sx - 0.08 * W).toFixed(1)}px, 0, 0)`;
       P.p = p; P.dir = dir; P.dy = dy;
     }
-    // pointer tear on the tile: after 3 px the strip follows the hand; a release past 55% opens the pack, one under it (or
-    // Esc, or a cancel) seals the packet again. A press that never moves opens it.
+    const openPack = () => G.deal();
+    // pointer tear on the key: after 3 px sideways the packet lifts and its strip follows the hand; a release past 55%
+    // deals, one under it (or Esc, or a cancel) seals it again. A press that never moves is the key's own click.
     {
-      let st = null;
-      // the tear holds G.ritual while the hand drives it: Esc seals, any other end (a press elsewhere, Gallery.finish) opens
+      let st = null, eat = false;
+      // the tear holds G.ritual while the hand drives it: Esc seals, any other end (a press elsewhere, Gallery.finish) deals
       const settle = (s, open) => {
         if (s.done) return;
         s.done = true;
@@ -255,7 +239,8 @@
         if (open) openPack();
       };
       packEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || packOff() || G.ritual) return;
+        if (e.button !== 0 || G.ritual) return;
+        eat = false;
         st = { id: e.pointerId, x: e.clientX, y: e.clientY, P: null };
       });
       packEl.addEventListener('pointermove', (e) => {
@@ -263,7 +248,7 @@
         const dx = e.clientX - st.x, dy = e.clientY - st.y;
         if (!st.P) {
           if (Math.hypot(dx, dy) <= 3) return;
-          if (Math.abs(dy) > Math.abs(dx) && e.pointerType !== 'mouse') { st = null; return; } // yield to scroll
+          if (Math.abs(dy) > Math.abs(dx)) { st = null; return; } // upright: not a tear
           try { packEl.setPointerCapture(st.id); } catch (err) {}
           st.P = ghostPack(); snd('pack.grab', { pan: pan(packEl) });
           st.P.dir = dx >= 0 ? 1 : -1;
@@ -278,26 +263,61 @@
       const end = (e, cancel) => {
         if (!st || e.pointerId !== st.id) return;
         const s = st; st = null;
-        if (!s.P) { if (!cancel) openPack(); return; }
+        if (!s.P) return;
+        eat = true; // the click this release makes is the tear's, not a press
         settle(s, !cancel && s.P.p > 0.55);
       };
       packEl.addEventListener('pointerup', (e) => end(e, false));
       packEl.addEventListener('pointercancel', (e) => end(e, true));
-      packEl.addEventListener('click', (e) => { if (e.detail === 0) openPack(); });
-      packEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPack(); } });
+      // a press, Enter or Space deals in its own task
+      packEl.addEventListener('click', () => { if (eat) { eat = false; return; } if (!G.ritual) openPack(); });
     }
-    // A pack's cards join your team at once, cheapest first, costliest last; the last that completes the team forms the
-    // rival with it. o.ids: these cards instead of a draw (the judges' scripts deal every card this way).
-    function openPack(o = {}) {
-      if (G.ritual) return;
-      if (G.S.you.length >= G.SIZE) { say('Open Pack: Team Full'); return; }
-      const dealt = Array.isArray(o.ids) && o.ids.length && o.ids.every((id) => G.cards[id]) ? o.ids.slice(0, G.SIZE) : null;
-      const ids = dealt || G.draw();
-      if (!ids) return; { const top = Math.max(1, ...ids.map((x) => ((globalThis.FIGHTERS || []).find((f) => f.id === x) || {}).cost || 1)); snd('pack.reveal', { cost: Math.min(4, top) }); snd(G.S.you.length + ids.length >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); }
-      ids.forEach((id) => G.add(id, { silent: true }));
-      say(`Pack: ${and(ids.map(titleOf))}, ${G.spent()} of ${G.BUDGET} inks`);
+    // the reveal: three posters rise out of the key to the middle of the screen and land in their wells, a flourish on
+    // transform and opacity that any press, key or wheel ends (the team is already in the wells)
+    let shown = null;
+    function endReveal() {
+      if (!shown) return;
+      const s = shown;
+      shown = null;
+      for (const a of s.anims) { try { a.finish(); } catch (e) {} }
+      s.el.remove();
     }
-    // a tear ends on a click on the stage or a press outside it (the pack's own tile is not outside); Esc seals it
+    function reveal(ids) {
+      endReveal();
+      if (!K || K.RM || !document.body.animate) return;
+      const T = K.tokens();
+      if (!T.spring) return;
+      const kr = rectOf(packEl), wells = $$('.dock .you .well');
+      const box = document.createElement('div');
+      box.className = 'reveal';
+      const w = Math.min(160, innerWidth * 0.26), h = (w * 88) / 63, gap = 12;
+      const x0 = innerWidth / 2 - (3 * w + 2 * gap) / 2, y0 = innerHeight / 2 - h / 2 - 40;
+      const at = (r) => `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0) scale(${(r.w / w).toFixed(4)})`;
+      const anims = [];
+      ids.forEach((id, j) => {
+        const im = document.createElement('img');
+        im.src = `posters/${id}@0.5x.avif`;
+        im.alt = '';
+        im.decoding = 'async';
+        im.style.width = w + 'px';
+        im.style.height = h + 'px';
+        box.append(im);
+        const well = wells[G.S.you.indexOf(id)], wr = well ? rectOf(well) : kr;
+        const mid = { x: x0 + j * (w + gap), y: y0, w };
+        anims.push(im.animate([
+          { transform: at(kr), opacity: 0 },
+          { transform: at(mid), opacity: 1, offset: 0.35 },
+          { transform: at(mid), opacity: 1, offset: 0.6 },
+          { transform: at(wr), opacity: 0.9 },
+        ], { duration: T.spring * 2.4, delay: j * 30, easing: K.EASE, fill: 'both' }));
+      });
+      stage.append(box);
+      shown = { el: box, anims };
+      Promise.all(anims.map((a) => a.finished)).then(() => { if (shown && shown.el === box) endReveal(); }, () => {});
+    }
+    for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, endReveal, { capture: true, passive: true });
+    function ready() {}
+    // a tear ends on a click on the stage or a press outside it (the pack's own key is not outside); Esc seals it
     stage.addEventListener('click', () => { if (G.ritual) G.ritual.finish(); });
     document.addEventListener('pointerdown', (e) => { if (G.ritual && !stage.contains(e.target) && !packEl.contains(e.target)) G.ritual.finish(); }, true);
     document.addEventListener('keydown', (e) => {
@@ -311,22 +331,45 @@
     // address and the focus. The lens's box is read at idle while it is closed (G.lensRect), so no open reads a layout.
     // The page behind turns inert a piece at a time in idle time once the lens is open (G.inert, gallery.js), and wakes as
     // it closes, the card's own pocket first.
-    const ins = $('#inspect'), insCard = $('.ins-card', ins), room = $('.room', ins);
-    const I = { id: null, print: null, at: null, key: '', n: 0, pushed: false, settled: false };
-    // the lens card at rest and its world poured past every corner of the room; without a GPU the room is its baked world
-    function land() {
+    const ins = $('#inspect'), insCard = $('.ins-card', ins), room = $('.room', ins), sheetEl = $('.sheet', ins);
+    const I = { id: null, print: null, at: null, key: '', n: 0, pushed: false, settled: false, src: null };
+    // the lens card at rest and its world poured past every corner of the room; without a GPU the room is its baked world.
+    // grow: the world spreads out of the card's box over about 240 ms (a Motion ticker on the pour's radius) as the card
+    // flies in, so the ground repaints behind it; reduced motion pours it whole at once
+    let growing = null;
+    function land(grow) {
       if (!I.id || !I.print) return;
       if (I.print.band) I.print.band.style.opacity = '';
       if (!live()) { room.style.opacity = '1'; return; }
       unpour(/^inspect-/);
-      Ground.pour(I.key, { card: I.id, rect: I.at, r: Ground.far(I.at) + 200, front: 180, z: I.n, ...optsOf(I.id) });
+      if (growing) { growing(); growing = null; }
+      const key = I.key, id = I.id, at = I.at, z = I.n, o = optsOf(id), r1 = Ground.far(at) + 200;
+      const dur = grow ? K.tokens().spring * 1.33 : 0;
+      Ground.pour(key, { card: id, rect: at, r: dur ? 0 : r1, front: 180, z, ...o });
+      if (dur) {
+        let t = 0;
+        const tick = (dt) => {
+          if (I.key !== key) return false;
+          t += dt * 1000;
+          const k = M.smooth(t / dur);
+          Ground.pour(key, { card: id, rect: at, r: r1 * k, front: 180, z, ...o });
+          return k < 1;
+        };
+        growing = M.add(tick);
+      }
       if (Ground.driver) Ground.driver();
     }
+    // open: the card is committed to the lens in the press's own task (the address, the focus, html[data-lens]); the next
+    // frame shows it at the lens, drawn from its pocket (or from I.src, the element it was opened from) by one FLIP on
+    // --spring, while the world pours out behind it and the sheet fades in. Nothing waits on the tail; a press finishes it
     function open(id, { push = true } = {}) {
       if (G.ritual) return;
       if (I.id) { if (id !== I.id) step(id); return; } snd('card.lift'); snd('lift', { card: id });
+      const src = I.src && I.src.isConnected ? I.src : null;
+      const from = src ? src.getBoundingClientRect() : G.cardRect(id);
+      I.src = null;
       I.key = 'inspect-' + ++I.n;
-      rest(G.cards[id]);
+      rest(G.cards[id], { now: true });
       G.lensTop();
       I.at = G.lensRect();
       G.fill(id);
@@ -335,39 +378,54 @@
       G.sheet(id);
       ins.classList.add('open');
       root.classList.add('inspecting');
-      land();
+      root.dataset.lens = id;
+      land(true);
       G.opened(id, push);
       I.settled = true;
       G.inert(true);
+      K.tail(insCard, from, { to: I.at });
+      K.fade(sheetEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
-    // a step prints the next card and its sheet together, so the two never disagree
+    // a step prints the next card and its sheet together, so the two never disagree; dir (-1 or 1) slides the new card
+    // in from that side as a settle, which the next step finishes before it starts its own
     function step(id) {
       const { cards } = G; snd('card.step');
+      const dir = arguments.length > 1 ? arguments[1] : 0; // the side the card comes from (-1 or 1); kept off the signature, a site anchor
+      if (!I.id || !cards[id] || id === I.id) return;
       cards[I.id].el.style.visibility = '';
       G.fill(id);
       G.sheet(id);
       cards[id].el.style.visibility = 'hidden';
+      root.dataset.lens = id;
       I.key = 'inspect-' + ++I.n;
-      land();
+      land(false);
       G.stepped(id);
+      if (dir) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)`, opacity: 0.6 }, { transform: 'none', opacity: 1 }], { token: 'in' });
     }
+    // close: the lens goes in the press's own task and the wall card is drawn home from the lens's box over --t-out
     function close(fromPop) {
       if (!I.id) return; snd('card.close');
-      const id = I.id;
+      const id = I.id, at = I.at;
+      // the card's home is read now, while the layout is clean (after the writes below it would force one: 160 ms on WebKit)
+      const home = G.cardRect(id);
       ins.classList.remove('open');
       G.leaving(fromPop);
+      if (growing) { growing(); growing = null; }
       unpour(/^inspect-/);
       Ground.remove('lens');
       insCard.replaceChildren();
       ins.hidden = true;
       ins.dataset.side = 'front';
       room.style.opacity = '';
-      I.id = null; I.print = null; I.settled = false;
+      I.id = null; I.print = null; I.settled = false; I.src = null;
       // the card shows in its pocket, the pocket and #behind wake now and the rest of the page a piece at a time in idle
       // time after it; the card takes the focus back
-      G.cards[id].el.style.visibility = '';
+      const el = G.cards[id].el;
+      el.style.visibility = '';
       root.classList.remove('inspecting');
+      delete root.dataset.lens;
       G.closed(id);
+      if (at && home) K.tail(el, at, { to: home, ms: K.tokens().out });
     }
     // The lens is printed once at idle after boot, unseen, so the first open pays for no first-time work (its style,
     // layout, type shaping, code paths and canvas): the first card's copy and sheet are written into the closed lens and
@@ -399,6 +457,6 @@
       idle(boot);
     }
 
-    return { printOf, measure, size, write, aim, rest, openPack, ready, I, lift: { open, step, close, land } };
+    return { printOf, measure, size, write, aim, rest, openPack, ready, reveal, I, lift: { open, step, close, land } };
   };
 })();

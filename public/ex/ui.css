@@ -20,7 +20,7 @@
   --r-ctl: 12px;
   --inset: 4px;
   --r-track: 16px;
-  --g: 16px; --gap: 16px; --hdr: 56px; --dock: 82px; --dockh: 64px; --cols: 1;
+  --g: 16px; --gap: 16px; --hdr: 56px; --dock: 96px; --dockh: 64px; --cols: 1;
   /* the wall's card: the narrowest at which every name sets in two lines beside its squares (Prototemplate,
      3 inks, needs 162), and on a short window a cap that keeps two rows on screen, but never below --tw, the
      narrowest card whose collector number sets at its own size (card.css: 3.6cqw reaches 9 px at 250) */
@@ -75,7 +75,7 @@ html[data-lens] .toast { bottom: calc(8px + max(0px, env(safe-area-inset-bottom)
 [data-theme='dark'] { --emb-hi: oklch(100% 0 0 / 0.1); --emb-lo: oklch(8% 0.01 70 / 0.8); --rival: oklch(72% 0.15 32); }
 /* From 640 the room's gutters and bars grow, and a card is capped so two rows stand on screen (never under --tw). The
    columns follow in the wall-rule block below the wall. */
-@media (min-width: 640px) { :root { --g: 24px; --hdr: 64px; --dock: 96px; --hcap: calc(((100vh - var(--hdr) - var(--dock) - 24px - var(--gap)) / 2 - 12px) / 1.397); } }
+@media (min-width: 640px) { :root { --g: 24px; --hdr: 64px; } }
 /* On a phone a card's pop-outs and front effects print up to 0.085 of its width past its trim (Claude of Tanks'
    smoke), so under 640 the gutter grows with the screen until the trim stands that far inside it (g + 6 >= 0.085 x
    the card, for the columns the wall prints): the wall-rule block below the wall sets it with the columns. */
@@ -196,7 +196,7 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
    least 8 px apart when their trims are 0.132W + 8 px apart: the column gap (--cg) is that less the two pockets'
    12 px, and never under --gap. Rows need only --gap, since no subject passes its card's top or foot. The card is
    the widest the row holds under both gaps (the narrower of the two widths), and never over its cap. */
-.gallery { container-type: inline-size; padding: 12px 0 calc(var(--dock) + 40px); }
+.gallery { container-type: inline-size; padding: 12px 0 calc(var(--dock) + 16px); }
 /* The wall's left and right edges are the screen's, so cutting there removes only what the screen cuts already: a
    subject's picture box may run past the screen on a phone (its clear margin), and without the cut it widened the
    page, which then panned sideways (390 px phone: 401 px wide). Never a cut across a card. */
@@ -210,42 +210,37 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 }
 /* wall-rule:auto (node build.mjs writes this block from tools/wall-rule.mjs; edit the rule there) */
 /* Columns: the most at which a card stays 240 px wide (EX.md 7: under 240 a card hides its what line, under 225 its
-   move and trait text), up to the 7 x 4 wall's 7: 2 from 564, 3 from 860, 4 from 1140, 5 from 1419, 6 from 1699, 7 from 1979. The wall reads its own
+   move and trait text), in the set 1, 2, 4, 8: 2 from 564, 4 from 1140, 8 from 2258. The wall reads its own
    gallery's width (a container query, so a scrollbar never squeezes a card under the floor); one column holds a whole card
-   on a short window but never under the floor. Under 640 the side gutter grows with the screen until g + 6 px holds
-   0.085 of the card past its trim (Claude of Tanks' smoke) for the columns it prints. The root's --cols and --g (media
+   on a short window but never under the floor. The side gutter grows with the screen until g + 6 px holds
+   0.085 of the card past its trim (Claude of Tanks' smoke) for the columns it prints, never under 24 px from 640. The root's --cols and --g (media
    queries) only set the header on the same rails. */
 .wall { --cols: 1; --g: max(16px, calc(7.26cqw - 6.00px)); --hcap: calc((100vh - var(--hdr) - var(--dock) - 36px) / 1.397); }
 @container (min-width: 564px) { .wall { --cols: 2; --g: inherit; --hcap: inherit; } }
-@container (min-width: 860px) { .wall { --cols: 3; } }
 @container (min-width: 1140px) { .wall { --cols: 4; } }
-@container (min-width: 1419px) { .wall { --cols: 5; } }
-@container (min-width: 1699px) { .wall { --cols: 6; } }
-@container (min-width: 1979px) { .wall { --cols: 7; } }
+@container (min-width: 2258px) { .wall { --cols: 8; } }
 @media (max-width: 563.98px) { :root { --g: max(16px, calc(7.26vw - 6.00px)); } }
 @media (min-width: 564px) and (max-width: 639.98px) { :root { --g: max(16px, calc(3.69vw - 6.30px)); } }
 @media (min-width: 564px) { :root { --cols: 2; } }
-@media (min-width: 860px) { :root { --cols: 3; } }
 @media (min-width: 1140px) { :root { --cols: 4; } }
-@media (min-width: 1419px) { :root { --cols: 5; } }
-@media (min-width: 1699px) { :root { --cols: 6; } }
-@media (min-width: 1979px) { :root { --cols: 7; } }
+@media (min-width: 2258px) { :root { --cols: 8; } }
+@media (min-width: 640px) and (max-width: 1139.98px) { :root { --g: max(24px, calc(3.69vw - 6.30px)); } }
+@media (min-width: 1140px) and (max-width: 2257.98px) { :root { --g: max(24px, calc(1.86vw - 6.45px)); } }
+@media (min-width: 2258px) { :root { --g: max(24px, calc(0.93vw - 6.52px)); } }
 /* wall-rule:end */
 /* wall-order:auto (node build.mjs writes this block from tools/wall-order.mjs; edit the rule there) */
 /* Kevin's order, row by row, with the cards of each row trading places so no frame family sits beside or under itself
    (REQUESTS 587). The pack tile after the last card stays last. */
-@container (min-width: 564px) and (max-width: 859.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 11; } .wall > .pocket:nth-child(12) { order: 10; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 13; } .wall > .pocket:nth-child(15) { order: 15; } .wall > .pocket:nth-child(16) { order: 14; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 21; } .wall > .pocket:nth-child(22) { order: 20; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
-@container (min-width: 860px) and (max-width: 1139.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 10; } .wall > .pocket:nth-child(12) { order: 11; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 13; } .wall > .pocket:nth-child(15) { order: 14; } .wall > .pocket:nth-child(16) { order: 15; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 20; } .wall > .pocket:nth-child(22) { order: 21; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
-@container (min-width: 1140px) and (max-width: 1418.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 10; } .wall > .pocket:nth-child(12) { order: 11; } .wall > .pocket:nth-child(13) { order: 13; } .wall > .pocket:nth-child(14) { order: 12; } .wall > .pocket:nth-child(15) { order: 15; } .wall > .pocket:nth-child(16) { order: 14; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 21; } .wall > .pocket:nth-child(22) { order: 20; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
-@container (min-width: 1419px) and (max-width: 1698.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 10; } .wall > .pocket:nth-child(12) { order: 11; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 13; } .wall > .pocket:nth-child(15) { order: 14; } .wall > .pocket:nth-child(16) { order: 15; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 20; } .wall > .pocket:nth-child(22) { order: 21; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
-@container (min-width: 1699px) and (max-width: 1978.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 10; } .wall > .pocket:nth-child(12) { order: 11; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 15; } .wall > .pocket:nth-child(15) { order: 14; } .wall > .pocket:nth-child(16) { order: 13; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 20; } .wall > .pocket:nth-child(21) { order: 19; } .wall > .pocket:nth-child(22) { order: 21; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
-@container (min-width: 1979px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 10; } .wall > .pocket:nth-child(12) { order: 11; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 13; } .wall > .pocket:nth-child(15) { order: 14; } .wall > .pocket:nth-child(16) { order: 15; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 20; } .wall > .pocket:nth-child(22) { order: 21; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
+@container (min-width: 564px) and (max-width: 1139.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 11; } .wall > .pocket:nth-child(12) { order: 10; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 13; } .wall > .pocket:nth-child(15) { order: 15; } .wall > .pocket:nth-child(16) { order: 14; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 21; } .wall > .pocket:nth-child(22) { order: 20; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
+@container (min-width: 1140px) and (max-width: 2257.98px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 10; } .wall > .pocket:nth-child(12) { order: 11; } .wall > .pocket:nth-child(13) { order: 13; } .wall > .pocket:nth-child(14) { order: 12; } .wall > .pocket:nth-child(15) { order: 15; } .wall > .pocket:nth-child(16) { order: 14; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 21; } .wall > .pocket:nth-child(22) { order: 20; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
+@container (min-width: 2258px) { .wall > .pocket.tile { order: 26; } .wall > .pocket:nth-child(1) { order: 0; } .wall > .pocket:nth-child(2) { order: 1; } .wall > .pocket:nth-child(3) { order: 2; } .wall > .pocket:nth-child(4) { order: 3; } .wall > .pocket:nth-child(5) { order: 4; } .wall > .pocket:nth-child(6) { order: 5; } .wall > .pocket:nth-child(7) { order: 6; } .wall > .pocket:nth-child(8) { order: 7; } .wall > .pocket:nth-child(9) { order: 8; } .wall > .pocket:nth-child(10) { order: 9; } .wall > .pocket:nth-child(11) { order: 11; } .wall > .pocket:nth-child(12) { order: 10; } .wall > .pocket:nth-child(13) { order: 12; } .wall > .pocket:nth-child(14) { order: 14; } .wall > .pocket:nth-child(15) { order: 15; } .wall > .pocket:nth-child(16) { order: 13; } .wall > .pocket:nth-child(17) { order: 16; } .wall > .pocket:nth-child(18) { order: 17; } .wall > .pocket:nth-child(19) { order: 18; } .wall > .pocket:nth-child(20) { order: 19; } .wall > .pocket:nth-child(21) { order: 20; } .wall > .pocket:nth-child(22) { order: 21; } .wall > .pocket:nth-child(23) { order: 22; } .wall > .pocket:nth-child(24) { order: 23; } .wall > .pocket:nth-child(25) { order: 24; } .wall > .pocket:nth-child(26) { order: 25; } }
 /* wall-order:end */
 .pocket {
   --r: max(3px, calc(var(--card) * 0.048));
   /* contain (engineer ex9): a lifted card's restyle lays out its own pocket, not the document's 5,583 boxes */
   contain: layout style;
-  position: relative; padding: 6px; border-radius: calc(var(--r) + 6px); background: var(--clay); box-shadow: var(--sink-m);
+  /* no sink (R2): the card stands on the clay on its own cast (card.css --cast-rest), not in a hole */
+  position: relative; padding: 6px; border-radius: calc(var(--r) + 6px); background: var(--clay);
   /* Each pocket is its own stacking group, so the card's stacked parts (z 1 to 6) stay in it. Without one, a card is no
      stacking context (container-type no longer implies layout containment), so all 26 cards' 900 stacked parts shared
      the wall's one list, and every pointer move's hit test walked the other cards' parts before reaching the hovered
@@ -260,50 +255,87 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 @media (hover: hover) { .pocket:hover { z-index: 2; } }
 .pocket.dragging { z-index: 50; }
 
-/* ---------- the dock: your wells, the gauge and Play, the rival's wells ----------
-   Raised means pressable, so the dock, which floats and is never pressed, casts as a lifted card does: a dark
-   shadow down and to the right of the one light, with no highlight to fog the prints it passes over. */
+/* ---------- the dock (redesign A, 12-11): one sentence at the foot ----------
+   The readout of the card under the hand, your three wells, the budget, the rival's three, the Pack key and Play: one
+   64 px pill at radius 22, never remounted. Raised means pressable, so the dock, which floats and is never pressed, casts
+   as a lifted card does. Its width follows what it holds (gallery.js morphs it by clip-path, a settle). With no card
+   picked it is compact: the Pack key alone. Its layout is its own (contain), so a readout's text never lays out the wall. */
 .dock {
-  position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0;
-  display: flex; align-items: center; gap: 24px; height: var(--dock); padding: 10px; box-sizing: border-box;
-  border-radius: 16px; background: var(--clay); box-shadow: var(--cast-lift);
+  position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0; contain: layout style;
+  display: flex; align-items: center; gap: 10px; height: var(--dockh); padding: 5px 6px 5px 5px; box-sizing: border-box; white-space: nowrap;
+  border-radius: var(--r-dock); background: var(--clay); box-shadow: var(--cast-lift);
 }
 /* the cards scroll under the dock: in the dark room its cast is the lift's shape at about half the depth and reach, so it
    no longer darkens the prints beside it by up to 64 levels (judge r4-2) */
 [data-theme='dark'] .dock { box-shadow: 1.34px 2.68px 6px oklch(8% 0.01 70 / 0.3), 2.68px 5.37px 12px -2px oklch(8% 0.01 70 / 0.2), 5.37px 10.73px 24px -4px oklch(8% 0.01 70 / 0.14); }
+/* compact (no card picked) keeps every box: the wells wait empty and Play reads how many are left, so the dock never
+   changes width and Pack and Play never move under a hand or a layout-shift score (C22) */
+/* the readout: the card's logo, what it is and its live address, one line at reading size, a fixed width so stepping the
+   hand from card to card swaps text and never resizes the dock */
+/* It floats over the pill (out of its flow), so showing it, hiding it or changing its text never moves the dock's keys: a
+   hover is no input to the layout-shift score, and the first build of the readout inside the pill shifted Pack and Play
+   0.0046 a hover (C22). Its host takes a fixed 120 px, so a longer name never moves it either. A toast takes its place */
+.readout { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; display: flex; align-items: center; gap: 10px; width: 360px; height: 40px;
+  padding: 0 12px 0 6px; box-sizing: border-box; border-radius: var(--r-key); background: var(--clay); box-shadow: var(--cast-lift); pointer-events: none; }
+.readout[hidden] { display: none; }
+body:has(#toast:not([hidden])) .readout { visibility: hidden; }
+.rlogo { flex: none; width: 28px; height: 28px; border-radius: var(--r-chip); object-fit: contain; background: var(--lg, transparent); }
+.rlogo[hidden] { display: none; }
+.rwhat { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 15px/20px var(--sans); color: var(--ink-1); }
+.rlive { flex: 0 0 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font: 500 12px/16px var(--mono); color: var(--ink-2); }
 .side { display: flex; gap: 4px; }
-/* A well is the card it holds plus a 3 px inset all round (its 1 px border and the hold's 2): 56 x 76 holds a
-   50 x 69.8 card. Its radius is the card's 3 plus that inset, 6, and 16 = 6 + 10 nests it in the dock. */
+/* A well: the card's picture (its poster at its half and its logo, never a copy of the card) in a 40 x 54 sink at radius
+   12; yours rimmed in ink once filled, the rival's in their red. The .hold stays empty (the site prints after it). */
 .well {
-  --wr: 6px;
-  position: relative; width: 56px; height: 76px; padding: 0; box-sizing: border-box; border: 1px solid transparent;
-  border-radius: var(--wr); background: var(--clay); box-shadow: var(--sink-m); color: var(--ink-2);
+  position: relative; width: 40px; height: 54px; padding: 0; box-sizing: border-box; border: 0;
+  border-radius: var(--r-key); background: var(--clay); box-shadow: var(--sink-s); color: var(--ink-2);
   display: grid; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 button.well { cursor: pointer; }
-button.well:active:not(:disabled) { transform: scale(0.97); }
+button.well:active:not(:disabled) { scale: var(--press); }
 button.well:disabled { color: var(--ink-3); cursor: default; }
 @media (hover: hover) { button.well:hover:not(:disabled) { color: var(--ink-1); } }
 .well.is-hover { color: var(--ink-1); }
-.well .hold { position: absolute; inset: 2px; border-radius: calc(var(--wr) - 2px); container-type: inline-size; }
-.well .hold > .card { position: absolute; left: 0; top: 0; --card: 100cqw; width: var(--card); }
 .well .hold:empty { display: none; }
-/* the next pack's card for this well, cut and laid out ahead and unseen until it lands (gallery.js premini) */
-.well .hold > .card.premini { visibility: hidden; }
-/* Remove: a 16 px chip 1 px inside the card's corner, so its radius is the card's 3 less that 1: concentric */
-.well .rm { position: absolute; z-index: 3; right: 3px; top: 3px; width: 16px; height: 16px; padding: 2px; box-sizing: border-box; border-radius: 2px; background: var(--clay); color: var(--ink-1); opacity: 0; }
+.well .pic { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: inset 0 0 0 2px var(--ink-1); }
+.rival .well .pic { box-shadow: inset 0 0 0 2px var(--rival); }
+.well .pic .pp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.well .pic .pl { position: absolute; left: 4px; bottom: 4px; width: 14px; height: 14px; border-radius: 4px; background: var(--lg, oklch(100% 0 0 / 0.85)); display: grid; place-items: center; }
+.well .pic .pl img { width: 12px; height: 12px; object-fit: contain; }
+.well .pic { isolation: isolate; }
+/* Remove: a 16 px chip 3 px inside the corner, shown on hover or focus (always on a touch screen) */
+.well .rm { position: absolute; z-index: 3; right: 3px; top: 3px; width: 16px; height: 16px; padding: 2px; box-sizing: border-box; border-radius: 5px; background: var(--clay); color: var(--ink-1); opacity: 0; }
 .well.full .plus { opacity: 0; }
 .well.full:is(:focus-visible, .is-hover) .rm { opacity: 1; }
 @media (hover: hover) { .well.full:hover .rm { opacity: 1; } }
 @media (pointer: coarse) { .well.full .rm { opacity: 1; } }
 .well:focus-visible, .well.is-focus { outline: 2px solid var(--ink-1); outline-offset: 2px; }
-.mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* the budget: its spent inks as a counter over the budget, the unit always printed, and the seven pips under it */
+.mid { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 2px; }
+.budget { font: 600 15px/18px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-1); }
+.budget .unit, .toast .unit { font: 500 12px/16px var(--sans); color: var(--ink-2); }
 .gauge { display: flex; gap: 3px; }
-.gauge i { width: 8px; height: 8px; box-sizing: border-box; border-radius: 2px; border: 1.5px solid var(--ink-2); }
+.gauge i { width: 6px; height: 6px; box-sizing: border-box; border-radius: 2px; border: 1.25px solid var(--ink-2); }
 .gauge i.on { background: var(--ink-1); border-color: var(--ink-1); }
-/* Play: its labels share one cell; flat with its reason until both teams exist (Pick Three), and held with its reason
-   while a team holds a card the battle does not hold yet (Battle Soon; its name and the status line name the card).
-   That third label is drawn here, so it sizes the cell from the first paint and no state ever moves a box. */
+/* the keys: Pack (clay, raised) and Play (the one primary, ink filled) */
+.keys { display: flex; gap: 6px; }
+.dock .key {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; box-sizing: border-box;
+  border-radius: var(--r-key); background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s);
+  font: 600 var(--lab)/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+}
+.dock .key:active { scale: var(--press); box-shadow: var(--sink-s); }
+.dock .key:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+/* the key's packet: the set's spectrum (markup.js fan) at 24 x 34, its strip the tear's (rituals.js) */
+.pack .pk { position: relative; display: block; width: 24px; aspect-ratio: 63 / 88; flex: none; container-type: inline-size; border-radius: 4px; --r: 4px; }
+.pack .lab .i { display: none; }
+.pack .l-new { opacity: 0; }
+.pack[data-state='new'] .l-open { opacity: 0; }
+.pack[data-state='new'] .l-new { opacity: 1; }
+.play { height: 44px; }
+/* Play: its labels share one cell; waiting it reads how many cards are left (data, "2 left"), and held while a team holds
+   a card the battle does not hold yet (Battle Soon). That third label is drawn here, so it sizes the cell from the first
+   paint and no state ever moves a box. */
 .play .stack2::after {
   content: 'Battle Soon'; grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center;
   opacity: 0; text-box: trim-both cap alphabetic; white-space: nowrap;
@@ -311,129 +343,164 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .play .l-go { opacity: 1; }
 .play:is([data-state='wait'], [data-state='held']) .l-go { opacity: 0; }
 .play[data-state='wait'] .l-wait, .play[data-state='held'] .stack2::after { opacity: 1; }
-.play .l-wait > .i { display: none; }
-.play .l-wait { padding-inline-end: 0; } /* its icon shows only on the phone, where no label carries words */
-/* the dock steps under the lens (z 30), which then takes its pointer: pointer-events is inherited, so switching it restyled
-   the dock and every card in its wells, 280 to 860 elements with the CPU slowed 4x, in the frame the lens settles */
-html.inspecting .dock { opacity: 0; z-index: 29; }
+.play .l-wait .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+/* under the lens the dock stays on a wide screen (Add To Team lands the card in its well while the lens stays open) and
+   leaves on a narrow one, where the record is a bottom sheet */
+@media (max-width: 1055px) { html[data-lens] .dock { visibility: hidden; } }
 
-/* ---------- the phone: one column, the dock a tray across the foot ----------
-   Every well is 46 x 62 (a 40 x 55.9 card, the same 3 px inset and radius 6) on a 50 pitch, yours and the
-   rival's alike; Play is a 54 x 44 icon. At 390 they fill the tray exactly; narrower, the rival's give way
-   first, since they hold cards to look at, not to press. */
+/* ---------- the phone: the dock pinned at the thumb ----------
+   The readout is its own line over the row (always filled on touch: the card nearest the middle); wells are 38 x 52, the
+   rival's three a compact stack; Pack and Play are icon keys, their names kept for assistive technology. */
 @media (max-width: 639px) {
-  .dock { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); translate: none; justify-content: space-between; gap: 4px; padding: 10px; }
-  .well { width: 46px; height: 62px; }
-  .side.rival { flex: 0 1 146px; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .rival .well { width: auto; height: auto; aspect-ratio: 46 / 62; }
-  .mid { width: 54px; gap: 6px; }
-  .gauge { gap: 2px; }
-  .gauge i { width: 6px; height: 6px; border-radius: 1.5px; border-width: 1.25px; }
-  .play { width: 54px; height: 44px; padding: 0; }
+  :root { --dock: 112px; }
+  /* one grid, so the row never wraps: the readout's line, then your wells, the budget (the one flexible column), the
+     rival's stack and the keys; 122 + 66 + 92 px fixed and 70 for the budget at 390 */
+  .dock {
+    left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); translate: none; height: auto;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px; padding: 6px;
+  }
+  .readout { position: static; translate: none; grid-column: 1 / -1; grid-row: 1; width: auto; height: 24px; padding: 0 2px; gap: 8px; box-shadow: none; background: none; }
+  .readout[hidden] { display: flex; visibility: hidden; } /* the row keeps its height, so the wells never move */
+  .side.you { grid-column: 1; grid-row: 2; }
+  .mid { grid-column: 2; grid-row: 2; padding: 0; }
+  .side.rival { grid-column: 3; grid-row: 2; }
+  .keys { grid-column: 4; grid-row: 2; gap: 4px; }
+  .dock[data-size='compact'] { left: auto; }
+  .budget { font-size: 13px; line-height: 16px; }
+  .budget .unit { font-size: 11px; }
+  .rlogo { width: 18px; height: 18px; border-radius: 5px; }
+  .rwhat { font-size: 13px; line-height: 18px; }
+  .rlive { font-size: 11px; flex-basis: 110px; }
+  .well { width: 38px; height: 52px; }
+  .side.rival { gap: 0; }
+  .rival .well + .well { margin-left: -24px; }
+  .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(42% 0.035 70 / 0.2); }
+  .dock .key { width: 44px; padding: 0; justify-content: center; }
+  .dock .key .stack2 { display: none; }
+  .pack .pk { width: 22px; }
+  .play { width: 44px; padding: 0; }
   .play .lab { padding: 0; }
   .play .lab > .t, .play .stack2::after { display: none; }
   .play .l-wait > .i { display: block; }
   .play[data-state='held'] .l-wait { opacity: 1; }
 }
 
-/* ---------- inspection: the card lifted over its world, the sheet beside it ---------- */
+/* ---------- the lens: the card over its world, its record beside it (a bottom sheet on a narrow screen) ---------- */
 /* contain: the lens lays out its own subtree only (engineer ex9: the lift's first long task was one Layout of the whole
-   document, 28 to 52 ms at 4x, partialLayout false). Layout containment alone is no relayout boundary in Chrome: size
-   containment is, and the lens's size is the viewport's (fixed, inset 0), never its content's; paint containment clips
-   nothing it shows, as it already scrolls its own overflow. Under 1056 px it is none (below) */
-.inspect { contain: strict; position: fixed; inset: 0; z-index: 30; overflow-y: auto; --iw: max(164px, min(560px, (100vh - 80px) / 1.397, 100vw - 56px)); /* 28 px a side: the pop-out reaches 0.066W past the trim */ overscroll-behavior: contain;
-  --sg: max(32px, calc(var(--iw) * 0.07 + 8px)); /* the sheet stands clear of the lens card's pop-out (0.066W past its trim) */ }
+   document). Size containment is the relayout boundary, and the lens's size is the viewport's (fixed, inset 0).
+   --iw leaves the dock's 88 px free at the foot (the dock stays over the lens on a wide screen, so a card added lands in
+   its well); --il and --it are the card's corner, the sheet standing --sg to its right. */
+.inspect { contain: strict; position: fixed; inset: 0; z-index: 30; overflow: hidden; overscroll-behavior: contain;
+  --iw: max(164px, min(560px, (100vh - 168px) / 1.397, 100vw - 56px));
+  --sg: max(32px, calc(var(--iw) * 0.07 + 8px)); /* clear of the lens card's pop-out (0.066W past its trim) */
+  --il: calc((100vw - var(--iw) - 400px - var(--sg)) / 2);
+  --it: max(16px, calc((100vh - 88px - var(--iw) * 1.397) / 2));
+  --hc: oklch(62% 0.16 var(--hue, 250)); }
 .inspect:focus { outline: none; }
-/* Closed, the lens stays laid out and unseen (no paint, hit, focus or accessibility node), so a lift only
-   shows it: a display switch rebuilt its whole box tree in the press's frame. */
+/* Closed, the lens stays laid out and unseen (no paint, hit, focus or accessibility node), so a lift only shows it */
 .inspect[hidden] { display: block; visibility: hidden; pointer-events: none; }
-.ins-card { position: absolute; width: var(--iw); aspect-ratio: 63 / 88; left: calc((100vw - var(--iw) - 400px - var(--sg)) / 2); top: calc((100vh - var(--iw) * 1.397) / 2); }
+.ins-card { position: absolute; width: var(--iw); aspect-ratio: 63 / 88; left: var(--il); top: var(--it); }
 .ins-card > .card { --card: var(--iw); position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-/* the lift fades the lens card's type in as the card grows (rituals.js); on its own layer that fade is the
-   compositor's, so no lift frame repaints and re-layers the card for it */
-/* the lens's type fades in with the lift (rituals.js) and never takes a layer of its own, so its glass and type stay
-   on either side of the subject */
-/* the lens card stands on its world, not on clay, so its ring carries clay on both sides and reads on any
-   world (2 px of ink-1 between bands of clay); a sleeved card's ring clears its sleeve first */
 .ins-card > .card:is(:focus-visible, .is-focus) { box-shadow: 0 0 0 7px var(--clay); }
 .ins-card > .card:is(.mine, .theirs):is(:focus-visible, .is-focus) { box-shadow: 0 0 0 calc(var(--slw) + 7px) var(--clay); }
-/* the sheet: 24 = the tray's 16 + its 8 inset; Close sits 12 in, 24 = 12 + 12 */
+/* the step keys stand at the lens's outer edges on the card's axis; their names are the neighbours' titles (gallery.js) */
+.inspect .step { position: absolute; top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); z-index: 2; box-shadow: var(--cast-lift); }
+.inspect .step[data-step='prev'] { left: max(12px, calc(var(--il) - var(--ctl) - 24px)); }
+.inspect .step[data-step='next'] { left: min(calc(100vw - var(--ctl) - 12px), calc(var(--il) + var(--iw) + var(--sg) + 424px)); }
+.inspect .step .i { width: var(--icon); height: var(--icon); }
+/* where the lens card stands in Kevin's order: two rolling counters on a clay chip */
+.lpos { position: absolute; left: var(--il); top: max(8px, calc(var(--it) - 36px)); margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--clay);
+  font: 500 13px/16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: var(--sink-s); }
+.lpos .roll { color: var(--ink-1); }
+/* the sheet */
 .sheet {
-  position: absolute; left: calc((100vw - var(--iw) - 400px - var(--sg)) / 2 + var(--iw) + var(--sg)); top: calc((100vh - var(--iw) * 1.397) / 2);
+  position: absolute; left: calc(var(--il) + var(--iw) + var(--sg)); top: var(--it);
   width: 400px; height: calc(var(--iw) * 1.397); box-sizing: border-box; display: flex; flex-direction: column;
-  border-radius: 24px; background: var(--clay); color: var(--ink-1);
-  box-shadow: var(--cast-lift), 0 0 0 1px oklch(42% 0.035 70 / 0.12);
-  opacity: 0; transform: translateY(12px); visibility: hidden;
+  border-radius: var(--r-sheet); background: var(--clay); color: var(--ink-1);
+  box-shadow: var(--cast-lift), 0 0 0 1px oklch(42% 0.035 70 / 0.12); visibility: hidden;
 }
-/* the sheet shows with the lens card (.open) */
-.inspect.open .sheet { opacity: 1; transform: none; visibility: visible; }
-/* The head never scrolls, so no line runs under Close, and its row keeps Close's axis at either pointer: the
-   disciplines' first 22 px line hangs (--ctl - 22) / 2 below the padding, centred on Close, and a wrapped
-   line hangs below it. */
-.sheet-head { display: flex; align-items: flex-start; gap: 16px; padding: 12px 12px 0 24px; }
+.inspect.open .sheet { visibility: visible; }
+.sheet .grab { display: none; }
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 0 20px; }
 .sheet .close { flex: none; margin-left: auto; }
-.sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; }
-/* where the sheet scrolls, a line meets its edges through a fade instead of being cut in half: 12 px at the
-   top, inside the body's 20 px of padding, and 16 at the foot, inside its 24, so at either end nothing fades */
+.rhead { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: var(--ctl); }
+.rhead .rlogo { flex: none; width: 40px; height: 40px; border-radius: var(--r-key); overflow: hidden; display: grid; place-items: center; }
+.rhead .rlogo.on { background: var(--lg); }
+.rhead .rlogo img { width: 28px; height: 28px; object-fit: contain; }
+.rhead .rlogo.fill img { width: 40px; height: 40px; object-fit: cover; }
+.rname { min-width: 0; }
+.rname h2 { margin: 0; font: 700 20px/24px var(--sans); text-wrap: balance; }
+.swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
 @media (min-width: 1056px) { .sheet-body { -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); } }
-.disc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: calc((var(--ctl) - 22px) / 2) 0 0; font: 600 15px/22px var(--sans); }
-.disc span { display: inline-flex; align-items: center; gap: 6px; }
-.disc .i, .facts .i { width: 16px; height: 16px; }
-.facts { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 12px; }
-.facts li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; }
-.facts li .i { margin-top: 2.8px; } /* its centre on the 17 px numeral's cap band: 11 - 8 - 0.2, measured */
-.facts p { margin: 0; font: 500 15px/22px var(--sans); }
-.facts b { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
-.facts li.lit { color: var(--ink-1); }
-/* receipts set in the face's own proportional figures: its tabular figures widen the hyphen too (22.2 to 31.1 px at
-   48 px), so Kevin-Liu-01 and 2026-10-30 read as spaced dashes; only the facts' numerals line up in columns */
-code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ink-2); overflow-wrap: anywhere; word-break: break-word; }
-.sheet .trait { margin: 0 0 20px; }
-.sheet .trait p, .moves p { margin: 0; font: 500 15px/22px var(--sans); text-wrap: pretty; }
-.sheet .trait b, .moves b { font: 600 17px/24px var(--sans); }
-.moves { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 14px; }
-/* the pinned commit: 12 px type on a whole 40 px row (44 coarse); the row's extra height hangs into the
-   space around it, so the text sits where it always did */
-.pin { display: flow-root; margin: 0 0 12px; font: 500 12px/16px var(--sans); }
-.pin a { display: flex; align-items: center; min-height: var(--ctl); margin-block: calc((16px - var(--ctl)) / 2); color: var(--ink-1); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
-.credit { margin: 0; font: 500 12px/16px var(--sans); color: var(--ink-2); }
-/* the tray: sized by what it holds, 8 in from the sheet's corner, its buttons 4 in (16 = 12 + 4) */
-.acts { display: flex; gap: 4px; align-self: flex-start; margin: 0 8px 8px; padding: 4px; border-radius: var(--r-track); background: var(--clay); box-shadow: var(--sink-s); }
+/* the keys: Add To Team filled with the card's hue, its cost as pips; Live, Source and Card Page beside it */
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.acts .press { padding: 0 12px; }
+.acts .press[hidden] { display: none; }
 .addbtn { flex: none; }
+.addbtn[data-state='add'], .addbtn[data-state='swap'] { background: var(--hc); color: oklch(99% 0 0); }
 .addbtn .l-add { opacity: 1; }
 .addbtn:not([data-state='add']) .l-add { opacity: 0; }
-.addbtn[data-state='remove'] .l-remove, .addbtn[data-state='full'] .l-full, .addbtn[data-state='over'] .l-over { opacity: 1; }
+.addbtn[data-state='remove'] .l-remove, .addbtn[data-state='swap'] .l-swap, .addbtn[data-state='full'] .l-full, .addbtn[data-state='over'] .l-over { opacity: 1; }
 .addbtn[data-state='remove'] .rot { transform: rotate(45deg); }
+.addbtn .pips { display: inline-flex; gap: 3px; margin-left: 8px; }
+.addbtn .pips i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.8; }
 .visit { flex: none; }
-/* art printings (EX.md 24) and frame printings (EX.md 25): the lens's plain switches between a card's art and between its
-   frames, one press per printing, beside Add and Visit. The tray wraps, and so does each group inside it: a group longer
-   than the tray takes its own rows within it, so no press runs past the sheet or the screen (owner, collector and craft
-   ex6: a group that could not wrap ran Kevin Wiki's seven frames 386 px past the sheet at 1440 and cut Add To Team at 390) */
-.acts { flex-wrap: wrap; }
-.arts { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 1 auto; min-width: 0; }
+.visit .host { font: 500 13px/1 var(--mono); }
+/* Swap In: one row per slot, the card it replaces and the budget after the swap */
+.swapin { display: grid; gap: 4px; margin: -8px 0 16px; padding: 4px; border-radius: var(--r-track); background: var(--clay); box-shadow: var(--sink-s); }
+.swapin[hidden] { display: none; }
+.swaprow { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; min-height: var(--ctl); padding: 4px 10px 4px 4px; border: 0; border-radius: var(--r-ctl);
+  background: none; color: var(--ink-1); font: 600 14px/18px var(--sans); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.swaprow .pic { position: relative; width: 30px; height: 40px; border-radius: 6px; overflow: hidden; }
+.swaprow .pic .pp { width: 100%; height: 100%; object-fit: cover; }
+.swaprow .pic .pl { display: none; }
+.swaprow .sb { font: 500 13px/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.swaprow[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .swaprow:not([aria-disabled='true']):hover { background: oklch(from var(--ink-1) l c h / 0.06); } }
+.swaprow:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
+/* the record (B's order): four figures, the commit range, the trait, the moves, the pinned commit */
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 0 16px; }
+.fig summary, .trait summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fig summary::-webkit-details-marker, .trait summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
+.fig b { display: block; font: 600 28px/32px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.fig .unit { display: block; font: 500 13px/18px var(--sans); color: var(--ink-2); }
+.span { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
+.span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }
+code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ink-2); overflow-wrap: anywhere; word-break: break-word; }
+.sheet .trait { margin: 0 0 16px; }
+.sheet .trait summary, .mv summary { font: 500 15px/22px var(--sans); text-wrap: pretty; }
+.sheet .trait b, .mv b { font: 600 15px/22px var(--sans); }
+.moves { display: grid; gap: 10px; margin: 0 0 16px; }
+.pin { display: flow-root; margin: 0 0 12px; font: 500 12px/16px var(--mono); }
+.pin a { display: flex; align-items: center; min-height: var(--ctl); margin-block: calc((16px - var(--ctl)) / 2); color: var(--ink-1); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+.credit { margin: 0; font: 500 12px/16px var(--sans); color: var(--ink-2); }
+/* art printings (EX.md 24) and frame printings (EX.md 25), between the moves and the pinned commit */
+.prints { display: grid; gap: 6px; margin: 0 0 16px; }
+.arts { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .arts[hidden] { display: none; }
 .arts .press { padding: 0 12px; }
-@media (max-width: 1055px) { .arts .press { padding: 0 10px; } }
+/* Narrow: the card stands at the top as wide as a wall card, and the sheet is a bottom sheet with two detents, a 220 px
+   peek (its head, its keys and the first figures) and full; it follows the finger 1:1 and lands on the detent its
+   release velocity carries it toward (gallery.js). The dock hides while the lens is open (above). */
 @media (max-width: 1055px) {
-  /* no containment where the tray is fixed (release check ex-wall, 11-11): layout or paint containment makes the lens the
-     containing block of its fixed descendants, so the tray scrolled away with the sheet (Agent Machines' at -513 px at
-     390 wide); size and style alone keep it pinned but are no relayout boundary, so the narrow lens lays out as production's */
-  .inspect { overflow-y: auto; contain: none; }
-  .ins-card { position: relative; left: auto; top: auto; margin: 16px auto 0; }
-  /* the sheet ends clear of the tray however many rows it wraps to: its height (--trayh, gallery.js) plus its 8 px inset,
-     the plate's 32 px rise and 4 px */
-  .sheet { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 16px 16px calc(var(--trayh, 52px) + 44px); }
-  .sheet-body { overflow: visible; }
-  /* The tray floats at the foot on a clay plate as wide as the screen, which rises out of the sheet through
-     a 24 px fade and is solid from 8 px above the tray, so no line of prose ever runs behind or beside it.
-     The plate and the tray's own body are the tray's two back layers, plate first. */
-  /* as wide as what it holds, never wider than the sheet (16 px in from each side of the screen), its rows centred */
-  .acts { position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); translate: -50% 0; margin: 0; z-index: 2; background: none; box-shadow: none;
-    box-sizing: border-box; width: max-content; max-width: calc(100% - 32px); justify-content: center; }
-  .acts .arts { justify-content: center; }
-  .acts::before, .acts::after { content: ''; position: absolute; z-index: -1; pointer-events: none; }
-  .acts::before { left: 50%; width: 100vw; translate: -50% 0; top: -32px; bottom: calc(-1 * max(8px, env(safe-area-inset-bottom))); background: linear-gradient(oklch(from var(--clay) l c h / 0), var(--clay) 24px); }
-  .acts::after { inset: 0; border-radius: inherit; background: var(--clay); box-shadow: var(--cast-lift); }
+  .inspect { --iw: max(164px, min(100vw - 44px, (100dvh - 220px - 72px) / 1.397)); --il: calc((100vw - var(--iw)) / 2); --it: 48px; --peek: 220px; }
+  .inspect .step { top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); }
+  .inspect .step[data-step='prev'] { left: 4px; }
+  .inspect .step[data-step='next'] { left: auto; right: 4px; }
+  .lpos { left: 50%; translate: -50% 0; top: 10px; }
+  .sheet { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(100dvh - 40px); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    transform: translateY(calc(100% - var(--peek))); touch-action: none; }
+  .sheet[data-detent='full'] { transform: none; touch-action: auto; }
+  .sheet .grab { display: block; flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.25); }
+  .sheet-head { padding-top: 4px; }
+  /* the peek holds the head and the keys: the what line (the card's own, printed on it) takes one line here */
+  .swhat { -webkit-line-clamp: 1; }
+  .sheet-head, .sheet .grab { touch-action: none; }
+  .sheet-body { overflow: hidden; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .sheet[data-detent='full'] .sheet-body { overflow-y: auto; }
+  .arts .press { padding: 0 10px; }
 }
 /* without a GPU the room is the card's world as the pour prints it, baked once and placed by gallery.js,
    fading in as the world would pour. Its dithered cells are drawn nearest only where one baked px lands on a

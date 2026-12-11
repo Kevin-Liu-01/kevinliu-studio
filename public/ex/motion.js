@@ -188,7 +188,7 @@
   // toast: one role=status region above the dock (#toast, printed with the dock; made here where a page has none). The
   // same id updates in place; a new id replaces it; it leaves after o.ms (4 s), or at once on a press elsewhere. An
   // error (ms 0) stays until its action or another toast
-  let toastEl = null, toastT = 0;
+  let toastEl = null, toastT = 0, toastN = 0;
   const toastRoot = () => {
     if (toastEl && toastEl.isConnected) return toastEl;
     toastEl = document.getElementById('toast');
@@ -201,6 +201,7 @@
   };
   function toast({ id = 'toast', text = '', html = null, action = null, onAction = null, ms: life = 4000 } = {}) {
     const t = toastRoot();
+    toastN++;
     const same = t.classList.contains('on') && t.dataset.id === id;
     clearTimeout(toastT);
     t.dataset.id = id;
@@ -211,7 +212,8 @@
     if (action) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'toast-act'; b.textContent = action;
-      b.addEventListener('click', () => { const f = onAction; dropToast(); if (f) f(); });
+      // an action that writes the same toast again (Undo answering with the restored line) keeps it in place
+      b.addEventListener('click', () => { const n = toastN; if (onAction) onAction(); if (toastN === n) dropToast(); });
       kids.push(b);
     }
     t.replaceChildren(...kids);

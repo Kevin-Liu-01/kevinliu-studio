@@ -520,21 +520,33 @@
   for (const t of tiles) if (!t.classList.contains('card')) t.addEventListener('keydown', (e) => { if (/^Arrow/.test(e.key)) { e.preventDefault(); walk(t, e.key); } });
 
   // ---------- your team ----------
+  // Every change is committed in the input's own task and shows on the next frame (the well's picture, the budget's
+  // counter, Play); what moves after is a settle that the next input finishes (motion.js Kit). A removed card says so
+  // in the toast with Undo, which puts it back in its slot.
+  const K = globalThis.Kit;
   function toggle(id) { if (S.you.includes(id)) removeCard(id); else if (!add(id)) refuse(id); }
-  function add(id, { silent = false } = {}) {
+  function add(id, { silent = false, at = -1 } = {}) {
     if (S.you.includes(id) || !fits(id)) return false;
     if (S.rival.includes(id)) S.rival = [];
     S.you.push(id);
     teamChanged();
     if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 });
+    if (at >= 0 && at < S.you.length - 1) { S.you.splice(S.you.indexOf(id), 1); S.you.splice(at, 0, id); teamChanged(); }
     if (!silent) say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
-    if (S.you.length === SIZE) formRival();
+    if (S.you.length === SIZE) formRival({ silent });
     return true;
   }
-  function removeCard(id) {
+  function removeCard(id, { silent = false } = {}) {
+    const at = S.you.indexOf(id);
     S.you = S.you.filter((x) => x !== id); snd('team.remove');
     teamChanged();
     say(`${titleOf(id)} left your team, ${spent()} of ${BUDGET} inks`);
+    if (!silent && K) K.toast({ id: 'team', text: `${titleOf(id)} left your team`, action: 'Undo', onAction: () => undo(id, at) });
+  }
+  // Undo: the card goes back to the slot it left, and the same toast says so in place
+  function undo(id, at) {
+    if (!add(id, { silent: true, at })) { refuse(id); return; }
+    if (K) K.toast({ id: 'team', html: `${MARKUP.esc(titleOf(id))} joined your team, <span class="n">${spent()}</span> / ${BUDGET} <span class="unit">ink</span>` });
   }
   function refuse(id) {
     const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget'; snd('team.refuse');
@@ -542,41 +554,21 @@
   }
   const wells = { you: $$('.dock .you .well'), rival: $$('.dock .rival .well') };
   G.add = add;
-  function mini(id) {
-    const el = copyOf(id);
-    $$('canvas, .glare', el).forEach((n) => n.remove());
-    return el;
+  // a well's picture: the card's poster at its half and its logo (markup.js wellPic), never a copy of the card
+  const picOf = (w) => $('.pic', w);
+  function setPic(w, id) {
+    const p = picOf(w);
+    if ((p ? p.dataset.id : '') === (id || '')) return false;
+    if (p) p.remove();
+    if (id) $('.hold', w).insertAdjacentHTML('afterend', MARKUP.wellPic(F[id], { media: MEDIA }));
+    return true;
   }
-  // The next pack's well cards wait in the empty wells they will fill, unseen (ui.css .premini), cut and laid out at
-  // idle (rituals.js ready()), so a pack's press only shows them: cut and laid out as it was pressed, each new card in the
-  // dock was 111 to 213 ms of style, layout and paint with the CPU slowed 4x. A pack that completes the team forms the
-  // rival in the same press: the rival is known (formRival's own rule), so its well cards wait too.
-  function premini(ids) {
-    for (const n of $$('.dock .premini')) n.remove();
-    if (!ids) return;
-    const wait = (hold, id, theirs) => {
-      if (!('id' in hold.dataset)) hold.dataset.id = ($('.card:not(.premini)', hold) || { dataset: {} }).dataset.id || '';
-      const m = mini(id);
-      m.classList.add('premini');
-      if (theirs) m.classList.add('theirs');
-      hold.append(m);
-      m.offsetWidth; // its style and layout, now, in idle time
-    };
-    ids.forEach((id, j) => {
-      const w = wells.you[S.you.length + j], hold = w && $('.hold', w);
-      if (hold && !hold.dataset.id) wait(hold, id, false);
-    });
-    const you = [...S.you, ...ids];
-    if (you.length !== SIZE) return;
-    const rival = S.rival.length === SIZE && !S.rival.some((id) => you.includes(id)) ? S.rival : Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), you, S.seed);
-    rival.forEach((id, j) => {
-      const hold = wells.rival[j] && $('.hold', wells.rival[j]);
-      if (hold && (('id' in hold.dataset ? hold.dataset.id : ($('.card:not(.premini)', hold) || { dataset: {} }).dataset.id) || '') !== id) wait(hold, id, true);
-    });
-  }
-  G.premini = premini;
   let prerendered = null;
   const was = {};
+  const dockBar0 = $('.dock'), budgetN = $('.dock .budget [data-roll]'), playLeft = $('#play .l-wait [data-roll]');
+  // the team as the visit left it: written on every change, read back at boot (adopt), so a reload, a card page and the
+  // battle's way back all hold the same team
+  const saveTeam = () => { try { sessionStorage.setItem('kl:team', JSON.stringify({ you: S.you, rival: S.rival, seed: S.seed })); } catch (e) {} };
   function teamChanged() {
     const full = S.you.length >= SIZE;
     // each card's state is one key; a card is written only when its key changes, so adding a card restyles
@@ -594,14 +586,7 @@
     }
     wells.you.forEach((w, i) => {
       const id = S.you[i];
-      const hold = $('.hold', w);
-      if (hold.dataset.id !== (id || '')) {
-        hold.dataset.id = id || '';
-        // a pack's card lands on the well card that waited for it (premini); any other add cuts its own
-        const pre = id && [...hold.children].find((n) => n.classList.contains('premini') && n.dataset.id === id);
-        if (pre) { for (const n of [...hold.children]) if (n !== pre) n.remove(); pre.classList.remove('premini'); }
-        else hold.replaceChildren(...(id ? [mini(id)] : []));
-      }
+      setPic(w, id);
       w.classList.toggle('full', !!id);
       w.setAttribute('aria-label', id ? `Remove ${titleOf(id)}` : `Fill Team, Slot ${i + 1}`);
       w.tabIndex = id ? 0 : -1;
@@ -609,39 +594,38 @@
     });
     wells.rival.forEach((w, i) => {
       const id = S.rival[i];
-      const hold = $('.hold', w);
-      if (!('id' in hold.dataset)) hold.dataset.id = ($('.card:not(.premini)', hold) || { dataset: {} }).dataset.id || '';
-      if (hold.dataset.id !== (id || '')) {
-        hold.dataset.id = id || '';
-        const pre = id && [...hold.children].find((n) => n.classList.contains('premini') && n.dataset.id === id);
-        if (pre) { for (const n of [...hold.children]) if (n !== pre) n.remove(); pre.classList.remove('premini'); }
-        else {
-          const m = id ? mini(id) : null;
-          if (m) m.classList.add('theirs'); // rimmed in their ink
-          hold.replaceChildren(...(m ? [m] : []));
-        }
-      }
+      setPic(w, id);
+      if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }
       w.classList.toggle('full', !!id);
       if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }
     });
     const g = $('.gauge');
     $$('i', g).forEach((sq, i) => sq.classList.toggle('on', i < spent()));
     g.setAttribute('aria-label', `${spent()} of ${BUDGET} inks`);
+    if (K) K.roll(budgetN, spent()); else budgetN.textContent = spent();
     const pack = $('#pack');
-    if (full) pack.setAttribute('aria-disabled', 'true'); else pack.removeAttribute('aria-disabled');
-    pack.setAttribute('aria-label', full ? 'Open Pack, Team Full' : 'Open Pack');
+    pack.dataset.state = full ? 'new' : 'open';
+    pack.setAttribute('aria-label', full ? 'New Pack' : 'Open Pack');
+    pack.removeAttribute('aria-disabled');
     const both = full && S.rival.length === SIZE, out = both ? unheld() : [];
     const playEl = $('#play');
-    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css)
+    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css); waiting,
+    // it reads how many cards are left to pick
     playEl.dataset.state = !both ? 'wait' : out.length ? 'held' : 'go';
     if (both && !out.length) playEl.removeAttribute('aria-disabled'); else playEl.setAttribute('aria-disabled', 'true');
-    playEl.setAttribute('aria-label', !both ? 'Play, Pick Three' : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    const left = SIZE - S.you.length;
+    if (playLeft) { if (K) K.roll(playLeft, left); else playLeft.textContent = left; }
+    playEl.setAttribute('aria-label', !both ? `Play, ${left} left` : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    if (dockBar0) dockBar0.dataset.size = S.you.length || S.rival.length ? 'team' : 'compact';
     if (I.id) {
       updateAdd();
       const l = $('#lifted');
       if (l) { l.classList.toggle('mine', S.you.includes(I.id)); l.classList.toggle('theirs', S.rival.includes(I.id)); }
     }
-    // the battle prerenders once both teams exist, so Play shows it at once
+    saveTeam();
+    document.dispatchEvent(new CustomEvent('gallery:team', { detail: { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, complete: both } }));
+    // the battle prerenders once both teams exist, so Play shows it at once: at once on a fine pointer, and at moderate
+    // eagerness on a touch screen (a phone holds one prerendered page at a time)
     const url = battleUrl();
     if (url !== prerendered) {
       prerendered = url;
@@ -666,25 +650,38 @@
           if (prerendered !== url || $('#prerender')) return;
           const s = document.createElement('script');
           s.type = 'speculationrules'; s.id = 'prerender';
-          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: 'immediate' }] });
+          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: fine.matches ? 'immediate' : 'moderate' }] });
           document.head.append(s);
         }, { timeout: 300 });
       }
     }
-    R.ready(); // the next pack's copies and packet wait ready, cut at idle
   }
   wells.you.forEach((w, i) => w.addEventListener('click', () => {
     if (G.ritual) return;
     const id = S.you[i];
-    if (id) removeCard(id); else openPack({ keyboard: true });
+    if (id) removeCard(id); else deal();
   }));
 
-  // ---------- the rival: formed once your team is whole (its well cards waited at idle, premini) ----------
-  function formRival() {
+  // ---------- the rival: formed once your team is whole ----------
+  function formRival({ silent = false } = {}) {
     if (S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id))) { teamChanged(); return; }
     S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
     teamChanged();
-    say(`Rival: ${and(S.rival.map(titleOf))}`);
+    if (!silent) say(`Rival: ${and(S.rival.map(titleOf))}`);
+  }
+  // adopt({ you, rival, seed }): a whole state at once (a saved visit, the page's printed team, a caller), checked as an
+  // add would check it; returns whether it took
+  function adopt(o) {
+    if (!o) return false;
+    const ok = (ids) => Array.isArray(ids) && ids.every((id) => cards[id]) && new Set(ids).size === ids.length;
+    const you = ok(o.you) ? o.you.slice(0, SIZE) : null;
+    if (!you || spent(you) > BUDGET) return false;
+    if (Number(o.seed) > 0) S.seed = Math.floor(Number(o.seed));
+    S.you = you;
+    S.rival = you.length === SIZE && ok(o.rival) && o.rival.length === SIZE && spent(o.rival) <= BUDGET && !o.rival.some((id) => you.includes(id)) ? o.rival.slice() : [];
+    if (you.length === SIZE && !S.rival.length) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    teamChanged();
+    return true;
   }
 
   // ---------- the battle: Play opens it with both teams ----------
@@ -698,13 +695,16 @@
     if (!url || leaving) return;
     if (globalThis.__holdNavigation) return; // the judges' frame-time probe stays on the page
     leaving = true;
+    // the three well pictures are the cross-document transition's named elements (the battle lands them in its slots)
+    try { sessionStorage.setItem('kl:handoff', JSON.stringify({ ids: S.you.slice(), at: Date.now() })); } catch (e) {}
+    wells.you.forEach((w, i) => { const p = picOf(w); if (p) p.style.viewTransitionName = `vt-w${i}`; });
     history.replaceState(history.state, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`);
     location.assign(url);
   }
-  addEventListener('pageshow', () => { leaving = false; });
+  addEventListener('pageshow', () => { leaving = false; wells.you.forEach((w) => { const p = picOf(w); if (p) p.style.viewTransitionName = ''; }); });
   function play() {
     if (G.ritual) return; // a pack's tear in the hand
-    if (!battleUrl()) { // waiting: the button reads Pick Three, or it is held for a card the battle does not hold yet
+    if (!battleUrl()) { // waiting: the button reads how many are left, or it is held for a card the battle does not hold yet
       const out = unheld();
       if (S.you.length === SIZE && S.rival.length === SIZE && out.length) say(`${and(out.map(titleOf))} ${out.length > 1 ? 'are' : 'is'} not in the battle yet`);
       return;
@@ -736,23 +736,178 @@
     return pick.sort((x, y) => cost(x) - cost(y) || FIGHTERS.findIndex((f) => f.id === x) - FIGHTERS.findIndex((f) => f.id === y));
   }
   G.draw = draw;
-  const openPack = R.openPack;
+  // deal(): the Pack key's press. A team still forming is completed; a whole team is dealt again (New Pack). Your three and
+  // the rival are committed in this task, so the next frame shows both teams and Play live; the reveal is a flourish over
+  // the wall that any input ends (rituals.js). o.ids: these cards instead of a draw (the judges' scripts deal this way).
+  function deal(o = {}) {
+    if (G.ritual) G.ritual.finish();
+    const before = { you: S.you.slice(), rival: S.rival.slice() };
+    if (S.you.length >= SIZE) { S.you = []; S.rival = []; }
+    const given = Array.isArray(o.ids) && o.ids.length && o.ids.every((id) => cards[id]) ? o.ids.slice(0, SIZE - S.you.length) : null;
+    const ids = given || draw();
+    if (!ids || !ids.length || spent([...S.you, ...ids]) > BUDGET) { Object.assign(S, before); return null; }
+    S.you = [...S.you, ...ids]; { const top = Math.max(1, ...ids.map((x) => ((globalThis.FIGHTERS || []).find((f) => f.id === x) || {}).cost || 1)); snd('pack.reveal', { cost: Math.min(4, top) }); snd(S.you.length >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); }
+    if (S.you.length === SIZE && !(S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id)))) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    teamChanged();
+    say(`Pack: ${and(ids.map(titleOf))}, ${spent()} of ${BUDGET} inks${S.rival.length === SIZE ? `. Rival: ${and(S.rival.map(titleOf))}` : ''}`);
+    if (K) K.toast({ id: 'pack', html: `${MARKUP.esc(and(ids.map(titleOf)))}, <span class="n">${spent()}</span> / ${BUDGET} <span class="unit">ink</span>`, action: battleUrl() ? 'Play' : null, onAction: play });
+    if (!o.quiet && R.reveal) R.reveal(ids);
+    return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed };
+  }
+  G.deal = deal;
+  const openPack = (o = {}) => deal(o);
 
-  // ---------- inspection: the lens holds the lifted card and its sheet ----------
+  // ---------- the readout: the card under the hand, read out in the dock ----------
+  // Its logo, what it is and its live address, written in the task of the hover or focus that names the card (a text
+  // swap on touch, where it follows the card nearest the screen's middle as the wall scrolls). On a wide screen it floats
+  // over the pill (ui.css), so it never moves the dock, and it never describes a card the dock or itself stands over. The dock's width follows its team and morphs by clip-path (a settle).
+  const readout = $('.dock .readout'), rLogo = readout && $('.rlogo', readout), rWhat = readout && $('.rwhat', readout), rLive = readout && $('.rlive', readout);
+  let readId = null, dockAt = null;
+  // the dock and the readout over it, read once (the dock is fixed and never changes width) and again after a resize: a
+  // card any part of which stands under them is not described, so the readout never covers the card it names
+  addEventListener('resize', () => { dockAt = null; });
+  const under = (id) => {
+    if (!dockAt) { const r = dockBar0.getBoundingClientRect(), cx = r.left + r.width / 2, x0 = Math.min(r.left, cx - 180), x1 = Math.max(r.right, cx + 180); dockAt = { x: x0, y: r.top - 48, w: x1 - x0, h: r.height + 48 }; }
+    const r = cardRect(id), d = dockAt;
+    return !!(r && r.x < d.x + d.w && r.x + r.w > d.x && r.y < d.y + d.h && r.y + r.h > d.y);
+  };
+  function setRead(id) {
+    if (!readout) return;
+    if (id && fine.matches && under(id)) id = null;
+    if (id === readId) return;
+    readId = id;
+    if (!id) { readout.hidden = true; delete dockBar0.dataset.reading; return; }
+    const l = (MEDIA[id] || {}).logo;
+    if (l) { rLogo.src = l.src; rLogo.hidden = false; rLogo.style.setProperty('--lg', l.ground || 'transparent'); } else rLogo.hidden = true;
+    rWhat.textContent = F[id].what || '';
+    rLive.textContent = MARKUP.hostOf(F[id].url || '');
+    readout.hidden = false;
+    dockBar0.dataset.reading = '';
+  }
+  G.setRead = setRead;
+  if (readout && wallEl) {
+    wallEl.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !fine.matches) return; const c = e.target.closest('.card'); if (c && c.dataset.id && cards[c.dataset.id]) setRead(c.dataset.id); });
+    wallEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setRead(null); });
+    wallEl.addEventListener('focusin', (e) => { const c = e.target.closest('.card'); if (c && cards[c.dataset.id]) setRead(c.dataset.id); });
+    wallEl.addEventListener('focusout', (e) => { if (fine.matches && !wallEl.contains(e.relatedTarget)) setRead(null); });
+    if (!fine.matches && 'IntersectionObserver' in globalThis) {
+      const mid = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const c = $('.card', e.target); if (c && cards[c.dataset.id]) setRead(c.dataset.id); } }, { rootMargin: '-48% 0px -48% 0px' });
+      for (const c of Object.values(cards)) mid.observe(c.pocket);
+    }
+  }
+  if (dockBar0 && typeof ResizeObserver === 'function') {
+    let w0 = 0, held = false;
+    new ResizeObserver((es) => {
+      const e = es[es.length - 1], b = e.borderBoxSize && e.borderBoxSize[0];
+      const w = b ? b.inlineSize : dockBar0.offsetWidth;
+      if (held) return;
+      const d = w - w0, first = !w0;
+      w0 = w;
+      snapDock();
+      if (first || Math.abs(d) < 0.5 || !K || phoneQ.matches) return;
+      if (d > 0) { K.fade(dockBar0, [{ clipPath: `inset(0 ${(d / 2).toFixed(1)}px round 22px)` }, { clipPath: 'inset(0 0 round 22px)' }], { token: 'spring' }); return; }
+      // a shrinking dock holds its width while the clip closes in, then lets go
+      held = true;
+      dockBar0.style.width = `${w - d}px`;
+      const a = K.fade(dockBar0, [{ clipPath: 'inset(0 0 round 22px)' }, { clipPath: `inset(0 ${(-d / 2).toFixed(1)}px round 22px)` }], { token: 'out' });
+      const done = () => { held = false; dockBar0.style.width = ''; };
+      if (a) { a.addEventListener('finish', done); a.addEventListener('cancel', done); } else done();
+    }).observe(dockBar0);
+  }
+
+  // ---------- inspection: the lens holds the lifted card and its record ----------
   const ins = $('#inspect'), insCard = $('.ins-card', ins), sheetHead = $('.sheet-head', ins), sheetBody = $('.sheet-body', ins);
   const addBtn = $('.addbtn', ins), visit = $('.visit', ins), closeBtn = $('.close', ins), room = $('.room', ins);
+  const srcKey = $('.src', ins), pageKey = $('a[data-page]', ins), recEl = $('.rec', ins), swapEl = $('.swapin', ins), sheetEl = $('.sheet', ins);
+  const stepKeys = { prev: $('[data-step="prev"]', ins), next: $('[data-step="next"]', ins) };
+  const lposRolls = $$('[data-lpos] [data-roll]', ins);
+  const ORDER = FIGHTERS.map((f) => f.id).filter((id) => cards[id]);
+  // the card one step away in Kevin's order, round the end
+  const nextOf = (id, dir) => ORDER[(ORDER.indexOf(id) + (dir > 0 ? 1 : ORDER.length - 1)) % ORDER.length];
+  // a card's page: the site's own address where it sets one (language-prefixed), else the round's
+  const pageOf = (id) => (typeof globalThis.__cardHref === 'function' ? globalThis.__cardHref(id) : `cards/${id}/`);
+  // Add To Team says what a press does here: Add To Team (it fits), Remove (it is yours), Swap In (the team is whole and a
+  // swap fits the budget: the chooser), Team Full (no swap fits), or how many inks are left where it costs more
+  const swapsOf = (id) => S.you.map((cur, slot) => ({ slot, cur, after: spent() - cost(cur) + cost(id) })).map((r) => ({ ...r, ok: r.after <= BUDGET && battleTakes(S.you.map((x, i) => (i === r.slot ? id : x))) }));
   function updateAdd() {
     const id = I.id;
     if (!id) return;
     const mine = S.you.includes(id);
-    const state = mine ? 'remove' : fits(id) ? 'add' : S.you.length >= SIZE ? 'full' : 'over';
+    const full = S.you.length >= SIZE;
+    const state = mine ? 'remove' : fits(id) ? 'add' : full ? (swapsOf(id).some((r) => r.ok) ? 'swap' : 'full') : 'over';
     addBtn.dataset.state = state;
     if (state === 'full' || state === 'over') addBtn.setAttribute('aria-disabled', 'true'); else addBtn.removeAttribute('aria-disabled');
-    addBtn.setAttribute('aria-label', state === 'remove' ? `Remove ${titleOf(id)}` : MARKUP.ADD_LABEL[state]);
+    const left = Math.max(0, BUDGET - spent() - (SIZE - S.you.length - 1));
+    const n = $('.l-over .n', addBtn);
+    if (n) n.textContent = left;
+    addBtn.setAttribute('aria-label', state === 'remove' ? `Remove ${titleOf(id)}` : state === 'over' ? `Add To Team, ${left} ink left` : MARKUP.ADD_LABEL[state]);
+    if (state !== 'swap' && !swapEl.hidden) closeSwap();
+    else if (state === 'swap' && !swapEl.hidden) openSwap();
   }
-  addBtn.addEventListener('click', () => { if (addBtn.getAttribute('aria-disabled') === 'true') { refuse(I.id); return; } toggle(I.id, {}); updateAdd(); });
-  // Each card's sheet, typeset and parsed once into a template: at idle after boot, one card per idle
-  // period, or on demand. A lift then only clones it.
+  // The Swap In chooser (C graft): one row per slot, each naming the card it replaces and the budget after the swap
+  // ("6 / 7 ink"); a row that would pass the budget is shown and disabled. Choosing one commits in its own click task.
+  function openSwap() {
+    const id = I.id;
+    swapEl.replaceChildren(...swapsOf(id).map((r) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swaprow';
+      b.dataset.slot = String(r.slot);
+      if (!r.ok) b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = `${MARKUP.wellPic(F[r.cur], { media: MEDIA })}<span class="sn">${MARKUP.esc(titleOf(r.cur))}</span><span class="sb"><span class="n">${r.after}</span> / ${BUDGET} <span class="unit">ink</span></span>`;
+      b.setAttribute('aria-label', `${titleOf(r.cur)}, ${r.after} of ${BUDGET} inks`);
+      return b;
+    }));
+    swapEl.hidden = false;
+    addBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeSwap() { swapEl.hidden = true; swapEl.replaceChildren(); addBtn.setAttribute('aria-expanded', 'false'); }
+  // swap(slot, id): the card takes that slot, the one there leaves (the toast says so, with Undo), the rival is dealt
+  // again against the new team if it shares a card; committed in the caller's task
+  function swap(slot, id) {
+    const cur = S.you[slot];
+    if (!cur || !cards[id] || S.you.includes(id)) return false;
+    const after = spent() - cost(cur) + cost(id);
+    if (after > BUDGET) return false;
+    S.you = S.you.map((x, i) => (i === slot ? id : x));
+    if (S.rival.includes(id)) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    teamChanged();
+    say(`${titleOf(id)} joined your team, ${titleOf(cur)} left, ${spent()} of ${BUDGET} inks`);
+    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', onAction: () => { swap(slot, cur); if (K) K.toast({ id: 'team', html: `${MARKUP.esc(titleOf(cur))} joined your team, <span class="n">${spent()}</span> / ${BUDGET} <span class="unit">ink</span>` }); } });
+    land(id);
+    return true;
+  }
+  swapEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.swaprow');
+    if (!b || b.getAttribute('aria-disabled') === 'true' || !I.id) return;
+    swap(Number(b.dataset.slot), I.id);
+    closeSwap();
+    updateAdd();
+  });
+  // A card that joins lands in its well from where it stands (the lens card): its picture is drawn from that rect to the
+  // well's on --spring, a settle; the well already holds it
+  function land(id) {
+    const i = S.you.indexOf(id), w = wells.you[i], p = w && picOf(w);
+    const from = I.id === id ? lensRect() : cardRect(id);
+    if (!p || !K || !from) return;
+    p.style.zIndex = '5';
+    const a = K.tail(p, from, { uniform: false });
+    const done = () => { p.style.zIndex = ''; };
+    if (a) { a.addEventListener('finish', done); a.addEventListener('cancel', done); } else done();
+  }
+  addBtn.addEventListener('click', () => {
+    const id = I.id;
+    if (!id) return;
+    const st = addBtn.dataset.state;
+    if (st === 'swap') { if (swapEl.hidden) openSwap(); else closeSwap(); return; }
+    if (addBtn.getAttribute('aria-disabled') === 'true') { refuse(id); return; }
+    const had = S.you.includes(id);
+    toggle(id);
+    if (!had && S.you.includes(id)) land(id);
+    updateAdd();
+  });
+  // Each card's record, typeset and parsed once into a template: at idle after boot, one card per idle period, or on
+  // demand. A lift then only clones it.
   const sheets = {};
   const sheetOf = (id) => {
     if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA); sheets[id] = t; }
@@ -764,27 +919,47 @@
     const next = (d) => { while (queue.length && (!d || d.timeRemaining() > 8)) { sheetOf(queue.shift()); if (!d) break; } if (queue.length) idle(next); };
     addEventListener('load', () => idle(next), { once: true });
   }
-  // A card's sheet, written into the lens: its head takes the disciplines beside Close, its body the rest.
-  // The lift writes it on the frame after the one that shows the card, so no frame lays out both; the sheet
-  // shows 120 ms later. It starts at its top, and pointing at a stat on the lifted face lights its row.
+  // A card's record, written into the lens in the task that opens or steps it: its head (logo, name, what) beside Close,
+  // its keys' addresses, the record itself with the printings before the pinned commit, its place in Kevin's order and
+  // the step keys' names. Stepping, the four figures roll from the last card's numbers to this one's.
   // A scroll position is written only once it has moved (its scroll event says so): writing one lays the page out
   // first, in whatever frame writes it.
   let sheetMoved = false, lensMoved = false;
   sheetBody.addEventListener('scroll', () => { sheetMoved = sheetBody.scrollTop !== 0; }, { passive: true });
   ins.addEventListener('scroll', () => { lensMoved = ins.scrollTop !== 0; }, { passive: true });
   const top0 = (el, moved) => { if (moved) el.scrollTop = 0; return false; };
+  const printsEl = document.createElement('div');
+  printsEl.className = 'prints';
   function writeSheet(id) {
     sheetMoved = top0(sheetBody, sheetMoved); // before the write, while the lens's layout is clean
-    if (sheetBody.dataset.id !== id) {
-      const frag = sheetOf(id).content.cloneNode(true);
-      $('.disc', sheetHead).replaceWith($('.disc', frag));
-      sheetBody.replaceChildren(frag);
-      sheetBody.dataset.id = id;
-    }
+    if (recEl.dataset.id === id) return;
+    const was = recEl.dataset.id ? [...$$('.figs .fig b', recEl)].map((b) => b.textContent) : null;
+    const frag = sheetOf(id).content.cloneNode(true);
+    $('.rhead', sheetHead).replaceWith($('.rhead', frag));
+    const pin = $('.pin', frag) || $('.credit', frag);
+    if (pin) pin.before(printsEl); else frag.append(printsEl);
+    recEl.replaceChildren(frag);
+    recEl.dataset.id = id;
+    const f = F[id];
+    visit.href = f.url || '#';
+    $('.host', visit).textContent = MARKUP.hostOf(f.url || '');
+    visit.hidden = !f.url;
+    const src = MARKUP.sourceOf(f);
+    srcKey.href = src || '#';
+    srcKey.hidden = !src;
+    pageKey.href = pageOf(id);
+    $('.pips', addBtn).replaceChildren(...Array.from({ length: cost(id) }, () => document.createElement('i')));
+    ins.style.setProperty('--hue', cards[id].el.dataset.hue || '250');
+    closeSwap();
+    const at = ORDER.indexOf(id) + 1;
+    if (K && lposRolls.length === 2) { K.roll(lposRolls[0], at); K.roll(lposRolls[1], ORDER.length); }
+    for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) stepKeys[k].setAttribute('aria-label', titleOf(nextOf(id, dir)));
+    // the figures roll from the last card's numbers (the same column count rolls digit by digit)
+    if (was && K) $$('.figs .fig b', recEl).forEach((b, i) => { const v = b.textContent; if (was[i] != null && was[i] !== v) { b.dataset.v = was[i]; b.textContent = was[i]; b.setAttribute('data-roll', ''); K.roll(b, v); } });
   }
   const litRow = (e, on) => {
     const s = e.target.closest('.stat'), face = s && s.parentElement;
-    const row = s && sheetBody.querySelectorAll('.facts li')[[...face.children].indexOf(s)];
+    const row = s && sheetBody.querySelectorAll('.figs .fig')[[...face.children].indexOf(s)];
     if (row) row.classList.toggle('lit', on);
   };
   // the lens card's box, read once per lens and again only after the lens scrolls or the window resizes, so
@@ -806,15 +981,6 @@
     const k = at ? (I.at.w / Ground.ROOM.W) * (devicePixelRatio || 1) : 0;
     room.classList.toggle('whole', k >= 1 && Math.abs(k - Math.round(k)) < 0.01);
   }
-  // The info back of a lens copy is styled and laid out only when the card turns over (flipLens): it faces away until
-  // then, and printed with the face it made the lift's two longest frames longer (the copy's layout 37 to 49 ms with the
-  // CPU slowed 4x, then the lens's restyle as it shows, 31 ms; 19 and 29 without it; .work/room-ex5/t/liftstyle.mjs).
-  // Skipped (content-visibility: hidden), its parts take no style, layout, focus or reading until it is let go, at idle
-  // after the lens opens (60 ms of a frame with the CPU slowed 6x), so the turn that shows it pays for none of it; a turn
-  // that comes first lets it go itself.
-  let lockedBack = null;
-  function backLive() { const b = lockedBack; lockedBack = null; if (b) { b.style.contentVisibility = ''; getComputedStyle(b).visibility; } }
-  function lockBack(b) { lockedBack = b; b.style.contentVisibility = 'hidden'; idleTask(() => { if (lockedBack === b && b.isConnected) backLive(); }); }
   // Art printings (EX.md 24, k6 install 11-05): a card with alternate art (media.gen.js printings, printings.js) shows a
   // plain control in the lens, one button per printing. A press prints that art on the lens card, on its wall card and
   // on every later copy of it (prints[id]) for this visit. Style (data-card-style) and art are independent; the battle
@@ -825,7 +991,7 @@
   arts.setAttribute('role', 'group');
   arts.setAttribute('aria-label', 'Art');
   arts.hidden = true;
-  $('.acts', ins).append(arts);
+  printsEl.append(arts);
   const artNow = {};
   function setArts(id) {
     const P = PR && PR.of(id);
@@ -866,7 +1032,7 @@
   frs.setAttribute('role', 'group');
   frs.setAttribute('aria-label', 'Frame');
   frs.hidden = true;
-  $('.acts', ins).append(frs);
+  printsEl.append(frs);
   const frameNow = {};
   function setFrames(id) {
     const F = FRS && FRS.of(id);
@@ -898,22 +1064,9 @@
     return want;
   }
   frs.addEventListener('click', (e) => { const b = e.target.closest('button[data-frame]'); if (b && I.id) frame(I.id, b.dataset.frame); });
-  // The tray wraps to as many rows as a card's printings need; on the phone it floats over the sheet's foot, so the sheet
-  // ends its height clear of it (ui.css --trayh). Read from the observer's own box after layout, written on the next frame.
-  if (typeof ResizeObserver === 'function') {
-    let trayRaf = 0, trayH = 0;
-    new ResizeObserver((es) => {
-      const e = es[es.length - 1], b = e.borderBoxSize && e.borderBoxSize[0];
-      const h = Math.ceil(b ? b.blockSize : e.contentRect.height + 8);
-      if (h <= 0 || h === trayH) return;
-      trayH = h;
-      if (!trayRaf) trayRaf = requestAnimationFrame(() => { trayRaf = 0; ins.style.setProperty('--trayh', trayH + 'px'); });
-    }).observe($('.acts', ins));
-  }
   function fill(id, { hi = true } = {}) {
     const el = copyOf(id);
     el.id = 'lifted';
-    ins.dataset.side = 'front'; // card.css hides the sheet's what line, trait and moves while the info back shows them
     el.removeAttribute('aria-hidden');
     el.setAttribute('role', 'button');
     el.tabIndex = 0;
@@ -921,10 +1074,7 @@
     el.classList.toggle('mine', S.you.includes(id));
     el.classList.toggle('theirs', S.rival.includes(id));
     el.setAttribute('aria-label', labelOf(id));
-    el.setAttribute('aria-keyshortcuts', 'Enter A Space F');
-    // its flip side is the info back: the product, its trait, all four moves and the receipts (markup.js infoBack)
-    const back = $('.back', el);
-    if (back && MARKUP.infoBack) { const tb = document.createElement('template'); tb.innerHTML = MARKUP.infoBack(F[id], MEDIA); const nb = tb.content.firstElementChild; back.replaceWith(nb); lockBack(nb); }
+    el.setAttribute('aria-keyshortcuts', 'A ArrowLeft ArrowRight');
     // the lens's cut and its frame's SVG rim were decoded at idle (warmCard), so both go in before the copy is in the page
     // and its first frame is sharp
     if (hi) toHi(el, id, lensRect().w, true);
@@ -946,8 +1096,6 @@
     cv.style.opacity = 0;
     // the lens's width is known (lensRect), so its ground's first size reads no layout (engineer ex9)
     if (Ground.available) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; }
-    // a click on the lens turns it over (the tap that lifted it never reaches it: one press, one click)
-    el.addEventListener('click', flipLens);
     // a mouse tilts the lens toward the hand
     lensBox = null;
     el.addEventListener('pointermove', (e) => {
@@ -956,11 +1104,11 @@
       aim(p, clamp((e.clientX - r.x) / r.w), clamp((e.clientY - r.y) / r.h)); p.to.rise = 0; write(p);
     });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(p); });
-    // a finger tilts it by dragging, at most 8 degrees, and it stands flat on release. A gesture that starts
-    // upright belongs to the page's scroll: the card's pan-y lets the browser take it, and the tilt
-    // never starts.
+    // a finger tilts it by dragging, at most 8 degrees, and it stands flat on release; a sideways swipe past 56 px (or a
+    // quick flick) steps to the next card in its direction. A gesture that starts upright belongs to the page's scroll:
+    // the card's pan-y lets the browser take it, and the tilt never starts.
     let tp = null;
-    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !RM()) tp = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; });
     el.addEventListener('pointermove', (e) => {
       if (!tp || e.pointerId !== tp.id) return;
       const dx = e.clientX - tp.x, dy = e.clientY - tp.y;
@@ -969,13 +1117,21 @@
         if (Math.abs(dy) > Math.abs(dx)) { tp = null; return; }
         tp.on = true;
       }
+      tp.dx = dx;
+      if (RM()) return;
       const r = boxOfLens();
       aim(p, clamp(0.5 + dx / r.w), clamp(0.5 + dy / r.h)); p.to.rise = 0; write(p);
     });
-    const release = (e) => { if (tp && e.pointerId === tp.id) { const was = tp.on; tp = null; if (was) rest(p); } };
+    const release = (e) => {
+      if (!tp || e.pointerId !== tp.id) return;
+      const was = tp, v = Math.abs(was.dx || 0) / Math.max(1, e.timeStamp - was.t);
+      tp = null;
+      if (!was.on) return;
+      rest(p);
+      if (e.type === 'pointerup' && (Math.abs(was.dx) > 56 || (Math.abs(was.dx) > 24 && v > 0.5))) step(was.dx < 0 ? 1 : -1);
+    };
     el.addEventListener('pointerup', release);
     el.addEventListener('pointercancel', release);
-    visit.href = F[id].url;
     ins.setAttribute('aria-label', titleOf(id));
     p.flipped = 0;
     I.print = p;
@@ -988,14 +1144,6 @@
       s.addEventListener('pointerleave', (e) => litRow(e, false));
     });
     return el;
-  }
-  function flipLens() {
-    const p = I.print;
-    if (!p) return; snd('card.flip');
-    backLive();
-    p.to.flip = p.to.flip ? 0 : 180;
-    ins.dataset.side = p.to.flip ? 'back' : 'front';
-    write(p);
   }
   // While the lens is open the page behind it is inert: Tab, the pointer and assistive technology stay in the
   // dialog, and the one status line outside it still speaks. Switching inert restyles and repaints everything under
@@ -1058,17 +1206,21 @@
     fill,
     sheet: writeSheet,
     lensRect,
+    cardRect,
     lensTop() { lensMoved = top0(ins, lensMoved); },
     inert: setInert,
     opened(id, push) {
       if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
       (viaKeys ? $('#lifted') : ins).focus({ preventScroll: true });
       warmPrintings(id);
+      document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: true } }));
     },
+    // a step replaces the address (history.replaceState): the lens is one entry however far it walks
     stepped(id) {
       history.replaceState({ card: id }, '', `/cards/${id}`); retitle();
       if (!ins.contains(document.activeElement)) (viaKeys ? $('#lifted') : ins).focus({ preventScroll: true });
       warmPrintings(id);
+      document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: true } }));
     },
     leaving(fromPop) {
       if (!fromPop) {
@@ -1080,12 +1232,17 @@
     // the lens has closed: #behind and the card's own pocket wake now, the rest of the page at idle, and the card takes
     // the focus back
     closed(id) {
+      document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: false } }));
       setInert(false, id);
       for (const n of [behind, cards[id].pocket]) if (n.inert) { n.inert = false; inertTodo = inertTodo.filter((x) => x !== n); }
       { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); }
     },
   });
   const openInspect = R.lift.open, closeInspect = R.lift.close, stepTo = R.lift.step, landInspect = R.lift.land;
+  // step(dir): the next card in Kevin's order (-1 or 1), committed in the input's own task; the lens slides it in from
+  // that side as a settle the next step finishes
+  function step(dir) { if (!I.id) return null; const id = nextOf(I.id, dir); stepTo(id, dir); return id; }
+  for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) stepKeys[k].addEventListener('click', () => step(dir));
   closeBtn.addEventListener('click', () => closeInspect(false));
   ins.addEventListener('click', (e) => { if (e.target === ins || e.target === insCard || e.target === room) closeInspect(false); });
   addEventListener('popstate', (e) => {
@@ -1102,22 +1259,74 @@
     const k = e.key;
     if (k === 'ArrowRight' || k === 'ArrowLeft') {
       e.preventDefault();
-      const order = FIGHTERS.map((f) => f.id);
-      const i = order.indexOf(I.id);
-      stepTo(order[(i + (k === 'ArrowRight' ? 1 : order.length - 1)) % order.length]);
+      step(k === 'ArrowRight' ? 1 : -1);
     } else if (k === 'a' || k === 'A') { e.preventDefault(); addBtn.click(); }
-    else if (k === 'f' || k === 'F' || ((k === ' ' || k === 'Enter') && e.target.id === 'lifted')) { e.preventDefault(); flipLens(); }
     else if (/^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(k) && sheetBody.scrollHeight > sheetBody.clientHeight + 1 && getComputedStyle(sheetBody).overflowY === 'auto') {
       e.preventDefault();
       const page = sheetBody.clientHeight * 0.85;
       sheetBody.scrollBy({ top: { ArrowUp: -48, ArrowDown: 48, PageUp: -page, PageDown: page }[k], behavior: 'instant' });
     } else if (k === 'Tab') {
-      const f = $$('#lifted, .sheet a[href], .sheet button:not([disabled])', ins).filter((n) => n.offsetParent || n.id === 'lifted');
+      const f = $$('#lifted, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary', ins).filter((n) => n.offsetParent || n.id === 'lifted');
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
     }
   });
+
+  // ---------- the narrow lens's bottom sheet: a 220 px peek and full ----------
+  // It follows the finger 1:1 from its head (or from anywhere on it while it peeks); the release commits the detent the
+  // position plus 120 ms of the release velocity is nearer, in the release's own task, and the sheet lands there on the
+  // gesture spring carrying that velocity. A tap on the grab or the head toggles it. The sheet's height is read once at
+  // the press. Reduced motion lands at once.
+  {
+    const narrow = matchMedia('(max-width: 1055px)'), PEEK = 220;
+    let g = null, stop = null, swallow = false;
+    const setY = (y) => { sheetEl.style.transform = `translateY(${y.toFixed(1)}px)`; };
+    const live = (t) => !t.closest('a, button, summary, .swapin');
+    function landAt(detent, y, v) {
+      if (stop) { stop(); stop = null; }
+      sheetEl.dataset.detent = detent;
+      const to = detent === 'full' ? 0 : g ? g.max : 0;
+      if (!K || !K.tokens().spring || y == null) { sheetEl.style.transform = ''; return; }
+      const s = { x: y, v: v * 1000 };
+      stop = M.add((dt) => { const more = K.spring(s, to, dt); setY(s.x); if (!more) { sheetEl.style.transform = ''; stop = null; } return more; });
+    }
+    sheetEl.addEventListener('pointerdown', (e) => {
+      if (!narrow.matches || !I.id || e.button) return;
+      const full = sheetEl.dataset.detent === 'full';
+      const onHead = !!e.target.closest('.grab, .sheet-head');
+      if (full ? !onHead : !live(e.target) && !onHead) return;
+      if (stop) { stop(); stop = null; }
+      const max = sheetEl.offsetHeight - PEEK;
+      g = { id: e.pointerId, y0: e.clientY, at: full ? 0 : max, y: full ? 0 : max, max, t: e.timeStamp, v: 0, on: false, head: onHead && live(e.target) };
+    });
+    sheetEl.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dy = e.clientY - g.y0;
+      if (!g.on) { if (Math.abs(dy) < 6) return; g.on = true; try { sheetEl.setPointerCapture(g.id); } catch (x) {} }
+      const y = clamp(g.at + dy, 0, g.max);
+      const dt = Math.max(1, e.timeStamp - g.t);
+      g.v = 0.6 * ((y - g.y) / dt) + 0.4 * g.v;
+      g.y = y; g.t = e.timeStamp;
+      setY(y);
+    });
+    const end = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const was = g;
+      swallow = was.on;
+      if (!was.on) { g = null; if (was.head && e.type === 'pointerup') landAt(sheetEl.dataset.detent === 'full' ? 'peek' : 'full', null, 0); return; }
+      const v = e.type === 'pointercancel' ? 0 : was.v;
+      const fling = was.y + v * 120;
+      landAt(fling < was.max / 2 ? 'full' : 'peek', was.y, v);
+      g = null;
+    };
+    sheetEl.addEventListener('pointerup', end);
+    sheetEl.addEventListener('pointercancel', end);
+    // a drag that moved swallows the click under the finger
+    sheetEl.addEventListener('click', (e) => { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    // every lift starts at the peek
+    document.addEventListener('gallery:lens', (e) => { if (!e.detail.open) { if (stop) { stop(); stop = null; } sheetEl.style.transform = ''; delete sheetEl.dataset.detent; } });
+  }
 
   // ---------- global keys: Esc closes the lens (a tear's Esc is rituals.js's); P plays ----------
   document.addEventListener('keydown', (e) => {
@@ -1127,15 +1336,19 @@
   });
 
   // ---------- boot ----------
+  // The team at boot: the address's (the battle's way back carries #you=&rival=&seed=), else this visit's own
+  // (sessionStorage kl:team, written on every change), else the team the page printed (meta[name=team], which the dock already
+  // shows, so Play is live from the first paint). A visit that emptied its team keeps it empty.
   function restore() {
+    // the address first: the battle's way back is fresher than anything this visit kept
     const h = new URLSearchParams(location.hash.slice(1));
-    const ids = (k) => (h.get(k) || '').split(',').filter((id) => cards[id]);
-    const mine = ids('you'), theirs = ids('rival').filter((id) => !mine.includes(id));
-    if (Number(h.get('seed')) > 0) S.seed = Math.floor(Number(h.get('seed')));
-    if (!mine.length || mine.length > SIZE || spent(mine) > BUDGET) return;
-    S.you = mine;
-    if (theirs.length === SIZE && spent(theirs) <= BUDGET && mine.length === SIZE) S.rival = theirs;
-    teamChanged();
+    const list = (q, k) => (q.get(k) || '').split(',').filter((id) => cards[id]);
+    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) return;
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('kl:team') || 'null'); } catch (e) {}
+    if (saved && Array.isArray(saved.you) && (saved.you.length === 0 ? (S.you = [], S.rival = [], true) : adopt(saved))) return;
+    const m = $('meta[name="team"]');
+    if (m) { const q = new URLSearchParams(m.content.replace(/;/g, '&')); adopt({ you: list(q, 'you'), rival: list(q, 'rival'), seed: q.get('seed') }); }
   }
   restore();
   teamChanged();
@@ -1298,7 +1511,10 @@
   new MutationObserver((rs) => { if (stylePick) for (const r of rs) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.matches('.card[data-style-default]')) n.dataset.cardStyle = stylePick; takeStyle(n); } }).observe(document.body, { childList: true, subtree: true });
   globalThis.Gallery = {
     get state() { return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, inspected: I.id, ritual: !!G.ritual, battle: battleUrl() }; },
-    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); },
+    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (K) K.finish(document); },
+    deal, adopt, swap, step,
+    // openFrom(el, id): the lens opens drawn out of any element (a card page's poster, a related card), not the wall card
+    openFrom(el, id) { if (!cards[id]) return; I.src = el || null; openInspect(id); },
     // a card's art printings (EX.md 24): the list, and the one to print (the lens, its wall card and later copies)
     printings(id) { return (PR && PR.of(id)) || null; },
     art,
@@ -1312,4 +1528,5 @@
     // lens checks it, E6b, owner ex6)
     get lensSettled() { return !!(R.I && R.I.id && R.I.settled); },
   };
+  document.dispatchEvent(new CustomEvent('gallery:ready'));
 })();
