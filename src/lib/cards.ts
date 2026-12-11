@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { CLOSED as CLOSED_IDS } from './closed-repos.mjs';
 import { inkOnly } from './ink.mjs';
 import { nth, entry } from './checked.ts';
-import { swap } from './patch';
+import { swap } from './patch.ts';
 
 const ROOT = process.cwd();
 const EX = path.join(ROOT, 'public/ex');
