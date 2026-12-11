@@ -38,7 +38,7 @@ const STEPS = [
   { name: 'lastmod', cmd: node('scripts/lastmod.mjs'), after: ['minify', 'lint', 'astro check', 'tsc scripts', 'test', 'lock-check', 'i18n check'] },
   { name: 'verify-build', cmd: node('scripts/verify-build.mjs'), after: ['lastmod'] },
   { name: 'check-release', cmd: node('scripts/check-release.mjs', 'dist/index.html'), after: ['verify-build'] },
-  { name: 'dist tests', cmd: node('--test', 'scripts/sw.prop.test.mjs', 'scripts/cache.prop.test.mjs', 'scripts/cards-filter.test.mjs'), after: ['verify-build'] },
+  { name: 'dist tests', cmd: node('--test', 'scripts/sw.prop.test.mjs', 'scripts/cache.prop.test.mjs', 'scripts/cards-filter.test.mjs', 'scripts/cards-grid.test.mjs'), after: ['verify-build'] },
 ];
 
 const t0 = performance.now();

@@ -23,11 +23,13 @@
 .filt .i { width: 16px; height: 16px; }
 .filt [aria-pressed='true'] { background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); }
 .posters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 40vw), 1fr)); gap: 24px 16px; }
-.posters li { display: grid; align-content: start; gap: 6px; min-width: 0; }
+/* one column as wide as the grid gives the poster, never wider: the track's minimum is 0, so the year, domain and
+   Source row (one line, its domain ellipsized) cannot widen the poster past its column */
+.posters li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; min-width: 0; }
 .posters li[hidden] { display: none; }
-.posters .t { display: grid; gap: 8px; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
+.posters .t { display: grid; gap: 8px; min-width: 0; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
 .posters .w { color: var(--ink-2); font: 400 13px/18px var(--sans); }
-.posters .go { display: flex; gap: 12px; font-size: 13px; color: var(--ink-2); }
+.posters .go { display: flex; gap: 12px; min-width: 0; font-size: 13px; color: var(--ink-2); }
 .posters .go a { color: inherit; }
 .posters .go .y { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .posters .go a:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
