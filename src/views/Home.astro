@@ -2,7 +2,7 @@
 import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
-import { fighters, rules, card, M, ARRIVE, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
+import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
 import { roomIn, galleryShim, shimHash } from '../lib/i18n-room';
 import { L } from '../i18n';
@@ -67,7 +67,7 @@ const HOLD = String.raw`/* the page shows once the pictures of the cards on scre
 >
   <Fragment slot="head">
     <script is:inline>document.documentElement.dataset.hold = ''</script>
-    <script is:inline set:html={ARRIVE} />
+    <script is:inline set:html={M.ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
     {shim && <script is:inline defer src={shim}></script>}
     {roster && <meta name="battle-roster" content={roster} />}

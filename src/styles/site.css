@@ -23,6 +23,11 @@
    (dock, lens, pack) are the rounds' (r4/ex), and its header and footer are the site's, so they take the rule too. */
 html:not([data-rituals]) *, html:not([data-rituals]) *::before, html:not([data-rituals]) *::after,
 :is(header.top, .foot) *, :is(header.top, .foot) *::before, :is(header.top, .foot) *::after { transition: none !important; }
+/* and a card's pictures arrive at once, the wall's included: ARRIVE (markup.js, the rounds') marks a card whose pictures
+   land after the first paint data-in="fade" for 400 ms, and in that state they run no transition here, so they show
+   in the frame they are decoded and nothing over them is composited meanwhile (on a phone, 261 layers and 168 MB just
+   after a jump). The state names a card at rest, so the wall's stepped writes are not touched */
+.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
 /* and no page change crossfades: the wall's rituals.css opts into cross-document View Transitions, so a change of
    language on the wall (/ to /ja) faded through the old page for about 250 ms; this sheet loads after it, so the next
    page is simply there */
