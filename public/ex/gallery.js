@@ -512,7 +512,7 @@
     if (liveId !== c.id) return;
     M.add(() => {
       if (liveId !== c.id) return false;
-      if (c.drag || Math.abs(c.rise.x) + Math.abs(c.rx.x) + Math.abs(c.ry.x) + Math.abs(c.flip.x) > 0.01) return true;
+      if (c.drag || Math.abs(c.to.rx) + Math.abs(c.to.ry) > 0.01) return true; // the tilt's spring home (rituals.js rest); the lift and the turn are written at once
       freeLive(); return false;
     });
   }
