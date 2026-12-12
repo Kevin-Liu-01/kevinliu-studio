@@ -1584,3 +1584,24 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   (dpl_AjetUE3rSjyygp1r9iBeWkbYmvZR, main 74889f0), the rollback target (docs/deploy.md).
 - **Open**: battle-026's next PIN.battle must carry 42082168, or the sync brings the
   old battle faces back. public/ex/fonts/katagami-sans-cards.woff2 (cards stage, loaded by no page) stays 0.2.
+
+## 2026-12-12 cards release pass 2: 31 cards (branch release/cards-1211, not pushed)
+
+- **Type**: release, PIN.cards fa40b774 → 924d28d84 (rounds cards/release-1211). PIN.sound e581f231 and PIN.battle
+  42082168 unchanged. Kevin approved every piece (12-08 to 12-11, "ship now"); production still waits for his OK.
+- **What ships**: five new cards (redline, Shirushi, Aurematica, Lootbox Simulator, HackPrinceton), the re-ranked 31-card
+  stats, eleven new primaries (Sevenfold papers, OMMC road, Agent Machines aisle, Podium fountain, Sandbox Arena's four
+  cars, Loop, Local Search eruption, CoTFly G10b, Princeton TD Five fronts with music notes, Atlas, 050525 C head-on) and
+  29 alternates. Synced from a git-archive export at the pins: 580 written, 142 removed, no --admit-unpinned.
+- **Site changes**: the new cards' words translated by hand into 7 languages (src/i18n/manual.json records the English);
+  the description says 31 cards; CJK and ext subsets re-cut (啰 is not in the zh face, so zh says 冗长). Page-count
+  tests and PAGES_MIN follow 31 cards (288 pages, 296 html files). The wall's js budget 116 → 130 KB: de 108.0 → 118.2 KB
+  (fighters.js +5.9, the translated gallery words +3.9).
+- **Checked**: pnpm build 12 steps, verify-build 296 pages; `sync --check` in sync; smoke and check-seo on a local serve
+  pass except what only vercel.json routing answers (redirects, Accept, headers, 404; the route tests cover those);
+  phone-gate PASS (layers peak 57.4 MB; footprint scroll peak 208, back 281 MB); Chromium 1440 and WebKit iPhone 15 Pro:
+  the wall (31 cards, no broken picture), /cards (31 links), three card pages and one battle to its result with 0 page
+  errors, 0 console errors and 0 failed requests.
+- **Open**: the battle still fields its 26 cards on pin 42082168 (the new five are not in it); src/lib/alts.ts on
+  alts-1210k describes the old pictures and is not merged; scripts/minify.prop.test.mjs's 200 ms vm timeout flakes
+  under host load.
