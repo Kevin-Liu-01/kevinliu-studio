@@ -33,6 +33,11 @@
   .wall > .pocket .card :is(.tw, .spec, .glare) { will-change: auto !important; transform: none !important; }
   .wall > .pocket .card .body { transform-style: flat !important; will-change: auto !important; }
   .wall > .pocket .card canvas { will-change: auto !important; }
+  /* and a card's pictures arrive (markup.js ARRIVE: data-in, opacity 0 to 1) with no transition: the cards' step-start
+     rule (rituals.css) is for a tilt's writes, which a touch screen never makes, and run at arrival it composited the
+     glow for its quarter second, and with it the face and 26 more layers each time a card scrolled in (phone layers gate,
+     fix3: 4 of 20 scroll readings; none with this rule, as released) */
+  .wall > .pocket .card :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
 }
 /* a wall card more than a screen away paints no filters (Home.astro): WebKit keeps a buffer the size of each filtered
    box once painted (the cracks' glow covers the whole card), so 26 cards held about 190 MB on an iPhone. Nothing on

@@ -129,7 +129,7 @@ async function measure(leg, page, errors) {
     }, k);
     await sleep(700);
     peak = Math.max(peak, read().mb ?? 0);
-    if (at) await page.evaluate((/** @type {{ x: number, y: number }} */ { x, y }) => { const c = document.querySelector('[data-gate-lift]'); if (!c) return; c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y, bubbles: true, cancelable: true })); c.removeAttribute('data-gate-lift'); }, at);
+    if (at) await page.evaluate((/** @type {{ x: number, y: number }} */ { x, y }) => { const c = document.querySelector('[data-gate-lift]'); if (!c) return; /* a drop moves 12 px first: let go where it began is a tap, which opens the lens (cards pin 78c617553, W-P4) */ c.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y + 12, bubbles: true, cancelable: true })); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y + 12, bubbles: true, cancelable: true })); c.removeAttribute('data-gate-lift'); }, at);
     await sleep(1400);
   }
   await sleep(16000);

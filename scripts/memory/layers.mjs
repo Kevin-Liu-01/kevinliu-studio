@@ -117,7 +117,9 @@ for (let i = 0; i < 10; i++) {
   const held = await read(`lift${i}-held`, 0); held.live = await surfaces(); lift.held.push(held);
   await page.evaluate(({ x, y }) => {
     const c = /** @type {HTMLElement} */ (document.querySelector('[data-gate-lift] .card'));
-    c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    // a lift that ends where it began is a tap, which opens the lens (cards pin 78c617553, W-P4): the drop moves 12 px
+    c.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y + 12, bubbles: true, cancelable: true }));
+    c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 0, clientX: x, clientY: y + 12, bubbles: true, cancelable: true }));
   }, at);
   await page.waitForTimeout(1200);
   const after = await read(`lift${i}-after`, 0); lift.after.push(after); lift.surfaces.push(await surfaces());
@@ -131,6 +133,8 @@ const touch = (type, i, at) => page.evaluate(({ type, i, at }) => {
   const c = /** @type {HTMLElement} */ (document.querySelectorAll('.wall > .pocket .card')[i]);
   let x = at && at.x, y = at && at.y;
   if (!at) { const r = c.getBoundingClientRect(); x = r.x + r.width / 2; y = r.y + r.height / 3; }
+  // a drop moves 12 px first: a lift let go where it began is a tap, which opens the lens (cards pin 78c617553, W-P4)
+  if (type === 'pointerup') { y += 12; c.dispatchEvent(new PointerEvent('pointermove', { pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true, cancelable: true })); }
   c.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, buttons: type === 'pointerdown' ? 1 : 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
   return { x, y };
 }, { type, i, at });

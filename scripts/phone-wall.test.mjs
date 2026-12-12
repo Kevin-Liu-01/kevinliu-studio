@@ -60,6 +60,12 @@ test('site.css drops every filter and the tilt\'s layers on a touch screen wall 
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card :is(.tw, .spec, .glare)' && /will-change:\s*auto\s*!important/.test(r.body) && /transform:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the tilt\'s streaks and gloss off the layer tree');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card .body' && /transform-style:\s*flat\s*!important/.test(r.body)), 'no coarse-pointer flat body for a lifted wall card');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card canvas' && /will-change:\s*auto\s*!important/.test(r.body)), 'no coarse-pointer rule keeping a lifted card\'s live print off its own layer');
+  // the pictures ARRIVE reveals (card.css's opacity 0 until data-in) arrive with no transition: the cards' step-start
+  // rule run at arrival composites the glow, the face and the cards over it (phone layers gate, fix3)
+  const arrive = rules(read('public/ex/card.css')).find((r) => /:root\[data-arrive\] \.card:not\(\[data-in\]\) :is\(/.test(r.selector) && /opacity:\s*0/.test(r.body));
+  assert.ok(arrive, 'card.css no longer hides arriving pictures by an :is() list; update this test');
+  const list = arrive.selector.slice(arrive.selector.indexOf(':is('));
+  assert.ok(coarse.some((r) => r.selector === `.wall > .pocket .card ${list}` && /transition:\s*none\s*!important/.test(r.body)), `no coarse-pointer rule taking the transition off arriving pictures (${list})`);
 });
 
 // A transition item takes no time when it steps at its start with no delay (step-start, steps(1, start) or
