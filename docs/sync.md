@@ -45,7 +45,10 @@ patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in 
 - No CSS transition in the cards' sheets. Every sheet of the cards stage passes through `scripts/lib/still.mjs`, which
   deletes each `transition` declaration, every `transition-*` longhand and the `@view-transition` opt-in, and a rule
   left empty (`scripts/lib/still.test.mjs`; `phone-wall.test.mjs` fails a shipped sheet that still declares one). The
-  redesign's rounds (`cards/redesign-a-1211`) ship none, so `still()` finds nothing: their motion is the Kit's settles
+  one exception is a transition whose every part steps at its start (`step-start`, `steps(1, start)`): it shows its
+  value in the frame it is written, so it takes no time, and the rounds' speed lane uses it to hand each pointermove's
+  transform to the compositor (`ex/rituals.css`, W-P1: a 120-move tilt's Layerize 586 ms written straight, 12 through
+  the rules). The redesign's rounds (`cards/redesign-a-1211`) ship no other, so `still()` finds nothing: their motion is the Kit's settles
   (`ex/motion.js`), Web Animations on transform and opacity that start from the frame on screen and that the next
   input finishes. The speed pass's anchored no-time patches to `ex/motion.js`, `ex/markup.js`, `ex/gallery.js` and
   `ex/rituals.js` target code those rounds no longer carry (the timelines, the lamp's sweep, the deck's turn, the
