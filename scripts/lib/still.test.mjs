@@ -31,3 +31,16 @@ test('a sheet with no transition comes back as it was', () => {
   const css = '.a{color:red}\n/* } { */\n.b { content: "{}" }\n';
   assert.deepEqual(still(css), { css, removed: 0 });
 });
+
+test('a transition that steps at its start takes no time and stays', () => {
+  const css = `.card .body { transition: transform 250ms step-start; }
+.x { transition: transform 250ms step-start, opacity 250ms steps(1, jump-start); color: red }
+.y { transition: transform 250ms step-start, opacity 90ms ease }
+`;
+  const { css: out, removed } = still(css);
+  assert.equal(removed, 1);
+  assert.equal(out, `.card .body { transition: transform 250ms step-start; }
+.x { transition: transform 250ms step-start, opacity 250ms steps(1, jump-start); color: red }
+
+`);
+});

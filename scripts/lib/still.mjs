@@ -32,7 +32,7 @@ export function still(css) {
     if (/\s/.test(ch)) { out += ch; i++; continue; }
     if (start) {
       TIMED.lastIndex = i; VT.lastIndex = i;
-      if (TIMED.test(css)) {
+      if (TIMED.test(css) && !zeroTime(css.slice(i, declEnd(css, i)))) {
         const stop = declEnd(css, i);
         i = css[stop] === ';' ? stop + 1 : stop;
         removed++;
@@ -50,6 +50,19 @@ export function still(css) {
     out += ch; i++;
   }
   return { css: removed ? dropEmpty(out) : out, removed };
+}
+
+/**
+ * A transition shorthand whose every part steps at its start (step-start, steps(1, start) or steps(1, jump-start)) shows
+ * its value in the frame it is written: it takes no time, and it stays. The rounds' speed lane writes each pointermove's
+ * transform through one so the compositor updates the element's own layer (ex/rituals.css, W-P1).
+ * @param {string} decl `transition: ...` up to its ; or }
+ */
+function zeroTime(decl) {
+  const m = /^transition\s*:([\s\S]*)$/.exec(decl.replace(/\/\*[\s\S]*?\*\//g, '').trim());
+  if (!m) return false;
+  const parts = m[1].split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((x) => /(?:^|\s)(?:step-start|steps\(\s*1\s*,\s*(?:jump-)?start\s*\))(?:\s|$)/.test(x));
 }
 
 /**
