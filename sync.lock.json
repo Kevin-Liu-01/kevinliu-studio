@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "1c9ac073 + e581f231 + 223218dd",
+ "head": "eebd2440 + e581f231 + 223218dd",
  "pins": {
-  "cards": "1c9ac073",
+  "cards": "eebd2440",
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-12T00:43:16.758Z",
+ "synced": "2026-12-12T01:22:21.701Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77817208,
+   "bytes": 77817589,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -24,8 +24,8 @@
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "75ee8e3a695c516e85107735bdbbe2acb22870f076dea3a52f5c49b70e2f21f5",
-     "bytes": 11089
+     "sha256": "7be3b62c110d051db1f6e649497221bc12871f81884a68c13231357a00068988",
+     "bytes": 11470
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",

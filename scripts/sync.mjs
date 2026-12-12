@@ -52,7 +52,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: '1c9ac073', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: 'eebd2440', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
