@@ -73,7 +73,7 @@ html[data-reduced] { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; 
   flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink-1); color: var(--clay);
   font: 600 14px/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.toast-act:active { scale: var(--press); }
+.toast-act:active { scale: var(--press-s); }
 /* while the lens is open the toast stands in it (gallery.js): over the dock on a wide screen, as ever, and on a narrow one
    just above the bottom sheet's peek, so it never covers the sheet's keys */
 @media (max-width: 1055px) { html[data-lens] .toast { bottom: calc(var(--peek) + 8px); } }
@@ -129,8 +129,17 @@ button, a { font-family: inherit; color: inherit; }
 :is(.press, .play, .addbtn)::after { box-shadow: var(--sink-s); opacity: 0; }
 .press.icon { padding: 0; width: var(--ctl); }
 @media (hover: hover) { .press:hover:not(:disabled, [aria-disabled='true']) { background-color: var(--clay-hi); } }
+@media (hover: hover) and (pointer: fine) { .press:hover:not(:disabled, [aria-disabled='true'], [aria-pressed='true']) { animation: tint-clay var(--t-tint) var(--ease); } }
 .press.is-hover { background-color: var(--clay-hi); }
 :is(.press, .play, .addbtn):is(:active, .is-active):not(:disabled, [aria-disabled='true']) { transform: scale(0.97); }
+/* the Play key presses deeper (--press-l), as the brief's primary; small keys (wells, swap rows, the toast's action) less
+   (--press-s, below). A release returns over --t-out on --ease (motion.js, a WAAPI tail: the cards' sheets hold no
+   transition) */
+.play:is(:active, .is-active):not(:disabled, [aria-disabled='true']) { transform: scale(var(--press-l)); }
+/* a fine pointer's hover tints over --t-tint on --ease, an animation from the resting fill (an exit is a swap) */
+@keyframes tint-clay { from { background-color: var(--clay); } }
+@keyframes tint-ink { from { background-color: var(--ink-1); } }
+@keyframes tint-hue { from { background-color: var(--hc); } }
 :is(.press, .play, .addbtn):is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true'])::before { opacity: 0; }
 :is(.press, .play, .addbtn):is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true'])::after { opacity: 1; }
 :is(.press, .play, .addbtn):is(:disabled, [aria-disabled='true']) { background: var(--clay); color: var(--ink-3); cursor: default; }
@@ -140,6 +149,7 @@ button, a { font-family: inherit; color: inherit; }
 /* the one filled control of a view: ink plate, clay label; hover lifts the plate 0.08 in L */
 .play, .addbtn { background: var(--ink-1); color: var(--clay); padding: 0 14px; }
 @media (hover: hover) { :is(.play, .addbtn):not([aria-disabled='true'], [data-state='add'], [data-state='swap']):hover { background: oklch(from var(--ink-1) calc(l + 0.08) c h); } }
+@media (hover: hover) and (pointer: fine) { :is(.play, .addbtn):not([aria-disabled='true'], [data-state='add'], [data-state='swap']):hover { animation: tint-ink var(--t-tint) var(--ease); } }
 :is(.play, .addbtn):not([data-state='add'], [data-state='swap']).is-hover { background: oklch(from var(--ink-1) calc(l + 0.08) c h); }
 .is-focus { outline: 2px solid var(--ink-1); outline-offset: 2px; }
 
@@ -284,7 +294,9 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 .readout { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 32px); height: 40px;
   padding: 0 14px 0 6px; box-sizing: border-box; border-radius: var(--r-key); background: var(--clay); box-shadow: var(--cast-lift); pointer-events: none; }
 .readout[hidden] { display: none; }
-body:has(#toast:not([hidden])) .readout { visibility: hidden; }
+/* over the dock a toast takes the readout's place (marked on the readout itself, gallery.js kit:toast, never read from far
+   up); on a phone the toast stands above the dock instead (below) and the readout's line stays */
+@media (min-width: 640px) { .readout[data-toast] { visibility: hidden; } }
 .rlogo { flex: none; width: 28px; height: 28px; border-radius: var(--r-chip); object-fit: contain; background: var(--lg, transparent); }
 .rlogo[hidden] { display: none; }
 .rwhat { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 15px/20px var(--sans); color: var(--ink-1); }
@@ -298,7 +310,7 @@ body:has(#toast:not([hidden])) .readout { visibility: hidden; }
   display: grid; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 button.well { cursor: pointer; }
-button.well:active:not(:disabled) { scale: var(--press); }
+button.well:active:not(:disabled) { scale: var(--press-s); }
 button.well:disabled { color: var(--ink-3); cursor: default; }
 @media (hover: hover) { button.well:hover:not(:disabled) { color: var(--ink-1); } }
 .well.is-hover { color: var(--ink-1); }
@@ -309,12 +321,12 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .well .pic .pl { position: absolute; left: 4px; bottom: 4px; width: 14px; height: 14px; border-radius: 4px; background: var(--lg, oklch(100% 0 0 / 0.85)); display: grid; place-items: center; }
 .well .pic .pl canvas { width: 12px; height: 12px; }
 .well .pic { isolation: isolate; }
-/* Remove: a 16 px chip 3 px inside the corner, shown on hover or focus (always on a touch screen) */
+/* Remove: a 16 px chip 3 px inside the corner, shown on hover or keyboard focus. A touch screen shows none at rest (three
+   chips covered the posters): a tap on a filled well removes it, and the toast names it with Undo */
 .well .rm { position: absolute; z-index: 3; right: 3px; top: 3px; width: 16px; height: 16px; padding: 2px; box-sizing: border-box; border-radius: 5px; background: var(--clay); color: var(--ink-1); opacity: 0; }
 .well.full .plus { opacity: 0; }
 .well.full:is(:focus-visible, .is-hover) .rm { opacity: 1; }
 @media (hover: hover) { .well.full:hover .rm { opacity: 1; } }
-@media (pointer: coarse) { .well.full .rm { opacity: 1; } }
 .well:focus-visible, .well.is-focus { outline: 2px solid var(--ink-1); outline-offset: 2px; }
 /* the budget: its spent inks as a counter over the budget, the unit always printed, and the seven pips under it */
 .mid { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 2px; }
@@ -400,6 +412,9 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .play .lab > .t, .play .stack2::after { display: none; }
   .play .l-wait > .i { display: block; }
   .play[data-state='held'] .l-wait { opacity: 1; }
+  /* the toast stands 8 px above the phone's dock, which is 100 px tall (its readout's two lines over the wells' row) and
+     rises with the home indicator's inset; the lens's own rule (above) keeps it over the sheet's peek */
+  .toast { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 108px); }
 }
 
 /* ---------- the lens: the card over its world, its record beside it (a bottom sheet on a narrow screen) ---------- */
@@ -407,11 +422,12 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
    document). Size containment is the relayout boundary, and the lens's size is the viewport's (fixed, inset 0).
    On a wide screen the frame (the site's header, var(--hdr) tall, z 45) stays over the lens, so the lens starts below it:
    its place chip 8 px under the frame and the card and the sheet 12 px under the chip (--itop). --iw leaves the dock's
-   88 px free at the foot (the dock stays over the lens on a wide screen, so a card added lands in its well); --il and --it
-   are the card's corner, the sheet standing --sg to its right. */
+   88 px free at the foot (the dock stays over the lens on a wide screen, so a card added lands in its well) and the toast's
+   44 px over it, so an Undo raised in the lens never covers the card or its record; --il and --it are the card's corner,
+   the sheet standing --sg to its right. */
 .inspect { contain: strict; position: fixed; inset: 0; z-index: 30; overflow: hidden; overscroll-behavior: contain;
   --itop: calc(var(--hdr) + 44px);
-  --iw: max(164px, min(560px, (100vh - var(--itop) - 104px) / 1.397, 100vw - 56px));
+  --iw: max(164px, min(560px, (100vh - var(--itop) - 134px) / 1.397, 100vw - 56px));
   --sg: max(32px, calc(var(--iw) * 0.07 + 8px)); /* clear of the lens card's pop-out (0.066W past its trim) */
   --il: calc((100vw - var(--iw) - 400px - var(--sg)) / 2);
   --it: max(var(--itop), calc((100vh - 88px - var(--iw) * 1.397) / 2));
@@ -428,6 +444,11 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .inspect .step[data-step='prev'] { left: max(12px, calc(var(--il) - var(--ctl) - 24px)); }
 .inspect .step[data-step='next'] { left: min(calc(100vw - var(--ctl) - 12px), calc(var(--il) + var(--iw) + var(--sg) + 424px)); }
 .inspect .step .i { width: var(--icon); height: var(--icon); }
+/* a step key's ::after is its tooltip where a page sets one ([data-tip], the site's): the press's sunk layer gives it that
+   pseudo-element, so the key sinks by its own shadow and its ::after is only ever the tip */
+.inspect .step[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
+.inspect .step[data-tip]:is(:active, .is-active)::after { opacity: 0; }
+.inspect .step[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
 /* where the lens card stands in Kevin's order: two rolling counters on a clay chip */
 .lpos { position: absolute; left: var(--il); top: max(8px, calc(var(--it) - 36px)); margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--clay);
   font: 500 13px/16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: var(--sink-s); }
@@ -450,26 +471,33 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .rhead .rlogo.fill img { width: 40px; height: 40px; object-fit: cover; }
 .rname { min-width: 0; }
 .rname h2 { margin: 0; font: 700 20px/24px var(--sans); text-wrap: balance; }
-.swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); text-wrap: pretty; } /* whole: the record says what the product is */
 .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
 @media (min-width: 1056px) { .sheet-body { -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); } }
-/* the keys: Add To Team filled with the card's hue, its cost as pips; Live, Source and Card Page beside it */
-.acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+/* the keys in two rows at every width, so each key stands in the same place for every card as the lens steps: Add To Team
+   (filled with the card's hue, its cost as pips) and Card Page, then Live and Source. Live's address sets in one line by
+   its size (--hn, its length, gallery.js), never cut: the key takes the row's room and the address fits it */
+.acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin: 0 0 16px; }
+.acts .addbtn { grid-area: 1 / 1; }
+.acts .page { grid-area: 1 / 2; }
+.acts .visit { grid-area: 2 / 1; justify-content: flex-start; container-type: inline-size; }
+.acts .src { grid-area: 2 / 2; }
 .acts .press { padding: 0 12px; }
 .acts .press[hidden] { display: none; }
 .visit { min-width: 0; }
 .visit .host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts .visit .host { font-size: min(13px, calc((100cqi - 24px) / (var(--hn, 24) * 0.64))); }
 .addbtn { flex: none; }
 .addbtn[data-state='add'], .addbtn[data-state='swap'] { background: var(--hc); color: var(--hc-ink, oklch(99% 0 0)); }
 /* its hover keeps the card's colour, a step further from its ink, so the label's 7:1 only grows (gallery.js primaryOf) */
 @media (hover: hover) { .addbtn:is([data-state='add'], [data-state='swap']):hover { background: color-mix(in oklab, var(--hc), var(--hc-away, #000) 12%); } }
+@media (hover: hover) and (pointer: fine) { .addbtn:is([data-state='add'], [data-state='swap']):hover { animation: tint-hue var(--t-tint) var(--ease); } }
 .addbtn .l-add { opacity: 1; }
 .addbtn:not([data-state='add']) .l-add { opacity: 0; }
 .addbtn[data-state='remove'] .l-remove, .addbtn[data-state='swap'] .l-swap, .addbtn[data-state='full'] .l-full, .addbtn[data-state='over'] .l-over { opacity: 1; }
 .addbtn[data-state='remove'] .rot { transform: rotate(45deg); }
 .addbtn .pips { display: inline-flex; gap: 3px; margin-left: 8px; }
 .addbtn .pips i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.8; }
-.visit { flex: none; }
 .visit .host { font: 500 13px/1.2 var(--mono); }
 /* Swap In: one row per slot, the card it replaces and the budget after the swap */
 .swapin { display: grid; gap: 4px; margin: -8px 0 16px; padding: 4px; border-radius: var(--r-track); background: var(--clay); box-shadow: var(--sink-s); }
@@ -481,14 +509,18 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .swaprow .pic .pl { display: none; }
 .swaprow .sb { font: 500 13px/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .swaprow[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+.swaprow:active:not([aria-disabled='true']) { scale: var(--press-s); }
 @media (hover: hover) and (pointer: fine) { .swaprow:not([aria-disabled='true']):hover { background: oklch(from var(--ink-1) l c h / 0.06); } }
 .swaprow:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
 /* the record (B's order): four figures, the commit range, the trait, the moves, the pinned commit */
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 0 16px; }
 .fig summary, .trait summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fig summary::-webkit-details-marker, .trait summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
-.fig b { display: block; font: 600 28px/32px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.fig b { display: block; font: 500 28px/32px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .fig .unit { display: block; font: 500 13px/18px var(--sans); color: var(--ink-2); }
+/* the wide sheet's four figures stand in one row (B's record): each 81 px column sets its figure in one line by its size,
+   28 px down to what its length (--n, markup.js sheet) holds; the phone's sheet keeps two by two */
+@media (min-width: 1056px) { .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .fig b { font-size: min(28px, calc(81px / (var(--n, 4) * 0.64))); } }
 .span { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
 .span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }
@@ -515,7 +547,7 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
    hides while the lens is open (above). */
 @media (max-width: 1055px) {
   .inspect { z-index: 47;
-    --peek: calc(2 * var(--ctl) + 94px + env(safe-area-inset-bottom, 0px));
+    --peek: calc(2 * var(--ctl) + 112px + env(safe-area-inset-bottom, 0px));
     --it: calc(36px + env(safe-area-inset-top, 0px));
     --iw: max(164px, var(--wallw, 0px), min(560px, 100vw - 44px, (100dvh - var(--it) - var(--peek) - 8px) / 1.397));
     --il: calc((100vw - var(--iw)) / 2); }
@@ -529,20 +561,16 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
   .sheet[data-detent='full'] { transform: none; touch-action: auto; }
   .sheet .grab { display: block; flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.25); }
   .sheet-head { padding: 4px max(12px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
-  /* the peek holds the head and the keys: the what line (the card's own, printed on it) takes one line here, with no
-     foot of its own (the keys stand 16 px under it). The peek: the grab's 12, the head's 4 + 48, the body's 16, the keys'
-     two rows of --ctl and their 6 px gap, and 8 px under them */
-  .swhat, .inspect .sheet .swhat { -webkit-line-clamp: 1; margin-bottom: 0; }
+  /* the peek holds the head and the keys: the what line takes two lines here (on a short screen the peek stands over the
+     card's foot, where the card prints it), with no foot of its own (the keys stand 16 px under it), and full shows it
+     whole. The peek: the grab's 12, the head's 4 + 66, the body's 16, the keys' two rows of --ctl and their 6 px gap, and
+     8 px under them */
+  .swhat, .inspect .sheet .swhat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: 0; }
+  .sheet[data-detent='full'] .swhat { display: block; overflow: visible; }
   .sheet-head, .sheet .grab { touch-action: none; }
   .sheet-body { overflow: hidden; padding: 16px max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
   .sheet[data-detent='full'] .sheet-body { overflow-y: auto; }
-  /* the keys in two rows, so the peek holds them whole at 375 px: Add To Team and Card Page, then Live (its address, cut
-     at its end only where it cannot fit) and Source */
-  .acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; max-width: 560px; }
-  .acts .addbtn { grid-area: 1 / 1; }
-  .acts .page { grid-area: 1 / 2; }
-  .acts .visit { grid-area: 2 / 1; justify-content: flex-start; }
-  .acts .src { grid-area: 2 / 2; }
+  .acts { max-width: 560px; }
   .arts .press { padding: 0 10px; }
 }
 /* the phone's wall card (the wall-rule block's one column, read here in vw: the wall's cqw is never wider) */
@@ -565,7 +593,7 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
   .sheet .grab { display: none; }
   .sheet-head { padding: 12px 12px 0 20px; }
   .sheet-body { overflow-y: auto; padding: 16px 20px 24px; }
-  .swhat { -webkit-line-clamp: 2; }
+  .swhat, .inspect .sheet .swhat { display: block; overflow: visible; }
 }
 /* without a GPU the room is the card's world as the pour prints it, baked once and placed by gallery.js,
    fading in as the world would pour. Its dithered cells are drawn nearest only where one baked px lands on a
@@ -614,21 +642,3 @@ main.machine :focus-visible { outline-color: var(--crt-hi); }
   .gauge i.on { background: CanvasText; }
   :is(.play, .addbtn)[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }
-
-/* ---------- components.html: every component, every state, both themes ---------- */
-body.components { padding: 0; }
-.cmp { background: var(--clay); color: var(--ink-1); padding: 40px 48px 56px; }
-.cmp h2 { font: 700 20px/24px var(--sans); margin: 0 0 28px; }
-.cmp .mx { display: grid; grid-template-columns: 152px repeat(6, minmax(0, 1fr)); gap: 28px 20px; align-items: center; justify-items: center; }
-.cmp .mx > .h { font: 500 12px/16px var(--sans); color: var(--ink-2); align-self: end; }
-.cmp .mx > .rh { justify-self: start; font: 600 14px/20px var(--sans); }
-.cmp .mx > .c { display: grid; place-items: center; min-height: 48px; }
-.cmp .row2 { display: flex; flex-wrap: wrap; gap: 28px 24px; align-items: end; margin-top: 40px; }
-.cmp figure { margin: 0; display: grid; gap: 10px; justify-items: center; }
-.cmp figcaption { font: 500 12px/16px var(--sans); color: var(--ink-2); }
-.cmp .cw { padding: 6px; border-radius: calc(var(--r) + 6px); --r: max(3px, calc(var(--card) * 0.048)); box-shadow: var(--sink-m); background: var(--clay); }
-.cmp .ic { display: flex; gap: 10px; align-items: center; }
-.cmp .ic span { display: grid; place-items: center; width: var(--s); height: var(--s); }
-.cmp .ic .i { width: var(--s); height: var(--s); }
-.cmp .dockspec .dock { position: relative; left: auto; right: auto; bottom: auto; translate: none; }
-.cmp .acts { margin: 0; }

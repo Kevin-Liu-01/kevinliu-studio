@@ -1,21 +1,21 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "ebe6de9d + e581f231 + 223218dd",
+ "head": "1c9ac073 + e581f231 + 223218dd",
  "pins": {
-  "cards": "ebe6de9d",
+  "cards": "1c9ac073",
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-11T21:09:33.405Z",
+ "synced": "2026-12-12T00:43:16.758Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77804492,
+   "bytes": 77817208,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "7418e5b1a462f4a9d7f18a3dbfb35fd2c8c23f03fa808a5f5d834140a712ef49",
-     "bytes": 53806
+     "sha256": "edf3d27d5e1e1955ad3a367eb91ab2afbac3d6f2b1d6bfb1cb35afe42398fb9f",
+     "bytes": 55606
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
@@ -24,8 +24,8 @@
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "4e832ef34b1c740410652df541c8e568e1e11082b5cce2e6c7f576db90cf5874",
-     "bytes": 9906
+     "sha256": "75ee8e3a695c516e85107735bdbbe2acb22870f076dea3a52f5c49b70e2f21f5",
+     "bytes": 11089
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
@@ -49,23 +49,23 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "b45173387bcee90587eaa307ae61d7ca6f0e44c3da1eebb5411bc2413342f324",
-     "bytes": 15631
+     "sha256": "05c085743dbb84bf8f1e7c3f001942b68df95f70b22048eb97b1ef398bebb4e4",
+     "bytes": 17777
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "962e05ddade76429c18c8c5100bc2c49561b99738ab0089a39b63f41fc5d1edf",
-     "bytes": 68153
+     "sha256": "375324ebb846cbfa374a4673a163279ab96a7a346462c443a69fe19e65a5cb6e",
+     "bytes": 68731
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "3a449d1e11805c5b86007da47ef065fe71a78b55ffd4147798e1f68303f6859e",
-     "bytes": 28560
+     "sha256": "e300640a9e662795e31973180bdee681c886c9c2f910318a61047fb31ac44bf5",
+     "bytes": 30670
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "c49bff5a98699dac513610934db08f12744a5f7f6e7fa918ef48390f28f91e4f",
-     "bytes": 110810
+     "sha256": "81c0b5cb4f71b928c6a587eb26e05100ca1b9418e0ffae188fdf743974457a44",
+     "bytes": 115709
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",

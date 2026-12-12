@@ -167,6 +167,11 @@
       g.style.cssText = `width:${w}px;--card:${w}px;--r:max(3px, calc(${w}px * .048))`;
       const k = $('.pk', packEl).cloneNode(true);
       k.style.perspective = Math.round(w * 3) + 'px';
+      // the key's bands draw each poster's half (markup.js fan); a packet this large takes the full poster at 2x
+      for (const b of $$('.fan i', k)) {
+        const m = /posters\/([\w-]+)@0\.5x\.avif/.exec(b.style.backgroundImage);
+        if (m) b.style.backgroundImage = `image-set(url(posters/${m[1]}@0.5x.avif) 1x, url(posters/${m[1]}.webp) 2x)`;
+      }
       g.append(k);
       const sheen = document.createElement('b');
       sheen.className = 'sheen';
@@ -277,19 +282,26 @@
     }
     // the reveal: three posters rise out of the key to the middle of the screen and land in their wells, a flourish on
     // transform and opacity that any press, key or wheel ends (the team is already in the wells)
-    let shown = null;
+    let shown = null, revealN = 0;
     function endReveal() {
+      revealN++;
       if (!shown) return;
       const s = shown;
       shown = null;
       for (const a of s.anims) { try { a.finish(); } catch (e) {} }
       s.el.remove();
     }
+    // It starts once the deal's frame has painted (Kit.afterPaint), so its reads of the key and the wells find a clean layout
+    // after the deal's writes, never a forced one inside the press (speed review 2); an input before then cancels it
     function reveal(ids) {
       endReveal();
       if (!K || K.RM || !document.body.animate) return;
       const T = K.tokens();
       if (!T.spring) return;
+      const n = revealN;
+      K.afterPaint(() => { if (n === revealN && !G.ritual) flourish(ids, T); });
+    }
+    function flourish(ids, T) {
       const kr = rectOf(packEl), wells = $$('.dock .you .well');
       const box = document.createElement('div');
       box.className = 'reveal';
@@ -341,6 +353,19 @@
     // grow: the world spreads out of the card's box over about 240 ms (a Motion ticker on the pour's radius) as the card
     // flies in, so the ground repaints behind it; reduced motion pours it whole at once
     let growing = null;
+    // the screen's edge outside the world: where scrollbars are classic the page keeps its gutter (scrollbar-gutter, ui.css)
+    // and the root's clay showed there as a stripe beside the world. The root takes the card's energy colour, the world's
+    // own at its edges, while the lens is open; only the root restyles (background does not inherit). A root restyle
+    // repaints the whole page on WebKit (70 ms on a phone's close), so it runs only where there is a gutter to paint,
+    // read at idle after boot and after a resize, never in an open or a close
+    let gutter = false, gutterQ = false;
+    const readGutter = () => { gutterQ = false; gutter = innerWidth - root.clientWidth > 0; };
+    idle(readGutter);
+    addEventListener('resize', () => { if (!gutterQ) { gutterQ = true; idle(readGutter); } }, { passive: true });
+    const edge = (id) => {
+      const c = gutter && id && G.cards[id] ? G.cards[id].el.style.getPropertyValue('--e').trim() : '';
+      if (c || root.style.backgroundColor) root.style.backgroundColor = c;
+    };
     function land(grow) {
       if (!I.id || !I.print) return;
       if (I.print.band) I.print.band.style.opacity = '';
@@ -383,7 +408,7 @@
       G.sheet(id);
       ins.classList.add('open');
       root.classList.add('inspecting');
-      root.dataset.lens = id;
+      root.dataset.lens = id; edge(id);
       G.opened(id, push);
       // the world pours (and grows out of the card's box) on the frame after the lens's first, so the lens's first raster
       // and the world's first draw never share a frame (speed review 2, 12-11: drawn together, a WebKit phone's tap showed
@@ -404,13 +429,15 @@
       G.fill(id);
       G.sheet(id);
       cards[id].el.style.visibility = 'hidden';
-      root.dataset.lens = id;
+      root.dataset.lens = id; edge(id);
       I.key = 'inspect-' + ++I.n;
       unpour(/^inspect-/);
       G.stepped(id);
       pourNext(false);
-      // transform only: an opacity on the lens card's masked layers makes WebKit render the whole stack offscreen each frame
-      if (dir) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)` }, { transform: 'none' }], { token: 'in' });
+      // transform only: an opacity on the lens card's masked layers makes WebKit render the whole stack offscreen each frame.
+      // On a fine pointer only: on a phone the slide re-rasters the large layered card mid-tail, a 50 to 100 ms frame in
+      // every step on WebKit (speed review 2); there the new card lands in place, its swipe the direction
+      if (dir && fine.matches) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)` }, { transform: 'none' }], { token: 'in' });
     }
     // the world of the lens's card, on the frame after the lens's own (the first rAF runs in that frame, the second in the
     // next); a close in between pours nothing, and a later step's own call pours its card. grow: an open's world spreads
@@ -446,7 +473,7 @@
       const el = G.cards[id].el;
       el.style.visibility = '';
       root.classList.remove('inspecting');
-      delete root.dataset.lens;
+      delete root.dataset.lens; edge(null);
       G.closed(id);
       // the focus goes back the frame after this one paints: a focus (and anything a page hangs on it) after the writes
       // above would lay the page out in this task

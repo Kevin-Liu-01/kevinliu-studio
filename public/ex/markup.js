@@ -607,7 +607,10 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
     const figs = factOrder(f).map(([k]) => {
       const fact = f.facts[FACT[k]];
-      return `<details class="fig" data-stat="${k}"><summary><b>${t(num(fact.value))}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span></summary><code>${t(fact.receipt)}</code></details>`;
+      // --n: the figure's length, so the record's four in one row set each in one line by its size (ui.css .fig b); on the
+      // figure, so the summary stays the line a page localizes (the site's i18n room)
+      const v = num(fact.value);
+      return `<details class="fig" data-stat="${k}" style="--n:${String(v).length}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span></summary><code>${t(fact.receipt)}</code></details>`;
     }).join('');
     const sp = spanOf(f);
     const moves = f.moves.map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
@@ -649,7 +652,10 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
       // a band whose poster is still on its way shows that poster's colour at the band's own slice (its three colours,
       // tools/previews.py, read at the slice's middle), so the closed packet is never a blank stripe
       const pv = previewOf(f, env);
-      const id = f.id, bg = halfOf(f, env, 'bytes') ? `image-set(url(posters/${id}@0.5x.avif) 1x, url(posters/${id}.webp) 2x)` : `url(posters/${id}.webp)`;
+      // the half alone where one is baked: the dock's packet is 22 to 24 px wide (72 device px at 3x, well under its 252),
+      // and a 2x candidate made a phone fetch all 26 full posters at load, again when the wall's pre-warm asked for them
+      // (phone review 2). The tear's ghost, up to 200 px wide, takes the full poster at 2x (rituals.js packet)
+      const id = f.id, bg = halfOf(f, env, 'bytes') ? `url(posters/${id}@0.5x.avif)` : `url(posters/${id}.webp)`;
       out += `<i style="${pv ? `background-color:${sliceOf(pv.g, t + h / 2)};` : ''}background-image:${bg};top:${P(t)}%;bottom:${P(1 - t - h)}%;background-size:100% ${n * 100}%;background-position:0 ${P(t / (1 - h))}%"></i>`;
     });
     return `<span class="fan">${out}</span>`;

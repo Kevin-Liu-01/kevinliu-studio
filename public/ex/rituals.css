@@ -106,3 +106,17 @@
 /* the reveal after a deal (rituals.js): three posters over the wall, a flourish any input ends */
 .stage .reveal { position: absolute; inset: 0; pointer-events: none; }
 .stage .reveal img { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 8px; box-shadow: var(--cast-lift); will-change: transform, opacity; }
+
+/* ---------- the compositor takes every value an input writes ----------
+   rituals.js writes a transform or an opacity on these elements on every pointermove of a tilt, a drag and a tear: a 3D
+   turn, a rotation, or a value inside a turned card or on an element with no layer of its own. Written straight into a
+   style, such a value makes Chrome lay out every layer on the page again in that frame (a 120-move hover tilt with the
+   CPU slowed 4x: Layerize 586 ms written straight, 12 through these rules, fix3/wall/logs/layerize.out). Written through
+   a running transition that steps at its start, the value shows in the same frame exactly as written (zero visible
+   time), and the compositor updates the element's own layer instead. A quarter second outlasts the frames of a busy
+   host, so each write lands while the last one still runs. */
+.card .body { transition: transform 250ms step-start; }
+:is(.card .art, .card .glw, .card .fx, .rim .spec, .card .glare, .card .band, .well .card .sleeve, .well .hold > .card,
+  .card .gl > .tw, .ghost :is(.half, .strip, .strip i, .strip .sheen, .pk-foot)) {
+  transition: transform 250ms step-start, opacity 250ms step-start;
+}

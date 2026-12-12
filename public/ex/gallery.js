@@ -33,6 +33,7 @@
     case 'pack.reveal': snd('pack.reveal', { cost: Math.min(4, Math.max(1, d.cost || 1)) }); snd(d.base + d.n >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); break;
     case 'team.add': case 'team.complete': snd(d.id, { offsetMs: 0 }); break;
     case 'card.lift': snd('card.lift'); snd('lift', { card: d.card }); break;
+    case 'entry': { const S = SND(); if (S?.entryCues) S.schedule(S.entryCues()); else snd('ui.tap'); break; }
     case 'ui.mode': case 'ui.toggle': case 'ui.tap': case 'card.flip': case 'card.step': case 'card.close': case 'team.remove': case 'team.refuse': case 'pack.rip': case 'pack.reseal': snd(d.id); break;
   } });
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });
@@ -651,6 +652,7 @@
   const joined = (ids) => `${and(ids.map(titleOf))} joined your team`;
   function undo(id, at) {
     if (!add(id, { silent: true, at })) { refuse(id); return; }
+    say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
     if (K) K.toast({ id: 'team', text: joined([id]) });
   }
   // A refused card names its reason on the dock in the frame of the press, and the reason holds until the next press or
@@ -817,7 +819,9 @@
     if (Number(o.seed) > 0) S.seed = Math.floor(Number(o.seed));
     if (Number(o.packs) > S.packs) S.packs = Math.floor(Number(o.packs));
     S.you = you;
-    S.rival = you.length === SIZE && ok(o.rival) && o.rival.length === SIZE && spent(o.rival) <= BUDGET && !o.rival.some((id) => you.includes(id)) ? o.rival.slice() : [];
+    // a rival is kept whatever the team's length, as the visit keeps it after a Remove (one rule for the visit and the
+    // boot): a whole rival that shares no card with the team
+    S.rival = ok(o.rival) && o.rival.length === SIZE && spent(o.rival) <= BUDGET && !o.rival.some((id) => you.includes(id)) ? o.rival.slice() : [];
     if (you.length === SIZE && !S.rival.length) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
     teamChanged();
     return true;
@@ -837,9 +841,21 @@
     // the three well pictures are the cross-document transition's named elements (the battle lands them in its slots)
     try { sessionStorage.setItem('kl:handoff', JSON.stringify({ ids: S.you.slice(), at: Date.now() })); } catch (e) {}
     wells.you.forEach((w, i) => { const p = picOf(w); if (p) p.style.viewTransitionName = `vt-w${i}`; });
-    cue('ui.tap', $('#play'));
-    history.replaceState(history.state, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`);
-    location.assign(url);
+    cue('entry', $('#play')); // the entry's glints and riser (r4/sound entryCues), from the press
+    // the battle's way back is the wall's own entry with the team in its address and no card in its state
+    const away = () => { history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
+    // Play pressed over an open lens (a wide screen's dock stays live): the lens closes first and its own history entry
+    // goes (a step back), so Back from the battle lands on the wall, closed, with no dead step behind it
+    if (I.id && history.state && history.state.card) {
+      let done = false;
+      const once = () => { if (done) return; done = true; removeEventListener('popstate', once); away(); };
+      addEventListener('popstate', once);
+      closeInspect(false);
+      setTimeout(once, 400); // a step back that never lands still leaves
+      return;
+    }
+    if (I.id) closeInspect(true);
+    away();
   }
   addEventListener('pageshow', () => { leaving = false; wells.you.forEach((w) => { const p = picOf(w); if (p) p.style.viewTransitionName = ''; }); });
   function play() {
@@ -899,7 +915,15 @@
     // count and the one Play
     // (only while the team is still the one the pack dealt)
     const dealt = S.you.join();
-    if (K) K.toast({ id: 'pack', text: joined(ids), action: 'Undo', onAction: () => { if (S.you.join() !== dealt) return; if (G.ritual) G.ritual.finish(); S.you = before.you; S.rival = before.rival; teamChanged(); } });
+    // Undo answers as Remove's does: the status line and the same toast say the team it put back (no toast for an empty one)
+    if (K) K.toast({ id: 'pack', text: joined(ids), action: 'Undo', onAction: () => {
+      if (S.you.join() !== dealt) return;
+      if (G.ritual) G.ritual.finish();
+      S.you = before.you; S.rival = before.rival;
+      teamChanged();
+      if (before.you.length) { say(`${and(before.you.map(titleOf))} joined your team, ${spent()} of ${BUDGET} inks`); K.toast({ id: 'pack', text: joined(before.you) }); }
+      else say(`${spent()} of ${BUDGET} inks`);
+    } });
     if (!o.quiet && R.reveal) R.reveal(ids);
     return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed };
   }
@@ -948,15 +972,30 @@
     if (id && fine.matches && under(id)) id = null;
     if (id === readId) return;
     readId = id;
-    if (!id) { readout.hidden = true; delete dockBar0.dataset.reading; return; }
+    if (!id) { hideRead(); delete dockBar0.dataset.reading; return; }
     const l = (MEDIA[id] || {}).logo;
     if (l) { logoInto(rLogo, id); rLogo.hidden = false; rLogo.style.setProperty('--lg', l.ground || 'transparent'); } else rLogo.hidden = true;
     rWhat.textContent = F[id].what || '';
     rLive.textContent = MARKUP.hostOf(F[id].url || '');
+    // its arrival rises 4 px in over --t-in from the frame the hover names a card; from one card to the next it is a text
+    // swap (and always on touch, where it follows the scroll)
+    const fresh = readout.hidden || 'out' in readout.dataset;
+    delete readout.dataset.out;
     readout.hidden = false;
     dockBar0.dataset.reading = '';
+    if (fresh && K && fine.matches) K.fade(readout, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
+  }
+  // it leaves over --t-out (it takes no pointer at any time), and is hidden once the fade is done unless a card came back
+  function hideRead() {
+    if (readout.hidden) return;
+    const a = K && fine.matches ? K.fade(readout, [{ opacity: 1 }, { opacity: 0 }], { token: 'out' }) : null;
+    if (!a) { readout.hidden = true; return; }
+    readout.dataset.out = '';
+    a.addEventListener('finish', () => { if ('out' in readout.dataset) { delete readout.dataset.out; readout.hidden = true; } });
   }
   G.setRead = setRead;
+  // a toast takes the readout's place over the dock (ui.css .readout[data-toast]): marked on the readout alone
+  if (readout) document.addEventListener('kit:toast', (e) => readout.toggleAttribute('data-toast', !!e.detail.on));
   if (readout && wallEl) {
     wallEl.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !fine.matches) return; const c = e.target.closest('.card'); if (c && c.dataset.id && cards[c.dataset.id]) setRead(c.dataset.id); });
     wallEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setRead(null); });
@@ -1015,11 +1054,11 @@
     if (n) n.textContent = left;
     addBtn.setAttribute('aria-label', state === 'remove' ? `Remove ${titleOf(id)}` : state === 'over' ? `Add To Team, ${left} ink left` : MARKUP.ADD_LABEL[state]);
     if (state !== 'swap' && !swapEl.hidden) closeSwap();
-    else if (state === 'swap' && !swapEl.hidden) openSwap();
+    else if (state === 'swap' && !swapEl.hidden) openSwap(false);
   }
   // The Swap In chooser (C graft): one row per slot, each naming the card it replaces and the budget after the swap
   // ("6 / 7 ink"); a row that would pass the budget is shown and disabled. Choosing one commits in its own click task.
-  function openSwap() {
+  function openSwap(raise = true) {
     const id = I.id;
     swapEl.replaceChildren(...swapsOf(id).map((r) => {
       const b = document.createElement('button');
@@ -1033,6 +1072,9 @@
     }));
     swapEl.hidden = false;
     addBtn.setAttribute('aria-expanded', 'true');
+    // the narrow lens's sheet rises to full in this task, so the rows show under the press on the next frame (at its peek
+    // they stood below the screen)
+    if (raise && G.sheetFull) G.sheetFull();
   }
   function closeSwap() { swapEl.hidden = true; swapEl.replaceChildren(); addBtn.setAttribute('aria-expanded', 'false'); }
   // swap(slot, id): the card takes that slot, the one there leaves (the toast says so, with Undo), the rival is dealt
@@ -1042,11 +1084,22 @@
     if (!cur || !cards[id] || S.you.includes(id)) return false;
     const after = spent() - cost(cur) + cost(id);
     if (after > BUDGET) return false;
+    const before = { you: S.you.slice(), rival: S.rival.slice() };
     S.you = S.you.map((x, i) => (i === slot ? id : x));
     if (S.rival.includes(id)) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
     teamChanged();
     say(`${titleOf(id)} joined your team, ${titleOf(cur)} left, ${spent()} of ${BUDGET} inks`);
-    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', onAction: () => { swap(slot, cur); if (K) K.toast({ id: 'team', text: joined([cur]) }); } });
+    // Undo puts back the team and the rival the swap replaced, as the pack's Undo does (only while the team is still the
+    // one the swap made), and the same toast says so in place
+    const made = S.you.join();
+    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', onAction: () => {
+      if (S.you.join() !== made) return;
+      S.you = before.you; S.rival = before.rival;
+      teamChanged();
+      say(`${titleOf(cur)} joined your team, ${spent()} of ${BUDGET} inks`);
+      K.toast({ id: 'team', text: joined([cur]) });
+      land(cur);
+    } });
     land(id);
     return true;
   }
@@ -1133,7 +1186,9 @@
     recEl.dataset.id = id;
     const f = F[id];
     visit.href = f.url || '#';
-    $('.host', visit).textContent = MARKUP.hostOf(f.url || '');
+    const host = MARKUP.hostOf(f.url || '');
+    $('.host', visit).textContent = host;
+    visit.style.setProperty('--hn', String(Math.max(1, host.length))); // its length: the address fits its key by its size (ui.css)
     visit.hidden = !f.url;
     const src = MARKUP.sourceOf(f);
     srcKey.href = src || '#';
@@ -1146,7 +1201,8 @@
     closeSwap();
     const at = ORDER.indexOf(id) + 1;
     if (K && lposRolls.length === 2) { K.roll(lposRolls[0], at); K.roll(lposRolls[1], ORDER.length); }
-    for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) stepKeys[k].setAttribute('aria-label', titleOf(nextOf(id, dir)));
+    // the step keys are icon keys: their tooltip (the site's [data-tip]) says their accessible name, the card they step to
+    for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) { const n = titleOf(nextOf(id, dir)); stepKeys[k].setAttribute('aria-label', n); stepKeys[k].dataset.tip = n; }
     // the figures roll from the last card's numbers (the same column count rolls digit by digit)
     if (was && K) $$('.figs .fig b', recEl).forEach((b, i) => { const v = b.textContent; if (was[i] != null && was[i] !== v) { b.dataset.v = was[i]; b.textContent = was[i]; b.setAttribute('data-roll', ''); K.roll(b, v); } });
   }
@@ -1400,6 +1456,10 @@
   }
   // the lens calls these to print its card and its sheet and to keep the address and the focus, which moves in the same
   // task as the press; it makes the page behind inert as it opens and lets it go as it closes
+  let pushing = null;
+  const pushAddress = (id, push) => {
+    if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
+  };
   Object.assign(G, {
     fill,
     sheet: writeSheet,
@@ -1409,7 +1469,10 @@
     inert: setInert,
     opened(id, push) {
       toastIn(true);
-      if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
+      // the address is pushed once the open has painted: pushState in the press's task laid the open's whole restyle out
+      // there (11 ms of forced style and layout in Chromium's pointerup, speed review 2). A step before then moves the
+      // address it will push; a close before then pushes none
+      if (push) { pushing = id; const now = () => { if (!pushing) return; const at = pushing; pushing = null; pushAddress(at, true); }; if (K && K.afterPaint) K.afterPaint(now); else now(); }
       // a key's open shows its ring on the card in the same frame; a pointer's focus goes to the dialog, which draws
       // nothing, right after the open's paint, so the paint does not wait on the focus's style pass (4.9 ms, review 12-11)
       if (viaKeys) $('#lifted').focus({ preventScroll: true });
@@ -1419,12 +1482,13 @@
     },
     // a step replaces the address (history.replaceState): the lens is one entry however far it walks
     stepped(id) {
-      history.replaceState({ card: id }, '', `/cards/${id}`); retitle();
+      if (pushing) pushing = id; else history.replaceState({ card: id }, '', `/cards/${id}`); retitle();
       if (!ins.contains(document.activeElement)) (viaKeys ? $('#lifted') : ins).focus({ preventScroll: true });
       warmLens(id);
       document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: true } }));
     },
     leaving(fromPop) {
+      pushing = null;
       if (!fromPop) {
         if (history.state && history.state.card) history.back();
         else { history.replaceState(null, '', '/' + location.search + location.hash); retitle(); }
@@ -1502,7 +1566,17 @@
       const s = { x: y, v: v * 1000 };
       stop = M.add((dt) => { const more = K.spring(s, to, dt); setY(s.x); if (!more) { sheetEl.style.transform = ''; stop = null; } return more; });
     }
+    // full, from a key (Swap In): the detent is committed in the press's task and the sheet rises from its peek on --spring
+    G.sheetFull = () => {
+      if (!narrow.matches || !I.id || sheetEl.dataset.detent === 'full') return;
+      if (stop) { stop(); stop = null; }
+      sheetEl.style.transform = '';
+      sheetEl.dataset.detent = 'full';
+      if (K) K.tail(sheetEl, 'translateY(calc(100% - var(--peek)))');
+    };
     sheetEl.addEventListener('pointerdown', (e) => {
+      // a new press is never the drag's click: a touch drag makes none, so the flag would eat the next tap (phone review 2)
+      swallow = false;
       if (!narrow.matches || !I.id || e.button) return;
       const full = sheetEl.dataset.detent === 'full';
       const onHead = !!e.target.closest('.grab, .sheet-head');
@@ -1533,7 +1607,7 @@
     };
     sheetEl.addEventListener('pointerup', end);
     sheetEl.addEventListener('pointercancel', end);
-    // a drag that moved swallows the click under the finger
+    // a drag that moved swallows the click its own release makes (a mouse's); the next pointerdown lets the flag go
     sheetEl.addEventListener('click', (e) => { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
     // every lift starts at the peek
     document.addEventListener('gallery:lens', (e) => { if (!e.detail.open) { if (stop) { stop(); stop = null; } sheetEl.style.transform = ''; delete sheetEl.dataset.detent; } });
@@ -1552,7 +1626,7 @@
   // ---------- boot ----------
   // The team at boot: the address's (the battle's way back carries #you=&rival=&seed=), else this visit's own
   // (sessionStorage kl:team, written on every change), else the team the page printed (meta[name=team], which the dock already
-  // shows, so Play is live from the first paint). A visit that emptied its team keeps it empty.
+  // shows, so Play is live from the first paint). A visit that emptied its team keeps it empty, and keeps its rival.
   function restore() {
     // the address first: the battle's way back is fresher than anything this visit kept
     const h = new URLSearchParams(location.hash.slice(1));
@@ -1564,7 +1638,7 @@
     // once taken, the address lets the team go (kl:team holds it from here): a change after the battle's way back and a
     // reload keep the change, where the old address's team came back over it
     if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); return; }
-    if (saved && Array.isArray(saved.you) && (saved.you.length === 0 ? (S.you = [], S.rival = [], true) : adopt(saved))) return;
+    if (saved && Array.isArray(saved.you) && adopt(saved)) return;
     const m = $('meta[name="team"]');
     if (m) { const q = new URLSearchParams(m.content.replace(/;/g, '&')); adopt({ you: list(q, 'you'), rival: list(q, 'rival'), seed: q.get('seed') }); }
   }

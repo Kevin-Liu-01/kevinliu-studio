@@ -86,6 +86,8 @@
     const get = (k, d) => (cs ? ms(cs.getPropertyValue(k), d) : d);
     T = { spring: get('--t-spring', 180), in: get('--t-in', 140), out: get('--t-out', 90), roll: get('--t-roll', 140), tint: get('--t-tint', 100) };
     if (M.RM) for (const k of Object.keys(T)) T[k] = 0;
+    // the press scales (ui.css --press, --press-s, --press-l): not durations, so reduced motion keeps them
+    Object.assign(T, { press: get('--press', 0.97), pressS: get('--press-s', 0.98), pressL: get('--press-l', 0.96) });
     return T;
   }
   reduce.addEventListener && reduce.addEventListener('change', () => { T = null; });
@@ -168,6 +170,35 @@
   // mechanism 1: a press never lands on a moving target. In the capture phase, before any handler reads a box, every
   // finite animation on the pressed element, inside it or around it finishes
   addEventListener('pointerdown', (e) => { const t = e.target; if (t && t.nodeType === 1) finish(t); }, true);
+  // mechanism 2: a press sets its scale on pointerdown with no transition (ui.css :active); its release returns over --t-out
+  // on --ease from that scale, a WAAPI tail since the cards' sheets hold no transition. The Play key presses to
+  // --press-l, the small keys (wells, swap rows, the toast's action) to --press-s, the rest to --press
+  const PRESSES = [
+    ['.play', 'pressL', 'transform'],
+    ['button.well, .swaprow, .toast-act', 'pressS', 'scale'],
+    ['.dock .key, .seg > button', 'press', 'scale'],
+    ['.press, .addbtn', 'press', 'transform'],
+  ];
+  let pressed = null;
+  addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    pressed = null;
+    if (!t || t.nodeType !== 1 || e.button) return;
+    for (const [sel, k, prop] of PRESSES) {
+      const el = t.closest(sel);
+      if (el) { if (!el.disabled && el.getAttribute('aria-disabled') !== 'true') pressed = { el, k, prop }; return; }
+    }
+  }, true);
+  const release = () => {
+    const p = pressed;
+    pressed = null;
+    if (!p || still() || !p.el.isConnected) return;
+    const s = tokens()[p.k];
+    if (!(s > 0 && s < 1)) return;
+    fade(p.el, p.prop === 'scale' ? [{ scale: String(s) }, { scale: '1' }] : [{ transform: `scale(${s})` }, { transform: 'none' }], { token: 'out' });
+  };
+  addEventListener('pointerup', release, true);
+  addEventListener('pointercancel', release, true);
 
   // roll(el, value): a counter in a box of fixed ch width; each digit is a column, and only the columns whose digit
   // changes move: the old digit leaves 0.6em up and the new rises from 0.6em below over --t-roll (down for a smaller
@@ -223,6 +254,11 @@
     }
     return toastEl;
   };
+  // a page that gives the toast's place to it hears so (kit:toast, detail.on), and marks the one element that steps aside
+  // itself: a selector that reads #toast's state from far up the page (body:has(#toast:not([hidden]))) restyled the whole
+  // wall the first time a toast showed, 60 to 200 ms on a WebKit phone (speed review 2)
+  let toastOn = false;
+  const shown = (on) => { if (on === toastOn) return; toastOn = on; document.dispatchEvent(new CustomEvent('kit:toast', { detail: { on } })); };
   function toast({ id = 'toast', text = '', html = null, action = null, onAction = null, ms: life = 4000 } = {}) {
     const t = toastRoot();
     toastN++;
@@ -244,6 +280,7 @@
     if (!same) {
       t.hidden = false;
       t.classList.add('on');
+      shown(true);
       fade(t, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
     if (life) toastT = setTimeout(dropToast, life);
@@ -255,7 +292,7 @@
     if (!t || t.hidden) return;
     t.classList.remove('on');
     const a = fade(t, [{ opacity: 1 }, { opacity: 0 }], { token: 'out' });
-    const gone = () => { if (!t.classList.contains('on')) { t.hidden = true; t.replaceChildren(); } };
+    const gone = () => { if (!t.classList.contains('on')) { t.hidden = true; t.replaceChildren(); shown(false); } };
     if (a) a.addEventListener('finish', gone); else gone();
   }
   addEventListener('pointerdown', (e) => { if (toastEl && !toastEl.hidden && !toastEl.contains(e.target) && !(e.target.closest && e.target.closest('[data-keeps-toast]'))) dropToast(); }, true);
