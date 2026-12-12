@@ -19,7 +19,11 @@ The data every page and agent file reads, computed once at build.
 - `site.ts`: `SITE`, `BIO`, `FACT_LIST` (public, sourced; `q` files a fact under a question on /about), `FACTS`, `factsFor`, `QA`, `ALSO_KNOWN_AS`, `SOCIAL`, `EMAIL`, `PREVIOUS`, the `person` JSON-LD node.
 - `schema.ts`: `graph()`, `page()`, `work()`, `cardList`: one JSON-LD `@graph` per page (`docs/seo.md`).
 - `share.ts`: the share images for pages the rounds draw none for, rendered by `pages/share/[name].jpg.ts`.
-- `battle.ts`: reads `vendor/battle/mat/index.html`, swaps its round-relative paths, splits head and body.
+- `battle.ts`: reads `vendor/battle/mat/index.html`, swaps its round-relative paths, splits head and body
+  (`splitBattlePage`, pure, so `scripts/battle-page.test.mjs` runs it on a later battle pin's page). From battle
+  613e63644 the head preloads its own code: battle.js at the body's content address, the rest at plain addresses; the
+  inline preload script stays relative under `<base>`, and its chunk and code maps are read and checked against
+  `public/battle` at build. `modulePreloads` adds only the graph the page does not name.
 
 ## Patterns to follow / invariants
 <!-- agent-docs:fill:patterns -->

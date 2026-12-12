@@ -22,6 +22,8 @@ import { PHONE } from './phone-memory.mjs';
 import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
 import { why } from './lib/why.mjs';
+import { battleCode, battleVendor } from './lib/battle-files.mjs';
+import { isShippedScript, unshippedImports } from './lib/imports.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the rounds' git checkout: the pins are read from it, and the lock names it, whichever folder ROUNDS reads
@@ -114,13 +116,14 @@ const STAGES = {
   battle: [
     // the two layouts and the shared page code: battle, runtime, fx, leaders, plan, and round 5's pace, hud, icons and
     // excard scripts with its hud and room sheets
-    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^(mat|arena)\/[\w.-]+\.(js|css)$/.test(f) || /^shared\/[\w.-]+\.(js|css)$/.test(f)) },
+    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter(battleCode) },
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('shared/pace.js', 'shared/hud.js', 'shared/icons.js', 'shared/excard.js', 'shared/hud.css', 'shared/room.css') },
     // round 6: each Princeton TD still's ink box, read by shared/runtime.js and arena/ptd-worker.js
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('arena/ptd-ink.json') },
-    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks and the kit's card sprite; and the
-    // frozen 2026-11-01 engine (battle-026), fetched only to replay a saved battle whose address has no v= or v=1
-    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^vendor\/((cards|broadcast|fonts)\/|engine-v1\.js$)/.test(f) && !/\.md$/.test(f)) },
+    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks, the kit's card sprite, chunks and
+    // faces; and every frozen engine (engine-v1.js, and from battle 613e63644 engine-v2.js), each fetched only to replay a
+    // saved battle stamped with it (scripts/lib/battle-files.mjs)
+    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter(battleVendor) },
     // each move's loop and its poster at the contact, for the move tooltip (shared/hud.js PREVIEWS)
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^previews\/[\w.-]+\.(webm|webp)$/.test(f)) },
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^media\//.test(f) && !/(proof\.png|@3x\.)/.test(f) && !SKIP.test(f) && /\.(webp|png|json)$/.test(f)) },
@@ -451,6 +454,9 @@ const removes = [];
 // every file a TRANSFORMS, PHONE or BINARY patch names must be one a rule ships (checked after the stages)
 const PATCHED = new Set([...Object.keys(TRANSFORMS), ...Object.keys(PHONE), ...Object.keys(BINARY)]);
 const shipped = new Set();
+// every shipped runtime script's text, read after the stages for imports of files no rule ships (scripts/lib/imports.mjs)
+/** @type {Map<string, string>} */
+const scripts = new Map();
 let unpinned = 0;
 for (const [stage, rules] of Object.entries(STAGES)) {
   const files = {};
@@ -478,6 +484,7 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (BINARY[dest]) buf = await BINARY[dest](buf);
       } catch (e) { problems.push(`${dest}: ${why(e)}`); continue; }
       for (const h of scanBuffer(dest, buf)) problems.push(`${dest}: ${h}`);
+      if (isShippedScript(dest)) scripts.set(dest, buf.toString('utf8'));
       if (at === undefined && !ADMIT && prev.stages[stage]?.list?.[dest]?.sha256 !== sha(buf)) problems.push(`${dest}: ${rel(ROUNDS, src)} is not in the ${stage} pin ${PIN[stage]} and is ${prev.stages[stage]?.list?.[dest] ? 'not the bytes the lock records' : 'new'} (look at it, then --admit-unpinned)`);
       files[dest] = { src: rel(ROUNDS, src), sha256: sha(buf), bytes: buf.length };
       const abs = path.join(REPO, dest);
@@ -495,6 +502,8 @@ for (const [stage, rules] of Object.entries(STAGES)) {
 // a patch whose file no rule shipped was never applied: the round renamed or dropped the file, and the fix it carried
 // (or the paint-out of a capture, which no text scan can see) would be lost without a word
 for (const key of PATCHED) if (!shipped.has(key)) problems.push(`${key}: a TRANSFORMS, PHONE or BINARY patch names this file, but no rule shipped it (renamed or dropped in the rounds?)`);
+// a shipped script that imports a file no rule shipped would fetch a 404 when it runs (battle 613e63644's engine-v2.js)
+for (const p of unshippedImports(scripts, new Set(Object.values(lock.stages).flatMap((s) => Object.keys(s.list))))) problems.push(p);
 // the rounds' commits: one per stage, every tracked file checked against it above
 lock.head = [...new Set(Object.values(PIN))].join(' + ');
 for (const [stage, s] of Object.entries(lock.stages)) console.log(`${stage}: ${s.files} files, ${(s.bytes / 1e6).toFixed(1)} MB, pinned at ${PIN[stage]}`);

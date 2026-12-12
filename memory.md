@@ -1605,3 +1605,21 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the battle still fields its 26 cards on pin 42082168 (the new five are not in it); src/lib/alts.ts on
   alts-1210k describes the old pictures and is not merged; scripts/minify.prop.test.mjs's 200 ms vm timeout flakes
   under host load.
+
+## 2026-12-12 sync and battle route made ready for battle 613e63644 (branch release/cards-1211, not pushed)
+
+- **Type**: prep, no pin moved (PIN.battle stays 42082168). Lane "sync" of the power-sync round.
+- **Sync**: the battle rule ships every frozen engine `vendor/engine-v<n>.js` (613's shared/engines.js imports
+  engine-v2.js for v=2 replay links). The rules live in scripts/lib/battle-files.mjs. New check: a shipped script whose
+  literal relative import names a file no rule ships is a sync problem (scripts/lib/imports.mjs); 0 at today's lock.
+- **Battle page**: src/lib/battle.ts is now a pure `splitBattlePage`. From 613 the head carries 13 modulepreloads
+  (battle.js is pointed at the body's `?v=` address, the rest made absolute) and an inline preload script whose mode
+  test is fixed for /battle/arena (both head scripts now); its chunk and code maps are read and every target checked
+  against public/battle at build. `modulePreloads` adds only what the page does not name (613: none). At today's pin
+  the head, body and preloads are byte-identical to before.
+- **Checked**: scripts/battle-page.test.mjs and scripts/lib/imports.test.mjs run 613's files from git objects
+  (scripts/lib/rounds-at.mjs, skip without the rounds) with mutation controls; pnpm test 193 pass (14 new); pnpm build --force
+  12 steps pass.
+- **Open, blocks the 613 pin**: TRANSFORMS' battle.js `live()` anchor is gone at 613 (8eee9649b batches the Instant
+  path's lines itself with `let liveLines = null`); the site's microtask batch must be re-anchored on 613's form in the
+  pin commit. Every other battle TRANSFORMS and PHONE anchor matches 613.

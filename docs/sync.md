@@ -23,7 +23,9 @@ Breakout card without `breakout.css`.
 
 Each rule is an allow-list. Scratch folders (`.work`, `shots`, `study`, `src`, `takes` and others) are never listed. A
 missing source folder, a rule that matches nothing, or a named file the round no longer has is a problem, not a quiet
-skip.
+skip. A shipped script whose static import, re-export or literal dynamic import names a file no rule ships is a
+problem too (`scripts/lib/imports.mjs`): battle 613e63644's `shared/engines.js` imports `vendor/engine-v2.js` for v=2
+replay links, so the battle rule ships every frozen engine (`vendor/engine-v<n>.js`, `scripts/lib/battle-files.mjs`).
 
 Two round captures stay behind (`DROP`): the Elo sign-in screen, whose email placeholder names General Translation, and
 the Turboslide hero, whose slide prints a photographer's credit. The battle's media manifest points those two cards at
