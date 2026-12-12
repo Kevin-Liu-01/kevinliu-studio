@@ -513,6 +513,181 @@
       }
       return 4;
     },
+    // the review (a stand-in from the redline art lane, 12-11; the energy lane owns it): the reviewer's whole-file rows as
+    // slabs of tokens behind their line numbers, every other row striped, a flagged row's exact span underlined and
+    // washed, and the rail down the right edge, a green tick for each added row and a red one for each flagged row; no
+    // letters, so no calm form
+    redline(x) {
+      const rnd = rng(23), rows = 16, ch = T / rows;
+      for (let r = 0; r < rows; r++) {
+        const Y = r * ch, flag = r % 4 === 1 || r === 10, added = r % 3 !== 2;
+        if (r % 2) { x.fillStyle = grey(0.22, 0.5); x.fillRect(0, Y, T, ch); }
+        x.fillStyle = grey(0.4); x.fillRect(10, Y + 13, 4 + (r % 10 > 4 ? 6 : 0), 6);
+        let X = 32 + 16 * (r % 4 === 0 ? 0 : 1 + (r % 3));
+        while (X < 420) {
+          const w = 18 + Math.floor(rnd() * 52);
+          if (X + w > 432) break;
+          x.fillStyle = grey(0.55 + 0.4 * rnd()); rr(x, X, Y + 11, w, 10, 3); x.fill();
+          X += w + 8;
+        }
+        if (flag) {
+          const f0 = 64 + Math.floor(rnd() * 160), f1 = f0 + 90 + Math.floor(rnd() * 80);
+          x.fillStyle = grey(1, 0.28); x.fillRect(f0, Y + 7, f1 - f0, 18);
+          x.fillStyle = grey(1); x.fillRect(f0, Y + 24, f1 - f0, 3);
+        }
+        x.fillStyle = grey(0.1); x.fillRect(486, Y, 2, ch);
+        if (added) { x.fillStyle = grey(0.5); x.fillRect(470, Y + 2, 5, ch - 4); }
+        if (flag) { x.fillStyle = grey(1); x.fillRect(478, Y + 2, 26, ch - 4); }
+      }
+      return 8;
+    },
+    // the seal chart (a stand-in from the Shirushi art lane, 12-11; the energy lane owns it): one impression to a cell in
+    // the gallery's shapes (square, round, tall, and the square cut in outline), each pressed in paste with its squared
+    // strokes carved white on a lattice as the product squares a character's medians, and the stone's rim chipped; no
+    // letters, so no calm form
+    shirushi(x) {
+      const rnd = rng(31), rows = 6, c = T / rows;
+      // the squared strokes: bold bars on a 3 x 3 lattice in a fixed set of closed, symmetric frames (the squared 口, 日,
+      // 田, 工, 王, 山, 冂 and 印's 卩), so they still read as strokes at the wall's size under the type and no random walk
+      // of bars ever draws an unwanted sign
+      const FRAMES = [
+        [[1, 1, 3, 1], [1, 3, 3, 3], [1, 1, 1, 3], [3, 1, 3, 3]],
+        [[1, 1, 3, 1], [1, 2, 3, 2], [1, 3, 3, 3], [1, 1, 1, 3], [3, 1, 3, 3]],
+        [[1, 1, 3, 1], [1, 2, 3, 2], [1, 3, 3, 3], [1, 1, 1, 3], [2, 1, 2, 3], [3, 1, 3, 3]],
+        [[1, 1, 3, 1], [2, 1, 2, 3], [1, 3, 3, 3]],
+        [[1, 1, 3, 1], [1, 2, 3, 2], [1, 3, 3, 3], [2, 1, 2, 3]],
+        [[1, 1, 1, 3], [2, 1, 2, 3], [3, 1, 3, 3], [1, 3, 3, 3]],
+        [[1, 1, 3, 1], [1, 1, 1, 3], [3, 1, 3, 3]],
+        [[1, 1, 3, 1], [3, 1, 3, 2], [1, 1, 1, 3]],
+      ];
+      const cut = (X, Y, s, ink) => {
+        const g = s / 4, b = Math.max(3, s * 0.15), F = FRAMES[Math.floor(rnd() * FRAMES.length)];
+        x.fillStyle = ink;
+        for (const [a0, b0, a1, b1] of F) x.fillRect(X + a0 * g - b / 2, Y + b0 * g - b / 2, (a1 - a0) * g + b, (b1 - b0) * g + b);
+      };
+      const chip = (X, Y, s) => {
+        x.globalCompositeOperation = 'destination-out'; x.fillStyle = grey(1);
+        for (let k = 0; k < 3; k++) {
+          const side = Math.floor(rnd() * 4), t = 0.15 + 0.7 * rnd(), r = 3 + 4 * rnd();
+          const [cx, cy] = [[X + t * s, Y], [X + s, Y + t * s], [X + t * s, Y + s], [X, Y + t * s]][side];
+          x.beginPath(); x.moveTo(cx - r, cy - r * 0.4); x.lineTo(cx + r * 0.7, cy - r * 0.7); x.lineTo(cx + r, cy + r * 0.5); x.lineTo(cx - r * 0.3, cy + r); x.fill();
+        }
+        x.globalCompositeOperation = 'source-over';
+      };
+      for (let r = 0; r < rows; r++) for (let k = 0; k < rows; k++) {
+        const kind = (r * 2 + k) % 4, s = c * 0.74, X = k * c + (c - s) / 2, Y = r * c + (c - s) / 2;
+        if (kind === 0) {
+          x.fillStyle = grey(0.92); x.fillRect(X, Y, s, s);
+          cut(X, Y, s, grey(0.12)); chip(X, Y, s);
+        }
+        else if (kind === 1) {
+          x.strokeStyle = grey(0.9); x.lineWidth = s * 0.08; x.strokeRect(X + s * 0.04, Y + s * 0.04, s * 0.92, s * 0.92);
+          cut(X, Y, s, grey(0.9)); chip(X, Y, s);
+        } else if (kind === 2) {
+          x.fillStyle = grey(0.85); x.beginPath(); x.arc(X + s / 2, Y + s / 2, s / 2, 0, 7); x.fill();
+          x.save(); x.beginPath(); x.arc(X + s / 2, Y + s / 2, s * 0.42, 0, 7); x.clip(); cut(X, Y, s, grey(0.14)); x.restore();
+        } else {
+          const w = s * 0.62, X2 = X + (s - w) / 2;
+          rr(x, X2, Y, w, s, w * 0.18); x.fillStyle = grey(0.95); x.fill();
+          // the cartouche: a tall impression ringed inside its rim, its strokes stacked down the centre line
+          x.strokeStyle = grey(0.1); x.lineWidth = s * 0.035; rr(x, X2 + w * 0.1, Y + s * 0.06, w * 0.8, s * 0.88, w * 0.14); x.stroke();
+          x.fillStyle = grey(0.1);
+          for (let i = 0; i < 4; i++) { const bw = w * (i % 2 ? 0.52 : 0.34); x.fillRect(X2 + (w - bw) / 2, Y + s * (0.2 + 0.18 * i), bw, s * 0.06); }
+          x.fillRect(X2 + w * 0.46, Y + s * 0.2, w * 0.08, s * 0.6);
+        }
+      }
+      return 6;
+    },
+    // the opening's fragments (a stand-in from the Aurematica art lane, 12-11; the energy lane owns it): blank plates cut on
+    // the golden section (Aurematica@a3e6264b1 src/styles.css:502-545), paper and ink, each with its registration hairline
+    // and corner ticks, every other one carrying the hero's golden construction (src/components/Hero.tsx: the square cut
+    // from the golden rectangle and its quarter arcs turning into the eye); no photograph and no letters, so no calm form
+    aurematica(x) {
+      const rows = 4, ch = T / rows, cw = 128, PHI = (1 + Math.sqrt(5)) / 2;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < 4; k++) {
+        const X = k * cw + (r % 2) * 64, Y = r * ch, ink = (r * 3 + k) % 3 === 0, w = 104, h = w / PHI;
+        // each fragment turned by its own angle (App.tsx), so no plate's edge runs along the burst's rays
+        const turn = (((r * 5 + k * 3) % 7) - 3) * 0.27;
+        wrap(X, Y, (X, Y) => {
+          x.save(); x.translate(X + 64, Y + ch / 2); x.rotate(turn); x.translate(-X - 64, -Y - ch / 2);
+          const x0 = X + 12, y0 = Y + (ch - h) / 2;
+          x.fillStyle = grey(ink ? 0.2 : 0.94); x.fillRect(x0, y0, w, h);
+          x.strokeStyle = grey(ink ? 0.7 : 0.4); x.lineWidth = 1.5; x.strokeRect(x0 + 4, y0 + 4, w - 8, h - 8);
+          x.strokeStyle = grey(ink ? 1 : 0.12); x.lineWidth = 3;
+          for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+            const cx = x0 + 4 + sx * (w - 8), cy = y0 + 4 + sy * (h - 8), t = 9;
+            x.beginPath(); x.moveTo(cx + (sx ? -t : t), cy); x.lineTo(cx, cy); x.lineTo(cx, cy + (sy ? -t : t)); x.stroke();
+          }
+          if ((r + k) % 2) { x.restore(); return; }
+          // the golden construction inside the plate: squares cut left, top, right, bottom, each with its quarter arc
+          let gx = x0 + 10, gy = y0 + 10, gw = w - 20, gh = gw / PHI;
+          x.strokeStyle = grey(ink ? 0.55 : 0.5); x.lineWidth = 1.2;
+          const arcs = [];
+          for (let i = 0; i < 6; i++) {
+            const d = i % 4; let s;
+            if (d === 0) { s = gh; x.strokeRect(gx, gy, s, s); arcs.push([gx + s, gy + s, s, Math.PI, Math.PI * 1.5]); gx += s; gw -= s; }
+            else if (d === 1) { s = gw; x.strokeRect(gx, gy, s, s); arcs.push([gx, gy + s, s, Math.PI * 1.5, Math.PI * 2]); gy += s; gh -= s; }
+            else if (d === 2) { s = gh; x.strokeRect(gx + gw - s, gy, s, s); arcs.push([gx + gw - s, gy, s, 0, Math.PI / 2]); gw -= s; }
+            else { s = gw; x.strokeRect(gx, gy + gh - s, s, s); arcs.push([gx + s, gy + gh - s, s, Math.PI / 2, Math.PI]); gh -= s; }
+          }
+          x.strokeStyle = grey(1); x.lineWidth = 3.5; x.lineCap = 'round';
+          x.beginPath(); for (const [ax, ay, ar, a0, a1] of arcs) x.arc(ax, ay, ar, a0, a1); x.stroke();
+          x.lineCap = 'butt';
+          x.restore();
+        });
+      }
+      return 4;
+    },
+    // the drops (a stand-in from the lootbox-simulator art lane, 12-10; the energy lane owns it): item cards at v2's 20 px
+    // radius, their ground falling from the rarity's tone at the foot (the glow from below, six steps for the six
+    // rarities), a drop's odds as its bar under the name plate, and the reveal's four-point gold glints between them;
+    // no letters, so no calm form
+    'lootbox-simulator'(x) {
+      const rows = 4, ch = T / rows, cw = 128;
+      const glint = (X, Y, r) => { x.beginPath(); x.moveTo(X, Y - r); x.quadraticCurveTo(X + r * 0.12, Y - r * 0.12, X + r, Y); x.quadraticCurveTo(X + r * 0.12, Y + r * 0.12, X, Y + r); x.quadraticCurveTo(X - r * 0.12, Y + r * 0.12, X - r, Y); x.quadraticCurveTo(X - r * 0.12, Y - r * 0.12, X, Y - r); x.fill(); };
+      for (let r = 0; r < rows; r++) for (let k = 0; k < 4; k++) {
+        const X = k * cw + (r % 2) * 64, Y = r * ch, rare = (r * 3 + k * 5) % 6;
+        wrap(X, Y, (X, Y) => {
+          rr(x, X + 26, Y + 10, 76, 104, 14); x.fillStyle = grey(0.16 + 0.1 * rare); x.fill();
+          rr(x, X + 26, Y + 74, 76, 40, 14); x.fillStyle = grey(0.5 + 0.09 * rare); x.fill();
+          x.strokeStyle = grey(0.95); x.lineWidth = 2.5; rr(x, X + 26, Y + 10, 76, 104, 14); x.stroke();
+          x.fillStyle = grey(0.95); x.beginPath(); x.moveTo(X + 64, Y + 24); x.lineTo(X + 82, Y + 50); x.lineTo(X + 64, Y + 66); x.lineTo(X + 46, Y + 50); x.closePath(); x.fill();
+          x.fillStyle = grey(1); x.fillRect(X + 36, Y + 84, 56, 6);
+          x.fillStyle = grey(0.85); x.fillRect(X + 36, Y + 96, 8 + 8 * (5 - rare), 5);
+          x.fillStyle = grey(1); glint(X + 116, Y + 22, 9 - (r + k) % 3 * 2);
+        });
+      }
+      return 4;
+    },
+    // the three seasons' own shapes: the HackHeist vault door's gear (its teeth, rim, four arms and the bare hub),
+    // under the CoffeeHacks awning's stripes and scallops on one row and the RetroHacks checkerboard rail on the next;
+    // two gears to a cell, offset row by row
+    hackprinceton(x) {
+      const rows = 4, ch = T / rows;
+      for (let r = 0; r < rows; r++) {
+        const Y = r * ch;
+        if (r % 2 === 0) {
+          for (let i = 0; i < 16; i++) {
+            x.fillStyle = grey(i % 2 ? 0.5 : 0.95); x.fillRect(i * 32, Y + 4, 32, 14);
+            x.beginPath(); x.arc(i * 32 + 16, Y + 18, 16, 0, Math.PI); x.fill();
+          }
+        } else {
+          for (let i = 0; i < 64; i++) for (const j of [0, 1]) if ((i + j) % 2) { x.fillStyle = grey(0.9); x.fillRect(i * 8, Y + 10 + j * 8, 8, 8); }
+          x.fillStyle = grey(0.6); x.fillRect(0, Y + 6, T, 3); x.fillRect(0, Y + 27, T, 3);
+        }
+        for (let k = 0; k < 4; k++) {
+          wrap(k * 128 + 64 + (r % 2) * 64, Y + 78, (gx, gy) => {
+            x.fillStyle = grey(0.82);
+            for (let t = 0; t < 12; t++) { const a = (t / 12) * Math.PI * 2; x.save(); x.translate(gx, gy); x.rotate(a); x.fillRect(-5, -38, 10, 10); x.restore(); }
+            x.beginPath(); x.arc(gx, gy, 30, 0, 7); x.fill();
+            x.strokeStyle = grey(0.42); x.lineWidth = 4; x.beginPath(); x.arc(gx, gy, 21, 0, 7); x.stroke();
+            x.lineWidth = 6; for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2 + 0.4; x.beginPath(); x.moveTo(gx + Math.cos(a) * 8, gy + Math.sin(a) * 8); x.lineTo(gx + Math.cos(a) * 21, gy + Math.sin(a) * 21); x.stroke(); }
+            x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(gx, gy, 7, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over';
+          });
+        }
+      }
+      return 4;
+    },
   };
 
   // the tiles that set letters, each with its calm form for under the type (craft, ex.5)

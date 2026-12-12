@@ -426,6 +426,18 @@
 .card .mn { justify-self: start; margin-left: 1.4cqw; font-weight: 800; font-size: 4.7cqw; line-height: 1; color: var(--k); text-box: trim-both cap alphabetic; white-space: nowrap; }
 .card .mp { font-weight: 800; font-size: 5cqw; line-height: 1; color: var(--k); font-variant-numeric: tabular-nums; text-box: trim-both cap alphabetic; white-space: nowrap; }
 .card .mp small { font-size: 1em; font-weight: 600; margin-left: 0.15em; }
+/* a site row (markup.js siteRow; a card whose moves are its sites, HackPrinceton, Kevin 12-09): the site's capture chip
+   (its live hero, the season's theme mark as the page draws it) across both lines, then the move's cost chip, its name,
+   its season and its power, and one line under them. Only .move.site matches, so every other face keeps its pixels */
+.card .move.site { grid-template-columns: auto 1fr auto auto; }
+.card .move.site[data-chip] { grid-template-columns: auto auto 1fr auto auto; }
+.card .move.site .ms { justify-self: end; margin-right: 1.8cqw; font-weight: 700; font-size: max(9px, 3.6cqw); line-height: 1; color: var(--k); white-space: nowrap; text-box: trim-both cap alphabetic; }
+.card .move.site .chip { grid-row: 1 / span 2; align-self: center; width: 14cqw; aspect-ratio: 16 / 10; margin-right: 1.4cqw; overflow: hidden; border-radius: 0.8cqw;
+  box-shadow: 0 0 0 0.25cqw color-mix(in oklab, var(--p), white 60%), 0.2cqw 0.4cqw 0.6cqw -0.2cqw rgb(0 0 0 / 0.35); }
+.card .move.site .chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card .move.site[data-chip] .md { grid-column: 2 / -1; }
+.card.dz[data-fam="B"] .move.site .ms { background: color-mix(in oklab, color-mix(in oklab, var(--p), white 38%) 90%, transparent); padding: 1cqw 1.2cqw; margin-right: 1.4cqw;
+  border-radius: 0.6cqw; box-shadow: 0.2cqw 0.4cqw 0.6cqw -0.2cqw rgb(0 0 0 / 0.4); }
 
 /* ---------- the footer: weak, resist and cost on a smoked strip, 1.214W to 1.271W; the first icon on 0.066W, the cost
    pips ending on 0.930W ---------- */

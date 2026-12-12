@@ -41,8 +41,10 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // it Kevin Wiki's art redrawn from the wiki's gated public graph only (the 10-30 capture held private pages' positions),
 // its effect in its own atlas so the other 25 cards' atlases stay baf08482's bytes, under the wiki gate (37cfebfa, branch
 // cards/wiki-gate-1204), and on it Kevin Wiki's card fact counting public pages only (1,304 pages and 7,794 links; the
-// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204); the
-// sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
+// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and
+// on it card release pass 2 (Kevin, 12-08 to 12-11): 31 cards with redline, Shirushi, Aurematica, Lootbox Simulator and
+// HackPrinceton, the re-ranked stats, eleven new primaries and the alternates that pass the fill floors (924d28d84, branch
+// cards/release-1211); the sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
@@ -50,7 +52,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: 'fa40b774', sound: 'e581f231', battle: '42082168' };
+const PIN = { cards: '924d28d84', sound: 'e581f231', battle: '42082168' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

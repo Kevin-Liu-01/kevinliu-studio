@@ -52,6 +52,11 @@
     podium: { kind: 'pop' },
     ommc: { kind: 'pop' },
     atlas: { kind: 'pop' },
+    redline: { kind: 'pop' }, // a stand-in frame from the redline art lane (12-09 concept); the energy lane owns it
+    shirushi: { kind: 'pop' }, // a stand-in frame from the Shirushi art lane (12-09 concept); the energy lane owns it
+    aurematica: { kind: 'pop' }, // a stand-in frame from the Aurematica art lane (12-09 concept); the energy lane owns it
+    'lootbox-simulator': { kind: 'pop' }, // a stand-in frame from the lootbox-simulator art lane (12-09 concept); the energy lane owns it
+    hackprinceton: { kind: 'pop' }, // a stand-in frame from the HackPrinceton art lane (12-09 concept); the energy lane owns it
   };
   // A subject rides 3cqw above its ground while the card is tilted or lifted (rituals.js), so every one
   // starts at least HEADROOM of the face below the top edge and never passes it.

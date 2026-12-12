@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu é engenheiro de design em São Francisco, estuda na Princeton University e cria interfaces que parecem vivas.",
-  "description": "Os projetos de Kevin Liu em 26 cartas colecionáveis: tipografia, jogos, shaders, agentes e interfaces, cada um com seu produto real, seus recursos como golpes e uma batalha para você jogar.",
+  "description": "Os projetos de Kevin Liu em 31 cartas colecionáveis: tipografia, jogos, shaders, agentes e interfaces, cada um com seu produto real, seus recursos como golpes e uma batalha para você jogar.",
   "home": {
     "title": "{name} — Engenheiro de design na General Translation",
     "lead": "{name} é engenheiro de design na General Translation, em São Francisco, e estuda ciência da computação em Princeton.",
@@ -475,6 +475,91 @@
         "{move} causa 28 de dano, de 1 a 4 vezes, com 95% de chance. Cada história é diagramada em páginas de revista com duas colunas de texto, e um clique vira cada página pela lombada.",
         "{move} causa 75 de dano. Escolha um dos nove idiomas no seletor do globo e todos os títulos das matérias mudam para ele.",
         "{move} fortalece seu próximo golpe. Um globo formado por pontos gira até a cidade associada ao idioma escolhido e marca suas coordenadas, depois, só volta a ser renderizado quando gira novamente."
+      ]
+    },
+    "redline": {
+      "what": "Uma ferramenta de revisão de código que mostra arquivos inteiros e explica por que cada apontamento importa.",
+      "answer": "redline é uma ferramenta de revisão de código que mostra arquivos inteiros e explica por que cada apontamento importa.",
+      "rule": "Lê arquivos inteiros, não só diffs, então barreiras e Resistência aumentada nunca reduzem seus golpes.",
+      "features": [
+        "149 regras marcam exatamente os caracteres com problema e explicam, abaixo da linha, o que está errado.",
+        "A lâmpada de cada comentário mostra por que ele importa, a correção e um exemplo de antes e depois.",
+        "19 regras apontam as marcas de código escrito por IA, como travessões e comentários prolixos.",
+        "Exporte os resultados como um prompt para um agente de programação, montado a partir de um de 11 modelos de revisão."
+      ],
+      "moves": [
+        "{move} causa 80 de dano. 149 regras marcam exatamente os caracteres com problema e explicam, abaixo da linha, o que está errado.",
+        "{move} causa 65 de dano. A lâmpada de cada comentário mostra por que ele importa, a correção e um exemplo de antes e depois.",
+        "{move} causa 22 de dano, de 2 a 5 vezes, com 95% de chance. 19 regras apontam as marcas de código escrito por IA, como travessões e comentários prolixos.",
+        "{move} restaura 50 de vida. Exporte os resultados como um prompt para um agente de programação, montado a partir de um de 11 modelos de revisão."
+      ]
+    },
+    "shirushi": {
+      "what": "Um criador de selos que entalha qualquer nome em vermelho, em 30 estilos de uma vez.",
+      "answer": "Shirushi é um criador de selos que entalha qualquer nome em vermelho, em 30 estilos de uma vez.",
+      "rule": "Suas alterações de atributos permanecem quando sai de campo, assim como um estilo continua alterado até Redefinir.",
+      "features": [
+        "Cada caractere é redesenhado a partir das linhas centrais dos traços, nivelado, reto e quadrado.",
+        "Digite um nome uma vez e ele é entalhado em 30 estilos de uma vez, como no mostruário de uma loja de selos.",
+        "O vermelho se desfia na borda, a fibra do papel aparece nas partes finas e cada impressão aplica a tinta de um jeito diferente.",
+        "Pressione de novo para uma nova impressão: uma nova borda de pedra, novas lascas e uma nova quantidade de pasta."
+      ],
+      "moves": [
+        "{move} causa 90 de dano, com 95% de chance. Cada caractere é redesenhado a partir das linhas centrais dos traços, nivelado, reto e quadrado.",
+        "{move} causa 28 de dano, de 2 a 4 vezes, com 95% de chance. Digite um nome uma vez e ele é entalhado em 30 estilos de uma vez, como no mostruário de uma loja de selos.",
+        "{move} causa 80 de dano, com 90% de chance. O vermelho se desfia na borda, a fibra do papel aparece nas partes finas e cada impressão aplica a tinta de um jeito diferente.",
+        "{move} restaura 50 de vida. Pressione de novo para uma nova impressão: uma nova borda de pedra, novas lascas e uma nova quantidade de pasta."
+      ]
+    },
+    "aurematica": {
+      "what": "Um arquivo web editorial de 93 fotos de formatura em seis coleções.",
+      "answer": "Aurematica é um arquivo web editorial de 93 fotos de formatura em seis coleções.",
+      "rule": "Seus golpes nunca variam: cada fotografia reserva seu tamanho exato antes de carregar.",
+      "features": [
+        "Ao rolar a página, uma grade na proporção áurea se desenha em cinco etapas, traçada por uma espiral dourada.",
+        "Ao rolar a página, as dez letras do nome percorrem a espiral dourada, cada uma menor, até o centro.",
+        "O índice lista as seis coleções com o número de fotos de cada uma, e a prévia de cada linha surge alternando os lados.",
+        "Alterne entre os temas papel e tinta; a escolha é salva e aplicada antes de a página aparecer."
+      ],
+      "moves": [
+        "{move} causa 16 de dano 5 vezes, com 95% de chance. Ao rolar a página, uma grade na proporção áurea se desenha em cinco etapas, traçada por uma espiral dourada.",
+        "{move} causa 90 de dano, com 95% de chance. Ao rolar a página, as dez letras do nome percorrem a espiral dourada, cada uma menor, até o centro.",
+        "{move} causa 60 de dano e age primeiro. O índice lista as seis coleções com o número de fotos de cada uma, e a prévia de cada linha surge alternando os lados.",
+        "{move} ergue uma barreira de 40%. Alterne entre os temas papel e tinta; a escolha é salva e aplicada antes de a página aparecer."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Um jogo de navegador gratuito em que você abre caixas de recompensa e coleciona itens raros.",
+      "answer": "Lootbox Simulator é um jogo de navegador gratuito em que você abre caixas de recompensa e coleciona itens raros.",
+      "rule": "Suas alterações de atributos permanecem quando sai de campo: o navegador salva cada caixa e cada item.",
+      "features": [
+        "Um baú solta de dois a seis itens de uma vez, cada um sorteado pelo seu peso na tabela de drops da caixa.",
+        "Uma invocação gira o anel de probabilidades da caixa e para o ponteiro em exatamente um item.",
+        "Nove caixas guardam de 13 a 31 itens cada, divididos em seis raridades, de comum a lendário.",
+        "Adicione até 20 caixas do mesmo tipo com um clique; elas ficam no seu inventário esperando para serem abertas."
+      ],
+      "moves": [
+        "{move} causa 18 de dano, de 2 a 6 vezes, com 95% de chance. Um baú solta de dois a seis itens de uma vez, cada um sorteado pelo seu peso na tabela de drops da caixa.",
+        "{move} causa 90 de dano, com 90% de chance. Uma invocação gira o anel de probabilidades da caixa e para o ponteiro em exatamente um item.",
+        "{move} causa 80 de dano. Nove caixas guardam de 13 a 31 itens cada, divididos em seis raridades, de comum a lendário.",
+        "{move} aumenta seu Alcance. Adicione até 20 caixas do mesmo tipo com um clique; elas ficam no seu inventário esperando para serem abertas."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Os sites do hackathon: um tema novo a cada temporada, sobre código compartilhado.",
+      "answer": "HackPrinceton são os sites do hackathon: um tema novo a cada temporada, sobre código compartilhado.",
+      "rule": "Cada temporada parte do código do site anterior, então seu Alcance sobe um nível por turno, até duas vezes.",
+      "features": [
+        "Ao rolar a página, a porta do cofre dá três voltas completas e depois rola para o lado, abrindo uma pasta por seção.",
+        "Ao rolar a página, um anel 3D de oito cartões curvos gira enquanto a faixa do logotipo ao redor ondula.",
+        "As portas de um café se abrem diante de uma xícara enchendo e se fecham seis segundos depois sobre o logotipo e uma placa de OPEN.",
+        "Uma página que qualquer hackathon pode reutilizar: defina as cores uma vez e depois preencha trilhas, programação, perguntas frequentes e cotas de patrocínio a partir de listas."
+      ],
+      "moves": [
+        "{move} causa 30 de dano 3 vezes, com 95% de chance. Ao rolar a página, a porta do cofre dá três voltas completas e depois rola para o lado, abrindo uma pasta por seção.",
+        "{move} causa 90 de dano, com 90% de chance. Ao rolar a página, um anel 3D de oito cartões curvos gira enquanto a faixa do logotipo ao redor ondula.",
+        "{move} causa 60 de dano e age primeiro. As portas de um café se abrem diante de uma xícara enchendo e se fecham seis segundos depois sobre o logotipo e uma placa de OPEN.",
+        "{move} causa 75 de dano e assume a disciplina que causa mais dano. Uma página que qualquer hackathon pode reutilizar: defina as cores uma vez e depois preencha trilhas, programação, perguntas frequentes e cotas de patrocínio a partir de listas."
       ]
     }
   }

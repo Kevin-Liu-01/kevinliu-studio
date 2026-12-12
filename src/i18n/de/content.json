@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu ist Designingenieur in San Francisco und Student an der Princeton University. Er gestaltet Benutzeroberflächen, die sich lebendig anfühlen.",
-  "description": "Kevin Lius Projekte als 26 Sammelkarten: Typografie, Spiele, Shader, Agenten und Benutzeroberflächen – jeweils mit dem echten Produkt dahinter, seinen Funktionen als Spielzügen und einem spielbaren Kampf.",
+  "description": "Kevin Lius Projekte als 31 Sammelkarten: Typografie, Spiele, Shader, Agenten und Benutzeroberflächen – jeweils mit dem echten Produkt dahinter, seinen Funktionen als Spielzügen und einem spielbaren Kampf.",
   "home": {
     "title": "{name} — Designingenieur bei General Translation",
     "lead": "{name} ist Designingenieur bei General Translation in San Francisco und Informatikstudent an der Princeton University.",
@@ -475,6 +475,91 @@
         "{move} trifft mit 95 % Wahrscheinlichkeit 1- bis 4-mal für jeweils 28 Schaden. Jede Geschichte ist auf Magazinseiten mit je zwei Textspalten angeordnet. Per Klick blättern die Seiten um den Buchrücken herum um.",
         "{move} trifft für 75 Schaden. Wählen Sie am Drehrad des Globus eine von neun Sprachen, und jeder Artikeltitel wird darin neu gesetzt.",
         "{move} verstärkt seinen nächsten Treffer. Ein aus Punkten gezeichneter Globus dreht sich zur Stadt der gewählten Sprache und markiert deren Koordinaten. Danach wird er erst bei der nächsten Drehung wieder neu gezeichnet."
+      ]
+    },
+    "redline": {
+      "what": "Ein Code-Review-Werkzeug, das ganze Dateien zeigt und bei jeder Markierung erklärt, warum sie wichtig ist.",
+      "answer": "redline ist ein Code-Review-Werkzeug, das ganze Dateien zeigt und bei jeder Markierung erklärt, warum sie wichtig ist.",
+      "rule": "Es liest ganze Dateien statt nur Diffs. Deshalb schwächen Barrieren und ein erhöhter Nachweis seine Treffer nie.",
+      "features": [
+        "149 Regeln markieren genau die fehlerhaften Zeichen und erklären unter der Zeile, was falsch ist.",
+        "Die Glühbirne an jedem Kommentar zeigt, warum er wichtig ist, die Korrektur und ein Vorher-nachher-Beispiel.",
+        "19 Regeln erkennen die Spuren von KI-geschriebenem Code, etwa Geviertstriche und geschwätzige Kommentare.",
+        "Exportieren Sie die Ergebnisse als Prompt für einen Coding-Agenten, erstellt aus einer von 11 Review-Vorlagen."
+      ],
+      "moves": [
+        "{move} verursacht 80 Schaden. 149 Regeln markieren genau die fehlerhaften Zeichen und erklären unter der Zeile, was falsch ist.",
+        "{move} verursacht 65 Schaden. Die Glühbirne an jedem Kommentar zeigt, warum er wichtig ist, die Korrektur und ein Vorher-nachher-Beispiel.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 2- bis 5-mal 22 Schaden. 19 Regeln erkennen die Spuren von KI-geschriebenem Code, etwa Geviertstriche und geschwätzige Kommentare.",
+        "{move} stellt 50 Lebenspunkte wieder her. Exportieren Sie die Ergebnisse als Prompt für einen Coding-Agenten, erstellt aus einer von 11 Review-Vorlagen."
+      ]
+    },
+    "shirushi": {
+      "what": "Ein Siegelgenerator, der jeden Namen in Rot schnitzt, in 30 Stilen gleichzeitig.",
+      "answer": "Shirushi ist ein Siegelgenerator, der jeden Namen in Rot schnitzt, in 30 Stilen gleichzeitig.",
+      "rule": "Seine Wertänderungen bleiben beim Auswechseln erhalten, so wie ein Stil geändert bleibt, bis man auf Zurücksetzen drückt.",
+      "features": [
+        "Jedes Zeichen wird aus den Mittellinien seiner Striche neu gezeichnet, waagerecht, aufrecht und quadratisch.",
+        "Geben Sie einen Namen einmal ein, und er wird in 30 Stilen gleichzeitig geschnitzt, wie auf der Mustertafel eines Siegelladens.",
+        "Das Rot franst am Rand aus, an dünnen Stellen scheint die Papierfaser durch, und jeder Abdruck trägt die Farbe anders auf.",
+        "Drücken Sie erneut für einen neuen Abdruck: eine neue Steinkante, neue Absplitterungen und eine neue Menge Stempelpaste."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 90 Schaden. Jedes Zeichen wird aus den Mittellinien seiner Striche neu gezeichnet, waagerecht, aufrecht und quadratisch.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 2- bis 4-mal 28 Schaden. Geben Sie einen Namen einmal ein, und er wird in 30 Stilen gleichzeitig geschnitzt, wie auf der Mustertafel eines Siegelladens.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 80 Schaden. Das Rot franst am Rand aus, an dünnen Stellen scheint die Papierfaser durch, und jeder Abdruck trägt die Farbe anders auf.",
+        "{move} stellt 50 Lebenspunkte wieder her. Drücken Sie erneut für einen neuen Abdruck: eine neue Steinkante, neue Absplitterungen und eine neue Menge Stempelpaste."
+      ]
+    },
+    "aurematica": {
+      "what": "Ein redaktionell gestaltetes Webarchiv mit 93 Abschlussfotos in sechs Sammlungen.",
+      "answer": "Aurematica ist ein redaktionell gestaltetes Webarchiv mit 93 Abschlussfotos in sechs Sammlungen.",
+      "rule": "Seine Treffer schwanken nie: Jedes Foto reserviert seine genaue Größe, bevor es lädt.",
+      "features": [
+        "Beim Scrollen zeichnet sich ein Raster im Goldenen Schnitt in fünf Schritten, nachgezogen von einer goldenen Spirale.",
+        "Beim Scrollen wandern die zehn Buchstaben des Namens, jeder kleiner als der vorige, entlang der goldenen Spirale in ihr Zentrum.",
+        "Der Index listet alle sechs Sammlungen mit ihrer Bildanzahl auf, und die Vorschau jeder Zeile wird abwechselnd von links und rechts eingeblendet.",
+        "Wechseln Sie zwischen den Themes Papier und Tinte; die Wahl wird gespeichert und gesetzt, bevor die Seite erscheint."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 5-mal 16 Schaden. Beim Scrollen zeichnet sich ein Raster im Goldenen Schnitt in fünf Schritten, nachgezogen von einer goldenen Spirale.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 90 Schaden. Beim Scrollen wandern die zehn Buchstaben des Namens, jeder kleiner als der vorige, entlang der goldenen Spirale in ihr Zentrum.",
+        "{move} verursacht 60 Schaden und greift zuerst an. Der Index listet alle sechs Sammlungen mit ihrer Bildanzahl auf, und die Vorschau jeder Zeile wird abwechselnd von links und rechts eingeblendet.",
+        "{move} errichtet eine 40%-Barriere. Wechseln Sie zwischen den Themes Papier und Tinte; die Wahl wird gespeichert und gesetzt, bevor die Seite erscheint."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Ein kostenloses Browserspiel, in dem Sie Lootboxen öffnen und seltene Gegenstände sammeln.",
+      "answer": "Lootbox Simulator ist ein kostenloses Browserspiel, in dem Sie Lootboxen öffnen und seltene Gegenstände sammeln.",
+      "rule": "Seine Wertänderungen bleiben beim Auswechseln erhalten: Der Browser speichert jede Box und jeden Gegenstand.",
+      "features": [
+        "Eine Kiste wirft zwei bis sechs Gegenstände auf einmal ab, jeder nach seinem Gewicht in der Droptabelle der Box gezogen.",
+        "Eine Beschwörung dreht den Wahrscheinlichkeitsring der Box und stoppt die Nadel auf genau einem Gegenstand.",
+        "Neun Boxen enthalten jeweils 13 bis 31 Gegenstände, eingeteilt in sechs Seltenheitsstufen von gewöhnlich bis legendär.",
+        "Fügen Sie mit einem Klick bis zu 20 Boxen einer Sorte hinzu; sie warten in Ihrem Inventar darauf, geöffnet zu werden."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 2- bis 6-mal 18 Schaden. Eine Kiste wirft zwei bis sechs Gegenstände auf einmal ab, jeder nach seinem Gewicht in der Droptabelle der Box gezogen.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 90 Schaden. Eine Beschwörung dreht den Wahrscheinlichkeitsring der Box und stoppt die Nadel auf genau einem Gegenstand.",
+        "{move} verursacht 80 Schaden. Neun Boxen enthalten jeweils 13 bis 31 Gegenstände, eingeteilt in sechs Seltenheitsstufen von gewöhnlich bis legendär.",
+        "{move} erhöht die eigene Reichweite. Fügen Sie mit einem Klick bis zu 20 Boxen einer Sorte hinzu; sie warten in Ihrem Inventar darauf, geöffnet zu werden."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Die Websites des Hackathons: jede Saison ein neues Thema, auf gemeinsamem Code.",
+      "answer": "HackPrinceton sind die Websites des Hackathons: jede Saison ein neues Thema, auf gemeinsamem Code.",
+      "rule": "Jede Saison baut auf dem Code der letzten Website auf. Deshalb steigt seine Reichweite jeden Zug um eine Stufe, bis zu zweimal.",
+      "features": [
+        "Beim Scrollen dreht sich die Tresortür dreimal ganz herum und rollt dann zur Seite, um für jeden Abschnitt einen Ordner zu öffnen.",
+        "Beim Scrollen dreht sich ein 3D-Ring aus acht gewölbten Karten, während das Logoband um ihn herum Wellen schlägt.",
+        "Café-Türen schwingen vor einer sich füllenden Tasse auf und schließen sich sechs Sekunden später vor dem Logo und einem OPEN-Schild.",
+        "Eine Seite, die jeder Hackathon wiederverwenden kann: Farben einmal festlegen, dann Tracks, Zeitplan, FAQ und Sponsorenstufen aus Listen füllen."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 3-mal 30 Schaden. Beim Scrollen dreht sich die Tresortür dreimal ganz herum und rollt dann zur Seite, um für jeden Abschnitt einen Ordner zu öffnen.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 90 Schaden. Beim Scrollen dreht sich ein 3D-Ring aus acht gewölbten Karten, während das Logoband um ihn herum Wellen schlägt.",
+        "{move} verursacht 60 Schaden und greift zuerst an. Café-Türen schwingen vor einer sich füllenden Tasse auf und schließen sich sechs Sekunden später vor dem Logo und einem OPEN-Schild.",
+        "{move} verursacht 75 Schaden und übernimmt die Disziplin mit dem höchsten Schaden. Eine Seite, die jeder Hackathon wiederverwenden kann: Farben einmal festlegen, dann Tracks, Zeitplan, FAQ und Sponsorenstufen aus Listen füllen."
       ]
     }
   }

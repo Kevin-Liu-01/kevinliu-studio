@@ -118,170 +118,73 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "b4",
+     "label": "sabot",
      "name": "Alt art",
      "pop": {
-      "src": "media/claude-of-tanks/alt/b4/pop.webp",
-      "hi": "media/claude-of-tanks/alt/b4/pop@2x.webp",
-      "w": 2263,
-      "h": 1174,
-      "lw": 1132,
+      "src": "media/claude-of-tanks/alt/sabot/pop.webp",
+      "hi": "media/claude-of-tanks/alt/sabot/pop@2x.webp",
+      "w": 2400,
+      "h": 1484,
+      "lw": 1200,
       "box": [
-       -0.0848,
-       0.1596,
-       1.06,
-       0.7535
+       -0.066,
+       0.1,
+       1.066,
+       0.8
       ],
       "cross": {
        "foot": [
         [
-         0.4747,
-         0.6657
+         0.385,
+         0.7164
         ]
        ],
        "left": [
         [
-         0.237,
-         0.2393
-        ],
-        [
-         0.2484,
-         0.2757
-        ],
-        [
-         0.3076,
-         0.4237
+         0.2348,
+         0.5898
         ]
        ],
        "right": [
         [
-         0.4191,
-         0.5284
+         0.3486,
+         0.6103
         ]
        ]
       },
-      "prov": 0.156,
+      "prov": 0.06,
       "cuts": [
        [
         0.25,
-        "media/claude-of-tanks/alt/b4/pop@0.25x.webp",
-        283
+        "media/claude-of-tanks/alt/sabot/pop@0.25x.webp",
+        300
        ],
        [
         0.5,
-        "media/claude-of-tanks/alt/b4/pop@0.5x.webp",
-        566
+        "media/claude-of-tanks/alt/sabot/pop@0.5x.webp",
+        600
        ]
       ],
       "cast": {
-       "src": "media/claude-of-tanks/alt/b4/cast.webp",
+       "src": "media/claude-of-tanks/alt/sabot/cast.webp",
        "box": [
-        -0.0955,
-        0.1564,
-        1.0857,
-        0.7875
+        -0.0774,
+        0.0961,
+        1.0924,
+        0.8338
        ],
-       "w": 584,
-       "h": 312
+       "w": 620,
+       "h": 391
       },
       "glow": {
-       "src": "media/claude-of-tanks/alt/b4/glow.webp",
-       "hi": "media/claude-of-tanks/alt/b4/glow@2x.webp",
+       "src": "media/claude-of-tanks/alt/sabot/glow.webp",
+       "hi": "media/claude-of-tanks/alt/sabot/glow@2x.webp",
        "cuts": [
         [
          0.5,
-         "media/claude-of-tanks/alt/b4/glow@0.5x.avif",
-         574,
-         "media/claude-of-tanks/alt/b4/glow@0.5x.webp"
-        ]
-       ]
-      }
-     }
-    },
-    {
-     "label": "v8",
-     "name": "Alt art 2",
-     "pop": {
-      "src": "media/claude-of-tanks/alt/v8/pop.webp",
-      "hi": "media/claude-of-tanks/alt/v8/pop@2x.webp",
-      "w": 2211,
-      "h": 1279,
-      "lw": 1106,
-      "box": [
-       -0.0455,
-       0.137,
-       1.0322,
-       0.7604
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.4591,
-         0.6228
-        ]
-       ],
-       "left": [
-        [
-         0.2393,
-         0.2826
-        ]
-       ],
-       "right": [
-        [
-         0.171,
-         0.2462
-        ],
-        [
-         0.253,
-         0.2871
-        ],
-        [
-         0.3372,
-         0.3554
-        ],
-        [
-         0.4806,
-         0.4988
-        ],
-        [
-         0.5125,
-         0.6058
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/claude-of-tanks/alt/v8/pop@0.25x.webp",
-        276
-       ],
-       [
-        0.5,
-        "media/claude-of-tanks/alt/v8/pop@0.5x.webp",
-        553
-       ]
-      ],
-      "cast": {
-       "src": "media/claude-of-tanks/alt/v8/cast.webp",
-       "box": [
-        -0.0575,
-        0.1325,
-        1.0592,
-        0.7951
-       ],
-       "w": 573,
-       "h": 340
-      },
-      "glow": {
-       "src": "media/claude-of-tanks/alt/v8/glow.webp",
-       "hi": "media/claude-of-tanks/alt/v8/glow@2x.webp",
-       "cuts": [
-        [
-         0.5,
-         "media/claude-of-tanks/alt/v8/glow@0.5x.avif",
-         553,
-         "media/claude-of-tanks/alt/v8/glow@0.5x.webp"
+         "media/claude-of-tanks/alt/sabot/glow@0.5x.avif",
+         600,
+         "media/claude-of-tanks/alt/sabot/glow@0.5x.webp"
         ]
        ]
       }
@@ -415,7 +318,86 @@ globalThis.MEDIA = {
    "logo": {
     "src": "media/katagami/logo.svg",
     "kind": "logo"
-   }
+   },
+   "printings": [
+    {
+     "label": "ex4",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "kanji",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/katagami/alt/kanji/pop.webp",
+      "hi": "media/katagami/alt/kanji/pop@2x.webp",
+      "w": 2164,
+      "h": 1070,
+      "lw": 1082,
+      "box": [
+       -0.024,
+       0.143,
+       1.058,
+       0.678
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1506,
+         0.2393
+        ],
+        [
+         0.2712,
+         0.3531
+        ],
+        [
+         0.3941,
+         0.4669
+        ],
+        [
+         0.4806,
+         0.6695
+        ]
+       ],
+       "right": [
+        [
+         0.2826,
+         0.3031
+        ],
+        [
+         0.4533,
+         0.5375
+        ]
+       ]
+      },
+      "prov": 0.5425,
+      "cuts": [
+       [
+        0.25,
+        "media/katagami/alt/kanji/pop@0.25x.webp",
+        270
+       ],
+       [
+        0.5,
+        "media/katagami/alt/kanji/pop@0.5x.webp",
+        541
+       ]
+      ],
+      "cast": {
+       "src": "media/katagami/alt/kanji/cast.webp",
+       "box": [
+        -0.0345,
+        0.14,
+        1.0835,
+        0.712
+       ],
+       "w": 559,
+       "h": 286
+      }
+     }
+    }
+   ]
   },
   "glyphfield": {
    "window": {
@@ -600,41 +582,57 @@ globalThis.MEDIA = {
      }
     },
     {
-     "label": "f4",
+     "label": "layers",
      "name": "Alt art 2",
      "pop": {
-      "src": "media/glyphfield/alt/f4/pop.webp",
-      "hi": "media/glyphfield/alt/f4/pop@2x.webp",
-      "w": 2117,
-      "h": 1185,
-      "lw": 1058,
+      "src": "media/glyphfield/alt/layers/pop.webp",
+      "hi": "media/glyphfield/alt/layers/pop@2x.webp",
+      "w": 2400,
+      "h": 1642,
+      "lw": 1200,
       "box": [
-       0.018,
-       0.1438,
-       1.0178,
-       0.7035
+       -0.07,
+       0.06,
+       1.07,
+       0.8399
       ],
       "cross": {
        "foot": [
         [
-         0.8139,
-         0.8529
+         0.034,
+         0.0457
+        ],
+        [
+         0.4981,
+         0.5214
+        ],
+        [
+         0.537,
+         0.5643
+        ],
+        [
+         0.7749,
+         0.8022
+        ],
+        [
+         0.8256,
+         0.966
         ]
        ],
        "left": [
         [
-         0.319,
-         0.344
-        ],
-        [
-         0.4396,
-         0.451
+         0.1506,
+         0.69
         ]
        ],
        "right": [
         [
-         0.2325,
-         0.5603
+         0.4009,
+         0.4647
+        ],
+        [
+         0.5261,
+         0.69
         ]
        ]
       },
@@ -642,25 +640,94 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/glyphfield/alt/f4/pop@0.25x.webp",
-        264
+        "media/glyphfield/alt/layers/pop@0.25x.webp",
+        300
        ],
        [
         0.5,
-        "media/glyphfield/alt/f4/pop@0.5x.webp",
-        529
+        "media/glyphfield/alt/layers/pop@0.5x.webp",
+        600
        ]
       ],
       "cast": {
-       "src": "media/glyphfield/alt/f4/cast.webp",
+       "src": "media/glyphfield/alt/layers/cast.webp",
        "box": [
-        0.0066,
-        0.1399,
-        1.0442,
-        0.7371
+        -0.0815,
+        0.056,
+        1.0965,
+        0.873
        ],
-       "w": 549,
-       "h": 316
+       "w": 620,
+       "h": 430
+      }
+     }
+    },
+    {
+     "label": "vortex",
+     "name": "Alt art 3",
+     "pop": {
+      "src": "media/glyphfield/alt/vortex/pop.webp",
+      "hi": "media/glyphfield/alt/vortex/pop@2x.webp",
+      "w": 2400,
+      "h": 1642,
+      "lw": 1200,
+      "box": [
+       -0.07,
+       0.06,
+       1.07,
+       0.8399
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.5604,
+         0.576
+        ],
+        [
+         0.5877,
+         0.8334
+        ]
+       ],
+       "left": [
+        [
+         0.1892,
+         0.6081
+        ]
+       ],
+       "right": [
+        [
+         0.1665,
+         0.4897
+        ],
+        [
+         0.4943,
+         0.6877
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/glyphfield/alt/vortex/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/glyphfield/alt/vortex/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/glyphfield/alt/vortex/cast.webp",
+       "box": [
+        -0.0815,
+        0.056,
+        1.0965,
+        0.873
+       ],
+       "w": 620,
+       "h": 430
       }
      }
     }
@@ -751,74 +818,7 @@ globalThis.MEDIA = {
    "logo": {
     "src": "media/jarhead/logo.webp",
     "kind": "app-icon"
-   },
-   "printings": [
-    {
-     "label": "fix3",
-     "name": "Art",
-     "primary": true
-    },
-    {
-     "label": "fix1",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/jarhead/alt/fix1/pop.webp",
-      "hi": "media/jarhead/alt/fix1/pop@2x.webp",
-      "w": 2400,
-      "h": 1272,
-      "lw": 1200,
-      "box": [
-       -0.041,
-       0.1844,
-       1.0412,
-       0.758
-      ],
-      "cross": {
-       "foot": [],
-       "left": [
-        [
-         0.1892,
-         0.3918
-        ],
-        [
-         0.3987,
-         0.5853
-        ]
-       ],
-       "right": [
-        [
-         0.3622,
-         0.6058
-        ]
-       ]
-      },
-      "prov": 0.385,
-      "cuts": [
-       [
-        0.25,
-        "media/jarhead/alt/fix1/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/jarhead/alt/fix1/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/jarhead/alt/fix1/cast.webp",
-       "box": [
-        -0.0515,
-        0.1814,
-        1.0667,
-        0.791
-       ],
-       "w": 620,
-       "h": 338
-      }
-     }
-    }
-   ]
+   }
   },
   "turboslide": {
    "window": {
@@ -836,8 +836,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/turboslide/loop.mp4",
     "poster": "media/turboslide/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 832,
+    "h": 468
    },
    "emblem": "media/turboslide/emblem.svg",
    "palette": [
@@ -846,23 +846,41 @@ globalThis.MEDIA = {
     "#F2F2F0",
     "#2F5CE0"
    ],
-   "credit": "Lighthouse photograph: National Park Service, public domain",
    "pop": {
     "src": "media/turboslide/pop.webp",
     "hi": "media/turboslide/pop@2x.webp",
     "w": 2400,
-    "h": 1399,
+    "h": 1272,
     "lw": 1200,
     "box": [
-     0.0542,
-     0.1525,
-     0.9456,
-     0.6722
+     -0.066,
+     0.14,
+     1.066,
+     0.74
     ],
     "cross": {
-     "foot": [],
-     "left": [],
-     "right": []
+     "foot": [
+      [
+       0.5253,
+       0.6423
+      ],
+      [
+       0.6501,
+       0.9192
+      ]
+     ],
+     "left": [
+      [
+       0.1574,
+       0.6832
+      ]
+     ],
+     "right": [
+      [
+       0.1574,
+       0.6832
+      ]
+     ]
     },
     "prov": null,
     "cuts": [
@@ -880,13 +898,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/turboslide/cast.webp",
      "box": [
-      0.0424,
-      0.1482,
-      0.9724,
-      0.7068
+      -0.0774,
+      0.1361,
+      1.0924,
+      0.7738
      ],
-     "w": 626,
-     "h": 376
+     "w": 620,
+     "h": 338
     }
    },
    "logo": {
@@ -895,7 +913,7 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "round2-final",
+     "label": "tunnel",
      "name": "Art",
      "primary": true
     },
@@ -959,42 +977,100 @@ globalThis.MEDIA = {
        "h": 372
       }
      }
+    },
+    {
+     "label": "stream",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/turboslide/alt/stream/pop.webp",
+      "hi": "media/turboslide/alt/stream/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.4318,
+         0.927
+        ]
+       ],
+       "left": [
+        [
+         0.1733,
+         0.583
+        ]
+       ],
+       "right": [
+        [
+         0.2575,
+         0.6854
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/turboslide/alt/stream/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/turboslide/alt/stream/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/turboslide/alt/stream/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
     }
-   ]
+   ],
+   "credit": "Lighthouse photograph: National Park Service, public domain"
   },
   "sandbox-arena": {
    "pop": {
     "src": "media/sandbox-arena/pop.webp",
     "hi": "media/sandbox-arena/pop@2x.webp",
-    "w": 2262,
-    "h": 1115,
-    "lw": 1131,
+    "w": 2264,
+    "h": 1120,
+    "lw": 1132,
     "box": [
-     -0.044,
-     0.1592,
-     1.0159,
-     0.6816
+     -0.066,
+     0.14,
+     1.066,
+     0.7
     ],
     "cross": {
      "foot": [],
      "left": [
       [
-       0.3759,
-       0.4009
-      ],
-      [
-       0.5329,
-       0.5762
+       0.278,
+       0.41
       ]
      ],
      "right": [
       [
-       0.4396,
-       0.4601
+       0.2962,
+       0.4146
       ],
       [
-       0.599,
-       0.6422
+       0.451,
+       0.6672
       ]
      ]
     },
@@ -1014,13 +1090,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/sandbox-arena/cast.webp",
      "box": [
-      -0.0552,
-      0.1555,
-      1.0421,
-      0.7154
+      -0.0765,
+      0.137,
+      1.0915,
+      0.733
      ],
-     "w": 586,
-     "h": 299
+     "w": 584,
+     "h": 298
     }
    },
    "logo": {
@@ -1034,66 +1110,70 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "11-02-pm",
+     "label": "breakout",
      "name": "Alt art",
      "pop": {
-      "src": "media/sandbox-arena/alt/11-02-pm/pop.webp",
-      "hi": "media/sandbox-arena/alt/11-02-pm/pop@2x.webp",
-      "w": 1697,
-      "h": 999,
-      "lw": 848,
+      "src": "media/sandbox-arena/alt/breakout/pop.webp",
+      "hi": "media/sandbox-arena/alt/breakout/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
       "box": [
-       0.1308,
-       0.1903,
-       1.0608,
-       0.7377
+       -0.066,
+       0.14,
+       1.066,
+       0.7
       ],
       "cross": {
-       "foot": [
+       "foot": [],
+       "left": [
         [
-         0.7671,
-         0.966
+         0.5512,
+         0.583
+        ],
+        [
+         0.6058,
+         0.6718
         ]
        ],
-       "left": [],
        "right": [
         [
-         0.2075,
-         0.2712
+         0.3463,
+         0.4578
         ],
         [
-         0.4851,
-         0.6172
+         0.5034,
+         0.5147
         ],
         [
-         0.6718,
-         0.69
+         0.5193,
+         0.5557
         ]
        ]
       },
-      "prov": 0.37,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/sandbox-arena/alt/11-02-pm/pop@0.25x.webp",
-        212
+        "media/sandbox-arena/alt/breakout/pop@0.25x.webp",
+        283
        ],
        [
         0.5,
-        "media/sandbox-arena/alt/11-02-pm/pop@0.5x.webp",
-        424
+        "media/sandbox-arena/alt/breakout/pop@0.5x.webp",
+        566
        ]
       ],
       "cast": {
-       "src": "media/sandbox-arena/alt/11-02-pm/cast.webp",
+       "src": "media/sandbox-arena/alt/breakout/cast.webp",
        "box": [
-        0.1186,
-        0.1856,
-        1.088,
-        0.7734
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
        ],
-       "w": 442,
-       "h": 268
+       "w": 584,
+       "h": 298
       }
      }
     }
@@ -1148,30 +1228,22 @@ globalThis.MEDIA = {
      ],
      "left": [
       [
-       0.1619,
+       0.253,
        0.3509
       ],
       [
        0.3622,
        0.4373
-      ],
-      [
-       0.4715,
-       0.4965
       ]
      ],
      "right": [
       [
-       0.3213,
-       0.3463
+       0.3395,
+       0.3486
       ],
       [
-       0.385,
-       0.4988
-      ],
-      [
-       0.5216,
-       0.5307
+       0.4123,
+       0.476
       ],
       [
        0.5489,
@@ -1359,6 +1431,51 @@ globalThis.MEDIA = {
        "h": 270
       }
      }
+    },
+    {
+     "label": "sheet",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/agent-pets/alt/sheet/pop.webp",
+      "hi": "media/agent-pets/alt/sheet/pop@2x.webp",
+      "w": 2400,
+      "h": 1378,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.11,
+       1.066,
+       0.76
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.2075,
+         0.6331
+        ]
+       ],
+       "right": [
+        [
+         0.1528,
+         0.6536
+        ]
+       ]
+      },
+      "prov": 0.6275,
+      "pixel": true,
+      "cast": {
+       "src": "media/agent-pets/alt/sheet/cast.webp",
+       "box": [
+        -0.0774,
+        0.1061,
+        1.0924,
+        0.7929
+       ],
+       "w": 620,
+       "h": 364
+      }
+     }
     }
    ]
   },
@@ -1391,32 +1508,27 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/agent-machines/pop.webp",
     "hi": "media/agent-machines/pop@2x.webp",
-    "w": 2234,
-    "h": 1272,
-    "lw": 1117,
+    "w": 2400,
+    "h": 1408,
+    "lw": 1200,
     "box": [
-     -0.0276,
-     0.1352,
-     1.0812,
-     0.7666
+     -0.066,
+     0.086,
+     1.066,
+     0.7501
     ],
     "cross": {
-     "foot": [
-      [
-       0.8061,
-       0.8997
-      ]
-     ],
+     "foot": [],
      "left": [
       [
-       0.2075,
-       0.3349
+       0.1483,
+       0.6604
       ]
      ],
      "right": [
       [
-       0.6103,
-       0.6695
+       0.146,
+       0.624
       ]
      ]
     },
@@ -1425,212 +1537,30 @@ globalThis.MEDIA = {
      [
       0.25,
       "media/agent-machines/pop@0.25x.webp",
-      279
+      300
      ],
      [
       0.5,
       "media/agent-machines/pop@0.5x.webp",
-      558
+      600
      ]
     ],
     "cast": {
      "src": "media/agent-machines/cast.webp",
      "box": [
-      -0.04,
-      0.1303,
-      1.1086,
-      0.802
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.784
      ],
-     "w": 578,
-     "h": 338
+     "w": 620,
+     "h": 372
     }
    },
    "logo": {
     "src": "media/agent-machines/logo.svg",
     "kind": "logo"
-   },
-   "printings": [
-    {
-     "label": "k4-v1",
-     "name": "Art",
-     "primary": true
-    },
-    {
-     "label": "final",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/agent-machines/alt/final/pop.webp",
-      "hi": "media/agent-machines/alt/final/pop@2x.webp",
-      "w": 2400,
-      "h": 1272,
-      "lw": 1200,
-      "box": [
-       -0.079,
-       0.2327,
-       0.9338,
-       0.7695
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.5877,
-         0.5955
-        ],
-        [
-         0.6072,
-         0.654
-        ],
-        [
-         0.6657,
-         0.81
-        ]
-       ],
-       "left": [],
-       "right": []
-      },
-      "prov": 0.156,
-      "cuts": [
-       [
-        0.25,
-        "media/agent-machines/alt/final/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/agent-machines/alt/final/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/agent-machines/alt/final/cast.webp",
-       "box": [
-        -0.0901,
-        0.2291,
-        0.9599,
-        0.8031
-       ],
-       "w": 622,
-       "h": 340
-      }
-     }
-    },
-    {
-     "label": "k4-v2",
-     "name": "Alt art 2",
-     "pop": {
-      "src": "media/agent-machines/alt/k4-v2/pop.webp",
-      "hi": "media/agent-machines/alt/k4-v2/pop@2x.webp",
-      "w": 2280,
-      "h": 1272,
-      "lw": 1140,
-      "box": [
-       -0.0445,
-       0.1763,
-       1.0139,
-       0.7668
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.8685,
-         0.9465
-        ]
-       ],
-       "left": [
-        [
-         0.1961,
-         0.3395
-        ],
-        [
-         0.3782,
-         0.4851
-        ]
-       ],
-       "right": [
-        [
-         0.4874,
-         0.6263
-        ]
-       ]
-      },
-      "prov": 0.1025,
-      "cuts": [
-       [
-        0.25,
-        "media/agent-machines/alt/k4-v2/pop@0.25x.webp",
-        285
-       ],
-       [
-        0.5,
-        "media/agent-machines/alt/k4-v2/pop@0.5x.webp",
-        570
-       ]
-      ],
-      "cast": {
-       "src": "media/agent-machines/alt/k4-v2/cast.webp",
-       "box": [
-        -0.0556,
-        0.1727,
-        1.04,
-        0.8003
-       ],
-       "w": 590,
-       "h": 338
-      }
-     }
-    },
-    {
-     "label": "ex1",
-     "name": "Alt art 3",
-     "pop": {
-      "src": "media/agent-machines/alt/ex1/pop.webp",
-      "hi": "media/agent-machines/alt/ex1/pop@2x.webp",
-      "w": 1786,
-      "h": 1039,
-      "lw": 893,
-      "box": [
-       0.0473,
-       0.1872,
-       0.9527,
-       0.714
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.6306,
-         0.7437
-        ]
-       ],
-       "left": [],
-       "right": []
-      },
-      "prov": 0.2425,
-      "cuts": [
-       [
-        0.25,
-        "media/agent-machines/alt/ex1/pop@0.25x.webp",
-        223
-       ],
-       [
-        0.5,
-        "media/agent-machines/alt/ex1/pop@0.5x.webp",
-        446
-       ]
-      ],
-      "cast": {
-       "src": "media/agent-machines/alt/ex1/cast.webp",
-       "box": [
-        0.0365,
-        0.184,
-        0.9785,
-        0.7484
-       ],
-       "w": 464,
-       "h": 278
-      }
-     }
-    }
-   ]
+   }
   },
   "prototemplate": {
    "window": {
@@ -1782,6 +1712,357 @@ globalThis.MEDIA = {
        "h": 370
       }
      }
+    },
+    {
+     "label": "wall",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/prototemplate/alt/wall/pop.webp",
+      "hi": "media/prototemplate/alt/wall/pop@2x.webp",
+      "w": 2400,
+      "h": 1442,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.1,
+       1.066,
+       0.7801
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.9504,
+         0.966
+        ]
+       ],
+       "left": [
+        [
+         0.278,
+         0.624
+        ]
+       ],
+       "right": [
+        [
+         0.146,
+         0.3964
+        ],
+        [
+         0.4078,
+         0.69
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/prototemplate/alt/wall/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/prototemplate/alt/wall/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/prototemplate/alt/wall/cast.webp",
+       "box": [
+        -0.0774,
+        0.0961,
+        1.0924,
+        0.8131
+       ],
+       "w": 620,
+       "h": 380
+      }
+     }
+    }
+   ]
+  },
+  "redline": {
+   "pop": {
+    "src": "media/redline/pop.webp",
+    "hi": "media/redline/pop@2x.webp",
+    "w": 2400,
+    "h": 1537,
+    "lw": 1200,
+    "box": [
+     -0.05,
+     0.086,
+     1.05,
+     0.7905
+    ],
+    "cross": {
+     "foot": [],
+     "left": [
+      [
+       0.2325,
+       0.6854
+      ]
+     ],
+     "right": [
+      [
+       0.4806,
+       0.6854
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/redline/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/redline/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/redline/cast.webp",
+     "box": [
+      -0.0608,
+      0.0827,
+      1.0758,
+      0.8233
+     ],
+     "w": 620,
+     "h": 404
+    },
+    "set": {
+     "src": "media/redline/set.webp",
+     "pos": "0 0",
+     "size": "100% auto",
+     "hi": "media/redline/set@2x.webp",
+     "w": 1008
+    }
+   },
+   "logo": {
+    "src": "media/redline/logo.svg",
+    "kind": "logo"
+   },
+   "loop": {
+    "src": "media/redline/loop.mp4",
+    "poster": "media/redline/loop.jpg",
+    "w": 1280,
+    "h": 720
+   },
+   "printings": [
+    {
+     "label": "b-sheet",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "a-stack",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/redline/alt/a-stack/pop.webp",
+      "hi": "media/redline/alt/a-stack/pop@2x.webp",
+      "w": 2400,
+      "h": 1537,
+      "lw": 1200,
+      "box": [
+       -0.05,
+       0.086,
+       1.05,
+       0.7905
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1779,
+         0.2644
+        ],
+        [
+         0.4169,
+         0.4305
+        ],
+        [
+         0.4487,
+         0.665
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.6854
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/redline/alt/a-stack/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/redline/alt/a-stack/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/redline/alt/a-stack/cast.webp",
+       "box": [
+        -0.0608,
+        0.0827,
+        1.0758,
+        0.8233
+       ],
+       "w": 620,
+       "h": 404
+      }
+     }
+    }
+   ]
+  },
+  "shirushi": {
+   "pop": {
+    "src": "media/shirushi/pop.webp",
+    "hi": "media/shirushi/pop@2x.webp",
+    "w": 3272,
+    "h": 2041,
+    "lw": 1636,
+    "box": [
+     -0.085,
+     0.086,
+     1.044,
+     0.7902
+    ],
+    "cross": {
+     "foot": [
+      [
+       0.771,
+       0.7866
+      ],
+      [
+       0.8919,
+       0.966
+      ]
+     ],
+     "left": [
+      [
+       0.1801,
+       0.6172
+      ]
+     ],
+     "right": [
+      [
+       0.2575,
+       0.5375
+      ],
+      [
+       0.6468,
+       0.69
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/shirushi/pop@0.25x.webp",
+      409
+     ],
+     [
+      0.5,
+      "media/shirushi/pop@0.5x.webp",
+      818
+     ]
+    ],
+    "cast": {
+     "src": "media/shirushi/cast.webp",
+     "box": [
+      -0.0968,
+      0.0817,
+      1.0708,
+      0.8242
+     ],
+     "w": 846,
+     "h": 538
+    }
+   },
+   "logo": {
+    "src": "media/shirushi/logo.svg",
+    "kind": "logo"
+   },
+   "loop": {
+    "src": "media/shirushi/loop.mp4",
+    "poster": "media/shirushi/loop.jpg",
+    "w": 1280,
+    "h": 720
+   },
+   "printings": [
+    {
+     "label": "a-chart",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "b-lift",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/shirushi/alt/b-lift/pop.webp",
+      "hi": "media/shirushi/alt/b-lift/pop@2x.webp",
+      "w": 3272,
+      "h": 2041,
+      "lw": 1636,
+      "box": [
+       -0.085,
+       0.086,
+       1.044,
+       0.7902
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.2029,
+         0.5125
+        ],
+        [
+         0.5329,
+         0.6217
+        ]
+       ],
+       "right": [
+        [
+         0.2052,
+         0.6604
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/shirushi/alt/b-lift/pop@0.25x.webp",
+        409
+       ],
+       [
+        0.5,
+        "media/shirushi/alt/b-lift/pop@0.5x.webp",
+        818
+       ]
+      ],
+      "cast": {
+       "src": "media/shirushi/alt/b-lift/cast.webp",
+       "box": [
+        -0.0968,
+        0.0817,
+        1.0708,
+        0.8242
+       ],
+       "w": 846,
+       "h": 538
+      }
+     }
     }
    ]
   },
@@ -1864,53 +2145,62 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "final",
+     "label": "cabinet",
      "name": "Alt art",
      "pop": {
-      "src": "media/mailroom/alt/final/pop.webp",
-      "hi": "media/mailroom/alt/final/pop@2x.webp",
+      "src": "media/mailroom/alt/cabinet/pop.webp",
+      "hi": "media/mailroom/alt/cabinet/pop@2x.webp",
       "w": 2400,
-      "h": 1399,
+      "h": 1414,
       "lw": 1200,
       "box": [
-       0.004,
-       0.1525,
-       0.9886,
-       0.7264
+       -0.06,
+       0.1,
+       1.06,
+       0.7599
       ],
       "cross": {
-       "foot": [
+       "foot": [],
+       "left": [
         [
-         0.8412,
-         0.8919
+         0.2234,
+         0.3031
         ]
        ],
-       "left": [],
-       "right": []
+       "right": [
+        [
+         0.4624,
+         0.6081
+        ],
+        [
+         0.6399,
+         0.665
+        ]
+       ]
       },
-      "prov": 0.245,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/mailroom/alt/final/pop@0.25x.webp",
+        "media/mailroom/alt/cabinet/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/mailroom/alt/final/pop@0.5x.webp",
+        "media/mailroom/alt/cabinet/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/mailroom/alt/final/cast.webp",
+       "src": "media/mailroom/alt/cabinet/cast.webp",
        "box": [
-        -0.0066,
-        0.1495,
-        1.0142,
-        0.76
+        -0.0712,
+        0.0964,
+        1.0862,
+        0.7946
        ],
-       "w": 622,
-       "h": 372
+       "w": 620,
+       "h": 374
       }
      }
     }
@@ -1932,8 +2222,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/local-search/loop.mp4",
     "poster": "media/local-search/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 960,
+    "h": 540
    },
    "emblem": "media/local-search/emblem.svg",
    "palette": [
@@ -1945,113 +2235,65 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/local-search/pop.webp",
     "hi": "media/local-search/pop@2x.webp",
-    "w": 1700,
-    "h": 1144,
-    "lw": 850,
+    "w": 2280,
+    "h": 1400,
+    "lw": 1140,
     "box": [
-     0.0438,
-     0.1254,
-     0.9654,
-     0.7455
+     -0.07,
+     0.096,
+     1.07,
+     0.796
     ],
     "cross": {
      "foot": [
       [
-       0.4552,
-       0.7242
+       0.4747,
+       0.8178
       ]
      ],
-     "left": [],
-     "right": []
+     "left": [
+      [
+       0.1938,
+       0.3349
+      ]
+     ],
+     "right": [
+      [
+       0.3395,
+       0.5876
+      ]
+     ]
     },
     "prov": null,
     "cuts": [
      [
       0.25,
       "media/local-search/pop@0.25x.webp",
-      212
+      285
      ],
      [
       0.5,
       "media/local-search/pop@0.5x.webp",
-      425
+      570
      ]
     ],
     "cast": {
      "src": "media/local-search/cast.webp",
      "box": [
-      0.0318,
-      0.1209,
-      0.9924,
-      0.7801
+      -0.0805,
+      0.093,
+      1.0955,
+      0.829
      ],
-     "w": 443,
-     "h": 304
+     "w": 588,
+     "h": 368
     }
    },
    "logo": {
     "src": "media/local-search/logo.svg",
     "kind": "logo",
     "ground": "#151515"
-   },
-   "printings": [
-    {
-     "label": "exploded",
-     "name": "Art",
-     "primary": true
-    },
-    {
-     "label": "c6",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/local-search/alt/c6/pop.webp",
-      "hi": "media/local-search/alt/c6/pop@2x.webp",
-      "w": 2200,
-      "h": 1033,
-      "lw": 1100,
-      "box": [
-       0.051,
-       0.2957,
-       0.9346,
-       0.7105
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.7281,
-         0.8997
-        ]
-       ],
-       "left": [],
-       "right": []
-      },
-      "prov": 0.156,
-      "cuts": [
-       [
-        0.25,
-        "media/local-search/alt/c6/pop@0.25x.webp",
-        275
-       ],
-       [
-        0.5,
-        "media/local-search/alt/c6/pop@0.5x.webp",
-        550
-       ]
-      ],
-      "cast": {
-       "src": "media/local-search/alt/c6/cast.webp",
-       "box": [
-        0.0392,
-        0.2914,
-        0.9614,
-        0.7445
-       ],
-       "w": 574,
-       "h": 282
-      }
-     }
-    }
-   ]
+   }
   },
   "bday-land": {
    "window": {
@@ -2069,8 +2311,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/bday-land/loop.mp4",
     "poster": "media/bday-land/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 992,
+    "h": 558
    },
    "emblem": "media/bday-land/emblem.svg",
    "palette": [
@@ -2083,42 +2325,42 @@ globalThis.MEDIA = {
     "src": "media/bday-land/pop.webp",
     "hi": "media/bday-land/pop@2x.webp",
     "w": 2400,
-    "h": 1389,
+    "h": 1410,
     "lw": 1200,
     "box": [
-     -0.058,
-     0.1486,
-     1.058,
-     0.7945
+     -0.066,
+     0.13,
+     1.066,
+     0.7951
     ],
     "cross": {
      "foot": [
       [
-       0.6462,
+       0.9075,
        0.966
       ]
      ],
      "left": [
       [
-       0.3372,
-       0.5534
+       0.187,
+       0.3372
+      ],
+      [
+       0.4465,
+       0.4647
+      ],
+      [
+       0.492,
+       0.6809
       ]
      ],
      "right": [
       [
-       0.2575,
-       0.2621
+       0.2302,
+       0.5238
       ],
       [
-       0.3144,
-       0.3326
-      ],
-      [
-       0.3782,
-       0.558
-      ],
-      [
-       0.5762,
+       0.5512,
        0.69
       ]
      ]
@@ -2139,13 +2381,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/bday-land/cast.webp",
      "box": [
-      -0.0691,
-      0.145,
-      1.0841,
-      0.8276
+      -0.0774,
+      0.1261,
+      1.0924,
+      0.828
      ],
      "w": 620,
-     "h": 367
+     "h": 372
     }
    },
    "logo": {
@@ -2159,49 +2401,37 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "ex-1103",
+     "label": "leave-a-card",
      "name": "Alt art",
      "pop": {
-      "src": "media/bday-land/alt/ex-1103/pop.webp",
-      "hi": "media/bday-land/alt/ex-1103/pop@2x.webp",
-      "w": 2241,
-      "h": 1153,
-      "lw": 1120,
+      "src": "media/bday-land/alt/leave-a-card/pop.webp",
+      "hi": "media/bday-land/alt/leave-a-card/pop@2x.webp",
+      "w": 2400,
+      "h": 1410,
+      "lw": 1200,
       "box": [
-       -0.0166,
-       0.1763,
-       1.0423,
-       0.7211
+       -0.066,
+       0.13,
+       1.066,
+       0.7951
       ],
       "cross": {
        "foot": [
         [
-         0.7983,
-         0.8802
-        ],
-        [
-         0.8958,
-         0.927
+         0.9309,
+         0.966
         ]
        ],
        "left": [
         [
-         0.426,
-         0.5876
+         0.1688,
+         0.6763
         ]
        ],
        "right": [
         [
-         0.2894,
-         0.319
-        ],
-        [
-         0.344,
-         0.4442
-        ],
-        [
-         0.5739,
-         0.6376
+         0.2279,
+         0.69
         ]
        ]
       },
@@ -2209,25 +2439,25 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/bday-land/alt/ex-1103/pop@0.25x.webp",
-        280
+        "media/bday-land/alt/leave-a-card/pop@0.25x.webp",
+        300
        ],
        [
         0.5,
-        "media/bday-land/alt/ex-1103/pop@0.5x.webp",
-        560
+        "media/bday-land/alt/leave-a-card/pop@0.5x.webp",
+        600
        ]
       ],
       "cast": {
-       "src": "media/bday-land/alt/ex-1103/cast.webp",
+       "src": "media/bday-land/alt/leave-a-card/cast.webp",
        "box": [
-        -0.028,
-        0.1724,
-        1.0687,
-        0.7548
+        -0.0774,
+        0.1261,
+        1.0924,
+        0.828
        ],
-       "w": 580,
-       "h": 308
+       "w": 620,
+       "h": 372
       }
      }
     }
@@ -2249,8 +2479,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/powerlifting/loop.mp4",
     "poster": "media/powerlifting/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 960,
+    "h": 540
    },
    "emblem": "media/powerlifting/emblem.svg",
    "palette": [
@@ -2263,34 +2493,47 @@ globalThis.MEDIA = {
     "src": "media/powerlifting/pop.webp",
     "hi": "media/powerlifting/pop@2x.webp",
     "w": 2400,
-    "h": 1399,
+    "h": 1493,
     "lw": 1200,
     "box": [
-     0.0124,
-     0.1017,
-     1.0204,
-     0.6893
+     -0.066,
+     0.086,
+     1.066,
+     0.7902
     ],
     "cross": {
-     "foot": [],
+     "foot": [
+      [
+       0.4162,
+       0.5448
+      ],
+      [
+       0.9426,
+       0.966
+      ]
+     ],
      "left": [
       [
-       0.237,
-       0.3281
+       0.3622,
+       0.6081
       ]
      ],
      "right": [
       [
-       0.2211,
-       0.3713
+       0.2279,
+       0.4328
       ],
       [
-       0.492,
-       0.624
+       0.5603,
+       0.5625
+      ],
+      [
+       0.6559,
+       0.69
       ]
      ]
     },
-    "prov": 0.24,
+    "prov": 0.06,
     "cuts": [
      [
       0.25,
@@ -2306,13 +2549,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/powerlifting/cast.webp",
      "box": [
-      0.0014,
-      0.0982,
-      1.0464,
-      0.7232
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.8236
      ],
-     "w": 622,
-     "h": 372
+     "w": 620,
+     "h": 393
     }
    },
    "logo": {
@@ -2402,7 +2645,7 @@ globalThis.MEDIA = {
     "src": "media/cotfly/object.webp",
     "hi": "media/cotfly/object@2x.webp",
     "w": 2000,
-    "h": 1351
+    "h": 1363
    },
    "loop": {
     "src": "media/cotfly/loop.mp4",
@@ -2420,48 +2663,57 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/cotfly/pop.webp",
     "hi": "media/cotfly/pop@2x.webp",
-    "w": 2279,
-    "h": 1272,
-    "lw": 1139,
+    "w": 2400,
+    "h": 1484,
+    "lw": 1200,
     "box": [
-     -0.0847,
-     0.1269,
-     1.0847,
-     0.7795
+     -0.056,
+     0.08,
+     0.9968,
+     0.731
     ],
     "cross": {
      "foot": [],
      "left": [
       [
-       0.4578,
-       0.6695
+       0.2598,
+       0.2644
+      ],
+      [
+       0.2712,
+       0.6513
       ]
      ],
-     "right": []
+     "right": [
+      [
+       0.2234,
+       0.6172
+      ]
+     ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/cotfly/pop@0.25x.webp",
-      285
+      300
      ],
      [
       0.5,
       "media/cotfly/pop@0.5x.webp",
-      570
+      600
      ]
     ],
     "cast": {
      "src": "media/cotfly/cast.webp",
      "box": [
-      -0.0957,
-      0.1234,
-      1.1107,
-      0.8128
+      -0.0678,
+      0.0757,
+      1.0236,
+      0.7653
      ],
-     "w": 588,
-     "h": 336
+     "w": 622,
+     "h": 393
     },
     "glow": {
      "src": "media/cotfly/glow.webp",
@@ -2470,7 +2722,7 @@ globalThis.MEDIA = {
       [
        0.5,
        "media/cotfly/glow@0.5x.avif",
-       570,
+       600,
        "media/cotfly/glow@0.5x.webp"
       ]
      ]
@@ -2479,70 +2731,7 @@ globalThis.MEDIA = {
    "logo": {
     "src": "media/cotfly/logo.svg",
     "kind": "logo"
-   },
-   "printings": [
-    {
-     "label": "c-turret",
-     "name": "Art",
-     "primary": true
-    },
-    {
-     "label": "ex-console",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/cotfly/alt/ex-console/pop.webp",
-      "hi": "media/cotfly/alt/ex-console/pop@2x.webp",
-      "w": 2364,
-      "h": 1529,
-      "lw": 1182,
-      "box": [
-       0.123,
-       0.1525,
-       0.9995,
-       0.7194
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.615,
-         0.7437
-        ]
-       ],
-       "left": [],
-       "right": [
-        [
-         0.5421,
-         0.5534
-        ]
-       ]
-      },
-      "prov": 0.156,
-      "cuts": [
-       [
-        0.25,
-        "media/cotfly/alt/ex-console/pop@0.25x.webp",
-        296
-       ],
-       [
-        0.5,
-        "media/cotfly/alt/ex-console/pop@0.5x.webp",
-        591
-       ]
-      ],
-      "cast": {
-       "src": "media/cotfly/alt/ex-console/cast.webp",
-       "box": [
-        0.1112,
-        0.1482,
-        1.0263,
-        0.7533
-       ],
-       "w": 617,
-       "h": 408
-      }
-     }
-    }
-   ]
+   }
   },
   "princeton-td": {
    "window": {
@@ -2560,8 +2749,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/princeton-td/loop.mp4",
     "poster": "media/princeton-td/loop.jpg",
-    "w": 1280,
-    "h": 720
+    "w": 960,
+    "h": 540
    },
    "emblem": "media/princeton-td/emblem.webp",
    "palette": [
@@ -2573,57 +2762,62 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/princeton-td/pop.webp",
     "hi": "media/princeton-td/pop@2x.webp",
-    "w": 1984,
-    "h": 1204,
-    "lw": 992,
+    "w": 2400,
+    "h": 1414,
+    "lw": 1200,
     "box": [
-     0.0748,
-     0.1332,
-     1.0286,
-     0.712
+     -0.06,
+     0.1,
+     1.06,
+     0.7599
     ],
     "cross": {
      "foot": [
       [
-       0.654,
-       0.7359
+       0.034,
+       0.0418
       ],
       [
-       0.8334,
-       0.8919
+       0.5565,
+       0.966
       ]
      ],
-     "left": [],
+     "left": [
+      [
+       0.1506,
+       0.69
+      ]
+     ],
      "right": [
       [
-       0.4282,
-       0.5261
+       0.1483,
+       0.69
       ]
      ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/princeton-td/pop@0.25x.webp",
-      248
+      300
      ],
      [
       0.5,
       "media/princeton-td/pop@0.5x.webp",
-      496
+      600
      ]
     ],
     "cast": {
      "src": "media/princeton-td/cast.webp",
      "box": [
-      0.0631,
-      0.129,
-      1.0553,
-      0.7462
+      -0.0712,
+      0.0964,
+      1.0862,
+      0.7946
      ],
-     "w": 516,
-     "h": 321
+     "w": 620,
+     "h": 374
     },
     "set": {
      "src": "media/princeton-td/set.webp",
@@ -2648,74 +2842,62 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "a3",
+     "label": "diorama",
      "name": "Alt art",
      "pop": {
-      "src": "media/princeton-td/alt/a3/pop.webp",
-      "hi": "media/princeton-td/alt/a3/pop@2x.webp",
-      "w": 2258,
-      "h": 1069,
-      "lw": 1129,
+      "src": "media/princeton-td/alt/diorama/pop.webp",
+      "hi": "media/princeton-td/alt/diorama/pop@2x.webp",
+      "w": 1984,
+      "h": 1204,
+      "lw": 992,
       "box": [
-       -0.0432,
-       0.1873,
-       1.0595,
-       0.7093
+       0.0748,
+       0.1332,
+       1.0286,
+       0.712
       ],
       "cross": {
-       "foot": [],
-       "left": [
+       "foot": [
         [
-         0.2325,
-         0.2598
+         0.654,
+         0.7359
         ],
         [
-         0.4055,
-         0.4851
-        ],
-        [
-         0.5398,
-         0.6126
+         0.8334,
+         0.8919
         ]
        ],
+       "left": [],
        "right": [
         [
-         0.2507,
-         0.3053
-        ],
-        [
-         0.344,
-         0.4806
-        ],
-        [
-         0.5034,
-         0.6877
+         0.4282,
+         0.5261
         ]
        ]
       },
-      "prov": null,
+      "prov": 0.156,
       "cuts": [
        [
         0.25,
-        "media/princeton-td/alt/a3/pop@0.25x.webp",
-        282
+        "media/princeton-td/alt/diorama/pop@0.25x.webp",
+        248
        ],
        [
         0.5,
-        "media/princeton-td/alt/a3/pop@0.5x.webp",
-        564
+        "media/princeton-td/alt/diorama/pop@0.5x.webp",
+        496
        ]
       ],
       "cast": {
-       "src": "media/princeton-td/alt/a3/cast.webp",
+       "src": "media/princeton-td/alt/diorama/cast.webp",
        "box": [
-        -0.0553,
-        0.1827,
-        1.0866,
-        0.7439
+        0.0631,
+        0.129,
+        1.0553,
+        0.7462
        ],
-       "w": 584,
-       "h": 287
+       "w": 516,
+       "h": 321
       }
      }
     }
@@ -2750,62 +2932,78 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/kevin-wiki/pop.webp",
     "hi": "media/kevin-wiki/pop@2x.webp",
-    "w": 2023,
-    "h": 946,
-    "lw": 1011,
+    "w": 2153,
+    "h": 1161,
+    "lw": 1076,
     "box": [
-     -0.0231,
-     0.2198,
-     1.0258,
-     0.7103
+     -0.0365,
+     0.1495,
+     1.04,
+     0.73
     ],
     "cross": {
      "foot": [
       [
-       0.7671,
-       0.7827
+       0.5253,
+       0.615
       ],
       [
-       0.8022,
-       0.8295
+       0.6345,
+       0.6696
+      ],
+      [
+       0.6774,
+       0.7086
+      ],
+      [
+       0.8373,
+       0.8997
       ]
      ],
      "left": [
       [
-       0.3235,
-       0.6445
+       0.4851,
+       0.6786
       ]
      ],
      "right": [
       [
-       0.3258,
+       0.2644,
+       0.3235
+      ],
+      [
+       0.3918,
        0.4009
+      ],
+      [
+       0.4874,
+       0.5739
       ]
      ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/kevin-wiki/pop@0.25x.webp",
-      253
+      269
      ],
      [
       0.5,
       "media/kevin-wiki/pop@0.5x.webp",
-      506
+      538
      ]
     ],
     "cast": {
      "src": "media/kevin-wiki/cast.webp",
      "box": [
-      -0.0343,
-      0.2161,
-      1.052,
-      0.7427
+      -0.047,
+      0.1465,
+      1.0655,
+      0.7628
      ],
-     "w": 524,
-     "h": 254
+     "w": 556,
+     "h": 308
     }
    },
    "logo": {
@@ -2814,76 +3012,108 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "ex5",
+     "label": "flyover",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "studio",
+     "label": "burst",
      "name": "Alt art",
      "pop": {
-      "src": "media/kevin-wiki/alt/studio/pop.webp",
-      "hi": "media/kevin-wiki/alt/studio/pop@2x.webp",
+      "src": "media/kevin-wiki/alt/burst/pop.webp",
+      "hi": "media/kevin-wiki/alt/burst/pop@2x.webp",
       "w": 2400,
-      "h": 1312,
+      "h": 1251,
       "lw": 1200,
       "box": [
-       -0.0586,
-       0.1816,
-       1.0586,
-       0.7924
+       -0.0525,
+       0.1455,
+       1.057,
+       0.7238
       ],
       "cross": {
        "foot": [
         [
-         0.7788,
-         0.8802
+         0.576,
+         0.5994
+        ],
+        [
+         0.6345,
+         0.6852
         ]
        ],
        "left": [
         [
-         0.2211,
-         0.3372
+         0.2507,
+         0.2939
         ],
         [
-         0.3941,
-         0.5785
+         0.3008,
+         0.3804
+        ],
+        [
+         0.3918,
+         0.5238
+        ],
+        [
+         0.558,
+         0.6012
+        ],
+        [
+         0.6126,
+         0.6604
         ]
        ],
        "right": [
         [
-         0.237,
-         0.385
+         0.2644,
+         0.3053
         ],
         [
-         0.4373,
-         0.5944
+         0.3486,
+         0.3736
+        ],
+        [
+         0.3804,
+         0.3964
+        ],
+        [
+         0.4055,
+         0.4897
+        ],
+        [
+         0.5238,
+         0.5648
+        ],
+        [
+         0.5921,
+         0.6559
         ]
        ]
       },
-      "prov": 0.156,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/kevin-wiki/alt/studio/pop@0.25x.webp",
+        "media/kevin-wiki/alt/burst/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/kevin-wiki/alt/studio/pop@0.5x.webp",
+        "media/kevin-wiki/alt/burst/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/kevin-wiki/alt/studio/cast.webp",
+       "src": "media/kevin-wiki/alt/burst/cast.webp",
        "box": [
-        -0.0697,
-        0.178,
-        1.0847,
-        0.826
+        -0.0635,
+        0.142,
+        1.083,
+        0.7578
        ],
        "w": 620,
-       "h": 348
+       "h": 333
       }
      }
     }
@@ -2893,53 +3123,57 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/atlas/pop.webp",
     "hi": "media/atlas/pop@2x.webp",
-    "w": 1510,
-    "h": 1072,
-    "lw": 755,
+    "w": 2400,
+    "h": 1543,
+    "lw": 1200,
     "box": [
-     0.2527,
-     0.1901,
-     1.0379,
-     0.7476
+     -0.06,
+     0.08,
+     1.06,
+     0.8001
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.6579,
-       0.7944
+       0.1506,
+       0.6854
       ]
      ],
-     "left": [],
      "right": [
       [
-       0.426,
-       0.6194
+       0.1506,
+       0.6786
+      ],
+      [
+       0.6832,
+       0.6854
       ]
      ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/atlas/pop@0.25x.webp",
-      189
+      300
      ],
      [
       0.5,
       "media/atlas/pop@0.5x.webp",
-      378
+      600
      ]
     ],
     "cast": {
      "src": "media/atlas/cast.webp",
      "box": [
-      0.2415,
-      0.1864,
-      1.0641,
-      0.7805
+      -0.0712,
+      0.0763,
+      1.0862,
+      0.8342
      ],
-     "w": 396,
-     "h": 286
+     "w": 620,
+     "h": 406
     }
    },
    "logo": {
@@ -2958,12 +3192,12 @@ globalThis.MEDIA = {
      "pop": {
       "src": "media/atlas/alt/11-02-pm/pop.webp",
       "hi": "media/atlas/alt/11-02-pm/pop@2x.webp",
-      "w": 2288,
-      "h": 1247,
-      "lw": 1144,
+      "w": 2378,
+      "h": 1270,
+      "lw": 1189,
       "box": [
-       0.0354,
-       0.1501,
+       -0.0043,
+       0.1399,
        1.0458,
        0.7008
       ],
@@ -2974,41 +3208,98 @@ globalThis.MEDIA = {
          0.966
         ]
        ],
-       "left": [],
+       "left": [
+        [
+         0.1483,
+         0.69
+        ]
+       ],
        "right": [
         [
-         0.319,
-         0.4715
-        ],
-        [
-         0.5079,
+         0.1483,
          0.69
         ]
        ]
       },
-      "prov": 0.2975,
+      "prov": null,
       "cuts": [
        [
         0.25,
         "media/atlas/alt/11-02-pm/pop@0.25x.webp",
-        286
+        297
        ],
        [
         0.5,
         "media/atlas/alt/11-02-pm/pop@0.5x.webp",
-        572
+        594
        ]
       ],
       "cast": {
        "src": "media/atlas/alt/11-02-pm/cast.webp",
        "box": [
-        0.0235,
-        0.1457,
+        -0.0162,
+        0.1355,
         1.0727,
-        0.7357
+        0.7365
        ],
-       "w": 594,
-       "h": 334
+       "w": 616,
+       "h": 340
+      }
+     }
+    },
+    {
+     "label": "riffle",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/atlas/alt/riffle/pop.webp",
+      "hi": "media/atlas/alt/riffle/pop@2x.webp",
+      "w": 2400,
+      "h": 1543,
+      "lw": 1200,
+      "box": [
+       -0.06,
+       0.09,
+       1.06,
+       0.8101
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1483,
+         0.69
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.69
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/atlas/alt/riffle/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/atlas/alt/riffle/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/atlas/alt/riffle/cast.webp",
+       "box": [
+        -0.0712,
+        0.0863,
+        1.0862,
+        0.8442
+       ],
+       "w": 620,
+       "h": 406
       }
      }
     }
@@ -3085,61 +3376,79 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "a-burst",
+     "label": "deck",
      "name": "Alt art",
      "pop": {
-      "src": "media/sigil-ui/alt/a-burst/pop.webp",
-      "hi": "media/sigil-ui/alt/a-burst/pop@2x.webp",
+      "src": "media/sigil-ui/alt/deck/pop.webp",
+      "hi": "media/sigil-ui/alt/deck/pop@2x.webp",
       "w": 2400,
-      "h": 1399,
+      "h": 1408,
       "lw": 1200,
       "box": [
-       -0.0068,
-       0.1786,
-       1.0068,
-       0.7694
+       -0.066,
+       0.086,
+       1.066,
+       0.7501
       ],
       "cross": {
        "foot": [
         [
-         0.5682,
-         0.6891
-        ],
-        [
-         0.7554,
-         0.8061
-        ],
-        [
-         0.8139,
-         0.9036
+         0.7281,
+         0.966
         ]
        ],
-       "left": [],
-       "right": []
+       "left": [
+        [
+         0.1733,
+         0.3895
+        ],
+        [
+         0.4692,
+         0.6513
+        ]
+       ],
+       "right": [
+        [
+         0.237,
+         0.69
+        ]
+       ]
       },
-      "prov": 0.156,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/sigil-ui/alt/a-burst/pop@0.25x.webp",
+        "media/sigil-ui/alt/deck/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/sigil-ui/alt/a-burst/pop@0.5x.webp",
+        "media/sigil-ui/alt/deck/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/sigil-ui/alt/a-burst/cast.webp",
+       "src": "media/sigil-ui/alt/deck/cast.webp",
        "box": [
-        -0.0179,
-        0.175,
-        1.0329,
-        0.8035
+        -0.0774,
+        0.0821,
+        1.0924,
+        0.784
        ],
-       "w": 622,
+       "w": 620,
        "h": 372
+      },
+      "glow": {
+       "src": "media/sigil-ui/alt/deck/glow.webp",
+       "hi": "media/sigil-ui/alt/deck/glow@2x.webp",
+       "cuts": [
+        [
+         0.5,
+         "media/sigil-ui/alt/deck/glow@0.5x.avif",
+         600,
+         "media/sigil-ui/alt/deck/glow@0.5x.webp"
+        ]
+       ]
       }
      }
     }
@@ -3217,53 +3526,58 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "ex5",
+     "label": "board",
      "name": "Alt art",
      "pop": {
-      "src": "media/ariadne/alt/ex5/pop.webp",
-      "hi": "media/ariadne/alt/ex5/pop@2x.webp",
-      "w": 1846,
-      "h": 1257,
-      "lw": 923,
+      "src": "media/ariadne/alt/board/pop.webp",
+      "hi": "media/ariadne/alt/board/pop@2x.webp",
+      "w": 2280,
+      "h": 1260,
+      "lw": 1140,
       "box": [
-       0.1036,
-       0.1498,
-       0.9433,
-       0.7215
+       -0.07,
+       0.08,
+       1.07,
+       0.71
       ],
       "cross": {
-       "foot": [
+       "foot": [],
+       "left": [
         [
-         0.7632,
-         0.9192
+         0.1619,
+         0.6718
         ]
        ],
-       "left": [],
-       "right": []
+       "right": [
+        [
+         0.319,
+         0.5102
+        ]
+       ]
       },
-      "prov": 0.4975,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/ariadne/alt/ex5/pop@0.25x.webp",
-        231
+        "media/ariadne/alt/board/pop@0.25x.webp",
+        285
        ],
        [
         0.5,
-        "media/ariadne/alt/ex5/pop@0.5x.webp",
-        462
+        "media/ariadne/alt/board/pop@0.5x.webp",
+        570
        ]
       ],
       "cast": {
-       "src": "media/ariadne/alt/ex5/cast.webp",
+       "src": "media/ariadne/alt/board/cast.webp",
        "box": [
-        0.0929,
-        0.1466,
-        0.969,
-        0.7537
+        -0.0805,
+        0.077,
+        1.0955,
+        0.743
        ],
-       "w": 482,
-       "h": 334
+       "w": 588,
+       "h": 333
       }
      }
     }
@@ -3273,53 +3587,61 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/dedalus-terminal/pop.webp",
     "hi": "media/dedalus-terminal/pop@2x.webp",
-    "w": 1911,
-    "h": 1074,
-    "lw": 956,
+    "w": 2280,
+    "h": 1320,
+    "lw": 1140,
     "box": [
-     0.0135,
-     0.1871,
-     1.0155,
-     0.7502
+     -0.07,
+     0.1,
+     1.07,
+     0.76
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.8217,
-       0.966
+       0.212,
+       0.4214
+      ],
+      [
+       0.4282,
+       0.6331
       ]
      ],
-     "left": [],
      "right": [
       [
-       0.4237,
-       0.69
+       0.212,
+       0.4214
+      ],
+      [
+       0.4282,
+       0.6331
       ]
      ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/dedalus-terminal/pop@0.25x.webp",
-      239
+      285
      ],
      [
       0.5,
       "media/dedalus-terminal/pop@0.5x.webp",
-      478
+      570
      ]
     ],
     "cast": {
      "src": "media/dedalus-terminal/cast.webp",
      "box": [
-      0.0021,
-      0.1832,
-      1.0419,
-      0.7828
+      -0.0805,
+      0.097,
+      1.0955,
+      0.793
      ],
-     "w": 496,
-     "h": 286
+     "w": 588,
+     "h": 348
     },
     "set": {
      "src": "media/dedalus-terminal/set.webp",
@@ -3341,108 +3663,134 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "ex2",
+     "label": "b-desk",
      "name": "Alt art",
      "pop": {
-      "src": "media/dedalus-terminal/alt/ex2/pop.webp",
-      "hi": "media/dedalus-terminal/alt/ex2/pop@2x.webp",
-      "w": 2097,
-      "h": 1240,
-      "lw": 1048,
+      "src": "media/dedalus-terminal/alt/b-desk/pop.webp",
+      "hi": "media/dedalus-terminal/alt/b-desk/pop@2x.webp",
+      "w": 2280,
+      "h": 1320,
+      "lw": 1140,
       "box": [
-       0.017,
-       0.1503,
-       0.9856,
-       0.7231
+       -0.07,
+       0.1,
+       1.07,
+       0.76
       ],
       "cross": {
-       "foot": [],
-       "left": [],
-       "right": []
+       "foot": [
+        [
+         0.7047,
+         0.966
+        ]
+       ],
+       "left": [
+        [
+         0.2097,
+         0.2939
+        ],
+        [
+         0.5785,
+         0.6126
+        ]
+       ],
+       "right": [
+        [
+         0.5147,
+         0.69
+        ]
+       ]
       },
-      "prov": 0.425,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/dedalus-terminal/alt/ex2/pop@0.25x.webp",
-        262
+        "media/dedalus-terminal/alt/b-desk/pop@0.25x.webp",
+        285
        ],
        [
         0.5,
-        "media/dedalus-terminal/alt/ex2/pop@0.5x.webp",
-        524
+        "media/dedalus-terminal/alt/b-desk/pop@0.5x.webp",
+        570
        ]
       ],
       "cast": {
-       "src": "media/dedalus-terminal/alt/ex2/cast.webp",
+       "src": "media/dedalus-terminal/alt/b-desk/cast.webp",
        "box": [
-        0.006,
-        0.1468,
-        1.0116,
-        0.7568
+        -0.0805,
+        0.097,
+        1.0955,
+        0.793
        ],
-       "w": 544,
-       "h": 330
+       "w": 588,
+       "h": 348
       }
      }
     }
-   ]
+   ],
+   "loop": {
+    "src": "media/dedalus-terminal/loop.mp4",
+    "poster": "media/dedalus-terminal/loop.jpg",
+    "w": 960,
+    "h": 540
+   }
   },
   "sevenfold": {
    "pop": {
     "src": "media/sevenfold/pop.webp",
     "hi": "media/sevenfold/pop@2x.webp",
-    "w": 759,
-    "h": 664,
-    "lw": 380,
+    "w": 2400,
+    "h": 1183,
+    "lw": 1200,
     "box": [
-     0.6632,
-     0.3937,
-     1.0602,
-     0.741
+     -0.0655,
+     0.1565,
+     1.0655,
+     0.714
     ],
     "cross": {
      "foot": [
       [
-       0.7671,
-       0.9036
+       0.8022,
+       0.966
       ]
      ],
-     "left": [],
+     "left": [
+      [
+       0.212,
+       0.6672
+      ]
+     ],
      "right": [
       [
-       0.451,
-       0.5125
-      ],
-      [
-       0.5238,
-       0.6559
+       0.2325,
+       0.69
       ]
      ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/sevenfold/pop@0.25x.webp",
-      95
+      300
      ],
      [
       0.5,
       "media/sevenfold/pop@0.5x.webp",
-      190
+      600
      ]
     ],
     "cast": {
      "src": "media/sevenfold/cast.webp",
      "box": [
-      0.6519,
-      0.3899,
-      1.0865,
-      0.7744
+      -0.0769,
+      0.1527,
+      1.0918,
+      0.7484
      ],
-     "w": 208,
-     "h": 184
+     "w": 620,
+     "h": 316
     },
     "set": {
      "src": "media/sevenfold/set.webp",
@@ -3455,179 +3803,549 @@ globalThis.MEDIA = {
    "logo": {
     "src": "media/sevenfold/logo.svg",
     "kind": "logo"
-   },
-   "printings": [
-    {
-     "label": "d-final",
-     "name": "Art",
-     "primary": true
-    },
-    {
-     "label": "tile",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/sevenfold/alt/tile/pop.webp",
-      "hi": "media/sevenfold/alt/tile/pop@2x.webp",
-      "w": 759,
-      "h": 664,
-      "lw": 380,
-      "box": [
-       0.6649,
-       0.4063,
-       1.066,
-       0.7573
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.7008,
-         0.966
-        ]
-       ],
-       "left": [],
-       "right": [
-        [
-         0.4442,
-         0.69
-        ]
-       ]
-      },
-      "prov": 0.156,
-      "cuts": [
-       [
-        0.25,
-        "media/sevenfold/alt/tile/pop@0.25x.webp",
-        95
-       ],
-       [
-        0.5,
-        "media/sevenfold/alt/tile/pop@0.5x.webp",
-        190
-       ]
-      ],
-      "cast": {
-       "src": "media/sevenfold/alt/tile/cast.webp",
-       "box": [
-        0.6534,
-        0.4023,
-        1.0925,
-        0.7907
-       ],
-       "w": 208,
-       "h": 184
-      },
-      "set": {
-       "src": "media/sevenfold/set.webp",
-       "pos": "50% 0%",
-       "size": "100% auto",
-       "hi": "media/sevenfold/set@2x.webp",
-       "w": 1008
-      }
-     }
-    }
-   ]
+   }
   },
   "ommc": {
    "pop": {
     "src": "media/ommc/pop.webp",
     "hi": "media/ommc/pop@2x.webp",
-    "w": 1656,
-    "h": 1220,
-    "lw": 828,
+    "w": 2280,
+    "h": 1260,
+    "lw": 1140,
     "box": [
-     0.0694,
-     0.1104,
-     0.9306,
-     0.7448
+     -0.07,
+     0.08,
+     1.07,
+     0.71
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.693,
-       0.9075
+       0.3122,
+       0.3144
+      ],
+      [
+       0.3804,
+       0.3827
+      ],
+      [
+       0.4465,
+       0.4487
+      ],
+      [
+       0.4783,
+       0.4874
+      ],
+      [
+       0.492,
+       0.5125
+      ],
+      [
+       0.5261,
+       0.5466
+      ],
+      [
+       0.6035,
+       0.6513
       ]
      ],
-     "left": [],
-     "right": []
+     "right": [
+      [
+       0.4032,
+       0.4305
+      ],
+      [
+       0.4692,
+       0.4738
+      ],
+      [
+       0.583,
+       0.6263
+      ]
+     ]
     },
-    "prov": 0.675,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/ommc/pop@0.25x.webp",
-      207
+      285
      ],
      [
       0.5,
       "media/ommc/pop@0.5x.webp",
-      414
+      570
      ]
     ],
     "cast": {
      "src": "media/ommc/cast.webp",
      "box": [
-      0.0582,
-      0.1067,
-      0.9568,
-      0.7786
+      -0.0805,
+      0.077,
+      1.0955,
+      0.743
      ],
-     "w": 432,
-     "h": 323
+     "w": 588,
+     "h": 333
     }
    },
    "logo": {
     "src": "media/ommc/logo.webp",
     "kind": "logo"
+   }
+  },
+  "aurematica": {
+   "pop": {
+    "src": "media/aurematica/pop.webp",
+    "hi": "media/aurematica/pop@2x.webp",
+    "w": 2400,
+    "h": 1531,
+    "lw": 1200,
+    "box": [
+     -0.052,
+     0.086,
+     1.052,
+     0.7903
+    ],
+    "cross": {
+     "foot": [],
+     "left": [
+      [
+       0.1824,
+       0.3668
+      ],
+      [
+       0.3895,
+       0.69
+      ]
+     ],
+     "right": [
+      [
+       0.146,
+       0.319
+      ],
+      [
+       0.3372,
+       0.4465
+      ],
+      [
+       0.4692,
+       0.6559
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/aurematica/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/aurematica/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/aurematica/cast.webp",
+     "box": [
+      -0.0629,
+      0.0826,
+      1.0779,
+      0.8241
+     ],
+     "w": 620,
+     "h": 403
+    }
+   },
+   "logo": {
+    "src": "media/aurematica/logo.svg",
+    "kind": "logo"
+   },
+   "loop": {
+    "src": "media/aurematica/loop.mp4",
+    "poster": "media/aurematica/loop.jpg",
+    "w": 1280,
+    "h": 720
    },
    "printings": [
     {
-     "label": "live",
+     "label": "a-opening",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "11-03-am",
+     "label": "c-index",
      "name": "Alt art",
      "pop": {
-      "src": "media/ommc/alt/11-03-am/pop.webp",
-      "hi": "media/ommc/alt/11-03-am/pop@2x.webp",
-      "w": 2322,
-      "h": 1208,
-      "lw": 1161,
+      "src": "media/aurematica/alt/c-index/pop.webp",
+      "hi": "media/aurematica/alt/c-index/pop@2x.webp",
+      "w": 2400,
+      "h": 1531,
+      "lw": 1200,
       "box": [
-       0.0844,
-       0.2287,
-       0.9501,
-       0.679
+       -0.052,
+       0.086,
+       1.052,
+       0.7903
       ],
       "cross": {
        "foot": [],
-       "left": [],
-       "right": []
+       "left": [
+        [
+         0.1824,
+         0.2598
+        ],
+        [
+         0.2666,
+         0.344
+        ],
+        [
+         0.3531,
+         0.4305
+        ],
+        [
+         0.4373,
+         0.517
+        ],
+        [
+         0.5238,
+         0.6012
+        ],
+        [
+         0.6081,
+         0.6877
+        ]
+       ],
+       "right": [
+        [
+         0.146,
+         0.2234
+        ],
+        [
+         0.2302,
+         0.3099
+        ],
+        [
+         0.3167,
+         0.3941
+        ],
+        [
+         0.4009,
+         0.69
+        ]
+       ]
       },
-      "prov": 0.156,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/ommc/alt/11-03-am/pop@0.25x.webp",
-        290
+        "media/aurematica/alt/c-index/pop@0.25x.webp",
+        300
        ],
        [
         0.5,
-        "media/ommc/alt/11-03-am/pop@0.5x.webp",
-        580
+        "media/aurematica/alt/c-index/pop@0.5x.webp",
+        600
        ]
       ],
       "cast": {
-       "src": "media/ommc/alt/11-03-am/cast.webp",
+       "src": "media/aurematica/alt/c-index/cast.webp",
        "box": [
-        0.0725,
-        0.2243,
-        0.977,
-        0.7139
+        -0.0629,
+        0.0826,
+        1.0779,
+        0.8241
        ],
-       "w": 606,
-       "h": 328
+       "w": 620,
+       "h": 403
+      }
+     }
+    }
+   ]
+  },
+  "lootbox-simulator": {
+   "pop": {
+    "src": "media/lootbox-simulator/pop.webp",
+    "hi": "media/lootbox-simulator/pop@2x.webp",
+    "w": 2400,
+    "h": 1493,
+    "lw": 1200,
+    "box": [
+     -0.066,
+     0.086,
+     1.066,
+     0.7902
+    ],
+    "cross": {
+     "foot": [
+      [
+       0.9114,
+       0.9621
+      ]
+     ],
+     "left": [
+      [
+       0.187,
+       0.583
+      ]
+     ],
+     "right": [
+      [
+       0.1597,
+       0.6559
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/lootbox-simulator/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/lootbox-simulator/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/lootbox-simulator/cast.webp",
+     "box": [
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.8236
+     ],
+     "w": 620,
+     "h": 393
+    }
+   },
+   "logo": {
+    "src": "media/lootbox-simulator/logo.svg",
+    "kind": "logo"
+   },
+   "loop": {
+    "src": "media/lootbox-simulator/loop.mp4",
+    "poster": "media/lootbox-simulator/loop.jpg",
+    "w": 1280,
+    "h": 720
+   },
+   "printings": [
+    {
+     "label": "c-rune",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "a-pull",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/lootbox-simulator/alt/a-pull/pop.webp",
+      "hi": "media/lootbox-simulator/alt/a-pull/pop@2x.webp",
+      "w": 2400,
+      "h": 1493,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.086,
+       1.066,
+       0.7902
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.5643,
+         0.6657
+        ],
+        [
+         0.9153,
+         0.9231
+        ]
+       ],
+       "left": [
+        [
+         0.1619,
+         0.2621
+        ],
+        [
+         0.3372,
+         0.6627
+        ]
+       ],
+       "right": [
+        [
+         0.1619,
+         0.2621
+        ],
+        [
+         0.3372,
+         0.6627
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/lootbox-simulator/alt/a-pull/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/lootbox-simulator/alt/a-pull/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/lootbox-simulator/alt/a-pull/cast.webp",
+       "box": [
+        -0.0774,
+        0.0821,
+        1.0924,
+        0.8236
+       ],
+       "w": 620,
+       "h": 393
+      }
+     }
+    }
+   ]
+  },
+  "hackprinceton": {
+   "pop": {
+    "src": "media/hackprinceton/pop.webp",
+    "hi": "media/hackprinceton/pop@2x.webp",
+    "w": 2400,
+    "h": 1493,
+    "lw": 1200,
+    "box": [
+     -0.066,
+     0.086,
+     1.066,
+     0.7902
+    ],
+    "cross": {
+     "foot": [],
+     "left": [
+      [
+       0.3691,
+       0.6149
+      ]
+     ],
+     "right": [
+      [
+       0.1642,
+       0.2939
+      ],
+      [
+       0.3304,
+       0.3918
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/hackprinceton/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/hackprinceton/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/hackprinceton/cast.webp",
+     "box": [
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.8236
+     ],
+     "w": 620,
+     "h": 393
+    }
+   },
+   "logo": {
+    "src": "media/hackprinceton/logo.webp",
+    "kind": "logo"
+   },
+   "loop": {
+    "src": "media/hackprinceton/loop.mp4",
+    "poster": "media/hackprinceton/loop.jpg",
+    "w": 1280,
+    "h": 720
+   },
+   "printings": [
+    {
+     "label": "c-doors",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "a-fan",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/hackprinceton/alt/a-fan/pop.webp",
+      "hi": "media/hackprinceton/alt/a-fan/pop@2x.webp",
+      "w": 2400,
+      "h": 1493,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.086,
+       1.066,
+       0.7902
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.7554,
+         0.8217
+        ]
+       ],
+       "left": [
+        [
+         0.1688,
+         0.6285
+        ]
+       ],
+       "right": [
+        [
+         0.2052,
+         0.6763
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/hackprinceton/alt/a-fan/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/hackprinceton/alt/a-fan/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/hackprinceton/alt/a-fan/cast.webp",
+       "box": [
+        -0.0774,
+        0.0821,
+        1.0924,
+        0.8236
+       ],
+       "w": 620,
+       "h": 393
       }
      }
     }
@@ -3716,67 +4434,67 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "ex3",
+     "label": "update",
      "name": "Alt art",
      "pop": {
-      "src": "media/elo/alt/ex3/pop.webp",
-      "hi": "media/elo/alt/ex3/pop@2x.webp",
-      "w": 2238,
-      "h": 1174,
-      "lw": 1119,
+      "src": "media/elo/alt/update/pop.webp",
+      "hi": "media/elo/alt/update/pop@2x.webp",
+      "w": 2400,
+      "h": 1493,
+      "lw": 1200,
       "box": [
-       -0.0842,
-       0.1818,
-       1.0843,
-       0.7949
+       -0.058,
+       0.072,
+       1.074,
+       0.7762
       ],
       "cross": {
        "foot": [
         [
-         0.9114,
-         0.966
+         0.3928,
+         0.732
         ]
        ],
        "left": [
         [
-         0.2211,
-         0.6581
+         0.3964,
+         0.4783
+        ],
+        [
+         0.5193,
+         0.6331
         ]
        ],
        "right": [
         [
-         0.2871,
-         0.6695
-        ],
-        [
-         0.6763,
-         0.69
+         0.1483,
+         0.6081
         ]
        ]
       },
-      "prov": 0.156,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/elo/alt/ex3/pop@0.25x.webp",
-        280
+        "media/elo/alt/update/pop@0.25x.webp",
+        300
        ],
        [
         0.5,
-        "media/elo/alt/ex3/pop@0.5x.webp",
-        560
+        "media/elo/alt/update/pop@0.5x.webp",
+        600
        ]
       ],
       "cast": {
-       "src": "media/elo/alt/ex3/cast.webp",
+       "src": "media/elo/alt/update/cast.webp",
        "box": [
-        -0.0955,
-        0.178,
-        1.1106,
-        0.829
+        -0.0694,
+        0.0681,
+        1.1004,
+        0.8096
        ],
-       "w": 578,
-       "h": 312
+       "w": 620,
+       "h": 393
       }
      }
     }
@@ -3866,48 +4584,63 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "r9-r17",
+     "label": "head-to-head",
      "name": "Alt art",
      "pop": {
-      "src": "media/relay/alt/r9-r17/pop.webp",
-      "hi": "media/relay/alt/r9-r17/pop@2x.webp",
-      "w": 1704,
-      "h": 1052,
-      "lw": 852,
+      "src": "media/relay/alt/head-to-head/pop.webp",
+      "hi": "media/relay/alt/head-to-head/pop@2x.webp",
+      "w": 2400,
+      "h": 1493,
+      "lw": 1200,
       "box": [
-       0.0604,
-       0.1547,
-       0.9132,
-       0.6812
+       -0.066,
+       0.086,
+       1.066,
+       0.7902
       ],
       "cross": {
-       "foot": [],
-       "left": [],
-       "right": []
+       "foot": [
+        [
+         0.849,
+         0.966
+        ]
+       ],
+       "left": [
+        [
+         0.1619,
+         0.6741
+        ]
+       ],
+       "right": [
+        [
+         0.1642,
+         0.69
+        ]
+       ]
       },
-      "prov": 0.24,
+      "prov": null,
       "cuts": [
        [
         0.25,
-        "media/relay/alt/r9-r17/pop@0.25x.webp",
-        213
+        "media/relay/alt/head-to-head/pop@0.25x.webp",
+        300
        ],
        [
         0.5,
-        "media/relay/alt/r9-r17/pop@0.5x.webp",
-        426
+        "media/relay/alt/head-to-head/pop@0.5x.webp",
+        600
        ]
       ],
       "cast": {
-       "src": "media/relay/alt/r9-r17/cast.webp",
+       "src": "media/relay/alt/head-to-head/cast.webp",
        "box": [
-        0.0499,
-        0.1517,
-        0.9387,
-        0.7142
+        -0.0774,
+        0.0821,
+        1.0924,
+        0.8236
        ],
-       "w": 444,
-       "h": 281
+       "w": 620,
+       "h": 393
       }
      }
     }
@@ -3917,121 +4650,59 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/podium/pop.webp",
     "hi": "media/podium/pop@2x.webp",
-    "w": 1637,
-    "h": 1034,
-    "lw": 818,
+    "w": 2400,
+    "h": 1284,
+    "lw": 1200,
     "box": [
-     0.1042,
-     0.1841,
-     0.946,
-     0.7159
+     -0.0408,
+     0.0938,
+     1.0392,
+     0.6715
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.5487,
-       0.7125
+       0.1506,
+       0.6468
       ]
      ],
-     "left": [],
-     "right": []
+     "right": [
+      [
+       0.1483,
+       0.6604
+      ]
+     ]
     },
-    "prov": 0.06,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/podium/pop@0.25x.webp",
-      204
+      300
      ],
      [
       0.5,
       "media/podium/pop@0.5x.webp",
-      409
+      600
      ]
     ],
     "cast": {
      "src": "media/podium/cast.webp",
      "box": [
-      0.0932,
-      0.1805,
-      0.972,
-      0.7485
+      -0.0531,
+      0.089,
+      1.0665,
+      0.7064
      ],
-     "w": 427,
-     "h": 276
+     "w": 622,
+     "h": 343
     }
    },
    "logo": {
     "src": "media/podium/logo.webp",
     "kind": "favicon"
-   },
-   "printings": [
-    {
-     "label": "ex5",
-     "name": "Art",
-     "primary": true
-    },
-    {
-     "label": "studio",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/podium/alt/studio/pop.webp",
-      "hi": "media/podium/alt/studio/pop@2x.webp",
-      "w": 2400,
-      "h": 1692,
-      "lw": 1200,
-      "box": [
-       0.0288,
-       0.1192,
-       0.9898,
-       0.7968
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.8607,
-         0.927
-        ]
-       ],
-       "left": [],
-       "right": [
-        [
-         0.451,
-         0.4624
-        ],
-        [
-         0.4669,
-         0.4692
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/podium/alt/studio/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/podium/alt/studio/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/podium/alt/studio/cast.webp",
-       "box": [
-        0.0171,
-        0.115,
-        1.0165,
-        0.8309
-       ],
-       "w": 624,
-       "h": 447
-      }
-     }
-    }
-   ]
+   }
   },
   "previous-site": {
    "name": "Portfoliomon Showdown",

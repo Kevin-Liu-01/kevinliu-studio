@@ -235,8 +235,19 @@
   // and the card's own energy colour (.en) shows until its poster does. The default prints eager pictures (the battle).
   const LAZY = ' loading="lazy" decoding="async"';
   // sizes for a subject bw card widths wide, from the card's own drawn width: one CSS length, or [[media, length], ...]
-  // in source-size order with the last media null (build.mjs GALLERY_SIZES, the gallery's own --card formula)
-  const sizesOf = (sz, bw) => (Array.isArray(sz) ? sz : [[null, sz]]).map(([m, l]) => `${m ? m + ' ' : ''}calc(${Math.round(bw * 10000) / 10000} * (${l}))`).join(', ');
+  // in source-size order with the last media null (build.mjs GALLERY_SIZES, the gallery's own --card formula). Written
+  // tight (12-11, the page's 64 KB gzip budget): no space round * or after a comma, and no parentheses round a length
+  // that is one term (a bare length or one min()/max() call), so the browser reads the same lengths in fewer bytes
+  const oneTerm = (l) => {
+    if (/^[\w.%]+$/.test(l)) return true;
+    const m = /^(?:min|max|calc)\(/.exec(l);
+    if (!m) return false;
+    let d = 0;
+    for (let i = m[0].length - 1; i < l.length; i++) { if (l[i] === '(') d++; else if (l[i] === ')' && --d === 0) return i === l.length - 1; }
+    return false;
+  };
+  // and a subject one card width wide prints calc(<length>) without the 1* (the redline lane, 12-11), the same length
+  const sizesOf = (sz, bw, k = Math.round(bw * 10000) / 10000) => (Array.isArray(sz) ? sz : [[null, sz]]).map(([m, l]) => `${m ? m + ' ' : ''}calc(${k === 1 ? l : `${k}*${oneTerm(l) ? l : `(${l})`}`})`).join(',');
   function pop(f, env, hiNow, lz = '', sz = null) {
     const p = popOf(f, env);
     if (!p) return `<span class="pop art obj" data-pending></span>`;
@@ -377,7 +388,11 @@
   }
   const meanHits = (m) => { const h = m.hits; if (h == null) return 1; if (typeof h === 'number') return h; if (Array.isArray(h)) return (h[0] + h[1]) / 2; return ((h.min ?? 1) + (h.max ?? h.min ?? 1)) / 2; };
   const expected = (m) => (m.power || 0) * meanHits(m) * (m.accuracy == null ? 1 : m.accuracy > 1 ? m.accuracy / 100 : m.accuracy);
+  // A card whose moves are its sites (HackPrinceton, Kevin 12-09: "each move is each hackprinceton website") marks them
+  // with move.face, and its face prints those rows in place of the two hardest hitters; every other card is unchanged
   function faceIndex(f) {
+    const site = f.moves.map((m, i) => (m.face ? i : -1)).filter((i) => i >= 0);
+    if (site.length) return site;
     const moves = f.moves.map((m, i) => ({ m, i, e: expected(m) }));
     const hitting = moves.filter((x) => x.e > 0).sort((a, b) => b.e - a.e || a.i - b.i).slice(0, 2);
     const rest = moves.filter((x) => !hitting.includes(x)).sort((a, b) => a.i - b.i);
@@ -447,6 +462,14 @@
   // (originality ex.4). faceIcon refuses them, so a later change fails at build time; E14b counts them in the browser.
   const RINGED = new Set(['atk']);
   const faceIcon = (name, cls) => { if (RINGED.has(name)) throw new Error(`markup.js: icon ${name} is a ring round a mark and never prints on a card face`); return icon(name, cls); };
+  // A site row (move.face): the site's capture chip (its live hero, the season's theme mark as the page draws it) across
+  // both lines, then the move's cost icons, its name, its season, its power, and one line under them. The move's accuracy
+  // and full feature stay on the info back and in the inspection (infoBack, sheet).
+  function siteRow(mv, f, lz = '') {
+    const fc = mv.face;
+    const chip = fc.chip ? `<span class="chip"><img src="${esc(fc.chip)}" alt=""${lz} draggable="false"></span>` : '';
+    return `<div class="move site" data-disc="${mv.discipline}"${chip ? ' data-chip' : ''}>${chip}<span class="mc${mv.adapts ? ' two' : ''}">${costIcons(mv, f, faceIcon)}</span><span class="mn">${t(mv.name)}</span><span class="ms">${t(fc.season || '')}</span><span class="mp">${power(mv)}</span><span class="md">${kept(fc.line || mv.feature, COL.body)}</span></div>`;
+  }
   function baseCard(f, { id = 'card-' + f.id, focusable = true, hi = false, extra = '', cls = '', style = '', back = '', lazy = false, sizes = null } = {}, env = {}) {
     const lz = lazy ? LAZY : '';
     const face = faceOf(f, env);
@@ -472,6 +495,7 @@
     const [p1, p2] = f.disciplines;
     const moves = face.idx.map((i) => {
       const mv = f.moves[i];
+      if (mv.face) return siteRow(mv, f, lz);
       return `<div class="move" data-disc="${mv.discipline}"><span class="mc${mv.adapts ? ' two' : ''}">${costIcons(mv, f, faceIcon)}</span><span class="mn">${t(mv.name)}</span><span class="mp">${power(mv)}</span><span class="md"${linesOf(mv.feature, COL.body) >= 3 ? ' data-bal' : ''}>${kept(mv.feature, COL.body)}</span></div>`;
     }).join('');
     const g = glass(f, p);
@@ -483,7 +507,8 @@
     const chase = f.cost >= 4;
     // a face move that adapts carries both icons, so every chip on that card takes its width and the names keep one column
     const col2 = face.idx.some((i) => f.moves[i].adapts);
-    return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${a11y} style="${vars}${style}">
+    const site = face.idx.some((i) => f.moves[i].face);
+    return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${site ? ' data-face="site"' : ''}${a11y} style="${vars}${style}">
 <div class="body"><div class="face">
 <span class="en">${gr ? `<img class="poster" src="${esc(gr.src)}"${gr.half && sizes ? ` srcset="${esc(gr.half)} ${gr.w / 2}w, ${esc(gr.src)} ${gr.w}w" sizes="${esc(sizesOf(sizes, 1))}"` : ''} alt="" width="${gr.w}" height="${gr.h}"${lz} draggable="false">` : `<img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>`}${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
 <i class="rim"><i class="spec"></i></i><i class="pane"></i>${g.crk}<i class="sill"></i>

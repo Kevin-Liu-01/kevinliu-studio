@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu es ingeniero de diseño en San Francisco, estudia en Princeton University y diseña interfaces que parecen tener vida.",
-  "description": "Los proyectos de Kevin Liu en 26 cartas coleccionables: tipografía, juegos, sombreadores, agentes e interfaces. Cada carta incluye un producto real, sus funciones convertidas en movimientos y una batalla en la que puede participar.",
+  "description": "Los proyectos de Kevin Liu en 31 cartas coleccionables: tipografía, juegos, sombreadores, agentes e interfaces. Cada carta incluye un producto real, sus funciones convertidas en movimientos y una batalla en la que puede participar.",
   "home": {
     "title": "{name} — Ingeniero de diseño en General Translation",
     "lead": "{name} es ingeniero de diseño en General Translation, en San Francisco, y estudia informática en Princeton.",
@@ -475,6 +475,91 @@
         "{move} inflige 28 de daño entre 1 y 4 veces, con un 95% de probabilidad. Cada historia se presenta en páginas de revista con dos columnas de texto, y con un clic se pasa cada página haciéndola girar sobre el lomo.",
         "{move} inflige 75 de daño. Elija uno de los nueve idiomas en el selector del globo y todos los títulos de los relatos pasan a ese idioma.",
         "{move} potencia su próximo golpe. Un globo dibujado con puntos gira hacia la ciudad del idioma elegido y marca sus coordenadas; después, deja de renderizarse hasta el siguiente giro."
+      ]
+    },
+    "redline": {
+      "what": "Una herramienta de revisión de código que muestra archivos completos y explica por qué importa cada marca.",
+      "answer": "redline es una herramienta de revisión de código que muestra archivos completos y explica por qué importa cada marca.",
+      "rule": "Lee archivos completos, no solo diferencias, así que las barreras y la Resistencia aumentada nunca reducen sus golpes.",
+      "features": [
+        "149 reglas marcan los caracteres exactos que fallan y explican bajo la línea qué está mal.",
+        "La bombilla de cada comentario muestra por qué importa, la corrección y un ejemplo de antes y después.",
+        "19 reglas señalan las huellas del código escrito por IA, como las rayas largas y los comentarios charlatanes.",
+        "Exporte los hallazgos como una instrucción para un agente de programación, creada a partir de una de 11 plantillas de revisión."
+      ],
+      "moves": [
+        "{move} inflige 80 de daño. 149 reglas marcan los caracteres exactos que fallan y explican bajo la línea qué está mal.",
+        "{move} inflige 65 de daño. La bombilla de cada comentario muestra por qué importa, la corrección y un ejemplo de antes y después.",
+        "{move} inflige 22 de daño, de 2 a 5 veces, con un 95 % de probabilidad. 19 reglas señalan las huellas del código escrito por IA, como las rayas largas y los comentarios charlatanes.",
+        "{move} restaura 50 de salud. Exporte los hallazgos como una instrucción para un agente de programación, creada a partir de una de 11 plantillas de revisión."
+      ]
+    },
+    "shirushi": {
+      "what": "Un creador de sellos que talla cualquier nombre en rojo, en 30 estilos a la vez.",
+      "answer": "Shirushi es un creador de sellos que talla cualquier nombre en rojo, en 30 estilos a la vez.",
+      "rule": "Sus cambios de estadísticas se mantienen al retirarse del combate, igual que un estilo sigue cambiado hasta pulsar Restablecer.",
+      "features": [
+        "Cada carácter se redibuja a partir de las líneas centrales de sus trazos, nivelado, recto y cuadrado.",
+        "Escriba un nombre una vez y se tallará en 30 estilos a la vez, como en el muestrario de una tienda de sellos.",
+        "El rojo se deshilacha en el borde, la fibra del papel asoma en las zonas finas y cada impresión aplica la tinta de forma distinta.",
+        "Vuelva a pulsar para una nueva impresión: un nuevo borde de piedra, nuevas mellas y una nueva cantidad de pasta."
+      ],
+      "moves": [
+        "{move} inflige 90 de daño con un 95 % de probabilidad. Cada carácter se redibuja a partir de las líneas centrales de sus trazos, nivelado, recto y cuadrado.",
+        "{move} inflige 28 de daño, de 2 a 4 veces, con un 95 % de probabilidad. Escriba un nombre una vez y se tallará en 30 estilos a la vez, como en el muestrario de una tienda de sellos.",
+        "{move} inflige 80 de daño con un 90 % de probabilidad. El rojo se deshilacha en el borde, la fibra del papel asoma en las zonas finas y cada impresión aplica la tinta de forma distinta.",
+        "{move} restaura 50 de salud. Vuelva a pulsar para una nueva impresión: un nuevo borde de piedra, nuevas mellas y una nueva cantidad de pasta."
+      ]
+    },
+    "aurematica": {
+      "what": "Un archivo web editorial de 93 fotos de graduación en seis colecciones.",
+      "answer": "Aurematica es un archivo web editorial de 93 fotos de graduación en seis colecciones.",
+      "rule": "Sus golpes nunca varían: cada fotografía reserva su tamaño exacto antes de cargarse.",
+      "features": [
+        "Al desplazarse, una cuadrícula en proporción áurea se dibuja en cinco pasos, trazada por una espiral dorada.",
+        "Al desplazarse, las diez letras del nombre recorren la espiral dorada, cada una más pequeña, hasta su centro.",
+        "El índice muestra las seis colecciones con su número de fotogramas, y la vista previa de cada fila entra desde lados alternos.",
+        "Cambie entre los temas papel y tinta; la elección se guarda y se aplica antes de que aparezca la página."
+      ],
+      "moves": [
+        "{move} inflige 16 de daño 5 veces, con un 95 % de probabilidad. Al desplazarse, una cuadrícula en proporción áurea se dibuja en cinco pasos, trazada por una espiral dorada.",
+        "{move} inflige 90 de daño con un 95 % de probabilidad. Al desplazarse, las diez letras del nombre recorren la espiral dorada, cada una más pequeña, hasta su centro.",
+        "{move} inflige 60 de daño y actúa primero. El índice muestra las seis colecciones con su número de fotogramas, y la vista previa de cada fila entra desde lados alternos.",
+        "{move} levanta una barrera del 40 %. Cambie entre los temas papel y tinta; la elección se guarda y se aplica antes de que aparezca la página."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Un juego de navegador gratuito en el que abre cajas de botín y colecciona objetos raros.",
+      "answer": "Lootbox Simulator es un juego de navegador gratuito en el que abre cajas de botín y colecciona objetos raros.",
+      "rule": "Sus cambios de estadísticas se mantienen al retirarse del combate: el navegador guarda cada caja y cada objeto.",
+      "features": [
+        "Un cofre suelta de dos a seis objetos a la vez, cada uno elegido según su peso en la tabla de botín de la caja.",
+        "Una invocación gira la rueda de probabilidades de la caja y detiene la aguja en un solo objeto.",
+        "Nueve cajas contienen de 13 a 31 objetos cada una, clasificados en seis rarezas, de común a legendario.",
+        "Añada hasta 20 cajas del mismo tipo con un clic; esperan en su inventario hasta que las abra."
+      ],
+      "moves": [
+        "{move} inflige 18 de daño, de 2 a 6 veces, con un 95 % de probabilidad. Un cofre suelta de dos a seis objetos a la vez, cada uno elegido según su peso en la tabla de botín de la caja.",
+        "{move} inflige 90 de daño con un 90 % de probabilidad. Una invocación gira la rueda de probabilidades de la caja y detiene la aguja en un solo objeto.",
+        "{move} inflige 80 de daño. Nueve cajas contienen de 13 a 31 objetos cada una, clasificados en seis rarezas, de común a legendario.",
+        "{move} aumenta su Alcance. Añada hasta 20 cajas del mismo tipo con un clic; esperan en su inventario hasta que las abra."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Los sitios web del hackatón: un tema nuevo cada temporada, sobre código compartido.",
+      "answer": "HackPrinceton son los sitios web del hackatón: un tema nuevo cada temporada, sobre código compartido.",
+      "rule": "Cada temporada parte del código del sitio anterior, así que su Alcance sube un nivel por turno, hasta dos.",
+      "features": [
+        "Al desplazarse, la puerta de la cámara acorazada da tres vueltas completas y luego se aparta para abrir una carpeta por sección.",
+        "Al desplazarse, gira un anillo 3D de ocho tarjetas curvas mientras la banda del logotipo que lo rodea ondula.",
+        "Las puertas de un café se abren ante una taza que se llena y se cierran seis segundos después sobre el logotipo y un letrero de OPEN.",
+        "Una página que cualquier hackatón puede reutilizar: defina los colores una vez y luego rellene categorías, horario, preguntas frecuentes y niveles de patrocinio a partir de listas."
+      ],
+      "moves": [
+        "{move} inflige 30 de daño 3 veces, con un 95 % de probabilidad. Al desplazarse, la puerta de la cámara acorazada da tres vueltas completas y luego se aparta para abrir una carpeta por sección.",
+        "{move} inflige 90 de daño con un 90 % de probabilidad. Al desplazarse, gira un anillo 3D de ocho tarjetas curvas mientras la banda del logotipo que lo rodea ondula.",
+        "{move} inflige 60 de daño y actúa primero. Las puertas de un café se abren ante una taza que se llena y se cierran seis segundos después sobre el logotipo y un letrero de OPEN.",
+        "{move} inflige 75 de daño y adopta la disciplina que más daño causa. Una página que cualquier hackatón puede reutilizar: defina los colores una vez y luego rellene categorías, horario, preguntas frecuentes y niveles de patrocinio a partir de listas."
       ]
     }
   }

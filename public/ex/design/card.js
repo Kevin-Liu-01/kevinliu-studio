@@ -5,7 +5,8 @@
 // (EX.md 17). What it changes, card by card, from design/plan.gen.js (tools/design.mjs writes it from design/assign.json,
 // design/families.js and each card's borders/<id>/border.json and fx/<id>/fx.json):
 //   - .card carries the class dz, data-fam (W Window, K Rail, S Schematic, T Tower, P Panorama, Y Storyboard, B Poster,
-//     D Device), data-fx (its effect kind), data-finish (ink, embossed, etched, foil) and, on a storyboard, data-panels;
+//     D Device), data-fx (its effect's form: glyphs, brackets, rectangles, lines, particles, arcs, smoke or none; the
+//     kind's prose stays in design/assign.json, out of the page's first bytes), data-finish (ink, embossed, etched, foil) and, on a storyboard, data-panels;
 //     card.css's families section builds the family's bar plate and text construction from them;
 //   - .rim holds the card's own border (borders/<id>/border.svg, struck by its cost in design/lit/<id>.svg), masked to the
 //     family's frame (design/frames/<id>.svg) and to the border's own alpha, so the cost finish (.fin) and the tilt streak
@@ -79,6 +80,10 @@
   const maskOf = (list) => { const m = list.map(url).join(','); return `-webkit-mask-image:${m};mask-image:${m}`; };
   // the battle copies r4/ex into its cards folder and names it in <meta name="gallery">; its card.ts rewrites relative
   // src attributes there but not url() in a style, so the module prints its own paths absolute in that page
+  // the rim bake's urls as custom properties (the atlas and each rung), for a style attribute or the page's one rule
+  function bakeVars(A, R = '') {
+    return `--bkl:url(${R}${A.src})${(A.rungs || []).map((g) => `;--bk${g.w}:url(${R}${g.src})`).join('')}`;
+  }
   function rootOf(env) {
     if (env && env.dzRoot != null) return env.dzRoot;
     if (typeof document === 'undefined' || !document.querySelector) return '';
@@ -134,7 +139,7 @@
       let h = M.baseCard(f, opts, e2);
       const id = f.id;
       h = once(h, /^<div class="card/, '<div class="card dz', 'card class', id);
-      h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
+      h = once(h, ` data-id="${id}"`, ` data-id="${id}"${c.frame ? ` data-bd="${c.frame}"` : ''} data-fam="${c.fam}" data-fx="${c.fx.form || c.fx.kind}" data-finish="${c.finish}"${c.emboss ? '' : ' data-flat'}${c.panels ? ` data-panels="${c.panels}"` : ''}${c.standin ? ' data-standin' : ''}${c.plate ? ' data-plate' : ''}${c.style ? ` data-card-style="${c.style}" data-style-default="${c.style}"` : ''}`, 'card data', id);
       // the border: the card's primary frame (rimOf), masked to the family's frame, its own alpha and its trim
       const q = (v) => (v ? '?v=' + v : '');
       const F0 = c.frames && c.frame ? c.frames[c.frame] : { kind: 'border', dir: `borders/${id}/`, layers: c.layers, lit: c.lit };
@@ -151,7 +156,11 @@
       if (baked) {
         // 6 decimals (craft ex9): a strip's box and its picture land on the same device pixel at a rung's own width
         const cq = (px) => Math.round((px / B.w) * 1e8) / 1e6;
-        rimHtml = `<i class="rim" data-k="${F0.kind || 'border'}" data-bake="${B.w}" data-rk="${rk}" style="--bkl:url(${R}${B.src})${(B.rungs || []).map((g) => `;--bk${g.w}:url(${R}${g.src})`).join('')}">${b.slices.map(([s0, s1, ay]) => `<i class="bk" style="top:${cq(s0)}cqw;height:${cq(s1 - s0)}cqw;--ay:${-cq(ay)}cqw;--y0:${cq(s0)}cqw"><i class="bks"><i class="spec"></i></i></i>`).join('')}</i>`;
+        // a card whose rim was struck after the set's atlas prints from its own (tools/bake-rims.mjs, cards[id].atlas)
+        // the set's own atlas is named once per page (build.mjs BAKE_RULE, the head's style), so only a card with its
+        // own atlas, or a print outside the built pages (R set), carries the urls inline (12-11: index.html under 64 KB)
+        const A = b.atlas || B, inline = A !== B || !!R;
+        rimHtml = `<i class="rim" data-k="${F0.kind || 'border'}" data-bake="${B.w}" data-rk="${rk}"${inline ? ` style="${bakeVars(A, R)}"` : ''}>${b.slices.map(([s0, s1, ay]) => `<i class="bk" style="top:${cq(s0)}cqw;height:${cq(s1 - s0)}cqw;--ay:${-cq(ay)}cqw;--y0:${cq(s0)}cqw"><i class="bks"><i class="spec"></i></i></i>`).join('')}</i>`;
         if (trim && b.trim) trim = b.trim;
       } else rimHtml = rimHtml.replace('<i class="rim" ', `<i class="rim" data-rk="${rk}" `);
       const [x0, y0, x1, y1] = c.pic;
@@ -207,14 +216,16 @@
       // a poster's type lines each carry their own band (card.css .ln), so the picture shows between and beside them; a
       // description's kept last words (markup.js kept(), span.kw) stay inside its band
       if (c.fam === 'B') {
+        // the trait and each face row: three on every card, four on a card that prints its sites (markup.js siteRow)
+        const want = 1 + (h.match(/<div class="move[ "]/g) || []).length;
         const n = (h.match(/<span class="(?:tr|md)"(?: data-bal)?>/g) || []).length;
-        if (n !== 3) throw new Error(`design card ${id}: poster lines matched ${n} times, expected 3`);
+        if (n !== want) throw new Error(`design card ${id}: poster lines matched ${n} times, expected ${want}`);
         h = h.replace(/(<span class="(?:tr|md)"(?: data-bal)?>)((?:[^<]|<span class="kw">[^<]*<\/span>)*)(<\/span>)/g, '$1<span class="ln">$2</span>$3');
-        if ((h.match(/<span class="ln">/g) || []).length !== 3) throw new Error(`design card ${id}: poster bands wrapped ${(h.match(/<span class="ln">/g) || []).length} lines, expected 3`);
+        if ((h.match(/<span class="ln">/g) || []).length !== want) throw new Error(`design card ${id}: poster bands wrapped ${(h.match(/<span class="ln">/g) || []).length} lines, expected ${want}`);
       }
       return h;
     }
     return { card, plan: P, rimOf: (c, id, R, f) => rimOf(c, id, R, f) };
   }
-  return { make, once, rimOf };
+  return { make, once, rimOf, bakeVars };
 });

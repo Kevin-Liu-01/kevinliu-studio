@@ -65,19 +65,25 @@ export function css() {
 }
 // the subjects' sizes: the drawn width at each viewport range, as ui.css computes it (100vw errs a few px wide where a
 // scrollbar stands, never narrow; gallery.js resets each subject's sizes to its drawn width after)
+// Written tight (12-11, the page's 64 KB gzip budget): from WIDE the fixed gutters are folded into one px term (2 x 24 px
+// and the gaps, whole px, so the sum is exact), and no space stands round * / : or after a comma (calc keeps its + and -
+// spaced, as CSS asks); the browser reads the same widths. The two-row cap halves its constant, exactly (the Lootbox
+// Simulator lane, 12-11: ((100vh - a) / 2 - 12px) is 50vh - (a / 2 + 12)px)
+const tight = (s) => s.replace(/\s*([*/,:])\s*/g, '$1');
 export function sizes() {
   const cuts = [...new Set([WIDE, ...THRESHOLDS.map(([, w]) => w)])].sort((a, b) => a - b);
   const out = [];
   for (let i = 0; i <= cuts.length; i++) {
     const lo = i ? cuts[i - 1] : 0, hi = cuts[i];
-    const n = colsAt(lo), g = lo >= WIDE ? '24px' : vwRule(n, 'vw');
+    const n = colsAt(lo), wide = lo >= WIDE, g = wide ? null : vwRule(n, 'vw');
     const hdr = lo < WIDE ? 56 : 64, dock = lo < WIDE ? 82 : 96;
-    const f1 = n === 1 ? `100vw - 2 * ${g} - ${POCKET}px` : `(100vw - 2 * ${g} - ${(n - 1) * GAP}px) / ${n} - ${POCKET}px`;
-    const f2 = `(100vw - 2 * ${g} - ${n * POCKET - (n - 1) * CG}px) / ${+per(n).toFixed(3)}`;
+    const less = (px) => (wide ? `100vw - ${2 * 24 + px}px` : `100vw - 2 * ${g} - ${px}px`);
+    const f1 = n === 1 ? `${less(0).replace(/ - 0px$/, '')} - ${POCKET}px` : `(${less((n - 1) * GAP)}) / ${n} - ${POCKET}px`;
+    const f2 = `(${less(n * POCKET - (n - 1) * CG)}) / ${+per(n).toFixed(3)}`;
     // the cap: one column a whole card on screen, from 640 two rows, never under ui.css --tw (250)
-    const cap = n === 1 ? `max(250px, (100vh - ${hdr + dock + 36}px) / 1.397)` : lo >= WIDE ? `max(250px, ((100vh - ${hdr + dock + 24 + GAP}px) / 2 - 12px) / 1.397)` : null;
+    const cap = n === 1 ? `max(250px, (100vh - ${hdr + dock + 36}px) / 1.397)` : wide ? `max(250px, (50vh - ${(hdr + dock + 24 + GAP) / 2 + 12}px) / 1.397)` : null;
     const w = n === 1 ? `min(${f1}${cap ? `, ${cap}` : ''})` : `min(${f1}, ${f2}${cap ? `, ${cap}` : ''})`;
-    out.push([hi == null ? null : `(max-width: ${(hi - 0.02).toFixed(2)}px)`, w]);
+    out.push([hi == null ? null : tight(`(max-width: ${(hi - 0.02).toFixed(2)}px)`), tight(w)]);
   }
   return out;
 }

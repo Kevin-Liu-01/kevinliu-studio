@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu est ingénieur design à San Francisco et étudiant à Princeton University. Il conçoit des interfaces qui semblent vivantes.",
-  "description": "Les projets de Kevin Liu en 26 cartes à collectionner : typographie, jeux, shaders, agents et interfaces. Chaque carte présente un produit réel, ses fonctionnalités sous forme de capacités et un combat à jouer.",
+  "description": "Les projets de Kevin Liu en 31 cartes à collectionner : typographie, jeux, shaders, agents et interfaces. Chaque carte présente un produit réel, ses fonctionnalités sous forme de capacités et un combat à jouer.",
   "home": {
     "title": "{name} — Ingénieur design chez General Translation",
     "lead": "{name} est ingénieur design chez General Translation à San Francisco et étudiant en informatique à Princeton.",
@@ -475,6 +475,91 @@
         "{move} inflige 28 dégâts, 1 à 4 fois, dans 95 % des cas. Chaque article est mis en page comme dans un magazine, sur deux colonnes de texte, et un clic fait tourner chaque page autour de la reliure.",
         "{move} inflige 75 dégâts. Choisissez l’une des neuf langues sur le cadran du globe et tous les titres s’affichent dans cette langue.",
         "{move} renforce sa prochaine frappe. Un globe dessiné en points pivote vers la ville associée à la langue choisie et en marque les coordonnées, puis suspend son rendu jusqu’à sa prochaine rotation."
+      ]
+    },
+    "redline": {
+      "what": "Un outil de revue de code qui affiche les fichiers entiers et explique pourquoi chaque signalement compte.",
+      "answer": "redline est un outil de revue de code qui affiche les fichiers entiers et explique pourquoi chaque signalement compte.",
+      "rule": "Il lit les fichiers entiers, pas seulement les diffs : les barrières et la Preuve augmentée ne réduisent donc jamais ses coups.",
+      "features": [
+        "149 règles soulignent précisément les caractères fautifs et indiquent sous la ligne ce qui ne va pas.",
+        "L’ampoule de chaque commentaire explique pourquoi il compte et montre la correction avec un exemple avant-après.",
+        "19 règles repèrent les marques du code écrit par une IA, comme les tirets cadratins et les commentaires bavards.",
+        "Exportez les résultats sous forme de prompt pour un agent de code, construit à partir de l’un des 11 modèles de revue."
+      ],
+      "moves": [
+        "{move} inflige 80 dégâts. 149 règles soulignent précisément les caractères fautifs et indiquent sous la ligne ce qui ne va pas.",
+        "{move} inflige 65 dégâts. L’ampoule de chaque commentaire explique pourquoi il compte et montre la correction avec un exemple avant-après.",
+        "{move} inflige 22 dégâts, 2 à 5 fois, dans 95 % des cas. 19 règles repèrent les marques du code écrit par une IA, comme les tirets cadratins et les commentaires bavards.",
+        "{move} restaure 50 points de santé. Exportez les résultats sous forme de prompt pour un agent de code, construit à partir de l’un des 11 modèles de revue."
+      ]
+    },
+    "shirushi": {
+      "what": "Un créateur de sceaux qui grave n’importe quel nom en rouge, dans 30 styles à la fois.",
+      "answer": "Shirushi est un créateur de sceaux qui grave n’importe quel nom en rouge, dans 30 styles à la fois.",
+      "rule": "Ses modifications de statistiques persistent quand il quitte le terrain, comme un style reste modifié jusqu’à Réinitialiser.",
+      "features": [
+        "Chaque caractère est redessiné à partir des lignes médianes de ses traits, de niveau, droit et carré.",
+        "Saisissez un nom une seule fois : il est gravé dans 30 styles à la fois, comme sur le tableau d’une boutique de sceaux.",
+        "Le rouge s’effiloche sur les bords, la fibre du papier transparaît là où l’encre est mince, et chaque empreinte se dépose différemment.",
+        "Appuyez de nouveau pour une nouvelle empreinte : un nouveau bord de pierre, de nouveaux éclats et une nouvelle quantité de pâte."
+      ],
+      "moves": [
+        "{move} inflige 90 dégâts dans 95 % des cas. Chaque caractère est redessiné à partir des lignes médianes de ses traits, de niveau, droit et carré.",
+        "{move} inflige 28 dégâts, 2 à 4 fois, dans 95 % des cas. Saisissez un nom une seule fois : il est gravé dans 30 styles à la fois, comme sur le tableau d’une boutique de sceaux.",
+        "{move} inflige 80 dégâts dans 90 % des cas. Le rouge s’effiloche sur les bords, la fibre du papier transparaît là où l’encre est mince, et chaque empreinte se dépose différemment.",
+        "{move} restaure 50 points de santé. Appuyez de nouveau pour une nouvelle empreinte : un nouveau bord de pierre, de nouveaux éclats et une nouvelle quantité de pâte."
+      ]
+    },
+    "aurematica": {
+      "what": "Une archive web éditoriale de 93 photos de remise de diplômes en six collections.",
+      "answer": "Aurematica est une archive web éditoriale de 93 photos de remise de diplômes en six collections.",
+      "rule": "Ses coups ne varient jamais : chaque photo réserve sa taille exacte avant de se charger.",
+      "features": [
+        "Au défilement, une grille au nombre d’or se dessine en cinq étapes, tracée par une spirale dorée.",
+        "Au défilement, les dix lettres du nom suivent la spirale dorée jusqu’à son centre, chacune plus petite que la précédente.",
+        "L’index présente les six collections avec leur nombre de photos, et l’aperçu de chaque ligne apparaît alternativement depuis la gauche et la droite.",
+        "Passez du thème papier au thème encre ; le choix est enregistré et appliqué avant l’affichage de la page."
+      ],
+      "moves": [
+        "{move} inflige 16 dégâts 5 fois, dans 95 % des cas. Au défilement, une grille au nombre d’or se dessine en cinq étapes, tracée par une spirale dorée.",
+        "{move} inflige 90 dégâts dans 95 % des cas. Au défilement, les dix lettres du nom suivent la spirale dorée jusqu’à son centre, chacune plus petite que la précédente.",
+        "{move} inflige 60 dégâts et agit en premier. L’index présente les six collections avec leur nombre de photos, et l’aperçu de chaque ligne apparaît alternativement depuis la gauche et la droite.",
+        "{move} dresse une barrière de 40 %. Passez du thème papier au thème encre ; le choix est enregistré et appliqué avant l’affichage de la page."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Un jeu gratuit dans le navigateur où vous ouvrez des coffres à butin et collectionnez des objets rares.",
+      "answer": "Lootbox Simulator est un jeu gratuit dans le navigateur où vous ouvrez des coffres à butin et collectionnez des objets rares.",
+      "rule": "Ses modifications de statistiques persistent quand il quitte le terrain : le navigateur enregistre chaque coffre et chaque objet.",
+      "features": [
+        "Une caisse libère de deux à six objets à la fois, chacun tiré selon son poids dans la table de butin du coffre.",
+        "Une invocation fait tourner la roue des probabilités du coffre et arrête l’aiguille sur un seul objet.",
+        "Neuf coffres contiennent chacun de 13 à 31 objets, classés en six niveaux de rareté, de commun à légendaire.",
+        "Ajoutez jusqu’à 20 coffres d’un même type en un clic ; ils attendent dans votre inventaire d’être ouverts."
+      ],
+      "moves": [
+        "{move} inflige 18 dégâts, 2 à 6 fois, dans 95 % des cas. Une caisse libère de deux à six objets à la fois, chacun tiré selon son poids dans la table de butin du coffre.",
+        "{move} inflige 90 dégâts dans 90 % des cas. Une invocation fait tourner la roue des probabilités du coffre et arrête l’aiguille sur un seul objet.",
+        "{move} inflige 80 dégâts. Neuf coffres contiennent chacun de 13 à 31 objets, classés en six niveaux de rareté, de commun à légendaire.",
+        "{move} augmente sa Portée. Ajoutez jusqu’à 20 coffres d’un même type en un clic ; ils attendent dans votre inventaire d’être ouverts."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Les sites du hackathon : un nouveau thème à chaque saison, sur un code commun.",
+      "answer": "HackPrinceton, ce sont les sites du hackathon : un nouveau thème à chaque saison, sur un code commun.",
+      "rule": "Chaque saison repart du code du site précédent : sa Portée augmente donc d’un cran par tour, deux fois au maximum.",
+      "features": [
+        "Au défilement, la porte du coffre-fort fait trois tours complets, puis roule sur le côté pour ouvrir un dossier par section.",
+        "Au défilement, un anneau 3D de huit cartes incurvées tourne tandis que le bandeau du logo qui l’entoure ondule.",
+        "Les portes d’un café s’ouvrent sur une tasse qui se remplit, puis se referment six secondes plus tard sur le logo et une pancarte OPEN.",
+        "Une page que tout hackathon peut réutiliser : définissez les couleurs une fois, puis remplissez les parcours, le programme, la FAQ et les niveaux de sponsoring à partir de listes."
+      ],
+      "moves": [
+        "{move} inflige 30 dégâts 3 fois, dans 95 % des cas. Au défilement, la porte du coffre-fort fait trois tours complets, puis roule sur le côté pour ouvrir un dossier par section.",
+        "{move} inflige 90 dégâts dans 90 % des cas. Au défilement, un anneau 3D de huit cartes incurvées tourne tandis que le bandeau du logo qui l’entoure ondule.",
+        "{move} inflige 60 dégâts et agit en premier. Les portes d’un café s’ouvrent sur une tasse qui se remplit, puis se referment six secondes plus tard sur le logo et une pancarte OPEN.",
+        "{move} inflige 75 dégâts et adopte la discipline qui frappe le plus fort. Une page que tout hackathon peut réutiliser : définissez les couleurs une fois, puis remplissez les parcours, le programme, la FAQ et les niveaux de sponsoring à partir de listes."
       ]
     }
   }

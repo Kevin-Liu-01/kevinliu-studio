@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu is a design engineer in San Francisco and a student at Princeton University who designs interfaces that feel alive.",
-  "description": "Kevin Liu's projects as 26 collectible cards: type, games, shaders, agents and interfaces, each with its real product, its features as moves, and a battle you can play.",
+  "description": "Kevin Liu's projects as 31 collectible cards: type, games, shaders, agents and interfaces, each with its real product, its features as moves, and a battle you can play.",
   "home": {
     "title": "{name} — Design engineer at General Translation",
     "lead": "{name} is a design engineer at General Translation in San Francisco and a Princeton CS student.",
@@ -203,6 +203,40 @@
         "{move} hits for 28, 2 to 3 times, 95% of the time. Ten animated patterns of square dots share one canvas, so a page runs many at once.",
         "{move} hits for 55 and sharpens its next hit. Glyphs from eight writing systems rain down and gather into the word “language” in one script after another.",
         "{move} hits for 65 and stuns 20% of the time. A headline breaks into glyphs and regroups as the same sentence in the next language, right-to-left included."
+      ]
+    },
+    "redline": {
+      "what": "A code review tool that shows whole files and says why each flag matters.",
+      "answer": "redline is a code review tool that shows whole files and says why each flag matters.",
+      "rule": "It reads whole files, not just diffs, so barriers and raised Proof never cut its hits.",
+      "features": [
+        "149 rules mark the exact characters at fault and say what is wrong under the line.",
+        "The light bulb on each comment opens why it matters, the fix, and a before and after example.",
+        "19 rules flag the marks of AI-written code, like em dashes and chatty comments.",
+        "Export the findings as a prompt for a coding agent, built from one of 11 review templates."
+      ],
+      "moves": [
+        "{move} hits for 80. 149 rules mark the exact characters at fault and say what is wrong under the line.",
+        "{move} hits for 65. The light bulb on each comment opens why it matters, the fix, and a before and after example.",
+        "{move} hits for 22, 2 to 5 times, 95% of the time. 19 rules flag the marks of AI-written code, like em dashes and chatty comments.",
+        "{move} restores 50 health. Export the findings as a prompt for a coding agent, built from one of 11 review templates."
+      ]
+    },
+    "shirushi": {
+      "what": "A seal maker that carves any name in red, in 30 styles at once.",
+      "answer": "Shirushi is a seal maker that carves any name in red, in 30 styles at once.",
+      "rule": "Its stat changes stay when it switches out, as a style stays changed until Reset.",
+      "features": [
+        "Each character is redrawn from its strokes' center lines, level, upright and square.",
+        "Type a name once and it is carved in 30 styles at once, like a seal shop's chart.",
+        "The red frays at its edge, paper fiber shows through thin patches, and each press lays it on differently.",
+        "Press again for a new impression: a new stone edge, new chips and a new amount of paste."
+      ],
+      "moves": [
+        "{move} hits for 90, 95% of the time. Each character is redrawn from its strokes’ center lines, level, upright and square.",
+        "{move} hits for 28, 2 to 4 times, 95% of the time. Type a name once and it is carved in 30 styles at once, like a seal shop’s chart.",
+        "{move} hits for 80, 90% of the time. The red frays at its edge, paper fiber shows through thin patches, and each press lays it on differently.",
+        "{move} restores 50 health. Press again for a new impression: a new stone edge, new chips and a new amount of paste."
       ]
     },
     "mailroom": {
@@ -424,6 +458,57 @@
         "{move} hits for 28, 1 to 4 times, 95% of the time. Up to four students enter as one team, each adding an age, grade and school, or the word anonymous.",
         "{move} hits for 80. Search past problems by text, topic and difficulty, then open each typeset solution.",
         "{move} restores 50 health. Each answer saves in the browser as you type and reloads from the server when you sign in, so nothing is lost."
+      ]
+    },
+    "aurematica": {
+      "what": "An editorial web archive of 93 graduation photos in six collections.",
+      "answer": "Aurematica is an editorial web archive of 93 graduation photos in six collections.",
+      "rule": "Its hits never vary: every photograph reserves its exact size before it loads.",
+      "features": [
+        "A golden-ratio grid draws itself in five steps as you scroll, traced by a gold spiral.",
+        "As you scroll, the name's ten letters ride the gold spiral, each smaller, into its center.",
+        "The index lists all six collections with their frame counts, and each row's preview wipes in from alternating sides.",
+        "Switch between the paper and ink themes; the choice is saved and set before the page appears."
+      ],
+      "moves": [
+        "{move} hits for 16 five times, 95% of the time. A golden-ratio grid draws itself in five steps as you scroll, traced by a gold spiral.",
+        "{move} hits for 90, 95% of the time. As you scroll, the name’s ten letters ride the gold spiral, each smaller, into its center.",
+        "{move} hits for 60 and goes first. The index lists all six collections with their frame counts, and each row’s preview wipes in from alternating sides.",
+        "{move} raises a 40% barrier. Switch between the paper and ink themes; the choice is saved and set before the page appears."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "A free browser game where you open loot boxes and collect rare items.",
+      "answer": "Lootbox Simulator is a free browser game where you open loot boxes and collect rare items.",
+      "rule": "Its stat changes stay when it switches out: the browser saves every box and item.",
+      "features": [
+        "A crate drops two to six items at once, each drawn by its weight on the box's drop table.",
+        "A summon spins the box's ring of odds and stops the needle on exactly one item.",
+        "Nine boxes each hold 13 to 31 items, ranked in six rarities from common to legendary.",
+        "Add up to 20 boxes of one kind in one click, and they wait in your inventory to open."
+      ],
+      "moves": [
+        "{move} hits for 18, 2 to 6 times, 95% of the time. A crate drops two to six items at once, each drawn by its weight on the box’s drop table.",
+        "{move} hits for 90, 90% of the time. A summon spins the box’s ring of odds and stops the needle on exactly one item.",
+        "{move} hits for 80. Nine boxes each hold 13 to 31 items, ranked in six rarities from common to legendary.",
+        "{move} raises its Reach. Add up to 20 boxes of one kind in one click, and they wait in your inventory to open."
+      ]
+    },
+    "hackprinceton": {
+      "what": "The hackathon's websites: a new theme each season, on shared code.",
+      "answer": "HackPrinceton is the hackathon's websites: a new theme each season, on shared code.",
+      "rule": "Each season starts from the last site's code, so Reach rises one step a turn, up to two.",
+      "features": [
+        "Scrolling turns the vault door three full spins, then rolls it aside to open a folder per section.",
+        "Scrolling spins a 3D ring of eight curved cards while the logo band around it ripples.",
+        "Café doors swing open on a filling cup, then close six seconds later on the logo and an OPEN sign.",
+        "A page any hackathon can reuse: set the colors once, then fill tracks, schedule, FAQ and sponsor tiers from lists."
+      ],
+      "moves": [
+        "{move} hits for 30 three times, 95% of the time. Scrolling turns the vault door three full spins, then rolls it aside to open a folder per section.",
+        "{move} hits for 90, 90% of the time. Scrolling spins a 3D ring of eight curved cards while the logo band around it ripples.",
+        "{move} hits for 60 and goes first. Café doors swing open on a filling cup, then close six seconds later on the logo and an OPEN sign.",
+        "{move} hits for 75 and takes the discipline that hits hardest. A page any hackathon can reuse: set the colors once, then fill tracks, schedule, FAQ and sponsor tiers from lists."
       ]
     },
     "elo": {
