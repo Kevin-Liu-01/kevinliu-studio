@@ -13,10 +13,11 @@
 [data-hold] .human { visibility: hidden; }
 
 /* No time in the site's frame (Kevin, 12-10: "make every single operation, frontend interaction/transition/animation
-   ... 100x faster"): no sheet the site ships declares a transition or opts into a View Transition. The site's own sheets
-   never did; the rounds' lose theirs on the way in (scripts/lib/still.mjs, run by scripts/sync.mjs), and the wall's
-   sequences and springs land in the frame after they start (motion.js, scripts/sync.mjs). So nothing here overrides
-   them, and no selector is matched against every element of a page for it */
+   ... 100x faster"): the site's own sheets declare no transition, and the cards' sheets (r4/ex at cards pin 78c617553)
+   declare none that takes time, only rituals.css's step-start ones, which show their value in the frame it is written
+   and keep a tilt's writes on the compositor (scripts/phone-wall.test.mjs holds both). The wall's rituals land on the
+   next paint in the rounds' own code. So nothing here overrides them, and no selector is matched against every element
+   of a page for it. (The battle's sheets keep theirs: battle-026 owns them.) */
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4

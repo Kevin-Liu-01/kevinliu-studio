@@ -70,3 +70,22 @@ property('fit() gives every machine form the size the one-box-at-a-time scan giv
 const swap = (src, from, to) => { assert.equal(src.split(from).length, 2, from); return src.replace(from, to); };
 refuted('fit() equals the scan (control: a whole-pixel step)', pageGen, fits(swap(FIT, 'x.s-=0.5', 'x.s-=1')));
 refuted('fit() equals the scan (control: no stop at the first fit)', pageGen, fits(swap(FIT, 'return x.o&&x.s>floor', 'return x.s>floor')));
+
+// The model steps each box on its own; fit() steps them in lockstep. The two agree only while a box's size never moves
+// another box, so every box fit() reads must take its size from its place, not its text: machine.css sets each one
+// absolute at inset 0 or at the card's width and aspect ratio, and clips what overflows (the overflow fit() measures)
+const MACHINE = fs.readFileSync(path.join(ROOT, 'src/styles/machine.css'), 'utf8');
+const ruleOf = (sel) => {
+  const i = MACHINE.indexOf(`:root[data-mode='machine'] ${sel} {`);
+  assert.ok(i >= 0, `machine.css has no rule for ${sel}`);
+  return MACHINE.slice(i, MACHINE.indexOf('}', i));
+};
+for (const sel of ['.sw > .mx', '.sl > li.mx', '.foot > .fm', ':is(.deck, .pack) > .rec']) {
+  assert.match(ruleOf(sel), /position: absolute; inset: 0;/, `${sel} is not absolute at inset 0: fit()'s lockstep assumes independent boxes`);
+}
+for (const sel of ['.wall > .pocket > .rec', '.cardpage .stand > .rec']) {
+  const r = ruleOf(sel);
+  assert.match(r, /width: var\(--card\)/, `${sel} does not take the card's width`);
+  assert.match(r, /aspect-ratio: 63 \/ 88/, `${sel} does not take the card's aspect ratio`);
+}
+for (const sel of ['.sw > .mx', '.sl > li.mx', '.foot > .fm', '.rec']) assert.match(ruleOf(sel), /overflow: hidden/, `${sel} does not clip its overflow`);

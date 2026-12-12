@@ -1,8 +1,8 @@
 ---
 // The kl signature writes itself, stroke by stroke in the order it is written (src/lib/pen.ts), in two places.
 // - The header's mark undraws and redraws in a seamless loop while the mouse or keyboard focus is on it, and is whole
-//   again in the frame after it leaves (Kevin, 12-10: every operation 100x faster). Its mask is built from the mark's own path on the first hover, so pages carry no extra
-//   markup, and the drawn mark is the same path as at rest.
+//   again in the frame after it leaves (Kevin, 12-10: every operation 100x faster). Its mask is built from the mark's
+//   own path on the first hover, so pages carry no extra markup, and the drawn mark is the same path as at rest.
 // - The tab icon starts whole, undraws in the same order, redraws, holds and loops. Each frame is an SVG of the mark
 //   through a mask of the pen line so far, with favicon.svg's own light and dark style. Chrome ranks a sizeless PNG below the
 //   static SVG and .ico and never shows it, so the one added link is an SVG too: it ties with favicon.svg and wins as
