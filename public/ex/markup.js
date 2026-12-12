@@ -330,9 +330,8 @@
   // ARRIVE: the page's own script for the loading state, inlined in <head> by each page that prints cards with .pv
   // (build.mjs here, the site's pages), so it runs before any card is parsed. It marks the page (html[data-arrive]), which
   // lets card.css hide a card's pictures behind .pv; when every picture of a card (its poster, cast, subject, glow and front
-  // effects) is loaded and decoded it sets the card's data-in: "fade" for one short crossfade once the page has
-  // painted, then "" (at once while the page has not painted or is held, html[data-hold], and under reduced motion, so a
-  // cached card shows no reveal). A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
+  // effects) is loaded and decoded it sets the card's data-in to "", and they show at once (Kevin, 12-10: every answer
+  // on the next paint; a 0.24 s crossfade before). A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
   // the card's state, and one whose picture changes (toHi) loses it until the new one arrives. self.Arrive.check(card)
   // asks again. It listens on document: a picture's load event never reaches window. A picture that has loaded once
   // counts as arrived while a new cut loads (gallery.js resizes each wall subject at boot): the browser keeps showing
@@ -650,7 +649,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
   function deck() {
     return `<a class="deck" id="deck" href="${PREVIOUS}" target="_blank" rel="noopener" aria-label="${PREVIOUS_NAME}">
 <span class="pile" aria-hidden="true"><span class="cardlike p2">${BACK}</span><span class="cardlike p1">${BACK}</span></span>
-<span class="cardlike lead" aria-hidden="true"><span class="turn">${BACK}<span class="prev"></span></span></span>
+<span class="cardlike lead" aria-hidden="true">${BACK}<span class="prev"></span></span>
 </a>`;
   }
   // Play: the dock's one filled control. Until both teams exist it is flat, still focusable, and its cell

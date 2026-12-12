@@ -22,7 +22,6 @@ import { PHONE } from './phone-memory.mjs';
 import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
 import { why } from './lib/why.mjs';
-import { still } from './lib/still.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the rounds' git checkout: the pins are read from it, and the lock names it, whichever folder ROUNDS reads
@@ -44,7 +43,10 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // cards/wiki-gate-1204), and on it Kevin Wiki's card fact counting public pages only (1,304 pages and 7,794 links; the
 // old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and on it four new pictures (Kevin, 12-08 and 12-10):
 // Turboslide's Tunnel, bday.land's big toss, Princeton Powerlifting's Crossfire and Kevin Wiki's flyover, each card's
-// effect in its own atlas, the other 22 cards unchanged (1b374cf6, branch cards/release-1210a); the
+// effect in its own atlas, the other 22 cards unchanged (1b374cf6, branch cards/release-1210a), and on it the speed
+// lane's wall (Kevin, 12-10: "make every single operation ... 100x faster"): every wall and lens answer on the next
+// paint with no springs or timelines, the step-start compositor rules kept, sound as cue events from the input, a touch
+// held 300 ms picks a card up, warm work at idle (78c617553, branch cards/speed-1210); the
 // sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
@@ -52,7 +54,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: '1b374cf6', sound: 'e581f231', battle: '223218dd' };
+const PIN = { cards: '78c617553', sound: 'e581f231', battle: '223218dd' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -224,12 +226,99 @@ const NARROW_ARENA = `/* =======================================================
 `;
 const after = (add) => (find) => find + add;
 const before = (add) => (find) => add + find;
-// r4/sound INTEGRATION.md section 2, the gallery's hooks, as written for the merge run. The player is reached only
-// through globalThis.Sound?. so a page whose sound failed to load behaves as before.
-const SND = "\n  const SND = () => globalThis.Sound || null;\n  const snd = (id, o) => SND()?.play(id, o) ?? null;\n  const pan = (el) => SND()?.panOf(el) ?? 0;";
-const TILT = "\n      { const w = c.box.w, t = e.timeStamp; if (c.tx !== undefined) { const v = ((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000 / w; if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) snd('card.tilt', { key: el.dataset.id, pan: pan(el) }); if (Math.abs(v) > 0.05) c.tdir = Math.sign(v); } c.tx = e.clientX; c.tt = t; }";
-const GRAIN = "\n        { const p = clamp((dx * st.P.dir) / st.P.r.w); if (Math.abs(p - (st.g ?? 0)) >= 0.05) { const speed = Math.abs(p - (st.g ?? 0)) / Math.max(0.001, (e.timeStamp - (st.gt ?? e.timeStamp)) / 1000); snd('pack.tear.grain', { gainDb: Math.max(-6, Math.min(0, 6 * Math.log2(speed / 2))), pan: pan(packEl) }); st.g = p; st.gt = e.timeStamp; } }";
-const REVEAL = "const tier = Math.min(4, top); const S0 = SND(); const sh = S0?.schedule(S0.packCues({ n, top: tier, base, size: G.SIZE }), { t0: S0.context ? S0.context.currentTime - t0 / 1000 : undefined }); { const fin = T.finish; T.finish = () => { const S2 = SND(); if (sh && S2?.context && S2.context.currentTime < sh.t0 + Fj(0) / 1000) { sh.cancel(40); snd(`pack.reveal.${tier}`); snd(base + n >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); } fin.call(T); }; }\n      ";
+// r4/sound at the cards' pin (cards/speed-1210 78c617553): every gallery answer lands on the next frame, so the cards no
+// longer call the player from inside their rituals. gallery.js and rituals.js send one `cue` event on the document from
+// the handler of the input that caused it (r4/sound INTEGRATION.md 2), and the page's sound boot plays it; a moment's
+// list plays every cue the old sequence played, in its old order, from the press, 5 ms apart, and a list's cues wait for
+// the first free start instead of losing one to the player's cap of four one-shots in 30 ms. The sound stage ships the
+// player of sound pin e581f231 (the phone's music in pieces, the room theme on the first press), so the speed lane's
+// player changes (r4/sound 93a4d9d51, 8a20ba7fc, eb262b7dd on cards/speed-1210) come in here. Drop these when one sound
+// pin carries both.
+const CUE_LISTENER = `
+// kevinliu.studio: the cards' cue events (r4/sound INTEGRATION.md 2, cards pin 78c617553), played at the input (scripts/sync.mjs)
+document.addEventListener('cue', (e) => {
+  const S = globalThis.Sound || null, d = e.detail || {};
+  if (!S) return;
+  const pan = d.el ? S.panOf(d.el) : 0;
+  // a hand on a card or focus on it starts its lift signature loading, so an open finds it decoded
+  if ((d.id === 'ui.hover' || d.id === 'ui.step') && d.card) S.load('sig:' + d.card);
+  if (d.id === 'card.lift') { S.play('card.lift'); S.play('lift', { card: d.card }); return; }
+  if (d.id === 'pack.reveal') { S.schedule(S.packCues({ n: d.n, top: d.cost, base: d.base, size: 3 })); return; }
+  if (d.id === 'rival.deal') { S.schedule(S.dealCues()); return; }
+  if (d.id === 'entry') { S.schedule(S.entryCues()); S.music(null, { fadeMs: 600 }); return; }
+  S.play(d.id, { pan, key: d.card, ...(d.gainDb !== undefined ? { gainDb: d.gainDb } : {}) });
+});
+// any other button or link in the header and the dock is a plain tap
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('a, button');
+  if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) globalThis.Sound?.play('ui.tap');
+});`;
+const SOUND_FIT = `/** The first start at or after \`when\` (seconds) that the burst cap lets through: fewer than V.burst voices of \`voices\`
+ * start within V.burstMs / 2 of it (kevinliu.studio: r4/sound eb262b7dd, scripts/sync.mjs). */
+function fit(voices, when, V = VOICES) {
+  const h = V.burstMs / 2000;
+  for (let i = 0; i < 1000; i++) {
+    const near = voices.filter((v) => Math.abs(v.when - when) < h);
+    if (near.length < V.burst) return when;
+    // the earliest of them leaves the window first
+    when = Math.min(...near.map((v) => v.when)) + h + 1e-6;
+  }
+  return when;
+}
+`;
+const SOUND_SLOT = `  // A gallery moment's list (o.slot) never loses a cue to the cap and never cuts one: a start that would make a fifth in
+  // its 30 ms waits for the first free start after it (fit). Elsewhere (a battle) the cap drops or steals as it always has
+  // (kevinliu.studio: r4/sound eb262b7dd, scripts/sync.mjs)
+  let near = S.voices.filter((v) => Math.abs(v.when - when) < V.burstMs / 2000);
+  if (near.length >= V.burst && (o.slot || near.every((v) => v.slot))) { when = fit(S.voices, when, V); near = []; }
+  if (near.length >= V.burst) {
+    const low = near.filter((v) => !v.slot).reduce((a, v) => (!a || v.pr < a.pr ? v : a), null);`;
+const SOUND_LISTS = `// ---------------------------------------------------------------- the gallery's moments as cue lists (SOUND.md 6)
+// kevinliu.studio (r4/sound 8a20ba7fc, scripts/sync.mjs): a moment's cues no longer wait on a sequence; each list plays
+// every cue the sequence played, in its old order, from the press, BURST ms apart, and carries slot (start(), fit).
+const BURST = 5;
+const burst = (list) => list.map((q, i) => ({ align: 'onset', ...q, atMs: i * BURST, slot: true }));
+/** A pack's press (the cue 'pack.reveal'): the pack opens, each card turns (the last steps back 4 dB under a cost 3 or 4
+ * reveal), the tension from cost 3, its costliest card's reveal and the fanfare, the foil at cost 4, then each card flies
+ * to its well and takes its seat (the last that completes the team, team.complete). */
+function packCues({ n = 3, top = 1, base = 0, size = 3 } = {}) {
+  const tier = clamp(top, 1, 4);
+  const list = [{ id: 'pack.open' }];
+  for (let j = 0; j < n; j++) list.push({ id: 'pack.turn', ...(j === n - 1 && tier >= 3 ? { gainDb: -4 } : {}) });
+  if (tier >= 3) list.push({ id: 'pack.tension' });
+  list.push({ id: 'pack.reveal.' + tier });
+  if (tier === 4) list.push({ id: 'pack.foil' });
+  for (let j = 0; j < n; j++) list.push({ id: 'pack.fly' });
+  for (let j = 0; j < n; j++) list.push({ id: base + j + 1 === size ? 'team.complete' : 'team.add' });
+  // the fanfare is music (a stinger, no voice): it starts with the reveal
+  const out = burst(list), at = out.findIndex((q) => q.id === 'pack.reveal.' + tier);
+  out.splice(at + 1, 0, { id: 'mus.pack.' + (tier <= 2 ? 1 : tier), atMs: out[at].atMs });
+  return out;
+}
+/** The rival's deal (the cue 'rival.deal'): each of its n cards is dealt and turns. */
+const dealCues = (n = 3) => burst(Array.from({ length: n }, () => [{ id: 'rival.deal' }, { id: 'rival.turn' }]).flat());
+/** Play (the cue 'entry'): six glints rising in pitch and the riser, from the press, as the page leaves for the battle. */
+const entryCues = () => burst([...Array.from({ length: 6 }, (_, i) => ({ id: 'entry.glint', rate: 1 + (0.12 * i) / 5, cents: 0 })), { id: 'entry.rise' }]);
+`;
+// the gallery manifest's cues that waited for the old springs start at the input (r4/sound 93a4d9d51, e638878bf): each
+// named cue loses its sync offset, and a card's lift signature starts whole at the press (onset)
+const UNWAIT = { 'card.flip': 170, 'pack.turn': 150, 'rival.deal': 420, 'rival.turn': 150, 'team.add': 420, 'team.complete': 420 };
+function unwait(t) {
+  const m = JSON.parse(t);
+  for (const [id, ms] of Object.entries(UNWAIT)) {
+    const s = m.cues[id]?.sync;
+    if (s?.offsetMs !== ms) throw new Error(`manifest.gallery.json: ${id} waits ${s?.offsetMs} ms, expected ${ms}`);
+    delete s.offsetMs;
+  }
+  const sigs = Object.keys(m.cues).filter((id) => /^sig\.[\w-]+\.lift$/.test(id));
+  if (sigs.length < 26) throw new Error(`manifest.gallery.json: ${sigs.length} lift signatures, expected 26 or more`);
+  for (const id of sigs) {
+    const s = m.cues[id].sync;
+    if (s?.offsetMs !== 420 || s.align !== 'peak') throw new Error(`manifest.gallery.json: ${id} is ${JSON.stringify(s)}, expected peak at 420 ms`);
+    delete s.offsetMs; s.align = 'onset';
+  }
+  return JSON.stringify(m) + (t.endsWith('\n') ? '\n' : '');
+}
 // a card's pinned commit links only where a visitor can open its repository (src/lib/closed-repos.mjs), on every card
 // face (the battle prints the wall's markup.js)
 const nolink = (t) => [/  const NOLINK = new Set\(\[[^\]]*\]\);/.exec(t)?.[0] ?? '<none>', `  const NOLINK = new Set(${JSON.stringify(CLOSED)});`];
@@ -329,38 +418,9 @@ const TRANSFORMS = {
     ['/* ============================================================ reduced motion: every step a still */', before(NARROW_ARENA)],
     [KEY_EASE, KEY_MOVE],
   ]),
-  // No time in the wall's own motion either (Kevin, 12-10: "make every single operation ... 100x faster"): every
-  // ritual (the lift and tilt, a flip, the lens opening and closing, the deal, a pack's tear, reseal and reveal, the
-  // entry) runs through motion.js's two clocks, a timeline for a sequence and a spring for a value that follows the hand.
-  // A timeline is a pure function of its time that the rounds already jump to its end (.finish(), the Skip contract), so
-  // each one now finishes in the first frame after it starts, through T.finish so a ritual's own finish (its sound's
-  // cut-over, scripts/sync.mjs REVEAL) runs as on a skip; a spring stands at its target. The end state is the one the
-  // motion always ended on. Ambient motion (the grounds, the lens ground, idle prints) is Motion.add tickers on the
-  // frame's own dt, which this leaves at its speed
-  'public/ex/motion.js': (t) => patch('motion.js', t, [
-    [`  function spring(s, to, ms, zeta = 1, dt) {
-    const w = (zeta >= 1 ? 6.64 : 6.0) / (ms / 1000);
-    const n = Math.max(1, Math.ceil(dt / (1 / 240)));
-    const h = dt / n;
-    for (let i = 0; i < n; i++) {
-      const a = -w * w * (s.x - to) - 2 * zeta * w * s.v;
-      s.v += a * h;
-      s.x += s.v * h;
-    }
-    return !settled(s, to);
-  }`, '  function spring(s, to) { s.x = to; s.v = 0; return false; } // kevinliu.studio: no time (scripts/sync.mjs)'],
-    [`    let at = frameNow >= 0 ? frameNow : performance.now();
-    function tick(dt, now) {
-      if (!T.live) return false;
-      const step = now > at ? (now - at) * M.speed : 0;
-      at = now;
-      const t = T.t + step;
-      T.t = Math.min(dur, t);
-      render(T.t);
-      if (t >= dur) { T.over = t - dur; T.live = false; if (done) done(); return false; }
-      return true;
-    }`, '    function tick() { if (T.live) T.finish(); return false; } // kevinliu.studio: no time (scripts/sync.mjs)'],
-  ]),
+  // (no time in the wall's own motion: the cards' pin carries it, cards/speed-1210 78c617553. motion.js has no springs or
+  // timelines, every ritual lands its end state on the next paint, ARRIVE shows a card's decoded pictures at once, and
+  // the cards' sheets declare no transition that takes time: scripts/phone-wall.test.mjs holds that)
   // Local Search and Kevin Wiki moved to their own subdomains after the cards' pin (Kevin, 2026-11-13): the build, the
   // lens and the battle's card faces read their live link from here. Drop this when the rounds carry the new addresses
   'public/ex/fighters.js': (t) => patch('fighters.js', t, [
@@ -372,11 +432,6 @@ const TRANSFORMS = {
     ['<a class="press visit" target="_blank" rel="noopener" href="#">', '<a class="press visit" target="_blank" rel="noopener">'],
     // aria-label on a div without a role is ignored: the rival's side is a group
     ['<div class="side rival" aria-label="Rival">', '<div class="side rival" role="group" aria-label="Rival">'],
-    // no time (motion.js above): ARRIVE marked a card whose pictures land after the first paint data-in="fade" for
-    // 400 ms, the state card.css faded them through; no sheet ships that transition (lib/still.mjs), so the state and
-    // its timer go and the card shows its decoded pictures at once, as under reduced motion
-    [",live=0,rm=matchMedia('(prefers-reduced-motion: reduce)');", ',live=0;'],
-    ["function show(c){if(c.hasAttribute('data-in'))return;if(live&&!rm.matches){c.setAttribute('data-in','fade');setTimeout(function(){if(c.getAttribute('data-in')==='fade')c.setAttribute('data-in','')},400)}else c.setAttribute('data-in','')}", "function show(c){if(!c.hasAttribute('data-in'))c.setAttribute('data-in','')}"],
     nolink(t),
   ]),
   // (the phone tray's wrap, 8ea1bfb, is in the rounds' own ui.css from cards pin 8c77bd35: no patch here)
@@ -395,46 +450,20 @@ const TRANSFORMS = {
     ['  display: none; grid-template-columns: 31cqw 28cqw 1fr; align-items: center; }', '  display: none; grid-template-columns: calc(31 / 86.4 * 100%) calc(28 / 86.4 * 100%) 1fr; align-items: center; }'],
     frost(t),
   ]),
-  // public/sound/sound.js ships as the rounds made it: its six site patches (no fetch before an unlocked context, the
-  // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
-  // upstream since sound pin 523151c7 (r4/sound SOUND.md 15)
+  // public/sound/sound.js and the gallery manifest: the speed lane's player changes (CUE_LISTENER above)
+  'public/sound/sound.js': (t) => patch('sound.js', t, [
+    ['const RARE = [0, 0, 0, 140, 280];\n', ''],
+    ['function start(id, c, k, o, { late = 0 } = {}) {', before(SOUND_FIT)],
+    ['  const near = S.voices.filter((v) => Math.abs(v.when - when) < V.burstMs / 2000);\n  if (near.length >= V.burst) {\n    const low = near.reduce((a, v) => (v.pr < a.pr ? v : a));', SOUND_SLOT],
+    ['owner: o.owner ?? null, anchor, endsAt: when + (buf.duration - into) / rate,', after(' slot: !!o.slot,')],
+    [span(t, "// ---------------------------------------------------------------- the gallery's rituals as cue lists (SOUND.md 6)", "/** The versus, from the battle page's own VS times"), SOUND_LISTS],
+    ['  cuesOf, packCues, dealCues, entryCues, versusCues,\n', '  cuesOf, packCues, dealCues, entryCues, versusCues, fit,\n'],
+  ]),
+  'public/sound/manifest.gallery.json': unwait,
+  'public/sound/boot.gallery.js': (t) => patch('boot.gallery.js', t, [["Sound.bindToggle(document.getElementById('sound'));", after(CUE_LISTENER)]]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
-    // no time (motion.js above): keyboard focus lifts a wall card without the lamp's 400 ms sweep across its face, as under
-    // reduced motion; the sweep ended where the lamp rests unlit, so the focused card's picture is the same
-    ["      c.sweep = 0; wake(c);\n    });", "      wake(c);\n    });"],
-    // no stagger: a card whose only change is that it fits the team or no longer does had its cost squares written one
-    // card a frame (an add, a remove or a pack's landing settled 170 to 220 ms later, card by card); every card is now
-    // written in the frame of the change, as under reduced motion
-    [span(t, '  // A card whose only change is that it no longer fits', '  function teamChanged() {'), ''],
-    ["      if (prev != null && !RM() && prev.replace('n', '') === key.replace('n', '')) { hollow.set(id, nofit); M.add(writeHollow); continue; }\n      hollow.delete(id);\n", ''],
-    // no time (motion.js above): the deck turns to its other side in the frame after the press, as it always did under
-    // reduced motion, and the 350 ms sampled turn (its easing, its two Web Animation halves, the edge's bisection) goes
-    [span(t, '      // The turn: .turn narrows to its edge', '      const up = () => { if (!want) go(true); };'), `      // The turn (kevinliu.studio, scripts/sync.mjs: no time): the deck shows its other side in the frame after the
-      // press, as it always did under reduced motion; a press while the face is still being built waits for it
-      let want = false, seq = 0;
-      const go = async (to) => {
-        want = to;
-        const n = ++seq;
-        if (to && !(await build())) { if (n === seq) want = false; return; }
-        if (n !== seq) return;
-        deck.classList.toggle('face', to);
-      };
-`],
-    ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
-    ["if (b) setMode(b.dataset.modeSet); });", "if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });"],
-    ["pauseBtn.addEventListener('click', () => setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'));", "pauseBtn.addEventListener('click', () => { snd('ui.toggle'); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
-    ["if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;", after(" snd('ui.hover', { pan: pan(el), key: el.dataset.id }); SND()?.load('sig:' + el.dataset.id);")],
-    ["aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));", after(TILT)],
-    ["if (!el.matches(':focus-visible') || RM()) return;", after(" snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);")],
-    ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType, moved: false, hold: 0 };", before("snd('ui.press', { pan: pan(c.el) }); ")],
-    ["else if (k === 'f' || k === 'F') { e.preventDefault();", after(" snd('card.flip');")],
-    ["function flipLens() {\n    const p = I.print;\n    if (!p) return;", after(" snd('card.flip');")],
-    ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', from && !RM() ? {} : { offsetMs: 0 });")],
-    ["S.you = S.you.filter((x) => x !== id);", after(" snd('team.remove');")],
-    ["const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget';", after(" snd('team.refuse');")],
-    ["if (RM() || !Ground.available) { go(); return; }", "if (RM() || !Ground.available) { snd('ui.tap'); go(); return; }"],
     // the lens's address is the card's own page here (/cards/<id>), not a folder under the page's <base>
-    ["if (push) { history.pushState({ card: id }, '', `cards/${id}/`); I.pushed = true; }", "if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();"],
+    ["if (push) { history.scrollRestoration = 'manual'; history.pushState({ card: id }, '', `cards/${id}/`); I.pushed = true; }", "if (push) { history.scrollRestoration = 'manual'; history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();"],
     ["history.replaceState({ card: id }, '', `cards/${id}/`);", "history.replaceState({ card: id }, '', `/cards/${id}`); retitle();"],
     ["else history.replaceState(null, '', document.baseURI.replace(location.origin, '') + location.search + location.hash);", "else { history.replaceState(null, '', '/' + location.search + location.hash); retitle(); }"],
     ["location.pathname.replace(/cards\\/[^/]+\\/$/, '')", "location.pathname.replace(/\\/cards\\/[^/]+$/, '/')"],
@@ -445,20 +474,15 @@ const TRANSFORMS = {
     // the bare P key played from anywhere on the page (WCAG 2.1.4); it plays while focus is in the dock, where the Play
     // button announces it (aria-keyshortcuts)
     ["(e.key === 'p' || e.key === 'P') && !e.target.closest('input, textarea')", "(e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock')"],
-    // a pack says "Rival: ..." and "Pack: ..." in the same instant, and each say() cleared the line the other had asked
-    // for; the messages of one 30 ms window now go out as one line
-    ["  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; setTimeout(() => (s.textContent = text), 30); };", "  let sayQ = [], sayT = 0;\n  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; sayQ.push(text); clearTimeout(sayT); let n = 0; const flush = () => { if (G.ritual && G.ritual.rival && n++ < 20) { sayT = setTimeout(flush, 30); return; } s.textContent = sayQ.join('. '); sayQ = []; }; sayT = setTimeout(flush, 30); };"],
-    // a pack's last landing deals the rival a frame later (dealNext); the say above holds the pack's line until that hold
-    // is over, so the pack and the rival are spoken as one line, not the rival's alone
-    ["    const hold = { kind: 'deal', finish() {", "    const hold = { kind: 'deal', rival: true, finish() {"],
     // the rival's wells hold copies hidden from assistive technology (copyOf), so each filled well names its card
     ["      w.classList.toggle('full', !!id);\n    });\n    const g = $('.gauge');", "      w.classList.toggle('full', !!id);\n      if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }\n    });\n    const g = $('.gauge');"],
     // the lens's arrow keys step to cards the wall has not scrolled to; the card that takes focus back comes into view
-    ["      focusSoon(() => { if (!I.id) cards[id].el.focus({ preventScroll: true }); });", "      focusSoon(() => { if (!I.id) { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); } });"],
+    ["    if (!a || a === document.body || ins.contains(a)) focusQuiet(cards[id].el);", "    if (!a || a === document.body || ins.contains(a)) { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); focusQuiet(el); }"],
     // reduced motion starts the page paused (Base.astro), and the boot call saved that as the visitor's own choice; only
     // the Pause key's press saves now
     ["  function setPaused(on) {", "  function setPaused(on, save) {"],
     ["    try { localStorage.setItem('ill-pause', on ? '1' : '0'); } catch (e) {}", "    if (save) try { localStorage.setItem('ill-pause', on ? '1' : '0'); } catch (e) {}"],
+    ["setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'); });", "setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
     // a lens that Forward reopened is on its own history entry too: leaving it steps back, as a pushed lens does, where
     // replaceState left two identical entries
     ["        if (I.pushed && history.state && history.state.card) history.back();", "        if (history.state && history.state.card) history.back();"],
@@ -468,38 +492,6 @@ const TRANSFORMS = {
     // (Seo.astro: "<card> | Kevin Liu"); the wall's own title comes back when the address does
     ["  const titleOf = (id) => F[id].title;", after("\n  const TITLE0 = document.title;\n  const retitle = () => { const c = history.state && history.state.card; document.title = c && F[c] ? `${F[c].title} | ${TITLE0}` : TITLE0; };")],
     ["  addEventListener('popstate', (e) => {\n    const id = e.state && e.state.card;", "  addEventListener('popstate', (e) => {\n    retitle();\n    const id = e.state && e.state.card;"],
-  ]),
-  'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    // no time (motion.js above): the wall's Web Animations that run outside motion.js's clocks go too, each a fade in
-    // of something that is then simply there: a grabbed pack's ghost, the reduced-motion pack's wells, the next sealed
-    // packet (the deck's turn: gallery.js below)
-    ["      if (!visible) g.animate([{ opacity: 0, transform: g.style.transform + ' scale(.96)' }, { opacity: 1, transform: g.style.transform }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });\n", ''],
-    ["        G.wells.you.forEach((w) => $('.hold', w).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }));\n", ''],
-    ["        $('.pk', packEl).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });\n", ''],
-    // no time (motion.js above): the lens's world, which rituals.js pours on the frame's dt and not through motion.js's
-    // clocks, stands poured in the frame its gate opens (the lens has printed, as before) and is gone in the close's
-    // first frame; under reduced motion the lens, the room and the world show and leave in a frame, not a 150 ms fade
-    ["      if (I.closing) I.pw = Math.max(0, I.pw - dt / DRAIN);\n      else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = Math.min(1, I.pw + dt / 0.72);", "      if (I.closing) I.pw = 0;\n      else if (I.go && (!lens || lens.painted || I.pw > 0 || performance.now() - I.openedAt > 120)) I.pw = 1; // kevinliu.studio: no time (scripts/sync.mjs)"],
-    ['    const CLOSE = 110, DRAIN = 0.1, LANDED = 0.01;', '    const CLOSE = 110, LANDED = 0.01;'],
-    ['      I.fade = clamp(I.fade + ((I.closing ? -1 : 1) * dt) / 0.15);', '      I.fade = I.closing ? 0 : 1; // kevinliu.studio: no time (scripts/sync.mjs)'],
-    // the lamp's focus sweep: gallery.js below no longer starts one, so its 400 ms ticker and its state go
-    ['gu: 0.5, gv: 0.4, sweep: -1, drag: null,', 'gu: 0.5, gv: 0.4, drag: null,'],
-    ["        if (p.sweep >= 0) {\n          // focus sweeps the lamp once across the face, 400 ms\n          p.sweep = Math.min(1, p.sweep + dt / 0.4);\n          p.to.lu = p.sweep; p.to.lv = 0.25 + 0.4 * p.sweep; p.to.lz = Math.sin(Math.PI * p.sweep);\n          p.lu.x = p.to.lu; p.lv.x = p.to.lv; p.lz.x = p.to.lz; p.gu = p.lu.x; p.gv = p.lv.x;\n          if (p.sweep >= 1) { p.sweep = -1; p.to.lz = 0; }\n          busy = true;\n        }\n", ''],
-    ["const win = M.win;", after(SND.replace(/\n  /g, '\n    '))],
-    // the view-transition probe reads the battle page's stylesheets against that page's own <base>
-    ["if (href && VT.test(await text(new URL(href, url)))) return true;", "if (href && VT.test(await text(new URL(href, new URL((html.match(/<base\\b[^>]*href=[\"']?([^\"' >]+)/i) || [])[1] || '', url))))) return true;"],
-    // a reduced-motion pack adds its cards at once; it still answers with the reveal (INTEGRATION.md section 2)
-    ["const ids = dealt || G.draw();\n        if (!ids) return;", after(" snd('pack.reveal', { cost: Math.min(4, cost(ids.at(-1))) });")],
-    ["T.kind = 'deal';", before("{ const sh = SND()?.schedule(SND().dealCues()); const fin = T.finish; T.finish = () => { sh?.cancel(40); fin.call(T); }; } ")],
-    ["T.kind = 'entry';", before("SND()?.schedule(SND().entryCues()); SND()?.music(null, { fadeMs: 600 }); ")],
-    ["st.P = ghostPack();", after(" snd('pack.grab', { pan: pan(packEl) });")],
-    ["tearTo(st.P, clamp((dx * st.P.dir) / st.P.r.w), st.P.dir, dy);", after(GRAIN)],
-    ["const from = P.p, fdy = P.dy, dir = P.dir;", after(" snd('pack.reseal');")],
-    ["const p0 = P.p, dy0 = P.dy;", after(" snd('pack.rip', { delayMs: ms });")],
-    ["T.skip = true;\n      T.kind = 'pack';", before(REVEAL)],
-    ["if (I.id && !I.closing) { if (id !== I.id) step(id); return; }", after(" if (!instant) { snd('card.lift'); snd('lift', { card: id }); }")],
-    ["function step(id) {\n      while (I.jobs.length) I.jobs.shift()();", after(" snd('card.step');")],
-    ["if (!I.shown) { finish(); return; }\n      I.jobs = [];", after(" snd('card.close');")],
   ]),
 };
 
@@ -558,8 +550,6 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (TRANSFORMS[dest]) buf = Buffer.from(TRANSFORMS[dest](buf.toString('utf8')));
         if (PHONE[dest]) buf = Buffer.from(PHONE[dest](buf.toString('utf8')));
         if (BINARY[dest]) buf = await BINARY[dest](buf);
-        // no transition in any sheet of the cards (scripts/lib/still.mjs), after the anchored patches read the rounds' text
-        if (stage === 'cards' && dest.endsWith('.css')) buf = Buffer.from(still(buf.toString('utf8')).css);
       } catch (e) { problems.push(`${dest}: ${why(e)}`); continue; }
       for (const h of scanBuffer(dest, buf)) problems.push(`${dest}: ${h}`);
       if (at === undefined && !ADMIT && prev.stages[stage]?.list?.[dest]?.sha256 !== sha(buf)) problems.push(`${dest}: ${rel(ROUNDS, src)} is not in the ${stage} pin ${PIN[stage]} and is ${prev.stages[stage]?.list?.[dest] ? 'not the bytes the lock records' : 'new'} (look at it, then --admit-unpinned)`);

@@ -1,31 +1,31 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "1b374cf6 + e581f231 + 223218dd",
+ "head": "78c617553 + e581f231 + 223218dd",
  "pins": {
-  "cards": "1b374cf6",
+  "cards": "78c617553",
   "sound": "e581f231",
   "battle": "223218dd"
  },
- "synced": "2026-12-11T20:38:52.342Z",
+ "synced": "2026-12-12T15:03:29.905Z",
  "stages": {
   "cards": {
    "files": 1088,
-   "bytes": 77788807,
+   "bytes": 77764257,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "9c334ed1f85ba9690b57a5ead1e2773d38889a33ee27ee6cd742b70d3711b877",
-     "bytes": 42446
+     "sha256": "d6e9a6019f0da57bb26afbcc6811a176f36568e83022f972e5f7f9ba6ebdd290",
+     "bytes": 43334
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "cff90ac38fbdf6efeaf81a645cb5ccc30287145d7bdd8539e3ff26472b147888",
-     "bytes": 146016
+     "sha256": "ae2c198bf764b431504c6b4e49c35a14b5467c87fa58076262756a5678332ebc",
+     "bytes": 146280
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "76feb5fded425ea906fdae95b700d69d1d8ee3ff022dbfa9ba0a504b29d12804",
-     "bytes": 15342
+     "sha256": "4b2a1c8985f0c22162e29ccd4f8bb42606391e715c260b7cd8ec4bcaba27a9dd",
+     "bytes": 11203
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
@@ -49,33 +49,33 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "c13f60350ced86079dd6a54013f3817a37a13b4892d92f9fdbbe8035eb3f370f",
-     "bytes": 4123
+     "sha256": "87de0934a9c49859181123ccd91740a3a1160ac2074479fc2aa594b42d28ed34",
+     "bytes": 3487
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "fbe82f7ad02c82aa95c1f107a86e6b41396c25b276e63a68b14a37aa8988fdeb",
-     "bytes": 61399
+     "sha256": "0f0750db1fc09ef7a1dfc1d4f4040e0b0c6adf2c612789bbdcb36c0293b4a0ad",
+     "bytes": 61275
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "722e7940b34359a89710b68697101f9ee7d08d8790447de213a197f370ab6b85",
-     "bytes": 69811
+     "sha256": "d1fb75e3d417935613b812387c02c8211a7984522a11bbfa9185d689ea8497e2",
+     "bytes": 28713
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "5fe1f0e0ade4395f34098c9ea07b47627349dc56fb033f603f0b71d63b5b84f8",
-     "bytes": 80890
+     "sha256": "ba95284fd791cc5e1e938e21869073c279e2e3d87c06afcc8498b7a2ed2e1b2f",
+     "bytes": 98295
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
-     "sha256": "3e2c8cf6ac04922ffb611827055720fd85a8b1052d8bec709f6f92f3404fcea8",
-     "bytes": 56709
+     "sha256": "70a62dc14cec8efb525a4cff843148cda296972101017d68ba012be3dd906f10",
+     "bytes": 59545
     },
     "public/ex/grounds/shell.js": {
      "src": "r4/ex/grounds/shell.js",
-     "sha256": "bd4256633f4136d5550f89990e09bfaa25f3ed3dc23e5045fee94b08b38d3237",
-     "bytes": 15046
+     "sha256": "25cee39e58516e02c1bd302c6dfa10b282fc768b4f39af0bf6ba350536b31dbd",
+     "bytes": 14990
     },
     "public/ex/grounds/recipes.js": {
      "src": "r4/ex/grounds/recipes.js",
@@ -4884,8 +4884,8 @@
     },
     "public/ex/printings.js": {
      "src": "r4/ex/printings.js",
-     "sha256": "431b04507f84615d012a2acb42e94cc0a8a6caea28789abbdb020dd83e5312e0",
-     "bytes": 7342
+     "sha256": "efc65ab37efc89e8ae0d0d88d31aeda55bb953b75d76b89ca0ebf66703e1f115",
+     "bytes": 7452
     },
     "public/ex/styles/breakout/breakout.css": {
      "src": "r4/ex/styles/breakout/breakout.css",
@@ -5434,7 +5434,7 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "6943c9fb616c2034877965bb9f0098ab71690e490a3692d38f8cfc68411554da",
+     "sha256": "2b3b125bddfd420307418c7f3ff2f4ce357510bcd43469c18aa22d62d4cd4d19",
      "bytes": 5603
     },
     "vendor/ex/posters/previews.json": {
@@ -5456,22 +5456,22 @@
   },
   "sound": {
    "files": 1184,
-   "bytes": 23921132,
+   "bytes": 23922741,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
-     "sha256": "9259f237a4729cec46111b3fe2224a9e73a854c12b9e1f8295179dc180a39186",
-     "bytes": 90935
+     "sha256": "26065bf384a9a91d686a7626ff9ef6ec2ac8ea081b9ebbbe7a0b280ba74ab838",
+     "bytes": 91742
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
-     "sha256": "d4f9d030addfa5a76d01662fe741bbfb38a202cbeab0cbcfb9d64a7354a1e196",
-     "bytes": 8480
+     "sha256": "5f8d74b67dede5b2856e4edbd9f32cedeb57e87c18e5928b0b25668de040fb3b",
+     "bytes": 9736
     },
     "public/sound/manifest.gallery.json": {
      "src": "r4/sound/manifest.gallery.json",
-     "sha256": "78c5e6a2bcd09e8125d19f1ae957522c46e7a1969b65cb333748cf35832309ee",
-     "bytes": 24951
+     "sha256": "e87d3e4cd184abeded1787c92fce187d8600754291eb7281d1aab8198cdbf8ed",
+     "bytes": 24497
     },
     "public/sound/manifest.battle.json": {
      "src": "r4/sound/manifest.battle.json",

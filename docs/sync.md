@@ -42,23 +42,21 @@ The only edits are in `TRANSFORMS` in `scripts/sync.mjs` and `PHONE` in `scripts
 which anchor moved. A patch whose file no rule shipped also stops the sync: a file the rounds renamed never loses its
 patch quietly. `node scripts/phone-memory.mjs` on its own patches every file in memory before it writes any.
 
-- No time (Kevin, 12-10: "make every single operation ... 100x faster"; docs/speed-2026-12-10.md). Every sheet of the
-  cards stage passes through `scripts/lib/still.mjs`, which deletes each `transition` declaration, every
-  `transition-*` longhand and the `@view-transition` opt-in, and a rule left empty (`scripts/lib/still.test.mjs`;
-  `phone-wall.test.mjs` fails a shipped sheet that still declares one). `ex/motion.js`: a timeline finishes through
-  `T.finish` in the first frame after it starts and a spring stands at its target, so every ritual lands in a frame;
-  ambient `Motion.add` tickers keep the frame's dt. `ex/rituals.js` loses three fade-in Web Animations (a grabbed
-  pack's ghost, the reduced-motion pack's wells, the next sealed packet), pours the lens's world whole in the frame its
-  gate opens and drains it in the close's first frame (its own dt clock, 0.72 s and 0.1 s), shows and hides the
-  reduced-motion lens without its 150 ms crossfade, and drops the lamp's focus sweep; `ex/gallery.js`'s deck turns and
-  keyboard focus lifts a card without that sweep, both as under reduced motion (the deck's sampled turn is deleted, not
-  skipped), and a team change writes every card's cost squares in its frame instead of one card a frame;
-  `ex/markup.js`'s ARRIVE shows a card's decoded pictures at once, without its 400 ms `data-in="fade"` state. The
-  rounds' speed lane deletes the same time at the source (`cards/speed-1210`): when a pin carries it, `still()` finds
-  nothing and the anchored patches stop the sync, so they are deleted then.
-- `gallery.js`, `rituals.js`: the sound hooks from `r4/sound/INTEGRATION.md` section 2, and the lens address
-  (`/cards/<id>` instead of a folder under `<base>`).
-- `gallery.js`, `ex/markup.js`: Play's P key acts only from the dock, messages sent together are spoken as one line, the rival's side is a group whose wells name their cards, and the card that takes focus back from the lens scrolls into view.
+- No time (Kevin, 12-10: "make every single operation ... 100x faster"; docs/speed-2026-12-10.md). The cards' pin
+  carries it at the source (`cards/speed-1210` 78c617553): `ex/motion.js` has no springs or timelines, every ritual
+  lands its end state on the next paint, ARRIVE shows a card's decoded pictures at once, and the cards' sheets declare
+  no transition that takes time, only `rituals.css`'s step-start ones, which keep a tilt's writes on the compositor.
+  So the site carries no time patch; `phone-wall.test.mjs` fails a shipped sheet with a transition that takes time, a
+  `@view-transition`, or without the step-start rules.
+- Sound: the cards send one `cue` event on the document from the handler of the input (r4/sound `INTEGRATION.md`
+  section 2 at the cards' pin), and `sound/boot.gallery.js` gets the listener that plays them, with the plain tap for
+  the header and dock. The sound stage stays at e581f231 (the phone's music in pieces, the room theme on the first
+  press), so the speed lane's player changes come in as patches: `sound/sound.js` plays a moment's list from the press,
+  5 ms apart, and a list's cues wait for the first free start instead of losing one to the cap (`fit`, `slot`);
+  `sound/manifest.gallery.json` drops the sync offsets that waited for the old springs. Drop them when one sound pin
+  carries both lanes.
+- `gallery.js`: the lens address (`/cards/<id>` instead of a folder under `<base>`).
+- `gallery.js`, `ex/markup.js`: Play's P key acts only from the dock, the rival's side is a group whose wells name their cards, and the card that takes focus back from the lens scrolls into view.
 - `gallery.js`: Pause is saved only when pressed (reduced motion is not the visitor's choice), a lens always steps back out of its own history entry, a card's history entry opens nothing in the Machine view, and the tab carries the card page's title while the lens holds its address.
 - `battle/shared/battle.js`: a new hand unloads the card kits it does not hold (docs/performance.md, Memory).
 - `battle/shared/battle.js`: Arena by path without a trailing slash, and Leave returns to `/`.

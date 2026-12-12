@@ -60,13 +60,14 @@
     }
     set(n, a);
   }
-  // print printing `label` in card element el (a wall card, a copy, a sheet's card); returns the label it prints
-  function apply(el, id, label) {
+  // print printing `label` in card element el (a wall card, a copy, a sheet's card); returns the label it prints. w: the
+  // card's drawn width where the caller knows it (the lens's), so the switch reads no layout
+  function apply(el, id, label, w) {
     const P = of(id);
     if (!P || !el) return null;
     const want = P.find((p) => p.label === label) || P[0];
     if ((el.dataset.art || P[0].label) === want.label) return want.label;
-    const parts = want.primary ? kept[id] : made(want.pop, el.getBoundingClientRect().width || 0);
+    const parts = want.primary ? kept[id] : made(want.pop, w || el.getBoundingClientRect().width || 0);
     const pop = el.querySelector('.pop'), img = pop && pop.querySelector('img');
     if (!parts || !pop || !img) return null;
     pop.setAttribute('style', parts.pop.style);

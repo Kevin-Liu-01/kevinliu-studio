@@ -20,8 +20,6 @@
   --r-ctl: 12px;
   --inset: 4px;
   --r-track: 16px;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-move: cubic-bezier(0.25, 1, 0.5, 1);
   --g: 16px; --gap: 16px; --hdr: 56px; --dock: 82px; --cols: 1;
   /* the wall's card: the narrowest at which every name sets in two lines beside its squares (Prototemplate,
      3 inks, needs 162), and on a short window a cap that keeps two rows on screen, but never below --tw, the
@@ -64,7 +62,7 @@ button, a { font-family: inherit; color: inherit; }
 :focus:not(:focus-visible) { outline: none; }
 
 /* ---------- one press for every pressable: raised at rest, sunk when pressed or on ----------
-   Two shadow layers crossfade by opacity (box-shadow never animates); 0.97 in 90 ms, back in 220.
+   Two shadow layers swap by opacity (box-shadow never changes); a press holds the control at 0.97 from its first frame.
    Flat (both layers off) is disabled: ink-3 when native, ink-2 when it stays focusable to name its
    reason (aria-disabled); disabled never scales. */
 .press, .play, .addbtn {
@@ -74,13 +72,11 @@ button, a { font-family: inherit; color: inherit; }
   border: 1px solid transparent; border-radius: var(--r-ctl);
   font: 600 var(--lab)/20px var(--sans); text-decoration: none; letter-spacing: 0;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
- /* tone changes are instant: only transform and opacity move */
 }
 .press { background: var(--clay); color: var(--ink-1); }
 .press > span { text-box: trim-both cap alphabetic; }
 :is(.press, .play, .addbtn)::before, :is(.press, .play, .addbtn)::after {
   content: ''; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; pointer-events: none;
-
 }
 :is(.press, .play, .addbtn)::before { box-shadow: var(--raise-s); }
 :is(.press, .play, .addbtn)::after { box-shadow: var(--sink-s); opacity: 0; }
@@ -103,14 +99,14 @@ button, a { font-family: inherit; color: inherit; }
 /* one cell, two glyphs: Pause Motion swaps to play */
 .swapi { display: grid; }
 .swapi > .i { grid-area: 1 / 1; }
-.swapi > .on { opacity: 0; transform: scale(0.25); }
-[aria-pressed='true'] .swapi > .off { opacity: 0; transform: scale(0.25); }
-[aria-pressed='true'] .swapi > .on { opacity: 1; transform: none; }
+.swapi > .on { opacity: 0; }
+[aria-pressed='true'] .swapi > .off { opacity: 0; }
+[aria-pressed='true'] .swapi > .on { opacity: 1; }
 
 /* one cell, every label: the cell is as wide as the widest, so a state never moves a box. A label that
    leads with an icon and shows words carries the 2 px its icon side gives back; a label of words alone, or
    an icon alone, sits centred. The give-back weighs nothing (:where), so a rule that hides a label's icon or
-   its words takes it back by being later. Labels cross in the 150 ms an exit takes. */
+   its words takes it back by being later. A label swaps on the frame its state changes. */
 .stack2 { display: inline-grid; }
 .stack2 > .lab {
   grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -143,7 +139,6 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 .seg > button {
   display: grid; place-items: center; height: 100%; width: var(--segw); padding: 0; border: 1px solid transparent; border-radius: var(--r-track);
   background: none; font: var(--lab)/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-
 }
 .seg > button:active { scale: 0.97; }
 .seg .l-off { opacity: 1; font-weight: 500; color: var(--ink-2); }
@@ -230,7 +225,6 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
   position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0;
   display: flex; align-items: center; gap: 24px; height: var(--dock); padding: 10px; box-sizing: border-box;
   border-radius: 16px; background: var(--clay); box-shadow: var(--cast-lift);
-
 }
 /* the cards scroll under the dock: in the dark room its cast is the lift's shape at about half the depth and reach, so it
    no longer darkens the prints beside it by up to 64 levels (judge r4-2) */
@@ -252,8 +246,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .well .hold { position: absolute; inset: 2px; border-radius: calc(var(--wr) - 2px); container-type: inline-size; }
 .well .hold > .card { position: absolute; left: 0; top: 0; --card: 100cqw; width: var(--card); }
 .well .hold:empty { display: none; }
-/* the next pack's card for this well, cut and laid out ahead and unseen until it lands (gallery.js premini) */
-.well .hold > .card.premini { visibility: hidden; }
+/* the next pack's card for this well, cut and laid out ahead and unseen until it lands (gallery.js premini). By opacity,
+   the card's own: visibility is inherited, so a pack that showed its six well cards restyled every part of each in its
+   press (916 elements, 51 ms with the CPU slowed 4x, fix3 trace-op) */
+.well .hold > .card.premini { opacity: 0; }
 /* Remove: a 16 px chip 1 px inside the card's corner, so its radius is the card's 3 less that 1: concentric */
 .well .rm { position: absolute; z-index: 3; right: 3px; top: 3px; width: 16px; height: 16px; padding: 2px; box-sizing: border-box; border-radius: 2px; background: var(--clay); color: var(--ink-1); opacity: 0; }
 .well.full .plus { opacity: 0; }
@@ -261,11 +257,14 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 @media (hover: hover) { .well.full:hover .rm { opacity: 1; } }
 @media (pointer: coarse) { .well.full .rm { opacity: 1; } }
 .well:focus-visible, .well.is-focus { outline: 2px solid var(--ink-1); outline-offset: 2px; }
-
 .mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .gauge { display: flex; gap: 3px; }
 .gauge i { width: 8px; height: 8px; box-sizing: border-box; border-radius: 2px; border: 1.5px solid var(--ink-2); }
 .gauge i.on { background: var(--ink-1); border-color: var(--ink-1); }
+/* a refused card's reason, from the press until the next press or key (gallery.js refuse): Team Full rings your wells,
+   Over Budget the gauge; nothing moves. Dashed, in the red ink, so it never reads as the solid ink-1 focus ring */
+.dock[data-refused='full'] .side.you { outline: 2px dashed var(--rival); outline-offset: 2px; border-radius: 8px; }
+.dock[data-refused='over'] .gauge { outline: 2px dashed var(--rival); outline-offset: 3px; border-radius: 2px; }
 /* Play: its labels share one cell; flat with its reason until both teams exist (Pick Three), and held with its reason
    while a team holds a card the battle does not hold yet (Battle Soon; its name and the status line name the card).
    That third label is drawn here, so it sizes the cell from the first paint and no state ever moves a box. */
@@ -309,15 +308,13 @@ html.inspecting .dock { opacity: 0; z-index: 29; }
 .inspect { contain: strict; position: fixed; inset: 0; z-index: 30; overflow-y: auto; --iw: max(164px, min(560px, (100vh - 80px) / 1.397, 100vw - 56px)); /* 28 px a side: the pop-out reaches 0.066W past the trim */ overscroll-behavior: contain;
   --sg: max(32px, calc(var(--iw) * 0.07 + 8px)); /* the sheet stands clear of the lens card's pop-out (0.066W past its trim) */ }
 .inspect:focus { outline: none; }
-/* Closed, the lens stays laid out and unseen (no paint, hit, focus or accessibility node), so a lift only
-   shows it: a display switch rebuilt its whole box tree in the press's frame. */
+/* Closed, the lens stays laid out and unseen (no paint, hit, focus or accessibility node), its sheet skipped (below), so
+   an open only shows it: a display switch rebuilt its whole box tree. The open and the close show and hide it on the
+   frame after the press (rituals.js), so its inherited switch restyles the lens there, not in the press's frame; at
+   opacity 0 a closed copy stayed focusable and in the hit test (fix3 review). */
 .inspect[hidden] { display: block; visibility: hidden; pointer-events: none; }
 .ins-card { position: absolute; width: var(--iw); aspect-ratio: 63 / 88; left: calc((100vw - var(--iw) - 400px - var(--sg)) / 2); top: calc((100vh - var(--iw) * 1.397) / 2); }
 .ins-card > .card { --card: var(--iw); position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-/* the lift fades the lens card's type in as the card grows (rituals.js); on its own layer that fade is the
-   compositor's, so no lift frame repaints and re-layers the card for it */
-/* the lens's type fades in with the lift (rituals.js) and never takes a layer of its own, so its glass and type stay
-   on either side of the subject */
 /* the lens card stands on its world, not on clay, so its ring carries clay on both sides and reads on any
    world (2 px of ink-1 between bands of clay); a sleeved card's ring clears its sleeve first */
 .ins-card > .card:is(:focus-visible, .is-focus) { box-shadow: 0 0 0 7px var(--clay); }
@@ -328,11 +325,12 @@ html.inspecting .dock { opacity: 0; z-index: 29; }
   width: 400px; height: calc(var(--iw) * 1.397); box-sizing: border-box; display: flex; flex-direction: column;
   border-radius: 24px; background: var(--clay); color: var(--ink-1);
   box-shadow: var(--cast-lift), 0 0 0 1px oklch(42% 0.035 70 / 0.12);
-  opacity: 0; transform: translateY(12px); visibility: hidden;
-
+  visibility: hidden;
 }
-/* the sheet shows on the lift's frame after the card (.open), not with it, so neither frame restyles both */
-.inspect.open .sheet { opacity: 1; transform: none; visibility: visible; }
+/* the sheet shows with the lens card (.open), the frame after the press; until then its contents are skipped, so the
+   press's frame styles, lays out and prepaints the lens card alone (the sheet it would show is rewritten next frame) */
+.inspect.open .sheet { visibility: visible; }
+.inspect:not(.open) .sheet { content-visibility: hidden; }
 /* The head never scrolls, so no line runs under Close, and its row keeps Close's axis at either pointer: the
    disciplines' first 22 px line hangs (--ctl - 22) / 2 below the padding, centred on Close, and a wrapped
    line hangs below it. */
@@ -366,7 +364,6 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 /* the tray: sized by what it holds, 8 in from the sheet's corner, its buttons 4 in (16 = 12 + 4) */
 .acts { display: flex; gap: 4px; align-self: flex-start; margin: 0 8px 8px; padding: 4px; border-radius: var(--r-track); background: var(--clay); box-shadow: var(--sink-s); }
 .addbtn { flex: none; }
-
 .addbtn .l-add { opacity: 1; }
 .addbtn:not([data-state='add']) .l-add { opacity: 0; }
 .addbtn[data-state='remove'] .l-remove, .addbtn[data-state='full'] .l-full, .addbtn[data-state='over'] .l-over { opacity: 1; }
@@ -417,6 +414,11 @@ html[data-og] .ins-card { left: calc((100vw - var(--iw)) / 2); }
 
 /* ---------- the machine view: Katagami's CRT tokens in the one face ---------- */
 main.machine { display: none; }
+/* The machine view replaces the human view in the document, as at 1b374cf6, so the page's own scroll, the keyboard's
+   included, scrolls the machine text and nothing of the human view can take focus, a hit or a reading (fix3 review: as a
+   fixed scroller over the human view, PageDown, Space and End moved nothing on WebKit, Tab reached the hidden lens, and
+   the switch cost Chrome 278 ms of Layerize with the CPU slowed 4x). The prints keep their canvases while it shows
+   (gallery.js setMode: Ground.keep), so Human draws them again without sizing them anew. */
 html[data-mode='machine'] .human { display: none; }
 html[data-mode='machine'] body { background: #060807; }
 html[data-mode='machine'] main.machine { display: block; }
@@ -436,12 +438,6 @@ main.machine .dim { color: var(--crt-dim); }
 main.machine .hi { color: var(--crt-hi); font-weight: 700; }
 main.machine :focus-visible { outline-color: var(--crt-hi); }
 
-/* ---------- reduced motion: every state is a still, crossfaded ---------- */
-@media (prefers-reduced-motion: reduce) {
-
-  .inspect.open .sheet, .sheet { transform: none; }
-
-}
 /* ---------- forced colours: every edge and state by system colour, never by shadow ---------- */
 @media (forced-colors: active) {
   .pocket, .well, .acts, .seg, .dock { border: 1px solid CanvasText; }

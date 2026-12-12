@@ -32,7 +32,7 @@
   container-type: inline-size; border-radius: var(--r); outline-offset: 3px; text-align: left;
   font-family: 'Katagami Sans', ui-sans-serif, system-ui, sans-serif; font-synthesis: none; font-kerning: normal;
   cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
-  -webkit-touch-callout: none; /* a held card drags to the dock; it never opens the image menu */
+  -webkit-touch-callout: none; /* a held card opens the lens on release; it never opens the image menu */
   color: var(--k);
   /* cost 1: a cool silver rim */
   --m1: #f2f3f5; --m2: #cdd0d4; --m3: #8f9399; --m4: #55585d; --white: #fff;
@@ -48,7 +48,7 @@
 }
 .card:focus-visible, .card.is-focus { outline: 2px solid var(--ink-1); }
 .card:is(.mine, .theirs):is(:focus-visible, .is-focus) { outline-offset: round(calc(var(--slw) + 3px), 1px); }
-/* At rest a card is flat and paints into the page's own layer; turned (a tilt, a lift, a deal or a flip) it is a 3D
+/* At rest a card is flat and paints into the page's own layer; turned (a tilt, a drag or a flip) it is a 3D
    group of its own, so the face and the back each hide their far side, and its subject and front effects ride their own
    layers, so a tilt moves them without painting the card again */
 .body {
@@ -64,7 +64,6 @@
   opacity: 0; pointer-events: none;
 }
 .card.lift .body::before, .card.is-hover .body::before { opacity: 1; }
-
 .card:active .body, .card.is-active .body { scale: 0.97; }
 .face, .back { position: absolute; inset: 0; border-radius: var(--r); }
 /* each side hides its far side only while the card turns: a flat card's back is hidden outright (below), and a
@@ -87,8 +86,7 @@
    the card reads as being printed (the judges' pick of three, ~/k7-rescue/card-loading/NOTES.md). The subject, its cast
    and glow and the front effects wait unseen (not the logo: it lands first, and a narrow copy, a dock well, never
    lays it out, so a lazy one would never load); once all of the card's pictures are decoded they come in
-   together over .pv in one 0.24 s fade (data-in="fade"), or at once (data-in="") when the page had not painted yet,
-   under reduced motion, or from the cache. Opacity only, so no box moves. Without scripts .pv never shows; visibility
+   together over .pv at once (data-in="", Kevin 12-10: every answer on the next paint). Opacity only, so no box moves. Without scripts .pv never shows; visibility
    inherits while it shows, so a held page (the site's data-hold) keeps it hidden too. */
 .en > .pv {
   position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; pointer-events: none;
@@ -97,7 +95,6 @@
 }
 :root[data-arrive] .card:not([data-in]) .en > .pv { opacity: 1; visibility: inherit; }
 :root[data-arrive] .card:not([data-in]) :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { opacity: 0; }
-
 /* cost 4: glitter across the whole print (.gl.gp, in the card's glint family since round ex.5): 116 seeded flakes (.work/face/glitter/gen.py)
    on two tiles, 38cqw and 50cqw, so the print never shows one repeat. Round ex.4 (craft): the flakes are each 1.25x the
    seeded diamond and softened by 0.14 of a tile unit (about half a device px on the 215 px wall at 1x), so they draw the
@@ -438,11 +435,14 @@
 .card .foot .sr { position: absolute; }
 /* the cost: one pip per ink, each a bevelled block of the card's metal, lit from the upper left */
 .card .cost { gap: 1cqw; justify-content: flex-end; }
-.card .cost i { width: 4.5cqw; height: 4.5cqw; box-sizing: border-box; border-radius: 0.9cqw; border: 0 solid var(--m1);
-  background: linear-gradient(153deg, var(--m1) 0%, var(--m2) 34%, var(--m3) 68%, var(--m4) 100%);
-  box-shadow: inset 0.2cqw 0.4cqw 0 color-mix(in oklab, var(--m1) 70%, white), inset -0.2cqw -0.4cqw 0 color-mix(in oklab, var(--m4) 70%, black),
-    0.15cqw 0.3cqw 0.3cqw rgb(0 0 0 / 0.4); }
-.card.nofit .cost i { background: transparent; border-width: max(1.5px, 0.8cqw); box-shadow: none; }
+.card .cost i { width: 4.5cqw; height: 4.5cqw; box-sizing: border-box; border-radius: 0.9cqw; border: var(--pip-bw, 0) solid var(--m1);
+  background: var(--pip-bg, linear-gradient(153deg, var(--m1) 0%, var(--m2) 34%, var(--m3) 68%, var(--m4) 100%));
+  box-shadow: var(--pip-sh, inset 0.2cqw 0.4cqw 0 color-mix(in oklab, var(--m1) 70%, white), inset -0.2cqw -0.4cqw 0 color-mix(in oklab, var(--m4) 70%, black),
+    0.15cqw 0.3cqw 0.3cqw rgb(0 0 0 / 0.4)); }
+/* a card that no longer fits hollows its pips through its .cost, not its pips: a class on the card invalidates only the
+   descendants its rules' last part names, and a bare `i` named every <i> of every card (a pack that filled the team
+   restyled 724 elements in its press, fix3) */
+.card.nofit .cost { --pip-bg: transparent; --pip-bw: max(1.5px, 0.8cqw); --pip-sh: none; }
 
 /* ---------- the bottom line, 1.277W to 1.357W: what the product is on a slip from 0.048W (its type on 0.066W), and the
    collector chip at the right, the set's seal before its number, the number right on 0.930W. The slip gave the chip
@@ -713,8 +713,8 @@
   .sleeve { inset: calc(-1 * var(--slw)); border: var(--slw) solid CanvasText; border-radius: calc(var(--r) + var(--slw)); }
   .card.mine .sleeve { border-color: Highlight; }
   .card.theirs .sleeve { border-color: CanvasText; }
-  .card .cost i { forced-color-adjust: none; background: CanvasText; }
-  .card.nofit .cost i { background: transparent; border: 1px solid CanvasText; }
+  .card .cost i { forced-color-adjust: none; background: var(--pip-bg, CanvasText); border: var(--pip-fbw, 0) solid CanvasText; }
+  .card.nofit .cost { --pip-fbw: 1px; }
 }
 
 /* ---------- the inspect sheet's own type (markup.js sheet(); ui.css sets the sheet). It opens on what the product is,

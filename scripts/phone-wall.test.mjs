@@ -5,14 +5,14 @@
 //   - a will-change on a card or its face only in a state (lifted, turned, flipped, lit, the stage, the lens) or under a
 //     fine pointer, never on a resting wall card;
 //   - site.css drops every filter on every wall card under (pointer: coarse), and no shipped sheet of the cards declares
-//     a transition (scripts/lib/still.mjs), so the pictures' arrival composites nothing;
+//     a transition that takes time (only step-start, the compositor's instant one), so the pictures' arrival composites
+//     nothing and every answer shows on the next paint;
 //   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited), and a
 //     touch-lifted card prints live from a pool of one that the drop releases whole.
 // Masks are not checked: unlayered, WebKit paints a mask into the page's own raster (layers.mjs counts them).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { still } from './lib/still.mjs';
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 // every rule of a stylesheet with the @media conditions around it
@@ -62,10 +62,31 @@ test('site.css drops every filter and the tilt\'s layers on a touch screen wall 
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card canvas' && /will-change:\s*auto\s*!important/.test(r.body)), 'no coarse-pointer rule keeping a lifted card\'s live print off its own layer');
 });
 
-test('no sheet of the cards ships a transition or a View Transition opt-in', () => {
+// A transition item takes no time when it steps at its start with no delay (step-start, steps(1, start) or
+// steps(1, jump-start)): the value shows in the frame it is written, and the property rides the compositor (rituals.css)
+const INSTANT = /\b(step-start|steps\(\s*1\s*,\s*(jump-)?start\s*\))/;
+const items = (v) => v.split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
+const timed = (item) => !(INSTANT.test(item) && (item.match(/-?[\d.]+m?s\b/g) ?? []).length <= 1);
+test('no sheet of the cards ships a transition that takes time or a View Transition opt-in', () => {
   const sheets = fs.readdirSync(new URL('../public/ex/', import.meta.url), { recursive: true }).filter((f) => String(f).endsWith('.css'));
   assert.ok(sheets.length >= 4, 'the cards\' sheets were not found');
-  for (const f of sheets) assert.equal(still(read(`public/ex/${f}`)).removed, 0, `public/ex/${f} declares a transition (run pnpm sync)`);
+  let instant = 0;
+  for (const f of sheets) {
+    const css = read(`public/ex/${f}`).replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(css, /@view-transition\b/, `public/ex/${f} opts into View Transitions`);
+    for (const [, prop, value] of css.matchAll(/(?:^|[;{\s])(transition(?:-[a-z]+)?)\s*:\s*([^;}]*)/g)) {
+      if (prop === 'transition-property' || /^(none|initial|unset)\b/.test(value.trim())) continue;
+      assert.equal(prop, 'transition', `public/ex/${f}: ${prop}: ${value.trim()} (a longhand; write the shorthand with step-start)`);
+      for (const item of items(value)) { assert.ok(!timed(item), `public/ex/${f}: the transition item "${item}" takes time`); instant++; }
+    }
+  }
+  // the step-start compositor rules (rituals.css): without them Chrome's Layerize over a tilt cost about 4.5x (fix3 P1)
+  assert.ok(instant >= 3, `${instant} step-start transition items in the cards' sheets, expected 3 or more`);
+});
+
+test('the instant-transition check fails a timed item and passes the compositor\'s step-start', () => {
+  for (const t of ['opacity 150ms var(--ease)', 'transform 250ms step-start 40ms', 'transform 250ms steps(4, start)', 'scale 90ms']) assert.ok(timed(t), t);
+  for (const t of ['transform 250ms step-start', 'opacity 250ms steps(1, jump-start)']) assert.ok(!timed(t), t);
 });
 
 test('a touch-lifted card prints live from a pool of one, released whole at the drop', () => {
@@ -73,7 +94,7 @@ test('a touch-lifted card prints live from a pool of one, released whole at the 
   assert.match(js, /function liftLive\(c\) \{\n\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches/, 'no coarse-pointer liftLive in gallery.js');
   assert.match(js, /freeLive\(\);\n\s*const s = Ground\.surface\(c\.id/, 'liftLive does not free the pool before it prints');
   assert.match(js, /Ground\.remove\(c\.id\);\n.*cv\.width = cv\.height = 0; cv\.style\.display = 'none'; cv\.style\.willChange = '';/, 'freeLive does not release the canvases whole');
-  assert.match(js, /startDrag\(e\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
+  assert.match(js, /startDrag\(\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
   assert.match(js, /rest\(c\);\n\s*dropLive\(c\);/, 'the drop does not give the pool back');
 });
 

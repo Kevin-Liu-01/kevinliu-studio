@@ -33,7 +33,6 @@ const VOICES = { max: 24, burst: 4, burstMs: 30, dueMs: 50 };
 // waits keep real time (the site's request, REQUESTS.md; upstreamed 2026-11-29).
 const setTimeout = (fn, ms, ...a) => (globalThis.battlePace?.realTimeout ?? globalThis.setTimeout)(fn, ms, ...a);
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
-const RARE = [0, 0, 0, 140, 280];
 // a context that is not running has a frozen clock: a one-shot scheduled on it waits there and sounds, late and all at
 // once, when the context resumes (the engineer judge, round four: a battle page on Auto with no gesture yet queued 69
 // cues over 15 s, and the first tap played 9 of them at once). A sound asked for within this long of a gesture or a
@@ -484,6 +483,18 @@ function playCue(id, c, o) {
   }
   return start(id, c, k, o);
 }
+/** The first start at or after `when` (seconds) that the burst cap lets through: fewer than V.burst voices of `voices`
+ * start within V.burstMs / 2 of it (kevinliu.studio: r4/sound eb262b7dd, scripts/sync.mjs). */
+function fit(voices, when, V = VOICES) {
+  const h = V.burstMs / 2000;
+  for (let i = 0; i < 1000; i++) {
+    const near = voices.filter((v) => Math.abs(v.when - when) < h);
+    if (near.length < V.burst) return when;
+    // the earliest of them leaves the window first
+    when = Math.min(...near.map((v) => v.when)) + h + 1e-6;
+  }
+  return when;
+}
 function start(id, c, k, o, { late = 0 } = {}) {
   if (frozen()) { S.stats.drops.suspended++; return null; }
   const ctx = S.ctx, rec = S.files.get(c.files[k]), buf = rec.buf;
@@ -515,9 +526,13 @@ function start(id, c, k, o, { late = 0 } = {}) {
   const V = S.m?.voices ?? VOICES;
   const tNow = now();
   S.voices = S.voices.filter((v) => !v.done && v.endsAt > tNow);
-  const near = S.voices.filter((v) => Math.abs(v.when - when) < V.burstMs / 2000);
+  // A gallery moment's list (o.slot) never loses a cue to the cap and never cuts one: a start that would make a fifth in
+  // its 30 ms waits for the first free start after it (fit). Elsewhere (a battle) the cap drops or steals as it always has
+  // (kevinliu.studio: r4/sound eb262b7dd, scripts/sync.mjs)
+  let near = S.voices.filter((v) => Math.abs(v.when - when) < V.burstMs / 2000);
+  if (near.length >= V.burst && (o.slot || near.every((v) => v.slot))) { when = fit(S.voices, when, V); near = []; }
   if (near.length >= V.burst) {
-    const low = near.reduce((a, v) => (v.pr < a.pr ? v : a));
+    const low = near.filter((v) => !v.slot).reduce((a, v) => (!a || v.pr < a.pr ? v : a), null);
     if (low.pr >= pr) { S.stats.drops.burst++; return null; }
     low.stop(5);
   }
@@ -540,7 +555,7 @@ function start(id, c, k, o, { late = 0 } = {}) {
   src.start(when, into);
   S.lastVariant.set(id, k);
   const v = {
-    id, k, when, pr, done: false, src, g, owner: o.owner ?? null, anchor, endsAt: when + (buf.duration - into) / rate,
+    id, k, when, pr, done: false, src, g, owner: o.owner ?? null, anchor, endsAt: when + (buf.duration - into) / rate, slot: !!o.slot,
     stop(fadeMs = 40) {
       if (v.done) return;
       const x = now();
@@ -1225,33 +1240,32 @@ function stinger(id, o = {}) {
   return voice;
 }
 
-// ---------------------------------------------------------------- the gallery's rituals as cue lists (SOUND.md 6)
-/** The pack's reveal for n cards whose costliest card costs `top`, from the reveal's start (rituals.js reveal). */
+// ---------------------------------------------------------------- the gallery's moments as cue lists (SOUND.md 6)
+// kevinliu.studio (r4/sound 8a20ba7fc, scripts/sync.mjs): a moment's cues no longer wait on a sequence; each list plays
+// every cue the sequence played, in its old order, from the press, BURST ms apart, and carries slot (start(), fit).
+const BURST = 5;
+const burst = (list) => list.map((q, i) => ({ align: 'onset', ...q, atMs: i * BURST, slot: true }));
+/** A pack's press (the cue 'pack.reveal'): the pack opens, each card turns (the last steps back 4 dB under a cost 3 or 4
+ * reveal), the tension from cost 3, its costliest card's reveal and the fanfare, the foil at cost 4, then each card flies
+ * to its well and takes its seat (the last that completes the team, team.complete). */
 function packCues({ n = 3, top = 1, base = 0, size = 3 } = {}) {
-  const hold = top >= 4 ? 480 : 0;
-  const P = (j) => 400 - (n - 1 - j) * 100 + (j === n - 1 ? RARE[top] : 0);
-  const hitEnd = P(n - 1) + 480 + hold, E = hitEnd + 420;
-  const F = (j) => E - 420 - (n - 1 - j) * 50;
-  const tier = clamp(top, 1, 4), print = P(n - 1);
-  const out = [{ id: 'pack.open', atMs: 0, align: 'onset' }];
-  // the last card turns on the print itself: from cost 3, where the tension ends there too, its turn steps back under
-  // the reveal (round three: the three together drove the master limiter 5.3 dB on the cost 3 print)
-  for (let j = 0; j < n; j++) out.push({ id: 'pack.turn', atMs: P(j), align: 'peak', ...(j === n - 1 && tier >= 3 ? { gainDb: -4 } : {}) });
-  if (tier >= 3) out.push({ id: 'pack.tension', atMs: print, align: 'end' });
-  // the reveal's loudest moment lands on the print; its swell (up to 380 ms) leads in from the turn
-  out.push({ id: `pack.reveal.${tier}`, atMs: print, align: 'peak', duckHoldMs: Math.min(tier === 4 ? 1100 : 700, Math.max(0, F(0) - print)) });
-  out.push({ id: `mus.pack.${tier <= 2 ? 1 : tier}`, atMs: print });
-  if (tier === 4) out.push({ id: 'pack.foil', atMs: print + 480, align: 'onset' });
-  for (let j = 0; j < n; j++) {
-    out.push({ id: 'pack.fly', atMs: F(j), align: 'onset' });
-    out.push({ id: base + j + 1 === size ? 'team.complete' : 'team.add', atMs: F(j) + 420, align: 'peak' });
-  }
-  return out.sort((a, b) => a.atMs - b.atMs);
+  const tier = clamp(top, 1, 4);
+  const list = [{ id: 'pack.open' }];
+  for (let j = 0; j < n; j++) list.push({ id: 'pack.turn', ...(j === n - 1 && tier >= 3 ? { gainDb: -4 } : {}) });
+  if (tier >= 3) list.push({ id: 'pack.tension' });
+  list.push({ id: 'pack.reveal.' + tier });
+  if (tier === 4) list.push({ id: 'pack.foil' });
+  for (let j = 0; j < n; j++) list.push({ id: 'pack.fly' });
+  for (let j = 0; j < n; j++) list.push({ id: base + j + 1 === size ? 'team.complete' : 'team.add' });
+  // the fanfare is music (a stinger, no voice): it starts with the reveal
+  const out = burst(list), at = out.findIndex((q) => q.id === 'pack.reveal.' + tier);
+  out.splice(at + 1, 0, { id: 'mus.pack.' + (tier <= 2 ? 1 : tier), atMs: out[at].atMs });
+  return out;
 }
-/** The rival's deal: three backs land at j x 80 + 420 and turn at 600 + j x 100 (rituals.js deal). */
-const dealCues = (n = 3) => Array.from({ length: n }, (_, j) => [{ id: 'rival.deal', atMs: j * 80 + 420, align: 'peak' }, { id: 'rival.turn', atMs: 600 + j * 100 + 150, align: 'peak' }]).flat();
-/** The battle entry (rituals.js entry, 700 ms): six flares rising in pitch, the riser ending at 680. */
-const entryCues = () => [...Array.from({ length: 6 }, (_, i) => ({ id: 'entry.glint', atMs: i * 45, align: 'onset', rate: 1 + (0.12 * i) / 5, cents: 0 })), { id: 'entry.rise', atMs: 680, align: 'end' }];
+/** The rival's deal (the cue 'rival.deal'): each of its n cards is dealt and turns. */
+const dealCues = (n = 3) => burst(Array.from({ length: n }, () => [{ id: 'rival.deal' }, { id: 'rival.turn' }]).flat());
+/** Play (the cue 'entry'): six glints rising in pitch and the riser, from the press, as the page leaves for the battle. */
+const entryCues = () => burst([...Array.from({ length: 6 }, (_, i) => ({ id: 'entry.glint', rate: 1 + (0.12 * i) / 5, cents: 0 })), { id: 'entry.rise' }]);
 /** The versus, from the battle page's own VS times (broadcast/src/main.ts VS): the lead's foil catches the light, it
  * lifts with a slam, the worlds pour (the battle theme starts here), each bench card flies to its pip, the leads lock. */
 const versusCues = (VS = { LIFT: 520, CATCH: 600, POUR: 200, BENCH: 1080, LEAD: 1520, FLY: 440 }, bench = 4) => [
@@ -1359,7 +1373,7 @@ function stop(what, fadeMs = 120) {
 }
 const Sound = {
   init, load, unload, play, schedule, scene, board, music, intensity, stinger, duck, stop, setEnabled, setPage, bindToggle, unlock, panOf,
-  cuesOf, packCues, dealCues, entryCues, versusCues,
+  cuesOf, packCues, dealCues, entryCues, versusCues, fit,
   get enabled() { return S.enabled; },
   get context() { return S.ctx; },
   get manifest() { return S.m; },

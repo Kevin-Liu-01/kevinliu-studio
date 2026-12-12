@@ -225,7 +225,12 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
   const surfaces = new Map();
   const byCanvas = new Map();
   const pours = new Map();
-  let clock = 0, paused = false, allLive = ALL_LIVE_URL ? (ALL_LIVE_URL[1] === 'all' ? 'all' : true) : false;
+  // keep: the page hides every print at once and will show them again (the machine view), so none gives back its canvas;
+  // 'back' while they show again, until the observer has said which are on screen (its next callback, or 1 s), so a print
+  // still marked unseen from the hidden page is not given back and sized again on the way in
+  // asleep: the page covers every print (the machine view) and will show them again as they were: no frame is drawn
+  let asleep = false;
+  let clock = 0, paused = false, keep = false, allLive = ALL_LIVE_URL ? (ALL_LIVE_URL[1] === 'all' ? 'all' : true) : false;
   let table = [0.902, 0.886, 0.862];
   let probing = false;             // a bake of the tile's orientation (bake { probe: true })
 
@@ -406,11 +411,15 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   // frame's copied pixels (26 cards all live at 2x: 80 fps at full density, 120 at 1.5)
   const FX_DENSITY = 1.5;
   function sizeLayer(L, base, S, fit, cap) {
-    const box = L.box || L.el, k = Math.min(dppx(), cap || 9), cw = box.clientWidth, ch = box.clientHeight;
     let w = Math.round(base[0] * S), h = Math.round(base[1] * S);
     L.pw = w; L.ph = h;
-    const vw = Math.round(cw * k), vh = Math.round(ch * k);
-    L.view = !fit && S === 1 && vw > 0 && vw < w * 0.8 ? [vw, vh] : null;
+    // the box is read only where a view can apply: a fit layer never takes one, so sizing it reads no layout (the lens's
+    // open sizes its print in the press's task, just after its copy went in)
+    L.view = null;
+    if (!fit && S === 1) {
+      const box = L.box || L.el, k = Math.min(dppx(), cap || 9), vw = Math.round(box.clientWidth * k), vh = Math.round(box.clientHeight * k);
+      if (vw > 0 && vw < w * 0.8) L.view = [vw, vh];
+    }
     if (L.view) [w, h] = L.view;
     L.bw = w; L.bh = h;
     if (L.el.style.display !== 'none') back(L);
@@ -692,9 +701,14 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     // full-screen pass at 6 Mpx or under (1440 x 900 at 2x, 1920 x 1080 at 1.5x), never under half the device's px
     Wd.k = [2, 1.5, 1].find((k) => k <= Math.max(1, dppx()) && cw * ch * k * k <= 6e6 && Math.max(cw, ch) * k <= ATLAS_MAX) || 1;
     Wd.cw = cw; Wd.ch = ch;
-    if (el.width !== cw * Wd.k || el.height !== ch * Wd.k) { el.width = cw * Wd.k; el.height = ch * Wd.k; }
+    // whole px: a 393 css px phone at 1.5 asked for 589.5, the canvas kept 589, and every pour frame found it the wrong
+    // size and allocated it again (WebKit iPhone 15 Pro: 88 to 120 times a lens open)
+    const bw = Math.round(cw * Wd.k), bh = Math.round(ch * Wd.k);
+    if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
     Wd.dirty = true;
   }
+  // the viewport moved on from the world's size (a resize the listener has not seen yet)
+  const worldStale = () => Wd.cw !== Math.round(innerWidth) || Wd.ch !== Math.round(innerHeight);
   function worldCanvas() {
     const el = typeof document !== 'undefined' && document.getElementById('world');
     if (!el) return null;
@@ -753,7 +767,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   }
   function drawPours(time) {
     if (!Wd.el || !prog || !poll(prog)) return;
-    if (Wd.el.width !== Math.round(innerWidth) * Wd.k) sizeWorld();
+    if (worldStale()) sizeWorld();
     const W = Wd.cw * Wd.k, H = Wd.ch * Wd.k;
     ensure(W, H);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -783,7 +797,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   const warmed = new Set();
   function prewarm(ids = []) {
     if (!gl || lost || !worldCanvas() || !prog || !poll(prog)) return false;
-    if (Wd.el.width !== Math.round(innerWidth) * Wd.k) sizeWorld();
+    if (worldStale()) sizeWorld();
     const k = Wd.k, W = Wd.cw * k, H = Wd.ch * k;
     ensure(W, H);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -819,7 +833,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
   const BUDGET = 24;
   let linked = false, frames = 0;
   function step(dt) {
-    if (!gl || lost) return false;
+    if (!gl || lost || asleep) return false;
     dt = Math.min(Math.max(dt || 0, 0), 0.1);
     const live = !reduced.matches && !hidden() && !paused;
     if (!linked) linked = (!prog || poll(prog) || prog.failed) && texturesReady;
@@ -834,7 +848,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     frames++;
     for (const s of surfaces.values()) {
       const held = s.active || (live && allLive === 'all') || (live && allLive && s.seen);
-      if (!held && (!s.seen || covered)) { if (!s.seen && s.box !== s.el) { hold(s); hold(s.fx); } continue; }
+      if (!held && (!s.seen || covered)) { if (!s.seen && s.box !== s.el && !keep) { hold(s); hold(s.fx); } continue; }
       const pending = !s.painted || s.dirty;
       // a pending print draws now; while the clock runs it then idles on, so a print marked dirty (Resume Motion, reduced
       // motion switched off) keeps the driver going instead of stopping it after one frame
@@ -881,9 +895,31 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     pumpT = t;
     if (step(dt)) requestAnimationFrame(pump); else pumping = false;
   }
+  // A resize relays the prints out as it arrives (no debounce: every answer on the next paint, Kevin 12-10). A print is
+  // the card's size, which follows the width and, at every width, 100vh (ui.css --hcap caps a card by it, and under 640
+  // px the one-column card is sized from 100vh too: keyed on the width alone there, a 500 x 800 to 500 x 460 resize left
+  // the prints at their old scale, fix3 W-P18). So the key is the width and 100vh as CSS resolves it, read from one
+  // unseen fixed box: on iOS 100vh is the large viewport, which the address bar showing or hiding as the page scrolls
+  // never changes, where innerHeight does (an iPhone in landscape is 852 px wide: review 2, 12-11). The world canvas
+  // takes its new size now while it holds a pour, else at its next pour (drawPours).
+  let vhBox = null;
+  const vh = () => {
+    if (!vhBox && document.body) {
+      vhBox = document.createElement('div');
+      vhBox.setAttribute('aria-hidden', 'true');
+      vhBox.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none;contain:strict';
+      document.body.append(vhBox);
+    }
+    return vhBox ? vhBox.offsetHeight : innerHeight;
+  };
+  const laid = () => innerWidth + 'x' + vh();
+  let laidW = '';
   function relayout() {
-    for (const s of surfaces.values()) { if (!s.fx || !s.fx.el.isConnected) s.fx = fxOf(s.el) || s.fx; size(s); }
-    if (Wd.el) sizeWorld();
+    if (laid() !== laidW) {
+      laidW = laid();
+      for (const s of surfaces.values()) { if (!s.fx || !s.fx.el.isConnected) s.fx = fxOf(s.el) || s.fx; size(s); }
+    }
+    if (Wd.el && pours.size && worldStale()) sizeWorld();
     want();
   }
   let io = null;
@@ -896,16 +932,17 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
           if (!s) continue;
           if (en.isIntersecting && !s.seen) wake = true;
           s.seen = en.isIntersecting;
-          if (!s.seen && !s.active && s.box !== s.el) { hold(s); hold(s.fx); }
+          if (!s.seen && !s.active && s.box !== s.el && !keep) { hold(s); hold(s.fx); }
         }
+        if (keep === 'back') { keep = false; wake = true; }
         if (wake) want();
       }, { rootMargin: '64px' });
       for (const s of surfaces.values()) io.observe(s.box || s.el);
     }
     document.addEventListener('visibilitychange', want);
     if (reduced.addEventListener) reduced.addEventListener('change', () => { for (const s of surfaces.values()) s.dirty = true; want(); });
-    let t = 0;
-    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(relayout, 60); });
+    laidW = laid();
+    addEventListener('resize', relayout);
   }
 
   // ---------- posters ----------
@@ -972,6 +1009,12 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     get available() { return !!gl && !lost; },
     get clock() { return clock; }, set clock(v) { clock = v; },
     get paused() { return paused; }, set paused(v) { paused = !!v; for (const s of surfaces.values()) s.dirty = true; want(); },
+    get asleep() { return asleep; }, set asleep(v) { if (asleep === !!v) return; asleep = !!v; if (!asleep) want(); },
+    get keep() { return !!keep; },
+    set keep(v) {
+      if (v) keep = true;
+      else if (keep === true) { keep = 'back'; setTimeout(() => { if (keep === 'back') { keep = false; want(); } }, 1000); }
+    },
     get allLive() { return allLive; }, set allLive(v) { allLive = v === 'all' ? 'all' : !!v; want(); },
     set table(hex) { table = rgbOf(hex); },
     get driver() { return driver; }, set driver(fn) { driver = typeof fn === 'function' ? fn : null; if (driver) want(); },
@@ -989,6 +1032,7 @@ void main() { o = texture(u_src, (gl_FragCoord.xy - u_dst.xy) / u_dst.zw); }`);
     for (const k of Object.keys(G)) delete G[k];
     Object.defineProperties(G, Object.getOwnPropertyDescriptors(api));
     paused = !!shell.paused;
+    keep = shell.keep ? true : false;
     if (!ALL_LIVE_URL && shell.allLive) allLive = shell.allLive;
     if (shell.table) table = rgbOf(shell.table);
     if (shell.driver) driver = shell.driver;

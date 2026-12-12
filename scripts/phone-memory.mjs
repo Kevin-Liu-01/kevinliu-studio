@@ -61,13 +61,13 @@ export const PHONE = {
     if (liveId !== c.id) return;
     M.add(() => {
       if (liveId !== c.id) return false;
-      if (c.drag || Math.abs(c.rise.x) + Math.abs(c.rx.x) + Math.abs(c.ry.x) + Math.abs(c.flip.x) > 0.01) return true;
+      if (c.drag) return true;
       freeLive(); return false;
     });
   }
   function bindPress(c) {`],
-    ['    function startDrag(e) {\n      st.drag = true;', `    function startDrag(e) {\n      st.drag = true;\n      liftLive(c); // ${MARK}`],
-    ["        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        return;", `        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        dropLive(c); // ${MARK}\n        return;`],
+    ['    function startDrag() {\n      st.drag = true;', `    function startDrag() {\n      st.drag = true;\n      liftLive(c); // ${MARK}`],
+    ["        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n", `        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        dropLive(c); // ${MARK}\n`],
     ["      if (url && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {", `      // ${MARK}: no battle prerender on a touch screen or a small-memory device (scripts/phone-memory.mjs)
       if (url && !(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {`],
   ]),
@@ -81,18 +81,14 @@ export const PHONE = {
 @media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }`],
     ['.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }', '@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }'],
   ]),
-  // The rituals (r4/ex rituals.js) keep the next pack rastered at all times on a desktop: three full 3D card copies
-  // and the packet on the stage at opacity 0.001, and their well cards in the dock. On a touch screen or a
-  // small-memory device they are cut when the pack is pressed instead (the press path's own prepare()), as under
-  // reduced motion: the first frames of the tear pay for them, and the tab does not hold them.
+  // The rituals (r4/ex rituals.js) keep the next pack ready at idle on every device: the tear's packet on the stage at
+  // opacity 0.001 and the three well cards it will hold waiting in the dock (ready(), premini). On a touch screen or a
+  // small-memory device they are not kept, as when the team is full: the press cuts the packet and each well card as it
+  // lands (packet(), gallery.js wait()), and the tab does not hold them between packs. (The battle's opening cast that
+  // the release kept off a phone is no longer built ahead at the cards' pin 78c617553: the entry has no sequence.)
   'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    ['        if (packOff() || RM()) {', `        if (packOff() || RM() || LEAN) { // ${MARK} (scripts/phone-memory.mjs)`],
+    ['        if (packOff()) {', `        if (packOff() || LEAN) { // ${MARK} (scripts/phone-memory.mjs)`],
     ['    const live = () => !!(Ground && Ground.available);', "    const live = () => !!(Ground && Ground.available);\n    const LEAN = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;"],
-    // the battle's opening cast (six subjects on the stage at opacity 0.001, six leads drawn into the shared canvas) is
-    // built at idle once both teams exist; on a touch screen or a small-memory device only the battle's acceptance is
-    // read then (probe), and the press builds the cast (pointerenter on #play and entry() call warm() themselves)
-    ['own(T); idle(warm); });', 'own(T); idle(LEAN ? probe : warm); });'],
-    ['        if ((!sized || !warm()) && ++tries < 40) setTimeout(boot, 250);', '        if (LEAN && sized) { if (G.S.you.length + G.S.rival.length === 6) probe(); } else if ((!sized || !warm()) && ++tries < 40) setTimeout(boot, 250);'],
   ]),
   // The battle's media preload (r4/play vendor/broadcast/kit.js, preload()) warms each move's clips with a detached
   // <video preload="auto"> it never lets go, so every cutscene left decoders and buffers behind until a collection. Once
