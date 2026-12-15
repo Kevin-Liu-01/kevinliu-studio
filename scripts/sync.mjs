@@ -319,10 +319,14 @@ const TRANSFORMS = {
     [KEY_EASE, KEY_MOVE],
   ]),
   // Local Search and Kevin Wiki moved to their own subdomains after the cards' pin (Kevin, 2026-11-13): the build, the
-  // lens and the battle's card faces read their live link from here. Drop this when the rounds carry the new addresses
+  // lens and the battle's card faces read their live link from here. Sandbox Arena's canonical is www.sandboxarena.dev,
+  // and podium-ashy.vercel.app only redirects to hackprinceton-podium.vercel.app (2026-12-15). Drop this when the rounds
+  // carry the new addresses
   'public/ex/fighters.js': (t) => patch('fighters.js', t, [
     ["    url: 'https://lsearch.dev/',", "    url: 'https://localsearch.kevinliu.studio/',"],
     ["    url: 'https://kevin-wiki.vercel.app',", "    url: 'https://wiki.kevinliu.studio/',"],
+    ["    url: 'https://sandboxarena.vercel.app',", "    url: 'https://www.sandboxarena.dev',"],
+    ["    url: 'https://podium-ashy.vercel.app',", "    url: 'https://hackprinceton-podium.vercel.app',"],
   ]),
   // the lens's Visit link gets its address when a card opens; a placeholder "#" would resolve against <base> to /ex/
   'public/ex/markup.js': (t) => patch('markup.js', t, [
