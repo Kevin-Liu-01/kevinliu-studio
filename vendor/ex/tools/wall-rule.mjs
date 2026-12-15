@@ -71,6 +71,10 @@ export function css() {
 }
 // the subjects' sizes: the drawn width at each viewport range, as ui.css computes it (100vw errs a few px wide where a
 // scrollbar stands, never narrow; gallery.js resets each subject's sizes to its drawn width after)
+// Written tight (12-11, the page's 64 KB gzip budget): no space stands round * / : or after a comma (calc keeps its + and -
+// spaced, as CSS asks); the browser reads the same widths. (Redesign A's wide gutter is fluid, vwRule(n, 'vw', 24), and
+// its wall has no two-row cap from two columns, so the release's folded px term and halved cap have nothing to fold.)
+const tight = (s) => s.replace(/\s*([*/,:])\s*/g, '$1');
 export function sizes() {
   const cuts = [...new Set([WIDE, ...THRESHOLDS.map(([, w]) => w)])].sort((a, b) => a - b);
   const out = [];
@@ -83,7 +87,7 @@ export function sizes() {
     // the cap: one column a whole card on screen, never under ui.css --tw (250); from two columns none (R2)
     const cap = n === 1 ? `max(250px, (100vh - ${hdr + dock + 36}px) / 1.397)` : null;
     const w = n === 1 ? `min(${f1}${cap ? `, ${cap}` : ''})` : `min(${f1}, ${f2}${cap ? `, ${cap}` : ''})`;
-    out.push([hi == null ? null : `(max-width: ${(hi - 0.02).toFixed(2)}px)`, w]);
+    out.push([hi == null ? null : tight(`(max-width: ${(hi - 0.02).toFixed(2)}px)`), tight(w)]);
   }
   return out;
 }

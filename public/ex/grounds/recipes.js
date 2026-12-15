@@ -182,6 +182,41 @@
       engine: "energy only: no round 2 plate",
       disc: ["Type","Shader"],
     },
+    "redline": {
+      matter: "code-line slabs, the red strike across the flagged ones and the review rail's green and red ticks",
+      card: { paper: "#e8b1d0", text: "#201019", chip: "#d044a2" },
+      shader: null,
+      engine: "energy only: no round 2 plate (a stand-in recipe from the redline art lane, 12-09 concept; the energy lane owns it)",
+      disc: ["Interface","Agent"],
+    },
+    "shirushi": {
+      matter: "seal impressions in cinnabar paste, their squared strokes and the stone's chipped rims",
+      card: { paper: "#b1cf9e", text: "#10190b", chip: "#76b640" },
+      shader: null,
+      engine: "energy only: no round 2 plate (a stand-in recipe from the Shirushi art lane, 12-09 concept; the energy lane owns it)",
+      disc: ["Type","Shader"],
+    },
+    "aurematica": {
+      matter: "blank paper plates cut on the golden section, the gold golden-ratio grid and its seven-arc spiral",
+      card: { paper: "#d8c28c", text: "#1c1505", chip: "#f5c952" },
+      shader: null,
+      engine: "energy only: no round 2 plate (a stand-in recipe from the Aurematica art lane, 12-09 concept, its hue tokens, burst flow and matter tile 12-11; the energy lane owns it)",
+      disc: ["Interface","Type"],
+    },
+    "lootbox-simulator": {
+      matter: "item cards in the six rarity gradients, the drop table's odds and the rune circle's gold glints",
+      card: { paper: "#dbb5e2", text: "#1c111e", chip: "#b650cb" },
+      shader: null,
+      engine: "energy only: no round 2 plate (a stand-in recipe from the lootbox-simulator art lane, 12-09 concept; the energy lane owns it)",
+      disc: ["Game","Data"],
+    },
+    "hackprinceton": {
+      matter: "the HackHeist vault door's gears, the RetroHacks checkerboard rail and the CoffeeHacks awning's scallops",
+      card: { paper: "#89d2e1", text: "#031a1e", chip: "#328190" },
+      shader: null,
+      engine: "energy only: no round 2 plate (a stand-in recipe from the HackPrinceton art lane, 12-09 concept; the energy lane owns it)",
+      disc: ["Interface","Shader"],
+    },
   };
   // RECIPES holds the cards fighters.js deals (every page and tool keys its recipes by them); ALL holds the 26, so
   // tools/grounds.mjs prints every card's energy before the roster merge lands its eight newcomers in fighters.js

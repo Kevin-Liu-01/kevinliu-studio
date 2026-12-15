@@ -195,7 +195,10 @@
     }).filter((j) => j.cv && j.po);
     const away = (j) => { const r = j.card.getBoundingClientRect(); return r.bottom < 0 ? -r.bottom : r.top > vh ? r.top - vh : 0; };
     jobs.sort((a, b) => away(a) - away(b));
-    const ready = (i) => !i || (i.complete && i.naturalWidth > 0) ? Promise.resolve() : (i.decode ? i.decode() : new Promise((ok) => i.addEventListener('load', ok, { once: true })));
+    // a lazy poster below the screen (build.mjs: the wall after its first row) may not load until it nears the screen,
+    // and a wait on it would hold every card after it; its print is the whole read through a plain image (wholeOf,
+    // printOf), which prefetch() has already asked for, so it is ready as it is
+    const ready = (i) => !i || (i.complete && i.naturalWidth > 0) || (i.loading === 'lazy' && i.hasAttribute('srcset')) ? Promise.resolve() : (i.decode ? i.decode() : new Promise((ok) => i.addEventListener('load', ok, { once: true })));
     // every card's prints at once; each is sampled in its own task, the cards on screen first
     for (const j of jobs) j.prints = Promise.all([ready(j.po), ready(j.fp)]).then(() => Promise.all([wholeOf(j.po), j.fx && printOf(j.fp, j.fx, FX_DENSITY, FXW)]));
     // each card's prints are made in a task of their own and all shown in one, so the wall's layers change once: a

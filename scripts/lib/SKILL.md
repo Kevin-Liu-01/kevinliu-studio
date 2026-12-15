@@ -13,4 +13,8 @@ description: Shared helpers for kevinliu-studio's scripts: shared checks, build 
   (not the `/ex/` fragments); `site-graph.mjs` checks the built site as a whole.
 - `prop.mjs` is the seeded property-test helper (`PROP_RUNS`, `PROP_SEED`); `mutant.mjs` plants one change in a copy of
   a module so a property test shows it can fail.
+- `imports.mjs` reads a shipped script's relative imports; the sync stops on one that names a file no rule ships.
+  `battle-files.mjs` holds the battle stage's code rules, shared by `sync.mjs` and the tests. `rounds-at.mjs` reads the
+  rounds' files at a commit from git objects (no export), so a test can check a later pin before it moves and skips
+  where the rounds are not at hand.
 - Each module with logic has a `*.test.mjs` beside it; `pnpm test` runs them.

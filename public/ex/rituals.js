@@ -167,9 +167,10 @@
       g.style.cssText = `width:${w}px;--card:${w}px;--r:max(3px, calc(${w}px * .048))`;
       const k = $('.pk', packEl).cloneNode(true);
       k.style.perspective = Math.round(w * 3) + 'px';
-      // the key's bands draw each poster's half (markup.js fan); a packet this large takes the full poster at 2x
+      // the key's bands draw each poster's half (markup.js fan); a packet this large takes the full poster at 2x. The
+      // pack's one cut picture (posters/pack.json) already carries its own 2x
       for (const b of $$('.fan i', k)) {
-        const m = /posters\/([\w-]+)@0\.5x\.avif/.exec(b.style.backgroundImage);
+        const m = !/image-set/.test(b.style.backgroundImage) && /posters\/([\w-]+)@0\.5x\.avif/.exec(b.style.backgroundImage);
         if (m) b.style.backgroundImage = `image-set(url(posters/${m[1]}@0.5x.avif) 1x, url(posters/${m[1]}.webp) 2x)`;
       }
       g.append(k);

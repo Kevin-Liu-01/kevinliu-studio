@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu é engenheiro de design em São Francisco, estuda na Princeton University e cria interfaces que parecem vivas.",
-  "description": "Os projetos de Kevin Liu em 26 cartas colecionáveis: tipografia, jogos, shaders, agentes e interfaces, cada um com seu produto real, seus recursos como golpes e uma batalha para você jogar.",
+  "description": "Os projetos de Kevin Liu em 31 cartas colecionáveis: tipografia, jogos, shaders, agentes e interfaces, cada um com seu produto real, seus recursos como golpes e uma batalha para você jogar.",
   "home": {
     "title": "{name} — Engenheiro de design na General Translation",
     "lead": "{name} é engenheiro de design na General Translation, em São Francisco, e estuda ciência da computação em Princeton.",
@@ -46,9 +46,9 @@
         "Cada edição informa a versão da apresentação que usou como base. Edições feitas sobre versões antigas são recusadas, para que ninguém sobrescreva o trabalho mais recente."
       ],
       "moves": [
-        "{move} causa 30 de dano duas vezes, com 95% de chance. Pessoas e agentes de IA editam juntos a mesma apresentação, cada um com um ponteiro identificado pelo nome.",
-        "{move} causa 60 de dano. A exportação para PowerPoint confere cada slide com a tela, para que os arquivos fiquem iguais ao editor.",
-        "{move} causa 50 de dano. As imagens são impressas em duas cores usando um padrão de pontos de 8 por 8, e o resultado exportado é idêntico ao do editor, pixel a pixel.",
+        "{move} causa 34 de dano duas vezes, com 95% de chance. Pessoas e agentes de IA editam juntos a mesma apresentação, cada um com um ponteiro identificado pelo nome.",
+        "{move} causa 69 de dano. A exportação para PowerPoint confere cada slide com a tela, para que os arquivos fiquem iguais ao editor.",
+        "{move} causa 58 de dano. As imagens são impressas em duas cores usando um padrão de pontos de 8 por 8, e o resultado exportado é idêntico ao do editor, pixel a pixel.",
         "{move} ergue uma barreira de 50%. Cada edição informa qual versão da apresentação foi lida. Edições baseadas em versões antigas são recusadas, para que ninguém sobrescreva o trabalho mais recente."
       ]
     },
@@ -63,10 +63,10 @@
         "Agentes de IA criam modelos e planos de fundo com uma única requisição web e recebem uma imagem vetorial, sem precisar de navegador."
       ],
       "moves": [
-        "{move} causa 70 de dano, com 95% de chance. O Design Lab coloca o logotipo de uma marca sobre qualquer um dos 197 shaders em tempo real da placa de vídeo.",
-        "{move} causa 55 de dano e aumenta seu Ritmo. A ferramenta Animation transforma texto, logotipo e imagens de uma marca em cenas temporizadas em GIF ou MP4.",
+        "{move} causa 78 de dano, com 95% de chance. O Design Lab coloca o logotipo de uma marca sobre qualquer um dos 197 shaders em tempo real da placa de vídeo.",
+        "{move} causa 60 de dano e aumenta seu Ritmo. A ferramenta Animation transforma texto, logotipo e imagens de uma marca em cenas temporizadas em GIF ou MP4.",
         "{move} ergue uma barreira de 40%. Cada ferramenta permite abrir seu estado como código editável, e as alterações nesse código atualizam os mesmos controles visuais.",
-        "{move} causa 45 de dano e age primeiro. Agentes de IA criam modelos e fundos com uma única requisição web e recebem um gráfico vetorial, sem precisar de navegador."
+        "{move} causa 50 de dano e age primeiro. Agentes de IA criam modelos e fundos com uma única requisição web e recebem um gráfico vetorial, sem precisar de navegador."
       ]
     },
     "jarhead": {
@@ -81,9 +81,9 @@
       ],
       "moves": [
         "{move} ergue uma barreira de 40%. Em repouso, só fica à escuta do próprio nome no Mac. Antes de aceitar um comando, exige autenticação com Touch ID ou senha.",
-        "{move} causa 35 de dano e age primeiro. Comandos claros como “rolar” ou “clicar em Salvar” dispensam o modelo de IA e são executados em cerca de 8 ms.",
-        "{move} causa 18 de dano, de 1 a 4 vezes, com 95% de chance. Até três Jarheads extras dividem uma solicitação e trabalham ao mesmo tempo, cada um com seu próprio modelo de IA.",
-        "{move} causa 55 de dano. Faz uma captura de tela, encontra um botão pelo rótulo e clica nele, usando 71 ferramentas para o Mac."
+        "{move} causa 38 de dano e age primeiro. Comandos claros como “rolar” ou “clicar em Salvar” dispensam o modelo de IA e são executados em cerca de 8 ms.",
+        "{move} causa 19 de dano, de 1 a 4 vezes, com 95% de chance. Até três Jarheads extras dividem uma solicitação e trabalham ao mesmo tempo, cada um com seu próprio modelo de IA.",
+        "{move} causa 58 de dano. Faz uma captura de tela, encontra um botão pelo rótulo e clica nele, usando 71 ferramentas para o Mac."
       ]
     },
     "katagami": {
@@ -97,10 +97,10 @@
         "Katagami Mono, o estilo para programação, dá formas bem distintas a 0, O, 1, l e I, evitando confusões na leitura do código."
       ],
       "moves": [
-        "{move} causa 120 de dano, com 95% de chance. O site desenha Katagami em contornos; arraste qualquer ponto de uma curva para mudar a forma da letra.",
-        "{move} causa 135 de dano com wght 600. Cada estilo de Katagami é uma fonte variável: um arquivo com todos os pesos, além de um itálico correspondente.",
+        "{move} causa 103 de dano, com 95% de chance. O site desenha Katagami em contornos; arraste qualquer ponto de uma curva para mudar a forma da letra.",
+        "{move} causa 116 de dano com wght 600. Cada estilo de Katagami é uma fonte variável: um arquivo com todos os pesos, além de um itálico correspondente.",
         "{move} restaura 60 de vida. Sans, Round, Text, Serif e Mono compartilham a mesma estrutura, e o controle deslizante do site faz uma palavra transitar entre os cinco estilos.",
-        "{move} causa 100 de dano. Katagami Mono, o estilo para programação, dá formas bem distintas a 0, O, 1, l e I, facilitando a leitura do código sem confusão."
+        "{move} causa 86 de dano. Katagami Mono, o estilo para programação, dá formas bem distintas a 0, O, 1, l e I, facilitando a leitura do código sem confusão."
       ]
     },
     "claude-of-tanks": {
@@ -114,10 +114,10 @@
         "As batalhas são de 7 contra 7 e, com uma simples opção, passam a 14 contra 14, com bots ou amigos em salas multijogador."
       ],
       "moves": [
-        "{move} causa 80 de dano, com 95% de chance, e atravessa 50% de uma barreira. Dispara um dardo perfurante; o impacto depende da placa de blindagem atingida e do ângulo.",
-        "{move} causa 65 de dano e elimina um alvo com menos de 35% de vida. Um replay em raio X mostra o trajeto do projétil pela blindagem e as peças que ele destruiu.",
+        "{move} causa 94 de dano, com 95% de chance, e atravessa 50% de uma barreira. Dispara um dardo perfurante; o impacto depende da placa de blindagem atingida e do ângulo.",
+        "{move} causa 76 de dano e elimina um alvo com menos de 35% de vida. Um replay em raio X mostra o trajeto do projétil pela blindagem e as peças que ele destruiu.",
         "{move} aumenta sua Resistência. Cada tanque tem um único registro de blindagem, canhão, tripulação e aparência, então a garagem, os bots e a batalha sempre usam os mesmos dados.",
-        "{move} causa 25 de dano, de 2 a 3 vezes, com 90% de chance. As batalhas são de 7 contra 7, mas basta mudar uma opção para jogar 14 contra 14, com bots ou amigos em salas multijogador."
+        "{move} causa 28 de dano, de 2 a 3 vezes, com 90% de chance. As batalhas são de 7 contra 7, mas basta mudar uma opção para jogar 14 contra 14, com bots ou amigos em salas multijogador."
       ]
     },
     "mailroom": {
@@ -131,9 +131,9 @@
         "Cada execução começa com uma prévia e gera um comprovante. A opção Desfazer restaura marcadores, filtros e política, por completo ou por mensagem."
       ],
       "moves": [
-        "{move} causa 65 de dano e age primeiro. Regras que cabem em uma única tela viram filtros do Gmail, e novos e-mails recebem marcadores assim que chegam, sem custo.",
-        "{move} causa 21 de dano cinco vezes, com 95% de chance. Um modelo de IA pontua cada e-mail que as regras não cobrem em cinco perguntas, como “exige ação”.",
-        "{move} causa 105 de dano, com 95% de chance. Pergunte com palavras simples, como “quem ainda não me respondeu”, e receba uma busca editável do Gmail.",
+        "{move} causa 60 de dano e age primeiro. Regras que cabem em uma única tela viram filtros do Gmail, e novos e-mails recebem marcadores assim que chegam, sem custo.",
+        "{move} causa 19 de dano cinco vezes, com 95% de chance. Um modelo de IA pontua cada e-mail que as regras não cobrem em cinco perguntas, como “exige ação”.",
+        "{move} causa 97 de dano, com 95% de chance. Pergunte com palavras simples, como “quem ainda não me respondeu”, e receba uma busca editável do Gmail.",
         "{move} restaura 50 de vida. Cada execução exibe uma prévia e gera um comprovante. A opção Desfazer restaura marcadores, filtros e políticas, seja para tudo ou por mensagem."
       ]
     },
@@ -182,10 +182,10 @@
         "Uma tarefa diária coloca na fila cada habilidade pendente, e processos na nuvem as atualizam sem supervisão."
       ],
       "moves": [
-        "{move} causa 60 de dano e fortalece seu próximo golpe. Cada habilidade lista as fontes das quais depende, como feeds, documentação, blogs e GitHub, e cada atualização começa examinando essas fontes.",
-        "{move} causa 85 de dano, com 95% de chance de acerto. Um agente de IA lê o que mudou, pesquisa na web e escreve a nova versão da habilidade.",
-        "{move} causa 75 de dano e atravessa 50% de uma barreira. Cada atualização mostra a habilidade antes e depois, com todas as linhas removidas e adicionadas destacadas para revisão.",
-        "{move} causa 32 de dano, de 2 a 3 vezes, com 95% de chance de acerto. Uma tarefa diária coloca na fila cada habilidade pendente, e processos na nuvem as atualizam sem supervisão."
+        "{move} causa 56 de dano e fortalece seu próximo golpe. Cada habilidade lista as fontes das quais depende, como feeds, documentação, blogs e GitHub, e cada atualização começa examinando essas fontes.",
+        "{move} causa 79 de dano, com 95% de chance de acerto. Um agente de IA lê o que mudou, pesquisa na web e escreve a nova versão da habilidade.",
+        "{move} causa 70 de dano e atravessa 50% de uma barreira. Cada atualização mostra a habilidade antes e depois, com todas as linhas removidas e adicionadas destacadas para revisão.",
+        "{move} causa 30 de dano, de 2 a 3 vezes, com 95% de chance de acerto. Uma tarefa diária coloca na fila cada habilidade pendente, e processos na nuvem as atualizam sem supervisão."
       ]
     },
     "agent-machines": {
@@ -284,10 +284,10 @@
         "O tanque só dispara enquanto uma pata dianteira mantém a mira e a outra segura o botão de disparo."
       ],
       "moves": [
-        "{move} causa 120 de dano, com 95% de chance. 124 neurônios acumulam e perdem carga e disparam acima de um limiar, calculados em tempo real a cada milissegundo.",
-        "{move} causa 75 de dano e tem 30% de chance de atordoar. 75 neurônios inibitórios silenciam 49 neurônios motores por meio de 1,106 conexões mapeadas no cérebro de uma mosca real, reduzindo a aceleração.",
+        "{move} causa 116 de dano, com 95% de chance. 124 neurônios acumulam e perdem carga e disparam acima de um limiar, calculados em tempo real a cada milissegundo.",
+        "{move} causa 73 de dano e tem 30% de chance de atordoar. 75 neurônios inibitórios silenciam 49 neurônios motores por meio de 1,106 conexões mapeadas no cérebro de uma mosca real, reduzindo a aceleração.",
         "{move} aumenta seu Alcance. Os controles de pilotagem dão à mosca um estímulo de açúcar por 15 segundos: seus neurônios motores disparam mais rápido e ela se aproxima mais dos alvos.",
-        "{move} causa 145 de dano, com 90% de chance, e age por último. O tanque só dispara enquanto uma pata dianteira mantém a mira e a outra segura o botão de disparo."
+        "{move} causa 141 de dano, com 90% de chance, e age por último. O tanque só dispara enquanto uma pata dianteira mantém a mira e a outra segura o botão de disparo."
       ]
     },
     "relay": {
@@ -301,9 +301,9 @@
         "Qualquer execução gravada pode ser reproduzida na interface real, passo a passo, com suas caixas de diálogo, textos digitados e alvos."
       ],
       "moves": [
-        "{move} causa 100 de dano, com 95% de chance. Escolha um modelo e uma tarefa e acompanhe cada ação que ele realiza em um navegador real.",
-        "{move} causa 45 de dano duas vezes, com 95% de chance. Dois modelos executam a mesma tarefa lado a lado, cada um em um ambiente novo, avaliados separadamente.",
-        "{move} causa 80 de dano. Um modelo de IA escolhe uma ação em um menu de ações visíveis, e o painel mostra a probabilidade que ele atribuiu a cada uma.",
+        "{move} causa 94 de dano, com 95% de chance. Escolha um modelo e uma tarefa e acompanhe cada ação que ele realiza em um navegador real.",
+        "{move} causa 42 de dano duas vezes, com 95% de chance. Dois modelos executam a mesma tarefa lado a lado, cada um em um ambiente novo, avaliados separadamente.",
+        "{move} causa 75 de dano. Um modelo de IA escolhe uma ação em um menu de ações visíveis, e o painel mostra a probabilidade que ele atribuiu a cada uma.",
         "{move} fortalece seu próximo golpe. Qualquer execução gravada pode ser reproduzida na interface real, passo a passo, com suas caixas de diálogo, textos digitados e alvos."
       ]
     },
@@ -318,10 +318,10 @@
         "O modo livre é uma arena de testes sem fim para torres, com um chefe a cada cinco rodadas."
       ],
       "moves": [
-        "{move} causa 100 de dano, com 90% de chance, e age primeiro. A melhoria final do Palmer Mortar pode ser um lançador de mísseis guiados com seis módulos que dispara salvas, com mira automática ou manual.",
-        "{move} causa 45 de dano três vezes. A primeira fase começa com três grupos de inimigos programados, cada um com quantidade e espaçamento definidos.",
+        "{move} causa 88 de dano, com 90% de chance, e age primeiro. A melhoria final do Palmer Mortar pode ser um lançador de mísseis guiados com seis módulos que dispara salvas, com mira automática ou manual.",
+        "{move} causa 40 de dano três vezes. A primeira fase começa com três grupos de inimigos programados, cada um com quantidade e espaçamento definidos.",
         "{move} ergue uma barreira de 40%. O terreno e os caminhos são desenhados uma única vez e mantidos até você ajustar o zoom, de modo que apenas torres, inimigos e efeitos são redesenhados a cada quadro.",
-        "{move} causa 145 de dano, com 80% de chance. O modo livre é uma arena de testes sem fim para torres, com um chefe a cada cinco rodadas."
+        "{move} causa 128 de dano, com 80% de chance. O modo livre é uma arena de testes sem fim para torres, com um chefe a cada cinco rodadas."
       ]
     },
     "kevin-wiki": {
@@ -475,6 +475,91 @@
         "{move} causa 28 de dano, de 1 a 4 vezes, com 95% de chance. Cada história é diagramada em páginas de revista com duas colunas de texto, e um clique vira cada página pela lombada.",
         "{move} causa 75 de dano. Escolha um dos nove idiomas no seletor do globo e todos os títulos das matérias mudam para ele.",
         "{move} fortalece seu próximo golpe. Um globo formado por pontos gira até a cidade associada ao idioma escolhido e marca suas coordenadas, depois, só volta a ser renderizado quando gira novamente."
+      ]
+    },
+    "redline": {
+      "what": "Uma ferramenta de revisão de código que mostra arquivos inteiros e explica por que cada apontamento importa.",
+      "answer": "redline é uma ferramenta de revisão de código que mostra arquivos inteiros e explica por que cada apontamento importa.",
+      "rule": "Lê arquivos inteiros, não só diffs, então barreiras e Resistência aumentada nunca reduzem seus golpes.",
+      "features": [
+        "149 regras marcam exatamente os caracteres com problema e explicam, abaixo da linha, o que está errado.",
+        "A lâmpada de cada comentário mostra por que ele importa, a correção e um exemplo de antes e depois.",
+        "19 regras apontam as marcas de código escrito por IA, como travessões e comentários prolixos.",
+        "Exporte os resultados como um prompt para um agente de programação, montado a partir de um de 11 modelos de revisão."
+      ],
+      "moves": [
+        "{move} causa 80 de dano. 149 regras marcam exatamente os caracteres com problema e explicam, abaixo da linha, o que está errado.",
+        "{move} causa 65 de dano. A lâmpada de cada comentário mostra por que ele importa, a correção e um exemplo de antes e depois.",
+        "{move} causa 22 de dano, de 2 a 5 vezes, com 95% de chance. 19 regras apontam as marcas de código escrito por IA, como travessões e comentários prolixos.",
+        "{move} restaura 50 de vida. Exporte os resultados como um prompt para um agente de programação, montado a partir de um de 11 modelos de revisão."
+      ]
+    },
+    "shirushi": {
+      "what": "Um criador de selos que entalha qualquer nome em vermelho, em 30 estilos de uma vez.",
+      "answer": "Shirushi é um criador de selos que entalha qualquer nome em vermelho, em 30 estilos de uma vez.",
+      "rule": "Suas alterações de atributos permanecem quando sai de campo, assim como um estilo continua alterado até Redefinir.",
+      "features": [
+        "Cada caractere é redesenhado a partir das linhas centrais dos traços, nivelado, reto e quadrado.",
+        "Digite um nome uma vez e ele é entalhado em 30 estilos de uma vez, como no mostruário de uma loja de selos.",
+        "O vermelho se desfia na borda, a fibra do papel aparece nas partes finas e cada impressão aplica a tinta de um jeito diferente.",
+        "Pressione de novo para uma nova impressão: uma nova borda de pedra, novas lascas e uma nova quantidade de pasta."
+      ],
+      "moves": [
+        "{move} causa 90 de dano, com 95% de chance. Cada caractere é redesenhado a partir das linhas centrais dos traços, nivelado, reto e quadrado.",
+        "{move} causa 28 de dano, de 2 a 4 vezes, com 95% de chance. Digite um nome uma vez e ele é entalhado em 30 estilos de uma vez, como no mostruário de uma loja de selos.",
+        "{move} causa 80 de dano, com 90% de chance. O vermelho se desfia na borda, a fibra do papel aparece nas partes finas e cada impressão aplica a tinta de um jeito diferente.",
+        "{move} restaura 50 de vida. Pressione de novo para uma nova impressão: uma nova borda de pedra, novas lascas e uma nova quantidade de pasta."
+      ]
+    },
+    "aurematica": {
+      "what": "Um arquivo web editorial de 93 fotos de formatura em seis coleções.",
+      "answer": "Aurematica é um arquivo web editorial de 93 fotos de formatura em seis coleções.",
+      "rule": "Seus golpes nunca variam: cada fotografia reserva seu tamanho exato antes de carregar.",
+      "features": [
+        "Ao rolar a página, uma grade na proporção áurea se desenha em cinco etapas, traçada por uma espiral dourada.",
+        "Ao rolar a página, as dez letras do nome percorrem a espiral dourada, cada uma menor, até o centro.",
+        "O índice lista as seis coleções com o número de fotos de cada uma, e a prévia de cada linha surge alternando os lados.",
+        "Alterne entre os temas papel e tinta; a escolha é salva e aplicada antes de a página aparecer."
+      ],
+      "moves": [
+        "{move} causa 16 de dano 5 vezes, com 95% de chance. Ao rolar a página, uma grade na proporção áurea se desenha em cinco etapas, traçada por uma espiral dourada.",
+        "{move} causa 90 de dano, com 95% de chance. Ao rolar a página, as dez letras do nome percorrem a espiral dourada, cada uma menor, até o centro.",
+        "{move} causa 60 de dano e age primeiro. O índice lista as seis coleções com o número de fotos de cada uma, e a prévia de cada linha surge alternando os lados.",
+        "{move} ergue uma barreira de 40%. Alterne entre os temas papel e tinta; a escolha é salva e aplicada antes de a página aparecer."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Um jogo de navegador gratuito em que você abre caixas de recompensa e coleciona itens raros.",
+      "answer": "Lootbox Simulator é um jogo de navegador gratuito em que você abre caixas de recompensa e coleciona itens raros.",
+      "rule": "Suas alterações de atributos permanecem quando sai de campo: o navegador salva cada caixa e cada item.",
+      "features": [
+        "Um baú solta de dois a seis itens de uma vez, cada um sorteado pelo seu peso na tabela de drops da caixa.",
+        "Uma invocação gira o anel de probabilidades da caixa e para o ponteiro em exatamente um item.",
+        "Nove caixas guardam de 13 a 31 itens cada, divididos em seis raridades, de comum a lendário.",
+        "Adicione até 20 caixas do mesmo tipo com um clique; elas ficam no seu inventário esperando para serem abertas."
+      ],
+      "moves": [
+        "{move} causa 18 de dano, de 2 a 6 vezes, com 95% de chance. Um baú solta de dois a seis itens de uma vez, cada um sorteado pelo seu peso na tabela de drops da caixa.",
+        "{move} causa 90 de dano, com 90% de chance. Uma invocação gira o anel de probabilidades da caixa e para o ponteiro em exatamente um item.",
+        "{move} causa 80 de dano. Nove caixas guardam de 13 a 31 itens cada, divididos em seis raridades, de comum a lendário.",
+        "{move} aumenta seu Alcance. Adicione até 20 caixas do mesmo tipo com um clique; elas ficam no seu inventário esperando para serem abertas."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Os sites do hackathon: um tema novo a cada temporada, sobre código compartilhado.",
+      "answer": "HackPrinceton são os sites do hackathon: um tema novo a cada temporada, sobre código compartilhado.",
+      "rule": "Cada temporada parte do código do site anterior, então seu Alcance sobe um nível por turno, até duas vezes.",
+      "features": [
+        "Ao rolar a página, a porta do cofre dá três voltas completas e depois rola para o lado, abrindo uma pasta por seção.",
+        "Ao rolar a página, um anel 3D de oito cartões curvos gira enquanto a faixa do logotipo ao redor ondula.",
+        "As portas de um café se abrem diante de uma xícara enchendo e se fecham seis segundos depois sobre o logotipo e uma placa de OPEN.",
+        "Uma página que qualquer hackathon pode reutilizar: defina as cores uma vez e depois preencha trilhas, programação, perguntas frequentes e cotas de patrocínio a partir de listas."
+      ],
+      "moves": [
+        "{move} causa 30 de dano 3 vezes, com 95% de chance. Ao rolar a página, a porta do cofre dá três voltas completas e depois rola para o lado, abrindo uma pasta por seção.",
+        "{move} causa 90 de dano, com 90% de chance. Ao rolar a página, um anel 3D de oito cartões curvos gira enquanto a faixa do logotipo ao redor ondula.",
+        "{move} causa 60 de dano e age primeiro. As portas de um café se abrem diante de uma xícara enchendo e se fecham seis segundos depois sobre o logotipo e uma placa de OPEN.",
+        "{move} causa 75 de dano e assume a disciplina que causa mais dano. Uma página que qualquer hackathon pode reutilizar: defina as cores uma vez e depois preencha trilhas, programação, perguntas frequentes e cotas de patrocínio a partir de listas."
       ]
     }
   }

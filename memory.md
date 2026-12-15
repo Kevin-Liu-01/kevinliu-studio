@@ -1635,3 +1635,79 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   rounds' sheets); Event Timing on the wall sits at 24 ms while ambient grounds run; the first pointer press of a
   header control (48 to 80 ms on both builds, outside handlers, style and layout); long frames over 50 wall switches
   rise with the time taken out (the release with transitions stripped matches head); the battle (battle-026).
+
+## 2026-12-10 fonts: every Katagami face from 2.0 (branch fonts/katagami-2-0, not pushed)
+
+- **Type**: fonts. Asked by Kevin: re-cut the site and battle faces from Katagami 2.0 (~/repos/Katagami v2.0-3,
+  a06c3979) with the same subsets, axes and features, and check for shifts and clipped text.
+- **Changed**: katagami-sans-site and katagami-mono-site cut to their own codepoints, features and name IDs (the 1.7
+  recipe, 5880c82); `scripts/i18n-fonts.py ~/repos/Katagami` for sans-ext and the CJK faces; src/share/katagami-sans-500
+  and -800 instanced from the new site face (src/lib/share.ts). The battle's three faces come through the sync: rounds
+  42082168 (branch play/katagami-2-0-on-223218dd, on battle pin 223218dd) holds them, cut by r3/battle tools/fonts.mjs
+  (--check: 7005 runs, 0 differ), r3/fonts/build-subset.py --check (5235 runs, 0 mismatches) and, for mono, the 0.2
+  file's own codepoints and features; PIN.battle moved to it and `ROUNDS=<export> pnpm sync` wrote 3 files.
+- **What changes on screen**: from 1.9, Sans draws the serif I (903 units at Regular, was 550), the tailed l (564, was
+  496) and the spurred G; $ is 18 units wider. cv08, cv05 and cv10 set the plain forms; no subset keeps them. Kerning,
+  vertical metrics and every other advance are unchanged; Mono moves only ©, ¼ and ¾ at 500 to 700. markup.js ADV and
+  ADV5 (cards stage) still hold the plain I, l and G.
+- **Checked**: 40 pages (wall, every card, about, battle, es, fr, de, ja, ko, zh) at 1440 x 900 and iPhone 15 Pro,
+  before and after: CLS 0 everywhere, no text newly clipped, every card title on one line and clear of its health
+  number (closest 0.084W). Six paragraphs gain a line: OMMC (desktop and phone), Jarhead and Prototemplate (phone),
+  French Glyphfield's description and its "Typographie, Interface" row. The battle at two seeds in Mat and Arena: one
+  log line wraps "(24%)"; nothing clipped or off screen. `pnpm build --force`: 12 steps pass, verify-build 256 pages.
+- **Also**: main's src/i18n/fonts.json was stale since 74889f0 (battle strings translated without re-running
+  i18n-fonts.py), so zh set 早 with no Katagami face; the re-run adds it and drops 36 CJK characters no page prints.
+- **Deploy**: Kevin's yes on 2026-12-10; fast-forwarded onto main over production kevinliu-studio-opwiytgfj
+  (dpl_AjetUE3rSjyygp1r9iBeWkbYmvZR, main 74889f0), the rollback target (docs/deploy.md).
+- **Open**: battle-026's next PIN.battle must carry 42082168, or the sync brings the
+  old battle faces back. public/ex/fonts/katagami-sans-cards.woff2 (cards stage, loaded by no page) stays 0.2.
+
+## 2026-12-12 cards release pass 2: 31 cards (branch release/cards-1211, not pushed)
+
+- **Type**: release, PIN.cards fa40b774 → 924d28d84 (rounds cards/release-1211). PIN.sound e581f231 and PIN.battle
+  42082168 unchanged. Kevin approved every piece (12-08 to 12-11, "ship now"); production still waits for his OK.
+- **What ships**: five new cards (redline, Shirushi, Aurematica, Lootbox Simulator, HackPrinceton), the re-ranked 31-card
+  stats, eleven new primaries (Sevenfold papers, OMMC road, Agent Machines aisle, Podium fountain, Sandbox Arena's four
+  cars, Loop, Local Search eruption, CoTFly G10b, Princeton TD Five fronts with music notes, Atlas, 050525 C head-on) and
+  29 alternates. Synced from a git-archive export at the pins: 580 written, 142 removed, no --admit-unpinned.
+- **Site changes**: the new cards' words translated by hand into 7 languages (src/i18n/manual.json records the English);
+  the description says 31 cards; CJK and ext subsets re-cut (啰 is not in the zh face, so zh says 冗长). Page-count
+  tests and PAGES_MIN follow 31 cards (288 pages, 296 html files). The wall's js budget 116 → 130 KB: de 108.0 → 118.2 KB
+  (fighters.js +5.9, the translated gallery words +3.9).
+- **Checked**: pnpm build 12 steps, verify-build 296 pages; `sync --check` in sync; smoke and check-seo on a local serve
+  pass except what only vercel.json routing answers (redirects, Accept, headers, 404; the route tests cover those);
+  phone-gate PASS (layers peak 57.4 MB; footprint scroll peak 208, back 281 MB); Chromium 1440 and WebKit iPhone 15 Pro:
+  the wall (31 cards, no broken picture), /cards (31 links), three card pages and one battle to its result with 0 page
+  errors, 0 console errors and 0 failed requests.
+- **Open**: the battle still fields its 26 cards on pin 42082168 (the new five are not in it); src/lib/alts.ts on
+  alts-1210k describes the old pictures and is not merged; scripts/minify.prop.test.mjs's 200 ms vm timeout flakes
+  under host load.
+
+## 2026-12-12 sync and battle route made ready for battle 613e63644 (branch release/cards-1211, not pushed)
+
+- **Type**: prep, no pin moved (PIN.battle stays 42082168). Lane "sync" of the power-sync round.
+- **Sync**: the battle rule ships every frozen engine `vendor/engine-v<n>.js` (613's shared/engines.js imports
+  engine-v2.js for v=2 replay links). The rules live in scripts/lib/battle-files.mjs. New check: a shipped script whose
+  literal relative import names a file no rule ships is a sync problem (scripts/lib/imports.mjs); 0 at today's lock.
+- **Battle page**: src/lib/battle.ts is now a pure `splitBattlePage`. From 613 the head carries 13 modulepreloads
+  (battle.js is pointed at the body's `?v=` address, the rest made absolute) and an inline preload script whose mode
+  test is fixed for /battle/arena (both head scripts now); its chunk and code maps are read and every target checked
+  against public/battle at build. `modulePreloads` adds only what the page does not name (613: none). At today's pin
+  the head, body and preloads are byte-identical to before.
+- **Checked**: scripts/battle-page.test.mjs and scripts/lib/imports.test.mjs run 613's files from git objects
+  (scripts/lib/rounds-at.mjs, skip without the rounds) with mutation controls; pnpm test 193 pass (14 new); pnpm build --force
+  12 steps pass.
+- **Open, blocks the 613 pin**: TRANSFORMS' battle.js `live()` anchor is gone at 613 (8eee9649b batches the Instant
+  path's lines itself with `let liveLines = null`); the site's microtask batch must be re-anchored on 613's form in the
+  pin commit. Every other battle TRANSFORMS and PHONE anchor matches 613.
+
+## 2026-12-15: redesign A on the 12-15 card release (design/redesign-a-1211)
+- **Merge**: release/cards-1211 (8b60f21: Katagami 2.0 faces, card release pass 2, battle route readiness) merged into
+  design/redesign-a-1211; the cards pin moves to the rounds' cards/redesign-a-1211 at e203c3e18 (redesign A merged with
+  cards/release-1215 at 8c7185616, derived files regenerated); sound e581f231 and battle 42082168 as the release pins them.
+- **Sync**: card.css's trait, move and foot grid patches are dropped; the rounds' card.css carries `1em auto` and
+  `auto auto 1fr` itself since 76d90bdef. The export ships only git-ignored frame SVGs, so 26 stale untracked fxcut
+  leftovers (cotfly.svg and old @ cuts no card prints) left public/ex.
+- **i18n**: the release rebalanced 31 move powers; content.json changed only in those numbers, which each locale took in
+  place by hand (manual.json content hash). The eleven redesign interface strings stay English until pnpm i18n:translate.
+- **Checked**: pnpm build 12 steps pass.

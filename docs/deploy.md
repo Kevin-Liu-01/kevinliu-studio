@@ -98,6 +98,11 @@ The service worker (from 2026-12-03, `src/lib/sw.mjs`) and a rollback:
 for long; `verify-build` fails a build whose worker is unstamped, stamped for other pages, or whose pages lack the
 register script.
 
+Katagami 2.0 for every face (`fonts/katagami-2-0`, fast-forwarded onto `main` 2026-12-10 as 4916bb3 and this record;
+the battle's faces from rounds 42082168) replaced production deployment `kevinliu-studio-opwiytgfj-kl01s-projects.vercel.app`
+(dpl_AjetUE3rSjyygp1r9iBeWkbYmvZR, main 74889f0). To undo it, promote that deployment again, then revert 74889f0..main's
+two commits on `main`.
+
 The re-made phone tap (r4/sound d294a734) (`sound/phone-tap`, fast-forwarded onto `main` 2026-11-29 as deployment
 `kevinliu-studio-9cns3u0vr`, dpl_HbSG5pSuM4wnCjPdp6Hp67Q3pK7s, main c4da5f3) replaced production deployment
 `kevinliu-studio-d1h5ckqbk-kl01s-projects.vercel.app` (dpl_EyZW1wioB4yeqXTXCmvVwbPdtz53, main 8b08906). To undo it,

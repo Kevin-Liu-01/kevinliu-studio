@@ -72,7 +72,7 @@ export const HOME_LEAD = `${NAME} is a design engineer at General Translation in
 export const HOME_PROJECTS: readonly string[] = ['Claude of Tanks', 'Jarhead', 'Glyphfield'];
 export const HOME_DESCRIPTION = `${HOME_LEAD} He open sources ${HOME_PROJECTS.slice(0, -1).join(', ')} and ${HOME_PROJECTS.at(-1)}.`;
 export const GT_AUTHOR = 'https://generaltranslation.com/en-US/blog/authors/kevin';
-export const DESCRIPTION = 'Kevin Liu\'s projects as 26 collectible cards: type, games, shaders, agents and interfaces, each with its real product, its features as moves, and a battle you can play.';
+export const DESCRIPTION = 'Kevin Liu\'s projects as 31 collectible cards: type, games, shaders, agents and interfaces, each with its real product, its features as moves, and a battle you can play.';
 export const SOCIAL = [
   { name: 'GitHub', url: 'https://github.com/Kevin-Liu-01' },
   { name: 'X', url: 'https://x.com/kevskgs' },

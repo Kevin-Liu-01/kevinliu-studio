@@ -431,6 +431,90 @@
   },
   "what": "A design lab of 27 live website designs and its own graphics engines."
  },
+ "redline": {
+  "idx": [
+   0,
+   2
+  ],
+  "moves": [
+   "Inline Flags",
+   "AI Tells"
+  ],
+  "weak": [
+   [
+    "Type",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Data",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 343.6,
+   "energy": "#d044a2",
+   "deep": "#7a285f",
+   "panel": "#e8b1d0",
+   "glint": "#ffe7f4",
+   "ink": "#201019",
+   "metalHi": "#f7dcea",
+   "metalLo": "#78586a"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "8f2701458",
+   "date": "2026-12-10"
+  },
+  "what": "A code review tool that shows whole files and says why each flag matters."
+ },
+ "shirushi": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Seal Script",
+   "Thirty Styles"
+  ],
+  "weak": [
+   [
+    "Game",
+    1.5
+   ],
+   [
+    "Shader",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Type",
+    0.67
+   ],
+   [
+    "Interface",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 133.4,
+   "energy": "#76b640",
+   "deep": "#315a02",
+   "panel": "#b1cf9e",
+   "glint": "#e3f6d7",
+   "ink": "#10190b",
+   "metalHi": "#dbead3",
+   "metalLo": "#586a4c"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "564b674a4",
+   "date": "2026-12-09"
+  },
+  "what": "A seal maker that carves any name in red, in 30 styles at once."
+ },
  "mailroom": {
   "idx": [
    1,
@@ -1012,6 +1096,138 @@
    "date": "2026-10-14"
   },
   "what": "A nonprofit online math contest for teams of students 18 and under."
+ },
+ "aurematica": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Golden Grid",
+   "Spiral Wordmark"
+  ],
+  "weak": [
+   [
+    "Shader",
+    1.5
+   ],
+   [
+    "Type",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Infra",
+    0.67
+   ],
+   [
+    "Interface",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 88.8,
+   "energy": "#f5c952",
+   "deep": "#604a04",
+   "panel": "#d8c28c",
+   "glint": "#fbeecd",
+   "ink": "#1c1505",
+   "metalHi": "#eee4cb",
+   "metalLo": "#6f6242"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "a3e6264b1",
+   "date": "2026-09-02"
+  },
+  "what": "An editorial web archive of 93 graduation photos in six collections."
+ },
+ "lootbox-simulator": {
+  "idx": [
+   1,
+   2
+  ],
+  "moves": [
+   "Portal Summon",
+   "Drop Tables"
+  ],
+  "weak": [
+   [
+    "Agent",
+    1.5
+   ],
+   [
+    "Data",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Game",
+    0.67
+   ],
+   [
+    "Shader",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 320.4,
+   "energy": "#b650cb",
+   "deep": "#6b3078",
+   "panel": "#dbb5e2",
+   "glint": "#fae7fe",
+   "ink": "#1c111e",
+   "metalHi": "#f0ddf3",
+   "metalLo": "#705a75"
+  },
+  "nf": 0.0463,
+  "pinned": {
+   "sha": "0c02be917",
+   "date": "2026-12-10"
+  },
+  "what": "A free browser game where you open loot boxes and collect rare items."
+ },
+ "hackprinceton": {
+  "idx": [
+   0,
+   1,
+   2
+  ],
+  "moves": [
+   "HackHeist",
+   "RetroHacks",
+   "CoffeeHacks"
+  ],
+  "weak": [
+   [
+    "Game",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Infra",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 212.4,
+   "energy": "#328190",
+   "deep": "#045764",
+   "panel": "#89d2e1",
+   "glint": "#d0f6ff",
+   "ink": "#031a1e",
+   "metalHi": "#cbebf2",
+   "metalLo": "#406b74"
+  },
+  "nf": 0.057,
+  "pinned": {
+   "sha": "b4b0779ea",
+   "date": "2026-06-15"
+  },
+  "what": "The hackathon's websites: a new theme each season, on shared code."
  },
  "elo": {
   "idx": [

@@ -233,10 +233,26 @@
   // card(f, { lazy: true }) (engineer ex.4): every picture of a card below the first rows waits until it nears the
   // viewport and decodes off the main thread. Each keeps its width and height, so nothing moves when it lands (CLS 0),
   // and the card's own energy colour (.en) shows until its poster does. The default prints eager pictures (the battle).
-  const LAZY = ' loading="lazy" decoding="async"';
+  // card(f, { lazy: 'prints' }) (12-14, round 3: the wall after its first row): only the energy's prints wait, the poster
+  // and the front effect's poster, the bytes of a wall, and they decode as an eager poster does. The subject, its cast and
+  // the logo stay eager: with a lazy subject, or a poster decoded async, a card's layers formed another way on some loads
+  // and drew Agent Pets' pixel art through another filter (test-grounds C8, 4.4% of its pixels over 24; under a loaded
+  // host 14 loads of 14 against 0 of 14 with these prints)
+  const LAZY = ' loading="lazy" decoding="async"', LAZY_PRINTS = ' loading="lazy"';
   // sizes for a subject bw card widths wide, from the card's own drawn width: one CSS length, or [[media, length], ...]
-  // in source-size order with the last media null (build.mjs GALLERY_SIZES, the gallery's own --card formula)
-  const sizesOf = (sz, bw) => (Array.isArray(sz) ? sz : [[null, sz]]).map(([m, l]) => `${m ? m + ' ' : ''}calc(${Math.round(bw * 10000) / 10000} * (${l}))`).join(', ');
+  // in source-size order with the last media null (build.mjs GALLERY_SIZES, the gallery's own --card formula). Written
+  // tight (12-11, the page's 64 KB gzip budget): no space round * or after a comma, and no parentheses round a length
+  // that is one term (a bare length or one min()/max() call), so the browser reads the same lengths in fewer bytes
+  const oneTerm = (l) => {
+    if (/^[\w.%]+$/.test(l)) return true;
+    const m = /^(?:min|max|calc)\(/.exec(l);
+    if (!m) return false;
+    let d = 0;
+    for (let i = m[0].length - 1; i < l.length; i++) { if (l[i] === '(') d++; else if (l[i] === ')' && --d === 0) return i === l.length - 1; }
+    return false;
+  };
+  // and a subject one card width wide prints calc(<length>) without the 1* (the redline lane, 12-11), the same length
+  const sizesOf = (sz, bw, k = Math.round(bw * 10000) / 10000) => (Array.isArray(sz) ? sz : [[null, sz]]).map(([m, l]) => `${m ? m + ' ' : ''}calc(${k === 1 ? l : `${k}*${oneTerm(l) ? l : `(${l})`}`})`).join(',');
   function pop(f, env, hiNow, lz = '', sz = null) {
     const p = popOf(f, env);
     if (!p) return `<span class="pop art obj" data-pending></span>`;
@@ -300,7 +316,10 @@
     return required.POSTERS;
   };
   const halfOf = (f, env, kind) => { const P = (env && env.posters) || postersFile(); const h = P && P.half; return !!(h && h[kind] && h[kind][f.id]); };
-  const posterSet = (f, env, sz) => (sz && halfOf(f, env, 'bytes') ? ` srcset="posters/${esc(f.id)}@0.5x.avif 252w, posters/${esc(f.id)}.webp 504w" sizes="${esc(sizesOf(sz, 1))}"` : '');
+  // the whole poster as AVIF where posters.json records it (bg-burst-1214 round 3): the wall's srcset and the pack's fan take
+  // it; posters/<id>.webp stays the src for a caller without sizes and for the battle's HUD
+  const wholeOf = (f, env) => { const P = (env && env.posters) || postersFile(); return P && P.avif && P.avif[f.id] ? `posters/${f.id}.avif` : `posters/${f.id}.webp`; };
+  const posterSet = (f, env, sz) => (sz && halfOf(f, env, 'bytes') ? ` srcset="posters/${esc(f.id)}@0.5x.avif 252w, ${esc(wholeOf(f, env))} 504w" sizes="${esc(sizesOf(sz, 1))}"` : '');
   const fxSet = (f, env, sz) => (sz && halfOf(f, env, 'fx') ? ` srcset="posters/${esc(f.id)}-fx@0.5x.webp 288w, posters/${esc(f.id)}-fx.webp 576w" sizes="${esc(sizesOf(sz, 576 / 504))}"` : '');
   const fx = (f, lz = '', set = '') => `<span class="fx" aria-hidden="true"><img src="posters/${f.id}-fx.webp"${set} alt="" width="576" height="312"${lz} draggable="false"><canvas width="576" height="312"></canvas></span>`;
   // The loading state (card loading, 2026-11-28, Kevin: "build better loading states for cards"): while its art is on its
@@ -376,7 +395,11 @@
   }
   const meanHits = (m) => { const h = m.hits; if (h == null) return 1; if (typeof h === 'number') return h; if (Array.isArray(h)) return (h[0] + h[1]) / 2; return ((h.min ?? 1) + (h.max ?? h.min ?? 1)) / 2; };
   const expected = (m) => (m.power || 0) * meanHits(m) * (m.accuracy == null ? 1 : m.accuracy > 1 ? m.accuracy / 100 : m.accuracy);
+  // A card whose moves are its sites (HackPrinceton, Kevin 12-09: "each move is each hackprinceton website") marks them
+  // with move.face, and its face prints those rows in place of the two hardest hitters; every other card is unchanged
   function faceIndex(f) {
+    const site = f.moves.map((m, i) => (m.face ? i : -1)).filter((i) => i >= 0);
+    if (site.length) return site;
     const moves = f.moves.map((m, i) => ({ m, i, e: expected(m) }));
     const hitting = moves.filter((x) => x.e > 0).sort((a, b) => b.e - a.e || a.i - b.i).slice(0, 2);
     const rest = moves.filter((x) => !hitting.includes(x)).sort((a, b) => a.i - b.i);
@@ -446,8 +469,16 @@
   // (originality ex.4). faceIcon refuses them, so a later change fails at build time; E14b counts them in the browser.
   const RINGED = new Set(['atk']);
   const faceIcon = (name, cls) => { if (RINGED.has(name)) throw new Error(`markup.js: icon ${name} is a ring round a mark and never prints on a card face`); return icon(name, cls); };
+  // A site row (move.face): the site's capture chip (its live hero, the season's theme mark as the page draws it) across
+  // both lines, then the move's cost icons, its name, its season, its power, and one line under them. The move's accuracy
+  // and full feature stay on the info back and in the inspection (infoBack, sheet).
+  function siteRow(mv, f, lz = '') {
+    const fc = mv.face;
+    const chip = fc.chip ? `<span class="chip"><img src="${esc(fc.chip)}" alt=""${lz} draggable="false"></span>` : '';
+    return `<div class="move site" data-disc="${mv.discipline}"${chip ? ' data-chip' : ''}>${chip}<span class="mc${mv.adapts ? ' two' : ''}">${costIcons(mv, f, faceIcon)}</span><span class="mn">${t(mv.name)}</span><span class="ms">${t(fc.season || '')}</span><span class="mp">${power(mv)}</span><span class="md">${kept(fc.line || mv.feature, COL.body)}</span></div>`;
+  }
   function baseCard(f, { id = 'card-' + f.id, focusable = true, hi = false, extra = '', cls = '', style = '', back = '', lazy = false, sizes = null } = {}, env = {}) {
-    const lz = lazy ? LAZY : '';
+    const lz = lazy === true ? LAZY : '', lzp = lazy === true ? LAZY : lazy ? LAZY_PRINTS : '';
     const face = faceOf(f, env);
     const hu = face.hue;
     const order = orderOf(env);
@@ -471,6 +502,7 @@
     const [p1, p2] = f.disciplines;
     const moves = face.idx.map((i) => {
       const mv = f.moves[i];
+      if (mv.face) return siteRow(mv, f, lz);
       return `<div class="move" data-disc="${mv.discipline}"><span class="mc${mv.adapts ? ' two' : ''}">${costIcons(mv, f, faceIcon)}</span><span class="mn">${t(mv.name)}</span><span class="mp">${power(mv)}</span><span class="md"${linesOf(mv.feature, COL.body) >= 3 ? ' data-bal' : ''}>${kept(mv.feature, COL.body)}</span></div>`;
     }).join('');
     const g = glass(f, p);
@@ -482,9 +514,10 @@
     const chase = f.cost >= 4;
     // a face move that adapts carries both icons, so every chip on that card takes its width and the names keep one column
     const col2 = face.idx.some((i) => f.moves[i].adapts);
-    return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${a11y} style="${vars}${style}">
+    const site = face.idx.some((i) => f.moves[i].face);
+    return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${site ? ' data-face="site"' : ''}${a11y} style="${vars}${style}">
 <div class="body"><div class="face">
-<span class="en">${gr ? `<img class="poster" src="${esc(gr.src)}"${gr.half && sizes ? ` srcset="${esc(gr.half)} ${gr.w / 2}w, ${esc(gr.src)} ${gr.w}w" sizes="${esc(sizesOf(sizes, 1))}"` : ''} alt="" width="${gr.w}" height="${gr.h}"${lz} draggable="false">` : `<img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>`}${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
+<span class="en">${gr ? `<img class="poster" src="${esc(gr.src)}"${gr.half && sizes ? ` srcset="${esc(gr.half)} ${gr.w / 2}w, ${esc(gr.src)} ${gr.w}w" sizes="${esc(sizesOf(sizes, 1))}"` : ''} alt="" width="${gr.w}" height="${gr.h}"${lzp} draggable="false">` : `<img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lzp} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>`}${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
 <i class="rim"><i class="spec"></i></i><i class="pane"></i>${g.crk}<i class="sill"></i>
 <div class="top">${logo(f, env, lz)}<span class="nm${freeOf(f) ? ' free' : ''}"><span class="name">${t(faceTitle(f))}</span></span><span class="hp">${f.stats.hp == null ? '' : `${faceIcon('hp', 'hpi')}<b class="hpn">${f.stats.hp}</b>`}<span class="types">${faceIcon(p2.toLowerCase(), 't2')}${faceIcon(p1.toLowerCase(), 't1')}</span></span></div>
 ${provOf(f, p, pin)}
@@ -492,7 +525,7 @@ ${provOf(f, p, pin)}
 <div class="foot">${matchCell('weak', face.weak, 'Weak', faceIcon)}${matchCell('resist', face.resist, 'Resist', faceIcon)}${squares(f.cost)}</div>
 <div class="no">${icon('kl', 'seal')}<b>${f.promo ? esc(f.promo) : `${no}/${set}`}</b>${pin ? `<span class="rc">${esc(String(pin.sha).slice(0, 7))}</span>` : ''}</div>
 ${what ? `<div class="what"><p>${kept(what, COL.what)}</p></div>` : ''}${chase ? tw('gt') : ''}
-${pop(f, env, hi, lz, sizes)}${g.shards}${gr ? '<span class="fx" aria-hidden="true"></span>' : fx(f, lz, fxSet(f, env, sizes))}<span class="glarebox"><i class="glare"></i></span>
+${pop(f, env, hi, lz, sizes)}${g.shards}${gr ? '<span class="fx" aria-hidden="true"></span>' : fx(f, lzp, fxSet(f, env, sizes))}<span class="glarebox"><i class="glare"></i></span>
 </div>${back === 'info' ? infoBack(f, env.media) : BACK}<i class="sleeve"></i></div>${focusable ? `<span class="sr" id="d-${f.id}">${desc}</span>` : ''}${extra}</div>`;
   }
 
@@ -638,26 +671,40 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
   // The pack is printed with all the worlds as level bands, one each, stacked by hue round the wheel from the top, so the
   // closed packet reads as the set's one spectrum. Each band is a plain box showing its own poster at the packet's size
   // (the poster drawn 1/n of the box tall and placed where the band sits), so its product's matter runs across it, the
-  // same files the fan drew (its half at 1x where one is baked) and nothing clipped or masked. (craft, variety and
+  // same files the fan drew (its half at 1x where one is baked; since 12-14 one picture cut from them, below) and nothing
+  // clipped or masked. (craft, variety and
   // originality ex6: wedges from a point under the foot printed a 26-ray burst, burst share 0.28 on the variety judge's
   // crop, and card-shaped tiles in columns still read 0.25 there, their upright sides running to the same point.)
+  // the bands' order, by hue round the wheel from the top (build.mjs passes it to tools/pack.py)
+  function fanOrder(fighters, env) {
+    const hueOf = (f) => { const h = (faceOf(f, env) || {}).hue; return h && typeof h.h === 'number' ? h.h : 0; };
+    return fighters.map((f, i) => ({ f, i, h: hueOf(f) })).sort((x, y) => x.h - y.h || x.i - y.i).map(({ f }) => f);
+  }
+  // The pack's print (12-14, round 3): tools/pack.py cuts every band's slice from its poster into one picture,
+  // posters/pack.avif and its half, recorded in posters/pack.json (env.pack) with the order it was cut in. Where that order
+  // is this one the bands keep only their colours and the one picture lies over them, so the closed pack fetches one
+  // poster-sized file, not every card's whole poster (2.5 MB of AVIF at load on a phone, whatever the wall deferred).
   function fan(fighters, RATIO, env) {
     const n = fighters.length;
-    const hueOf = (f) => { const h = (faceOf(f, env) || {}).hue; return h && typeof h.h === 'number' ? h.h : 0; };
-    const order = fighters.map((f, i) => ({ f, i, h: hueOf(f) })).sort((x, y) => x.h - y.h || x.i - y.i);
+    const order = fanOrder(fighters, env);
+    const pk = env && env.pack && Array.isArray(env.pack.order) && env.pack.order.join() === order.map((f) => f.id).join() ? env.pack : null;
     const P = (v) => Math.round(Math.min(1, Math.max(0, v)) * 10000) / 100;
     let out = '';
-    order.forEach(({ f }, k) => {
+    order.forEach((f, k) => {
       const t = k / n, h = 1 / n;
       // a band whose poster is still on its way shows that poster's colour at the band's own slice (its three colours,
       // tools/previews.py, read at the slice's middle), so the closed packet is never a blank stripe
       const pv = previewOf(f, env);
+      const col = pv ? `background-color:${sliceOf(pv.g, t + h / 2)};` : '';
+      if (pk) { out += `<i style="${col}top:${P(t)}%;bottom:${P(1 - t - h)}%"></i>`; return; }
       // the half alone where one is baked: the dock's packet is 22 to 24 px wide (72 device px at 3x, well under its 252),
       // and a 2x candidate made a phone fetch all 26 full posters at load, again when the wall's pre-warm asked for them
-      // (phone review 2). The tear's ghost, up to 200 px wide, takes the full poster at 2x (rituals.js packet)
-      const id = f.id, bg = halfOf(f, env, 'bytes') ? `url(posters/${id}@0.5x.avif)` : `url(posters/${id}.webp)`;
-      out += `<i style="${pv ? `background-color:${sliceOf(pv.g, t + h / 2)};` : ''}background-image:${bg};top:${P(t)}%;bottom:${P(1 - t - h)}%;background-size:100% ${n * 100}%;background-position:0 ${P(t / (1 - h))}%"></i>`;
+      // (phone review 2). The tear's ghost, up to 200 px wide, takes the full poster at 2x (rituals.js packet). Where
+      // posters/pack.json's one picture holds this order (pk) the bands keep only their colours and that picture prints
+      const id = f.id, bg = halfOf(f, env, 'bytes') ? `url(posters/${id}@0.5x.avif)` : `url(${wholeOf(f, env)})`;
+      out += `<i style="${col}background-image:${bg};top:${P(t)}%;bottom:${P(1 - t - h)}%;background-size:100% ${n * 100}%;background-position:0 ${P(t / (1 - h))}%"></i>`;
     });
+    if (pk) out += `<i style="background-image:${pk.half ? 'image-set(url(posters/pack@0.5x.avif) 1x, url(posters/pack.avif) 2x)' : 'url(posters/pack.avif)'}"></i>`;
     return `<span class="fan">${out}</span>`;
   }
   // The Pack key (redesign A, 12-11): the dock's, no longer a tile on the wall. A press deals a whole team and the rival in
@@ -771,5 +818,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, leftOf, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, leftOf, weights };
 });

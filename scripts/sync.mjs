@@ -23,6 +23,8 @@ import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
 import { why } from './lib/why.mjs';
 import { still } from './lib/still.mjs';
+import { battleCode, battleVendor } from './lib/battle-files.mjs';
+import { isShippedScript, unshippedImports } from './lib/imports.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // the rounds' git checkout: the pins are read from it, and the lock names it, whichever folder ROUNDS reads
@@ -42,17 +44,19 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // it Kevin Wiki's art redrawn from the wiki's gated public graph only (the 10-30 capture held private pages' positions),
 // its effect in its own atlas so the other 25 cards' atlases stay baf08482's bytes, under the wiki gate (37cfebfa, branch
 // cards/wiki-gate-1204), and on it Kevin Wiki's card fact counting public pages only (1,304 pages and 7,794 links; the
-// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and on it four new pictures (Kevin, 12-08 and 12-10):
-// Turboslide's Tunnel, bday.land's big toss, Princeton Powerlifting's Crossfire and Kevin Wiki's flyover, each card's
-// effect in its own atlas, the other 22 cards unchanged (1b374cf6, branch cards/release-1210a); the
-// sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
+// old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and
+// on it card release pass 2 (Kevin, 12-08 to 12-11): 31 cards with redline, Shirushi, Aurematica, Lootbox Simulator and
+// HackPrinceton, the re-ranked stats, eleven new primaries and the alternates that pass the fill floors (924d28d84, branch
+// cards/release-1211), then the 12-15 card release (cards/release-1215: Kevin's 12-14 picks, the burst under every card)
+// under redesign A, the wall as the app (branch cards/redesign-a-1211); the sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
 // no round 6); the battle then moved to battle-026 (refs/heads/battle-026 223218dd: dev-E2 fcdc5446 replayed on c5c7a994,
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
-// site needs no bench-row, cardText or board-card-size transform
-const PIN = { cards: 'eebd2440', sound: 'e581f231', battle: '223218dd' };
+// site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
+// 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
+const PIN = { cards: 'e203c3e18', sound: 'e581f231', battle: '42082168' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -114,13 +118,14 @@ const STAGES = {
   battle: [
     // the two layouts and the shared page code: battle, runtime, fx, leaders, plan, and round 5's pace, hud, icons and
     // excard scripts with its hud and room sheets
-    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^(mat|arena)\/[\w.-]+\.(js|css)$/.test(f) || /^shared\/[\w.-]+\.(js|css)$/.test(f)) },
+    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter(battleCode) },
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('shared/pace.js', 'shared/hud.js', 'shared/icons.js', 'shared/excard.js', 'shared/hud.css', 'shared/room.css') },
     // round 6: each Princeton TD still's ink box, read by shared/runtime.js and arena/ptd-worker.js
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: only('arena/ptd-ink.json') },
-    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks and the kit's card sprite; and the
-    // frozen 2026-11-01 engine (battle-026), fetched only to replay a saved battle whose address has no v= or v=1
-    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^vendor\/((cards|broadcast|fonts)\/|engine-v1\.js$)/.test(f) && !/\.md$/.test(f)) },
+    // what is left of the battle's card copies (round 5 prints r4/ex's): the art masks, the kit's card sprite, chunks and
+    // faces; and every frozen engine (engine-v1.js, and from battle 613e63644 engine-v2.js), each fetched only to replay a
+    // saved battle stamped with it (scripts/lib/battle-files.mjs)
+    { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter(battleVendor) },
     // each move's loop and its poster at the contact, for the move tooltip (shared/hud.js PREVIEWS)
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^previews\/[\w.-]+\.(webm|webp)$/.test(f)) },
     { from: `${ROUNDS}/r4/play`, to: 'public/battle', files: (l) => l.filter((f) => /^media\//.test(f) && !/(proof\.png|@3x\.)/.test(f) && !SKIP.test(f) && /\.(webp|png|json)$/.test(f)) },
@@ -334,17 +339,11 @@ const TRANSFORMS = {
   // (the phone tray's wrap, 8ea1bfb, is in the rounds' own ui.css from cards pin 8c77bd35: no patch here)
   // family K's rule under each power's name is set 4.9cqw down its row, and WebKit sets the row's first text line higher
   // than Chromium does, so in Safari the rule struck through that line (release 11-07 ship checks); the rule is left out.
-  // A trait's and a move's head row was `grid-template-rows: 4.9cqw auto`, and WebKit resolves cqw in a grid track
-  // against half the card's width (6 px for 12 at 244 px), so every description started 6 px up into its name; family
-  // B's opaque line bands then hid the names' lower half in Safari. An auto head row takes the name's own 4.9cqw height
-  // (which WebKit resolves correctly): Chromium's rows are unchanged and Safari's match them (release 11-07 ship checks).
-  // The foot row's `31cqw 28cqw 1fr` columns met the same bug, so Safari printed "x1.5" over the resistance icons on
-  // every card; they are the same widths as shares of the foot's content box (100cqw less 6.8 of inset and 6.8 of padding)
+  // A trait's and a move's head row was `grid-template-rows: 4.9cqw auto`, which WebKit resolves against half the
+  // card's width, and the foot's `31cqw 28cqw 1fr` columns met the same bug; the rounds' card.css carries `1em auto`
+  // and `auto auto 1fr` itself since 76d90bdef (release 12-15), so neither is patched here.
   'public/ex/card.css': (t) => patch('card.css', t, [
     ['background: linear-gradient(color-mix(in oklab, var(--k) 82%, transparent), color-mix(in oklab, var(--k) 82%, transparent)) 2.4cqw 4.9cqw / calc(100% - 4.8cqw) 0.3cqw no-repeat,\n    linear-gradient(', 'background: linear-gradient('],
-    ['.card .trait { grid-template-columns: auto auto 1fr; grid-template-rows: 4.9cqw auto;', '.card .trait { grid-template-columns: auto auto 1fr; grid-template-rows: auto auto;'],
-    ['.card .move { grid-template-columns: auto 1fr auto; grid-template-rows: 4.9cqw auto;', '.card .move { grid-template-columns: auto 1fr auto; grid-template-rows: auto auto;'],
-    ['  display: none; grid-template-columns: 31cqw 28cqw 1fr; align-items: center; }', '  display: none; grid-template-columns: calc(31 / 86.4 * 100%) calc(28 / 86.4 * 100%) 1fr; align-items: center; }'],
     frost(t),
   ]),
   // public/sound/sound.js ships as the rounds made it: its six site patches (no fetch before an unlocked context, the
@@ -430,6 +429,9 @@ const removes = [];
 // every file a TRANSFORMS, PHONE or BINARY patch names must be one a rule ships (checked after the stages)
 const PATCHED = new Set([...Object.keys(TRANSFORMS), ...Object.keys(PHONE), ...Object.keys(BINARY)]);
 const shipped = new Set();
+// every shipped runtime script's text, read after the stages for imports of files no rule ships (scripts/lib/imports.mjs)
+/** @type {Map<string, string>} */
+const scripts = new Map();
 let unpinned = 0;
 for (const [stage, rules] of Object.entries(STAGES)) {
   const files = {};
@@ -459,6 +461,7 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (stage === 'cards' && dest.endsWith('.css')) buf = Buffer.from(still(buf.toString('utf8')).css);
       } catch (e) { problems.push(`${dest}: ${why(e)}`); continue; }
       for (const h of scanBuffer(dest, buf)) problems.push(`${dest}: ${h}`);
+      if (isShippedScript(dest)) scripts.set(dest, buf.toString('utf8'));
       if (at === undefined && !ADMIT && prev.stages[stage]?.list?.[dest]?.sha256 !== sha(buf)) problems.push(`${dest}: ${rel(ROUNDS, src)} is not in the ${stage} pin ${PIN[stage]} and is ${prev.stages[stage]?.list?.[dest] ? 'not the bytes the lock records' : 'new'} (look at it, then --admit-unpinned)`);
       files[dest] = { src: rel(ROUNDS, src), sha256: sha(buf), bytes: buf.length };
       const abs = path.join(REPO, dest);
@@ -476,6 +479,8 @@ for (const [stage, rules] of Object.entries(STAGES)) {
 // a patch whose file no rule shipped was never applied: the round renamed or dropped the file, and the fix it carried
 // (or the paint-out of a capture, which no text scan can see) would be lost without a word
 for (const key of PATCHED) if (!shipped.has(key)) problems.push(`${key}: a TRANSFORMS, PHONE or BINARY patch names this file, but no rule shipped it (renamed or dropped in the rounds?)`);
+// a shipped script that imports a file no rule shipped would fetch a 404 when it runs (battle 613e63644's engine-v2.js)
+for (const p of unshippedImports(scripts, new Set(Object.values(lock.stages).flatMap((s) => Object.keys(s.list))))) problems.push(p);
 // the rounds' commits: one per stage, every tracked file checked against it above
 lock.head = [...new Set(Object.values(PIN))].join(' + ');
 for (const [stage, s] of Object.entries(lock.stages)) console.log(`${stage}: ${s.files} files, ${(s.bytes / 1e6).toFixed(1)} MB, pinned at ${PIN[stage]}`);

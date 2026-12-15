@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu est ingénieur design à San Francisco et étudiant à Princeton University. Il conçoit des interfaces qui semblent vivantes.",
-  "description": "Les projets de Kevin Liu en 26 cartes à collectionner : typographie, jeux, shaders, agents et interfaces. Chaque carte présente un produit réel, ses fonctionnalités sous forme de capacités et un combat à jouer.",
+  "description": "Les projets de Kevin Liu en 31 cartes à collectionner : typographie, jeux, shaders, agents et interfaces. Chaque carte présente un produit réel, ses fonctionnalités sous forme de capacités et un combat à jouer.",
   "home": {
     "title": "{name} — Ingénieur design chez General Translation",
     "lead": "{name} est ingénieur design chez General Translation à San Francisco et étudiant en informatique à Princeton.",
@@ -46,9 +46,9 @@
         "Chaque modification précise la version de la présentation sur laquelle elle s'appuie. Toute modification fondée sur une ancienne version est refusée, pour éviter d'écraser le travail plus récent."
       ],
       "moves": [
-        "{move} inflige deux fois 30 points de dégâts, avec 95 % de réussite. Humains et agents IA modifient une même présentation en simultané, chacun avec un pointeur à son nom.",
-        "{move} inflige 60 points de dégâts. L'export PowerPoint compare chaque page à l'écran : le fichier correspond à l'éditeur.",
-        "{move} inflige 50 points de dégâts. Les images sont rendues en deux couleurs à l'aide d'une trame de 8 points sur 8, avec un résultat identique au pixel près dans l'éditeur et à l'export.",
+        "{move} inflige deux fois 34 points de dégâts, avec 95 % de réussite. Humains et agents IA modifient une même présentation en simultané, chacun avec un pointeur à son nom.",
+        "{move} inflige 69 points de dégâts. L'export PowerPoint compare chaque page à l'écran : le fichier correspond à l'éditeur.",
+        "{move} inflige 58 points de dégâts. Les images sont rendues en deux couleurs à l'aide d'une trame de 8 points sur 8, avec un résultat identique au pixel près dans l'éditeur et à l'export.",
         "{move} dresse une barrière de 50 %. Chaque modification indique la version de la présentation sur laquelle elle s'appuie. Toute modification fondée sur une ancienne version est refusée, pour que personne n'écrase un travail plus récent."
       ]
     },
@@ -63,10 +63,10 @@
         "Les agents IA créent des modèles et des arrière-plans en une seule requête web et reçoivent un visuel vectoriel, sans avoir besoin de navigateur."
       ],
       "moves": [
-        "{move} inflige 70 points de dégâts, avec 95 % de réussite. Design Lab superpose le logo d'une marque à l'un des 197 shaders en temps réel de la carte graphique.",
-        "{move} inflige 55 points de dégâts et augmente sa Cadence. L'outil Animation transforme le texte, le logo et les images d'une marque en scènes minutées, en GIF ou MP4.",
+        "{move} inflige 78 points de dégâts, avec 95 % de réussite. Design Lab superpose le logo d'une marque à l'un des 197 shaders en temps réel de la carte graphique.",
+        "{move} inflige 60 points de dégâts et augmente sa Cadence. L'outil Animation transforme le texte, le logo et les images d'une marque en scènes minutées, en GIF ou MP4.",
         "{move} dresse une barrière de 40 %. Chaque outil donne accès à son état sous forme de code modifiable ; toute modification de ce code se répercute sur les commandes visuelles correspondantes.",
-        "{move} inflige 45 dégâts et agit en premier. Les agents IA créent des modèles et des arrière-plans en une seule requête web et récupèrent un graphique vectoriel, sans avoir besoin de navigateur."
+        "{move} inflige 50 dégâts et agit en premier. Les agents IA créent des modèles et des arrière-plans en une seule requête web et récupèrent un graphique vectoriel, sans avoir besoin de navigateur."
       ]
     },
     "jarhead": {
@@ -81,9 +81,9 @@
       ],
       "moves": [
         "{move} érige une barrière de 40 %. En veille sur le Mac, il reste uniquement à l’écoute de son nom. Une authentification par Touch ID ou mot de passe est requise avant toute commande.",
-        "{move} inflige 35 dégâts et agit en premier. Les commandes explicites comme « faire défiler » ou « cliquer sur Enregistrer » s’exécutent sans passer par le modèle d’IA, en environ 8 ms.",
-        "{move} inflige 18 dégâts, 1 à 4 fois, dans 95 % des cas. Jusqu’à trois Jarhead supplémentaires se répartissent une demande et travaillent en parallèle, chacun avec son propre modèle d’IA.",
-        "{move} inflige 55 dégâts. Il prend une capture d’écran, repère un bouton grâce à son libellé et clique dessus, à l’aide de 71 outils pour Mac."
+        "{move} inflige 38 dégâts et agit en premier. Les commandes explicites comme « faire défiler » ou « cliquer sur Enregistrer » s’exécutent sans passer par le modèle d’IA, en environ 8 ms.",
+        "{move} inflige 19 dégâts, 1 à 4 fois, dans 95 % des cas. Jusqu’à trois Jarhead supplémentaires se répartissent une demande et travaillent en parallèle, chacun avec son propre modèle d’IA.",
+        "{move} inflige 58 dégâts. Il prend une capture d’écran, repère un bouton grâce à son libellé et clique dessus, à l’aide de 71 outils pour Mac."
       ]
     },
     "katagami": {
@@ -97,10 +97,10 @@
         "Katagami Mono, le style destiné au code, donne à 0, O, 1, l et I des formes bien distinctes, pour lire le code sans confusion."
       ],
       "moves": [
-        "{move} inflige 120 dégâts dans 95 % des cas. Le site trace les contours de Katagami ; faites glisser un point d’une courbe et la lettre change de forme.",
-        "{move} inflige 135 dégâts à wght 600. Chaque style de Katagami est une police variable : un seul fichier pour toutes les graisses, plus une italique assortie.",
+        "{move} inflige 103 dégâts dans 95 % des cas. Le site trace les contours de Katagami ; faites glisser un point d’une courbe et la lettre change de forme.",
+        "{move} inflige 116 dégâts à wght 600. Chaque style de Katagami est une police variable : un seul fichier pour toutes les graisses, plus une italique assortie.",
         "{move} restaure 60 points de santé. Sans, Round, Text, Serif et Mono reposent sur une même ossature : le curseur du site fait ainsi passer un mot par les cinq styles.",
-        "{move} inflige 100 dégâts. Katagami Mono, le style conçu pour le code, donne à 0, O, 1, l et I des formes bien distinctes pour lire le code sans confusion."
+        "{move} inflige 86 dégâts. Katagami Mono, le style conçu pour le code, donne à 0, O, 1, l et I des formes bien distinctes pour lire le code sans confusion."
       ]
     },
     "claude-of-tanks": {
@@ -114,10 +114,10 @@
         "Les combats se jouent à 7 contre 7 et un simple réglage les fait passer à 14 contre 14, avec des bots ou des amis dans des salons multijoueurs."
       ],
       "moves": [
-        "{move} inflige 80 dégâts dans 95 % des cas et traverse 50 % d’une barrière. Tire un obus-flèche perforant, dont l’effet est calculé selon la plaque de blindage touchée et l’angle d’impact.",
-        "{move} inflige 65 dégâts et achève une cible à moins de 35 % de santé. Un ralenti aux rayons X montre la trajectoire de l’obus à travers le blindage et les pièces détruites.",
+        "{move} inflige 94 dégâts dans 95 % des cas et traverse 50 % d’une barrière. Tire un obus-flèche perforant, dont l’effet est calculé selon la plaque de blindage touchée et l’angle d’impact.",
+        "{move} inflige 76 dégâts et achève une cible à moins de 35 % de santé. Un ralenti aux rayons X montre la trajectoire de l’obus à travers le blindage et les pièces détruites.",
         "{move} augmente sa Preuve. Chaque char possède une fiche unique regroupant blindage, canon, équipage et apparence : le garage, les bots et les combats utilisent ainsi toujours les mêmes données.",
-        "{move} inflige 25 dégâts, 2 à 3 fois, dans 90 % des cas. Les combats se jouent à 7 contre 7 et un simple réglage les fait passer à 14 contre 14, avec des bots ou des amis dans des salons multijoueurs."
+        "{move} inflige 28 dégâts, 2 à 3 fois, dans 90 % des cas. Les combats se jouent à 7 contre 7 et un simple réglage les fait passer à 14 contre 14, avec des bots ou des amis dans des salons multijoueurs."
       ]
     },
     "mailroom": {
@@ -131,9 +131,9 @@
         "Chaque exécution affiche d'abord un aperçu, puis produit un compte rendu. La fonction Annuler rétablit les libellés, les filtres et la politique de traitement, pour l'ensemble ou message par message."
       ],
       "moves": [
-        "{move} inflige 65 dégâts et agit en premier. Des règles qui tiennent sur un seul écran deviennent des filtres Gmail : les nouveaux messages reçoivent ainsi un libellé dès leur arrivée, sans frais.",
-        "{move} inflige 21 dégâts cinq fois, dans 95 % des cas. Un modèle d’IA note chaque e-mail non traité par les règles selon cinq questions, comme « nécessite une action ».",
-        "{move} inflige 105 dégâts dans 95 % des cas. Formulez votre demande simplement, comme « qui ne m’a pas répondu », et obtenez une recherche Gmail modifiable.",
+        "{move} inflige 60 dégâts et agit en premier. Des règles qui tiennent sur un seul écran deviennent des filtres Gmail : les nouveaux messages reçoivent ainsi un libellé dès leur arrivée, sans frais.",
+        "{move} inflige 19 dégâts cinq fois, dans 95 % des cas. Un modèle d’IA note chaque e-mail non traité par les règles selon cinq questions, comme « nécessite une action ».",
+        "{move} inflige 97 dégâts dans 95 % des cas. Formulez votre demande simplement, comme « qui ne m’a pas répondu », et obtenez une recherche Gmail modifiable.",
         "{move} restaure 50 points de santé. Chaque exécution présente d’abord un aperçu, puis produit un compte rendu. La fonction Annuler rétablit les libellés, les filtres et la politique de tri, pour l’ensemble des messages ou au cas par cas."
       ]
     },
@@ -182,10 +182,10 @@
         "Une tâche quotidienne met en file les compétences arrivées à échéance, et des processus cloud les actualisent sans intervention."
       ],
       "moves": [
-        "{move} inflige 60 dégâts et renforce sa prochaine frappe. Chaque compétence répertorie les sources dont elle dépend, comme les flux, la documentation, les blogs et GitHub, et chaque actualisation commence par les analyser.",
-        "{move} inflige 85 dégâts avec 95 % de réussite. Un agent IA examine les changements, cherche sur le web et rédige la nouvelle version de la compétence.",
-        "{move} inflige 75 dégâts et traverse 50 % d’une barrière. Chaque actualisation présente la compétence avant et après, en signalant chaque ligne supprimée ou ajoutée pour vérification.",
-        "{move} inflige 32 dégâts, 2 à 3 fois, avec 95 % de réussite. Une tâche quotidienne met en file les compétences arrivées à échéance, et des processus cloud les actualisent sans intervention."
+        "{move} inflige 56 dégâts et renforce sa prochaine frappe. Chaque compétence répertorie les sources dont elle dépend, comme les flux, la documentation, les blogs et GitHub, et chaque actualisation commence par les analyser.",
+        "{move} inflige 79 dégâts avec 95 % de réussite. Un agent IA examine les changements, cherche sur le web et rédige la nouvelle version de la compétence.",
+        "{move} inflige 70 dégâts et traverse 50 % d’une barrière. Chaque actualisation présente la compétence avant et après, en signalant chaque ligne supprimée ou ajoutée pour vérification.",
+        "{move} inflige 30 dégâts, 2 à 3 fois, avec 95 % de réussite. Une tâche quotidienne met en file les compétences arrivées à échéance, et des processus cloud les actualisent sans intervention."
       ]
     },
     "agent-machines": {
@@ -284,10 +284,10 @@
         "Le char ne tire que lorsqu'une patte avant maintient la visée et l'autre le bouton de tir."
       ],
       "moves": [
-        "{move} inflige 120 dégâts dans 95 % des cas. 124 neurones se chargent, perdent leur charge et émettent une impulsion au-delà d’un seuil, le tout calculé en temps réel chaque milliseconde.",
-        "{move} inflige 75 dégâts et étourdit dans 30 % des cas. 75 neurones inhibiteurs freinent l’activité de 49 neurones moteurs via 1 106 connexions cartographiées dans un véritable cerveau de mouche, ce qui réduit l’accélération.",
+        "{move} inflige 116 dégâts dans 95 % des cas. 124 neurones se chargent, perdent leur charge et émettent une impulsion au-delà d’un seuil, le tout calculé en temps réel chaque milliseconde.",
+        "{move} inflige 73 dégâts et étourdit dans 30 % des cas. 75 neurones inhibiteurs freinent l’activité de 49 neurones moteurs via 1 106 connexions cartographiées dans un véritable cerveau de mouche, ce qui réduit l’accélération.",
         "{move} augmente sa Portée. Les commandes de pilotage offrent à la mouche un apport de sucre de 15 secondes : ses neurones moteurs émettent des décharges plus rapidement et elle s’approche davantage des cibles.",
-        "{move} inflige 145 dégâts dans 90 % des cas et agit en dernier. Le char ne tire que lorsqu’une patte avant maintient la visée et l’autre le bouton de tir."
+        "{move} inflige 141 dégâts dans 90 % des cas et agit en dernier. Le char ne tire que lorsqu’une patte avant maintient la visée et l’autre le bouton de tir."
       ]
     },
     "relay": {
@@ -301,9 +301,9 @@
         "Toute exécution enregistrée peut être rejouée dans l'interface réelle, étape par étape, avec ses boîtes de dialogue, le texte saisi et les éléments ciblés."
       ],
       "moves": [
-        "{move} inflige 100 dégâts dans 95 % des cas. Choisissez un modèle et une tâche, puis observez chacune de ses actions dans un véritable navigateur.",
-        "{move} inflige 45 dégâts deux fois, dans 95 % des cas. Deux modèles exécutent côte à côte la même tâche, chacun dans un espace vierge, évalués séparément.",
-        "{move} inflige 80 dégâts. Un modèle d’IA choisit une action dans un menu d’actions visibles, et le panneau affiche la probabilité qu’il a attribuée à chacune.",
+        "{move} inflige 94 dégâts dans 95 % des cas. Choisissez un modèle et une tâche, puis observez chacune de ses actions dans un véritable navigateur.",
+        "{move} inflige 42 dégâts deux fois, dans 95 % des cas. Deux modèles exécutent côte à côte la même tâche, chacun dans un espace vierge, évalués séparément.",
+        "{move} inflige 75 dégâts. Un modèle d’IA choisit une action dans un menu d’actions visibles, et le panneau affiche la probabilité qu’il a attribuée à chacune.",
         "{move} renforce sa prochaine frappe. Toute exécution enregistrée peut être rejouée dans l’interface réelle, étape par étape, avec ses boîtes de dialogue, le texte saisi et les cibles."
       ]
     },
@@ -318,10 +318,10 @@
         "Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
       ],
       "moves": [
-        "{move} inflige 100 dégâts dans 90 % des cas et agit en premier. L’amélioration finale du Palmer Mortar peut le transformer en lanceur de missiles guidés à six modules, qui tire des salves à visée automatique ou manuelle.",
-        "{move} inflige 45 dégâts trois fois. Le premier niveau commence par trois groupes d’ennemis minutés, chacun avec un effectif et un espacement fixes.",
+        "{move} inflige 88 dégâts dans 90 % des cas et agit en premier. L’amélioration finale du Palmer Mortar peut le transformer en lanceur de missiles guidés à six modules, qui tire des salves à visée automatique ou manuelle.",
+        "{move} inflige 40 dégâts trois fois. Le premier niveau commence par trois groupes d’ennemis minutés, chacun avec un effectif et un espacement fixes.",
         "{move} dresse une barrière de 40 %. Le terrain et les chemins sont dessinés une seule fois et conservés jusqu’au prochain zoom : à chaque image, seuls les tours, les ennemis et les effets sont redessinés.",
-        "{move} inflige 145 dégâts, avec 80 % de chances de toucher. Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
+        "{move} inflige 128 dégâts, avec 80 % de chances de toucher. Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
       ]
     },
     "kevin-wiki": {
@@ -475,6 +475,91 @@
         "{move} inflige 28 dégâts, 1 à 4 fois, dans 95 % des cas. Chaque article est mis en page comme dans un magazine, sur deux colonnes de texte, et un clic fait tourner chaque page autour de la reliure.",
         "{move} inflige 75 dégâts. Choisissez l’une des neuf langues sur le cadran du globe et tous les titres s’affichent dans cette langue.",
         "{move} renforce sa prochaine frappe. Un globe dessiné en points pivote vers la ville associée à la langue choisie et en marque les coordonnées, puis suspend son rendu jusqu’à sa prochaine rotation."
+      ]
+    },
+    "redline": {
+      "what": "Un outil de revue de code qui affiche les fichiers entiers et explique pourquoi chaque signalement compte.",
+      "answer": "redline est un outil de revue de code qui affiche les fichiers entiers et explique pourquoi chaque signalement compte.",
+      "rule": "Il lit les fichiers entiers, pas seulement les diffs : les barrières et la Preuve augmentée ne réduisent donc jamais ses coups.",
+      "features": [
+        "149 règles soulignent précisément les caractères fautifs et indiquent sous la ligne ce qui ne va pas.",
+        "L’ampoule de chaque commentaire explique pourquoi il compte et montre la correction avec un exemple avant-après.",
+        "19 règles repèrent les marques du code écrit par une IA, comme les tirets cadratins et les commentaires bavards.",
+        "Exportez les résultats sous forme de prompt pour un agent de code, construit à partir de l’un des 11 modèles de revue."
+      ],
+      "moves": [
+        "{move} inflige 80 dégâts. 149 règles soulignent précisément les caractères fautifs et indiquent sous la ligne ce qui ne va pas.",
+        "{move} inflige 65 dégâts. L’ampoule de chaque commentaire explique pourquoi il compte et montre la correction avec un exemple avant-après.",
+        "{move} inflige 22 dégâts, 2 à 5 fois, dans 95 % des cas. 19 règles repèrent les marques du code écrit par une IA, comme les tirets cadratins et les commentaires bavards.",
+        "{move} restaure 50 points de santé. Exportez les résultats sous forme de prompt pour un agent de code, construit à partir de l’un des 11 modèles de revue."
+      ]
+    },
+    "shirushi": {
+      "what": "Un créateur de sceaux qui grave n’importe quel nom en rouge, dans 30 styles à la fois.",
+      "answer": "Shirushi est un créateur de sceaux qui grave n’importe quel nom en rouge, dans 30 styles à la fois.",
+      "rule": "Ses modifications de statistiques persistent quand il quitte le terrain, comme un style reste modifié jusqu’à Réinitialiser.",
+      "features": [
+        "Chaque caractère est redessiné à partir des lignes médianes de ses traits, de niveau, droit et carré.",
+        "Saisissez un nom une seule fois : il est gravé dans 30 styles à la fois, comme sur le tableau d’une boutique de sceaux.",
+        "Le rouge s’effiloche sur les bords, la fibre du papier transparaît là où l’encre est mince, et chaque empreinte se dépose différemment.",
+        "Appuyez de nouveau pour une nouvelle empreinte : un nouveau bord de pierre, de nouveaux éclats et une nouvelle quantité de pâte."
+      ],
+      "moves": [
+        "{move} inflige 90 dégâts dans 95 % des cas. Chaque caractère est redessiné à partir des lignes médianes de ses traits, de niveau, droit et carré.",
+        "{move} inflige 28 dégâts, 2 à 4 fois, dans 95 % des cas. Saisissez un nom une seule fois : il est gravé dans 30 styles à la fois, comme sur le tableau d’une boutique de sceaux.",
+        "{move} inflige 80 dégâts dans 90 % des cas. Le rouge s’effiloche sur les bords, la fibre du papier transparaît là où l’encre est mince, et chaque empreinte se dépose différemment.",
+        "{move} restaure 50 points de santé. Appuyez de nouveau pour une nouvelle empreinte : un nouveau bord de pierre, de nouveaux éclats et une nouvelle quantité de pâte."
+      ]
+    },
+    "aurematica": {
+      "what": "Une archive web éditoriale de 93 photos de remise de diplômes en six collections.",
+      "answer": "Aurematica est une archive web éditoriale de 93 photos de remise de diplômes en six collections.",
+      "rule": "Ses coups ne varient jamais : chaque photo réserve sa taille exacte avant de se charger.",
+      "features": [
+        "Au défilement, une grille au nombre d’or se dessine en cinq étapes, tracée par une spirale dorée.",
+        "Au défilement, les dix lettres du nom suivent la spirale dorée jusqu’à son centre, chacune plus petite que la précédente.",
+        "L’index présente les six collections avec leur nombre de photos, et l’aperçu de chaque ligne apparaît alternativement depuis la gauche et la droite.",
+        "Passez du thème papier au thème encre ; le choix est enregistré et appliqué avant l’affichage de la page."
+      ],
+      "moves": [
+        "{move} inflige 16 dégâts 5 fois, dans 95 % des cas. Au défilement, une grille au nombre d’or se dessine en cinq étapes, tracée par une spirale dorée.",
+        "{move} inflige 90 dégâts dans 95 % des cas. Au défilement, les dix lettres du nom suivent la spirale dorée jusqu’à son centre, chacune plus petite que la précédente.",
+        "{move} inflige 60 dégâts et agit en premier. L’index présente les six collections avec leur nombre de photos, et l’aperçu de chaque ligne apparaît alternativement depuis la gauche et la droite.",
+        "{move} dresse une barrière de 40 %. Passez du thème papier au thème encre ; le choix est enregistré et appliqué avant l’affichage de la page."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Un jeu gratuit dans le navigateur où vous ouvrez des coffres à butin et collectionnez des objets rares.",
+      "answer": "Lootbox Simulator est un jeu gratuit dans le navigateur où vous ouvrez des coffres à butin et collectionnez des objets rares.",
+      "rule": "Ses modifications de statistiques persistent quand il quitte le terrain : le navigateur enregistre chaque coffre et chaque objet.",
+      "features": [
+        "Une caisse libère de deux à six objets à la fois, chacun tiré selon son poids dans la table de butin du coffre.",
+        "Une invocation fait tourner la roue des probabilités du coffre et arrête l’aiguille sur un seul objet.",
+        "Neuf coffres contiennent chacun de 13 à 31 objets, classés en six niveaux de rareté, de commun à légendaire.",
+        "Ajoutez jusqu’à 20 coffres d’un même type en un clic ; ils attendent dans votre inventaire d’être ouverts."
+      ],
+      "moves": [
+        "{move} inflige 18 dégâts, 2 à 6 fois, dans 95 % des cas. Une caisse libère de deux à six objets à la fois, chacun tiré selon son poids dans la table de butin du coffre.",
+        "{move} inflige 90 dégâts dans 90 % des cas. Une invocation fait tourner la roue des probabilités du coffre et arrête l’aiguille sur un seul objet.",
+        "{move} inflige 80 dégâts. Neuf coffres contiennent chacun de 13 à 31 objets, classés en six niveaux de rareté, de commun à légendaire.",
+        "{move} augmente sa Portée. Ajoutez jusqu’à 20 coffres d’un même type en un clic ; ils attendent dans votre inventaire d’être ouverts."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Les sites du hackathon : un nouveau thème à chaque saison, sur un code commun.",
+      "answer": "HackPrinceton, ce sont les sites du hackathon : un nouveau thème à chaque saison, sur un code commun.",
+      "rule": "Chaque saison repart du code du site précédent : sa Portée augmente donc d’un cran par tour, deux fois au maximum.",
+      "features": [
+        "Au défilement, la porte du coffre-fort fait trois tours complets, puis roule sur le côté pour ouvrir un dossier par section.",
+        "Au défilement, un anneau 3D de huit cartes incurvées tourne tandis que le bandeau du logo qui l’entoure ondule.",
+        "Les portes d’un café s’ouvrent sur une tasse qui se remplit, puis se referment six secondes plus tard sur le logo et une pancarte OPEN.",
+        "Une page que tout hackathon peut réutiliser : définissez les couleurs une fois, puis remplissez les parcours, le programme, la FAQ et les niveaux de sponsoring à partir de listes."
+      ],
+      "moves": [
+        "{move} inflige 30 dégâts 3 fois, dans 95 % des cas. Au défilement, la porte du coffre-fort fait trois tours complets, puis roule sur le côté pour ouvrir un dossier par section.",
+        "{move} inflige 90 dégâts dans 90 % des cas. Au défilement, un anneau 3D de huit cartes incurvées tourne tandis que le bandeau du logo qui l’entoure ondule.",
+        "{move} inflige 60 dégâts et agit en premier. Les portes d’un café s’ouvrent sur une tasse qui se remplit, puis se referment six secondes plus tard sur le logo et une pancarte OPEN.",
+        "{move} inflige 75 dégâts et adopte la discipline qui frappe le plus fort. Une page que tout hackathon peut réutiliser : définissez les couleurs une fois, puis remplissez les parcours, le programme, la FAQ et les niveaux de sponsoring à partir de listes."
       ]
     }
   }

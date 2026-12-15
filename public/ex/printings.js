@@ -29,10 +29,15 @@
       pop: { style: pop && pop.getAttribute('style'), pixel: !!(pop && pop.hasAttribute('data-pixel')), img: attrs(img, IMG) },
       glw: glw ? attrs(glw, ['style', ...IMG]) : null,
       cast: cast && cast.tagName === 'IMG' ? attrs(cast, ['style', ...IMG]) : null,
-      // a storyboard's earlier panels (design/card.js storyboard(), .sb > .sbp > img) print the same subject cut
-      sb: [...el.querySelectorAll('.sb > .sbp > img')].map((i) => attrs(i, ['src', 'style'])),
+      // a storyboard's earlier panels (design/card.js storyboard(), .sb > .sbp > img) print the same subject cut, with the
+      // subject's own srcset and sizes (card loading, 11-28), so a printing must rewrite those too or the browser keeps
+      // choosing the primary's file from its srcset under the alternate's src (12-10 m: Atlas's Alt art printed the
+      // primary's wall of pages and its 04 cover in both panes)
+      sb: [...el.querySelectorAll('.sb > .sbp > img')].map((i) => attrs(i, ['src', 'srcset', 'sizes', 'style'])),
       // the front effect as the page printed it (its primary's cut, baked or not)
       fx: (el.querySelector('.fx.dzfx') || {}).innerHTML,
+      // and its own file, when it printed from the bake's atlas (gallery.js unbake prints that file on a copy drawn wider)
+      fxSrc: ((el.querySelector('.fx.dzfx[data-fx]') || { dataset: {} }).dataset.fx) || null,
     };
   }
   // an alternate's subject as markup.js prints a subject: its rest cut, with its ladder, rest and lens cuts as srcset
@@ -83,14 +88,15 @@
       if (want.primary) { set(i, o); return; }
       const ps = parts.pop.style, ks = K.pop.style;
       const du = num(ps, 'left') - num(ks, 'left'), dv = num(ps, 'top') - num(ks, 'top');
-      set(i, { src: parts.pop.img.src, style: `left:${r4((num(o.style, 'left') + du) / 100)}cqw;top:${r4((num(o.style, 'top') + dv) / 100)}cqw;width:${r4(num(ps, 'width') / 100)}cqw` });
+      set(i, { src: parts.pop.img.src, srcset: parts.pop.img.srcset, sizes: parts.pop.img.sizes, style: `left:${r4((num(o.style, 'left') + du) / 100)}cqw;top:${r4((num(o.style, 'top') + dv) / 100)}cqw;width:${r4(num(ps, 'width') / 100)}cqw` });
     });
     // the front effect follows the art (face lane ex.7 fix): each alternate prints its own cut of the card's effect, off its
     // own subject (tools/fx-logo-cut.py, design/card.js data-fxp); the primary takes the page's own back
     const fx = el.querySelector('.fx.dzfx[data-fxp]');
     if (fx) {
       const alt = new Map(fx.dataset.fxp.split(' ').map((x) => x.split('|')));
-      if (want.primary) { if (K && K.fx != null) fx.innerHTML = K.fx; }
+      // a copy already printed wider than the bake (unbake took its data-fx) takes the primary's file, not the atlas cell
+      if (want.primary) { if (K && K.fxSrc && !fx.hasAttribute('data-fx')) fx.innerHTML = `<img src="${K.fxSrc}" alt="" draggable="false">`; else if (K && K.fx != null) fx.innerHTML = K.fx; }
       else if (alt.has(want.label)) fx.innerHTML = `<img src="${alt.get(want.label)}" alt="" draggable="false">`;
     }
     el.dataset.art = want.label;

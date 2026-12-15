@@ -195,7 +195,7 @@ in vec2 aPos; void main() { gl_Position = vec4(aPos, 0., 1.); }`;
     // the card families (EX.md 23.12, the variety port): the card's own ground effect rides in the colours' spare
     // components (grounds/programs.gen.js cards[id].vary, from design/assign.json): deep.w the matter's flow (0 burst,
     // 1 lanes, 2 fall, 3 rise, 4 rings, 5 grid, 6 diagonal), energy.w the generic burst (core flare, rays, glass facets,
-    // sparks, glitter: 0 on every card; a card without vary keeps 1, round ex.5's ground), glint.w the flow's parameter,
+    // marks, the disciplines' fields, sparks, glitter: 1 on every card, under the matter since 12-14), glint.w the flow's parameter,
     // panel.w the matter's extra cover, mhi.w the matter tile's own two-tone split, mlo.w the flat window; and the family's own window
     const X = E.vary || {};
     b[3] = X.flow || 0; b[7] = X.fw == null ? 1 : X.fw; b[11] = X.fp || 0; b[15] = X.fg || 0; b[19] = X.mm == null ? 0.5 : X.mm;

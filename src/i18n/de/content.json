@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu ist Designingenieur in San Francisco und Student an der Princeton University. Er gestaltet Benutzeroberflächen, die sich lebendig anfühlen.",
-  "description": "Kevin Lius Projekte als 26 Sammelkarten: Typografie, Spiele, Shader, Agenten und Benutzeroberflächen – jeweils mit dem echten Produkt dahinter, seinen Funktionen als Spielzügen und einem spielbaren Kampf.",
+  "description": "Kevin Lius Projekte als 31 Sammelkarten: Typografie, Spiele, Shader, Agenten und Benutzeroberflächen – jeweils mit dem echten Produkt dahinter, seinen Funktionen als Spielzügen und einem spielbaren Kampf.",
   "home": {
     "title": "{name} — Designingenieur bei General Translation",
     "lead": "{name} ist Designingenieur bei General Translation in San Francisco und Informatikstudent an der Princeton University.",
@@ -46,9 +46,9 @@
         "Jede Änderung gibt an, auf welcher Präsentationsversion sie basiert. Änderungen auf Grundlage einer alten Version werden abgelehnt, damit niemand neuere Arbeit überschreibt."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Trefferchance zweimal 30 Schaden. Menschen und KI-Agenten bearbeiten gleichzeitig dieselbe Präsentation, jeweils mit benanntem Zeiger.",
-        "{move} verursacht 60 Schaden. Der PowerPoint-Export gleicht jede Folie mit dem Bildschirm ab, damit Dateien dem Editor entsprechen.",
-        "{move} verursacht 50 Schaden. Bilder werden mithilfe eines Punktrasters von 8 mal 8 Punkten in zwei Farben gedruckt. Die Darstellung im Editor und der Export stimmen dabei pixelgenau überein.",
+        "{move} verursacht mit 95 % Trefferchance zweimal 34 Schaden. Menschen und KI-Agenten bearbeiten gleichzeitig dieselbe Präsentation, jeweils mit benanntem Zeiger.",
+        "{move} verursacht 69 Schaden. Der PowerPoint-Export gleicht jede Folie mit dem Bildschirm ab, damit Dateien dem Editor entsprechen.",
+        "{move} verursacht 58 Schaden. Bilder werden mithilfe eines Punktrasters von 8 mal 8 Punkten in zwei Farben gedruckt. Die Darstellung im Editor und der Export stimmen dabei pixelgenau überein.",
         "{move} errichtet eine 50%-Barriere. Jede Bearbeitung gibt an, auf welcher Version der Präsentation sie basiert. Bearbeitungen auf Grundlage einer veralteten Version werden abgelehnt, damit niemand neuere Arbeit überschreibt."
       ]
     },
@@ -63,10 +63,10 @@
         "KI-Agenten erstellen Vorlagen und Hintergründe mit einer einzigen Webanfrage und erhalten eine Vektorgrafik zurück, ganz ohne Browser."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Trefferchance 70 Schaden. Design Lab legt das Logo einer Marke über einen von 197 Echtzeit-Shadern der Grafikkarte.",
-        "{move} verursacht 55 Schaden und erhöht sein Tempo. Das Animationswerkzeug verwandelt Text, Logo und Bilder einer Marke in getaktete GIF- oder MP4-Szenen.",
+        "{move} verursacht mit 95 % Trefferchance 78 Schaden. Design Lab legt das Logo einer Marke über einen von 197 Echtzeit-Shadern der Grafikkarte.",
+        "{move} verursacht 60 Schaden und erhöht sein Tempo. Das Animationswerkzeug verwandelt Text, Logo und Bilder einer Marke in getaktete GIF- oder MP4-Szenen.",
         "{move} errichtet eine 40%-Barriere. In jedem Werkzeug lässt sich der aktuelle Zustand als Code bearbeiten. Änderungen am Code werden direkt in den zugehörigen visuellen Bedienelementen übernommen.",
-        "{move} verursacht 45 Schaden und greift zuerst an. KI-Agenten erstellen Vorlagen und Hintergründe mit einer einzigen Webanfrage und erhalten eine Vektorgrafik zurück, ganz ohne Browser."
+        "{move} verursacht 50 Schaden und greift zuerst an. KI-Agenten erstellen Vorlagen und Hintergründe mit einer einzigen Webanfrage und erhalten eine Vektorgrafik zurück, ganz ohne Browser."
       ]
     },
     "jarhead": {
@@ -81,9 +81,9 @@
       ],
       "moves": [
         "{move} errichtet eine 40%-Barriere. Im Ruhezustand reagiert Jarhead auf dem Mac nur auf seinen Namen. Bevor es einen Befehl annimmt, ist eine Authentifizierung per Touch ID oder Passwort erforderlich.",
-        "{move} verursacht 35 Schaden und greift zuerst an. Eindeutige Befehle wie „scrollen“ oder „auf Speichern klicken“ umgehen das KI-Modell und werden in etwa 8 ms ausgeführt.",
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 1- bis 4-mal 18 Schaden. Bis zu drei zusätzliche Jarheads teilen sich eine Anfrage und arbeiten parallel mit jeweils einem eigenen KI-Modell.",
-        "{move} verursacht 55 Schaden. Jarhead erstellt einen Screenshot, findet eine Schaltfläche anhand ihrer Beschriftung und klickt sie an. Dafür stehen 71 Werkzeuge für den Mac bereit."
+        "{move} verursacht 38 Schaden und greift zuerst an. Eindeutige Befehle wie „scrollen“ oder „auf Speichern klicken“ umgehen das KI-Modell und werden in etwa 8 ms ausgeführt.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 1- bis 4-mal 19 Schaden. Bis zu drei zusätzliche Jarheads teilen sich eine Anfrage und arbeiten parallel mit jeweils einem eigenen KI-Modell.",
+        "{move} verursacht 58 Schaden. Jarhead erstellt einen Screenshot, findet eine Schaltfläche anhand ihrer Beschriftung und klickt sie an. Dafür stehen 71 Werkzeuge für den Mac bereit."
       ]
     },
     "katagami": {
@@ -97,10 +97,10 @@
         "Katagami Mono, der Stil fürs Programmieren, verleiht 0, O, 1, l und I klar unterscheidbare Formen, damit sich Code ohne Verwechslungen lesen lässt."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 120 Schaden. Die Website zeichnet Katagami als Konturen; ziehen Sie einen Kurvenpunkt, und der Buchstabe ändert seine Form.",
-        "{move} verursacht bei wght 600 135 Schaden. Jeder Katagami-Stil ist eine variable Schriftart: eine Datei mit allen Schriftstärken, samt passender Kursive.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 103 Schaden. Die Website zeichnet Katagami als Konturen; ziehen Sie einen Kurvenpunkt, und der Buchstabe ändert seine Form.",
+        "{move} verursacht bei wght 600 116 Schaden. Jeder Katagami-Stil ist eine variable Schriftart: eine Datei mit allen Schriftstärken, samt passender Kursive.",
         "{move} stellt 60 Lebenspunkte wieder her. Sans, Round, Text, Serif und Mono basieren auf demselben Grundgerüst. Mit dem Schieberegler der Website lässt sich ein Wort daher fließend durch alle fünf Stile verwandeln.",
-        "{move} verursacht 100 Schaden. Katagami Mono, der Stil für Code, gibt 0, O, 1, l und I klar unterscheidbare Formen, damit sich Code ohne Verwechslungen lesen lässt."
+        "{move} verursacht 86 Schaden. Katagami Mono, der Stil für Code, gibt 0, O, 1, l und I klar unterscheidbare Formen, damit sich Code ohne Verwechslungen lesen lässt."
       ]
     },
     "claude-of-tanks": {
@@ -114,10 +114,10 @@
         "Gefechte werden 7 gegen 7 ausgetragen und lassen sich mit einem Schalter auf 14 gegen 14 umstellen – mit Bots oder mit Freunden in Mehrspielerräumen."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 80 Schaden und durchdringt 50 % einer Barriere. Feuert ein panzerbrechendes Pfeilgeschoss ab; Panzerplatte und Auftreffwinkel bestimmen die Wirkung.",
-        "{move} verursacht 65 Schaden und erledigt ein Ziel mit weniger als 35 % Lebenspunkten. Eine Röntgen-Wiederholung zeigt den Weg des Geschosses durch die Panzerung und die zerstörten Teile.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 94 Schaden und durchdringt 50 % einer Barriere. Feuert ein panzerbrechendes Pfeilgeschoss ab; Panzerplatte und Auftreffwinkel bestimmen die Wirkung.",
+        "{move} verursacht 76 Schaden und erledigt ein Ziel mit weniger als 35 % Lebenspunkten. Eine Röntgen-Wiederholung zeigt den Weg des Geschosses durch die Panzerung und die zerstörten Teile.",
         "{move} erhöht den eigenen Nachweis. Panzerung, Geschütz, Besatzung und Aussehen jedes Panzers sind in einem einzigen Datensatz hinterlegt. So stimmen die Angaben in der Garage, bei den Bots und im Gefecht immer überein.",
-        "{move} verursacht mit 90 % Wahrscheinlichkeit 2- bis 3-mal 25 Schaden. Gefechte werden 7 gegen 7 ausgetragen, per Schalter auch 14 gegen 14 – mit Bots oder mit Freunden in Mehrspielerräumen."
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 2- bis 3-mal 28 Schaden. Gefechte werden 7 gegen 7 ausgetragen, per Schalter auch 14 gegen 14 – mit Bots oder mit Freunden in Mehrspielerräumen."
       ]
     },
     "mailroom": {
@@ -131,9 +131,9 @@
         "Jeder Durchlauf zeigt zunächst eine Vorschau und erstellt ein Ausführungsprotokoll. Mit „Rückgängig“ lassen sich Labels, Filter und Richtlinie wiederherstellen – vollständig oder für einzelne Nachrichten."
       ],
       "moves": [
-        "{move} verursacht 65 Schaden und greift zuerst an. Regeln, die auf eine Bildschirmseite passen, werden zu Gmail-Filtern. So erhalten neue E-Mails direkt beim Eingang ihre Labels – ganz ohne Kosten.",
-        "{move} verursacht mit 95 % Wahrscheinlichkeit fünfmal 21 Schaden. Ein KI-Modell bewertet jede E-Mail, die die Regeln nicht erfassen, anhand von fünf Fragen wie „Besteht Handlungsbedarf?“.",
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 105 Schaden. Fragen Sie in einfachen Worten, etwa „Wer hat mir noch nicht geantwortet?“, und Sie erhalten eine bearbeitbare Gmail-Suche.",
+        "{move} verursacht 60 Schaden und greift zuerst an. Regeln, die auf eine Bildschirmseite passen, werden zu Gmail-Filtern. So erhalten neue E-Mails direkt beim Eingang ihre Labels – ganz ohne Kosten.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit fünfmal 19 Schaden. Ein KI-Modell bewertet jede E-Mail, die die Regeln nicht erfassen, anhand von fünf Fragen wie „Besteht Handlungsbedarf?“.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 97 Schaden. Fragen Sie in einfachen Worten, etwa „Wer hat mir noch nicht geantwortet?“, und Sie erhalten eine bearbeitbare Gmail-Suche.",
         "{move} stellt 50 Lebenspunkte wieder her. Jeder Durchlauf zeigt zunächst eine Vorschau und erstellt ein Protokoll. Mit „Rückgängig“ lassen sich Labels, Filter und Richtlinien wiederherstellen – vollständig oder für einzelne Nachrichten."
       ]
     },
@@ -182,10 +182,10 @@
         "Ein täglicher Job reiht alle fälligen Skills ein, und Cloud-Worker aktualisieren sie selbstständig."
       ],
       "moves": [
-        "{move} verursacht 60 Schaden und verstärkt seinen nächsten Treffer. Jeder Skill führt die Quellen auf, auf denen er basiert, etwa Feeds, Dokumentation, Blogs und GitHub. Bei jeder Aktualisierung werden diese zuerst geprüft.",
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 85 Schaden. Ein KI-Agent liest die Änderungen, durchsucht das Web und schreibt die neue Version des Skills.",
-        "{move} verursacht 75 Schaden und durchdringt 50 % einer Barriere. Jede Aktualisierung zeigt den Skill im Vorher-Nachher-Vergleich. Alle entfernten und hinzugefügten Zeilen sind zur Überprüfung markiert.",
-        "{move} trifft mit 95 % Wahrscheinlichkeit 2- bis 3-mal und verursacht dabei jeweils 32 Schaden. Ein täglicher Job reiht alle fälligen Skills ein, und Cloud-Worker aktualisieren sie selbstständig."
+        "{move} verursacht 56 Schaden und verstärkt seinen nächsten Treffer. Jeder Skill führt die Quellen auf, auf denen er basiert, etwa Feeds, Dokumentation, Blogs und GitHub. Bei jeder Aktualisierung werden diese zuerst geprüft.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 79 Schaden. Ein KI-Agent liest die Änderungen, durchsucht das Web und schreibt die neue Version des Skills.",
+        "{move} verursacht 70 Schaden und durchdringt 50 % einer Barriere. Jede Aktualisierung zeigt den Skill im Vorher-Nachher-Vergleich. Alle entfernten und hinzugefügten Zeilen sind zur Überprüfung markiert.",
+        "{move} trifft mit 95 % Wahrscheinlichkeit 2- bis 3-mal und verursacht dabei jeweils 30 Schaden. Ein täglicher Job reiht alle fälligen Skills ein, und Cloud-Worker aktualisieren sie selbstständig."
       ]
     },
     "agent-machines": {
@@ -284,10 +284,10 @@
         "Der Panzer feuert nur, solange ein Vorderbein die Zieltaste und das andere die Feuertaste hält."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 120 Schaden. 124 Neuronen laden sich auf, verlieren Ladung und feuern über einer Schwelle, jede Millisekunde in Echtzeit berechnet.",
-        "{move} verursacht 75 Schaden und betäubt mit 30 % Wahrscheinlichkeit. 75 hemmende Neuronen dämpfen die Aktivität von 49 antreibenden Neuronen über 1,106 Verbindungen, die in einem echten Fliegenhirn kartiert wurden, und verringern so den Schub.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 116 Schaden. 124 Neuronen laden sich auf, verlieren Ladung und feuern über einer Schwelle, jede Millisekunde in Echtzeit berechnet.",
+        "{move} verursacht 73 Schaden und betäubt mit 30 % Wahrscheinlichkeit. 75 hemmende Neuronen dämpfen die Aktivität von 49 antreibenden Neuronen über 1,106 Verbindungen, die in einem echten Fliegenhirn kartiert wurden, und verringern so den Schub.",
         "{move} erhöht die eigene Reichweite. Über die Pilotensteuerung erhält die Fliege 15 Sekunden lang Zucker: Ihre antreibenden Neuronen feuern schneller und sie fährt näher an Ziele heran.",
-        "{move} verursacht mit 90 % Wahrscheinlichkeit 145 Schaden und ist zuletzt am Zug. Der Panzer feuert nur, solange ein Vorderbein die Zieltaste und das andere die Feuertaste hält."
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 141 Schaden und ist zuletzt am Zug. Der Panzer feuert nur, solange ein Vorderbein die Zieltaste und das andere die Feuertaste hält."
       ]
     },
     "relay": {
@@ -301,9 +301,9 @@
         "Jeder aufgezeichnete Durchlauf lässt sich Schritt für Schritt in der tatsächlichen Benutzeroberfläche wiedergeben – mit allen Dialogen, Texteingaben und Zielen."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 100 Schaden. Wählen Sie ein Modell und eine Aufgabe und verfolgen Sie dann jede seiner Aktionen in einem echten Browser.",
-        "{move} verursacht mit 95 % Wahrscheinlichkeit zweimal 45 Schaden. Zwei Modelle bearbeiten nebeneinander dieselbe Aufgabe, jedes in einer neuen Arbeitsumgebung, einzeln bewertet.",
-        "{move} verursacht 80 Schaden. Ein KI-Modell wählt aus einem Menü sichtbarer Aktionen eine aus. Die Anzeige zeigt, welche Wahrscheinlichkeit es den einzelnen Aktionen zugewiesen hat.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 94 Schaden. Wählen Sie ein Modell und eine Aufgabe und verfolgen Sie dann jede seiner Aktionen in einem echten Browser.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit zweimal 42 Schaden. Zwei Modelle bearbeiten nebeneinander dieselbe Aufgabe, jedes in einer neuen Arbeitsumgebung, einzeln bewertet.",
+        "{move} verursacht 75 Schaden. Ein KI-Modell wählt aus einem Menü sichtbarer Aktionen eine aus. Die Anzeige zeigt, welche Wahrscheinlichkeit es den einzelnen Aktionen zugewiesen hat.",
         "{move} verstärkt den nächsten Treffer. Jeder aufgezeichnete Durchlauf lässt sich Schritt für Schritt in der tatsächlichen Benutzeroberfläche wiedergeben – samt Dialogen, eingegebenen Texten und angesteuerten Zielen."
       ]
     },
@@ -318,10 +318,10 @@
         "Der Sandbox-Modus ist eine endlose Testarena für Türme, und in jeder fünften Runde kommt ein Boss."
       ],
       "moves": [
-        "{move} verursacht mit 90 % Wahrscheinlichkeit 100 Schaden und ist zuerst am Zug. Als letzte Ausbaustufe des Palmer Mortar steht ein Lenkwaffenwerfer mit sechs Abschussbehältern zur Wahl, der automatisch oder manuell gezielte Salven abfeuert.",
-        "{move} verursacht dreimal 45 Schaden. Das erste Level beginnt mit drei zeitlich abgestimmten Gegnergruppen, jeweils mit fester Anzahl und festen Abständen.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 88 Schaden und ist zuerst am Zug. Als letzte Ausbaustufe des Palmer Mortar steht ein Lenkwaffenwerfer mit sechs Abschussbehältern zur Wahl, der automatisch oder manuell gezielte Salven abfeuert.",
+        "{move} verursacht dreimal 40 Schaden. Das erste Level beginnt mit drei zeitlich abgestimmten Gegnergruppen, jeweils mit fester Anzahl und festen Abständen.",
         "{move} errichtet eine 40%-Barriere. Gelände und Wege werden einmal gezeichnet und erst beim Zoomen neu berechnet, sodass pro Bild nur Türme, Gegner und Effekte neu gezeichnet werden.",
-        "{move} verursacht mit 80% Trefferchance 145 Schaden. Der Sandbox-Modus ist eine endlose Testarena für Türme, und in jeder fünften Runde kommt ein Boss."
+        "{move} verursacht mit 80% Trefferchance 128 Schaden. Der Sandbox-Modus ist eine endlose Testarena für Türme, und in jeder fünften Runde kommt ein Boss."
       ]
     },
     "kevin-wiki": {
@@ -475,6 +475,91 @@
         "{move} trifft mit 95 % Wahrscheinlichkeit 1- bis 4-mal für jeweils 28 Schaden. Jede Geschichte ist auf Magazinseiten mit je zwei Textspalten angeordnet. Per Klick blättern die Seiten um den Buchrücken herum um.",
         "{move} trifft für 75 Schaden. Wählen Sie am Drehrad des Globus eine von neun Sprachen, und jeder Artikeltitel wird darin neu gesetzt.",
         "{move} verstärkt seinen nächsten Treffer. Ein aus Punkten gezeichneter Globus dreht sich zur Stadt der gewählten Sprache und markiert deren Koordinaten. Danach wird er erst bei der nächsten Drehung wieder neu gezeichnet."
+      ]
+    },
+    "redline": {
+      "what": "Ein Code-Review-Werkzeug, das ganze Dateien zeigt und bei jeder Markierung erklärt, warum sie wichtig ist.",
+      "answer": "redline ist ein Code-Review-Werkzeug, das ganze Dateien zeigt und bei jeder Markierung erklärt, warum sie wichtig ist.",
+      "rule": "Es liest ganze Dateien statt nur Diffs. Deshalb schwächen Barrieren und ein erhöhter Nachweis seine Treffer nie.",
+      "features": [
+        "149 Regeln markieren genau die fehlerhaften Zeichen und erklären unter der Zeile, was falsch ist.",
+        "Die Glühbirne an jedem Kommentar zeigt, warum er wichtig ist, die Korrektur und ein Vorher-nachher-Beispiel.",
+        "19 Regeln erkennen die Spuren von KI-geschriebenem Code, etwa Geviertstriche und geschwätzige Kommentare.",
+        "Exportieren Sie die Ergebnisse als Prompt für einen Coding-Agenten, erstellt aus einer von 11 Review-Vorlagen."
+      ],
+      "moves": [
+        "{move} verursacht 80 Schaden. 149 Regeln markieren genau die fehlerhaften Zeichen und erklären unter der Zeile, was falsch ist.",
+        "{move} verursacht 65 Schaden. Die Glühbirne an jedem Kommentar zeigt, warum er wichtig ist, die Korrektur und ein Vorher-nachher-Beispiel.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 2- bis 5-mal 22 Schaden. 19 Regeln erkennen die Spuren von KI-geschriebenem Code, etwa Geviertstriche und geschwätzige Kommentare.",
+        "{move} stellt 50 Lebenspunkte wieder her. Exportieren Sie die Ergebnisse als Prompt für einen Coding-Agenten, erstellt aus einer von 11 Review-Vorlagen."
+      ]
+    },
+    "shirushi": {
+      "what": "Ein Siegelgenerator, der jeden Namen in Rot schnitzt, in 30 Stilen gleichzeitig.",
+      "answer": "Shirushi ist ein Siegelgenerator, der jeden Namen in Rot schnitzt, in 30 Stilen gleichzeitig.",
+      "rule": "Seine Wertänderungen bleiben beim Auswechseln erhalten, so wie ein Stil geändert bleibt, bis man auf Zurücksetzen drückt.",
+      "features": [
+        "Jedes Zeichen wird aus den Mittellinien seiner Striche neu gezeichnet, waagerecht, aufrecht und quadratisch.",
+        "Geben Sie einen Namen einmal ein, und er wird in 30 Stilen gleichzeitig geschnitzt, wie auf der Mustertafel eines Siegelladens.",
+        "Das Rot franst am Rand aus, an dünnen Stellen scheint die Papierfaser durch, und jeder Abdruck trägt die Farbe anders auf.",
+        "Drücken Sie erneut für einen neuen Abdruck: eine neue Steinkante, neue Absplitterungen und eine neue Menge Stempelpaste."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 90 Schaden. Jedes Zeichen wird aus den Mittellinien seiner Striche neu gezeichnet, waagerecht, aufrecht und quadratisch.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 2- bis 4-mal 28 Schaden. Geben Sie einen Namen einmal ein, und er wird in 30 Stilen gleichzeitig geschnitzt, wie auf der Mustertafel eines Siegelladens.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 80 Schaden. Das Rot franst am Rand aus, an dünnen Stellen scheint die Papierfaser durch, und jeder Abdruck trägt die Farbe anders auf.",
+        "{move} stellt 50 Lebenspunkte wieder her. Drücken Sie erneut für einen neuen Abdruck: eine neue Steinkante, neue Absplitterungen und eine neue Menge Stempelpaste."
+      ]
+    },
+    "aurematica": {
+      "what": "Ein redaktionell gestaltetes Webarchiv mit 93 Abschlussfotos in sechs Sammlungen.",
+      "answer": "Aurematica ist ein redaktionell gestaltetes Webarchiv mit 93 Abschlussfotos in sechs Sammlungen.",
+      "rule": "Seine Treffer schwanken nie: Jedes Foto reserviert seine genaue Größe, bevor es lädt.",
+      "features": [
+        "Beim Scrollen zeichnet sich ein Raster im Goldenen Schnitt in fünf Schritten, nachgezogen von einer goldenen Spirale.",
+        "Beim Scrollen wandern die zehn Buchstaben des Namens, jeder kleiner als der vorige, entlang der goldenen Spirale in ihr Zentrum.",
+        "Der Index listet alle sechs Sammlungen mit ihrer Bildanzahl auf, und die Vorschau jeder Zeile wird abwechselnd von links und rechts eingeblendet.",
+        "Wechseln Sie zwischen den Themes Papier und Tinte; die Wahl wird gespeichert und gesetzt, bevor die Seite erscheint."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 5-mal 16 Schaden. Beim Scrollen zeichnet sich ein Raster im Goldenen Schnitt in fünf Schritten, nachgezogen von einer goldenen Spirale.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 90 Schaden. Beim Scrollen wandern die zehn Buchstaben des Namens, jeder kleiner als der vorige, entlang der goldenen Spirale in ihr Zentrum.",
+        "{move} verursacht 60 Schaden und greift zuerst an. Der Index listet alle sechs Sammlungen mit ihrer Bildanzahl auf, und die Vorschau jeder Zeile wird abwechselnd von links und rechts eingeblendet.",
+        "{move} errichtet eine 40%-Barriere. Wechseln Sie zwischen den Themes Papier und Tinte; die Wahl wird gespeichert und gesetzt, bevor die Seite erscheint."
+      ]
+    },
+    "lootbox-simulator": {
+      "what": "Ein kostenloses Browserspiel, in dem Sie Lootboxen öffnen und seltene Gegenstände sammeln.",
+      "answer": "Lootbox Simulator ist ein kostenloses Browserspiel, in dem Sie Lootboxen öffnen und seltene Gegenstände sammeln.",
+      "rule": "Seine Wertänderungen bleiben beim Auswechseln erhalten: Der Browser speichert jede Box und jeden Gegenstand.",
+      "features": [
+        "Eine Kiste wirft zwei bis sechs Gegenstände auf einmal ab, jeder nach seinem Gewicht in der Droptabelle der Box gezogen.",
+        "Eine Beschwörung dreht den Wahrscheinlichkeitsring der Box und stoppt die Nadel auf genau einem Gegenstand.",
+        "Neun Boxen enthalten jeweils 13 bis 31 Gegenstände, eingeteilt in sechs Seltenheitsstufen von gewöhnlich bis legendär.",
+        "Fügen Sie mit einem Klick bis zu 20 Boxen einer Sorte hinzu; sie warten in Ihrem Inventar darauf, geöffnet zu werden."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 2- bis 6-mal 18 Schaden. Eine Kiste wirft zwei bis sechs Gegenstände auf einmal ab, jeder nach seinem Gewicht in der Droptabelle der Box gezogen.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 90 Schaden. Eine Beschwörung dreht den Wahrscheinlichkeitsring der Box und stoppt die Nadel auf genau einem Gegenstand.",
+        "{move} verursacht 80 Schaden. Neun Boxen enthalten jeweils 13 bis 31 Gegenstände, eingeteilt in sechs Seltenheitsstufen von gewöhnlich bis legendär.",
+        "{move} erhöht die eigene Reichweite. Fügen Sie mit einem Klick bis zu 20 Boxen einer Sorte hinzu; sie warten in Ihrem Inventar darauf, geöffnet zu werden."
+      ]
+    },
+    "hackprinceton": {
+      "what": "Die Websites des Hackathons: jede Saison ein neues Thema, auf gemeinsamem Code.",
+      "answer": "HackPrinceton sind die Websites des Hackathons: jede Saison ein neues Thema, auf gemeinsamem Code.",
+      "rule": "Jede Saison baut auf dem Code der letzten Website auf. Deshalb steigt seine Reichweite jeden Zug um eine Stufe, bis zu zweimal.",
+      "features": [
+        "Beim Scrollen dreht sich die Tresortür dreimal ganz herum und rollt dann zur Seite, um für jeden Abschnitt einen Ordner zu öffnen.",
+        "Beim Scrollen dreht sich ein 3D-Ring aus acht gewölbten Karten, während das Logoband um ihn herum Wellen schlägt.",
+        "Café-Türen schwingen vor einer sich füllenden Tasse auf und schließen sich sechs Sekunden später vor dem Logo und einem OPEN-Schild.",
+        "Eine Seite, die jeder Hackathon wiederverwenden kann: Farben einmal festlegen, dann Tracks, Zeitplan, FAQ und Sponsorenstufen aus Listen füllen."
+      ],
+      "moves": [
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 3-mal 30 Schaden. Beim Scrollen dreht sich die Tresortür dreimal ganz herum und rollt dann zur Seite, um für jeden Abschnitt einen Ordner zu öffnen.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 90 Schaden. Beim Scrollen dreht sich ein 3D-Ring aus acht gewölbten Karten, während das Logoband um ihn herum Wellen schlägt.",
+        "{move} verursacht 60 Schaden und greift zuerst an. Café-Türen schwingen vor einer sich füllenden Tasse auf und schließen sich sechs Sekunden später vor dem Logo und einem OPEN-Schild.",
+        "{move} verursacht 75 Schaden und übernimmt die Disziplin mit dem höchsten Schaden. Eine Seite, die jeder Hackathon wiederverwenden kann: Farben einmal festlegen, dann Tracks, Zeitplan, FAQ und Sponsorenstufen aus Listen füllen."
       ]
     }
   }

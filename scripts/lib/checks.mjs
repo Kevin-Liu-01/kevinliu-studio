@@ -1,8 +1,8 @@
 // Checks the release guard (verify-build.mjs, on dist) and the deployed checks (check-seo.mjs, smoke.mjs, over HTTP)
 // both make, kept in one place so they cannot drift.
 
-// the least number of pages the sitemap lists in each language: home, /cards, /about, the two battle pages and the 26 cards
-export const PAGES_MIN = 31;
+// the least number of pages the sitemap lists in each language: home, /cards, /about, the two battle pages and the 31 cards
+export const PAGES_MIN = 36;
 
 // width and height from a JPEG's start-of-frame marker, or null when the bytes are not a JPEG
 export function jpegSize(b) {
