@@ -33,40 +33,39 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/claude-of-tanks/pop.webp",
     "hi": "media/claude-of-tanks/pop@2x.webp",
-    "w": 1787,
-    "h": 1088,
-    "lw": 1256,
+    "w": 2400,
+    "h": 1484,
+    "lw": 1200,
     "box": [
-     -0.053,
-     0.0791,
-     1.0847,
-     0.7717
+     -0.054,
+     0.112,
+     1.0554,
+     0.798
     ],
     "cross": {
-     "foot": [
-      [
-       0.3889,
-       0.4903
-      ]
-     ],
+     "foot": [],
      "left": [
       [
-       0.1847,
-       0.2757
+       0.1619,
+       0.4305
+      ],
+      [
+       0.4373,
+       0.4897
+      ],
+      [
+       0.5011,
+       0.5034
       ]
      ],
      "right": [
       [
-       0.2553,
-       0.2598
+       0.1619,
+       0.4442
       ],
       [
-       0.278,
-       0.3645
-      ],
-      [
-       0.4146,
-       0.5625
+       0.5261,
+       0.5398
       ]
      ]
     },
@@ -75,24 +74,24 @@ globalThis.MEDIA = {
      [
       0.25,
       "media/claude-of-tanks/pop@0.25x.webp",
-      314
+      300
      ],
      [
       0.5,
       "media/claude-of-tanks/pop@0.5x.webp",
-      628
+      600
      ]
     ],
     "cast": {
      "src": "media/claude-of-tanks/cast.webp",
      "box": [
-      -0.0636,
-      0.076,
-      1.1103,
-      0.8043
+      -0.065,
+      0.1085,
+      1.0814,
+      0.8315
      ],
-     "w": 648,
-     "h": 402
+     "w": 620,
+     "h": 391
     },
     "glow": {
      "src": "media/claude-of-tanks/glow.webp",
@@ -101,7 +100,7 @@ globalThis.MEDIA = {
       [
        0.5,
        "media/claude-of-tanks/glow@0.5x.avif",
-       646,
+       600,
        "media/claude-of-tanks/glow@0.5x.webp"
       ]
      ]
@@ -113,13 +112,94 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "v14",
+     "label": "a-firing",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "sabot",
+     "label": "v14",
      "name": "Alt art",
+     "pop": {
+      "src": "media/claude-of-tanks/alt/v14/pop.webp",
+      "hi": "media/claude-of-tanks/alt/v14/pop@2x.webp",
+      "w": 1787,
+      "h": 1088,
+      "lw": 1256,
+      "box": [
+       -0.053,
+       0.0791,
+       1.0847,
+       0.7717
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.3889,
+         0.4903
+        ]
+       ],
+       "left": [
+        [
+         0.1847,
+         0.2757
+        ]
+       ],
+       "right": [
+        [
+         0.2553,
+         0.2598
+        ],
+        [
+         0.278,
+         0.3645
+        ],
+        [
+         0.4146,
+         0.5625
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/claude-of-tanks/alt/v14/pop@0.25x.webp",
+        314
+       ],
+       [
+        0.5,
+        "media/claude-of-tanks/alt/v14/pop@0.5x.webp",
+        628
+       ]
+      ],
+      "cast": {
+       "src": "media/claude-of-tanks/alt/v14/cast.webp",
+       "box": [
+        -0.0636,
+        0.076,
+        1.1103,
+        0.8043
+       ],
+       "w": 648,
+       "h": 402
+      },
+      "glow": {
+       "src": "media/claude-of-tanks/alt/v14/glow.webp",
+       "hi": "media/claude-of-tanks/alt/v14/glow@2x.webp",
+       "cuts": [
+        [
+         0.5,
+         "media/claude-of-tanks/alt/v14/glow@0.5x.avif",
+         646,
+         "media/claude-of-tanks/alt/v14/glow@0.5x.webp"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "label": "sabot",
+     "name": "Alt art 2",
      "pop": {
       "src": "media/claude-of-tanks/alt/sabot/pop.webp",
       "hi": "media/claude-of-tanks/alt/sabot/pop@2x.webp",
@@ -192,7 +272,7 @@ globalThis.MEDIA = {
     },
     {
      "label": "platoon",
-     "name": "Alt art 2",
+     "name": "Alt art 3",
      "pop": {
       "src": "media/claude-of-tanks/alt/platoon/pop.webp",
       "hi": "media/claude-of-tanks/alt/platoon/pop@2x.webp",
@@ -289,98 +369,78 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/katagami/pop.webp",
     "hi": "media/katagami/pop@2x.webp",
-    "w": 1882,
-    "h": 1005,
-    "lw": 941,
+    "w": 2400,
+    "h": 1474,
+    "lw": 1200,
     "box": [
-     -0.0105,
-     0.1753,
-     1.0094,
-     0.7199
+     -0.059,
+     0.0947,
+     1.0582,
+     0.7809
     ],
     "cross": {
      "foot": [
       [
-       0.7203,
-       0.7866
-      ],
-      [
-       0.8061,
-       0.9348
-      ],
-      [
-       0.9426,
-       0.9621
+       0.4864,
+       0.6033
       ]
      ],
      "left": [
       [
        0.2166,
-       0.319
+       0.2348
       ],
       [
-       0.3349,
-       0.3509
+       0.3554,
+       0.4578
       ],
       [
-       0.426,
-       0.5193
+       0.5512,
+       0.5785
       ],
       [
-       0.5261,
-       0.5625
-      ],
-      [
-       0.5739,
-       0.5762
-      ],
-      [
-       0.6103,
-       0.6331
+       0.599,
+       0.649
       ]
      ],
      "right": [
       [
-       0.2234,
-       0.2393
+       0.1961,
+       0.2507
       ],
       [
-       0.278,
-       0.2894
+       0.344,
+       0.4032
       ],
       [
-       0.3918,
-       0.5193
-      ],
-      [
-       0.5944,
-       0.69
+       0.4191,
+       0.451
       ]
      ]
     },
-    "prov": 0.58,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/katagami/pop@0.25x.webp",
-      235
+      300
      ],
      [
       0.5,
       "media/katagami/pop@0.5x.webp",
-      470
+      600
      ]
     ],
     "cast": {
      "src": "media/katagami/cast.webp",
      "box": [
-      -0.0225,
-      0.1708,
-      1.0364,
-      0.7545
+      -0.0701,
+      0.0911,
+      1.0843,
+      0.8135
      ],
-     "w": 488,
-     "h": 269
+     "w": 620,
+     "h": 388
     }
    },
    "logo": {
@@ -389,13 +449,114 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "ex4",
+     "label": "burst",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "kanji",
+     "label": "ex4",
      "name": "Alt art",
+     "pop": {
+      "src": "media/katagami/alt/ex4/pop.webp",
+      "hi": "media/katagami/alt/ex4/pop@2x.webp",
+      "w": 1882,
+      "h": 1005,
+      "lw": 941,
+      "box": [
+       -0.0105,
+       0.1753,
+       1.0094,
+       0.7199
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.7203,
+         0.7866
+        ],
+        [
+         0.8061,
+         0.9348
+        ],
+        [
+         0.9426,
+         0.9621
+        ]
+       ],
+       "left": [
+        [
+         0.2166,
+         0.319
+        ],
+        [
+         0.3349,
+         0.3509
+        ],
+        [
+         0.426,
+         0.5193
+        ],
+        [
+         0.5261,
+         0.5625
+        ],
+        [
+         0.5739,
+         0.5762
+        ],
+        [
+         0.6103,
+         0.6331
+        ]
+       ],
+       "right": [
+        [
+         0.2234,
+         0.2393
+        ],
+        [
+         0.278,
+         0.2894
+        ],
+        [
+         0.3918,
+         0.5193
+        ],
+        [
+         0.5944,
+         0.69
+        ]
+       ]
+      },
+      "prov": 0.58,
+      "cuts": [
+       [
+        0.25,
+        "media/katagami/alt/ex4/pop@0.25x.webp",
+        235
+       ],
+       [
+        0.5,
+        "media/katagami/alt/ex4/pop@0.5x.webp",
+        470
+       ]
+      ],
+      "cast": {
+       "src": "media/katagami/alt/ex4/cast.webp",
+       "box": [
+        -0.0225,
+        0.1708,
+        1.0364,
+        0.7545
+       ],
+       "w": 488,
+       "h": 269
+      }
+     }
+    },
+    {
+     "label": "kanji",
+     "name": "Alt art 2",
      "pop": {
       "src": "media/katagami/alt/kanji/pop.webp",
       "hi": "media/katagami/alt/kanji/pop@2x.webp",
@@ -1058,22 +1219,18 @@ globalThis.MEDIA = {
      "foot": [],
      "left": [
       [
-       0.278,
-       0.41
+       0.4305,
+       0.5967
       ]
      ],
      "right": [
       [
-       0.2962,
-       0.4146
-      ],
-      [
-       0.451,
-       0.6672
+       0.5102,
+       0.6445
       ]
      ]
     },
-    "prov": 0.06,
+    "prov": null,
     "cuts": [
      [
       0.25,
@@ -1104,7 +1261,7 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "11-05",
+     "label": "bend",
      "name": "Art",
      "primary": true
     },
@@ -1165,6 +1322,66 @@ globalThis.MEDIA = {
       ],
       "cast": {
        "src": "media/sandbox-arena/alt/breakout/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "four-cars",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/sandbox-arena/alt/four-cars/pop.webp",
+      "hi": "media/sandbox-arena/alt/four-cars/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.278,
+         0.41
+        ]
+       ],
+       "right": [
+        [
+         0.2962,
+         0.4146
+        ],
+        [
+         0.451,
+         0.6672
+        ]
+       ]
+      },
+      "prov": 0.06,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/four-cars/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/four-cars/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/four-cars/cast.webp",
        "box": [
         -0.0765,
         0.137,
@@ -1450,27 +1667,32 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/agent-machines/pop.webp",
     "hi": "media/agent-machines/pop@2x.webp",
-    "w": 2400,
-    "h": 1408,
-    "lw": 1200,
+    "w": 2234,
+    "h": 1272,
+    "lw": 1117,
     "box": [
-     -0.066,
-     0.086,
-     1.066,
-     0.7501
+     -0.0276,
+     0.1352,
+     1.0812,
+     0.7666
     ],
     "cross": {
-     "foot": [],
+     "foot": [
+      [
+       0.8061,
+       0.8997
+      ]
+     ],
      "left": [
       [
-       0.1483,
-       0.6604
+       0.2075,
+       0.3349
       ]
      ],
      "right": [
       [
-       0.146,
-       0.624
+       0.6103,
+       0.6695
       ]
      ]
     },
@@ -1479,30 +1701,93 @@ globalThis.MEDIA = {
      [
       0.25,
       "media/agent-machines/pop@0.25x.webp",
-      300
+      279
      ],
      [
       0.5,
       "media/agent-machines/pop@0.5x.webp",
-      600
+      558
      ]
     ],
     "cast": {
      "src": "media/agent-machines/cast.webp",
      "box": [
-      -0.0774,
-      0.0821,
-      1.0924,
-      0.784
+      -0.04,
+      0.1303,
+      1.1086,
+      0.802
      ],
-     "w": 620,
-     "h": 372
+     "w": 578,
+     "h": 338
     }
    },
    "logo": {
     "src": "media/agent-machines/logo.svg",
     "kind": "logo"
-   }
+   },
+   "printings": [
+    {
+     "label": "k4-v1",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "aisle",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/agent-machines/alt/aisle/pop.webp",
+      "hi": "media/agent-machines/alt/aisle/pop@2x.webp",
+      "w": 2400,
+      "h": 1408,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.086,
+       1.066,
+       0.7501
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1483,
+         0.6604
+        ]
+       ],
+       "right": [
+        [
+         0.146,
+         0.624
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/agent-machines/alt/aisle/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/agent-machines/alt/aisle/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/agent-machines/alt/aisle/cast.webp",
+       "box": [
+        -0.0774,
+        0.0821,
+        1.0924,
+        0.784
+       ],
+       "w": 620,
+       "h": 372
+      }
+     }
+    }
+   ]
   },
   "prototemplate": {
    "window": {
@@ -1533,43 +1818,62 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/prototemplate/pop.webp",
     "hi": "media/prototemplate/pop@2x.webp",
-    "w": 2320,
-    "h": 1272,
-    "lw": 1160,
+    "w": 2400,
+    "h": 1442,
+    "lw": 1200,
     "box": [
-     0.006,
-     0.1547,
-     0.9613,
-     0.6785
+     -0.066,
+     0.1,
+     1.066,
+     0.7801
     ],
     "cross": {
-     "foot": [],
-     "left": [],
-     "right": []
+     "foot": [
+      [
+       0.8646,
+       0.8685
+      ]
+     ],
+     "left": [
+      [
+       0.3622,
+       0.4442
+      ],
+      [
+       0.5853,
+       0.6604
+      ]
+     ],
+     "right": [
+      [
+       0.2348,
+       0.3053
+      ]
+     ]
     },
     "prov": null,
     "cuts": [
      [
       0.25,
       "media/prototemplate/pop@0.25x.webp",
-      290
+      300
      ],
      [
       0.5,
       "media/prototemplate/pop@0.5x.webp",
-      580
+      600
      ]
     ],
     "cast": {
      "src": "media/prototemplate/cast.webp",
      "box": [
-      -0.0046,
-      0.1516,
-      0.9869,
-      0.7116
+      -0.0774,
+      0.0961,
+      1.0924,
+      0.8131
      ],
-     "w": 602,
-     "h": 340
+     "w": 620,
+     "h": 380
     }
    },
    "logo": {
@@ -2439,20 +2743,20 @@ globalThis.MEDIA = {
     "cross": {
      "foot": [
       [
-       0.4747,
-       0.8178
+       0.5799,
+       0.7164
       ]
      ],
      "left": [
       [
-       0.1938,
-       0.3349
+       0.1619,
+       0.4123
       ]
      ],
      "right": [
       [
-       0.3395,
-       0.5876
+       0.3463,
+       0.6081
       ]
      ]
     },
@@ -2485,7 +2789,130 @@ globalThis.MEDIA = {
     "src": "media/local-search/logo.svg",
     "kind": "logo",
     "ground": "#151515"
-   }
+   },
+   "printings": [
+    {
+     "label": "exploded",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "tape",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/local-search/alt/tape/pop.webp",
+      "hi": "media/local-search/alt/tape/pop@2x.webp",
+      "w": 2280,
+      "h": 1400,
+      "lw": 1140,
+      "box": [
+       -0.07,
+       0.1,
+       1.07,
+       0.8
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.2462,
+         0.558
+        ]
+       ],
+       "right": [
+        [
+         0.2575,
+         0.4419
+        ],
+        [
+         0.451,
+         0.4647
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/local-search/alt/tape/pop@0.25x.webp",
+        285
+       ],
+       [
+        0.5,
+        "media/local-search/alt/tape/pop@0.5x.webp",
+        570
+       ]
+      ],
+      "cast": {
+       "src": "media/local-search/alt/tape/cast.webp",
+       "box": [
+        -0.0805,
+        0.097,
+        1.0955,
+        0.833
+       ],
+       "w": 588,
+       "h": 368
+      }
+     }
+    },
+    {
+     "label": "tape-orange",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/local-search/alt/tape-orange/pop.webp",
+      "hi": "media/local-search/alt/tape-orange/pop@2x.webp",
+      "w": 2280,
+      "h": 1400,
+      "lw": 1140,
+      "box": [
+       -0.07,
+       0.1,
+       1.07,
+       0.8
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.2348,
+         0.5671
+        ]
+       ],
+       "right": [
+        [
+         0.237,
+         0.4829
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/local-search/alt/tape-orange/pop@0.25x.webp",
+        285
+       ],
+       [
+        0.5,
+        "media/local-search/alt/tape-orange/pop@0.5x.webp",
+        570
+       ]
+      ],
+      "cast": {
+       "src": "media/local-search/alt/tape-orange/cast.webp",
+       "box": [
+        -0.0805,
+        0.097,
+        1.0955,
+        0.833
+       ],
+       "w": 588,
+       "h": 368
+      }
+     }
+    }
+   ]
   },
   "bday-land": {
    "window": {
@@ -2534,22 +2961,22 @@ globalThis.MEDIA = {
      ],
      "left": [
       [
-       0.187,
-       0.3372
+       0.1574,
+       0.3122
       ],
       [
-       0.4465,
-       0.4647
-      ],
-      [
-       0.492,
+       0.4874,
        0.6809
       ]
      ],
      "right": [
       [
-       0.2302,
-       0.5238
+       0.1984,
+       0.4419
+      ],
+      [
+       0.4487,
+       0.4578
       ],
       [
        0.5512,
@@ -2593,8 +3020,81 @@ globalThis.MEDIA = {
      "primary": true
     },
     {
-     "label": "leave-a-card",
+     "label": "toss",
      "name": "Alt art",
+     "pop": {
+      "src": "media/bday-land/alt/toss/pop.webp",
+      "hi": "media/bday-land/alt/toss/pop@2x.webp",
+      "w": 2400,
+      "h": 1410,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.13,
+       1.066,
+       0.7951
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.9075,
+         0.966
+        ]
+       ],
+       "left": [
+        [
+         0.187,
+         0.3372
+        ],
+        [
+         0.4465,
+         0.4647
+        ],
+        [
+         0.492,
+         0.6809
+        ]
+       ],
+       "right": [
+        [
+         0.2302,
+         0.5238
+        ],
+        [
+         0.5512,
+         0.69
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/bday-land/alt/toss/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/bday-land/alt/toss/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/bday-land/alt/toss/cast.webp",
+       "box": [
+        -0.0774,
+        0.1261,
+        1.0924,
+        0.828
+       ],
+       "w": 620,
+       "h": 372
+      }
+     }
+    },
+    {
+     "label": "leave-a-card",
+     "name": "Alt art 2",
      "pop": {
       "src": "media/bday-land/alt/leave-a-card/pop.webp",
       "hi": "media/bday-land/alt/leave-a-card/pop@2x.webp",
@@ -2696,36 +3196,32 @@ globalThis.MEDIA = {
     "cross": {
      "foot": [
       [
-       0.4162,
-       0.5448
-      ],
-      [
-       0.9426,
-       0.966
+       0.9075,
+       0.9387
       ]
      ],
      "left": [
       [
-       0.3622,
-       0.6081
+       0.2166,
+       0.3008
+      ],
+      [
+       0.5216,
+       0.6786
       ]
      ],
      "right": [
       [
-       0.2279,
-       0.4328
+       0.171,
+       0.2757
       ],
       [
-       0.5603,
-       0.5625
-      ],
-      [
-       0.6559,
-       0.69
+       0.5079,
+       0.6718
       ]
      ]
     },
-    "prov": 0.06,
+    "prov": null,
     "cuts": [
      [
       0.25,
@@ -2873,13 +3369,29 @@ globalThis.MEDIA = {
       ],
       [
        0.2712,
+       0.3258
+      ],
+      [
+       0.3326,
        0.6513
       ]
      ],
      "right": [
       [
-       0.2234,
-       0.6172
+       0.278,
+       0.3167
+      ],
+      [
+       0.4669,
+       0.4715
+      ],
+      [
+       0.4874,
+       0.5011
+      ],
+      [
+       0.5238,
+       0.5375
       ]
      ]
     },
@@ -3505,22 +4017,31 @@ globalThis.MEDIA = {
     "h": 1399,
     "lw": 1200,
     "box": [
-     0.0071,
-     0.1482,
-     0.9897,
-     0.721
+     -0.066,
+     0.086,
+     1.066,
+     0.7459
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.8139,
-       0.9036
+       0.1528,
+       0.6809
       ]
      ],
-     "left": [],
-     "right": []
+     "right": [
+      [
+       0.146,
+       0.4191
+      ],
+      [
+       0.4442,
+       0.69
+      ]
+     ]
     },
-    "prov": 0.156,
+    "prov": null,
     "cuts": [
      [
       0.25,
@@ -3536,13 +4057,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/sigil-ui/cast.webp",
      "box": [
-      -0.0034,
-      0.1452,
-      1.0152,
-      0.7544
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.7802
      ],
-     "w": 622,
-     "h": 372
+     "w": 620,
+     "h": 370
     },
     "glow": {
      "src": "media/sigil-ui/glow.webp",
@@ -3563,13 +4084,76 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "final",
+     "label": "tiles",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "deck",
+     "label": "final",
      "name": "Alt art",
+     "pop": {
+      "src": "media/sigil-ui/alt/final/pop.webp",
+      "hi": "media/sigil-ui/alt/final/pop@2x.webp",
+      "w": 2400,
+      "h": 1399,
+      "lw": 1200,
+      "box": [
+       0.0071,
+       0.1482,
+       0.9897,
+       0.721
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.8139,
+         0.9036
+        ]
+       ],
+       "left": [],
+       "right": []
+      },
+      "prov": 0.156,
+      "cuts": [
+       [
+        0.25,
+        "media/sigil-ui/alt/final/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/sigil-ui/alt/final/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/sigil-ui/alt/final/cast.webp",
+       "box": [
+        -0.0034,
+        0.1452,
+        1.0152,
+        0.7544
+       ],
+       "w": 622,
+       "h": 372
+      },
+      "glow": {
+       "src": "media/sigil-ui/alt/final/glow.webp",
+       "hi": "media/sigil-ui/alt/final/glow@2x.webp",
+       "cuts": [
+        [
+         0.5,
+         "media/sigil-ui/alt/final/glow@0.5x.avif",
+         600,
+         "media/sigil-ui/alt/final/glow@0.5x.webp"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "label": "deck",
+     "name": "Alt art 2",
      "pop": {
       "src": "media/sigil-ui/alt/deck/pop.webp",
       "hi": "media/sigil-ui/alt/deck/pop@2x.webp",
@@ -3650,53 +4234,53 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/ariadne/pop.webp",
     "hi": "media/ariadne/pop@2x.webp",
-    "w": 1486,
-    "h": 1153,
-    "lw": 743,
+    "w": 2280,
+    "h": 1260,
+    "lw": 1140,
     "box": [
-     0.2432,
-     0.1487,
-     1.0449,
-     0.7707
+     -0.07,
+     0.08,
+     1.07,
+     0.71
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.7944,
-       0.966
+       0.3076,
+       0.5534
       ]
      ],
-     "left": [],
      "right": [
       [
-       0.3782,
-       0.69
+       0.1619,
+       0.6672
       ]
      ]
     },
-    "prov": 0.06,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/ariadne/pop@0.25x.webp",
-      186
+      285
      ],
      [
       0.5,
       "media/ariadne/pop@0.5x.webp",
-      372
+      570
      ]
     ],
     "cast": {
      "src": "media/ariadne/cast.webp",
      "box": [
-      0.2313,
-      0.1443,
-      1.0718,
-      0.8038
+      -0.0805,
+      0.077,
+      1.0955,
+      0.743
      ],
-     "w": 390,
-     "h": 306
+     "w": 588,
+     "h": 333
     },
     "set": {
      "src": "media/ariadne/set.webp",
@@ -3713,13 +4297,69 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "studio",
+     "label": "maze",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "board",
+     "label": "studio",
      "name": "Alt art",
+     "pop": {
+      "src": "media/ariadne/alt/studio/pop.webp",
+      "hi": "media/ariadne/alt/studio/pop@2x.webp",
+      "w": 1486,
+      "h": 1153,
+      "lw": 743,
+      "box": [
+       0.2432,
+       0.1487,
+       1.0449,
+       0.7707
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.7944,
+         0.966
+        ]
+       ],
+       "left": [],
+       "right": [
+        [
+         0.3782,
+         0.69
+        ]
+       ]
+      },
+      "prov": 0.06,
+      "cuts": [
+       [
+        0.25,
+        "media/ariadne/alt/studio/pop@0.25x.webp",
+        186
+       ],
+       [
+        0.5,
+        "media/ariadne/alt/studio/pop@0.5x.webp",
+        372
+       ]
+      ],
+      "cast": {
+       "src": "media/ariadne/alt/studio/cast.webp",
+       "box": [
+        0.2313,
+        0.1443,
+        1.0718,
+        0.8038
+       ],
+       "w": 390,
+       "h": 306
+      }
+     }
+    },
+    {
+     "label": "board",
+     "name": "Alt art 2",
      "pop": {
       "src": "media/ariadne/alt/board/pop.webp",
       "hi": "media/ariadne/alt/board/pop@2x.webp",
@@ -4006,46 +4646,14 @@ globalThis.MEDIA = {
      "foot": [],
      "left": [
       [
-       0.3122,
-       0.3144
-      ],
-      [
-       0.3804,
-       0.3827
-      ],
-      [
-       0.4465,
-       0.4487
-      ],
-      [
-       0.4783,
-       0.4874
-      ],
-      [
-       0.492,
-       0.5125
-      ],
-      [
-       0.5261,
-       0.5466
-      ],
-      [
-       0.6035,
-       0.6513
+       0.1528,
+       0.6672
       ]
      ],
      "right": [
       [
-       0.4032,
-       0.4305
-      ],
-      [
-       0.4692,
-       0.4738
-      ],
-      [
-       0.583,
-       0.6263
+       0.385,
+       0.6672
       ]
      ]
     },
@@ -4077,7 +4685,102 @@ globalThis.MEDIA = {
    "logo": {
     "src": "media/ommc/logo.webp",
     "kind": "logo"
-   }
+   },
+   "printings": [
+    {
+     "label": "construction",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "road",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/ommc/alt/road/pop.webp",
+      "hi": "media/ommc/alt/road/pop@2x.webp",
+      "w": 2280,
+      "h": 1260,
+      "lw": 1140,
+      "box": [
+       -0.07,
+       0.08,
+       1.07,
+       0.71
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.3122,
+         0.3144
+        ],
+        [
+         0.3804,
+         0.3827
+        ],
+        [
+         0.4465,
+         0.4487
+        ],
+        [
+         0.4783,
+         0.4874
+        ],
+        [
+         0.492,
+         0.5125
+        ],
+        [
+         0.5261,
+         0.5466
+        ],
+        [
+         0.6035,
+         0.6513
+        ]
+       ],
+       "right": [
+        [
+         0.4032,
+         0.4305
+        ],
+        [
+         0.4692,
+         0.4738
+        ],
+        [
+         0.583,
+         0.6263
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/ommc/alt/road/pop@0.25x.webp",
+        285
+       ],
+       [
+        0.5,
+        "media/ommc/alt/road/pop@0.5x.webp",
+        570
+       ]
+      ],
+      "cast": {
+       "src": "media/ommc/alt/road/cast.webp",
+       "box": [
+        -0.0805,
+        0.077,
+        1.0955,
+        0.743
+       ],
+       "w": 588,
+       "h": 333
+      }
+     }
+    }
+   ]
   },
   "aurematica": {
    "pop": {
@@ -4624,25 +5327,30 @@ globalThis.MEDIA = {
     "src": "media/elo/pop.webp",
     "hi": "media/elo/pop@2x.webp",
     "w": 2400,
-    "h": 1272,
+    "h": 1493,
     "lw": 1200,
     "box": [
-     -0.0513,
-     0.1569,
-     1.0626,
-     0.7472
+     -0.066,
+     0.086,
+     1.066,
+     0.7902
     ],
     "cross": {
-     "foot": [
+     "foot": [],
+     "left": [
       [
-       0.732,
-       0.9075
+       0.2029,
+       0.5603
       ]
      ],
-     "left": [],
-     "right": []
+     "right": [
+      [
+       0.2279,
+       0.3349
+      ]
+     ]
     },
-    "prov": 0.365,
+    "prov": null,
     "cuts": [
      [
       0.25,
@@ -4658,13 +5366,13 @@ globalThis.MEDIA = {
     "cast": {
      "src": "media/elo/cast.webp",
      "box": [
-      -0.0624,
-      0.1533,
-      1.0887,
-      0.7808
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.8236
      ],
      "w": 620,
-     "h": 338
+     "h": 393
     },
     "set": {
      "src": "media/elo/set@2x.webp",
@@ -4678,7 +5386,7 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "ex5",
+     "label": "ladder",
      "name": "Art",
      "primary": true
     },
@@ -4778,48 +5486,102 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/relay/pop.webp",
     "hi": "media/relay/pop@2x.webp",
-    "w": 1632,
-    "h": 1104,
-    "lw": 816,
+    "w": 2400,
+    "h": 1493,
+    "lw": 1200,
     "box": [
-     0.0619,
-     0.1285,
-     0.9446,
-     0.7257
+     -0.066,
+     0.086,
+     1.066,
+     0.7902
     ],
     "cross": {
      "foot": [
       [
-       0.6072,
-       0.8178
+       0.6423,
+       0.7593
+      ],
+      [
+       0.771,
+       0.8334
+      ],
+      [
+       0.9192,
+       0.966
       ]
      ],
-     "left": [],
-     "right": []
+     "left": [
+      [
+       0.2439,
+       0.2962
+      ],
+      [
+       0.3213,
+       0.3918
+      ],
+      [
+       0.4578,
+       0.5079
+      ],
+      [
+       0.517,
+       0.5739
+      ]
+     ],
+     "right": [
+      [
+       0.2211,
+       0.2917
+      ],
+      [
+       0.3008,
+       0.3713
+      ],
+      [
+       0.3804,
+       0.4487
+      ],
+      [
+       0.4556,
+       0.5238
+      ],
+      [
+       0.5307,
+       0.5967
+      ],
+      [
+       0.6035,
+       0.6695
+      ],
+      [
+       0.6741,
+       0.69
+      ]
+     ]
     },
-    "prov": 0.06,
+    "prov": null,
     "cuts": [
      [
       0.25,
       "media/relay/pop@0.25x.webp",
-      204
+      300
      ],
      [
       0.5,
       "media/relay/pop@0.5x.webp",
-      408
+      600
      ]
     ],
     "cast": {
      "src": "media/relay/cast.webp",
      "box": [
-      0.0499,
-      0.124,
-      0.9716,
-      0.7601
+      -0.0774,
+      0.0821,
+      1.0924,
+      0.8236
      ],
-     "w": 426,
-     "h": 294
+     "w": 620,
+     "h": 393
     }
    },
    "logo": {
