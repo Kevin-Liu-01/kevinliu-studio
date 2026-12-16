@@ -98,6 +98,11 @@ The service worker (from 2026-12-03, `src/lib/sw.mjs`) and a rollback:
 for long; `verify-build` fails a build whose worker is unstamped, stamped for other pages, or whose pages lack the
 register script.
 
+The launch films (`feat/launches-1215`, /launches and the header fit, fast-forwarded onto `main` 2026-12-15 as 5394f0c
+and this record) replaced production deployment `kevinliu-studio-ycalhk379-kl01s-projects.vercel.app`
+(dpl_HocZz7U7TvJ6yAzXmJ5CFh3k9WFB, main fe4c6b0). To undo it, promote that deployment again (Instant Rollback, or
+`vercel promote <url> --scope kl01s-projects`), then revert fe4c6b0..main on `main`.
+
 The card release 12-15 (`release/cards-1215`, the cards pinned at rounds 83887dacc, fast-forwarded onto `main`
 2026-12-15 as 12c94ae and this record) replaced production deployment
 `kevinliu-studio-cyezg9v5c-kl01s-projects.vercel.app` (dpl_739zY4nEGRCi62an2xrBbiwSboew, main cf57d46). To undo it,
