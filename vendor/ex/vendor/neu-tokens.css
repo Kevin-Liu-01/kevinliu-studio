@@ -24,8 +24,8 @@
   --clay: oklch(23.5% 0.016 262);
   --clay-hi: oklch(27% 0.016 262);
   --ink-1: oklch(97% 0.006 255);
-  --ink-2: oklch(73% 0.018 258);
-  --ink-3: oklch(58% 0.016 258);
+  --ink-2: oklch(64% 0.018 258);
+  --ink-3: oklch(55% 0.016 258);
   --fill: oklch(100% 0 0 / 0.07);
   --raise-s: 0 1px 2px oklch(0% 0 0 / 0.4), 0 0 0 1px oklch(100% 0 0 / 0.07);
   --raise-m: 0 2px 6px oklch(0% 0 0 / 0.4), 0 0 0 1px oklch(100% 0 0 / 0.07);

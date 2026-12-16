@@ -20,9 +20,10 @@
   --ctl: 40px;
   --icon: 18px;
   --lab: 14px;
-  --r-ctl: 999px;
+  /* pills state their true radius, half their height, so a corner's hit test (C13) reads the shape that is drawn */
+  --r-ctl: calc(var(--ctl) / 2);
   --inset: 4px;
-  --r-track: 999px;
+  --r-track: calc(var(--ctl) / 2);
   --g: 16px; --gap: 16px; --hdr: 56px; --dock: 96px; --dockh: 64px; --cols: 1;
   /* the wall's card: the narrowest at which every name sets in two lines beside its squares (Prototemplate,
      3 inks, needs 162), and on a short window a cap that keeps two rows on screen, but never below --tw, the
@@ -219,12 +220,17 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
   --card: min(calc((100cqw - 2 * var(--g) - (var(--cols) - 1) * var(--gap)) / var(--cols) - 12px),
     calc((100cqw - 2 * var(--g) - 8px * var(--cols) - 4px) / (var(--cols) + 0.132 * (var(--cols) - 1))), max(var(--tw), var(--hcap)));
   --cg: max(var(--gap), calc(0.132 * var(--card) - 4px));
-  /* one white panel on the ground, its corners --r-wall: it stands --wm in from the screen and its cards keep their
-     own gutter (g - wm inside it), so the card's width rule above is unchanged. A pop-out may cross its edge */
-  --wm: clamp(0px, calc(var(--g) - 16px), 24px);
-  list-style: none; margin: 0 var(--wm); padding: 20px calc(var(--g) - var(--wm)) 24px;
-  border-radius: var(--r-wall); background: var(--clay); box-shadow: var(--raise-m);
+  list-style: none; margin: 0; padding: 20px var(--g) 24px; position: relative;
   display: grid; grid-template-columns: repeat(var(--cols), calc(var(--card) + 12px)); row-gap: var(--gap); column-gap: var(--cg); justify-content: center;
+}
+/* the wall's white panel on the ground (12-15, flat): drawn behind the pockets, --wm in from the screen, so the wall's
+   own box, gutter and columns are the rule's (tools/wall-floor.mjs reads the gutter from its padding). Out of flow, it
+   takes no grid cell; it paints first among the wall's positioned boxes, so it needs no z-index. A pop-out may cross
+   its edge */
+.wall::before {
+  --wm: clamp(0px, calc(var(--g) - 16px), 24px);
+  content: ''; position: absolute; inset: 0 var(--wm); border-radius: var(--r-wall); background: var(--clay); box-shadow: var(--raise-m);
+  pointer-events: none;
 }
 /* wall-rule:auto (node build.mjs writes this block from tools/wall-rule.mjs; edit the rule there) */
 /* Columns: the most at which a card stays 240 px wide (EX.md 7: under 240 a card hides its what line, under 225 its
@@ -341,7 +347,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .keys { display: flex; gap: 6px; }
 .dock .key {
   position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; box-sizing: border-box;
-  border-radius: 999px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s);
+  border-radius: 22px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s);
   font: 600 var(--lab)/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
 }
 .dock .key:active { scale: var(--press); box-shadow: var(--sink-s); }
@@ -637,7 +643,8 @@ main.machine :focus-visible { outline-color: var(--crt-hi); }
 
 /* ---------- forced colours: every edge and state by system colour, never by shadow ---------- */
 @media (forced-colors: active) {
-  .wall, .pocket, .well, .acts, .seg, .dock { border: 1px solid CanvasText; }
+  .pocket, .well, .acts, .seg, .dock { border: 1px solid CanvasText; }
+  .wall::before { box-shadow: none; border: 1px solid CanvasText; }
   .seg::before { forced-color-adjust: none; background: Highlight; }
   .seg > button[aria-pressed='true'] .l-on { forced-color-adjust: none; color: HighlightText; }
   .gauge i { forced-color-adjust: none; border-color: CanvasText; }
