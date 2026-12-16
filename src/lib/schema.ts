@@ -8,7 +8,7 @@ import { L, DEFAULT, lp } from '../i18n';
 
 const ID = { site: `${SITE}/#site`, kevin: person['@id'], cards: `${SITE}/cards#list` };
 
-export const website = { '@type': 'WebSite', '@id': ID.site, url: `${SITE}/`, name: NAME, description: DESCRIPTION, inLanguage: 'en', author: { '@id': ID.kevin }, publisher: { '@id': ID.kevin } };
+export const website = { '@type': 'WebSite', '@id': ID.site, url: `${SITE}/`, name: NAME, description: DESCRIPTION, inLanguage: 'en', author: { '@id': ID.kevin }, creator: { '@id': ID.kevin }, publisher: { '@id': ID.kevin } };
 
 // the page: its kind, name, image and trail. crumbs are [name, path] after the home crumb.
 export function page(o: { path: string; type?: string; name: string; description: string; image: string; crumbs?: [string, string][]; about?: object; mainEntity?: object; code?: string }) {
