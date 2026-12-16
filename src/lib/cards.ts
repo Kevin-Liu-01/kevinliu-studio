@@ -255,7 +255,9 @@ const ENGINE = require(path.join(EX, 'engine.js'));
 export const DEFAULT_SEED = 1;
 export type Team = { you: string[]; rival: string[]; seed: number };
 export function defaultTeam(): Team {
-  if (typeof M.defaultTeam === 'function') return M.defaultTeam(FIGHTERS, RULES) as Team;
+  // with the battle's holdings and its engine, as the rounds' build.mjs calls it: a card the pinned battle does not hold
+  // yet (12-15: the five new cards on battle 42082168) never joins either side, or Play is printed held
+  if (typeof M.defaultTeam === 'function') return M.defaultTeam(FIGHTERS, RULES, { holds: battleRoster, engine: ENGINE }) as Team;
   const r = battleRoster;
   const pool = FIGHTERS.filter((f) => !r || f.id in r.cost);
   const budget = r?.budget ?? RULES.team.budget;
