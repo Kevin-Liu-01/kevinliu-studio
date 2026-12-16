@@ -1,6 +1,7 @@
-/* The site's own layer over the card room (public/ex/ui.css, the rounds' clay): the header's brand and links, the
-   footer, the card pages and the plain pages. The room's tokens (--clay, --ink-1..3, --raise-s, --sink-s) come from
-   the neumorphic tokens every page inlines, so a card page and the gallery stand in the same light. */
+/* The site's own layer over the card room (public/ex/ui.css): the header's brand and links, the footer, the card pages
+   and the plain pages. The room's tokens (--ground the page, --clay a white panel, --ink-1..3, --raise-s a hairline and
+   one soft shadow, --sink-s a tint) come from the tokens every page inlines (vendor/ex/neu-tokens.css), so a card page
+   and the gallery stand in the same light. No skeuomorphism (Kevin, 12-15): flat panels, pills, slate ink. */
 /* the room names its face with no fallback (ui.css --sans); every page adds the Arial cut to the face's width and line
    (Base.astro), so text never lands on a default serif */
 :root { --sans: 'Katagami Sans', 'Katagami Sans Fallback', ui-sans-serif, system-ui, sans-serif; --site: var(--sans); --measure: 64ch; }
@@ -110,11 +111,12 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 .skip:focus-visible { top: 12px; }
 
 /* ---------- the frame (Header.astro) ----------
-   One clay bar the full width of the window, the same on every page. No border: it stands on the clay it is made of. */
+   One bar the full width of the window on the page's own ground, the same on every page: the name, the three places as
+   pills (the current one filled with ink) and one white pill of settings. */
 header.top.site {
   position: relative; z-index: 45; max-width: none; height: var(--frame); margin: 0; box-sizing: border-box;
   padding: 0 max(var(--g), env(safe-area-inset-right)) 0 max(var(--g), env(safe-area-inset-left));
-  display: flex; align-items: center; gap: 8px; background: var(--clay);
+  display: flex; align-items: center; gap: 8px; background: var(--ground);
 }
 /* the lens is modal (the frame is inert while it is open): its ground covers the frame, so the frame never paints over
    the lens's card, its rail or its "1 / 26" (ui.css .inspect is z-index 30) */
@@ -122,25 +124,25 @@ html[data-lens] header.top.site { z-index: 1; }
 header.top .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 8px; color: var(--ink-1); text-decoration: none; min-height: 40px; -webkit-tap-highlight-color: transparent; }
 header.top .brand .kl { width: 28px; height: 28px; flex: none; }
 header.top .brand h1, header.top .brand .name { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
-/* the three places; the current one is ink-1 at 600, pressed in */
+/* the three places; the current one is a pill of ink with the panel's white label at 600 */
 header.top .links { position: relative; isolation: isolate; display: flex; gap: 2px; margin-right: auto; min-width: 0; }
 header.top .links a {
-  position: relative; display: grid; place-items: center; height: 40px; padding: 0 12px; border-radius: var(--r-key, 12px);
+  position: relative; display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: 999px;
   font: 500 14px/20px var(--sans); color: var(--ink-2); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
   transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }
-header.top .links a[aria-current='page'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
+header.top .links a[aria-current='page'] { color: var(--clay); background: var(--ink-1); font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { header.top .links a:hover { color: var(--ink-1); } }
 header.top .links a:active { transform: scale(var(--press-s, 0.98)); transition: none; }
 @media (pointer: coarse) { header.top .links a { height: 44px; font-size: 16px; line-height: 22px; } }
-/* the track: one raised clay group for every setting */
+/* the track: one white pill for every setting */
 header.top .track {
   position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 2px; padding: 4px;
-  border-radius: 14px; background: var(--clay); box-shadow: var(--raise-s);
+  border-radius: 999px; background: var(--clay); box-shadow: var(--raise-s);
 }
 .tk {
   position: relative; display: inline-grid; place-items: center; height: 32px; min-width: 32px; padding: 0 8px; box-sizing: border-box;
-  border: 0; border-radius: 10px; background: none; color: var(--ink-2); font: 600 13px/1 var(--sans); letter-spacing: 0.03em;
+  border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 600 13px/1 var(--sans); letter-spacing: 0.03em;
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: transform var(--t-out, 90ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
 }
@@ -149,10 +151,10 @@ header.top .track {
 .tk:is([aria-pressed='true'], [aria-expanded='true']) { color: var(--ink-1); }
 @media (hover: hover) and (pointer: fine) { .tk:hover { color: var(--ink-1); } }
 .tk:active { transform: scale(var(--press-s, 0.98)); transition: none; }
-header.top .track .seg { height: 32px; border-radius: 10px; margin: 0 2px; --segw: 76px; }
-header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: 8px; }
+header.top .track .seg { height: 32px; border-radius: 999px; margin: 0 2px; --segw: 76px; }
+header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: 999px; }
 header.top .seg::before, #more-sheet .seg::before { transition: transform var(--t-spring, 180ms) var(--spring, ease-out); }
-header.top .track .seg > button { font-size: 13px; border-radius: 10px; }
+header.top .track .seg > button { font-size: 13px; border-radius: 999px; }
 @media (pointer: coarse) { .tk { height: 36px; min-width: 36px; } .tk.icon { width: 36px; } header.top .track .seg { height: 36px; } }
 /* Sound and Motion swap their glyph in the frame they are pressed; Theme shades its circle */
 header.top .swapi > .i { transition: none; }
@@ -171,7 +173,7 @@ header.top #sound[aria-pressed='true'] .swapi .off { display: none; }
   header.top .links a { padding: 0 8px; font-size: 15px; }
   header.top .track .wide, header.top .track .lang-key { display: none; }
   header.top .track .narrow { display: inline-grid; }
-  header.top .track { padding: 2px; border-radius: 12px; }
+  header.top .track { padding: 2px; }
 }
 /* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten
    before the name gives way, so "Kevin Liu" stays beside the mark */
@@ -257,9 +259,9 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
 #more-sheet:popover-open { display: grid; gap: 4px; }
 #more-sheet:not(:popover-open) { transform: translateY(24px); opacity: 0; transition-duration: var(--t-out, 90ms); }
 @starting-style { #more-sheet:popover-open { transform: translateY(24px); opacity: 0; } }
-#more-sheet::backdrop { background: oklch(20% 0.01 70 / 0.18); }
+#more-sheet::backdrop { background: oklch(25% 0.04 262 / 0.2); }
 #more-sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font: 500 16px/22px var(--sans); }
-#more-sheet .tk { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 12px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font-size: 15px; letter-spacing: 0; }
+#more-sheet .tk { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font-size: 15px; letter-spacing: 0; }
 #more-sheet .tk.icon { width: 44px; padding: 0; }
 #more-sheet .seg { height: 44px; --segw: 92px; }
 @media (min-width: 760px) { #more-sheet { display: none !important; } }
@@ -268,7 +270,7 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
 footer.foot { padding: 32px var(--g) 40px; }
 footer.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
 footer.foot :is(a, button) {
-  display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; border-radius: var(--r-key, 12px);
+  display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px;
   font: 500 14px/20px var(--site); color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
   transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }

@@ -1,7 +1,8 @@
 /* ui.css, the ui lane's: the page, the header, controls, the dock, the inspection sheet, wells, the
-   machine view, forced colours, the phone and the components sheet. Soft is the room, gloss is the work:
-   everything that is not a card is one clay lit from the top left (tokens: vendor/neu-tokens.css, a copy
-   of r3/study/neu-bench, inlined unchanged by build.mjs). Loads first; card.css and rituals.css follow.
+   machine view, forced colours, the phone and the components sheet. Light is the room, gloss is the work
+   (Kevin, 12-15: no skeuomorphism): a pale cool ground, white panels with a hairline and one soft shadow,
+   pill controls, a tint for pressed and on (tokens: vendor/neu-tokens.css, inlined by build.mjs; --clay
+   is the panel, --ground the page). Loads first; card.css and rituals.css follow.
    Everything that moves moves by transform or opacity. */
 
 /* A card's width and radius are lengths, resolved where they are set. Unregistered, a width written in
@@ -19,17 +20,15 @@
   --ctl: 40px;
   --icon: 18px;
   --lab: 14px;
-  --r-ctl: 12px;
+  --r-ctl: 999px;
   --inset: 4px;
-  --r-track: 16px;
+  --r-track: 999px;
   --g: 16px; --gap: 16px; --hdr: 56px; --dock: 96px; --dockh: 64px; --cols: 1;
   /* the wall's card: the narrowest at which every name sets in two lines beside its squares (Prototemplate,
      3 inks, needs 162), and on a short window a cap that keeps two rows on screen, but never below --tw, the
      narrowest card whose collector number sets at its own size (card.css: 3.6cqw reaches 9 px at 250) */
   --t1: 164px; --tw: 250px; --hcap: 100000px;
   --segw: 96px; /* fixed, so a label never moves a box */
-  --emb-hi: oklch(100% 0 0 / 0.95);
-  --emb-lo: oklch(42% 0.035 70 / 0.42);
   --rival: oklch(52% 0.19 30); /* the rival's ink: their sleeves and their wells' rims */
 }
 /* The motion language (redesign A, 12-11; BRIEF 3). An input commits its state in its own task and the next frame shows it;
@@ -45,7 +44,7 @@
   --t-spring: 180ms; --t-in: 140ms; --t-out: 90ms; --t-tint: 100ms; --t-view-in: 180ms; --t-view-out: 90ms; --t-roll: 140ms;
   --press: 0.97; --press-s: 0.98; --press-l: 0.96;
   --rise: 4px; --from-in: 0.96; --from-out: 0.98;
-  --r-chip: 8px; --r-key: 12px; --r-menu: 16px; --r-dock: 22px; --r-sheet: 24px;
+  --r-chip: 8px; --r-key: 14px; --r-menu: 20px; --r-dock: 28px; --r-sheet: 28px; --r-wall: 28px;
   --mono: 'Katagami Mono', var(--sans);
 }
 /* reduced motion is its own state: every duration and distance is zero, so every tail is skipped and the end state shows */
@@ -77,7 +76,7 @@ html[data-reduced] { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; 
 /* while the lens is open the toast stands in it (gallery.js): over the dock on a wide screen, as ever, and on a narrow one
    just above the bottom sheet's peek, so it never covers the sheet's keys */
 @media (max-width: 1055px) { html[data-lens] .toast { bottom: calc(var(--peek) + 8px); } }
-[data-theme='dark'] { --emb-hi: oklch(100% 0 0 / 0.1); --emb-lo: oklch(8% 0.01 70 / 0.8); --rival: oklch(72% 0.15 32); }
+[data-theme='dark'] { --rival: oklch(72% 0.15 32); }
 /* From 640 the room's gutters and bars grow, and a card is capped so two rows stand on screen (never under --tw). The
    columns follow in the wall-rule block below the wall. */
 @media (min-width: 640px) { :root { --g: 24px; --hdr: 64px; } }
@@ -91,7 +90,7 @@ html {
   font-kerning: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: var(--clay);
+  background: var(--ground);
   color: var(--ink-1);
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
@@ -99,7 +98,7 @@ html {
 /* the page behind the lens does not scroll: the lens is its own scroll container (overscroll-behavior: contain, below), so
    no wheel or swipe over it reaches the page. Locking the page instead (body overflow: hidden) repainted the whole page
    as the lens opened and again as it closed: 27 to 56 ms of paint each with the CPU slowed 4x (.work/room-ex4b/t/insp.mjs) */
-body { margin: 0; background: var(--clay); overflow-x: hidden; }
+body { margin: 0; background: var(--ground); overflow-x: hidden; }
 button, a { font-family: inherit; color: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .i { width: var(--icon); height: var(--icon); fill: currentColor; flex: none; display: block; }
@@ -108,7 +107,7 @@ button, a { font-family: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
 :focus:not(:focus-visible) { outline: none; }
 
-/* ---------- one press for every pressable: raised at rest, sunk when pressed or on ----------
+/* ---------- one press for every pressable: a white pill at rest, tinted when pressed or on ----------
    Two shadow layers swap by opacity (box-shadow never changes); a press holds the control at 0.97 from its first frame.
    Flat (both layers off) is disabled: ink-3 when native, ink-2 when it stays focusable to name its
    reason (aria-disabled); disabled never scales. */
@@ -182,7 +181,7 @@ header.top {
 header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; } /* its cap on the controls' axis */
 @media (max-width: 479px) { :root { --segw: 88px; } header.top { gap: 8px; } }
 @media (max-width: 359px) { :root { --segw: 76px; } header.top { gap: 6px; } header.top h1 { font-size: 18px; } }
-/* Human and Machine: a raised thumb in a sunk track. On is ink-1 at 600, off ink-2 at 500, the two
+/* Human and Machine: a white thumb in a tinted pill track. On is ink-1 at 600, off ink-2 at 500, the two
    weights stacked in each cell, so the thumb's arrival changes ink, weight and depth and moves no text. */
 .seg {
   --n: 2; position: relative; isolation: isolate; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
@@ -220,7 +219,11 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
   --card: min(calc((100cqw - 2 * var(--g) - (var(--cols) - 1) * var(--gap)) / var(--cols) - 12px),
     calc((100cqw - 2 * var(--g) - 8px * var(--cols) - 4px) / (var(--cols) + 0.132 * (var(--cols) - 1))), max(var(--tw), var(--hcap)));
   --cg: max(var(--gap), calc(0.132 * var(--card) - 4px));
-  list-style: none; margin: 0; padding: 0 var(--g);
+  /* one white panel on the ground, its corners --r-wall: it stands --wm in from the screen and its cards keep their
+     own gutter (g - wm inside it), so the card's width rule above is unchanged. A pop-out may cross its edge */
+  --wm: clamp(0px, calc(var(--g) - 16px), 24px);
+  list-style: none; margin: 0 var(--wm); padding: 20px calc(var(--g) - var(--wm)) 24px;
+  border-radius: var(--r-wall); background: var(--clay); box-shadow: var(--raise-m);
   display: grid; grid-template-columns: repeat(var(--cols), calc(var(--card) + 12px)); row-gap: var(--gap); column-gap: var(--cg); justify-content: center;
 }
 /* wall-rule:auto (node build.mjs writes this block from tools/wall-rule.mjs; edit the rule there) */
@@ -254,7 +257,7 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
   --r: max(3px, calc(var(--card) * 0.048));
   /* contain (engineer ex9): a lifted card's restyle lays out its own pocket, not the document's 5,583 boxes */
   contain: layout style;
-  /* no sink (R2): the card stands on the clay on its own cast (card.css --cast-rest), not in a hole */
+  /* no sink (R2): the card stands on the wall's panel on its own cast (card.css --cast-rest), not in a hole */
   position: relative; padding: 6px; border-radius: calc(var(--r) + 6px); background: var(--clay);
   /* Each pocket is its own stacking group, so the card's stacked parts (z 1 to 6) stay in it. Without one, a card is no
      stacking context (container-type no longer implies layout containment), so all 26 cards' 900 stacked parts shared
@@ -272,8 +275,7 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 
 /* ---------- the dock (redesign A, 12-11): one sentence at the foot ----------
    The readout of the card under the hand, your three wells, the budget, the rival's three, the Pack key and Play: one
-   64 px pill at radius 22, never remounted. Raised means pressable, so the dock, which floats and is never pressed, casts
-   as a lifted card does. Its width follows what it holds (gallery.js morphs it by clip-path, a settle). With no card
+   64 px white bar at radius 28, never remounted. It floats and is never pressed, so it casts as a lifted card does. Its width follows what it holds (gallery.js morphs it by clip-path, a settle). With no card
    picked it is compact: the Pack key alone. Its layout is its own (contain), so a readout's text never lays out the wall. */
 .dock {
   position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0; contain: layout style;
@@ -282,7 +284,7 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 }
 /* the cards scroll under the dock: in the dark room its cast is the lift's shape at about half the depth and reach, so it
    no longer darkens the prints beside it by up to 64 levels (judge r4-2) */
-[data-theme='dark'] .dock { box-shadow: 1.34px 2.68px 6px oklch(8% 0.01 70 / 0.3), 2.68px 5.37px 12px -2px oklch(8% 0.01 70 / 0.2), 5.37px 10.73px 24px -4px oklch(8% 0.01 70 / 0.14); }
+[data-theme='dark'] .dock { box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.07), 0 2px 6px oklch(0% 0 0 / 0.3), 0 8px 20px -4px oklch(0% 0 0 / 0.25); }
 /* compact (no card picked) keeps every box: the wells wait empty and Play reads how many are left, so the dock never
    changes width and Pack and Play never move under a hand or a layout-shift score (C22) */
 /* the readout: the card's logo, what it is and its live address, one line at reading size, as wide as they are (every
@@ -302,11 +304,11 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
 .rwhat { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 15px/20px var(--sans); color: var(--ink-1); }
 .rlive { flex: none; white-space: nowrap; font: 500 12px/16px var(--mono); color: var(--ink-2); }
 .side { display: flex; gap: 4px; }
-/* A well: the card's picture (its poster at its half and its logo, never a copy of the card) in a 40 x 54 sink at radius
-   12; yours rimmed in ink once filled, the rival's in their red. The .hold stays empty (the site prints after it). */
+/* A well: the card's picture (its poster at its half and its logo, never a copy of the card) in a 40 x 54 tinted slot at
+   radius 10; yours rimmed in ink once filled, the rival's in their red. The .hold stays empty (the site prints after it). */
 .well {
   position: relative; width: 40px; height: 54px; padding: 0; box-sizing: border-box; border: 0;
-  border-radius: var(--r-key); background: var(--clay); box-shadow: var(--sink-s); color: var(--ink-2);
+  border-radius: 10px; background: var(--clay); box-shadow: var(--sink-s); color: var(--ink-2);
   display: grid; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 button.well { cursor: pointer; }
@@ -335,11 +337,11 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .gauge { display: flex; gap: 3px; }
 .gauge i { width: 6px; height: 6px; box-sizing: border-box; border-radius: 2px; border: 1.25px solid var(--ink-2); }
 .gauge i.on { background: var(--ink-1); border-color: var(--ink-1); }
-/* the keys: Pack (clay, raised) and Play (the one primary, ink filled) */
+/* the keys: Pack (a white pill) and Play (the one primary, ink filled), both pills */
 .keys { display: flex; gap: 6px; }
 .dock .key {
   position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; box-sizing: border-box;
-  border-radius: var(--r-key); background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s);
+  border-radius: 999px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s);
   font: 600 var(--lab)/20px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
 }
 .dock .key:active { scale: var(--press); box-shadow: var(--sink-s); }
@@ -403,7 +405,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .well { width: 38px; height: 52px; }
   .side.rival { gap: 0; }
   .rival .well + .well { margin-left: -24px; }
-  .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(42% 0.035 70 / 0.2); }
+  .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(32% 0.05 260 / 0.16); }
   .dock .key { width: 44px; padding: 0; justify-content: center; }
   .dock .key .stack2 { display: none; }
   .pack .pk { width: 22px; }
@@ -449,16 +451,16 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .inspect .step[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
 .inspect .step[data-tip]:is(:active, .is-active)::after { opacity: 0; }
 .inspect .step[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
-/* where the lens card stands in Kevin's order: two rolling counters on a clay chip */
+/* where the lens card stands in Kevin's order: two rolling counters on a white pill over the world */
 .lpos { position: absolute; left: var(--il); top: max(8px, calc(var(--it) - 36px)); margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--clay);
-  font: 500 13px/16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: var(--sink-s); }
+  font: 500 13px/16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: var(--raise-s); }
 .lpos .roll { color: var(--ink-1); }
 /* the sheet */
 .sheet {
   position: absolute; left: calc(var(--il) + var(--iw) + var(--sg)); top: var(--it);
   width: 400px; height: calc(var(--iw) * 1.397); box-sizing: border-box; display: flex; flex-direction: column;
   border-radius: var(--r-sheet); background: var(--clay); color: var(--ink-1);
-  box-shadow: var(--cast-lift), 0 0 0 1px oklch(42% 0.035 70 / 0.12); visibility: hidden;
+  box-shadow: var(--cast-lift), var(--raise-s); visibility: hidden;
 }
 .inspect.open .sheet { visibility: visible; }
 .sheet .grab { display: none; }
@@ -599,11 +601,11 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
    fading in as the world would pour. Its dithered cells are drawn nearest only where one baked px lands on a
    whole number of device px (.whole: the 560 px lens at 1x and 2x); at any other scale nearest would drop cells */
 .room { display: none; }
-html[data-nogpu] .room { display: block; position: fixed; inset: 0; background: var(--clay) var(--room, none) var(--room-at, 50% 40% / cover) no-repeat; opacity: 0; pointer-events: none; }
+html[data-nogpu] .room { display: block; position: fixed; inset: 0; background: var(--ground) var(--room, none) var(--room-at, 50% 40% / cover) no-repeat; opacity: 0; pointer-events: none; }
 html[data-nogpu] .room.baked.whole { image-rendering: pixelated; }
 
-/* ---------- ?og=a,b,c: the home share loop, a team of three on the clay (gallery.js ogFrame) ---------- */
-.og3 { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 5vw; background: var(--clay); }
+/* ---------- ?og=a,b,c: the home share loop, a team of three on the ground (gallery.js ogFrame) ---------- */
+.og3 { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 5vw; background: var(--ground); }
 .og3 .card { --card: min(28vw, calc((100vh - 150px) / 1.397)); flex: none; }
 html[data-og] .human > :not(.og3, .inspect, #world), html[data-og] .inspect .sheet { visibility: hidden; }
 html[data-og] .ins-card { left: calc((100vw - var(--iw)) / 2); }
@@ -635,7 +637,7 @@ main.machine :focus-visible { outline-color: var(--crt-hi); }
 
 /* ---------- forced colours: every edge and state by system colour, never by shadow ---------- */
 @media (forced-colors: active) {
-  .pocket, .well, .acts, .seg, .dock { border: 1px solid CanvasText; }
+  .wall, .pocket, .well, .acts, .seg, .dock { border: 1px solid CanvasText; }
   .seg::before { forced-color-adjust: none; background: Highlight; }
   .seg > button[aria-pressed='true'] .l-on { forced-color-adjust: none; color: HighlightText; }
   .gauge i { forced-color-adjust: none; border-color: CanvasText; }

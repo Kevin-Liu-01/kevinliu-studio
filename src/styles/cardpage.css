@@ -2,8 +2,8 @@
 /* ---------- a card's own page: the card at full size on its own colour, its sheet beside it ---------- */
 html[data-card] { --e: var(--hue-e, #c9c2b8); --dp: var(--hue-d, #3a332c); }
 /* the whole page stands on the card's colour, edge to edge; the frame and the pager sit on it */
-html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, var(--e) 34%, var(--clay)) 0, color-mix(in oklab, var(--e) 14%, var(--clay)) 70vh, var(--clay) 160vh); }
-[data-theme='dark'][data-card] body { background: linear-gradient(180deg, color-mix(in oklab, var(--dp) 70%, var(--clay)) 0, color-mix(in oklab, var(--dp) 34%, var(--clay)) 70vh, var(--clay) 160vh); }
+html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, var(--e) 34%, var(--ground)) 0, color-mix(in oklab, var(--e) 14%, var(--ground)) 70vh, var(--ground) 160vh); }
+[data-theme='dark'][data-card] body { background: linear-gradient(180deg, color-mix(in oklab, var(--dp) 70%, var(--ground)) 0, color-mix(in oklab, var(--dp) 34%, var(--ground)) 70vh, var(--ground) 160vh); }
 .cardpage {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start;
   padding: 24px max(var(--g), (100% - 1160px) / 2) 0; box-sizing: border-box;
@@ -62,7 +62,7 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage .cp-disc span span { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 32px; border-radius: 999px; background: var(--clay); box-shadow: var(--sink-s); font: 600 13px/20px var(--sans); }
 .cardpage .cp-disc .i { width: 16px; height: 16px; }
 .pager { display: flex; justify-content: space-between; gap: 12px; padding: 40px max(var(--g), (100% - 1160px) / 2) 0; box-sizing: border-box; }
-.pager a { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: var(--r-key, 12px); color: var(--ink-1); text-decoration: none; font: 600 14px/20px var(--sans); }
+.pager a { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--clay); box-shadow: var(--raise-s); color: var(--ink-1); text-decoration: none; font: 600 14px/20px var(--sans); }
 .pager a .hx { display: inline-flex; align-items: center; gap: 12px; }
 .pager .mini { width: 48px; border-radius: 4px; }
 @media (max-width: 479.98px) { .pager a b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

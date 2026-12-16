@@ -1711,3 +1711,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **i18n**: the release rebalanced 31 move powers; content.json changed only in those numbers, which each locale took in
   place by hand (manual.json content hash). The eleven redesign interface strings stay English until pnpm i18n:translate.
 - **Checked**: pnpm build 12 steps pass.
+
+## 2026-12-15: redesign A goes flat and light (cards pinned at 2239f5a4a)
+
+- **Why**: Kevin, 12-15: no skeuomorphism; the consumer feel of a mobile card-collection app's screens (white panels on a
+  pale ground, pills, slate ink) in place of the clay lit from the top left.
+- **Tokens first**: the rounds' vendor/neu-tokens.css (synced to vendor/ex) keeps its names and changes its values:
+  `--ground` is the page, `--clay` a white panel, `--raise-*` a hairline and one soft shadow, `--sink-*` a tint (an inset
+  spread fill), slate inks in both themes. Every page, the wall and the battle's vendored sheets follow without edits.
+- **Site**: the frame stands on `--ground`, its places and its settings track are pills (the current place filled with
+  ink), the footer's keys and the pager are pills, and the card page's colour fades to `--ground`.
+- **Sync guard**: a franchise name in any synced file stops the sync ("franchise name"); keep the reference out of comments.
+- **Not changed**: card faces and frames (the release's), the battle (pinned 42082168), the pack's knurled crimp.
