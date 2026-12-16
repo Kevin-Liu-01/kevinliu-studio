@@ -33,39 +33,40 @@ globalThis.MEDIA = {
    "pop": {
     "src": "media/claude-of-tanks/pop.webp",
     "hi": "media/claude-of-tanks/pop@2x.webp",
-    "w": 2400,
-    "h": 1484,
-    "lw": 1200,
+    "w": 1787,
+    "h": 1088,
+    "lw": 1256,
     "box": [
-     -0.054,
-     0.112,
-     1.0554,
-     0.798
+     -0.053,
+     0.0791,
+     1.0847,
+     0.7717
     ],
     "cross": {
-     "foot": [],
+     "foot": [
+      [
+       0.3889,
+       0.4903
+      ]
+     ],
      "left": [
       [
-       0.1619,
-       0.4305
-      ],
-      [
-       0.4373,
-       0.4897
-      ],
-      [
-       0.5011,
-       0.5034
+       0.1847,
+       0.2757
       ]
      ],
      "right": [
       [
-       0.1619,
-       0.4442
+       0.2553,
+       0.2598
       ],
       [
-       0.5261,
-       0.5398
+       0.278,
+       0.3645
+      ],
+      [
+       0.4146,
+       0.5625
       ]
      ]
     },
@@ -74,24 +75,24 @@ globalThis.MEDIA = {
      [
       0.25,
       "media/claude-of-tanks/pop@0.25x.webp",
-      300
+      314
      ],
      [
       0.5,
       "media/claude-of-tanks/pop@0.5x.webp",
-      600
+      628
      ]
     ],
     "cast": {
      "src": "media/claude-of-tanks/cast.webp",
      "box": [
-      -0.065,
-      0.1085,
-      1.0814,
-      0.8315
+      -0.0636,
+      0.076,
+      1.1103,
+      0.8043
      ],
-     "w": 620,
-     "h": 391
+     "w": 648,
+     "h": 402
     },
     "glow": {
      "src": "media/claude-of-tanks/glow.webp",
@@ -100,7 +101,7 @@ globalThis.MEDIA = {
       [
        0.5,
        "media/claude-of-tanks/glow@0.5x.avif",
-       600,
+       646,
        "media/claude-of-tanks/glow@0.5x.webp"
       ]
      ]
@@ -112,94 +113,13 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "a-firing",
+     "label": "v14",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "v14",
-     "name": "Alt art",
-     "pop": {
-      "src": "media/claude-of-tanks/alt/v14/pop.webp",
-      "hi": "media/claude-of-tanks/alt/v14/pop@2x.webp",
-      "w": 1787,
-      "h": 1088,
-      "lw": 1256,
-      "box": [
-       -0.053,
-       0.0791,
-       1.0847,
-       0.7717
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.3889,
-         0.4903
-        ]
-       ],
-       "left": [
-        [
-         0.1847,
-         0.2757
-        ]
-       ],
-       "right": [
-        [
-         0.2553,
-         0.2598
-        ],
-        [
-         0.278,
-         0.3645
-        ],
-        [
-         0.4146,
-         0.5625
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/claude-of-tanks/alt/v14/pop@0.25x.webp",
-        314
-       ],
-       [
-        0.5,
-        "media/claude-of-tanks/alt/v14/pop@0.5x.webp",
-        628
-       ]
-      ],
-      "cast": {
-       "src": "media/claude-of-tanks/alt/v14/cast.webp",
-       "box": [
-        -0.0636,
-        0.076,
-        1.1103,
-        0.8043
-       ],
-       "w": 648,
-       "h": 402
-      },
-      "glow": {
-       "src": "media/claude-of-tanks/alt/v14/glow.webp",
-       "hi": "media/claude-of-tanks/alt/v14/glow@2x.webp",
-       "cuts": [
-        [
-         0.5,
-         "media/claude-of-tanks/alt/v14/glow@0.5x.avif",
-         646,
-         "media/claude-of-tanks/alt/v14/glow@0.5x.webp"
-        ]
-       ]
-      }
-     }
-    },
-    {
      "label": "sabot",
-     "name": "Alt art 2",
+     "name": "Alt art",
      "pop": {
       "src": "media/claude-of-tanks/alt/sabot/pop.webp",
       "hi": "media/claude-of-tanks/alt/sabot/pop@2x.webp",
@@ -265,6 +185,98 @@ globalThis.MEDIA = {
          "media/claude-of-tanks/alt/sabot/glow@0.5x.avif",
          600,
          "media/claude-of-tanks/alt/sabot/glow@0.5x.webp"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "label": "a-firing",
+     "name": "Alt art 2",
+     "pop": {
+      "src": "media/claude-of-tanks/alt/a-firing/pop.webp",
+      "hi": "media/claude-of-tanks/alt/a-firing/pop@2x.webp",
+      "w": 2400,
+      "h": 1484,
+      "lw": 1200,
+      "box": [
+       -0.06,
+       0.108,
+       1.0607,
+       0.801
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.187,
+         0.2302
+        ],
+        [
+         0.2666,
+         0.2962
+        ],
+        [
+         0.3076,
+         0.3281
+        ],
+        [
+         0.3326,
+         0.3759
+        ],
+        [
+         0.4123,
+         0.4305
+        ],
+        [
+         0.4351,
+         0.4897
+        ]
+       ],
+       "right": [
+        [
+         0.3167,
+         0.4419
+        ],
+        [
+         0.5284,
+         0.5443
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/claude-of-tanks/alt/a-firing/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/claude-of-tanks/alt/a-firing/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/claude-of-tanks/alt/a-firing/cast.webp",
+       "box": [
+        -0.0712,
+        0.1043,
+        1.0869,
+        0.8347
+       ],
+       "w": 620,
+       "h": 391
+      },
+      "glow": {
+       "src": "media/claude-of-tanks/alt/a-firing/glow.webp",
+       "hi": "media/claude-of-tanks/alt/a-firing/glow@2x.webp",
+       "cuts": [
+        [
+         0.5,
+         "media/claude-of-tanks/alt/a-firing/glow@0.5x.avif",
+         600,
+         "media/claude-of-tanks/alt/a-firing/glow@0.5x.webp"
         ]
        ]
       }
@@ -1219,14 +1231,18 @@ globalThis.MEDIA = {
      "foot": [],
      "left": [
       [
-       0.4305,
-       0.5967
+       0.1506,
+       0.6103
       ]
      ],
      "right": [
       [
-       0.5102,
-       0.6445
+       0.1756,
+       0.2325
+      ],
+      [
+       0.2985,
+       0.6103
       ]
      ]
     },
@@ -1382,6 +1398,350 @@ globalThis.MEDIA = {
       ],
       "cast": {
        "src": "media/sandbox-arena/alt/four-cars/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "bend-wide",
+     "name": "Alt art 3",
+     "pop": {
+      "src": "media/sandbox-arena/alt/bend-wide/pop.webp",
+      "hi": "media/sandbox-arena/alt/bend-wide/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1506,
+         0.6103
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.1938
+        ],
+        [
+         0.278,
+         0.6103
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/bend-wide/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/bend-wide/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/bend-wide/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "broadside",
+     "name": "Alt art 4",
+     "pop": {
+      "src": "media/sandbox-arena/alt/broadside/pop.webp",
+      "hi": "media/sandbox-arena/alt/broadside/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.3144,
+         0.6103
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.6103
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/broadside/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/broadside/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/broadside/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "overhead",
+     "name": "Alt art 5",
+     "pop": {
+      "src": "media/sandbox-arena/alt/overhead/pop.webp",
+      "hi": "media/sandbox-arena/alt/overhead/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1642,
+         0.6103
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.6103
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/overhead/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/overhead/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/overhead/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "grid",
+     "name": "Alt art 6",
+     "pop": {
+      "src": "media/sandbox-arena/alt/grid/pop.webp",
+      "hi": "media/sandbox-arena/alt/grid/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.3258,
+         0.6103
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.6103
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/grid/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/grid/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/grid/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "photo-finish",
+     "name": "Alt art 7",
+     "pop": {
+      "src": "media/sandbox-arena/alt/photo-finish/pop.webp",
+      "hi": "media/sandbox-arena/alt/photo-finish/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.2666,
+         0.6103
+        ]
+       ],
+       "right": [
+        [
+         0.1506,
+         0.6103
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/photo-finish/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/photo-finish/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/photo-finish/cast.webp",
+       "box": [
+        -0.0765,
+        0.137,
+        1.0915,
+        0.733
+       ],
+       "w": 584,
+       "h": 298
+      }
+     }
+    },
+    {
+     "label": "hero",
+     "name": "Alt art 8",
+     "pop": {
+      "src": "media/sandbox-arena/alt/hero/pop.webp",
+      "hi": "media/sandbox-arena/alt/hero/pop@2x.webp",
+      "w": 2264,
+      "h": 1120,
+      "lw": 1132,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.7
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.278,
+         0.2894
+        ],
+        [
+         0.4009,
+         0.6103
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.6103
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/sandbox-arena/alt/hero/pop@0.25x.webp",
+        283
+       ],
+       [
+        0.5,
+        "media/sandbox-arena/alt/hero/pop@0.5x.webp",
+        566
+       ]
+      ],
+      "cast": {
+       "src": "media/sandbox-arena/alt/hero/cast.webp",
        "box": [
         -0.0765,
         0.137,

@@ -11,13 +11,13 @@
  "t": 0,
  "count": 31,
  "lossless": [],
- "total": 4387160,
+ "total": 4386066,
  "bytes": {
   "turboslide": 142208,
   "glyphfield": 179248,
   "jarhead": 96826,
   "katagami": 169158,
-  "claude-of-tanks": 148706,
+  "claude-of-tanks": 147694,
   "mailroom": 142052,
   "local-search": 88534,
   "agent-pets": 116768,
@@ -31,7 +31,7 @@
   "relay": 81022,
   "princeton-td": 54096,
   "kevin-wiki": 120326,
-  "sandbox-arena": 170346,
+  "sandbox-arena": 170502,
   "ariadne": 138354,
   "sigil-ui": 134182,
   "dedalus-terminal": 74558,
@@ -64,7 +64,7 @@
   "relay": 11300,
   "princeton-td": 48,
   "kevin-wiki": 10272,
-  "sandbox-arena": 12876,
+  "sandbox-arena": 12638,
   "ariadne": 48,
   "sigil-ui": 13110,
   "dedalus-terminal": 14276,
@@ -78,14 +78,14 @@
   "lootbox-simulator": 18302,
   "hackprinceton": 48
  },
- "avifTotal": 2942911,
+ "avifTotal": 2942677,
  "avif": {
   "dedalus-terminal": 39156,
   "turboslide": 85025,
   "glyphfield": 152844,
   "jarhead": 76407,
   "katagami": 107297,
-  "claude-of-tanks": 91949,
+  "claude-of-tanks": 91950,
   "mailroom": 69619,
   "local-search": 54466,
   "agent-pets": 85675,
@@ -99,7 +99,7 @@
   "relay": 42495,
   "princeton-td": 26854,
   "kevin-wiki": 92624,
-  "sandbox-arena": 102832,
+  "sandbox-arena": 102835,
   "ariadne": 102586,
   "sigil-ui": 64859,
   "sevenfold": 89301,
@@ -121,13 +121,13 @@
    288,
    156
   ],
-  "total": 1386997,
+  "total": 1387271,
   "bytes": {
    "turboslide": 37783,
    "glyphfield": 67223,
    "jarhead": 37278,
    "katagami": 45529,
-   "claude-of-tanks": 47943,
+   "claude-of-tanks": 48165,
    "mailroom": 35519,
    "local-search": 30894,
    "agent-pets": 40001,
@@ -141,7 +141,7 @@
    "relay": 27054,
    "princeton-td": 21898,
    "kevin-wiki": 41154,
-   "sandbox-arena": 53821,
+   "sandbox-arena": 53951,
    "ariadne": 35980,
    "sigil-ui": 34561,
    "dedalus-terminal": 26189,
@@ -174,7 +174,7 @@
    "relay": 5546,
    "princeton-td": 44,
    "kevin-wiki": 5010,
-   "sandbox-arena": 6282,
+   "sandbox-arena": 6204,
    "ariadne": 44,
    "sigil-ui": 6204,
    "dedalus-terminal": 6770,
@@ -194,7 +194,7 @@
   "glyphfield": "fe0e7dfecbc01f88",
   "jarhead": "ba88fe9e9b756a0c",
   "katagami": "0668f99850ec8f3c",
-  "claude-of-tanks": "ec7de2f7121fda45",
+  "claude-of-tanks": "6c6755086e59a3ad",
   "mailroom": "3b51bbf5b834e12c",
   "local-search": "edd3472bcdf5525b",
   "agent-pets": "4bfa3ac4dbb5ad09",
@@ -208,7 +208,7 @@
   "relay": "60674cfb93981c88",
   "princeton-td": "3ecb65b2b1dae675",
   "kevin-wiki": "75130bb4600a4367",
-  "sandbox-arena": "9fa05b59c773e419",
+  "sandbox-arena": "5af04160dbf62011",
   "ariadne": "8ba2c1e4d51c5125",
   "sigil-ui": "437324184b9c46a9",
   "dedalus-terminal": "da397ee2b7bf5f7e",
@@ -247,8 +247,8 @@
    "bytes": 266512
   },
   "claude-of-tanks": {
-   "source": "6fbdc9678fdccda8",
-   "bytes": 295530
+   "source": "3557fc5c75372b5a",
+   "bytes": 307762
   },
   "mailroom": {
    "source": "00e4206fcc05b44a",
@@ -303,8 +303,8 @@
    "bytes": 270386
   },
   "sandbox-arena": {
-   "source": "64beaa8d84dfef63",
-   "bytes": 747340
+   "source": "c913673332e2438e",
+   "bytes": 744582
   },
   "ariadne": {
    "source": "f51280b4e95f7c0e",

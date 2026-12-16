@@ -1665,3 +1665,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   smoke adds /launches and /ja/launches).
 - **Checked**: pnpm build 12 steps, verify-build 304 pages; browser at 393 (en, es, ja) and desktop: no mp4 fetched
   before play, playing one film pauses another, no console errors beyond the pane's known service-worker one.
+
+## 2026-12-16 cards release 12-16: Sandbox Arena and Claude of Tanks (branch release/cards-1216)
+
+- **Type**: release, PIN.cards 83887dacc → 89ce4a305 (rounds cards/release-1216). PIN.sound e581f231 and PIN.battle
+  42082168 are unchanged. Kevin (12-16, relayed by the Portfolio redesign session): "bundle them into a release preview".
+  The branch is cut from origin/main 5e6d222 and has no upstream.
+- **What ships**: Sandbox Arena's whole-scene bend with provider liveries, and its Alts 1 to 8 (bend-wide, broadside,
+  overhead, grid, photo finish and hero are new). Claude of Tanks' v14 is the primary again; sabot, the grey tank
+  a-firing and platoon are its alternates. That makes 79 printings on 31 cards.
+- **Sync**: from a git-archive export at the pins: 117 files written, 9 removed (v14's old alternate copy). No move
+  text changed, so the 7 languages need no edits. `sync --check` is in sync.
+- **Checked**: pnpm build passes 12 steps.
+  - The phone gate passes on a local serve: no layers on wall cards, peak 57.4 MB.
+  - Footprint first 192-205 and back 247-297 MB (12-15: 301-318).
+- **Known**: Redline ships without move pictures, an open item for the next card release. The rounds' E18 logos and E19
+  are as in 12-15.

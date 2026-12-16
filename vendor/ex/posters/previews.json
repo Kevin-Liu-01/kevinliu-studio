@@ -9,14 +9,14 @@
  "budget": 190,
  "cards": {
   "claude-of-tanks": {
-   "w": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoPAAkABUB8JbACdADp+6RBr5wAAP5nZAcxK92MILPWclj2kkUlK1TPgMr1ke5Qf5q/63KhZjgK24j9L1mW1AAA",
-   "g": "linear-gradient(#daac78,#e1b57f,#dca567)",
+   "w": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoPAAkABUB8JbACdAEC2O246foAAP4Z/GGig5fCSrgd0GLqJJSa4opOeByTecPqYqVM0/YrN8riSFwYeVniAAAA",
+   "g": "linear-gradient(#dfb37f,#dfb37d,#dca668)",
    "size": [
     15,
     9
    ],
    "q": 20,
-   "src": "5ab78cde7f7a3197"
+   "src": "0eb3d3afa60971d7"
   },
   "katagami": {
    "w": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACQAQCdASoPAAkABgCIJaAAAemdDbIA/HPNnDbGnqNEtIa98QCcSKe/dfR/oLy/WM8wtTqqphswll4+k5vSBPt2832v4FpAAAA=",
@@ -59,14 +59,14 @@
    "src": "5d0c44987a8eb8b5"
   },
   "sandbox-arena": {
-   "w": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoPAAkABIByJbACdAEOf+CzVkAA/uxTwuleyHZ70sjzFwFJrfRoBVWVbRtdNuQ9sq9LudxXZpu77Iu++YAAAA==",
-   "g": "linear-gradient(#d86b61,#e1786e,#e26d63)",
+   "w": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACQAQCdASoPAAkABIByJbACdAC7MAAA/p/F9JHI0On01+86UY7McB+9E8kO9cgK4WXucyapbehxymkrpV62WvtilAAAAA==",
+   "g": "linear-gradient(#d76a60,#e1786f,#e26e64)",
    "size": [
     15,
     9
    ],
    "q": 25,
-   "src": "d2df0479ebcff23f"
+   "src": "2a1b27b4bc384497"
   },
   "loop": {
    "w": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoPAAkABUB8JbACdAEfoN2OqVfAAPfRjemSq0vZCoFqaZ1DfD8mWUdzAAdU9MFyQOnC/uPCUezq4bYctnQAAA==",

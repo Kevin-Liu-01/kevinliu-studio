@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "83887dacc + e581f231 + 42082168",
+ "head": "89ce4a305 + e581f231 + 42082168",
  "pins": {
-  "cards": "83887dacc",
+  "cards": "89ce4a305",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-16T00:58:34.172Z",
+ "synced": "2026-12-16T17:34:04.042Z",
  "stages": {
   "cards": {
-   "files": 1476,
-   "bytes": 109497751,
+   "files": 1518,
+   "bytes": 112569768,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "c474b4fa79aab921ce1f0d782ef33766e47d0df26adca557ec7215fc6fdd5efa",
-     "bytes": 94528
+     "sha256": "4a8227bb6ccff2f5cddacfc23d8cff5bf7427467d4988dccf8725ac1b394afb0",
+     "bytes": 100830
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "db9790df12f43890ceb15283a4d6d1d4fdf8d8c36466dddcb29eac978d17f44f",
-     "bytes": 101095
+     "sha256": "b7ece82c52c3693068987cc4853f1fb1a080ab9c6d2904bc17782477eec78282",
+     "bytes": 101107
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -249,18 +249,18 @@
     },
     "public/ex/posters/claude-of-tanks.avif": {
      "src": "r4/ex/posters/claude-of-tanks.avif",
-     "sha256": "5207d16986ff0d5e19e1580e075d07888bf33d4833dc177ac22f0b1d5118b211",
-     "bytes": 91949
+     "sha256": "af36de51fcf78fd852400ec1348c8ffc20ea08f6d291f6b07a590628d1f9d297",
+     "bytes": 91950
     },
     "public/ex/posters/claude-of-tanks.webp": {
      "src": "r4/ex/posters/claude-of-tanks.webp",
-     "sha256": "12501791fe01c787f9dc6c29cbdb071950ff363132479b87ed75a6caf7819570",
-     "bytes": 148706
+     "sha256": "3937e57d8658f5249918765222b49e4360a9f661ea33de79aa706dbfe04d98b9",
+     "bytes": 147694
     },
     "public/ex/posters/claude-of-tanks@0.5x.avif": {
      "src": "r4/ex/posters/claude-of-tanks@0.5x.avif",
-     "sha256": "57d13768065a6b76b6e9244784d7b8d194531c2bebd577ed8e694cc55fc60c91",
-     "bytes": 47943
+     "sha256": "30ee8b0e0afbd3be71990a8ac8aa1bbfd4e063917571d2f28495cb895c2e1b4b",
+     "bytes": 48165
     },
     "public/ex/posters/cotfly-fx.webp": {
      "src": "r4/ex/posters/cotfly-fx.webp",
@@ -589,13 +589,13 @@
     },
     "public/ex/posters/pack.avif": {
      "src": "r4/ex/posters/pack.avif",
-     "sha256": "3525c7866558d35137efcb32ba952774c1896ade1a71ce9e188d1ff651568217",
-     "bytes": 110339
+     "sha256": "c486b37b8d46c0d3e9f14d053155dc013e2fd6e70b93acf6e465e98e30c67e4e",
+     "bytes": 110070
     },
     "public/ex/posters/pack@0.5x.avif": {
      "src": "r4/ex/posters/pack@0.5x.avif",
-     "sha256": "aab0c7cf1b6904b20df3af384bd37f4896b43413069a185dbcad152bd8af33a5",
-     "bytes": 69220
+     "sha256": "971dca5299c72d7b66568fb7ab7837f935d9de6b69613fbcc50faf2aff85c691",
+     "bytes": 69054
     },
     "public/ex/posters/podium-fx.webp": {
      "src": "r4/ex/posters/podium-fx.webp",
@@ -749,28 +749,28 @@
     },
     "public/ex/posters/sandbox-arena-fx.webp": {
      "src": "r4/ex/posters/sandbox-arena-fx.webp",
-     "sha256": "477a04f4f0e4acd8c97bcbd0b44fdbac6df0fd33364148becebd8c1888429f5e",
-     "bytes": 12876
+     "sha256": "86c4a905e65f0ea5393c85660b5e1b119abb4ae9ca1fa3ddf76ca79bf6c79717",
+     "bytes": 12638
     },
     "public/ex/posters/sandbox-arena-fx@0.5x.webp": {
      "src": "r4/ex/posters/sandbox-arena-fx@0.5x.webp",
-     "sha256": "e25209e1e1e51f77591feb2fe9784d75dbb8f294d1ae2576046d7e1e4d6dee83",
-     "bytes": 6282
+     "sha256": "bc018256ca5429f5be60015a07c8c980ad89801dcbcbc62df823db6125259eec",
+     "bytes": 6204
     },
     "public/ex/posters/sandbox-arena.avif": {
      "src": "r4/ex/posters/sandbox-arena.avif",
-     "sha256": "a99440e71c906aab805229bdcb854bb8d1faf935d5865ade6c5810a46e761ad3",
-     "bytes": 102832
+     "sha256": "4a0c539deb7bc9831c7deae6e75a1b1dcb302bb54ccdea4f30b4fc4d697af3d4",
+     "bytes": 102835
     },
     "public/ex/posters/sandbox-arena.webp": {
      "src": "r4/ex/posters/sandbox-arena.webp",
-     "sha256": "359abed65464bd25c06f3aad43b30897e8929067573cd04b177954c5252cdb16",
-     "bytes": 170346
+     "sha256": "eadcb999db26dfae256f82249ac50c3dc0d8ac48092a0efe049f5a7ee8305941",
+     "bytes": 170502
     },
     "public/ex/posters/sandbox-arena@0.5x.avif": {
      "src": "r4/ex/posters/sandbox-arena@0.5x.avif",
-     "sha256": "58ec37996b02476f8632dac3d3a9743731d5b088c8bba1683407ed52f4d29d4d",
-     "bytes": 53821
+     "sha256": "4d1306a10866ef65780a98288633a3eec6325c552ffd8af2ce116678eaec4c1c",
+     "bytes": 53951
     },
     "public/ex/posters/sevenfold-fx.webp": {
      "src": "r4/ex/posters/sevenfold-fx.webp",
@@ -904,8 +904,8 @@
     },
     "public/ex/grounds/claude-of-tanks.webp": {
      "src": "r4/ex/grounds/claude-of-tanks.webp",
-     "sha256": "d23fed4d0d36c03178cf9c23d02cc70f84cf53e32c5f13806473a7547e9653c0",
-     "bytes": 295530
+     "sha256": "11ceeeb2cdf6404721106dcf1deb94b85c2084fa2e5a1996a4835883c47b00fe",
+     "bytes": 307762
     },
     "public/ex/grounds/cotfly.webp": {
      "src": "r4/ex/grounds/cotfly.webp",
@@ -1004,8 +1004,8 @@
     },
     "public/ex/grounds/sandbox-arena.webp": {
      "src": "r4/ex/grounds/sandbox-arena.webp",
-     "sha256": "2251378142a8339c7093f80c7a1e855319d54320e904a7d3129ac435e0a7bd7d",
-     "bytes": 747340
+     "sha256": "c0223eba1b2421cd2a7d9fae927e08595b1a8c2a3a04dede254ff4e5bf947689",
+     "bytes": 744582
     },
     "public/ex/grounds/sevenfold.webp": {
      "src": "r4/ex/grounds/sevenfold.webp",
@@ -1209,28 +1209,28 @@
     },
     "public/ex/media/claude-of-tanks/cast.webp": {
      "src": "r4/ex/media/claude-of-tanks/cast.webp",
-     "sha256": "cc794fe35f8fba63f7e9474544c45ddb724e13a523da195c149191ab23f3620b",
-     "bytes": 15262
+     "sha256": "3939e425eeabb57df3da84bd3d542b664902aa1a49149195f0072ab76136821e",
+     "bytes": 21014
     },
     "public/ex/media/claude-of-tanks/glow.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow.webp",
-     "sha256": "d7d3509b39898062744eabe82361ffbd7f9dd6f52e2b18184fd1c319a1d61e14",
-     "bytes": 199484
+     "sha256": "9b32fd70b855f9149007758c3969f5bb72e84d396af599498e1834da18c7fba6",
+     "bytes": 171950
     },
     "public/ex/media/claude-of-tanks/glow@0.5x.avif": {
      "src": "r4/ex/media/claude-of-tanks/glow@0.5x.avif",
-     "sha256": "44fa489282ad851f27585b0cb78fea4f91b9ea22dd5948a5fa8668ac7cb1f6dc",
-     "bytes": 37860
+     "sha256": "e724bab1df30cad7a8c6b98a57c5150aebece8b443757bfbcdab89fde6562a5d",
+     "bytes": 35679
     },
     "public/ex/media/claude-of-tanks/glow@0.5x.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow@0.5x.webp",
-     "sha256": "9a99d5bb2e38ac0c2f521970be564247ed6e0fd17ef8eaf93fea6a515e4e6384",
-     "bytes": 66144
+     "sha256": "dba943d7f8fb7fbb4e6f6dfd638186040e9b6f7d5f142429b70fbe5323db4fd2",
+     "bytes": 62352
     },
     "public/ex/media/claude-of-tanks/glow@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/glow@2x.webp",
-     "sha256": "0014fd850dfee4503caad44070db56a6a14d5cee50840e5ee4b9503df3418a4d",
-     "bytes": 575638
+     "sha256": "e52bfb2ff5504a5d8e260760038a908b1481d14599580fa36716747e2014518c",
+     "bytes": 258994
     },
     "public/ex/media/claude-of-tanks/logo.svg": {
      "src": "r4/ex/media/claude-of-tanks/logo.svg",
@@ -1239,23 +1239,23 @@
     },
     "public/ex/media/claude-of-tanks/pop.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop.webp",
-     "sha256": "1d1812de3c1553e38edb5b9fb03093e0f0f0be27d0d7ce13c9725f4de2d1cb94",
-     "bytes": 179328
+     "sha256": "c32a19009ccf2ca5f1c7773c5aec03aef31ccc4ce7da3438f42f6a040ad4d16a",
+     "bytes": 238698
     },
     "public/ex/media/claude-of-tanks/pop@0.25x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@0.25x.webp",
-     "sha256": "29d593e1404eb5f3900a80637db7165c3043b74564a3e0a92afc251d6a0fb33f",
-     "bytes": 22010
+     "sha256": "b7716df1bb312a014b60010a392b0ce3be034ecde276e86a737dc0ac2fc1945b",
+     "bytes": 29500
     },
     "public/ex/media/claude-of-tanks/pop@0.5x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@0.5x.webp",
-     "sha256": "4ff41ebee8c40ed44ab0cc786e59687c0070d4ff546a5503dd9e90e753bd9f95",
-     "bytes": 62964
+     "sha256": "ad065014e9c80f24c40a4313f7ef95f9ab1cf9942dd5b636cebafbce38fe0561",
+     "bytes": 84040
     },
     "public/ex/media/claude-of-tanks/pop@2x.webp": {
      "src": "r4/ex/media/claude-of-tanks/pop@2x.webp",
-     "sha256": "fc5394f935a2ec60e617791a5f3627c3d0fed14cc7fb88069ab3192848c1b3c5",
-     "bytes": 495740
+     "sha256": "c48b2fe92689626fabf43b4d97c97cd610765bd82fd3bde6646392f9fc9ae15c",
+     "bytes": 387126
     },
     "public/ex/media/cotfly/cast.webp": {
      "src": "r4/ex/media/cotfly/cast.webp",
@@ -1914,8 +1914,8 @@
     },
     "public/ex/media/sandbox-arena/cast.webp": {
      "src": "r4/ex/media/sandbox-arena/cast.webp",
-     "sha256": "1dfb4c669657ece785d5183aca4597f2b76bbfbe032af560559f00bc2581d480",
-     "bytes": 2606
+     "sha256": "f58d34f0facb4b3e03c25e6006b14365fc405ee1650002bfe4c866c73cd041b1",
+     "bytes": 5650
     },
     "public/ex/media/sandbox-arena/logo.svg": {
      "src": "r4/ex/media/sandbox-arena/logo.svg",
@@ -1924,23 +1924,23 @@
     },
     "public/ex/media/sandbox-arena/pop.webp": {
      "src": "r4/ex/media/sandbox-arena/pop.webp",
-     "sha256": "d8fb2fba7f417aa100b95ff74edf98901a91d1c466d28e79a818fb0eadb8829e",
-     "bytes": 90354
+     "sha256": "bb41f39b48175707a3af983b25b7cf93a3f71c8e74f120482535ac5d3e0f63e2",
+     "bytes": 135636
     },
     "public/ex/media/sandbox-arena/pop@0.25x.webp": {
      "src": "r4/ex/media/sandbox-arena/pop@0.25x.webp",
-     "sha256": "dee0b9f859bd982fe263586d4eba7b36dbe612acde016f6fdcbff73a7ad1d3cf",
-     "bytes": 11814
+     "sha256": "5beba344ab901fe7719410e5014e3dae5d80066e473eb2cb08fc66382475e0cf",
+     "bytes": 17318
     },
     "public/ex/media/sandbox-arena/pop@0.5x.webp": {
      "src": "r4/ex/media/sandbox-arena/pop@0.5x.webp",
-     "sha256": "4cc48ed475e8be3aa6f15a49648016aa4877264d5bae5ec57bb6d271dc3c101d",
-     "bytes": 32808
+     "sha256": "6babb2b821c232b02af8ae2bbe5d226defe5d784b0789328713d90384ebf32b4",
+     "bytes": 50842
     },
     "public/ex/media/sandbox-arena/pop@2x.webp": {
      "src": "r4/ex/media/sandbox-arena/pop@2x.webp",
-     "sha256": "3dc6f9a1940f27b0293c5b7d075515c60b8545b78592addd39ab3e2ceb1d093a",
-     "bytes": 228844
+     "sha256": "aef5106f1707a1a2fa1bbd1b94706096970274982b104d69274398810c722672",
+     "bytes": 325184
     },
     "public/ex/media/sevenfold/cast.webp": {
      "src": "r4/ex/media/sevenfold/cast.webp",
@@ -2687,6 +2687,11 @@
      "sha256": "a527502e26391a75b9c3946db725bb217a3c4d9f7404088bbc0d1ecf937c3d5d",
      "bytes": 6183
     },
+    "public/ex/design/fxcut/claude-of-tanks.svg": {
+     "src": "r4/ex/design/fxcut/claude-of-tanks.svg",
+     "sha256": "0b8a4e2888bd66f5dfea564b3721997ffab61470755633a31ab14df294565310",
+     "bytes": 16082
+    },
     "public/ex/design/fxcut/dedalus-terminal.svg": {
      "src": "r4/ex/design/fxcut/dedalus-terminal.svg",
      "sha256": "f47535dc9282fea8a10c9ffe827767522a2d30183c747a3c6a7028707f361d91",
@@ -2779,8 +2784,8 @@
     },
     "public/ex/design/fxcut/sandbox-arena.svg": {
      "src": "r4/ex/design/fxcut/sandbox-arena.svg",
-     "sha256": "aba34cd75415c7a06850625a52e6c03ea5c290d6a91481ebf8a0dbf624d7ed39",
-     "bytes": 1328
+     "sha256": "c009b80de497815463dd3466365b03a26926a805524102d3d63d95ff9593ad84",
+     "bytes": 1944
     },
     "public/ex/design/fxcut/sevenfold.svg": {
      "src": "r4/ex/design/fxcut/sevenfold.svg",
@@ -2977,6 +2982,11 @@
      "sha256": "22fd04591497c2b1291467f4322c70275772c0dad56ec52722d829d83d6ffae4",
      "bytes": 1892
     },
+    "public/ex/fx/claude-of-tanks/fx.svg": {
+     "src": "r4/ex/fx/claude-of-tanks/fx.svg",
+     "sha256": "76e7eccbb8a3ca5c841ce9a9ff34ffa866273b624e87bbf88ad777ab1a8833cd",
+     "bytes": 11315
+    },
     "public/ex/fx/dedalus-terminal/fx.svg": {
      "src": "r4/ex/fx/dedalus-terminal/fx.svg",
      "sha256": "72d160da53ef9395f81b4378d8cd3b8f7ea7da3403b95b7f18513295078a9647",
@@ -3104,163 +3114,163 @@
     },
     "public/og/agent-machines.jpg": {
      "src": "r4/ex/og/agent-machines.jpg",
-     "sha256": "e36812a20aba5cc5b19c2775e76e0e6b6257a1e5067c2168637ba31ddb919de2",
-     "bytes": 238037
+     "sha256": "2751585de00a75219ce74d2b53c1f063c13ba2bbc37b8a1443e27da8e39adc9f",
+     "bytes": 237200
     },
     "public/og/agent-pets.jpg": {
      "src": "r4/ex/og/agent-pets.jpg",
-     "sha256": "e5c9def3386865586ec7b30bbd213365ff9638d1e12304cae4a8743447daeac2",
-     "bytes": 230239
+     "sha256": "a89c7220c400ae7569aab42cfbe6e98da62b06d95dc7fce279030a8c668fd2e0",
+     "bytes": 230013
     },
     "public/og/ariadne.jpg": {
      "src": "r4/ex/og/ariadne.jpg",
-     "sha256": "2d96f31de7b9ac423c1f9027c39b10676d449fd469b382378983a02316d7ab04",
-     "bytes": 298319
+     "sha256": "d4bd5e7bbe614f012753c4cfef72bac650de6ac9b6aedab9d203dcddd84e29f7",
+     "bytes": 298953
     },
     "public/og/atlas.jpg": {
      "src": "r4/ex/og/atlas.jpg",
-     "sha256": "54a4f5c8a9a12e56b38b8786497a568d4ece2d92cad1f1c3621544f103274c5d",
-     "bytes": 237077
+     "sha256": "e6dfdf3f954483c16bc5746ed38d0ad8a78031f72736988319a4e380185dad4a",
+     "bytes": 236265
     },
     "public/og/aurematica.jpg": {
      "src": "r4/ex/og/aurematica.jpg",
-     "sha256": "3a78ad163b08264e948176c87c873f156379b09208a6132b7e41d95104e66edb",
-     "bytes": 234306
+     "sha256": "9415e515583ec36f5220860037aba83798463a0b8ec2137599dac4621f69ec37",
+     "bytes": 234651
     },
     "public/og/bday-land.jpg": {
      "src": "r4/ex/og/bday-land.jpg",
-     "sha256": "f2d6d90e37b7eb4f8acd802f19e9ea3f28f12d8513326730e30f16b8b7c954a4",
-     "bytes": 242385
+     "sha256": "385aa8faa1a43ac42cc58554560aa7c070e6bdeb555fe05248d97989503d23a7",
+     "bytes": 242097
     },
     "public/og/claude-of-tanks.jpg": {
      "src": "r4/ex/og/claude-of-tanks.jpg",
-     "sha256": "694be26102c501f532f2123f4a501dbb400fedcf2c45c80ea3c748c030fc7738",
-     "bytes": 271414
+     "sha256": "9ac47561db84af0dc094d566a2493f3d804fa01756c0122d03201dcfed3b0df0",
+     "bytes": 290367
     },
     "public/og/cotfly.jpg": {
      "src": "r4/ex/og/cotfly.jpg",
-     "sha256": "f272e9cef27d82664d596508d6cde226a56183e7202cbb835cf5fc4ed5d55b50",
-     "bytes": 199310
+     "sha256": "c1dc5a61dbd1b9c4ebb5f3bc228120e82778b3fb040cf0765ae51fd97da2521d",
+     "bytes": 198619
     },
     "public/og/dedalus-terminal.jpg": {
      "src": "r4/ex/og/dedalus-terminal.jpg",
-     "sha256": "a656c9303272076474a8d11ba9490ef54bfbca820ea2333ece8ed3c6e344aed9",
-     "bytes": 216487
+     "sha256": "a38840721dbbbbb8ceb0ceb75171a4416ed048151617142c44529e93d16c5275",
+     "bytes": 215542
     },
     "public/og/elo.jpg": {
      "src": "r4/ex/og/elo.jpg",
-     "sha256": "fb17bb4ae7075ef1b837fa7255a71bea10fe0aac675bd663efdde38575818aaa",
-     "bytes": 200990
+     "sha256": "c3a0be0e0271fdb94e293ca53265f1b49baa37e794459acf5fe3dc6347957c21",
+     "bytes": 200569
     },
     "public/og/glyphfield.jpg": {
      "src": "r4/ex/og/glyphfield.jpg",
-     "sha256": "cb80235934b21704cab734943e51034e3d22d304f644814c0271231a46bb5579",
-     "bytes": 359374
+     "sha256": "85dfb9a9a4d4f203b234ce59514e7e5144786f316ec06c6fe705f1e82c12f962",
+     "bytes": 361072
     },
     "public/og/hackprinceton.jpg": {
      "src": "r4/ex/og/hackprinceton.jpg",
-     "sha256": "24dde28f5596c09ec87e88a5920c074756e23419ce803b14386176498f630577",
-     "bytes": 232350
+     "sha256": "9d820e3a30dd5ae86a914a54b1f14b64f3a4b82104afbf08b680a41aaf4a701d",
+     "bytes": 231033
     },
     "public/og/home.jpg": {
      "src": "r4/ex/og/home.jpg",
-     "sha256": "ab7d0132bb48dd88505b217b3387d41a54ce778d16bcb13ef672a925402329b4",
-     "bytes": 253111
+     "sha256": "e6547a388205a0c411dbcdf32fc3de74b524b131f08416e8ee3cc67de8717744",
+     "bytes": 260602
     },
     "public/og/jarhead.jpg": {
      "src": "r4/ex/og/jarhead.jpg",
-     "sha256": "97eee7b018b6a72147dcf6f3e1df0c6acfafe1bc3720ee1932599fe579e123ae",
-     "bytes": 217829
+     "sha256": "1472a7c4c60bf1716d85e1aa6476df3dc1654324747e4a40f3df5f9d8e8a665e",
+     "bytes": 217261
     },
     "public/og/katagami.jpg": {
      "src": "r4/ex/og/katagami.jpg",
-     "sha256": "224dd126715ec8cee7ce9be5c9f168930f4035c05e3d92ced8e8d1659812838b",
-     "bytes": 250262
+     "sha256": "b9d0aea19e5fe5601325ff28ebc532168458085b5e5f984c3abd3026eff11c00",
+     "bytes": 249797
     },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
-     "sha256": "1d3721b7c94684b885558232434eedf028a3c6a23ffc79a191e0c62e2702ef60",
-     "bytes": 243714
+     "sha256": "6ca5add7c6122aa30d0c3e1d6b2c2dd430dfae96819184cad9a591cc990bf0ea",
+     "bytes": 242984
     },
     "public/og/local-search.jpg": {
      "src": "r4/ex/og/local-search.jpg",
-     "sha256": "7e74fbe85fd2f76512dd901f824bfec5a667fdca32e068a7b01dd473db0bebd8",
-     "bytes": 218516
+     "sha256": "43a2b289c9819dc0bc97cad9c959e7b45e9521e4ea83bd3f181b6a956763bbb2",
+     "bytes": 217993
     },
     "public/og/loop.jpg": {
      "src": "r4/ex/og/loop.jpg",
-     "sha256": "3f2afbb2059f07295cccbd0f23c451fa7cb4681578d2c5e8f465b3ad4357555e",
-     "bytes": 262486
+     "sha256": "cfc217739b797c5fabde8553300f981001bc79c6032c53570951fa6891fa946f",
+     "bytes": 261977
     },
     "public/og/lootbox-simulator.jpg": {
      "src": "r4/ex/og/lootbox-simulator.jpg",
-     "sha256": "fcd02e63bd005fcd6eae9838e949ec8e69d42dd2af3a5b46ba6793badd4deac3",
-     "bytes": 264486
+     "sha256": "8ac81eade7b120c0e0b1a4d4d51b87c1827a447b2b6859741422bd33a7561bc5",
+     "bytes": 264454
     },
     "public/og/mailroom.jpg": {
      "src": "r4/ex/og/mailroom.jpg",
-     "sha256": "bcdac4aaf1c66732fc163083899b43b768559cbe91104134a17a5f9d4ed20b8e",
-     "bytes": 223710
+     "sha256": "53fa83981d3eacde25e3be5b861a17cc456f6e509e4fc060e04d98cf9c11d933",
+     "bytes": 222808
     },
     "public/og/ommc.jpg": {
      "src": "r4/ex/og/ommc.jpg",
-     "sha256": "2c860f712730c66f49aae413b4a533f554d4152bb00602cf8a9a6ed67b411474",
-     "bytes": 252509
+     "sha256": "ce36a2ca1f48983b33be030f0cb56141a50d078f041512aab7f74ab22b0aa578",
+     "bytes": 252331
     },
     "public/og/podium.jpg": {
      "src": "r4/ex/og/podium.jpg",
-     "sha256": "fb2a6077b20b64cc9c3de769365d6b329a4c7ef25fef7c791a3cc2c024ee5146",
-     "bytes": 284151
+     "sha256": "536b2e12919644d061f83a7cbe28feeb967cfb91a93bfaf8dd49b43934fdfb84",
+     "bytes": 285119
     },
     "public/og/powerlifting.jpg": {
      "src": "r4/ex/og/powerlifting.jpg",
-     "sha256": "b287a3f974196f8175936ce97be1a0f8893b94ee2ebaf9e9ba4cd58e9694e0dc",
-     "bytes": 259172
+     "sha256": "4ccce4241eb63293196e31143d9e07932d31a155b050919a814bb0d7f7434b5e",
+     "bytes": 258686
     },
     "public/og/princeton-td.jpg": {
      "src": "r4/ex/og/princeton-td.jpg",
-     "sha256": "0111dec7b0032aa0c117eacaae3fafdf54b75b671d37cd833f5bc35eabad034a",
-     "bytes": 209267
+     "sha256": "369dbd98fe86874f75c643dbb1ee85c2b89c5f242e4e5e95a387d0bb73e75c68",
+     "bytes": 208740
     },
     "public/og/prototemplate.jpg": {
      "src": "r4/ex/og/prototemplate.jpg",
-     "sha256": "57bffdb235ccdd06ee4b5a85820a81f3e58ffb45f6f1a01240a98e9aaae63dd0",
-     "bytes": 219165
+     "sha256": "78742854cba3ae3185ecf2ec055dfbc2207c3018a0f8add940248595920cedc7",
+     "bytes": 218040
     },
     "public/og/redline.jpg": {
      "src": "r4/ex/og/redline.jpg",
-     "sha256": "7d2a751d6d65f1840dbfc12dd7a64fb7415df311b95114fff08ba3e0630b0723",
-     "bytes": 219059
+     "sha256": "a4d92b586d22c1e8100749019dbf79011ad92989fb2d81393868b8d20d867213",
+     "bytes": 218169
     },
     "public/og/relay.jpg": {
      "src": "r4/ex/og/relay.jpg",
-     "sha256": "466cb2d299b71429210a6ff289bf2ac5a7e40b0ecee34a449f8552b2bdb316b1",
-     "bytes": 163903
+     "sha256": "c057b7a1ee301eecf6c29777509ef9564b675017226d7061f87e065832637aea",
+     "bytes": 162576
     },
     "public/og/sandbox-arena.jpg": {
      "src": "r4/ex/og/sandbox-arena.jpg",
-     "sha256": "17ef0ef37e14a0cb40d39d5dced58b2d9eddc1806a9607b0c0d8290e54ea15b8",
-     "bytes": 314328
+     "sha256": "bbe6356b102d53806b5b41d99b74b01bc2fe8af5c744b7e936b816d66d955d3f",
+     "bytes": 318206
     },
     "public/og/sevenfold.jpg": {
      "src": "r4/ex/og/sevenfold.jpg",
-     "sha256": "aca85aa165c24ded10f92e1a73448cde6e688577b9346a2365921fdae5c6dd15",
-     "bytes": 249396
+     "sha256": "c8eb30ba0089eb6de4099404243511623e551c5685186aabb331c05f3362d98e",
+     "bytes": 249204
     },
     "public/og/shirushi.jpg": {
      "src": "r4/ex/og/shirushi.jpg",
-     "sha256": "72dedea59f73247e670c56fd913bc0a7a17fef94e1d85e97e230128537815f6e",
-     "bytes": 329042
+     "sha256": "2860cc9c2ef620213ca0d8158b999a241609d55763f68801cf295644377c059e",
+     "bytes": 329398
     },
     "public/og/sigil-ui.jpg": {
      "src": "r4/ex/og/sigil-ui.jpg",
-     "sha256": "aa62f5a7346228147d1d7acf4f54956b8ddf2909ed1ee9c9a025892c1ea0cfa5",
-     "bytes": 230558
+     "sha256": "ad5a17a17a4bd545871ac371d55ae6e6bea11cc43bc90b67598c3e10969d8770",
+     "bytes": 230026
     },
     "public/og/turboslide.jpg": {
      "src": "r4/ex/og/turboslide.jpg",
-     "sha256": "092c7ad013f4a085e8f5e2fb8fb8265d5349f3b1565be0c78f709cb0ac0536b3",
-     "bytes": 291456
+     "sha256": "1896cc8a00896bc59c1a9a2e4d8ceee62f3cf5a3cd10d6f0f7f45f06b9458488",
+     "bytes": 290799
     },
     "public/ex/borders/agent-machines/frames/dir-a/border.svg": {
      "src": "r4/ex/borders/agent-machines/frames/dir-a/border.svg",
@@ -3686,6 +3696,11 @@
      "src": "r4/ex/design/bake/fx-bday-land.webp",
      "sha256": "67136c1f819e27812d65e2d16fcc51ba27892fb26fceb8a38c734981ff6fef48",
      "bytes": 3576
+    },
+    "public/ex/design/bake/fx-claude-of-tanks.webp": {
+     "src": "r4/ex/design/bake/fx-claude-of-tanks.webp",
+     "sha256": "74175b16f80e8e51cd41a7fbb20c6dd6d90ecca20cd1179ffd93e52c494886bd",
+     "bytes": 10972
     },
     "public/ex/design/bake/fx-dedalus-terminal.webp": {
      "src": "r4/ex/design/bake/fx-dedalus-terminal.webp",
@@ -4499,8 +4514,8 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "6302f9aa94fc37ef2501e18d1a83e9b1da7e47ed7be97b1fa5b84cb3b4930eb0",
-     "bytes": 38329
+     "sha256": "a71dfa5e99bb4ce7ead515a8dd491aa88e709e49e29e155aacc4fe0a6894310e",
+     "bytes": 38668
     },
     "public/ex/design/bake/rims.webp": {
      "src": "r4/ex/design/bake/rims.webp",
@@ -4561,6 +4576,21 @@
      "src": "r4/ex/design/fxcut/bday-land@toss.svg",
      "sha256": "b9d3707211a8a40a86bacc09716518205c5e2397267ff35ce0bbca6d37b92125",
      "bytes": 6071
+    },
+    "public/ex/design/fxcut/claude-of-tanks@a-firing.svg": {
+     "src": "r4/ex/design/fxcut/claude-of-tanks@a-firing.svg",
+     "sha256": "efbc5ed9adab5bd6badd83d9e4e00032db99d925c7e2d236abd00cefc92bbd7e",
+     "bytes": 15108
+    },
+    "public/ex/design/fxcut/claude-of-tanks@platoon.svg": {
+     "src": "r4/ex/design/fxcut/claude-of-tanks@platoon.svg",
+     "sha256": "e9ec4d12b337e725e6736123d635f058273f813ee61295f2a702658c54929910",
+     "bytes": 11776
+    },
+    "public/ex/design/fxcut/claude-of-tanks@sabot.svg": {
+     "src": "r4/ex/design/fxcut/claude-of-tanks@sabot.svg",
+     "sha256": "f35418ba6817a6bb1676b75be26ddfde6628b3110a08575f436c8b473f53c74e",
+     "bytes": 13972
     },
     "public/ex/design/fxcut/dedalus-terminal@b-desk.svg": {
      "src": "r4/ex/design/fxcut/dedalus-terminal@b-desk.svg",
@@ -4677,15 +4707,45 @@
      "sha256": "9a4cb3161a9957fc33ac35db4903c0de86749adcb71edc0de9b0560b9a399818",
      "bytes": 4638
     },
+    "public/ex/design/fxcut/sandbox-arena@bend-wide.svg": {
+     "src": "r4/ex/design/fxcut/sandbox-arena@bend-wide.svg",
+     "sha256": "740559aa9ce7b8eb69ba138decb2d709c811188a206359dd3bac704853c64cfc",
+     "bytes": 1616
+    },
     "public/ex/design/fxcut/sandbox-arena@breakout.svg": {
      "src": "r4/ex/design/fxcut/sandbox-arena@breakout.svg",
-     "sha256": "3bb841c8a28497df0918e7a634b6c0ce8b3189b0ed0d003ae4e37c2ece5a8aae",
+     "sha256": "8780d20717de660a2ce5d6479684ee05fe85fd67209ee8bd2d81ecbe0c819bb2",
      "bytes": 1984
+    },
+    "public/ex/design/fxcut/sandbox-arena@broadside.svg": {
+     "src": "r4/ex/design/fxcut/sandbox-arena@broadside.svg",
+     "sha256": "5767a36ea4fd4bb2fb526c28a06e7151dee78dd9e4f6fca048c374c32a8fe4fd",
+     "bytes": 1586
     },
     "public/ex/design/fxcut/sandbox-arena@four-cars.svg": {
      "src": "r4/ex/design/fxcut/sandbox-arena@four-cars.svg",
      "sha256": "d1c8cfa6c6ca162c7476be83298804ab0dd63d5d08b12ac2c0664561ea6c49d7",
      "bytes": 3548
+    },
+    "public/ex/design/fxcut/sandbox-arena@grid.svg": {
+     "src": "r4/ex/design/fxcut/sandbox-arena@grid.svg",
+     "sha256": "b7f1299cd4d94e7fe5fe21f1e943ab9b99267daea831c0bf6b393b2d9704d316",
+     "bytes": 1672
+    },
+    "public/ex/design/fxcut/sandbox-arena@hero.svg": {
+     "src": "r4/ex/design/fxcut/sandbox-arena@hero.svg",
+     "sha256": "0749e98e9de4d8498ce7e3997362cf8cac8577c33666cc1ad617398a0ad347e3",
+     "bytes": 2672
+    },
+    "public/ex/design/fxcut/sandbox-arena@overhead.svg": {
+     "src": "r4/ex/design/fxcut/sandbox-arena@overhead.svg",
+     "sha256": "b1c43cec40ba545c6d4a605ab990081c6ea2ec25381116b2a537fa4bf5105d78",
+     "bytes": 1032
+    },
+    "public/ex/design/fxcut/sandbox-arena@photo-finish.svg": {
+     "src": "r4/ex/design/fxcut/sandbox-arena@photo-finish.svg",
+     "sha256": "663eeb10809e8622fe92a0fec2793366ea18e9527312c9b1319c45ec03d4c50f",
+     "bytes": 1906
     },
     "public/ex/design/fxcut/shirushi@b-lift.svg": {
      "src": "r4/ex/design/fxcut/shirushi@b-lift.svg",
@@ -4954,8 +5014,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "db1d84a32bef960351f4b816ac2f02b9768b3d42f1e4201529466c517bfc1281",
-     "bytes": 57336
+     "sha256": "fd9d4d5420d22bee54bcc3779e1b5b66411853c57c0a3276446af1e161eabbe7",
+     "bytes": 57880
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -5312,6 +5372,51 @@
      "sha256": "9adb1a4835c270fa2da65abf61f520bbdfb4df26fb94bac8d899c965c86275a1",
      "bytes": 289592
     },
+    "public/ex/media/claude-of-tanks/alt/a-firing/cast.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/cast.webp",
+     "sha256": "c1009340d80a16e2877355a43b845dab8b79f6bb886a337ac95f55416426fe6e",
+     "bytes": 16460
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/glow.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/glow.webp",
+     "sha256": "004333494e1fccf2162cb28f3539c21123f1132a9dae303ceebf8e781a8063e1",
+     "bytes": 159344
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/glow@0.5x.avif": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/glow@0.5x.avif",
+     "sha256": "1c5b22e70d352c4ae384e37d3a2813941c599ca62969af1cafd253c05a101a73",
+     "bytes": 19355
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/glow@0.5x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/glow@0.5x.webp",
+     "sha256": "ddc7e7b56868c5713f48d83311558c74c9e9accffca4dd218dd7ae200896b065",
+     "bytes": 51810
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/glow@2x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/glow@2x.webp",
+     "sha256": "00f9a30cb6547a7ff51a205a2178ca1d38dc9f0acbcb9304bb6245ed25de18d5",
+     "bytes": 432872
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/pop.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/pop.webp",
+     "sha256": "bdbe67efe9aaa22bde87d97b3ecc570abe301e476dd75879f66b5235ca36b467",
+     "bytes": 187048
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/pop@0.25x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/pop@0.25x.webp",
+     "sha256": "949e4a320ec89430af527674d3df5d0f4e84a00b040730f0a356743e06d18b32",
+     "bytes": 23166
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/pop@0.5x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/pop@0.5x.webp",
+     "sha256": "3dc71b8fb36b5a1cd9f3fdb3fb2aec8505dd68b63eb0fe6b0bd541ad661a0cdc",
+     "bytes": 66952
+    },
+    "public/ex/media/claude-of-tanks/alt/a-firing/pop@2x.webp": {
+     "src": "r4/ex/media/claude-of-tanks/alt/a-firing/pop@2x.webp",
+     "sha256": "5d39627194481781b704fd57a046898c085f100694c2e433b7a97661a6c6a140",
+     "bytes": 514666
+    },
     "public/ex/media/claude-of-tanks/alt/platoon/cast.webp": {
      "src": "r4/ex/media/claude-of-tanks/alt/platoon/cast.webp",
      "sha256": "a95ae64d428a521cb1f21217e65a31563a93e924ce7761247c25ad1b1912b6e3",
@@ -5401,51 +5506,6 @@
      "src": "r4/ex/media/claude-of-tanks/alt/sabot/pop@2x.webp",
      "sha256": "bae7252d9ae8d95afe834893e0068556201f9b4ebe2b1e6125100ce1ef733192",
      "bytes": 439036
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/cast.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/cast.webp",
-     "sha256": "3939e425eeabb57df3da84bd3d542b664902aa1a49149195f0072ab76136821e",
-     "bytes": 21014
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/glow.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/glow.webp",
-     "sha256": "9b32fd70b855f9149007758c3969f5bb72e84d396af599498e1834da18c7fba6",
-     "bytes": 171950
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/glow@0.5x.avif": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/glow@0.5x.avif",
-     "sha256": "e724bab1df30cad7a8c6b98a57c5150aebece8b443757bfbcdab89fde6562a5d",
-     "bytes": 35679
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/glow@0.5x.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/glow@0.5x.webp",
-     "sha256": "dba943d7f8fb7fbb4e6f6dfd638186040e9b6f7d5f142429b70fbe5323db4fd2",
-     "bytes": 62352
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/glow@2x.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/glow@2x.webp",
-     "sha256": "e52bfb2ff5504a5d8e260760038a908b1481d14599580fa36716747e2014518c",
-     "bytes": 258994
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/pop.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/pop.webp",
-     "sha256": "c32a19009ccf2ca5f1c7773c5aec03aef31ccc4ce7da3438f42f6a040ad4d16a",
-     "bytes": 238698
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/pop@0.25x.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/pop@0.25x.webp",
-     "sha256": "b7716df1bb312a014b60010a392b0ce3be034ecde276e86a737dc0ac2fc1945b",
-     "bytes": 29500
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/pop@0.5x.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/pop@0.5x.webp",
-     "sha256": "ad065014e9c80f24c40a4313f7ef95f9ab1cf9942dd5b636cebafbce38fe0561",
-     "bytes": 84040
-    },
-    "public/ex/media/claude-of-tanks/alt/v14/pop@2x.webp": {
-     "src": "r4/ex/media/claude-of-tanks/alt/v14/pop@2x.webp",
-     "sha256": "c48b2fe92689626fabf43b4d97c97cd610765bd82fd3bde6646392f9fc9ae15c",
-     "bytes": 387126
     },
     "public/ex/media/claude-of-tanks/emblem.webp": {
      "src": "r4/ex/media/claude-of-tanks/emblem.webp",
@@ -6557,6 +6617,31 @@
      "sha256": "930c124cc6c463f0c682f451b31741a2ffa1726ed60fa86e51d5b9738a3ef88f",
      "bytes": 30110
     },
+    "public/ex/media/sandbox-arena/alt/bend-wide/cast.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/bend-wide/cast.webp",
+     "sha256": "0bd60c8ede82a4aa368ccd28dfead46cf34be01763642213fab5562a2e5e5fd8",
+     "bytes": 3708
+    },
+    "public/ex/media/sandbox-arena/alt/bend-wide/pop.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/bend-wide/pop.webp",
+     "sha256": "10123b0733063c9756f1c86d5d22138b8d4263decfbd756fac72a28b052ee4d9",
+     "bytes": 131324
+    },
+    "public/ex/media/sandbox-arena/alt/bend-wide/pop@0.25x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/bend-wide/pop@0.25x.webp",
+     "sha256": "1d5e6cc870e1f6c62d174b676d8521890b3d56a1bbc804bbfd3c962d2ec4416d",
+     "bytes": 16518
+    },
+    "public/ex/media/sandbox-arena/alt/bend-wide/pop@0.5x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/bend-wide/pop@0.5x.webp",
+     "sha256": "4217e4605f2731e035ba354f7465b8858e8fe4d81602835b68e1dca1b5fbb55b",
+     "bytes": 49298
+    },
+    "public/ex/media/sandbox-arena/alt/bend-wide/pop@2x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/bend-wide/pop@2x.webp",
+     "sha256": "aef85c1218a40a0a0896228072993b3110d333acd984446f52412d13ed74c8ec",
+     "bytes": 334974
+    },
     "public/ex/media/sandbox-arena/alt/breakout/cast.webp": {
      "src": "r4/ex/media/sandbox-arena/alt/breakout/cast.webp",
      "sha256": "51d88197aef3ae725801fdb3d6898c817fb64a72972f3c237fbb3eb563060a0f",
@@ -6582,6 +6667,31 @@
      "sha256": "75e75314673d2f94a7ad7a3cc0a1fca034f5d3a3762daeef59d094189d5b6a6c",
      "bytes": 207058
     },
+    "public/ex/media/sandbox-arena/alt/broadside/cast.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/broadside/cast.webp",
+     "sha256": "4b4e3477c7e07b189d33cf6357f79138e55cc4778203c1477f72102e4a489db1",
+     "bytes": 4644
+    },
+    "public/ex/media/sandbox-arena/alt/broadside/pop.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/broadside/pop.webp",
+     "sha256": "2786c8d51f37c9676d038e425cf07ef9f0b024b9a931003b9a82d59696b8c634",
+     "bytes": 136652
+    },
+    "public/ex/media/sandbox-arena/alt/broadside/pop@0.25x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/broadside/pop@0.25x.webp",
+     "sha256": "2ecf27a90f760b5ef5eb952087d502e652604f7099a2a8d55c34b7307083e367",
+     "bytes": 17436
+    },
+    "public/ex/media/sandbox-arena/alt/broadside/pop@0.5x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/broadside/pop@0.5x.webp",
+     "sha256": "530d35817cd02a883cd9ee0f6bb6b35cdbaadaf2f197cb4e37dad4b6f818d8ea",
+     "bytes": 50334
+    },
+    "public/ex/media/sandbox-arena/alt/broadside/pop@2x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/broadside/pop@2x.webp",
+     "sha256": "8ffc1238e8e4b528e56ad96bda2d92df2c2ad7f05137f3e074445f72bf330cb0",
+     "bytes": 322058
+    },
     "public/ex/media/sandbox-arena/alt/four-cars/cast.webp": {
      "src": "r4/ex/media/sandbox-arena/alt/four-cars/cast.webp",
      "sha256": "458853f5a7e6eaa5ac0594b09d5a657b889a5c6867479873b74f3c7e332854f6",
@@ -6606,6 +6716,106 @@
      "src": "r4/ex/media/sandbox-arena/alt/four-cars/pop@2x.webp",
      "sha256": "28474d290166755fde251bba1e1cbbea3c5294fa351ca617f88639be3c5e8ae3",
      "bytes": 189330
+    },
+    "public/ex/media/sandbox-arena/alt/grid/cast.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/grid/cast.webp",
+     "sha256": "0e4f6501088fb893a9aedeef909558b055bb7db7125ba423b6595b11a6594ca2",
+     "bytes": 3480
+    },
+    "public/ex/media/sandbox-arena/alt/grid/pop.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/grid/pop.webp",
+     "sha256": "e7c17844ac14f81e46b66b1ae5901db94640024db562e3a9b3e4d3dfbd7e556f",
+     "bytes": 100594
+    },
+    "public/ex/media/sandbox-arena/alt/grid/pop@0.25x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/grid/pop@0.25x.webp",
+     "sha256": "f70530a52f14e3572aa5f2bc71962d82579f6def720ab374abac6a72f68eb390",
+     "bytes": 13454
+    },
+    "public/ex/media/sandbox-arena/alt/grid/pop@0.5x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/grid/pop@0.5x.webp",
+     "sha256": "eaf3e3191d80b8d20437c7fe69d71870446efa94e379e3baf95a2064c58ecc66",
+     "bytes": 38420
+    },
+    "public/ex/media/sandbox-arena/alt/grid/pop@2x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/grid/pop@2x.webp",
+     "sha256": "f794d3afaed71a7f67ce9ba0b8a9262ef79a3e9083007745f067af399e0ab663",
+     "bytes": 237868
+    },
+    "public/ex/media/sandbox-arena/alt/hero/cast.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/hero/cast.webp",
+     "sha256": "78573002bdd73eb279a5010bfba700da4a099718df77d6800570846f2824d3bd",
+     "bytes": 7396
+    },
+    "public/ex/media/sandbox-arena/alt/hero/pop.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/hero/pop.webp",
+     "sha256": "fb752bff27daf32136f4ae9fba93d332ff9f5f574c4a806b33f538e92dad7766",
+     "bytes": 148706
+    },
+    "public/ex/media/sandbox-arena/alt/hero/pop@0.25x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/hero/pop@0.25x.webp",
+     "sha256": "06b08f34e1080d00222ad98f1d71dd1d07863befb3751ff788a2f54225d64ac0",
+     "bytes": 18580
+    },
+    "public/ex/media/sandbox-arena/alt/hero/pop@0.5x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/hero/pop@0.5x.webp",
+     "sha256": "88d31be7a14cc3eda4acc42cdf342cb615265d4f4ceec9026e6b56a609041209",
+     "bytes": 54256
+    },
+    "public/ex/media/sandbox-arena/alt/hero/pop@2x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/hero/pop@2x.webp",
+     "sha256": "d0d63d6d82b0ac7551a793f206b6e23d404bb3e9159b6fd4548e27625a3ae003",
+     "bytes": 360312
+    },
+    "public/ex/media/sandbox-arena/alt/overhead/cast.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/overhead/cast.webp",
+     "sha256": "275f7985d3a35e2b9a4285b71a4be59efb84a58d4ad96ec875c7e69a267861a2",
+     "bytes": 1448
+    },
+    "public/ex/media/sandbox-arena/alt/overhead/pop.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/overhead/pop.webp",
+     "sha256": "6236398446cd1fa078abf0f7f544347468268d15281e86925df6bdcd8defef0d",
+     "bytes": 104500
+    },
+    "public/ex/media/sandbox-arena/alt/overhead/pop@0.25x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/overhead/pop@0.25x.webp",
+     "sha256": "32e18ab061d0f6422d13cce0add76962176a389fc9597063b63695044f5a1c14",
+     "bytes": 13690
+    },
+    "public/ex/media/sandbox-arena/alt/overhead/pop@0.5x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/overhead/pop@0.5x.webp",
+     "sha256": "2d6922a9bfe568f97d1430fb78bcbf73cf27464006e4c90f2600bda83f35cff7",
+     "bytes": 38680
+    },
+    "public/ex/media/sandbox-arena/alt/overhead/pop@2x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/overhead/pop@2x.webp",
+     "sha256": "8769ca42788899c758636e30aae6fc089a244a6637f993f98e4f30c264949f7f",
+     "bytes": 244380
+    },
+    "public/ex/media/sandbox-arena/alt/photo-finish/cast.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/photo-finish/cast.webp",
+     "sha256": "d2becf7b968d6dcccc6c62309588e725662ff7fa35fa91581a1b5082f68a9974",
+     "bytes": 6856
+    },
+    "public/ex/media/sandbox-arena/alt/photo-finish/pop.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/photo-finish/pop.webp",
+     "sha256": "6910f1c77467f99a6d1e02110184b31b4905c3a70f08fe4253a5e3dd46252d23",
+     "bytes": 133252
+    },
+    "public/ex/media/sandbox-arena/alt/photo-finish/pop@0.25x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/photo-finish/pop@0.25x.webp",
+     "sha256": "a60092e33d204dcfc300f8e121a030265a6d93f3c10558e6a7282f99ea24be3b",
+     "bytes": 18444
+    },
+    "public/ex/media/sandbox-arena/alt/photo-finish/pop@0.5x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/photo-finish/pop@0.5x.webp",
+     "sha256": "c38988d041eaf3fead44b4fd2e93ce66d050c10d5c0a7cd7378210eebe277df1",
+     "bytes": 51060
+    },
+    "public/ex/media/sandbox-arena/alt/photo-finish/pop@2x.webp": {
+     "src": "r4/ex/media/sandbox-arena/alt/photo-finish/pop@2x.webp",
+     "sha256": "25ec5c31b7ca9d094961734a99e5956cd5eb37d159239d2c3472e0999278cfba",
+     "bytes": 299360
     },
     "public/ex/media/sevenfold/set.webp": {
      "src": "r4/ex/media/sevenfold/set.webp",
@@ -7374,12 +7584,12 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "85683a8da9dd457f922d1ad7347a665019375272426caa8acf35d01b24ef1c56",
+     "sha256": "b9f83a609fd453df4ab24292acf65f8472316d2eafbd9ef9b967f9a34e28a3e1",
      "bytes": 7417
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "35e8be1edd50dcf50eff41e700daaec5a3313dee3cc4a1a1c6e25eb8c356c809",
+     "sha256": "c9a593a6e311c7afa7425a658601376f14f7d9ecf21cc40b4b71784d8b9452d2",
      "bytes": 9673
     },
     "public/ex/face.gen.js": {
