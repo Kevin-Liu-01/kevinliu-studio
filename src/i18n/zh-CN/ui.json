@@ -10,6 +10,7 @@
     "brand": "Kevin Liu，全部卡牌",
     "battle": "对战",
     "about": "关于",
+    "launches": "影片",
     "sound": "声音",
     "pause": "暂停动画",
     "language": "语言",
@@ -109,6 +110,24 @@
     "projects": "项目",
     "questions": "问题"
   },
+  "launches": {
+    "title": "发布影片",
+    "description": "{name}为Katagami、Glyphfield、Claude of Tanks、CoTFly、Jarhead、Local Search、Agent Machines和General Translation制作的发布影片。",
+    "imageAlt": "{name}发布影片的静帧",
+    "post": "帖子",
+    "card": "卡牌",
+    "films": {
+      "hello": "Hello",
+      "globe": "地球仪",
+      "trailer": "预告片",
+      "seriesA": "A 轮融资",
+      "videoTranslation": "视频翻译",
+      "atlas": "Atlas",
+      "docs": "文档",
+      "openSource": "开源",
+      "everyLanguage": "以每种语言发布"
+    }
+  },
   "notFound": {
     "title": "未找到页面",
     "description": "此页面不存在。Kevin Liu 的所有项目卡牌都在卡牌索引页中。",
@@ -164,6 +183,7 @@
     "links": "链接",
     "linkCards": "卡牌",
     "linkAbout": "关于",
+    "linkLaunches": "发布影片",
     "linkBattle": "对战",
     "linkEveryCard": "一个文件，收录所有卡牌",
     "linkEmail": "电子邮箱",
@@ -191,6 +211,7 @@
     "pages": "页面",
     "pageCards": "一张表汇总全部 {n} 张卡牌，附在线体验和源码链接",
     "pageAbout": "{name} 的简介、项目和联系链接",
+    "pageLaunches": "{n}部发布影片，各附日期、时长和帖子",
     "pageBattle": "卡牌对战规则",
     "everyCardInFull": "所有卡牌的完整信息",
     "projects": "项目",

@@ -1,4 +1,5 @@
-// The share images (1200 x 630) for pages the rounds draw none for: /about, /cards, /battle, /battle/arena and the 404.
+// The share images (1200 x 630) for pages the rounds draw none for: /about, /cards, /launches, /battle, /battle/arena and
+// the 404.
 // Each is built at build time from the cards' own share images (public/og/<id>.jpg, the card cropped out of its
 // ground) and the site's face, laid out by satori and rastered by sharp. The face is Katagami Sans at two static
 // weights, instanced from public/fonts/katagami-sans-site.woff2 (so it holds exactly the characters the site prints):
@@ -11,6 +12,7 @@ import sharp from 'sharp';
 import { fighters, KL_PATH, cardIds } from './cards';
 import { NAME } from './site';
 import { entry } from './checked.ts';
+import { LAUNCHES } from './launches';
 
 const ROOT = process.cwd();
 const W = 1200;
@@ -79,6 +81,18 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
     draw: async () => h('div', { width: W, height: H, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30, backgroundImage: `url(${arenaGround()})`, backgroundSize: `${W}px ${H}px` },
       h('div', { alignItems: 'center', gap: 40 }, await fan(TEAM, 196, 5), word('vs', 64, CLAY), await fan(RIVAL, 196, 5)),
       signed(CLAY)),
+  },
+  launches: {
+    alt: `Stills from ${NAME}'s launch films`,
+    draw: async () => {
+      // six films' posters (public/launches/<id>.jpg), cropped to one 16:9 tile each
+      const still = async (id: string) => img(`data:image/jpeg;base64,${(await sharp(path.join(ROOT, `public/launches/${id}.jpg`)).resize(320, 180, { fit: 'cover' }).jpeg({ quality: 84 }).toBuffer()).toString('base64')}`, { width: 320, height: 180, borderRadius: 10 });
+      const ids = ['katagami-launch', 'glyphfield-launch', 'claude-of-tanks-trailer', 'gt-series-a', 'jarhead-launch', 'local-search-launch'].map((id) => entry(Object.fromEntries(LAUNCHES.map((x) => [x.id, x.id])), id, 'share.ts launches'));
+      const row = async (xs: string[]) => h('div', { gap: 14 }, ...(await Promise.all(xs.map(still))));
+      return h('div', { width: W, height: H, background: NIGHT, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34 },
+        h('div', { flexDirection: 'column', gap: 14 }, await row(ids.slice(0, 3)), await row(ids.slice(3))),
+        h('div', { alignItems: 'center', gap: 22 }, signed(CLAY), word(`${LAUNCHES.length} launch films`, 34, '#b8afa4', 500)));
+    },
   },
   '404': {
     alt: 'Not found',

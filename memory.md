@@ -1643,3 +1643,25 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   carry the new numbers.
 - **Open**: the battle still fields its 26 cards on pin 42082168. The in-app browser pane could not register the
   service worker on the local serve; check it on the preview.
+
+## 2026-12-15 /launches: Kevin's launch films on the main site (branch feat/launches-1215)
+
+- **Type**: feature. Kevin (12-15): "launches should be in the main portfolio not portfolio mon", and "the correct gt
+  video is the C version we properly shipped". The PortfolioMon branch claude/launch-videos stays unmerged.
+- **What ships**: `/launches` in all 8 languages, with its Markdown twin, llms lines, share image, JSON-LD
+  (CollectionPage plus an ItemList of 15 VideoObjects, in the site graph) and Accept routes. `src/lib/launches.ts`
+  holds the 15 films newest first, each validated against its card where it has one. `public/launches/` holds 15 web
+  encodes and posters, 102 MB, metadata stripped (no GPS). The Series A film is the C cut
+  (`~/gt/funding-graphics/send/5-video-linkedin/launch-c.mp4`, sha a51d0c56), re-encoded at 1280x720. Each player
+  is `preload="none"` with its poster, and one film plays at a time.
+- **Nav**: the third header key says Films (Vídeos, Films, Filme, Vídeos, 映像, 영상, 影片); the page heading says Launch
+  films. General Translation is allowed on /launches and its twin (rules.mjs GT_ALLOWED, PAGE; docs/content.md).
+- **Header fix (also a production bug)**: production's header ran past its rail at 640 to 860 px (57 px in English)
+  and in es, fr, de near 420. Scanned every width from 300 to 1100 in all 8 languages and both views: the view switch
+  now joins the header from 880 px (footer and skip key below, machine.css, machine-check.mjs), the name gives way below
+  520 in every language, and below 430 the nav keys tighten and step their words down. Every language fits from 320
+  px in both views (es, fr, de still overflow below 317, as production does).
+- **Counts**: 37 pages per language, 296 pages, 304 html files (routes.test, locales.prop.test, checks PAGES_MIN,
+  smoke adds /launches and /ja/launches).
+- **Checked**: pnpm build 12 steps, verify-build 304 pages; browser at 393 (en, es, ja) and desktop: no mp4 fetched
+  before play, playing one film pauses another, no console errors beyond the pane's known service-worker one.

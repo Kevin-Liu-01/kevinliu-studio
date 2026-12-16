@@ -1,0 +1,6 @@
+---
+import Launches from '../../views/Launches.astro';
+import { OTHER } from '../../i18n/locales.mjs';
+export const getStaticPaths = () => OTHER.map((lang) => ({ params: { lang } }));
+---
+<Launches code={Astro.params.lang!} />

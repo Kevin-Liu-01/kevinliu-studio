@@ -22,7 +22,7 @@ test('share tags: a complete page has no problem, and each missing or wrong tag 
   assert.deepEqual(shareTagProblems(page({ ...GOOD, 'twitter:card': 'summary' })), ['twitter:card is not summary_large_image']);
   assert.deepEqual(shareTagProblems(page({ ...GOOD, 'og:image:alt': ' ' })), ['no og:image:alt']);
   assert.equal(metaOf(page(GOOD))('og:title'), 'T');
-  assert.equal(PAGES_MIN, 36);
+  assert.equal(PAGES_MIN, 37);
 });
 test('the preview bypass header: the secret wins over the token, and neither set means none', () => {
   assert.deepEqual(bypassHeaders({}), {});

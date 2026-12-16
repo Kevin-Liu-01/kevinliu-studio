@@ -7,6 +7,7 @@ import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOM
 import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
+import { LAUNCHES, launchSrc, clock, type Launch } from './launches';
 
 const ring = rules.ring as string[];
 export const cardPath = (f: Fighter, code = DEFAULT) => lp(code, `/cards/${f.id}`);
@@ -53,6 +54,7 @@ const links = (code: string) => {
   const t = L(code).t;
   return `- ${t('twin.linkCards')}: ${at(code, '/cards')}
 - ${t('twin.linkAbout')}: ${at(code, '/about')}
+- ${t('twin.linkLaunches')}: ${at(code, '/launches')}
 - ${t('twin.linkBattle')}: ${at(code, '/battle')}
 - ${t('twin.linkEveryCard')}: ${at(code, '/llms-full.txt')}
 ${SOCIAL.map((s) => `- ${s.name}: ${s.url}`).join('\n')}
@@ -217,6 +219,33 @@ ${[...Object.values(p.social), p.email, p.previous].join('\n')}
 `;
 }
 
+// /launches: each film's name in the language (the project, then the film's own title where it has one), its date as
+// the language writes it, and its twin line. Launches.astro prints the same parts
+export const launchName = (x: Launch, code = DEFAULT) => (x.film ? L(code).t(`launches.films.${x.film}`) : x.project);
+export const launchDate = (x: Launch, code = DEFAULT) => new Intl.DateTimeFormat(L(code).lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${x.date}T12:00:00Z`));
+export function launchesParts(code = DEFAULT) {
+  const t = L(code).t;
+  return {
+    heading: t('launches.title'),
+    edition: edition(code, '/launches.md'),
+    lead: t('launches.description', { name: NAME }),
+    films: LAUNCHES.map((x) => {
+      const name = x.film ? `${x.project}, ${launchName(x, code)}` : x.project;
+      const card = x.card ? ` ${t('launches.card')}: ${SITE}${lp(code, `/cards/${x.card}`)}` : '';
+      return `- [${name}](${SITE}${launchSrc(x)}), ${launchDate(x, code)}, ${clock(x.duration)}.${x.post ? ` ${t('launches.post')}: ${x.post}` : ''}${card}`;
+    }),
+  };
+}
+export function launchesMd(code = DEFAULT) {
+  const p = launchesParts(code);
+  return `# ${p.heading}
+
+${p.edition}${p.lead}
+
+${p.films.join('\n')}
+`;
+}
+
 // who he is and how to reach him: the top of llms.txt and llms-full.txt. The facts are free text above the first ##;
 // every ## section is a list of links, as the llms.txt convention asks (the guard checks it)
 const intro = (code: string) => {
@@ -245,6 +274,7 @@ export function llmsTxt(code = DEFAULT) {
 
 - [${t('cards.title')}](${at(code, '/cards')}.md): ${t('twin.pageCards', { n: fighters.length })}
 - [${t('frame.about')}](${at(code, '/about')}.md): ${t('twin.pageAbout', { name: NAME })}
+- [${t('launches.title')}](${at(code, '/launches')}.md): ${t('twin.pageLaunches', { n: LAUNCHES.length })}
 - [${t('battle.title')}](${at(code, '/battle')}.md): ${t('twin.pageBattle')}
 - [${t('battle.titleArena')}](${at(code, '/battle/arena')}.md): ${t('battle.descriptionArena', { name: NAME })}
 - [${t('twin.everyCardInFull')}](${at(code, '/llms-full.txt')})
@@ -260,7 +290,7 @@ ${fighters.map((f) => `- [${f.title}](${SITE}${cardPath(f, code)}.md): ${answerI
 }
 
 export function llmsFullTxt(code = DEFAULT) {
-  return [intro(code), aboutMd(code), battleMd(code), ...fighters.map((f) => cardMd(f, code))].join('\n---\n\n');
+  return [intro(code), aboutMd(code), launchesMd(code), battleMd(code), ...fighters.map((f) => cardMd(f, code))].join('\n---\n\n');
 }
 
 // path (without its language) to twin, per language
@@ -268,6 +298,7 @@ const twinsOf = (code: string): Record<string, () => string> => ({
   '/': () => homeMd(code),
   '/cards': () => cardsMd(code),
   '/about': () => aboutMd(code),
+  '/launches': () => launchesMd(code),
   '/battle': () => battleMd(code),
   '/battle/arena': () => battleMd(code), // the same rules; the Arena only changes the floor
   ...Object.fromEntries(fighters.map((f) => [`/cards/${f.id}`, () => cardMd(f, code)])),

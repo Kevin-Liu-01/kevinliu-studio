@@ -10,6 +10,7 @@
     "brand": "Kevin Liu, toutes les cartes",
     "battle": "Combat",
     "about": "À propos",
+    "launches": "Films",
     "sound": "Son",
     "pause": "Suspendre les animations",
     "language": "Langue",
@@ -109,6 +110,24 @@
     "projects": "Projets",
     "questions": "Questions"
   },
+  "launches": {
+    "title": "Films de lancement",
+    "description": "Les films de lancement de {name} pour Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines et General Translation.",
+    "imageAlt": "Images des films de lancement de {name}",
+    "post": "Publication",
+    "card": "Carte",
+    "films": {
+      "hello": "Hello",
+      "globe": "Globe",
+      "trailer": "Bande-annonce",
+      "seriesA": "Série A",
+      "videoTranslation": "Traduction vidéo",
+      "atlas": "Atlas",
+      "docs": "Documentation",
+      "openSource": "Open source",
+      "everyLanguage": "Lancement dans toutes les langues"
+    }
+  },
   "notFound": {
     "title": "Page introuvable",
     "description": "Cette page n’existe pas. Toutes les cartes de projets de Kevin Liu figurent dans l’index des cartes.",
@@ -164,6 +183,7 @@
     "links": "Liens",
     "linkCards": "Cartes",
     "linkAbout": "À propos",
+    "linkLaunches": "Films de lancement",
     "linkBattle": "Combat",
     "linkEveryCard": "Toutes les cartes dans un seul fichier",
     "linkEmail": "Courriel",
@@ -191,6 +211,7 @@
     "pages": "Pages",
     "pageCards": "les {n} cartes réunies dans un tableau, avec les sites en ligne et les sources",
     "pageAbout": "la biographie, les projets et les liens de contact de {name}",
+    "pageLaunches": "{n} films de lancement, chacun avec sa date, sa durée et sa publication",
     "pageBattle": "les règles du combat de cartes",
     "everyCardInFull": "Toutes les cartes en détail",
     "projects": "Projets",

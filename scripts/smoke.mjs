@@ -8,8 +8,8 @@ const fails = [];
 // one request, redirects not followed; a protected preview's bypass headers come from the environment (lib/http.mjs)
 const get = async (path, headers = {}) => { const r = await request(base, base + path, headers); return { r, text: r.status === 200 ? await r.text() : '' }; };
 // English at the root and two of the other languages (src/i18n/locales.mjs), one Latin and one CJK
-const pages = ['/', '/cards', '/about', '/battle', '/battle/arena', '/cards/claude-of-tanks', '/cards/katagami', '/cards/atlas',
-  '/es', '/es/cards', '/es/about', '/es/battle/arena', '/es/cards/katagami', '/ja', '/ja/about', '/ja/battle', '/ja/cards/atlas'];
+const pages = ['/', '/cards', '/about', '/launches', '/battle', '/battle/arena', '/cards/claude-of-tanks', '/cards/katagami', '/cards/atlas',
+  '/es', '/es/cards', '/es/about', '/ja/launches', '/es/battle/arena', '/es/cards/katagami', '/ja', '/ja/about', '/ja/battle', '/ja/cards/atlas'];
 for (const p of pages) {
   const { r, text } = await get(p);
   if (r.status !== 200) fails.push(`${p}: ${r.status}`);

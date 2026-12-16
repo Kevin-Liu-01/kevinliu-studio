@@ -1,0 +1,52 @@
+---
+// /launches: Kevin's launch films, newest first, each a player that loads nothing until it is played. The poster is the
+// first frame a visitor sees; one film plays at a time. The Machine view prints each film's twin line over its figure.
+import Base from '../layouts/Base.astro';
+import { L } from '../i18n';
+import { mdHtml } from '../lib/machine';
+import { nth } from '../lib/checked.ts';
+import { page, graph } from '../lib/schema';
+import { SITE, NAME, person } from '../lib/site';
+import { LAUNCHES, launchSrc, launchPoster, clock, isoDuration } from '../lib/launches';
+import { launchesParts, launchName, launchDate } from '../lib/twins';
+interface Props { code: string }
+const { code } = Astro.props;
+const l = L(code);
+const tw = launchesParts(code);
+const title = l.t('launches.title');
+const description = l.t('launches.description', { name: NAME });
+const path = l.p('/launches');
+const films = {
+  '@type': 'ItemList', '@id': `${SITE}${path}#films`, name: title, numberOfItems: LAUNCHES.length,
+  itemListElement: LAUNCHES.map((x, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: {
+      '@type': 'VideoObject', name: x.film ? `${x.project}, ${launchName(x, code)}` : x.project, description: x.project,
+      thumbnailUrl: `${SITE}${launchPoster(x)}`, contentUrl: `${SITE}${launchSrc(x)}`, uploadDate: x.date,
+      duration: isoDuration(x.duration), width: x.width, height: x.height, creator: { '@id': person['@id'] },
+      ...(x.post ? { sameAs: x.post } : {}),
+    },
+  })),
+};
+const jsonld = graph(page({ path, type: 'CollectionPage', name: title, description, image: `${SITE}/share/launches.jpg`, crumbs: [[title, path]], mainEntity: { '@id': films['@id'] }, code }), films);
+---
+<Base seo={{ title, description, path, share: 'launches', imageAlt: l.t('launches.imageAlt', { name: NAME }), jsonld }}>
+  <main class="prose launches" id="main">
+    <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
+    <ol class="films">
+      {LAUNCHES.map((x, i) => (
+        <li class="sw">
+          <figure class="hx">
+            <video src={launchSrc(x)} poster={launchPoster(x)} width={x.width} height={x.height} controls playsinline preload="none" aria-label={x.film ? `${x.project}, ${launchName(x, code)}` : x.project}></video>
+            <figcaption>
+              <span class="fn">{x.card ? <a href={l.p(`/cards/${x.card}`)}>{x.project}</a> : x.project}{x.film && <span class="ft">{launchName(x, code)}</span>}</span>
+              <span class="fmeta"><time datetime={x.date}>{launchDate(x, code)}</time><span>{clock(x.duration)}</span>{x.post && <a href={x.post} rel="noopener">{l.t('launches.post')}</a>}</span>
+            </figcaption>
+          </figure>
+          <span class="mx" set:html={mdHtml(nth(tw.films, i, 'launch line'))} />
+        </li>
+      ))}
+    </ol>
+  </main>
+  <script is:inline slot="foot">/* one film plays at a time */document.addEventListener('play',function(e){document.querySelectorAll('.films video').forEach(function(v){if(v!==e.target)v.pause()})},true)</script>
+</Base>

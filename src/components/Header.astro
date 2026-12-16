@@ -15,6 +15,7 @@ const home = base === '/';
 const card = /^\/cards\/[\w-]+$/.test(base);
 const NAV = [
   { href: l.p('/battle'), label: l.t('frame.battle') },
+  { href: l.p('/launches'), label: l.t('frame.launches') },
   { href: l.p('/about'), label: l.t('frame.about') },
 ];
 const KEYS_AT_PARSE = String.raw`/* the view switch, sound and pause keys start in the state the page's scripts give them after load (Base.astro's mode script, sound.js preference, gallery.js setPaused), so no key flips on screen */(function(d){var m=d.dataset.mode==='machine';document.querySelectorAll('header.top [data-mode-set]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.modeSet==='machine')===m))});document.querySelector('header.top .seg').style.setProperty('--i',m?1:0);var s=document.getElementById('sound'),p=document.getElementById('pause');if(s){s.setAttribute('aria-pressed',String(${SOUND_WANTED}))}if(p)p.setAttribute('aria-pressed',String('paused' in d.dataset))})(document.documentElement)`;

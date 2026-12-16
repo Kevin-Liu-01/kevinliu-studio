@@ -78,10 +78,10 @@ for (const path of PAGES) {
     const boxDiff = Object.keys({ ...rm, ...rb }).filter((k) => JSON.stringify(rm[k]) !== JSON.stringify(rb[k]));
     report.human.push({ page: t, pixels: await diffPixels(sm, sb), boxesThatDiffer: boxDiff.slice(0, 8), shiftsMain: await m.page.evaluate(() => window.__shiftsMeasured ? window.__shifts.filter((s) => !s.input).reduce((a, s) => a + s.v, 0) : 'not measured'), shifts: await b.page.evaluate(() => window.__shiftsMeasured ? window.__shifts.filter((s) => !s.input).reduce((a, s) => a + s.v, 0) : 'not measured') });
     await m.ctx.close();
-    // 2 and 3. switch to Machine by keyboard where the switch shows (the header's from 640 up, the footer's below)
+    // 2 and 3. switch to Machine by keyboard where the switch shows (the header's from 880 up, the footer's below)
     const page = b.page;
     const before = await rects(page);
-    const sel = W[0] >= 640 ? 'header.top .seg [data-mode-set="machine"]' : '.foot .tomachine';
+    const sel = W[0] >= 880 ? 'header.top .seg [data-mode-set="machine"]' : '.foot .tomachine';
     await page.focus(sel); await page.keyboard.press('Enter'); await sleep(800);
     const after = await rects(page);
     const moved = Object.keys(before).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map((k) => `${k} ${before[k]} -> ${after[k]}`);
@@ -98,7 +98,7 @@ for (const path of PAGES) {
     // back to Human by keyboard, and a reload keeps the stored mode
     await page.reload({ waitUntil: 'load' }); await sleep(1500);
     const kept = await page.evaluate(() => document.documentElement.dataset.mode);
-    const back = W[0] >= 640 ? 'header.top .seg [data-mode-set="human"]' : '.foot .tohuman';
+    const back = W[0] >= 880 ? 'header.top .seg [data-mode-set="human"]' : '.foot .tohuman';
     await page.focus(back).catch(() => {}); await page.keyboard.press('Enter'); await sleep(500);
     const backTo = await page.evaluate(() => document.documentElement.dataset.mode);
     report.toggle.push({ page: t, ...st, keptAfterReload: kept, backTo, moved: moved.slice(0, 12), movedCount: moved.length });
