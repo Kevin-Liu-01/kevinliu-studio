@@ -1623,3 +1623,23 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open, blocks the 613 pin**: TRANSFORMS' battle.js `live()` anchor is gone at 613 (8eee9649b batches the Instant
   path's lines itself with `let liveLines = null`); the site's microtask batch must be re-anchored on 613's form in the
   pin commit. Every other battle TRANSFORMS and PHONE anchor matches 613.
+
+## 2026-12-15 cards release 12-15: the 15 lane cards (branch release/cards-1215)
+
+- **Type**: release, PIN.cards 924d28d84 → 83887dacc (rounds cards/release-1215; 83887dacc adds only NOTES over
+  8f2836bd7). PIN.sound e581f231 and PIN.battle 42082168 unchanged. Kevin: "sync the cards and push both previews"
+  (12-15). Branch cut from release/cards-1211 with origin/main cf57d46 merged in (sync.lock.json and lastmod.json kept
+  the release side; the sync and build rewrote them). Production still waits for Kevin's OK.
+- **What ships**: the 15 lane cards Kevin picked 12-14 and 12-15 (73 printings on 31 cards), synced from a git-archive
+  export at the pins: 568 written, 27 removed, no --admit-unpinned. Kevin ships the E18 logos of Prototemplate, Sandbox
+  Arena and OMMC and Lootbox's forge smoke as named.
+- **Sync**: the three card.css patches for WebKit's halved cq grid tracks are gone; the rounds fixed it in 76d90bdef
+  and their tools/test.mjs fails any cq, vw, vh or rem track.
+- **Words**: only 31 moves' damage numbers changed in en/content.json. Claude carried each number into the same move in
+  the 7 languages (inside the first sentence, each number found exactly once); manual.json records the new English hash.
+- **Checked**: pnpm build 12 steps, verify-build 296 pages; `sync --check` in sync; lock-check; phone-gate PASS on a
+  local serve (layers peak 57.4 MB, wall cards 0 layers; footprint first 202-207, back 301-318 MB, was 281); browser
+  wall 31 cards with families, 0 broken pictures, 0 failed requests; local-search and claude-of-tanks pages; German pages
+  carry the new numbers.
+- **Open**: the battle still fields its 26 cards on pin 42082168. The in-app browser pane could not register the
+  service worker on the local serve; check it on the preview.

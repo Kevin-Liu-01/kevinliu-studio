@@ -46,9 +46,9 @@
         "Cada edición indica qué versión de la presentación se ha leído. Si se basa en una versión antigua, se rechaza para evitar que alguien sobrescriba trabajo más reciente."
       ],
       "moves": [
-        "{move} inflige 30 de daño dos veces, con un 95 % de probabilidad. Personas y agentes de IA editan una misma presentación a la vez, cada uno con un puntero con su nombre.",
-        "{move} inflige 60 de daño. La exportación a PowerPoint coteja cada diapositiva con la pantalla, para que los archivos coincidan con el editor.",
-        "{move} inflige 50 de daño. Las imágenes se imprimen en dos colores mediante un patrón de 8 por 8 puntos, y el resultado exportado coincide píxel a píxel con el editor.",
+        "{move} inflige 34 de daño dos veces, con un 95 % de probabilidad. Personas y agentes de IA editan una misma presentación a la vez, cada uno con un puntero con su nombre.",
+        "{move} inflige 69 de daño. La exportación a PowerPoint coteja cada diapositiva con la pantalla, para que los archivos coincidan con el editor.",
+        "{move} inflige 58 de daño. Las imágenes se imprimen en dos colores mediante un patrón de 8 por 8 puntos, y el resultado exportado coincide píxel a píxel con el editor.",
         "{move} levanta una barrera del 50 %. Cada edición indica la versión de la presentación que ha leído. Las ediciones basadas en una versión antigua se rechazan para que nadie sobrescriba trabajo más reciente."
       ]
     },
@@ -63,10 +63,10 @@
         "Los agentes de IA crean plantillas y fondos con una sola solicitud web y reciben un gráfico vectorial, sin necesidad de navegador."
       ],
       "moves": [
-        "{move} inflige 70 de daño, con un 95 % de probabilidad. Design Lab coloca el logotipo de una marca sobre cualquiera de los 197 sombreadores en tiempo real de la tarjeta gráfica.",
-        "{move} inflige 55 de daño y aumenta su Ritmo. La herramienta de animación convierte el texto, el logotipo y las imágenes de una marca en escenas GIF o MP4 con tiempos definidos.",
+        "{move} inflige 78 de daño, con un 95 % de probabilidad. Design Lab coloca el logotipo de una marca sobre cualquiera de los 197 sombreadores en tiempo real de la tarjeta gráfica.",
+        "{move} inflige 60 de daño y aumenta su Ritmo. La herramienta de animación convierte el texto, el logotipo y las imágenes de una marca en escenas GIF o MP4 con tiempos definidos.",
         "{move} levanta una barrera del 40 %. Cada herramienta muestra su estado como código editable, y los cambios en ese código se reflejan en los mismos controles visuales.",
-        "{move} inflige 45 de daño y actúa primero. Los agentes de IA crean plantillas y fondos con una sola solicitud web y reciben un gráfico vectorial, sin necesidad de navegador."
+        "{move} inflige 50 de daño y actúa primero. Los agentes de IA crean plantillas y fondos con una sola solicitud web y reciben un gráfico vectorial, sin necesidad de navegador."
       ]
     },
     "jarhead": {
@@ -81,9 +81,9 @@
       ],
       "moves": [
         "{move} levanta una barrera del 40 %. En reposo, solo está pendiente de oír su nombre en el Mac. Antes de aceptar una orden, exige autenticarse con Touch ID o una contraseña.",
-        "{move} inflige 35 de daño y actúa primero. Las órdenes claras, como “desplazarse” o “hacer clic en Guardar”, se ejecutan en unos 8 ms sin pasar por el modelo de IA.",
-        "{move} inflige 18 de daño, de 1 a 4 veces, con un 95 % de probabilidad. Hasta tres Jarheads adicionales se reparten una solicitud y trabajan a la vez, cada uno con su propio modelo de IA.",
-        "{move} inflige 55 de daño. Toma una captura de pantalla, localiza un botón por su etiqueta y hace clic en él con ayuda de 71 herramientas para el Mac."
+        "{move} inflige 38 de daño y actúa primero. Las órdenes claras, como “desplazarse” o “hacer clic en Guardar”, se ejecutan en unos 8 ms sin pasar por el modelo de IA.",
+        "{move} inflige 19 de daño, de 1 a 4 veces, con un 95 % de probabilidad. Hasta tres Jarheads adicionales se reparten una solicitud y trabajan a la vez, cada uno con su propio modelo de IA.",
+        "{move} inflige 58 de daño. Toma una captura de pantalla, localiza un botón por su etiqueta y hace clic en él con ayuda de 71 herramientas para el Mac."
       ]
     },
     "katagami": {
@@ -97,10 +97,10 @@
         "Katagami Mono, el estilo para programar, da formas claramente distintas a 0, O, 1, l e I, para leer código sin confusiones."
       ],
       "moves": [
-        "{move} inflige 120 de daño con un 95 % de probabilidad. El sitio dibuja Katagami con contornos; arrastre cualquier punto de una curva y la letra cambiará de forma.",
-        "{move} inflige 135 de daño con wght 600. Cada estilo de Katagami es una fuente variable: un archivo con todos los grosores, más su cursiva correspondiente.",
+        "{move} inflige 103 de daño con un 95 % de probabilidad. El sitio dibuja Katagami con contornos; arrastre cualquier punto de una curva y la letra cambiará de forma.",
+        "{move} inflige 116 de daño con wght 600. Cada estilo de Katagami es una fuente variable: un archivo con todos los grosores, más su cursiva correspondiente.",
         "{move} restaura 60 de salud. Sans, Round, Text, Serif y Mono comparten una misma estructura, por lo que el control deslizante del sitio permite transformar una palabra pasando por los cinco estilos.",
-        "{move} inflige 100 de daño. Katagami Mono, el estilo para programación, da formas claramente distintas a 0, O, 1, l e I para que el código se lea sin confusiones."
+        "{move} inflige 86 de daño. Katagami Mono, el estilo para programación, da formas claramente distintas a 0, O, 1, l e I para que el código se lea sin confusiones."
       ]
     },
     "claude-of-tanks": {
@@ -114,10 +114,10 @@
         "Las batallas son de 7 contra 7 y basta activar una opción para pasar a 14 contra 14, con bots o con amigos en salas multijugador."
       ],
       "moves": [
-        "{move} inflige 80 de daño con un 95 % de probabilidad y atraviesa el 50 % de una barrera. Dispara un dardo perforante, cuyo impacto se evalúa según la placa de blindaje y el ángulo de incidencia.",
-        "{move} inflige 65 de daño y remata a un objetivo con menos del 35 % de salud. Una repetición con rayos X muestra la trayectoria del proyectil a través del blindaje y las piezas que destrozó.",
+        "{move} inflige 94 de daño con un 95 % de probabilidad y atraviesa el 50 % de una barrera. Dispara un dardo perforante, cuyo impacto se evalúa según la placa de blindaje y el ángulo de incidencia.",
+        "{move} inflige 76 de daño y remata a un objetivo con menos del 35 % de salud. Una repetición con rayos X muestra la trayectoria del proyectil a través del blindaje y las piezas que destrozó.",
         "{move} aumenta su Resistencia. Cada tanque tiene un único registro de blindaje, cañón, tripulación y apariencia, de modo que sus datos coinciden siempre en el garaje, los bots y la batalla.",
-        "{move} inflige 25 de daño, de 2 a 3 veces, con un 90 % de probabilidad. Las batallas son de 7 contra 7 y basta con activar una opción para pasar a 14 contra 14, con bots o con amigos en salas multijugador."
+        "{move} inflige 28 de daño, de 2 a 3 veces, con un 90 % de probabilidad. Las batallas son de 7 contra 7 y basta con activar una opción para pasar a 14 contra 14, con bots o con amigos en salas multijugador."
       ]
     },
     "mailroom": {
@@ -131,9 +131,9 @@
         "Cada ejecución muestra primero una vista previa y genera un comprobante; Deshacer restaura las etiquetas, los filtros y la política, ya sea en conjunto o por mensaje."
       ],
       "moves": [
-        "{move} inflige 65 de daño y actúa primero. Las reglas que puede leer en una sola pantalla se convierten en filtros de Gmail, de modo que el correo nuevo se etiqueta en cuanto llega, sin coste.",
-        "{move} inflige 21 de daño cinco veces con un 95 % de probabilidad. Un modelo de IA puntúa cada correo que queda fuera de las reglas según cinco preguntas, como «¿requiere acción?».",
-        "{move} inflige 105 de daño con un 95 % de probabilidad. Pregunte con palabras sencillas, como «quién no me ha respondido», y obtenga una búsqueda editable de Gmail.",
+        "{move} inflige 60 de daño y actúa primero. Las reglas que puede leer en una sola pantalla se convierten en filtros de Gmail, de modo que el correo nuevo se etiqueta en cuanto llega, sin coste.",
+        "{move} inflige 19 de daño cinco veces con un 95 % de probabilidad. Un modelo de IA puntúa cada correo que queda fuera de las reglas según cinco preguntas, como «¿requiere acción?».",
+        "{move} inflige 97 de daño con un 95 % de probabilidad. Pregunte con palabras sencillas, como «quién no me ha respondido», y obtenga una búsqueda editable de Gmail.",
         "{move} restaura 50 de salud. Cada ejecución muestra primero una vista previa y genera un comprobante. Deshacer restablece las etiquetas, los filtros y la política, ya sea para todos los mensajes o para uno en concreto."
       ]
     },
@@ -182,10 +182,10 @@
         "Una tarea diaria pone en cola cada habilidad pendiente, y los procesos en la nube las actualizan sin supervisión."
       ],
       "moves": [
-        "{move} inflige 60 de daño y potencia su siguiente golpe. Cada habilidad enumera las fuentes de las que depende, como canales de noticias, documentación, blogs y GitHub, que se revisan al inicio de cada actualización.",
-        "{move} inflige 85 de daño con un 95 % de acierto. Un agente de IA lee los cambios, busca en la web y escribe la nueva versión de la habilidad.",
-        "{move} inflige 75 de daño y atraviesa el 50 % de una barrera. Cada actualización muestra la habilidad antes y después, con todas las líneas eliminadas y añadidas marcadas para su revisión.",
-        "{move} inflige 32 de daño de 2 a 3 veces, con un 95 % de acierto. Una tarea diaria pone en cola cada habilidad pendiente, y los procesos en la nube las actualizan sin supervisión."
+        "{move} inflige 56 de daño y potencia su siguiente golpe. Cada habilidad enumera las fuentes de las que depende, como canales de noticias, documentación, blogs y GitHub, que se revisan al inicio de cada actualización.",
+        "{move} inflige 79 de daño con un 95 % de acierto. Un agente de IA lee los cambios, busca en la web y escribe la nueva versión de la habilidad.",
+        "{move} inflige 70 de daño y atraviesa el 50 % de una barrera. Cada actualización muestra la habilidad antes y después, con todas las líneas eliminadas y añadidas marcadas para su revisión.",
+        "{move} inflige 30 de daño de 2 a 3 veces, con un 95 % de acierto. Una tarea diaria pone en cola cada habilidad pendiente, y los procesos en la nube las actualizan sin supervisión."
       ]
     },
     "agent-machines": {
@@ -284,10 +284,10 @@
         "El tanque solo dispara cuando una pata delantera mantiene la puntería y la otra el botón de disparo."
       ],
       "moves": [
-        "{move} inflige 120 de daño el 95 % de las veces. 124 neuronas acumulan y pierden carga, y se activan al superar un umbral; todo se calcula en tiempo real cada milisegundo.",
-        "{move} inflige 75 de daño y aturde el 30 % de las veces. 75 neuronas inhibidoras reducen la actividad de 49 neuronas impulsoras mediante 1,106 conexiones cartografiadas en el cerebro de una mosca real, reduciendo la aceleración.",
+        "{move} inflige 116 de daño el 95 % de las veces. 124 neuronas acumulan y pierden carga, y se activan al superar un umbral; todo se calcula en tiempo real cada milisegundo.",
+        "{move} inflige 73 de daño y aturde el 30 % de las veces. 75 neuronas inhibidoras reducen la actividad de 49 neuronas impulsoras mediante 1,106 conexiones cartografiadas en el cerebro de una mosca real, reduciendo la aceleración.",
         "{move} aumenta su Alcance. Los controles de pilotaje dan a la mosca un impulso de azúcar de 15 segundos: sus neuronas impulsoras se activan más rápido y se acerca más a los objetivos.",
-        "{move} inflige 145 de daño el 90 % de las veces y actúa al final. El tanque solo dispara cuando una pata delantera mantiene la puntería y la otra el botón de disparo."
+        "{move} inflige 141 de daño el 90 % de las veces y actúa al final. El tanque solo dispara cuando una pata delantera mantiene la puntería y la otra el botón de disparo."
       ]
     },
     "relay": {
@@ -301,9 +301,9 @@
         "Cualquier ejecución grabada se reproduce en la interfaz real, paso a paso, con sus cuadros de diálogo, textos introducidos y objetivos."
       ],
       "moves": [
-        "{move} inflige 100 de daño el 95 % de las veces. Elija un modelo y una tarea, y observe cada acción que realiza en un navegador real.",
-        "{move} inflige 45 de daño dos veces, con un 95 % de probabilidad de acierto. Dos modelos ejecutan la misma tarea en paralelo, cada uno en un espacio de trabajo nuevo, y se evalúan por separado.",
-        "{move} inflige 80 de daño. Un modelo de IA elige una acción de un menú de acciones visibles y el panel muestra la probabilidad que asignó a cada una.",
+        "{move} inflige 94 de daño el 95 % de las veces. Elija un modelo y una tarea, y observe cada acción que realiza en un navegador real.",
+        "{move} inflige 42 de daño dos veces, con un 95 % de probabilidad de acierto. Dos modelos ejecutan la misma tarea en paralelo, cada uno en un espacio de trabajo nuevo, y se evalúan por separado.",
+        "{move} inflige 75 de daño. Un modelo de IA elige una acción de un menú de acciones visibles y el panel muestra la probabilidad que asignó a cada una.",
         "{move} potencia su próximo golpe. Cualquier ejecución grabada se puede reproducir en la interfaz real, paso a paso, con sus cuadros de diálogo, el texto introducido y los elementos sobre los que actúa."
       ]
     },
@@ -318,10 +318,10 @@
         "El modo libre es una arena de pruebas sin fin para torres, con un jefe cada cinco rondas."
       ],
       "moves": [
-        "{move} inflige 100 de daño el 90 % de las veces y actúa primero. La mejora final del mortero Palmer puede ser un lanzador de proyectiles guiados con seis módulos que dispara salvas y permite apuntar de forma automática o manual.",
-        "{move} inflige 45 de daño tres veces. El primer nivel comienza con tres grupos de enemigos a intervalos programados, cada uno con una cantidad y una separación definidas.",
+        "{move} inflige 88 de daño el 90 % de las veces y actúa primero. La mejora final del mortero Palmer puede ser un lanzador de proyectiles guiados con seis módulos que dispara salvas y permite apuntar de forma automática o manual.",
+        "{move} inflige 40 de daño tres veces. El primer nivel comienza con tres grupos de enemigos a intervalos programados, cada uno con una cantidad y una separación definidas.",
         "{move} crea una barrera del 40%. El terreno y los caminos se dibujan una sola vez y se conservan hasta que cambie el zoom, por lo que en cada fotograma solo se redibujan las torres, los enemigos y los efectos.",
-        "{move} inflige 145 de daño el 80% de las veces. El modo libre es una arena de pruebas sin fin para torres, con un jefe cada cinco rondas."
+        "{move} inflige 128 de daño el 80% de las veces. El modo libre es una arena de pruebas sin fin para torres, con un jefe cada cinco rondas."
       ]
     },
     "kevin-wiki": {

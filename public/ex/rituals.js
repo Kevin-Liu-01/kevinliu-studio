@@ -598,7 +598,8 @@
       if (j === n - 1) cv.style.opacity = '0'; else cv.remove();
       // the art at the pixels it shows (G.cutFor): on most screens the rest cut the gallery already decoded
       G.toHi(el, id, at[j].w);
-      decode(`posters/${id}.webp`);
+      // the file the wall chose (its srcset's AVIF), not a second download; a lazy card the wall has not loaded yet, its AVIF whole
+      { const pi = $('img.poster', el); decode((pi && (pi.currentSrc || (pi.hasAttribute('srcset') && `posters/${id}.avif`))) || `posters/${id}.webp`); }
       // the copies wait on the stage at 0.001 (under half a level on any pixel), each at its climax stand and scale 1,
       // so their style, layout, images and rasters are done before the reveal, at the scale the climax shows them; at 0
       // the browser would skip their raster until the first frame

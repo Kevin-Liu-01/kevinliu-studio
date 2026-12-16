@@ -544,7 +544,10 @@
     // the seal chart (a stand-in from the Shirushi art lane, 12-11; the energy lane owns it): one impression to a cell in
     // the gallery's shapes (square, round, tall, and the square cut in outline), each pressed in paste with its squared
     // strokes carved white on a lattice as the product squares a character's medians, and the stone's rim chipped; no
-    // letters, so no calm form
+    // letters, so no calm form. The 朱文 square's field is the paper between its raised strokes, so it prints dark as the 白文's
+  // cut strokes do, and the impressions take 0.8 of a cell: behind the text the band then reads Shirushi's own seals over
+  // E5's floor (12-14: 0.075 at 21 rows, cover 1 and the flattened rings in flows.json, against 0.047 with a bare field
+  // at 0.74)
     shirushi(x) {
       const rnd = rng(31), rows = 6, c = T / rows;
       // the squared strokes: bold bars on a 3 x 3 lattice in a fixed set of closed, symmetric frames (the squared 口, 日,
@@ -575,12 +578,13 @@
         x.globalCompositeOperation = 'source-over';
       };
       for (let r = 0; r < rows; r++) for (let k = 0; k < rows; k++) {
-        const kind = (r * 2 + k) % 4, s = c * 0.74, X = k * c + (c - s) / 2, Y = r * c + (c - s) / 2;
+        const kind = (r * 2 + k) % 4, s = c * 0.8, X = k * c + (c - s) / 2, Y = r * c + (c - s) / 2;
         if (kind === 0) {
           x.fillStyle = grey(0.92); x.fillRect(X, Y, s, s);
           cut(X, Y, s, grey(0.12)); chip(X, Y, s);
         }
         else if (kind === 1) {
+          x.fillStyle = grey(0.12); x.fillRect(X, Y, s, s);
           x.strokeStyle = grey(0.9); x.lineWidth = s * 0.08; x.strokeRect(X + s * 0.04, Y + s * 0.04, s * 0.92, s * 0.92);
           cut(X, Y, s, grey(0.9)); chip(X, Y, s);
         } else if (kind === 2) {

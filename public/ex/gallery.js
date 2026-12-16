@@ -110,9 +110,12 @@
   // Every copy of a card (a well, the pack, the lens, a share frame) is cut from the card as it was printed,
   // kept before any script touched it, so no copy carries a ritual's passing state: the lift's hidden card,
   // a tilt, a sleeve, a lens's art.
-  const prints = {};
+  // The prints are kept in a document of their own with no window (12-14, round 3): a picture there never loads, where
+  // a clone in this page's document, though detached, loads at once, lazy or not (the wall's lazy posters, build.mjs, were
+  // every one fetched at boot by these clones). A copy is imported into the page, so it loads its pictures as before.
+  const prints = {}, INERT = document.implementation.createHTMLDocument('');
   function copyOf(id) {
-    const el = prints[id].cloneNode(true);
+    const el = document.importNode(prints[id], true);
     for (const a of ['id', 'role', 'tabindex', 'aria-label', 'aria-describedby', 'aria-keyshortcuts']) el.removeAttribute(a);
     el.setAttribute('aria-hidden', 'true');
     $$('.sr', el).forEach((n) => n.remove());
@@ -202,7 +205,13 @@
     if (COARSE.matches && el && el.closest('.wall')) return;
     const rim = el && $('.rim[data-bake]', el), fx = el && $('.fx.dzfx[data-fx]', el);
     if ((!rim && !fx) || !(w * DPR > (rim ? +rim.dataset.bake : 600) * 1.15)) return;
-    if (fx) { fx.innerHTML = `<img src="${fx.dataset.fx}" alt="" draggable="false">`; delete fx.dataset.fx; }
+    // an alternate printing (printings.js, data-art) holds its own cut of the effect (data-fxp): the wider copy keeps that
+    // one; data-fx is the primary's (alt-jarhead-1211h: a reopened lens on Jarhead's wake took the primary's cut back)
+    if (fx) {
+      const alt = el.dataset.art && fx.dataset.fxp && new Map(fx.dataset.fxp.split(' ').map((x) => x.split('|'))).get(el.dataset.art);
+      if (!alt) fx.innerHTML = `<img src="${fx.dataset.fx}" alt="" draggable="false">`;
+      delete fx.dataset.fx;
+    }
     const id = el.dataset.id;
     if (!rim || !globalThis.FRAMES || !FRAMES.apply(el, id, el.dataset.bd || FRAMES.primary(id))) return;
     const c = cards[id];
@@ -211,7 +220,7 @@
   Object.assign(G, { copyOf, cutFor, srcFor, toHi, unbake, warmRim });
   $$('.wall .card').forEach((el, i) => {
     const id = el.dataset.id;
-    prints[id] = el.cloneNode(true);
+    prints[id] = INERT.importNode(el, true);
     const c = printOf(el, id);
     Object.assign(c, { id, i, f: F[id], pocket: el.parentElement, canvas: $('canvas.ground', el) });
     cards[id] = c;

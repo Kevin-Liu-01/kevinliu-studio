@@ -36,6 +36,8 @@
       sb: [...el.querySelectorAll('.sb > .sbp > img')].map((i) => attrs(i, ['src', 'srcset', 'sizes', 'style'])),
       // the front effect as the page printed it (its primary's cut, baked or not)
       fx: (el.querySelector('.fx.dzfx') || {}).innerHTML,
+      // and its own file, when it printed from the bake's atlas (gallery.js unbake prints that file on a copy drawn wider)
+      fxSrc: ((el.querySelector('.fx.dzfx[data-fx]') || { dataset: {} }).dataset.fx) || null,
     };
   }
   // an alternate's subject as markup.js prints a subject: its rest cut, with its ladder, rest and lens cuts as srcset
@@ -93,7 +95,8 @@
     const fx = el.querySelector('.fx.dzfx[data-fxp]');
     if (fx) {
       const alt = new Map(fx.dataset.fxp.split(' ').map((x) => x.split('|')));
-      if (want.primary) { if (K && K.fx != null) fx.innerHTML = K.fx; }
+      // a copy already printed wider than the bake (unbake took its data-fx) takes the primary's file, not the atlas cell
+      if (want.primary) { if (K && K.fxSrc && !fx.hasAttribute('data-fx')) fx.innerHTML = `<img src="${K.fxSrc}" alt="" draggable="false">`; else if (K && K.fx != null) fx.innerHTML = K.fx; }
       else if (alt.has(want.label)) fx.innerHTML = `<img src="${alt.get(want.label)}" alt="" draggable="false">`;
     }
     el.dataset.art = want.label;

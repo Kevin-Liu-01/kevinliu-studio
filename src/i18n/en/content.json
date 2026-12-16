@@ -46,10 +46,10 @@
         "Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
       ],
       "moves": [
-        "{move} hits for 80, 95% of the time and cuts through 50% of a barrier. Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
-        "{move} hits for 65 and finishes a target under 35% health. An X-ray replay shows the shell’s path through the armor and the parts it wrecked.",
+        "{move} hits for 94, 95% of the time and cuts through 50% of a barrier. Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
+        "{move} hits for 76 and finishes a target under 35% health. An X-ray replay shows the shell’s path through the armor and the parts it wrecked.",
         "{move} raises its Proof. Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
-        "{move} hits for 25, 2 to 3 times, 90% of the time. Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
+        "{move} hits for 28, 2 to 3 times, 90% of the time. Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms."
       ]
     },
     "katagami": {
@@ -63,10 +63,10 @@
         "Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
       ],
       "moves": [
-        "{move} hits for 120, 95% of the time. The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
-        "{move} hits for 135 at wght 600. Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
+        "{move} hits for 103, 95% of the time. The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
+        "{move} hits for 116 at wght 600. Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
         "{move} restores 60 health. Sans, Round, Text, Serif and Mono are built on one shared skeleton, so the site’s slider morphs a word through all five.",
-        "{move} hits for 100. Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
+        "{move} hits for 86. Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
       ]
     },
     "glyphfield": {
@@ -80,10 +80,10 @@
         "AI agents make templates and backgrounds with one web request and get a vector graphic back, no browser needed."
       ],
       "moves": [
-        "{move} hits for 70, 95% of the time. Design Lab sets a brand’s logo over any of 197 live shaders from the graphics card.",
-        "{move} hits for 55 and raises its Pace. The Animation tool turns a brand’s text, logo and images into timed GIF or MP4 scenes.",
+        "{move} hits for 78, 95% of the time. Design Lab sets a brand’s logo over any of 197 live shaders from the graphics card.",
+        "{move} hits for 60 and raises its Pace. The Animation tool turns a brand’s text, logo and images into timed GIF or MP4 scenes.",
         "{move} raises a 40% barrier. Every tool opens its state as editable code, and an edit there updates the same visual controls.",
-        "{move} hits for 45 and goes first. AI agents make templates and backgrounds with one web request and get a vector graphic back, no browser needed."
+        "{move} hits for 50 and goes first. AI agents make templates and backgrounds with one web request and get a vector graphic back, no browser needed."
       ]
     },
     "jarhead": {
@@ -98,9 +98,9 @@
       ],
       "moves": [
         "{move} raises a 40% barrier. Asleep, it listens on the Mac only for its name. Touch ID or a password must pass before it takes a command.",
-        "{move} hits for 35 and goes first. Clear commands such as “scroll” or “click Save” skip the AI model and run in about 8 ms.",
-        "{move} hits for 18, 1 to 4 times, 95% of the time. Up to three extra Jarheads split a request, each working at once with its own AI model.",
-        "{move} hits for 55. It takes a screenshot, finds a button by its label and clicks it, using 71 tools for the Mac."
+        "{move} hits for 38 and goes first. Clear commands such as “scroll” or “click Save” skip the AI model and run in about 8 ms.",
+        "{move} hits for 19, 1 to 4 times, 95% of the time. Up to three extra Jarheads split a request, each working at once with its own AI model.",
+        "{move} hits for 58. It takes a screenshot, finds a button by its label and clicks it, using 71 tools for the Mac."
       ]
     },
     "turboslide": {
@@ -114,9 +114,9 @@
         "Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work."
       ],
       "moves": [
-        "{move} hits for 30 twice, 95% of the time. People and AI agents edit one deck at once, each with a named pointer.",
-        "{move} hits for 60. PowerPoint export checks each page against the screen, so files match the editor.",
-        "{move} hits for 50. Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
+        "{move} hits for 34 twice, 95% of the time. People and AI agents edit one deck at once, each with a named pointer.",
+        "{move} hits for 69. PowerPoint export checks each page against the screen, so files match the editor.",
+        "{move} hits for 58. Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
         "{move} raises a 50% barrier. Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work."
       ]
     },
@@ -148,10 +148,10 @@
         "A daily job queues each skill that is due, and cloud workers refresh them unattended."
       ],
       "moves": [
-        "{move} hits for 60 and sharpens its next hit. Each skill lists the sources it depends on, like feeds, docs, blogs and GitHub, and each refresh scans them first.",
-        "{move} hits for 85, 95% of the time. An AI agent reads what changed, searches the web and writes the skill’s new version.",
-        "{move} hits for 75 and cuts through 50% of a barrier. Every refresh shows the skill before and after, with each removed and added line marked for review.",
-        "{move} hits for 32, 2 to 3 times, 95% of the time. A daily job queues each skill that is due, and cloud workers refresh them unattended."
+        "{move} hits for 56 and sharpens its next hit. Each skill lists the sources it depends on, like feeds, docs, blogs and GitHub, and each refresh scans them first.",
+        "{move} hits for 79, 95% of the time. An AI agent reads what changed, searches the web and writes the skill’s new version.",
+        "{move} hits for 70 and cuts through 50% of a barrier. Every refresh shows the skill before and after, with each removed and added line marked for review.",
+        "{move} hits for 30, 2 to 3 times, 95% of the time. A daily job queues each skill that is due, and cloud workers refresh them unattended."
       ]
     },
     "agent-pets": {
@@ -250,9 +250,9 @@
         "Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message."
       ],
       "moves": [
-        "{move} hits for 65 and goes first. Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
-        "{move} hits for 21 five times, 95% of the time. An AI model scores each email the rules miss on five questions, like “needs action”.",
-        "{move} hits for 105, 95% of the time. Ask in plain words, like “who hasn’t replied to me”, and get an editable Gmail search.",
+        "{move} hits for 60 and goes first. Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
+        "{move} hits for 19 five times, 95% of the time. An AI model scores each email the rules miss on five questions, like “needs action”.",
+        "{move} hits for 97, 95% of the time. Ask in plain words, like “who hasn’t replied to me”, and get an editable Gmail search.",
         "{move} restores 50 health. Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message."
       ]
     },
@@ -318,10 +318,10 @@
         "The tank fires only while one foreleg holds aim and the other holds the fire button."
       ],
       "moves": [
-        "{move} hits for 120, 95% of the time. 124 neurons charge, leak and fire past a threshold, computed live every millisecond.",
-        "{move} hits for 75 and stuns 30% of the time. 75 inhibiting neurons quiet 49 driving neurons through 1,106 connections mapped in a real fly brain, slowing the throttle.",
+        "{move} hits for 116, 95% of the time. 124 neurons charge, leak and fire past a threshold, computed live every millisecond.",
+        "{move} hits for 73 and stuns 30% of the time. 75 inhibiting neurons quiet 49 driving neurons through 1,106 connections mapped in a real fly brain, slowing the throttle.",
         "{move} raises its Reach. Pilot controls give the fly 15 seconds of sugar: its driving neurons fire faster and it drives closer to targets.",
-        "{move} hits for 145, 90% of the time and goes last. The tank fires only while one foreleg holds aim and the other holds the fire button."
+        "{move} hits for 141, 90% of the time and goes last. The tank fires only while one foreleg holds aim and the other holds the fire button."
       ]
     },
     "princeton-td": {
@@ -335,10 +335,10 @@
         "Sandbox mode is an endless test arena for towers, and every fifth round sends a boss."
       ],
       "moves": [
-        "{move} hits for 100, 90% of the time and goes first. The Palmer Mortar’s final upgrade can be a six-pod guided launcher that fires barrages, aimed automatically or by hand.",
-        "{move} hits for 45 three times. The first level opens with three timed enemy groups, each with a set count and spacing.",
+        "{move} hits for 88, 90% of the time and goes first. The Palmer Mortar’s final upgrade can be a six-pod guided launcher that fires barrages, aimed automatically or by hand.",
+        "{move} hits for 40 three times. The first level opens with three timed enemy groups, each with a set count and spacing.",
         "{move} raises a 40% barrier. Terrain and paths are drawn once and kept until you zoom, so each frame redraws only towers, enemies and effects.",
-        "{move} hits for 145, 80% of the time. Sandbox mode is an endless test arena for towers, and every fifth round sends a boss."
+        "{move} hits for 128, 80% of the time. Sandbox mode is an endless test arena for towers, and every fifth round sends a boss."
       ]
     },
     "kevin-wiki": {
@@ -539,9 +539,9 @@
         "Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets."
       ],
       "moves": [
-        "{move} hits for 100, 95% of the time. Pick a model and a task, then watch every action it takes in a real browser.",
-        "{move} hits for 45 twice, 95% of the time. Two models run the same task side by side, each in a fresh workspace, graded alone.",
-        "{move} hits for 80. An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
+        "{move} hits for 94, 95% of the time. Pick a model and a task, then watch every action it takes in a real browser.",
+        "{move} hits for 42 twice, 95% of the time. Two models run the same task side by side, each in a fresh workspace, graded alone.",
+        "{move} hits for 75. An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
         "{move} sharpens its next hit. Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets."
       ]
     },
