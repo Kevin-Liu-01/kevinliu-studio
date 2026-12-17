@@ -215,6 +215,18 @@ export function clearCall(o = {}) {
     if (from > 0.01) { const a = c.animate([{ opacity: from }, { opacity: 0 }], { duration: CLEAR_MS, easing: 'ease-in' }); a.finished.catch(() => {}).then(() => a.cancel()); }
   }
 }
+/** The least a multiplier call-out stands before a scene's end or a knockout on the board takes it off, ms (from its
+ *  contact: hud.js callMultiplier writes the time as the call-out's data-at). */
+export const CALL_READ = 400;
+/** `clearCall` once the call-out has stood CALL_READ ms (at once if it already has); a later call-out is left alone. */
+export function clearCallRead(o = {}) {
+  if (typeof document === 'undefined') return;
+  const c = document.querySelector('.mcall');
+  if (!c) return;
+  const at = c.dataset.at, left = (+at || 0) + CALL_READ - performance.now();
+  if (left <= 0) { clearCall(o); return; }
+  setTimeout(() => { if (c.dataset.at === at) clearCall(o); }, left);
+}
 /** At the pre-roll 0 of an attack or a transform shot: nothing the last shot read stays inside this one. The multiplier
  *  call-out (.mcall) fades over 120 ms; every chip row from an earlier shot fades out over the same 120 ms; a numeral
  *  from an earlier shot does too once it has been read (600 ms from its slam, 640 standing still under reduced motion; test 19's read
@@ -417,6 +429,9 @@ export function numeral(motion, layer, o) {
     n.dataset.born = String(turn + 16);
     const show = () => { if (!n.isConnected) return; for (const x of wait) x.remove(); n.style.visibility = ''; n.dataset.born = String(performance.now()); placed(n); setTimeout(() => n.remove(), 1600); };
     setTimeout(() => afterFrame(performance.now(), show), turn - now);
+    // (the number itself whole inside the window too, then its tags: a card pushed or carried to its KO pile past the
+    // edge kept "Out" in and cut "126" to "12", text390 T1-c)
+    keepIn(n);
     if (row) keepIn(row, ['-50%', ticks ? '14px' : '3px']);
     return n;
   }
@@ -440,7 +455,10 @@ export function numeral(motion, layer, o) {
   frames.push({ transform: at(-18, restK), opacity: 1, offset: f(lastAt + hold) }, { transform: at(-24, restK), opacity: 0, offset: 1 });
   const a = motion.anim(n, frames, { duration: T, easing: 'linear', fill: 'forwards' });
   placed(n);
-  // (its tags kept inside the window from the frame it lands, measured where its slam stands, not before it is placed)
+  // (the number kept whole inside the window, then its tags, from the frame it lands, measured where its slam stands,
+  // not before it is placed; the shift is its CSS translate, so the keyframed transform's slam and rise are untouched,
+  // and its tags ride it, text390 T1-c)
+  keepIn(n);
   if (row) keepIn(row, ['-50%', ticks ? '14px' : '3px']);
   if (count && last) motion.anim(count, [{ opacity: 0 }, { opacity: 0, offset: f(lastAt) }, { opacity: 1, offset: Math.min(1, f(lastAt) + 0.001) }, { opacity: 1 }], { duration: T, fill: 'forwards' });
   a.finished.catch(() => {}).then(() => n.remove());
@@ -631,6 +649,14 @@ export function frameOn({ box, c, k, W, H, fx = 0.5, fy = 0.5, margin = 16, ap =
     y = cover(y, bottom - k * (fill.y + fill.h), top - k * fill.y);
   }
   return { x: keep(x, margin, W - margin, x0, x1), y: keep(y, top + margin, bottom - margin, y0, y1), k };
+}
+
+/** The least shift (viewport px) that keeps `b` ({x, y, w, h}, viewport px at rest) inside `S` ({x0, x1, y0, y1},
+ *  viewport px) once the camera `cam` ({x, y, k}) stands; null when it is larger than `S` and cannot stand whole there. */
+export function keepShift(b, cam, S) {
+  const x0 = cam.x + cam.k * b.x, y0 = cam.y + cam.k * b.y, x1 = x0 + cam.k * b.w, y1 = y0 + cam.k * b.h;
+  if (x1 - x0 > S.x1 - S.x0 || y1 - y0 > S.y1 - S.y0) return null;
+  return { dx: x0 < S.x0 ? S.x0 - x0 : x1 > S.x1 ? S.x1 - x1 : 0, dy: y0 < S.y0 ? S.y0 - y0 : y1 > S.y1 ? S.y1 - y1 : 0 };
 }
 
 /** A card's answer on the board, by card and move: the most specific definition wins, as the cutscene registry does. */

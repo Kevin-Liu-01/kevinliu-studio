@@ -110,6 +110,12 @@ export function ptdRetire(wanted = false) {
   note('worker retired: no figure and no still left');
   return true;
 }
+// A page leaving for good (any leave but a desktop's into the back-forward cache; a touch screen's cached page reloads
+// when it comes back, shared/battle.js): the worker and its sprite heap end now instead of living on in a kept page.
+addEventListener('pagehide', (e) => {
+  if ((e.persisted && !coarse()) || !S.worker) return;
+  S.worker.terminate(); S.worker = null; S.smoke = null; S.mode = null; clearTimeout(S.clockTimer);
+});
 /** A battle with a forms card again (a new deal): a deferred retire is called off. */
 export function ptdKeep() { S.retireWanted = false; }
 /** A form drawn at scene size in the worker and cropped there to its opaque box (`job`: type, level, the view's w, h,

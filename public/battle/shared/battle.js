@@ -4,7 +4,7 @@
 // cards on a clay mat) or the Arena (the leaders and their cards on a dimetric dais). The page talks to a layout only
 // through the seam: prepare, mount, set, land, flush, cue, anchor, skip, hold, unmount and layout (MODES.md section 2).
 // Switching modes is an unmount, a mount and a set(view) in one frame under the 4x4 Bayer dissolve (section 5).
-import { install, Stage, Director, boardShort } from './runtime.js';
+import { install, defineScenes, Stage, Director, boardShort } from './runtime.js';
 import { createStore, createPlan } from './plan.js';
 import { leaderData, leadersFor, faceOf, POSE } from './leaders.js';
 import { createHud, tone as hudTone } from './hud.js';
@@ -80,7 +80,19 @@ const groundCards = new Set();
 })();
 
 // ============================================================ the runtime: effects and scenes, the Stage, the matte HUD
-install(K, { ...engine, FIGHTERS: [...engine.FIGHTERS, ...R.moveDefs()] }, q.get('scenes') === 'three' ? K.SCENES.filter((d) => /^(claude-of-tanks|jarhead|katagami)\//.test(d.id)) : K.SCENES);
+// Each card's own scene files load with its hand (kit.js loadScenes: a chunk per card), and are defined over the
+// grammar's defaults before the entrance; a ?debug page loads every card's first, so the tools that read
+// bcKit.SCENES see them all. ?scenes=three keeps only three cards' own files (a test page).
+const SCENE_THREE = q.get('scenes') === 'three' ? new Set(['claude-of-tanks', 'jarhead', 'katagami']) : null;
+const scenesDefined = new Set();
+function cardScenes(ids) {
+  const want = [...new Set(ids)].filter((id) => !scenesDefined.has(id) && (!SCENE_THREE || SCENE_THREE.has(id)));
+  if (!want.length || !K.loadScenes) return Promise.resolve();
+  for (const id of want) scenesDefined.add(id);
+  return K.loadScenes(want).then(defineScenes, (err) => { for (const id of want) scenesDefined.delete(id); console.warn('battle: card scenes did not load; their moves play the defaults', err); });
+}
+install(K, { ...engine, FIGHTERS: [...engine.FIGHTERS, ...R.moveDefs()] }, K.loadScenes ? [] : SCENE_THREE ? K.SCENES.filter((d) => SCENE_THREE.has(d.id.split('/')[0])) : K.SCENES);
+if (q.has('debug') && K.loadScenes) await cardScenes(K.sceneCardIds);
 const media = runtime.createMedia(window.BROADCAST_MEDIA, window.MAT_BATTLE_BASE);
 const shaderOn = q.get('gpu') !== '0' && q.get('shader') !== '0';
 const stage = new Stage($('#stage'), { media, input: false, shaderGrounds: shaderOn, fit: (ref) => (narrow() || ref.kind === 'image' ? 'contain' : 'cover') });
@@ -345,9 +357,13 @@ let layout = null, switching = null;
 
 // ============================================================ sound (r4/sound, INTEGRATION.md section 3)
 // A dynamic import, so a page whose player fails to load still deals and plays in silence; every hook calls `Sound?.`,
-// and what a battle's start asks for waits for the import through `soundReady`.
+// and what a battle's start asks for waits for the import through `soundReady`. The player, its manifest, its kits and
+// the theme load once the first deal goes live: on a phone network they had taken about 2.3 MB of the line while the
+// deal and the entrance waited for their pictures (battle perf, 12-03: Mat 13.8 to 11.5 s, Arena 28.6 to 20.8 s).
 let Sound = null, shotSound = null, soundCards = new Set();
-const soundReady = import('../../sound/sound.js').then((m) => {
+let wentLive = null;
+const firstLive = new Promise((done) => { wentLive = done; });
+const soundReady = firstLive.then(() => import('../../sound/sound.js')).then((m) => {
   Sound = m.default;
   Sound.init({ manifest: new URL('../../sound/manifest.battle.json', import.meta.url).href, page: 'battle', resumeAtLoad: true, groups: ['battle', mode, `music:mus.${mode}`] });
   Sound.bindToggle(document.getElementById('sound'));
@@ -501,6 +517,34 @@ M.hpShown = () => Object.fromEntries(['player', 'rival'].map((s) => [s, ($(`#boa
 /** The boot's request for the leads' pop-up pictures, made when the board starts printing the hands (ctx.beforePrints),
  *  so they are asked for after everything the board's reveal waits on and ahead of the six cards' prints. */
 let leadKick = null;
+/** The Arena boot's cropping of the forms at the deal, started once its floor shows (ctx.showFloor), so Princeton TD's
+ *  worker does not compete with the painting (battle-026 release check D2); else at once, as before. */
+let formsKick = null;
+/** The boot's floor (battle-026 release check D2): the Arena's painting, once decoded and placed (ArenaBoard.prepare),
+ *  shows where the board will lay it while the rest of the board is still behind the boot's curtain (html[data-boot]),
+ *  in one 240 ms rise from the night (one gradual step under the 5 a second flash limit; at once in reduced motion).
+ *  The board's own painting lands on the same pixels at the reveal, and this one goes once that one is drawn. The same
+ *  picture, already decoded: no canvas, no context. Only while the page is still unseen. */
+let bootFloor = null;
+function showFloor(src, box) {
+  if (document.documentElement.dataset.boot === undefined) return;
+  const im = bootFloor ??= app.insertBefore(Object.assign(document.createElement('img'), { className: 'boot-floor', alt: '', decoding: 'async' }), app.firstChild);
+  if (im.getAttribute('src') !== src) im.src = src;
+  im.dataset.letterbox = box.letterbox ? 'true' : 'false';
+  Object.assign(im.style, { width: `${box.w}px`, height: `${box.h}px`, transform: `translate3d(${box.x}px,${box.y}px,0)` });
+  if (reduced()) im.style.transition = 'none';
+  // (a frame at 0 first, so the rise is drawn)
+  requestAnimationFrame(() => { if (bootFloor === im) im.dataset.on = ''; });
+  const k = formsKick; formsKick = null; k?.();
+}
+/** It stays under the board (#app's first child, below the board's layer) until the board's own painting is drawn. */
+function dropFloor() {
+  const im = bootFloor;
+  bootFloor = null;
+  if (!im) return;
+  const map = $('#board .arena-map');
+  Promise.resolve(map?.decode?.()).catch(() => {}).then(() => requestAnimationFrame(() => im.remove()));
+}
 function ctxFor(dealing) {
   return {
     view, dealing, leaders: leadersNow, map: mapNow, rail: $('#team'), said,
@@ -512,6 +556,8 @@ function ctxFor(dealing) {
     onQuote,
     // the board is about to print the hands for a deal: the leads' pop-up pictures go first (start, leadKick)
     beforePrints: () => { const k = leadKick; leadKick = null; k?.(); },
+    // the Arena's painting is decoded and placed: it may show before the rest of the board (boot only)
+    showFloor,
     onBench: (slot) => { if (match?.mustReplace) { if (!busy) present(match.replace(slot)); return; } if (!busy && match?.state.phase === 'command') openPanel('switch', slot); },
     onKit: () => { if (!busy && match?.state.phase === 'command') openPanel('kit'); },
   };
@@ -727,6 +773,7 @@ function onShot(shot, phase) {
       return;
     case 'end':
       clearTimeout(rushT); pace?.unrush();
+      hud.endScene?.(); // (a call-out on this scene's number leaves with the scene, text390 T2-d)
       if (shot.rec) { shot.rec.end = performance.now(); shot.rec.playMs = shot.playMs; shot.rec.afterMs = shot.afterMs; shot.rec.preMs ??= shot.preMs; }
       delete app.dataset.landed;
       // the batch's next shot, when it is a full or letterboxed scene, takes the scene over at once (and its band, where
@@ -1196,6 +1243,7 @@ function bootFailed(err) {
   // boot curtain had lifted); once it is live, the page's own error paths report it
   if (document.documentElement.dataset.boot === undefined && (M.phase === 'live' || M.phase === 'result')) return;
   delete document.documentElement.dataset.boot;
+  dropFloor();
   M.errors.push(`boot: ${String(err?.message ?? err)} (at ${M.stage ?? M.phase})`);
   $('#error').textContent = txt('boot.failed', { reason: String(err?.message ?? err) });
 }
@@ -1247,25 +1295,27 @@ let leadHeld = new Map();
 function leadPictures(ids) {
   const [first, ...rest] = ids.filter(Boolean);
   leadHeld = new Map();
-  const one = (id) => { const ims = srcsOf([id]).map((src) => { const im = new Image(); im.fetchPriority = 'high'; im.decoding = 'async'; im.src = src; return im; }); leadHeld.set(id, ims); return Promise.all(ims.map((im) => im.decode().catch(() => {}))); };
+  const one = (id) => { const ims = srcsOf([id]).map((p) => { const im = new Image(); im.fetchPriority = 'high'; im.decoding = 'async'; if (p.srcset) { im.sizes = p.sizes; im.srcset = p.srcset; } im.src = p.src; return im; }); leadHeld.set(id, ims); return Promise.all(ims.map((im) => im.decode().catch(() => {}))); };
   const head = first ? one(first) : Promise.resolve();
   head.then(() => rest.reduce((p, id) => p.then(() => one(id)), Promise.resolve())).catch(() => {});
   return head;
 }
 function srcsOf(ids) {
-  const srcs = new Set();
+  const srcs = new Map();
   for (const id of ids) {
     if (!id) continue;
     if (!popupSrcs.has(id)) {
       // printed once per card per page, never live (no WebGL print), never attached
       try {
-        const parts = K.cardParts(id, { inside: true, live: false });
-        popupSrcs.set(id, [...parts.root.querySelectorAll('img')].map((im) => im.src).filter(Boolean));
+        // at the face's drawn size, as the pop-up itself prints it (K.popupSizes), and each picture as the pop-up asks
+        // for it: a srcset's choice, not its src (the full file, which the pop-up's srcset then took from the cache)
+        const parts = K.cardParts(id, { inside: true, live: false, sizes: K.popupSizes?.(id, stage.root) });
+        popupSrcs.set(id, [...parts.root.querySelectorAll('img')].filter((im) => im.getAttribute('src')).map((im) => ({ src: im.src, srcset: im.getAttribute('srcset') ?? '', sizes: im.getAttribute('sizes') ?? '' })));
       } catch (err) { popupSrcs.set(id, []); if (DEBUG) M.errors.push(`lead pictures: ${String(err?.message ?? err)}`); }
     }
-    for (const src of popupSrcs.get(id)) srcs.add(src);
+    for (const p of popupSrcs.get(id)) srcs.set(`${p.src} ${p.srcset}`, p);
   }
-  return [...srcs];
+  return [...srcs.values()];
 }
 /** Whether a lead's pop-up pictures are all in at its entrance: each one asked for, loaded and sized. Else that
  *  entrance plays on the board, as a mid-battle switch does, and adds no time (Kevin, 2026-12-01: "Board entrance if not
@@ -1294,6 +1344,8 @@ async function start(p, replay = false, resume = false, retried = false) {
   director.stop();
   clearTimeout(rushT); pace?.unrush();
   match = next;
+  // the hand's own scene files, asked for with the deal (awaited before the entrance, and before live)
+  const sceneLoad = cardScenes([...match.team, ...match.rival]);
   if (groundG) groundG.paused = false;
   if (handoff) { handoff = null; delete app.dataset.scene; delete app.dataset.band; }
   // a new hand stops the last one's sound and loads this one's six cards (a hand replaced before the import lands does nothing)
@@ -1323,8 +1375,10 @@ async function start(p, replay = false, resume = false, retried = false) {
   $('#leave').href = leaveHref();
   const opening = match.opening;
   view = resume ? engine.snapshot(match.state) : opening.at(-1)?.state ?? engine.snapshot(match.state);
-  // the forms standing at the deal start cropping now, so the first tower scene has its picture (I1)
-  try { if (!warmForms({ post: [{ state: view }] })) stage.releaseForms(); else stage.keepForms?.(); } catch (err) { if (DEBUG) M.errors.push(String(err)); }
+  // the forms standing at the deal start cropping now, so the first tower scene has its picture (I1); the Arena's boot
+  // starts them as its floor shows (showFloor), or after its layout if it showed none
+  const warmDeal = () => { try { if (!warmForms({ post: [{ state: view }] })) stage.releaseForms(); else stage.keepForms?.(); } catch (err) { if (DEBUG) M.errors.push(String(err)); } };
+  formsKick = mode === 'arena' && document.documentElement.dataset.boot !== undefined ? warmDeal : (warmDeal(), null);
   app.dataset.phase = 'deal';
   M.phase = 'deal';
   M.stage = 'layout';
@@ -1338,11 +1392,13 @@ async function start(p, replay = false, resume = false, retried = false) {
   const swap = await nextLayout(mode, !resume);
   // (a board that printed nothing ahead asks for them here)
   if (leadKick) { const k = leadKick; leadKick = null; if (my === gen) k(); }
+  if (formsKick) { const k = formsKick; formsKick = null; if (my === gen) k(); }
   if (my !== gen) return;
   M.stage = 'swap';
   if (document.documentElement.dataset.boot !== undefined) await swap.steps(); else swap();
   if (my !== gen) return;
   delete document.documentElement.dataset.boot;
+  dropFloor();
   drawMhud(view);
   hud.draw(view, false);
   $('#moves').dataset.card = '';
@@ -1370,13 +1426,19 @@ async function start(p, replay = false, resume = false, retried = false) {
       clearTimeout(capT);
       if (my !== gen) return;
     }
+    // the hand's own scene files (asked for when the hand was dealt): the entrance plays the leads' own
+    M.stage = 'card scenes';
+    await sceneLoad;
+    if (my !== gen) return;
     app.dataset.phase = 'entrance';
     M.phase = 'entrance';
     M.stage = 'entrance';
     await director.play(opening, { replay });
     if (my !== gen) return;
   }
-  // live only with both figures standing and both hands dealt (fixes-3 I2)
+  // live only with both figures standing and both hands dealt (fixes-3 I2), and the hand's scene files defined
+  await sceneLoad;
+  if (my !== gen) return;
   M.stage = 'standing';
   await untilStanding();
   if (my !== gen) return;
@@ -1384,6 +1446,9 @@ async function start(p, replay = false, resume = false, retried = false) {
   leadHeld = new Map();
   app.dataset.phase = 'live';
   M.phase = 'live';
+  wentLive?.(); wentLive = null;
+  // the board's bench cards take their full art once the page is idle (mat/board.js upgradeArt)
+  (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => { if (my === gen) layout?.upgradeArt?.(); }, { timeout: 2000 });
   // a stall this deal reported, and the deal went live after all: the line comes down, the record keeps a note
   if (stallError && $('#error').textContent === stallError) { $('#error').textContent = ''; M.errors.push('boot recovered: the deal went live after its stall'); }
   stallError = '';
@@ -1434,5 +1499,41 @@ async function previewScene(s, o = {}) {
   const done = stage.play(s, c, {});
   return { duration: c.duration, impact: c.impact ?? 0, done: done.then(() => { delete app.dataset.scene; endLook(); }) };
 }
+// ============================================================ leaving
+/** A page that leaves for good gives back what the battle holds: any leave but a desktop's into the back-forward cache
+ *  (a touch screen's cached page reloads on its return: the site's Release.astro, and `pageshow` below). The old page's
+ *  heap stayed 130-260 MB 16 s after leaving the Arena for the wall (battle-026 release check, 2026-12-01), and in the
+ *  regate (2026-12-02) WebKit kept a page it had not cached, its document and every module with it, after one leave
+ *  in four, on production too: about 53 MB after a forced GC, 29 MB of it decoded sound. So the teardown no longer
+ *  waits for the cache: the scene stops, the sound stops, lets every group's decoded audio go and closes its context,
+ *  every live ground (the stage's and the cards' gallery Ground) loses its context, every canvas on the page gives its
+ *  backing back, a playing clip lets its file go, the lead pictures go and the board empties, so a kept page holds
+ *  little. The Princeton TD worker ends itself (arena/ptd-figure.js). A desktop's back keeps the battle as it was. */
+let leftForCache = false;
+addEventListener('pagehide', (e) => {
+  if (e.persisted && !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)) return;
+  leftForCache = e.persisted;
+  gen++;
+  if (Sound) {
+    try { Sound.stop(undefined, 0); } catch { /* stopped */ }
+    for (const g of Object.keys(Sound.manifest?.groups ?? {})) { try { Sound.unload(g); } catch { /* not loaded */ } }
+    try { Sound.context?.close?.()?.catch?.(() => {}); } catch { /* closed */ }
+  }
+  for (const v of document.querySelectorAll('video')) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* gone */ } }
+  try { director.stop(); } catch { /* already stopped */ }
+  try { stage.dropGrounds(); } catch { /* no ground */ }
+  if (groundG) groundG.paused = true;
+  // (the cards' live prints draw on the gallery Ground's own WebGL2 canvas, 1024 x 1024 and never on the page, so the
+  // sweep below never reaches it: its context is lost and its backing zeroed here; the page reloads on its return)
+  const gc = groundG?.canvas;
+  if (gc) { try { gc.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* lost */ } gc.width = gc.height = 0; }
+  for (const ims of leadHeld.values()) for (const im of ims) im.src = '';
+  leadHeld = new Map();
+  popupSrcs.clear();
+  for (const c of document.querySelectorAll('canvas')) { c.width = 0; c.height = 0; }
+  app.textContent = '';
+});
+addEventListener('pageshow', (e) => { if (e.persisted && leftForCache) location.reload(); });
+
 const api = { R, beats, tower, previewScene, stage, director, start, skip, setMode, boardShort, get sound() { return Sound; }, get layout() { return layout; }, get board() { return layout; }, get mode() { return mode; }, get match() { return match; }, get view() { return view; } };
 if (DEBUG) window.__battleApi = window.__matApi = window.__arenaApi = api;

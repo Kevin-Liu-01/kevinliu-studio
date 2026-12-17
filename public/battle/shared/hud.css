@@ -209,6 +209,7 @@ dialog#log .lg-r { font-size: 11.5px; }
 .bn-hp i { display: block; height: 100%; background: var(--hp-ok); transform-origin: 0 50%; }
 .bn-hp[data-band="mid"] i { background: var(--hp-mid); }
 .bn-hp[data-band="low"] i { background: var(--hp-low); }
+/* a narrow bench row (a 320 px phone) breaks its head and foot onto a second line rather than run past the panel */
 .bn-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; font: 700 12px/1 var(--sans); color: var(--ink-2); }
 #app .panel .key.item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 200px; padding: 9px 12px; }
 .it-i { width: 22px; height: 22px; }
@@ -244,7 +245,8 @@ dialog#log .lg-r { font-size: 11.5px; }
 #app[data-scene] .skiphint { opacity: 1; transition-delay: .4s; }
 
 /* a phone's one-line plate: side, name, the HP bar with its number, then only the chips that changed and the team */
-.plate[data-strip="true"] { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head hp chips"; align-items: center; gap: 7px; height: 36px; padding: 0 8px 0 7px; border-radius: 10px; }
+/* (the HP track never narrower than its readout, "131 / 319": the chips give way, whole chips at a time, text390 T1-e) */
+.plate[data-strip="true"] { grid-template-columns: auto minmax(calc(8ch + 12px), 1fr) minmax(0, auto); grid-template-areas: "head hp chips"; align-items: center; gap: 7px; height: 36px; padding: 0 8px 0 7px; border-radius: 10px; }
 .plate[data-strip="true"]::before { top: 8px; bottom: 8px; }
 .plate[data-strip="true"] .pl-head { grid-area: head; max-width: 128px; gap: 5px; }
 .plate[data-strip="true"] .pl-side { font-size: 9.5px; padding: 2px 4px; }
@@ -253,7 +255,8 @@ dialog#log .lg-r { font-size: 11.5px; }
 .plate[data-strip="true"] .pl-hp { grid-area: hp; height: 18px; border-radius: 6px; }
 .plate[data-strip="true"] .pl-hpnum { font-size: 12px; padding: 0 6px; }
 .plate[data-strip="true"] .pl-hpnum small { font-size: 10.5px; }
-.plate[data-strip="true"] .pl-chips { grid-area: chips; min-height: 0; flex-wrap: nowrap; gap: 3px; }
+/* (one row of whole chips: a chip with no room wraps to the hidden second row, never cut mid-word) */
+.plate[data-strip="true"] .pl-chips { grid-area: chips; min-width: 0; height: 20px; min-height: 0; flex-wrap: wrap; overflow: hidden; gap: 3px; }
 .plate[data-strip="true"] .pc[data-tone="stat"] { display: none; }
 .plate[data-strip="true"] .pc { height: 20px; padding: 0 5px 0 3px; font-size: 10.5px; }
 .plate[data-strip="true"] .pc i { display: none; }
@@ -531,8 +534,8 @@ body:has(.tip[data-on="true"]) #app .cmove .move-thumb { opacity: 0 !important; 
 .pl-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.05; }
 .plate[data-compact="true"] .pl-hpnum small { display: inline; }
 /* a phone's rival strip shows the moves it has seen as icons with their multiplier */
-.plate[data-strip="true"][data-side="rival"] .pl-seen { display: flex; grid-area: seen; padding: 0; border: 0; gap: 2px; }
-.plate[data-strip="true"][data-side="rival"] { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "head hp chips seen"; }
+.plate[data-strip="true"][data-side="rival"] .pl-seen { display: flex; grid-area: seen; min-width: 0; height: 20px; flex-wrap: wrap; padding: 0; border: 0; gap: 2px; }
+.plate[data-strip="true"][data-side="rival"] { grid-template-columns: auto minmax(calc(8ch + 12px), 1fr) minmax(0, auto) minmax(0, auto); grid-template-areas: "head hp chips seen"; }
 .plate[data-strip="true"] .ps-label, .plate[data-strip="true"] .ps b, .plate[data-strip="true"] .ps-none { display: none; }
 .plate[data-strip="true"] .ps { padding: 2px 3px; } .plate[data-strip="true"] .ps em { font-size: 9.5px; padding: 1px 3px; }
 /* the Mat's turn tab between 720 and 1180: back over the console, its short labels (the rail has no room for it) */

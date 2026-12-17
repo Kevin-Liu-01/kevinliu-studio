@@ -11,7 +11,7 @@
 import { formInfo, formKey, stillHtml, levelWord } from './tower.js';
 import { t as txt, list as listOf } from './strings.js';
 import { FORMS } from './forms.js';
-import { clearReads, clearCall, drawnBox, bodyBox, noteShot, numeral, NUMBER_HOLD, READ_STILL, CLEAR_MS } from './fx.js';
+import { clearReads, clearCall, clearCallRead, drawnBox, bodyBox, noteShot, numeral, NUMBER_HOLD, READ_STILL, CLEAR_MS } from './fx.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const other = (s) => (s === 'player' ? 'rival' : 'player');
@@ -646,6 +646,10 @@ export function createBeats(host, layout, o = {}) {
       // (a Kit item or a switch is the next action too: the last shot's reads leave at its pre-roll, as at an attack's;
       // any other shot, a knockout, a trait, a status, stays with the blow before it and takes its number, so the
       // blow's chips still due are made and none of it counts as an earlier shot's)
+      // (a knockout on the board alone takes the blow's call-out off first, as a knockout scene's card does: it rode the
+      // beaten card's number to the KO pile, over the tabs and the leaders' names, text390 T2-d; as at a scene's end it
+      // stands its CALL_READ first, so a knockout planned just after the contact never cuts "x1.5 Strong" short)
+      if (phase === 'plan' && s.kind === 'ko' && v === 'off') { try { clearCallRead({ reduced: rd() }); } catch { /* none */ } }
       if (phase === 'plan') { try { if (s.kind === 'item' || s.kind === 'switch') clearReads(shot, { reduced: rd() }); else if (s.kind === 'attack' || s.kind === 'transform') noteShot(shot); else noteShot(shot, { join: true }); } catch { /* none */ } stripAt(shot); tag(shot, 'plan'); if (shot.cut && s.kind === 'attack' && !quietMiss) reticle(shot, null, 'cut'); return; }
       // the reduced read rule (REQUESTS :10): a still number already read leaves at the next still's first frame, so
       // one number reads at a time

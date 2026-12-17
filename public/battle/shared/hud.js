@@ -7,7 +7,7 @@
 import { ico, ensureIcons, STATUS_INFO } from './icons.js';
 import { words } from './plan.js';
 import { formLine, formInfo, levelWord, levelParts, stillHtml, stillFillHtml, stillUrl, formKey, pipsHtml, ruleOf } from './tower.js';
-import { drawnBox } from './fx.js';
+import { drawnBox, clearCall, CALL_READ } from './fx.js';
 import { t as txt, word, engineWords, cardText } from './strings.js';
 
 const SIDES = ['player', 'rival'];
@@ -499,6 +499,9 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   const callout = el('div', 'mcall', app);
   callout.setAttribute('aria-hidden', 'true');
   let callT = 0, callGen = 0, callKeep = -1;
+  // (the number it was placed on, the board's own or the scene's, and that board number: the call-out is that number's
+  // read, and never moves on to another; text390 T2-d)
+  let callFrom = '', callNum = null, callDone = false, callAt = 0, callPlaced = false;
   /** At a hit's contact: the ring multiplier large (green Strong, red Resisted), the critical under it, near the struck
    *  card (rect, viewport px) or the frame's centre. Holds 900 ms, then fades. */
   function callMultiplier(hit, rect) {
@@ -511,11 +514,31 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
     // where it reads: under the scene's own number and receipt when a full scene holds the screen (the next frame, once
     // they are laid out), else beside the struck card on the board
     const W = innerWidth, H = innerHeight;
+    callFrom = ''; callNum = null; callDone = false; callPlaced = false; callAt = performance.now();
+    callout.dataset.at = String(callAt);
     const at = () => {
       // the number on screen: the board's own (it owns the contact in a band or a board ending) or the scene's
       const shown = (e) => { const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none'; }; // its place, even on its first, transparent frame
-      const vis = (q) => [...document.querySelectorAll(q)].filter(shown).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.bottom > 0 && r.top < H).at(-1);
-      const num = vis('#board .num') ?? (app.dataset.scene ? vis('#stage .sd-damage .sd-number') : null), rec = num ? vis('#stage .sd-receipt') : null;
+      const onScreen = (r) => r.width > 0 && r.bottom > 0 && r.top < H;
+      const visEl = (q) => [...document.querySelectorAll(q)].filter(shown).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => onScreen(r)).at(-1);
+      const vis = (q) => visEl(q)?.[1];
+      // (the board's number it calls: the newest one still read, never one already leaving or cleared as stale, and by
+      // its slam time, not its place in the document, where an older number on a later slot comes last)
+      const liveNum = () => [...document.querySelectorAll('#board .num')].filter((e) => !('leaving' in e.dataset) && !('stale' in e.dataset) && shown(e)).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => onScreen(r)).sort(([a], [b]) => (+a.dataset.born || 0) - (+b.dataset.born || 0)).at(-1);
+      // (bound to the number it was first placed on: a scene's call-out keeps its spot once the scene's number is gone and
+      // leaves at the scene's end (`endScene`), never re-anchoring on the board's number, which rides the beaten card to
+      // its KO pile over the HP tabs and the leaders' names; a board number's call-out stops following it once it leaves)
+      if (callDone) return;
+      const bEl = liveNum(), sR = app.dataset.scene ? vis('#stage .sd-damage .sd-number') : null;
+      if (!callFrom) { if (bEl) { callFrom = 'board'; callNum = bEl[0]; } else if (sR) callFrom = 'stage'; }
+      let num = null;
+      if (callFrom === 'board') {
+        const r = callNum.isConnected && !('leaving' in callNum.dataset) && !('stale' in callNum.dataset) ? callNum.getBoundingClientRect() : null;
+        // (once its number has left it stays where it stood; if it never stood anywhere yet, it is placed once beside
+        // the struck card, never left at the last call-out's spot)
+        if (!r || !onScreen(r)) { callDone = true; if (callPlaced) return; } else num = r;
+      } else if (callFrom === 'stage') { if (!sR) return; num = sR; }
+      const rec = num ? vis('#stage .sd-receipt') : null;
       const cw = callout.offsetWidth || 220, ch = callout.offsetHeight || 60;
       let x, y;
       // a phone (fix1 C2): the call-out takes its own row over the number and every chip beside it (its ring and hit
@@ -556,6 +579,7 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
       else { x = rect ? rect.left + rect.width / 2 : W / 2; y = rect ? rect.top + rect.height * 0.18 : H * 0.3; } // beside the struck card
       x = Math.min(W - cw / 2 - 12, Math.max(cw / 2 + 12, x)); y = Math.min(H - ch / 2 - 12, Math.max(ch / 2 + 60, y));
       const tr = `${Math.round(x)}px ${Math.round(y)}px`;
+      callPlaced = true;
       if (callout.style.translate === tr) return;
       callout.style.translate = tr;
       // (the actor tag steps off it in the same frame: shared/beats.js listens, so a still never shows the tag one frame
@@ -571,7 +595,7 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
     // the figure under a row placed in the window's px, so it is placed again each frame, keeping the kind of spot it took
     const gen = ++callGen;
     callKeep = -1;
-    if (innerWidth < 720) { const ride = () => { if (gen !== callGen || callout.dataset.on !== 'true') return; at(); requestAnimationFrame(ride); }; requestAnimationFrame(ride); }
+    if (innerWidth < 720) { const ride = () => { if (gen !== callGen || callout.dataset.on !== 'true' || callDone) return; at(); requestAnimationFrame(ride); }; requestAnimationFrame(ride); }
     callout.dataset.on = 'true';
     callout.dispatchEvent(new Event('mcall:placed', { bubbles: true }));
     clearTimeout(callT);
@@ -962,9 +986,11 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   // ======================================================== the console's rows (battle.js prints them)
   /** One move button's inside: discipline, name, the multiplier into the card across (green or red, with the number),
    *  power, accuracy, PP pips and the move's effect icons. */
-  /** A move's description: the words the home page's card prints for it (its feature), else the battle's own. */
+  /** A move's description: the words the home page's card prints for it (its feature), else the battle's own (a tower
+   *  or form move's, shared/forms.js); a page's translation of them first (shared/strings.js cardText,
+   *  `card.<id>.move.<move name>.feature`), as it gives it. */
   function cardMoveText(id, m) {
-    const own = cardText(id, `move.${m.name}.feature`); // kevinliu.studio (scripts/sync.mjs)
+    const own = cardText(id, `move.${m.name}.feature`);
     if (own !== undefined) return own;
     const ex = globalThis.EX_CARD?.fighter(id), mv = ex?.moves.find((x) => x.name === m.name);
     // (the battle's own lines are fragments: each ends with a period, as the card's sentences do)
@@ -1185,6 +1211,14 @@ export function createHud({ app, engine, K, title, reduced, narrow, realTimeout 
   hud.receiptWords = receiptWords;
   hud.turn = (st, busy) => { if (beatTurn === -1 && st && !busy) beatTurn = st.turn; hud.tipBusy(busy && st?.phase !== 'over'); drawTurn(st, busy); };
   hud.callMultiplier = callMultiplier;
+  /** A scene has ended: a call-out placed on its number leaves with it (120 ms), never staying on the board after it;
+   *  one called less than CALL_READ ms before the end stands that long first. */
+  hud.endScene = () => {
+    if (callFrom !== 'stage' || callout.dataset.on !== 'true') return;
+    const gen = callGen, go = () => { if (gen === callGen && callout.dataset.on === 'true') { clearTimeout(callT); clearCall({ reduced: reduced() }); } };
+    const left = callAt + CALL_READ - performance.now();
+    if (left > 0) setTimeout(go, left); else go();
+  };
   hud.moveInner = moveInner;
   hud.moveFill = moveFill;
   hud.benchInner = benchInner;

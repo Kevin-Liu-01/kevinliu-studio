@@ -12,7 +12,7 @@
 // Round 6 (ROUND6.md section 4): the projects stand as heroes (ground.js FIG), each wears its own card (arena/aura.js:
 // its floor matter under it, its pieces orbiting in depth), moves by its body class (arena/body.js), and Princeton TD
 // stands the game's own tower (arena/ptd-figure.js), built and upgraded on its pad (`cue('transform')`).
-import { Leader, loadLeaders, POSE, leaderData, finalePoses } from '../shared/leaders.js';
+import { Leader, loadLeaders, loadRoster, POSE, leaderData, finalePoses } from '../shared/leaders.js';
 import * as FX from '../shared/fx.js';
 import { Layout, el, sv, wait, clamp, lerp, R, SIDES, other, EASE, numeral, hitTags, frameOn, inkOn, plateText, PLATE_MS, chipPost, fadePlate } from '../shared/fx.js';
 import { specials } from './specials.js';
@@ -250,21 +250,32 @@ export class ArenaBoard extends Layout {
     const map = mapOf(ctx);
     // Princeton TD's tower module, only when a team holds it (ROUND6.md section 3.1)
     const ptd = SIDES.some((s) => ctx.view.sides[s].team.some((f) => f.id === 'princeton-td'));
-    const [, , ground, man, mod] = await Promise.all([loadLeaders(ctx.leaders), decode(mapSrc(map)).ready, loadGround(map), loadFigures(), ptd ? import('./ptd-figure.js').catch(() => null) : null]);
-    this.gd = ground; this.man = man; this.ptdMod = mod;
+    // the leaders' atlases and the tower module load on while the floor is placed (battle-026 release check D2: the
+    // painting, decoded first, waited behind the boot's curtain for every other step, about 0.85-1.2 s of night)
+    const rest = Promise.all([loadLeaders(ctx.leaders), ptd ? import('./ptd-figure.js').catch(() => null) : null]);
+    rest.catch(() => {});
+    const [, , ground, man] = await Promise.all([loadRoster(), decode(mapSrc(map)).ready, loadGround(map), loadFigures()]);
+    this.gd = ground; this.man = man;
     this.env = envelopes(man, ctx.view, ctx.leaders, capsOf(innerWidth));
     // (a boot solves between tasks; the other mode's battle, warming this one, only in idle time)
     await solveDuel(innerWidth, innerHeight, ground, this.env, ctx.dealing ? yieldTask : yieldIdle);
     const g = geometry(innerWidth, innerHeight, ground, this.env);
+    // the painting where the board will lay it (the camera at rest), shown by the page while the board is still unseen
+    ctx.showFloor?.(mapSrc(map), { ...g.map, letterbox: g.letterbox });
+    this.ptdMod = (await rest)[1];
     const dpr = devicePixelRatio || 1, list = [];
     for (const s of SIDES) for (const f of ctx.view.sides[s].team) {
       const m = man.figures[f.id];
       if (m) list.push(viewSrc(formView(m, VIEW[s], formKey(f)), g.box[s].h, dpr));
     }
-    await Promise.all(list.map((src) => decode(src).ready));
+    // the figures decode while the hands print, so the hands' pictures are asked for with the figures', not after them:
+    // on a phone network the deal had waited past its 10 s cap for the hands (battle perf, 12-03)
+    const figures = Promise.all(list.map((src) => decode(src).ready));
     // before a deal, the hands' six cards are printed ahead into an unseen box at their size, one a task, so the
     // boot's mount only places what is already printed (a mode switch prints at its mount); as the Mat does
     this.printed = new Map();
+    // the hand's drawn width, so its cards' pictures are picked at the size they draw (a mode switch prints at mount)
+    this.handW = this.handSize(g).w;
     if (ctx.dealing) {
       ctx.beforePrints?.();
       const { w, h } = this.handSize(g), hold = el('div', 'arena-print', document.body);
@@ -272,11 +283,12 @@ export class ArenaBoard extends Layout {
         await yieldTask();
         const box = el('div', '', hold);
         box.style.cssText = `position:absolute;width:${w}px;height:${h}px`;
-        this.printed.set(f.uid, K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: box }));
+        this.printed.set(f.uid, K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: box, sizes: `${w}px` }));
       }
       await yieldTask();
       this.printHold = hold;
     }
+    await figures;
   }
 
   // ---------------------------------------------------------------- mount: the set, the floor, the six figures, two leaders
@@ -392,8 +404,6 @@ export class ArenaBoard extends Layout {
     fig.img.alt = ''; fig.img.decoding = 'async'; fig.img.draggable = false;
     fig.shade = el('i', 'lit-shade', fig.breath);
     fig.rim = el('i', 'lit-rim', fig.breath);
-    fig.flash = el('img', 'fig-flash', fig.breath);
-    fig.flash.alt = ''; fig.flash.draggable = false;
     fig.auraFront = el('div', 'aura-front', fig.body);
     // its floor matter (under the pads, on the painting) and the front half of its floor rings (passing before it)
     fig.matter = el('div', 'fig-matter', this.matter);
@@ -429,7 +439,7 @@ export class ArenaBoard extends Layout {
       if (side === 'player') { c.type = 'button'; c.tabIndex = -1; c.addEventListener('click', () => this.ctx.onBench?.(i)); }
       c.style.setProperty('--c', K.accent(f.id));
       const pre = this.printed?.get(f.uid);
-      if (pre) { this.printed.delete(f.uid); c.append(pre.root); } else K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: c });
+      if (pre) { this.printed.delete(f.uid); c.append(pre.root); } else K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: c, sizes: this.handW ? `${this.handW}px` : undefined });
       el('i', 'hcard-back', c);
       const tab = el('b', 'hcard-hp', c);
       tab.style.setProperty('--tab', K.accent(f.id));
@@ -687,7 +697,7 @@ export class ArenaBoard extends Layout {
     fig.fs = formScale(m, v, g.caps.formExp);
     const s = fig.mpp * fig.fs * st.k, w = v.w * s, h = v.h * s;
     const src = viewSrc(v, (v.box[3] - v.box[1]) * s, devicePixelRatio || 1);
-    if (fig.img.getAttribute('src') !== src) { fig.img.src = src; fig.flash.src = src; fig.ground.cast.src = src; }
+    if (fig.img.getAttribute('src') !== src) { fig.img.src = src; fig.ground.cast.src = src; }
     fig.el.style.setProperty('--m', `url("${src}")`);
     this.keyLight(fig, src);
     fig.el.dataset.pixel = fig.ground.cast.dataset.pixel = m.pixel ? 'true' : 'false';
@@ -1040,10 +1050,12 @@ export class ArenaBoard extends Layout {
         const out = r.to <= 0 && !shot?.told?.(fig.uid);
         this.numeral(fig, { value: hit?.damage ?? lost, hits: hit?.hits ?? 1, tags: hitTags(hit, out), kind: hit?.crit ? 'crit' : 'hit', color: hit?.crit ? K.accent(this.ctx.cardOf(hit.actor ?? '')) : null, every: 70, ticks: true });
         // the body takes it by its class (hit-stop, then the rock sized by the damage share), its card scatters
-        // round it, and its rim lights in the striker's own colour (hue, not light: the one flash stays the only one)
+        // round it, and its rim lights in the striker's own colour (hue, not light). No white silhouette: inside the
+        // graded breath a 0.5 white figure read near full white at 390 and the rock carried it out of its block and
+        // back, four block flashes a hit (battle-026 release check F1)
         const att = hit ? this.figs.get(hit.actor) ?? this.active(other(fig.side)) : null;
         if (r.to > 0) this.recoil(fig, { share: lost / Math.max(1, fig.maxHp), crit: Boolean(hit?.crit) });
-        if (hit) { this.flash(fig); this.rimPulse(fig, hueOf(att?.id ?? this.ctx.cardOf(hit.actor ?? '') ?? fig.id).energy); }
+        if (hit) { this.rimPulse(fig, hueOf(att?.id ?? this.ctx.cardOf(hit.actor ?? '') ?? fig.id).energy); }
         fig.aura?.beat('hit', { share: lost / Math.max(1, fig.maxHp), crit: Boolean(hit?.crit), out: r.to <= 0 });
         this.drain(fig.side, r);
       } else if (lost < 0) {
@@ -1372,14 +1384,6 @@ export class ArenaBoard extends Layout {
   }
   /** A hit's lunge, kept for what still calls it (a board ending): the class's attack. */
   lunge(fig, m, ms) { return this.attack(fig, ms); }
-  /** One flash on the figure's silhouette only, at half strength: with the scene cuts either side of a short attack a
-   *  full white silhouette made the fourth luminance flash in a second over a large figure under Auto (the battle's
-   *  flash scan, on the recorded match); at 0.5 it reads as the hit and stays under the scan's 0.1 change. */
-  flash(fig, color = '#fff') {
-    if (!fig || this.reduced()) return;
-    fig.flash.style.setProperty('--flash', color);
-    this.anim(fig.flash, [{ opacity: 0.5 }, { opacity: 0.5, offset: 0.35 }, { opacity: 0 }], { duration: 150, easing: 'linear' });
-  }
   /** Shake the picture 1.2% of the width, decaying over 300 ms (the painting with it: the camera shakes). */
   shake(amp = 0.012, ms = 300) {
     if (this.reduced()) return;
@@ -1506,7 +1510,7 @@ export class ArenaBoard extends Layout {
     if (!g?.phone) return { x: 0, y: 0, k: 1 };
     if (this.batchAt?.g === g) return this.batchAt.cam;
     const H = g.H, ny = g.foot.player.y, fy = this.pad?.rival?.bbox ? this.pad.rival.bbox.y + this.pad.rival.bbox.h / 2 : g.foot.rival.y;
-    const boxes = [], figs = [];
+    const boxes = [], figs = [], hands = [];
     for (const s of SIDES) {
       // (every card and form the side may stand, opaque, so a switch or a build inside the batch never leaves the frame)
       const ob = g.obox[s]?.length ? g.obox[s] : [g.box[s]];
@@ -1514,8 +1518,14 @@ export class ArenaBoard extends Layout {
       const f = this.active(s);
       if (f?.box && !f.el.hidden) { const d = this.drawnBox(f); boxes.push(d); figs.push(d); }
       if (this.leaders[s]) boxes.push(this.reach(s));
-      const hb = this.hands[s]?.box;
-      if (hb && this.hands[s]?.el?.dataset.rail !== 'true') boxes.push(hb);
+      // (a hand as drawn: its fan turns each card up to 4 degrees and each HP tab rides 0.58 of its height over its card,
+      // arena.css; its text is held whole, text390 T1-d)
+      const Hd = this.hands[s], hb = Hd?.box;
+      if (hb && Hd?.el?.dataset.rail !== 'true') {
+        const side = Math.ceil(hb.h * Math.sin((4 * Math.PI) / 180)) + 2, up = Math.ceil(0.6 * 1.25 * Math.max(12, 0.2 * (Hd.h ?? hb.h)));
+        const b = { x: hb.x - side, y: hb.y - up, w: hb.w + 2 * side, h: hb.h + up };
+        boxes.push(b); hands.push(b);
+      }
     }
     const x0 = Math.min(...boxes.map((b) => b.x)), x1 = Math.max(...boxes.map((b) => b.x + b.w)), y0 = Math.min(...boxes.map((b) => b.y)), y1 = Math.max(...figs.map((b) => b.y + b.h)), yAll = Math.max(...boxes.map((b) => b.y + b.h));
     // (and every figure over your plate, dropped over the console's key row for the batch, `batchHud`; a leader's feet
@@ -1533,10 +1543,16 @@ export class ArenaBoard extends Layout {
         const mid = (x0 + x1) / 2, xr = [6 - k * x0, g.W - 6 - k * x1];
         let x = xr[0] <= xr[1] ? clamp(g.W / 2 - k * mid, xr[0], xr[1]) : (xr[0] + xr[1]) / 2;
         x = fitIn(x, g.W + e - k * (m.x + m.w), -e - k * m.x);
+        // (the hands' text is held whole last, over the painting's cover, which pushed your hand's HP numeral past the left
+        // edge for a whole batch ("324" read "24" for 19.7 s, text390 T1-d); any edge of the painting that opens is costed
+        // in `out`, so a smaller push that keeps both the hands and the cover wins wherever there is one)
+        const xc = x, lo = g.W + e - k * (m.x + m.w), hi = -e - k * m.x;
+        for (const h of hands) { x = Math.max(x, 6 - k * h.x); x = Math.min(x, g.W - 6 - k * (h.x + h.w)); }
+        const bare = lo <= hi ? Math.abs(x - xc) : 0;
         const y = Math.max(at * H - k * ny, H + e - k * (m.y + m.h));
         const c = { x, y, k, raw: true };
         const n = (y + k * ny) / H, f = (y + k * fy) / H, top = y + k * y0, mtop = y + k * m.y;
-        const out = Math.max(0, x + k * x1 - (g.W - 4)) + Math.max(0, 4 - (x + k * x0)) + Math.max(0, mtop - (top - 24)) + Math.max(0, mtop - (g.rail + g.team + 8 + 0.12 * H)) + Math.max(0, y + k * y1 - floorY) + Math.max(0, y + k * yAll - (H - 4));
+        const out = bare + Math.max(0, x + k * x1 - (g.W - 4)) + Math.max(0, 4 - (x + k * x0)) + Math.max(0, mtop - (top - 24)) + Math.max(0, mtop - (g.rail + g.team + 8 + 0.12 * H)) + Math.max(0, y + k * y1 - floorY) + Math.max(0, y + k * yAll - (H - 4));
         // (hard first: everything whole under the top rail and across, the painting under it all; then the foot line,
         // the far pad, the push)
         // (0.74 first: the H2 check holds the empty floor under your foot to 25% of the height, which the far pad's band

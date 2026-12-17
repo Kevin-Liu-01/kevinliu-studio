@@ -218,14 +218,19 @@ function guarded(name, def) {
 /** Register the Broadcast's effects and scenes as the Broadcast does, with the deal anchored and the board ending. */
 export function install(K, engine, scenes = K.SCENES) {
   K.registerAll((name, def) => runtime.registerFx(name, guarded(name, name === 'deal' ? anchored(def, 'land') : name === 'popup' ? anchored(def, 'fly') : name === 'contact' ? contactReticle(def) : def)));
-  for (const d of [...K.grammar(), ...K.defaults(engine.FIGHTERS), ...scenes]) {
+  defineScenes([...K.grammar(), ...K.defaults(engine.FIGHTERS), ...scenes]);
+  for (const d of transformDefs) runtime.defineCutscene(d);
+}
+/** Scene files as the board plays them (install's transforms); a card's own files, loaded with its hand (kit.js
+ *  loadScenes), are defined after the grammar's defaults and so replace its moves' defaults. */
+export function defineScenes(scenes) {
+  for (const d of scenes) {
     const kind = d.kind ?? 'attack';
     if (kind === 'attack') runtime.defineCutscene({ ...d, full: d.full ? fullTail(holdNumber(d.full)) : d.full, ...(d.short ? { short: boardShort(d.short) } : {}) });
     // the result's reduced still holds 1.3 s, so both leaders' poses stand under the title before the panel
     else if (kind === 'result') runtime.defineCutscene({ ...d, full: boardResult(), still: { at: 900 }, hold: 1300 });
     else runtime.defineCutscene(d);
   }
-  for (const d of transformDefs) runtime.defineCutscene(d);
 }
 /** A scene's per-hit pulses fit the window five hits take: a move with more hits (Chain Lightning's 7) pulses closer
  *  together rather than run past the budgets (full <= 2400, short <= 900; S1). The count the board shows is the event's. */
@@ -299,8 +304,11 @@ function sceneOf0(shot) {
   return runtime.compileScene(s, { ...def, full: edit(def.full, true), short: edit(shortOf, false) });
 }
 
-// a touch screen or a small-memory device keeps one card's world besides the one on screen; the others give their
-// WebGL context back (REQUESTS :56, the site's plan 009)
+// a touch screen or a small-memory device keeps one live card's world at most, the last one shown: each live ground is
+// a WebGL2 context of its own, and two stayed live at rest on a phone (battle-026 release check, 2026-12-01: 2 contexts
+// in 6/6 runs). The last world stays between scenes, so a card whose full scenes follow each other links its ground
+// once (about 350 ms on the main thread, in the scene's prepare); the next card's world disposes it. The page leaving
+// gives it back (dropGrounds).
 const LEAN_GROUNDS = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || (typeof navigator !== 'undefined' && navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
 export class Stage extends runtime.Stage {
   /** Where the scene opens from and lands on, viewport px (the Director sets them from the layout before each play). */
@@ -647,7 +655,7 @@ export class Stage extends runtime.Stage {
     const shader = ground?.kind === 'shader';
     if ((shader && this.shaderSource !== ground.source) || (!shader && this.shader)) {
       if (this.shader) { this.shader.canvas.hidden = true; this.grounds.set(this.shaderSource, this.shader); }
-      if (LEAN_GROUNDS) for (const [src, sh] of [...this.grounds]) if (src !== this.shaderSource && !(shader && src === ground.source)) { sh.dispose(); this.grounds.delete(src); }
+      if (LEAN_GROUNDS) for (const [src, sh] of [...this.grounds]) if (!(shader && src === ground.source)) { sh.dispose(); this.grounds.delete(src); }
       const kept = shader ? this.grounds.get(ground.source) ?? null : null;
       this.shader = kept;
       this.shaderSource = kept ? ground.source : '';
@@ -694,6 +702,15 @@ export class Stage extends runtime.Stage {
     return played;
   }
   finish() { super.finish(); delete this.root.dataset.board; this.unkeep(); }
+  /** Every live ground's WebGL context back: the one on screen and the kept ones (the page leaving). The picture under
+   *  it stays. */
+  dropGrounds() {
+    if (this.shader) { this.shader.dispose(); this.grounds.delete(this.shaderSource); }
+    for (const sh of this.grounds.values()) sh.dispose();
+    this.grounds.clear();
+    this.shader = null;
+    this.shaderSource = '';
+  }
 }
 
 // ============================================================ 1. the Director with the seam's hooks
@@ -706,6 +723,8 @@ export function verbsOf(shot) {
   return { pre: s.kind, land: s.kind };
 }
 const ANCHORED = new Set(['attack', 'switch', 'trait', 'status', 'item', 'guard', 'transform']);
+/** Under Auto, the most real ms after a contact before the next shot compiles (a short scene runs 250-300 ms past it). */
+const AHEAD_AUTO = 150;
 
 /** A trait the board carries alone (every trait shot is `off`, plan.js) rides the blow beside it (plan 026 fix 2): its
  *  plate is stamped inside that attack's own board beat, so it reads on the board, never under the next scene, and the
@@ -783,19 +802,23 @@ export class Director {
       this.upcoming = next ?? null;
       // the shot right after this one in the batch, whatever it plays (a board-only or scene-less shot included): only a
       // scene that follows at once may be handed the HUD's scene state (fixes-2 I4)
-      this.adjacent = shots[i + 1] ?? null;
+      this.adjacent = shot.adjacent = shots[i + 1] ?? null;
       await this.present(shot, my);
     }
   }
-  /** Compile a coming shot ahead (`sceneOf`, for the band its layout would give it now), in an idle moment. */
+  /** Compile a coming shot ahead (`sceneOf`, for the band its layout would give it now), in an idle moment. Under Auto
+   *  the moment comes within AHEAD_AUTO of the contact, so it falls in this scene's tail and never at the next shot's
+   *  start, which the 1.85 s turn would pay for (battle-026 release check D1: a scene's busy frames can leave no idle
+   *  time before the next shot begins, which then compiles itself first). A shot that has started compiles itself and
+   *  is never compiled again behind it (that late compile ran during its own scene). */
   compileAhead(next) {
     if (!next?.scene || next.ahead !== undefined && next.ahead !== null) return;
     const run = () => {
-      if (next.ahead) return;
+      if (next.ahead || next.compiled) return;
       const s = next.scene, box = s.variant === 'full' || s.variant === 'short' ? this.o.hooks.box?.(next) ?? null : null;
       next.ahead = { open: box?.open ?? null, compiled: sceneOf({ ...next, box }) };
     };
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 800 }); else setTimeout(run, 0);
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: next.auto ? AHEAD_AUTO : 800 }); else setTimeout(run, 0);
   }
   /** One shot: the board's pre-roll and the scene's media together, the scene from the anchors, its impact (the post
    *  events land there and never earlier), the board moment, and the board's settle. */

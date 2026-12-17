@@ -6,7 +6,7 @@
   "sound": "e581f231",
   "battle": "c5c7a994"
  },
- "synced": "2026-12-01T22:12:59.531Z",
+ "synced": "2026-12-04T18:29:12.623Z",
  "stages": {
   "cards": {
    "files": 1092,
@@ -11401,13 +11401,13 @@
    }
   },
   "battle": {
-   "files": 1067,
-   "bytes": 161006794,
+   "files": 1113,
+   "bytes": 162679825,
    "list": {
     "public/battle/arena/arena.css": {
      "src": "r4/play/arena/arena.css",
-     "sha256": "1753807b6de8056f2a85ece21146f0e2027ef6e87b534d7769b1f9a612c75086",
-     "bytes": 33773
+     "sha256": "995af084c9e0bd1f3291f277b60dc6bb19258927e8fe08cff1f47a92b1cf2471",
+     "bytes": 34535
     },
     "public/battle/arena/aura.js": {
      "src": "r4/play/arena/aura.js",
@@ -11416,8 +11416,8 @@
     },
     "public/battle/arena/board.js": {
      "src": "r4/play/arena/board.js",
-     "sha256": "9ed46bc07a548ea1cbcc050a9fa8723b9a005762904b222f21ae697f8cccc1fd",
-     "bytes": 183899
+     "sha256": "a22c18cc78b45b0e15c2d522851074b63d5a5184357b252ce8fcfed3062aa770",
+     "bytes": 185378
     },
     "public/battle/arena/body.js": {
      "src": "r4/play/arena/body.js",
@@ -11431,13 +11431,13 @@
     },
     "public/battle/arena/ground.js": {
      "src": "r4/play/arena/ground.js",
-     "sha256": "dd0f2a1e110451e18b8c97ecf3a8982c2398af89a5d2f254b826ac4223bdaede",
-     "bytes": 75797
+     "sha256": "dfcd0660ff78d9f2293dd1075cb7af52437cc5fcad9bb52e453044a4f0434f09",
+     "bytes": 76234
     },
     "public/battle/arena/ptd-figure.js": {
      "src": "r4/play/arena/ptd-figure.js",
-     "sha256": "1cac44fb9fb524e925728d7102dde86526cf864e07962a1b175f210417ff4b4d",
-     "bytes": 36947
+     "sha256": "4c9f781801b9bd71bf539309b316ea39684e00efb765aefc18e84660b0da1a59",
+     "bytes": 37382
     },
     "public/battle/arena/ptd-sprite.js": {
      "src": "r4/play/arena/ptd-sprite.js",
@@ -11456,13 +11456,13 @@
     },
     "public/battle/mat/board.js": {
      "src": "r4/play/mat/board.js",
-     "sha256": "823ff3fe4e90dee093a0ad38fb45b7ffe77a8c47113307c5f498ca70aa3a8e8d",
-     "bytes": 118193
+     "sha256": "a6500931807bd79b1ed0d757742a2e2b9e6c45ae3ca21e0e3c8f0ae7d47a74f1",
+     "bytes": 131954
     },
     "public/battle/mat/mat.css": {
      "src": "r4/play/mat/mat.css",
-     "sha256": "213ca14a140264fff77543f8402e921e463168b1f4c544b189f41af7c34d36fb",
-     "bytes": 40751
+     "sha256": "acb10856fa856a71d19636875db70fa1b63ac9db56d8f0289d46815a590d04b4",
+     "bytes": 41311
     },
     "public/battle/mat/specials.js": {
      "src": "r4/play/mat/specials.js",
@@ -11476,13 +11476,13 @@
     },
     "public/battle/shared/battle.js": {
      "src": "r4/play/shared/battle.js",
-     "sha256": "47bd233bb5e81948c670f88b84c5e6a5258d8221d0ec4d9ae98814653e1585ff",
-     "bytes": 92236
+     "sha256": "8279eb9c77b56df7bc689ad9ae1697a80c2b30a1817fe7860d69b13232a87644",
+     "bytes": 99920
     },
     "public/battle/shared/beats.js": {
      "src": "r4/play/shared/beats.js",
-     "sha256": "7139d73fb509fa319a53c29cab9e14a2d0bc4fbd7666919025003ad9d7f58e54",
-     "bytes": 59832
+     "sha256": "9a4c26ef2a49a2edd2ebb8d6e9ca79bb80b0eeb0bc8243347a12424c3adad6ed",
+     "bytes": 60333
     },
     "public/battle/shared/engines.js": {
      "src": "r4/play/shared/engines.js",
@@ -11491,8 +11491,8 @@
     },
     "public/battle/shared/excard.js": {
      "src": "r4/play/shared/excard.js",
-     "sha256": "c44417529421201c7f47b2a44badf5d50913474ad5a4ec46fef3bb9f07580516",
-     "bytes": 3846
+     "sha256": "b5d2af874471419285960e851e194b847ff7fee8809e79f8cfd1f121039f1a33",
+     "bytes": 4111
     },
     "public/battle/shared/forms.js": {
      "src": "r4/play/shared/forms.js",
@@ -11501,18 +11501,18 @@
     },
     "public/battle/shared/fx.js": {
      "src": "r4/play/shared/fx.js",
-     "sha256": "a22d153233013547996efbfb00cea64008e37484823b50a7f42745b1e1cd5121",
-     "bytes": 46192
+     "sha256": "fc6d502415c2b0a55353e66931041238aea912a20a5f0af06ab0e825df82e6a9",
+     "bytes": 47834
     },
     "public/battle/shared/hud.css": {
      "src": "r4/play/shared/hud.css",
-     "sha256": "e461a75fe4c5e136c0bc4d3668e225fba4c37918ffbfe99d5f3cb928706846cc",
-     "bytes": 71229
+     "sha256": "642bdb04f900de93e82c98e1a44fe42437ed77b7b99d4e7f835ad859411e27b8",
+     "bytes": 71724
     },
     "public/battle/shared/hud.js": {
      "src": "r4/play/shared/hud.js",
-     "sha256": "311c1c9c8075dbe3e7079296d12843e2a808dac070a4eaa8cb46262f0fedf97c",
-     "bytes": 106138
+     "sha256": "ce4d49a2289a3656c1f2bf6fff0ce01b8ef5e43c0edcd6beb4e06fa01b97f47a",
+     "bytes": 109120
     },
     "public/battle/shared/icons.js": {
      "src": "r4/play/shared/icons.js",
@@ -11521,8 +11521,8 @@
     },
     "public/battle/shared/leaders.js": {
      "src": "r4/play/shared/leaders.js",
-     "sha256": "f0b9c7126b3cb41853d27d67244a9b66d57a75a1487189ee2378f0d415624a1b",
-     "bytes": 16155
+     "sha256": "0369504e36203476c85e883dd52ba380cf869d4b5b0f1e230b618355d7c8fb30",
+     "bytes": 16316
     },
     "public/battle/shared/pace.js": {
      "src": "r4/play/shared/pace.js",
@@ -11546,13 +11546,13 @@
     },
     "public/battle/shared/runtime.js": {
      "src": "r4/play/shared/runtime.js",
-     "sha256": "d2415f7e83864c372dbcf3e4dbe913483b90ff6eba92af102c931c8a4acc40e5",
-     "bytes": 61443
+     "sha256": "47d344ced25d4338eac6f222156888f8a74296b6ffdb788ca7a6087c6bbe8335",
+     "bytes": 63069
     },
     "public/battle/shared/strings.js": {
      "src": "r4/play/shared/strings.js",
-     "sha256": "f6d1e989500678bbbfc6de8af14a3e1b7052cdba73ec02afed3d0682fb6ea3aa",
-     "bytes": 25626
+     "sha256": "dbe4bdee5bc9b085e2fbe22b776dfa6b9549e8e05d698f809d5a7678143f2fae",
+     "bytes": 26126
     },
     "public/battle/shared/tower.js": {
      "src": "r4/play/shared/tower.js",
@@ -11569,10 +11569,130 @@
      "sha256": "fd9927c5a3334a38bd6312466948923b0b3438ae27b7e0167dc326dbcac4d89a",
      "bytes": 86801
     },
+    "public/battle/vendor/broadcast/chunks/agent-machines-X3Z4P677.js": {
+     "src": "r4/play/vendor/broadcast/chunks/agent-machines-X3Z4P677.js",
+     "sha256": "abd747c7dafa9ceba276e45d5cc01fd28a125daf03e1ce5380fd5e18332bb76b",
+     "bytes": 22401
+    },
+    "public/battle/vendor/broadcast/chunks/agent-pets-5GNOPOZ6.js": {
+     "src": "r4/play/vendor/broadcast/chunks/agent-pets-5GNOPOZ6.js",
+     "sha256": "438c2ad5d844834ae6d717f1bb4e233a353535465c2cb988c26a6cb28c9fae22",
+     "bytes": 25192
+    },
+    "public/battle/vendor/broadcast/chunks/bday-land-WDRZMYW2.js": {
+     "src": "r4/play/vendor/broadcast/chunks/bday-land-WDRZMYW2.js",
+     "sha256": "760c080a81ac3b2629b48ef98821f7cac6f8589002ef03600b559f5a7af15d1a",
+     "bytes": 16141
+    },
+    "public/battle/vendor/broadcast/chunks/chunk-35NNUH3O.js": {
+     "src": "r4/play/vendor/broadcast/chunks/chunk-35NNUH3O.js",
+     "sha256": "c89911fd44c4aad9cdfcbb8c91bbfd6b5269ed87a288c02bb3c68a9c26031cee",
+     "bytes": 17532
+    },
+    "public/battle/vendor/broadcast/chunks/chunk-GM7FOBTD.js": {
+     "src": "r4/play/vendor/broadcast/chunks/chunk-GM7FOBTD.js",
+     "sha256": "ed924f66ffe354e917414b046866cd4df3f899a590ceac5216bb29d7e8424431",
+     "bytes": 87171
+    },
+    "public/battle/vendor/broadcast/chunks/chunk-LGYC77P7.js": {
+     "src": "r4/play/vendor/broadcast/chunks/chunk-LGYC77P7.js",
+     "sha256": "04501d997b7e9525f88489499a4a793b765a86d6cb417860fbb38b0bcd0b2097",
+     "bytes": 3697
+    },
+    "public/battle/vendor/broadcast/chunks/chunk-QM2YGBKC.js": {
+     "src": "r4/play/vendor/broadcast/chunks/chunk-QM2YGBKC.js",
+     "sha256": "36ef734d56dcb3c0740b90523fb92ddd79f7340ac2eddb58f39345b1d0f16aea",
+     "bytes": 4604
+    },
+    "public/battle/vendor/broadcast/chunks/chunk-YXZ5PGPT.js": {
+     "src": "r4/play/vendor/broadcast/chunks/chunk-YXZ5PGPT.js",
+     "sha256": "76bebddf2445d3a42299d3341d52fb25d610456e7752aa9cb0384094836f0234",
+     "bytes": 4921
+    },
+    "public/battle/vendor/broadcast/chunks/chunk-ZUQJOQYM.js": {
+     "src": "r4/play/vendor/broadcast/chunks/chunk-ZUQJOQYM.js",
+     "sha256": "7f9b741af48254f54f7a17b52fcc937dda1d4a0abb1da57daf17ed6d8d139b33",
+     "bytes": 6935
+    },
+    "public/battle/vendor/broadcast/chunks/claude-of-tanks-3GBHTAZN.js": {
+     "src": "r4/play/vendor/broadcast/chunks/claude-of-tanks-3GBHTAZN.js",
+     "sha256": "095a793ba67efccfe1dc12b19c694e70c2831f332eba67a770fbeadf3b0f4756",
+     "bytes": 7656
+    },
+    "public/battle/vendor/broadcast/chunks/cotfly-CNXY45JO.js": {
+     "src": "r4/play/vendor/broadcast/chunks/cotfly-CNXY45JO.js",
+     "sha256": "dabd5a1406a7ad0e3153edcb01f1dae8c9ddd8723e4a2a08365f0b472893abaf",
+     "bytes": 18553
+    },
+    "public/battle/vendor/broadcast/chunks/elo-QL4URSVK.js": {
+     "src": "r4/play/vendor/broadcast/chunks/elo-QL4URSVK.js",
+     "sha256": "d4e141fd6b279bd832aa8e4869d3a73172e1d0a6d63212d2d4a033cc2f1e8227",
+     "bytes": 20398
+    },
+    "public/battle/vendor/broadcast/chunks/glyphfield-LKO3S3BD.js": {
+     "src": "r4/play/vendor/broadcast/chunks/glyphfield-LKO3S3BD.js",
+     "sha256": "82ee2bed92883364e2df2cf14a7f8513c611aca39b91b94c9acbf2f7eef430d0",
+     "bytes": 21521
+    },
+    "public/battle/vendor/broadcast/chunks/jarhead-WECWIEUP.js": {
+     "src": "r4/play/vendor/broadcast/chunks/jarhead-WECWIEUP.js",
+     "sha256": "84b1e6324502bdff4b1ab47a55c895e75f73d493f7167acf306c746ba3f582b2",
+     "bytes": 27861
+    },
+    "public/battle/vendor/broadcast/chunks/katagami-73WA45RS.js": {
+     "src": "r4/play/vendor/broadcast/chunks/katagami-73WA45RS.js",
+     "sha256": "18fa81018eda935dda447cf88a235647de300db96bb5bb6246946d4bdbf3a473",
+     "bytes": 22478
+    },
+    "public/battle/vendor/broadcast/chunks/kevin-wiki-2BE6Z4HG.js": {
+     "src": "r4/play/vendor/broadcast/chunks/kevin-wiki-2BE6Z4HG.js",
+     "sha256": "d11430731cc364b1aecc391cc7ec9f3f910f8b545ef87c5a5ef901eb5b369610",
+     "bytes": 53871
+    },
+    "public/battle/vendor/broadcast/chunks/local-search-EH3SRGJL.js": {
+     "src": "r4/play/vendor/broadcast/chunks/local-search-EH3SRGJL.js",
+     "sha256": "481a74af89060d54900f43fe3eea4cc47dae062b1e9a6adcddf477d7317fd729",
+     "bytes": 14718
+    },
+    "public/battle/vendor/broadcast/chunks/loop-2NLVOXL5.js": {
+     "src": "r4/play/vendor/broadcast/chunks/loop-2NLVOXL5.js",
+     "sha256": "f880999fc6598e48d3d8a83c5f2fbf9b4fd8c625bc9328afdef22ca7596aa188",
+     "bytes": 19720
+    },
+    "public/battle/vendor/broadcast/chunks/mailroom-MZQKZISR.js": {
+     "src": "r4/play/vendor/broadcast/chunks/mailroom-MZQKZISR.js",
+     "sha256": "3f65509c369abbc07cb3b3715045f67219bc0ec6358f0b38bbdff7681e0fc1b7",
+     "bytes": 26737
+    },
+    "public/battle/vendor/broadcast/chunks/powerlifting-3KUMA7Z4.js": {
+     "src": "r4/play/vendor/broadcast/chunks/powerlifting-3KUMA7Z4.js",
+     "sha256": "ceb9425d24da4b2da23e3e137bad54b0a505677fcc05cf3c286f0f13f211bccb",
+     "bytes": 65698
+    },
+    "public/battle/vendor/broadcast/chunks/princeton-td-UVS7TCX4.js": {
+     "src": "r4/play/vendor/broadcast/chunks/princeton-td-UVS7TCX4.js",
+     "sha256": "03078425dc876af395717da45e56340d5e2bec3dc3e1dc61fc10866a65d0a462",
+     "bytes": 20605
+    },
+    "public/battle/vendor/broadcast/chunks/prototemplate-TIQSJDJK.js": {
+     "src": "r4/play/vendor/broadcast/chunks/prototemplate-TIQSJDJK.js",
+     "sha256": "fed71f4101473bd8f69df53b9d5cd00c3280057f44a3879d9993341c44678f29",
+     "bytes": 40339
+    },
+    "public/battle/vendor/broadcast/chunks/relay-XKAVONYX.js": {
+     "src": "r4/play/vendor/broadcast/chunks/relay-XKAVONYX.js",
+     "sha256": "5e64629adca3167474a3a5e238ff3bfa5f2edf86ad90c8acfb8520025e581e4a",
+     "bytes": 23111
+    },
+    "public/battle/vendor/broadcast/chunks/turboslide-PKZMXKTF.js": {
+     "src": "r4/play/vendor/broadcast/chunks/turboslide-PKZMXKTF.js",
+     "sha256": "639810b5248843a088aa70b479baf7f2be194f948dccfa71b61a5c48409642ac",
+     "bytes": 28578
+    },
     "public/battle/vendor/broadcast/kit.js": {
      "src": "r4/play/vendor/broadcast/kit.js",
-     "sha256": "e61c9037f6529a1b48bba3593c7d6e262a362ee03831a70e6e78ec96c9971b3d",
-     "bytes": 744704
+     "sha256": "6340fae756db21afa88bcfd9b5454448fb68d9cf97e0f7f1cc9d788fe2351009",
+     "bytes": 164595
     },
     "public/battle/vendor/broadcast/media.js": {
      "src": "r4/play/vendor/broadcast/media.js",
@@ -11589,15 +11709,75 @@
      "sha256": "4287c5ec71df78e9addb021f1dc266540d0ed484252a39d847ba8fd3d4e37c50",
      "bytes": 7516
     },
+    "public/battle/vendor/cards/bands.json": {
+     "src": "r4/play/vendor/cards/bands.json",
+     "sha256": "3d0f6fb126c18f4285f896fb3cf63616889ecd4389716dc27defe75029ac74dc",
+     "bytes": 2457
+    },
     "public/battle/vendor/cards/card-env.gen.js": {
      "src": "r4/play/vendor/cards/card-env.gen.js",
-     "sha256": "5f7dda9909b14a8a43b9b95a47f16b99676c01a34a775185ee0fea61fed83e9f",
-     "bytes": 5703
+     "sha256": "4ae91e4e8ad17e3a28b9591018db001427e3c664c572b1cbdd99cf7c890a3e17",
+     "bytes": 7267
     },
     "public/battle/vendor/cards/card-sprite.gen.js": {
      "src": "r4/play/vendor/cards/card-sprite.gen.js",
      "sha256": "87ce463f4cac5e3104840f8ff2aede5b6865922d8b9111eac3cb34961c5eb823",
      "bytes": 9952
+    },
+    "public/battle/vendor/cards/card.css": {
+     "src": "r4/play/vendor/cards/card.css",
+     "sha256": "b6b5afb74be566bc588c7e13cbbef564e6bcdf341267151fcde9de109e11ffaa",
+     "bytes": 10718
+    },
+    "public/battle/vendor/cards/card.gen.css": {
+     "src": "r4/play/vendor/cards/card.gen.css",
+     "sha256": "a2738f5e40a3bb90becc5cfa5acd0d97b4388ffff0f7dbefe87542cac2479e9b",
+     "bytes": 17788
+    },
+    "public/battle/vendor/cards/fighters.js": {
+     "src": "r4/play/vendor/cards/fighters.js",
+     "sha256": "ab42d77ceef720c2d3baa6c3baf20acd6c9a4cab362cc7a38d96c889ce62efc2",
+     "bytes": 66816
+    },
+    "public/battle/vendor/cards/ground.js": {
+     "src": "r4/play/vendor/cards/ground.js",
+     "sha256": "30fd91b941b8ac4346c453f827c3d7e1d95de6e0d3cb7626883d5e478b9a4235",
+     "bytes": 59044
+    },
+    "public/battle/vendor/cards/grounds/programs.gen.js": {
+     "src": "r4/play/vendor/cards/grounds/programs.gen.js",
+     "sha256": "f653fe1b2681b9a4ffc2011977f31583d83c186d33c13d9dabf6e6ed89235c92",
+     "bytes": 176380
+    },
+    "public/battle/vendor/cards/grounds/recipes.js": {
+     "src": "r4/play/vendor/cards/grounds/recipes.js",
+     "sha256": "60d48b3fe65af043fa7508366362c89bbb929a621f711c192387f74a9abcb350",
+     "bytes": 19510
+    },
+    "public/battle/vendor/cards/icons.svg": {
+     "src": "r4/play/vendor/cards/icons.svg",
+     "sha256": "06055ab93ae3f13b05c3e952e31e5328f2e35be26b4226d27f2cc15aef969528",
+     "bytes": 11926
+    },
+    "public/battle/vendor/cards/markup.js": {
+     "src": "r4/play/vendor/cards/markup.js",
+     "sha256": "243e3fc944b2ef71c73eead84fa9343416ef6df7feb49e59eacfae265c09dc21",
+     "bytes": 19713
+    },
+    "public/battle/vendor/cards/media.gen.js": {
+     "src": "r4/play/vendor/cards/media.gen.js",
+     "sha256": "e408f85d531a89373527d82d18e08d41a84dfbc53476474ff3c86a2de214121f",
+     "bytes": 10491
+    },
+    "public/battle/vendor/cards/neu-tokens.css": {
+     "src": "r4/play/vendor/cards/neu-tokens.css",
+     "sha256": "ab9ea219d0a53226d335fac4869752e7e0aa88ee4d9854a9a44dbc64be4b65df",
+     "bytes": 3635
+    },
+    "public/battle/vendor/cards/ui.css": {
+     "src": "r4/play/vendor/cards/ui.css",
+     "sha256": "499d216cc672042148d2da9ccff98ccce513aa1e4a766df44df39933b1a7bcb6",
+     "bytes": 27276
     },
     "public/battle/vendor/engine-v1.js": {
      "src": "r4/play/vendor/engine-v1.js",
@@ -13741,12 +13921,12 @@
     },
     "vendor/battle/mat/index.html": {
      "src": "r4/play/mat/index.html",
-     "sha256": "0a0bf9e5e5d1da7f925723822c7d787658a45bf73069c50c1888ef170c5084b3",
-     "bytes": 6637
+     "sha256": "067c76df3b9e155cde9970de61284a692ba98d0d09f4dc18cc2fe6a526726c18",
+     "bytes": 7038
     },
     "vendor/battle/vendor/engine.js": {
      "src": "r4/play/vendor/engine.js",
-     "sha256": "559bff526b568766297238d1aa7b77efd84feaeee3823d08cc04ebff7d2d4a3a",
+     "sha256": "bbe1f27f3101ae57247381423a43b247ce14d1117eadedadce1e457454ea216f",
      "bytes": 150700
     },
     "public/battle/r3/broadcast/media/agent-machines/emblem.svg": {
@@ -14951,8 +15131,8 @@
     },
     "public/battle/r3/media-moves/agent-pets/ap-needs-attention-clean.mp4": {
      "src": "r3/battle/media-moves/agent-pets/ap-needs-attention-clean.mp4",
-     "sha256": "e29017ea7ca4b66cf42719aa079ec10e7255a8ad9b3faddcbc001339e8250027",
-     "bytes": 229919
+     "sha256": "9bbf47dff6876643e2415f224aed1b5c69e4b744f552fbfc70d447f1e8528984",
+     "bytes": 215546
     },
     "public/battle/r3/media-moves/agent-pets/ap-run-cycle-clean.mp4": {
      "src": "r3/battle/media-moves/agent-pets/ap-run-cycle-clean.mp4",
@@ -16049,6 +16229,11 @@
      "sha256": "59b87db1cd76de9265cb5475b3fa6bf6b257b557288879f884bfa1284f6e8610",
      "bytes": 201662
     },
+    "public/battle/gallery/media/agent-machines/object@mid.webp": {
+     "src": "r3/cards/media/agent-machines/object@mid.webp",
+     "sha256": "781fc912e449ba4fda20a512a9f310d522715aba2facab6e02f37af290bceeaf",
+     "bytes": 150558
+    },
     "public/battle/gallery/media/agent-machines/window.webp": {
      "src": "r3/cards/media/agent-machines/window.webp",
      "sha256": "dcafbb56873faf95e58439d9118432cf7ce78d42465f3cffe833a564e8d5e264",
@@ -16154,6 +16339,11 @@
      "sha256": "822428a855b60323424e2450660730110798f85d7d18462222aa8df5575db1ae",
      "bytes": 239812
     },
+    "public/battle/gallery/media/claude-of-tanks/object@mid.webp": {
+     "src": "r3/cards/media/claude-of-tanks/object@mid.webp",
+     "sha256": "52e51d0908562e6d166d91ea211823b38743fb88229ba4571026cc3475f38d70",
+     "bytes": 111010
+    },
     "public/battle/gallery/media/claude-of-tanks/window.webp": {
      "src": "r3/cards/media/claude-of-tanks/window.webp",
      "sha256": "eb50a0efa2abff79e0f92bc4eccd7d3c932dc948e72b0f573a22f87f10ebc1c8",
@@ -16189,6 +16379,11 @@
      "sha256": "6b2ad5e91c902b5c704a4d362c49a32824771bf6bbec0ee93b50858666f6c8e5",
      "bytes": 138530
     },
+    "public/battle/gallery/media/cotfly/object@mid.webp": {
+     "src": "r3/cards/media/cotfly/object@mid.webp",
+     "sha256": "232820411cf57e87660a0e9ed1792f673b3ab9a8daa7ed85b16135bff005b396",
+     "bytes": 74678
+    },
     "public/battle/gallery/media/cotfly/window.webp": {
      "src": "r3/cards/media/cotfly/window.webp",
      "sha256": "7d692d2e70a98b1fedeaca49e7c4375a39e477c34248f4ca2e13e0b82cdf9053",
@@ -16213,6 +16408,11 @@
      "src": "r3/cards/media/elo/object@2x.webp",
      "sha256": "7cd57af47a61c038d66ef33a1c31e349e3faaa913d670fc44bb1950d49bc2b17",
      "bytes": 123828
+    },
+    "public/battle/gallery/media/elo/object@mid.webp": {
+     "src": "r3/cards/media/elo/object@mid.webp",
+     "sha256": "9f42573eb98b45ef41f3d6da4b6244bdc2bbdb7296b8d2e1cc0af58c971cb590",
+     "bytes": 79112
     },
     "public/battle/gallery/media/elo/window.webp": {
      "src": "r3/cards/media/elo/window.webp",
@@ -16248,6 +16448,11 @@
      "src": "r3/cards/media/glyphfield/object@2x.webp",
      "sha256": "cc0e7ffd0d8927f0c27395753532fe7be3555027d343728708620d4b26893b5c",
      "bytes": 177620
+    },
+    "public/battle/gallery/media/glyphfield/object@mid.webp": {
+     "src": "r3/cards/media/glyphfield/object@mid.webp",
+     "sha256": "4e21a306e08053692467c37b2f73756de67da8e700e0c0b5c0b09acd25630db9",
+     "bytes": 118360
     },
     "public/battle/gallery/media/glyphfield/window.webp": {
      "src": "r3/cards/media/glyphfield/window.webp",
@@ -16414,6 +16619,11 @@
      "sha256": "4b07b372e993209165c134f00dac1d19ac1527f47a4442c47657b8ea0411dffd",
      "bytes": 211782
     },
+    "public/battle/gallery/media/loop/object@mid.webp": {
+     "src": "r3/cards/media/loop/object@mid.webp",
+     "sha256": "17af60671a1b035882c1cb956448a8ae6cd1fb85a72d11b77ddacb3a409ef753",
+     "bytes": 144514
+    },
     "public/battle/gallery/media/loop/window.webp": {
      "src": "r3/cards/media/loop/window.webp",
      "sha256": "ee9003a3be238a78f9f1cdfe63c320b4baa8f4f70a3284caa3be9f3b3ca8a522",
@@ -16449,6 +16659,11 @@
      "sha256": "5a9c6dc8d1fad5a4cdab912d05c8fdac97d70d63659fd4d656e2d83357cbacea",
      "bytes": 167642
     },
+    "public/battle/gallery/media/mailroom/object@mid.webp": {
+     "src": "r3/cards/media/mailroom/object@mid.webp",
+     "sha256": "8ed3d482dcacf56377a67793e75cdf1a50303cf32d0dbfce85d13680a294cc1f",
+     "bytes": 89248
+    },
     "public/battle/gallery/media/mailroom/window.webp": {
      "src": "r3/cards/media/mailroom/window.webp",
      "sha256": "7816935bb6b30ca093f61fbe0eb3243c72a793d7617798d4297cb493cc1ac63d",
@@ -16483,6 +16698,11 @@
      "src": "r3/cards/media/powerlifting/object@2x.webp",
      "sha256": "e6dc7ffef350231d656741bd4106beb31755a4655d0077dae968ddccdbe9b2d0",
      "bytes": 135048
+    },
+    "public/battle/gallery/media/powerlifting/object@mid.webp": {
+     "src": "r3/cards/media/powerlifting/object@mid.webp",
+     "sha256": "10deccc9e66d7d300f5851a6e475a2e83dc836218a45d941e2fb8eba4ffe4d4f",
+     "bytes": 78014
     },
     "public/battle/gallery/media/powerlifting/window.webp": {
      "src": "r3/cards/media/powerlifting/window.webp",
@@ -16569,6 +16789,11 @@
      "sha256": "01f15c34091e2c73b507d4f65fc4189d143d08ea090605a96fef992aca97a27a",
      "bytes": 366688
     },
+    "public/battle/gallery/media/prototemplate/object@mid.webp": {
+     "src": "r3/cards/media/prototemplate/object@mid.webp",
+     "sha256": "c3368449194d0e60baeda3ccc62113e1f7510506cf12639025df1f3797738312",
+     "bytes": 248342
+    },
     "public/battle/gallery/media/prototemplate/window.webp": {
      "src": "r3/cards/media/prototemplate/window.webp",
      "sha256": "09ec3396a3d065995b0e30eabfd30b364352a730920eeb80daf7e3f8e69ee82f",
@@ -16603,6 +16828,11 @@
      "src": "r3/cards/media/relay/object@2x.webp",
      "sha256": "61e1f83f0b94b5551b1f30a58efc55561e2f0b27d8e0a7d51a74f667bb2482bb",
      "bytes": 152492
+    },
+    "public/battle/gallery/media/relay/object@mid.webp": {
+     "src": "r3/cards/media/relay/object@mid.webp",
+     "sha256": "4bee862913acb6c3519a6a37a70545fe19eb0c5d29d3fffe02e858321209308a",
+     "bytes": 112230
     },
     "public/battle/gallery/media/relay/window.webp": {
      "src": "r3/cards/media/relay/window.webp",

@@ -1,4 +1,4 @@
-// engine.js: bundled 2026-12-01T09:08:03.000Z from r3/battle with esbuild 0.28.2. Read-only copy; see SOURCES.md. Do not edit.
+// engine.js: bundled 2026-12-04T18:27:30.000Z from r3/battle with esbuild 0.28.2. Read-only copy; see SOURCES.md. Do not edit.
 
 // ../../r3/battle/engine/src/roster.gen.ts
 var RULES = {

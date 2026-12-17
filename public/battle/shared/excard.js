@@ -18,6 +18,8 @@
     face: globalThis.FACE, media: globalThis.MEDIA && (globalThis.MEDIA.media || globalThis.MEDIA), art: globalThis.ART,
     recipes: globalThis.GROUND_RECIPES, order: list.map((f) => f.id), set: list.length, dzRoot: EX, // the families' own pictures
   };
+  // the kit's env adds its size and the poster halves (MAT_CARD_ENV.posters): a card printed with a board's sizes takes
+  // posters/<id>@0.5x.avif by width (battle perf, 12-03); every other picture is the home page's
   // every picture the card names, resolved against r4/ex (src and srcset alike), so the kit's gallery path never applies
   const abs = (u) => (/^(https?:|data:|blob:|#|\/)/.test(u) ? u : new URL(u, EX).href);
   // (and every url() a family's frame, border or cut names in an inline style)
@@ -25,7 +27,7 @@
   globalThis.MARKUP = Object.assign({}, M, {
     // the home page's card, printed with the battle's own HP, stats and cost (the battle plays those numbers; the card's
     // words, art and family are the home page's) until the engine's roster is rebuilt from roster/battle-roster.json
-    card: (f, opts, e) => resolve((PLAIN ? M.baseCard : M.card)(byId[f.id] ? Object.assign({}, byId[f.id], f.stats ? { stats: f.stats } : {}, f.cost ? { cost: f.cost } : {}, f.total ? { total: f.total } : {}) : f, opts || {}, Object.assign({}, env, e && e.size ? { size: e.size } : {}))),
+    card: (f, opts, e) => resolve((PLAIN ? M.baseCard : M.card)(byId[f.id] ? Object.assign({}, byId[f.id], f.stats ? { stats: f.stats } : {}, f.cost ? { cost: f.cost } : {}, f.total ? { total: f.total } : {}) : f, opts || {}, Object.assign({}, env, e && e.size ? { size: e.size } : {}, e && e.posters ? { posters: e.posters } : {}))),
   });
   /** The home page's record of a card (the battle's move text reads the card's own words). */
   globalThis.EX_CARD = { base: EX, fighter: (id) => byId[id] || null };

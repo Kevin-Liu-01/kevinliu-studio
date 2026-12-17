@@ -4,7 +4,7 @@
 // (MODES.md section 2): prepare, mount, set, land, flush, cue, anchor, skip, hold, unmount, layout.
 // Every motion writes transform and opacity only, so the page never shifts (CLS 0).
 import { Leader, loadLeaders, tallOf, finalePoses } from '../shared/leaders.js';
-import { Layout, el, wait, clamp, lerp, R, SIDES, EASE, perHit, chipsHtml, setChips, countTo, numeral, hitTags, NUMBER_HOLD, frameOn, inkOn, postTags, TICK_MS, plateText, PLATE_MS, chipPost, fadePlate } from '../shared/fx.js';
+import { Layout, el, wait, clamp, lerp, R, SIDES, EASE, perHit, chipsHtml, setChips, countTo, numeral, hitTags, NUMBER_HOLD, BIG_HOLD, frameOn, keepShift, inkOn, postTags, TICK_MS, plateText, PLATE_MS, chipPost, fadePlate } from '../shared/fx.js';
 import { ico } from '../shared/icons.js';
 import { formInfo, formKey, stillHtml, pipsHtml, levelWord, levelParts } from '../shared/tower.js';
 import { specials } from './specials.js';
@@ -186,6 +186,19 @@ function phoneGeometry(W, H, turn) {
 }
 /** The height a phone gives each one-line plate (shared/hud.css .plate[data-strip]). */
 const PHONE_STRIP = 40;
+/** How long after its number's hold a card's tokens land, ms: the number has faded under 0.3 by then (fx.js numeral). */
+const TOKENS_AFTER = 200;
+/** The one-line plate as drawn (shared/hud.css .plate[data-strip] height). */
+const STRIP_H = 36;
+/** A card's HP tab stands TAB_LIFT px over its card (shared/hud.css `#app .slot .tab`): its CSS translate. */
+const TAB_LIFT = 3;
+export const TAB_BASE = ['0px', `calc(-100% - ${TAB_LIFT}px)`];
+/** Where a phone's reads stand whole under a push (viewport px): 8 px inside the window across, and between the two HUD
+ *  strips, 4 px clear of each (the HUD, z 22, is drawn over the board). */
+export function readSafe(g) {
+  const r = g.plates?.rival, p = g.plates?.player;
+  return { x0: 8, x1: g.W - 8, y0: (r ? r.y + STRIP_H : 8) + 4, y1: (p ? p.bottom - STRIP_H : g.H - 8) - 4 };
+}
 
 /** A phone while a turn plays: the console keeps only its row of acts (Auto among them), and the mat takes the room
  *  above it. The actives grow to 240 px at 390 wide, the benches to 70 x 98, the two rows part round the centre line. */
@@ -204,11 +217,17 @@ function phoneTurn(W, H, s, consoleY, consoleH) {
     ko: b(lx, top + bH + gap, bW, bH),
     leader: b(R(22 * s), R(84 * s), R(72 * s), R(96 * s)), kit: null,
   };
+  // your leader shares the KO pile's column: its feet stand where its name plate, 14 px under them, is 4 px clear of
+  // your strip over the row of acts (mirrored from the rival's, the plate hung inside the strip, which is drawn over
+  // it, text390 T2-a), and its top 4 px under the pile; where a short phone leaves less than its 96 px between the two,
+  // it stands smaller about its column's centre (its atlas scales with its box, leaderScale)
+  const lW = R(72 * s), lH = R(96 * s), koB = bottom - bH - gap;
+  const foot = Math.min(2 * cy - R(84 * s), acts - 6 - STRIP_H - 4 - 14), lh = Math.min(lH, foot - koB - 4), lw = (lW * lh) / lH;
   const P = {
     active: b(cx - aW / 2, bottom - aH, aW, aH),
     bench: [b(lx, bottom - 2 * bH - gap, bW, bH), b(lx, bottom - bH, bW, bH)],
     ko: b(rx, bottom - 2 * bH - gap, bW, bH),
-    leader: b(W - R(22 * s) - R(72 * s), 2 * cy - R(84 * s) - R(96 * s), R(72 * s), R(96 * s)), kit: null,
+    leader: b(W - R(22 * s) - lW + (lW - lw) / 2, foot - lh, lw, lh), kit: null,
   };
   return {
     phone: true, turn: true, W, H, rail: R(52 * s), tilt: 0,
@@ -250,11 +269,20 @@ export class MatBoard extends Layout {
       // each card is printed into an unseen box at its slot's size, so the gallery fits it there, one card a frame
       const g = geometry(innerWidth, innerHeight, Boolean(ctx.turn?.()));
       const hold = el('div', 'mat-print', document.body);
-      for (const s of SIDES) for (const f of ctx.view.sides[s].team) {
+      // a bench card's pictures at the size its well draws it, at no more than 2x density (about a third of the bytes of
+      // the turn-size art every card printed with); the battle takes the full art once it is live (upgradeArt), and a
+      // card that comes in takes it as it does (fullArt). The two actives print at the turn's size, as before.
+      const dpr = devicePixelRatio || 1, bw = g.zones?.player?.bench?.[0]?.w;
+      const benchSizes = bw ? `${Math.ceil((bw * Math.min(dpr, 2)) / dpr)}px` : undefined, turn = this.turnSizes(g);
+      for (const s of SIDES) for (const [i, f] of ctx.view.sides[s].team.entries()) {
         await new Promise((r) => requestAnimationFrame(() => r()));
         const box = el('div', '', hold);
         box.style.cssText = `position:absolute;width:${g.sW}px;height:${g.sH}px`;
-        if (!this.printed.has(f.uid)) this.printed.set(f.uid, K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: box }));
+        if (this.printed.has(f.uid)) continue;
+        const bench = benchSizes && i !== ctx.view.sides[s].active;
+        const p = K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: box, sizes: bench ? benchSizes : turn });
+        if (bench) p.benchArt = true;
+        this.printed.set(f.uid, p);
       }
       await new Promise((r) => requestAnimationFrame(() => r()));
       this.printHold = hold;
@@ -306,7 +334,7 @@ export class MatBoard extends Layout {
     this.dim.top.dataset.edge = 'top'; this.dim.bottom.dataset.edge = 'bottom';
     for (const [i, s] of SIDES.entries()) {
       const L = this.leaders[s] = new Leader(m, ctx.leaders[i], s, { reduced: () => this.reduced(), frozen: ctx.frozen, said: ctx.said, onQuote: ctx.onQuote });
-      const plate = el('p', 'leader-plate', L.el);
+      const plate = L.plate = el('p', 'leader-plate', L.el);
       el('b', '', plate, L.t.name); el('span', '', plate, L.t.title);
       L.breathe();
     }
@@ -339,7 +367,7 @@ export class MatBoard extends Layout {
     sl.flip = el('div', 'slot-flip', sl.shake);
     const pre = this.printed?.get(f.uid);
     if (pre) { this.printed.delete(f.uid); sl.flip.append(pre.root); }
-    sl.parts = pre ?? K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: sl.flip });
+    sl.parts = pre ?? K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: sl.flip, sizes: this.turnSizes() });
     sl.parts.card.classList.add(side === 'player' ? 'mine' : 'theirs');
     sl.ring = el('i', 'slot-ring', sl.shake);
     sl.tab = el('div', 'tab', sl.shake);
@@ -417,6 +445,8 @@ export class MatBoard extends Layout {
     if (this.view && this.matEl.dataset.finale === undefined) this.place(this.view, false);
     else if (this.finaled) this.finaleRow(false);
     if (flip) this.playFlip(flip, was);
+    // (a push standing through a new layout keeps its reads in for the new places)
+    if (this.kept?.size) this.keepReads(this.cam, 0);
   }
   /** A leader's scale (atlas px to css px). */
   leaderScale(s, footY) {
@@ -549,6 +579,8 @@ export class MatBoard extends Layout {
       const moved = sl.zone !== z.zone || sl.n !== z.n;
       sl.el.dataset.zone = z.zone;
       sl.zone = z.zone; sl.n = z.n;
+      // a bench card coming in takes the full art (its bench-size art until that has arrived)
+      if (z.zone === 'active' && sl.parts?.benchArt) this.fullArt(sl);
       this.layFor(sl, z);
       if (motion && moved && !this.reduced()) jobs.push(this.tween(sl.el, tf, ms, IN_OUT));
       else this.tween(sl.el, tf, 0);
@@ -650,9 +682,41 @@ export class MatBoard extends Layout {
       if (sl && f.hp > 0 && i === view.sides[s].active && !this.ctx.frozen?.() && !sl.live && !sl.faceDown) this.reprint(sl, true);
     });
   }
+  /** A bench card printed at its well's size (prepare) takes the turn's full art: each picture is asked for with the
+   *  srcset and sizes a turn-size print gives it (turnSizes), and only once every one has decoded do the card's own pictures take
+   *  those sizes, so they change in place with nothing blank between; until then the card keeps its bench art. */
+  fullArt(sl) {
+    const p = sl.parts;
+    if (!p?.benchArt) return Promise.resolve();
+    if (p.fullArt) return p.fullArt;
+    const ref = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live: false, sizes: this.turnSizes() });
+    const want = new Map([...ref.root.querySelectorAll('img[srcset]')].map((im) => [im.getAttribute('src'), im]));
+    const pairs = [...p.root.querySelectorAll('img[srcset]')].map((im) => [im, want.get(im.getAttribute('src'))]).filter(([, r]) => r);
+    p.fullArt = Promise.all(pairs.map(([, r]) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.sizes = r.getAttribute('sizes') ?? '';
+      im.srcset = r.getAttribute('srcset') ?? '';
+      im.src = r.getAttribute('src');
+      return im.decode().then(() => im, () => null);
+    })).then((pre) => {
+      if (sl.parts === p && pre.every(Boolean)) { for (const [im, r] of pairs) im.sizes = r.getAttribute('sizes') ?? ''; p.benchArt = false; }
+      else p.fullArt = null; // asked again at the next chance (a picture that failed, or a card printed again meanwhile)
+    });
+    return p.fullArt;
+  }
+  /** A card's pictures at the turn's size (the slot, sW: the widest the Mat draws a card, a turn's enlarged active) at
+   *  no more than 2x density: on a 3x phone the step from 2x does not show at that size (the coordinator's rule, gated by
+   *  battle perf's SSIM on the scene clock). Undefined before the board has a geometry (MINI_SIZES, as before). */
+  turnSizes(g = this.g) {
+    const dpr = devicePixelRatio || 1;
+    return g?.sW ? `${Math.ceil((g.sW * Math.min(dpr, 2)) / dpr)}px` : undefined;
+  }
+  /** Once the battle is live and the page idle: every bench card's full art, so a switch-in finds it ready. */
+  upgradeArt() { for (const sl of this.slots.values()) if (sl.parts?.benchArt) this.fullArt(sl); }
   reprint(sl, live) {
     const old = sl.parts;
-    const p = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live, parent: sl.flip });
+    const p = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live, parent: sl.flip, sizes: this.turnSizes() });
     p.card.classList.add(sl.side === 'player' ? 'mine' : 'theirs');
     p.back.style.opacity = old.back?.style.opacity ?? '0';
     p.face.style.visibility = old.face.style.visibility;
@@ -747,17 +811,22 @@ export class MatBoard extends Layout {
           const g = this.g, out = r.to <= 0 && !shot?.told?.(sl.uid);
           this.numbered(sl.uid);
           numeral(this.motion, sl.el, { x: g.sW / 2, y: g.sH * 0.22, value: hit.damage, hits, tags: hitTags(hit, out), kind: hit.crit ? 'crit' : 'hit', color: hit.crit ? K.accent(this.ctx.cardOf(hit.actor ?? '')) : null, every, ticks: this.fx.ticks, size: g.sW * (hit.crit ? 0.42 : 0.36), side: sl.side, uid: sl.uid });
-          // its tokens land as it rises out
-          t0 = (this.fx.ticks && hits > 1 ? Math.max(126, hits * TICK_MS) : 126 + (hits - 1) * every) + NUMBER_HOLD;
+          // its tokens land as it rises out, once it has faded under 0.3 (its fade is 270 ms from its hold's end, a critical
+          // or a knockout's after its 300 ms landing hold): landing as the fade began, a 3-digit number stood over token
+          // 0 for up to 870 ms ("61 | 215"); its chips step back while it stands (mat.css), as the number's slam from 1.6
+          // grows over them (text390 T2-b). A board timer: no sound cue rides it.
+          const big = hit.crit || out;
+          t0 = (big ? BIG_HOLD : 0) + (this.fx.ticks && hits > 1 ? Math.max(126, hits * TICK_MS) : 126 + (hits - 1) * every) + NUMBER_HOLD + TOKENS_AFTER;
+          if (!rd) { const k = (sl.numN = (sl.numN ?? 0) + 1); sl.el.dataset.num = ''; setTimeout(() => { if (sl.numN === k) delete sl.el.dataset.num; }, t0); }
         }
-        // the contact itself: the card shakes and flashes at the impact; the tokens land one per hit after it
+        // the contact itself: the card shakes and its edge rings at the impact; the tokens land one per hit after it
         if (!rd) this.shakeCard(sl, 6, 260);
         perHit(lost, hits).forEach((n, i) => {
           const later = () => { sl.tokens.push(n); this.drawTokens(sl, 1); if (!rd && (i > 0 || t0)) this.shakeCard(sl, 4, 220); };
           const at = t0 + i * every;
           if (!at || rd) later(); else setTimeout(later, at);
         });
-        if (hit && !rd) this.silhouetteFlash(sl, hit.crit ? K.accent(this.ctx.cardOf(hit.actor ?? '')) : '#fff');
+        if (hit && !rd) this.hitRing(sl, hit.crit ? K.accent(this.ctx.cardOf(hit.actor ?? '')) : '#fff');
         this.count(sl, r.to, ms);
       } else if (lost < 0) {
         // a card back from the KO stack (Rollback): it turns face up and goes to its bench well with its HP
@@ -806,9 +875,11 @@ export class MatBoard extends Layout {
     for (let i = 0; i <= n; i++) { const d = (1 - i / n) ** 2; f.push({ transform: ph ? `translate3d(${((i % 2 ? -1 : 1) * a * d * k).toFixed(2)}px,0,0)` : `translate3d(${((i % 2 ? -1 : 1) * a * d * k).toFixed(2)}px,${(-a * 0.3 * d).toFixed(2)}px,0) rotate(${((i % 2 ? -1 : 1) * 1.2 * d).toFixed(2)}deg)` }); }
     this.anim(sl.shake, f, { duration: ph ? Math.round(ms * 0.75) : ms, easing: 'linear' });
   }
-  silhouetteFlash(sl, color = '#fff') {
-    sl.flash.style.background = color;
-    this.anim(sl.flash, [{ opacity: 0.85 }, { opacity: 0.85, offset: 0.25 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' });
+  /** The contact's light on the struck card: a ring inside its edge (mat.css), white or a critical's accent, held 40 ms
+   *  of its 160 (inside the 60 ms contact), never a fill over the card (two block flashes a hit, release check F1). */
+  hitRing(sl, color = '#fff') {
+    sl.flash.style.setProperty('--flash', color);
+    this.anim(sl.flash, [{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' });
   }
   stampText(sl, text, kind, ms = 600, easing = SLAM, spot = '') {
     const s = sl.stamp;
@@ -915,6 +986,24 @@ export class MatBoard extends Layout {
     }
   }
 
+  /** Whether a band scene's dim stays on through its post into the batch's very next shot, itself a scene in a band:
+   *  the board lightening for the gap and darkening again cost two block transitions over everything the dim covers,
+   *  with the two scene cuts already in the same second (battle-026 release check F1). Never by hand while the blow's
+   *  ridden plates wait to be read on the board, and never under reduced motion (no band). */
+  dimHeld(shot) {
+    const nx = shot?.adjacent;
+    if (!nx?.scene || nx === shot || this.reduced() || (!shot.auto && shot.plates?.length)) return false;
+    if (nx.scene.variant !== 'full' && nx.scene.variant !== 'short') return false;
+    try { return Boolean(this.stageBox(nx)); } catch { return false; }
+  }
+  /** A kept dim is claimed by the next shot's pre-roll when that shot plays in a band (its start sets the band's edges
+   *  and the dim stays at 1); any other shot, or a new deal (`shot` null), lifts it. */
+  dimKeep(shot) {
+    if (!this.dimKept) return;
+    this.dimKept = false;
+    if (!shot?.box) this.dimOn(null, false);
+  }
+
   // ---------- the camera: one 2D transform on the mat and everything on it
   restRect(e) {
     const r = e.getBoundingClientRect(), c = this.cam;
@@ -922,6 +1011,7 @@ export class MatBoard extends Layout {
   }
   camera(to, ms, easing = IN_OUT) {
     this.cam = to;
+    this.keepReads(to, ms, easing);
     const tf = to.k === 1 && !to.x && !to.y ? 'none' : `translate3d(${to.x.toFixed(1)}px,${to.y.toFixed(1)}px,0) scale(${to.k.toFixed(4)})`;
     return this.tween(this.camEl, tf, this.reduced() ? 0 : ms, easing);
   }
@@ -934,6 +1024,91 @@ export class MatBoard extends Layout {
     return this.camera(frameOn({ box, c: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, k, W: innerWidth, H: innerHeight, margin: 8, fill: this.g.mat, kMin: 0 }), ms, 'cubic-bezier(.3,.7,.1,1)');
   }
   rest(ms) { return this.camera({ x: 0, y: 0, k: 1 }, ms); }
+  /** A phone's push (1.3 on an active card, 1.18 for support) puts the side columns at -30..48 and 342..420 and lifts
+   *  the top row and the far leader under the rail and the rival's strip: their HP tabs, chips, tokens and the leaders'
+   *  names were cut at the screen's edges for up to 5 s under Auto (text390 T1-a, T1-b). Each such read shifts with the
+   *  push by the least that keeps it whole inside `readSafe` once the push stands (worked out from the target camera and
+   *  the layout, so nothing is read from the page's frames), and shifts home with the camera's return. A leader's name
+   *  that would have to stand on its leader or a card to be whole, or a read too large for the room, steps out (120 ms,
+   *  opacity alone) while pushed. Reduced motion never pushes, so it never runs there. */
+  keepReads(to, ms, easing = IN_OUT) {
+    const g = this.g;
+    if (!g || !this.slots) return;
+    const kept = (this.kept ??= new Set());
+    const on = Boolean(g.phone) && to.k > 1.001 && this.matEl?.dataset.finale === undefined;
+    if (!on && !kept.size) return;
+    const dur = this.reduced() ? 0 : ms, want = new Map();
+    if (on) {
+      const S = readSafe(g), scr = (b) => ({ x: to.x + to.k * b.x, y: to.y + to.k * b.y, w: to.k * b.w, h: to.k * b.h });
+      const hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 2 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 2;
+      const cards = [...this.slots.values()].filter((sl) => sl.zone).map((sl) => scr(this.rectOf(sl, { zone: sl.zone, n: sl.n })));
+      for (const it of this.readBoxes()) {
+        // (the tokens lie on their card's art: across they keep inside the window, up and down only off its edges)
+        const d = keepShift(it.box, to, it.loose ? { ...S, y0: 8, y1: g.H - 8 } : S);
+        let out = !d;
+        if (d && it.own && (d.dx || d.dy)) { const q = scr(it.box); q.x += d.dx; q.y += d.dy; out = [scr(it.own), ...cards].some((c) => hit(q, c)); }
+        want.set(it.e, { it, d: out ? null : d, out });
+      }
+    }
+    for (const e of new Set([...kept, ...want.keys()])) {
+      const w = want.get(e), it = w?.it ?? e.__keepIt;
+      if (!w) { kept.delete(e); if (it) { this.shiftTo(e, it.base, 0, 0, dur, easing); this.readFade(e, false, it.sl); } continue; }
+      e.__keepIt = it; kept.add(e);
+      const k = to.k * it.ss;
+      this.shiftTo(e, it.base, w.d ? w.d.dx / k : 0, w.d ? w.d.dy / k : 0, dur, easing);
+      this.readFade(e, w.out, it.sl);
+    }
+  }
+  /** The reads `keepReads` keeps, each as its box at rest (viewport px) from the layout's own numbers (the card's well
+   *  and the element's offsets, which no transform changes): every live card's HP tab (a phone's bench tab is drawn at
+   *  1.4 from its foot, mat.css), its chips and its tokens, and each leader's name plate. `ss` is the read's layer scale
+   *  at rest, `base` its CSS translate, `own` the leader a plate names. */
+  readBoxes() {
+    const g = this.g, out = [];
+    for (const sl of this.slots.values()) {
+      if ((sl.zone !== 'active' && sl.zone !== 'bench') || sl.faceDown || sl.el.dataset.away === 'true') continue;
+      const b = this.rectOf(sl, { zone: sl.zone, n: sl.n }), ss = b.h / g.sH;
+      const at = (e, top = e.offsetTop, k = 1) => ({ x: b.x + ss * e.offsetLeft, y: b.y + ss * top, w: ss * k * e.offsetWidth, h: ss * k * e.offsetHeight });
+      // (the tab's translate is shared/hud.css's `#app .slot .tab`, `0 calc(-100% - 3px)`, which outranks mat.css's
+      // -62% so the tab clears the card's printed name and HP; scaled from its foot, its top stands sc * h + 3 over its
+      // offsetTop)
+      const t = sl.tab, sc = g.phone && sl.zone === 'bench' ? 1.4 : 1;
+      out.push({ e: t, sl, ss, base: TAB_BASE, box: at(t, t.offsetTop - t.offsetHeight * sc - TAB_LIFT, sc) });
+      if (sl.chips.childElementCount) out.push({ e: sl.chips, sl, ss, base: ['0px', '0px'], box: at(sl.chips) });
+      if (sl.tokensEl.childElementCount) out.push({ e: sl.tokensEl, sl, ss, base: ['0px', '0px'], box: at(sl.tokensEl), loose: true });
+    }
+    for (const s of SIDES) {
+      const p = this.leaders[s]?.plate, lb = g.zones[s].leader;
+      if (!p || !lb || !p.offsetWidth) continue;
+      const w = p.offsetWidth, h = p.offsetHeight;
+      out.push({ e: p, ss: 1, base: ['-50%', '0px'], box: { x: lb.x + lb.w / 2 - w / 2, y: lb.y + lb.h + 2, w, h }, own: lb });
+    }
+    return out;
+  }
+  /** Shift `e` by (x, y) layer px over its CSS translate `base`, over `ms`, from where it stands now (a shift in flight
+   *  is taken from its own tween's progress, never read from the page). */
+  shiftTo(e, base, x, y, ms, easing) {
+    const s = e.__shift ?? (e.__shift = { x: 0, y: 0, fx: 0, fy: 0, a: null });
+    let fx = s.x, fy = s.y;
+    const a = s.a, p = a?.effect?.getComputedTiming?.().progress;
+    if (a && typeof p === 'number' && a.playState !== 'finished') { fx = s.fx + (s.x - s.fx) * p; fy = s.fy + (s.y - s.fy) * p; }
+    a?.cancel();
+    const v = (dx, dy) => `calc(${base[0]} + ${dx.toFixed(1)}px) calc(${base[1]} + ${dy.toFixed(1)}px)`;
+    e.style.translate = Math.abs(x) > 0.05 || Math.abs(y) > 0.05 ? v(x, y) : '';
+    Object.assign(s, { x, y, fx, fy, a: null });
+    if (ms && !this.reduced() && (Math.abs(fx - x) > 0.05 || Math.abs(fy - y) > 0.05)) s.a = this.anim(e, [{ translate: v(fx, fy) }, { translate: v(x, y) }], { duration: ms, easing });
+  }
+  /** A kept read that cannot stand whole steps out over 120 ms (opacity alone) and back in with the camera's return;
+   *  back in only on a card still in play (a fallen card's reads are hidden by mat.css). */
+  readFade(e, out, sl = null) {
+    if (Boolean(e.__out) === out) return;
+    e.__out = out;
+    const a = e.__fade, rd = this.reduced();
+    e.__fade = null;
+    a?.cancel();
+    if (out) e.__fade = this.anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: rd ? 0 : 120, easing: 'linear', fill: 'forwards' });
+    else if (!rd && (!sl || ((sl.zone === 'active' || sl.zone === 'bench') && !sl.faceDown))) this.anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'linear' });
+  }
 
   // ---------- the board's motion around a scene (the seam's cue)
   lift(sl, on, ms) {
@@ -947,14 +1122,21 @@ export class MatBoard extends Layout {
     const t = this.tint[side];
     if (this.reduced() || !ms) return Promise.resolve();
     const a = this.anim(t, [{ transform: t.style.transform, opacity: 1 }, { transform: `${t.style.transform} scale(2.6)`, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)' });
-    t.dataset.pour = 'true';
-    return a.finished.catch(() => {}).then(() => { delete t.dataset.pour; });
+    // the tint rises over the cards (z 6) once the lift that starts with it has drawn a frame: on a desktop's 3D mat
+    // the lifted card sorts above the tint by its depth only once its lift has begun, so a tint raised in the lift's
+    // first frame lay over the card for that one frame (Mat 1440, 0.56 -> 0.29 -> 0.43 at the pour: two block
+    // transitions, battle-026 release check F1). Two frames, as the cue may run in a task or in a frame's callbacks.
+    // A phone's flat mat keeps the card under the pour throughout, so it is raised at once.
+    let up = true;
+    const raise = () => { if (up) t.dataset.pour = 'true'; };
+    if (this.g?.phone || typeof requestAnimationFrame !== 'function') raise(); else requestAnimationFrame(() => requestAnimationFrame(raise));
+    return a.finished.catch(() => {}).then(() => { up = false; delete t.dataset.pour; });
   }
   slotOf(side, id) { for (const sl of this.slots.values()) if (sl.side === side && sl.id === id) return sl; return null; }
   back() { if (this.away) { delete this.away.el.dataset.away; this.away = null; } }
   async cue(verb, shot, at) {
     if (verb === 'deal') return this.deal();
-    if (at === 'pre') this.cueN = (this.cueN ?? 0) + 1;
+    if (at === 'pre') { this.cueN = (this.cueN ?? 0) + 1; this.dimKeep(shot); }
     const s = shot?.scene, side = s?.side ?? 'player', foe = side === 'player' ? 'rival' : 'player';
     if (at === 'pre' && verb === 'command' && s?.variant !== 'off') { const sl = this.activeSlot(side); this.src = sl ? { n: this.cueN, sl, rect: sl.parts.root.getBoundingClientRect() } : null; }
     const full = s?.variant === 'full', rd = this.reduced(), auto = Boolean(this.ctx.auto?.());
@@ -1084,7 +1266,7 @@ export class MatBoard extends Layout {
     }
     // post
     this.back();
-    if (shot?.box) this.dimOn(null, false);
+    if (shot?.box) { if (this.dimHeld(shot)) this.dimKept = true; else this.dimOn(null, false); }
     switch (verb) {
       case 'hit': case 'crit': case 'miss': case 'support': {
         // a full scene kept its own ending; the board's reaction follows it here
@@ -1208,6 +1390,7 @@ export class MatBoard extends Layout {
     idle(go);
   }
   async deal() {
+    this.dimKeep(null);
     const g = this.g, rd = this.reduced();
     const benches = [...this.slots.values()].filter((sl) => sl.zone === 'bench');
     if (!rd) {
