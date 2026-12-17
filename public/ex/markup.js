@@ -289,6 +289,43 @@
   const posterSet = (f, env, sz) => (sz && halfOf(f, env, 'bytes') ? ` srcset="posters/${esc(f.id)}@0.5x.avif 252w, posters/${esc(f.id)}.webp 504w" sizes="${esc(sizesOf(sz, 1))}"` : '');
   const fxSet = (f, env, sz) => (sz && halfOf(f, env, 'fx') ? ` srcset="posters/${esc(f.id)}-fx@0.5x.webp 288w, posters/${esc(f.id)}-fx.webp 576w" sizes="${esc(sizesOf(sz, 576 / 504))}"` : '');
   const fx = (f, lz = '', set = '') => `<span class="fx" aria-hidden="true"><img src="posters/${f.id}-fx.webp"${set} alt="" width="576" height="312"${lz} draggable="false"><canvas width="576" height="312"></canvas></span>`;
+  // The loading state (card loading, 2026-11-28, Kevin: "build better loading states for cards"): while its art is on its
+  // way a card shows .pv, its art window as it prints at rest (poster, cast and subject) as one tiny picture and its poster
+  // as three colours, both baked from the real files by tools/previews.py into posters/previews.json. card.css draws the
+  // window through a dot screen, so the card reads as being printed, in its own colours with its subject's mass where the
+  // subject lands, never as a blank or flat box. ARRIVE (below) shows the card's pictures together once they are decoded.
+  // env.previews (the file's content) wins; else node reads the file beside this one, and a page or a bundle (no
+  // require) reads nothing and prints no .pv, so the battle's cards print as before.
+  const previewsFile = () => {
+    if (!('PREVIEWS' in required)) {
+      required.PREVIEWS = null;
+      // eslint-disable-next-line no-undef
+      try { if (typeof require === 'function') { const name = './posters/' + 'previews.json'; required.PREVIEWS = require(name); } } catch (e) {}
+    }
+    return required.PREVIEWS;
+  };
+  const previewOf = (f, env) => { const P = (env && env.previews) || previewsFile(); const c = P && P.cards && P.cards[f.id]; return c && c.w && c.g ? c : null; };
+  // the colour of a three-stop gradient (previews.json g) at s, 0 at the top and 1 at the foot
+  const sliceOf = (g, s) => {
+    const c = (g.match(/#[0-9a-f]{6}/g) || []).map((x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)));
+    if (c.length !== 3) return c[0] ? `rgb(${c[0].join(' ')})` : 'transparent';
+    const [a, b, k] = s < 0.5 ? [c[0], c[1], s * 2] : [c[1], c[2], (s - 0.5) * 2];
+    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  };
+  const pvOf = (pv) => (pv ? `<i class="pv" style="--pw:url(${pv.w});--pp:${pv.g}"></i>` : '');
+  // ARRIVE: the page's own script for the loading state, inlined in <head> by each page that prints cards with .pv
+  // (build.mjs here, the site's pages), so it runs before any card is parsed. It marks the page (html[data-arrive]), which
+  // lets card.css hide a card's pictures behind .pv; when every picture of a card (its poster, cast, subject, glow and front
+  // effects) is loaded and decoded it sets the card's data-in: "fade" for one short crossfade once the page has
+  // painted, then "" (at once while the page has not painted or is held, html[data-hold], and under reduced motion, so a
+  // cached card shows no reveal). A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
+  // the card's state, and one whose picture changes (toHi) loses it until the new one arrives. self.Arrive.check(card)
+  // asks again. It listens on document: a picture's load event never reaches window. A picture that has loaded once
+  // counts as arrived while a new cut loads (gallery.js resizes each wall subject at boot): the browser keeps showing
+  // the first until the new one is in, though complete reads false meanwhile. Before the page is live a card whose pictures are
+  // in shows at once, without waiting on decode(): the site's hold already decodes the first screen, and a decode that
+  // resolved a few frames after the hold let go showed the first screen's previews for 80 ms at 1440.
+  const ARRIVE = `(function(){var R=document.documentElement,S='.en>img,.pop>img,.face>img.glw,.fx>img',live=0,rm=matchMedia('(prefers-reduced-motion: reduce)');R.setAttribute('data-arrive','');function wait(i){return(i.getAttribute('src')||i.getAttribute('srcset'))&&!i.complete&&!i.__in}function show(c){if(c.hasAttribute('data-in'))return;if(live&&!rm.matches){c.setAttribute('data-in','fade');setTimeout(function(){if(c.getAttribute('data-in')==='fade')c.setAttribute('data-in','')},400)}else c.setAttribute('data-in','')}function check(c){if(!c||c.hasAttribute('data-in'))return;var l=c.querySelectorAll(S),p=[];for(var k=0;k<l.length;k++)if(wait(l[k]))return;if(!live)return show(c);for(k=0;k<l.length;k++)if(l[k].decode&&l[k].naturalWidth)p.push(l[k].decode().catch(function(){}));c.__arrive=(c.__arrive||0)+1;var n=c.__arrive;Promise.all(p).then(function(){if(n===c.__arrive)show(c)})}function on(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest){t.__in=1;check(t.closest('.card'))}}document.addEventListener('load',on,true);document.addEventListener('error',on,true);function sweep(){var l=document.querySelectorAll('.card:not([data-in])');for(var k=0;k<l.length;k++)check(l[k])}document.addEventListener('DOMContentLoaded',sweep);function go(){if(R.hasAttribute('data-hold'))return requestAnimationFrame(go);requestAnimationFrame(function(){live=1})}requestAnimationFrame(go);self.Arrive={check:check,sweep:sweep}})()`;
 
   // multipliers print the multiplication sign (U+00D7, in the subset) before tabular figures: 30 ×2, ×1.5
   const TIMES = '×';
@@ -404,6 +441,7 @@
     const set = env.set || order.length || 26;
     const fit = nameFit(f, face);
     const p = popOf(f, env);
+    const pv = previewOf(f, env);
     const pin = pinOf(f, face), what = whatOf(f, face);
     // the burst's centre in card widths, as ground.js subjectOf() takes it (the subject's centre, else the window's), so
     // the cost 4 etch runs along the energy's own rays
@@ -429,7 +467,7 @@
     const col2 = face.idx.some((i) => f.moves[i].adapts);
     return `<div class="card${cls ? ' ' + cls : ''}" id="${id}" data-id="${f.id}" data-cost="${f.cost}" data-hue="${Math.round(hu.h)}"${col2 ? ' data-col="2"' : ''}${a11y} style="${vars}${style}">
 <div class="body"><div class="face">
-<span class="en"><img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
+<span class="en"><img class="poster" src="posters/${f.id}.webp"${posterSet(f, env, sizes)} alt="" width="504" height="704"${lz} draggable="false"><canvas class="ground" width="504" height="704" aria-hidden="true"></canvas>${pvOf(pv)}${cast(f, env, lz)}${chase ? tw('gp') + tw('gq') + tw('gw') : ''}</span>
 <i class="rim"><i class="spec"></i></i><i class="pane"></i>${g.crk}<i class="sill"></i>
 <div class="top">${logo(f, env, lz)}<span class="nm"><span class="name">${t(faceTitle(f))}</span></span><span class="hp">${faceIcon('hp', 'hpi')}<b class="hpn">${f.stats.hp}</b><span class="types">${faceIcon(p2.toLowerCase(), 't2')}${faceIcon(p1.toLowerCase(), 't1')}</span></span></div>
 ${provOf(f, p, pin)}
@@ -575,8 +613,11 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
     let out = '';
     order.forEach(({ f }, k) => {
       const t = k / n, h = 1 / n;
+      // a band whose poster is still on its way shows that poster's colour at the band's own slice (its three colours,
+      // tools/previews.py, read at the slice's middle), so the closed packet is never a blank stripe
+      const pv = previewOf(f, env);
       const id = f.id, bg = halfOf(f, env, 'bytes') ? `image-set(url(posters/${id}@0.5x.avif) 1x, url(posters/${id}.webp) 2x)` : `url(posters/${id}.webp)`;
-      out += `<i style="background-image:${bg};top:${P(t)}%;bottom:${P(1 - t - h)}%;background-size:100% ${n * 100}%;background-position:0 ${P(t / (1 - h))}%"></i>`;
+      out += `<i style="${pv ? `background-color:${sliceOf(pv.g, t + h / 2)};` : ''}background-image:${bg};top:${P(t)}%;bottom:${P(1 - t - h)}%;background-size:100% ${n * 100}%;background-position:0 ${P(t / (1 - h))}%"></i>`;
     });
     return `<span class="fan">${out}</span>`;
   }
@@ -633,5 +674,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { esc, typeset, t, kept, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, STAT, ADD_LABEL, ADV, SLOT, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, moveText, header, fan, pack, deck, dock, inspect, playButton, addButton, weights };
 });

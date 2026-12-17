@@ -65,13 +65,15 @@
     return h.replace(/<(?:img|i) class="cast"[^>]*>(?:<\/i>)?/, '').replace(/<img class="glw"[^>]*>/, '');
   }
   // a storyboard's earlier panels: the subject's cut at its own place, clipped to each panel, so the panels read as one
-  // scene cut into frames and the subject leaves the last
-  function storyboard(c, p) {
+  // scene cut into frames and the subject leaves the last. Each is drawn at the subject's own width, so it takes the
+  // subject's own srcset, sizes and loading (pick): the browser then chooses one file for all of them, where a panel's
+  // plain src fetched the whole cut beside the subject's (card loading, 2026-11-28: Atlas fetched 1x and 0.5x at 1440)
+  function storyboard(c, p, pick = '') {
     if (!p || !p.box) return '';
     const ps = c.ap.map((r) => r.map((x) => (typeof x === 'number' ? x / 1000 : x)));
     const [u0, v0, u1] = p.box;
     const set = c.panels === 2 ? ps : ps.slice(0, -1);
-    return set.map(([a, b, cc, d], i) => `<span class="sbp" style="left:${r4(a)}cqw;top:${r4(b)}cqw;width:${r4(cc - a)}cqw;height:${r4(d - b)}cqw"><img src="${p.src}" alt="" draggable="false" style="left:${r4(u0 - a - (c.panels === 2 ? (i ? -0.08 : 0.08) : 0))}cqw;top:${r4(v0 - b)}cqw;width:${r4(u1 - u0)}cqw"></span>`).join('');
+    return set.map(([a, b, cc, d], i) => `<span class="sbp" style="left:${r4(a)}cqw;top:${r4(b)}cqw;width:${r4(cc - a)}cqw;height:${r4(d - b)}cqw"><img src="${p.src}"${pick} alt="" draggable="false" style="left:${r4(u0 - a - (c.panels === 2 ? (i ? -0.08 : 0.08) : 0))}cqw;top:${r4(v0 - b)}cqw;width:${r4(u1 - u0)}cqw"></span>`).join('');
   }
   const url = (u) => `url(${u})`;
   const maskOf = (list) => { const m = list.map(url).join(','); return `-webkit-mask-image:${m};mask-image:${m}`; };
@@ -195,7 +197,11 @@
       // the set under the picture: a poster's full picture, a storyboard's earlier panels
       let set = '';
       if (c.set) set = `<span class="set" style="background-image:url(${own(c.set.src)});background-position:${c.set.pos};background-size:${c.set.size}${c.set.op ? `;opacity:${c.set.op}` : ''}${c.set.fade ? `;--fs:${c.set.fade[0]}%;--fo:${c.set.fade[1]}` : ''}"></span>`;
-      else if (c.fam === 'Y') set = `<span class="sb">${storyboard(c, M.popOf(f, e2))}</span>`;
+      else if (c.fam === 'Y') {
+        const sub = (h.match(/<span class="pop art obj"[^>]*><img ([^>]*)>/) || [])[1] || '';
+        const pick = ['srcset', 'sizes', 'loading', 'decoding'].map((k) => (sub.match(new RegExp(`\\s?\\b${k}="[^"]*"`)) || [''])[0]).filter(Boolean).map((a) => ' ' + a.trim()).join('');
+        set = `<span class="sb">${storyboard(c, M.popOf(f, e2), pick)}</span>`;
+      }
       if (set) h = once(h, /(<canvas class="ground"[^>]*><\/canvas>)/, (all) => all + set, 'set', id);
       // a poster's type lines each carry their own band (card.css .ln), so the picture shows between and beside them; a
       // description's kept last words (markup.js kept(), span.kw) stay inside its band
