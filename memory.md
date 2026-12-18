@@ -1790,3 +1790,29 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Decision**: `scripts/location.mjs` skips an MP4's `mdat` box. The whole-file scan matched a chance `\xa9xyz` inside
   Byeonhwa's compressed frames; a 20 MB film does that about once in two hundred. Tests in `scripts/rules.test.mjs`.
 - **Checked**: build 12/12; at 393 px 17 films, no overflow, no mp4 request before play, redline plays at 1280x720.
+
+## 2026-12-17 cards release 12-17: every queued card lane (branch release/cards-1217)
+
+- **Type**: release, PIN.cards 89ce4a305 → 29163df74 (rounds cards/release-1217). PIN.sound e581f231 and PIN.battle
+  42082168 are unchanged. Kevin (12-17): "Build it now", then "push and deploy when rready".
+  The branch is cut from origin/main 52b82b6 and merges origin/main 53c5b17 (the launch films).
+- **What ships**: fifteen card lanes merged in the rounds: new primaries for Glyphfield (tile storm), Jarhead, Sandbox
+  Arena, Prototemplate, Powerlifting, Princeton TD (Line), Sigil UI and Ariadne, plus their alternates and the Mailroom,
+  Claude of Tanks, Relay, Elo, OMMC, bday and Katagami alternates. 129 printings on 31 cards (31 primaries, 98 alternates).
+- **Sync**: from a git-archive export at the pins: 574 files written, 13 removed. Roster and fighters unchanged, so no
+  move text changed and the 7 languages need no edits. `sync --check` is in sync.
+- **Checked**: pnpm build passes 12 steps. The phone gate passes on a local serve: no layers on wall cards, peak
+  57.4 MB; footprint first 201-205, back 285-301 MB.
+- **Known**: Redline still ships without move pictures. The rounds' E18 logos (prototemplate, sandbox-arena, ommc) and
+  E19 are as in 12-16. Relay Head To Head stays held for Kevin.
+
+## 2026-12-17 cards release 12-17b: Glyphfield's vortex is the primary again (branch release/cards-1217b)
+
+- **Type**: release, PIN.cards 29163df74 → cb8ec1663 (rounds cards/release-1217b, one Glyphfield lane commit on the
+  12-17 release). Sound and battle pins unchanged. Kevin (12-17): "make glyphfields primary be alt 1", then "just ship it
+  when ready, no need to ask". Cut from origin/main 66bb92e.
+- **What ships**: Glyphfield's vortex is the primary and the tile storm (h9) its Alt art 1; layers, dash, breakthrough and
+  warp keep their order. 129 printings on 31 cards.
+- **Sync**: 27 files written, 6 removed (the vortex's alternate copy); no move text changed. `sync --check` is in sync.
+- **Checked**: rounds gates as 12-17 (check.mjs 11 of 13, the same E18 three and E19); pnpm build 12 steps; phone gate
+  PASS on a local serve, wall peak 57.4 MB, back 301-314 MB.
