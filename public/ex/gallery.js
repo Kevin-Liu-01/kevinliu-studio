@@ -1248,29 +1248,38 @@
   arts.hidden = true;
   printsEl.append(arts);
   const artNow = {};
+  // each card's picker is built once and kept (artBtns), and its pictures are asked for only after the step's next paint,
+  // so stepping the lens paints the card first (round 5 A/B: a fresh lazy <img> per printing per step cost lens-step ~100 ms)
+  const artBtns = {};
   function setArts(id) {
     const P = PR && PR.of(id);
     arts.hidden = !P;
     if (!P) { arts.replaceChildren(); return; }
     const now = artNow[id] || P[0].label;
-    const m = (globalThis.MEDIA || {}).media || {};
-    arts.replaceChildren(...P.map((p) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pthumb';
-      b.dataset.art = p.label;
-      b.setAttribute('aria-pressed', String(p.label === now));
-      b.setAttribute('aria-label', p.name);
-      b.title = p.name;
-      const pop = p.primary ? (m[id] || {}).pop : p.pop, cut = pop && pop.cuts && pop.cuts[0];
-      if (cut) {
-        const i = document.createElement('img');
-        i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.draggable = false;
-        i.width = 56; i.height = 40; i.src = cut[1];
-        b.append(i);
-      }
-      return b;
-    }));
+    let bs = artBtns[id];
+    if (!bs) {
+      const m = (globalThis.MEDIA || {}).media || {}, ims = [];
+      bs = artBtns[id] = P.map((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pthumb';
+        b.dataset.art = p.label;
+        b.setAttribute('aria-label', p.name);
+        b.title = p.name;
+        const pop = p.primary ? (m[id] || {}).pop : p.pop, cut = pop && pop.cuts && pop.cuts[0];
+        if (cut) {
+          const i = document.createElement('img');
+          i.alt = ''; i.decoding = 'async'; i.draggable = false;
+          i.width = 56; i.height = 40;
+          ims.push([i, cut[1]]);
+          b.append(i);
+        }
+        return b;
+      });
+      requestAnimationFrame(() => setTimeout(() => { for (const [i, src] of ims) i.src = src; }));
+    }
+    for (const b of bs) b.setAttribute('aria-pressed', String(b.dataset.art === now));
+    arts.replaceChildren(...bs);
   }
   function art(id, label) {
     const P = PR && PR.of(id);
