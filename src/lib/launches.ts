@@ -25,6 +25,8 @@ const X = 'https://x.com/kevskgs/status/';
 const GT = 'General Translation';
 
 export const LAUNCHES: Launch[] = [
+  { id: 'byeonhwa-launch', project: 'Byeonhwa', date: '2026-12-16', width: 1280, height: 768, duration: 72, post: `${X}2133292302059921757` },
+  { id: 'redline-launch', project: 'redline', card: 'redline', date: '2026-12-15', width: 1280, height: 720, duration: 32, post: `${X}2132928869590335814` },
   { id: 'katagami-launch', project: 'Katagami', card: 'katagami', date: '2026-11-16', width: 1080, height: 1080, duration: 47, post: `${X}2122405696742609245` },
   { id: 'katagami-hello', project: 'Katagami', card: 'katagami', film: 'hello', date: '2026-11-16', width: 1080, height: 1080, duration: 38, post: `${X}2122405696742609245` },
   { id: 'katagami-globe', project: 'Katagami', card: 'katagami', film: 'globe', date: '2026-11-16', width: 1080, height: 1080, duration: 40, post: `${X}2122405696742609245` },
