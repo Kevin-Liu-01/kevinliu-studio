@@ -6,6 +6,7 @@
 // anchors the menu to the key that opened it and gives it the select-only combobox keys (arrows, Home, End, typeahead,
 // Enter, Space, Escape). No native select: its list cannot take the room's clay or open from its key.
 import { of, LOCALES, lp, split } from '../i18n';
+import { M } from '../lib/cards';
 interface Props { path: string; where: 'key' | 'menu' | 'row' }
 const { path, where } = Astro.props;
 const l = of(path);
@@ -14,9 +15,9 @@ const pageIn = (code: string) => (base === '/404' ? lp(code, '/') : lp(code, bas
 const codeOf = (code: string) => code.toUpperCase().slice(0, 2);
 // the key's accessible name starts with what it shows, so a voice-control user says what they see (WCAG 2.5.3)
 const label = `${codeOf(l.code)}, ${l.t('frame.language')}: ${l.name}`;
-const CHECK = '<svg class="i ck" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const CHECK = M.icon('check', 'ck');
 ---
-{where === 'key' && <button type="button" class="tk lang-key" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><span aria-hidden="true">{codeOf(l.code)}</span><span class="mx" aria-hidden="true">{l.code}</span></button>}
+{where === 'key' && <button type="button" class="tk lang-key" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><Fragment set:html={M.icon('language')} /><span aria-hidden="true">{codeOf(l.code)}</span><span class="mx" aria-hidden="true">{l.code}</span></button>}
 {where === 'row' && <button type="button" class="tk lang-key wide" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><span aria-hidden="true">{l.name}</span></button>}
 {where === 'menu' && <div class="menu" id="lang-menu" popover role="listbox" aria-label={l.t('frame.language')}>
   {LOCALES.map((x) => <a role="option" href={pageIn(x.code)} hreflang={x.lang} lang={x.lang} aria-selected={x.code === l.code ? 'true' : 'false'} aria-current={x.code === l.code ? 'true' : undefined}><span>{x.name}</span><span class="code">{codeOf(x.code)}</span><Fragment set:html={CHECK} /></a>)}

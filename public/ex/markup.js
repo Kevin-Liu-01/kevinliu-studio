@@ -723,14 +723,14 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <span class="cardlike lead" aria-hidden="true">${BACK}<span class="prev"></span></span>
 </a>`;
   }
-  // Play: the dock's one primary. Until both teams stand it keeps its place, flat, and reads how many cards are left to
-  // pick as data ("2 left"); held while a team holds a card the battle does not hold yet (Battle Soon, ui.css).
+  // Play: the dock's one primary. Until both teams stand it keeps its place, flat, and says how many cards are left to
+  // pick ("Pick 2", round 5); held while a team holds a card the battle does not hold yet (Battle Soon, ui.css).
   const leftOf = (you, size = 3) => Math.max(0, size - you.length);
-  const playButton = (ready, cls = '', left = 3) => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'wait'}"${ready ? '' : ' aria-disabled="true"'} aria-label="${ready ? 'Play' : `Play, ${left} left`}" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}<span class="t"><span class="n" data-roll>${left}</span> left</span></span></span></button>`;
+  const playButton = (ready, cls = '', left = 3) => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'wait'}"${ready ? '' : ' aria-disabled="true"'} aria-label="${ready ? 'Play' : `Play, Pick ${left}`}" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}<span class="t">Pick <span class="n" data-roll>${left}</span></span></span></span></button>`;
   // Add To Team: the record's primary, in the card's hue, with its cost as pips; one control, its labels in one cell: Add To
-  // Team, Remove, Swap In (a full team: the chooser below it), Team Full, and "{n} left" where the card is over the budget
-  // (n inks left, as data on the key)
-  const addButton = (state = 'add', cls = '', cost = 0) => `<button type="button" class="addbtn${cls}" data-state="${state}"${/full|over/.test(state) ? ' aria-disabled="true"' : ''} aria-label="${ADD_LABEL[state]}" aria-keyshortcuts="Enter A"><span class="stack2" aria-hidden="true"><span class="lab l-add">${icon('add', 'rot')}Add To Team</span><span class="lab l-remove">${icon('add', 'rot')}Remove</span><span class="lab l-swap">Swap In</span><span class="lab l-full">Team Full</span><span class="lab l-over"><span class="n">0</span> <span class="unit">ink</span> left</span></span><span class="pips" aria-hidden="true">${'<i></i>'.repeat(cost)}</span></button>`;
+  // Team, Remove, Swap In (a full team: the chooser below it), Team Full, and Over Budget where the card costs more than the
+  // team can still spend (round 5: the pips on the key and the dock's gauge show by how much)
+  const addButton = (state = 'add', cls = '', cost = 0) => `<button type="button" class="addbtn${cls}" data-state="${state}"${/full|over/.test(state) ? ' aria-disabled="true"' : ''} aria-label="${ADD_LABEL[state]}" aria-keyshortcuts="Enter A"><span class="stack2" aria-hidden="true"><span class="lab l-add">${icon('add', 'rot')}Add To Team</span><span class="lab l-remove">${icon('add', 'rot')}Remove</span><span class="lab l-swap">${icon('swap')}Swap In</span><span class="lab l-full">Team Full</span><span class="lab l-over">Over Budget</span></span><span class="pips" aria-hidden="true">${'<i></i>'.repeat(cost)}</span></button>`;
   const ADD_LABEL = { add: 'Add To Team', remove: 'Remove', swap: 'Swap In', full: 'Add To Team, Team Full', over: 'Add To Team, Over Budget' };
   // A light well picture (B graft): the card's poster at its half and its logo, never a copy of the whole card. The logo
   // is a canvas that gallery.js draws from the wall card's own logo picture (logoInto), so a well asks for no second copy
@@ -784,7 +784,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
     return `<nav class="dock" aria-label="Teams" data-size="${you.length ? 'team' : 'compact'}" data-keeps-toast>
 <div class="readout" aria-live="off" hidden><canvas class="rlogo" width="84" height="84"></canvas><span class="rwhat"></span><span class="rlive"></span></div>
 <div class="side you">${wells('you')}</div>
-<div class="mid"><span class="budget"><span class="roll" data-roll>${n}</span> / ${B} <span class="unit">ink</span></span><span class="gauge" role="img" aria-label="${n} of ${B} inks">${Array.from({ length: B }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>
+<div class="mid"><span class="gauge" role="img" aria-label="${n} of ${B} inks">${Array.from({ length: B }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>
 <div class="side rival" role="group" aria-label="Rival">${wells('rival')}</div>
 <div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both, '', leftOf(you, SZ))}</div>
 </nav>`;
@@ -810,7 +810,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <i class="grab" aria-hidden="true"></i>
 <div class="sheet-head"><div class="rhead"></div><button type="button" class="press icon close" aria-label="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
 <div class="sheet-body">
-<div class="acts">${addButton()}<a class="press visit" target="_blank" rel="noopener">${icon('visit')}<span class="host"></span></a><a class="press src" target="_blank" rel="noopener" href="#"><span>Source</span></a><a class="press page" data-page href="#"><span>Card Page</span></a></div>
+<div class="acts">${addButton()}<a class="press visit" target="_blank" rel="noopener">${icon('visit')}<span class="host"></span></a><a class="press src" target="_blank" rel="noopener" href="#">${icon('source')}<span>Source</span></a><a class="press page" data-page href="#">${icon('page')}<span>Card Page</span></a></div>
 <div class="swapin" role="group" aria-label="Swap In" hidden></div>
 <div class="rec"></div>
 </div>

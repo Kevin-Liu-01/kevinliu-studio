@@ -259,7 +259,7 @@
   // wall the first time a toast showed, 60 to 200 ms on a WebKit phone (speed review 2)
   let toastOn = false;
   const shown = (on) => { if (on === toastOn) return; toastOn = on; document.dispatchEvent(new CustomEvent('kit:toast', { detail: { on } })); };
-  function toast({ id = 'toast', text = '', html = null, action = null, onAction = null, ms: life = 4000 } = {}) {
+  function toast({ id = 'toast', text = '', html = null, action = null, actionIcon = null, onAction = null, ms: life = 4000 } = {}) {
     const t = toastRoot();
     toastN++;
     const same = t.classList.contains('on') && t.dataset.id === id;
@@ -271,7 +271,10 @@
     const kids = [line];
     if (action) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'toast-act'; b.textContent = action;
+      b.type = 'button'; b.className = 'toast-act';
+      // its glyph from the page's sprite (round 5), then its word in its own span, the node a translated page rewrites
+      if (actionIcon) b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${actionIcon}"/></svg>`;
+      const w = document.createElement('span'); w.textContent = action; b.append(w);
       // an action that writes the same toast again (Undo answering with the restored line) keeps it in place
       b.addEventListener('click', () => { const n = toastN; if (onAction) onAction(); if (toastN === n) dropToast(); });
       kids.push(b);

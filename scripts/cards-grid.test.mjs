@@ -1,6 +1,6 @@
 // The /cards poster grid, over the built pages (views/Cards.astro, styles/cards.css). Each poster item is a grid whose
-// one track has a minimum of 0, so the year, domain and Source row under a poster (one line, its domain ellipsized)
-// can never widen the item past its column: with an auto track that row's min-content set the track, and the 63:88
+// one track has a minimum of 0, so the row under a poster (the year, then the site and source as 32 px glyph keys since
+// redesign A round 5; before it, a domain cut with an ellipsis) can never widen the item past its column: with an auto track that row's min-content set the track, and the 63:88
 // poster grew with it, up to 169 px past its column on a phone (review 2, craft-2-1). Measured in a browser by
 // build-a/tools; this reads the stylesheets /cards links, as the browser would.
 // (Not while the build's own Astro step is writing dist/: scripts/build.mjs reruns this over the finished dist/.)
@@ -46,7 +46,7 @@ test('every poster item on /cards is one track with a zero minimum, so nothing i
     assert.equal(li.display, 'grid', `${page}: .posters li is not a grid`);
     assert.match(li['grid-template-columns'] ?? '', /^minmax\(0,\s*1fr\)$/, `${page}: .posters li has no minmax(0, 1fr) track`);
     for (const sel of ['.posters .t', '.posters .go']) assert.equal(decls(css, sel)['min-width'], '0', `${page}: ${sel} can grow to its min-content`);
-    const dom = decls(css, '.posters .go a:first-of-type');
-    assert.equal(dom['text-overflow'], 'ellipsis', `${page}: the domain is not ellipsized`);
+    const key = decls(css, '.posters .go a');
+    assert.match(key.width ?? '', /^\d+px$/, `${page}: the site and source keys are not fixed glyph keys`);
   }
 });

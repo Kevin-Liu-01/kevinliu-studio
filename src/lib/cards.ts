@@ -143,8 +143,8 @@ const FACT: Record<string, string> = { hp: 'build', atk: 'reach', def: 'proof', 
 export const factLines = (f: Fighter) => M.factOrder(f).map(([k]: [string]) => {
   const key = FACT[k];
   const fact = key === undefined ? undefined : f.facts[key];
-  return key !== undefined && fact ? { key, value: String(M.num(fact.value)), unit: String(M.unitOf(fact.value, fact.unit) ?? ''), receipt: fact.receipt } : null;
-}).filter(Boolean) as { key: string; value: string; unit: string; receipt: string }[];
+  return key !== undefined && fact ? { key, stat: k, value: String(M.num(fact.value)), unit: String(M.unitOf(fact.value, fact.unit) ?? ''), receipt: fact.receipt } : null;
+}).filter(Boolean) as { key: string; stat: string; value: string; unit: string; receipt: string }[];
 
 // The logo a card prints in its top-left tile (media.gen.js), its address from the site root, and whether it is drawn
 // in dark ink alone (lib/ink.ts); null when the card has none
@@ -219,9 +219,13 @@ export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/sc
 // The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-sans-site.woff2, Base.astro)
 export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'), 'utf8').replace(/^\/\*.*\*\/\n/, '');
 
-// The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols)
+// The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols), less the battle
+// keys' glyphs (round 5), which only the battle draws: it gets the whole set from shared/excard.js. A page that does not
+// load the wall's markup.js keeps only the symbols it names (scripts/minify-dist.mjs pruneSprite)
+const ICONS_SVG = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8');
+const BATTLE_ONLY = ['mat', 'arena', 'log', 'leave', 'guard', 'kit', 'auto', 'replay'];
 export const sprite = (() => {
-  const s0 = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8')
+  const s0 = ICONS_SVG.replace(new RegExp(`\\s*<symbol id="i-(?:${BATTLE_ONLY.join('|')})"[^>]*>.*?</symbol>`, 'g'), '')
     .replace(/<\?xml[^>]*>\s*/, '')
     .replace('<svg xmlns="http://www.w3.org/2000/svg">', '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">')
     .trim();
@@ -317,11 +321,14 @@ export function relatedOf(f: Fighter, n = 3): Fighter[] {
 // stand prints them as the lens does without the page loading all of media.gen.js; null for a card with one picture
 type Raw = { label: string; name: string; primary?: boolean; pop?: Record<string, any> };
 const pick = (o: Record<string, any> | undefined, keys: string[]) => (o ? Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) : undefined);
-export function printingsOf(f: Fighter): { keys: { label: string; name: string }[]; json: string } | null {
+// each key shows its printing's own subject at its smallest cut (round 5, Kevin 12-18: no "Art / Alt art 2" text pills)
+const thumbOf = (pop?: object) => { const c = (pop as { cuts?: [number, string][] } | undefined)?.cuts?.[0]; return c ? `/ex/${c[1]}` : null; };
+export function printingsOf(f: Fighter): { keys: { label: string; name: string; thumb: string | null }[]; json: string } | null {
   const P = (MEDIA[f.id] as { printings?: Raw[] } | undefined)?.printings;
   if (!Array.isArray(P) || P.length < 2) return null;
   const rec = P.map(({ label, name, primary, pop: a }) => (primary || !a ? { label, name, primary: true } : {
     label, name, pop: { ...pick(a, ['src', 'hi', 'w', 'h', 'lw', 'box', 'pixel', 'cuts']), glow: pick(a.glow, ['src', 'box', 'cuts', 'lw', 'w', 'h']), cast: pick(a.cast, ['src', 'box', 'w', 'h']) },
   }));
-  return { keys: P.map(({ label, name }) => ({ label, name })), json: JSON.stringify(rec).replace(/</g, '\\u003c') };
+  const own = (MEDIA[f.id] as { pop?: object } | undefined)?.pop;
+  return { keys: P.map(({ label, name, primary, pop }) => ({ label, name, thumb: thumbOf(primary || !pop ? own : pop) })), json: JSON.stringify(rec).replace(/</g, '\\u003c') };
 }

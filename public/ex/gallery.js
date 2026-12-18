@@ -654,7 +654,7 @@
     cue('team.remove');
     teamChanged();
     say(`${titleOf(id)} left your team, ${spent()} of ${BUDGET} inks`);
-    if (!silent && K) K.toast({ id: 'team', text: `${titleOf(id)} left your team`, action: 'Undo', onAction: () => undo(id, at) });
+    if (!silent && K) K.toast({ id: 'team', text: `${titleOf(id)} left your team`, action: 'Undo', actionIcon: 'undo', onAction: () => undo(id, at) });
   }
   // Undo: the card goes back to the slot it left, and the same toast says so in place. A toast never repeats the dock's
   // count or its Play: the dock shows one team count and one Play at a time (fix 1)
@@ -706,7 +706,7 @@
   }
   let prerendered = null;
   const was = {};
-  const dockBar0 = $('.dock'), budgetN = $('.dock .budget [data-roll]'), playLeft = $('#play .l-wait [data-roll]');
+  const dockBar0 = $('.dock'), playLeft = $('#play .l-wait [data-roll]');
   // the team as the visit left it: written on every change, read back at boot (adopt), so a reload, a card page and the
   // battle's way back all hold the same team. It keeps the packs drawn too (draw's counter), so the visit's next pack is
   // its next draw, never its first again. A change also lets go an address team the boot did not take (the battle's way
@@ -749,7 +749,6 @@
     const g = $('.gauge');
     $$('i', g).forEach((sq, i) => sq.classList.toggle('on', i < spent()));
     g.setAttribute('aria-label', `${spent()} of ${BUDGET} inks`);
-    if (K) K.roll(budgetN, spent()); else budgetN.textContent = spent();
     const pack = $('#pack');
     pack.dataset.state = full ? 'new' : 'open';
     pack.setAttribute('aria-label', full ? 'New Pack' : 'Open Pack');
@@ -762,7 +761,7 @@
     if (both && !out.length) playEl.removeAttribute('aria-disabled'); else playEl.setAttribute('aria-disabled', 'true');
     const left = SIZE - S.you.length;
     if (playLeft) { if (K) K.roll(playLeft, left); else playLeft.textContent = left; }
-    playEl.setAttribute('aria-label', !both ? `Play, ${left} left` : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    playEl.setAttribute('aria-label', !both ? `Play, Pick ${left}` : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
     if (dockBar0) dockBar0.dataset.size = S.you.length || S.rival.length ? 'team' : 'compact';
     if (I.id) {
       updateAdd();
@@ -925,7 +924,7 @@
     // (only while the team is still the one the pack dealt)
     const dealt = S.you.join();
     // Undo answers as Remove's does: the status line and the same toast say the team it put back (no toast for an empty one)
-    if (K) K.toast({ id: 'pack', text: joined(ids), action: 'Undo', onAction: () => {
+    if (K) K.toast({ id: 'pack', text: joined(ids), action: 'Undo', actionIcon: 'undo', onAction: () => {
       if (S.you.join() !== dealt) return;
       if (G.ritual) G.ritual.finish();
       S.you = before.you; S.rival = before.rival;
@@ -1048,7 +1047,7 @@
   // a card's page: the site's own address where it sets one (language-prefixed), else the round's
   const pageOf = (id) => (typeof globalThis.__cardHref === 'function' ? globalThis.__cardHref(id) : `cards/${id}/`);
   // Add To Team says what a press does here: Add To Team (it fits), Remove (it is yours), Swap In (the team is whole and a
-  // swap fits the budget: the chooser), Team Full (no swap fits), or how many inks are left where it costs more
+  // swap fits the budget: the chooser), Team Full (no swap fits), or Over Budget where it costs more
   const swapsOf = (id) => S.you.map((cur, slot) => ({ slot, cur, after: spent() - cost(cur) + cost(id) })).map((r) => ({ ...r, ok: r.after <= BUDGET && battleTakes(S.you.map((x, i) => (i === r.slot ? id : x))) }));
   function updateAdd() {
     const id = I.id;
@@ -1058,10 +1057,7 @@
     const state = mine ? 'remove' : fits(id) ? 'add' : full ? (swapsOf(id).some((r) => r.ok) ? 'swap' : 'full') : 'over';
     addBtn.dataset.state = state;
     if (state === 'full' || state === 'over') addBtn.setAttribute('aria-disabled', 'true'); else addBtn.removeAttribute('aria-disabled');
-    const left = Math.max(0, BUDGET - spent() - (SIZE - S.you.length - 1));
-    const n = $('.l-over .n', addBtn);
-    if (n) n.textContent = left;
-    addBtn.setAttribute('aria-label', state === 'remove' ? `Remove ${titleOf(id)}` : state === 'over' ? `Add To Team, ${left} ink left` : MARKUP.ADD_LABEL[state]);
+    addBtn.setAttribute('aria-label', state === 'remove' ? `Remove ${titleOf(id)}` : MARKUP.ADD_LABEL[state]);
     if (state !== 'swap' && !swapEl.hidden) closeSwap();
     else if (state === 'swap' && !swapEl.hidden) openSwap(false);
   }
@@ -1101,7 +1097,7 @@
     // Undo puts back the team and the rival the swap replaced, as the pack's Undo does (only while the team is still the
     // one the swap made), and the same toast says so in place
     const made = S.you.join();
-    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', onAction: () => {
+    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', actionIcon: 'undo', onAction: () => {
       if (S.you.join() !== made) return;
       S.you = before.you; S.rival = before.rival;
       teamChanged();
@@ -1240,7 +1236,8 @@
     room.classList.toggle('whole', k >= 1 && Math.abs(k - Math.round(k)) < 0.01);
   }
   // Art printings (EX.md 24, k6 install 11-05): a card with alternate art (media.gen.js printings, printings.js) shows a
-  // plain control in the lens, one button per printing. A press prints that art on the lens card, on its wall card and
+  // picker in the lens, one button per printing, each showing that printing's own subject at its smallest cut (round 5,
+  // Kevin 12-18: no "Art / Alt art 2" text pills; the name is the button's accessible name and its tooltip). A press prints that art on the lens card, on its wall card and
   // on every later copy of it (prints[id]) for this visit. Style (data-card-style) and art are independent; the battle
   // prints the primary only.
   const PR = globalThis.PRINTINGS || null;
@@ -1256,15 +1253,22 @@
     arts.hidden = !P;
     if (!P) { arts.replaceChildren(); return; }
     const now = artNow[id] || P[0].label;
+    const m = (globalThis.MEDIA || {}).media || {};
     arts.replaceChildren(...P.map((p) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'press';
+      b.className = 'pthumb';
       b.dataset.art = p.label;
       b.setAttribute('aria-pressed', String(p.label === now));
-      const s = document.createElement('span');
-      s.textContent = p.name;
-      b.append(s);
+      b.setAttribute('aria-label', p.name);
+      b.title = p.name;
+      const pop = p.primary ? (m[id] || {}).pop : p.pop, cut = pop && pop.cuts && pop.cuts[0];
+      if (cut) {
+        const i = document.createElement('img');
+        i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.draggable = false;
+        i.width = 56; i.height = 40; i.src = cut[1];
+        b.append(i);
+      }
       return b;
     }));
   }

@@ -62,8 +62,8 @@ export function rulesOf(t) {
     ['^Play, (.+) Not In The Battle Yet$', t('home.playHeld', { list: '$L1' })],
     // redesign A (12-11): a waiting Play says what the budget leaves, the dock's Pack key turns New Pack once used, the
     // lens gains Card Page and Swap In, and the toast offers Undo
-    ['^Play, (\\d+) left$', `${t('home.play')}, ${t('home.nLeft', { n: '$1' })}`],
-    ['^(\\d+) left$', t('home.nLeft', { n: '$1' })],
+    ['^Play, Pick (\\d+)$', `${t('home.play')}, ${t('home.nLeft', { n: '$1' })}`],
+    ['^Pick (\\d+)$', t('home.nLeft', { n: '$1' })],
     ['^New Pack$', t('home.newPack')],
     ['^Card Page$', t('home.cardPage')],
     ['^Swap In$', t('home.swapIn')],
@@ -79,11 +79,10 @@ export function rulesOf(t) {
     ['^Pack: (.+), (\\d+) of (\\d+) inks$', t('home.packDealt', { list: '$L1', n: '$2', budget: '$3' })],
     ['^Pack: (.+)$', t('home.packOnly', { list: '$L1' })],
     // redesign A (12-11): the toast's lines (Kit.toast in gallery.js), a swap's status line,
-    // the Swap In rows and an over-budget Add To Team; after the Pack rules, which their patterns would also meet
+    // and the Swap In rows; after the Pack rules, which their patterns would also meet
     ['^(.+) joined your team, (.+) left, (\\d+) of (\\d+) inks$', `${t('home.leftTeam', { title: '$2' })}. ${t('home.joined', { title: '$1', n: '$3', budget: '$4' })}`],
     // the toast names the cards that joined with no count (the dock keeps the one count): a pack's list, or one card
     ['^(.+) joined your team$', t('home.joinedTeam', { title: '$L1' })],
-    ['^Add To Team, (\\d+) ink left$', `${t('home.addToTeam')}, ${t('home.nLeft', { n: `$1 ${t('home.inkUnit')}` })}`],
     ['^(.+), (\\d+) of (\\d+) inks$', `$1, ${t('home.gauge', { n: '$2', budget: '$3' })}`],
     ['^(.+): Team Full$', t('home.refused', { title: '$1', why: t('home.teamFull') })],
     ['^(.+): Over Budget$', t('home.refused', { title: '$1', why: t('home.overBudget') })],

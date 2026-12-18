@@ -1248,7 +1248,7 @@ addEventListener('click', (e) => { if (realNow() < swallowUntil) { swallowUntil 
 // the speed setting: 1x, 1.5x and 2x of every scene, timer and animation (shared/pace.js); X steps through them
 if (pace) {
   const sp = $('#speed');
-  sp.innerHTML = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><use href="#bi-speed"/></svg>';
+  sp.innerHTML = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spd"/></svg>';
   for (const s of pace.SPEEDS) {
     const b = el('button', 'key', sp, txt('speed.key', { n: s }));
     b.type = 'button'; b.dataset.speed = String(s);

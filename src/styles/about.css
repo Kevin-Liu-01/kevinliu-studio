@@ -1,0 +1,29 @@
+/* /about's own rules (About.astro), out of the sheet every page loads (site.css): the page's project and brand marks */
+/* /about's marks: a project's logo as its card prints it, and the brand marks of the paragraph and elsewhere links
+   (lib/brands.ts), straight on the page with no tile (Kevin 11-18), a little over one cap height and centred on the
+   caps, before its underlined text. A mark drawn in dark ink alone follows the text's colour (lib/ink.ts), so it reads
+   on both themes; a mark drawn for a dark ground keeps that ground. In the project list the mark hangs in a fixed
+   column, so a name without a logo starts at the same x */
+.prose { --cap: 1cap; --pad: 2px; --tile: calc(var(--cap) + 2 * var(--pad)); --slot: calc(var(--tile) + 0.5em); }
+@supports not (width: 1cap) { .prose { --cap: 0.7em; } }
+.prose .projects { list-style: none; padding-left: 0; }
+.prose .projects li { padding-left: var(--slot); }
+.prose a.pl { text-decoration: none; }
+.prose a.pl .pt { text-decoration: underline; text-underline-offset: 3px; }
+.prose a.pl .nw { white-space: nowrap; }
+.plogo {
+  --w: var(--tile); display: inline-block; box-sizing: border-box; width: var(--w); height: var(--tile); padding: calc(var(--pad) / 2);
+  margin-right: 0.3em; vertical-align: calc(-1 * var(--pad)); color: var(--ink-1);
+}
+.projects .plogo { margin: 0 calc(var(--slot) - var(--w)) 0 calc(-1 * var(--slot)); }
+/* a wide mark (Claude of Tanks' commander on its tank) takes the column's width less a small gap, so it reads at its height */
+.plogo.wide { --w: calc(var(--slot) - 0.3em); padding: 0; }
+.plogo .on-dark, [data-theme='dark'] .plogo .on-light { display: none; }
+[data-theme='dark'] .plogo .on-dark { display: block; }
+.plogo.on { padding: 0; border-radius: calc(var(--tile) * 0.2); background: var(--lg); }
+[data-theme='dark'] .plogo.ink img { filter: invert(1); }
+.plogo.fill { padding: 0; overflow: hidden; }
+.plogo :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.plogo.fill img { object-fit: cover; }
+/* 𝕏: no Katagami face holds it, so it is the system's own symbol, at the line's height */
+.sym { font-family: 'Apple Symbols', 'STIX Two Math', 'Cambria Math', 'Segoe UI Symbol', 'Noto Sans Math', math, sans-serif; line-height: 1; }

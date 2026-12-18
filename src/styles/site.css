@@ -156,12 +156,16 @@ header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((
 header.top .seg::before, #more-sheet .seg::before { transition: transform var(--t-spring, 180ms) var(--spring, ease-out); }
 header.top .track .seg > button { font-size: 13px; border-radius: 18px; }
 @media (pointer: coarse) { .tk { height: 36px; min-width: 36px; } .tk.icon { width: 36px; } header.top .track .seg { height: 36px; } }
-/* Sound and Motion swap their glyph in the frame they are pressed; Theme shades its circle */
+/* Sound and Motion swap their glyph in the frame they are pressed; Theme turns its lit half over */
 header.top .swapi > .i { transition: none; }
 :is(#sound, [data-proxy=sound]) .on, :is(#sound, [data-proxy=sound])[aria-pressed=true] .off, #more-sheet .row.snd { display: none; }
 :is(#sound, [data-proxy=sound])[aria-pressed=true] .on { display: block; opacity: 1; transform: none; }
-[data-theme-toggle] .shade { opacity: 0; }
-[data-theme='dark'] [data-theme-toggle] .shade { opacity: 1; }
+[data-theme='dark'] [data-theme-toggle] .i { rotate: 180deg; }
+/* the language key: its glyph, then the page's code */
+.tk.lang-key { grid-auto-flow: column; gap: 5px; padding: 0 9px 0 7px; }
+.lang-key .i { width: 16px; height: 16px; }
+/* a touch screen's keys take 44 px to the finger whatever their drawn size */
+@media (pointer: coarse) { .tk::before { content: ''; position: absolute; inset: -4px; } }
 .track .narrow { display: none; }
 /* below 840 px the track keeps Sound and More (four places and the full track meet at 830 in Spanish); More's sheet
    holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
@@ -301,34 +305,3 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 .prose .lede { font-size: 20px; line-height: 1.45; }
 .prose dt { margin-top: 18px; font: 700 17px/24px var(--sans); }
 .prose dd { margin: 4px 0 0; }
-/* /about's marks: a project's logo as its card prints it, and the brand marks of the paragraph and elsewhere links
-   (lib/brands.ts), straight on the page with no tile (Kevin 11-18), a little over one cap height and centred on the
-   caps, before its underlined text. A mark drawn in dark ink alone follows the text's colour (lib/ink.ts), so it reads
-   on both themes; a mark drawn for a dark ground keeps that ground. In the project list the mark hangs in a fixed
-   column, so a name without a logo starts at the same x */
-.prose { --cap: 1cap; --pad: 2px; --tile: calc(var(--cap) + 2 * var(--pad)); --slot: calc(var(--tile) + 0.5em); }
-@supports not (width: 1cap) { .prose { --cap: 0.7em; } }
-.prose .projects { list-style: none; padding-left: 0; }
-.prose .projects li { padding-left: var(--slot); }
-.prose a.pl { text-decoration: none; }
-.prose a.pl .pt { text-decoration: underline; text-underline-offset: 3px; }
-.prose a.pl .nw { white-space: nowrap; }
-.plogo {
-  --w: var(--tile); display: inline-block; box-sizing: border-box; width: var(--w); height: var(--tile); padding: calc(var(--pad) / 2);
-  margin-right: 0.3em; vertical-align: calc(-1 * var(--pad)); color: var(--ink-1);
-}
-.projects .plogo { margin: 0 calc(var(--slot) - var(--w)) 0 calc(-1 * var(--slot)); }
-/* a wide mark (Claude of Tanks' commander on its tank) takes the column's width less a small gap, so it reads at its height */
-.plogo.wide { --w: calc(var(--slot) - 0.3em); padding: 0; }
-.plogo .on-dark, [data-theme='dark'] .plogo .on-light { display: none; }
-[data-theme='dark'] .plogo .on-dark { display: block; }
-.plogo.on { padding: 0; border-radius: calc(var(--tile) * 0.2); background: var(--lg); }
-[data-theme='dark'] .plogo.ink img { filter: invert(1); }
-.plogo.fill { padding: 0; overflow: hidden; }
-.plogo :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
-.plogo.fill img { object-fit: cover; }
-/* 𝕏: no Katagami face holds it, so it is the system's own symbol, at the line's height */
-.sym { font-family: 'Apple Symbols', 'STIX Two Math', 'Cambria Math', 'Segoe UI Symbol', 'Noto Sans Math', math, sans-serif; line-height: 1; }
-.minis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.minis a { display: grid; gap: 8px; text-decoration: none; color: var(--ink-1); font: 600 14px/18px var(--sans); }
-.minis img { width: 100%; height: auto; aspect-ratio: 63 / 88; border-radius: 10px; box-shadow: var(--raise-s); background: var(--clay); }

@@ -41,3 +41,12 @@
   -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
+
+/* the keys' glyphs (round 5): the cards' one icon family, drawn before each key's word. A phone's rail keeps Replay, Log
+   and Leave as glyphs alone (each word stays its key's name) and the mode keys as words, so the rail still fits 320 px */
+#app .key > .i { width: 18px; height: 18px; flex: none; fill: currentColor; }
+#app .key:has(> .i) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+@media (max-width: 719px) {
+  #app .rail-keys .keys .key:has(> .i) { font-size: 0; gap: 0; min-width: 40px; }
+  #app .rail-keys .seg .key > .i { display: none; }
+}

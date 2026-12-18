@@ -22,12 +22,12 @@ const NAV = [
   { href: l.p('/about'), label: l.t('frame.about') },
 ];
 const cur = (href: string) => path === href || (path.startsWith(href) && path[href.length] === '/');
+// the frame's keys draw from the cards' one icon family (r4/ex/icons, round 5): Sound off and on, Theme, More
 const ICON = {
-  soundOff: '<svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.6L11 5.6c.6-.5 1.5-.1 1.5.7v11.4c0 .8-.9 1.2-1.5.7l-4.4-3.9H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm13.3.2 1.7 1.7 1.7-1.7a1 1 0 1 1 1.4 1.4L19.4 12.8l1.7 1.7a1 1 0 1 1-1.4 1.4L18 14.2l-1.7 1.7a1 1 0 1 1-1.4-1.4l1.7-1.7-1.7-1.7a1 1 0 1 1 1.4-1.4Z"/></svg>',
-  soundOn: '<svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5h3.6L11 5.6c.6-.5 1.5-.1 1.5.7v11.4c0 .8-.9 1.2-1.5.7l-4.4-3.9H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm12.8-1.9a1 1 0 0 1 1.4.1 6.6 6.6 0 0 1 0 8.6 1 1 0 1 1-1.5-1.3 4.6 4.6 0 0 0 0-6 1 1 0 0 1 .1-1.4Zm3-2.6a1 1 0 0 1 1.4 0 10.4 10.4 0 0 1 0 14 1 1 0 1 1-1.4-1.4 8.4 8.4 0 0 0 0-11.2 1 1 0 0 1 0-1.4Z"/></svg>',
-  // Theme: an open circle in light, the same circle half shaded in dark
-  theme: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path class="shade" fill="currentColor" d="M12 4a8 8 0 0 1 0 16Z"/></svg>',
-  more: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>',
+  soundOff: M.icon('mute', 'off'),
+  soundOn: M.icon('sound', 'on'),
+  theme: M.icon('theme'),
+  more: M.icon('more'),
 };
 const pause = `${M.icon('pause', 'off')}${M.icon('play', 'on')}`;
 // the view switch: in the Machine view each half names the type it asks for (every address answers text/markdown with

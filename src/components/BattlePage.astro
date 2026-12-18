@@ -11,7 +11,7 @@ import { FACES } from '../i18n/faces';
 import { battleStringsSrc } from '../lib/i18n-battle';
 import { battleMd } from '../lib/twins';
 import { linkify } from '../lib/linkify.mjs';
-import { neuTokens } from '../lib/cards';
+import { neuTokens, M } from '../lib/cards';
 import battleFlat from '../styles/battle-flat.css?raw';
 interface Props { mode: 'mat' | 'arena'; code?: string }
 const { mode, code = 'en' } = Astro.props;
@@ -52,6 +52,24 @@ function localize(body: string) {
     const n = body.split(from).length - 1;
     if (n !== 1) throw new Error(`battle page (${code}): expected one ${from.slice(0, 80)}, found ${n}`);
     body = body.replace(from, to);
+  }
+  return body;
+}
+// The battle's keys in the cards' one icon family (redesign A round 5, r4/ex/icons): each key's glyph goes in after its
+// start tag, found by its id (so the swaps above still meet their English words), and the sound key's two glyphs become
+// the family's. Their symbols come with the cards' sprite, which shared/excard.js fetches and adds to the page (icons.svg,
+// cached), so the page's html carries none.
+const KEY_ICONS: [string, string][] = [['mode-mat', 'mat'], ['mode-arena', 'arena'], ['replay', 'replay'], ['logb', 'log'], ['leave', 'leave'], ['guard', 'guard'], ['switch', 'swap'], ['kit', 'kit'], ['auto', 'auto'], ['log-close', 'close']];
+function iconize(body: string) {
+  for (const [id, name] of KEY_ICONS) {
+    const re = new RegExp(`(<(?:button|a)\\b[^>]*\\bid="${id}"[^>]*>)`, 'g');
+    const n = (body.match(re) ?? []).length;
+    if (n !== 1) throw new Error(`battle page: expected one key #${id}, found ${n}`);
+    body = body.replace(re, `$1${M.icon(name)}`);
+  }
+  for (const [from, to] of [['#bi-sound-on', '#i-sound'], ['#bi-sound-off', '#i-mute']]) {
+    if (body.split(`<use href="${from}"/>`).length !== 2) throw new Error(`battle page: expected one ${from}`);
+    body = body.replace(`<use href="${from}"/>`, `<use href="${to}"/>`);
   }
   return body;
 }
@@ -129,5 +147,5 @@ const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Sans";src:url
 <noscript><style is:inline>.kl-twin{position:relative;width:auto;height:auto;max-height:100dvh;overflow:auto;clip-path:none;white-space:normal;padding:24px;font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}.kl-twin a{color:LinkText}</style></noscript>
 <Analytics />
 </head>
-<body><Fragment set:html={withTwin(localize(battlePage.body))} /></body>
+<body><Fragment set:html={withTwin(iconize(localize(battlePage.body)))} /></body>
 </html>

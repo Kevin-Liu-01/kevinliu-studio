@@ -1,21 +1,21 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "13fb80472 + e581f231 + 42082168",
+ "head": "1e73fdd00 + e581f231 + 42082168",
  "pins": {
-  "cards": "13fb80472",
+  "cards": "1e73fdd00",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-18T18:00:26.017Z",
+ "synced": "2026-12-18T18:12:36.818Z",
  "stages": {
   "cards": {
    "files": 1872,
-   "bytes": 148761580,
+   "bytes": 148770670,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "39020533a2fdab927848560e03f20ecf7eadf3a6d0bf1f0bc71cd9f7214e1c7b",
-     "bytes": 56818
+     "sha256": "cbdbe592edebd28aa394eb2cacd0afde1f0dc5bb87979af922a5ec2d95da19fc",
+     "bytes": 57339
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
@@ -49,13 +49,13 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "05c085743dbb84bf8f1e7c3f001942b68df95f70b22048eb97b1ef398bebb4e4",
-     "bytes": 17777
+     "sha256": "4a1684ca505ab10f51bb78dc705bb037973959940b53a0a9ca467c07295b90f8",
+     "bytes": 18107
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "2f460e52647f64bb387c8f5fafa99b7dcb157f923248a7e252a6a73eaba5a652",
-     "bytes": 73148
+     "sha256": "781729e59fbda12f2be45614bf96074029e888d5697a6cecfbc4b8537e0d9844",
+     "bytes": 73100
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "b799257444f002afc65af69f8bb3346a6bfc11cb1ec367d03eccbb834c638e91",
-     "bytes": 116552
+     "sha256": "5366f207ea799fbddeee9b21e093b301c144b89219e69b7913ee2ce42bf230ee",
+     "bytes": 116809
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -5364,8 +5364,8 @@
     },
     "public/ex/icons/icons.svg": {
      "src": "r4/ex/icons/icons.svg",
-     "sha256": "06055ab93ae3f13b05c3e952e31e5328f2e35be26b4226d27f2cc15aef969528",
-     "bytes": 11926
+     "sha256": "6c4bcd404d1bb4dc3326f62ddd90950595966400a5609d99a8087c18be35fbc7",
+     "bytes": 19956
     },
     "public/ex/media/agent-machines/alt/aisle/cast.webp": {
      "src": "r4/ex/media/agent-machines/alt/aisle/cast.webp",
@@ -15302,7 +15302,7 @@
   },
   "battle": {
    "files": 1101,
-   "bytes": 148337255,
+   "bytes": 148337252,
    "list": {
     "public/battle/arena/arena.css": {
      "src": "r4/play/arena/arena.css",
@@ -15376,8 +15376,8 @@
     },
     "public/battle/shared/battle.js": {
      "src": "r4/play/shared/battle.js",
-     "sha256": "3f717678caedcb42f06caed587e2a977f1224ceb33a0b6a08ed5725acae3e7a7",
-     "bytes": 105103
+     "sha256": "000298f2a6ba54b29d21b6a054681b833229e98005ddf13bf67f27af04fac31e",
+     "bytes": 105100
     },
     "public/battle/shared/beats.js": {
      "src": "r4/play/shared/beats.js",

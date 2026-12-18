@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { minify, readdress, codeRefs } from './minify-dist.mjs';
+import { minify, readdress, codeRefs, pruneSprite } from './minify-dist.mjs';
 
 test('a classic script keeps its globals, names and unused code', () => {
   const src = `// a comment\nconst FIGHTERS = [{ id: 'a' }];\nvar unused = 2;\nfunction card(f) { return f.id + 'é'; }\n(function () { 'use strict'; globalThis.got = card(FIGHTERS[0]) + card.name; })();\n`;
@@ -62,4 +62,16 @@ test('a page names year-kept code by the served bytes, and nothing else it names
   // a second pass finds every address already right
   assert.deepEqual(readdress(dist, [path.join(dist, 'es.html')]), { pages: 1, refs: 4, rewritten: 0 });
   fs.rmSync(dist, { recursive: true });
+});
+
+test('a page without the wall scripts keeps only the sprite symbols it names, and theirs', () => {
+  const sprite = '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">\n  <symbol id="i-a" viewBox="0 0 24 24"><path d="M0 0"/></symbol>\n  <symbol id="i-b" viewBox="0 0 24 24"><use href="#i-c"/></symbol>\n  <symbol id="i-c" viewBox="0 0 24 24"><path d="M1 1"/></symbol>\n  <symbol id="i-d" viewBox="0 0 24 24"><path d="M2 2"/></symbol></svg>';
+  const page = (body) => `<body>${body}${sprite}<script>1</script></body>`;
+  const out = pruneSprite(page('<svg><use href="#i-b"/></svg>'));
+  assert.ok(out.includes('id="i-b"') && out.includes('id="i-c"'));
+  assert.ok(!out.includes('id="i-a"') && !out.includes('id="i-d"'));
+  assert.ok(out.endsWith('</svg><script>1</script></body>'));
+  assert.equal(pruneSprite(page('<p>none</p>')), '<body><p>none</p><script>1</script></body>');
+  const wall = page('<script type="module" src="markup.js?v=1"></script>');
+  assert.equal(pruneSprite(wall), wall);
 });
