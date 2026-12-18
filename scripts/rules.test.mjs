@@ -69,6 +69,10 @@ test('location metadata is found in EXIF, XMP and the video atoms, and nowhere e
   assert.equal(hasLocation(Buffer.from('moov\xa9xyz+37.77-122.41/', 'latin1')), 'location atom');
   assert.equal(hasLocation(Buffer.from('com.apple.quicktime.location.ISO6709')), 'location atom');
   assert.equal(hasLocation(Buffer.from('RIFF....WEBPVP8 plain picture bytes')), null);
+  const box = (type, body) => { const b = Buffer.alloc(8); b.writeUInt32BE(8 + body.length); b.write(type, 4, 'latin1'); return Buffer.concat([b, Buffer.from(body, 'latin1')]); };
+  const ftyp = box('ftyp', 'isom\0\0\x02\0');
+  assert.equal(hasLocation(Buffer.concat([ftyp, box('moov', 'udta\xa9xyz+37.77-122.41/'), box('mdat', 'frames')])), 'location atom');
+  assert.equal(hasLocation(Buffer.concat([ftyp, box('moov', 'trak'), box('mdat', 'frames\xa9xyz by chance')])), null);
   assert.deepEqual(scanBuffer('public/ex/media/elo/pop.webp', Buffer.concat([Buffer.from('RIFF'), tiff(true, 0x8825)])), ['GPS in EXIF']);
 });
 

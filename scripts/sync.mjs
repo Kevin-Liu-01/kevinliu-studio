@@ -56,7 +56,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: '81a2b3775', sound: 'e581f231', battle: '42082168' };
+const PIN = { cards: '89ce4a305', sound: 'e581f231', battle: '42082168' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -324,10 +324,14 @@ const TRANSFORMS = {
     [KEY_EASE, KEY_MOVE],
   ]),
   // Local Search and Kevin Wiki moved to their own subdomains after the cards' pin (Kevin, 2026-11-13): the build, the
-  // lens and the battle's card faces read their live link from here. Drop this when the rounds carry the new addresses
+  // lens and the battle's card faces read their live link from here. Sandbox Arena's canonical is www.sandboxarena.dev,
+  // and podium-ashy.vercel.app only redirects to hackprinceton-podium.vercel.app (2026-12-15). Drop this when the rounds
+  // carry the new addresses
   'public/ex/fighters.js': (t) => patch('fighters.js', t, [
     ["    url: 'https://lsearch.dev/',", "    url: 'https://localsearch.kevinliu.studio/',"],
     ["    url: 'https://kevin-wiki.vercel.app',", "    url: 'https://wiki.kevinliu.studio/',"],
+    ["    url: 'https://sandboxarena.vercel.app',", "    url: 'https://www.sandboxarena.dev',"],
+    ["    url: 'https://podium-ashy.vercel.app',", "    url: 'https://hackprinceton-podium.vercel.app',"],
   ]),
   // the lens's Visit link gets its address when a card opens; a placeholder "#" would resolve against <base> to /ex/
   'public/ex/markup.js': (t) => patch('markup.js', t, [
@@ -339,9 +343,8 @@ const TRANSFORMS = {
   // (the phone tray's wrap, 8ea1bfb, is in the rounds' own ui.css from cards pin 8c77bd35: no patch here)
   // family K's rule under each power's name is set 4.9cqw down its row, and WebKit sets the row's first text line higher
   // than Chromium does, so in Safari the rule struck through that line (release 11-07 ship checks); the rule is left out.
-  // A trait's and a move's head row was `grid-template-rows: 4.9cqw auto`, which WebKit resolves against half the
-  // card's width, and the foot's `31cqw 28cqw 1fr` columns met the same bug; the rounds' card.css carries `1em auto`
-  // and `auto auto 1fr` itself since 76d90bdef (release 12-15), so neither is patched here.
+  // (the trait, move and foot grid tracks that WebKit resolved against half the card are upstream from cards pin
+  // 8f2836bd7, rounds 76d90bdef: no track on the face uses cq, vw, vh or rem, and the rounds' tools/test.mjs fails one)
   'public/ex/card.css': (t) => patch('card.css', t, [
     ['background: linear-gradient(color-mix(in oklab, var(--k) 82%, transparent), color-mix(in oklab, var(--k) 82%, transparent)) 2.4cqw 4.9cqw / calc(100% - 4.8cqw) 0.3cqw no-repeat,\n    linear-gradient(', 'background: linear-gradient('],
     frost(t),

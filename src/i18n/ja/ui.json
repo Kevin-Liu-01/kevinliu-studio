@@ -10,6 +10,7 @@
     "brand": "Kevin Liuの全カード",
     "battle": "対戦",
     "about": "自己紹介",
+    "launches": "映像",
     "sound": "サウンド",
     "pause": "動きを一時停止",
     "language": "言語",
@@ -109,6 +110,24 @@
     "projects": "プロジェクト",
     "questions": "質問"
   },
+  "launches": {
+    "title": "ローンチ映像",
+    "description": "{name}がByeonhwa、redline、Katagami、Glyphfield、Claude of Tanks、CoTFly、Jarhead、Local Search、Agent Machines、General Translationのために制作したローンチ映像。",
+    "imageAlt": "{name}のローンチ映像の静止画",
+    "post": "投稿",
+    "card": "カード",
+    "films": {
+      "hello": "Hello",
+      "globe": "地球儀",
+      "trailer": "トレーラー",
+      "seriesA": "シリーズA",
+      "videoTranslation": "動画翻訳",
+      "atlas": "Atlas",
+      "docs": "ドキュメント",
+      "openSource": "オープンソース",
+      "everyLanguage": "あらゆる言語でローンチ"
+    }
+  },
   "notFound": {
     "title": "見つかりません",
     "description": "このページは存在しません。Kevin Liuのプロジェクトカードはすべてカード一覧にあります。",
@@ -164,6 +183,7 @@
     "links": "リンク",
     "linkCards": "カード",
     "linkAbout": "紹介",
+    "linkLaunches": "ローンチ映像",
     "linkBattle": "対戦",
     "linkEveryCard": "全カードを1つのファイルに",
     "linkEmail": "メール",
@@ -191,6 +211,7 @@
     "pages": "ページ",
     "pageCards": "公開サイトとソースコードへのリンクをまとめた全{n}枚のカード一覧表",
     "pageAbout": "{name}の略歴、プロジェクト、連絡先リンク",
+    "pageLaunches": "ローンチ映像{n}本。それぞれに日付、長さ、投稿があります",
     "pageBattle": "カード対戦のルール",
     "everyCardInFull": "全カードの詳細",
     "projects": "プロジェクト",

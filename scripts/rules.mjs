@@ -29,7 +29,7 @@ export const RAW = [
 ];
 export const GT = /general ?translation/i;
 // General Translation appears only in the Atlas card's own records, the pages that print every card's line, and
-// Kevin's own bio and facts (docs/content.md). Paths are site paths: a repo path under public/ loses that prefix.
+// Kevin's own bio and facts, and the launch films' page and twin (docs/content.md). Paths are site paths: a repo path under public/ loses that prefix.
 const GT_ALLOWED = new Set([
   '/ex/fighters.js', '/ex/media.gen.js', '/ex/face.gen.js',
   '/vendor/ex/face.gen.js', '/vendor/ex/roster/battle-roster.json', '/vendor/ex/copy/overrides.json',
@@ -37,15 +37,15 @@ const GT_ALLOWED = new Set([
   // fighters.js carries, in the engine (build-only) and the kit bundled from it
   '/vendor/battle/vendor/engine.js', '/battle/vendor/broadcast/kit.js',
   '/index.html', '/cards.html', '/cards.md', '/404.html', '/about.html', '/cards/atlas.html',
-  '/index.md', '/about.md', '/cards/atlas.md', '/llms.txt', '/llms-full.txt',
+  '/index.md', '/about.md', '/launches.md', '/cards/atlas.md', '/llms.txt', '/llms-full.txt',
   // the same pages in every language, and the lens sheet a translated wall loads (src/i18n/locales.mjs)
   ...OTHER.flatMap((c) => [`/${c}.html`, `/${c}/cards.html`, `/${c}/cards.md`, `/${c}/404.html`, `/${c}/about.html`,
-    `/${c}/index.md`, `/${c}/about.md`, `/${c}/llms.txt`, `/${c}/llms-full.txt`, `/${c}/gallery.js`]),
+    `/${c}/index.md`, `/${c}/about.md`, `/${c}/launches.md`, `/${c}/llms.txt`, `/${c}/llms-full.txt`, `/${c}/gallery.js`]),
 ]);
 export const sitePath = (p) => '/' + p.replace(/^\/+/, '').replace(/^public\//, '');
 // every page names Kevin's employer in its Person node (worksFor, Kevin 2026-11-13); its Markdown twin, the battle's and
 // the cards' synced code and every other card's twin still may not
-const PAGE = new RegExp(`^/(?:(?:${OTHER.join('|')})(?:\\.html$|/))?(?:(?:index|cards|about|404|battle|battle/arena|cards/[\\w-]+)\\.html)?$`);
+const PAGE = new RegExp(`^/(?:(?:${OTHER.join('|')})(?:\\.html$|/))?(?:(?:index|cards|about|launches|404|battle|battle/arena|cards/[\\w-]+)\\.html)?$`);
 export const gtAllowed = (p) => GT_ALLOWED.has(sitePath(p)) || /\/atlas[./]/.test(sitePath(p)) || (sitePath(p).endsWith('.html') && PAGE.test(sitePath(p)));
 
 // every reason a shipped file may not ship: [] when it may

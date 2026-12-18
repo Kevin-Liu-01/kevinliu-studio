@@ -19,7 +19,7 @@
 /* the phone's second skip stop names the other view; above 640 the header's switch is a few stops in */
 .skipmode { border: 0; cursor: pointer; }
 :root:not([data-mode='machine']) .skipmode[data-mode-go='human'], :root[data-mode='machine'] .skipmode[data-mode-go='machine'] { display: none; }
-@media (min-width: 640px) { .skipmode { display: none; } }
+@media (min-width: 880px) { .skipmode { display: none; } }
 
 /* ---------- the terminal: the room's tokens turn to the dark ground, so every rule that names them follows ---------- */
 html:root[data-mode='machine'] {
@@ -204,7 +204,7 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .fm :is(a, button) { min-height: max(24px, 2.2em); padding: 0 0.5em; font: inherit; color: var(--t-link); }
 :root[data-mode='machine'] .fm button { color: var(--t-fg); }
 :root[data-mode='machine'] .fm .tohuman { display: none; }
-@media (max-width: 639px) { :root[data-mode='machine'] .fm .tohuman { display: inline-grid; } }
+@media (max-width: 879px) { :root[data-mode='machine'] .fm .tohuman { display: inline-grid; } }
 :root[data-mode='machine'] .fm details { display: flex; flex-direction: column; align-items: center; }
 :root[data-mode='machine'] .fm details[open] { flex: 1 0 100%; max-width: 110ch; }
 :root[data-mode='machine'] .fm summary { min-height: max(24px, 2.2em); display: inline-flex; align-items: center; white-space: nowrap; padding: 0 0.6em; cursor: pointer; color: var(--t-hi); font-variant-numeric: tabular-nums; list-style: none; }

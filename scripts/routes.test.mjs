@@ -1,5 +1,5 @@
 // Every page's aliases reach it, read from vercel.json through the route emulator (lib/route-emulator.mjs) without a
-// deployment. The pages are the site's: 36 in each of the 8 languages (home, /cards, /about, the two battle pages and
+// deployment. The pages are the site's: 37 in each of the 8 languages (home, /cards, /about, /launches, the two battle pages and
 // the 31 cards from public/ex/fighters.js) with their Markdown twins and the 404s, as the build writes them. Each
 // page's clean address serves it, and its .html, trailing-slash, /index and /en spellings reach it in one redirect.
 import test from 'node:test';
@@ -22,7 +22,7 @@ const IDS = (() => {
   const out = /** @type {any} */ (Object.keys(module.exports).length ? module.exports : g);
   return /** @type {string[]} */ (out.FIGHTERS.map((/** @type {{ id: string }} */ f) => f.id));
 })();
-const ENGLISH = ['/', '/about', '/cards', '/battle', '/battle/arena', ...IDS.map((id) => `/cards/${id}`)];
+const ENGLISH = ['/', '/about', '/launches', '/cards', '/battle', '/battle/arena', ...IDS.map((id) => `/cards/${id}`)];
 const PAGES = CODES.flatMap((c) => ENGLISH.map((p) => lp(c, p)));
 // what the build writes for a page: its HTML and its twin (a language home's twin sits in the folder named like it)
 const html = (/** @type {string} */ u) => (u === '/' ? '/index.html' : `${u}.html`);
@@ -37,10 +37,10 @@ const aliases = (u) => [
   ['/en', !ENGLISH.includes(u) ? null : u === '/' ? '/en' : `/en${u}`],
 ].filter(([, a]) => a !== null);
 
-test('the page set is 288 pages and 296 files that are pages, 31 cards in each language', () => {
+test('the page set is 296 pages and 304 files that are pages, 31 cards in each language', () => {
   assert.equal(IDS.length, 31);
-  assert.equal(PAGES.length, 288);
-  assert.equal([...FILES].filter((f) => f.endsWith('.html')).length, 296);
+  assert.equal(PAGES.length, 296);
+  assert.equal([...FILES].filter((f) => f.endsWith('.html')).length, 304);
 });
 
 test('every clean address serves its own page with 200', () => {
@@ -56,7 +56,7 @@ test('every alias of every page reaches that page in one redirect at most', () =
     const r = land(routes, FILES, { path: String(a) });
     if (r.status !== 200 || r.file !== html(u) || r.hops > 1) bad.push(`${kind} ${a} -> ${r.status} ${r.file ?? r.location} in ${r.hops}`);
   }
-  assert.equal(n, 288 * 3 - 1 + 36); // the home has no trailing-slash spelling; /en spells the 36 English pages
+  assert.equal(n, 296 * 3 - 1 + 37); // the home has no trailing-slash spelling; /en spells the 37 English pages
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} of ${n} aliases miss`);
 });
 

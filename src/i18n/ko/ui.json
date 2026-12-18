@@ -10,6 +10,7 @@
     "brand": "Kevin Liu의 모든 카드",
     "battle": "대전",
     "about": "소개",
+    "launches": "영상",
     "sound": "소리",
     "pause": "움직임 일시 정지",
     "language": "언어",
@@ -109,6 +110,24 @@
     "projects": "프로젝트",
     "questions": "질문"
   },
+  "launches": {
+    "title": "런칭 영상",
+    "description": "{name}의 런칭 영상: Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines, General Translation.",
+    "imageAlt": "{name}의 런칭 영상 스틸",
+    "post": "게시물",
+    "card": "카드",
+    "films": {
+      "hello": "Hello",
+      "globe": "지구본",
+      "trailer": "트레일러",
+      "seriesA": "시리즈 A",
+      "videoTranslation": "영상 번역",
+      "atlas": "Atlas",
+      "docs": "문서",
+      "openSource": "오픈 소스",
+      "everyLanguage": "모든 언어로 런칭"
+    }
+  },
   "notFound": {
     "title": "찾을 수 없음",
     "description": "존재하지 않는 페이지입니다. Kevin Liu의 모든 프로젝트 카드는 카드 목록에서 확인하실 수 있습니다.",
@@ -164,6 +183,7 @@
     "links": "링크",
     "linkCards": "카드",
     "linkAbout": "소개",
+    "linkLaunches": "런칭 영상",
     "linkBattle": "대전",
     "linkEveryCard": "모든 카드를 하나의 파일로",
     "linkEmail": "이메일",
@@ -191,6 +211,7 @@
     "pages": "페이지",
     "pageCards": "카드 {n}장 전체와 각 사이트 및 소스를 한눈에 볼 수 있는 표",
     "pageAbout": "{name}의 약력, 프로젝트 및 연락처 링크",
+    "pageLaunches": "런칭 영상 {n}편, 각각 날짜, 길이, 게시물 포함",
     "pageBattle": "카드 대전 규칙",
     "everyCardInFull": "모든 카드의 전체 내용",
     "projects": "프로젝트",

@@ -171,7 +171,7 @@
    }
   },
   "claude-of-tanks": {
-   "key": "4ccd5c57",
+   "key": "1957a0c4",
    "frame": "ex",
    "slices": [
     [
@@ -1499,6 +1499,27 @@
      ]
     }
    },
+   "claude-of-tanks": {
+    "src": "design/fxcut/claude-of-tanks.svg?v=76e7eccb",
+    "file": "daab30fcbc06",
+    "box": [
+     -11,
+     223,
+     642,
+     399
+    ],
+    "at": [
+     0,
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-claude-of-tanks.webp?v=491beb6e1199",
+     "size": [
+      653,
+      176
+     ]
+    }
+   },
    "mailroom": {
     "src": "design/fxcut/mailroom.svg?v=d73b8b0d",
     "file": "20f60f81c356",
@@ -1712,7 +1733,7 @@
    },
    "sandbox-arena": {
     "src": "design/fxcut/sandbox-arena.svg?v=4f6958cb",
-    "file": "7efaa3946eb3"
+    "file": "b9b0ebc3b739"
    },
    "ariadne": {
     "src": "design/fxcut/ariadne.svg?v=6f6a49f6",

@@ -10,6 +10,7 @@
     "brand": "Kevin Liu, todas las cartas",
     "battle": "Batalla",
     "about": "Acerca de",
+    "launches": "Vídeos",
     "sound": "Sonido",
     "pause": "Pausar animaciones",
     "language": "Idioma",
@@ -109,6 +110,24 @@
     "projects": "Proyectos",
     "questions": "Preguntas"
   },
+  "launches": {
+    "title": "Vídeos de lanzamiento",
+    "description": "Los vídeos de lanzamiento de {name} para Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines y General Translation.",
+    "imageAlt": "Fotogramas de los vídeos de lanzamiento de {name}",
+    "post": "Publicación",
+    "card": "Carta",
+    "films": {
+      "hello": "Hello",
+      "globe": "Globo",
+      "trailer": "Tráiler",
+      "seriesA": "Serie A",
+      "videoTranslation": "Traducción de vídeo",
+      "atlas": "Atlas",
+      "docs": "Documentación",
+      "openSource": "Código abierto",
+      "everyLanguage": "Lanzamiento en todos los idiomas"
+    }
+  },
   "notFound": {
     "title": "Página no encontrada",
     "description": "Esta página no existe. Todas las cartas de proyectos de Kevin Liu están en el índice de cartas.",
@@ -164,6 +183,7 @@
     "links": "Enlaces",
     "linkCards": "Cartas",
     "linkAbout": "Acerca de",
+    "linkLaunches": "Vídeos de lanzamiento",
     "linkBattle": "Batalla",
     "linkEveryCard": "Todas las cartas en un archivo",
     "linkEmail": "Correo electrónico",
@@ -191,6 +211,7 @@
     "pages": "Páginas",
     "pageCards": "las {n} cartas en una sola tabla, con enlaces a los sitios en línea y al código fuente",
     "pageAbout": "biografía, proyectos y enlaces de contacto de {name}",
+    "pageLaunches": "{n} vídeos de lanzamiento, cada uno con su fecha, duración y publicación",
     "pageBattle": "las reglas de la batalla de cartas",
     "everyCardInFull": "Todas las cartas al completo",
     "projects": "Proyectos",

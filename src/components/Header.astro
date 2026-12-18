@@ -18,6 +18,7 @@ const home = base === '/';
 const NAV = [
   { href: l.p('/cards'), label: l.t('frame.cards') },
   { href: l.p('/battle'), label: l.t('frame.battle') },
+  { href: l.p('/launches'), label: l.t('frame.launches') },
   { href: l.p('/about'), label: l.t('frame.about') },
 ];
 const cur = (href: string) => path === href || (path.startsWith(href) && path[href.length] === '/');

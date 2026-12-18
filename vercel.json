@@ -20,11 +20,11 @@
       "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
       "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
     } },
-    { "src": "^/(?:(?:es|fr|de|pt|ja|ko|zh)(?:/(?=.)|$))?(?:about|cards|battle|battle/arena|cards/[\\w-]+)?$", "continue": true, "headers": { "Vary": "Accept" } },
+    { "src": "^/(?:(?:es|fr|de|pt|ja|ko|zh)(?:/(?=.)|$))?(?:about|launches|cards|battle|battle/arena|cards/[\\w-]+)?$", "continue": true, "headers": { "Vary": "Accept" } },
     { "src": "^/index\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/>; rel=\"canonical\"" } },
-    { "src": "^/((?:about|cards|battle|battle/arena|cards/[\\w-]+))\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
+    { "src": "^/((?:about|launches|cards|battle|battle/arena|cards/[\\w-]+))\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
     { "src": "^/(es|fr|de|pt|ja|ko|zh)/index\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
-    { "src": "^/((?:es|fr|de|pt|ja|ko|zh)/(?:about|cards|battle|battle/arena|cards/[\\w-]+))\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
+    { "src": "^/((?:es|fr|de|pt|ja|ko|zh)/(?:about|launches|cards|battle|battle/arena|cards/[\\w-]+))\\.md$", "continue": true, "headers": { "Link": "<https://www.kevinliu.studio/$1>; rel=\"canonical\"" } },
     { "src": "^/(?:(?:es|fr|de|pt|ja|ko|zh)/)?(?:llms|llms-full)\\.txt$", "continue": true, "headers": { "Content-Type": "text/plain; charset=utf-8" } },
     { "src": "^/_astro/.*$", "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/fonts/.*$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
@@ -35,9 +35,9 @@
     { "src": "^/ex/(?:borders|fx)/.*\\.svg$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
 
     { "src": "^/$", "has": [{ "type": "header", "key": "accept", "value": "^(?:(?!text/html).)*text/markdown(?!\\s*;\\s*q=0(?:\\.0*)?\\s*(?:,|$)).*$" }], "dest": "/index.md" },
-    { "src": "^/(about|cards|battle|battle/arena|cards/[\\w-]+)$", "has": [{ "type": "header", "key": "accept", "value": "^(?:(?!text/html).)*text/markdown(?!\\s*;\\s*q=0(?:\\.0*)?\\s*(?:,|$)).*$" }], "dest": "/$1.md" },
+    { "src": "^/(about|launches|cards|battle|battle/arena|cards/[\\w-]+)$", "has": [{ "type": "header", "key": "accept", "value": "^(?:(?!text/html).)*text/markdown(?!\\s*;\\s*q=0(?:\\.0*)?\\s*(?:,|$)).*$" }], "dest": "/$1.md" },
     { "src": "^/(es|fr|de|pt|ja|ko|zh)$", "has": [{ "type": "header", "key": "accept", "value": "^(?:(?!text/html).)*text/markdown(?!\\s*;\\s*q=0(?:\\.0*)?\\s*(?:,|$)).*$" }], "dest": "/$1/index.md" },
-    { "src": "^/((?:es|fr|de|pt|ja|ko|zh)/(?:about|cards|battle|battle/arena|cards/[\\w-]+))$", "has": [{ "type": "header", "key": "accept", "value": "^(?:(?!text/html).)*text/markdown(?!\\s*;\\s*q=0(?:\\.0*)?\\s*(?:,|$)).*$" }], "dest": "/$1.md" },
+    { "src": "^/((?:es|fr|de|pt|ja|ko|zh)/(?:about|launches|cards|battle|battle/arena|cards/[\\w-]+))$", "has": [{ "type": "header", "key": "accept", "value": "^(?:(?!text/html).)*text/markdown(?!\\s*;\\s*q=0(?:\\.0*)?\\s*(?:,|$)).*$" }], "dest": "/$1.md" },
     { "src": "^/(es|fr|de|pt|ja|ko|zh)$", "dest": "/$1.html" },
 
     { "handle": "filesystem" },

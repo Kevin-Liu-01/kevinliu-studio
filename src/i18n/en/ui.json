@@ -10,6 +10,7 @@
     "brand": "Kevin Liu, every card",
     "battle": "Battle",
     "about": "About",
+    "launches": "Films",
     "sound": "Sound",
     "pause": "Pause Motion",
     "language": "Language",
@@ -120,6 +121,24 @@
     "projects": "Projects",
     "questions": "Questions"
   },
+  "launches": {
+    "title": "Launch films",
+    "description": "{name}'s launch films for Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines and General Translation.",
+    "imageAlt": "Stills from {name}'s launch films",
+    "post": "Post",
+    "card": "Card",
+    "films": {
+      "hello": "Hello",
+      "globe": "Globe",
+      "trailer": "Trailer",
+      "seriesA": "Series A",
+      "videoTranslation": "Video translation",
+      "atlas": "Atlas",
+      "docs": "Docs",
+      "openSource": "Open source",
+      "everyLanguage": "Launch in every language"
+    }
+  },
   "notFound": {
     "title": "Not found",
     "description": "This page does not exist. Every one of Kevin Liu's project cards is on the cards index.",
@@ -175,6 +194,7 @@
     "links": "Links",
     "linkCards": "Cards",
     "linkAbout": "About",
+    "linkLaunches": "Launch films",
     "linkBattle": "Battle",
     "linkEveryCard": "Every card in one file",
     "linkEmail": "Email",
@@ -202,6 +222,7 @@
     "pages": "Pages",
     "pageCards": "all {n} cards in one table, with live sites and sources",
     "pageAbout": "{name}'s bio, projects and contact links",
+    "pageLaunches": "{n} launch films, each with its date, length and post",
     "pageBattle": "the rules of the card battle",
     "everyCardInFull": "Every card in full",
     "projects": "Projects",

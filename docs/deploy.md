@@ -98,6 +98,23 @@ The service worker (from 2026-12-03, `src/lib/sw.mjs`) and a rollback:
 for long; `verify-build` fails a build whose worker is unstamped, stamped for other pages, or whose pages lack the
 register script.
 
+The launch films (`feat/launches-1215`, /launches and the header fit, fast-forwarded onto `main` 2026-12-15 as 5394f0c
+and this record) replaced production deployment `kevinliu-studio-ycalhk379-kl01s-projects.vercel.app`
+(dpl_HocZz7U7TvJ6yAzXmJ5CFh3k9WFB, main fe4c6b0). To undo it, promote that deployment again (Instant Rollback, or
+`vercel promote <url> --scope kl01s-projects`), then revert fe4c6b0..main on `main`.
+
+The card release 12-15 (`release/cards-1215`, the cards pinned at rounds 83887dacc, fast-forwarded onto `main`
+2026-12-15 as 12c94ae and this record) replaced production deployment
+`kevinliu-studio-cyezg9v5c-kl01s-projects.vercel.app` (dpl_739zY4nEGRCi62an2xrBbiwSboew, main cf57d46). To undo it,
+promote that deployment again (Instant Rollback, or `vercel promote <url> --scope kl01s-projects`), then revert
+cf57d46..main on `main`.
+
+The search-metadata pass across Kevin's sites (`seo/studio-origin-20261215`, fast-forwarded onto `main` 2026-12-15 as
+deployment `kevinliu-studio-8wc2wdcot`, dpl_2ooRHTDcywzyCYn5aaEavMmMXShZ, main fb87414) replaced production deployment
+`kevinliu-studio-mp4qymfy2-kl01s-projects.vercel.app` (dpl_DH1K5sN7q9KQXw9k9TcWUJ7bG6ya, main 1e5dab6). To undo it,
+promote that deployment again (Instant Rollback, or `vercel promote <url> --scope kl01s-projects`), then revert fb87414
+on `main`.
+
 Katagami 2.0 for every face (`fonts/katagami-2-0`, fast-forwarded onto `main` 2026-12-10 as 4916bb3 and this record;
 the battle's faces from rounds 42082168) replaced production deployment `kevinliu-studio-opwiytgfj-kl01s-projects.vercel.app`
 (dpl_AjetUE3rSjyygp1r9iBeWkbYmvZR, main 74889f0). To undo it, promote that deployment again, then revert 74889f0..main's

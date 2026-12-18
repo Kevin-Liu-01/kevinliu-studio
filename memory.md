@@ -1723,3 +1723,70 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   ink), the footer's keys and the pager are pills, and the card page's colour fades to `--ground`.
 - **Sync guard**: a franchise name in any synced file stops the sync ("franchise name"); keep the reference out of comments.
 - **Not changed**: card faces and frames (the release's), the battle (pinned 42082168), the pack's knurled crimp.
+
+## 2026-12-15 cards release 12-15: the 15 lane cards (branch release/cards-1215)
+
+- **Type**: release, PIN.cards 924d28d84 → 83887dacc (rounds cards/release-1215; 83887dacc adds only NOTES over
+  8f2836bd7). PIN.sound e581f231 and PIN.battle 42082168 unchanged. Kevin: "sync the cards and push both previews"
+  (12-15). Branch cut from release/cards-1211 with origin/main cf57d46 merged in (sync.lock.json and lastmod.json kept
+  the release side; the sync and build rewrote them). Production still waits for Kevin's OK.
+- **What ships**: the 15 lane cards Kevin picked 12-14 and 12-15 (73 printings on 31 cards), synced from a git-archive
+  export at the pins: 568 written, 27 removed, no --admit-unpinned. Kevin ships the E18 logos of Prototemplate, Sandbox
+  Arena and OMMC and Lootbox's forge smoke as named.
+- **Sync**: the three card.css patches for WebKit's halved cq grid tracks are gone; the rounds fixed it in 76d90bdef
+  and their tools/test.mjs fails any cq, vw, vh or rem track.
+- **Words**: only 31 moves' damage numbers changed in en/content.json. Claude carried each number into the same move in
+  the 7 languages (inside the first sentence, each number found exactly once); manual.json records the new English hash.
+- **Checked**: pnpm build 12 steps, verify-build 296 pages; `sync --check` in sync; lock-check; phone-gate PASS on a
+  local serve (layers peak 57.4 MB, wall cards 0 layers; footprint first 202-207, back 301-318 MB, was 281); browser
+  wall 31 cards with families, 0 broken pictures, 0 failed requests; local-search and claude-of-tanks pages; German pages
+  carry the new numbers.
+- **Open**: the battle still fields its 26 cards on pin 42082168. The in-app browser pane could not register the
+  service worker on the local serve; check it on the preview.
+
+## 2026-12-15 /launches: Kevin's launch films on the main site (branch feat/launches-1215)
+
+- **Type**: feature. Kevin (12-15): "launches should be in the main portfolio not portfolio mon", and "the correct gt
+  video is the C version we properly shipped". The PortfolioMon branch claude/launch-videos stays unmerged.
+- **What ships**: `/launches` in all 8 languages, with its Markdown twin, llms lines, share image, JSON-LD
+  (CollectionPage plus an ItemList of 15 VideoObjects, in the site graph) and Accept routes. `src/lib/launches.ts`
+  holds the 15 films newest first, each validated against its card where it has one. `public/launches/` holds 15 web
+  encodes and posters, 102 MB, metadata stripped (no GPS). The Series A film is the C cut
+  (`~/gt/funding-graphics/send/5-video-linkedin/launch-c.mp4`, sha a51d0c56), re-encoded at 1280x720. Each player
+  is `preload="none"` with its poster, and one film plays at a time.
+- **Nav**: the third header key says Films (Vídeos, Films, Filme, Vídeos, 映像, 영상, 影片); the page heading says Launch
+  films. General Translation is allowed on /launches and its twin (rules.mjs GT_ALLOWED, PAGE; docs/content.md).
+- **Header fix (also a production bug)**: production's header ran past its rail at 640 to 860 px (57 px in English)
+  and in es, fr, de near 420. Scanned every width from 300 to 1100 in all 8 languages and both views: the view switch
+  now joins the header from 880 px (footer and skip key below, machine.css, machine-check.mjs), the name gives way below
+  520 in every language, and below 430 the nav keys tighten and step their words down. Every language fits from 320
+  px in both views (es, fr, de still overflow below 317, as production does).
+- **Counts**: 37 pages per language, 296 pages, 304 html files (routes.test, locales.prop.test, checks PAGES_MIN,
+  smoke adds /launches and /ja/launches).
+- **Checked**: pnpm build 12 steps, verify-build 304 pages; browser at 393 (en, es, ja) and desktop: no mp4 fetched
+  before play, playing one film pauses another, no console errors beyond the pane's known service-worker one.
+
+## 2026-12-16 cards release 12-16: Sandbox Arena and Claude of Tanks (branch release/cards-1216)
+
+- **Type**: release, PIN.cards 83887dacc → 89ce4a305 (rounds cards/release-1216). PIN.sound e581f231 and PIN.battle
+  42082168 are unchanged. Kevin (12-16, relayed by the Portfolio redesign session): "bundle them into a release preview".
+  The branch is cut from origin/main 5e6d222 and has no upstream.
+- **What ships**: Sandbox Arena's whole-scene bend with provider liveries, and its Alts 1 to 8 (bend-wide, broadside,
+  overhead, grid, photo finish and hero are new). Claude of Tanks' v14 is the primary again; sabot, the grey tank
+  a-firing and platoon are its alternates. That makes 79 printings on 31 cards.
+- **Sync**: from a git-archive export at the pins: 117 files written, 9 removed (v14's old alternate copy). No move
+  text changed, so the 7 languages need no edits. `sync --check` is in sync.
+- **Checked**: pnpm build passes 12 steps.
+  - The phone gate passes on a local serve: no layers on wall cards, peak 57.4 MB.
+  - Footprint first 192-205 and back 247-297 MB (12-15: 301-318).
+- **Known**: Redline ships without move pictures, an open item for the next card release. The rounds' E18 logos and E19
+  are as in 12-15.
+
+## 2026-12-17 launch films: redline and Byeonhwa (feat/launches-1217)
+- **Why**: Kevin asked to add the redline video to /launches and gave the X posts for redline (12-15) and Byeonhwa (12-16).
+- **Changed**: `src/lib/launches.ts` (two entries, newest first; redline links its card), `public/launches/{redline,byeonhwa}-launch.{mp4,jpg}`
+  (720p H.264, CRF 27 and 30, metadata stripped; redline's poster is the app frame at 25 s), the description in all 8
+  `ui.json` files and the `ui` hash in `src/i18n/manual.json` (translated by Claude).
+- **Decision**: `scripts/location.mjs` skips an MP4's `mdat` box. The whole-file scan matched a chance `\xa9xyz` inside
+  Byeonhwa's compressed frames; a 20 MB film does that about once in two hundred. Tests in `scripts/rules.test.mjs`.
+- **Checked**: build 12/12; at 393 px 17 films, no overflow, no mp4 request before play, redline plays at 1280x720.
