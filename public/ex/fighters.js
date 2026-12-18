@@ -40,9 +40,9 @@ const FIGHTERS = [
     facts: {
       build: { value: 18504, unit: 'commits', receipt: 'git rev-list --count ccb2041c4' },
       reach: {
-        value: 519,
+        value: 584,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/claude-of-tanks --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/claude-of-tanks --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 2121,
@@ -134,15 +134,15 @@ const FIGHTERS = [
     disciplines: ['Type', 'Interface'],
     pinned: { sha: '3f3a0ea50', date: '2026-10-29' },
     what: 'A free font family in five styles for interfaces, long reading and code.',
-    stats: { hp: 314, atk: 106, def: 110, spd: 114 },
-    total: 455.6,
-    cost: 2,
+    stats: { hp: 314, atk: 129, def: 110, spd: 114 },
+    total: 478.6,
+    cost: 3,
     facts: {
       build: { value: 116, unit: 'commits', receipt: 'git rev-list --count 3f3a0ea50' },
       reach: {
-        value: 1,
+        value: 274,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Katagami --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Katagami --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 5,
@@ -248,9 +248,9 @@ const FIGHTERS = [
     facts: {
       build: { value: 409, unit: 'commits', receipt: 'git rev-list --count 0fb6cbd71' },
       reach: {
-        value: 19,
+        value: 31,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Glyphfield --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Glyphfield --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 301,
@@ -342,9 +342,9 @@ const FIGHTERS = [
     facts: {
       build: { value: 708, unit: 'commits', receipt: 'git rev-list --count 50d54e83c' },
       reach: {
-        value: 30,
+        value: 84,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Jarhead --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Jarhead --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 226,
@@ -441,9 +441,9 @@ const FIGHTERS = [
     facts: {
       build: { value: 1232, unit: 'commits', receipt: 'git rev-list --count 3e22c8f54' },
       reach: {
-        value: 5,
+        value: 6,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Turboslide --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Turboslide --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 768,
@@ -534,15 +534,15 @@ const FIGHTERS = [
     disciplines: ['Infra', 'Data'],
     pinned: { sha: '0dae422af', date: '2026-07-27' },
     what: 'A benchmark that races two cloud code sandboxes on the same task.',
-    stats: { hp: 282, atk: 106, def: 108, spd: 107 },
-    total: 433.8,
+    stats: { hp: 282, atk: 104, def: 108, spd: 107 },
+    total: 431.8,
     cost: 1,
     facts: {
       build: { value: 24, unit: 'commits', receipt: 'git rev-list --count 0dae422af' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Sandbox-Arena --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Sandbox-Arena --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 3,
@@ -633,15 +633,15 @@ const FIGHTERS = [
     disciplines: ['Agent', 'Data'],
     pinned: { sha: 'b81262add', date: '2026-10-16' },
     what: "A service that updates AI agents' skill files from their sources every day.",
-    stats: { hp: 317, atk: 125, def: 117, spd: 116 },
-    total: 484.8,
+    stats: { hp: 317, atk: 124, def: 117, spd: 116 },
+    total: 483.8,
     cost: 3,
     facts: {
       build: { value: 159, unit: 'commits', receipt: 'git rev-list --count b81262add' },
       reach: {
-        value: 18,
+        value: 17,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Loop --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Loop --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 37,
@@ -732,15 +732,15 @@ const FIGHTERS = [
     disciplines: ['Game', 'Agent'],
     pinned: { sha: 'a3f9fdd85', date: '2026-10-08' },
     what: 'Pixel pets that sit beside your coding agent and show what it is doing.',
-    stats: { hp: 270, atk: 106, def: 121, spd: 95 },
-    total: 430,
+    stats: { hp: 270, atk: 104, def: 121, spd: 95 },
+    total: 428,
     cost: 1,
     facts: {
       build: { value: 4, unit: 'commits', receipt: 'git rev-list --count a3f9fdd85' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Agent-Pets --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Agent-Pets --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 53,
@@ -832,15 +832,15 @@ const FIGHTERS = [
     disciplines: ['Agent', 'Infra'],
     pinned: { sha: '24fe11ea3', date: '2026-10-16' },
     what: 'An open-source kit and dashboard to run AI agents on cloud machines.',
-    stats: { hp: 324, atk: 128, def: 126, spd: 115 },
-    total: 498.6,
+    stats: { hp: 324, atk: 125, def: 126, spd: 115 },
+    total: 495.6,
     cost: 3,
     facts: {
       build: { value: 313, unit: 'commits', receipt: 'git rev-list --count 24fe11ea3' },
       reach: {
-        value: 30,
+        value: 29,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Agent-Machines --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Agent-Machines --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 252,
@@ -932,15 +932,15 @@ const FIGHTERS = [
     disciplines: ['Shader', 'Type'],
     pinned: { sha: 'd8ebecaa1', date: '2026-10-30' },
     what: 'A design lab of 27 live website designs and its own graphics engines.',
-    stats: { hp: 335, atk: 117, def: 120, spd: 125 },
-    total: 496,
+    stats: { hp: 335, atk: 115, def: 120, spd: 125 },
+    total: 494,
     cost: 3,
     facts: {
       build: { value: 1025, unit: 'commits', receipt: 'git rev-list --count d8ebecaa1' },
       reach: {
         value: 6,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 44,
@@ -1031,15 +1031,15 @@ const FIGHTERS = [
     disciplines: ['Interface', 'Agent'],
     pinned: { sha: '8f2701458', date: '2026-12-10' },
     what: 'A code review tool that shows whole files and says why each flag matters.',
-    stats: { hp: 296, atk: 106, def: 110, spd: 124 },
-    total: 458.4,
+    stats: { hp: 296, atk: 111, def: 110, spd: 124 },
+    total: 463.4,
     cost: 2,
     facts: {
       build: { value: 59, unit: 'commits', receipt: 'git rev-list --count 8f2701458' },
       reach: {
-        value: 1,
+        value: 2,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/redline --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/redline --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 5,
@@ -1130,15 +1130,15 @@ const FIGHTERS = [
     disciplines: ['Type', 'Shader'],
     pinned: { sha: '564b674a4', date: '2026-12-09' },
     what: 'A seal maker that carves any name in red, in 30 styles at once.',
-    stats: { hp: 310, atk: 106, def: 100, spd: 126 },
-    total: 456,
+    stats: { hp: 310, atk: 104, def: 100, spd: 126 },
+    total: 454,
     cost: 2,
     facts: {
       build: { value: 107, unit: 'commits', receipt: 'git rev-list --count 564b674a4' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Shirushi --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Shirushi --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -1228,15 +1228,15 @@ const FIGHTERS = [
     disciplines: ['Data', 'Agent'],
     pinned: { sha: 'bc389e255', date: '2026-10-24' },
     what: 'A Gmail sorter that uses readable rules and low-cost AI, all undoable.',
-    stats: { hp: 298, atk: 112, def: 114, spd: 110 },
-    total: 455.2,
+    stats: { hp: 298, atk: 111, def: 114, spd: 110 },
+    total: 454.2,
     cost: 2,
     facts: {
       build: { value: 61, unit: 'commits', receipt: 'git rev-list --count bc389e255' },
       reach: {
         value: 2,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/mailroom --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/mailroom --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 16,
@@ -1334,9 +1334,9 @@ const FIGHTERS = [
     facts: {
       build: { value: 76, unit: 'commits', receipt: 'git rev-list --count 46756a027' },
       reach: {
-        value: 16,
+        value: 17,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Local-Search --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Local-Search --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 17,
@@ -1434,7 +1434,7 @@ const FIGHTERS = [
       reach: {
         value: 0,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/birthdayland --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/birthdayland --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 140,
@@ -1534,7 +1534,7 @@ const FIGHTERS = [
       reach: {
         value: 0,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Princeton-Powerlifting --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Princeton-Powerlifting --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -1625,15 +1625,15 @@ const FIGHTERS = [
     disciplines: ['Agent', 'Data'],
     pinned: { sha: '72f5c8fab', date: '2026-10-16' },
     what: 'A 3D fruit fly in Claude of Tanks, its throttle set by 124 simulated neurons.',
-    stats: { hp: 279, atk: 121, def: 110, spd: 118 },
-    total: 460.6,
+    stats: { hp: 279, atk: 120, def: 110, spd: 118 },
+    total: 459.6,
     cost: 2,
     facts: {
       build: { value: 18, unit: 'commits', receipt: 'git rev-list --count 72f5c8fab' },
       reach: {
         value: 11,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/CoTFly --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/CoTFly --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 5,
@@ -1731,9 +1731,9 @@ const FIGHTERS = [
     facts: {
       build: { value: 291, unit: 'commits', receipt: 'git rev-list --count a109b8424' },
       reach: {
-        value: 12,
+        value: 13,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Princeton-Tower-Defense --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Princeton-Tower-Defense --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 6,
@@ -1824,15 +1824,15 @@ const FIGHTERS = [
     disciplines: ['Data', 'Agent'],
     pinned: { sha: 'c7f288149', date: '2026-09-25' },
     what: 'A personal wiki that AI agents write and keep current from saved sources.',
-    stats: { hp: 328, atk: 106, def: 122, spd: 121 },
-    total: 480.2,
+    stats: { hp: 328, atk: 104, def: 122, spd: 121 },
+    total: 478.2,
     cost: 3,
     facts: {
       build: { value: 556, unit: 'commits', receipt: 'git rev-list --count c7f288149' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Kevin-Wiki --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Kevin-Wiki --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 54,
@@ -1923,9 +1923,9 @@ const FIGHTERS = [
     disciplines: ['Type', 'Shader'],
     pinned: { sha: 'd32d1a830', date: '2026-10-31' },
     what: "General Translation's magazine, each story an issue with a live cover.",
-    stats: { hp: 293, atk: 117, def: 100, spd: 112 },
-    total: 446.2,
-    cost: 2,
+    stats: { hp: 293, atk: 115, def: 100, spd: 112 },
+    total: 444.2,
+    cost: 1,
     facts: {
       build: {
         value: 56,
@@ -1935,7 +1935,7 @@ const FIGHTERS = [
       reach: {
         value: 6,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -2025,15 +2025,15 @@ const FIGHTERS = [
     disciplines: ['Interface', 'Agent'],
     pinned: { sha: '966d8805b', date: '2026-10-16' },
     what: 'A library of 350+ components, all styled from one markdown file.',
-    stats: { hp: 307, atk: 120, def: 116, spd: 109 },
-    total: 467.8,
+    stats: { hp: 307, atk: 118, def: 116, spd: 109 },
+    total: 465.8,
     cost: 2,
     facts: {
       build: { value: 97, unit: 'commits', receipt: 'git rev-list --count 966d8805b' },
       reach: {
         value: 10,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Sigil-UI --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Sigil-UI --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 30,
@@ -2124,15 +2124,15 @@ const FIGHTERS = [
     disciplines: ['Agent', 'Game'],
     pinned: { sha: '9118fb0db', date: '2026-06-15' },
     what: 'An AI host that guests text to check in, play quests and order drinks.',
-    stats: { hp: 312, atk: 114, def: 118, spd: 123 },
-    total: 479.8,
+    stats: { hp: 312, atk: 112, def: 118, spd: 123 },
+    total: 477.8,
     cost: 3,
     facts: {
       build: { value: 115, unit: 'commits', receipt: 'git rev-list --count 9118fb0db' },
       reach: {
         value: 4,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Ariadne --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Ariadne --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 40,
@@ -2223,15 +2223,15 @@ const FIGHTERS = [
     disciplines: ['Interface', 'Game'],
     pinned: { sha: '2c6801ea8', date: '2026-05-14' },
     what: 'A retro birthday terminal where typed passwords set off hidden effects.',
-    stats: { hp: 284, atk: 106, def: 100, spd: 103 },
-    total: 422.6,
+    stats: { hp: 284, atk: 104, def: 100, spd: 103 },
+    total: 420.6,
     cost: 1,
     facts: {
       build: { value: 25, unit: 'commits', receipt: 'git rev-list --count 2c6801ea8' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Dedalus-Terminal --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Dedalus-Terminal --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -2322,15 +2322,15 @@ const FIGHTERS = [
     disciplines: ['Interface', 'Data'],
     pinned: { sha: 'a9713a908', date: '2026-06-15' },
     what: 'A workspace for researchers to find, read and write papers with an AI.',
-    stats: { hp: 331, atk: 106, def: 100, spd: 111 },
-    total: 449.4,
+    stats: { hp: 331, atk: 104, def: 100, spd: 111 },
+    total: 447.4,
     cost: 2,
     facts: {
       build: { value: 575, unit: 'commits', receipt: 'git rev-list --count a9713a908' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/sevenfold-research-app --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/sevenfold-research-app --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -2421,15 +2421,15 @@ const FIGHTERS = [
     disciplines: ['Game', 'Data'],
     pinned: { sha: '91ae7740f', date: '2026-10-14' },
     what: 'A nonprofit online math contest for teams of students 18 and under.',
-    stats: { hp: 319, atk: 122, def: 106, spd: 101 },
-    total: 456.6,
+    stats: { hp: 319, atk: 121, def: 106, spd: 101 },
+    total: 455.6,
     cost: 2,
     facts: {
       build: { value: 267, unit: 'commits', receipt: 'git rev-list --count 91ae7740f' },
       reach: {
         value: 12,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/OMMC-Website --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/OMMC-Website --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 1,
@@ -2527,7 +2527,7 @@ const FIGHTERS = [
       reach: {
         value: 0,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Aurematica --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Aurematica --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -2618,15 +2618,15 @@ const FIGHTERS = [
     disciplines: ['Game', 'Data'],
     pinned: { sha: '0c02be917', date: '2026-12-10' },
     what: 'A free browser game where you open loot boxes and collect rare items.',
-    stats: { hp: 286, atk: 106, def: 100, spd: 98 },
-    total: 418.4,
+    stats: { hp: 286, atk: 104, def: 100, spd: 98 },
+    total: 416.4,
     cost: 1,
     facts: {
       build: { value: 30, unit: 'commits', receipt: 'git rev-list --count 0c02be917' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Lootbox-Simulator --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Lootbox-Simulator --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -2716,15 +2716,15 @@ const FIGHTERS = [
     disciplines: ['Interface', 'Shader'],
     pinned: { sha: 'b4b0779ea', date: '2026-06-15' },
     what: "The hackathon's websites: a new theme each season, on shared code.",
-    stats: { hp: 289, atk: 106, def: 100, spd: 102 },
-    total: 423.6,
+    stats: { hp: 289, atk: 104, def: 100, spd: 102 },
+    total: 421.6,
     cost: 1,
     facts: {
       build: { value: 35, unit: 'commits', receipt: 'git rev-list --count b4b0779ea' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/HackPrinceton-Demo-Fall-2024 --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/HackPrinceton-Demo-Fall-2024 --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
@@ -2838,7 +2838,7 @@ const FIGHTERS = [
       reach: {
         value: 0,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Elo --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Elo --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 2,
@@ -2928,15 +2928,15 @@ const FIGHTERS = [
     disciplines: ['Agent', 'Data'],
     pinned: { sha: 'f50e9e097', date: '2026-10-17' },
     what: 'A mock team chat app for testing AI agents, with every run graded.',
-    stats: { hp: 300, atk: 106, def: 123, spd: 117 },
-    total: 466,
+    stats: { hp: 300, atk: 104, def: 123, spd: 117 },
+    total: 464,
     cost: 2,
     facts: {
       build: { value: 70, unit: 'commits', receipt: 'git rev-list --count f50e9e097' },
       reach: {
         value: 1,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Relay --jq .stargazers_count (2026-10-30)',
+        receipt: 'gh api repos/Kevin-Liu-01/Relay --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 70,
@@ -3026,15 +3026,15 @@ const FIGHTERS = [
     disciplines: ['Data', 'Interface'],
     pinned: { sha: '1181bde41', date: '2026-06-15' },
     what: 'A hackathon judging tool that sends judges to teams in fair blocks of five.',
-    stats: { hp: 291, atk: 117, def: 100, spd: 100 },
-    total: 433.4,
+    stats: { hp: 291, atk: 115, def: 100, spd: 100 },
+    total: 431.4,
     cost: 1,
     facts: {
       build: { value: 39, unit: 'commits', receipt: 'git rev-list --count 1181bde41' },
       reach: {
         value: 6,
         unit: 'GitHub stars',
-        receipt: 'gh api repos/Kevin-Liu-01/Podium --jq .stargazers_count (2026-11-01)',
+        receipt: 'gh api repos/Kevin-Liu-01/Podium --jq .stargazers_count (2026-12-18)',
       },
       proof: {
         value: 0,
