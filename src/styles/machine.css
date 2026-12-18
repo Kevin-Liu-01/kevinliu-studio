@@ -42,6 +42,8 @@ html:root[data-mode='machine'] {
 /* the room's surfaces keep their boxes and lose their clay: no fills, no raised or sunk light */
 :root[data-mode='machine'] :is(.press, .play)::before, :root[data-mode='machine'] :is(.press, .play)::after { display: none; }
 :root[data-mode='machine'] header.top .links a { box-shadow: none; }
+/* the current place is its underlined bright line (below), not the human view's ink pill */
+:root[data-mode='machine'] header.top .links a[aria-current='page'] { background: none; }
 :root[data-mode='machine'] :is(.pocket, .deck, .pack, .dock .well, .seg, .press, .play, .pager a, .skip, .cardpage .stand, .cardpage .cp-facts > li, .cardpage .cp-moves > li, .cardpage .cp-trait, .cardpage .cp-related a) { background: none; box-shadow: none; }
 :root[data-mode='machine'] .skip { background: var(--t-fg); color: var(--t-bg); border-radius: 0; font-family: var(--mono); }
 
@@ -85,6 +87,7 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .bx > i:last-child::after { content: '┘'; }
 
 /* ---------- header: # Kevin Liu, the addresses of the nav, the type each half asks for, the keys' states ---------- */
+:root[data-mode='machine'] header.top.site { background: var(--t-bg); } /* the frame's --ground is the human page's */
 :root[data-mode='machine'] header.top .brand { color: var(--t-hi); }
 :root[data-mode='machine'] header.top .nm > .mx { display: flex; align-items: center; white-space: nowrap; font: 700 20px/1 var(--mono); color: var(--t-hi); }
 @media (max-width: 759px) { :root[data-mode='machine'] header.top .nm > .mx { font-size: 16px; } }
@@ -237,3 +240,5 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .prose li.sw::marker { color: transparent; }
 :root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
 :root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
+/* each card is its row of the twin's table, so its hidden poster gives up its box (at one column wide it was 1.6k px) */
+:root[data-mode='machine'] .posters .mini { display: none; }
