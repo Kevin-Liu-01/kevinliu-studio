@@ -490,7 +490,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .acts .press { padding: 0 12px; }
 .acts .press[hidden] { display: none; }
 .visit { min-width: 0; }
-.visit .host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
+.visit .host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-box: normal; }
 .acts .visit .host { font-size: min(13px, calc((100cqi - 24px) / (var(--hn, 24) * 0.64))); }
 .addbtn { flex: none; }
 .addbtn[data-state='add'], .addbtn[data-state='swap'] { background: var(--hc); color: var(--hc-ink, oklch(99% 0 0)); }
