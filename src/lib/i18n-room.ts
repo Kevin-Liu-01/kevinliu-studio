@@ -84,6 +84,10 @@ export function roomIn(html: string, code: string) {
   // same span, so the number stays the one node the scripts write
   const [before = '', after = ''] = t('home.nLeft', { n: '\u0000' }).split('\u0000');
   html = html.replace(/Pick (<span class="n" data-roll>\d*<\/span>)<\/span>/g, (_, n) => `${esc(before)}${n}${esc(after)}</span>`);
+  // the dock's budget in words round the number gallery.js rolls (round 5b, rounds markup.js): "{n} of {budget} inks" in
+  // the language's order (ko sets the budget first), so the number stays the one node the script writes
+  const [gb = '', ga = ''] = t('home.gauge', { n: '\u0000', budget: '\u0001' }).split('\u0000');
+  html = html.replace(/(<span class="gauge"[^>]*>)(<span class="n" data-roll>\d*<\/span>) of (\d+) inks<\/span>/g, (_, open, n, b) => `${open}${esc(gb.replace('\u0001', b))}${n}${esc(ga.replace('\u0001', b))}</span>`);
   return html;
 }
 

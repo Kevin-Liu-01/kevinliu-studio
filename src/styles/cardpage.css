@@ -36,15 +36,18 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage .cp-facts li { padding: 0; }
 .cardpage .cp-facts b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font: 650 26px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .cardpage .cp-facts b span { font: 500 14px/18px var(--sans); color: var(--ink-2); letter-spacing: 0; max-width: 100%; } /* a unit too long for the line drops whole below the figure */
-/* each figure leads with its stat's glyph (round 5), the same one the card face prints */
-.cardpage .cp-facts b .i { width: 20px; height: 20px; margin-right: 2px; color: var(--ink-2); } /* on the baseline: the figure's cap height */
+/* each figure, the trait and each move open on a press to their receipt, the command or lines that prove them, as the
+   lens's record does (round 5b: a raw command under every number and line read as noise); the Machine view's twin and
+   the Markdown twin print every receipt */
+.cardpage .rc > summary { display: block; list-style: none; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.cardpage .rc > summary::-webkit-details-marker { display: none; }
+.cardpage .rc > summary:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 4px; }
 .cardpage .cp-facts code { margin-top: 6px; }
 /* the card's span on the record of making: its first and last commit dates on the same ruler as /cards */
 .cardpage .cp-span { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 24px 0 20px; font: 500 13px/20px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .cardpage .cp-span .rule { position: relative; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--ink-1) 12%, transparent); }
 .cardpage .cp-span .rule > i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--pri); }
 [data-mode='machine'] .cardpage .cp-span { display: none; }
-.cardpage .cp-moves p, .cardpage .cp-trait p { margin: 0; }
 .cardpage .cp-moves li.pv { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 14px; align-items: start; }
 .cardpage .cp-moves li.pv > .mv { grid-row: 1 / span 2; }
 .cardpage .cp-moves .mv { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--ink-1) 12%, var(--clay)); cursor: pointer; }

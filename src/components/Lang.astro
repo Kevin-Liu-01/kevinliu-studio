@@ -1,5 +1,6 @@
 ---
-// The language Select (redesign A, 12-11): one key whose face is the page's code, and one menu in the top layer (the
+// The language Select (redesign A, 12-11): one key whose face is the family's language glyph (round 5b: the glyph
+// alone, no code beside it; the menu checks the page's language), and one menu in the top layer (the
 // Popover API) that names each language in its own script beside its code. The same page in every language, as plain
 // links, so a choice is a navigation the speculation rules can have drawn already. The header's track holds the key
 // from 760 px; below that the More sheet's Language row opens the same menu (Header.astro). src/scripts/frame.js
@@ -13,11 +14,11 @@ const l = of(path);
 const { path: base } = split(path);
 const pageIn = (code: string) => (base === '/404' ? lp(code, '/') : lp(code, base));
 const codeOf = (code: string) => code.toUpperCase().slice(0, 2);
-// the key's accessible name starts with what it shows, so a voice-control user says what they see (WCAG 2.5.3)
-const label = `${codeOf(l.code)}, ${l.t('frame.language')}: ${l.name}`;
+// the key shows no words, so its name is the control's and the page's language; the More sheet's row shows the name
+const label = `${l.t('frame.language')}: ${l.name}`;
 const CHECK = M.icon('check', 'ck');
 ---
-{where === 'key' && <button type="button" class="tk lang-key" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><Fragment set:html={M.icon('language')} /><span aria-hidden="true">{codeOf(l.code)}</span><span class="mx" aria-hidden="true">{l.code}</span></button>}
+{where === 'key' && <button type="button" class="tk icon lang-key" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label} data-tip={l.t('frame.language')}><Fragment set:html={M.icon('language')} /><span class="mx" aria-hidden="true">{l.code}</span></button>}
 {where === 'row' && <button type="button" class="tk lang-key wide" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={label}><span aria-hidden="true">{l.name}</span></button>}
 {where === 'menu' && <div class="menu" id="lang-menu" popover role="listbox" aria-label={l.t('frame.language')}>
   {LOCALES.map((x) => <a role="option" href={pageIn(x.code)} hreflang={x.lang} lang={x.lang} aria-selected={x.code === l.code ? 'true' : 'false'} aria-current={x.code === l.code ? 'true' : undefined}><span>{x.name}</span><span class="code">{codeOf(x.code)}</span><Fragment set:html={CHECK} /></a>)}

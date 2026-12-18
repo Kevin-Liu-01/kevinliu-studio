@@ -747,7 +747,8 @@
       if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }
     });
     const g = $('.gauge');
-    $$('i', g).forEach((sq, i) => sq.classList.toggle('on', i < spent()));
+    const gn = $('.n', g);
+    if (K) K.roll(gn, spent()); else gn.textContent = spent();
     g.setAttribute('aria-label', `${spent()} of ${BUDGET} inks`);
     const pack = $('#pack');
     pack.dataset.state = full ? 'new' : 'open';
@@ -1199,7 +1200,6 @@
     srcKey.href = src || '#';
     srcKey.hidden = !src;
     pageKey.href = pageOf(id);
-    $('.pips', addBtn).replaceChildren(...Array.from({ length: cost(id) }, () => document.createElement('i')));
     ins.style.setProperty('--hue', cards[id].el.dataset.hue || '250');
     const pr = primaryOf(id);
     ins.style.setProperty('--hc', pr.bg); ins.style.setProperty('--hc-ink', pr.ink); ins.style.setProperty('--hc-away', pr.ink === '#ffffff' ? '#000000' : '#ffffff');

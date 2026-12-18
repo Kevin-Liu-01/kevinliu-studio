@@ -161,9 +161,8 @@ header.top .swapi > .i { transition: none; }
 :is(#sound, [data-proxy=sound]) .on, :is(#sound, [data-proxy=sound])[aria-pressed=true] .off, #more-sheet .row.snd { display: none; }
 :is(#sound, [data-proxy=sound])[aria-pressed=true] .on { display: block; opacity: 1; transform: none; }
 [data-theme='dark'] [data-theme-toggle] .i { rotate: 180deg; }
-/* the language key: its glyph, then the page's code */
-.tk.lang-key { grid-auto-flow: column; gap: 5px; padding: 0 9px 0 7px; }
-.lang-key .i { width: 16px; height: 16px; }
+/* the More sheet's language row names the language in its own words */
+.tk.lang-key.wide { padding: 0 10px; }
 /* a touch screen's keys take 44 px to the finger whatever their drawn size */
 @media (pointer: coarse) { .tk::before { content: ''; position: absolute; inset: -4px; } }
 .track .narrow { display: none; }

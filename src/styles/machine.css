@@ -157,8 +157,8 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .pack > .pk * { background-image: none !important; }
 :root[data-mode='machine'] :is(.deck, .pack) > .rec { position: absolute; inset: 0; }
 
-/* ---------- the dock: framed; each well framed with the id the battle address will carry; the gauge's squares as
-   # and . ; Play's path and seed, in inverse video once both teams can play ---------- */
+/* ---------- the dock: framed; each well framed with the id the battle address will carry; the budget's words in mono;
+   Play's path and seed, in inverse video once both teams can play ---------- */
 :root[data-mode='machine'] .dock { background: var(--t-bg); box-shadow: none; border-radius: 0; }
 :root[data-mode='machine'] .dock .well { position: relative; border-radius: 0; }
 :root[data-mode='machine'] .dock .well > :not(.mx) { visibility: hidden; }
@@ -168,9 +168,8 @@ html:root[data-mode='machine'] {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 3px 2px; box-sizing: border-box; overflow: hidden;
   font: 600 9px/1.15 var(--mono); color: var(--t-fg); text-align: center; white-space: normal; overflow-wrap: anywhere;
 }
-:root[data-mode='machine'] .dock .gauge > i { position: relative; background: none; border-color: transparent; box-shadow: none; }
-:root[data-mode='machine'] .dock .gauge > i::before { content: '.'; position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px/1 var(--mono); color: var(--t-dim); }
-:root[data-mode='machine'] .dock .gauge > i.on::before { content: '#'; color: var(--t-fg); }
+:root[data-mode='machine'] .dock .gauge { font: 600 12px/16px var(--mono); color: var(--t-dim); }
+:root[data-mode='machine'] .dock .gauge .n { color: var(--t-fg); }
 :root[data-mode='machine'] .dock .play { position: relative; color: var(--t-fg); }
 :root[data-mode='machine'] .dock .play > .stack2 { visibility: hidden; }
 :root[data-mode='machine'] .dock .play > .mx { position: absolute; z-index: 1; inset: 2px; display: grid; place-content: center; text-align: center; font: 600 13px/16px var(--mono); }

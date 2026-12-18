@@ -82,17 +82,17 @@ const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (d
       </p>
       <div class="sw hw cp-h-n"><h2>{l.t('card.numbers')}</h2><Fragment set:html={hd(`## ${l.t('card.numbers')}`)} /></div>
       <ul class="cp-facts sl">
-        {facts.map((x) => { const fact = entry(f.facts, x.key, `${f.id} fact`); return <li><b><Fragment set:html={M.icon(x.stat)} />{l.num(fact.value)}<span>{l.unit(fact.value, fact.unit ?? '')}</span></b><code>{x.receipt}</code></li>; })}
+        {facts.map((x) => { const fact = entry(f.facts, x.key, `${f.id} fact`); return <li><details class="rc"><summary><b>{l.num(fact.value)}<span>{l.unit(fact.value, fact.unit ?? '')}</span></b></summary><code>{x.receipt}</code></details></li>; })}
         <li class="mx" set:html={BX + mdHtml(tw.facts.join('\n'))} />
       </ul>
       <p class="cp-span" aria-hidden="true"><time datetime={span.from}>{span.from}</time><i class="rule"><i style={`left:${pct(xOf(span.from))};width:max(4px,${pct(xOf(span.to) - xOf(span.from))})`}></i></i><time datetime={span.to}>{span.to}</time></p>
       <p class="cp-disc sw"><span class="hx">{f.disciplines.map((d) => <span><Fragment set:html={discIcon(d)} />{l.disc(d)}</span>)}</span><span class="mx" set:html={mdHtml(tw.line)} /></p>
-      {f.trait && <Fragment><div class="sw hw"><h2>{l.t('card.trait')}</h2><Fragment set:html={hd(`## ${l.t('card.trait')}`)} /></div><div class="cp-trait sw"><div class="hx"><p><b>{f.trait.name}</b> {ruleIn(f, code)}</p><code>{f.trait.receipt}</code></div><p class="mx" set:html={BX + mdHtml(tw.trait!)} /></div></Fragment>}
+      {f.trait && <Fragment><div class="sw hw"><h2>{l.t('card.trait')}</h2><Fragment set:html={hd(`## ${l.t('card.trait')}`)} /></div><div class="cp-trait sw"><div class="hx"><details class="rc"><summary><b>{f.trait.name}</b> {ruleIn(f, code)}</summary><code>{f.trait.receipt}</code></details></div><p class="mx" set:html={BX + mdHtml(tw.trait!)} /></div></Fragment>}
       <div class="sw hw"><h2>{l.t('card.moves')}</h2><Fragment set:html={hd(`## ${l.t('card.moves')}`)} /></div>
       <ol class="cp-moves sl">
         {f.moves.map((mv, j) => {
           const pv = previewOf(f, mv);
-          return <li class:list={[pv && 'pv']}>{pv && <button type="button" class="mv" aria-pressed="false" aria-label={l.t('card.playPreview', { move: mv.name })} data-clip={pv.clip}><img src={pv.poster} alt="" width="480" height="270" loading="lazy" decoding="async" draggable="false" /></button>}<p set:html={moveHtml(f, j, code)} /><code>{mv.receipt}</code></li>;
+          return <li class:list={[pv && 'pv']}>{pv && <button type="button" class="mv" aria-pressed="false" aria-label={l.t('card.playPreview', { move: mv.name })} data-clip={pv.clip}><img src={pv.poster} alt="" width="480" height="270" loading="lazy" decoding="async" draggable="false" /></button>}<details class="rc"><summary set:html={moveHtml(f, j, code)} /><code>{mv.receipt}</code></details></li>;
         })}
         <li class="mx" set:html={BX + mdHtml(tw.moves.join('\n'))} />
       </ol>

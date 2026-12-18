@@ -334,13 +334,12 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .well.full:is(:focus-visible, .is-hover) .rm { opacity: 1; }
 @media (hover: hover) { .well.full:hover .rm { opacity: 1; } }
 .well:focus-visible, .well.is-focus { outline: 2px solid var(--ink-1); outline-offset: 2px; }
-/* the budget: its seven pips, the spent ones filled (round 5: no "7 / 7 ink" over them; the gauge is named for
-   assistive technology) */
+/* the budget in words, its number rolling as a team changes (round 5b: "5 of 7 inks"; seven pips said nothing a reader
+   could name). Two lines at most where a language's words are long */
 .mid { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 2px; }
 .toast .unit { font: 500 12px/16px var(--sans); color: var(--ink-2); }
-.gauge { display: flex; gap: 3px; }
-.gauge i { width: 6px; height: 6px; box-sizing: border-box; border-radius: 2px; border: 1.25px solid var(--ink-2); }
-.gauge i.on { background: var(--ink-1); border-color: var(--ink-1); }
+.gauge { font: 500 12px/16px var(--sans); color: var(--ink-2); text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.gauge .n { font-weight: 650; color: var(--ink-1); }
 /* the keys: Pack (a white pill) and Play (the one primary, ink filled), both pills */
 .keys { display: flex; gap: 6px; }
 .dock .key {
@@ -479,7 +478,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
 @media (min-width: 1056px) { .sheet-body { -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); } }
 /* the keys in two rows at every width, so each key stands in the same place for every card as the lens steps: Add To Team
-   (filled with the card's hue, its cost as pips) and Card Page, then Live and Source. Live's address sets in one line by
+   (filled with the card's hue) and Card Page, then Live and Source. Live's address sets in one line by
    its size (--hn, its length, gallery.js), never cut: the key takes the row's room and the address fits it */
 .acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin: 0 0 16px; }
 .acts .addbtn { grid-area: 1 / 1; }
@@ -500,8 +499,6 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .addbtn:not([data-state='add']) .l-add { opacity: 0; }
 .addbtn[data-state='remove'] .l-remove, .addbtn[data-state='swap'] .l-swap, .addbtn[data-state='full'] .l-full, .addbtn[data-state='over'] .l-over { opacity: 1; }
 .addbtn[data-state='remove'] .rot { transform: rotate(45deg); }
-.addbtn .pips { display: inline-flex; gap: 3px; margin-left: 8px; }
-.addbtn .pips i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.8; }
 .visit .host { font: 500 13px/1.2 var(--mono); }
 /* Swap In: one row per slot, the card it replaces and the budget after the swap */
 .swapin { display: grid; gap: 4px; margin: -8px 0 16px; padding: 4px; border-radius: var(--r-track); background: var(--clay); box-shadow: var(--sink-s); }
@@ -649,7 +646,5 @@ main.machine :focus-visible { outline-color: var(--crt-hi); }
   .wall::before { box-shadow: none; border: 1px solid CanvasText; }
   .seg::before { forced-color-adjust: none; background: Highlight; }
   .seg > button[aria-pressed='true'] .l-on { forced-color-adjust: none; color: HighlightText; }
-  .gauge i { forced-color-adjust: none; border-color: CanvasText; }
-  .gauge i.on { background: CanvasText; }
   :is(.play, .addbtn)[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }

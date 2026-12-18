@@ -50,3 +50,11 @@
 @media (max-width: 1023px) { #app .rail-keys .keys .key:has(> .i) { font-size: 0; gap: 0; padding: 0; min-width: 44px; } }
 @media (max-width: 719px) { #app .rail-keys .key:has(> .i) { font-size: 0; gap: 0; padding: 0; min-width: 44px; } }
 @media (max-width: 359px) { #app .rail-keys .tray .key:has(> .i) { min-width: 38px; } }
+/* the phone's command row before it can be used (round 5b): while a scene plays the battle dims the row to 0.36 and takes
+   its presses (mat.css), and through the deal and the entrance Guard, Switch and Kit stood disabled, so the entry frame
+   showed four grey keys under nothing. The row waits out of sight during a scene, and during the deal and entrance only
+   the keys a press can use show (Auto); each keeps its place, so nothing moves when the turn brings them in */
+@media (max-width: 719px) {
+  html #app[data-turn='true'][data-scene] .acts { opacity: 0; }
+  html #app:is([data-phase='deal'], [data-phase='entrance']) .acts .key:is(:disabled, [aria-disabled='true']) { visibility: hidden; }
+}
