@@ -983,7 +983,7 @@
     if (!id) { hideRead(); delete dockBar0.dataset.reading; return; }
     const l = (MEDIA[id] || {}).logo;
     if (l) { logoInto(rLogo, id); rLogo.hidden = false; rLogo.style.setProperty('--lg', l.ground || 'transparent'); } else rLogo.hidden = true;
-    rWhat.textContent = F[id].what || '';
+    rWhat.textContent = (F[id].what || '').replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2'); // a score (7 v 7) never breaks at its v
     rLive.textContent = MARKUP.hostOf(F[id].url || '');
     // its arrival rises 4 px in over --t-in from the frame the hover names a card; from one card to the next it is a text
     // swap (and always on touch, where it follows the scroll)

@@ -16,8 +16,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/cards": {
-  "hash": "5f37e5f111196946",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "86195dbbd9d286e6",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/cards/agent-machines": {
   "hash": "36020f38fc8075b5",
@@ -160,8 +160,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/de/cards": {
-  "hash": "762946db4f1ab6ee",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "a7103065744e3e7b",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/de/cards/agent-machines": {
   "hash": "5e2ffd6a02a270a6",
@@ -308,8 +308,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/es/cards": {
-  "hash": "3d1666a3a1e98a6b",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "5dc9e27ff8af6c7d",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/es/cards/agent-machines": {
   "hash": "654f8ba20cb6692b",
@@ -456,8 +456,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/fr/cards": {
-  "hash": "f365e50fb326a06c",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "2877fcaa5ac3dea4",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/fr/cards/agent-machines": {
   "hash": "3c3ce6503c89878a",
@@ -604,8 +604,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/ja/cards": {
-  "hash": "a45c51c6ca273358",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "b18d7e75081b8474",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/ja/cards/agent-machines": {
   "hash": "0789348474d80323",
@@ -752,8 +752,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/ko/cards": {
-  "hash": "313fb7c27f295f6f",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "1636f55f44694c87",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/ko/cards/agent-machines": {
   "hash": "03cc8b72c0e50f7c",
@@ -904,8 +904,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/pt/cards": {
-  "hash": "44e11ec128f7d94d",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "1dfb592fbe018817",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/pt/cards/agent-machines": {
   "hash": "b908e1b8ab5a0d90",
@@ -1052,8 +1052,8 @@
   "date": "2026-12-18T18:21:19.924Z"
  },
  "/zh/cards": {
-  "hash": "35665e187fe43b5f",
-  "date": "2026-12-18T18:21:19.924Z"
+  "hash": "c80845cadc79f67e",
+  "date": "2026-12-18T18:33:30.070Z"
  },
  "/zh/cards/agent-machines": {
   "hash": "5c3e2b5fcc9394cb",

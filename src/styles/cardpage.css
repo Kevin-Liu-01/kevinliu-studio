@@ -20,7 +20,7 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage h1 { margin: 0; font: 800 clamp(34px, 5vw, 52px)/1.04 var(--sans); }
 .cardpage .cp-what { margin: 0 0 20px; font-size: 19px; line-height: 1.45; color: var(--ink-1); }
 .cardpage .cp-go { margin: 0 0 28px; }
-.cardpage .cp-go > .hx { display: flex; flex-wrap: wrap; gap: 10px; }
+.cardpage .cp-go { display: flex; flex-wrap: wrap; gap: 10px; } /* its .hx is display: contents (machine.css) */
 .cardpage .cp-go a { text-decoration: none; padding: 0 16px; min-height: var(--ctl); display: inline-flex; align-items: center; gap: 8px; font: 600 var(--lab)/20px var(--sans); }
 .cardpage .cp-go a .i { width: 16px; height: 16px; }
 .cardpage .cp-go .dom { font-family: var(--mono); font-weight: 500; }
@@ -34,10 +34,10 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage .cp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
 .cardpage .cp-moves li, .cardpage .cp-trait { padding: 14px 16px; border-radius: 16px; background: var(--clay); box-shadow: var(--raise-s); }
 .cardpage .cp-facts li { padding: 0; }
-.cardpage .cp-facts b { display: flex; align-items: baseline; gap: 6px; font: 650 26px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.cardpage .cp-facts b span { font: 500 14px/1 var(--sans); color: var(--ink-2); letter-spacing: 0; }
+.cardpage .cp-facts b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font: 650 26px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.cardpage .cp-facts b span { font: 500 14px/18px var(--sans); color: var(--ink-2); letter-spacing: 0; max-width: 100%; } /* a unit too long for the line drops whole below the figure */
 /* each figure leads with its stat's glyph (round 5), the same one the card face prints */
-.cardpage .cp-facts b .i { width: 20px; height: 20px; align-self: center; margin-right: 2px; color: var(--ink-2); }
+.cardpage .cp-facts b .i { width: 20px; height: 20px; margin-right: 2px; color: var(--ink-2); } /* on the baseline: the figure's cap height */
 .cardpage .cp-facts code { margin-top: 6px; }
 /* the card's span on the record of making: its first and last commit dates on the same ruler as /cards */
 .cardpage .cp-span { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 24px 0 20px; font: 500 13px/20px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
