@@ -9,12 +9,13 @@
 //     rewrites the checked-in lastmod.json) waits for every gate, as it did when the gates ran first.
 // Each step's output prints whole when it ends, under a line with its name, time and result.
 // Locally, a build whose inputs (scripts/lib/inputs.mjs: every file git sees, the installed packages, Node and the
-// build's variables) and dist/ are what the last green build left is skipped. Never under CI or VERCEL, or with --force.
+// build's variables) and dist/ are what the last green build left is skipped. The star bake runs first, always. Never under CI or VERCEL, or with --force.
 //   node scripts/build.mjs [--force]
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { inputs, keyOf, distPrint } from './lib/inputs.mjs';
+import { bake } from './stars.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const bin = (name) => path.join(ROOT, 'node_modules/.bin', name);
@@ -49,6 +50,9 @@ const secs = (t) => ((t - t0) / 1000).toFixed(1);
 const DIST = path.join(ROOT, 'dist');
 const STAMP = path.join(ROOT, 'node_modules/.cache/build/stamp.json');
 const OWN = ['lastmod.json'];
+// the star bake comes first (scripts/stars.mjs): each card's GitHub star count, read fresh by every build and written
+// to src/lib/stars.gen.mjs, so a changed count is a changed input below. STARS=off keeps the last counts (no network)
+await bake({ offline: process.env.STARS === 'off' });
 const full = Boolean(process.env.CI || process.env.VERCEL || process.argv.includes('--force'));
 const before = full ? null : inputs(ROOT);
 if (before) {

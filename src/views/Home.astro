@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
-import { roomIn, galleryShim, shimHash } from '../lib/i18n-room';
+import { roomIn, galleryShim, shimHash, starsConfig } from '../lib/i18n-room';
 import { L } from '../i18n';
 import { cardRecord, cardLabel, recordHtml, deckRecord, packRecord, BX } from '../lib/machine';
 import { asciiArt } from '../lib/ascii';
@@ -17,6 +17,7 @@ interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
 const cardList = cardListIn(code);
+const starsCfg = starsConfig(code);
 const DESCRIPTION = descriptionIn(code);
 
 const ART_RATIO = 88 / 63;
@@ -113,6 +114,8 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     {roster && <meta name="battle-roster" content={roster} />}
     <script is:inline data-src={versioned('/sound/boot.gallery.js')} set:html={SOUND_BOOT} />
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
+    <script type="application/json" id="stars" set:html={starsCfg} />
+    <script>import '../scripts/stars.js';</script>
   </Fragment>
   <main class="gallery" id="gallery">
     <ul class="wall" data-plates="ring" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : packTile}`} />

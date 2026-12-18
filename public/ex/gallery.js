@@ -1143,6 +1143,7 @@
   // Each card's record, typeset and parsed once into a template: at idle after boot, one card per idle period, or on
   // demand. A lift then only clones it.
   const sheets = {};
+  globalThis.__sheetDrop = (id) => { delete sheets[id]; };
   const sheetOf = (id) => {
     if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA); sheets[id] = t; }
     return sheets[id];

@@ -6,7 +6,8 @@
 // language and rewrites their English labels as they are written, by the same rules the build applies to the HTML.
 import { swap } from './patch';
 import { esc } from './machine';
-import { M, sheet, factLines, type Fighter } from './cards';
+import { M, sheet, factLines, fighters, type Fighter } from './cards';
+import { dayOfReceipt } from './stars.mjs';
 import { L } from '../i18n';
 import { ruleIn, whatIn } from './twins';
 import { nth, entry } from './checked.ts';
@@ -119,3 +120,12 @@ if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
 `;
 }
 export { contentHash as shimHash } from './assets';
+
+/** The wall's star counts for the lens (src/scripts/stars.js, read from <script type="application/json" id="stars">): each
+ * card's build count and the day it was read, which the lens prints over the rounds' snapshot until the live count
+ * comes, and the unit in this language for one star and for more */
+export function starsConfig(code: string) {
+  const l = L(code);
+  const bake = Object.fromEntries(fighters.flatMap((f) => { const r = f.facts['reach']; return r && typeof r.value === 'number' ? [[f.id, [r.value, dayOfReceipt(r.receipt) ?? '']]] : []; }));
+  return JSON.stringify({ one: l.unit(1, 'GitHub stars'), many: l.unit(2, 'GitHub stars'), bake }).replace(/</g, '\\u003c');
+}

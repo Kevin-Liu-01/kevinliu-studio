@@ -47,6 +47,13 @@ const art = await asciiArt(f.id, 48);
 // (.sl) is one panel of its twin lines laid over the whole list, so its lines share the room its tiles take
 const hd = (md: string) => `<p class="mx" aria-hidden="true">${mdHtml(md)}</p>`;
 const facts = factLines(f);
+// the reach (GitHub stars) is the build's count, and src/scripts/stars.js writes the live count over it after paint: its
+// box holds room for the count a tenth larger, so a count that gains a digit since the build moves nothing (zero CLS)
+const starRoom = (n: number) => l.num(Math.ceil(n * 1.1) + 1).length;
+// the live count (/api/stars, src/lib/stars.mjs) over the build's, after the frame that shows the build's: the count,
+// its unit for one or more, and its receipt's day. Inline, as the card page's only use of it (the wall's lens has its own,
+// src/scripts/stars.js); a failed or odd answer leaves the build's count
+const STARS_SWAP = String.raw`fetch("/api/stars").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.stars||typeof j.stars!=="object"||!/^\d{4}-\d\d-\d\d$/.test(j.at))return;requestAnimationFrame(function(){setTimeout(function(){var f=new Intl.NumberFormat(document.documentElement.lang||"en");document.querySelectorAll("data[data-stars]").forEach(function(d){var n=j.stars[d.dataset.stars],u=d.nextElementSibling,c=d.closest("details");c=c&&c.querySelector("code");if(!Number.isInteger(n)||String(n)===d.value)return;if(u&&u.dataset.one&&(+d.value===1)!==(n===1))u.textContent=n===1?u.dataset.one:u.dataset.many;d.value=String(n);d.textContent=f.format(n);if(c)c.textContent=c.textContent.replace(/\(\d{4}-\d\d-\d\d\)\s*$/,"("+j.at+")")})})})}).catch(function(){})`;
 // the stand's art printings (the lens's art keys): each key named as the lens names it, and the alternates' record for
 // the rounds' printings.js (scripts/stand.js)
 const prints = printingsOf(f);
@@ -82,9 +89,10 @@ const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (d
       </p>
       <div class="sw hw cp-h-n"><h2>{l.t('card.numbers')}</h2><Fragment set:html={hd(`## ${l.t('card.numbers')}`)} /></div>
       <ul class="cp-facts sl">
-        {facts.map((x) => { const fact = entry(f.facts, x.key, `${f.id} fact`); return <li><details class="rc"><summary><b>{l.num(fact.value)}<span>{l.unit(fact.value, fact.unit ?? '')}</span></b></summary><code>{x.receipt}</code></details></li>; })}
+        {facts.map((x) => { const fact = entry(f.facts, x.key, `${f.id} fact`), u = fact.unit ?? '', live = x.key === 'reach' && typeof fact.value === 'number'; return <li><details class="rc"><summary><b>{live ? <data value={String(fact.value)} data-stars={f.id} style={`min-width:${starRoom(fact.value as number)}ch`}>{l.num(fact.value)}</data> : l.num(fact.value)}<span data-one={live ? l.unit(1, u) : undefined} data-many={live ? l.unit(2, u) : undefined}>{l.unit(fact.value, u)}</span></b></summary><code>{x.receipt}</code></details></li>; })}
         <li class="mx" set:html={BX + mdHtml(tw.facts.join('\n'))} />
       </ul>
+      <script is:inline set:html={STARS_SWAP} />
       <p class="cp-span" aria-hidden="true"><time datetime={span.from}>{span.from}</time><i class="rule"><i style={`left:${pct(xOf(span.from))};width:max(4px,${pct(xOf(span.to) - xOf(span.from))})`}></i></i><time datetime={span.to}>{span.to}</time></p>
       <p class="cp-disc sw"><span class="hx">{f.disciplines.map((d) => <span><Fragment set:html={discIcon(d)} />{l.disc(d)}</span>)}</span><span class="mx" set:html={mdHtml(tw.line)} /></p>
       {f.trait && <Fragment><div class="sw hw"><h2>{l.t('card.trait')}</h2><Fragment set:html={hd(`## ${l.t('card.trait')}`)} /></div><div class="cp-trait sw"><div class="hx"><details class="rc"><summary><b>{f.trait.name}</b> {ruleIn(f, code)}</summary><code>{f.trait.receipt}</code></details></div><p class="mx" set:html={BX + mdHtml(tw.trait!)} /></div></Fragment>}

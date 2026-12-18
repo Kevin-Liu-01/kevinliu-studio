@@ -362,6 +362,9 @@ const TRANSFORMS = {
     ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
+    // live GitHub stars (src/scripts/stars.js): a card's record written before the live count came is dropped, so its next
+    // lift writes it again with the live count
+    ['  const sheets = {};\n', "  const sheets = {};\n  globalThis.__sheetDrop = (id) => { delete sheets[id]; };\n"],
     // The wall sends a cue event at each input it sounds (the rounds' cue(), gallery.js and rituals.js); the site plays
     // them through the pinned player here, in the input's own task, with the options its manifest takes. One listener
     // instead of a patch per call site, so a change to the wall's code moves no anchor. Cues the pinned manifest does

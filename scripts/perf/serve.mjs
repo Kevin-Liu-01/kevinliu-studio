@@ -17,6 +17,7 @@ import zlib from 'node:zlib';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { route } from '../lib/route-emulator.mjs';
 
 const [distArg, port] = process.argv.slice(2);
@@ -68,12 +69,32 @@ async function pace(n) {
   const wait = nextFree - now;
   if (wait > 1) await sleep(wait);
 }
+/** @type {Map<string, { until: number, status: number, headers: Record<string, string>, body: Buffer }>} */
+const kept = new Map();
+async function fn(url, res) {
+  const name = new URL(url, 'http://x').pathname.slice('/api/'.length);
+  const file = path.join(import.meta.dirname, '../../api', `${name}.mjs`);
+  if (!/^[\w-]+$/.test(name) || !fs.existsSync(file)) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
+  let k = kept.get(name);
+  if (!k || k.until < Date.now()) {
+    const r = await (await import(pathToFileURL(file).href)).GET(new Request(new URL(url, 'http://localhost')));
+    const headers = Object.fromEntries(r.headers);
+    const age = Number(/s-maxage=(\d+)/.exec(headers['cache-control'] ?? '')?.[1] ?? 0);
+    k = { until: Date.now() + age * 1000, status: r.status, headers, body: Buffer.from(await r.arrayBuffer()) };
+    kept.set(name, k);
+  }
+  res.writeHead(k.status, { ...k.headers, 'content-length': String(k.body.length) });
+  res.end(k.body);
+}
 const fresh = new WeakSet();
 let gen = 0, live = 0;
 async function handle(req, res, conn) {
   const url = req.url || '/';
   // a new page load starts with the downlink empty (a closed run's queued chunks never reach anyone)
   if (url === '/__reset') { const z = live; gen++; nextFree = performance.now(); if (z) console.log(`reset: cut ${z} responses still streaming`); res.writeHead(204); res.end(); return; }
+  // a function under /api (api/<name>.mjs, as Vercel runs it): its answer kept for its s-maxage, as the CDN keeps it, so
+  // a run of page loads asks GitHub once (/api/stars)
+  if (url.startsWith('/api/')) { await fn(url, res); return; }
   const mine = gen;
   const file = resolve(url);
   if (RTT) {

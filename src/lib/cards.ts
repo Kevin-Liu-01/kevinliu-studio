@@ -6,6 +6,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { CLOSED as CLOSED_IDS } from './closed-repos.mjs';
 import { inkOnly } from './ink.mjs';
+import { redate } from './stars.mjs';
+import STARS from './stars.gen.mjs';
 import { nth, entry } from './checked.ts';
 
 const ROOT = process.cwd();
@@ -72,6 +74,14 @@ function checkRecords(fs: Fighter[]) {
 }
 
 const { RULES, FIGHTERS } = require(path.join(EX, 'fighters.js')) as { RULES: any; FIGHTERS: Fighter[] };
+// A card's reach (its GitHub stars) is the build's own count (scripts/stars.mjs, src/lib/stars.mjs), with the day it was
+// read in its receipt: the card page, the lens's sheets, the twins and llms.txt print it, and src/scripts/stars.js puts
+// the live count over it after the page paints. The battle's ATK rank and deck cost stay the rounds' dated snapshot
+// (stats and cost, untouched here), so live stars never move a team's cost.
+for (const f of FIGHTERS) {
+  const r = f.facts?.reach, s = STARS.stars[f.id as keyof typeof STARS.stars] as [number, string] | undefined;
+  if (r && s) f.facts.reach = { ...r, value: s[0], receipt: redate(r.receipt, s[1]) };
+}
 const { RECIPES } = require(path.join(EX, 'grounds/recipes.js'));
 const ART = require(path.join(EX, 'art.js'));
 export const M = require(path.join(EX, 'markup.js'));
