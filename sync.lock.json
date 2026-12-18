@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "29163df74 + e581f231 + 42082168",
+ "head": "cb8ec1663 + e581f231 + 42082168",
  "pins": {
-  "cards": "29163df74",
+  "cards": "cb8ec1663",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-18T02:42:17.401Z",
+ "synced": "2026-12-18T04:33:08.854Z",
  "stages": {
   "cards": {
    "files": 1872,
-   "bytes": 148757194,
+   "bytes": 148744474,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "efa0859ce76746303ba0bd88db9f8e4520b7bb3b746a0a8fefdefeb76d7e0241",
-     "bytes": 158878
+     "sha256": "23ad9b4cad730c188d8c0fea9a28d5bc88ad25b156f05dc97bc5a8c412368900",
+     "bytes": 158850
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "04daeda8ba4f99b763cb72b2b1e6ead779d9e8df1f35c53515c24d911ea29697",
-     "bytes": 101040
+     "sha256": "37672be4b0473f9a6474ec837ad58a65c6c28b3fc8b3c7ffa905ca8e8caa48e1",
+     "bytes": 101035
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -349,18 +349,18 @@
     },
     "public/ex/posters/glyphfield.avif": {
      "src": "r4/ex/posters/glyphfield.avif",
-     "sha256": "4247dcbb529748a5ad7212f28ae65aa977b263e9c7404accc10ed446e8c9d36c",
-     "bytes": 152305
+     "sha256": "7a3f2067a447b908f8ade8d189f32a329eacdb9d9a5030f969163d8a21b7dd6e",
+     "bytes": 151902
     },
     "public/ex/posters/glyphfield.webp": {
      "src": "r4/ex/posters/glyphfield.webp",
-     "sha256": "3edecd776f6ec7528a05985febe02ec0aa6dcf9878abea3c7717fa5b4fea10a1",
-     "bytes": 181872
+     "sha256": "5ebe638e9fa4550835242648af0ad7574db6f22ea3a6800ee2499d6e65c72951",
+     "bytes": 177942
     },
     "public/ex/posters/glyphfield@0.5x.avif": {
      "src": "r4/ex/posters/glyphfield@0.5x.avif",
-     "sha256": "884a5e785fec219c62f4d6ee871ce75c66be4ddb986b04fb8179335fb2396dd3",
-     "bytes": 66804
+     "sha256": "5f2f8c90faa0a5491cedea8efacd0a835c9a4381882d78cbfeb476a6b5d9c363",
+     "bytes": 66973
     },
     "public/ex/posters/hackprinceton-fx.webp": {
      "src": "r4/ex/posters/hackprinceton-fx.webp",
@@ -589,13 +589,13 @@
     },
     "public/ex/posters/pack.avif": {
      "src": "r4/ex/posters/pack.avif",
-     "sha256": "827f4f982a9174ece6d1c0d2b98570bd128d2c1ac81bf6e549b463fd1229786e",
-     "bytes": 109545
+     "sha256": "5c41f6a85d01302532c2145c69fefb57a43c2f42bf9d7e722daab44ce768e655",
+     "bytes": 109496
     },
     "public/ex/posters/pack@0.5x.avif": {
      "src": "r4/ex/posters/pack@0.5x.avif",
-     "sha256": "9d52b64a9ae31c9e8ad3f1890c79269535ea9ac5ffa0f91803ccd535282c1394",
-     "bytes": 69015
+     "sha256": "2e9c5c10ffc819197787e3672a9eb375a70290e6371470255293c834d628106f",
+     "bytes": 68910
     },
     "public/ex/posters/podium-fx.webp": {
      "src": "r4/ex/posters/podium-fx.webp",
@@ -924,8 +924,8 @@
     },
     "public/ex/grounds/glyphfield.webp": {
      "src": "r4/ex/grounds/glyphfield.webp",
-     "sha256": "8f6bb3fbe41ef2925d8e62e1308d9c64f1276942248c6d2fe076b0a18c8b33b5",
-     "bytes": 1045588
+     "sha256": "bc0577e7c47dd4da3be6b57dc78a391e70ab6eb8c51ea84b24fe6cd7d841a6c4",
+     "bytes": 1044898
     },
     "public/ex/grounds/hackprinceton.webp": {
      "src": "r4/ex/grounds/hackprinceton.webp",
@@ -1374,8 +1374,8 @@
     },
     "public/ex/media/glyphfield/cast.webp": {
      "src": "r4/ex/media/glyphfield/cast.webp",
-     "sha256": "f1c4656ce0ad79acb4a9dcf6454bb28b0e68c576430e21c3fda12e212e955411",
-     "bytes": 3582
+     "sha256": "f44a73bafe8742acfa0cf9da084356a8a3b130035312bdc9e7b77ce66ce1910a",
+     "bytes": 10736
     },
     "public/ex/media/glyphfield/logo.svg": {
      "src": "r4/ex/media/glyphfield/logo.svg",
@@ -1384,23 +1384,23 @@
     },
     "public/ex/media/glyphfield/pop.webp": {
      "src": "r4/ex/media/glyphfield/pop.webp",
-     "sha256": "f3be8dcef6f2b6bdb13c5921ce43c332c36383f70c39ff76b5b1b1f79f25281f",
-     "bytes": 160622
+     "sha256": "a17e5cc11f6f878a0f5b096c400f9845e2a3cf0778783b2f3a2f657141c5873c",
+     "bytes": 187254
     },
     "public/ex/media/glyphfield/pop@0.25x.webp": {
      "src": "r4/ex/media/glyphfield/pop@0.25x.webp",
-     "sha256": "5ca6a30bcf8a6c04fd9d1e4b99d15248b0b02e7287f232cebb67906412adb393",
-     "bytes": 18802
+     "sha256": "13db63cb5825f35e1e68f1ec83b3c3a2a693b2bc51e9ccdca99ececb5137197d",
+     "bytes": 21538
     },
     "public/ex/media/glyphfield/pop@0.5x.webp": {
      "src": "r4/ex/media/glyphfield/pop@0.5x.webp",
-     "sha256": "b11455ed0c61b882f65fab298033f2ebe3d325729a81be574667d373c201398f",
-     "bytes": 55032
+     "sha256": "79d2a6e3b4f9ed47ba0d0997922c8d199f95f2e921109f39625d53af601bf55e",
+     "bytes": 61958
     },
     "public/ex/media/glyphfield/pop@2x.webp": {
      "src": "r4/ex/media/glyphfield/pop@2x.webp",
-     "sha256": "cc5ee1be4f2a290aaeb7e80adbf40386b6604e18e3dfa86c10898b26a2802550",
-     "bytes": 414332
+     "sha256": "c2b09a5fa39448943d26dcd5ca495508361df0ca873a39ac4ae7ba55effa2e3c",
+     "bytes": 522542
     },
     "public/ex/media/glyphfield/set@2x.webp": {
      "src": "r4/ex/media/glyphfield/set@2x.webp",
@@ -2704,8 +2704,8 @@
     },
     "public/ex/design/fxcut/glyphfield.svg": {
      "src": "r4/ex/design/fxcut/glyphfield.svg",
-     "sha256": "a57f6a8773a69084849d4e47a215dd63d747c6b8e00f07b1629cbfdbaf0acc8a",
-     "bytes": 20730
+     "sha256": "ef875bca0330ba73c28f6cfffaf1c214862205577bb79c7cfcaa384c2e7d7842",
+     "bytes": 22774
     },
     "public/ex/design/fxcut/hackprinceton.svg": {
      "src": "r4/ex/design/fxcut/hackprinceton.svg",
@@ -3164,8 +3164,8 @@
     },
     "public/og/glyphfield.jpg": {
      "src": "r4/ex/og/glyphfield.jpg",
-     "sha256": "514c61cb777ac1bdcd2caceb4e7ede5559963b8e667dd7543bb4766b1b19a5e0",
-     "bytes": 357623
+     "sha256": "088abf17169ab372132f06c2b5d4b539b1431fb0cb806e889ea4ab960493c9bc",
+     "bytes": 354200
     },
     "public/og/hackprinceton.jpg": {
      "src": "r4/ex/og/hackprinceton.jpg",
@@ -3709,8 +3709,8 @@
     },
     "public/ex/design/bake/fx-glyphfield.webp": {
      "src": "r4/ex/design/bake/fx-glyphfield.webp",
-     "sha256": "42d0bf187a2623ef06bfe2085cde89820fc3b395a676986a8fd7e07d9e5db65c",
-     "bytes": 5234
+     "sha256": "654881202eeed9b935168e2385ecdc70ea1ae4676837e4a94f21f43086cb0bc0",
+     "bytes": 1046
     },
     "public/ex/design/bake/fx-hackprinceton.webp": {
      "src": "r4/ex/design/bake/fx-hackprinceton.webp",
@@ -4599,7 +4599,7 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "33f01fe453ca5adb6c9949a63b0f00f1f9652fa1dac5278f348cbdb6b1c8c1d9",
+     "sha256": "1f1c097f9e6d0178319866edb1a3e5872d9c62c0e082c2484593a07f5014f33a",
      "bytes": 40319
     },
     "public/ex/design/bake/rims.webp": {
@@ -4762,15 +4762,15 @@
      "sha256": "2ee6d74485c71e3af99da97cdba3117c31e8a464dd259936f6405dd6fe918462",
      "bytes": 20746
     },
+    "public/ex/design/fxcut/glyphfield@h9.svg": {
+     "src": "r4/ex/design/fxcut/glyphfield@h9.svg",
+     "sha256": "17ac14a7053c87cf5e685044132d059544be544d668d3845b50d473777cef292",
+     "bytes": 20734
+    },
     "public/ex/design/fxcut/glyphfield@layers.svg": {
      "src": "r4/ex/design/fxcut/glyphfield@layers.svg",
-     "sha256": "262e690033bdc75ecdbc1d9df71ec2b44ae214e2ebe4155eb29ec8779deeef9c",
-     "bytes": 22146
-    },
-    "public/ex/design/fxcut/glyphfield@vortex.svg": {
-     "src": "r4/ex/design/fxcut/glyphfield@vortex.svg",
-     "sha256": "395d9a723319af1faf174581d32ed5810eb4547e761f524073c694d2569e9c38",
-     "bytes": 22742
+     "sha256": "d9a051b0a6d816576ca73429173d4e12c693c83e652599e6f9004aae7cfab49a",
+     "bytes": 22042
     },
     "public/ex/design/fxcut/glyphfield@warp.svg": {
      "src": "r4/ex/design/fxcut/glyphfield@warp.svg",
@@ -5344,8 +5344,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "ff1c210860ef108fb8552e19cd0355e22cad98b3f7e5c9aa0274f0d45f6035b2",
-     "bytes": 60174
+     "sha256": "38d8c3419b02b043e511227b34016a2cf0b0a35a04ce7b2020ac45e9e61cdf28",
+     "bytes": 60166
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -6462,6 +6462,31 @@
      "sha256": "8eed747b31ebe33a9946c0ced7017e6b82cbd44f6f3a2784f825f05682218705",
      "bytes": 401470
     },
+    "public/ex/media/glyphfield/alt/h9/cast.webp": {
+     "src": "r4/ex/media/glyphfield/alt/h9/cast.webp",
+     "sha256": "f1c4656ce0ad79acb4a9dcf6454bb28b0e68c576430e21c3fda12e212e955411",
+     "bytes": 3582
+    },
+    "public/ex/media/glyphfield/alt/h9/pop.webp": {
+     "src": "r4/ex/media/glyphfield/alt/h9/pop.webp",
+     "sha256": "f3be8dcef6f2b6bdb13c5921ce43c332c36383f70c39ff76b5b1b1f79f25281f",
+     "bytes": 160622
+    },
+    "public/ex/media/glyphfield/alt/h9/pop@0.25x.webp": {
+     "src": "r4/ex/media/glyphfield/alt/h9/pop@0.25x.webp",
+     "sha256": "5ca6a30bcf8a6c04fd9d1e4b99d15248b0b02e7287f232cebb67906412adb393",
+     "bytes": 18802
+    },
+    "public/ex/media/glyphfield/alt/h9/pop@0.5x.webp": {
+     "src": "r4/ex/media/glyphfield/alt/h9/pop@0.5x.webp",
+     "sha256": "b11455ed0c61b882f65fab298033f2ebe3d325729a81be574667d373c201398f",
+     "bytes": 55032
+    },
+    "public/ex/media/glyphfield/alt/h9/pop@2x.webp": {
+     "src": "r4/ex/media/glyphfield/alt/h9/pop@2x.webp",
+     "sha256": "cc5ee1be4f2a290aaeb7e80adbf40386b6604e18e3dfa86c10898b26a2802550",
+     "bytes": 414332
+    },
     "public/ex/media/glyphfield/alt/layers/cast.webp": {
      "src": "r4/ex/media/glyphfield/alt/layers/cast.webp",
      "sha256": "46877b3d45c48b75c01e2ca969cd9e91878a684b47c0b655813bff5d923c33d0",
@@ -6486,31 +6511,6 @@
      "src": "r4/ex/media/glyphfield/alt/layers/pop@2x.webp",
      "sha256": "dd733a3c1555101b0389af4f13321431c22c2fca2cab2a2679863fab5c3ec251",
      "bytes": 302562
-    },
-    "public/ex/media/glyphfield/alt/vortex/cast.webp": {
-     "src": "r4/ex/media/glyphfield/alt/vortex/cast.webp",
-     "sha256": "f44a73bafe8742acfa0cf9da084356a8a3b130035312bdc9e7b77ce66ce1910a",
-     "bytes": 10736
-    },
-    "public/ex/media/glyphfield/alt/vortex/pop.webp": {
-     "src": "r4/ex/media/glyphfield/alt/vortex/pop.webp",
-     "sha256": "a17e5cc11f6f878a0f5b096c400f9845e2a3cf0778783b2f3a2f657141c5873c",
-     "bytes": 187254
-    },
-    "public/ex/media/glyphfield/alt/vortex/pop@0.25x.webp": {
-     "src": "r4/ex/media/glyphfield/alt/vortex/pop@0.25x.webp",
-     "sha256": "13db63cb5825f35e1e68f1ec83b3c3a2a693b2bc51e9ccdca99ececb5137197d",
-     "bytes": 21538
-    },
-    "public/ex/media/glyphfield/alt/vortex/pop@0.5x.webp": {
-     "src": "r4/ex/media/glyphfield/alt/vortex/pop@0.5x.webp",
-     "sha256": "79d2a6e3b4f9ed47ba0d0997922c8d199f95f2e921109f39625d53af601bf55e",
-     "bytes": 61958
-    },
-    "public/ex/media/glyphfield/alt/vortex/pop@2x.webp": {
-     "src": "r4/ex/media/glyphfield/alt/vortex/pop@2x.webp",
-     "sha256": "c2b09a5fa39448943d26dcd5ca495508361df0ca873a39ac4ae7ba55effa2e3c",
-     "bytes": 522542
     },
     "public/ex/media/glyphfield/alt/warp/cast.webp": {
      "src": "r4/ex/media/glyphfield/alt/warp/cast.webp",
@@ -9354,13 +9354,13 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "163313f80d32c0ff3d7780bfe170e6f48d6e17ff9c4d4d23a8d5cbd943551a1c",
+     "sha256": "8666822be1676b34fcb7c61cdcaed3141b233214ecf63fdf895b9b965239a400",
      "bytes": 7417
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "638eb021d40bda802f09567af479402b8f6233100c8e5001ef5cc21c77011b5f",
-     "bytes": 9652
+     "sha256": "fce20fb5bb95f975412b70f969f36c9c75daaf0a701f2b44f3fab64b4897ffff",
+     "bytes": 9660
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",

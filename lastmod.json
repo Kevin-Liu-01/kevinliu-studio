@@ -1,7 +1,7 @@
 {
  "/": {
-  "hash": "ad596a74351c5ccf",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "731b336b2d7fa841",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/about": {
   "hash": "e70fd7e92504cace",
@@ -16,8 +16,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/cards": {
-  "hash": "5d75b4cb66be95e4",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "7750635e6180328b",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/cards/agent-machines": {
   "hash": "0c9bbd9c99148e1e",
@@ -60,8 +60,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/cards/glyphfield": {
-  "hash": "cf8a46533ecb965f",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "d6354b15be26c6c5",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/cards/hackprinceton": {
   "hash": "edac46a3c4f37191",
@@ -144,8 +144,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/de": {
-  "hash": "cae4a58597fabd2b",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "b9c2360e5b15f0e3",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/de/about": {
   "hash": "f3bb3297fc19b397",
@@ -160,8 +160,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/de/cards": {
-  "hash": "ae5fe1e158cc85bc",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "9e9606461428e421",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/de/cards/agent-machines": {
   "hash": "951dd9ec78c4b630",
@@ -204,8 +204,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/de/cards/glyphfield": {
-  "hash": "dff678acf078676d",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "8a312d4699f3ba88",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/de/cards/hackprinceton": {
   "hash": "57a2c839a3e14f9e",
@@ -292,8 +292,8 @@
   "date": "2026-12-18T02:10:52.269Z"
  },
  "/es": {
-  "hash": "5bd49b6c8b79055a",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "c176534910080f22",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/es/about": {
   "hash": "718b334d9a4ec2f9",
@@ -308,8 +308,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/es/cards": {
-  "hash": "4b9fb4e6d25ead8b",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "f75336c6256206ec",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/es/cards/agent-machines": {
   "hash": "fa571a617e8af894",
@@ -352,8 +352,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/es/cards/glyphfield": {
-  "hash": "c74a4818c2389963",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "80c92c11bf3c878e",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/es/cards/hackprinceton": {
   "hash": "00ed1578a89d7a99",
@@ -440,8 +440,8 @@
   "date": "2026-12-18T02:10:52.269Z"
  },
  "/fr": {
-  "hash": "e61dbb93185eb029",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "38ca7ea33cc2a30a",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/fr/about": {
   "hash": "585e327a1685850c",
@@ -456,8 +456,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/fr/cards": {
-  "hash": "faa390fc81e58147",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "15eb150c8f947ca2",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/fr/cards/agent-machines": {
   "hash": "9e035cd218770d2c",
@@ -500,8 +500,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/fr/cards/glyphfield": {
-  "hash": "e7f4b81c82104121",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "d206c4d36271008e",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/fr/cards/hackprinceton": {
   "hash": "35bcf684cb91e112",
@@ -588,8 +588,8 @@
   "date": "2026-12-18T02:10:52.269Z"
  },
  "/ja": {
-  "hash": "feda47344b1b29f6",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "b95fb531ce9b9f85",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/ja/about": {
   "hash": "57f46c5d754e4d26",
@@ -604,8 +604,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/ja/cards": {
-  "hash": "44906bcf64f75dc2",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "17e61e0eb2ee1cb7",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/ja/cards/agent-machines": {
   "hash": "db093411cc745fd4",
@@ -648,8 +648,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/ja/cards/glyphfield": {
-  "hash": "1fd9e2e2fdf9d692",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "11da450af80aad07",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/ja/cards/hackprinceton": {
   "hash": "8039452de2af72bb",
@@ -736,8 +736,8 @@
   "date": "2026-12-18T02:10:52.269Z"
  },
  "/ko": {
-  "hash": "0a2a882756782d61",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "71f079121f7ff648",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/ko/about": {
   "hash": "6f1efc1468a57c8c",
@@ -752,8 +752,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/ko/cards": {
-  "hash": "cf9f06db8ddc759b",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "8f88817e61a646e2",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/ko/cards/agent-machines": {
   "hash": "843cd77cad33cb8e",
@@ -796,8 +796,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/ko/cards/glyphfield": {
-  "hash": "41fe057d2eef7dba",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "d11d70a81d60030e",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/ko/cards/hackprinceton": {
   "hash": "5bd77dcd9b2d0503",
@@ -888,8 +888,8 @@
   "date": "2026-12-18T02:10:52.269Z"
  },
  "/pt": {
-  "hash": "3de5a17dd78cba8f",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "aa07a76a151ffa01",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/pt/about": {
   "hash": "a30563049bc57dd2",
@@ -904,8 +904,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/pt/cards": {
-  "hash": "299c347543ce288c",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "9d4e893a115bc680",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/pt/cards/agent-machines": {
   "hash": "a755134a1b8c7f78",
@@ -948,8 +948,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/pt/cards/glyphfield": {
-  "hash": "467941ebf2d21784",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "eee46bd705fb4f1b",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/pt/cards/hackprinceton": {
   "hash": "9b07c03c661bbed7",
@@ -1036,8 +1036,8 @@
   "date": "2026-12-18T02:10:52.269Z"
  },
  "/zh": {
-  "hash": "c8cf3b9525729daa",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "6ff78c53242ffa73",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/zh/about": {
   "hash": "b51b3b783a1c0dcf",
@@ -1052,8 +1052,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/zh/cards": {
-  "hash": "ef6e5c0422c6746a",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "d5e4b87ca7b9d083",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/zh/cards/agent-machines": {
   "hash": "90dd6ad54d9d46f2",
@@ -1096,8 +1096,8 @@
   "date": "2026-12-18T02:42:33.183Z"
  },
  "/zh/cards/glyphfield": {
-  "hash": "88987385a9006119",
-  "date": "2026-12-18T02:42:33.183Z"
+  "hash": "dcb6fb88d059c0c7",
+  "date": "2026-12-18T04:33:28.622Z"
  },
  "/zh/cards/hackprinceton": {
   "hash": "931a6669175ffbd4",

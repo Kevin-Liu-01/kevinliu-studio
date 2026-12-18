@@ -981,24 +981,28 @@ globalThis.MEDIA = {
     "cross": {
      "foot": [
       [
-       0.6189,
-       0.6228
+       0.5604,
+       0.576
+      ],
+      [
+       0.5877,
+       0.8334
       ]
      ],
      "left": [
       [
-       0.5011,
-       0.5876
+       0.1892,
+       0.6081
       ]
      ],
      "right": [
       [
-       0.3167,
-       0.3326
+       0.1665,
+       0.4897
       ],
       [
-       0.4419,
-       0.5557
+       0.4943,
+       0.6877
       ]
      ]
     },
@@ -1041,16 +1045,16 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "h9",
+     "label": "vortex",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "vortex",
+     "label": "h9",
      "name": "Alt art",
      "pop": {
-      "src": "media/glyphfield/alt/vortex/pop.webp",
-      "hi": "media/glyphfield/alt/vortex/pop@2x.webp",
+      "src": "media/glyphfield/alt/h9/pop.webp",
+      "hi": "media/glyphfield/alt/h9/pop@2x.webp",
       "w": 2400,
       "h": 1642,
       "lw": 1200,
@@ -1063,28 +1067,24 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.5604,
-         0.576
-        ],
-        [
-         0.5877,
-         0.8334
+         0.6189,
+         0.6228
         ]
        ],
        "left": [
         [
-         0.1892,
-         0.6081
+         0.5011,
+         0.5876
         ]
        ],
        "right": [
         [
-         0.1665,
-         0.4897
+         0.3167,
+         0.3326
         ],
         [
-         0.4943,
-         0.6877
+         0.4419,
+         0.5557
         ]
        ]
       },
@@ -1092,17 +1092,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/glyphfield/alt/vortex/pop@0.25x.webp",
+        "media/glyphfield/alt/h9/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/glyphfield/alt/vortex/pop@0.5x.webp",
+        "media/glyphfield/alt/h9/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/glyphfield/alt/vortex/cast.webp",
+       "src": "media/glyphfield/alt/h9/cast.webp",
        "box": [
         -0.0815,
         0.056,

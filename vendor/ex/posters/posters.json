@@ -11,10 +11,10 @@
  "t": 0,
  "count": 31,
  "lossless": [],
- "total": 4390138,
+ "total": 4386208,
  "bytes": {
   "turboslide": 142208,
-  "glyphfield": 181872,
+  "glyphfield": 177942,
   "jarhead": 96826,
   "katagami": 169158,
   "claude-of-tanks": 147694,
@@ -78,11 +78,11 @@
   "lootbox-simulator": 18302,
   "hackprinceton": 48
  },
- "avifTotal": 2942437,
+ "avifTotal": 2942034,
  "avif": {
   "dedalus-terminal": 39156,
   "turboslide": 85025,
-  "glyphfield": 152305,
+  "glyphfield": 151902,
   "jarhead": 76407,
   "katagami": 107297,
   "claude-of-tanks": 91950,
@@ -121,10 +121,10 @@
    288,
    156
   ],
-  "total": 1387158,
+  "total": 1387327,
   "bytes": {
    "turboslide": 37783,
-   "glyphfield": 66804,
+   "glyphfield": 66973,
    "jarhead": 37278,
    "katagami": 45529,
    "claude-of-tanks": 48165,
@@ -191,7 +191,7 @@
  },
  "source": {
   "turboslide": "27820f981bf98732",
-  "glyphfield": "1b224ea757eb4441",
+  "glyphfield": "93f0494344d2c709",
   "jarhead": "0682cea966261873",
   "katagami": "0668f99850ec8f3c",
   "claude-of-tanks": "6c6755086e59a3ad",
@@ -235,8 +235,8 @@
    "bytes": 316198
   },
   "glyphfield": {
-   "source": "b672150a9cc14142",
-   "bytes": 1045588
+   "source": "ec3cd310e626da93",
+   "bytes": 1044898
   },
   "jarhead": {
    "source": "ec3c6e492de60762",
