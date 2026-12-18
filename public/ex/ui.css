@@ -1,9 +1,6 @@
-/* ui.css, the ui lane's: the page, the header, controls, the dock, the inspection sheet, wells, the
-   machine view, forced colours, the phone and the components sheet. Light is the room, gloss is the work
-   (Kevin, 12-15: no skeuomorphism): a pale cool ground, white panels with a hairline and one soft shadow,
-   pill controls, a tint for pressed and on (tokens: vendor/neu-tokens.css, inlined by build.mjs; --clay
-   is the panel, --ground the page). Loads first; card.css and rituals.css follow.
-   Everything that moves moves by transform or opacity. */
+/* ui.css: the page, controls, the dock, the lens, wells, the machine view, forced colours, the phone. A
+   flat light room (Kevin, 12-15): white panels on a pale ground, pills, a tint for pressed (tokens:
+   vendor/neu-tokens.css; --clay the panel, --ground the page). Loads first. Motion is transform or opacity. */
 
 /* A card's width and radius are lengths, resolved where they are set. Unregistered, a width written in
    cqw on the wall travelled into every card as text and resolved again against each card's own box, so
@@ -493,7 +490,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .acts .press { padding: 0 12px; }
 .acts .press[hidden] { display: none; }
 .visit { min-width: 0; }
-.visit .host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit .host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 .acts .visit .host { font-size: min(13px, calc((100cqi - 24px) / (var(--hn, 24) * 0.64))); }
 .addbtn { flex: none; }
 .addbtn[data-state='add'], .addbtn[data-state='swap'] { background: var(--hc); color: var(--hc-ink, oklch(99% 0 0)); }

@@ -1,12 +1,12 @@
-/* ---------- /launches: the films as one grid of players, wider than the reading measure. Every frame is 16:9 so the
-   rows line up; a square film sits in it whole. A film loads nothing until played (preload="none"; the poster is the
-   first frame) ---------- */
+/* ---------- /launches: the films as one grid of white tiles on the room's ground (Kevin, 12-17: the flat room), wider
+   than the reading measure. Every frame is 16:9 so the rows line up; a square film sits in it whole. A film loads
+   nothing until played (preload="none"; the poster is the first frame) ---------- */
 .prose.launches { max-width: 1440px; }
-.films { list-style: none; padding: 0; margin: 8px 0 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 32px 20px; }
+.films { list-style: none; padding: 0; margin: 8px 0 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; }
 .prose .films li { margin: 0; }
-.films figure { margin: 0; display: grid; gap: 10px; }
-.films video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 12px; box-shadow: var(--raise-s); }
-.films figcaption { display: grid; gap: 2px; }
+.films figure { margin: 0; display: grid; gap: 12px; padding: 8px 8px 16px; border-radius: 24px; background: var(--clay); box-shadow: var(--raise-s); }
+.films video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 16px; }
+.films figcaption { display: grid; gap: 2px; padding: 0 8px; }
 .films .fn { font: 700 17px/24px var(--sans); }
 .films .ft { margin-left: 0.4em; font-weight: 500; color: var(--ink-2); }
 .films .fmeta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; }

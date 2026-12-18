@@ -158,17 +158,14 @@ header.top .track .seg > button { font-size: 13px; border-radius: 18px; }
 @media (pointer: coarse) { .tk { height: 36px; min-width: 36px; } .tk.icon { width: 36px; } header.top .track .seg { height: 36px; } }
 /* Sound and Motion swap their glyph in the frame they are pressed; Theme shades its circle */
 header.top .swapi > .i { transition: none; }
-header.top #sound .swapi .on { display: none; }
-header.top #sound[aria-pressed='true'] .swapi .on { display: block; opacity: 1; transform: none; }
-header.top #sound[aria-pressed='true'] .swapi .off { display: none; }
+:is(#sound, [data-proxy=sound]) .on, :is(#sound, [data-proxy=sound])[aria-pressed=true] .off, #more-sheet .row.snd { display: none; }
+:is(#sound, [data-proxy=sound])[aria-pressed=true] .on { display: block; opacity: 1; transform: none; }
 [data-theme-toggle] .shade { opacity: 0; }
 [data-theme='dark'] [data-theme-toggle] .shade { opacity: 1; }
 .track .narrow { display: none; }
 /* below 840 px the track keeps Sound and More (four places and the full track meet at 830 in Spanish); More's sheet
    holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
-#more-sheet .row.snd, [data-proxy=sound] .on, [data-proxy=sound][aria-pressed=true] .off { display: none; }
-#more-sheet [data-proxy=sound][aria-pressed=true] .on { display: block; }
-@media (max-width: 439px) { header.top #sound { display: none; } #more-sheet .row.snd { display: flex; } }
+@media (max-width: 439px) { #sound { display: none; } #more-sheet .row.snd { display: flex; } }
 @media (max-width: 839px) {
   header.top.site { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
   header.top .brand { gap: 8px; margin-right: 4px; }
@@ -184,7 +181,7 @@ header.top #sound[aria-pressed='true'] .swapi .off { display: none; }
   header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
   header.top .links { gap: 0; }
   header.top .links a { padding: 0 6px; font-size: 14px; }
-  html:not([lang='en']) header.top .links a { padding: 0 3px; font-size: 13px; }
+  [lang]:not([lang=en]) .links a { padding: 0 3px; font-size: 13px; }
 }
 /* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
    every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
