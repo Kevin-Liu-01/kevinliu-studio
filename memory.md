@@ -1681,3 +1681,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   - Footprint first 192-205 and back 247-297 MB (12-15: 301-318).
 - **Known**: Redline ships without move pictures, an open item for the next card release. The rounds' E18 logos and E19
   are as in 12-15.
+
+## 2026-12-17 launch films: redline and Byeonhwa (feat/launches-1217)
+- **Why**: Kevin asked to add the redline video to /launches and gave the X posts for redline (12-15) and Byeonhwa (12-16).
+- **Changed**: `src/lib/launches.ts` (two entries, newest first; redline links its card), `public/launches/{redline,byeonhwa}-launch.{mp4,jpg}`
+  (720p H.264, CRF 27 and 30, metadata stripped; redline's poster is the app frame at 25 s), the description in all 8
+  `ui.json` files and the `ui` hash in `src/i18n/manual.json` (translated by Claude).
+- **Decision**: `scripts/location.mjs` skips an MP4's `mdat` box. The whole-file scan matched a chance `\xa9xyz` inside
+  Byeonhwa's compressed frames; a 20 MB film does that about once in two hundred. Tests in `scripts/rules.test.mjs`.
+- **Checked**: build 12/12; at 393 px 17 films, no overflow, no mp4 request before play, redline plays at 1280x720.
