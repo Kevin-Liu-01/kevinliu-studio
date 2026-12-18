@@ -162,6 +162,9 @@ import { KEY } from '../lib/state.mjs';
   var pauseKey = d.getElementById('pause'), soundKey = d.getElementById('sound');
   var wall = !!d.querySelector('.wall'), card = 'card' in root.dataset;
   function mirrorPause() { $$('[data-proxy="pause"]').forEach(function (b) { b.setAttribute('aria-pressed', pauseKey.getAttribute('aria-pressed')); }); }
+  // the More sheet's Sound row (phones under 440 px, where the track gives Sound up) shows the track key's state
+  function mirrorSound() { $$('[data-proxy="sound"]').forEach(function (b) { b.setAttribute('aria-pressed', soundKey.getAttribute('aria-pressed')); }); }
+  if (soundKey) { mirrorSound(); new MutationObserver(mirrorSound).observe(soundKey, { attributes: true, attributeFilter: ['aria-pressed'] }); }
   if (pauseKey) {
     // the wall's gallery.js owns its Pause; every other page keeps the choice and stills its ambient motion
     if (!wall) pauseKey.addEventListener('click', function () {

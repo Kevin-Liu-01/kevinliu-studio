@@ -11,6 +11,8 @@ import { FACES } from '../i18n/faces';
 import { battleStringsSrc } from '../lib/i18n-battle';
 import { battleMd } from '../lib/twins';
 import { linkify } from '../lib/linkify.mjs';
+import { neuTokens } from '../lib/cards';
+import battleFlat from '../styles/battle-flat.css?raw';
 interface Props { mode: 'mat' | 'arena'; code?: string }
 const { mode, code = 'en' } = Astro.props;
 const l = L(code), t = l.t;
@@ -92,6 +94,13 @@ const withTwin = (body: string) => {
   if (body.split(APP).length !== 2) throw new Error(`battle page (${code}): expected one ${APP}`);
   return body.replace(APP, `${twinSection}${APP}`);
 };
+// The battle in the flat room (src/styles/battle-flat.css): the room's tokens under the battle's own --room-* names, so its
+// keys, trays, panels and log follow the wall without editing a vendored file; :root three times outranks shared/room.css
+const roomTokens = (() => {
+  const light = ':root, [data-theme="light"]', dark = '[data-theme="dark"]';
+  if (neuTokens.split(light).length !== 2 || neuTokens.split(dark).length !== 2) throw new Error('battle page: neu-tokens.css changed its selectors; re-check BattlePage.astro');
+  return neuTokens.replace(light, ':root:root:root').replace(`\n\n${dark}`, `\n\n:root:root:root${dark}`).replace(/--([\w-]+):/g, '--room-$1:').replace(/\n\s*color-scheme: \w+;/g, '');
+})();
 const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Sans";src:url(${versioned(f.file)}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${f.battleRange}}`).join('');
 ---
 <!doctype html>
@@ -115,6 +124,7 @@ const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Sans";src:url
 <style is:inline>/* the frosted slips' tile: card.css no longer carries it inline (scripts/sync.mjs), so this page names the file, as ui.css does for the wall. It is the same 1x tile the sheet's fallback printed */:root{--frost:url("/ex/icons/frost.webp")}</style>
 {modulePreloads(mode).map((href) => <link rel="modulepreload" href={href} />)}
 <Fragment set:html={battlePage.head} />
+<style is:inline set:html={roomTokens + battleFlat} />
 <style is:inline>.kl-twin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
 <noscript><style is:inline>.kl-twin{position:relative;width:auto;height:auto;max-height:100dvh;overflow:auto;clip-path:none;white-space:normal;padding:24px;font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}.kl-twin a{color:LinkText}</style></noscript>
 <Analytics />

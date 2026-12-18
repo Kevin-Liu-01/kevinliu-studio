@@ -38,15 +38,12 @@
 .fan { position: absolute; top: 0; bottom: 0; width: 200%; }
 .half.l .fan { left: 0; } .half.r .fan { left: -100%; }
 .fan i { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; }
-/* the seal: the sheet's own clay, heat-pressed into a diamond knurl lit from the top left (one light): two ridge sets
-   crossing at 45 degrees, the second half as deep. The top crimp is the tear strip; under it waits the packet's dark
-   mouth. The foot crimp never moves. (craft and variety ex6: upright ridges are lines to a point under the foot; over a
-   flat panel the seal alone read a burst share of 0.28 from there, and the closed pack of level bands 0.20 to 0.21 with
-   them against 0.19 with the knurl) */
-.pk { --crimp: repeating-linear-gradient(-45deg, oklch(from var(--clay) calc(l + 0.06) c h / 0.55) 0, transparent 0.5cqw, oklch(from var(--clay) calc(l - 0.13) c h / 0.55) 1.4cqw, transparent 1.7cqw),
-  repeating-linear-gradient(45deg, oklch(from var(--clay) calc(l + 0.06) c h) 0, var(--clay) 0.5cqw, oklch(from var(--clay) calc(l - 0.13) c h) 1.4cqw, oklch(from var(--clay) calc(l + 0.06) c h) 1.7cqw); }
+/* the seal: a flat white band pressed into fine upright pleats (Kevin, 12-17: no skeuomorphism; the 12-10 diamond knurl
+   was lit from the top left). The top band is the tear strip; under it waits the packet's dark mouth. The foot band
+   never moves. */
+.pk { --crimp: repeating-linear-gradient(90deg, oklch(from var(--clay) calc(l - 0.07) c h) 0 0.35cqw, transparent 0.35cqw 1.5cqw), var(--clay); }
 .half::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 9cqw; background: linear-gradient(oklch(16% 0.012 70), oklch(16% 0.012 70 / 0.55) 55%, oklch(16% 0.012 70 / 0)); }
-.half::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 6cqw; background: var(--crimp); box-shadow: inset 0 1px 0 oklch(42% 0.035 70 / 0.22); }
+.half::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 6cqw; background: var(--crimp); box-shadow: inset 0 1px 0 oklch(32% 0.05 260 / 0.12); }
 .strip { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 9cqw; display: flex; pointer-events: none; }
 .strip i { position: relative; flex: 1 1 0; background: var(--crimp); transform-origin: 100% 100%; }
 /* the strip's links take their own layers only while a packet tears on the stage (the tile and the spare never tear) */

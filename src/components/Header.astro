@@ -3,8 +3,8 @@
 // and never moving between them. Left: the kl mark and "Kevin Liu", shown at every width (the h1 on home; elsewhere
 // the way home, each page's own h1 in its content). Then the three places, Cards, Battle and About; the current one
 // is a pill of ink (flat, 12-15). Right: one white pill for every setting: the language key, the Human and
-// Machine switch, Sound, Motion and Theme. Below 760 px the track keeps Sound and a More key, whose sheet holds
-// Language, the view, Motion and Theme as spaced rows. src/scripts/frame.js drives the plate, the menus and the keys.
+// Machine switch, Sound, Motion and Theme. Below 840 px the track keeps Sound and a More key, whose sheet holds
+// Language, the view, Motion and Theme as spaced rows (and Sound below 440 px). src/scripts/frame.js drives the plate, the menus and the keys.
 import { SOUND_WANTED } from '../lib/state.mjs';
 import { KL_PATH, M } from '../lib/cards';
 import { of, split } from '../i18n';
@@ -56,6 +56,7 @@ const KEYS_AT_PARSE = String.raw`(function(d){function keys(){var m=d.dataset.mo
   </div>
   <Lang path={path} where="menu" />
   <div class="sheet-m" id="more-sheet" popover role="dialog" aria-label={l.t('frame.more')}>
+    <div class="row snd"><span>{l.t('frame.sound')}</span><button type="button" class="tk icon" data-proxy="sound" aria-pressed="false" aria-label={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /></button></div>
     <div class="row"><span>{l.t('frame.language')}</span><Lang path={path} where="row" /></div>
     <div class="row"><span>{l.t('frame.view')}</span><div class="seg" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} /></div>
     <div class="row"><span>{l.t('frame.motion')}</span><button type="button" class="tk icon" data-proxy="pause" aria-pressed="false" aria-label={l.t('frame.pause')}><span class="swapi" set:html={pause} /></button></div>

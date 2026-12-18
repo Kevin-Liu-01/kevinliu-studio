@@ -111,7 +111,7 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 .skip:focus-visible { top: 12px; }
 
 /* ---------- the frame (Header.astro) ----------
-   One bar the full width of the window on the page's own ground, the same on every page: the name, the three places as
+   One bar the full width of the window on the page's own ground, the same on every page: the name, the four places as
    pills (the current one filled with ink) and one white pill of settings. */
 header.top.site {
   position: relative; z-index: 45; max-width: none; height: var(--frame); margin: 0; box-sizing: border-box;
@@ -123,8 +123,8 @@ header.top.site {
 html[data-lens] header.top.site { z-index: 1; }
 header.top .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 8px; color: var(--ink-1); text-decoration: none; min-height: 40px; -webkit-tap-highlight-color: transparent; }
 header.top .brand .kl { width: 28px; height: 28px; flex: none; }
-header.top .brand h1, header.top .brand .name { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
-/* the three places; the current one is a pill of ink with the panel's white label at 600 */
+header.top .brand :is(h1, .name) { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
+/* the places; the current one is a pill of ink with the panel's white label at 600 */
 header.top .links { position: relative; isolation: isolate; display: flex; gap: 2px; margin-right: auto; min-width: 0; }
 header.top .links a {
   position: relative; display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: 22px;
@@ -164,28 +164,31 @@ header.top #sound[aria-pressed='true'] .swapi .off { display: none; }
 [data-theme-toggle] .shade { opacity: 0; }
 [data-theme='dark'] [data-theme-toggle] .shade { opacity: 1; }
 .track .narrow { display: none; }
-/* below 760 px the track keeps Sound and More; More's sheet holds the rest. Labels clip, they are never removed */
-@media (max-width: 759px) {
+/* below 840 px the track keeps Sound and More (four places and the full track meet at 830 in Spanish); More's sheet
+   holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
+#more-sheet .row.snd, [data-proxy=sound] .on, [data-proxy=sound][aria-pressed=true] .off { display: none; }
+#more-sheet [data-proxy=sound][aria-pressed=true] .on { display: block; }
+@media (max-width: 439px) { header.top #sound { display: none; } #more-sheet .row.snd { display: flex; } }
+@media (max-width: 839px) {
   header.top.site { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
   header.top .brand { gap: 8px; margin-right: 4px; }
   header.top .brand .kl { width: 24px; height: 24px; }
-  header.top .brand h1, header.top .brand .name { font-size: 17px; line-height: 22px; }
+  header.top .brand :is(h1, .name) { font-size: 17px; line-height: 22px; }
   header.top .links a { padding: 0 8px; font-size: 15px; }
   header.top .track .wide, header.top .track .lang-key { display: none; }
   header.top .track .narrow { display: inline-grid; }
   header.top .track { padding: 2px; }
 }
-/* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten
-   before the name gives way, so "Kevin Liu" stays beside the mark */
+/* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten */
 @media (max-width: 419px) {
   header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
   header.top .links { gap: 0; }
   header.top .links a { padding: 0 6px; font-size: 14px; }
-  header.top .brand { margin-right: 2px; }
-  header.top .brand h1, header.top .brand .name { font-size: 16px; }
+  html:not([lang='en']) header.top .links a { padding: 0 3px; font-size: 13px; }
 }
-@media (max-width: 419px) { html:not([lang='en']) header.top .links a { padding: 0 4px; font-size: 13px; } }
-@media (max-width: 359px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
+   every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
+@media (max-width: 519px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
 /* the shared plate: one per group, sliding between neighbours on --ease over min(180, 120 + d * 0.2) ms (frame.js). It
    covers its whole group and shows only its key's box and radius through clip-path, so a slide lays out nothing, and
@@ -264,7 +267,7 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
 #more-sheet .tk { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font-size: 15px; letter-spacing: 0; }
 #more-sheet .tk.icon { width: 44px; padding: 0; }
 #more-sheet .seg { height: 44px; --segw: 92px; }
-@media (min-width: 760px) { #more-sheet { display: none !important; } }
+@media (min-width: 840px) { #more-sheet { display: none !important; } }
 
 /* ---------- footer: one row of where else Kevin is ---------- */
 footer.foot { padding: 32px var(--g) 40px; }
@@ -332,16 +335,3 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 .minis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
 .minis a { display: grid; gap: 8px; text-decoration: none; color: var(--ink-1); font: 600 14px/18px var(--sans); }
 .minis img { width: 100%; height: auto; aspect-ratio: 63 / 88; border-radius: 10px; box-shadow: var(--raise-s); background: var(--clay); }
-
-/* ---------- /launches: the films as one grid of players, wider than the reading measure. Every frame is 16:9 so the
-   rows line up; a square film sits in it whole. A film loads nothing until played (preload="none"; the poster is the
-   first frame) ---------- */
-.prose.launches { max-width: 1440px; }
-.films { list-style: none; padding: 0; margin: 8px 0 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 32px 20px; }
-.prose .films li { margin: 0; }
-.films figure { margin: 0; display: grid; gap: 10px; }
-.films video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 12px; box-shadow: var(--raise-s); }
-.films figcaption { display: grid; gap: 2px; }
-.films .fn { font: 700 17px/24px var(--sans); }
-.films .ft { margin-left: 0.4em; font-weight: 500; color: var(--ink-2); }
-.films .fmeta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; }
