@@ -22,6 +22,7 @@ import { PHONE } from './phone-memory.mjs';
 import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
 import { why } from './lib/why.mjs';
+import { still } from './lib/still.mjs';
 import { battleCode, battleVendor } from './lib/battle-files.mjs';
 import { isShippedScript, unshippedImports } from './lib/imports.mjs';
 
@@ -46,7 +47,8 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // old line printed a total that included private pages), faces unchanged (fa40b774, branch cards/wiki-closeout-1204), and
 // on it card release pass 2 (Kevin, 12-08 to 12-11): 31 cards with redline, Shirushi, Aurematica, Lootbox Simulator and
 // HackPrinceton, the re-ranked stats, eleven new primaries and the alternates that pass the fill floors (924d28d84, branch
-// cards/release-1211); the sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
+// cards/release-1211), then the 12-15 card release (cards/release-1215: Kevin's 12-14 picks, the burst under every card)
+// under redesign A, the wall as the app (branch cards/redesign-a-1211); the sound's 11-29 pass (d294a734, branch sound/pass-1129: knockout tags, third variants, the site's six sound.js patches
 // upstream, the wall's room theme on the first press, the re-made phone tap, and the wall's music in 8 s pieces on a
 // phone); the battle's round 5 with its sound (r4/play REQUESTS.md, judges at 2d8d89d1), and on it the battle's string
 // table and the HUD's card-text overrides (0a919baa, branch play/strings-on-42ff51c7: round 5 with shared/strings.js,
@@ -54,7 +56,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: 'cb8ec1663', sound: 'e581f231', battle: '42082168' };
+const PIN = { cards: '13fb80472', sound: 'e581f231', battle: '42082168' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -221,9 +223,7 @@ const before = (add) => (find) => add + find;
 // r4/sound INTEGRATION.md section 2, the gallery's hooks, as written for the merge run. The player is reached only
 // through globalThis.Sound?. so a page whose sound failed to load behaves as before.
 const SND = "\n  const SND = () => globalThis.Sound || null;\n  const snd = (id, o) => SND()?.play(id, o) ?? null;\n  const pan = (el) => SND()?.panOf(el) ?? 0;";
-const TILT = "\n      { const w = c.box.w, t = e.timeStamp; if (c.tx !== undefined) { const v = ((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000 / w; if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) snd('card.tilt', { key: el.dataset.id, pan: pan(el) }); if (Math.abs(v) > 0.05) c.tdir = Math.sign(v); } c.tx = e.clientX; c.tt = t; }";
-const GRAIN = "\n        { const p = clamp((dx * st.P.dir) / st.P.r.w); if (Math.abs(p - (st.g ?? 0)) >= 0.05) { const speed = Math.abs(p - (st.g ?? 0)) / Math.max(0.001, (e.timeStamp - (st.gt ?? e.timeStamp)) / 1000); snd('pack.tear.grain', { gainDb: Math.max(-6, Math.min(0, 6 * Math.log2(speed / 2))), pan: pan(packEl) }); st.g = p; st.gt = e.timeStamp; } }";
-const REVEAL = "const tier = Math.min(4, top); const S0 = SND(); const sh = S0?.schedule(S0.packCues({ n, top: tier, base, size: G.SIZE }), { t0: S0.context ? S0.context.currentTime - t0 / 1000 : undefined }); { const fin = T.finish; T.finish = () => { const S2 = SND(); if (sh && S2?.context && S2.context.currentTime < sh.t0 + Fj(0) / 1000) { sh.cancel(40); snd(`pack.reveal.${tier}`); snd(base + n >= G.SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); } fin.call(T); }; }\n      ";
+const CUES = "\n  document.addEventListener('cue', (e) => { const d = e.detail || {}, p = d.el ? pan(d.el) : 0; switch (d.id) {\n    case 'ui.hover': snd('ui.hover', { pan: p, key: d.card }); if (d.card) SND()?.load('sig:' + d.card); break;\n    case 'ui.step': snd('ui.step', { pan: p }); if (d.card) SND()?.load('sig:' + d.card); break;\n    case 'card.tilt': snd('card.tilt', { key: d.card, pan: p }); break;\n    case 'ui.press': case 'pack.grab': snd(d.id, { pan: p }); break;\n    case 'pack.tear.grain': snd(d.id, { gainDb: d.gainDb, pan: p }); break;\n    case 'pack.reveal': snd('pack.reveal', { cost: Math.min(4, Math.max(1, d.cost || 1)) }); snd(d.base + d.n >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); break;\n    case 'team.add': case 'team.complete': snd(d.id, { offsetMs: 0 }); break;\n    case 'card.lift': snd('card.lift'); snd('lift', { card: d.card }); break;\n    case 'entry': { const S = SND(); if (S?.entryCues) S.schedule(S.entryCues()); else snd('ui.tap'); break; }\n    case 'ui.mode': case 'ui.toggle': case 'ui.tap': case 'card.flip': case 'card.step': case 'card.close': case 'team.remove': case 'team.refuse': case 'pack.rip': case 'pack.reseal': snd(d.id); break;\n  } });";
 // a card's pinned commit links only where a visitor can open its repository (src/lib/closed-repos.mjs), on every card
 // face (the battle prints the wall's markup.js)
 const nolink = (t) => [/  const NOLINK = new Set\(\[[^\]]*\]\);/.exec(t)?.[0] ?? '<none>', `  const NOLINK = new Set(${JSON.stringify(CLOSED)});`];
@@ -351,21 +351,22 @@ const TRANSFORMS = {
   ]),
   // public/sound/sound.js ships as the rounds made it: its six site patches (no fetch before an unlocked context, the
   // bfcache re-read, the battle's speaker key, real-time timers, the manifest-failure re-arm and unload(group)) are
-  // upstream since sound pin 523151c7 (r4/sound SOUND.md 15)
+  // upstream since sound pin 523151c7 (r4/sound SOUND.md 15). Its one site patch is redesign A's S8:
+  'public/sound/sound.js': (t) => patch('sound.js', t, [
+    // redesign A, S8: the press that unlocks keeps only the context, its resume and the silent buffer; the manifest and
+    // the files start the frame after (a requestAnimationFrame, then a task), so the press's own frame paints first.
+    // S.unlocked is set in the press, so its play() and a pending press resolve as before.
+    ['  if (S.opts.first && !S.m) {', before('  // kevinliu.studio: the loading leaves the press\'s task (scripts/sync.mjs, redesign A S8)\n  requestAnimationFrame(() => setTimeout(() => {\n')],
+    ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
+  ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
-    ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
-    ["if (b) setMode(b.dataset.modeSet); });", "if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });"],
-    ["pauseBtn.addEventListener('click', () => setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'));", "pauseBtn.addEventListener('click', () => { snd('ui.toggle'); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
-    ["if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;", after(" snd('ui.hover', { pan: pan(el), key: el.dataset.id }); SND()?.load('sig:' + el.dataset.id);")],
-    ["aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));", after(TILT)],
-    ["if (!el.matches(':focus-visible') || RM()) return;", after(" snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);")],
-    ["st = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType, moved: false, hold: 0 };", before("snd('ui.press', { pan: pan(c.el) }); ")],
-    ["else if (k === 'f' || k === 'F') { e.preventDefault();", after(" snd('card.flip');")],
-    ["function flipLens() {\n    const p = I.print;\n    if (!p) return;", after(" snd('card.flip');")],
-    ["S.you.push(id);\n    teamChanged();", after("\n    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', from && !RM() ? {} : { offsetMs: 0 });")],
-    ["S.you = S.you.filter((x) => x !== id);", after(" snd('team.remove');")],
-    ["const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget';", after(" snd('team.refuse');")],
-    ["if (RM() || !Ground.available) { go(); return; }", "if (RM() || !Ground.available) { snd('ui.tap'); go(); return; }"],
+    // The wall sends a cue event at each input it sounds (the rounds' cue(), gallery.js and rituals.js); the site plays
+    // them through the pinned player here, in the input's own task, with the options its manifest takes. One listener
+    // instead of a patch per call site, so a change to the wall's code moves no anchor. Cues the pinned manifest does
+    // not hold (rival.deal) stay silent.
+    ["const BATTLE = new URL($('meta[name=\"battle\"]').content, document.baseURI).href;", after(SND + CUES + "\n  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });")],
+    // only the Pause key's press saves the visitor's choice (setPaused below)
+    ["cue('ui.toggle', pauseBtn); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'); });", "cue('ui.toggle', pauseBtn); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });"],
     // the lens's address is the card's own page here (/cards/<id>), not a folder under the page's <base>
     ["if (push) { history.pushState({ card: id }, '', `cards/${id}/`); I.pushed = true; }", "if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();"],
     ["history.replaceState({ card: id }, '', `cards/${id}/`);", "history.replaceState({ card: id }, '', `/cards/${id}`); retitle();"],
@@ -378,16 +379,12 @@ const TRANSFORMS = {
     // the bare P key played from anywhere on the page (WCAG 2.1.4); it plays while focus is in the dock, where the Play
     // button announces it (aria-keyshortcuts)
     ["(e.key === 'p' || e.key === 'P') && !e.target.closest('input, textarea')", "(e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock')"],
-    // a pack says "Rival: ..." and "Pack: ..." in the same instant, and each say() cleared the line the other had asked
-    // for; the messages of one 30 ms window now go out as one line
-    ["  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; setTimeout(() => (s.textContent = text), 30); };", "  let sayQ = [], sayT = 0;\n  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; sayQ.push(text); clearTimeout(sayT); let n = 0; const flush = () => { if (G.ritual && G.ritual.rival && n++ < 20) { sayT = setTimeout(flush, 30); return; } s.textContent = sayQ.join('. '); sayQ = []; }; sayT = setTimeout(flush, 30); };"],
-    // a pack's last landing deals the rival a frame later (dealNext); the say above holds the pack's line until that hold
-    // is over, so the pack and the rival are spoken as one line, not the rival's alone
-    ["    const hold = { kind: 'deal', finish() {", "    const hold = { kind: 'deal', rival: true, finish() {"],
+    // (a pack's "Rival" and "Pack" lines: the 12-10 wall batches one task's lines itself and deals the rival in the press,
+    // so the say() queue and the deal hold this file used to patch are gone upstream)
     // the rival's wells hold copies hidden from assistive technology (copyOf), so each filled well names its card
     ["      w.classList.toggle('full', !!id);\n    });\n    const g = $('.gauge');", "      w.classList.toggle('full', !!id);\n      if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }\n    });\n    const g = $('.gauge');"],
     // the lens's arrow keys step to cards the wall has not scrolled to; the card that takes focus back comes into view
-    ["      focusSoon(() => { if (!I.id) cards[id].el.focus({ preventScroll: true }); });", "      focusSoon(() => { if (!I.id) { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); } });"],
+    ["      cards[id].el.focus({ preventScroll: true });\n    },\n  });", "      { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); }\n    },\n  });"],
     // reduced motion starts the page paused (Base.astro), and the boot call saved that as the visitor's own choice; only
     // the Pause key's press saves now
     ["  function setPaused(on) {", "  function setPaused(on, save) {"],
@@ -402,23 +399,7 @@ const TRANSFORMS = {
     ["  const titleOf = (id) => F[id].title;", after("\n  const TITLE0 = document.title;\n  const retitle = () => { const c = history.state && history.state.card; document.title = c && F[c] ? `${F[c].title} | ${TITLE0}` : TITLE0; };")],
     ["  addEventListener('popstate', (e) => {\n    const id = e.state && e.state.card;", "  addEventListener('popstate', (e) => {\n    retitle();\n    const id = e.state && e.state.card;"],
   ]),
-  'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    ["const win = M.win;", after(SND.replace(/\n  /g, '\n    '))],
-    // the view-transition probe reads the battle page's stylesheets against that page's own <base>
-    ["if (href && VT.test(await text(new URL(href, url)))) return true;", "if (href && VT.test(await text(new URL(href, new URL((html.match(/<base\\b[^>]*href=[\"']?([^\"' >]+)/i) || [])[1] || '', url))))) return true;"],
-    // a reduced-motion pack adds its cards at once; it still answers with the reveal (INTEGRATION.md section 2)
-    ["const ids = dealt || G.draw();\n        if (!ids) return;", after(" snd('pack.reveal', { cost: Math.min(4, cost(ids.at(-1))) });")],
-    ["T.kind = 'deal';", before("{ const sh = SND()?.schedule(SND().dealCues()); const fin = T.finish; T.finish = () => { sh?.cancel(40); fin.call(T); }; } ")],
-    ["T.kind = 'entry';", before("SND()?.schedule(SND().entryCues()); SND()?.music(null, { fadeMs: 600 }); ")],
-    ["st.P = ghostPack();", after(" snd('pack.grab', { pan: pan(packEl) });")],
-    ["tearTo(st.P, clamp((dx * st.P.dir) / st.P.r.w), st.P.dir, dy);", after(GRAIN)],
-    ["const from = P.p, fdy = P.dy, dir = P.dir;", after(" snd('pack.reseal');")],
-    ["const p0 = P.p, dy0 = P.dy;", after(" snd('pack.rip', { delayMs: ms });")],
-    ["T.skip = true;\n      T.kind = 'pack';", before(REVEAL)],
-    ["if (I.id && !I.closing) { if (id !== I.id) step(id); return; }", after(" if (!instant) { snd('card.lift'); snd('lift', { card: id }); }")],
-    ["function step(id) {\n      while (I.jobs.length) I.jobs.shift()();", after(" snd('card.step');")],
-    ["if (!I.shown) { finish(); return; }\n      I.jobs = [];", after(" snd('card.close');")],
-  ]),
+  // (public/ex/rituals.js ships as the rounds made it: its pack and lens sounds are cue events, played above)
 };
 
 // Binary edits, the same contract for images: the Elo API captures end in a Lifecycle paragraph that names General
@@ -479,6 +460,8 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (TRANSFORMS[dest]) buf = Buffer.from(TRANSFORMS[dest](buf.toString('utf8')));
         if (PHONE[dest]) buf = Buffer.from(PHONE[dest](buf.toString('utf8')));
         if (BINARY[dest]) buf = await BINARY[dest](buf);
+        // no transition in any sheet of the cards (scripts/lib/still.mjs), after the anchored patches read the rounds' text
+        if (stage === 'cards' && dest.endsWith('.css')) buf = Buffer.from(still(buf.toString('utf8')).css);
       } catch (e) { problems.push(`${dest}: ${why(e)}`); continue; }
       for (const h of scanBuffer(dest, buf)) problems.push(`${dest}: ${h}`);
       if (isShippedScript(dest)) scripts.set(dest, buf.toString('utf8'));
