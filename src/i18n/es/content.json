@@ -104,8 +104,8 @@
       ]
     },
     "claude-of-tanks": {
-      "what": "Un juego gratuito de tanques para navegador: 7 contra 7 en línea, 33 campos de batalla destructibles y 13 modos.",
-      "answer": "Claude of Tanks es un juego gratuito de tanques para navegador: 7 contra 7 en línea, 33 campos de batalla destructibles y 13 modos.",
+      "what": "Un juego gratuito de tanques para navegador: 13 modos, 33 mapas destructibles y 7 contra 7 en línea.",
+      "answer": "Claude of Tanks es un juego gratuito de tanques para navegador: 13 modos, 33 mapas destructibles y 7 contra 7 en línea.",
       "rule": "La simulación del juego usa una semilla, así que el daño de esta carta solo varía con un golpe crítico.",
       "features": [
         "Dispara un dardo perforante, cuyo impacto se evalúa según la placa de blindaje y el ángulo de incidencia.",

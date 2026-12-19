@@ -486,9 +486,12 @@
    the block is trimmed to the first line's cap and the last line's descent (Katagami Sans: cap 0.7275em, descent
    0.24em, the ink of p, g and y 0.216em) at a 0.040W pitch, so the slip holds cap, pitch and descent with 0.0039W above
    the cap and 0.0048W under the lowest ink) */
+/* the what line wraps greedily (round 5c, 12-18): kept() already holds its last words together, and Safari's pretty
+   set 12 of the 31 lines on three where the slip holds two (Claude of Tanks from 240 to 320 px wide: the phone wall and
+   lens), while Chromium's pretty broke every line where a greedy fill does, 240 to 760 px (a width sweep of the 31, round 5c) */
 .card .what { position: absolute; left: 4.8cqw; top: 127.5cqw; width: 72.1cqw; height: 8.4cqw; box-sizing: border-box; padding: 0 1.6cqw 0 1.8cqw;
   display: none; align-items: center; }
-.card .what p { position: relative; z-index: 7; margin: 0; font-size: 3.75cqw; line-height: 4cqw; font-weight: 500; letter-spacing: -0.006em; color: var(--k); text-wrap: pretty; text-box: trim-both cap text; }
+.card .what p { position: relative; z-index: 7; margin: 0; font-size: 3.75cqw; line-height: 4cqw; font-weight: 500; letter-spacing: -0.006em; color: var(--k); text-wrap: wrap; text-box: trim-both cap text; }
 
 /* cost 4: holographic glitter over the text panel (round ex.4; .gt since round ex.5). The etch of rays before it (one
    every 1 degree at L 0.93 over the window and the panel) washed the energy out: the chase tier read as the calmest,

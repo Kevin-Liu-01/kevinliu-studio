@@ -1816,3 +1816,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Sync**: 27 files written, 6 removed (the vortex's alternate copy); no move text changed. `sync --check` is in sync.
 - **Checked**: rounds gates as 12-17 (check.mjs 11 of 13, the same E18 three and E19); pnpm build 12 steps; phone gate
   PASS on a local serve, wall peak 57.4 MB, back 301-314 MB.
+
+## 2026-12-18 — cards: star counts re-read (local check branch stars/1218, not pushed)
+
+- **Why**: Kevin, 12-18: "also update star counts". Rounds lane `cards/r18-stars` 68bf5fb3a re-reads every card's GitHub
+  stars (dated 2026-12-18) and re-ranks Reach; Katagami goes to cost 3 and Atlas to cost 1 (their posters, pack and
+  share images re-render).
+- **Sync**: PIN cards 68bf5fb3a; 14 files written, 0 removed; `sync --check` in sync.
+- **Checked**: pnpm build 12 steps; phone gate PASS on a local serve, wall peak 57.4 MB, back 276-288 MB.
+- **Open**: the battle's engine (battle pin 42082168) keeps its own 26-card stats and costs, so team costs on the wall
+  follow the engine, not the card faces. This branch is for verification; Redesign A merges the rounds lane itself.

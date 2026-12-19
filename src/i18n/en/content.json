@@ -36,8 +36,8 @@
   "ringRule": "An attack is 1.5x against the next discipline on the ring and 0.67x against the previous one; every other pairing is 1x. Dual disciplines multiply.",
   "cards": {
     "claude-of-tanks": {
-      "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
-      "answer": "Claude of Tanks is a free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes.",
+      "what": "A free browser tank game: 13 modes, 33 destructible maps, 7 v 7 online.",
+      "answer": "Claude of Tanks is a free browser tank game: 13 modes, 33 destructible maps, 7 v 7 online.",
       "rule": "The game's simulation is seeded, so this card's damage varies only on a critical hit.",
       "features": [
         "Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
