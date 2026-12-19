@@ -11,6 +11,9 @@ teams, a seed and the commands always replay the same battle.
 
 ## The 12-18 redesign (branch battle/arena-redesign)
 
+**Superseded on 12-19 by the duel (`docs/duel.md`). Do not ship this client**: Princeton TD has no front or rear figure, so
+any battle that deals it fails to load, about one random battle in four.
+
 Kevin, 12-18: the battle was "too slow and looks terrible". The page no longer prints r4/play's synced
 `vendor/battle/mat/index.html` (`src/lib/battle.ts` stays for its test and the sync's notes, but no page imports it).
 It is a small client of its own in `src/battle/`, bundled by Astro:
@@ -31,10 +34,7 @@ Speed: x1, x2, x3 (saved in `kevin-liu-studio:battle-speed`), and holding Space 
 A playable battle is 17 requests and about 290 KB (production build, 2026-12-18); sound (about 1.5 MB) follows the
 first press.
 
-Research it follows (12-18): hit-stop of 60-120 ms and a white hit flash of 50-100 ms, screen shake scaled by trauma
-squared, a delayed HP bar so a hit reads twice, speed settings and a hurry key (the most common complaint about turn
-battles is slow animation), a gentle idle camera rather than a restless one, and menus that put a move's numbers and
-matchup on the button.
+The research note that stood here cited pages nobody had opened, so it was removed on 12-19.
 
 Branch A (`design/redesign-a-1211`) could not be merged here: it pins its own card build (`81a2b3775`), main pins the
 12-17 release (`cb8ec1663`), and the two need a merge in the rounds and a `pnpm sync`. The attempt is kept on the local
