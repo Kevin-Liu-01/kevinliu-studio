@@ -663,12 +663,6 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 html[data-nogpu] .room { display: block; position: fixed; inset: 0; background: var(--ground) var(--room, none) var(--room-at, 50% 40% / cover) no-repeat; opacity: 0; pointer-events: none; }
 html[data-nogpu] .room.baked.whole { image-rendering: pixelated; }
 
-/* ---------- ?og=a,b,c: the home share loop, a team of three on the ground (gallery.js ogFrame) ---------- */
-.og3 { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 5vw; background: var(--ground); }
-.og3 .card { --card: min(28vw, calc((100vh - 150px) / 1.397)); flex: none; }
-html[data-og] .human > :not(.og3, .inspect, #world), html[data-og] .inspect :is(.sheet, .lart, .lpos) { visibility: hidden; }
-html[data-og] .ins-card { left: calc((100vw - var(--iw)) / 2); }
-
 /* ---------- the machine view: Katagami's CRT tokens in the one face ---------- */
 main.machine { display: none; }
 /* the machine view skips the human view's rendering but keeps its layout (content-visibility, size 0: .human has no box

@@ -1297,3 +1297,11 @@
    both trims and meet the case the border draws above and below the window */
 .card.dz[data-id="dedalus-terminal"] .set { inset: 0; border-radius: 0; }
 /* ===== end of the families ===== */
+/* ---------- ?og=a,b,c: the home share loop, a team of three on the ground (gallery.js ogFrame) ----------
+   Here, not in ui.css: every page tools/og.cjs films loads card.css after ui.css, and a page that prints no card (the
+   site's /cards index, under its 14 KB) never carries the share loop's rules */
+.og3 { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 5vw; background: var(--ground); }
+.og3 .card { --card: min(28vw, calc((100vh - 150px) / 1.397)); flex: none; }
+/* ?og=<id>: one card the frame's height less 39 px above and below, centred, with no steps, counter, record or tray */
+html[data-og] .human > :not(.og3, .inspect, #world), html[data-og] .inspect :is(.sheet, .lart, .lpos, .step) { visibility: hidden; }
+html[data-og] .inspect { --iw: calc((100vh - 78px) / 1.397); --il: calc((100vw - var(--iw)) / 2); --it: 39px; }
