@@ -40,7 +40,7 @@ async function last() {
 }
 
 /**
- * @param {{ offline?: boolean, fetch?: typeof fetch, today?: string, log?: (s: string) => void }} [o]
+ * @param {{ offline?: boolean, fetch?: typeof globalThis.fetch, today?: string, log?: (s: string) => void }} [o]
  */
 export async function bake({ offline = false, fetch, today = new Date().toISOString().slice(0, 10), log = console.log } = {}) {
   const snap = snapshot();

@@ -18,8 +18,11 @@ Kevin approved the first deploy and the swap on 2026-11-05, and both ran that da
   title, a description of 50 to 170 characters, a production canonical (the 404 page is noindex instead), an existing
   share image and loop, parsing JSON-LD or a Markdown twin; on any broken local reference or a link that `<base>`
   would misroute; on location metadata in any image, video or audio file; and on banned names or routes.
-- `pnpm check` runs `astro check` (TypeScript 5.9, `tsconfig.json` on Astro's strictest preset, `src/`) and `tsc -p
-  tsconfig.scripts.json` (the build scripts and `.mjs` modules as checked JavaScript at strict). `pnpm build` runs it
+- `pnpm check` runs `astro sync`, then `astro-check` (the `.astro` files and `src/`, on `tsconfig.json`'s strictest
+  preset), `tsc -p tsconfig.json --noEmit` (`src/`) and `tsc -p tsconfig.scripts.json` (the build scripts and `.mjs`
+  modules as checked JavaScript at strict). The project's TypeScript is 7.1.2; `astro check` refuses TypeScript 7, so
+  `@astrojs/check`'s own command runs instead, on its own TypeScript 6.0.3 (`.pnpmfile.cjs` makes that its dependency
+  in place of its peer). Remove the hook when `@astrojs/check` accepts TypeScript 7. `pnpm build` runs it
   second, after the lint, so Vercel type-checks every deploy.
 - `.github/workflows/check.yml` runs `pnpm build` on every pull request and every push to `main`. The
   build is the one gate, so Vercel and CI enforce the same contract: `package.json` `build` lists its steps (the lint

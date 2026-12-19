@@ -1826,3 +1826,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Checked**: pnpm build 12 steps; phone gate PASS on a local serve, wall peak 57.4 MB, back 276-288 MB.
 - **Open**: the battle's engine (battle pin 42082168) keeps its own 26-card stats and costs, so team costs on the wall
   follow the engine, not the card faces. This branch is for verification; Redesign A merges the rounds lane itself.
+
+## 2026-12-18 — TypeScript 7.1 (redesign A round 5d, local)
+
+- **Why**: Kevin, 12-18: "our personal website should be in typescript 7.1".
+- **Changed**: `typescript` 7.1.2 exact. `astro check` refuses a project on TypeScript 7 (astro 7.4.7 reads the root's
+  version first), so `pnpm check` and the build run `@astrojs/check`'s own `astro-check`, which loads the TypeScript
+  beside it: `.pnpmfile.cjs` gives `@astrojs/check` typescript 6.0.3 as a dependency in place of its peer, and the
+  `@volar` peers under it follow (an override or packageExtensions cannot: pnpm resolves a name that is also a peer as
+  the peer). A new build step, `tsc src` (`tsc -p tsconfig.json --noEmit`, 48 files), checks `src/` on 7.1.2.
+  TypeScript 7 found five spots in the scripts that 5.9 let through (`let x = null` with no declared type, a
+  `typeof fetch` that named its own parameter, a CDP session read after a null start); each is typed, no behaviour
+  changes.
+- **Checked**: a planted error in `src/components/Lang.astro` and one in `src/lib/site.ts` fail `astro-check` (3
+  errors), and `tsc src` fails on the `.ts` one; both removed. `pnpm check`, `pnpm test` (214 pass), lint, `pnpm build`
+  13 steps.
+- **Open**: `@astrojs/ts-content-mapper` (experimental) is Astro's path to checking `.astro` on TypeScript 7.1 itself;
+  move to it, and drop the hook, once it is stable or `@astrojs/check` takes TypeScript 7.
