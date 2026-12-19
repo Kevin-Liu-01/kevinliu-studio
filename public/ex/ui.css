@@ -283,7 +283,7 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
    picked it is compact: the Pack key alone. Its layout is its own (contain), so a readout's text never lays out the wall. */
 .dock {
   position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0; contain: layout style;
-  display: flex; align-items: center; gap: 10px; height: var(--dockh); padding: 5px 6px 5px 5px; box-sizing: border-box; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; height: var(--dockh); padding: 5px 6px 5px 9px; box-sizing: border-box; white-space: nowrap;
   border-radius: var(--r-dock); background: var(--clay); box-shadow: var(--cast-lift);
 }
 /* the cards scroll under the dock: in the dark room its cast is the lift's shape at about half the depth and reach, so it
@@ -322,6 +322,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .well.is-hover { color: var(--ink-1); }
 .well .hold:empty { display: none; }
 .well .pic { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: inset 0 0 0 2px var(--ink-1); }
+/* the first well stands inside the pill's round end, concentric with it (round 6, Kevin 12-19: the leftmost picture was cut
+   by the dock's curve, a 10 px corner 5 px in from a 28 px end): 9 px in, its outer corners 19 px, so its corner's circle
+   (centre 28, 24 from the dock's corner) lies 1 px inside the end's (28, 32; r 28) and the picture's ring follows it */
+.side.you .well:first-child { border-radius: 19px 10px 10px 19px; }
 .rival .well .pic { box-shadow: inset 0 0 0 2px var(--rival); }
 .well .pic .pp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .well .pic .pl { position: absolute; left: 4px; bottom: 4px; width: 14px; height: 14px; border-radius: 4px; background: var(--lg, oklch(100% 0 0 / 0.85)); display: grid; place-items: center; }
@@ -404,6 +408,9 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .rwhat { flex: 1 1 auto; font-size: 13px; line-height: 16px; white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: pretty; }
   .rlive { display: none; }
   .well { width: 38px; height: 52px; }
+  /* the phone's dock is a grid whose first well stands at its foot's round corner only: that corner 16 px, concentric
+     enough to sit 3.5 px inside the dock's 28 px corner at 6 px in */
+  .side.you .well:first-child { border-radius: 10px 10px 10px 16px; }
   .side.rival { gap: 0; }
   .rival .well + .well { margin-left: -24px; }
   .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(32% 0.05 260 / 0.16); }
@@ -428,12 +435,18 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
    88 px free at the foot (the dock stays over the lens on a wide screen, so a card added lands in its well) and the toast's
    44 px over it, so an Undo raised in the lens never covers the card or its record; --il and --it are the card's corner,
    the sheet standing --sg to its right. */
+/* Round 6 (Kevin 12-19: the record was a narrow column that scrolled): the card's art printings stand in a row under it
+   (--ah: their 44 px tray and 12 px above it), as on the card's own page; the place chip moves into the record's head beside
+   Close, so the card starts 12 px under the frame; the record is up to 480 px wide (--sw) and as tall as the card and its
+   row, and holds everything at 1440 x 900 with nothing to scroll. */
 .inspect { contain: strict; position: fixed; inset: 0; z-index: 30; overflow: hidden; overscroll-behavior: contain;
-  --itop: calc(var(--hdr) + 44px);
-  --iw: max(164px, min(560px, (100vh - var(--itop) - 134px) / 1.397, 100vw - 56px));
+  --itop: calc(var(--hdr) + 12px);
+  --ah: 56px;
+  --iw: max(164px, min(560px, (100vh - var(--itop) - 134px - var(--ah)) / 1.397, 100vw - 56px));
   --sg: max(32px, calc(var(--iw) * 0.07 + 8px)); /* clear of the lens card's pop-out (0.066W past its trim) */
-  --il: calc((100vw - var(--iw) - 400px - var(--sg)) / 2);
-  --it: max(var(--itop), calc((100vh - 88px - var(--iw) * 1.397) / 2));
+  --sw: min(480px, max(360px, 100vw - var(--iw) - var(--sg) - 2 * var(--ctl) - 72px));
+  --il: calc((100vw - var(--iw) - var(--sw) - var(--sg)) / 2);
+  --it: max(var(--itop), calc((100vh - 88px - var(--ah) - var(--iw) * 1.397) / 2));
   --hc: oklch(62% 0.16 var(--hue, 250)); }
 .inspect:focus { outline: none; }
 /* Closed, the lens stays laid out and unseen (no paint, hit, focus or accessibility node), so a lift only shows it */
@@ -445,21 +458,23 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 /* the step keys stand at the lens's outer edges on the card's axis; their names are the neighbours' titles (gallery.js) */
 .inspect .step { position: absolute; top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); z-index: 2; box-shadow: var(--cast-lift); }
 .inspect .step[data-step='prev'] { left: max(12px, calc(var(--il) - var(--ctl) - 24px)); }
-.inspect .step[data-step='next'] { left: min(calc(100vw - var(--ctl) - 12px), calc(var(--il) + var(--iw) + var(--sg) + 424px)); }
+.inspect .step[data-step='next'] { left: min(calc(100vw - var(--ctl) - 12px), calc(var(--il) + var(--iw) + var(--sg) + var(--sw) + 24px)); }
 .inspect .step .i { width: var(--icon); height: var(--icon); }
 /* a step key's ::after is its tooltip where a page sets one ([data-tip], the site's): the press's sunk layer gives it that
    pseudo-element, so the key sinks by its own shadow and its ::after is only ever the tip */
 .inspect .step[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
 .inspect .step[data-tip]:is(:active, .is-active)::after { opacity: 0; }
 .inspect .step[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
-/* where the lens card stands in Kevin's order: two rolling counters on a white pill over the world */
-.lpos { position: absolute; left: var(--il); top: max(8px, calc(var(--it) - 36px)); margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--clay);
-  font: 500 13px/16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: var(--raise-s); }
+/* where the lens card stands in Kevin's order: two rolling counters. Wide, in the record's head on Close's line (round 6),
+   over the record, which stands later in the lens; narrow, a white pill over the world (below) */
+.lpos { position: absolute; z-index: 1; left: calc(var(--il) + var(--iw) + var(--sg) + 24px); top: calc(var(--it) + 16px + (var(--ctl) - 16px) / 2); margin: 0;
+  font: 500 13px/16px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); visibility: hidden; }
+.inspect.open .lpos { visibility: visible; }
 .lpos .roll { color: var(--ink-1); }
 /* the sheet */
 .sheet {
   position: absolute; left: calc(var(--il) + var(--iw) + var(--sg)); top: var(--it);
-  width: 400px; height: calc(var(--iw) * 1.397); box-sizing: border-box; display: flex; flex-direction: column;
+  width: var(--sw); height: calc(var(--iw) * 1.397 + var(--ah) - 12px); box-sizing: border-box; display: flex; flex-direction: column;
   border-radius: var(--r-sheet); background: var(--clay); color: var(--ink-1);
   box-shadow: var(--cast-lift), var(--raise-s); visibility: hidden;
 }
@@ -476,7 +491,30 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .rname h2 { margin: 0; font: 700 20px/24px var(--sans); text-wrap: balance; }
 .swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); text-wrap: pretty; } /* whole: the record says what the product is */
 .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
-@media (min-width: 1056px) { .sheet-body { -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 16px), transparent); } }
+/* The wide record (round 6): the name at 28 px on Close's line, the place chip between them, and what it is at 15 px under
+   it (no logo: the card beside it prints it); the keys; the four figures in one row; the range; the moves the face does
+   not print; the frame printings in one row; the pin and the credit at its foot. A short window may still scroll it
+   (overflow stays auto). */
+@media (min-width: 1056px) {
+  .sheet-head { padding: 16px 16px 0 24px; }
+  .rhead { gap: 0; }
+  .rhead .rlogo { display: none; }
+  .rname h2 { padding-right: 72px; font: 800 28px/40px var(--sans); letter-spacing: -0.01em; }
+  .swhat { margin-top: 2px; font: 500 15px/21px var(--sans); color: var(--ink-1); }
+  .lpos { left: calc(var(--il) + var(--iw) + var(--sg) + var(--sw) - 28px - var(--ctl)); translate: -100% 0; }
+  .sheet-body { display: flex; flex-direction: column; padding: 18px 24px 16px; }
+  .sheet .acts { gap: 8px; margin-bottom: 18px; }
+  .sheet .rec { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .sheet .figs { margin-bottom: 16px; }
+  .sheet .span { margin-bottom: 16px; }
+  .sheet .moves { gap: 10px; margin-bottom: 14px; }
+  .sheet .mv summary, .sheet .mv b { font-size: 14px; line-height: 20px; }
+  /* a card's two to seven frames as small pills, wrapping to at most three rows (Kevin-Wiki's seven) */
+  .sheet .frs { gap: 4px; }
+  .sheet .frs .press { height: 32px; padding: 0 12px; font-size: 13px; }
+  .sheet .rec > .pin { margin: auto 0 8px; }
+  .sheet .prints { margin-bottom: 12px; }
+}
 /* the keys in two rows at every width, so each key stands in the same place for every card as the lens steps: Add To Team
    (filled with the card's hue) and Card Page, then Live and Source. Live's address sets in one line by
    its size (--hn, its length, gallery.js), never cut: the key takes the row's room and the address fits it */
@@ -519,9 +557,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .fig summary::-webkit-details-marker, .trait summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
 .fig b { display: block; font: 600 28px/32px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .fig .unit { display: block; font: 500 13px/18px var(--sans); color: var(--ink-2); }
-/* the wide sheet's four figures stand in one row (B's record): each 81 px column sets its figure in one line by its size,
-   28 px down to what its length (--n, markup.js sheet) holds; the phone's sheet keeps two by two */
-@media (min-width: 1056px) { .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .fig b { font-size: min(28px, calc(81px / (var(--n, 4) * 0.64))); } }
+/* the wide sheet's four figures stand in one row (B's record): each column, a quarter of the record less its gaps (about
+   99 px at the 480 px record), sets its figure in one line by its size, 30 px down to what its length (--n, markup.js
+   sheet) holds; the phone's sheet keeps two by two */
+@media (min-width: 1056px) { .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .fig b { font-size: min(30px, calc((var(--sw) - 84px) / 4 / (var(--n, 4) * 0.64))); } }
 .span { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
 .span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }
@@ -544,6 +583,14 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 .pthumb[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ink-1); }
 .pthumb:active { scale: var(--press-s); }
 @media (pointer: coarse) { .pthumb { width: 62px; height: 44px; } }
+/* the lens's art printings (round 6, Kevin 12-19: as the card page holds them, under the card): one tray, the dock's white
+   pill at radius 14 (its thumbnails' 10 and 4 px of tray), centred under the card and never wider than it; the thumbnails
+   narrow from 56 px together until all of a card's (up to ten) stand in one row */
+.lart { position: absolute; left: calc(var(--il) + var(--iw) / 2); top: calc(var(--it) + var(--iw) * 1.397 + 12px); translate: -50% 0;
+  flex-wrap: nowrap; gap: 4px; max-width: var(--iw); box-sizing: border-box; padding: 4px; border-radius: 14px;
+  background: var(--clay); box-shadow: var(--cast-lift), var(--raise-s); visibility: hidden; }
+.inspect.open .lart { visibility: visible; }
+.lart .pthumb { flex: 0 1 56px; min-width: 0; width: auto; height: 36px; }
 /* Narrow: the lens is the whole screen. It stands over the frame (the site's header, z 45) with the world poured over
    the frame too, so a page at its top never cuts the card's rim and the card can stand as wide as a wall card (the
    phone's wall card, --wallw: the wall-rule block's one-column width, its height cap keeping the dock's row of keys free)
@@ -556,13 +603,21 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
   .inspect { z-index: 47;
     --peek: calc(2 * var(--ctl) + 112px + env(safe-area-inset-bottom, 0px));
     --it: calc(36px + env(safe-area-inset-top, 0px));
-    --iw: max(164px, var(--wallw, 0px), min(560px, 100vw - 44px, (100dvh - var(--it) - var(--peek) - 8px) / 1.397));
+    --ah: 64px;
+    --iw: max(164px, var(--wallw, 0px), min(560px, 100vw - 44px, (100dvh - var(--it) - var(--peek) - var(--ah) - 8px) / 1.397));
     --il: calc((100vw - var(--iw)) / 2); }
   html[data-lens] #world { z-index: 46; }
   .inspect .step { top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); }
   .inspect .step[data-step='prev'] { left: max(4px, env(safe-area-inset-left, 0px)); }
   .inspect .step[data-step='next'] { left: auto; right: max(4px, env(safe-area-inset-right, 0px)); }
-  .lpos { left: 50%; translate: -50% 0; top: calc(6px + env(safe-area-inset-top, 0px)); }
+  .lpos { left: 50%; translate: -50% 0; top: calc(6px + env(safe-area-inset-top, 0px)); padding: 4px 10px; border-radius: 999px; background: var(--clay); box-shadow: var(--raise-s); }
+  /* the art tray 12 px under the card, or, where the screen is too short for it there, just above the sheet's peek (over
+     the card's foot, which the peek covers there too), so a printing is always a tap away; a card's ten thumbnails narrow
+     to 36 px and the rest scroll in the tray */
+  .lart { top: min(calc(var(--it) + var(--iw) * 1.397 + 12px), calc(100dvh - var(--peek) - 60px)); max-width: calc(100vw - 16px);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .lart::-webkit-scrollbar { display: none; }
+  .lart .pthumb { flex: 0 0 auto; width: max(36px, min(56px, (100vw - 24px - (var(--n, 6) - 1) * 4px) / var(--n, 6))); height: 44px; }
   .sheet { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(100dvh - 40px); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     transform: translateY(calc(100% - var(--peek))); touch-action: none; }
   .sheet[data-detent='full'] { transform: none; touch-action: auto; }
@@ -589,7 +644,7 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
    has no room above the card and steps aside (the step keys still name the neighbours). */
 @media (max-width: 1055px) and (orientation: landscape) and (max-height: 560px) {
   .inspect { --peek: 0px; --it: max(12px, env(safe-area-inset-top, 0px)); --lx: max(8px, env(safe-area-inset-left, 0px)); --rx: max(8px, env(safe-area-inset-right, 0px));
-    --iw: max(164px, calc((100dvh - 2 * var(--it)) / 1.397)); --sg: 20px;
+    --iw: max(164px, calc((100dvh - 2 * var(--it) - var(--ah)) / 1.397)); --sg: 20px;
     --sw: min(400px, 100vw - var(--lx) - var(--rx) - 2 * var(--ctl) - 16px - var(--iw) - var(--sg));
     --il: calc(var(--lx) + var(--ctl) + 8px + (100vw - var(--lx) - var(--rx) - 2 * var(--ctl) - 16px - var(--iw) - var(--sg) - var(--sw)) / 2); }
   .inspect .step[data-step='prev'] { left: calc(var(--il) - var(--ctl) - 8px); right: auto; }
@@ -612,7 +667,7 @@ html[data-nogpu] .room.baked.whole { image-rendering: pixelated; }
 /* ---------- ?og=a,b,c: the home share loop, a team of three on the ground (gallery.js ogFrame) ---------- */
 .og3 { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 5vw; background: var(--ground); }
 .og3 .card { --card: min(28vw, calc((100vh - 150px) / 1.397)); flex: none; }
-html[data-og] .human > :not(.og3, .inspect, #world), html[data-og] .inspect .sheet { visibility: hidden; }
+html[data-og] .human > :not(.og3, .inspect, #world), html[data-og] .inspect :is(.sheet, .lart, .lpos) { visibility: hidden; }
 html[data-og] .ins-card { left: calc((100vw - var(--iw)) / 2); }
 
 /* ---------- the machine view: Katagami's CRT tokens in the one face ---------- */

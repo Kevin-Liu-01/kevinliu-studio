@@ -9,7 +9,7 @@ import { esc } from './machine';
 import { M, sheet, factLines, fighters, type Fighter } from './cards';
 import { dayOfReceipt } from './stars.mjs';
 import { L } from '../i18n';
-import { ruleIn, whatIn } from './twins';
+import { whatIn } from './twins';
 import { nth, entry } from './checked.ts';
 import { rulesOf, splitter, tr } from './relabel.mjs';
 
@@ -33,8 +33,9 @@ export function sheetIn(f: Fighter, code: string) {
     const fact = entry(f.facts, x.key, `${f.id} fact`);
     h = swap(h, `<summary><b>${M.t(M.num(fact.value))}</b> <span class="unit">${M.t(M.unitOf(fact.value, fact.unit))}</span></summary>`, `<summary><b>${esc(l.num(fact.value))}</b> <span class="unit">${esc(l.unit(fact.value, fact.unit ?? ''))}</span></summary>`, `i18n room: ${where}`, 'some');
   }
-  if (f.trait) h = swap(h, `<b>${M.t(f.trait.name)}</b> ${M.t(f.trait.rule)}</summary>`, `<b>${M.t(f.trait.name)}</b> ${esc(ruleIn(f, code))}</summary>`, `i18n room: ${where}`);
-  f.moves.forEach((mv, i) => { h = swap(h, `<summary>${M.moveText(mv)}</summary>`, `<summary>${moveHtml(f, i, code)}</summary>`, `i18n room: ${where}`); });
+  // the sheet prints only the moves the face does not (rounds 7e413077c); the trait is the card's own
+  const onFace = new Set<number>(M.faceOf(f).idx);
+  f.moves.forEach((mv, i) => { if (!onFace.has(i)) h = swap(h, `<summary>${M.moveText(mv)}</summary>`, `<summary>${moveHtml(f, i, code)}</summary>`, `i18n room: ${where}`); });
   return h;
 }
 

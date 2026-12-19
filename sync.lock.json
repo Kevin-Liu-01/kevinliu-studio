@@ -1,26 +1,26 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "611489b91 + e581f231 + 42082168",
+ "head": "7e413077c + e581f231 + 42082168",
  "pins": {
-  "cards": "611489b91",
+  "cards": "7e413077c",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-19T00:33:54.056Z",
+ "synced": "2026-12-19T21:49:57.623Z",
  "stages": {
   "cards": {
    "files": 1872,
-   "bytes": 148796985,
+   "bytes": 148804607,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "3330e9f66b783b4f4095b07b30fa339742983a8f75db70a066e7b09ea5ed3337",
-     "bytes": 57060
+     "sha256": "f30f5a966541ff2de4b0b29c50f0596a218f30a27d872c6d128763453ba1c1ab",
+     "bytes": 61531
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "2817cc7f46c7af2ba217e236e322c40af3a49c2cd350d9c36984ed99726a44a5",
-     "bytes": 148436
+     "sha256": "26a853267f8983f9445b356efa601f67795b573b35559ca175361eab5be92be1",
+     "bytes": 150514
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -54,18 +54,18 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "e020f779c6779c5b307209cafd94614e95d6c38dc557d77232cc3ae16f6ffbb7",
-     "bytes": 72993
+     "sha256": "4d1438f97a45a79210b76780d10416972bdabb02f8e3bbb35fdca0412f7b74d9",
+     "bytes": 73441
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "c3e12fa6183987c280ab96e5a39c0f8f8ab86ada72c7bcb733938850122ce5b6",
-     "bytes": 30800
+     "sha256": "3b1ee7c84a645a3bfff0e8b1b16a49d7f0665799b6b6eec9c86b8485e630fa07",
+     "bytes": 31081
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "c4523045ccbf71c7e948c6314d5976dac61b5bee9ceb0dc6f7c168806db87614",
-     "bytes": 117369
+     "sha256": "cd5673b92625059e8c84d6e81a4125c5ae23a8c15738c225dcc7e450007483d5",
+     "bytes": 117713
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",

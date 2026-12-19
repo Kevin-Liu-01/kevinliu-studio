@@ -716,7 +716,7 @@
 
 /* ---------- the sleeve: a rim of your ink round the trim (a rival wears theirs), parted from the print by a hairline of
    the clay it sits on. Both widths come from the card's registered width, never cqw. ---------- */
-.card { --slg: max(1px, calc(var(--card) * 0.005)); --slw: calc(var(--slg) + max(2px, calc(var(--card) * 0.016))); }
+.card { --slg: max(1px, calc(var(--card) * 0.005)); --slw: calc(var(--slg) + max(3px, calc(var(--card) * 0.022))); }
 .sleeve {
   position: absolute; inset: 0; border-radius: var(--r);
   box-shadow: 0 0 0 var(--slg) var(--clay), 0 0 0 var(--slw) var(--sleeve, var(--ink-1));
@@ -724,6 +724,18 @@
 }
 .card.mine .sleeve { opacity: 1; }
 .card.theirs .sleeve { opacity: 1; --sleeve: var(--rival); }
+/* the seal (round 6, Kevin 12-19: a card in the team showed only a thin white ring): a card in your team wears a disc of
+   your ink on its upper right corner, ringed in the clay it sits on, with the set's check (icons/icons.svg i-check, its
+   measured centring: 0.96 of 24 units high) cut in clay, so the state reads at every size and over any print; the sleeve
+   above is 0.022 of the card wide for it (was 0.016). On the card element, outside the turned body and the trimmed
+   sleeve's mask, so it shows on every frame and stays flat over a tilt */
+.card { --sb: clamp(22px, calc(var(--card) * 0.1), 38px); }
+.card.mine::before, .card.mine::after { content: ''; position: absolute; z-index: 6; width: var(--sb); height: var(--sb); border-radius: 50%; pointer-events: none;
+  right: calc(var(--sb) / -2 + var(--r) * 0.15); top: calc(var(--sb) / -2 + var(--r) * 0.15); }
+.card.mine::before { background: var(--sleeve, var(--ink-1)); box-shadow: 0 0 0 calc(var(--slg) * 2) var(--clay); }
+.card.mine::after { background: var(--clay);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.561 11.439L8.707 14.585A1 1 0 0 0 10.154 14.551L18.39 5.491A1.5 1.5 0 0 1 20.509 5.39A1.5 1.5 0 0 1 20.61 7.509L10.61 18.509A1.5 1.5 0 0 1 8.439 18.561L3.439 13.561A1.5 1.5 0 0 1 3.439 11.439A1.5 1.5 0 0 1 5.561 11.439Z'/%3E%3C/svg%3E") calc(50% - var(--sb) * 0.006) calc(50% - var(--sb) * 0.025) / 62% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.561 11.439L8.707 14.585A1 1 0 0 0 10.154 14.551L18.39 5.491A1.5 1.5 0 0 1 20.509 5.39A1.5 1.5 0 0 1 20.61 7.509L10.61 18.509A1.5 1.5 0 0 1 8.439 18.561L3.439 13.561A1.5 1.5 0 0 1 3.439 11.439A1.5 1.5 0 0 1 5.561 11.439Z'/%3E%3C/svg%3E") calc(50% - var(--sb) * 0.006) calc(50% - var(--sb) * 0.025) / 62% no-repeat; }
 /* a turned card lifts its sleeve a px off the print, so the 3D group never sorts it under the face */
 .card.turned .body > .sleeve, .card.flipped .sleeve { transform: translateZ(1px); }
 
@@ -733,6 +745,8 @@
   .sleeve { inset: calc(-1 * var(--slw)); border: var(--slw) solid CanvasText; border-radius: calc(var(--r) + var(--slw)); }
   .card.mine .sleeve { border-color: Highlight; }
   .card.theirs .sleeve { border-color: CanvasText; }
+  .card.mine::before { forced-color-adjust: none; background: Highlight; box-shadow: 0 0 0 2px Canvas; }
+  .card.mine::after { forced-color-adjust: none; background: HighlightText; }
   .card .cost i { forced-color-adjust: none; background: CanvasText; }
   .card.nofit .cost i { background: transparent; border: 1px solid CanvasText; }
 }

@@ -417,6 +417,9 @@
       pourNext(true);
       K.tail(insCard, from, { to: I.at });
       K.fade(sheetEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
+      // the art row under the card (gallery.js .lart, round 6) arrives with the record
+      const lart = ins.querySelector('.lart');
+      if (lart && !lart.hidden) K.fade(lart, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
     // a step prints the next card and its sheet together, so the two never disagree; dir (-1 or 1) slides the new card
     // in from that side as a settle, which the next step finishes before it starts its own. The last card's world goes
