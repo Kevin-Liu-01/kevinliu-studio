@@ -36,6 +36,7 @@ const coversSpan = (runsF) => ({ line, a, b }) => {
 };
 const ordered = (offsetsF) => ({ lens, undraw, redraw }) => {
   const os = offsetsF(lens, (/** @type {number} */ l) => l, undraw, redraw);
+  /** @type {(typeof os)[number] | null} */
   let prev = null;
   for (const [i, o] of os.entries()) {
     const ks = [0, o.u0, o.u1, o.r0, o.r1, 1];

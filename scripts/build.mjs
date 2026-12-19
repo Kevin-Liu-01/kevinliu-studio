@@ -28,7 +28,10 @@ const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 const STEPS = [
   { name: 'astro build', cmd: [bin('astro'), 'build'] },
   { name: 'lint', cmd: [bin('oxlint'), '--deny-warnings', 'src', 'scripts', 'astro.config.mjs'] },
-  { name: 'astro check', cmd: [bin('astro'), 'check', '--noSync'], startOn: ['astro build', /\[types\] Generated/] },
+  // the .astro files are checked by @astrojs/check's own command on its own TypeScript 6 (.pnpmfile.cjs): `astro check`
+  // refuses a project on TypeScript 7, and the project's tsc (7.1) checks src and the scripts itself
+  { name: 'astro check', cmd: [bin('astro-check')], startOn: ['astro build', /\[types\] Generated/] },
+  { name: 'tsc src', cmd: [bin('tsc'), '-p', 'tsconfig.json', '--noEmit'], startOn: ['astro build', /\[types\] Generated/] },
   { name: 'tsc scripts', cmd: [bin('tsc'), '-p', 'tsconfig.scripts.json'] },
   // the tests run while Astro writes dist/, so the ones that read dist/ skip it here (KL_DIST=building) and run again
   // over the finished dist/ once it is verified
@@ -36,7 +39,7 @@ const STEPS = [
   { name: 'lock-check', cmd: node('scripts/lock-check.mjs') },
   { name: 'i18n check', cmd: node('scripts/i18n-extract.mjs', '--check') },
   { name: 'minify', cmd: node('scripts/minify-dist.mjs'), after: ['astro build'] },
-  { name: 'lastmod', cmd: node('scripts/lastmod.mjs'), after: ['minify', 'lint', 'astro check', 'tsc scripts', 'test', 'lock-check', 'i18n check'] },
+  { name: 'lastmod', cmd: node('scripts/lastmod.mjs'), after: ['minify', 'lint', 'astro check', 'tsc src', 'tsc scripts', 'test', 'lock-check', 'i18n check'] },
   { name: 'verify-build', cmd: node('scripts/verify-build.mjs'), after: ['lastmod'] },
   { name: 'check-release', cmd: node('scripts/check-release.mjs', 'dist/index.html'), after: ['verify-build'] },
   { name: 'dist tests', cmd: node('--test', 'scripts/sw.prop.test.mjs', 'scripts/cache.prop.test.mjs', 'scripts/cards-filter.test.mjs', 'scripts/cards-grid.test.mjs'), after: ['verify-build'] },

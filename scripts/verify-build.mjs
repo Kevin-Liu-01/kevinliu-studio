@@ -67,6 +67,7 @@ for (const c of ['', ...OTHER]) {
   const lines = fs.readFileSync(f, 'utf8').split('\n');
   if (!/^# \S/.test(lines[0])) fail(name, 'line 1 is not an H1');
   if (!lines.some((l) => l.startsWith('> '))) fail(name, 'no blockquote summary');
+  /** @type {string | null} */
   let h2 = null;
   lines.forEach((l, i) => {
     if (/^## /.test(l)) { h2 = l; return; }

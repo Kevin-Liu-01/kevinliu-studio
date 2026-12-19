@@ -52,8 +52,9 @@ export async function newContext(browser, prof, engine) {
   const page = await ctx.newPage();
   let cdp = null;
   if (engine === 'chromium') {
-    cdp = await ctx.newCDPSession(page);
-    if (prof.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: prof.cpu });
+    const session = await ctx.newCDPSession(page);
+    cdp = session;
+    if (prof.cpu > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: prof.cpu });
   }
   return { ctx, page, cdp };
 }

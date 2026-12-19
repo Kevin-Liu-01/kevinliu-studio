@@ -28,7 +28,7 @@ export const redate = (/** @type {string} */ receipt, /** @type {string} */ day)
  * Every listed card's star count, read from GitHub's repository listings. Throws when GitHub does not answer with a
  * listing (an error, a rate limit, a timeout), so the caller falls back to the baked counts.
  * @param {Record<string, string>} repos card id → owner/name
- * @param {{ fetch?: typeof fetch, token?: string, timeout?: number }} [o]
+ * @param {{ fetch?: typeof globalThis.fetch, token?: string, timeout?: number }} [o]
  * @returns {Promise<Record<string, number>>} card id → stars, for the cards whose repository is listed
  */
 export async function fetchStars(repos, { fetch = globalThis.fetch, token, timeout = 4000 } = {}) {
@@ -64,7 +64,7 @@ export async function fetchStars(repos, { fetch = globalThis.fetch, token, timeo
  * The endpoint's answer: the baked counts with every count GitHub lists put over them. A failure answers the baked
  * counts, marked not live, for a shorter time.
  * @param {{ at: string, repos: Record<string, string>, stars: Record<string, [number, string]> }} bake
- * @param {{ fetch?: typeof fetch, token?: string, now?: () => Date }} [o]
+ * @param {{ fetch?: typeof globalThis.fetch, token?: string, now?: () => Date }} [o]
  */
 export async function starsResponse(bake, { fetch, token, now = () => new Date() } = {}) {
   /** @type {Record<string, number>} */
