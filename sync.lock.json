@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "e09aa1c9f + e581f231 + 42082168",
+ "head": "611489b91 + e581f231 + 42082168",
  "pins": {
-  "cards": "e09aa1c9f",
+  "cards": "611489b91",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-18T21:17:14.554Z",
+ "synced": "2026-12-19T00:33:54.056Z",
  "stages": {
   "cards": {
    "files": 1872,
-   "bytes": 148770844,
+   "bytes": 148796985,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -19,8 +19,8 @@
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "36e4f535c0892008a3b083e3dd57f84e1f8c231cfa9a5b4d1ca92dc8c3299241",
-     "bytes": 148070
+     "sha256": "2817cc7f46c7af2ba217e236e322c40af3a49c2cd350d9c36984ed99726a44a5",
+     "bytes": 148436
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -29,8 +29,8 @@
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
-     "sha256": "752f891928e1380b6dd8b03b32645f6042cf89bd19f623ea4afddbae6f162c3f",
-     "bytes": 135721
+     "sha256": "ee1cba59f84c27db95cabe06c9698e5635a0bbbc9dc8efb75816e860a7ce2c49",
+     "bytes": 135715
     },
     "public/ex/engine.js": {
      "src": "r4/ex/engine.js",
@@ -174,18 +174,18 @@
     },
     "public/ex/posters/atlas.avif": {
      "src": "r4/ex/posters/atlas.avif",
-     "sha256": "3eaf52a1a1d7d10885b5dbb00651089f4afb918c4b4f132dbaa095b4edeb4eb9",
-     "bytes": 64853
+     "sha256": "d1c59af04a47d55854ee66eed946d41e6da44f1922347509635a9f020fe509dd",
+     "bytes": 62740
     },
     "public/ex/posters/atlas.webp": {
      "src": "r4/ex/posters/atlas.webp",
-     "sha256": "2cdb12cd18c6fb9e91b957a8f9e43045269dc734ea0c4ba3df169883e827d03a",
-     "bytes": 106474
+     "sha256": "5f96a67629d5d98e593fc34121f118d7d9f3c61cbc0969a925cb2ca3e3810198",
+     "bytes": 105420
     },
     "public/ex/posters/atlas@0.5x.avif": {
      "src": "r4/ex/posters/atlas@0.5x.avif",
-     "sha256": "cdfbe1817d33783d69d8ff9fd89c72f8209d5ec682e6bf7ccfed5b562e947c77",
-     "bytes": 33622
+     "sha256": "8f26d83b0be84c4ca2441d5500129a9397027825429a78ba2a28708a9be555b9",
+     "bytes": 32586
     },
     "public/ex/posters/aurematica-fx.webp": {
      "src": "r4/ex/posters/aurematica-fx.webp",
@@ -424,18 +424,18 @@
     },
     "public/ex/posters/katagami.avif": {
      "src": "r4/ex/posters/katagami.avif",
-     "sha256": "278f4cce86c32420b102fb4a6ad1e0ba28a2cd608596b6860d510f3294c6485a",
-     "bytes": 107297
+     "sha256": "47bff90cff0daf8230be7577faad781cde0a462f1bcf28cd9caa7ff5d5c1f7db",
+     "bytes": 120587
     },
     "public/ex/posters/katagami.webp": {
      "src": "r4/ex/posters/katagami.webp",
-     "sha256": "668cfb3618cb9be8b911626a3c620fdddd8a1ad9499544ea1ed2a944da93e5ac",
-     "bytes": 169158
+     "sha256": "0ac58c8f2f97d78f17273620c59a181114435a64b68fdf55f4638ef33b6ade03",
+     "bytes": 171266
     },
     "public/ex/posters/katagami@0.5x.avif": {
      "src": "r4/ex/posters/katagami@0.5x.avif",
-     "sha256": "2dc94958031cb34a31009713351285b21307dfcf5f0dea8a1b38b7182a47382e",
-     "bytes": 45529
+     "sha256": "4171210e598b7d517775f0ba9a74fb2300ab19ab854cdb60ecee78de08fe5616",
+     "bytes": 51132
     },
     "public/ex/posters/kevin-wiki-fx.webp": {
      "src": "r4/ex/posters/kevin-wiki-fx.webp",
@@ -589,13 +589,13 @@
     },
     "public/ex/posters/pack.avif": {
      "src": "r4/ex/posters/pack.avif",
-     "sha256": "5c41f6a85d01302532c2145c69fefb57a43c2f42bf9d7e722daab44ce768e655",
-     "bytes": 109496
+     "sha256": "de9c53255475e50a34f6b06c4d9af600752708f4dea0bed3d3e8954a342d1a42",
+     "bytes": 109670
     },
     "public/ex/posters/pack@0.5x.avif": {
      "src": "r4/ex/posters/pack@0.5x.avif",
-     "sha256": "2e9c5c10ffc819197787e3672a9eb375a70290e6371470255293c834d628106f",
-     "bytes": 68910
+     "sha256": "b8a0664aebc2d9ac5a51bb5957809503f8c0bacf60475dc04a15a789dcfed1ff",
+     "bytes": 68921
     },
     "public/ex/posters/podium-fx.webp": {
      "src": "r4/ex/posters/podium-fx.webp",
@@ -3129,8 +3129,8 @@
     },
     "public/og/atlas.jpg": {
      "src": "r4/ex/og/atlas.jpg",
-     "sha256": "a01cd28b5850b9b0a9751a252bdec1f99a260ba28fa9b40f475776d469733705",
-     "bytes": 236862
+     "sha256": "58a3619c17a883b1927373f51139d6d41eefee974c3b8168c6446ef33d472e64",
+     "bytes": 235671
     },
     "public/og/aurematica.jpg": {
      "src": "r4/ex/og/aurematica.jpg",
@@ -3144,8 +3144,8 @@
     },
     "public/og/claude-of-tanks.jpg": {
      "src": "r4/ex/og/claude-of-tanks.jpg",
-     "sha256": "3a303865307b50be30788c58d3fe5a6d083fa267cc613e09d64ce2cee07f65b9",
-     "bytes": 290669
+     "sha256": "3ee7e65d1a09ad1b3d5f3c25f5ce85e097031d41ce70deb84168befd9bcd669d",
+     "bytes": 301201
     },
     "public/og/cotfly.jpg": {
      "src": "r4/ex/og/cotfly.jpg",
@@ -3174,8 +3174,8 @@
     },
     "public/og/home.jpg": {
      "src": "r4/ex/og/home.jpg",
-     "sha256": "41154b05f7296096d0a359c2ea98815f2e388fe7821be00269f5ae7d28d1fe44",
-     "bytes": 259983
+     "sha256": "a8c36b8ebab16938782ff96661f05e2f0e6cabdbd4758f64316104021c18fe22",
+     "bytes": 259588
     },
     "public/og/jarhead.jpg": {
      "src": "r4/ex/og/jarhead.jpg",
@@ -3184,8 +3184,8 @@
     },
     "public/og/katagami.jpg": {
      "src": "r4/ex/og/katagami.jpg",
-     "sha256": "6c58c6471a52aa70c5656009693cfa835c3a03a68f6cf6c52cf86319d65e53bc",
-     "bytes": 249906
+     "sha256": "7ee0216f02697bb77f58710c0cd7395624208133cd7e025ea1fc96e0f8217f52",
+     "bytes": 249771
     },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
@@ -9354,18 +9354,18 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "5b9e0edb2e0015b0da35d3215af03f4c6664483bf50c37f19ead0e9329db417c",
+     "sha256": "3c2ef7c00bfed0df6d94cd8ca6798efbc3e956ae32dbf4059bd8ef45c5a683c9",
      "bytes": 7417
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "fce20fb5bb95f975412b70f969f36c9c75daaf0a701f2b44f3fab64b4897ffff",
-     "bytes": 9660
+     "sha256": "9e07b6d5c958ccdf5b14283c28332f87b9160af8fbee66a6b2beb299bcf5b2e6",
+     "bytes": 9655
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",
-     "sha256": "ee1794c77bccff9e63a75df67e3ac522694c1ae15dfc882b04f146a7b2c96e4b",
-     "bytes": 19416
+     "sha256": "3daaa9e0f0489efe8a94da76309b090a619e37ee713c7a675a85fc40ba250af5",
+     "bytes": 19408
     },
     "public/ex/icons/card-symbols.svg": {
      "src": "r4/ex/icons/card-symbols.svg",

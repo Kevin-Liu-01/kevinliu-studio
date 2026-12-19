@@ -104,8 +104,8 @@
       ]
     },
     "claude-of-tanks": {
-      "what": "Ein kostenloses Panzerspiel im Browser: online 7 gegen 7, 33 zerstörbare Schlachtfelder, 13 Modi.",
-      "answer": "Claude of Tanks ist ein kostenloses Panzerspiel im Browser: online 7 gegen 7, 33 zerstörbare Schlachtfelder, 13 Modi.",
+      "what": "Ein kostenloses Panzerspiel im Browser: 13 Modi, 33 zerstörbare Karten, online 7 gegen 7.",
+      "answer": "Claude of Tanks ist ein kostenloses Panzerspiel im Browser: 13 Modi, 33 zerstörbare Karten, online 7 gegen 7.",
       "rule": "Die Spielsimulation arbeitet mit einem Startwert für den Zufallsgenerator. Deshalb variiert der Schaden dieser Karte nur bei kritischen Treffern.",
       "features": [
         "Feuert ein panzerbrechendes Pfeilgeschoss ab; Panzerplatte und Auftreffwinkel bestimmen die Wirkung.",
