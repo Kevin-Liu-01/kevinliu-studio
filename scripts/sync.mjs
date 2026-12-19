@@ -489,8 +489,20 @@ for (const [stage, rules] of Object.entries(STAGES)) {
 for (const key of PATCHED) if (!shipped.has(key)) problems.push(`${key}: a TRANSFORMS, PHONE or BINARY patch names this file, but no rule shipped it (renamed or dropped in the rounds?)`);
 // a shipped script that imports a file no rule shipped would fetch a 404 when it runs (battle 613e63644's engine-v2.js)
 for (const p of unshippedImports(scripts, new Set(Object.values(lock.stages).flatMap((s) => Object.keys(s.list))))) problems.push(p);
+// one battle engine: the battle pin was built from the cards pin's roster and words (the CARDS_COMMIT its engine
+// records), and the cards pin's battle-roster.json from the battle pin's balance; scripts/battle-roster.test.mjs then
+// checks the shipped numbers themselves, at every build
+{
+  const engine = path.join(ROUNDS, 'r4/play/vendor/engine.js');
+  const built = fs.existsSync(engine) ? fs.readFileSync(engine, 'utf8').match(/CARDS_COMMIT\s*=\s*["']([0-9a-f]{40})["']/)?.[1] : undefined;
+  if (!built) problems.push('battle: r4/play/vendor/engine.js records no CARDS_COMMIT; pin a battle built by r3/battle tools/build-data.mjs --cards');
+  else for (const [file, a, b] of [['r4/ex/roster/roster.json', built, PIN.cards], ['r4/ex/copy/overrides.json', built, PIN.cards], ['r3/battle/engine/balance.overrides.json', PIN.battle, PIN.cards]]) {
+    const x = blobsAt(a, [file])?.get(file), y = blobsAt(b, [file])?.get(file);
+    if (!x || x !== y) problems.push(`${file}: ${a.slice(0, 9)} and ${b.slice(0, 9)} differ; build the battle and the cards from one roster and one balance`);
+  }
+}
 // the rounds' commits: one per stage, every tracked file checked against it above
-lock.head = [...new Set(Object.values(PIN))].join(' + ');
+lock.head =[...new Set(Object.values(PIN))].join(' + ');
 for (const [stage, s] of Object.entries(lock.stages)) console.log(`${stage}: ${s.files} files, ${(s.bytes / 1e6).toFixed(1)} MB, pinned at ${PIN[stage]}`);
 if (unpinned) console.log(`${unpinned} shipped files are not in their pinned commit; each ships only as the lock records it${ADMIT ? ' (--admit-unpinned: new bytes admitted)' : ''}`);
 if (problems.length) {
