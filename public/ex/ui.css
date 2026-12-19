@@ -78,7 +78,7 @@ html[data-reduced] { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; 
 [data-theme='dark'] { --rival: oklch(72% 0.15 32); }
 /* From 640 the room's gutters and bars grow, and a card is capped so two rows stand on screen (never under --tw). The
    columns follow in the wall-rule block below the wall. */
-@media (min-width: 640px) { :root { --g: 24px; --hdr: 64px; } }
+@media (min-width: 640px) { :root { --g: 24px; --gl: 24px; --hdr: 64px; } }
 /* On a phone a card's pop-outs and front effects print up to 0.085 of its width past its trim (Claude of Tanks'
    smoke), so under 640 the gutter grows with the screen until the trim stands that far inside it (g + 6 >= 0.085 x
    the card, for the columns the wall prints): the wall-rule block below the wall sets it with the columns. */
@@ -238,9 +238,9 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
    0.085 of the card past its trim (Claude of Tanks' smoke) for the columns it prints, never under 24 px from 640. The root's --cols and --g (media
    queries) only set the header on the same rails. */
 .wall { --cols: 1; --g: max(16px, calc(7.26cqw - 6.00px)); --hcap: calc((100vh - var(--hdr) - var(--dockcap, var(--dock)) - 36px) / 1.397); }
-@container (min-width: 564px) { .wall { --cols: 2; --g: inherit; --hcap: inherit; } }
-@container (min-width: 1140px) { .wall { --cols: 4; } }
-@container (min-width: 2258px) { .wall { --cols: 8; } }
+@container (min-width: 564px) { .wall { --cols: 2; --g: max(var(--gl,16px), calc(3.69cqw - 6.30px)); --hcap: inherit; } }
+@container (min-width: 1140px) { .wall { --cols: 4; --g: max(24px, calc(1.86cqw - 6.45px)); } }
+@container (min-width: 2258px) { .wall { --cols: 8; --g: inherit; } }
 @media (max-width: 563.98px) { :root { --g: max(16px, calc(7.26vw - 6.00px)); } }
 @media (min-width: 564px) and (max-width: 639.98px) { :root { --g: max(16px, calc(3.69vw - 6.30px)); } }
 @media (min-width: 564px) { :root { --cols: 2; } }
@@ -551,10 +551,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .swaprow:active:not([aria-disabled='true']) { scale: var(--press-s); }
 @media (hover: hover) and (pointer: fine) { .swaprow:not([aria-disabled='true']):hover { background: oklch(from var(--ink-1) l c h / 0.06); } }
 .swaprow:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
-/* the record (B's order): four figures, the commit range, the trait, the moves, the pinned commit */
+/* the record (B's order): four figures, the commit range, the moves the face does not print, the pinned commit */
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 0 16px; }
-.fig summary, .trait summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.fig summary::-webkit-details-marker, .trait summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
+.fig summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fig summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
 .fig b { display: block; font: 600 28px/32px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .fig .unit { display: block; font: 500 13px/18px var(--sans); color: var(--ink-2); }
 /* the wide sheet's four figures stand in one row (B's record): each column, a quarter of the record less its gaps (about
@@ -565,9 +565,8 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
 .span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }
 code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ink-2); overflow-wrap: anywhere; word-break: break-word; }
-.sheet .trait { margin: 0 0 16px; }
-.sheet .trait summary, .mv summary { font: 500 15px/22px var(--sans); text-wrap: pretty; }
-.sheet .trait b, .mv b { font: 600 15px/22px var(--sans); }
+.mv summary { font: 500 15px/22px var(--sans); text-wrap: pretty; }
+.mv b { font: 600 15px/22px var(--sans); }
 .moves { display: grid; gap: 10px; margin: 0 0 16px; }
 .pin { display: flow-root; margin: 0 0 12px; font: 500 12px/16px var(--mono); }
 .pin a { display: flex; align-items: center; min-height: var(--ctl); margin-block: calc((16px - var(--ctl)) / 2); color: var(--ink-1); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }

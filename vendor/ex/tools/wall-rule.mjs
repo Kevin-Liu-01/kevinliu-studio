@@ -6,9 +6,9 @@
 //   gutter(W, n)   ui.css --g, the side gutter, for n columns in a W px window: g + 6 px holds PHONE beside the card
 //   cardAt(n, c)   the card's width with n columns in a gallery c css px wide (ui.css .wall --card, without the cap)
 //   threshold(n)   the narrowest gallery at which n columns hold FLOOR
-//   css()          ui.css's generated block: .wall --cols (and a one-column wall's --g) by container query on the gallery
-//                  (exact, scrollbar or not), :root --cols and --g by media query (the header, and the wall from two
-//                  columns, on the same rails within a scrollbar's width)
+//   css()          ui.css's generated block: .wall --cols and --g by container query on the gallery (exact, scrollbar
+//                  or not), :root --cols and --g by media query (the header, on the wall's rails within a scrollbar's
+//                  width)
 //   sizes()        build.mjs's sizes list for the subjects' cut ladder, the same widths by media query
 // node build.mjs writes css() into ui.css between its markers and the sizes into every page; node build.mjs --check fails
 // when either is stale. tools/wall-floor.mjs holds the result to the floor and to every card's measured pop-out reach.
@@ -29,7 +29,7 @@ const per = (n) => n + REACH * (n - 1); // card widths per row, gaps included
 const coef = (n) => { const k = PHONE / per(n); return [k / (1 + 2 * k), (k * (n * POCKET - (n - 1) * CG) + 6) / (1 + 2 * k)]; };
 // from WIDE the gutter is 24 px, or more where the uncapped card (R2) reaches further than 24 + 6 px past its trim
 export const gutter = (W, n) => Math.max(W >= WIDE ? 24 : 16, coef(n)[0] * W - coef(n)[1]);
-const vwRule = (n, unit, least = 16) => { const [a, b] = coef(n); return `max(${least}px, calc(${(a * 100).toFixed(2)}${unit} - ${b.toFixed(2)}px))`; };
+const vwRule = (n, unit, least = 16) => { const [a, b] = coef(n); return `max(${typeof least === 'number' ? `${least}px` : least}, calc(${(a * 100).toFixed(2)}${unit} - ${b.toFixed(2)}px))`; };
 // the two widths ui.css .wall --card takes the narrower of: n cards at the least gap, and n cards whose subjects never
 // meet across the column gap (0.132W - 4 between pockets)
 export function cardAt(n, c) {
@@ -60,7 +60,12 @@ export function css() {
     `   ${PHONE} of the card past its trim (Claude of Tanks' smoke) for the columns it prints, never under 24 px from 640. The root's --cols and --g (media`,
     '   queries) only set the header on the same rails. */',
     `.wall { --cols: 1; --g: ${vwRule(1, 'cqw')}; --hcap: calc((100vh - var(--hdr) - var(--dockcap, var(--dock)) - 36px) / 1.397); }`, // one column: a whole card on screen above the dock's row of keys (--dockcap); from two the card has no cap
-    ...t.map(([n, w]) => `@container (min-width: ${w}px) { .wall { --cols: ${n};${n === 2 ? ' --g: inherit; --hcap: inherit;' : ''} } }`),
+    // from two columns too the wall's gutter is the gallery's (cqw), for the columns the gallery prints: by the window's
+    // width (vw) a scrollbar's 15 px at 1140 to 1155 or 2258 to 2273 took the next count's narrow gutter beside the
+    // count before's wide cards, and Jarhead's and Agent Pets' 0.085W passed the screen's edge (C26, 12-19). Two
+    // columns' least is --gl (ui.css :root, 24 px from 640 as the header's); a gallery of four stands in a window of
+    // 1140 or more, so 24 px; the widest count takes the window's rule back from four's, the window's being its own
+    ...t.map(([n, w]) => `@container (min-width: ${w}px) { .wall { --cols: ${n};${n === MAX ? ' --g: inherit;' : ` --g: ${vwRule(n, 'cqw', n === 2 ? 'var(--gl,16px)' : 24)};`}${n === 2 ? ' --hcap: inherit;' : ''} } }`),
     `@media (max-width: ${T2 - 0.02}px) { :root { --g: ${vwRule(1, 'vw')}; } }`,
     `@media (min-width: ${T2}px) and (max-width: ${WIDE - 0.02}px) { :root { --g: ${vwRule(2, 'vw')}; } }`,
     ...t.map(([n, w]) => `@media (min-width: ${w}px) { :root { --cols: ${n}; } }`),
