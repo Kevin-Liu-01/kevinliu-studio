@@ -56,6 +56,6 @@
 @media (max-width: 639.98px) {
   .wd { width: calc(var(--w) / var(--w0) * 100%); }
   .cnt { grid-template-columns: 1fr 1fr; }
-  /* a year under 4% of the ruler (2023, 2024) is too narrow for its label on a phone */
+  /* the ruler's years between the first and the last (About.astro marks) */
   .yr.sm { display: none; }
 }

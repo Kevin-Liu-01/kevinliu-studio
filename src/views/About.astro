@@ -52,6 +52,10 @@ const sizesOf = (w: number) => `(min-width: 640px) calc((100vw - 48px) * ${(w / 
 // each count under its unit as the cards print it, its first letter a capital as a label's is
 const cap = (t: string) => t.charAt(0).toLocaleUpperCase(code) + t.slice(1);
 const figures: [number, string][] = [[totals.cards, l.t('about.projects')], [totals.commits, cap(l.t('units.commits'))], [totals.stars, cap(l.t('units.GitHub stars'))], [totals.films, l.t('frame.launches')]];
+// the ruler's years: the first, the last, and a year between only where it starts a tenth of the ruler from both, so
+// no label comes closer to the next than about its own width (2023 and 2024 are narrow; 2025 stands). A phone keeps
+// the first and the last
+const marks = years.reduce<typeof years>((k, y, i) => { const p = k.at(-1), n = years.at(-1); if (!p || i === years.length - 1 || (n && y.x - p.x >= 0.1 && n.x - y.x >= 0.1)) k.push(y); return k; }, []);
 const figuresMd = figures.map(([n, t]) => mdHtml(`- ${fmt.format(n)} ${t}`)).join('<br>');
 // the stars' total, live: /api/stars's counts where it has one, the build's for a card it does not list (Card.astro
 // STARS_SWAP does the same for one card)
@@ -74,7 +78,7 @@ const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePa
     <div class="st sw">
       <div class="hx"><div class="cnt">{figures.map(([n, t], i) => <div><b>{i === 2 ? <data data-sum={JSON.stringify(starsBake)} value={n}>{fmt.format(n)}</data> : fmt.format(n)}</b><span>{t}</span></div>)}</div>
       <div class="runs lz" aria-hidden="true" style={`height:${runLanes * 10 + 66}px`}>
-        {years.map((y) => <span class:list={['yr', y.w < 0.04 && 'sm']} style={`left:${pct(y.x)};top:30px`}>{y.y}</span>)}
+        {marks.map((y, i) => <span class:list={['yr', i && i < marks.length - 1 && 'sm']} style={`left:${pct(y.x)};top:30px`}>{y.y}</span>)}
         {runs.map((r, g) => <a href={cardPath(r.f, code)} tabindex="-1" draggable="false" data-g={g} data-t={r.f.title} data-n={lensLine(r.f)} style={`left:${pct(r.x0)};width:${pct(r.x1 - r.x0)};top:${r.lane * 10 + 66}px;--e:${r.e};--a:${r.a.toFixed(2)}`}></a>)}
       </div></div>
       <p class="mx" set:html={figuresMd} />
