@@ -89,7 +89,7 @@ const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (d
       </p>
       <div class="sw hw cp-h-n"><h2>{l.t('card.numbers')}</h2><Fragment set:html={hd(`## ${l.t('card.numbers')}`)} /></div>
       <ul class="cp-facts sl">
-        {facts.map((x) => { const fact = entry(f.facts, x.key, `${f.id} fact`), u = fact.unit ?? '', live = x.key === 'reach' && typeof fact.value === 'number'; return <li><details class="rc"><summary><b>{live ? <data value={String(fact.value)} data-stars={f.id} style={`min-width:${starRoom(fact.value as number)}ch`}>{l.num(fact.value)}</data> : l.num(fact.value)}<span data-one={live ? l.unit(1, u) : undefined} data-many={live ? l.unit(2, u) : undefined}>{l.unit(fact.value, u)}</span></b></summary><code>{x.receipt}</code></details></li>; })}
+        {facts.map((x) => { const fact = entry(f.facts, x.key, `${f.id} fact`), u = fact.unit ?? '', live = x.key === 'reach' && typeof fact.value === 'number'; return <li><details class="rc"><summary><b>{live ? <data value={String(fact.value)} data-stars={f.id} style={`min-width:${starRoom(fact.value as number)}ch`}>{l.num(fact.value)}</data> : l.num(fact.value)}<span data-one={live ? l.unit(1, u) : undefined} data-many={live ? l.unit(2, u) : undefined}>{l.unit(fact.value, u)}</span></b><Fragment set:html={M.icon(x.stat === 'atk' ? 'star' : x.stat)} /></summary><code>{x.receipt}</code></details></li>; })}
         <li class="mx" set:html={BX + mdHtml(tw.facts.join('\n'))} />
       </ul>
       <script is:inline set:html={STARS_SWAP} />

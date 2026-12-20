@@ -49,11 +49,12 @@ a.pl { text-decoration: none; }
    more commits it made on an active day ---------- */
 .cnt { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 20px 24px; }
 .cnt b { font: 800 clamp(34px, 4.4vw, 64px)/1 var(--sans); }
-/* its mark (About.astro icons) behind the figure at twice its size, centred on its first digit */
-.cnt .i { --icon: 2em; margin: -.5em; opacity: .1; }
+/* its mark (About.astro icons) at the cell's right, beside the figure and its label */
+.cnt div { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; column-gap: 12px; }
+.cnt .i { --icon: clamp(32px, 3.4vw, 48px); grid-area: 1 / 2 / 3; }
 .cnt p, .yr { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
 .runs { position: relative; }
-.runs > *, .cnt .i { position: absolute; }
+.runs > * { position: absolute; }
 .runs a { height: 8px; min-width: 8px; border-radius: 4px; background: var(--e); transform: scaleY(var(--a)); }
 @media (max-width: 639.98px) {
   .wd { width: calc(var(--w) / var(--w0) * 100%); }

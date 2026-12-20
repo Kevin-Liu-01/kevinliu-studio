@@ -641,10 +641,10 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
     const figs = factOrder(f).map(([k]) => {
       const fact = f.facts[FACT[k]];
-      // --n: the figure's length, so the record's four in one row set each in one line by its size (ui.css .fig b); on the
-      // figure, so the summary stays the line a page localizes (the site's i18n room)
+      // its stat's mark closes the summary, after the figure and its unit (the line a page localizes, the site's i18n
+      // room); Reach (GitHub stars) wears the star (Kevin 12-20), the others the card's own stat marks
       const v = num(fact.value);
-      return `<details class="fig" data-stat="${k}" style="--n:${String(v).length}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span></summary><code>${t(fact.receipt)}</code></details>`;
+      return `<details class="fig" data-stat="${k}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span>${icon(k === 'atk' ? 'star' : k)}</summary><code>${t(fact.receipt)}</code></details>`;
     }).join('');
     const sp = spanOf(f);
     // the moves the face does not print (round 6, Kevin 12-19: the lens repeated the trait and the face's two moves beside

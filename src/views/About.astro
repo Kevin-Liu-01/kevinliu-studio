@@ -52,9 +52,9 @@ const sizesOf = (w: number) => `(min-width: 640px) calc((100vw - 48px) * ${(w / 
 // each count under its unit as the cards print it, its first letter a capital as a label's is
 const cap = (t: string) => t.charAt(0).toLocaleUpperCase(code) + t.slice(1);
 const figures: [number, string][] = [[totals.cards, l.t('about.projects')], [totals.commits, cap(l.t('units.commits'))], [totals.stars, cap(l.t('units.GitHub stars'))], [totals.films, l.t('frame.launches')]];
-// each count's mark behind its figure: the card page, the Health and Reach marks a card prints beside its commits and its
-// GitHub stars, and the films' play
-const icons = ['page', 'hp', 'atk', 'play'].map((k) => M.icon(k) as string);
+// each count's mark at its cell's right, as the lens's record and a card page set theirs: the card page, the Health mark
+// a card prints beside its commits, the star of its GitHub stars, and the films' play
+const icons = ['page', 'hp', 'star', 'play'].map((k) => M.icon(k) as string);
 // the ruler's years: the first, the last, and a year between only where it starts a tenth of the ruler from both, so
 // no label comes closer to the next than about its own width (2023 and 2024 are narrow; 2025 stands). A phone keeps
 // the first and the last
@@ -79,7 +79,7 @@ const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePa
       ))}
     </div></div><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
     <div class="st sw">
-      <div class="hx"><div class="cnt">{figures.map(([n, t], i) => <div><b><Fragment set:html={icons[i]} />{i === 2 ? <data data-sum={JSON.stringify(starsBake)} value={n}>{fmt.format(n)}</data> : fmt.format(n)}</b><p>{t}</p></div>)}</div>
+      <div class="hx"><div class="cnt">{figures.map(([n, t], i) => <div><b>{i === 2 ? <data data-sum={JSON.stringify(starsBake)} value={n}>{fmt.format(n)}</data> : fmt.format(n)}</b><p>{t}</p><Fragment set:html={icons[i]} /></div>)}</div>
       <div class="runs lz" aria-hidden="true" style={`height:${runLanes * 10 + 66}px`}>
         {marks.map((y, i) => <span class:list={['yr', i && i < marks.length - 1 && 'sm']} style={`left:${pct(y.x)};top:30px`}>{y.y}</span>)}
         {runs.map((r, g) => <a href={cardPath(r.f, code)} tabindex="-1" draggable="false" data-g={g} data-t={r.f.title} data-n={lensLine(r.f)} style={`left:${pct(r.x0)};width:${pct(r.x1 - r.x0)};top:${r.lane * 10 + 66}px;--e:${r.e};--a:${r.a.toFixed(2)}`}></a>)}

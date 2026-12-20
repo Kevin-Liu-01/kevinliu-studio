@@ -492,7 +492,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); text-wrap: pretty; } /* whole: the record says what the product is */
 .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
 /* The wide record (round 6): the name at 28 px on Close's line, the place chip between them, and what it is at 15 px under
-   it (no logo: the card beside it prints it); the keys; the four figures in one row; the range; the moves the face does
+   it (no logo: the card beside it prints it); the keys; the four figures two by two; the range; the moves the face does
    not print; the frame printings in one row; the pin and the credit at its foot. A short window may still scroll it
    (overflow stays auto). */
 @media (min-width: 1056px) {
@@ -503,10 +503,9 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .swhat { margin-top: 2px; font: 500 15px/21px var(--sans); color: var(--ink-1); }
   .lpos { left: calc(var(--il) + var(--iw) + var(--sg) + var(--sw) - 28px - var(--ctl)); translate: -100% 0; }
   .sheet-body { display: flex; flex-direction: column; padding: 18px 24px 16px; }
-  .sheet .acts { gap: 8px; margin-bottom: 18px; }
+  .sheet .acts { gap: 8px; margin-bottom: 14px; }
   .sheet .rec { flex: 1 0 auto; display: flex; flex-direction: column; }
-  .sheet .figs { margin-bottom: 16px; }
-  .sheet .span { margin-bottom: 16px; }
+  .sheet .span { margin-bottom: 12px; }
   .sheet .moves { gap: 10px; margin-bottom: 14px; }
   .sheet .mv summary, .sheet .mv b { font-size: 14px; line-height: 20px; }
   /* a card's two to seven frames as small pills, wrapping to at most three rows (Kevin-Wiki's seven) */
@@ -551,16 +550,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .swaprow:active:not([aria-disabled='true']) { scale: var(--press-s); }
 @media (hover: hover) and (pointer: fine) { .swaprow:not([aria-disabled='true']):hover { background: oklch(from var(--ink-1) l c h / 0.06); } }
 .swaprow:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
-/* the record (B's order): four figures, the commit range, the moves the face does not print, the pinned commit */
-.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 0 16px; }
+/* the record (B's order): four figures (card.css, which only the pages that open a card load), the commit range, the
+   moves the face does not print, the pinned commit */
 .fig summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fig summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
-.fig b { display: block; font: 600 28px/32px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.fig .unit { display: block; font: 500 13px/18px var(--sans); color: var(--ink-2); }
-/* the wide sheet's four figures stand in one row (B's record): each column, a quarter of the record less its gaps (about
-   99 px at the 480 px record), sets its figure in one line by its size, 30 px down to what its length (--n, markup.js
-   sheet) holds; the phone's sheet keeps two by two */
-@media (min-width: 1056px) { .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .fig b { font-size: min(30px, calc((var(--sw) - 84px) / 4 / (var(--n, 4) * 0.64))); } }
 .span { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
 .span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }

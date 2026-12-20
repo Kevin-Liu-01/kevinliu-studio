@@ -31,7 +31,8 @@ export function sheetIn(f: Fighter, code: string) {
   if (f.what) h = swap(h, `<p class="swhat">${M.t(f.what)}</p>`, `<p class="swhat">${esc(whatIn(f, code))}</p>`, `i18n room: ${where}`);
   for (const x of factLines(f)) {
     const fact = entry(f.facts, x.key, `${f.id} fact`);
-    h = swap(h, `<summary><b>${M.t(M.num(fact.value))}</b> <span class="unit">${M.t(M.unitOf(fact.value, fact.unit))}</span></summary>`, `<summary><b>${esc(l.num(fact.value))}</b> <span class="unit">${esc(l.unit(fact.value, fact.unit ?? ''))}</span></summary>`, `i18n room: ${where}`, 'some');
+    // the figure and its unit; its stat's mark follows them in the summary (rounds markup.js sheet)
+    h = swap(h, `<summary><b>${M.t(M.num(fact.value))}</b> <span class="unit">${M.t(M.unitOf(fact.value, fact.unit))}</span>`, `<summary><b>${esc(l.num(fact.value))}</b> <span class="unit">${esc(l.unit(fact.value, fact.unit ?? ''))}</span>`, `i18n room: ${where}`, 'some');
   }
   // the sheet prints only the moves the face does not (rounds 7e413077c); the trait is the card's own
   const onFace = new Set<number>(M.faceOf(f).idx);
