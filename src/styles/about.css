@@ -27,3 +27,35 @@
 .plogo.fill img { object-fit: cover; }
 /* 𝕏: no Katagami face holds it, so it is the system's own symbol, at the line's height */
 .sym { font-family: 'Apple Symbols', 'STIX Two Math', 'Cambria Math', 'Segoe UI Symbol', 'Noto Sans Math', math, sans-serif; line-height: 1; }
+
+/* ---------- the name (lib/name.ts): each word its strip of the cards' posters, masked by its outline, one column a card,
+   oldest first; a word's share of the line is its width, on one line from 640 px and stacked below ---------- */
+/* margins, not padding: the Machine view lays each twin line over its region's box, gutter and all */
+.nmw, .st { margin: 36px var(--g) 0; }
+.nmb { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2.5vw calc(var(--gp) / var(--nw) * 100%); }
+.wd { position: relative; width: calc(var(--w) / var(--nw) * 100%); }
+.nk, .cols, .hl { position: absolute; inset: 0; display: flex; }
+/* the outline's box is the word's, so the mask fills it once and never repeats */
+.nk { mask: var(--m) 0 / 100% 100%; }
+.nk img { width: 100%; height: 100%; }
+/* the card under the pointer, in the name or the record: its column stays lit and the rest of the name dims */
+.hl { width: calc(100% / var(--k)); transform: translateX(calc(var(--i) * 100%)); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .5); opacity: 0; }
+.nmb[data-on] .hl, .lens[data-on] { opacity: 1; }
+.cols a { flex: 1; }
+.lens { position: fixed; top: 0; left: 0; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: var(--ink-1); color: var(--ground); font: 13px/18px var(--sans); opacity: 0; display: grid; }
+.lens span { opacity: .75; }
+
+/* ---------- the record: the counts, and each card's run from its first commit to its last on the ruler, thicker the
+   more commits it made on an active day ---------- */
+.cnt { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 20px 24px; }
+.cnt b { font: 800 clamp(34px, 4.4vw, 64px)/1 var(--sans); }
+.cnt span, .yr { display: block; margin-top: 6px; color: var(--ink-2); font-size: 15px; }
+.runs { position: relative; }
+.runs > * { position: absolute; }
+.runs a { height: 8px; min-width: 8px; border-radius: 4px; background: var(--e); transform: scaleY(var(--a)); }
+@media (max-width: 639.98px) {
+  .wd { width: calc(var(--w) / var(--w0) * 100%); }
+  .cnt { grid-template-columns: 1fr 1fr; }
+  /* a year under 4% of the ruler (2023, 2024) is too narrow for its label on a phone */
+  .yr.sm { display: none; }
+}
