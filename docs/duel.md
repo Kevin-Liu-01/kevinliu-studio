@@ -1,41 +1,56 @@
 # The duel
 
-The battle designed from nothing but the cards, their moves, their art and its poses (Kevin, 12-19: "imagine we were
-designing this system from scratch"). One playable slice: six cards, served at `/duel` by the dev server only
-(`injectRoute` in `astro.config.mjs`), so no build ships it. If Kevin takes the direction it replaces `/battle`.
+The battle rebuilt as a singles duel on a 3D stage (Kevin, 12-20: "something like pokemon showdown, web based "3d"
+pokemon duels that we already built a lot of but i didnt like the result"). Served at `/duel` by the dev server only
+(`injectRoute` in `astro.config.mjs`), so no build ships it. If Kevin takes it, it replaces `/battle` and `/battle/arena`.
 
-## Rules (`src/duel/rules.js`)
+## What it is
 
-- Three cards face three. **A card fights the one it faces**, so where you stand is who you hit and who hits you.
-- The rival lines up and shows its moves first. You then swap your cards and pick one move each, and see the exact result
-  of the round before you press Fight: the numbers come from the same `play()` that resolves it.
-- Columns resolve left to right. In a column, support goes first, then quick moves, then the higher Pace. A card that falls
-  or is stunned before its turn does not act, and the board says Stopped.
-- **Links**: a move whose discipline follows the one to its left in the ring hits for x1.3, then x1.6. A linked move's
-  chance effect is certain.
-- A move rests for a round after it is used. No misses, rolls, items, bench or energy.
-- The rival does not know your line. It weighs its plans against eight line-ups you might take and plays one of its better
-  ones; `nerve` sets how strict it is (0.85 in the slice).
+- The battle's own engine (showdown-v2), unchanged: taken from the shipped kit at run time (`engine.js`, never bundled,
+  as `scripts/rules.mjs` asks). Teams of three, one card out each, four moves, switching, Guard, the Kit's two items,
+  traits, statuses, misses and critical hits, and the rival's own policy (also the Auto key). The engine decides
+  everything; the page only shows its events.
+- Any of the engine's 26 cards: `?team=a,b,c&rival=x,y,z&seed=N` replays a deal, and the page writes its own deal into
+  the address. Without one it deals a legal team from the seed and the engine picks the rival.
 
-Simulated at 0.85, 80 seeded battles a policy, each team in turn: random play wins 19% and 8%, never moving a card 71%
-and 79%, always the hardest hit 49% and 36%, one of the better answers 89% and 93%, the search behind Suggest 100%. Median 3 to 6 rounds. So
-reading the board beats hitting hardest, but a careful player nearly always wins, and not moving at all wins too often:
-the full version needs harder rivals.
+## The stage (`stage.js`, `duel.css`)
 
-## The take (`duel.js`, `duel.css`, `slice.js`)
+A real 3D field in CSS, no WebGL: one `preserve-3d` world under a perspective. The floor recedes, the rival lead's own
+world (its wide picture, softened and graded on a canvas once) stands at the far edge, and the floor takes that
+picture's colour, so each battle is a place. Each side's card stands on a lit platform in its own colour, its
+character (the card room's cut-out, or the broadcast's) always turned to the camera, breathing.
 
-The real printed cards lie in the site's own room. A round is one take: the move's film (the rounds' own footage of the
-feature) wipes across the room, the card's cut-out leaps from its frame in that move's pose, its name is set large with its
-feature line, it lands on the card it faces and the health drops. Six moves take about 8 seconds; hold to run three times faster.
-`slice.js` maps each move to its pose and film. Pale interface footage takes the card's colour (`wash`).
+The camera is six registered properties on the world (target, distance, yaw, pitch); a shot is one Web Animation:
+the opening flies in from the far world, each lead is thrown onto its platform as its printed card, lands flat and the
+character rises out of it; a move pushes in from behind the attacker; the end turns to the winner.
 
-Cards move by drag or by the arrow keys. Reduced motion drops the shake and the wipe. Class names must not collide with the
-card's own (`.hp`, `.ln`, `.mn`, `.tr` and others in `card.css`).
+## A turn (`main.js`, `fx.js`, `clock.js`)
+
+The engine's events for the turn play as one sequence. A move: caption, the card's own sound, the camera pushes in,
+the attacker lunges (Game, Infra) or rears and casts, the discipline's own travel crosses the field on one canvas
+(Infra blocks, Agent homing orbs, a Data bit stream, a Game pixel star, a Shader prism beam, Type glyphs, Interface
+windows and a cursor click), a hit-stop, the target flashes and is knocked back, a ring on the floor, the number, the
+health drains behind a ghost bar. Misses sidestep. Knock-outs drain the colour and sink into the platform. Everything runs on one scene
+clock: Speed (1, 1.5, 2) and holding the stage or Space (three times faster) reach what is already playing.
+
+Sound is the site's player with the battle's slice and each card's own kit (`card:<id>`: entrance, every move,
+knock-out), loaded after the first press.
+
+## Around it (`hud.js`)
+
+The site's flat room: name plates with health (exact for yours, a percentage for the rival's), status and how many
+of the three still stand; the deck (four moves with discipline, power, accuracy, uses and Strong or Weak against the
+card it faces; the bench as printed cards; Guard, Kit, Auto); the log beside the stage (behind a Log key on a phone).
+Keys: 1 to 4, G, K, A.
 
 ## Not done
 
-The other 25 cards and their traits, poses and films (eight have nearly black previews, so check the footage first); sound;
-translations; harder rivals; picking a team; the address and replay links; phone memory and paint measurements.
+- Replay links and resume, team picking from the wall's dock, the Machine view, translations, the Markdown twin.
+- The engine holds 26 of the 31 cards and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
+  battle needs a release before the duel can show the rest.
+- Phone memory (`pnpm phone-gate`), paint capture and the perf harness have not been run on it.
+
+The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.
 
 ## Sources read
 

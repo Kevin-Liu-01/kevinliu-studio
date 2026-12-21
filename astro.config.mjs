@@ -4,8 +4,9 @@ import sitemap from '@astrojs/sitemap';
 import { DEFAULT, LOCALES } from './src/i18n/locales.mjs';
 import { SITE } from './src/lib/site.ts';
 
-/** The duel, the battle's redesign under way (docs/duel.md): /duel on the dev server only, so no build ships it. */
-const duel = { name: 'duel-slice', hooks: { /** @param {any} o */ 'astro:config:setup': ({ command, injectRoute }) => { if (command === 'dev') injectRoute({ pattern: '/duel', entrypoint: './src/duel/Duel.astro' }); } } };
+/** The duel, the battle's redesign under way (docs/duel.md): /duel (and the earlier column slice at /duel/columns) on the dev
+ * server only, so no build ships them. */
+const duel = { name: 'duel-slice', hooks: { /** @param {any} o */ 'astro:config:setup': ({ command, injectRoute }) => { if (command !== 'dev') return; injectRoute({ pattern: '/duel', entrypoint: './src/duel/Duel.astro' }); injectRoute({ pattern: '/duel/columns', entrypoint: './src/duel/columns/Columns.astro' }); } } };
 
 export default defineConfig({
   site: SITE,
