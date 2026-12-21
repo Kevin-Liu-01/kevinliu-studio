@@ -110,6 +110,10 @@ const PREVIEWS = JSON.parse(fs.readFileSync(path.join(VX, 'posters/previews.json
 // The rim bake (r4/ex tools/bake-rims.mjs): design/card.js prints a card's rim at rest from the atlas when the record was
 // struck from that card's exact rim
 const BAKE = JSON.parse(fs.readFileSync(path.join(EX, 'design/bake/rims.json'), 'utf8'));
+// The set's own atlas is named once per page, as rounds' build.mjs BAKE_RULE does: design/card.js prints its urls inline
+// only on a card with its own atlas, so a room page without this rule paints no baked rim at all (12-21: the wall's
+// default frames went blank when every rim folded into the shared atlas). Relative under the room's <base href="/ex/">.
+export const bakeRule: string = `.rim[data-bake]{${require(path.join(EX, 'design/card.js')).bakeVars(BAKE)}}`;
 export const env = { recipes: RECIPES, bands: BANDS, media: MEDIA, art: ART, size: webpSize, face: FACE, order: FIGHTERS.map((f) => f.id), set: FIGHTERS.length, posters: POSTERS, previews: PREVIEWS, bake: BAKE };
 // A card page draws its card up to 440 px wide and has no gallery.js to keep `sizes` at the drawn width, so a
 // caller may ask for the whole posters only (opts.ladder === false).
