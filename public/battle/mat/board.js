@@ -49,6 +49,10 @@ const box = (cx, top, w, h) => ({ x: cx - w / 2, y: top, w, h });
  *  rows and the plates turn about the vertical centre line, so your leader stands at the left end of
  *  the near row and the rival's at the right end of the far row, on a phone too. Everything placed from the zones (the
  *  cards, wells, KO piles, plates, cut-ins, the deal, the finale) follows. */
+/** The camera's push on a card at a hit's contact; the active cards' pictures are sized for it (activeSizes). */
+const PUSH = 1.3;
+/** A cut's push on its defender: a nudge, so a repeat on the board alone never whips the table (flash scan 2026-12-19). */
+const CUT_PUSH = 1.12;
 export function geometry(W, H, turn = false) { return mirror(rawGeometry(W, H, turn)); }
 function mirror(g) {
   const c = g.phone ? g.W / 2 : g.cx;
@@ -240,6 +244,12 @@ function phoneTurn(W, H, s, consoleY, consoleH) {
 
 
 // ============================================================ the layout
+/** A break between the hands' prints: a frame while the page is seen (one card a frame, no long task), a task while it
+ *  is unseen (a prerendered or background page paints no frames, and its boot would wait for the visitor to arrive). */
+const printBreak = () => new Promise((r) => {
+  if (document.prerendering || document.visibilityState === 'hidden') { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); }
+  else requestAnimationFrame(() => r());
+});
 export class MatBoard extends Layout {
   constructor() {
     super();
@@ -271,20 +281,20 @@ export class MatBoard extends Layout {
       const hold = el('div', 'mat-print', document.body);
       // a bench card's pictures at the size its well draws it, at no more than 2x density (about a third of the bytes of
       // the turn-size art every card printed with); the battle takes the full art once it is live (upgradeArt), and a
-      // card that comes in takes it as it does (fullArt). The two actives print at the turn's size, as before.
-      const dpr = devicePixelRatio || 1, bw = g.zones?.player?.bench?.[0]?.w;
+      // card that comes in takes it as it does (fullArt). The two actives print at the size they can draw (activeSizes).
+      const dpr = devicePixelRatio || 1, bw = g.zones?.player?.bench?.[0]?.w, active = this.activeSizes();
       const benchSizes = bw ? `${Math.ceil((bw * Math.min(dpr, 2)) / dpr)}px` : undefined;
       for (const s of SIDES) for (const [i, f] of ctx.view.sides[s].team.entries()) {
-        await new Promise((r) => requestAnimationFrame(() => r()));
+        await printBreak();
         const box = el('div', '', hold);
         box.style.cssText = `position:absolute;width:${g.sW}px;height:${g.sH}px`;
         if (this.printed.has(f.uid)) continue;
         const bench = benchSizes && i !== ctx.view.sides[s].active;
-        const p = K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: box, ...(bench ? { sizes: benchSizes } : {}) });
+        const p = K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: box, sizes: bench ? benchSizes : active });
         if (bench) p.benchArt = true;
         this.printed.set(f.uid, p);
       }
-      await new Promise((r) => requestAnimationFrame(() => r()));
+      await printBreak();
       this.printHold = hold;
     }
     return leaders;
@@ -367,7 +377,7 @@ export class MatBoard extends Layout {
     sl.flip = el('div', 'slot-flip', sl.shake);
     const pre = this.printed?.get(f.uid);
     if (pre) { this.printed.delete(f.uid); sl.flip.append(pre.root); }
-    sl.parts = pre ?? K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: sl.flip });
+    sl.parts = pre ?? K.cardParts(f.id, { size: 'mini', back: true, fx: true, live: false, parent: sl.flip, sizes: this.activeSizes() });
     sl.parts.card.classList.add(side === 'player' ? 'mine' : 'theirs');
     sl.ring = el('i', 'slot-ring', sl.shake);
     sl.tab = el('div', 'tab', sl.shake);
@@ -617,10 +627,18 @@ export class MatBoard extends Layout {
       this.face(sl, this.dealing || f.hp <= 0, false);
       sl.fallen = f.hp <= 0;
       this.ink(sl, f.hp <= 0 ? 0.75 : 0, false);
+      // (a fallen card lies face down with its plain print, as knockOut leaves it: no live print stays on the KO stack)
+      if (f.hp <= 0 && sl.live) this.reprint(sl, false);
     });
+    // a snapshot draws the HP it reaches: the reactions its events queued are spent (a later flush never replays them)
+    this.reactions.length = 0;
     this.falling.clear();
-    // a snapshot's knockouts have all been staged: every card at 0 HP is on its KO stack
-    for (const s of SIDES) view.sides[s].team.forEach((f) => { if (f.hp <= 0 && !this.koOrder[s].includes(f.uid)) this.koOrder[s].push(f.uid); });
+    // a snapshot's knockouts have all been staged: every card at 0 HP is on its KO stack, and a card back from it
+    // (Rollback) has left it
+    for (const s of SIDES) {
+      const k = this.koOrder[s];
+      view.sides[s].team.forEach((f) => { const i = k.indexOf(f.uid); if (f.hp <= 0 && i < 0) k.push(f.uid); else if (f.hp > 0 && i >= 0) k.splice(i, 1); });
+    }
     this.place(view, false);
     this.drawSides(view);
     this.drawWorlds(view, false);
@@ -689,7 +707,7 @@ export class MatBoard extends Layout {
     const p = sl.parts;
     if (!p?.benchArt) return Promise.resolve();
     if (p.fullArt) return p.fullArt;
-    const ref = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live: false });
+    const ref = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live: false, sizes: this.activeSizes() });
     const want = new Map([...ref.root.querySelectorAll('img[srcset]')].map((im) => [im.getAttribute('src'), im]));
     const pairs = [...p.root.querySelectorAll('img[srcset]')].map((im) => [im, want.get(im.getAttribute('src'))]).filter(([, r]) => r);
     p.fullArt = Promise.all(pairs.map(([, r]) => {
@@ -698,18 +716,25 @@ export class MatBoard extends Layout {
       im.sizes = r.getAttribute('sizes') ?? '';
       im.srcset = r.getAttribute('srcset') ?? '';
       im.src = r.getAttribute('src');
-      return im.decode().then(() => im, () => null);
+      return (window.battlePace?.decoded ?? ((x) => x.decode()))(im).then(() => im, () => null);
     })).then((pre) => {
       if (sl.parts === p && pre.every(Boolean)) { for (const [im, r] of pairs) im.sizes = r.getAttribute('sizes') ?? ''; p.benchArt = false; }
       else p.fullArt = null; // asked again at the next chance (a picture that failed, or a card printed again meanwhile)
     });
     return p.fullArt;
   }
-  /** Once the battle is live and the page idle: every bench card's full art, so a switch-in finds it ready. */
+  /** An active card's pictures at the size it can draw: the larger of its slot's widths (at rest and in a turn), pushed
+   *  on at a contact (PUSH), at no more than 2x density, as the bench's are. Without sizes the card took the turn-size
+   *  art (37vh, 53vw: 208 px wide on a 393 px phone for a card drawn 116 px wide, so a 3x phone took the 1123 px pop). */
+  activeSizes() {
+    const dpr = devicePixelRatio || 1, w = Math.max(geometry(innerWidth, innerHeight, false).sW, geometry(innerWidth, innerHeight, true).sW) * PUSH;
+    return `${Math.ceil((w * Math.min(dpr, 2)) / dpr)}px`;
+  }
+  /** Once the battle is live and the page idle: every bench card's turn-size art (activeSizes), so a switch-in finds it ready. */
   upgradeArt() { for (const sl of this.slots.values()) if (sl.parts?.benchArt) this.fullArt(sl); }
   reprint(sl, live) {
     const old = sl.parts;
-    const p = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live, parent: sl.flip });
+    const p = K.cardParts(sl.id, { size: 'mini', back: true, fx: true, live, parent: sl.flip, sizes: this.activeSizes() });
     p.card.classList.add(sl.side === 'player' ? 'mine' : 'theirs');
     p.back.style.opacity = old.back?.style.opacity ?? '0';
     p.face.style.visibility = old.face.style.visibility;
@@ -867,9 +892,11 @@ export class MatBoard extends Layout {
   shakeCard(sl, amp, ms) {
     const k = sl.side === 'rival' ? 1 : -1, f = [];
     // a phone: a shorter, smaller shake with no turn in it (a translate the compositor moves alone)
-    const ph = this.g?.phone, n = ph ? 4 : 8, a = ph ? amp * 0.6 : amp;
-    for (let i = 0; i <= n; i++) { const d = (1 - i / n) ** 2; f.push({ transform: ph ? `translate3d(${((i % 2 ? -1 : 1) * a * d * k).toFixed(2)}px,0,0)` : `translate3d(${((i % 2 ? -1 : 1) * a * d * k).toFixed(2)}px,${(-a * 0.3 * d).toFixed(2)}px,0) rotate(${((i % 2 ? -1 : 1) * 1.2 * d).toFixed(2)}deg)` }); }
-    this.anim(sl.shake, f, { duration: ph ? Math.round(ms * 0.75) : ms, easing: 'linear' });
+    // one kick and two rebounds that die away (it turned eight times in its 260 ms, and each turn swept the card's edge
+    // across its block: flash scan 2026-12-19)
+    const ph = this.g?.phone, a = ph ? amp * 0.6 : amp;
+    for (const [o, v] of [[0, 0], [0.12, 1], [0.4, -0.45], [0.68, 0.15], [1, 0]]) f.push({ offset: o, transform: ph ? `translate3d(${(v * a * k).toFixed(2)}px,0,0)` : `translate3d(${(v * a * k).toFixed(2)}px,${(-a * 0.3 * Math.abs(v)).toFixed(2)}px,0) rotate(${(v * 1.2).toFixed(2)}deg)` });
+    this.anim(sl.shake, f, { duration: ph ? Math.round(ms * 0.75) : ms, easing: 'ease-in-out' });
   }
   /** The contact's light on the struck card: a ring inside its edge (mat.css), white or a critical's accent, held 40 ms
    *  of its 160 (inside the 60 ms contact), never a fill over the card (two block flashes a hit, release check F1). */
@@ -1130,22 +1157,33 @@ export class MatBoard extends Layout {
   pour(side, ms) {
     const t = this.tint[side];
     if (this.reduced() || !ms) return Promise.resolve();
-    const a = this.anim(t, [{ transform: t.style.transform, opacity: 1 }, { transform: `${t.style.transform} scale(2.6)`, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)' });
+    this.poured?.();
+    // (held where it ends until the scene has drawn over it, `start` below: let go as the pre-roll ended, the plain board
+    // showed for the frame before the scene's first, a step back up between the pour and a dark scene, Loop to
+    // Katagami 0.66, 0.58, 0.68, 0.32, flash scan 2026-12-19)
+    // (from the print's resting opacity, .62 in mat.css, up to full over the pour: set to 1 in its first frame, the
+    // whole print darkened the mat round it at once, a step down before the camera's move lit the rim again, Loop to
+    // Katagami 0.435, 0.340, 0.445, flash scan 2026-12-20)
+    const o0 = Number(getComputedStyle(t).opacity) || 0.62;
+    const a = this.anim(t, [{ transform: t.style.transform, opacity: o0 }, { transform: `${t.style.transform} scale(2.6)`, opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
     // the tint rises over the cards (z 6) once the lift that starts with it has drawn a frame: on a desktop's 3D mat
     // the lifted card sorts above the tint by its depth only once its lift has begun, so a tint raised in the lift's
     // first frame lay over the card for that one frame (Mat 1440, 0.56 -> 0.29 -> 0.43 at the pour: two block
-    // transitions, battle-026 release check F1). Two frames, as the cue may run in a task or in a frame's callbacks.
-    // A phone's flat mat keeps the card under the pour throughout, so it is raised at once.
+    // transitions, battle-026 release check F1). Two frames of scene time, on the paced clock the lift's own animation
+    // keeps: two animation frames passed in real time while a frozen clock held the lift at its start, so the recorder
+    // still saw the tint over an unlifted card for a frame (Loop to Katagami, 0.41 -> 0.20 -> 0.47, flash scan
+    // 2026-12-19). A phone's flat mat keeps the card under the pour throughout, so it is raised at once.
     let up = true;
     const raise = () => { if (up) t.dataset.pour = 'true'; };
-    if (this.g?.phone || typeof requestAnimationFrame !== 'function') raise(); else requestAnimationFrame(() => requestAnimationFrame(raise));
-    return a.finished.catch(() => {}).then(() => { up = false; delete t.dataset.pour; });
+    if (this.g?.phone) raise(); else setTimeout(raise, 34);
+    this.poured = () => { this.poured = null; up = false; a.cancel(); delete t.dataset.pour; };
+    return a.finished.catch(() => {});
   }
   slotOf(side, id) { for (const sl of this.slots.values()) if (sl.side === side && sl.id === id) return sl; return null; }
   back() { if (this.away) { delete this.away.el.dataset.away; this.away = null; } }
   async cue(verb, shot, at) {
     if (verb === 'deal') return this.deal();
-    if (at === 'pre') { this.cueN = (this.cueN ?? 0) + 1; this.dimKeep(shot); }
+    if (at === 'pre') { this.cueN = (this.cueN ?? 0) + 1; this.dimKeep(shot); this.poured?.(); }
     const s = shot?.scene, side = s?.side ?? 'player', foe = side === 'player' ? 'rival' : 'player';
     if (at === 'pre' && verb === 'command' && s?.variant !== 'off') { const sl = this.activeSlot(side); this.src = sl ? { n: this.cueN, sl, rect: sl.parts.root.getBoundingClientRect() } : null; }
     const full = s?.variant === 'full', rd = this.reduced(), auto = Boolean(this.ctx.auto?.());
@@ -1165,12 +1203,19 @@ export class MatBoard extends Layout {
             const stamp = () => { if (!me) return; if (this.tagNext?.shot === shot) this.tagOn(me, this.tagNext, 500); else this.stampText(me, s.move?.name ?? s.title, 'move', 520); };
             if (rd) { if (them) await this.untilRead(them.uid); stamp(); return undefined; }
             if (them) await this.untilRead(them.uid, 190);
+            // a cut 700 ms or less after the last one keeps the duel framed whole instead of pushing on its defender:
+            // in a run of repeats the camera went in on each defender and out again three times a second, each time a
+            // dark card for the light felt across the frame (flash scan 2026-12-19); the run's first cut pushes
+            const run = performance.now() - (this.cutAt ?? -1e9) <= 700;
             this.lift(me, true, 90);
             stamp();
             await wait(90);
             // set down as the camera finds the defender, so the contact lands clear of its name and HP tab
             this.lift(me, false, 100);
-            this.pushOn(them, 1.3, 100);
+            // (and a cut's push is a nudge, 1.12: the 1.3 push in 100 ms swept a whole card's dark art across a
+            // sixth of the frame in a frame or two, a pair of block transitions each way, flash scan 2026-12-19)
+            if (run) this.rest(100); else this.pushOn(them, CUT_PUSH, 100);
+            this.cutAt = performance.now();
             return wait(100);
           }
           this.lift(me, true, Math.min(160, budget));
@@ -1190,9 +1235,12 @@ export class MatBoard extends Layout {
           const v = e?.state ?? this.view;
           const inc = this.slots.get(e?.to);
           if (inc) inc.el.style.zIndex = '3';
+          // the incoming card's world comes up as it slides in, not after it lands: the card crossed the mat and left it
+          // light again, then its world (a dark one, Elo's ops page) dimmed the same floor, a pair of block transitions
+          // before the scene's cut (switch to Elo, 0.38, 0.51, 0.38, flash scan 2026-12-20)
+          this.drawWorlds(v);
           await this.place(v, true, rd ? 0 : full ? 360 : auto ? 200 : 240);
           if (inc) inc.el.style.zIndex = '';
-          this.drawWorlds(v);
           this.printLeads(v);
           return undefined;
         }
@@ -1214,6 +1262,8 @@ export class MatBoard extends Layout {
       }
     }
     if (at === 'start') {
+      // the pour goes once the scene's first frames are over it (its bars close over the board's edges in 140 ms)
+      if (this.poured) { const off = this.poured; setTimeout(() => { if (this.poured === off) off(); }, 160); }
       if (shot.box) this.dimOn(shot.box, true);
       if (verb === 'transform') {
         this.titleSpot(shot);
@@ -1234,7 +1284,7 @@ export class MatBoard extends Layout {
       if (verb === 'support') return this.pushOn(me, 1.18, 200);
       this.lift(me, false, 120);
       this.special(shot, me, them, verb);
-      return this.pushOn(them, 1.3, 220);
+      return this.pushOn(them, PUSH, 220);
     }
     if (at === 'impact') {
       this.impactAt = { shot, t: performance.now() };
@@ -1430,6 +1480,8 @@ export class MatBoard extends Layout {
       d.play({
         layer: this.fxLayer, M: this.g.mat, from: rectOf(me), to: rectOf(them), side: s.side, hits: s.hits ?? 1, crit: verb === 'crit', miss: verb === 'miss',
         seed: (this.view?.turn ?? 1) * 7 + (s.move.index ?? 0), subject: K.subjectOf(s.card)?.src, ...this.fxKit(),
+        // the shot itself, as the Arena's specials have it (Jarhead's blob settles on a cut)
+        shot,
       });
     } catch (err) { console.warn('special', s.card, err); }
   }
@@ -1906,10 +1958,14 @@ export class MatBoard extends Layout {
     const from = this.restRect(this.leaders[side].el);
     const to = this.restRect(target.parts.root);
     const chip = el('b', 'item-chip', this.camEl, name);
+    // (its arc tops out under the page's rail: over a phone's top card it rose 30 px over the card, off the top of the
+    // window, and the dark chip crossed the top row twice as the rail faded in over it, a dip and a rise among the
+    // board's own, 0.63, 0.52, 0.62, flash scan 2026-12-20, System Restore after Swift Hands)
+    const rail = document.querySelector('#app .rail')?.getBoundingClientRect(), apex = Math.max(Math.min(from.y, to.y) - 30, (rail?.height ? rail.bottom : 0) + 40);
     chip.style.transform = `translate3d(${from.x + from.w / 2}px,${from.y + from.h / 2}px,0) translate(-50%,-50%)`;
     if (ms) await this.anim(chip, [
       { transform: `translate3d(${from.x + from.w / 2}px,${from.y + from.h / 2}px,0) translate(-50%,-50%) scale(.8)` },
-      { transform: `translate3d(${(from.x + to.x + to.w / 2) / 2 + from.w / 4}px,${Math.min(from.y, to.y) - 30}px,0) translate(-50%,-50%) scale(1.1)`, offset: 0.5 },
+      { transform: `translate3d(${(from.x + to.x + to.w / 2) / 2 + from.w / 4}px,${apex}px,0) translate(-50%,-50%) scale(1.1)`, offset: 0.5 },
       { transform: `translate3d(${to.x + to.w / 2}px,${to.y + to.h * 0.4}px,0) translate(-50%,-50%) scale(1)` },
     ], { duration: ms, easing: 'cubic-bezier(.3,.6,.4,1)' }).finished.catch(() => {});
     chip.remove();

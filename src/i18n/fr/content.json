@@ -97,10 +97,10 @@
         "Katagami Mono, le style destiné au code, donne à 0, O, 1, l et I des formes bien distinctes, pour lire le code sans confusion."
       ],
       "moves": [
-        "{move} inflige 103 dégâts dans 95 % des cas. Le site trace les contours de Katagami ; faites glisser un point d’une courbe et la lettre change de forme.",
-        "{move} inflige 116 dégâts à wght 600. Chaque style de Katagami est une police variable : un seul fichier pour toutes les graisses, plus une italique assortie.",
+        "{move} inflige 93 dégâts dans 95 % des cas. Le site trace les contours de Katagami ; faites glisser un point d’une courbe et la lettre change de forme.",
+        "{move} inflige 106 dégâts à wght 600. Chaque style de Katagami est une police variable : un seul fichier pour toutes les graisses, plus une italique assortie.",
         "{move} restaure 60 points de santé. Sans, Round, Text, Serif et Mono reposent sur une même ossature : le curseur du site fait ainsi passer un mot par les cinq styles.",
-        "{move} inflige 86 dégâts. Katagami Mono, le style conçu pour le code, donne à 0, O, 1, l et I des formes bien distinctes pour lire le code sans confusion."
+        "{move} inflige 77 dégâts. Katagami Mono, le style conçu pour le code, donne à 0, O, 1, l et I des formes bien distinctes pour lire le code sans confusion."
       ]
     },
     "claude-of-tanks": {
@@ -318,10 +318,10 @@
         "Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
       ],
       "moves": [
-        "{move} inflige 88 dégâts dans 90 % des cas et agit en premier. L’amélioration finale du Palmer Mortar peut le transformer en lanceur de missiles guidés à six modules, qui tire des salves à visée automatique ou manuelle.",
-        "{move} inflige 40 dégâts trois fois. Le premier niveau commence par trois groupes d’ennemis minutés, chacun avec un effectif et un espacement fixes.",
+        "{move} inflige 86 dégâts dans 90 % des cas et agit en premier. L’amélioration finale du Palmer Mortar peut le transformer en lanceur de missiles guidés à six modules, qui tire des salves à visée automatique ou manuelle.",
+        "{move} inflige 39 dégâts trois fois. Le premier niveau commence par trois groupes d’ennemis minutés, chacun avec un effectif et un espacement fixes.",
         "{move} dresse une barrière de 40 %. Le terrain et les chemins sont dessinés une seule fois et conservés jusqu’au prochain zoom : à chaque image, seuls les tours, les ennemis et les effets sont redessinés.",
-        "{move} inflige 128 dégâts, avec 80 % de chances de toucher. Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
+        "{move} inflige 125 dégâts, avec 80 % de chances de toucher. Le mode bac à sable est une arène de test sans fin pour les tours, avec un boss toutes les cinq manches."
       ]
     },
     "kevin-wiki": {

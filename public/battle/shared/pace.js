@@ -8,7 +8,10 @@
 (function () {
   'use strict';
   var KEY = 'battle-speed';
-  var SPEEDS = [1, 1.5, 2];
+  // Instant (Kevin, 2026-12-10: "make every battle operation 100x faster"): the clock at 8x with no pop-up scenes and the
+  // board's stills (shared/battle.js instant(): reduced motion, the director's scene mode 'off'), so nothing flashes
+  var INSTANT = 8;
+  var SPEEDS = [1, 1.5, 2, INSTANT];
   var realNow = performance.now.bind(performance);
   var realRaf = window.requestAnimationFrame.bind(window);
   var realTimeout = window.setTimeout.bind(window);
@@ -74,7 +77,6 @@
     var media = document.querySelectorAll('#stage video, #board video');
     for (var j = 0; j < media.length; j++) { var m = media[j]; mediaRate.set.call(m, clampRate((m.__want !== undefined ? m.__want : 1) * (manual ? 1 : rate))); }
   }
-  addEventListener('play', function (e) { var v = e.target; if (manual && v && v.pause && follows(v)) { v.pause(); stilled.add(v); } }, true);
   // animations: started at the clock's rate, scaled relatively when it changes (a reversed or custom rate keeps its sign)
   var scaled = new WeakMap();
   function track(a, target) {
@@ -141,18 +143,28 @@
   // ---------------------------------------------------------------- the recorder's frozen clock (never used in play)
   /** freeze() stops scene time: timers wait, animations hold, the stage's videos pause. step(ms) moves it on by ms,
    *  runs the timers that fall due in order, and moves every animation and video with it. thaw() returns to play.
-   *  The recorder holds exactly what it paused (`frozen`, `stilled`): an animation the page held itself (a dialog)
+   *  The recorder holds exactly what it paused (`frozen`, and the videos its scene plays, `__plays`): an animation the page held itself (a dialog)
    *  stays held, and an animation a step carries to its end is finished there, so whatever awaits it goes on. (A
    *  paused animation stepped past its end leaves document.getAnimations() and was never played again: the shot that
    *  awaited it, a camera's return or a knockout's fall, hung for good. fixes-1 I4.) */
-  var frozen = new Set(), stilled = new Set();
+  var frozen = new Set();
+  // a stage video's play state as its scene asks for it: while the clock is frozen the recorder holds every video
+  // paused itself and moves on by each step only those the scene plays (`__plays`); one the scene holds (footage
+  // waiting for its entrance, a still, a hold) stays where it is, as in play. (Stepping every video moved footage
+  // waiting for its entrance on by its whole wait, so its entrance sought it back half a second over the frames it
+  // came in on: stale and sought frames in turn, a flicker only the recorder saw, Killcam, flash scan 2026-12-19.)
+  var pausedOf = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'paused').get;
+  var realPlay = HTMLMediaElement.prototype.play, realPause = HTMLMediaElement.prototype.pause;
+  Object.defineProperty(HTMLMediaElement.prototype, 'paused', { configurable: true, enumerable: true, get: function () { return manual && follows(this) ? !this.__plays : pausedOf.call(this); } });
+  HTMLMediaElement.prototype.play = function () { this.__plays = true; return manual && follows(this) ? Promise.resolve() : realPlay.call(this); };
+  HTMLMediaElement.prototype.pause = function () { this.__plays = false; return realPause.call(this); };
   function freeze() {
     if (manual) return;
     anchorVirt = now(); anchorReal = realNow(); manual = true; rate = 0; rushing = false;
     timers.forEach(function (t) { realClear(t.real); t.real = 0; });
     document.getAnimations().forEach(function (a) { if (!keepsTime(a.effect && a.effect.target) && a.playState === 'running') { a.pause(); frozen.add(a); } });
     var media = document.querySelectorAll('#stage video, #board video');
-    for (var j = 0; j < media.length; j++) if (!media[j].paused) { media[j].pause(); stilled.add(media[j]); }
+    for (var j = 0; j < media.length; j++) if (!pausedOf.call(media[j])) { realPause.call(media[j]); media[j].__plays = true; }
   }
   function endOf(an) { try { var c = an.effect && an.effect.getComputedTiming(); return c ? c.endTime : Infinity; } catch (e) { return Infinity; } }
   function step(ms) {
@@ -175,7 +187,14 @@
       an.currentTime = Math.max(0, t);
     });
     var media = document.querySelectorAll('#stage video, #board video');
-    for (var j = 0; j < media.length; j++) { var v = media[j]; if (!v.paused) { v.pause(); stilled.add(v); } if (v.readyState > 0) v.currentTime = Math.min(v.duration || 1e9, v.currentTime + (ms / 1000) * (v.__want || 1)); }
+    for (var j = 0; j < media.length; j++) {
+      var v = media[j];
+      if (!pausedOf.call(v)) realPause.call(v);
+      if (!v.__plays || !(v.readyState > 0)) continue;
+      var d = v.duration || 1e9, t = v.currentTime + (ms / 1000) * (v.__want || 1);
+      if (t >= d) { if (v.loop) t %= d; else { t = d; v.__plays = false; } }
+      v.currentTime = t;
+    }
   }
   function thaw() {
     if (!manual) return;
@@ -189,18 +208,47 @@
     });
     frozen.clear();
     // a video the recorder paused plays on unless its scene has ended it (or a step ran it to its end)
-    stilled.forEach(function (v) { if (v.isConnected && !v.hidden && !v.ended && v.closest('[data-playing]')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } });
-    stilled.clear();
+    var media = document.querySelectorAll('#stage video, #board video');
+    for (var j = 0; j < media.length; j++) { var v = media[j]; if (v.__plays && !v.hidden && !v.ended && v.closest('[data-playing]')) { var p = realPlay.call(v); if (p && p.catch) p.catch(function () {}); } }
     retimeMedia();
   }
 
+  /** A picture ready to draw: decoded, or only loaded while the page is prerendered (img.decode() there waits for the
+   *  page to be shown, and a boot that waited on it went on only after the visitor's click). Rejects as decode() does. */
+  function decoded(im) {
+    if (!document.prerendering) return im.decode();
+    return new Promise(function (ok, no) {
+      if (im.complete) { if (im.naturalWidth) ok(); else no(new Error('broken image')); return; }
+      im.addEventListener('load', function () { ok(); }, { once: true });
+      im.addEventListener('error', function () { no(new Error('broken image')); }, { once: true });
+    });
+  }
+
+  /** The recorder's frame waits for the footage it sought: a step moves a playing video by a seek, and so may the scene's
+   *  own sync, and a seek decodes out of band, so a capture straight after one could print the frame before it in turn
+   *  with the frame it asked for, a flicker no viewer of the playing clip sees (Killcam, 0.31, 0.16, 0.26, 0.34, 0.16
+   *  over five frames of its strike, flash scan 2026-12-19). Each sought video's new frame is presented first (at most
+   *  a second of real time). */
+  function seeked() {
+    var vs = Array.prototype.filter.call(document.querySelectorAll('#stage video, #board video'), function (v) { return v.seeking && !v.hidden; });
+    if (!vs.length) return Promise.resolve();
+    return Promise.all(vs.map(function (v) {
+      return new Promise(function (ok) {
+        realTimeout(ok, 1000);
+        v.addEventListener('seeked', function () {
+          if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(function () { ok(); }); realTimeout(ok, 200); } else realRaf(function () { realRaf(ok); });
+        }, { once: true });
+      });
+    }));
+  }
+
   window.battlePace = {
-    SPEEDS: SPEEDS, TIMELINE: TIMELINE,
+    SPEEDS: SPEEDS, INSTANT: INSTANT, TIMELINE: TIMELINE,
     get speed() { return chosen; },
     get rate() { return rate; },
     setSpeed: setSpeed, rush: rush, unrush: unrush,
     onSpeed: function (f) { listeners.push(f); },
     freeze: freeze, thaw: thaw, step: step, get manual() { return manual; },
-    now: now, realNow: realNow, realTimeout: realTimeout, realRaf: realRaf,
+    now: now, realNow: realNow, realTimeout: realTimeout, realRaf: realRaf, decoded: decoded, seeked: seeked,
   };
 })();

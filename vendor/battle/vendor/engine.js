@@ -1,6 +1,7 @@
 // engine.js: bundled 2026-12-01T09:08:03.000Z from r3/battle with esbuild 0.28.2. Read-only copy; see SOURCES.md. Do not edit.
 
 // ../../r3/battle/engine/src/roster.gen.ts
+var CARDS_COMMIT = "611489b91aef1cb4d6567944203ec4f96b7eda01";
 var RULES = {
   "ring": [
     "Infra",
@@ -21,310 +22,106 @@ var RULES = {
 };
 var FIGHTERS = [
   {
-    "id": "turboslide",
-    "title": "Turboslide",
+    "id": "claude-of-tanks",
+    "title": "Claude of Tanks",
     "year": 2026,
     "disciplines": [
-      "Agent",
-      "Interface"
-    ],
-    "stats": {
-      "hp": 336,
-      "atk": 111,
-      "def": 128,
-      "spd": 128
-    },
-    "total": 501.4,
-    "cost": 4,
-    "trait": {
-      "name": "Preloaded",
-      "rule": "Turboslide loads each page before you click, so its first move after entering goes first.",
-      "hook": "priority +1 on the first move after switching in; resets on switch-out",
-      "receipt": "Turboslide@3e22c8f54:apps/studio/src/router.tsx:84; README.md:69 (168 ms from click to a settled studio)"
-    },
-    "moves": [
-      {
-        "id": "live-pointers",
-        "name": "Live Pointers",
-        "feature": "People and AI agents edit one deck at once, each with a named pointer; changes appear within a second.",
-        "discipline": "Agent",
-        "power": 30,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 2,
-          "max": 2
-        },
-        "receipt": "Turboslide@3e22c8f54:AGENTS.md:104-107; README.md:40; apps/studio/src/components/site/pages-copy.ts:254,704; apps/studio/home-deck/recorded-chips/chips.json:2",
-        "note": "Two hits, one per agent. The product page replays recorded CLI runs (argv, exit code and stdout kept per step); external writes reach an open editor within a second. Live pointers itself sits behind Tools > Advanced tools."
-      },
-      {
-        "id": "perfect-export",
-        "name": "Perfect Export",
-        "feature": "PowerPoint pages export as screenshots, checked against the screen before saving, so the file matches the editor.",
-        "discipline": "Interface",
-        "power": 60,
-        "accuracy": 1,
-        "pp": 8,
-        "receipt": "Turboslide@3e22c8f54:README.md:66; packages/theme/brand/facts.json:45-48",
-        "note": "Never misses: the decoded page is compared with the shot before the file exists. Worst page 0.003 percent off over 170 pages."
-      },
-      {
-        "id": "two-tone",
-        "name": "Two Tone",
-        "feature": "Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
-        "discipline": "Interface",
-        "power": 50,
-        "accuracy": 1,
-        "pp": 10,
-        "critChance": 0.25,
-        "receipt": "Turboslide@3e22c8f54:README.md:65; docs/native.md:3-4, 16-22",
-        "note": "Raised critical chance: three backends light the same cells, so the print never drifts (0 disagreements over 30 screens of 360,000 cells)."
-      },
-      {
-        "id": "revision-check",
-        "name": "Revision Check",
-        "feature": "Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work.",
-        "discipline": "Agent",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 10,
-        "selfEffect": {
-          "type": "barrier",
-          "chance": 1,
-          "amount": 0.5
-        },
-        "receipt": "Turboslide@3e22c8f54:packages/agent/src/generate/manifest.ts:80; README.md:117; AGENTS.md:68-78, 100-103",
-        "note": "A stale write bounces, so half of the next hit is absorbed. Agents also meet a lease: a write to a slide another author holds is 409 unless forced."
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 1232,
-        "unit": "commits",
-        "receipt": "git rev-list --count 3e22c8f54"
-      },
-      "reach": {
-        "value": 5,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Turboslide --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 768,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Turboslide/git/trees/3e22c8f54?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 33.3,
-        "unit": "commits per active day",
-        "receipt": "1232 commits over 37 distinct commit dates, 2026-09-10 to 2026-10-22"
-      }
-    },
-    "url": "https://www.turboslide.com",
-    "repo": "https://github.com/Kevin-Liu-01/Turboslide"
-  },
-  {
-    "id": "glyphfield",
-    "title": "Glyphfield",
-    "year": 2026,
-    "disciplines": [
-      "Type",
+      "Game",
       "Shader"
     ],
     "stats": {
-      "hp": 319,
-      "atk": 124,
-      "def": 126,
-      "spd": 118
+      "hp": 340,
+      "atk": 130,
+      "def": 130,
+      "spd": 130
     },
-    "total": 495.6,
-    "cost": 3,
-    "trait": {
-      "name": "Deterministic",
-      "rule": "The same request always returns the same graphic, so its moves never miss.",
-      "hook": "accuracy = 1 for this fighter",
-      "receipt": "Glyphfield@0fb6cbd71:README.md:93"
-    },
-    "moves": [
-      {
-        "id": "material-lab",
-        "name": "Material Lab",
-        "feature": "Design Lab sets a brand's logo over any of 197 live shaders, animated textures from the graphics card.",
-        "discipline": "Shader",
-        "power": 70,
-        "accuracy": 0.95,
-        "pp": 8,
-        "receipt": "Glyphfield@0fb6cbd71:README.md:41, 55-57; src/app/page.tsx:203-206"
-      },
-      {
-        "id": "motion-study",
-        "name": "Motion Study",
-        "feature": "The Animation tool turns the brand's text, logo and images into timed scenes, exported as GIF or MP4.",
-        "discipline": "Type",
-        "power": 55,
-        "accuracy": 1,
-        "pp": 10,
-        "selfEffect": {
-          "type": "spdUp",
-          "chance": 1,
-          "amount": 1
-        },
-        "receipt": "Glyphfield@0fb6cbd71:README.md:39"
-      },
-      {
-        "id": "editable-layers",
-        "name": "Source View",
-        "feature": "Every tool opens its state as editable code, and an edit there updates the same visual controls.",
-        "discipline": "Type",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 10,
-        "selfEffect": {
-          "type": "barrier",
-          "chance": 1,
-          "amount": 0.4
-        },
-        "receipt": "Glyphfield@0fb6cbd71:README.md:51"
-      },
-      {
-        "id": "agent-api",
-        "name": "Agent API",
-        "feature": "AI agents make templates and backgrounds with one web request and get a vector graphic back, no browser needed.",
-        "discipline": "Shader",
-        "power": 45,
-        "accuracy": 1,
-        "pp": 10,
-        "priority": 1,
-        "receipt": "Glyphfield@0fb6cbd71:README.md:93"
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 409,
-        "unit": "commits",
-        "receipt": "git rev-list --count 0fb6cbd71"
-      },
-      "reach": {
-        "value": 19,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Glyphfield --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 301,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Glyphfield/git/trees/0fb6cbd71?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 9.3,
-        "unit": "commits per active day",
-        "receipt": "409 commits over 44 distinct commit dates, 2026-07-22 to 2026-10-28"
-      }
-    },
-    "url": "https://www.glyphfield.com/studio",
-    "repo": "https://github.com/Kevin-Liu-01/Glyphfield"
-  },
-  {
-    "id": "jarhead",
-    "title": "Jarhead",
-    "year": 2026,
-    "disciplines": [
-      "Agent",
-      "Interface"
-    ],
-    "stats": {
-      "hp": 328,
-      "atk": 127,
-      "def": 122,
-      "spd": 126
-    },
-    "total": 506.2,
+    "total": 526,
     "cost": 4,
     "trait": {
-      "name": "Relaunch",
-      "rule": "Jarhead relaunches after a crash, so the first hit that would end it leaves 1 Health.",
-      "hook": "survive the first knockout at 1 HP, once per battle",
-      "receipt": "Jarhead@50d54e83c:README.md:86; README.md:396; apps/mac/Sources/Jarhead/Daemon/DaemonProcess.swift:245"
+      "name": "Seeded",
+      "rule": "The game's simulation is seeded, so this card's damage varies only on a critical hit.",
+      "hook": "variance = 1 for this fighter",
+      "receipt": "claude-of-tanks@ccb2041c4:AGENTS.md:122-124; docs/HOW-IT-WORKS.md:5; src/sim/damage.ts:10,14-15"
     },
     "moves": [
       {
-        "id": "wake-word",
-        "name": "Wake Word",
-        "feature": "Asleep, it listens on the Mac only for its name. Touch ID or a password must pass before it takes a command.",
-        "discipline": "Agent",
+        "id": "sabot-round",
+        "name": "Sabot Round",
+        "feature": "Fires an armor-piercing dart, checked against the armor plate and the angle it hits.",
+        "discipline": "Game",
+        "power": 94,
+        "accuracy": 0.95,
+        "pp": 8,
+        "piercing": 0.5,
+        "receipt": "claude-of-tanks@ccb2041c4:docs/HOW-IT-WORKS.md:257-262; README.md:155-157",
+        "note": "Piercing models penetration against effective armor: the killcam ledger reads pen 792 mm against 671 mm effective."
+      },
+      {
+        "id": "killcam",
+        "name": "Killcam",
+        "feature": "An X-ray replay shows the shell's path through the armor and the parts it wrecked.",
+        "discipline": "Shader",
+        "power": 76,
+        "accuracy": 1,
+        "pp": 10,
+        "executeThreshold": 0.35,
+        "receipt": "claude-of-tanks@ccb2041c4:docs/FEATURES.md:426-427; docs/HOW-IT-WORKS.md:344-345",
+        "note": "A finisher: it hits harder below 35% HP because the killcam is how a destroyed tank is shown."
+      },
+      {
+        "id": "one-spec",
+        "name": "One Spec",
+        "feature": "Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
+        "discipline": "Game",
         "power": 0,
         "accuracy": 1,
-        "pp": 5,
+        "pp": 10,
         "selfEffect": {
-          "type": "barrier",
+          "type": "defUp",
           "chance": 1,
-          "amount": 0.4
+          "amount": 2
         },
-        "receipt": "Jarhead@50d54e83c:README.md:67, 406",
-        "note": "A barrier because nothing reaches the session until the gate passes: Touch ID, Apple Watch, the Mac password or a passphrase."
+        "receipt": "claude-of-tanks@ccb2041c4:docs/HOW-IT-WORKS.md:176-181"
       },
       {
-        "id": "reflex",
-        "name": "Reflex",
-        "feature": 'Clear commands such as "scroll" or "click Save" skip the AI model and run in about 8 ms.',
-        "discipline": "Agent",
-        "power": 35,
-        "accuracy": 1,
-        "pp": 15,
-        "priority": 1,
-        "receipt": "Jarhead@50d54e83c:README.md:71; README.md:365",
-        "note": "Priority because the ear dispatches in 8 ms median before the voice or the brain hears about it."
-      },
-      {
-        "id": "threads",
-        "name": "Threads",
-        "feature": "Up to three extra Jarheads split a request, each working at once with its own AI model.",
-        "discipline": "Agent",
-        "power": 18,
-        "accuracy": 0.95,
+        "id": "column-fire",
+        "name": "14 v 14",
+        "feature": "Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms.",
+        "discipline": "Game",
+        "power": 28,
+        "accuracy": 0.9,
         "pp": 10,
         "hits": {
-          "min": 1,
-          "max": 4
+          "min": 2,
+          "max": 3
         },
-        "receipt": "Jarhead@50d54e83c:README.md:72; README.md:392",
-        "note": "One hit per live lane: the main conversation plus up to three threads."
-      },
-      {
-        "id": "swift-hands",
-        "name": "Computer Use",
-        "feature": "It takes a screenshot, finds a button by its label and clicks it, using 71 tools for the Mac.",
-        "discipline": "Interface",
-        "power": 55,
-        "accuracy": 1,
-        "pp": 10,
-        "receipt": "Jarhead@50d54e83c:README.md:70; README.md:397",
-        "note": "Accuracy 1 because the hands are AX-first: they find the control by its label, and a screenshot checks the work."
+        "receipt": "claude-of-tanks@ccb2041c4:src/sim/matchRuleset.ts:942-947; docs/GAME-MODES.md:418-423; docs/MULTIPLAYER-V2.md:788-789"
       }
     ],
     "facts": {
       "build": {
-        "value": 708,
+        "value": 18504,
         "unit": "commits",
-        "receipt": "git rev-list --count 50d54e83c"
+        "receipt": "git rev-list --count ccb2041c4"
       },
       "reach": {
-        "value": 30,
+        "value": 584,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Jarhead --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/claude-of-tanks --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
-        "value": 226,
+        "value": 2121,
         "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Jarhead/git/trees/50d54e83c?recursive=1 | grep -cE <glob>"
+        "receipt": "gh api repos/Kevin-Liu-01/claude-of-tanks/git/trees/ccb2041c4?recursive=1 | grep -cE <glob>"
       },
       "pace": {
-        "value": 26.22,
+        "value": 192.75,
         "unit": "commits per active day",
-        "receipt": "708 commits over 27 distinct commit dates, 2026-08-10 to 2026-10-23"
+        "receipt": "18504 commits over 96 distinct commit dates, 2026-07-27 to 2026-10-30"
       }
     },
-    "url": "https://jarhead.kevinliu.studio/",
-    "repo": "https://github.com/Kevin-Liu-01/Jarhead"
+    "url": "https://cot.kevinliu.studio/",
+    "repo": "https://github.com/Kevin-Liu-01/claude-of-tanks"
   },
   {
     "id": "katagami",
@@ -335,16 +132,16 @@ var FIGHTERS = [
       "Interface"
     ],
     "stats": {
-      "hp": 303,
-      "atk": 104,
-      "def": 100,
-      "spd": 107
+      "hp": 314,
+      "atk": 129,
+      "def": 110,
+      "spd": 114
     },
-    "total": 432.2,
-    "cost": 1,
+    "total": 478.6,
+    "cost": 3,
     "trait": {
       "name": "Variable",
-      "rule": "Its weights run 100 to 900, so you set Weight Axis: heavier hits harder, misses more.",
+      "rule": "Its weights run 100 to 900: set Weight Axis heavier to hit harder and miss more.",
       "hook": "move power and accuracy read a visitor-set wght",
       "receipt": "Katagami@3f3a0ea:README.md:36"
     },
@@ -352,9 +149,9 @@ var FIGHTERS = [
       {
         "id": "bezier-points",
         "name": "Bezier Points",
-        "feature": "The site draws the word Katagami as outlines; drag any curve point and the letter reshapes.",
+        "feature": "The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
         "discipline": "Type",
-        "power": 120,
+        "power": 93,
         "accuracy": 0.95,
         "pp": 10,
         "receipt": "Katagami@3f3a0ea:README.md:20, 25"
@@ -362,9 +159,9 @@ var FIGHTERS = [
       {
         "id": "weight-axis",
         "name": "Weight Axis",
-        "feature": "Each Katagami style is a variable font: one file holding every weight, plus a matching Italic.",
+        "feature": "Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
         "discipline": "Type",
-        "power": 135,
+        "power": 106,
         "accuracy": 0.75,
         "axis": {
           "tag": "wght",
@@ -373,7 +170,7 @@ var FIGHTERS = [
           "step": 10,
           "default": 600,
           "power": [
-            75,
+            46,
             0.1
           ],
           "accuracy": [
@@ -405,7 +202,7 @@ var FIGHTERS = [
         "name": "Confusables Apart",
         "feature": "Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups.",
         "discipline": "Interface",
-        "power": 100,
+        "power": 77,
         "accuracy": 1,
         "pp": 12,
         "critChance": 0.2,
@@ -419,9 +216,9 @@ var FIGHTERS = [
         "receipt": "git rev-list --count 3f3a0ea50"
       },
       "reach": {
-        "value": 1,
+        "value": 274,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Katagami --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Katagami --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 5,
@@ -438,260 +235,44 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/Katagami"
   },
   {
-    "id": "claude-of-tanks",
-    "title": "Claude of Tanks",
+    "id": "glyphfield",
+    "title": "Glyphfield",
     "year": 2026,
     "disciplines": [
-      "Game",
+      "Type",
       "Shader"
     ],
     "stats": {
-      "hp": 340,
-      "atk": 130,
-      "def": 130,
-      "spd": 130
+      "hp": 326,
+      "atk": 126,
+      "def": 128,
+      "spd": 120
     },
-    "total": 526,
+    "total": 504.4,
     "cost": 4,
     "trait": {
-      "name": "Seeded",
-      "rule": "The game's simulation is seeded, so this card's damage varies only on a critical hit.",
-      "hook": "variance = 1 for this fighter",
-      "receipt": "claude-of-tanks@ccb2041c4:AGENTS.md:122-124; docs/HOW-IT-WORKS.md:5; src/sim/damage.ts:10,14-15"
+      "name": "Deterministic",
+      "rule": "The same request always returns the same graphic, so its moves never miss.",
+      "hook": "accuracy = 1 for this fighter",
+      "receipt": "Glyphfield@0fb6cbd71:README.md:93"
     },
     "moves": [
       {
-        "id": "sabot-round",
-        "name": "Sabot Round",
-        "feature": "Fires an armor-piercing dart, one of five shell types, checked against the armor plate and angle it hits.",
-        "discipline": "Game",
-        "power": 80,
+        "id": "material-lab",
+        "name": "Material Lab",
+        "feature": "Design Lab sets a brand's logo over any of 197 live shaders from the graphics card.",
+        "discipline": "Shader",
+        "power": 78,
         "accuracy": 0.95,
         "pp": 8,
-        "piercing": 0.5,
-        "receipt": "claude-of-tanks@ccb2041c4:docs/HOW-IT-WORKS.md:257-262; README.md:155-157",
-        "note": "Piercing models penetration against effective armor: the killcam ledger reads pen 792 mm against 671 mm effective."
+        "receipt": "Glyphfield@0fb6cbd71:README.md:41, 55-57; src/app/page.tsx:203-206"
       },
       {
-        "id": "killcam",
-        "name": "Killcam",
-        "feature": "An X-ray replay shows why a tank died: the shell's path through its armor and the parts it wrecked.",
-        "discipline": "Shader",
-        "power": 65,
-        "accuracy": 1,
-        "pp": 10,
-        "executeThreshold": 0.35,
-        "receipt": "claude-of-tanks@ccb2041c4:docs/FEATURES.md:426-427; docs/HOW-IT-WORKS.md:344-345",
-        "note": "A finisher: it hits harder below 35% HP because the killcam is how a destroyed tank is shown."
-      },
-      {
-        "id": "one-spec",
-        "name": "One Spec",
-        "feature": "Each tank is one record of armor, gun, crew and look, so the garage, bots and battle always agree.",
-        "discipline": "Game",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 10,
-        "selfEffect": {
-          "type": "defUp",
-          "chance": 1,
-          "amount": 2
-        },
-        "receipt": "claude-of-tanks@ccb2041c4:docs/HOW-IT-WORKS.md:176-181"
-      },
-      {
-        "id": "column-fire",
-        "name": "14 v 14",
-        "feature": "Battles run 7 against 7 and one switch makes them 14 against 14, with bots or with friends in multiplayer rooms.",
-        "discipline": "Game",
-        "power": 25,
-        "accuracy": 0.9,
-        "pp": 10,
-        "hits": {
-          "min": 2,
-          "max": 3
-        },
-        "receipt": "claude-of-tanks@ccb2041c4:src/sim/matchRuleset.ts:942-947; docs/GAME-MODES.md:418-423; docs/MULTIPLAYER-V2.md:788-789"
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 18504,
-        "unit": "commits",
-        "receipt": "git rev-list --count ccb2041c4"
-      },
-      "reach": {
-        "value": 519,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/claude-of-tanks --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 2121,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/claude-of-tanks/git/trees/ccb2041c4?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 192.75,
-        "unit": "commits per active day",
-        "receipt": "18504 commits over 96 distinct commit dates, 2026-07-27 to 2026-10-30"
-      }
-    },
-    "url": "https://cot.kevinliu.studio/",
-    "repo": "https://github.com/Kevin-Liu-01/claude-of-tanks"
-  },
-  {
-    "id": "mailroom",
-    "title": "Mailroom",
-    "year": 2026,
-    "disciplines": [
-      "Data",
-      "Agent"
-    ],
-    "stats": {
-      "hp": 286,
-      "atk": 109,
-      "def": 105,
-      "spd": 105
-    },
-    "total": 433.4,
-    "cost": 1,
-    "trait": {
-      "name": "Per-Rule Cap",
-      "rule": "Trash rules past their cap refuse to run, so no hit takes over half its Health.",
-      "hook": "damage per hit clamps to 50% of this fighter's max HP",
-      "receipt": "mailroom@bc389e255:src/lib/engine/run.ts:125-126; src/lib/policy/schema.ts:69; README.md:58"
-    },
-    "moves": [
-      {
-        "id": "rules",
-        "name": "Rules",
-        "feature": "Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
-        "discipline": "Data",
-        "power": 65,
-        "accuracy": 1,
-        "pp": 20,
-        "priority": 1,
-        "receipt": "mailroom@bc389e255:README.md:9-10, 23, 26",
-        "note": "Priority because routes compile to Gmail filters that file new mail the moment it lands; deep PP because the rules cost nothing."
-      },
-      {
-        "id": "five-questions",
-        "name": "Five Questions",
-        "feature": 'An AI model answers five questions about each email the rules miss, like "needs action", as probabilities.',
-        "discipline": "Agent",
-        "power": 21,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 5,
-          "max": 5
-        },
-        "receipt": "mailroom@bc389e255:src/lib/ai/triage.ts:43-67; README.md:9-12",
-        "note": "Always five hits: category, automated, needs action, time-sensitive and disposable."
-      },
-      {
-        "id": "ask-in-plain-words",
-        "name": "Ask In Plain Words",
-        "feature": `Ask in plain words, like "who hasn't replied to me", and get an editable Gmail search with ranked results.`,
-        "discipline": "Data",
-        "power": 105,
-        "accuracy": 0.95,
-        "pp": 10,
-        "critChance": 0.2,
-        "receipt": "mailroom@bc389e255:README.md:24; src/lib/search/compile.ts; src/lib/search/rerank.ts",
-        "note": "Critical chance because Jev reranks the conversations by the signal asked for, so the top result lands hardest."
-      },
-      {
-        "id": "undo",
-        "name": "Undo",
-        "feature": "Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message.",
-        "discipline": "Data",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 5,
-        "selfEffect": {
-          "type": "heal",
-          "chance": 1,
-          "amount": 50
-        },
-        "receipt": "mailroom@bc389e255:README.md:56; README.md:46; src/app/api/runs/[id]/undo/route.ts",
-        "note": "A heal because Undo puts the labels, filters and policy back."
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 61,
-        "unit": "commits",
-        "receipt": "git rev-list --count bc389e255"
-      },
-      "reach": {
-        "value": 2,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/mailroom --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 16,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/mailroom/git/trees/bc389e255?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 4.69,
-        "unit": "commits per active day",
-        "receipt": "61 commits over 13 distinct commit dates, 2026-09-25 to 2026-10-24"
-      }
-    },
-    "url": "https://mailroom.kevinliu.studio/",
-    "repo": "https://github.com/Kevin-Liu-01/mailroom"
-  },
-  {
-    "id": "local-search",
-    "title": "Local Search",
-    "year": 2026,
-    "disciplines": [
-      "Infra",
-      "Agent"
-    ],
-    "stats": {
-      "hp": 295,
-      "atk": 120,
-      "def": 107,
-      "spd": 101
-    },
-    "total": 446,
-    "cost": 2,
-    "trait": {
-      "name": "Cached",
-      "rule": "Repeat searches return saved results in a median 6.5 ms, so a reused move goes first.",
-      "hook": "move gains priority +1 after its first use",
-      "receipt": "Local-Search@7047959:README.md:106-108 (384.5 ms cold, 6.5 ms cached)"
-    },
-    "moves": [
-      {
-        "id": "browser-query",
-        "name": "Browser Query",
-        "feature": "Your agent searches the web in the browser you already use, with no separate search service.",
-        "discipline": "Infra",
-        "power": 61,
-        "accuracy": 0.95,
-        "pp": 10,
-        "receipt": "Local-Search@7047959:README.md:3-7"
-      },
-      {
-        "id": "stable-json",
-        "name": "Stable JSON",
-        "feature": "Results arrive as JSON in one fixed shape, and failures carry an error code agents can act on.",
-        "discipline": "Agent",
-        "power": 57,
-        "accuracy": 1,
-        "pp": 15,
-        "receipt": "Local-Search@7047959:README.md:99-100"
-      },
-      {
-        "id": "148-7-ms",
-        "name": "Fast Search",
-        "feature": "Its July 2026 benchmark measured a 148.7 ms median search, mixing fresh searches with answers from saved results.",
-        "discipline": "Infra",
-        "power": 55,
+        "id": "motion-study",
+        "name": "Motion Study",
+        "feature": "The Animation tool turns a brand's text, logo and images into timed GIF or MP4 scenes.",
+        "discipline": "Type",
+        "power": 60,
         "accuracy": 1,
         "pp": 10,
         "selfEffect": {
@@ -699,48 +280,467 @@ var FIGHTERS = [
           "chance": 1,
           "amount": 1
         },
-        "receipt": "Local-Search@7047959:README.md:104-108; benchmarks/hosted-search-2026-07-21.md"
+        "receipt": "Glyphfield@0fb6cbd71:README.md:39"
       },
       {
-        "id": "53-4-tokens",
-        "name": "Compact Results",
-        "feature": "Each result is short, a median 53.4 tokens (the word pieces AI models read), so agents can take in more results.",
-        "discipline": "Agent",
+        "id": "editable-layers",
+        "name": "Source View",
+        "feature": "Every tool opens its state as editable code, and an edit there updates the same visual controls.",
+        "discipline": "Type",
         "power": 0,
         "accuracy": 1,
-        "pp": 8,
+        "pp": 10,
         "selfEffect": {
-          "type": "heal",
+          "type": "barrier",
           "chance": 1,
-          "amount": 45
+          "amount": 0.4
         },
-        "receipt": "Local-Search@7047959:README.md:112-114"
+        "receipt": "Glyphfield@0fb6cbd71:README.md:51"
+      },
+      {
+        "id": "agent-api",
+        "name": "Agent API",
+        "feature": "AI agents make templates and backgrounds with one web request and get a vector graphic back, no browser needed.",
+        "discipline": "Shader",
+        "power": 50,
+        "accuracy": 1,
+        "pp": 10,
+        "priority": 1,
+        "receipt": "Glyphfield@0fb6cbd71:README.md:93"
       }
     ],
     "facts": {
       "build": {
-        "value": 76,
+        "value": 409,
         "unit": "commits",
-        "receipt": "git rev-list --count 46756a027"
+        "receipt": "git rev-list --count 0fb6cbd71"
       },
       "reach": {
-        "value": 16,
+        "value": 31,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Local-Search --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Glyphfield --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
-        "value": 17,
+        "value": 301,
         "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Local-Search/git/trees/46756a027?recursive=1 | grep -cE <glob>"
+        "receipt": "gh api repos/Kevin-Liu-01/Glyphfield/git/trees/0fb6cbd71?recursive=1 | grep -cE <glob>"
       },
       "pace": {
-        "value": 3.62,
+        "value": 9.3,
         "unit": "commits per active day",
-        "receipt": "76 commits over 21 distinct commit dates, 2026-07-19 to 2026-10-16"
+        "receipt": "409 commits over 44 distinct commit dates, 2026-07-22 to 2026-10-28"
       }
     },
-    "url": "https://lsearch.dev/",
-    "repo": "https://github.com/Kevin-Liu-01/Local-Search"
+    "url": "https://www.glyphfield.com/studio",
+    "repo": "https://github.com/Kevin-Liu-01/Glyphfield"
+  },
+  {
+    "id": "jarhead",
+    "title": "Jarhead",
+    "year": 2026,
+    "disciplines": [
+      "Agent",
+      "Interface"
+    ],
+    "stats": {
+      "hp": 333,
+      "atk": 128,
+      "def": 125,
+      "spd": 128
+    },
+    "total": 514.2,
+    "cost": 4,
+    "trait": {
+      "name": "Relaunch",
+      "rule": "Jarhead relaunches after a crash, so the first hit that would end it leaves 1 Health.",
+      "hook": "survive the first knockout at 1 HP, once per battle",
+      "receipt": "Jarhead@50d54e83c:README.md:86; README.md:396; apps/mac/Sources/Jarhead/Daemon/DaemonProcess.swift:245"
+    },
+    "moves": [
+      {
+        "id": "wake-word",
+        "name": "Wake Word",
+        "feature": "Asleep, it listens on the Mac only for its name. Touch ID or a password must pass before it takes a command.",
+        "discipline": "Agent",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 5,
+        "selfEffect": {
+          "type": "barrier",
+          "chance": 1,
+          "amount": 0.4
+        },
+        "receipt": "Jarhead@50d54e83c:README.md:67, 406",
+        "note": "A barrier because nothing reaches the session until the gate passes: Touch ID, Apple Watch, the Mac password or a passphrase."
+      },
+      {
+        "id": "reflex",
+        "name": "Reflex",
+        "feature": 'Clear commands such as "scroll" or "click Save" skip the AI model and run in about 8 ms.',
+        "discipline": "Agent",
+        "power": 38,
+        "accuracy": 1,
+        "pp": 15,
+        "priority": 1,
+        "receipt": "Jarhead@50d54e83c:README.md:71; README.md:365",
+        "note": "Priority because the ear dispatches in 8 ms median before the voice or the brain hears about it."
+      },
+      {
+        "id": "threads",
+        "name": "Threads",
+        "feature": "Up to three extra Jarheads split a request, each working at once with its own AI model.",
+        "discipline": "Agent",
+        "power": 19,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 1,
+          "max": 4
+        },
+        "receipt": "Jarhead@50d54e83c:README.md:72; README.md:392",
+        "note": "One hit per live lane: the main conversation plus up to three threads."
+      },
+      {
+        "id": "swift-hands",
+        "name": "Computer Use",
+        "feature": "It takes a screenshot, finds a button by its label and clicks it, using 71 tools for the Mac.",
+        "discipline": "Interface",
+        "power": 58,
+        "accuracy": 1,
+        "pp": 10,
+        "receipt": "Jarhead@50d54e83c:README.md:70; README.md:397",
+        "note": "Accuracy 1 because the hands are AX-first: they find the control by its label, and a screenshot checks the work."
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 708,
+        "unit": "commits",
+        "receipt": "git rev-list --count 50d54e83c"
+      },
+      "reach": {
+        "value": 84,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Jarhead --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 226,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/Jarhead/git/trees/50d54e83c?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 26.22,
+        "unit": "commits per active day",
+        "receipt": "708 commits over 27 distinct commit dates, 2026-08-10 to 2026-10-23"
+      }
+    },
+    "url": "https://jarhead.kevinliu.studio/",
+    "repo": "https://github.com/Kevin-Liu-01/Jarhead"
+  },
+  {
+    "id": "turboslide",
+    "title": "Turboslide",
+    "year": 2026,
+    "disciplines": [
+      "Agent",
+      "Interface"
+    ],
+    "stats": {
+      "hp": 338,
+      "atk": 115,
+      "def": 129,
+      "spd": 129
+    },
+    "total": 508.2,
+    "cost": 4,
+    "trait": {
+      "name": "Preloaded",
+      "rule": "Turboslide loads each page before you click, so its first move after entering goes first.",
+      "hook": "priority +1 on the first move after switching in; resets on switch-out",
+      "receipt": "Turboslide@3e22c8f54:apps/studio/src/router.tsx:84; README.md:69 (168 ms from click to a settled studio)"
+    },
+    "moves": [
+      {
+        "id": "live-pointers",
+        "name": "Live Pointers",
+        "feature": "People and AI agents edit one deck at once, each with a named pointer.",
+        "discipline": "Agent",
+        "power": 34,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 2,
+          "max": 2
+        },
+        "receipt": "Turboslide@3e22c8f54:AGENTS.md:104-107; README.md:40; apps/studio/src/components/site/pages-copy.ts:254,704; apps/studio/home-deck/recorded-chips/chips.json:2",
+        "note": "Two hits, one per agent. The product page replays recorded CLI runs (argv, exit code and stdout kept per step); external writes reach an open editor within a second. Live pointers itself sits behind Tools > Advanced tools."
+      },
+      {
+        "id": "perfect-export",
+        "name": "Perfect Export",
+        "feature": "PowerPoint export checks each page against the screen, so files match the editor.",
+        "discipline": "Interface",
+        "power": 69,
+        "accuracy": 1,
+        "pp": 8,
+        "receipt": "Turboslide@3e22c8f54:README.md:66; packages/theme/brand/facts.json:45-48",
+        "note": "Never misses: the decoded page is compared with the shot before the file exists. Worst page 0.003 percent off over 170 pages."
+      },
+      {
+        "id": "two-tone",
+        "name": "Two Tone",
+        "feature": "Pictures print in two colors through an 8 by 8 dot pattern, and the editor and the export match pixel for pixel.",
+        "discipline": "Interface",
+        "power": 58,
+        "accuracy": 1,
+        "pp": 10,
+        "critChance": 0.25,
+        "receipt": "Turboslide@3e22c8f54:README.md:65; docs/native.md:3-4, 16-22",
+        "note": "Raised critical chance: three backends light the same cells, so the print never drifts (0 disagreements over 30 screens of 360,000 cells)."
+      },
+      {
+        "id": "revision-check",
+        "name": "Revision Check",
+        "feature": "Every edit names the deck version it read. An edit made on an old version is refused, so nobody overwrites newer work.",
+        "discipline": "Agent",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 10,
+        "selfEffect": {
+          "type": "barrier",
+          "chance": 1,
+          "amount": 0.5
+        },
+        "receipt": "Turboslide@3e22c8f54:packages/agent/src/generate/manifest.ts:80; README.md:117; AGENTS.md:68-78, 100-103",
+        "note": "A stale write bounces, so half of the next hit is absorbed. Agents also meet a lease: a write to a slide another author holds is 409 unless forced."
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 1232,
+        "unit": "commits",
+        "receipt": "git rev-list --count 3e22c8f54"
+      },
+      "reach": {
+        "value": 6,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Turboslide --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 768,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/Turboslide/git/trees/3e22c8f54?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 33.3,
+        "unit": "commits per active day",
+        "receipt": "1232 commits over 37 distinct commit dates, 2026-09-10 to 2026-10-22"
+      }
+    },
+    "url": "https://www.turboslide.com",
+    "repo": "https://github.com/Kevin-Liu-01/Turboslide"
+  },
+  {
+    "id": "sandbox-arena",
+    "title": "Sandbox Arena",
+    "year": 2026,
+    "disciplines": [
+      "Infra",
+      "Data"
+    ],
+    "stats": {
+      "hp": 282,
+      "atk": 104,
+      "def": 108,
+      "spd": 107
+    },
+    "total": 431.8,
+    "cost": 1,
+    "trait": {
+      "name": "Fresh Sandbox",
+      "rule": "Each run gets a fresh sandbox, deleted after, so its conditions clear every turn.",
+      "hook": "end of each turn while active and alive: clear this fighter's status (burn, poison, sleep or stun) and its statusTurns; a new hook beside endActive, emitted as a status 'cleared' event",
+      "receipt": "Sandbox-Arena@0dae422af:lib/arena/orchestrator.ts:37-38, 49-51, 78-80; components/arena/TrialStudio.tsx:266"
+    },
+    "moves": [
+      {
+        "id": "side-by-side",
+        "name": "Side By Side",
+        "feature": "Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
+        "discipline": "Infra",
+        "power": 40,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 2,
+          "max": 2
+        },
+        "receipt": "Sandbox-Arena@0dae422af:lib/arena/orchestrator.ts:91-93, 121-128; README.md:7-10",
+        "note": "Always two hits, one per side: runMatch races side A and side B concurrently and tags every event by side."
+      },
+      {
+        "id": "verified-finish",
+        "name": "Verified Finish",
+        "feature": "Each task's output is checked against a known answer, so a broken run scores zero.",
+        "discipline": "Data",
+        "power": 80,
+        "accuracy": 1,
+        "pp": 10,
+        "executeThreshold": 0.35,
+        "receipt": "Sandbox-Arena@0dae422af:lib/arena/scoring.ts:100-101, 117-121; lib/arena/workloads.ts:30, 57, 99, 137, 169, 206, 247, 272, 306 (verifies); app/methodology/page.tsx:88-89",
+        "note": "Finishes a weakened card hard, because a run that fails its verifier scores 0 and loses to any run that passes, whatever its time."
+      },
+      {
+        "id": "tail-latency",
+        "name": "Slowest Runs",
+        "feature": "Rankings can sort by the time 1 run in 20 exceeds, as averages hide long stalls.",
+        "discipline": "Data",
+        "power": 95,
+        "accuracy": 0.9,
+        "pp": 8,
+        "receipt": "Sandbox-Arena@0dae422af:components/benchmarks/BenchmarkExplorer.tsx:13, 40-44, 93-94; app/benchmarks/page.tsx:45-47; README.md:26-28",
+        "note": "Strong but less certain, the way a slow-run percentile needs a big sample: the site calls a rank under 30 runs directional."
+      },
+      {
+        "id": "session-keys",
+        "name": "Session Keys",
+        "feature": "Your own account keys run one real trial, are read once, expire in ten minutes and never reach logs or the sandbox.",
+        "discipline": "Infra",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 10,
+        "selfEffect": {
+          "type": "barrier",
+          "chance": 1,
+          "amount": 0.4
+        },
+        "receipt": "Sandbox-Arena@0dae422af:lib/arena/credentials.ts:5-6, 63-70; lib/arena/security.ts:113-120; README.md:36-38",
+        "note": "A barrier, because the vault deletes each key before provisioning, so a replayed match can never charge an account twice."
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 24,
+        "unit": "commits",
+        "receipt": "git rev-list --count 0dae422af"
+      },
+      "reach": {
+        "value": 1,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Sandbox-Arena --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 3,
+        "unit": "check files",
+        "receipt": 'gh api repos/Kevin-Liu-01/Sandbox-Arena/git/trees/0dae422af4e9189d982e981746d2379f73a28d2e?recursive=1 --jq ".tree[].path" | grep -cE <glob> (tree not truncated, 220 entries)'
+      },
+      "pace": {
+        "value": 4,
+        "unit": "commits per active day",
+        "receipt": "24 commits over 6 distinct commit dates, 2026-06-14 to 2026-07-27"
+      }
+    },
+    "url": "https://sandboxarena.vercel.app",
+    "repo": "https://github.com/Kevin-Liu-01/Sandbox-Arena"
+  },
+  {
+    "id": "loop",
+    "title": "Loop",
+    "year": 2026,
+    "disciplines": [
+      "Agent",
+      "Data"
+    ],
+    "stats": {
+      "hp": 317,
+      "atk": 124,
+      "def": 117,
+      "spd": 116
+    },
+    "total": 483.8,
+    "cost": 3,
+    "trait": {
+      "name": "Daily Refresh",
+      "rule": "Skills improve with each refresh, so its Reach grows every third turn, up to 2 times.",
+      "hook": "atk stage +1 at the end of every third turn while active, cap +2",
+      "receipt": "Loop@b81262add:README.md:35"
+    },
+    "moves": [
+      {
+        "id": "source-scan",
+        "name": "Source Scan",
+        "feature": "Each skill lists the sources it depends on, like feeds, docs, blogs and GitHub, and each refresh scans them first.",
+        "discipline": "Data",
+        "power": 56,
+        "accuracy": 1,
+        "pp": 15,
+        "selfEffect": {
+          "type": "critUp",
+          "chance": 1,
+          "amount": 0.2
+        },
+        "receipt": "Loop@b81262add:README.md:70, 184"
+      },
+      {
+        "id": "refresh-run",
+        "name": "Refresh Run",
+        "feature": "An AI agent reads what changed, searches the web and writes the skill's new version.",
+        "discipline": "Agent",
+        "power": 79,
+        "accuracy": 0.95,
+        "pp": 10,
+        "receipt": "Loop@b81262add:README.md:33, 185-187"
+      },
+      {
+        "id": "full-diff",
+        "name": "Full Diff",
+        "feature": "Every refresh shows the skill before and after, with each removed and added line marked for review.",
+        "discipline": "Data",
+        "power": 70,
+        "accuracy": 1,
+        "pp": 10,
+        "piercing": 0.5,
+        "receipt": "Loop@b81262add:README.md:41, 62, 159; lib/text-diff.ts:8-80"
+      },
+      {
+        "id": "queue-fan-out",
+        "name": "Queue Fan-out",
+        "feature": "A daily job queues each skill that is due, and cloud workers refresh them unattended.",
+        "discipline": "Agent",
+        "power": 30,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 2,
+          "max": 3
+        },
+        "receipt": "Loop@b81262add:README.md:39, 49, 130-132"
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 159,
+        "unit": "commits",
+        "receipt": "git rev-list --count b81262add"
+      },
+      "reach": {
+        "value": 17,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Loop --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 37,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/Loop/git/trees/b81262add?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 7.57,
+        "unit": "commits per active day",
+        "receipt": "159 commits over 21 distinct commit dates, 2026-03-28 to 2026-10-16"
+      }
+    },
+    "url": "https://loooop.dev/",
+    "repo": "https://github.com/Kevin-Liu-01/Loop"
   },
   {
     "id": "agent-pets",
@@ -753,10 +753,10 @@ var FIGHTERS = [
     "stats": {
       "hp": 270,
       "atk": 104,
-      "def": 114,
+      "def": 121,
       "spd": 95
     },
-    "total": 421,
+    "total": 428,
     "cost": 1,
     "trait": {
       "name": "Three Repeats",
@@ -780,7 +780,7 @@ var FIGHTERS = [
       {
         "id": "run-cycle",
         "name": "Run Cycle",
-        "feature": "The run animation plays eight pixel-art frames at 120 ms each, then holds the last one for 220 ms.",
+        "feature": "The run plays eight pixel-art frames at 120 ms each, then holds the last for 220 ms.",
         "discipline": "Game",
         "power": 40,
         "accuracy": 0.95,
@@ -832,7 +832,7 @@ var FIGHTERS = [
       "reach": {
         "value": 1,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Agent-Pets --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Agent-Pets --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 53,
@@ -849,105 +849,6 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/Agent-Pets"
   },
   {
-    "id": "loop",
-    "title": "Loop",
-    "year": 2026,
-    "disciplines": [
-      "Agent",
-      "Data"
-    ],
-    "stats": {
-      "hp": 307,
-      "atk": 122,
-      "def": 109,
-      "spd": 111
-    },
-    "total": 464.8,
-    "cost": 2,
-    "trait": {
-      "name": "Daily Refresh",
-      "rule": "Skills improve with each refresh, so its Reach grows every third turn, up to 2 times.",
-      "hook": "atk stage +1 at the end of every third turn while active, cap +2",
-      "receipt": "Loop@b81262add:README.md:35"
-    },
-    "moves": [
-      {
-        "id": "source-scan",
-        "name": "Source Scan",
-        "feature": "Each skill lists the sources it depends on, like feeds, docs, blogs and GitHub, and each refresh scans them first.",
-        "discipline": "Data",
-        "power": 60,
-        "accuracy": 1,
-        "pp": 15,
-        "selfEffect": {
-          "type": "critUp",
-          "chance": 1,
-          "amount": 0.2
-        },
-        "receipt": "Loop@b81262add:README.md:70, 184"
-      },
-      {
-        "id": "refresh-run",
-        "name": "Refresh Run",
-        "feature": "An AI agent reads what changed, searches the web and rewrites the skill as a new version.",
-        "discipline": "Agent",
-        "power": 85,
-        "accuracy": 0.95,
-        "pp": 10,
-        "receipt": "Loop@b81262add:README.md:33, 185-187"
-      },
-      {
-        "id": "full-diff",
-        "name": "Full Diff",
-        "feature": "Every refresh shows the skill before and after, with each removed and added line marked for review.",
-        "discipline": "Data",
-        "power": 75,
-        "accuracy": 1,
-        "pp": 10,
-        "piercing": 0.5,
-        "receipt": "Loop@b81262add:README.md:41, 62, 159; lib/text-diff.ts:8-80"
-      },
-      {
-        "id": "queue-fan-out",
-        "name": "Queue Fan-out",
-        "feature": "A daily job queues a refresh for each skill that is due, and cloud workers run them unattended.",
-        "discipline": "Agent",
-        "power": 32,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 2,
-          "max": 3
-        },
-        "receipt": "Loop@b81262add:README.md:39, 49, 130-132"
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 159,
-        "unit": "commits",
-        "receipt": "git rev-list --count b81262add"
-      },
-      "reach": {
-        "value": 18,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Loop --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 37,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Loop/git/trees/b81262add?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 7.57,
-        "unit": "commits per active day",
-        "receipt": "159 commits over 21 distinct commit dates, 2026-03-28 to 2026-10-16"
-      }
-    },
-    "url": "https://loooop.dev/",
-    "repo": "https://github.com/Kevin-Liu-01/Loop"
-  },
-  {
     "id": "agent-machines",
     "title": "Agent Machines",
     "year": 2026,
@@ -956,12 +857,12 @@ var FIGHTERS = [
       "Infra"
     ],
     "stats": {
-      "hp": 315,
-      "atk": 127,
-      "def": 124,
-      "spd": 109
+      "hp": 324,
+      "atk": 125,
+      "def": 126,
+      "spd": 115
     },
-    "total": 486,
+    "total": 495.6,
     "cost": 3,
     "trait": {
       "name": "Persistent",
@@ -1014,7 +915,7 @@ var FIGHTERS = [
       {
         "id": "worker-library",
         "name": "Worker Library",
-        "feature": "Agents can load any of 161 skills and 39 tool servers, and the dashboard shows which are verified.",
+        "feature": "Agents load any of 161 skills and 39 tool servers, with the verified ones marked.",
         "discipline": "Agent",
         "power": 55,
         "accuracy": 1,
@@ -1030,9 +931,9 @@ var FIGHTERS = [
         "receipt": "git rev-list --count 24fe11ea3"
       },
       "reach": {
-        "value": 30,
+        "value": 29,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Agent-Machines --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Agent-Machines --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 252,
@@ -1057,12 +958,12 @@ var FIGHTERS = [
       "Type"
     ],
     "stats": {
-      "hp": 332,
-      "atk": 114,
-      "def": 111,
-      "spd": 124
+      "hp": 335,
+      "atk": 115,
+      "def": 120,
+      "spd": 125
     },
-    "total": 481.8,
+    "total": 494,
     "cost": 3,
     "trait": {
       "name": "Paused Offscreen",
@@ -1074,7 +975,7 @@ var FIGHTERS = [
       {
         "id": "horizon-field",
         "name": "Horizon Field",
-        "feature": "A black hole drawn live bends the page's ruled lines into arcs, and your pointer can bend them too.",
+        "feature": "A live black hole bends the page's ruled lines into arcs, and so does your pointer.",
         "discipline": "Shader",
         "power": 85,
         "accuracy": 0.9,
@@ -1085,7 +986,7 @@ var FIGHTERS = [
       {
         "id": "studio-field",
         "name": "Studio Field",
-        "feature": "Ten animated patterns of square dots share one graphics canvas, so a page can run many at once.",
+        "feature": "Ten animated patterns of square dots share one canvas, so a page runs many at once.",
         "discipline": "Shader",
         "power": 28,
         "accuracy": 0.95,
@@ -1138,7 +1039,7 @@ var FIGHTERS = [
       "reach": {
         "value": 6,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 44,
@@ -1155,6 +1056,209 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/Prototemplate"
   },
   {
+    "id": "mailroom",
+    "title": "Mailroom",
+    "year": 2026,
+    "disciplines": [
+      "Data",
+      "Agent"
+    ],
+    "stats": {
+      "hp": 298,
+      "atk": 111,
+      "def": 114,
+      "spd": 110
+    },
+    "total": 454.2,
+    "cost": 2,
+    "trait": {
+      "name": "Per-Rule Cap",
+      "rule": "Trash rules past their cap refuse to run, so no hit takes over half its Health.",
+      "hook": "damage per hit clamps to 50% of this fighter's max HP",
+      "receipt": "mailroom@bc389e255:src/lib/engine/run.ts:125-126; src/lib/policy/schema.ts:69; README.md:58"
+    },
+    "moves": [
+      {
+        "id": "rules",
+        "name": "Rules",
+        "feature": "Rules you can read in one screen become Gmail filters, so new mail is labeled the moment it lands, at no cost.",
+        "discipline": "Data",
+        "power": 60,
+        "accuracy": 1,
+        "pp": 20,
+        "priority": 1,
+        "receipt": "mailroom@bc389e255:README.md:9-10, 23, 26",
+        "note": "Priority because routes compile to Gmail filters that file new mail the moment it lands; deep PP because the rules cost nothing."
+      },
+      {
+        "id": "five-questions",
+        "name": "Five Questions",
+        "feature": 'An AI model scores each email the rules miss on five questions, like "needs action".',
+        "discipline": "Agent",
+        "power": 19,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 5,
+          "max": 5
+        },
+        "receipt": "mailroom@bc389e255:src/lib/ai/triage.ts:43-67; README.md:9-12",
+        "note": "Always five hits: category, automated, needs action, time-sensitive and disposable."
+      },
+      {
+        "id": "ask-in-plain-words",
+        "name": "Ask In Plain Words",
+        "feature": `Ask in plain words, like "who hasn't replied to me", and get an editable Gmail search.`,
+        "discipline": "Data",
+        "power": 97,
+        "accuracy": 0.95,
+        "pp": 10,
+        "critChance": 0.2,
+        "receipt": "mailroom@bc389e255:README.md:24; src/lib/search/compile.ts; src/lib/search/rerank.ts",
+        "note": "Critical chance because Jev reranks the conversations by the signal asked for, so the top result lands hardest."
+      },
+      {
+        "id": "undo",
+        "name": "Undo",
+        "feature": "Every run previews first and writes a receipt, and Undo puts labels, filters and policy back, whole or per message.",
+        "discipline": "Data",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 5,
+        "selfEffect": {
+          "type": "heal",
+          "chance": 1,
+          "amount": 50
+        },
+        "receipt": "mailroom@bc389e255:README.md:56; README.md:46; src/app/api/runs/[id]/undo/route.ts",
+        "note": "A heal because Undo puts the labels, filters and policy back."
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 61,
+        "unit": "commits",
+        "receipt": "git rev-list --count bc389e255"
+      },
+      "reach": {
+        "value": 2,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/mailroom --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 16,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/mailroom/git/trees/bc389e255?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 4.69,
+        "unit": "commits per active day",
+        "receipt": "61 commits over 13 distinct commit dates, 2026-09-25 to 2026-10-24"
+      }
+    },
+    "url": "https://mailroom.kevinliu.studio/",
+    "repo": "https://github.com/Kevin-Liu-01/mailroom"
+  },
+  {
+    "id": "local-search",
+    "title": "Local Search",
+    "year": 2026,
+    "disciplines": [
+      "Infra",
+      "Agent"
+    ],
+    "stats": {
+      "hp": 303,
+      "atk": 124,
+      "def": 115,
+      "spd": 106
+    },
+    "total": 466.2,
+    "cost": 2,
+    "trait": {
+      "name": "Cached",
+      "rule": "Repeat searches return saved results in a median 6.5 ms, so a reused move goes first.",
+      "hook": "move gains priority +1 after its first use",
+      "receipt": "Local-Search@7047959:README.md:106-108 (384.5 ms cold, 6.5 ms cached)"
+    },
+    "moves": [
+      {
+        "id": "browser-query",
+        "name": "Browser Query",
+        "feature": "Your agent searches the web in the browser you already use, with no search service.",
+        "discipline": "Infra",
+        "power": 61,
+        "accuracy": 0.95,
+        "pp": 10,
+        "receipt": "Local-Search@7047959:README.md:3-7"
+      },
+      {
+        "id": "stable-json",
+        "name": "Stable JSON",
+        "feature": "Results arrive as JSON in one fixed shape, and failures carry error codes agents act on.",
+        "discipline": "Agent",
+        "power": 57,
+        "accuracy": 1,
+        "pp": 15,
+        "receipt": "Local-Search@7047959:README.md:99-100"
+      },
+      {
+        "id": "148-7-ms",
+        "name": "Fast Search",
+        "feature": "Its July 2026 benchmark measured a 148.7 ms median search, mixing fresh searches with answers from saved results.",
+        "discipline": "Infra",
+        "power": 55,
+        "accuracy": 1,
+        "pp": 10,
+        "selfEffect": {
+          "type": "spdUp",
+          "chance": 1,
+          "amount": 1
+        },
+        "receipt": "Local-Search@7047959:README.md:104-108; benchmarks/hosted-search-2026-07-21.md"
+      },
+      {
+        "id": "53-4-tokens",
+        "name": "Compact Results",
+        "feature": "Each result is short, a median 53.4 tokens (the word pieces AI models read), so agents can take in more results.",
+        "discipline": "Agent",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 8,
+        "selfEffect": {
+          "type": "heal",
+          "chance": 1,
+          "amount": 45
+        },
+        "receipt": "Local-Search@7047959:README.md:112-114"
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 76,
+        "unit": "commits",
+        "receipt": "git rev-list --count 46756a027"
+      },
+      "reach": {
+        "value": 17,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Local-Search --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 17,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/Local-Search/git/trees/46756a027?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 3.62,
+        "unit": "commits per active day",
+        "receipt": "76 commits over 21 distinct commit dates, 2026-07-19 to 2026-10-16"
+      }
+    },
+    "url": "https://lsearch.dev/",
+    "repo": "https://github.com/Kevin-Liu-01/Local-Search"
+  },
+  {
     "id": "bday-land",
     "title": "bday.land",
     "year": 2026,
@@ -1163,13 +1267,13 @@ var FIGHTERS = [
       "Interface"
     ],
     "stats": {
-      "hp": 299,
+      "hp": 305,
       "atk": 97,
-      "def": 120,
-      "spd": 103
+      "def": 124,
+      "spd": 108
     },
-    "total": 439.6,
-    "cost": 1,
+    "total": 451,
+    "cost": 2,
     "trait": {
       "name": "Every Doodle Lands",
       "rule": "A friend's blob throws up to five doodles, so when +999 Love lands, all five hit.",
@@ -1207,7 +1311,7 @@ var FIGHTERS = [
       {
         "id": "leave-a-card",
         "name": "Leave a Card",
-        "feature": "Friends open one link, with no account, and build a card in seven steps, from a message to a selfie.",
+        "feature": "Friends open one link, no account needed, and build a card from a message to a selfie.",
         "discipline": "Interface",
         "power": 85,
         "accuracy": 1,
@@ -1242,7 +1346,7 @@ var FIGHTERS = [
       "reach": {
         "value": 0,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/birthdayland --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/birthdayland --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 140,
@@ -1269,10 +1373,10 @@ var FIGHTERS = [
     "stats": {
       "hp": 274,
       "atk": 97,
-      "def": 95,
+      "def": 100,
       "spd": 97
     },
-    "total": 398.6,
+    "total": 403.6,
     "cost": 1,
     "trait": {
       "name": "No Flash",
@@ -1284,7 +1388,7 @@ var FIGHTERS = [
       {
         "id": "primary-mark",
         "name": "Primary Mark",
-        "feature": "The club's main logo, drawn in code: a tiger head over a loaded barbell above the club name.",
+        "feature": "The club's logo, drawn in code: a tiger head over a loaded barbell above the club name.",
         "discipline": "Type",
         "power": 130,
         "accuracy": 1,
@@ -1295,7 +1399,7 @@ var FIGHTERS = [
       {
         "id": "chamfered-alphabet",
         "name": "Chamfered Alphabet",
-        "feature": "A block alphabet with cut corners, drawn as shapes in code, so wordmarks need no font file.",
+        "feature": "A block alphabet with cut corners, drawn in code, so wordmarks need no font file.",
         "discipline": "Type",
         "power": 105,
         "accuracy": 1,
@@ -1342,7 +1446,7 @@ var FIGHTERS = [
       "reach": {
         "value": 0,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Princeton-Powerlifting --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Princeton-Powerlifting --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 0,
@@ -1359,102 +1463,6 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/Princeton-Powerlifting"
   },
   {
-    "id": "elo",
-    "title": "Elo",
-    "year": 2026,
-    "disciplines": [
-      "Data",
-      "Agent"
-    ],
-    "stats": {
-      "hp": 278,
-      "atk": 97,
-      "def": 97,
-      "spd": 122
-    },
-    "total": 427.2,
-    "cost": 1,
-    "trait": {
-      "name": "Upset",
-      "rule": "Elo rewards upsets, so it hits cards with higher stat totals harder, lower ones softer.",
-      "hook": "damage x 2 x (1 - E), where E = 1 / (1 + 10^((targetTotal - ownTotal) / 400)); equal totals give x1",
-      "receipt": "Elo@a6a460a61:src/lib/elo.ts:79-81,106"
-    },
-    "moves": [
-      {
-        "id": "blind-pair",
-        "name": "Blind Pair",
-        "feature": "Each matchup shows two options under 12-character codes, so no name can sway the voter.",
-        "discipline": "Data",
-        "power": 85,
-        "accuracy": 1,
-        "pp": 15,
-        "receipt": "Elo@a6a460a61:README.md:3; src/lib/identity.ts:138-145; src/ui/Ground.tsx:3-10"
-      },
-      {
-        "id": "elo-replay",
-        "name": "Elo Replay",
-        "feature": "Ratings are rebuilt from the vote log: options start at 1000, and each counted vote moves up to 32 points.",
-        "discipline": "Data",
-        "power": 110,
-        "accuracy": 0.95,
-        "pp": 8,
-        "receipt": "Elo@a6a460a61:src/lib/elo.ts:1-5,79-81,83-116; src/lib/config.ts:6-7"
-      },
-      {
-        "id": "mcp-server",
-        "name": "MCP Server",
-        "feature": "All 16 admin actions are also tools AI agents can call, so an agent can do anything the admin can.",
-        "discipline": "Agent",
-        "power": 75,
-        "accuracy": 1,
-        "pp": 10,
-        "priority": 1,
-        "receipt": "Elo@a6a460a61:src/app/mcp/route.ts:1-5,20-26,50; src/lib/ops.ts:1-6,144-474",
-        "note": "Priority because the agent skips the pages: decisions_create, options_add and results_get are direct calls."
-      },
-      {
-        "id": "change-vote",
-        "name": "Change Vote",
-        "feature": "A voter can go back to any matchup and change the pick; the latest vote counts, up to 10 per pair.",
-        "discipline": "Data",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 8,
-        "selfEffect": {
-          "type": "heal",
-          "chance": 1,
-          "amount": 50
-        },
-        "receipt": "Elo@a6a460a61:README.md:5; src/lib/change.ts:9-10; db/schema.sql:64"
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 10,
-        "unit": "commits",
-        "receipt": "git rev-list --count a6a460a61"
-      },
-      "reach": {
-        "value": 0,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Elo --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 2,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Elo/git/trees/a6a460a61?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 10,
-        "unit": "commits per active day",
-        "receipt": "10 commits over 1 distinct commit dates, 2026-10-30 to 2026-10-30"
-      }
-    },
-    "url": "https://elo.kevinliu.studio/",
-    "repo": "https://github.com/Kevin-Liu-01/Elo"
-  },
-  {
     "id": "cotfly",
     "title": "CoTFly",
     "year": 2026,
@@ -1463,13 +1471,13 @@ var FIGHTERS = [
       "Data"
     ],
     "stats": {
-      "hp": 282,
-      "atk": 116,
-      "def": 100,
-      "spd": 116
+      "hp": 279,
+      "atk": 120,
+      "def": 110,
+      "spd": 118
     },
-    "total": 444.8,
-    "cost": 1,
+    "total": 459.6,
+    "cost": 2,
     "trait": {
       "name": "Driving Gain",
       "rule": "Firing neurons scale its throttle, so after two turns in play, its Pace rises to 1.5 times.",
@@ -1480,9 +1488,9 @@ var FIGHTERS = [
       {
         "id": "integrate-and-fire",
         "name": "Integrate and Fire",
-        "feature": "Each of 124 neurons charges, leaks and fires past a voltage threshold, computed live every millisecond.",
+        "feature": "124 neurons charge, leak and fire past a threshold, computed live every millisecond.",
         "discipline": "Data",
-        "power": 120,
+        "power": 116,
         "accuracy": 0.95,
         "pp": 10,
         "receipt": "CoTFly@72f5c8fab:src/fly/connectome.ts:27-74; src/fly/connectome.selftest.mjs:8; docs/FLY-OF-TANKS.md:19",
@@ -1493,7 +1501,7 @@ var FIGHTERS = [
         "name": "Inhibition",
         "feature": "75 inhibiting neurons quiet 49 driving neurons through 1,106 connections mapped in a real fly brain, slowing the throttle.",
         "discipline": "Data",
-        "power": 75,
+        "power": 73,
         "accuracy": 1,
         "pp": 10,
         "effect": {
@@ -1522,9 +1530,9 @@ var FIGHTERS = [
       {
         "id": "fire-button",
         "name": "Fire Button",
-        "feature": "The tank fires only while one foreleg holds aim and the other holds fire, after 90 ms of travel.",
+        "feature": "The tank fires only while one foreleg holds aim and the other holds the fire button.",
         "discipline": "Agent",
-        "power": 145,
+        "power": 141,
         "accuracy": 0.9,
         "pp": 8,
         "priority": -1,
@@ -1541,7 +1549,7 @@ var FIGHTERS = [
       "reach": {
         "value": 11,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/CoTFly --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/CoTFly --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 5,
@@ -1558,107 +1566,6 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/CoTFly"
   },
   {
-    "id": "relay",
-    "title": "Relay",
-    "year": 2026,
-    "disciplines": [
-      "Agent",
-      "Data"
-    ],
-    "stats": {
-      "hp": 291,
-      "atk": 104,
-      "def": 118,
-      "spd": 114
-    },
-    "total": 452.4,
-    "cost": 2,
-    "trait": {
-      "name": "Hidden Grader",
-      "rule": "A hidden check reads only the final state, so its hits ignore barriers and raised Proof.",
-      "hook": "this fighter's attacks ignore the target's barrier and positive def stages",
-      "receipt": "Relay@f50e9e097:README.md:63-64; README.md:220; scripts/check-workflow-graders.mjs"
-    },
-    "moves": [
-      {
-        "id": "live-browser",
-        "name": "Live Browser",
-        "feature": "Pick a model and a task, then watch every action it takes in a real browser.",
-        "discipline": "Agent",
-        "power": 100,
-        "accuracy": 0.95,
-        "pp": 10,
-        "receipt": "Relay@f50e9e097:README.md:70-72"
-      },
-      {
-        "id": "1v1",
-        "name": "Head To Head",
-        "feature": "Two models run the same task from the same starting data in fresh workspaces, side by side, each graded separately.",
-        "discipline": "Agent",
-        "power": 45,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 2,
-          "max": 2
-        },
-        "receipt": "Relay@f50e9e097:README.md:94-97; src/live/duel.jsx",
-        "note": "Two hits, one per lane."
-      },
-      {
-        "id": "jev-choice",
-        "name": "Action Menu",
-        "feature": "An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
-        "discipline": "Data",
-        "power": 80,
-        "accuracy": 1,
-        "pp": 15,
-        "receipt": "Relay@f50e9e097:README.md:165-169; docs/system-one.md:13-17,26",
-        "note": "Accuracy 1 because Relay rejects an invented action and executes only the offered one Jev selected."
-      },
-      {
-        "id": "watch-replay",
-        "name": "Watch Replay",
-        "feature": "Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets.",
-        "discipline": "Data",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 10,
-        "selfEffect": {
-          "type": "critUp",
-          "chance": 1,
-          "amount": 0.25
-        },
-        "receipt": "Relay@f50e9e097:README.md:82-92",
-        "note": "Critical chance rises because the replay shows which requirements are met at each step."
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 70,
-        "unit": "commits",
-        "receipt": "git rev-list --count f50e9e097"
-      },
-      "reach": {
-        "value": 1,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Relay --jq .stargazers_count (2026-10-30)"
-      },
-      "proof": {
-        "value": 70,
-        "unit": "check files",
-        "receipt": "gh api repos/Kevin-Liu-01/Relay/git/trees/f50e9e097?recursive=1 | grep -cE <glob>"
-      },
-      "pace": {
-        "value": 8.75,
-        "unit": "commits per active day",
-        "receipt": "70 commits over 8 distinct commit dates, 2026-09-30 to 2026-10-17"
-      }
-    },
-    "url": "https://relay.kevinliu.studio/",
-    "repo": "https://github.com/Kevin-Liu-01/Relay"
-  },
-  {
     "id": "princeton-td",
     "title": "Princeton TD",
     "year": 2025,
@@ -1667,13 +1574,13 @@ var FIGHTERS = [
       "Data"
     ],
     "stats": {
-      "hp": 311,
-      "atk": 118,
-      "def": 103,
-      "spd": 99
+      "hp": 321,
+      "atk": 122,
+      "def": 112,
+      "spd": 104
     },
-    "total": 444.4,
-    "cost": 1,
+    "total": 466.4,
+    "cost": 2,
     "trait": {
       "name": "Waves Are Data",
       "rule": "Enemy waves are fixed lists, so its moves that hit more than once land every hit.",
@@ -1686,7 +1593,7 @@ var FIGHTERS = [
         "name": "Missile Battery",
         "feature": "The Palmer Mortar's final upgrade can be a six-pod guided launcher that fires barrages, aimed automatically or by hand.",
         "discipline": "Game",
-        "power": 100,
+        "power": 86,
         "accuracy": 0.9,
         "pp": 8,
         "priority": 1,
@@ -1695,9 +1602,9 @@ var FIGHTERS = [
       {
         "id": "wave-schedule",
         "name": "Wave Schedule",
-        "feature": "The first level, Poe Field, opens with three timed enemy groups, each with a set count and spacing.",
+        "feature": "The first level opens with three timed enemy groups, each with a set count and spacing.",
         "discipline": "Data",
-        "power": 45,
+        "power": 39,
         "accuracy": 1,
         "pp": 10,
         "hits": {
@@ -1724,9 +1631,9 @@ var FIGHTERS = [
       {
         "id": "boss-wave",
         "name": "Boss Wave",
-        "feature": "Sandbox mode is an endless arena for testing tower builds, and every fifth round sends a boss.",
+        "feature": "Sandbox mode is an endless test arena for towers, and every fifth round sends a boss.",
         "discipline": "Game",
-        "power": 145,
+        "power": 125,
         "accuracy": 0.8,
         "pp": 5,
         "receipt": "Princeton-Tower-Defense@e76bdf8:README.md:255"
@@ -1739,9 +1646,9 @@ var FIGHTERS = [
         "receipt": "git rev-list --count a109b8424"
       },
       "reach": {
-        "value": 12,
+        "value": 13,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Princeton-Tower-Defense --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Princeton-Tower-Defense --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 6,
@@ -1766,16 +1673,16 @@ var FIGHTERS = [
       "Agent"
     ],
     "stats": {
-      "hp": 324,
+      "hp": 328,
       "atk": 104,
-      "def": 116,
-      "spd": 120
+      "def": 122,
+      "spd": 121
     },
-    "total": 469.6,
-    "cost": 2,
+    "total": 478.2,
+    "cost": 3,
     "trait": {
       "name": "Compounding",
-      "rule": "Pages link earlier pages: each different move landed in play adds 10% damage, up to 30%.",
+      "rule": "Pages link back: each different move landed in play adds 10% damage, up to 30%.",
       "hook": "damage x (1 + 0.1 x distinct moves landed this battle), cap 1.3; resets on switch-out",
       "receipt": "Kevin-Wiki@c7f288149:README.md:9, 39"
     },
@@ -1806,7 +1713,7 @@ var FIGHTERS = [
       {
         "id": "capture-ingest",
         "name": "Capture Ingest",
-        "feature": "Paste a link and say add it; an AI agent writes its page, related pages, backlinks, citations and index entry.",
+        "feature": "Paste a link and an AI agent writes its page, backlinks, citations and index entry.",
         "discipline": "Agent",
         "power": 25,
         "accuracy": 0.95,
@@ -1843,7 +1750,7 @@ var FIGHTERS = [
       "reach": {
         "value": 1,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Kevin-Wiki --jq .stargazers_count (2026-10-30)"
+        "receipt": "gh api repos/Kevin-Liu-01/Kevin-Wiki --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 54,
@@ -1860,210 +1767,106 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/Kevin-Wiki (private)"
   },
   {
-    "id": "sandbox-arena",
-    "title": "Sandbox Arena",
+    "id": "atlas",
+    "title": "Atlas",
     "year": 2026,
     "disciplines": [
-      "Infra",
-      "Data"
+      "Type",
+      "Shader"
     ],
     "stats": {
-      "hp": 281,
-      "atk": 103,
-      "def": 105,
-      "spd": 105
+      "hp": 293,
+      "atk": 115,
+      "def": 100,
+      "spd": 112
     },
-    "total": 425.4,
+    "total": 444.2,
     "cost": 1,
     "trait": {
-      "name": "Fresh Sandbox",
-      "rule": "Each run gets a fresh sandbox, deleted after, so its conditions clear every turn.",
-      "hook": "end of each turn while active and alive: clear this fighter's status (burn, poison, sleep or stun) and its statusTurns; a new hook beside endActive, emitted as a status 'cleared' event",
-      "receipt": "Sandbox-Arena@0dae422af:lib/arena/orchestrator.ts:37-38, 49-51, 78-80; components/arena/TrialStudio.tsx:266"
+      "name": "Two-Page Spread",
+      "rule": "A spread turns two pages, so its moves that hit more than once land at least twice.",
+      "hook": "hits: (_c, move, rolled) => (move.hits ? Math.max(2, rolled) : 1)",
+      "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/riffle/flip.ts:16-17 (from the breakpoint width two pages show at once), 74-88 (build(): two pages a leaf on a spread, one page and a blank back on a phone)"
     },
     "moves": [
       {
-        "id": "side-by-side",
-        "name": "Side By Side",
-        "feature": "Two sandboxes start the same task at once and stream their logs side by side, so you watch the race live.",
-        "discipline": "Infra",
-        "power": 40,
+        "id": "fluid-cover",
+        "name": "Fluid Cover",
+        "feature": "Each cover is a live fluid simulation in its issue's three colors, stirred by your pointer.",
+        "discipline": "Shader",
+        "power": 90,
+        "accuracy": 0.95,
+        "pp": 8,
+        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/gpu/fluid.ts:1-6 (one WebGPU device, a solver per cover, paused off screen); gpu/fluid-wgsl.ts:1-7 (Glyphfield's fluid material in WGSL, printed in three of the cover's inks through an 8x8 Bayer screen); gpu/covers.ts:34-67 (four covers, each with its own colors and seed); ui/Cover.tsx:29-32 (a pointer stirs it while it plays), 115-119 (pauses off screen)",
+        "note": "The big hit and the headline feature: four covers, four palettes and four seeds on one WebGPU device. Without WebGPU a cover shows its still poster."
+      },
+      {
+        "id": "magazine-pages",
+        "name": "Magazine Pages",
+        "feature": "Each story is laid out as magazine pages of two text columns, and a click turns each page over at the spine.",
+        "discipline": "Type",
+        "power": 28,
         "accuracy": 0.95,
         "pp": 10,
         "hits": {
-          "min": 2,
-          "max": 2
+          "min": 1,
+          "max": 4
         },
-        "receipt": "Sandbox-Arena@0dae422af:lib/arena/orchestrator.ts:91-93, 121-128; README.md:7-10",
-        "note": "Always two hits, one per side: runMatch races side A and side B concurrently and tags every event by side."
+        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/riffle/paginate.ts:1-18 (two text columns a page on a Swiss grid, measured in a hidden page of the same size), 23-30 (MIN_REST: at least 8 words carry on, so no column opens on a lone word); riffle/flip.ts:1-9 (each leaf one rigid sheet, turned on the compositor), 74-88 (two pages a leaf on a spread, one on a phone); riffle/pages.ts:1-15",
+        "note": "One hit per leaf; Two-Page Spread makes it land at least twice. No column opens on a lone word: a paragraph carries at least eight words on."
       },
       {
-        "id": "verified-finish",
-        "name": "Verified Finish",
-        "feature": "Every task ends by checking its output against a known answer, so a fast but broken run scores zero.",
-        "discipline": "Data",
-        "power": 80,
+        "id": "translated-titles",
+        "name": "Translated Titles",
+        "feature": "Pick one of nine languages on the globe's dial and every story title resets in it.",
+        "discipline": "Type",
+        "power": 75,
         "accuracy": 1,
         "pp": 10,
-        "executeThreshold": 0.35,
-        "receipt": "Sandbox-Arena@0dae422af:lib/arena/scoring.ts:100-101, 117-121; lib/arena/workloads.ts:30, 57, 99, 137, 169, 206, 247, 272, 306 (verifies); app/methodology/page.tsx:88-89",
-        "note": "Finishes a weakened card hard, because a run that fails its verifier scores 0 and loses to any run that passes, whatever its time."
+        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/stories.ts:152-224 (each story's title in nine languages); ui/LanguageRing.tsx:32-44 (the codes round the globe's dial); Landing.tsx:84-99, 221-227 (a pick sets the titles' language and moves the dateline to one of its cities); styles/front-page.css:48-50, 305 (Chinese, Japanese and Korean stand upright); live https://atlas.generaltranslation.com/ja/atlas, 2026-11-01 (front-row-ja.png)",
+        "note": "The source carries every title in nine languages; the live picker carries the site's eight locales, and a pick also moves the dateline to that language's city (Tokyo for Japanese)."
       },
       {
-        "id": "tail-latency",
-        "name": "Slowest Runs",
-        "feature": "Rankings can sort providers by the time that 1 run in 20 exceeds, because averages hide rare long stalls.",
-        "discipline": "Data",
-        "power": 95,
-        "accuracy": 0.9,
-        "pp": 8,
-        "receipt": "Sandbox-Arena@0dae422af:components/benchmarks/BenchmarkExplorer.tsx:13, 40-44, 93-94; app/benchmarks/page.tsx:45-47; README.md:26-28",
-        "note": "Strong but less certain, the way a slow-run percentile needs a big sample: the site calls a rank under 30 runs directional."
-      },
-      {
-        "id": "session-keys",
-        "name": "Session Keys",
-        "feature": "Your own account keys run one real trial, are read once, expire in ten minutes and never reach logs or the sandbox.",
-        "discipline": "Infra",
+        "id": "dot-globe",
+        "name": "Dot Globe",
+        "feature": "A globe printed in dots turns to the chosen language's city and pins its coordinates, then stops drawing until it turns again.",
+        "discipline": "Shader",
         "power": 0,
         "accuracy": 1,
         "pp": 10,
         "selfEffect": {
-          "type": "barrier",
+          "type": "critUp",
           "chance": 1,
-          "amount": 0.4
+          "amount": 0.25
         },
-        "receipt": "Sandbox-Arena@0dae422af:lib/arena/credentials.ts:5-6, 63-70; lib/arena/security.ts:113-120; README.md:36-38",
-        "note": "A barrier, because the vault deletes each key before provisioning, so a replayed match can never charge an account twice."
+        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/globe.ts:1-7 (an orthographic Earth in 1-bit dots through a 4x4 Bayer screen; it draws once per camera and animates only while it turns); ui/Globe.tsx:27-28 (the pin and its coordinates); ui/Locator.tsx:16-19 (the coordinates flip like a split-flap board)",
+        "note": "Raises its critical chance because the pin lands on exact coordinates. It costs nothing at rest: the globe draws once per view and animates only while it turns."
       }
     ],
     "facts": {
       "build": {
-        "value": 24,
+        "value": 56,
         "unit": "commits",
-        "receipt": "git rev-list --count 0dae422af"
+        "receipt": "git rev-list --count d32d1a830 -- src/app/atlas src/app/press public/atlas public/press public/shots/atlas scripts/check/capture-atlas.mjs scripts/build/press-assets.py"
       },
       "reach": {
-        "value": 1,
+        "value": 6,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Sandbox-Arena --jq .stargazers_count (2026-11-01)"
+        "receipt": "gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
-        "value": 3,
+        "value": 0,
         "unit": "check files",
-        "receipt": 'gh api repos/Kevin-Liu-01/Sandbox-Arena/git/trees/0dae422af4e9189d982e981746d2379f73a28d2e?recursive=1 --jq ".tree[].path" | grep -cE <glob> (tree not truncated, 220 entries)'
+        "receipt": "git ls-tree -r --name-only d32d1a830 -- src/app/atlas public/atlas public/shots/atlas scripts/check/capture-atlas.mjs scripts/build/press-assets.py | grep -cE <glob> = 0 of 206 files (Prototemplate's own proof glob; 42 repository-wide)"
       },
       "pace": {
-        "value": 4,
+        "value": 5.6,
         "unit": "commits per active day",
-        "receipt": "24 commits over 6 distinct commit dates, 2026-06-14 to 2026-07-27"
+        "receipt": "56 commits over 10 distinct commit dates, 2026-10-19 to 2026-10-30"
       }
     },
-    "url": "https://sandboxarena.vercel.app",
-    "repo": "https://github.com/Kevin-Liu-01/Sandbox-Arena"
-  },
-  {
-    "id": "ariadne",
-    "title": "Ariadne",
-    "year": 2026,
-    "disciplines": [
-      "Agent",
-      "Game"
-    ],
-    "stats": {
-      "hp": 306,
-      "atk": 110,
-      "def": 116,
-      "spd": 124
-    },
-    "total": 472.4,
-    "cost": 2,
-    "trait": {
-      "name": "Exactly Once",
-      "rule": "It ignores repeated messages, so a move that hits it more than once lands one hit.",
-      "hook": "multi-hit moves against this fighter land 1 hit (applied after the attacker's hit-count traits: Three Repeats, Every Doodle Lands, Waves Are Data); new defender-side hook, e.g. TraitHooks.oneHit?: true, read in engine.ts right after hits is resolved (r3 engine.ts:335-341), keeping the roll so the random stream is unchanged",
-      "receipt": "Ariadne@9118fb0db:src/app/api/webhooks/agentphone/route.ts:43-56; README.md:148-151; README.md:59"
-    },
-    "moves": [
-      {
-        "id": "check-in-by-text",
-        "name": "Check In By Text",
-        "feature": "Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
-        "discipline": "Agent",
-        "power": 65,
-        "accuracy": 1,
-        "pp": 15,
-        "priority": 1,
-        "receipt": "Ariadne@9118fb0db:src/server/agent/tools.ts:153-248; src/domain/assignment.ts:10-25; README.md:31",
-        "note": "Priority +1: check-in is the first thing every guest does, and the webhook acknowledges within milliseconds and finishes the reply afterwards (route.ts:16, 75-79)."
-      },
-      {
-        "id": "color-quest",
-        "name": "Color Quest",
-        "feature": "Find two guests whose gems form a color-wheel triangle with yours, then text their IDs for 100 points.",
-        "discipline": "Game",
-        "power": 30,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 3,
-          "max": 3
-        },
-        "receipt": "Ariadne@9118fb0db:src/domain/gem-wheel.ts:19-31; src/constants/missions.ts:187-200; src/constants/gems.ts:18-25",
-        "note": "Three hits, one per gem in the triangle. Worth 100 points in the product."
-      },
-      {
-        "id": "drink-order",
-        "name": "Drink Order",
-        "feature": "Text a drink in your own words; it is matched to the menu and queued, and you get a text when ready.",
-        "discipline": "Agent",
-        "power": 0,
-        "accuracy": 1,
-        "pp": 8,
-        "selfEffect": {
-          "type": "heal",
-          "chance": 1,
-          "amount": 50
-        },
-        "receipt": "Ariadne@9118fb0db:src/domain/drink-parse.ts:60-75; src/server/agent/tools.ts:251-283; README.md:128-130",
-        "note": "Restores 50. On the night 47 drinks were picked up by 35 guests (README.md:54); beer, wine and zero-proof were unlimited."
-      },
-      {
-        "id": "room-board",
-        "name": "Room Board",
-        "feature": "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds and surviving a reload.",
-        "discipline": "Game",
-        "power": 85,
-        "accuracy": 1,
-        "pp": 8,
-        "receipt": "Ariadne@9118fb0db:src/app/projection/page.tsx:191-193, 205; README.md:134-138",
-        "note": "Accuracy 1 because a dropped poll recovers on the next tick and the board reloads the full snapshot every 15 seconds."
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 115,
-        "unit": "commits",
-        "receipt": "git rev-list --count 9118fb0db"
-      },
-      "reach": {
-        "value": 4,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Ariadne --jq .stargazers_count (2026-11-01)"
-      },
-      "proof": {
-        "value": 40,
-        "unit": "check files",
-        "receipt": `gh api 'repos/Kevin-Liu-01/Ariadne/git/trees/9118fb0db?recursive=1' --jq '.tree[]|select(.type=="blob").path' | grep -cE <glob>`
-      },
-      "pace": {
-        "value": 11.5,
-        "unit": "commits per active day",
-        "receipt": "115 commits over 10 distinct commit dates, 2026-05-29 to 2026-06-15"
-      }
-    },
-    "url": "https://ariadne.dedaluslabs.ai",
-    "repo": "https://github.com/Kevin-Liu-01/Ariadne"
+    "url": "https://atlas.generaltranslation.com",
+    "repo": "https://github.com/Kevin-Liu-01/Prototemplate"
   },
   {
     "id": "sigil-ui",
@@ -2074,12 +1877,12 @@ var FIGHTERS = [
       "Agent"
     ],
     "stats": {
-      "hp": 304,
-      "atk": 117,
-      "def": 113,
-      "spd": 108
+      "hp": 307,
+      "atk": 118,
+      "def": 116,
+      "spd": 109
     },
-    "total": 459.6,
+    "total": 465.8,
     "cost": 2,
     "trait": {
       "name": "Validated",
@@ -2103,7 +1906,7 @@ var FIGHTERS = [
       {
         "id": "one-design-file",
         "name": "One Design File",
-        "feature": "All 519 style values, from colors to motion, live in one markdown file, and one compile restyles every component.",
+        "feature": "All 519 style values live in one markdown file; one compile restyles every component.",
         "discipline": "Interface",
         "power": 85,
         "accuracy": 0.9,
@@ -2113,7 +1916,7 @@ var FIGHTERS = [
       {
         "id": "agent-skills",
         "name": "Agent Skills",
-        "feature": "Setup installs ten skills, guide files that teach AI coding agents Sigil's style values, layouts and polish rules.",
+        "feature": "Setup installs ten skills that teach AI coding agents Sigil's styles, layouts and polish.",
         "discipline": "Agent",
         "power": 25,
         "accuracy": 0.95,
@@ -2149,7 +1952,7 @@ var FIGHTERS = [
       "reach": {
         "value": 10,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Sigil-UI --jq .stargazers_count (2026-11-01)"
+        "receipt": "gh api repos/Kevin-Liu-01/Sigil-UI --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 30,
@@ -2166,6 +1969,109 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/Sigil-UI"
   },
   {
+    "id": "ariadne",
+    "title": "Ariadne",
+    "year": 2026,
+    "disciplines": [
+      "Agent",
+      "Game"
+    ],
+    "stats": {
+      "hp": 312,
+      "atk": 112,
+      "def": 118,
+      "spd": 123
+    },
+    "total": 477.8,
+    "cost": 3,
+    "trait": {
+      "name": "Exactly Once",
+      "rule": "It ignores repeated messages, so a move that hits it more than once lands one hit.",
+      "hook": "multi-hit moves against this fighter land 1 hit (applied after the attacker's hit-count traits: Three Repeats, Every Doodle Lands, Waves Are Data); new defender-side hook, e.g. TraitHooks.oneHit?: true, read in engine.ts right after hits is resolved (r3 engine.ts:335-341), keeping the roll so the random stream is unchanged",
+      "receipt": "Ariadne@9118fb0db:src/app/api/webhooks/agentphone/route.ts:43-56; README.md:148-151; README.md:59"
+    },
+    "moves": [
+      {
+        "id": "check-in-by-text",
+        "name": "Check In By Text",
+        "feature": "Guests check in by texting a first name, with no app, and get back a color gem, secret word and quest.",
+        "discipline": "Agent",
+        "power": 65,
+        "accuracy": 1,
+        "pp": 15,
+        "priority": 1,
+        "receipt": "Ariadne@9118fb0db:src/server/agent/tools.ts:153-248; src/domain/assignment.ts:10-25; README.md:31",
+        "note": "Priority +1: check-in is the first thing every guest does, and the webhook acknowledges within milliseconds and finishes the reply afterwards (route.ts:16, 75-79)."
+      },
+      {
+        "id": "color-quest",
+        "name": "Color Quest",
+        "feature": "Text the IDs of two guests whose gems form a color triangle with yours for 100 points.",
+        "discipline": "Game",
+        "power": 30,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 3,
+          "max": 3
+        },
+        "receipt": "Ariadne@9118fb0db:src/domain/gem-wheel.ts:19-31; src/constants/missions.ts:187-200; src/constants/gems.ts:18-25",
+        "note": "Three hits, one per gem in the triangle. Worth 100 points in the product."
+      },
+      {
+        "id": "drink-order",
+        "name": "Drink Order",
+        "feature": "Text a drink in your own words; it is matched to the menu and queued, and you get a text when ready.",
+        "discipline": "Agent",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 8,
+        "selfEffect": {
+          "type": "heal",
+          "chance": 1,
+          "amount": 50
+        },
+        "receipt": "Ariadne@9118fb0db:src/domain/drink-parse.ts:60-75; src/server/agent/tools.ts:251-283; README.md:128-130",
+        "note": "Restores 50. On the night 47 drinks were picked up by 35 guests (README.md:54); beer, wine and zero-proof were unlimited."
+      },
+      {
+        "id": "room-board",
+        "name": "Room Board",
+        "feature": "A big screen ranks every guest's tile by points, refreshing every 1.5 seconds.",
+        "discipline": "Game",
+        "power": 85,
+        "accuracy": 1,
+        "pp": 8,
+        "receipt": "Ariadne@9118fb0db:src/app/projection/page.tsx:191-193, 205; README.md:134-138",
+        "note": "Accuracy 1 because a dropped poll recovers on the next tick and the board reloads the full snapshot every 15 seconds."
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 115,
+        "unit": "commits",
+        "receipt": "git rev-list --count 9118fb0db"
+      },
+      "reach": {
+        "value": 4,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Ariadne --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 40,
+        "unit": "check files",
+        "receipt": `gh api 'repos/Kevin-Liu-01/Ariadne/git/trees/9118fb0db?recursive=1' --jq '.tree[]|select(.type=="blob").path' | grep -cE <glob>`
+      },
+      "pace": {
+        "value": 11.5,
+        "unit": "commits per active day",
+        "receipt": "115 commits over 10 distinct commit dates, 2026-05-29 to 2026-06-15"
+      }
+    },
+    "url": "https://ariadne.dedaluslabs.ai",
+    "repo": "https://github.com/Kevin-Liu-01/Ariadne"
+  },
+  {
     "id": "dedalus-terminal",
     "title": "050525",
     "year": 2026,
@@ -2175,11 +2081,11 @@ var FIGHTERS = [
     ],
     "stats": {
       "hp": 284,
-      "atk": 103,
-      "def": 98,
-      "spd": 101
+      "atk": 104,
+      "def": 100,
+      "spd": 103
     },
-    "total": 415.6,
+    "total": 420.6,
     "cost": 1,
     "trait": {
       "name": "Any Spelling",
@@ -2191,7 +2097,7 @@ var FIGHTERS = [
       {
         "id": "password-hunt",
         "name": "Password Hunt",
-        "feature": "Type any word: 143 passwords, most unlisted, set off confetti, music, candles or a new screen mode.",
+        "feature": "Type any word: 143 passwords, most unlisted, set off confetti, music or candles.",
         "discipline": "Game",
         "power": 90,
         "accuracy": 0.9,
@@ -2202,7 +2108,7 @@ var FIGHTERS = [
       {
         "id": "tab-complete",
         "name": "Tab Complete",
-        "feature": "Tab completes any of 432 known words and commands, so a password takes only a few keys.",
+        "feature": "Tab completes any of 432 known words and commands, so passwords take a few keys.",
         "discipline": "Interface",
         "power": 60,
         "accuracy": 1,
@@ -2252,7 +2158,7 @@ var FIGHTERS = [
       "reach": {
         "value": 1,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Dedalus-Terminal --jq .stargazers_count (2026-11-01)"
+        "receipt": "gh api repos/Kevin-Liu-01/Dedalus-Terminal --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 0,
@@ -2265,7 +2171,7 @@ var FIGHTERS = [
         "receipt": "25 commits over 8 distinct commit dates, 2026-05-06 to 2026-05-14"
       }
     },
-    "url": "https://050525.vercel.app",
+    "url": "https://050525.kevinliu.studio",
     "repo": "https://github.com/Kevin-Liu-01/Dedalus-Terminal"
   },
   {
@@ -2277,13 +2183,13 @@ var FIGHTERS = [
       "Data"
     ],
     "stats": {
-      "hp": 329,
-      "atk": 103,
-      "def": 98,
-      "spd": 110
+      "hp": 331,
+      "atk": 104,
+      "def": 100,
+      "spd": 111
     },
-    "total": 442.6,
-    "cost": 1,
+    "total": 447.4,
+    "cost": 2,
     "trait": {
       "name": "Fused Rank",
       "rule": "Three search lists only add to a paper's rank, so its hits are never resisted.",
@@ -2294,7 +2200,7 @@ var FIGHTERS = [
       {
         "id": "hybrid-search",
         "name": "Hybrid Search",
-        "feature": "Search ranks papers by keywords, meaning and fit with your project at once, then merges the three lists.",
+        "feature": "Papers rank by keywords, meaning and fit with your project at once, in one merged list.",
         "discipline": "Data",
         "power": 30,
         "accuracy": 0.95,
@@ -2325,7 +2231,7 @@ var FIGHTERS = [
       {
         "id": "chat-with-papers",
         "name": "Chat With Papers",
-        "feature": "Ask about attached papers: an AI model reads each PDF in full, compares them and typesets the math.",
+        "feature": "An AI model reads attached PDFs in full, compares them and typesets the math.",
         "discipline": "Interface",
         "power": 85,
         "accuracy": 0.95,
@@ -2359,7 +2265,7 @@ var FIGHTERS = [
       "reach": {
         "value": 1,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/sevenfold-research-app --jq .stargazers_count (2026-11-01)"
+        "receipt": "gh api repos/Kevin-Liu-01/sevenfold-research-app --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 0,
@@ -2376,104 +2282,6 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/sevenfold-research-app"
   },
   {
-    "id": "podium",
-    "title": "Podium",
-    "year": 2025,
-    "disciplines": [
-      "Data",
-      "Interface"
-    ],
-    "stats": {
-      "hp": 287,
-      "atk": 115,
-      "def": 98,
-      "spd": 98
-    },
-    "total": 425.8,
-    "cost": 1,
-    "trait": {
-      "name": "Zero Idle Time",
-      "rule": "A looser second pass always gives a judge work, so its misses still hit at half power.",
-      "hook": "on a miss by this fighter: deal 0.5 x the damage the hit would have dealt, with no critical and no secondary effect; a new hook beside accuracy (for example graze?: () => 0.5), read where engine.ts resolves a miss",
-      "receipt": "Podium@1181bde41:src/components/pages/AssignmentDashboard.tsx:616-640; README.md:15, 63-65"
-    },
-    "moves": [
-      {
-        "id": "fewest-reviews-first",
-        "name": "Fewest Reviews First",
-        "feature": "The least-reviewed teams get judges first, so all projects reach enough reviews at once.",
-        "discipline": "Data",
-        "power": 85,
-        "accuracy": 1,
-        "pp": 10,
-        "receipt": "Podium@1181bde41:src/components/pages/AssignmentDashboard.tsx:512-514, 603-613; README.md:21, 55-61",
-        "note": "Accuracy 1 because reviews count 1000 times more than distance, so the least reviewed block always wins."
-      },
-      {
-        "id": "block-of-five",
-        "name": "Block of Five",
-        "feature": "A judge gets five neighboring teams on one floor, visited in a single trip, so walking stays short.",
-        "discipline": "Data",
-        "power": 16,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 5,
-          "max": 5
-        },
-        "receipt": "Podium@1181bde41:src/components/pages/AssignmentDashboard.tsx:567-584, 607; README.md:29, 33",
-        "note": "Always five hits: the assigner only ever hands out blocks of exactly five consecutive teams."
-      },
-      {
-        "id": "rank-top-three",
-        "name": "Rank Top Three",
-        "feature": "Each judge ranks a top three from five teams, for 3, 2 and 1 points, and teams are ordered by average.",
-        "discipline": "Data",
-        "power": 90,
-        "accuracy": 0.9,
-        "pp": 8,
-        "receipt": "Podium@1181bde41:src/components/shared/ScoreEntryForm.tsx:101-125, 164-186; src/components/pages/ResultsView.tsx:199-207",
-        "note": "Accuracy 0.9 because a judge may leave any team unranked, which scores 0 points."
-      },
-      {
-        "id": "status-matrix",
-        "name": "Status Matrix",
-        "feature": "Every team is a dot that stays gray until judged and turns brighter orange with each review, so missed teams stand out.",
-        "discipline": "Interface",
-        "power": 60,
-        "accuracy": 1,
-        "pp": 15,
-        "priority": 1,
-        "receipt": "Podium@1181bde41:src/components/shared/TeamStatusMatrixModal.tsx:11-28, 59-66, 84-107; src/components/core/AppProvider.tsx:178-205; README.md:69-75, 115, 129",
-        "note": "Priority because every coordinator's screen updates the moment a score lands, through live database listeners."
-      }
-    ],
-    "facts": {
-      "build": {
-        "value": 39,
-        "unit": "commits",
-        "receipt": "git rev-list --count 1181bde41"
-      },
-      "reach": {
-        "value": 6,
-        "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Podium --jq .stargazers_count (2026-11-01)"
-      },
-      "proof": {
-        "value": 0,
-        "unit": "check files",
-        "receipt": 'gh api "repos/Kevin-Liu-01/Podium/git/trees/1181bde4110ea77505d131049b12ad616c370609?recursive=1" --jq ".tree[].path" | grep -cE <glob> (tree not truncated, 100 entries, 71 files)'
-      },
-      "pace": {
-        "value": 2.29,
-        "unit": "commits per active day",
-        "receipt": "39 commits over 17 distinct commit dates, 2025-10-01 to 2026-06-15"
-      }
-    },
-    "url": "https://podium-ashy.vercel.app",
-    "repo": "https://github.com/Kevin-Liu-01/Podium"
-  },
-  {
     "id": "ommc",
     "title": "OMMC",
     "year": 2022,
@@ -2482,16 +2290,16 @@ var FIGHTERS = [
       "Data"
     ],
     "stats": {
-      "hp": 315,
+      "hp": 319,
       "atk": 121,
-      "def": 102,
-      "spd": 99
+      "def": 106,
+      "spd": 101
     },
-    "total": 448,
+    "total": 455.6,
     "cost": 2,
     "trait": {
       "name": "Top Teams Advance",
-      "rule": "Top teams advance to a proof round, so once at half Health, its Reach rises to 1.5 times.",
+      "rule": "Top teams advance to a proof round: at half Health, its Reach rises to 1.5 times.",
       "hook": "endActive: ({ f }) => (f.hp * 2 <= f.maxHp ? { stat: 'atk', cap: 1 } : null); the engine's existing endActive hook (r3 engine.ts:486-490) adds one step only while below the cap, so it fires once per stay unless lowered first; needs only a TRAITS entry and 'Top Teams Advance' in TraitName",
       "receipt": "OMMC-Website@91ae7740f:src/Pages/Main.tsx:199-203,230-241"
     },
@@ -2499,7 +2307,7 @@ var FIGHTERS = [
       {
         "id": "test-portal",
         "name": "Test Portal",
-        "feature": "The test PDF opens beside 25 answer boxes, and Submit stays locked until all 25 are answered.",
+        "feature": "The test PDF opens beside 25 answer boxes, and Submit waits until all are filled.",
         "discipline": "Game",
         "power": 90,
         "accuracy": 0.95,
@@ -2525,7 +2333,7 @@ var FIGHTERS = [
       {
         "id": "problem-atlas",
         "name": "Problem Atlas",
-        "feature": "Search past problems by text, topic and difficulty, then open each typeset solution when you want it.",
+        "feature": "Search past problems by text, topic and difficulty, then open each typeset solution.",
         "discipline": "Data",
         "power": 80,
         "accuracy": 1,
@@ -2559,7 +2367,7 @@ var FIGHTERS = [
       "reach": {
         "value": 12,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/OMMC-Website --jq .stargazers_count (2026-11-01)"
+        "receipt": "gh api repos/Kevin-Liu-01/OMMC-Website --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 1,
@@ -2576,70 +2384,165 @@ var FIGHTERS = [
     "repo": "https://github.com/Kevin-Liu-01/OMMC-Website"
   },
   {
-    "id": "atlas",
-    "title": "Atlas",
+    "id": "elo",
+    "title": "Elo",
     "year": 2026,
     "disciplines": [
-      "Type",
-      "Shader"
+      "Data",
+      "Agent"
     ],
     "stats": {
-      "hp": 290,
-      "atk": 115,
-      "def": 98,
-      "spd": 112
+      "hp": 277,
+      "atk": 97,
+      "def": 107,
+      "spd": 122
     },
-    "total": 441,
+    "total": 436.8,
     "cost": 1,
     "trait": {
-      "name": "Two-Page Spread",
-      "rule": "A spread turns two pages, so its moves that hit more than once land at least twice.",
-      "hook": "hits: (_c, move, rolled) => (move.hits ? Math.max(2, rolled) : 1)",
-      "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/riffle/flip.ts:16-17 (from the breakpoint width two pages show at once), 74-88 (build(): two pages a leaf on a spread, one page and a blank back on a phone)"
+      "name": "Upset",
+      "rule": "Elo rewards upsets, so it hits cards with higher stat totals harder, lower ones softer.",
+      "hook": "damage x 2 x (1 - E), where E = 1 / (1 + 10^((targetTotal - ownTotal) / 400)); equal totals give x1",
+      "receipt": "Elo@a6a460a61:src/lib/elo.ts:79-81,106"
     },
     "moves": [
       {
-        "id": "fluid-cover",
-        "name": "Fluid Cover",
-        "feature": "Every issue's cover is a live fluid simulation in its own three colors, stirred by your pointer.",
-        "discipline": "Shader",
-        "power": 90,
+        "id": "blind-pair",
+        "name": "Blind Pair",
+        "feature": "Each matchup shows two options as codes, so no name can sway the voter.",
+        "discipline": "Data",
+        "power": 85,
+        "accuracy": 1,
+        "pp": 15,
+        "receipt": "Elo@a6a460a61:README.md:3; src/lib/identity.ts:138-145; src/ui/Ground.tsx:3-10"
+      },
+      {
+        "id": "elo-replay",
+        "name": "Elo Replay",
+        "feature": "Ratings replay the vote log: options start at 1000 and a vote moves up to 32 points.",
+        "discipline": "Data",
+        "power": 110,
         "accuracy": 0.95,
         "pp": 8,
-        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/gpu/fluid.ts:1-6 (one WebGPU device, a solver per cover, paused off screen); gpu/fluid-wgsl.ts:1-7 (Glyphfield's fluid material in WGSL, printed in three of the cover's inks through an 8x8 Bayer screen); gpu/covers.ts:34-67 (four covers, each with its own colors and seed); ui/Cover.tsx:29-32 (a pointer stirs it while it plays), 115-119 (pauses off screen)",
-        "note": "The big hit and the headline feature: four covers, four palettes and four seeds on one WebGPU device. Without WebGPU a cover shows its still poster."
+        "receipt": "Elo@a6a460a61:src/lib/elo.ts:1-5,79-81,83-116; src/lib/config.ts:6-7"
       },
       {
-        "id": "magazine-pages",
-        "name": "Magazine Pages",
-        "feature": "Each story is laid out as magazine pages of two text columns, and a click turns each page over at the spine.",
-        "discipline": "Type",
-        "power": 28,
-        "accuracy": 0.95,
-        "pp": 10,
-        "hits": {
-          "min": 1,
-          "max": 4
-        },
-        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/riffle/paginate.ts:1-18 (two text columns a page on a Swiss grid, measured in a hidden page of the same size), 23-30 (MIN_REST: at least 8 words carry on, so no column opens on a lone word); riffle/flip.ts:1-9 (each leaf one rigid sheet, turned on the compositor), 74-88 (two pages a leaf on a spread, one on a phone); riffle/pages.ts:1-15",
-        "note": "One hit per leaf; Two-Page Spread makes it land at least twice. No column opens on a lone word: a paragraph carries at least eight words on."
-      },
-      {
-        "id": "translated-titles",
-        "name": "Translated Titles",
-        "feature": "Pick one of nine languages on the globe's dial, and every story title resets in that language.",
-        "discipline": "Type",
+        "id": "mcp-server",
+        "name": "MCP Server",
+        "feature": "All 16 admin actions are also tools AI agents can call, so an agent can do anything the admin can.",
+        "discipline": "Agent",
         "power": 75,
         "accuracy": 1,
         "pp": 10,
-        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/stories.ts:152-224 (each story's title in nine languages); ui/LanguageRing.tsx:32-44 (the codes round the globe's dial); Landing.tsx:84-99, 221-227 (a pick sets the titles' language and moves the dateline to one of its cities); styles/front-page.css:48-50, 305 (Chinese, Japanese and Korean stand upright); live https://atlas.generaltranslation.com/ja/atlas, 2026-11-01 (front-row-ja.png)",
-        "note": "The source carries every title in nine languages; the live picker carries the site's eight locales, and a pick also moves the dateline to that language's city (Tokyo for Japanese)."
+        "priority": 1,
+        "receipt": "Elo@a6a460a61:src/app/mcp/route.ts:1-5,20-26,50; src/lib/ops.ts:1-6,144-474",
+        "note": "Priority because the agent skips the pages: decisions_create, options_add and results_get are direct calls."
       },
       {
-        "id": "dot-globe",
-        "name": "Dot Globe",
-        "feature": "A globe printed in dots turns to the chosen language's city and pins its coordinates, then stops drawing until it turns again.",
-        "discipline": "Shader",
+        "id": "change-vote",
+        "name": "Change Vote",
+        "feature": "A voter can go back to any matchup and change the pick; the latest vote counts, up to 10 per pair.",
+        "discipline": "Data",
+        "power": 0,
+        "accuracy": 1,
+        "pp": 8,
+        "selfEffect": {
+          "type": "heal",
+          "chance": 1,
+          "amount": 50
+        },
+        "receipt": "Elo@a6a460a61:README.md:5; src/lib/change.ts:9-10; db/schema.sql:64"
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 10,
+        "unit": "commits",
+        "receipt": "git rev-list --count a6a460a61"
+      },
+      "reach": {
+        "value": 0,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Elo --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 2,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/Elo/git/trees/a6a460a61?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 10,
+        "unit": "commits per active day",
+        "receipt": "10 commits over 1 distinct commit dates, 2026-10-30 to 2026-10-30"
+      }
+    },
+    "url": "https://elo.kevinliu.studio/",
+    "repo": "https://github.com/Kevin-Liu-01/Elo"
+  },
+  {
+    "id": "relay",
+    "title": "Relay",
+    "year": 2026,
+    "disciplines": [
+      "Agent",
+      "Data"
+    ],
+    "stats": {
+      "hp": 300,
+      "atk": 104,
+      "def": 123,
+      "spd": 117
+    },
+    "total": 464,
+    "cost": 2,
+    "trait": {
+      "name": "Hidden Grader",
+      "rule": "A hidden check reads only the final state, so its hits ignore barriers and raised Proof.",
+      "hook": "this fighter's attacks ignore the target's barrier and positive def stages",
+      "receipt": "Relay@f50e9e097:README.md:63-64; README.md:220; scripts/check-workflow-graders.mjs"
+    },
+    "moves": [
+      {
+        "id": "live-browser",
+        "name": "Live Browser",
+        "feature": "Pick a model and a task, then watch every action it takes in a real browser.",
+        "discipline": "Agent",
+        "power": 94,
+        "accuracy": 0.95,
+        "pp": 10,
+        "receipt": "Relay@f50e9e097:README.md:70-72"
+      },
+      {
+        "id": "1v1",
+        "name": "Head To Head",
+        "feature": "Two models run the same task side by side, each in a fresh workspace, graded alone.",
+        "discipline": "Agent",
+        "power": 42,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 2,
+          "max": 2
+        },
+        "receipt": "Relay@f50e9e097:README.md:94-97; src/live/duel.jsx",
+        "note": "Two hits, one per lane."
+      },
+      {
+        "id": "jev-choice",
+        "name": "Action Menu",
+        "feature": "An AI model picks one action from a menu of visible actions, and the panel shows the probability it gave each.",
+        "discipline": "Data",
+        "power": 75,
+        "accuracy": 1,
+        "pp": 15,
+        "receipt": "Relay@f50e9e097:README.md:165-169; docs/system-one.md:13-17,26",
+        "note": "Accuracy 1 because Relay rejects an invented action and executes only the offered one Jev selected."
+      },
+      {
+        "id": "watch-replay",
+        "name": "Watch Replay",
+        "feature": "Any recorded run plays back in the real interface, step by step, with its dialogs, typed text and targets.",
+        "discipline": "Data",
         "power": 0,
         "accuracy": 1,
         "pp": 10,
@@ -2648,34 +2551,132 @@ var FIGHTERS = [
           "chance": 1,
           "amount": 0.25
         },
-        "receipt": "Prototemplate@d32d1a830:src/app/atlas/(magazine)/_atlas/globe.ts:1-7 (an orthographic Earth in 1-bit dots through a 4x4 Bayer screen; it draws once per camera and animates only while it turns); ui/Globe.tsx:27-28 (the pin and its coordinates); ui/Locator.tsx:16-19 (the coordinates flip like a split-flap board)",
-        "note": "Raises its critical chance because the pin lands on exact coordinates. It costs nothing at rest: the globe draws once per view and animates only while it turns."
+        "receipt": "Relay@f50e9e097:README.md:82-92",
+        "note": "Critical chance rises because the replay shows which requirements are met at each step."
       }
     ],
     "facts": {
       "build": {
-        "value": 56,
+        "value": 70,
         "unit": "commits",
-        "receipt": "git rev-list --count d32d1a830 -- src/app/atlas src/app/press public/atlas public/press public/shots/atlas scripts/check/capture-atlas.mjs scripts/build/press-assets.py"
+        "receipt": "git rev-list --count f50e9e097"
+      },
+      "reach": {
+        "value": 1,
+        "unit": "GitHub stars",
+        "receipt": "gh api repos/Kevin-Liu-01/Relay --jq .stargazers_count (2026-12-18)"
+      },
+      "proof": {
+        "value": 70,
+        "unit": "check files",
+        "receipt": "gh api repos/Kevin-Liu-01/Relay/git/trees/f50e9e097?recursive=1 | grep -cE <glob>"
+      },
+      "pace": {
+        "value": 8.75,
+        "unit": "commits per active day",
+        "receipt": "70 commits over 8 distinct commit dates, 2026-09-30 to 2026-10-17"
+      }
+    },
+    "url": "https://relay.kevinliu.studio/",
+    "repo": "https://github.com/Kevin-Liu-01/Relay"
+  },
+  {
+    "id": "podium",
+    "title": "Podium",
+    "year": 2025,
+    "disciplines": [
+      "Data",
+      "Interface"
+    ],
+    "stats": {
+      "hp": 291,
+      "atk": 115,
+      "def": 100,
+      "spd": 100
+    },
+    "total": 431.4,
+    "cost": 1,
+    "trait": {
+      "name": "Zero Idle Time",
+      "rule": "A looser second pass always gives a judge work, so its misses still hit at half power.",
+      "hook": "on a miss by this fighter: deal 0.5 x the damage the hit would have dealt, with no critical and no secondary effect; a new hook beside accuracy (for example graze?: () => 0.5), read where engine.ts resolves a miss",
+      "receipt": "Podium@1181bde41:src/components/pages/AssignmentDashboard.tsx:616-640; README.md:15, 63-65"
+    },
+    "moves": [
+      {
+        "id": "fewest-reviews-first",
+        "name": "Fewest Reviews First",
+        "feature": "Judges go to the least-reviewed teams first, so every project reaches enough reviews.",
+        "discipline": "Data",
+        "power": 85,
+        "accuracy": 1,
+        "pp": 10,
+        "receipt": "Podium@1181bde41:src/components/pages/AssignmentDashboard.tsx:512-514, 603-613; README.md:21, 55-61",
+        "note": "Accuracy 1 because reviews count 1000 times more than distance, so the least reviewed block always wins."
+      },
+      {
+        "id": "block-of-five",
+        "name": "Block of Five",
+        "feature": "A judge gets five neighboring teams on one floor, visited in a single trip, so walking stays short.",
+        "discipline": "Data",
+        "power": 16,
+        "accuracy": 0.95,
+        "pp": 10,
+        "hits": {
+          "min": 5,
+          "max": 5
+        },
+        "receipt": "Podium@1181bde41:src/components/pages/AssignmentDashboard.tsx:567-584, 607; README.md:29, 33",
+        "note": "Always five hits: the assigner only ever hands out blocks of exactly five consecutive teams."
+      },
+      {
+        "id": "rank-top-three",
+        "name": "Rank Top Three",
+        "feature": "Judges give their top three of five teams 3, 2 and 1 points, and teams rank by average.",
+        "discipline": "Data",
+        "power": 90,
+        "accuracy": 0.9,
+        "pp": 8,
+        "receipt": "Podium@1181bde41:src/components/shared/ScoreEntryForm.tsx:101-125, 164-186; src/components/pages/ResultsView.tsx:199-207",
+        "note": "Accuracy 0.9 because a judge may leave any team unranked, which scores 0 points."
+      },
+      {
+        "id": "status-matrix",
+        "name": "Status Matrix",
+        "feature": "Every team is a dot that stays gray until judged and turns brighter orange with each review, so missed teams stand out.",
+        "discipline": "Interface",
+        "power": 60,
+        "accuracy": 1,
+        "pp": 15,
+        "priority": 1,
+        "receipt": "Podium@1181bde41:src/components/shared/TeamStatusMatrixModal.tsx:11-28, 59-66, 84-107; src/components/core/AppProvider.tsx:178-205; README.md:69-75, 115, 129",
+        "note": "Priority because every coordinator's screen updates the moment a score lands, through live database listeners."
+      }
+    ],
+    "facts": {
+      "build": {
+        "value": 39,
+        "unit": "commits",
+        "receipt": "git rev-list --count 1181bde41"
       },
       "reach": {
         "value": 6,
         "unit": "GitHub stars",
-        "receipt": "gh api repos/Kevin-Liu-01/Prototemplate --jq .stargazers_count (2026-11-01)"
+        "receipt": "gh api repos/Kevin-Liu-01/Podium --jq .stargazers_count (2026-12-18)"
       },
       "proof": {
         "value": 0,
         "unit": "check files",
-        "receipt": "git ls-tree -r --name-only d32d1a830 -- src/app/atlas public/atlas public/shots/atlas scripts/check/capture-atlas.mjs scripts/build/press-assets.py | grep -cE <glob> = 0 of 206 files (Prototemplate's own proof glob; 42 repository-wide)"
+        "receipt": 'gh api "repos/Kevin-Liu-01/Podium/git/trees/1181bde4110ea77505d131049b12ad616c370609?recursive=1" --jq ".tree[].path" | grep -cE <glob> (tree not truncated, 100 entries, 71 files)'
       },
       "pace": {
-        "value": 5.6,
+        "value": 2.29,
         "unit": "commits per active day",
-        "receipt": "56 commits over 10 distinct commit dates, 2026-10-19 to 2026-10-30"
+        "receipt": "39 commits over 17 distinct commit dates, 2025-10-01 to 2026-06-15"
       }
     },
-    "url": "https://atlas.generaltranslation.com",
-    "repo": "https://github.com/Kevin-Liu-01/Prototemplate"
+    "url": "https://podium-ashy.vercel.app",
+    "repo": "https://github.com/Kevin-Liu-01/Podium"
   }
 ];
 
@@ -2815,7 +2816,7 @@ var TRAITS = {
 var traitOf = (def) => TRAITS[def.trait.name] ?? {};
 
 // ../../r3/battle/engine/src/engine.ts
-var VERSION = "showdown-v2";
+var VERSION = "showdown-v3";
 var K = 1.25;
 var BASE_CRIT = 0.08;
 var CRIT = 1.5;
@@ -3848,6 +3849,7 @@ function toHash(p) {
 }
 export {
   BASE_CRIT,
+  CARDS_COMMIT,
   CRIT,
   FIGHTERS,
   FINISHER,

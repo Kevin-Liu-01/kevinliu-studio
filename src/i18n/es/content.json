@@ -97,10 +97,10 @@
         "Katagami Mono, el estilo para programar, da formas claramente distintas a 0, O, 1, l e I, para leer código sin confusiones."
       ],
       "moves": [
-        "{move} inflige 103 de daño con un 95 % de probabilidad. El sitio dibuja Katagami con contornos; arrastre cualquier punto de una curva y la letra cambiará de forma.",
-        "{move} inflige 116 de daño con wght 600. Cada estilo de Katagami es una fuente variable: un archivo con todos los grosores, más su cursiva correspondiente.",
+        "{move} inflige 93 de daño con un 95 % de probabilidad. El sitio dibuja Katagami con contornos; arrastre cualquier punto de una curva y la letra cambiará de forma.",
+        "{move} inflige 106 de daño con wght 600. Cada estilo de Katagami es una fuente variable: un archivo con todos los grosores, más su cursiva correspondiente.",
         "{move} restaura 60 de salud. Sans, Round, Text, Serif y Mono comparten una misma estructura, por lo que el control deslizante del sitio permite transformar una palabra pasando por los cinco estilos.",
-        "{move} inflige 86 de daño. Katagami Mono, el estilo para programación, da formas claramente distintas a 0, O, 1, l e I para que el código se lea sin confusiones."
+        "{move} inflige 77 de daño. Katagami Mono, el estilo para programación, da formas claramente distintas a 0, O, 1, l e I para que el código se lea sin confusiones."
       ]
     },
     "claude-of-tanks": {
@@ -318,10 +318,10 @@
         "El modo libre es una arena de pruebas sin fin para torres, con un jefe cada cinco rondas."
       ],
       "moves": [
-        "{move} inflige 88 de daño el 90 % de las veces y actúa primero. La mejora final del mortero Palmer puede ser un lanzador de proyectiles guiados con seis módulos que dispara salvas y permite apuntar de forma automática o manual.",
-        "{move} inflige 40 de daño tres veces. El primer nivel comienza con tres grupos de enemigos a intervalos programados, cada uno con una cantidad y una separación definidas.",
+        "{move} inflige 86 de daño el 90 % de las veces y actúa primero. La mejora final del mortero Palmer puede ser un lanzador de proyectiles guiados con seis módulos que dispara salvas y permite apuntar de forma automática o manual.",
+        "{move} inflige 39 de daño tres veces. El primer nivel comienza con tres grupos de enemigos a intervalos programados, cada uno con una cantidad y una separación definidas.",
         "{move} crea una barrera del 40%. El terreno y los caminos se dibujan una sola vez y se conservan hasta que cambie el zoom, por lo que en cada fotograma solo se redibujan las torres, los enemigos y los efectos.",
-        "{move} inflige 128 de daño el 80% de las veces. El modo libre es una arena de pruebas sin fin para torres, con un jefe cada cinco rondas."
+        "{move} inflige 125 de daño el 80% de las veces. El modo libre es una arena de pruebas sin fin para torres, con un jefe cada cinco rondas."
       ]
     },
     "kevin-wiki": {

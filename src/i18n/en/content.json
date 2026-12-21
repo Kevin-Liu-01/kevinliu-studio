@@ -63,10 +63,10 @@
         "Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
       ],
       "moves": [
-        "{move} hits for 103, 95% of the time. The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
-        "{move} hits for 116 at wght 600. Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
+        "{move} hits for 93, 95% of the time. The site draws Katagami as outlines; drag any curve point and the letter reshapes.",
+        "{move} hits for 106 at wght 600. Each Katagami style is a variable font: one file with every weight, plus a matching Italic.",
         "{move} restores 60 health. Sans, Round, Text, Serif and Mono are built on one shared skeleton, so the site’s slider morphs a word through all five.",
-        "{move} hits for 86. Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
+        "{move} hits for 77. Katagami Mono, the coding style, gives 0, O, 1, l and I clearly different shapes, so code reads without mix-ups."
       ]
     },
     "glyphfield": {
@@ -335,10 +335,10 @@
         "Sandbox mode is an endless test arena for towers, and every fifth round sends a boss."
       ],
       "moves": [
-        "{move} hits for 88, 90% of the time and goes first. The Palmer Mortar’s final upgrade can be a six-pod guided launcher that fires barrages, aimed automatically or by hand.",
-        "{move} hits for 40 three times. The first level opens with three timed enemy groups, each with a set count and spacing.",
+        "{move} hits for 86, 90% of the time and goes first. The Palmer Mortar’s final upgrade can be a six-pod guided launcher that fires barrages, aimed automatically or by hand.",
+        "{move} hits for 39 three times. The first level opens with three timed enemy groups, each with a set count and spacing.",
         "{move} raises a 40% barrier. Terrain and paths are drawn once and kept until you zoom, so each frame redraws only towers, enemies and effects.",
-        "{move} hits for 128, 80% of the time. Sandbox mode is an endless test arena for towers, and every fifth round sends a boss."
+        "{move} hits for 125, 80% of the time. Sandbox mode is an endless test arena for towers, and every fifth round sends a boss."
       ]
     },
     "kevin-wiki": {

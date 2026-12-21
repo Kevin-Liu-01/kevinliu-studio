@@ -2,7 +2,7 @@
 // (full on a move's first use this visit, short on a repeat or under Auto, minor beats once); the plan then says which
 // shots the board carries alone, which play full anyway, and which reduced-motion stills are worth holding.
 import { t as txt, list as listOf, role } from './strings.js';
-import { FORMS } from './forms.js';
+import { formsNow } from './tower.js';
 const STATWORD = { get ATK() { return txt('stat.atk'); }, get DEF() { return txt('stat.def'); }, get SPD() { return txt('stat.spd'); } };
 /** The battle's shorts say ATK, DEF and SPD; the cards say Reach, Proof and Pace. */
 export const words = (s) => String(s ?? '').replace(/\b(ATK|DEF|SPD)\b/g, (m) => STATWORD[m]);
@@ -55,7 +55,7 @@ function transform(store, shot, auto) {
   // 4A"); the branch's move is named by its own shot, so a 4A turn says it at most twice (fixes-3 I6)
   const lv = String(e?.to?.level ?? '');
   if (e?.change === 'upgrade' && /[ab]$/i.test(lv)) {
-    const info = FORMS[s.card]?.forms?.[e.to.form];
+    const info = formsNow()[s.card]?.forms?.[e.to.form];
     s.line = listOf([info ? role(e.to.form, info.role) : '', txt('level', { n: lv.toUpperCase() })].filter(Boolean));
   }
   const key = `transform:${s.side}:build`;
@@ -90,6 +90,9 @@ function planShot(store, o) {
     // the number is the damage that landed: a knockout is told by the board and the KO scene, never in its place
     if (s.kind === 'attack' && s.damage !== undefined && s.label === 'KO') s.label = String(s.damage);
     if ((s.kind === 'attack' || s.kind === 'status' || s.kind === 'ko' || s.kind === 'result') && (s.kind === 'result' || ends(shot))) shot.finish = true;
+    // the Instant speed (shared/battle.js instant()): every shot is the board's alone, the specials and the finish too.
+    // Nothing is counted as seen: a first use or a special played as a still plays in full once the speed is paced again.
+    if (o.instant?.()) { s.variant = 'off'; return; }
     const onBoard = ON_BOARD.has(s.kind) || (s.kind === 'switch' && shot.post[0]?.reason !== 'lead');
     const use = s.kind === 'attack' && s.move ? `${s.side}:${s.card}:${s.move.id}` : '';
     const n = use ? (store.uses.get(use) ?? 0) + 1 : 0;

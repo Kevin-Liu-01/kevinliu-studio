@@ -34,8 +34,8 @@ const GT_ALLOWED = new Set([
   '/ex/fighters.js', '/ex/media.gen.js', '/ex/face.gen.js',
   '/vendor/ex/face.gen.js', '/vendor/ex/roster/battle-roster.json', '/vendor/ex/copy/overrides.json',
   // the battle's roster holds the Atlas card from battle-026 (26 cards): its record (address and receipt) is the one
-  // fighters.js carries, in the engine (build-only) and the kit bundled from it
-  '/vendor/battle/vendor/engine.js', '/battle/vendor/broadcast/kit.js',
+  // fighters.js carries, in the engine (build-only), the kit bundled from it and the frozen v2 engine that replays its links
+  '/vendor/battle/vendor/engine.js', '/battle/vendor/broadcast/kit.js', '/battle/vendor/engine-v2.js',
   '/index.html', '/cards.html', '/cards.md', '/404.html', '/about.html', '/cards/atlas.html',
   '/index.md', '/about.md', '/launches.md', '/cards/atlas.md', '/llms.txt', '/llms-full.txt',
   // the same pages in every language, and the lens sheet a translated wall loads (src/i18n/locales.mjs)

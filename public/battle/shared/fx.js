@@ -12,8 +12,7 @@ export const NS = 'http://www.w3.org/2000/svg';
 import { t as txt, list as listOf } from './strings.js';
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const STAT_NAME = { get atk() { return txt('stat.atk'); }, get def() { return txt('stat.def'); }, get spd() { return txt('stat.spd'); } };
-import { stillHtml, formKey, pipsHtml } from './tower.js';
-import { FORMS } from './forms.js';
+import { stillHtml, formKey, pipsHtml, formsNow } from './tower.js';
 import { ico, STATUS_INFO } from './icons.js';
 
 export function el(tag, cls, parent, text) {
@@ -513,11 +512,11 @@ export function postChips(post = []) {
     } else if (e.kind === 'transform') {
       out.push({ id: e.id, uid: e.fighter, side: e.side, kind: 'transform', text: e.name ?? '', tone: 'side', icon: '', self: true, form: { form: e.to?.form, level: e.to?.level, accent: e.accent, name: e.name } });
       // an upgrade names what it brings to key 1 ("Tesla Coil, 5 hits"; "Missile Battery, 110 Power, Priority +1")
-      const m = e.change === 'upgrade' ? FORMS[e.card]?.forms?.[e.to?.form]?.moves?.[String(e.to?.level).toLowerCase()]?.[0] : null;
+      const m = e.change === 'upgrade' ? formsNow()[e.card]?.forms?.[e.to?.form]?.moves?.[String(e.to?.level).toLowerCase()]?.[0] : null;
       if (m) out.push({ id: `${e.id}:move`, uid: e.fighter, side: e.side, kind: 'gain', text: listOf([m.name, m.hits ? txt('chip.hits.n', { n: m.hits.max }, m.hits.max) : m.power > 0 ? txt('tower.power', { n: m.power }) : '', m.priority > 0 ? txt('tip.priority', { n: `+${m.priority}` }) : ''].filter(Boolean)), tone: pov(true, e.side), icon: 'up', self: true });
       // and the barrier every upgrade raises, at every level (fixes-2 R5), named here once: where the tower fires in the
       // same act the barrier rides its attack's events, whose chip then gives way to this one (postTags)
-      const bar = e.change === 'upgrade' ? FORMS[e.card]?.upgradeBarrier : 0;
+      const bar = e.change === 'upgrade' ? formsNow()[e.card]?.upgradeBarrier : 0;
       if (bar > 0 && !post.some((x) => x.kind === 'effect' && x.effect === 'barrier' && x.fighter === e.fighter)) out.push({ id: `${e.id}:barrier`, uid: e.fighter, side: e.side, kind: 'barrier', text: txt('chip.barrierPct', { n: Math.round(bar * 100) }), tone: pov(true, e.side), icon: 'barrier', self: true, turn: e.turn, pct: Math.round(bar * 100) });
     }
   }

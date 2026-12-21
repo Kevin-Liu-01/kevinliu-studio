@@ -5,6 +5,7 @@
 // /battle/r3/, card pictures at /battle/gallery/. The rewrite is a pure function of the page's text
 // (`splitBattlePage`), so scripts/battle-page.test.mjs runs it over a later battle pin's page before that pin moves.
 import fs from 'node:fs';
+import { transformSync } from 'esbuild';
 import path from 'node:path';
 import { versioned } from './assets.ts';
 import { nth } from './checked.ts';
@@ -164,3 +165,21 @@ export const battlePage = splitBattlePage(fs.readFileSync(path.join(process.cwd(
 const readBattle = (file: string) => fs.readFileSync(path.join(PUBLIC, 'battle', file), 'utf8');
 const preloads = { mat: sitePreloads(battlePage.head, 'mat', readBattle), arena: sitePreloads(battlePage.head, 'arena', readBattle) };
 export const modulePreloads = (mode: Mode) => preloads[mode];
+
+// ---------- the head as the page prints it ----------
+// battle-026's head (0f8fdc91) carries its scripts' and styles' notes as comments, which every visitor downloaded: on the
+// translated battle pages they were 1.7 KB of the 12 KB budget. The checks above read the head as written (the preload
+// script by its chunk-map comments), so only the printed copy is minified, with scripts/minify-dist.mjs's settings:
+// whitespace and syntax minified, names kept, no lowering. JSON and importmap blocks are left as they are.
+const INLINE = /<(script|style)((?:\s[^>]*)?)>([\s\S]*?)<\/\1>/g;
+export function minifyInline(html: string) {
+  return html.replace(INLINE, (tag, name: string, attrs: string, code: string) => {
+    if (!code.trim() || /\ssrc=/.test(attrs) || /type="(?!module")[^"]*"/.test(attrs)) return tag;
+    const out = transformSync(code, name === 'style'
+      ? { loader: 'css', minifyWhitespace: true, charset: 'utf8', legalComments: 'inline' }
+      : { loader: 'js', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, treeShaking: false, target: 'esnext', charset: 'utf8', legalComments: 'inline' }).code.trim();
+    return `<${name}${attrs}>${out}</${name}>`;
+  });
+}
+// and its HTML notes (<!-- ... -->) are dropped from the printed copy too
+export const battleHead = minifyInline(battlePage.head).replace(/<!--[\s\S]*?-->\n?/g, '');

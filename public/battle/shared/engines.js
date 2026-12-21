@@ -2,11 +2,16 @@
 // old links replay exactly). Every address the page writes names its engine with `v=<n>` (shared/rules.js toHash). One
 // without `v=` was written before the stamp, by showdown-v1: with a log it replays on that engine, frozen as
 // vendor/engine-v1.js (the bytes the site shipped from the 2026-11-01 kit until the 26-card engine); without a log it is
-// a new hand on today's engine. A frozen engine loads only for an address that needs it. No DOM: runs in Node too.
+// a new hand on today's engine. showdown-v2 (the 26-card engine on the 18-card numbers, 2026-11-12 to the 31-card ranking)
+// is frozen as vendor/engine-v2.js, the bytes production shipped at battle pin 223218dd. A frozen engine loads only for an
+// address that needs it. No DOM: runs in Node too.
 import { engineNumber, versionAsked, LABEL_MOVE_KEYS, LABEL_TRAIT_KEYS } from './rules.js';
 
 /** Frozen engines by number. A rebuild that can change an outcome moves VERSION and freezes the old bundle here. */
-export const FROZEN = { 1: () => import('../vendor/engine-v1.js') };
+export const FROZEN = { 1: () => import('../vendor/engine-v1.js'), 2: () => import('../vendor/engine-v2.js') };
+/** The towers each frozen engine's records were played with (shared/forms-v2.js: the registry through battle pin 223218dd).
+ *  The 31-card retune (showdown-v3) changed the towers' numbers, so a v1 or v2 Princeton TD record replays only on its own. */
+export const FROZEN_FORMS = { 1: () => import('./forms-v2.js'), 2: () => import('./forms-v2.js') };
 
 const LOG = /(?:^|[#?&])log=[^&]/;
 const idsOf = (raw, key) => {
@@ -32,7 +37,7 @@ export function relabel(frozen, current) {
   }
 }
 
-/** `{ engine, v, frozen?, refused? }` for an address. `fixture` is a recorded fixture's own `engine` string (it wins over
+/** `{ engine, v, frozen?, forms?, refused? }` for an address (`forms`: the frozen engine's towers, FROZEN_FORMS). `fixture` is a recorded fixture's own `engine` string (it wins over
  *  the address). `refused` is the version asked for when this page cannot play it (newer, unreadable, or its file would
  *  not load): the page then plays the hand from its start and says so, never a log on an engine that did not write it. */
 export async function engineFor(hash, current, { fixture, labels = true } = {}) {
@@ -48,6 +53,8 @@ export async function engineFor(hash, current, { fixture, labels = true } = {}) 
     const known = new Set(frozen.FIGHTERS.map((f) => f.id));
     if (![...idsOf(raw, 'team'), ...idsOf(raw, 'rival')].every((id) => known.has(id))) return { engine: current, v: now };
   }
+  let forms;
+  try { forms = (await FROZEN_FORMS[want]?.())?.FORMS; } catch { return { engine: current, v: now, refused: want }; }
   if (labels) relabel(frozen, current);
-  return { engine: frozen, v: want, frozen: true };
+  return { engine: frozen, v: want, frozen: true, forms };
 }

@@ -97,10 +97,10 @@
         "Katagami Mono, der Stil fürs Programmieren, verleiht 0, O, 1, l und I klar unterscheidbare Formen, damit sich Code ohne Verwechslungen lesen lässt."
       ],
       "moves": [
-        "{move} verursacht mit 95 % Wahrscheinlichkeit 103 Schaden. Die Website zeichnet Katagami als Konturen; ziehen Sie einen Kurvenpunkt, und der Buchstabe ändert seine Form.",
-        "{move} verursacht bei wght 600 116 Schaden. Jeder Katagami-Stil ist eine variable Schriftart: eine Datei mit allen Schriftstärken, samt passender Kursive.",
+        "{move} verursacht mit 95 % Wahrscheinlichkeit 93 Schaden. Die Website zeichnet Katagami als Konturen; ziehen Sie einen Kurvenpunkt, und der Buchstabe ändert seine Form.",
+        "{move} verursacht bei wght 600 106 Schaden. Jeder Katagami-Stil ist eine variable Schriftart: eine Datei mit allen Schriftstärken, samt passender Kursive.",
         "{move} stellt 60 Lebenspunkte wieder her. Sans, Round, Text, Serif und Mono basieren auf demselben Grundgerüst. Mit dem Schieberegler der Website lässt sich ein Wort daher fließend durch alle fünf Stile verwandeln.",
-        "{move} verursacht 86 Schaden. Katagami Mono, der Stil für Code, gibt 0, O, 1, l und I klar unterscheidbare Formen, damit sich Code ohne Verwechslungen lesen lässt."
+        "{move} verursacht 77 Schaden. Katagami Mono, der Stil für Code, gibt 0, O, 1, l und I klar unterscheidbare Formen, damit sich Code ohne Verwechslungen lesen lässt."
       ]
     },
     "claude-of-tanks": {
@@ -318,10 +318,10 @@
         "Der Sandbox-Modus ist eine endlose Testarena für Türme, und in jeder fünften Runde kommt ein Boss."
       ],
       "moves": [
-        "{move} verursacht mit 90 % Wahrscheinlichkeit 88 Schaden und ist zuerst am Zug. Als letzte Ausbaustufe des Palmer Mortar steht ein Lenkwaffenwerfer mit sechs Abschussbehältern zur Wahl, der automatisch oder manuell gezielte Salven abfeuert.",
-        "{move} verursacht dreimal 40 Schaden. Das erste Level beginnt mit drei zeitlich abgestimmten Gegnergruppen, jeweils mit fester Anzahl und festen Abständen.",
+        "{move} verursacht mit 90 % Wahrscheinlichkeit 86 Schaden und ist zuerst am Zug. Als letzte Ausbaustufe des Palmer Mortar steht ein Lenkwaffenwerfer mit sechs Abschussbehältern zur Wahl, der automatisch oder manuell gezielte Salven abfeuert.",
+        "{move} verursacht dreimal 39 Schaden. Das erste Level beginnt mit drei zeitlich abgestimmten Gegnergruppen, jeweils mit fester Anzahl und festen Abständen.",
         "{move} errichtet eine 40%-Barriere. Gelände und Wege werden einmal gezeichnet und erst beim Zoomen neu berechnet, sodass pro Bild nur Türme, Gegner und Effekte neu gezeichnet werden.",
-        "{move} verursacht mit 80% Trefferchance 128 Schaden. Der Sandbox-Modus ist eine endlose Testarena für Türme, und in jeder fünften Runde kommt ein Boss."
+        "{move} verursacht mit 80% Trefferchance 125 Schaden. Der Sandbox-Modus ist eine endlose Testarena für Türme, und in jeder fünften Runde kommt ein Boss."
       ]
     },
     "kevin-wiki": {

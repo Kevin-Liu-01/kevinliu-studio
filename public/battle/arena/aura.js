@@ -801,8 +801,10 @@ export function mountAura(fig, ctx = {}) {
     relook() {
       if (!me.drawn || me.disposed || fig.el?.hidden || foesOf(fig) === me.foes) return;
       // (its own entrance spiral is never cut: the pieces are laid again once it has played)
+      // (a remainder under a millisecond is the float of now() against enteredAt: it counts as played, or a timer
+      // due at this instant re-arms itself for ever on the recorder's frozen clock, flash scan c13 arena 390 seed 4, 2026-12-20)
       const left = 1600 - (performance.now() - (me.enteredAt ?? -1e9));
-      if (left > 0) { clearTimeout(me.relookT); me.relookT = setTimeout(() => handle.relook(), left); return; }
+      if (left >= 1) { clearTimeout(me.relookT); me.relookT = setTimeout(() => handle.relook(), left); return; }
       me.foes = foesOf(fig); handle.redraw();
     },
   };

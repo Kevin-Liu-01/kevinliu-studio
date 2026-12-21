@@ -11,7 +11,7 @@ import { createHud, tone as hudTone } from './hud.js';
 import { createRules } from './rules.js';
 import { engineFor } from './engines.js';
 import { createBeats } from './beats.js';
-import { createTowerUi } from './tower.js';
+import { createTowerUi, useForms } from './tower.js';
 import { ico } from './icons.js';
 import { t as txt, list as listOf, override, word, sceneWords } from './strings.js';
 
@@ -49,7 +49,8 @@ const { runtime } = sd;
 const FIXTURE = new URLSearchParams(location.search).get('fixture');
 const fixtureData = FIXTURE ? await fetch(`../fixtures/replay-${FIXTURE}.json`).then((r) => r.json()).catch(() => null) : null;
 const BOOT = await engineFor(location.hash, sd.engine, { fixture: fixtureData?.engine });
-const R = createRules(BOOT.engine, { runtime });
+const R = createRules(BOOT.engine, { runtime, ...(BOOT.forms ? { forms: BOOT.forms } : {}) });
+useForms(R.forms);
 const engine = R.engine;
 /** A battle's address without the leading # (the engine's toHash has one), with forms=1 when forms are on (decision 8)
  *  and v=<n> naming the engine that plays it, so a saved replay keeps its engine (shared/engines.js). */
@@ -59,8 +60,13 @@ const el = (tag, cls, parent, text) => { const e = document.createElement(tag); 
 const app = $('#app');
 const q = new URLSearchParams(location.search);
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
-const reduced = () => reducedQuery.matches || q.get('reduced') === '1';
-if (reduced()) document.documentElement.dataset.reduced = 'true';
+// the Instant speed plays the battle as reduced motion does (stills, no shakes or flashes) with no pop-up scenes, on the
+// clock at pace.INSTANT: the whole battle at its fastest without a flash the flash rule would count (shared/pace.js)
+const instant = () => Boolean(window.battlePace && window.battlePace.speed === window.battlePace.INSTANT);
+const reduced = () => reducedQuery.matches || q.get('reduced') === '1' || instant();
+const markReduced = () => { if (reduced()) document.documentElement.dataset.reduced = 'true'; else delete document.documentElement.dataset.reduced; };
+markReduced();
+window.battlePace?.onSpeed(markReduced);
 // the window's width, read when it changes: reading innerWidth mid-turn makes the page lay itself out at once
 let VW = innerWidth;
 addEventListener('resize', () => { VW = innerWidth; });
@@ -371,6 +377,7 @@ let match = null, view = null, busy = false, auto = false, gen = 0, panel = null
 let leadersNow = [], mapNow, said = new Set();
 const store = createStore();
 const plan = createPlan(store, {
+  instant,
   specials: q.get('specials') !== 'off', repeats: q.get('repeats') !== 'off',
   // a form still known not to load: that shot plays on the board alone, never over another form's picture (I1)
   formFailed: (shot) => shot.scene?.kind === 'attack' && stage.cropFailed(stage.formRef(shot.scene, 'subject', shot.post.find((e) => e.state)?.state ?? view)),
@@ -572,7 +579,7 @@ function ctxFor(dealing) {
     view, dealing, leaders: leadersNow, map: mapNow, rail: $('#team'), said,
     events: () => match?.events ?? [], cardOf: (uid) => match?.cardOf(uid) ?? uid, title, reduced, frozen, auto: () => auto,
     // a turn is under way (a batch plays, or Auto runs on): a phone's mat takes the room the console leaves
-    turn: () => Boolean(match) && match.state.phase !== 'over' && (busy || auto),
+    turn: () => Boolean(match) && match.state.phase !== 'over' && (auto || (busy && !instant())),
     // the gallery's ground once the page has started it (null until the board first waits for a command)
     ground: () => groundG,
     onQuote,
@@ -665,9 +672,11 @@ function warmAhead() {
 }
 
 // ============================================================ the Director, with the seam
+// a knockout's, a switch's or an item's still holds STILL_BEAT; under Instant on real time, so the 8x clock never turns
+// the board's changes into more than about three a second (the flash rule, WCAG 2.3.1)
 const STILL_BEATS = new Set(['ko', 'switch', 'item']), STILL_BEAT = 360;
 const director = new Director(stage, {
-  cardOf: (uid) => match.cardOf(uid), titleOf: title, reduced, scenes: (ev, o) => R.scenesOf(ev, o), session: store.session, seen: () => store.seen, plan: (shot, a) => { try { warmForms(shot); } catch (err) { if (DEBUG) M.errors.push(String(err)); } plan(shot, a); },
+  cardOf: (uid) => match.cardOf(uid), titleOf: title, reduced, sceneMode: () => (instant() ? 'off' : 'auto'), scenes: (ev, o) => R.scenesOf(ev, o), session: store.session, seen: () => store.seen, plan: (shot, a) => { try { warmForms(shot); } catch (err) { if (DEBUG) M.errors.push(String(err)); } plan(shot, a); },
   // a skipped pop-up's end frame holds for its rest before the batch goes on (skip(), SKIP_REST)
   rest: () => { const w = skipRest - performance.now(); return w > 0 ? new Promise((r) => setTimeout(r, w)) : null; },
   shaderGrounds: shaderOn, hold: DEBUG ? (shot) => window.__hold?.(shot) : null, // a test hook: a capture can stop between pre-roll and scene
@@ -693,7 +702,7 @@ const director = new Director(stage, {
     after: (shot) => {
       staging = null;
       const p = cue(shot.verbs.land, shot, 'post');
-      if (reduced() && shot.variant === 'off' && (shot.cut || STILL_BEATS.has(shot.scene.kind))) return Promise.all([p, new Promise((r) => setTimeout(r, STILL_BEAT))]);
+      if (reduced() && shot.variant === 'off' && (shot.cut || STILL_BEATS.has(shot.scene.kind))) return Promise.all([p, new Promise((r) => (instant() ? realTimeout : setTimeout)(r, STILL_BEAT))]);
       // by hand a blow's ridden trait plate is read before the shot ends (shared/fx.js untilPlated; plan 026 fix 3)
       const read = auto || reduced() || !shot.plates?.length ? null : layout.untilPlated?.();
       // an item the board carries alone keeps its post window, so its number is seen in its own shot (plan.js)
@@ -787,7 +796,7 @@ function onShot(shot, phase) {
       // the scene's tail: once its number has been read, the rest plays faster (shared/pace.js TIMELINE)
       if (pace && !reduced() && s.kind === 'attack' && (shot.compiled.duration - (shot.compiled.impact ?? 0)) > 600 && !shot.finish) {
         clearTimeout(rushT);
-        rushT = setTimeout(() => pace.rush(pace.TIMELINE.tailRush), pace.TIMELINE.tail);
+        rushT = setTimeout(() => { if (!reduced()) pace.rush(pace.TIMELINE.tailRush); }, pace.TIMELINE.tail);
       }
       { // the ring's multiplier and a critical, called large beside the struck card
         const hit = shot.post.find((e) => e.kind === 'hit');
@@ -816,7 +825,7 @@ function onShot(shot, phase) {
           let box = null;
           try { box = layout.stageBox?.(nx) ?? null; } catch { /* none */ }
           if (box) app.dataset.band = ''; else delete app.dataset.band;
-        } else { delete app.dataset.scene; delete app.dataset.band; }
+        } else { delete app.dataset.scene; delete app.dataset.band; stage.release?.(); }
       }
       endLook();
       staging = null;
@@ -883,7 +892,9 @@ function render() {
   if (!match) return;
   const st = match.state;
   // the turn's start and end lay the board out again (a phone's mat grows into the console's room and back)
-  const turn = st.phase !== 'over' && (busy || auto);
+  // (by hand under Instant a turn lasts one frame, so the board keeps its command layout through it: no re-layout and no
+  // jump of the mat on a phone, twice a turn)
+  const turn = st.phase !== 'over' && (auto || (busy && !instant()));
   app.dataset.turn = String(turn);
   // a layout error never stops the console's own state from being written (render goes on past it)
   if (turn !== turnShown) { turnShown = turn; try { layout?.layout(); hud.place(); } catch (err) { if (DEBUG) M.errors.push(String(err)); reportError?.(err); } }
@@ -950,9 +961,10 @@ function say(text, ms = 0) {
   clearTimeout(sayT);
   if (ms) sayT = setTimeout(() => { s.textContent = narrow() ? sayRest : ''; }, ms);
 }
-// kevinliu.studio: one batch's outcomes are announced together, not only the last one written (scripts/sync.mjs)
-let liveLines = [];
-function live(text) { if (!liveLines.length) queueMicrotask(() => { $('#live').textContent = liveLines.join(' '); liveLines = []; }); liveLines.push(text); }
+/** Lines gathered for one message while a turn commits at once (commitNow), null otherwise. */
+let liveLines = null, liveBurst = [];
+// kevinliu.studio: a burst written in one loop is announced together, not only its last line (scripts/sync.mjs)
+function live(text) { if (liveLines) { liveLines.push(text); return; } if (!liveBurst.length) queueMicrotask(() => { $('#live').textContent = liveBurst.join(' '); liveBurst = []; }); liveBurst.push(text); }
 
 function command(action) {
   if (busy || !match || match.state.phase !== 'command') return;
@@ -980,6 +992,17 @@ function runTurn(play) {
   busy = true;
   app.dataset.busy = 'true';
   closePanel(false, true);
+  const failed = (err) => {
+    // a turn that throws frees the console again and says so (it ran in the key handler before I8)
+    M.errors.push(`command: ${String(err?.message ?? err)}`);
+    console.error(err);
+    if (my !== gen) return;
+    busy = false;
+    render();
+  };
+  // Instant: the engine's turn and the board's commit run in the press's own task, so the turn paints in the next frame
+  // and the busy state is never painted between them (nothing toggles on and off each turn)
+  if (instant()) { try { const events = play(); warmOther(); present(events); } catch (err) { failed(err); } return; }
   afterPaint().then(() => {
     if (my !== gen || !match) return;
     render();
@@ -988,15 +1011,10 @@ function runTurn(play) {
     if (my !== gen || !match) return;
     const events = play();
     return yieldTask().then(() => { if (my === gen) { warmOther(); present(events); } });
-  }).catch((err) => {
-    // a turn that throws frees the console again and says so (it ran in the key handler before I8)
-    M.errors.push(`command: ${String(err?.message ?? err)}`);
-    console.error(err);
-    if (my !== gen) return;
-    busy = false;
-    render();
-  });
+  }).catch(failed);
 }
+/** The boot's stage, for the stall line and the debug record (a debug page marks each on the page's own clock). */
+function stageAt(s) { M.stage = s; if (DEBUG) try { performance.mark(`battle:${s}`); } catch { /* an old engine */ } }
 /** The next task after the next frame has painted (the real clock: a frozen recorder still paints). */
 function afterPaint() { return new Promise((r) => (pace?.realRaf ?? requestAnimationFrame)(() => yieldTask().then(r))); }
 /** The address keeps the record, so a reload resumes this battle where it stands, in the mode it is in. */
@@ -1008,13 +1026,76 @@ function address() {
   if (mapNow) parts.push(`map=${mapNow}`);
   return parts.join('&');
 }
+// Instant draws a turn in one frame: its events reach the HUD, the Log and the live region in order, then the board draws
+// the snapshot once (layout.set, as a mode switch does), with no shots. A knockout or a switch-in changes a whole card, so
+// two such turns stand at least SWAP_GAP of real time apart: at most four whole-card changes a second, so at most two
+// flashes, under WCAG 2.3.1's three (M.swaps records each change's real time for the gate). A replay keeps its shots.
+const SWAP_GAP = 250;
+let swapAt = -Infinity;
+async function commitNow(events, my) {
+  // a whole card changes: a knockout, a card sent in, a card back from its KO stack (Rollback), a tower built or raised
+  const before = new Map();
+  for (const x of ['player', 'rival']) for (const f of view.sides[x].team) before.set(f.uid, f.hp);
+  const last = events.at(-1)?.state;
+  const back = Boolean(last) && ['player', 'rival'].some((x) => last.sides[x].team.some((f) => f.hp > 0 && (before.get(f.uid) ?? 1) <= 0));
+  if (back || events.some((e) => e.kind === 'ko' || e.kind === 'transform' || (e.kind === 'switch' && e.reason !== 'lead'))) {
+    // (a timer may fire a fraction early: wait until the whole gap has passed)
+    for (let w = SWAP_GAP - (realNow() - swapAt); w > 0; w = SWAP_GAP - (realNow() - swapAt)) await new Promise((r) => realTimeout(r, Math.ceil(w)));
+    if (my !== gen) return;
+    swapAt = realNow();
+    (M.swaps ??= []).push(swapAt);
+  }
+  // the turn's lines reach the live region as one message (each would replace the last within the frame, and a
+  // screen reader would hear only the final one)
+  liveLines = [];
+  for (const e of events) { try { onEvent(e); } catch (err) { M.errors.push(`instant: ${String(err?.message ?? err)}`); } }
+  const lines = liveLines;
+  liveLines = null;
+  if (lines.length) live(lines.join(' '));
+  layout.skip();
+  layout.set(view, { reveal: true });
+  hud.draw(view, false);
+  instantSounds(events, my);
+  // the result is staged on the board as the Director stages it: the winner's cards rise and the leaders pose and speak
+  const st = match?.state;
+  if (st?.phase === 'over' && layout.finale && !layout.finaled) {
+    const w = st.winner;
+    try { Promise.resolve(layout.finale(w ?? 'player', !w ? 'draw' : w === 'player' ? 'victory' : 'defeat')).catch(() => {}); } catch (err) { M.errors.push(`instant: ${String(err?.message ?? err)}`); }
+  }
+  (M.instant ??= []).push(events.length);
+}
+// Instant plays no shots, so no shot cues the board's sounds: each event a shot would land on the board plays the sound
+// its shot would (runtime.js verbsOf; the Director's own scene sides), INSTANT_CUE_GAP of real time apart in the turn's
+// order (in one frame the player's cooldown would drop a repeated cue). A condition or a trait inside a blow's act rides
+// the blow, as the blow's shot carries it; a new hand drops what has not sounded yet.
+const INSTANT_CUE_GAP = 90;
+function instantSounds(events, my) {
+  if (!Sound) return;
+  let card = null, moveAct = null, k = 0;
+  for (const e of events) {
+    let verb = null, moment = null;
+    if (e.kind === 'move') { card = e.card; moveAct = `${e.turn}:${e.act}`; verb = 'command'; moment = 'pre'; }
+    else if (e.kind === 'hit') { verb = e.crit ? 'crit' : 'hit'; moment = 'impact'; }
+    else if (e.kind === 'miss') { verb = 'miss'; moment = 'impact'; }
+    else if (e.kind === 'status' && moveAct !== `${e.turn}:${e.act}`) { verb = 'status'; moment = 'impact'; }
+    else if (e.kind === 'guard') { verb = 'guard'; moment = 'impact'; }
+    else if (e.kind === 'item') { verb = 'item'; moment = 'pre'; }
+    else if (e.kind === 'switch') { verb = e.reason === 'lead' ? 'entrance' : 'switch'; moment = 'pre'; }
+    else if (e.kind === 'ko') { verb = 'ko'; moment = 'post'; }
+    if (!verb) continue;
+    const shot = { scene: { side: e.side, card: e.kind === 'hit' || e.kind === 'miss' ? card : e.card, move: e.move, hits: e.hits, variant: 'off' } };
+    const go = () => { if (my === gen && !skipping) Sound?.board(mode, verb, shot, moment); };
+    const at = k++ * INSTANT_CUE_GAP;
+    if (at) realTimeout(go, at); else go();
+  }
+}
 async function present(events, o = {}) {
   const my = gen;
   busy = true;
   M.batches++;
   render();
   const t0 = performance.now(), n0 = M.shots.length;
-  await director.play(events, { auto, ...o });
+  if (instant() && !o.replay) await commitNow(events, my); else await director.play(events, { auto, ...o });
   // a scene handed to a shot that never started (a skip, a new battle) is given back
   if (handoff) { handoff = null; delete app.dataset.scene; delete app.dataset.band; }
   (M.batchMs ??= []).push({ ms: Math.round(performance.now() - t0), shots: M.shots.slice(n0).map((x) => `${x.kind}:${x.variant}`) });
@@ -1166,7 +1247,7 @@ function openLog() {
   if (groundG) groundG.paused = true;
   list.lastElementChild?.scrollIntoView({ block: 'end' });
 }
-$('#log').addEventListener('close', () => { stage.hold(false); layout.hold(false); if (groundG && match?.state.phase !== 'over') groundG.paused = false; });
+$('#log').addEventListener('close', () => { stage.hold(false); layout.hold(false); if (groundG && match?.state.phase !== 'over') groundG.paused = instant(); });
 $('#log-close').onclick = () => $('#log').close();
 $('#logb').onclick = openLog;
 
@@ -1227,6 +1308,19 @@ skipKey.querySelector('.sk-label').textContent = txt('skip.label');
 skipKey.querySelector('kbd').textContent = txt('skip.key');
 skipKey.onclick = () => skip();
 skipKey.addEventListener('transitionend', (e) => { if (e.propertyName === 'visibility' && !('pop' in app.dataset) && document.activeElement === skipKey) skipKey.blur(); });
+// a switch to Instant mid-battle: a playing pop-up jumps to its end frame, a speed-up still to come is cancelled, and the
+// living layers (the idles, the auras, the tower, the cards' prints) go to rest; back at a paced speed they come back.
+// Shots of the batch still to play go to the board in Director.present (sceneMode).
+let wasInstant = instant();
+pace?.onSpeed(() => {
+  const on = instant();
+  if (on === wasInstant) return;
+  wasInstant = on;
+  if (on) { clearTimeout(rushT); pace.unrush(); if (stage.playing) skip(); }
+  layout?.living?.('reduced', reduced());
+  if (groundG && match?.state.phase !== 'over' && !$('#log').open) groundG.paused = on;
+  if (on) K.setLive(false); else if (groundG && !reduced()) K.setLive(true); else groundAtRest();
+});
 stage.onPlaying = (c) => { if (c && c.variant !== 'off') app.dataset.pop = ''; else delete app.dataset.pop; };
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1243,6 +1337,8 @@ addEventListener('keydown', (e) => {
   if (map[k]) { const b = $(map[k]); if (b && b.getAttribute('aria-disabled') !== 'true') { e.preventDefault(); b.click(); } else if (b) refuse(); }
 }, true);
 const realNow = () => (pace?.realNow ?? performance.now.bind(performance))();
+// a loading wait's cap, on real time (pace.js): left to run out on its own once the wait it caps is settled
+const realTimeout = (f, ms) => (pace?.realTimeout ?? setTimeout)(f, ms);
 addEventListener('pointerdown', (e) => { if (stage.playing && !e.target.closest?.('dialog, .seg, .speed, .tip, #sound')) { swallowUntil = realNow() + 800; skip(); } }, true);
 addEventListener('click', (e) => { if (realNow() < swallowUntil) { swallowUntil = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 // the speed setting: 1x, 1.5x and 2x of every scene, timer and animation (shared/pace.js); X steps through them
@@ -1250,9 +1346,10 @@ if (pace) {
   const sp = $('#speed');
   sp.innerHTML = '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spd"/></svg>';
   for (const s of pace.SPEEDS) {
-    const b = el('button', 'key', sp, txt('speed.key', { n: s }));
+    const fast = s === pace.INSTANT;
+    const b = el('button', 'key', sp, fast ? txt('speed.instant') : txt('speed.key', { n: s }));
     b.type = 'button'; b.dataset.speed = String(s);
-    b.setAttribute('aria-label', txt('speed.aria', { n: s }));
+    b.setAttribute('aria-label', fast ? txt('speed.instantAria') : txt('speed.aria', { n: s }));
     // where only the speed in force shows (a phone, a narrow Arena rail), a press steps to the next
     b.onclick = () => { if ([...sp.querySelectorAll('button')].some((x) => !x.offsetParent)) { const i = pace.SPEEDS.indexOf(pace.speed); pace.setSpeed(pace.SPEEDS[(i + 1) % pace.SPEEDS.length]); if (document.activeElement === b) sp.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); } else pace.setSpeed(s); };
   }
@@ -1282,7 +1379,13 @@ let resizeT = 0;
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { layout?.layout(); hud.place(); }, 60); });
 
 // ============================================================ starting a battle: the deal, then the leads' entrances
-const DEFAULT = { team: ['claude-of-tanks', 'katagami', 'bday-land'], rival: ['jarhead', 'mailroom', 'cotfly'], seed: 30 };
+// the default hand, within this engine's roster and budget: an old link's frozen engine (v=1, v=2) prices and fields the
+// cards as they were, so it keeps the hand it shipped with
+const fits = (h) => [h.team, h.rival].every((t) => { const c = t.map((id) => engine.FIGHTERS.find((f) => f.id === id)?.cost); return c.every((x) => x !== undefined) && c.reduce((a, b) => a + b, 0) <= (engine.RULES?.team?.budget ?? 7); });
+const HANDS = [{ team: ['claude-of-tanks', 'katagami', 'elo'], rival: ['jarhead', 'mailroom', 'podium'], seed: 30 }, { team: ['claude-of-tanks', 'katagami', 'bday-land'], rival: ['jarhead', 'mailroom', 'cotfly'], seed: 30 },
+  // since the 2026-12-18 stars Katagami costs 3, so the first two run over 7 on this engine: Local Search takes its place
+  { team: ['claude-of-tanks', 'local-search', 'elo'], rival: ['jarhead', 'mailroom', 'podium'], seed: 30 }];
+const DEFAULT = HANDS.find(fits) ?? HANDS[0];
 // why an address could not start, kept on screen after the hand that plays instead begins; and a boot that rejects (a
 // layout, map or figure file that will not load) un-hides the page with the reason (REQUESTS :54, the site's plan 008)
 let keptError = '';
@@ -1317,28 +1420,27 @@ let stallError = '';
 function watchDeal(my, again, retried = false) {
   // only visible time counts (the engineer's fourth sitting M-1): a hidden tab draws no frames, so the entrance stands
   // still there however well the boot went; the count starts again when the tab shows
-  let at = M.stage, since = performance.now();
-  const shown = () => { if (!document.hidden) since = performance.now(); };
+  // on real time: the battle's clock runs 8x under Instant, and a phone's slow boot is no faster for it (pace.js)
+  let at = M.stage, since = realNow();
+  const shown = () => { if (!document.hidden) since = realNow(); };
   document.addEventListener('visibilitychange', shown);
   const stop = () => { clearInterval(tick); document.removeEventListener('visibilitychange', shown); };
   const tick = setInterval(() => {
     if (my !== gen || M.phase === 'live' || M.phase === 'result') { stop(); return; }
     if (document.hidden) return;
-    if (M.stage !== at) { at = M.stage; since = performance.now(); return; }
-    if (performance.now() - since < STALL_MS) return;
+    if (M.stage !== at) { at = M.stage; since = realNow(); return; }
+    if (realNow() - since < STALL_MS) return;
     stop();
     M.errors.push(`boot stalled: the deal stood at ${M.stage ?? M.phase} for 60 s${retried ? '' : '; dealing again'}`);
     if (retried) { bootFailed(new Error(`stalled at ${M.stage ?? M.phase}`)); stallError = $('#error').textContent; return; }
     again(true).catch((err) => bootFailed(err)); // not the site's landed text (M5 counts its three)
   }, 1000);
 }
-/** Both figures stand and both hands are dealt (the layout's promise, fixes-3 H7), on the paced clock, at most 10 s;
+/** Both figures stand and both hands are dealt (the layout's promise, fixes-3 H7), at most 10 s of real time;
  *  past the cap the battle goes live and the stage is logged (fixes-3 I2). */
 async function untilStanding() {
   if (typeof layout?.dealt !== 'function') return true;
-  let cap;
-  const stood = await Promise.race([Promise.resolve().then(() => layout.dealt(9500)).then((v) => v !== false, () => false), new Promise((r) => { cap = setTimeout(() => r(false), 10000); })]);
-  clearTimeout(cap);
+  const stood = await Promise.race([Promise.resolve().then(() => layout.dealt(9500)).then((v) => v !== false, () => false), new Promise((r) => { realTimeout(() => r(false), 10000); })]);
   if (!stood) { (M.stalls ??= []).push({ at: M.stage ?? M.phase, cap: 10000, layout: layout?.dealStall ?? null }); console.warn('battle: went live before both figures stood (10 s cap)'); }
   return stood;
 }
@@ -1407,7 +1509,7 @@ async function start(p, replay = false, resume = false, retried = false) {
   match = next;
   // the hand's own scene files, asked for with the deal (awaited before the entrance, and before live)
   const sceneLoad = cardScenes([...match.team, ...match.rival]);
-  if (groundG) groundG.paused = false;
+  if (groundG) groundG.paused = instant();
   if (handoff) { handoff = null; delete app.dataset.scene; delete app.dataset.band; }
   // a new hand stops the last one's sound and loads this one's six cards (a hand replaced before the import lands does nothing)
   // kevinliu.studio: the last hand's card kits that this hand does not hold give their decoded audio back (scripts/sync.mjs)
@@ -1442,20 +1544,21 @@ async function start(p, replay = false, resume = false, retried = false) {
   formsKick = mode === 'arena' && document.documentElement.dataset.boot !== undefined ? warmDeal : (warmDeal(), null);
   app.dataset.phase = 'deal';
   M.phase = 'deal';
-  M.stage = 'layout';
+  stageAt('layout');
   watchDeal(my, (again) => start(p, replay, resume, again), retried);
   // the leads' pop-up pictures, in the order the leads enter, asked for as the board starts printing the hands (asked
   // for after the hands, they queued behind the six cards' prints on a slow phone; asked for before the layout, they
   // held back the board's own reveal)
   let leadAt = 0, leadsReady = null;
   const entering = opening.filter((e) => e.kind === 'switch' && e.reason === 'lead').map((e) => e.card);
-  leadKick = resume ? null : () => { leadAt = performance.now(); leadsReady = leadPictures(entering.length ? entering : ['player', 'rival'].map((x) => view.sides[x].team[view.sides[x].active]?.id)); };
+  // (under Instant no pop-up plays, so the leads' pop-up pictures are not asked for)
+  leadKick = resume || instant() ? null : () => { leadAt = realNow(); leadsReady = leadPictures(entering.length ? entering : ['player', 'rival'].map((x) => view.sides[x].team[view.sides[x].active]?.id)); };
   const swap = await nextLayout(mode, !resume);
   // (a board that printed nothing ahead asks for them here)
   if (leadKick) { const k = leadKick; leadKick = null; if (my === gen) k(); }
   if (formsKick) { const k = formsKick; formsKick = null; if (my === gen) k(); }
   if (my !== gen) return;
-  M.stage = 'swap';
+  stageAt('swap');
   if (document.documentElement.dataset.boot !== undefined) await swap.steps(); else swap();
   if (my !== gen) return;
   delete document.documentElement.dataset.boot;
@@ -1478,37 +1581,38 @@ async function start(p, replay = false, resume = false, retried = false) {
     });
   } else {
     soundReady.then((S) => { if (S && my === gen) S.music(`mus.${mode}`, { fade: 0, from: S.context && S.context.state === 'running' ? 'start' : 'loop' }); });
-    M.stage = 'deal cue';
-    if (!Sound?.manifest) { let capT; await Promise.race([soundReady.then((S) => S?.init()), new Promise((r) => { capT = setTimeout(r, Math.max(0, LEAD_PICTURES_MS - (performance.now() - leadAt))); })]); clearTimeout(capT); if (my !== gen) return; }
+    stageAt('deal cue');
+    // (Instant waits for nothing a pop-up needs: the sound manifest, the leads' pictures; the opening draws in one frame)
+    if (!Sound?.manifest && !instant()) { await Promise.race([soundReady.then((S) => S?.init()), new Promise((r) => { realTimeout(r, Math.max(0, LEAD_PICTURES_MS - (realNow() - leadAt))); })]); if (my !== gen) return; }
     await cue('deal', null, 'pre');
     if (my !== gen) return;
     if (leadsReady) {
-      M.stage = 'lead pictures';
-      let capT;
-      await Promise.race([leadsReady, new Promise((r) => { capT = setTimeout(r, Math.max(0, LEAD_PICTURES_MS - (performance.now() - leadAt))); })]);
-      clearTimeout(capT);
+      stageAt('lead pictures');
+      await Promise.race([leadsReady, new Promise((r) => { realTimeout(r, Math.max(0, LEAD_PICTURES_MS - (realNow() - leadAt))); })]);
       if (my !== gen) return;
     }
     // the hand's own scene files (asked for when the hand was dealt): the entrance plays the leads' own
-    M.stage = 'card scenes';
+    stageAt('card scenes');
     await sceneLoad;
     if (my !== gen) return;
     app.dataset.phase = 'entrance';
     M.phase = 'entrance';
-    M.stage = 'entrance';
-    await director.play(opening, { replay });
+    stageAt('entrance');
+    if (instant() && !replay) await commitNow(opening, my); else await director.play(opening, { replay });
     if (my !== gen) return;
   }
   // live only with both figures standing and both hands dealt (fixes-3 I2), and the hand's scene files defined
   await sceneLoad;
   if (my !== gen) return;
-  M.stage = 'standing';
+  stageAt('standing');
   await untilStanding();
   if (my !== gen) return;
-  M.stage = 'live';
+  stageAt('live');
   leadHeld = new Map();
   app.dataset.phase = 'live';
   M.phase = 'live';
+  // (the moment the board takes commands, on the page's own clock: a prerendered page reaches it before its activation)
+  try { performance.mark('battle-live'); } catch { /* an old engine */ }
   wentLive?.(); wentLive = null;
   // the board's bench cards take their full art once the page is idle (mat/board.js upgradeArt)
   (window.requestIdleCallback ?? ((f) => setTimeout(f, 200)))(() => { if (my === gen) layout?.upgradeArt?.(); }, { timeout: 2000 });

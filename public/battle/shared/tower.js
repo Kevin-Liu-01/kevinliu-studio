@@ -26,7 +26,12 @@ const TOWERS = {
 
 /** A card's forms in ring order (by code): [{ form, code, name, role, accent, discipline, moves }]. Empty for a card
  *  without forms. */
-export function formsOf(card, registry = FORMS) {
+// The tower registry this battle plays by: today's, or an old link's frozen copy (engines.js FROZEN_FORMS). battle.js
+// sets it from its rules once they are made, so a replay's chips, words and tiles carry the numbers its engine played.
+let REG = FORMS;
+export const useForms = (f) => { if (f) REG = f; };
+export const formsNow = () => REG;
+export function formsOf(card, registry = REG) {
   const entry = registry?.[card];
   if (!entry?.forms) return [];
   return Object.entries(entry.forms)
@@ -34,7 +39,7 @@ export function formsOf(card, registry = FORMS) {
     .sort((a, b) => (a.code ?? 99) - (b.code ?? 99));
 }
 /** One form's facts (name, role, accent, discipline, code), from the registry, else the table. */
-export function formInfo(card, form, registry = FORMS) {
+export function formInfo(card, form, registry = REG) {
   const f = registry?.[card]?.forms?.[form];
   return withRole({ form, ...(card === 'princeton-td' ? TOWERS[form] : {}), ...(f ?? {}) });
 }

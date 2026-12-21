@@ -27,7 +27,7 @@ export function loadRoster() {
 export async function loadLeaders(ids) {
   await loadRoster();
   await Promise.all(ids.map((id) => {
-    if (!atlases.has(id)) { const im = new Image(); im.src = atlasUrl(id); atlases.set(id, im.decode().catch(() => {})); }
+    if (!atlases.has(id)) { const im = new Image(); im.src = atlasUrl(id); atlases.set(id, (window.battlePace?.decoded ?? ((x) => x.decode()))(im).catch(() => {})); }
     return atlases.get(id);
   }));
   return DATA;

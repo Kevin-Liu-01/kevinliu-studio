@@ -54,7 +54,12 @@ test('today\'s battle page: every preload the head and the site add names a ship
   assert.deepEqual(B.missingPreloads(B.battlePage.head, exists), []);
   for (const mode of MODES) {
     const site = B.modulePreloads(mode);
-    assert.ok(site.length > 0, `${mode}: the site preloads the graph the page does not`);
+    // the page and the site together preload the whole graph (from battle-026's 0f8fdc91 the page names it all itself,
+    // and the site adds none)
+    const read = (f) => fs.readFileSync(path.join(ROOT, 'public/battle', f), 'utf8');
+    const graph = [...new Set([...B.graphOf(read, 'shared/battle.js'), ...B.graphOf(read, `${mode}/board.js`)])].filter((f) => f !== 'shared/battle.js');
+    const page = B.pagePreloads(B.battlePage.head, mode);
+    assert.deepEqual(graph.map((f) => `/battle/${f}`).filter((f) => !page.has(f) && !site.includes(f)), [], `${mode}: a module of the graph is preloaded by neither the page nor the site`);
     for (const f of site) assert.ok(exists(f), f);
     for (const f of headAt(B.battlePage.head, mode === 'arena' ? '/battle/arena' : '/battle').modulepreload) assert.ok(exists(f), f);
   }

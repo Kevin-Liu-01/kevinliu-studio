@@ -56,7 +56,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: '22fc7af08', sound: 'e581f231', battle: '42082168' };
+const PIN = { cards: '847dfa930', sound: 'e581f231', battle: '847dfa930' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -248,8 +248,9 @@ const TRANSFORMS = {
     // (plan 008's address and boot errors, the mode key, keptError, bootFailed and the fixture's catch, are round 6's own
     // code from battle pin 3bc364c1: r4/play REQUESTS.md "Round 6 closed")
     // one batch's outcomes are announced together: a shot lands all its events in one loop, and each one overwrote
-    // the live region, so a hit was lost behind the knockout that followed it
-    ["function live(text) { $('#live').textContent = text; }", "// kevinliu.studio: one batch's outcomes are announced together, not only the last one written (scripts/sync.mjs)\nlet liveLines = [];\nfunction live(text) { if (!liveLines.length) queueMicrotask(() => { $('#live').textContent = liveLines.join(' '); liveLines = []; }); liveLines.push(text); }"],
+    // the live region, so a hit was lost behind the knockout that followed it. battle-026 gathers a turn committed at
+    // once (commitNow's liveLines); every other burst in one loop is still gathered here
+    ["let liveLines = null;\nfunction live(text) { if (liveLines) liveLines.push(text); else $('#live').textContent = text; }", "let liveLines = null, liveBurst = [];\n// kevinliu.studio: a burst written in one loop is announced together, not only its last line (scripts/sync.mjs)\nfunction live(text) { if (liveLines) { liveLines.push(text); return; } if (!liveBurst.length) queueMicrotask(() => { $('#live').textContent = liveBurst.join(' '); liveBurst = []; }); liveBurst.push(text); }"],
     // (Enter or Space on a focused speed, mode or sound key presses that key instead of skipping the scene: the battle's
     // own code since battle-026's Skip key, which also skips on Escape)
     // the page's h1 is its wordmark (src/lib/battle.ts); the result's title is the next level down
@@ -496,9 +497,18 @@ for (const p of unshippedImports(scripts, new Set(Object.values(lock.stages).fla
   const engine = path.join(ROUNDS, 'r4/play/vendor/engine.js');
   const built = fs.existsSync(engine) ? fs.readFileSync(engine, 'utf8').match(/CARDS_COMMIT\s*=\s*["']([0-9a-f]{40})["']/)?.[1] : undefined;
   if (!built) problems.push('battle: r4/play/vendor/engine.js records no CARDS_COMMIT; pin a battle built by r3/battle tools/build-data.mjs --cards');
-  else for (const [file, a, b] of [['r4/ex/roster/roster.json', built, PIN.cards], ['r4/ex/copy/overrides.json', built, PIN.cards], ['r3/battle/engine/balance.overrides.json', PIN.battle, PIN.cards]]) {
-    const x = blobsAt(a, [file])?.get(file), y = blobsAt(b, [file])?.get(file);
-    if (!x || x !== y) problems.push(`${file}: ${a.slice(0, 9)} and ${b.slice(0, 9)} differ; build the battle and the cards from one roster and one balance`);
+  else {
+    for (const [file, a, b] of [['r4/ex/copy/overrides.json', built, PIN.cards], ['r3/battle/engine/balance.overrides.json', PIN.battle, PIN.cards]]) {
+      const x = blobsAt(a, [file])?.get(file), y = blobsAt(b, [file])?.get(file);
+      if (!x || x !== y) problems.push(`${file}: ${a.slice(0, 9)} and ${b.slice(0, 9)} differ; build the battle and the cards from one roster and one balance`);
+    }
+    // the roster may gain what the battle never reads (a card's pictures) after the battle is built, so compare the
+    // battle's form of it: the cards pin's battle-roster.json must be what the battle's roster and balance make
+    const at = (c, f) => { try { return JSON.parse(execFileSync('git', ['-C', ROUNDS_GIT, 'show', `${c}:./${f}`], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch { return null; } };
+    const { battleOf } = await import(path.join(ROUNDS, 'r4/ex/roster/tools/build-battle.mjs'));
+    const roster = at(built, 'r4/ex/roster/roster.json'), balance = at(PIN.battle, 'r3/battle/engine/balance.overrides.json'), printed = at(PIN.cards, 'r4/ex/roster/battle-roster.json');
+    const plays = roster && balance ? battleOf(roster, balance) : null;
+    if (!plays || !printed || JSON.stringify([plays.RULES, plays.FIGHTERS]) !== JSON.stringify([printed.RULES, printed.FIGHTERS])) problems.push(`r4/ex/roster/battle-roster.json at ${PIN.cards.slice(0, 9)} is not the battle's form of ${built.slice(0, 9)}'s roster with ${PIN.battle.slice(0, 9)}'s balance; build the battle and the cards from one roster and one balance`);
   }
 }
 // the rounds' commits: one per stage, every tracked file checked against it above

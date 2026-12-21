@@ -20,7 +20,8 @@ const MAX_W = 600, MAX_H = 900;
 const q = new URLSearchParams(location.search);
 const DEBUG = q.has('debug');
 const coarse = () => matchMedia('(pointer: coarse)').matches;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// reduced motion, or the Instant speed (shared/battle.js marks the page data-reduced)
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reduced === 'true';
 const pace = () => window.battlePace;
 const vNow = () => pace()?.now?.() ?? performance.now();
 const vRate = () => { const p = pace(); return p ? (p.manual ? 0 : p.rate) : 1; };
@@ -336,7 +337,7 @@ export function createPtdFigure(fig, { side, live = false, foe } = {}) {
     still = new Image();
     still.decoding = 'async';
     still.src = url;
-    return still.decode().catch(() => {});
+    return (window.battlePace?.decoded ?? ((x) => x.decode()))(still).catch(() => {});
   };
   const sizeNow = () => {
     const v = vOf();
