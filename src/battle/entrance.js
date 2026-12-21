@@ -1,4 +1,5 @@
-import { coach } from './trainers.js';
+import { coach, throwTime, windup } from './trainers.js';
+import { openingPath, moveCamera } from './camera.js';
 import { gaitOf } from './travel.js';
 
 // Center of the tiny thrown object in each 96 × 128 trainer cel.
@@ -31,6 +32,12 @@ const orb = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <path fill="white" d="M0-11 3-3 10 0 3 3 0 11-3 3-10 0-3-3Z"/>
 </svg>`;
 
+export function openingCue(player) {
+  const lead = player ? 2330 : 460;
+  const toss = lead + windup;
+  return { lead, toss, land: toss + 505 };
+}
+
 function marks(zone, box, player) {
   const trainer = zone.querySelector('.trainer'),
     fighter = zone.querySelector('.fighter');
@@ -38,11 +45,18 @@ function marks(zone, box, player) {
     body = fighter.getBoundingClientRect();
   const id = trainer.dataset.src.split('/').pop().split('.')[0];
   const [x, y] = release[id].slice(player ? 2 : 0);
+  const card = document.querySelector(`.plate[data-side="${zone.dataset.side}"] .print`);
   return {
     trainer,
     fighter,
     player,
     zone,
+    card,
+    slot: card?.getBoundingClientRect(),
+    coachX: hand.left - box.left + hand.width / 2,
+    coachY: hand.top - box.top + hand.height / 2,
+    coachHeight: hand.height,
+    ...openingCue(player),
     fromX: hand.left - box.left + (hand.width * x) / 96,
     fromY: hand.top - box.top + (hand.height * y) / 128,
     x: body.left - box.left + body.width / 2,
@@ -73,37 +87,66 @@ export function entrance(layer, animate, rate, play) {
     a.effect.updateTiming({ delay: delay / rate });
     return a;
   }
-  let last;
-  for (const { zone, trainer, fighter, player, air, fromX, fromY, x, y, width } of teams) {
+  const camera = openingPath(box, teams);
+  const { duration } = camera;
+  const world = layer.parentElement;
+  const finished = moveCamera(world, camera, animate, box);
+  const matte = add(world.parentElement, 'opening-frame');
+  at(
+    0,
+    matte,
+    [
+      { opacity: 0 },
+      { opacity: 1, offset: 0.15 },
+      { opacity: 1, offset: 0.75 },
+      { opacity: 0, offset: 0.91 },
+      { opacity: 0 },
+    ],
+    duration,
+  );
+  at(duration - 590, document.querySelector('.score'), [{ opacity: 0 }, { opacity: 1 }], 350, 'ease-out');
+
+  for (const { zone, trainer, fighter, player, air, fromX, fromY, x, y, width, lead, toss, land, card, slot } of teams) {
     const dir = player ? 1 : -1;
-    const lead = player ? 205 : 0;
-    const toss = lead + 225,
-      flight = 340,
-      land = toss + flight;
-    // Project the print out of the opening orb and into its fixed HUD slot.
-    // Animate the very same image so even an interrupted throw lands cleanly.
-    const card = document.querySelector(`.plate[data-side="${zone.dataset.side}"] .print`);
-    const rect = card.getBoundingClientRect();
-    const dx = x + box.left - rect.left - rect.width / 2;
-    const dy = y + box.top - rect.top - rect.height / 2;
-    const lift = Math.min(width * 0.35, box.height * 0.26);
-    at(
-      land - 20,
-      card,
-      [
-        { opacity: 0, transform: `translate3d(${dx}px,${dy}px,0) rotateY(75deg) scale(.15)`, easing: 'ease-out' },
-        {
-          opacity: 1,
-          transform: `translate3d(${dx}px,${dy - lift}px,0) rotate(${-dir * 9}deg) scale(1.72)`,
-          offset: 0.33,
-          easing: 'ease-in-out',
-        },
-        { opacity: 1, transform: 'rotate(var(--turn))', offset: 1 },
-      ],
-      510,
-    );
-    const height = Math.min(width * 0.34, Math.min(fromY, y) - box.height * 0.2);
-    coach(trainer, player, 'enter', 760, (...args) => at(lead, ...args));
+    const flight = land - toss;
+    // Deal both prints into their HUD slots as the camera returns to the wide shot.
+    if (card && slot) {
+      const deal = duration - (player ? 580 : 645);
+      const view = camera.sample(deal);
+      const dx = box.left + box.width * (0.5 + view.x) + (x - box.width / 2) * view.zoom - slot.left - slot.width / 2;
+      const dy = box.top + box.height * (0.5 + view.y) + (y - box.height / 2) * view.zoom - slot.top - slot.height / 2;
+      const lift = Math.min(width * 0.35, box.height * 0.26);
+      at(
+        deal,
+        card,
+        [
+          { opacity: 0, transform: `translate3d(${dx}px,${dy}px,0) rotateY(75deg) scale(.15)`, easing: 'ease-out' },
+          {
+            opacity: 1,
+            transform: `translate3d(${dx}px,${dy - lift}px,0) rotate(${-dir * 9}deg) scale(1.72)`,
+            offset: 0.33,
+            easing: 'ease-in-out',
+          },
+          { opacity: 1, transform: 'rotate(var(--turn))', offset: 1 },
+        ],
+        560,
+      );
+    }
+    for (const [i, reserve] of zone.querySelectorAll('.reserve').entries()) {
+      at(
+        duration - 860 + i * 120,
+        reserve,
+        [
+          { opacity: 0, transform: `translate(${-dir * 22}%, -12%) scale(.76)` },
+          { opacity: 1, transform: 'scale(1.05,.96)', offset: 0.72 },
+          { opacity: 1, transform: 'none' },
+        ],
+        410,
+        'ease-out',
+      );
+    }
+    const height = Math.min(width * 0.36, box.height * 0.18, Math.min(fromY, y) - box.height * 0.2);
+    coach(trainer, player, 'throw', throwTime, (...args) => at(lead, ...args));
     const device = add(layer, 'launch-orb');
     device.dataset.side = zone.dataset.side;
     device.innerHTML = orb;
@@ -127,7 +170,7 @@ export function entrance(layer, animate, rate, play) {
     at(
       toss,
       device.firstChild,
-      [{ opacity: 0 }, { offset: 0.06, opacity: 1 }, { offset: 0.82, opacity: 1 }, { opacity: 0 }],
+      [{ opacity: 0 }, { offset: 0.035, opacity: 1 }, { offset: 0.82, opacity: 1 }, { opacity: 0 }],
       flight + 160,
     );
     for (const [i, half] of device.querySelectorAll('svg>g').entries())
@@ -142,6 +185,7 @@ export function entrance(layer, animate, rate, play) {
     // The light and shockwave sit behind the emerging sprite. Nothing in
     // the throw changes the placement of its pad, reserves or nameplate.
     const pad = zone.querySelector('.pad');
+    at(land - 170, pad, [{ opacity: 0 }, { opacity: 0.86 }], 230, 'ease-out');
     const beam = add(pad, 'launch-beam'),
       ring = add(pad, 'launch-ring');
     at(
@@ -183,7 +227,7 @@ export function entrance(layer, animate, rate, play) {
         'ease-out',
       );
     }
-    last = at(
+    at(
       land + 26,
       fighter,
       [
@@ -213,7 +257,7 @@ export function entrance(layer, animate, rate, play) {
       510,
     );
   }
-  return { finished: last.finished, clear: () => nodes.forEach((n) => n.remove()) };
+  return { finished, clear: () => nodes.forEach((n) => n.remove()) };
 }
 
 // A downed lead folds into its orb on the way to the empty reserve slot.

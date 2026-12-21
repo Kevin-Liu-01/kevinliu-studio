@@ -676,13 +676,21 @@ export function createScene(E, t, paint, play, speed, health) {
     rate = speed();
     if ($('#app').dataset.mode === 'mat') return dealCards(animate);
     const intro = entrance(layer, animate, rate, play);
-    dispose = intro.clear;
-    intro.finished.then(
-      () => {
-        if (dispose === intro.clear) clear();
-      },
-      () => {},
-    ); // Taking a command cancels the sequence immediately.
+    const skipButton = $('#skip');
+    skipButton.hidden = false;
+    const finish = () => {
+      if (dispose === close) clear();
+    };
+    function close() {
+      skipButton.hidden = true;
+      window.removeEventListener('resize', finish);
+      reduced.removeEventListener('change', finish);
+      intro.clear();
+    }
+    dispose = close;
+    window.addEventListener('resize', finish);
+    reduced.addEventListener('change', finish);
+    intro.finished.then(finish); // Taking a command cancels the sequence immediately.
   }
   // A Skip can arrive while the browser paints the command, before the first shot.
   function prepare() {

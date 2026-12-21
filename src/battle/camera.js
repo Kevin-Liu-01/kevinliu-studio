@@ -43,6 +43,53 @@ function subject(start, timing, ms) {
   return { x, y };
 }
 
+// The arena opens wide, follows each hand to its floor mark, then widens
+// again. Compose in board coordinates so portrait gets a diagonal pan.
+export function openingPath({ width, height }, teams) {
+  const [rival, player] = teams;
+  // The phone layout can have a wide board above a tall command panel.
+  const portrait = player.y - rival.y > height * 0.18;
+  const shots = teams.map(({ player, coachX, coachY, coachHeight, x, y, width: size, toss, land }) => {
+    function focus(zoom, px, py, screenX, screenY) {
+      return {
+        zoom,
+        x: screenX - 0.5 - (px / width - 0.5) * zoom,
+        y: screenY - 0.5 - (py / height - 0.5) * zoom,
+      };
+    }
+    const close = Math.min(portrait ? 1.85 : 2.26, (height * 0.88) / coachHeight);
+    const trainer = focus(close, coachX, coachY, player ? 0.29 : 0.71, 0.52);
+    const zoom = Math.min(portrait ? 1.36 : 1.72, (height * 1.18) / size, (width * 0.97) / size);
+    // Hold the trainer just inside the edge of the portrait two-shot.
+    const aim = portrait ? (player ? 0.17 : 0.83) + ((x - coachX) * zoom) / width : player ? 0.55 : 0.45;
+    const lead = focus(zoom, x, y, aim, portrait ? (player ? 0.82 : 0.58) : 0.84);
+    return (ms) => {
+      const t = ease((ms - toss + 80) / (land - toss + 230));
+      const view = blendView(trainer, lead, t);
+      // Tilt up over the top of the arc without inheriting the orb's spin.
+      const tilt = view.y + (portrait ? 0.02 : 0.05) * 4 * t * (1 - t);
+      const push = view.zoom - 1;
+      return { ...view, y: bound(tilt / push) * push };
+    };
+  });
+  const cross = rival.land + 360;
+  const settle = player.land + 290;
+  const duration = settle + 970;
+  const wide = frame(0, 0, 0, 0);
+  function sample(ms) {
+    const pan = ease((ms - cross) / (player.toss + 30 - cross));
+    const view = blendView(shots[0](ms), shots[1](ms), pan);
+    const push = ease(ms / (rival.toss + 25)) * (1 - ease((ms - settle) / (duration - settle)));
+    // A gentle pull back at midfield gives the cross-court pan room to breathe.
+    const shot = blendView(wide, view, push * (1 - 1.6 * pan * (1 - pan)));
+    return { ...shot, offset: ms / duration };
+  }
+  const frames = [];
+  for (let ms = 0; ms < duration; ms += 32) frames.push(sample(ms));
+  frames.push(sample(duration));
+  return { frames, duration, sample };
+}
+
 // Keep the defeated lead in frame until its reserve can take over the shot.
 export function replacementView({ width, height }, point, rate) {
   const push = (width < height ? 0.14 : 0.23) / Math.sqrt(rate);
@@ -119,8 +166,13 @@ export function moveCamera(world, { frames, duration }, animate, arenaBox, hando
   // The scenery extends above the board. Counter the move around the bottom
   // of the sky so the distant horizon drifts less and the floor stays covered.
   const backdrop = frames.map(({ offset, zoom, x, y }) => {
-    const k = 0.32 / zoom;
-    const dx = -k * x * arenaBox.width;
+    const lag = 0.32;
+    const k = lag / zoom;
+    // A trainer can stand at the very edge on phones. The actors may pan
+    // past it, but the vanishing point stays within the scenery's overscan.
+    const travel = (zoom - 1) * 0.465;
+    const horizon = Math.max(-travel, Math.min(travel, x));
+    const dx = ((horizon * (1 - lag) - x) * arenaBox.width) / zoom;
     const dy = -k * (y + (zoom - 1) / 2) * arenaBox.height;
     return { offset, transform: `translate3d(${dx}px,${dy}px,0) scale(${1 - k * (zoom - 1)})` };
   });

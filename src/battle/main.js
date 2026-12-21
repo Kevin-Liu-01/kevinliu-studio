@@ -337,10 +337,10 @@ async function boot() {
     $('#result').hidden = true;
     hud.aim(null);
     root.dataset.busy = 'true';
+    scene.prepare();
     $('#skip').hidden = false;
     $('#order').textContent = '';
     if (!replaying) play('bt.ui.confirm');
-    scene.prepare();
     await afterPaint();
     try {
       const before = visible;
@@ -443,7 +443,9 @@ async function boot() {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open) return;
     if (root.dataset.phase === 'boot') return;
     const k = e.key.toLowerCase();
-    if (busy && [' ', 'escape', 'enter'].includes(k)) {
+    const opening = !busy && !$('#skip').hidden;
+    if ((busy || opening) && [' ', 'escape', 'enter'].includes(k)) {
+      if (opening && k !== 'escape' && e.target.closest('button,a')) return;
       e.preventDefault();
       scene.skip();
       return;

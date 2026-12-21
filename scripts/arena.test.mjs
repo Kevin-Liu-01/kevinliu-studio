@@ -8,10 +8,11 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { cameraPath, replacementView, switchPath } from '../src/battle/camera.js';
+import { cameraPath, openingPath, replacementView, switchPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { exchangePath } from '../src/battle/mat.js';
-import { gesture } from '../src/battle/trainers.js';
+import { gesture, throwTime } from '../src/battle/trainers.js';
+import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
@@ -384,7 +385,7 @@ test('melee contacts follow the same impact frame clock as ranged attacks', () =
 test('trainer reactions recover to the right view and the final poses match their held cells', () => {
   for (const rear of [false, true]) {
     const idle = rear ? 12 : 0;
-    const last = { hurt: idle, out: idle, crit: idle, win: 8, lose: 9, draw: 11, enter: idle };
+    const last = { hurt: idle, out: idle, crit: idle, win: 8, lose: 9, draw: 11, enter: idle, throw: idle };
     for (const [name, end] of Object.entries(last)) {
       const steps = gesture(rear, name);
       let previous = -1;
@@ -581,4 +582,63 @@ test('both attack cameras land on the exact starting transform of the replacemen
       }
       assert.equal(shake.at(-1)?.scale, '1');
     }
+});
+
+test('each trainer releases once on the throwing cel before following through empty-handed', () => {
+  const rival = openingCue(false);
+  assert.ok(openingCue(true).lead > rival.land + 536);
+  for (const rear of [false, true]) {
+    const { lead, toss, land } = openingCue(rear);
+    const cells = gesture(rear, 'throw');
+    assert.equal(cells[2][1], rear ? 15 : 6);
+    assert.equal(cells[3][1], rear ? 13 : 4);
+    assert.equal(lead + cells[2][0] * throwTime + 45, toss);
+    assert.equal(lead + cells[3][0] * throwTime, toss);
+    assert.ok(land > toss && land < lead + throwTime);
+  }
+});
+
+test('Arena pans to both trainers and landing marks and hands off to the exact playable view', () => {
+  for (const [width, height, phone] of [
+    [1250, 564, 0],
+    [824, 270, 0],
+    [380, 540, 1],
+    [400, 340, 1],
+  ]) {
+    const plane = Math.min(width, height * 2.3);
+    const teams = [false, true].map((player) => ({
+      player,
+      ...openingCue(player),
+      coachX: width / 2 + plane * (player ? -0.36 : 0.35),
+      coachY: height * (phone && !player ? 0.5 : 0.57),
+      coachHeight: height * (phone ? 0.26 : 0.41),
+      x: width / 2 + plane * (player ? -1 : 1) * (phone ? 0.04 : 0.15),
+      y: height * (phone ? (player ? 0.78 : 0.5) : player ? 0.75 : 0.66),
+      width: height * (phone ? 0.45 : 0.78),
+    }));
+    const { frames, duration, sample } = openingPath({ width, height }, teams);
+    const wide = { zoom: 1, x: 0, y: 0 };
+    assert.deepEqual(frames[0], { ...wide, offset: 0 });
+    assert.deepEqual(frames.at(-1), { ...wide, offset: 1 });
+    assert.ok(duration > teams[1].land + 536);
+    for (const { coachX, x, y, toss, land } of teams) {
+      const close = sample(toss),
+        arrival = sample(land);
+      assert.ok(close.zoom > 1.7 && close.zoom > arrival.zoom);
+      const trainer = 0.5 + close.x + (coachX / width - 0.5) * close.zoom;
+      assert.ok(trainer > 0.2 && trainer < 0.8);
+      const pad = 0.5 + arrival.x + (x / width - 0.5) * arrival.zoom;
+      assert.ok(pad > 0.27 && pad < 0.73);
+      const ground = 0.5 + arrival.y + (y / height - 0.5) * arrival.zoom;
+      assert.ok(ground > 0.4 && ground < 0.92);
+    }
+    for (const [i, frame] of frames.entries()) {
+      if (!i) continue;
+      const before = frames[i - 1];
+      assert.ok(frame.offset > before.offset);
+      assert.ok(Math.abs(frame.zoom - before.zoom) < 0.1);
+      assert.ok(Math.abs(frame.x - before.x) < 0.08);
+      assert.ok(Math.abs(frame.y) <= (frame.zoom - 1) * 0.465 + 1e-6);
+    }
+  }
 });

@@ -1,9 +1,22 @@
+// The launch cel contains the orb at the fingertips. Its crossfade ends
+// on release, and the empty-handed follow-through begins immediately.
+export const windup = 350;
+export const throwTime = 1000;
+
 // Trainer sheets have three rows facing the camera, one facing the field.
 // Each cue is [time, cell]. A player turning to the camera still looks right.
 export function gesture(rear, name, hold = 0) {
   const idle = rear ? 12 : 0,
     brace = rear ? 14 : 7;
   switch (name) {
+    case 'throw':
+      return [
+        [0, idle],
+        [0.085, rear ? 14 : 5],
+        [(windup - 45) / throwTime, rear ? 15 : 6],
+        [windup / throwTime, rear ? 13 : 4],
+        [0.76, idle],
+      ];
     case 'hurt':
       return [
         [0, idle],
@@ -58,6 +71,13 @@ export function gesture(rear, name, hold = 0) {
 // Offsets, horizontal/vertical travel in percent of the cel, lean, compression.
 // Both feet leave the ground on the upswing, then absorb the landing.
 const motion = {
+  throw: [
+    [0.12, -2, 0, -3, 0.98],
+    [0.26, -4, 0, -7, 0.93],
+    [windup / throwTime, 0, 0, 0, 1],
+    [0.44, 4, 0, 7, 0.99],
+    [0.68, 1, 0, 2, 1.01],
+  ],
   hurt: [
     [0.12, -4, 0, -9, 0.91],
     [0.34, -2, 0, -5, 1.02],
