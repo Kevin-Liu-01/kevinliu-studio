@@ -131,20 +131,31 @@ test('gesture handoffs start on the visible pose and end at rest or on the floor
   }
 });
 
-test('the full salvo leaves the loaded barrel before recoil, at its projected tip', () => {
-  const muzzle = JSON.parse(assets('muzzle.json').toString());
-  const loaded = cells.draw[1];
-  const cast = action('cast', 5);
-  for (const time of [fireAt, fireAt + 0.04]) {
-    assert.equal(cast.filter(([offset]) => offset <= time).at(-1)[1], loaded);
+const launches = JSON.parse(assets('launches.json').toString());
+test('all firing ports follow their joints and every approach angle hits a solid sprite pixel', () => {
+  for (const [id, views] of Object.entries(launches)) {
+    for (const side of ['player', 'rival']) {
+      const { ports, edge, cy } = views[side];
+      const measured = {};
+      const loaded = frame(id, cells.draw[1], side, measured);
+      assert.deepEqual(ports, measured, id + ' ' + side);
+      for (const [x, y] of Object.values(ports).flat()) {
+        const at = Math.round(x) + Math.round(y) * 160;
+        assert.ok(
+          [-1, 0, 1].some((j) => [-1, 0, 1].some((k) => loaded[(at + j * 160 + k) * 4 + 3])),
+          id + ' launch',
+        );
+      }
+      const rest = frame(id, 0, side);
+      for (const [i, r] of edge.entries()) {
+        const x = Math.round(80 + r * Math.cos((i * Math.PI) / 8)),
+          y = Math.round(cy + r * Math.sin((i * Math.PI) / 8));
+        assert.ok(rest[(y * 160 + x) * 4 + 3], id + ' impact');
+      }
+    }
   }
-  for (const side of ['player', 'rival']) {
-    let measured;
-    frame('claude-of-tanks', loaded, side, ([x, y], [u, v]) => {
-      measured = { x: x / 160, y: y / 128, angle: Math.atan2(y - v, x - u) };
-    });
-    assert.deepEqual(muzzle[side], measured);
-  }
+  assert.equal(launches['dedalus-terminal'].player.ports.salvo.length, 4);
+  assert.ok(launches['claude-of-tanks'].player.ports.main[0][0] > 140);
 });
 
 test('a switch fills only the departing reserve’s spot, including on the return trip', () => {

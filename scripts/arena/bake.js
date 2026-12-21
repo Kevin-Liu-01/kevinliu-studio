@@ -32,6 +32,41 @@ function contactPoint(bytes) {
   if (!point) throw Error('No contact point');
   return point;
 }
+// Pick an opaque point on the incoming side of the body from sixteen angles.
+// Baking these avoids a canvas readback or a collision scan on a phone.
+function silhouette(bytes) {
+  const solid = (x, y) => !!bytes[(y * W + x) * 4 + 3];
+  let sum = 0,
+    count = 0;
+  for (let y = 0; y < H; y++)
+    for (let x = 60; x < 100; x++)
+      if (solid(x, y)) {
+        sum += y;
+        count++;
+      }
+  let cy = Math.round(sum / count);
+  // For hollow rigs choose the nearest solid row to the center of mass.
+  for (let d = 0; d < 48; d++) {
+    const row = [cy - d, cy + d].find((y) => solid(80, y) && solid(77, y) && solid(83, y));
+    if (row !== undefined) {
+      cy = row;
+      break;
+    }
+  }
+  const edge = Array.from({ length: 16 }, (_, i) => {
+    const angle = (Math.PI * i) / 8;
+    for (let r = 64; r >= 0; r--) {
+      const x = Math.round(80 + r * Math.cos(angle)),
+        y = Math.round(cy + r * Math.sin(angle));
+      if (!solid(x, y)) continue;
+      let density = 0;
+      for (let j = -3; j <= 3; j++) for (let k = -3; k <= 3; k++) if (solid(x + k, y + j)) density++;
+      if (density >= 31 || r === 0) return r;
+    }
+    throw Error('No solid center');
+  });
+  return { cy, edge };
+}
 const travelOnly = process.argv.includes('--travel');
 const filter = process.argv.slice(2).filter((arg) => arg !== '--travel');
 const forms = Object.keys(FORMS['princeton-td'].forms);
@@ -39,12 +74,20 @@ const all = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? forms.map((k) => 
 const ids = filter.length ? filter : all;
 const angles = ['rival', 'player'];
 if (!travelOnly) {
-  const contacts = {};
+  const contacts = {},
+    launches = {};
   for (const id of all) {
     contacts[id] = {};
-    for (const side of angles)
-      contacts[id][side] = [...contactPoint(frame(id, 0, side)), ...contactPoint(frame(id, cells.release[1], side))];
+    launches[id] = {};
+    for (const side of angles) {
+      const rest = frame(id, 0, side);
+      const ports = {};
+      frame(id, cells.draw[1], side, ports);
+      launches[id][side] = { ...silhouette(rest), ports };
+      contacts[id][side] = [...contactPoint(rest), ...contactPoint(frame(id, cells.release[1], side))];
+    }
   }
+  fs.writeFileSync(target + '../launches.json', JSON.stringify(launches) + '\n');
   fs.writeFileSync(target + '../contacts.json', JSON.stringify(contacts) + '\n');
   if (process.argv.includes('--contacts')) process.exit(0);
 }
@@ -70,25 +113,12 @@ for (const id of ids)
     console.log('travel', file);
   }
 if (travelOnly) process.exit(0);
-const barrels = {};
 for (const id of ids)
   for (const side of angles) {
     const file = target + (side === 'player' ? 'rear/' : '') + id + '.webp';
-    await sheet(file, size, size, (i) =>
-      frame(
-        id,
-        i,
-        side,
-        i === cells.draw[1]
-          ? ([x, y], [u, v]) => {
-              barrels[side] = { x: x / W, y: y / H, angle: Math.atan2(y - v, x - u) };
-            }
-          : undefined,
-      ),
-    );
+    await sheet(file, size, size, (i) => frame(id, i, side));
     console.log(side, id);
   }
-if (barrels.player) fs.writeFileSync(target + '../muzzle.json', JSON.stringify(barrels) + '\n');
 // One compact, native-resolution idle strip per angle. Only the four reserves
 // are requested. Use every other idle cel and omit all of the combat poses.
 const small = target + '../portraits/';

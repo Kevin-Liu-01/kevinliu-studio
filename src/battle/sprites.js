@@ -1,7 +1,7 @@
 import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
 import { travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
-import barrels from './muzzle.json';
+import launches from './launches.json';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
 const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp'], {
   eager: true,
@@ -36,11 +36,11 @@ export function openingArt() {
 
 export function barrel(bounds, stage, side) {
   const right = side === 'player';
-  const muzzle = barrels[side];
+  const [x, y, angle] = launches['claude-of-tanks'][side].ports.main[0];
   return {
-    x: bounds.left - stage.left + bounds.width * (right ? muzzle.x : 1 - muzzle.x),
-    y: bounds.top - stage.top + bounds.height * muzzle.y,
-    angle: right ? muzzle.angle : Math.PI - muzzle.angle,
+    x: bounds.left - stage.left + bounds.width * (right ? x / 160 : 1 - x / 160),
+    y: bounds.top - stage.top + bounds.height * (y / 128),
+    angle: right ? angle : Math.PI - angle,
   };
 }
 
