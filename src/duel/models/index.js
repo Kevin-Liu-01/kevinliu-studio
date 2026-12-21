@@ -10,7 +10,7 @@ export async function loadModel(/** @type {string} */ id) { if (BUILD[id]) retur
 // every fighter gets about the same presence: the same face area, within a box
 const FIT = { area: 5.6, w: 3.0, h: 2.6 };
 // a few whose outline is mostly air stand bigger
-const PRESENCE = /** @type {Record<string, number>} */ ({ 'kevin-wiki': 1.32, ommc: 1.1, podium: 1.08, 'sandbox-arena': 1.12, atlas: 1.1, relay: 1.05, mailroom: 1.12, sevenfold: 1.1, prototemplate: 1.1, ariadne: 1.1 });
+const PRESENCE = /** @type {Record<string, number>} */ ({ 'kevin-wiki': 1.1, ommc: 1.1, podium: 1.08, 'sandbox-arena': 1.12, atlas: 1.1, relay: 1.05, mailroom: 1.12, sevenfold: 1.1, prototemplate: 1.1, ariadne: 1.1 });
 const still = { charge: 0, strike: 0, hurt: 0, go: 0 };
 
 /** @returns {{ root: any, tick: (t: number, a: any) => void, size: any, u: any, dispose: () => void }} */

@@ -1,28 +1,90 @@
-// The party: a round yellow one with a bow and two balloons
-import { THREE, cyl, ball, tor, tube, rod, slab, lathe } from '../kit.js';
+// The party on its cake: the pink one in the striped hat, a mallet in one hand and balloons in the other, two friends and a gnome behind
+import { THREE, TAU, rng, FACE, rbox, cyl, ball, tube, slab, poly, lathe, mergeGeometries } from '../kit.js';
+
+const PINK = '#ff4f97', INK = '#3a1c18', CREAM = '#fff1d6', ICING = '#ff7a2e', SUN = '#ffd23c', SKY = '#45b4f5', LIME = '#a4e05a';
+const C = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3();
+/** A solid put in place and coloured at its corners: darker underneath, paler by `edge` where a box is worn. */
+function paint(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, edge = 0.14) {
+  const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.normal, c = new Float32Array(n.count * 3), box = geo.type === 'RoundedBoxGeometry'; C.set(color);
+  for (let i = 0; i < n.count; i++) { const e = box ? edge * Math.min(1, Math.max(0, (0.985 - Math.max(Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i)))) * 5)) : 0; c[i * 3] = C.r + (1 - C.r) * e; c[i * 3 + 1] = C.g + (1 - C.g) * e; c[i * 3 + 2] = C.b + (1 - C.b) * e; }
+  g.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), S.setScalar(1)));
+  for (let i = 0; i < n.count; i++) { const d = 1 - 0.32 * Math.max(0, -n.getY(i)); c[i * 3] *= d; c[i * 3 + 1] *= d; c[i * 3 + 2] *= d; }
+  return g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+}
+/** A ring, with fewer sides the thinner it is. */
+const tor = (r, t, n = 48, arc = TAU) => new THREE.TorusGeometry(r, t, t > 0.03 ? 12 : 7, n, arc);
+/** Solids gathered by surface, then fused: one mesh a surface. */
+const works = (k) => { const bins = new Map(); return { put(m, color, geo, ...at) { if (!bins.has(m)) bins.set(m, []); bins.get(m).push(paint(geo, color, ...at)); }, raw(m, geo) { if (!bins.has(m)) bins.set(m, []); bins.get(m).push(geo.index ? geo.toNonIndexed() : geo); }, seal(parent) { for (const [m, gs] of bins) k.mesh(mergeGeometries(gs), m, 0, 0, 0, parent); bins.clear(); } }; };
+
+/** The same solid a little larger, to be drawn inside out in ink. */
+const swell = (geo, d) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + n.getZ(i) * d); return g; };
+const smooth = (pts, n) => new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(n).map((p) => [Math.max(0, p.x), p.y]);
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), body = k.group(0, 0.16, 0, g), Y = k.mat('#ffd93b', { rough: 0.38, coat: 0.6 }), ink = k.mat('#2b1b12', { rough: 0.4 }), pink = k.mat('#ff5fa8', { rough: 0.28, coat: 0.8 });
-  k.mesh(lathe([[0, 0], [0.62, 0], [0.88, 0.12], [0.98, 0.42], [0.92, 0.82], [0.72, 1.16], [0.42, 1.38], [0, 1.45]].map(([x, y]) => [x, y]), 56).scale(1, 1, 0.86), Y, 0, 0, 0, body);
-  for (const s of [-1, 1]) {
-    k.mesh(ball(0.3, 24).scale(1.15, 0.55, 1.3), Y, s * 0.4, 0.1, 0.14, g);
-    k.mesh(tor(0.12, 0.034, 20, Math.PI), ink, s * 0.33, 0.84, 0.745, body).rotation.x = -0.28;
-    k.mesh(ball(0.12, 18).scale(1, 0.8, 0.35), k.mat('#ffab7a', { rough: 0.5 }), s * 0.58, 0.66, 0.68, body).rotation.y = s * 0.6;
-  }
-  const mouth = new THREE.Shape(); mouth.moveTo(-0.2, 0); mouth.lineTo(0.2, 0); mouth.bezierCurveTo(0.2, -0.27, -0.2, -0.27, -0.2, 0);
-  const lips = k.mesh(slab(mouth, 0.08, 0.02, 3), k.mat('#5a1b22', { rough: 0.5 }), 0, 0.72, 0.8, body); lips.rotation.x = -0.12;
-  const bow = k.group(0, 1.5, 0.12, body); for (const s of [-1, 1]) { const l = k.mesh(ball(0.26, 24).scale(1.15, 0.82, 0.62), pink, s * 0.29, 0.02, 0, bow); l.rotation.z = s * 0.32; k.mesh(ball(0.06, 12), k.mat('#ffd6ea'), s * 0.36, 0.12, 0.15, bow); } k.mesh(ball(0.13, 18), k.mat('#e23d8b', { coat: 0.8 }), 0, 0, 0.08, bow);
-  const arms = [-1, 1].map((s) => {
-    const arm = k.group(s * 0.84, 0.72, 0.05, body); k.mesh(rod([0, 0, 0], [s * 0.24, 0.62, 0.05], 0.075, 14), Y, 0, 0, 0, arm); k.mesh(ball(0.12, 16), Y, s * 0.25, 0.66, 0.05, arm);
-    k.mesh(tube([[s * 0.25, 0.68, 0.05], [s * 0.3, 0.9, 0.02], [s * 0.27, 1.12, 0.06]], 0.012, 12), '#ffffff', 0, 0, 0, arm);
-    const b = k.group(s * 0.27, 1.12, 0.06, arm), m = k.mat(s < 0 ? '#ff4f9a' : '#46b6ff', { rough: 0.14, coat: 1 }); k.mesh(lathe([[0, 0.02], [0.06, 0.06], [0.24, 0.24], [0.32, 0.46], [0.27, 0.68], [0.13, 0.8], [0, 0.83]], 32), m, 0, 0.02, 0, b); k.mesh(cyl(0.07, 0.08, 12, 0.02), m, 0, 0, 0, b); k.mesh(ball(0.07, 12).scale(0.6, 1.2, 0.4), k.lit('#ffffff', 1.1), -0.13, 0.55, 0.24, b).rotation.z = -0.3;
-    return [arm, b, s];
-  });
+  const g = k.group(), all = k.group(0, 0, 0, g), W = works(k), R = rng(5), V = { vertexColors: true };
+  const candy = k.mat('#ffffff', { ...V, rough: 0.32, coat: 0.7 }), cake = k.mat('#ffffff', { ...V, rough: 0.78 }), foil = k.mat('#ffffff', { ...V, rough: 0.25, metal: 0.55, coat: 0.5 }), line = k.lit(INK, 1, { side: THREE.BackSide }), fire = k.lit('#ffffff', 1, V);
+  /** A solid with an ink line round it. */
+  const skin = (color, geo, ...at) => { W.put(line, INK, swell(geo, 0.02), ...at); W.put(candy, color, geo, ...at); };
+  const sheet = k.tex(512, 512, (c) => {
+    c.fillStyle = CREAM; c.fillRect(0, 0, 512, 512); c.textAlign = 'center'; c.textBaseline = 'middle';
+    'BDAYLAND'.split('').forEach((s, i) => { const x = (i % 4) * 128, y = (i >> 2) * 128; c.fillStyle = [PINK, SUN, SKY, LIME][(i + (i >> 2)) % 4]; c.fillRect(x, y, 128, 128); c.fillStyle = INK; c.font = `900 84px ${FACE}`; c.fillText(s, x + 64, y + 54); });
+    // the card a friend holds: a drawing, a heart, a few lines
+    c.fillStyle = '#fffaf0'; c.fillRect(0, 256, 256, 256); c.strokeStyle = INK; c.lineWidth = 7; c.strokeRect(6, 262, 244, 244); c.fillStyle = PINK; c.beginPath(); c.moveTo(80, 410); c.bezierCurveTo(10, 350, 30, 290, 80, 322); c.bezierCurveTo(130, 290, 150, 350, 80, 410); c.fill(); c.stroke(); c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(156, 316 + i * 34); c.lineTo(226 - i * 16, 316 + i * 34); c.stroke(); } c.fillStyle = INK; c.font = `900 42px ${FACE}`; c.fillText('for you', 128, 462);
+    // the hat's stripes, one turn of them
+    c.fillStyle = SUN; c.fillRect(256, 256, 256, 256); c.fillStyle = ICING; for (let i = -1; i < 4; i++) { c.beginPath(); c.moveTo(256, 256 + i * 72); c.lineTo(512, 256 + (i + 1) * 72); c.lineTo(512, 292 + (i + 1) * 72); c.lineTo(256, 292 + i * 72); c.fill(); }
+  }), print = k.mat('#ffffff', { name: 'print', rough: 0.6, side: THREE.DoubleSide }); print.map = sheet;
+
+  // the plate and the cake: two layers of sponge, cream between, icing run over the edge
+  W.put(foil, '#ffd7ea', lathe([[0, 0], [1.3, 0], [1.4, 0.05], [1.42, 0.08], [1.36, 0.085], [1.24, 0.055], [0, 0.055]], 72)); for (let i = 0; i < 44; i++) { const q = (i / 44) * TAU; W.put(foil, '#ffffff', ball(0.045, 8), Math.cos(q) * 1.4, 0.075, Math.sin(q) * 1.4); }
+  W.put(cake, '#e8a866', lathe([[0, 0.06], [1.12, 0.06], [1.16, 0.1], [1.16, 0.27], [1.12, 0.29], [0, 0.29]], 64)); W.put(cake, CREAM, lathe([[0, 0.27], [1.14, 0.27], [1.18, 0.305], [1.14, 0.34], [0, 0.34]], 64)); W.put(cake, '#e8a866', lathe([[0, 0.33], [1.12, 0.33], [1.16, 0.36], [1.16, 0.6], [0, 0.6]], 64));
+  for (let i = 0; i < 40; i++) { const q = (i / 40) * TAU; W.put(candy, i % 2 ? '#ffffff' : '#ffc2dc', ball(0.075, 8).scale(1, 0.9, 1), Math.cos(q) * 1.18, 0.1, Math.sin(q) * 1.18); }
+  const icing = (r, y, top, len, thick, seed, col) => { const NU = 120, NV = 9, geo = new THREE.PlaneGeometry(1, 1, NU, NV), p = geo.attributes.position; for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const q = -(i / NU) * TAU, w = Math.abs(Math.sin(q * 7 + seed)) ** 0.7 * (0.55 + 0.45 * Math.sin(q * 3 + seed * 2)), L = len * (0.35 + 0.65 * Math.max(0, w)), v = j / NV; let rr, yy; if (v < 0.34) { rr = r * (0.3 + 0.7 * (v / 0.34)); yy = y + top; } else if (v < 0.56) { const f = ((v - 0.34) / 0.22) * 1.571; rr = r + Math.sin(f) * thick; yy = y + top - (1 - Math.cos(f)) * thick; } else { const f = (v - 0.56) / 0.44; rr = r + thick * (f > 0.9 ? 0.1 : 1 + 0.3 * f); yy = y + top - thick - L * f; } p.setXYZ(j * (NU + 1) + i, Math.cos(q) * rr, yy, Math.sin(q) * rr); } geo.computeVertexNormals(); W.put(candy, col, geo); };
+  icing(1.12, 0.52, 0.13, 0.24, 0.075, 1.2, ICING); W.put(candy, ICING, cyl(0.5, 0.02, 40), 0, 0.645, 0);
+  for (let i = 0; i < 90; i++) { const q = R() * TAU, r = 0.35 + Math.sqrt(R()) * 0.74, c = [SKY, '#ffffff', PINK, SUN, LIME][i % 5]; W.put(candy, c, new THREE.CapsuleGeometry(0.013, 0.05, 2, 5), Math.cos(q) * r, 0.657, Math.sin(q) * r, Math.PI / 2, 0, R() * 3); }
+  // eight candles, one a friend
+  const wicks = [0.62, 1.02, 1.42, 1.78].flatMap((q) => [[Math.sin(q) * 1.0, Math.cos(q) * 1.0], [-Math.sin(q) * 1.0, Math.cos(q) * 1.0]]).concat([[0.5, -0.88], [-0.5, -0.88]]); wicks.forEach(([x, z], i) => { const c = [SKY, PINK, SUN, LIME, '#b48bff'][i % 5]; W.put(line, INK, swell(cyl(0.05, 0.36, 14), 0.014), x, 0.82, z); W.put(candy, '#ffffff', cyl(0.05, 0.36, 14), x, 0.82, z); for (let j = 0; j < 4; j++) W.put(candy, c, tor(0.05, 0.013, 14).rotateX(Math.PI / 2 + 0.5), x, 0.69 + j * 0.085, z); W.put(cake, INK, cyl(0.007, 0.06, 5), x, 1.02, z); });
+  // the name on a string of flags round the front
+  const flags = []; for (let i = 0; i < 8; i++) { const q = (i - 3.5) * 0.205, r = 1.31, y = 0.45 + Math.abs(i % 4 - 1.5) * 0.028, s = new THREE.Shape([[-0.125, 0.12], [0.125, 0.12], [0, -0.15]].map((p) => new THREE.Vector2(...p))), f = new THREE.ShapeGeometry(s), u = f.attributes.uv; for (let j = 0; j < 3; j++) u.setXY(j, ((i % 4) * 128 + 64 + u.getX(j) * 440) / 512, 1 - ((i >> 2) * 128 + 60 - u.getY(j) * 440) / 512); flags.push(f.toNonIndexed().rotateX(-0.12).rotateY(q).translate(Math.sin(q) * r, y, Math.cos(q) * r)); } k.mesh(mergeGeometries(flags), print, 0, 0, 0, all);
+  W.put(cake, '#ffffff', tube(Array.from({ length: 13 }, (_, i) => { const q = (i - 6) * 0.15; return [Math.sin(q) * 1.31, 0.575 + (i % 6 ? 0 : 0.05), Math.cos(q) * 1.31]; }), 0.012, 50));
+  // presents and a gnome at the back
+  const gift = (x, z, s, c, r, ry) => { skin(c, rbox(s, s * 0.8, s, 0.03, 2), x, s * 0.4 + 0.02, z, 0, ry); W.put(candy, r, rbox(s * 1.03, s * 0.82, s * 0.16, 0.01, 1), x, s * 0.4 + 0.02, z, 0, ry); W.put(candy, r, rbox(s * 0.16, s * 0.82, s * 1.03, 0.01, 1), x, s * 0.4 + 0.02, z, 0, ry); for (const q of [-1, 1]) W.put(candy, r, tor(s * 0.15, s * 0.05, 14).scale(1, 0.7, 1), x + Math.cos(ry) * q * s * 0.14, s * 0.92, z - Math.sin(ry) * q * s * 0.14, 0, ry, q * 0.5); };
+  gift(-1.05, -1.02, 0.46, '#7a5cff', SUN, 0.5); gift(-0.62, -1.3, 0.3, SUN, PINK, -0.3);
+  W.seal(all);
+  const gnome = k.group(0.86, 0, -1.12, all); gnome.rotation.y = Math.PI - 0.5; skin(SKY, lathe(smooth([[0, 0], [0.2, 0], [0.25, 0.08], [0.22, 0.26], [0.12, 0.36], [0, 0.38]], 14), 24)); W.put(candy, INK, tor(0.225, 0.02, 24).rotateX(Math.PI / 2), 0, 0.17, 0); W.put(candy, SUN, rbox(0.08, 0.07, 0.03, 0.01, 1), 0, 0.17, 0.235); skin('#ffcfa8', ball(0.15, 18), 0, 0.44, 0.02); W.put(candy, '#ffffff', slab(poly([[-0.16, 0.06, 0.04], [0.16, 0.06, 0.04], [0.1, -0.14, 0.05], [0, -0.24, 0.02], [-0.1, -0.14, 0.05]]), 0.1, 0.03, 2, 6), 0, 0.41, 0.13); W.put(candy, '#ff9b7d', ball(0.045, 12), 0, 0.47, 0.19); skin('#ef3b45', lathe(smooth([[0.21, 0], [0.19, 0.06], [0.11, 0.3], [0.04, 0.5], [0, 0.56]], 14), 24), 0, 0.5, 0, -0.12, 0, 0.1); for (const s of [-1, 1]) { W.put(candy, INK, ball(0.018, 8), s * 0.055, 0.51, 0.155); W.put(candy, INK, ball(0.08, 12).scale(1, 0.6, 1.4), s * 0.1, 0.03, 0.08); } W.seal(gnome);
+
+  /** One of the party: a soft body, its feet, a face; `n` steps of roundness. */
+  const BODY = smooth([[0, 0], [0.42, 0.005], [0.7, 0.08], [0.83, 0.3], [0.82, 0.6], [0.7, 0.93], [0.5, 1.19], [0.25, 1.33], [0, 1.37]], 30);
+  const face = (parent, col, still = false) => { const f = k.group(0, 0, 0, parent), o = k.group(0, 0, 0, f), h = k.group(0, 0, 0, f); for (const s of [-1, 1]) if (still) { W.put(candy, INK, ball(0.08, 14).scale(0.82, 1.2, 0.4), s * 0.25, 0.8, 0.765, -0.2, s * 0.32); W.put(candy, '#ffffff', ball(0.028, 8).scale(1, 1.1, 0.6), s * 0.25 + 0.03, 0.845, 0.79); } else { W.put(candy, INK, ball(0.08, 16).scale(0.82, 1.2, 0.4), 0, 0, 0); W.put(candy, '#ffffff', ball(0.028, 8).scale(1, 1.1, 0.6), 0.02, 0.04, 0.026); const e = k.group(s * 0.25, 0.8, 0.765, o); e.rotation.set(-0.2, s * 0.32, 0); W.seal(e); } if (still) W.seal(o); for (const s of [-1, 1]) W.put(candy, INK, tor(0.095, 0.03, 18, Math.PI), s * 0.25, 0.77, 0.768, -0.2, s * 0.3); W.seal(h); for (const s of [-1, 1]) W.put(candy, col, ball(0.1, 14).scale(1.1, 0.8, 0.25), s * 0.46, 0.6, 0.71, -0.05, s * 0.6); W.seal(f); return { f, o, h }; };
+  const hero = k.group(0, 0.655, 0, all); { const b = paint(lathe(BODY, 64).scale(1, 1, 0.94), PINK), p = b.attributes.position, c = b.attributes.color; C.set('#ffa3cb'); for (let i = 0; i < p.count; i++) { const f = p.getZ(i) > 0 ? Math.max(0, 1 - Math.hypot(p.getX(i) / 0.6, (p.getY(i) - 0.36) / 0.42) ** 3) * 0.75 : 0; c.setXYZ(i, c.getX(i) + (C.r - c.getX(i)) * f, c.getY(i) + (C.g - c.getY(i)) * f, c.getZ(i) + (C.b - c.getZ(i)) * f); } W.put(line, INK, swell(lathe(BODY, 36).scale(1, 1, 0.94), 0.02)); W.raw(candy, b); } for (const s of [-1, 1]) skin(PINK, ball(0.24, 18).scale(1.05, 0.6, 1.25), s * 0.36, 0.05, 0.2); W.seal(hero);
+  const look = face(hero, '#ffa9cd'), mouth = k.group(0, 0.63, 0.81, look.f); { const m = new THREE.Shape(); m.moveTo(-0.17, 0); m.quadraticCurveTo(0, -0.03, 0.17, 0); m.bezierCurveTo(0.17, -0.25, -0.17, -0.25, -0.17, 0); W.put(candy, INK, slab(m, 0.06, 0.02, 3), 0, 0, 0, -0.04); const q = new THREE.Shape(); q.absellipse(0, -0.145, 0.095, 0.05, 0, TAU); W.put(candy, '#ff8a9e', slab(q, 0.03, 0.01, 2), 0, 0.005, 0.03, -0.04); W.seal(mouth); }
+  // the hat
+  const hat = k.group(0.16, 1.27, 0.02, hero); { const h = new THREE.ConeGeometry(0.34, 0.74, 40, 1, true).translate(0, 0.37, 0), u = h.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, 0.505 + u.getX(i) * 0.49, 0.005 + u.getY(i) * 0.49); W.put(line, INK, swell(new THREE.ConeGeometry(0.34, 0.74, 40), 0.022), 0, 0.37, 0); k.mesh(h, print, 0, 0, 0, hat); for (let i = 0; i < 18; i++) { const q = (i / 18) * TAU; W.put(cake, '#ffffff', ball(0.052, 8), Math.cos(q) * 0.33, 0.02, Math.sin(q) * 0.33); } W.seal(hat); }
+  const pom = k.group(0, 0.75, 0, hat); for (let i = 0; i < 26; i++) { const y = 1 - (i / 25) * 2, r = Math.sqrt(1 - y * y), q = i * 2.4; W.put(cake, i % 3 ? SUN : '#fff3b0', new THREE.ConeGeometry(0.05, 0.13, 6), Math.cos(q) * r * 0.06, y * 0.06, Math.sin(q) * r * 0.06, Math.acos(y) * Math.sin(q), 0, -Math.acos(y) * Math.cos(q)); } W.seal(pom);
+  // arms: the mallet hand and the balloon hand
+  const right = k.group(0.7, 0.66, 0.1, hero); skin(PINK, new THREE.CapsuleGeometry(0.13, 0.2, 6, 16), 0.13, 0.08, 0, 0, 0, -0.95); skin(PINK, ball(0.165, 18), 0.29, 0.2, 0.02);
+  { const m = [0.29, 0.2, 0.06]; for (let i = 0; i < 6; i++) W.put(candy, i % 2 ? '#ffffff' : ICING, cyl(0.036, 0.115, 12), m[0], m[1] - 0.12 + i * 0.115, m[2]); skin('#ef3b45', cyl(0.185, 0.4, 28).rotateZ(Math.PI / 2), m[0], m[1] + 0.68, m[2]); for (const s of [-1, 1]) { W.put(candy, SUN, cyl(0.2, 0.07, 28).rotateZ(Math.PI / 2), m[0] + s * 0.2, m[1] + 0.68, m[2]); W.put(candy, '#fff3b0', cyl(0.13, 0.012, 24).rotateZ(Math.PI / 2), m[0] + s * 0.24, m[1] + 0.68, m[2]); } W.put(candy, SUN, slab(poly(Array.from({ length: 10 }, (_, i) => { const q = (i / 10) * TAU + TAU / 4, r = i % 2 ? 0.045 : 0.1; return [Math.cos(q) * r, Math.sin(q) * r, 0.006]; })), 0.03, 0.008, 1, 2), m[0], m[1] + 0.68, m[2] + 0.185); } W.seal(right);
+  const left = k.group(-0.7, 0.66, 0.1, hero); skin(PINK, new THREE.CapsuleGeometry(0.13, 0.2, 6, 16), -0.13, 0.08, 0, 0, 0, 0.95); skin(PINK, ball(0.165, 18), -0.29, 0.2, 0.02); W.seal(left);
+  const bunch = [[SKY, -0.26, 0.72, 0.05, 1], [SUN, 0.1, 0.92, -0.12, 0.92], ['#ff5b6b', 0.0, 0.56, 0.22, 0.86]].map(([c, x, y, z, s]) => { const o = k.group(-0.3, 0.26, 0.04, left), top = k.group(x, y, z, o); W.put(candy, '#ffffff', tube([[-x, -y, -z], [-x * 0.7, -y * 0.5, 0.03 - z * 0.7], [0, 0, 0]], 0.008, 14)); const b = lathe(smooth([[0, 0.02], [0.08, 0.06], [0.22, 0.24], [0.27, 0.42], [0.2, 0.6], [0.08, 0.68], [0, 0.69]], 18), 28).scale(s, s, s); W.put(line, INK, swell(b, 0.016)); W.put(candy, c, b); W.put(candy, c, new THREE.ConeGeometry(0.05, 0.06, 10), 0, 0.0, 0); W.put(candy, '#ffffff', ball(0.05, 8).scale(0.5, 1.4, 0.4), -0.13 * s, 0.48 * s, 0.2 * s, 0, 0, -0.35); W.seal(top); return [o, top]; });
+
+  // two friends in front: one brings a card, one has a propeller on
+  const pal = (x, z, s, c, cheek, ry, more) => { const o = k.group(x, 0.06, z, all); o.scale.setScalar(s); o.rotation.y = ry; skin(c, lathe(BODY, 32).scale(1, 0.92, 0.94)); for (const q of [-1, 1]) skin(c, ball(0.24, 14).scale(1.05, 0.6, 1.2), q * 0.36, 0.04, 0.24); more(); W.seal(o); const f = face(o, cheek, true); f.f.position.y = -0.06; W.put(candy, INK, tor(0.09, 0.028, 16, Math.PI).rotateZ(Math.PI), 0, 0.6, 0.83, -0.05); W.seal(f.f); return { o, ...f }; };
+  const sun = pal(-1.3, 0.78, 0.46, SUN, '#ffa06b', 0.3, () => { for (const s of [-1, 1]) { skin(PINK, ball(0.2, 16).scale(1.2, 0.85, 0.6), s * 0.24 + 0.2, 1.22, 0.1, 0, 0, s * 0.35); } skin('#e23d86', ball(0.1, 12), 0.2, 1.21, 0.16); for (const s of [-1, 1]) skin(SUN, ball(0.15, 14), s * 0.55, 0.52, 0.72); });
+  { const p = new THREE.PlaneGeometry(0.9, 0.9), u = p.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 0.5, u.getY(i) * 0.5); const card = k.mesh(p, print, 0.05, 0.36, 0.98, sun.o); card.rotation.set(-0.2, 0, 0.08); }
+  const sky = pal(1.32, 0.74, 0.44, SKY, '#ff9fc4', -0.28, () => { W.put(candy, '#ef3b45', new THREE.SphereGeometry(0.42, 24, 8, 0, TAU, 0, 1.25), 0, 0.93, 0, -0.06); W.put(candy, SUN, tor(0.4, 0.03, 28).rotateX(Math.PI / 2), 0, 1.06, 0); W.put(candy, '#dfe6ee', cyl(0.02, 0.16, 8), 0, 1.42, 0); for (const s of [-1, 1]) skin(SKY, ball(0.15, 14), s * 0.82, 0.62, 0.3); }); const prop = k.group(0, 1.5, 0, sky.o); for (const s of [-1, 1]) W.put(candy, s < 0 ? SUN : LIME, ball(0.2, 14).scale(1.25, 0.16, 0.45), s * 0.24, 0, 0, s * 0.3); W.put(candy, '#ef3b45', ball(0.05, 10)); W.seal(prop);
+
+  // the flames, one mesh
+  const flames = new THREE.InstancedMesh(mergeGeometries([paint(lathe(smooth([[0, 0], [0.05, 0.03], [0.058, 0.08], [0.03, 0.15], [0, 0.22]], 10), 12), '#ff8a1c'), paint(ball(0.03, 8).scale(1, 1.6, 1), '#fff6c8', 0, 0.06, 0.03)]), fire, wicks.length); flames.frustumCulled = false; flames.castShadow = false; all.add(flames);
+  let flap = 0, last = 0;
   return { g, tick(t, a) {
-    const hop = Math.abs(Math.sin(t * 2.6)) * 0.07 * (1 - a.charge); body.position.y = 0.16 + hop; body.scale.set(1 + a.charge * 0.1 - hop * 0.3, 1 - a.charge * 0.14 + hop * 0.5, 1 + a.charge * 0.1);
-    body.rotation.z = Math.sin(t * 1.3) * 0.05; bow.rotation.z = Math.sin(t * 2.6) * 0.09;
-    arms.forEach(([arm, b, s]) => { arm.rotation.z = s * (0.05 + Math.sin(t * 2.6 + s) * 0.12 - a.strike * 1.1 + a.charge * 0.5); b.rotation.z = -arm.rotation.z * 0.6 + Math.sin(t * 1.7 + s) * 0.08; });
-    lips.scale.set(1, 1 + a.strike * 0.7 + Math.max(0, Math.sin(t * 2.6)) * 0.12, 1);
+    const dt = Math.min(0.05, Math.max(0, t - last)); last = t; flap += dt * (3 + a.charge * 30 + a.strike * 20); const joy = a.charge > 0.4 || a.strike > 0.1, ouch = a.hurt > 0.25, shake = Math.sin(t * 55) * a.hurt;
+    const hop = Math.abs(Math.sin(t * 2.6)) * 0.055 * (1 - a.charge); all.rotation.z = shake * 0.025; hero.position.set(shake * 0.05, 0.655 + hop + a.strike * 0.16, 0); hero.scale.set(1 + a.charge * 0.1 - hop * 0.4 - a.strike * 0.05, 1 - a.charge * 0.1 + hop * 0.6 + a.strike * 0.08 + Math.sin(t * 2.6) * 0.006, 1 + a.charge * 0.1); hero.rotation.set(-a.charge * 0.1 + a.strike * 0.2, Math.sin(t * 0.7) * 0.12 - a.charge * 0.25 + a.strike * 0.2, Math.sin(t * 1.3) * 0.035);
+    look.f.rotation.y = Math.sin(t * 0.7 + 0.6) * 0.16; look.f.rotation.x = Math.sin(t * 0.43) * 0.02; const wink = Math.sin(t * 1.7) > 0.985; look.h.visible = joy || ouch; look.o.visible = !(joy || ouch); look.h.rotation.x = 0; look.o.scale.y = 1; look.o.children[0].scale.y = look.o.children[1].scale.y = wink ? 0.12 : 1; mouth.scale.set(1 + a.strike * 0.3 - a.hurt * 0.4, 1 + a.strike * 0.9 + a.charge * 0.2 + Math.max(0, Math.sin(t * 2.6)) * 0.12, 1);
+    hat.rotation.set(-0.04 + a.strike * 0.12, 0, -0.17 + Math.sin(t * 2.6) * 0.03 - shake * 0.2); pom.scale.setScalar(1 + a.charge * 0.3 + Math.sin(t * 5.2) * 0.03);
+    right.rotation.set(-0.05 - a.charge * 0.7 + a.strike * 1.75, 0, -0.32 + Math.sin(t * 2.6) * 0.07 + a.charge * 0.25); left.rotation.set(0, 0, 0.16 + Math.sin(t * 2.6 + 1) * 0.08 - a.charge * 0.2 + a.strike * 0.3);
+    for (let i = 0; i < 3; i++) { const o = bunch[i][0], q = t * 1.5 + i * 2.1; o.rotation.set(Math.sin(q * 0.8) * 0.07 - a.strike * 0.35, 0, Math.sin(q) * 0.08 - left.rotation.z * 0.6); bunch[i][1].rotation.set(Math.sin(q * 1.2) * 0.08, 0, Math.sin(q + 1) * 0.1); }
+    const b1 = Math.abs(Math.sin(t * 3.1 + 0.5)), b2 = Math.abs(Math.sin(t * 2.8 + 1.7)), up = 0.1 + a.charge * 0.16 + a.strike * 0.2; sun.o.position.y = 0.06 + b1 * up; sun.o.rotation.z = shake * 0.12 + Math.sin(t * 3.1) * 0.05; sky.o.position.y = 0.06 + b2 * up + a.charge * 0.14; sky.o.rotation.z = -shake * 0.12; prop.rotation.y = flap; for (const f of [sun, sky]) { f.h.visible = joy || ouch; f.o.visible = !f.h.visible; }
+    gnome.position.y = Math.max(0, Math.sin(t * 1.1)) * 0.05 + a.charge * 0.1 * Math.abs(Math.sin(t * 14)); gnome.rotation.z = Math.sin(t * 1.9) * 0.05;
+    for (let i = 0; i < wicks.length; i++) { const on = i < 6 ? 1 : 0.0, l = Math.min(1, Math.max(0, a.charge * 5 - (i - 6))), s = Math.max(on * (1 - a.hurt * 0.8), l) * (1 + Math.sin(t * 17 + i * 3) * 0.13 + a.charge * 0.45 + a.strike * 0.5); flames.setMatrixAt(i, M.compose(P.set(wicks[i][0], 1.03, wicks[i][1]), Q.setFromEuler(E.set(a.strike * 0.5, 0, Math.sin(t * 11 + i * 2) * 0.12)), S.set(s, s * (1.05 + Math.sin(t * 23 + i) * 0.12), s))); } flames.instanceMatrix.needsUpdate = true;
   } };
 }
