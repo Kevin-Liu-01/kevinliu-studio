@@ -6,34 +6,63 @@ that place.
 
 ## What it is
 
-Two teams of three, one card out on each side. You give a command, both sides act, and the turn plays as one sequence.
-The engine (`engine.js`, the shipped kit, loaded at run time and never bundled) decides everything; the page shows it.
-Everything seen is made in code: no pictures are shipped but each card's own face, and nothing from the franchise.
+Two teams of three, one card out on each side, a trainer behind each. You give a command, both sides act, and the turn
+plays as one sequence. The engine (`engine.js`, the shipped kit, loaded at run time and never bundled) decides
+everything; the page shows it. The world is made in code. The only pictures are each card's own face, cut out of its
+share image, and the site's own eight trainers (`public/battle/media/trainers`). Nothing comes from the franchise.
+
+It opens in the arena. The other way to play, on the card table, is one press away and keeps the match.
 
 | File | What |
 | --- | --- |
-| `main.js` | the flow: deal, intro, ask, play the engine's events, the end; speed, hurry, keys |
+| `main.js` | the flow: deal, intro, ask, play the engine's events, the end; arena or Mat, speed, hurry, keys |
 | `gfx.js` | the one WebGL context, light, bloom and finish, the frame loop, the view fitted to what the HUD leaves free |
-| `world.js` | seven places, one for each discipline; the rival's lead picks it |
-| `models/` | the 26 fighters, modelled with moving parts (`a.js`, `b.js`, `c.js`), and their kit (`kit.js`) |
+| `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
+| `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
+| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 26 fighters |
+| `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
-| `fx.js` | the effects: three pools, one attack for each discipline, statuses, support, knock-outs |
-| `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log |
+| `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
+| `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
+| `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
+
+A page can be asked for: `?mode=mat|arena&team=a,b,c&rival=a,b,c&seed=1&trainer=<id>`.
 
 ## The fighters
 
 `model(id, energy)` gives `{ root, u, size, tick(t, a), dispose }`. A model faces +z with its feet on y 0 and moves its own
 parts from `a = { charge, strike, hurt, go }`, each 0 to 1 (`go` is travel). `actors.js` moves the whole of it. The
-uniforms `uFlash`, `uTint`, `uGone` whiten, tint and dissolve any model. Sizes are evened out in `models/index.js`.
+uniforms `uFlash`, `uTint`, `uGone` whiten, tint and dissolve any model. Sizes are evened out in `models/index.js`
+(`PRESENCE`). Yours is seen from behind, so a back is made as carefully as a front.
+
+## The places
+
+A stadium has stands with a crowd, one landmark behind the rival and something always moving. `mood.cheer` (0 to 1, set by
+a blow) drives the crowd, the boards and the flashes. Keep a place's bloom threshold above 1: under it a white screen
+washes out.
+
+`Mat.js` is a playmat under a lamp with both teams' real cards on it. The fighters stand on the cards in play, each
+card's edge is its health in light, and one that is out is turned over (`sync`). It frames its own shots, from above.
+
+## The moves
+
+`moves/cast/<fighter>.js` has one function for each of the fighter's moves, keyed by the engine's move id. Each shows
+the feature it is named for, working: a screen stands in the world and runs it, then what it made hits the foe. `x`
+gives a move its screens, props, camera and pools, and `x.hit(i, n)` lands blow `i` of `n` at the instant it is seen.
+
+- A move that is missing or throws plays its discipline's attack, and one that runs too long is cut, so a battle never
+  waits on a move.
+- Screens are pooled and props are taken away when a move ends, so graphics memory stays flat.
+- A shader is registered by the file (`export const shaders`) and compiled for the composer's buffer before the first
+  turn (`gfx.js`, `compile`). Compiled for the page's own buffer, its first use held the page 400 to 900 ms.
+- A texture in a material's options must not be written into the material's key: it was being encoded as a PNG.
 
 ## The effects
 
-One for each discipline, thrown from the attacker and timed to land with the number: Infra drops racks, Agent sends a
-swarm of stars, Data raises a chart that breaks the ground up to the foe, Game charges in a trail of blocks, Shader fires
-a beam wound with three strands, Type throws heavy letters, Interface shuts four windows on the foe and clicks. Every
-blow adds the same things in the discipline's colour (`land`): flare, shell, ring, dust, light, the camera's push, a
-tear in the picture and a hit-stop, all scaled by the share of health it took.
+One attack for each discipline stands behind the moves. Every blow adds the same things in the discipline's colour
+(`land`): flare, shell, ring, dust, light, the camera's push, a tear in the picture and a hit-stop, all scaled by the
+share of health it took.
 
 - One sprite draw holds light and matter (`add` 0 to 1): light alone vanishes against a bright sky.
 - Clamp the base of every `pow()` in a shader. A base a hair under zero is NaN, and the bloom spreads one NaN pixel over

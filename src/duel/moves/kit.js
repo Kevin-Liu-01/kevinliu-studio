@@ -12,12 +12,14 @@ import { disc, mix, rgba } from '../palette.js';
 
 // ---------------------------------------------------------------- screens
 const N = touch ? 3 : 4, RES = touch ? 0.6 : 1, MW = 1024, MH = 768;
+/** White paper is held under 1, or the bloom takes the whole screen with it. */
+const PAPER = new THREE.Color(0.81, 0.81, 0.81);
 /** @type {any[]} */ const pool = [];
 let turn = 0;
 function makeScreen() {
   const c = document.createElement('canvas'); c.width = MW * RES; c.height = MH * RES;
   const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4;
-  const root = new THREE.Group(), face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false })), body = new THREE.Mesh(new RoundedBoxGeometry(1, 1, 1, 3, 0.5), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35, transparent: true })), back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateY(Math.PI), new THREE.MeshStandardMaterial({ color: '#2a3550', roughness: 0.4, transparent: true }));
+  const root = new THREE.Group(), face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, color: PAPER, transparent: true, fog: false })), body = new THREE.Mesh(new RoundedBoxGeometry(1, 1, 1, 3, 0.5), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35, transparent: true })), back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateY(Math.PI), new THREE.MeshStandardMaterial({ color: '#2a3550', roughness: 0.4, transparent: true }));
   face.renderOrder = 7; body.castShadow = true; root.add(body, face, back); root.visible = false; scene.add(root);
   return { root, face, body, back, g, t, live: null };
 }
@@ -26,19 +28,19 @@ onFrame((dt) => {
     const s = p.live; if (!s) continue;
     s.t += dt; s.due -= dt;
     if (s.face) { p.root.quaternion.copy(camera.quaternion); if (s.tilt) p.root.rotateY(s.tilt); }
-    if (s.due <= 0) { s.due = touch ? 1 / 20 : 1 / 30; const { g } = p; g.setTransform(RES, 0, 0, RES, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, s.W, s.H); g.save(); g.beginPath(); g.roundRect(0, 0, s.W, s.H, s.round); g.clip(); try { s.draw(g, s.W, s.H, s.t); } catch (e) { console.error(e); s.draw = () => {}; } g.restore(); p.t.needsUpdate = true; }
+    if (s.due <= 0) { s.due = touch ? 1 / 20 : 1 / 30; const { g } = p; g.setTransform(RES * s.k, 0, 0, RES * s.k, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, s.W, s.H); g.save(); g.beginPath(); g.roundRect(0, 0, s.W, s.H, s.round); g.clip(); try { s.draw(g, s.W, s.H, s.t); } catch (e) { console.error(e); s.draw = () => {}; } g.restore(); p.t.needsUpdate = true; }
   }
 });
 /**
  * Stand a live interface in the world. Seen from `see('show')` with its middle at `mid(0.5, 2.3)`, 3.6 metres is a good half of the view.
- * `draw(g, W, H, t)` paints it, about 30 times a second, `t` seconds after it opened. `px` its pixels (at most 1024x768), `w` its
+ * `draw(g, W, H, t)` paints it, about 30 times a second, `t` seconds after it opened. `px` its pixels (over 1024x768 it is drawn smaller), `w` its
  * width in metres, `at` its middle. It faces the camera (`tilt` turns it), or stands at `yaw`. `body` is its edge colour, '' for none.
  */
 function screen(/** @type {string} */ to, /** @type {any} */ { draw, at, w = 3.6, px = [960, 600], yaw = /** @type {number | null} */ (null), tilt = 0, body = '#ffffff', round = 26 }) {
   if (pool.length < N) pool.push(makeScreen());
-  const p = pool.find((q) => !q.live) ?? pool[turn++ % pool.length], [W, H] = px, h = (w * H) / W;
-  const s = { t: 0, due: 0, draw, W, H, face: yaw === null, tilt, round }; p.live = s;
-  p.t.repeat.set(W / MW, H / MH); p.t.offset.set(0, 1 - H / MH); p.face.scale.set(w, h, 1); p.face.position.z = 0.041; p.back.scale.set(w * 0.98, h * 0.98, 1); p.back.position.z = -0.041;
+  const p = pool.find((q) => !q.live) ?? pool[turn++ % pool.length], [W, H] = px, h = (w * H) / W, k = Math.min(1, MW / W, MH / H);
+  const s = { t: 0, due: 0, draw, W, H, k, face: yaw === null, tilt, round }; p.live = s;
+  p.t.repeat.set((W * k) / MW, (H * k) / MH); p.t.offset.set(0, 1 - (H * k) / MH); p.face.scale.set(w, h, 1); p.face.position.z = 0.041; p.back.scale.set(w * 0.98, h * 0.98, 1); p.back.position.z = -0.041;
   p.body.visible = p.back.visible = Boolean(body); if (body) { p.body.material.color.set(body); p.body.scale.set(w + 0.09, h + 0.09, 0.08); }
   const mats = [p.face.material, p.body.material, p.back.material], fade = (/** @type {number} */ k) => { for (const m of mats) m.opacity = k; };
   p.root.position.copy(at); p.root.rotation.set(0, yaw ?? 0, 0); p.root.scale.setScalar(0.001); p.root.visible = true; fade(1);
@@ -54,7 +56,7 @@ function screen(/** @type {string} */ to, /** @type {any} */ { draw, at, w = 3.6
     aside(ms = 320) { return this.move({ at: to === 'rival' ? V(0.62, 2.35, -2.9) : V(-0.7, 2.35, 0.75), scale: Math.min(1, 2.2 / w) }, ms); },
     /** Where a pixel of it is in the world, so what it shows can leave it. */
     point(x, y, out = 0.08) { p.root.updateMatrixWorld(true); return p.root.localToWorld(V((x / W - 0.5) * w, (0.5 - y / H) * h, out)); },
-    async close(ms = 200) { await tween(calm.matches ? 1 : ms, (k) => { if (!mine()) return; fade(1 - k); p.root.scale.setScalar(Math.max(0.001, 1 - k * 0.25)); }, ease.in); if (mine()) { p.root.visible = false; p.live = null; } },
+    async close(ms = 200) { const s0 = p.root.scale.x; await tween(calm.matches ? 1 : ms, (k) => { if (!mine()) return; fade(1 - k); p.root.scale.setScalar(Math.max(0.001, s0 * (1 - k * 0.25))); }, ease.in); if (mine()) { p.root.visible = false; p.live = null; } },
     /** Break it into pieces in its place. */
     shatter(colors = ['#ffffff', '#dfe7f0']) { if (!mine()) return; for (let i = 0; i < FX.some(18); i++) { const v = FX.sph(FX.rnd(2, 6)); v.y = Math.abs(v.y) + 1; FX.block({ p: this.point(Math.random() * W, Math.random() * H), v, c: FX.pick(colors), s: V(FX.rnd(0.12, 0.42), FX.rnd(0.1, 0.32), 0.04), life: FX.rnd(0.6, 1.2) }); } p.root.visible = false; p.live = null; },
   };
