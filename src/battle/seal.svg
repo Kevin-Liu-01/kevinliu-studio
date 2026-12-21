@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-125 -125 250 250" fill="none" stroke="#f3ce84">
+  <defs>
+    <g id="needle">
+      <path d="M0-116L12-55 0-38-12-55Z" fill="#987244"/>
+      <path d="M0-116L0-38-12-55Z" fill="#ffecac"/>
+      <path d="M0-120V-43M-10-83L0-103 10-83"/>
+      <path d="M-3-74L0-86 3-74 0-66Z" fill="#122032"/>
+    </g>
+    <g id="arm"><use href="#needle"/><use href="#needle" transform="rotate(45) scale(.76)"/></g>
+  </defs>
+  <g opacity=".65"><circle r="84"/><circle r="80"/><circle r="74" stroke-dasharray="1 3" stroke-width="5"/><circle r="69"/></g>
+  <circle r="64" fill="#0b182a"/>
+  <use href="#arm"/><use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/>
+  <circle r="56" fill="#0c1b2e" stroke-width="2"/><circle r="52"/><circle r="47" stroke-dasharray="1 3" opacity=".7"/>
+  <path d="M0-43l3 6-3 6-3-6zM0 43l3-6-3-6-3 6z" fill="#ffdf97"/>
+</svg>

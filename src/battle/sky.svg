@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480">
+  <defs>
+    <path id="nova" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#ffd78f"/>
+    <g id="dust" fill="#fdeac4">
+      <circle cx="18" cy="24" r="1.1"/><circle cx="31" cy="130" r=".8"/><circle cx="141" cy="163" r="1.2"/>
+      <circle cx="17" cy="156" r=".7"/><circle cx="208" cy="112" r=".9"/><circle cx="174" cy="201" r=".8"/>
+      <circle cx="53" cy="82" r="1"/><circle cx="62" cy="70" r=".55"/><circle cx="168" cy="96" r=".75"/>
+      <circle cx="191" cy="14" r=".6"/><circle cx="91" cy="7" r="1"/><circle cx="129" cy="51" r=".6"/>
+      <circle cx="44" cy="194" r="1.15"/><circle cx="112" cy="149" r=".7"/><circle cx="83" cy="213" r=".7"/>
+    </g>
+    <g id="field"><use href="#dust"/><use href="#dust" transform="translate(382 229) rotate(180)"/>
+    <use href="#dust" transform="translate(480 182) rotate(133)" opacity=".6"/><use href="#dust" x="518" y="7"/></g>
+  </defs>
+  <g opacity=".65"><use href="#field" y="20"/><use href="#field" transform="translate(760 470) rotate(180)"/></g>
+  <path fill="none" stroke="#dfc38c" opacity=".34" d="m72 120 89 27 68-74 41 45-109 29 32 87M530 377l51-32 82 79 47-124-129 45-42-62"/>
+  <use href="#nova" x="72" y="120"/><use href="#nova" x="161" y="147"/><use href="#nova" x="229" y="73"/>
+  <use href="#nova" x="581" y="345"/><use href="#nova" x="710" y="300"/><use href="#nova" x="663" y="424"/>
+  <g fill="#ffe5ad"><circle cx="270" cy="118" r="2"/><circle cx="193" cy="234" r="2"/><circle cx="530" cy="377" r="2"/><circle cx="539" cy="283" r="2"/></g>
+</svg>
