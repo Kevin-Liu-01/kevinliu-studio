@@ -125,7 +125,12 @@
       "atlas": "Atlas",
       "docs": "Documentation",
       "openSource": "Open source",
-      "everyLanguage": "Lancement dans toutes les langues"
+      "everyLanguage": "Lancement dans toutes les langues",
+      "blogFigures": "Figures du blog",
+      "builtWithClaude": "Conçu avec Claude",
+      "productFilms": "Traduction vidéo pour les films produit",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "Concevoir une documentation pour les humains"
     }
   },
   "notFound": {

@@ -125,7 +125,12 @@
       "atlas": "Atlas",
       "docs": "文档",
       "openSource": "开源",
-      "everyLanguage": "以每种语言发布"
+      "everyLanguage": "以每种语言发布",
+      "blogFigures": "博客插图",
+      "builtWithClaude": "用 Claude 打造",
+      "productFilms": "产品影片的视频翻译",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "为人而写的文档设计"
     }
   },
   "notFound": {

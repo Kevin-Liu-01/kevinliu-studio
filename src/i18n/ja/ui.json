@@ -125,7 +125,12 @@
       "atlas": "Atlas",
       "docs": "ドキュメント",
       "openSource": "オープンソース",
-      "everyLanguage": "あらゆる言語でローンチ"
+      "everyLanguage": "あらゆる言語でローンチ",
+      "blogFigures": "ブログの図版",
+      "builtWithClaude": "Claudeで制作",
+      "productFilms": "プロダクト映像のための動画翻訳",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "人間のためのドキュメント設計"
     }
   },
   "notFound": {
