@@ -1310,33 +1310,45 @@
   // the option to customize this too"): a card with alternate frames shows a row of them in its record, one button per
   // frame as a swatch of it on this card, primary first. A press prints that frame on the lens card, its wall card and every later copy for
   // this visit (prints[id]), as the art printing does, independent of the art and of the style; the battle prints the
-  // primary. The row reads design/frame-names.gen.js (labels and names); the frames' markup (design/frames.gen.js,
-  // frames.js, 70 KB) is fetched on the row's first use (loadFrames), so a page that never asks for one never loads it.
-  const NAMES = globalThis.FRAMENAMES || {};
+  // primary. The row reads design/frame-names.gen.js (labels and names), fetched at idle after load and by the first lens
+  // (loadNames: every card has three frames or more since 12-21, so their names left the wall's first bytes; a
+  // translated home names its own copy in FRAMENAMES_SRC); the frames' markup (design/frames.gen.js, frames.js, 70 KB)
+  // is fetched on the row's first use (loadFrames), so a page that never asks for one never loads it.
+  let NAMES = globalThis.FRAMENAMES || null;
   const FRS = () => globalThis.FRAMES || null;
+  const addScript = (src) => new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false; // run in order: frames.js reads the sets frames.gen.js defines
+    s.onload = ok;
+    s.onerror = no;
+    document.head.append(s);
+  });
+  let namesP = null;
+  function loadNames() {
+    if (NAMES) return Promise.resolve(NAMES);
+    if (namesP) return namesP;
+    return (namesP = addScript(globalThis.FRAMENAMES_SRC || 'design/frame-names.gen.js').then(() => {
+      if (!globalThis.FRAMENAMES) throw new Error('frame names');
+      return (NAMES = globalThis.FRAMENAMES);
+    }).catch((e) => { namesP = null; throw e; }));
+  }
+  if (!NAMES) addEventListener('load', () => setTimeout(() => M.idle(() => loadNames().catch(() => {})), 1500), { once: true });
   let framesP = null;
   function loadFrames() {
-    if (FRS()) return Promise.resolve(FRS());
+    if (FRS()) return loadNames().then(FRS);
     if (framesP) return framesP;
-    const add = (src) => new Promise((ok, no) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.async = false; // run in order: frames.js reads the sets frames.gen.js defines
-      s.onload = ok;
-      s.onerror = no;
-      document.head.append(s);
-    });
-    return (framesP = Promise.all([add('design/frames.gen.js'), add('frames.js')]).then(() => {
+    return (framesP = Promise.all([loadNames(), addScript('design/frames.gen.js'), addScript('frames.js')]).then(() => {
       if (!FRS()) throw new Error('frames');
       return FRS();
     }).catch((e) => { framesP = null; throw e; }));
   }
   // the names are always design/frame-names.gen.js's, before and after the frames' markup is in, so a page that renames
   // them there (a translated home) is read the same way by the row, its tooltips and the status line
-  const nameOf = (id, label) => ((NAMES[id] || []).find((x) => x[0] === label) || [])[1];
+  const nameOf = (id, label) => (((NAMES || {})[id] || []).find((x) => x[0] === label) || [])[1];
   const frameList = (id) => {
     const fs = FRS() && FRS().of(id);
-    return fs ? fs.map((f) => ({ ...f, name: nameOf(id, f.label) || f.name })) : (NAMES[id] || []).map(([label, name]) => ({ label, name }));
+    return fs ? fs.map((f) => ({ ...f, name: nameOf(id, f.label) || f.name })) : ((NAMES || {})[id] || []).map(([label, name]) => ({ label, name }));
   };
   const frs = document.createElement('div');
   frs.className = 'arts frs';
@@ -1351,6 +1363,7 @@
   // asked for only after the next paint of the first lens that shows them, so the wall never loads one
   const frameBtns = {};
   function setFrames(id) {
+    if (!NAMES) { frs.hidden = true; loadNames().then(() => { if (I.id === id) setFrames(id); }, () => {}); return; }
     const F = frameList(id);
     frs.hidden = F.length < 2;
     if (frs.hidden) { frs.replaceChildren(); return; }
@@ -1399,6 +1412,7 @@
   // a press on the lens card itself (a click, a tap, Enter or Space) prints its next frame, wrapping, and the row's pick
   // follows (Kevin 12-20: "make clicking the card also change frame"); the status line names it
   function nextFrame(id) {
+    if (!NAMES) { loadNames().then(() => { if (I.id === id) nextFrame(id); }, () => {}); return null; }
     const F = frameList(id);
     if (F.length < 2) return null;
     const at = F.findIndex((f) => f.label === (frameNow[id] || F[0].label));
@@ -1421,7 +1435,7 @@
     el.removeAttribute('aria-hidden');
     // the card, named, that holds the lens's focus for its keys (A and the arrows); a card with frames to choose from is a
     // button whose press prints its next frame (nextFrame), one with a single frame a picture
-    const framed = frameList(id).length > 1;
+    const framed = NAMES ? frameList(id).length > 1 : true;
     el.setAttribute('role', framed ? 'button' : 'img');
     if (framed) el.setAttribute('aria-roledescription', 'card');
     el.tabIndex = 0;

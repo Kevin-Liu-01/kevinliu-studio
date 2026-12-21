@@ -108,12 +108,12 @@
     const k = f.kind || 'border';
     // a solid or engraved printing's naming band (borders/<id>/band.svg), in its own colours over the frame's ground
     const band = (k === 'solid' || k === 'engraved') && L.band ? `<img class="bnd" src="${R}${f.dir}${L.band}${q(L.nv)}" alt="" draggable="false">` : '';
-    if (k === 'solid' || k === 'metal') return { html: `<i class="rim" data-k="${k}" style="${maskOf([frame])}"><i class="fr"></i>${band}<i class="fin"></i><i class="spec"></i></i>`, trim: null };
-    if (k === 'engraved') return { html: `<i class="rim" data-k="engraved" style="${maskOf([frame])}"><i class="fr"></i><img class="bd" src="${lit('border', bd)}" alt="" draggable="false">${band}<i class="fin"></i><i class="spec"></i></i>`, trim: null };
+    if (k === 'solid' || k === 'metal') return { html: `<i class="rim" data-k="${k}" style="${maskOf([frame])}"><i class="fr"></i>${band}<i class="fin"></i><i class="spec"></i><i class="bev"></i></i>`, trim: null };
+    if (k === 'engraved') return { html: `<i class="rim" data-k="engraved" style="${maskOf([frame])}"><i class="fr"></i><img class="bd" src="${lit('border', bd)}" alt="" draggable="false">${band}<i class="fin"></i><i class="spec"></i><i class="bev"></i></i>`, trim: null };
     const full = k === 'border';
     const trim = full && L.trim ? `${at(L.trim)}${q(L.tv)}` : null;
     const over = full && L.over ? `<i class="rimo" style="${maskOf([`${D}frames/${id}-over.svg${q(c.v)}`, `${at(L.over)}${q(L.ov)}`, ...(trim ? [trim] : [])])}"><img class="bdo" src="${lit('over', `${at(L.over)}${q(L.ov)}`)}" alt="" draggable="false"><i class="fin"></i></i>` : '';
-    return { html: `<i class="rim" data-k="${k}" style="${maskOf([frame, bd, ...(trim ? [trim] : [])])}"><img class="bd" src="${lit('border', bd)}" alt="" draggable="false"><i class="fin"></i><i class="spec"></i></i>${over}`, trim };
+    return { html: `<i class="rim" data-k="${k}" style="${maskOf([frame, bd, ...(trim ? [trim] : [])])}"><img class="bd" src="${lit('border', bd)}" alt="" draggable="false"><i class="fin"></i><i class="spec"></i><i class="bev"></i></i>${over}`, trim };
   }
 
   // make(M, PLAN): M is markup.js's own api (card, mediaOf, popOf, sizesOf), PLAN design/plan.gen.js

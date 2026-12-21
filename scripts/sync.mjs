@@ -58,7 +58,9 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
 // On it the lens's frame row by each frame's name with its markup fetched on first use, the card's logo on the record's
 // name line, and the team sleeve back to 0.016 (Kevin 12-20; e05724e63, branch cards/frames-1220)
-const PIN = { cards: 'd19a36aaf', sound: 'e581f231', battle: 'e05724e63' };
+// On it the frames upgrade (Kevin 12-21, "abc are all good"): every frame in depth, and each card's struck and bezel
+// frames with its motifs kept, the frame names fetched at idle and with the first lens (6d89c0ea8, branch cards/frames-up-1221)
+const PIN = { cards: '6d89c0ea8', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

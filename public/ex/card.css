@@ -1299,6 +1299,21 @@
    12-01, Kevin: "the computer is being cut off my the backgrounds"): its span runs the whole card, so the side walls reach
    both trims and meet the case the border draws above and below the window */
 .card.dz[data-id="dedalus-terminal"] .set { inset: 0; border-radius: 0; }
+
+/* ---------- depth (Kevin 12-21, frames direction B: "abc are all good") ----------
+   Every frame, primary and alternate, sits in depth: the die line takes a bevel (.bev, lit from the top, inside the
+   rim's own mask, so the rim bake strikes it into the atlas), the top and foot plates cast onto the frame below them (a
+   drop shadow on the plate's own drawn shape, so every family's radius, and the open top of family B, keep their
+   silhouettes; the number and what plates sit flush, since their shadow on the ring made 6 border pairs read alike, E19
+   12-21) and the
+   window takes an inner shadow at its top and foot. In the lens the rim's tilt streak also carries a broad sheen that
+   crosses the frame with the hand; the wall keeps the narrow streak alone */
+.card.dz .rim > .bev { position: absolute; inset: 0; display: block; pointer-events: none; border-radius: var(--r);
+  box-shadow: inset 0 0.32cqw 0 rgb(255 255 255 / 0.55), inset 0 -0.32cqw 0 rgb(0 0 0 / 0.4), inset 0.25cqw 0 0 rgb(255 255 255 / 0.25), inset -0.25cqw 0 0 rgb(0 0 0 / 0.25); }
+.card.dz :is(.top, .foot)::before { filter: drop-shadow(0 0.28cqw 0.28cqw rgb(0 0 0 / 0.38)) drop-shadow(0 0 0.06cqw rgb(0 0 0 / 0.3)); }
+.card.dz .pane { box-shadow: inset 0 0.5cqw 0.7cqw -0.25cqw rgb(0 0 0 / 0.5), inset 0 -0.4cqw 0.6cqw -0.25cqw rgb(0 0 0 / 0.35); }
+.ins-card > .card.dz .rim > .spec::before { content: ''; position: absolute; inset: 25%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.22) 46%, transparent 62%) 50% 50% / 250% 100% no-repeat; }
 /* ===== end of the families ===== */
 /* ---------- ?og=a,b,c: the home share loop, a team of three on the ground (gallery.js ogFrame) ----------
    Here, not in ui.css: every page tools/og.cjs films loads card.css after ui.css, and a page that prints no card (the
