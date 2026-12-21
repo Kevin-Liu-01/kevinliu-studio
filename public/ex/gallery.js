@@ -852,7 +852,8 @@
     wells.you.forEach((w, i) => { const p = picOf(w); if (p) p.style.viewTransitionName = `vt-w${i}`; });
     cue('entry', $('#play')); // the entry's glints and riser (r4/sound entryCues), from the press
     // the battle's way back is the wall's own entry with the team in its address and no card in its state
-    const away = () => { history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
+    // and the wall's scroll, so Leave lands where Play was pressed (Back restores it by itself)
+    const away = () => { try { sessionStorage.setItem('kl:wally', String(Math.round(root.scrollTop || scrollY))); } catch (e) {} history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
     // Play pressed over an open lens (a wide screen's dock stays live): the lens closes first and its own history entry
     // goes (a step back), so Back from the battle lands on the wall, closed, with no dead step behind it
     if (I.id && history.state && history.state.card) {
@@ -1743,7 +1744,10 @@
     if (saved && Number(saved.packs) > S.packs) S.packs = Math.floor(Number(saved.packs));
     // once taken, the address lets the team go (kl:team holds it from here): a change after the battle's way back and a
     // reload keep the change, where the old address's team came back over it
-    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); return; }
+    // the battle's way back also lands at the scroll Play left (kl:wally, once)
+    let y = 0;
+    try { y = Number(sessionStorage.getItem('kl:wally')) || 0; sessionStorage.removeItem('kl:wally'); } catch (e) {}
+    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); if (y > 0) scrollTo(0, y); return; }
     if (saved && Array.isArray(saved.you) && adopt(saved)) return;
     const m = $('meta[name="team"]');
     if (m) { const q = new URLSearchParams(m.content.replace(/;/g, '&')); adopt({ you: list(q, 'you'), rival: list(q, 'rival'), seed: q.get('seed') }); }

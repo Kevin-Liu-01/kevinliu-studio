@@ -1916,7 +1916,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 
 - **Why**: Portfolio redesign's regression list for fixes-1220: the room's new words printed English in every language,
   icon-only keys lacked tooltips, the lens's phone step keys stood on the card, and inks looked changed.
-- **Changed**: cards pinned to rounds 7aade413a, which merges Card building's cards/jarhead-esc-1220 (Jarhead's whole
+- **Changed**: cards pinned to rounds e95ad5db1, which merges Card building's cards/jarhead-esc-1220 (Jarhead's whole
   esc keycap; its media and og images re-derived).
   - Every language's ui.json gained by hand the eleven keys it lacked (Theme, More, Motion, New Pack, Card Page, Undo,
     {n} left, Swap In, the swap row's ink, the toast's joined and left lines) and `frameName`, the 95 frame names, which
@@ -1927,6 +1927,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   - The battle's rail keys carry their word as data-tip (BattlePage.astro iconize), shown only where the key is a glyph
     alone (battle-flat.css); the sound key's tip shows at every width. The lens's Close carries a translated tip.
   - On a phone the lens's step keys stand under the card at the screen's edges, and on a short phone in the top row.
+  - Leave from the battle lands the wall at the scroll Play left (rounds e95ad5db1, sessionStorage kl:wally), as Back
+    already did. The address's #you= drops once the wall adopts the team, on purpose (gallery.js restore: kl:team holds
+    it, so a later change and a reload keep the change).
 - **Found**: the ink change is Kevin's 12-18 star re-read (rounds 68bf5fb3a: Katagami 2 to 3, Atlas 2 to 1), not the
   logo's `ink` flag; rounds 847dfa930 already holds the new values. tools/test.mjs now pins all 31.
 - **Open**: the dock's Pack and Play and the header's brand mark are glyphs alone on a phone with no tooltip: the site's
