@@ -651,6 +651,10 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   // (design/move-thumbs, tools/move-thumbs.mjs; a card the battle does not hold prints its discipline's mark there), its
   // discipline, name and power as its face prints them, and its numbers; the feature it stands for and its receipt behind
   // its disclosure, so the four rows hold in the wide record with nothing to scroll (verify D9b)
+  // The cards the battle does not hold whose move rows still show a picture of each move: their own product, shot at the
+  // commit their receipts cite (media/<id>/src/sources.json, one file per move by its name; tools/move-thumbs.mjs bakes
+  // them beside the battle's stills)
+  const OWN_STILLS = ['redline'];
   function moveRow(f, mv, i, stills) {
     const tile = stills ? `<img src="design/move-thumbs/${esc(f.id)}.${i}.webp" alt="" width="56" height="40" loading="lazy" decoding="async" draggable="false">` : icon(String(mv.discipline).toLowerCase());
     return `<details class="mv" data-disc="${esc(mv.discipline)}"><summary><span class="mvt">${tile}</span><span class="mvh"><span class="mc">${costIcons(mv, f)}</span><b>${t(mv.name)}</b><span class="mp">${power(mv)}</span></span><span class="mvn">${moveNumbers(mv)}</span></summary><p class="mvf">${t(mv.feature)}</p><code>${t(mv.receipt)}</code></details>`;
@@ -694,8 +698,8 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const sp = spanOf(f);
     // every move the battle gives the card, in its order, as rows (moveRow; Kevin 12-20: "make all correct moves actually
     // represented", after round 6 had kept only the two the face does not print). o.stills: the battle holds the card, so
-    // each move has its still (gallery.js passes inBattle)
-    const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false)).join('');
+    // each move has its still (gallery.js passes inBattle); a card in OWN_STILLS has its own product's picture of each move
+    const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false || OWN_STILLS.includes(f.id))).join('');
     const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
     const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
     return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
@@ -866,5 +870,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, moveRow, MOVEWORD, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, moveRow, MOVEWORD, OWN_STILLS, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, weights };
 });

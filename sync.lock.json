@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "e95ad5db1 + e581f231 + e05724e63",
+ "head": "d19a36aaf + e581f231 + e05724e63",
  "pins": {
-  "cards": "e95ad5db1",
+  "cards": "d19a36aaf",
   "sound": "e581f231",
   "battle": "e05724e63"
  },
- "synced": "2026-12-21T08:45:57.369Z",
+ "synced": "2026-12-21T09:18:09.983Z",
  "stages": {
   "cards": {
-   "files": 2131,
-   "bytes": 150792472,
+   "files": 2135,
+   "bytes": 150802361,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "ff00a792c5d1705b29f477aff6fa682c867015d2bc90206fd86f620fe42a619f",
-     "bytes": 77773
+     "sha256": "95e629814c6cc8c894582c7bf218bbdbec9bc286a92677b1e036de293b853073",
+     "bytes": 78194
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "a81622be4c4b9d17cd93c27505774d579852593a2c903fd2a50aa19892d74b4e",
-     "bytes": 123123
+     "sha256": "5cc70cfddb1f0e340570fe1515240016973e8364e9962d4e1d89925fece99715",
+     "bytes": 123269
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -6486,6 +6486,26 @@
      "src": "r4/ex/design/move-thumbs/prototemplate.3.webp",
      "sha256": "24040f9c69f8749878898da1757f955213feb68237c117c061b20b0c8567bd4f",
      "bytes": 740
+    },
+    "public/ex/design/move-thumbs/redline.0.webp": {
+     "src": "r4/ex/design/move-thumbs/redline.0.webp",
+     "sha256": "f129a34bd480d2934a6790a6c194b9b4e1594247d9334e30caf7c01779994b7f",
+     "bytes": 2216
+    },
+    "public/ex/design/move-thumbs/redline.1.webp": {
+     "src": "r4/ex/design/move-thumbs/redline.1.webp",
+     "sha256": "9a0302cebba3e6b6903a57e7d0819a9ebede4f225331b380e3d5e34f2d2a5d9b",
+     "bytes": 2782
+    },
+    "public/ex/design/move-thumbs/redline.2.webp": {
+     "src": "r4/ex/design/move-thumbs/redline.2.webp",
+     "sha256": "45e2a66150d6c834543e6b0760832d9cde95a49e566908678ca6abf7446e0ab9",
+     "bytes": 1738
+    },
+    "public/ex/design/move-thumbs/redline.3.webp": {
+     "src": "r4/ex/design/move-thumbs/redline.3.webp",
+     "sha256": "e2b375960f5fbbc5b6a18635999444825ceece43e5a6fb889971df38a70726d4",
+     "bytes": 2586
     },
     "public/ex/design/move-thumbs/relay.0.webp": {
      "src": "r4/ex/design/move-thumbs/relay.0.webp",

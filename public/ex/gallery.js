@@ -1151,7 +1151,7 @@
   // Each card's record, typeset and parsed once into a template: at idle after boot, one card per idle period, or on
   // demand. A lift then only clones it.
   const sheets = {};
-  globalThis.__sheetDrop = (id) => { delete sheets[id]; };
+  globalThis.__sheetDrop = (id) => { if (id) { delete sheets[id]; return; } for (const k in sheets) delete sheets[k]; if (I.id && recEl.dataset.id === I.id) { recEl.dataset.id = ''; writeSheet(I.id); } };
   const sheetOf = (id) => {
     if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA, { stills: inBattle(id) }); sheets[id] = t; }
     return sheets[id];

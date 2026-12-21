@@ -148,19 +148,33 @@ export function frameNamesJs(code: string) {
   return `/* kevinliu.studio, ${L(code).name}: each card's frames as [label, name] (src/lib/i18n-room.ts frameNamesJs) */\nglobalThis.FRAMENAMES=${JSON.stringify(out).replace(/</g, '\\u003c')};\n`;
 }
 
-/** The file a translated home page runs between markup.js and gallery.js (/<code>/gallery.js) */
-export function galleryShim(code: string, fighters: Fighter[]) {
-  const l = L(code);
+/** A translated wall's records, one per card (/<code>/records.js): only the lens prints them, so the wall's own scripts
+ * carry none. The page names the file (meta[name=records], so the build re-hashes it as the bytes it serves), and the
+ * shim runs it once the page has loaded, or at the visitor's first press or key if that comes sooner */
+export function recordsJs(code: string, fighters: Fighter[]) {
   const sheets = Object.fromEntries(fighters.map((f) => [f.id, packSheet(f, sheetIn(f, code))]));
+  return `/* kevinliu.studio, ${L(code).name}: the lens's records in this language (src/lib/i18n-room.ts recordsJs) */
+(globalThis.__klRecords||function(){})(${JSON.stringify(sheets)});
+`;
+}
+
+/** The file a translated home page runs between markup.js and gallery.js (/<code>/gallery.js) */
+export function galleryShim(code: string) {
+  const l = L(code);
   const add = { add: l.t('home.addToTeam'), remove: l.t('home.remove'), full: l.t('home.addFull'), over: l.t('home.addOver') };
   return `/* kevinliu.studio, ${l.name}: the lens's sheets and the room's labels in this language (src/lib/i18n-room.ts) */
 (function(){var M=globalThis.MARKUP;if(!M)return;
 /* src/lib/relabel.mjs, as written (bound to local names, so a bundler's renaming cannot reach the calls): a list splits on this language's joins too, so a rule that meets its own output (es and pt keep "Rival") gives it back unchanged */
 var splitter=${splitter.toString()},tr=${tr.toString()};
-var S=${JSON.stringify(sheets)},R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
+var S=null,R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
 /* the frames' names in this language (frameNamesJs), which gallery.js fetches at idle and with the first lens */
 globalThis.FRAMENAMES_SRC=${JSON.stringify(`${l.p('/frame-names.js')}?v=${contentHash(frameNamesJs(code))}`)};
-var o=M.sheet;M.sheet=function(f,m,x){var h=S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):o(f,m,x)};
+/* the records (recordsJs) come after the page has loaded; a record written in English before them (the lens's idle warm-up, or a lens
+   opened first) is dropped and the open one written again (__sheetDrop, scripts/sync.mjs's patch to gallery.js) */
+globalThis.__klRecords=function(x){S=x;var d=globalThis.__sheetDrop;if(d)d()};
+var RQ=0;function rec(){if(RQ)return;RQ=1;removeEventListener("pointerdown",rec,true);removeEventListener("keydown",rec,true);var u=document.querySelector('meta[name="records"]');if(!u)return;var e=document.createElement("script");e.src=u.content;e.async=true;document.head.append(e)}
+addEventListener("pointerdown",rec,true);addEventListener("keydown",rec,true);if(document.readyState==="complete")rec();else addEventListener("load",rec,{once:true});
+var o=M.sheet;M.sheet=function(f,m,x){var h=S&&S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):o(f,m,x)};
 /* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) */
 var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}
 /* gallery.js writes the lens's address as /cards/<id> and the wall's as /: in this language they are ${l.p('/cards/<id>')} and ${l.p('/')} */

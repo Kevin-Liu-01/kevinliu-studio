@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
-import { roomIn, galleryShim, shimHash, starsConfig } from '../lib/i18n-room';
+import { roomIn, galleryShim, recordsJs, shimHash, starsConfig } from '../lib/i18n-room';
 import { L } from '../i18n';
 import { cardRecord, cardLabel, recordHtml, deckRecord, packRecord, BX } from '../lib/machine';
 import { asciiArt } from '../lib/ascii';
@@ -74,7 +74,9 @@ const teamMeta = `you=${team.you.join(',')};rival=${team.rival.join(',')};seed=$
 const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c]) => `${id}:${c}`).join(' ')} budget:${battleRoster.budget}` : null;
 const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, description: DESCRIPTION, image: `${SITE}/og/home.jpg`, mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // a translated wall's lens and labels (src/lib/i18n-room.ts), one cached file between markup.js and gallery.js
-const shim = l.en ? null : `${l.p('/gallery.js')}?v=${shimHash(galleryShim(code, fighters))}`;
+const shim = l.en ? null : `${l.p('/gallery.js')}?v=${shimHash(galleryShim(code))}`;
+// and its records, which only the lens prints: named here, run by the shim after the page has loaded
+const records = l.en ? null : `${l.p('/records.js')}?v=${shimHash(recordsJs(code, fighters))}`;
 // the wall's sound player (boot.gallery.js and sound.js, 19 KB) loads after the first screen (Kevin, 2026-11-28): at idle
 // once the page has loaded, or at the visitor's first press or key if that comes sooner. Until it runs, the wall makes no
 // sound (gallery.js and rituals.js call it through globalThis.Sound) and the header's key saves the choice itself, which
@@ -111,6 +113,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     <meta name="team" content={teamMeta} />
     <script is:inline set:html={`self.__cardHref=function(id){return ${JSON.stringify(l.p('/cards/'))}+id}`} />
     {shim && <script is:inline defer src={shim}></script>}
+    {records && <meta name="records" content={records} />}
     {roster && <meta name="battle-roster" content={roster} />}
     <script is:inline data-src={versioned('/sound/boot.gallery.js')} set:html={SOUND_BOOT} />
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
