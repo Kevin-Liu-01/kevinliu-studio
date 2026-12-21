@@ -159,6 +159,7 @@
     if (cards[id] && cards[id].el.hasAttribute('data-in')) el.setAttribute('data-in', ''); else el.removeAttribute('data-in');
     return el;
   }
+  G.copyOf = copyOf; // the pack's opening stands its copies on the stage (rituals.js)
   // The art a copy prints: the rest cut serves a 360 css px card at 2x (720 device px); a copy drawn wider
   // than that on this screen takes the large cut, so no copy decodes more pixels than it shows.
   // A pop-out's rest cut is lw px across its box: it serves the card until the box draws wider than that.
@@ -196,6 +197,7 @@
     const box = img.closest('.pop'), share = box ? (parseFloat(box.style.width) || 100) / 100 : 1, d = w * share * DPR;
     return (own.find(([, pw]) => pw >= d) || own[own.length - 1])[0];
   }
+  G.toHi = (el, id, w) => toHi(el, id, w);
   function toHi(el, id, w, late) {
     const img = $('img.art, .art > img', el), src = srcFor(img, id, w);
     if (!src) return;
@@ -706,7 +708,7 @@
   }
   let prerendered = null;
   const was = {};
-  const dockBar0 = $('.dock'), playLeft = $('#play .l-wait [data-roll]');
+  const dockBar0 = $('.dock');
   // the team as the visit left it: written on every change, read back at boot (adopt), so a reload, a card page and the
   // battle's way back all hold the same team. It keeps the packs drawn too (draw's counter), so the visit's next pack is
   // its next draw, never its first again. A change also lets go an address team the boot did not take (the battle's way
@@ -756,13 +758,11 @@
     pack.removeAttribute('aria-disabled');
     const both = full && S.rival.length === SIZE, out = both ? unheld() : [];
     const playEl = $('#play');
-    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css); waiting,
-    // it reads how many cards are left to pick
-    playEl.dataset.state = !both ? 'wait' : out.length ? 'held' : 'go';
-    if (both && !out.length) playEl.removeAttribute('aria-disabled'); else playEl.setAttribute('aria-disabled', 'true');
-    const left = SIZE - S.you.length;
-    if (playLeft) { if (K) K.roll(playLeft, left); else playLeft.textContent = left; }
-    playEl.setAttribute('aria-label', !both ? `Play, Pick ${left}` : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css). A team
+    // still forming plays too (fill): the press deals the rest first, into the dock, then enters (play)
+    playEl.dataset.state = !both ? 'fill' : out.length ? 'held' : 'go';
+    if (out.length) playEl.setAttribute('aria-disabled', 'true'); else playEl.removeAttribute('aria-disabled');
+    playEl.setAttribute('aria-label', out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
     if (dockBar0) dockBar0.dataset.size = S.you.length || S.rival.length ? 'team' : 'compact';
     if (I.id) {
       updateAdd();
@@ -869,7 +869,10 @@
   addEventListener('pageshow', () => { leaving = false; wells.you.forEach((w) => { const p = picOf(w); if (p) p.style.viewTransitionName = ''; }); });
   function play() {
     if (G.ritual) return; // a pack's tear in the hand
-    if (!battleUrl()) { // waiting: the button reads how many are left, or it is held for a card the battle does not hold yet
+    // a team still forming is filled first: the pack deals the rest into the dock, its opening plays, and the battle opens
+    // once the cards have landed (an input lands them at once; Esc stays on the wall)
+    if (S.you.length < SIZE && !leaving) { if (deal({ then: go })) return; }
+    if (!battleUrl()) { // held for a card the battle does not hold yet
       const out = unheld();
       if (S.you.length === SIZE && S.rival.length === SIZE && out.length) say(`${and(out.map(titleOf))} ${out.length > 1 ? 'are' : 'is'} not in the battle yet`);
       return;
@@ -915,6 +918,7 @@
     for (let k = 0; !given && before.you.length === SIZE && same(ids) && k < 8; k++) ids = draw();
     if (!ids || !ids.length || spent([...S.you, ...ids]) > BUDGET) { Object.assign(S, before); return null; }
     S.you = [...S.you, ...ids];
+    const rivalWas = S.rival.join();
     // the pack sounds once, at its press: its costliest card's reveal and fanfare, and the seat (r4/sound packCues)
     cue('pack.reveal', $('#pack'), { cost: Math.max(...ids.map((id) => cost(id))), n: ids.length, base: S.you.length - ids.length });
     if (S.you.length === SIZE && !(S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id)))) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
@@ -933,7 +937,10 @@
       if (before.you.length) { say(`${and(before.you.map(titleOf))} joined your team, ${spent()} of ${BUDGET} inks`); K.toast({ id: 'pack', text: joined(before.you) }); }
       else say(`${spent()} of ${BUDGET} inks`);
     } });
-    if (!o.quiet && R.reveal) R.reveal(ids);
+    // the pack opens over the wall (rituals.js opening); o.then runs once its cards have landed, or on the next paint
+    // when it does not play (reduced motion, a quiet deal), after a beat in which the dock shows the team
+    const opened = !o.quiet && R.reveal && R.reveal(ids, { base: S.you.length - ids.length, rival: S.rival.join() !== rivalWas, then: o.then });
+    if (o.then && !opened) { if (K) K.afterPaint(() => setTimeout(o.then, 350)); else setTimeout(o.then, 350); }
     return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed };
   }
   G.deal = deal;
@@ -1861,7 +1868,7 @@
   new MutationObserver((rs) => { if (stylePick) for (const r of rs) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.matches('.card[data-style-default]')) n.dataset.cardStyle = stylePick; takeStyle(n); } }).observe(document.body, { childList: true, subtree: true });
   globalThis.Gallery = {
     get state() { return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, inspected: I.id, ritual: !!G.ritual, battle: battleUrl() }; },
-    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (K) K.finish(document); },
+    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (R.endReveal) R.endReveal(); if (K) K.finish(document); },
     deal, adopt, swap, step,
     // openFrom(el, id): the lens opens drawn out of any element (a card page's poster, a related card), not the wall card
     openFrom(el, id) { if (!cards[id]) return; I.src = el || null; openInspect(id); },

@@ -1874,3 +1874,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   6 (12-19) widened a team card's sleeve from 0.016 to 0.022 of the card, which read as a heavier border. The sleeve is
   0.016 again and the seal stays. A chosen frame lasts the visit, as an art printing does; the dock's wells show a poster
   and logo, never the card, and the battle prints the primary (its faces come from r4/play).
+
+## 2026-12-20 Play from a short team and the pack's opening (feat/fixes-1220)
+
+- **Why**: Kevin 12-20: "fix how we don't enter the game empty (no cards picked yet), and the opening a pack animation is
+  gutted. fix these and any other regressions".
+- **Found**: a fresh visit adopts the page's default team and plays (Chromium 1440 and 393), and a direct /battle picks
+  its own team, both before and after the redesign. With fewer than three cards (after Remove, or on 12-17 production
+  from the first visit) Play was a dead "Pick N" on desktop and phone, and the empty team survived a reload. The 12-10
+  redesign had cut the pack's opening down to three posters over the wall and the art's 0.24 s arrival fade.
+- **Changed**: cards pinned to rounds fd5b148d1 (cards/fixes-1220 on e05724e63). Play is live with any team: a short team
+  is dealt the rest through the pack, the cards land in the dock, then the battle opens with that team (an input lands
+  the opening at once, Esc stays, reduced motion holds the dock 350 ms). Every deal opens its pack on 12-17 production's
+  cadence again (the tear, the flaps, the turns cheapest first, the costliest card's world in the dimmed room and its
+  foil, the flight home, the rival turning in), over a team already committed at the press. The arrival fade is back.
+- **Decision**: the battle entry ritual stays cut (rounds verify C20 holds Play to navigating on the press), and the
+  opening takes no input of its own, so the 12-10 "every answer on the next paint" contract still holds.

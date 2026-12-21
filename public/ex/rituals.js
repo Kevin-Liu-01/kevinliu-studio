@@ -4,7 +4,9 @@
 //   print     printOf, write, aim, rest: a tiltable print (tilt, rise, flip, the hand's lamp), written as the input arrives
 //   lift      open, step, close: the card stands in the lens in the frame after the press, its whole world on the next
 //   pack      a press adds its three cards at once, cheapest first; a drag tears the strip along the crimp with the hand,
-//             and a release past 55% adds them while one under it seals the packet again (so does Esc)
+//             and a release past 55% adds them while one under it seals the packet again (so does Esc). Each deal then
+//             opens its pack over the wall as production did until 12-17: the tear, the flaps, the cards turning and
+//             printing cheapest first, the costliest's world in the dimmed room, each flying home, the rival turning in
 //   ready     at idle: the next pack's well cards wait unseen in their wells, and the tear's packet on the stage
 // The work a moment needs is done before it: the lens is printed once at idle after boot, every card's box and size are
 // read at idle (gallery.js measure), and the world canvas takes the viewport's size at idle. Reduced motion takes the same
@@ -14,7 +16,7 @@
   globalThis.Rituals = function (G) {
     const { Ground, Motion: M } = globalThis;
     const root = document.documentElement;
-    const { $, $$, say, cue, and, optsOf, rectOf, titleOf } = G;
+    const { $, $$, say, cue, and, cost, optsOf, rectOf, titleOf } = G;
     const { clamp } = M;
     const LAMP = 0.8; // the hand's lamp on a turned print's ground (write())
     const stage = $('#stage');
@@ -156,8 +158,8 @@
     // ---------- the pack: the dock's key ----------
     // A press deals (G.deal: your three and the rival, committed in the press's own task). Holding it and dragging sideways
     // lifts the packet over the key and tears its strip with the hand: a release past 55% deals, one under it (or Esc, or
-    // a cancel) seals the packet again and commits nothing. The reveal after a deal is a flourish over the wall that any
-    // input ends: three posters rise out of the key and land in their wells.
+    // a cancel) seals the packet again and commits nothing. Every deal then opens its pack over the wall (below), a
+    // flourish any input lands.
     const packEl = $('#pack');
     const K = globalThis.Kit;
     // the packet a tear plays on: a copy of the key's packet, up to 200 px wide, over the key
@@ -189,7 +191,7 @@
       packEl.classList.add('open');
       stage.classList.add('on');
       if (K) K.fade(g, [{ opacity: 0, transform: `translate3d(${r.x}px,${r.y + 12}px,0) scale(0.96)` }, { opacity: 1, transform: `translate3d(${r.x}px,${r.y}px,0)` }], { token: 'in' });
-      return { el: g, r, segs: $$('.strip i', g), sheen: $('.strip .sheen', g), p: 0, dir: 1, dy: 0 };
+      return { el: g, r, segs: $$('.strip i', g), sheen: $('.strip .sheen', g), strip: $('.strip', g), halves: $$('.half', g), foot: $('.pk-foot', g), p: 0, dir: 1, dy: 0 };
     }
     function dropGhost(P) { P.el.remove(); packEl.classList.remove('open'); stage.classList.remove('on'); }
     // The tear: the strip parts along its perforation at the hand. Behind the tear point the torn strip
@@ -225,9 +227,251 @@
       P.sheen.style.transform = `translate3d(${(sx - 0.08 * W).toFixed(1)}px, 0, 0)`;
       P.p = p; P.dir = dir; P.dy = dy;
     }
+    // ---------- the opening: the strip tears, the flaps swing open, the cards rise, turn and print cheapest first, the
+    // costliest floods the dimmed room with its world and its foil sweeps, then each flies home to its well and the
+    // rival's three turn in ----------
+    // The team is committed at the press (gallery.js deal: Play, the wells and the count answer on the next paint); the
+    // opening is the pack's flourish over that state, on the cadence production had until 12-17 (cb8ec1663 reveal). Its
+    // wells wait empty until each card lands. It takes no input of its own: any press, key or wheel lands it at its end
+    // at once and then does what it does, and Esc lands it without its follow-up (Play's entry). Reduced motion shows the
+    // end state with no opening.
+    const RATIO = 88 / 63, GROW = 1.04;
+    const RARE = [0, 0, 0, 140, 280]; // the costliest card waits longer the rarer it is
+    const win = (t, a, b) => clamp((t - a) / (b - a));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+    const easeIO = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2; };
+    // a critically damped settle scaled to land exactly at 1, so a card at its end stands flat, whole and unresampled
+    const CK = 7, C1 = 1 - (1 + CK) * Math.exp(-CK);
+    const crit = (x) => { x = clamp(x); return x >= 1 ? 1 : (1 - (1 + CK * x) * Math.exp(-CK * x)) / C1; };
+    const tf = (x, y, s) => `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+    // a sequence is a pure function of its clock, the wall's (a slow frame skips ahead, never stretches the opening):
+    // finish() draws its last frame and ends it
+    function timeline(dur, render, done) {
+      const t0 = performance.now();
+      let over = false;
+      const T = {
+        finish() { if (over) return; over = true; M.remove(tick); render(dur); done(); },
+        cancel() { over = true; M.remove(tick); },
+      };
+      const tick = () => { if (over) return false; const t = performance.now() - t0; if (t >= dur) { T.finish(); return false; } render(t); return true; };
+      render(0);
+      M.add(tick);
+      return T;
+    }
+    // the room's dimmer: under the worlds, over the gallery
+    const dim = document.createElement('div');
+    dim.className = 'dimmer';
+    dim.setAttribute('aria-hidden', 'true');
+    { const w = $('#world'); if (w) w.before(dim); }
+    // a pour only while it reaches past the trim: an empty pour still copies the whole room
+    function pour(key, o) {
+      if (!live()) return;
+      if (o.r > 0.5) Ground.pour(key, o);
+      else if (Ground.pours && Ground.pours.has(key)) Ground.unpour(key);
+    }
+    // a stage card is under 120 px (T0, the work only) or 164 and up, the narrowest card on which every name sets in two
+    // lines beside its squares (card.css --t1)
+    const tier = (w) => (w >= 164 ? w : Math.min(w, 119));
+    // a row above the dock on a wide screen; on a phone one pile, each later card a step higher, so every earlier name shows
+    function layout(n) {
+      const vw = innerWidth, dk = $('.dock'), room = dk ? rectOf(dk).y : innerHeight - 96;
+      if (vw >= 480) {
+        // a subject pops out up to 0.066W past its trim (EX.md 13), so trims 0.132W + 8 px apart keep neighbours apart
+        let gap = 20, cw = 0;
+        for (let k = 0; k < 2; k++) { cw = tier(Math.floor(Math.min(300, (vw - 48 - (n - 1) * gap) / n, (room - 104) / RATIO))); gap = Math.max(20, Math.ceil(0.132 * cw + 8)); }
+        const ch = cw * RATIO;
+        const x0 = Math.round((vw - (n * cw + (n - 1) * gap)) / 2), y0 = Math.round(Math.max(12, (room - ch) / 2 - 24));
+        return { pile: false, cw, ch, slots: Array.from({ length: n }, (_, j) => ({ x: x0 + j * (cw + gap), y: y0 })) };
+      }
+      const off = 0.12, top = 16, bottom = room - 24;
+      const cw = tier(Math.floor(Math.min(346, vw - 44, (bottom - top) / (RATIO * (1 + off * (n - 1))))));
+      const ch = cw * RATIO;
+      const y0 = top + (bottom - top - ch * (1 + off * (n - 1))) / 2;
+      return { pile: true, cw, ch, slots: Array.from({ length: n }, (_, j) => ({ x: Math.round((vw - cw) / 2), y: Math.round(y0 + (n - 1 - j) * off * ch) })) };
+    }
+    // The costliest card is laid out 4% larger and prints at its neighbours' size, growing to its own as its world fills
+    // the room, so at the climax every card stands flat, on whole pixels and at scale 1 (EX.md 13, E6b)
+    function standOf(L, j, n) {
+      const sl = L.slots[j], w = j === n - 1 ? Math.round(L.cw * GROW) : L.cw;
+      return { w, h: w * RATIO, x: Math.round(sl.x + (L.cw - w) / 2), y: Math.round(sl.y + (L.ch - w * RATIO) / 2), cx: sl.x + L.cw / 2, cy: sl.y + L.ch / 2 };
+    }
+    let shown = null, torn = null, swallow = -1;
+    // reveal(ids, o): the deal's opening (gallery.js). o.base: the first well the cards fill; o.rival: the rival is new;
+    // o.then: what runs once it has landed. Returns whether it plays
+    function reveal(ids, o = {}) {
+      endReveal();
+      const P0 = torn;
+      torn = null;
+      if (!K || K.RM || !document.body.animate || !ids || !ids.length) { if (P0) dropGhost(P0); return false; }
+      const yw = $$('.dock .you .well'), rw = $$('.dock .rival .well'), base = o.base || 0;
+      // the wells the cards will land in wait empty from the deal's own paint
+      const due = [...ids.map((_, j) => yw[base + j]).filter(Boolean), ...(o.rival ? rw : [])];
+      for (const w of due) w.classList.add('due');
+      const S = { then: o.then || null, T: null };
+      // before its first frame an input still lands it: the wells show and the follow-up runs
+      S.T = { finish() { for (const w of due) w.classList.remove('due'); if (P0) dropGhost(P0); closeReveal(S); } };
+      shown = S;
+      // its reads wait for the deal's frame to paint, so they find a clean layout (speed review 2)
+      K.afterPaint(() => { if (shown === S) S.T = opening(S, ids, P0, yw.slice(base, base + ids.length), o.rival ? rw : []); });
+      return true;
+    }
+    function closeReveal(S) {
+      if (shown === S) shown = null;
+      const then = S.then;
+      S.then = null;
+      if (then) then();
+    }
+    // o.stay: land it and skip its follow-up
+    function endReveal(o) {
+      const S = shown;
+      if (!S) return;
+      if (o && o.stay) S.then = null;
+      S.T.finish();
+    }
+    function opening(S, ids, P, wells, rivals) {
+      const n = ids.length, top = cost(ids[n - 1]);
+      // every read first
+      if (!P) P = ghostPack();
+      const L = layout(n), at = ids.map((id, j) => standOf(L, j, n));
+      const wellTo = wells.map((w) => rectOf(w)), rivalAt = rivals.map((w) => rectOf(w));
+      const fullFar = (Ground && Ground.far ? Ground.far({ x: at[n - 1].x, y: at[n - 1].y, w: at[n - 1].w, h: at[n - 1].h }) : 0) + 260;
+      // the press, a key or a release short of the end: the strip finishes its tear first (360 ms from a press or a key,
+      // 220 from a release past 55%), from where the hand left it
+      const tear = P.p >= 1 ? 0 : P.hand ? 220 : 360, p0 = P.p, dy0 = P.dy, dir = P.dir;
+      // the room takes presses from here on: the opening holds none of its own
+      stage.classList.remove('on');
+      const els = ids.map((id, j) => {
+        const el = G.copyOf(id);
+        el.classList.add('turned');
+        el.style.setProperty('--card', at[j].w + 'px');
+        el.style.width = at[j].w + 'px';
+        el.style.zIndex = String(10 + j);
+        // only the costliest prints live (its world and foil); the others show their poster
+        const cv = $('canvas.ground', el), hit = j === n - 1;
+        if (cv && !hit) cv.remove();
+        if (G.toHi) G.toHi(el, id, at[j].w);
+        if (hit) { const f = $('.face', el); if (f && $('.glare', el)) f.classList.add('lit'); }
+        el.style.opacity = '0';
+        el.style.transform = tf(at[j].x, at[j].y, 1);
+        stage.append(el);
+        return { id, el, body: $('.body', el), band: $('.band', el), glare: $('.glare', el), cv, s: null, hit, landed: false, ...at[j], b: L.cw / at[j].w };
+      });
+      // a cost 4 card's world holds the room 480 ms while its foil sweeps once (500 ms); each card flies home in FLY
+      const hold = top >= 4 ? 480 : 0, SWEEP = 500, FLY = 380;
+      const Pj = (j) => 400 - (n - 1 - j) * 100 + (j === n - 1 ? RARE[top] || 0 : 0); // each print begins
+      const Tj = (j) => Pj(j) - 150; // each turn: edge on as its print begins
+      const E = Pj(n - 1) + 480 + hold + FLY;
+      const Fj = (j) => E - FLY - (n - 1 - j) * 50; // each flies to its well
+      // the hit grows to its own size, and its foil sweeps and rocks it once, both ending 40 ms before the first card leaves
+      const swEnd = Fj(0) - 40, swStart = swEnd - SWEEP, growEnd = Math.min(Pj(n - 1) + 480, Fj(0) - 40);
+      // a row: the backs rise together; a pile: each leaves the packet just before its turn and lands face up on the one before
+      const rise = (j) => (L.pile ? [Math.max(0, Tj(j) - 140), Tj(j) + 260] : [40 + j * 50, 360 + j * 50]);
+      const dimFrom = n > 1 ? Pj(n - 2) : Pj(n - 1) - 200;
+      // the rival: its three turn in left to right once yours are home, 100 ms apart, 300 ms each
+      const RV = rivals.length ? 100 + 100 * (rivals.length - 1) + 300 : 0;
+      const ALL = tear + E + RV;
+      function land(j) {
+        const c = els[j];
+        if (c.landed) return;
+        c.landed = true;
+        c.el.remove();
+        if (c.s) Ground.remove('stage-hit');
+        const w = wells[j];
+        if (w) { w.classList.remove('due'); const p = $('.pic', w); if (p && K) K.fade(p, [{ transform: 'scale(1.12)' }, { transform: 'none' }], { token: 'in' }); }
+      }
+      let begun = false;
+      const T = timeline(ALL, (tt) => {
+        if (tt < tear) { tearTo(P, lerp(p0, 1, easeOut(tt / tear)), dir, dy0 * (1 - tt / tear)); return; }
+        if (P.p < 1) tearTo(P, 1, dir, 0);
+        const t = tt - tear;
+        // the torn strip leaves; the flaps swing open on their folds, 300 ms each, 140 apart
+        const sa = easeOut(win(t, 0, 220));
+        if (P.strip) {
+          P.strip.style.transform = `translate3d(${(dir * 34 * sa).toFixed(1)}px, ${(-46 * sa).toFixed(1)}px, 0) rotate(${(-dir * 12 * sa).toFixed(2)}deg)`;
+          P.strip.style.opacity = String(1 - win(t, 60, 220));
+        }
+        if (P.foot) P.foot.style.opacity = String(1 - win(t, 0, 150));
+        P.halves.forEach((h, k) => {
+          const a = easeOut(win(t, k * 140, k * 140 + 300)), s = k ? 1 : -1;
+          h.style.transform = `translate3d(${(s * a * P.r.w * 0.1).toFixed(1)}px, ${(a * P.r.h * 0.04).toFixed(1)}px, 0) rotateY(${(s * a * 105).toFixed(2)}deg)`;
+          h.style.opacity = String(1 - win(a, 0.6, 1));
+        });
+        // the room dims to 0.6 for the hit and comes back as the cards leave
+        dim.style.opacity = (0.4 * M.smooth(win(t, dimFrom, Pj(n - 1))) * (1 - easeIO(win(t, Fj(0), E)))).toFixed(3);
+        els.forEach((c, j) => {
+          if (c.landed) return;
+          if (c.hit && !c.s && begun && c.cv && t > 0 && t < Fj(j) && live()) {
+            c.s = Ground.surface('stage-hit', c.cv, c.id, 'fit', optsOf(c.id)) || false;
+            if (c.s) c.s.active = true;
+          }
+          // rise out of the packet, turn and print, then fly to the well
+          const [r0, r1] = rise(j);
+          const ri = crit(win(t, r0, r1));
+          const s1 = c.hit ? lerp(c.b, 1, easeOut(win(t, Pj(j), growEnd))) : 1;
+          const sx = s1 === 1 ? c.x : c.cx - (s1 * c.w) / 2, sy = s1 === 1 ? c.y : c.cy - (s1 * c.h) / 2;
+          let x = lerp(P.r.x, sx, ri), y = lerp(P.r.y, sy, ri) - Math.sin(Math.PI * ri) * (L.pile ? 60 : 30);
+          let s = lerp(P.r.w / c.w, s1, ri);
+          const fl = crit(win(t, Fj(j), Fj(j) + FLY)), to = wellTo[j] || P.r;
+          const ts = to.w / c.w;
+          x = lerp(x, to.x, fl); y = lerp(y, to.y + to.h / 2 - (c.h * ts) / 2, fl) - Math.sin(Math.PI * fl) * 50; s = lerp(s, ts, fl);
+          c.el.style.transform = tf(x, y, s);
+          c.el.style.opacity = t < r0 ? '0' : String(1 - win(t, Fj(j) + FLY * 0.6, Fj(j) + FLY));
+          const turned = crit(win(t, Tj(j), Tj(j) + 300));
+          // the hit rocks once under the light as its foil sweeps (cost 4)
+          const sw = c.hit && hold ? win(t, swStart, swEnd) : 0;
+          const rock = sw > 0 && sw < 1 ? Math.sin(2 * Math.PI * sw) * (1 - 0.35 * sw) : 0;
+          const ry = 180 * (1 - turned) - 8 * rock, rx = c.hit && hold ? 3 * Math.sin(Math.PI * sw) : 0;
+          c.body.style.transform = Math.abs(ry) + Math.abs(rx) < 0.01 ? '' : `perspective(${Math.round(4 * c.w)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          if (c.band) c.band.style.opacity = String(1 - win(t, Fj(j), Fj(j) + 160));
+          if (c.s) {
+            const sweeping = sw > 0 && sw < 1;
+            c.s.tilt = sweeping ? [-rock, clamp(rx / 8, -1, 1)] : [0, 0];
+            c.s.light = sweeping ? [lerp(0.05, 0.95, sw), lerp(0.2, 0.7, sw), Math.sin(Math.PI * sw)] : [0.5, 0.4, 0];
+            c.s.dirty = true;
+            if (c.glare) {
+              c.glare.style.opacity = (sweeping ? 0.7 * Math.sin(Math.PI * sw) : 0).toFixed(3);
+              c.glare.style.transform = `translate3d(${((sw - 0.5) * c.w).toFixed(1)}px, ${((sw * 0.5 - 0.25) * c.h).toFixed(1)}px, 0)`;
+            }
+          }
+          // the worlds: each cheaper card rings out a little of its world as it prints; the hit fills the room behind the
+          // cards, holds, and drains back into its card as the card flies home
+          const vr = { x, y, w: c.w * s, h: c.h * s };
+          const pr = !c.hit ? Math.sin(Math.PI * win(t, Pj(j), Pj(j) + 480)) * L.cw * 0.16
+            : fullFar * easeOut(win(t, Pj(j), Pj(j) + 480)) * (1 - easeIO(win(t, Fj(j) - 60, Fj(j) + 300)));
+          pour('pack-' + j, { card: c.id, rect: vr, r: pr, front: c.hit ? 220 : 36, z: j, ...optsOf(c.id) });
+          if (t >= Fj(j) + FLY) land(j);
+        });
+        // the rival's three turn in, edge on to flat
+        rivals.forEach((w, k) => {
+          const a0 = E + 100 + k * 100, a = crit(win(t, a0, a0 + 300)), p = $('.pic', w);
+          if (t >= a0 && w.classList.contains('due')) w.classList.remove('due');
+          if (p) p.style.transform = a > 0 && a < 1 ? `perspective(${Math.round(4 * rivalAt[k].w)}px) rotateY(${(90 * (1 - a)).toFixed(2)}deg)` : '';
+        });
+        if (t > 0 && Ground && Ground.driver) Ground.driver();
+      }, () => {
+        for (let j = 0; j < n; j++) land(j);
+        for (const w of [...wells, ...rivals]) { w.classList.remove('due'); const p = $('.pic', w); if (p) p.style.transform = ''; }
+        unpour(/^pack-/);
+        dim.style.opacity = '0';
+        dropGhost(P);
+        // a fresh sealed packet waits on the table
+        $('.pk', packEl).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)' });
+        closeReveal(S);
+      });
+      begun = true;
+      return T;
+    }
+    // a seal that was not torn far enough closes again over 300 ms
+    let sealing = null;
+    function reseal(P) {
+      const from = P.p, fdy = P.dy, dir = P.dir;
+      sealing = timeline(300, (t) => { const k = crit(t / 300); tearTo(P, from * (1 - k), dir, fdy * (1 - k)); }, () => { sealing = null; dropGhost(P); });
+    }
     const openPack = () => G.deal();
     // pointer tear on the key: after 3 px sideways the packet lifts and its strip follows the hand; a release past 55%
-    // deals, one under it (or Esc, or a cancel) seals it again. A press that never moves is the key's own click.
+    // deals and the opening goes on from the hand's tear, one under it (or Esc, or a cancel) seals it again. A press that
+    // never moves is the key's own click.
     {
       let st = null, eat = false;
       // the tear holds G.ritual while the hand drives it: Esc seals, any other end (a press elsewhere, Gallery.finish) deals
@@ -236,11 +480,16 @@
         s.done = true;
         if (G.ritual === s.R) G.ritual = null;
         if (st === s) st = null;
-        dropGhost(s.P);
         cue(open ? 'pack.rip' : 'pack.reseal', packEl);
-        if (open) openPack();
+        if (!open) { reseal(s.P); return; }
+        // the deal's opening takes the packet the hand tore (reveal), or it goes
+        s.P.hand = true;
+        torn = s.P;
+        openPack();
+        if (torn === s.P) { torn = null; dropGhost(s.P); }
       };
       packEl.addEventListener('pointerdown', (e) => {
+        if (sealing) sealing.finish();
         if (e.button !== 0 || G.ritual) return;
         eat = false;
         st = { id: e.pointerId, x: e.clientX, y: e.clientY, P: null };
@@ -278,60 +527,21 @@
       };
       packEl.addEventListener('pointerup', (e) => end(e, false));
       packEl.addEventListener('pointercancel', (e) => end(e, true));
-      // a press, Enter or Space deals in its own task
-      packEl.addEventListener('click', () => { if (eat) { eat = false; return; } if (!G.ritual) openPack(); });
-    }
-    // the reveal: three posters rise out of the key to the middle of the screen and land in their wells, a flourish on
-    // transform and opacity that any press, key or wheel ends (the team is already in the wells)
-    let shown = null, revealN = 0;
-    function endReveal() {
-      revealN++;
-      if (!shown) return;
-      const s = shown;
-      shown = null;
-      for (const a of s.anims) { try { a.finish(); } catch (e) {} }
-      s.el.remove();
-    }
-    // It starts once the deal's frame has painted (Kit.afterPaint), so its reads of the key and the wells find a clean layout
-    // after the deal's writes, never a forced one inside the press (speed review 2); an input before then cancels it
-    function reveal(ids) {
-      endReveal();
-      if (!K || K.RM || !document.body.animate) return;
-      const T = K.tokens();
-      if (!T.spring) return;
-      const n = revealN;
-      K.afterPaint(() => { if (n === revealN && !G.ritual) flourish(ids, T); });
-    }
-    function flourish(ids, T) {
-      const kr = rectOf(packEl), wells = $$('.dock .you .well');
-      const box = document.createElement('div');
-      box.className = 'reveal';
-      const w = Math.min(160, innerWidth * 0.26), h = (w * 88) / 63, gap = 12;
-      const x0 = innerWidth / 2 - (3 * w + 2 * gap) / 2, y0 = innerHeight / 2 - h / 2 - 40;
-      const at = (r) => `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0) scale(${(r.w / w).toFixed(4)})`;
-      const anims = [];
-      ids.forEach((id, j) => {
-        const im = document.createElement('img');
-        im.src = `posters/${id}@0.5x.avif`;
-        im.alt = '';
-        im.decoding = 'async';
-        im.style.width = w + 'px';
-        im.style.height = h + 'px';
-        box.append(im);
-        const well = wells[G.S.you.indexOf(id)], wr = well ? rectOf(well) : kr;
-        const mid = { x: x0 + j * (w + gap), y: y0, w };
-        anims.push(im.animate([
-          { transform: at(kr), opacity: 0 },
-          { transform: at(mid), opacity: 1, offset: 0.35 },
-          { transform: at(mid), opacity: 1, offset: 0.6 },
-          { transform: at(wr), opacity: 0.9 },
-        ], { duration: T.spring * 2.4, delay: j * 30, easing: K.EASE, fill: 'both' }));
+      // a press, Enter or Space deals in its own task; the press that landed an opening is only that
+      packEl.addEventListener('click', () => {
+        if (eat) { eat = false; return; }
+        if (performance.now() - swallow < 800) { swallow = -1; return; }
+        if (!G.ritual) openPack();
       });
-      stage.append(box);
-      shown = { el: box, anims };
-      Promise.all(anims.map((a) => a.finished)).then(() => { if (shown && shown.el === box) endReveal(); }, () => {});
     }
-    for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, endReveal, { capture: true, passive: true });
+    // any press, key or wheel lands the opening first (Esc without its follow-up); one on the pack's own key is only that
+    function landOn(e) {
+      if (!shown) return;
+      if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta)$/.test(e.key)) return;
+      if (e.type !== 'wheel' && e.target && e.target.closest && packEl.contains(e.target)) swallow = performance.now();
+      endReveal({ stay: e.key === 'Escape' });
+    }
+    for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, landOn, { capture: true, passive: true });
     function ready() {}
     // a tear ends on a click on the stage or a press outside it (the pack's own key is not outside); Esc seals it
     stage.addEventListener('click', () => { if (G.ritual) G.ritual.finish(); });
@@ -516,6 +726,6 @@
       idle(boot);
     }
 
-    return { printOf, measure, size, write, aim, rest, openPack, ready, reveal, I, lift: { open, step, close, land } };
+    return { printOf, measure, size, write, aim, rest, openPack, ready, reveal, endReveal, I, lift: { open, step, close, land } };
   };
 })();

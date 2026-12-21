@@ -349,15 +349,15 @@
   // ARRIVE: the page's own script for the loading state, inlined in <head> by each page that prints cards with .pv
   // (build.mjs here, the site's pages), so it runs before any card is parsed. It marks the page (html[data-arrive]), which
   // lets card.css hide a card's pictures behind .pv; when every picture of a card (its poster, cast, subject, glow and front
-  // effects) is loaded and decoded it sets the card's data-in to "", and they show at once (Kevin, 12-10: every answer
-  // on the next paint; a 0.24 s crossfade before). A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
+  // effects) is loaded and decoded it sets the card's data-in to "fade" and they come in over 0.24 s (card.css), or to "" at
+  // once before the page has painted and under reduced motion. A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
   // the card's state, and one whose picture changes (toHi) loses it until the new one arrives. self.Arrive.check(card)
   // asks again. It listens on document: a picture's load event never reaches window. A picture that has loaded once
   // counts as arrived while a new cut loads (gallery.js resizes each wall subject at boot): the browser keeps showing
   // the first until the new one is in, though complete reads false meanwhile. Before the page is live a card whose pictures are
   // in shows at once, without waiting on decode(): the site's hold already decodes the first screen, and a decode that
   // resolved a few frames after the hold let go showed the first screen's previews for 80 ms at 1440.
-  const ARRIVE = `(function(){var R=document.documentElement,S='.en>img,.pop>img,.face>img.glw,.fx>img',live=0;R.setAttribute('data-arrive','');function wait(i){return(i.getAttribute('src')||i.getAttribute('srcset'))&&!i.complete&&!i.__in}function show(c){if(!c.hasAttribute('data-in'))c.setAttribute('data-in','')}function check(c){if(!c||c.hasAttribute('data-in'))return;var l=c.querySelectorAll(S),p=[];for(var k=0;k<l.length;k++)if(wait(l[k]))return;if(!live)return show(c);for(k=0;k<l.length;k++)if(l[k].decode&&l[k].naturalWidth)p.push(l[k].decode().catch(function(){}));c.__arrive=(c.__arrive||0)+1;var n=c.__arrive;Promise.all(p).then(function(){if(n===c.__arrive)show(c)})}function on(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest){t.__in=1;check(t.closest('.card'))}}document.addEventListener('load',on,true);document.addEventListener('error',on,true);function sweep(){var l=document.querySelectorAll('.card:not([data-in])');for(var k=0;k<l.length;k++)check(l[k])}document.addEventListener('DOMContentLoaded',sweep);function go(){if(R.hasAttribute('data-hold'))return requestAnimationFrame(go);requestAnimationFrame(function(){live=1})}requestAnimationFrame(go);self.Arrive={check:check,sweep:sweep}})()`;
+  const ARRIVE = `(function(){var R=document.documentElement,S='.en>img,.pop>img,.face>img.glw,.fx>img',live=0,rm=matchMedia('(prefers-reduced-motion: reduce)');R.setAttribute('data-arrive','');function wait(i){return(i.getAttribute('src')||i.getAttribute('srcset'))&&!i.complete&&!i.__in}function show(c){if(c.hasAttribute('data-in'))return;if(live&&!rm.matches){c.setAttribute('data-in','fade');setTimeout(function(){if(c.getAttribute('data-in')==='fade')c.setAttribute('data-in','')},400)}else c.setAttribute('data-in','')}function check(c){if(!c||c.hasAttribute('data-in'))return;var l=c.querySelectorAll(S),p=[];for(var k=0;k<l.length;k++)if(wait(l[k]))return;if(!live)return show(c);for(k=0;k<l.length;k++)if(l[k].decode&&l[k].naturalWidth)p.push(l[k].decode().catch(function(){}));c.__arrive=(c.__arrive||0)+1;var n=c.__arrive;Promise.all(p).then(function(){if(n===c.__arrive)show(c)})}function on(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest){t.__in=1;check(t.closest('.card'))}}document.addEventListener('load',on,true);document.addEventListener('error',on,true);function sweep(){var l=document.querySelectorAll('.card:not([data-in])');for(var k=0;k<l.length;k++)check(l[k])}document.addEventListener('DOMContentLoaded',sweep);function go(){if(R.hasAttribute('data-hold'))return requestAnimationFrame(go);requestAnimationFrame(function(){live=1})}requestAnimationFrame(go);self.Arrive={check:check,sweep:sweep}})()`;
 
   // multipliers print the multiplication sign (U+00D7, in the subset) before tabular figures: 30 ×2, ×1.5
   const TIMES = '×';
@@ -729,10 +729,10 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <span class="cardlike lead" aria-hidden="true">${BACK}<span class="prev"></span></span>
 </a>`;
   }
-  // Play: the dock's one primary. Until both teams stand it keeps its place, flat, and says how many cards are left to
-  // pick ("Pick 2", round 5); held while a team holds a card the battle does not hold yet (Battle Soon, ui.css).
-  const leftOf = (you, size = 3) => Math.max(0, size - you.length);
-  const playButton = (ready, cls = '', left = 3) => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'wait'}"${ready ? '' : ' aria-disabled="true"'} aria-label="${ready ? 'Play' : `Play, Pick ${left}`}" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}<span class="t">Pick <span class="n" data-roll>${left}</span></span></span></span></button>`;
+  // Play: the dock's one primary, always live: with a team still forming (fill) its press deals the rest into the dock
+  // and then enters (12-20, gallery.js play); held while a team holds a card the battle does not hold yet (Battle Soon,
+  // ui.css).
+  const playButton = (ready, cls = '') => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'fill'}" aria-label="Play" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}</span></span></button>`;
   // Add To Team: the record's primary, in the card's hue; one control, its labels in one cell: Add To Team, Remove, Swap In
   // (a full team: the chooser below it), Team Full, and Over Budget where the card costs more than the team can still
   // spend (round 5b: no cost pips on the key, which read as part of its label; the dock says the inks in words)
@@ -792,7 +792,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <div class="side you">${wells('you')}</div>
 <div class="mid"><span class="gauge" role="img" aria-label="${n} of ${B} inks"><span class="n" data-roll>${n}</span> of ${B} inks</span></div>
 <div class="side rival" role="group" aria-label="Rival">${wells('rival')}</div>
-<div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both, '', leftOf(you, SZ))}</div>
+<div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both)}</div>
 </nav>`;
   }
   // The lens: a modal dialog over the card's whole world. The card stands in .ins-card with the step keys at its edges (each
@@ -824,5 +824,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, leftOf, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, weights };
 });

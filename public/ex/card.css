@@ -86,7 +86,9 @@
    the card reads as being printed (the judges' pick of three, ~/k7-rescue/card-loading/NOTES.md). The subject, its cast
    and glow and the front effects wait unseen (not the logo: it lands first, and a narrow copy, a dock well, never
    lays it out, so a lazy one would never load); once all of the card's pictures are decoded they come in
-   together over .pv at once (data-in="", Kevin 12-10: every answer on the next paint). Opacity only, so no box moves. Without scripts .pv never shows; visibility
+   together over .pv in one 0.24 s fade (data-in="fade"; it was cut on 12-10 and is back on 12-20: an arrival is no
+   answer to an input, and the cut card snapped from its preview to its art), or at once (data-in="") when the page had
+   not painted yet, under reduced motion, or from the cache. Opacity only, so no box moves. Without scripts .pv never shows; visibility
    inherits while it shows, so a held page (the site's data-hold) keeps it hidden too. */
 .en > .pv {
   position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; pointer-events: none;
@@ -95,6 +97,7 @@
 }
 :root[data-arrive] .card:not([data-in]) .en > .pv { opacity: 1; visibility: inherit; }
 :root[data-arrive] .card:not([data-in]) :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { opacity: 0; }
+
 /* cost 4: glitter across the whole print (.gl.gp, in the card's glint family since round ex.5): 116 seeded flakes (.work/face/glitter/gen.py)
    on two tiles, 38cqw and 50cqw, so the print never shows one repeat. Round ex.4 (craft): the flakes are each 1.25x the
    seeded diamond and softened by 0.14 of a tile unit (about half a device px on the 215 px wall at 1x), so they draw the

@@ -365,17 +365,16 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
    Over Budget the gauge; nothing moves */
 .dock[data-refused='full'] .side.you { outline: 2px solid var(--ink-1); outline-offset: 2px; border-radius: 8px; }
 .dock[data-refused='over'] .gauge { outline: 2px solid var(--ink-1); outline-offset: 3px; border-radius: 2px; }
-/* Play: its labels share one cell; waiting it reads how many cards are left (data, "2 left"), and held while a team holds
-   a card the battle does not hold yet (Battle Soon). That third label is drawn here, so it sizes the cell from the first
+/* Play: its labels share one cell; held while a team holds a card the battle does not hold yet (Battle Soon); a team
+   still forming plays too (fill, gallery.js play). That third label is drawn here, so it sizes the cell from the first
    paint and no state ever moves a box. */
 .play .stack2::after {
   content: 'Battle Soon'; grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center;
   opacity: 0; text-box: trim-both cap alphabetic; white-space: nowrap;
 }
 .play .l-go { opacity: 1; }
-.play:is([data-state='wait'], [data-state='held']) .l-go { opacity: 0; }
-.play[data-state='wait'] .l-wait, .play[data-state='held'] .stack2::after { opacity: 1; }
-.play .l-wait .n { font-variant-numeric: tabular-nums; }
+.play[data-state='held'] .l-go { opacity: 0; }
+.play[data-state='held'] .stack2::after { opacity: 1; }
 /* under the lens the dock stays on a wide screen (Add To Team lands the card in its well while the lens stays open) and
    leaves on a narrow one, where the record is a bottom sheet */
 @media (max-width: 1055px) { html[data-lens] .dock { visibility: hidden; } }
