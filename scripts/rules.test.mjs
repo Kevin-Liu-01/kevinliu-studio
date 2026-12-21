@@ -32,7 +32,9 @@ test('the allow-list reads repo paths and site paths alike', () => {
   // every page carries Kevin's Person node, which names his employer (Kevin, 2026-11-13)
   for (const p of ['/battle.html', '/battle/arena.html', '/cards/elo.html', '/404.html']) assert.equal(gtAllowed(p), true, p);
   // every language prints the same pages; its battle and other cards' pages stay closed
-  for (const p of ['/es.html', '/ja/about.html', '/zh/llms-full.txt', '/fr/gallery.js', '/de/cards/atlas.md']) assert.equal(gtAllowed(p), true, p);
+  for (const p of ['/es.html', '/ja/about.html', '/zh/llms-full.txt', '/fr/records.js', '/de/cards/atlas.md']) assert.equal(gtAllowed(p), true, p);
+  // a translated wall's shim carries no record since its records moved to records.js (12-21)
+  assert.equal(gtAllowed('/fr/gallery.js'), false);
   for (const p of ['/es/battle.html', '/ko/cards/elo.html', '/ja/battle/arena.html']) assert.equal(gtAllowed(p), true, p);
   for (const p of ['/pt/battle/arena.md', '/es/cards/elo.md', '/es/x.html', '/esx.html']) assert.equal(gtAllowed(p), false, p);
 });

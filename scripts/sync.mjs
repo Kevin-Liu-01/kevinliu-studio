@@ -58,7 +58,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
 // On it the lens's frame row by each frame's name with its markup fetched on first use, the card's logo on the record's
 // name line, and the team sleeve back to 0.016 (Kevin 12-20; e05724e63, branch cards/frames-1220)
-const PIN = { cards: 'e95ad5db1', sound: 'e581f231', battle: 'e05724e63' };
+const PIN = { cards: 'd19a36aaf', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -369,8 +369,9 @@ const TRANSFORMS = {
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     // live GitHub stars (src/scripts/stars.js): a card's record written before the live count came is dropped, so its next
-    // lift writes it again with the live count
-    ['  const sheets = {};\n', "  const sheets = {};\n  globalThis.__sheetDrop = (id) => { delete sheets[id]; };\n"],
+    // lift writes it again with the live count; with no id (a translated wall's records arriving, i18n-room.ts recordsJs)
+    // every record is dropped and an open lens's is written again in place
+    ['  const sheets = {};\n', "  const sheets = {};\n  globalThis.__sheetDrop = (id) => { if (id) { delete sheets[id]; return; } for (const k in sheets) delete sheets[k]; if (I.id && recEl.dataset.id === I.id) { recEl.dataset.id = ''; writeSheet(I.id); } };\n"],
     // The wall sends a cue event at each input it sounds (the rounds' cue(), gallery.js and rituals.js); the site plays
     // them through the pinned player here, in the input's own task, with the options its manifest takes. One listener
     // instead of a patch per call site, so a change to the wall's code moves no anchor. Cues the pinned manifest does
