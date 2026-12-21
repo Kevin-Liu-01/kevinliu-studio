@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { signature, attacks } from '../src/battle/attacks.js';
 import { size, cells, toNeutral, action, fireAt, path, restCell } from '../src/battle/motion.js';
+import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { maps } from '../src/battle/engine.js';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
@@ -38,27 +39,48 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
       const strip = assets('portraits/' + dir + id + '.webp');
       const { width, height } = await sharp(strip).metadata();
       assert.deepEqual([width, height], [8 * 160, 128]);
+      const travel = assets('travel/' + dir + id + '.webp');
+      assert.ok(gaitOf(id), id);
+      await checkFrames(travel, id, stride, travelRows);
+      // A lossless WebP may store different RGB values under transparent pixels.
+      const start = async (bytes, row) => {
+        const data = await sharp(bytes)
+          .extract({ top: 128 * row, left: 0, width: 160, height: 128 })
+          .ensureAlpha()
+          .raw()
+          .toBuffer();
+        for (let i = 0; i < data.length; i += 4) if (!data[i + 3]) data.writeUInt32LE(0, i);
+        return data;
+      };
+      const neutral = await start(strip, 0);
+      assert.ok(neutral.equals(await start(travel, 0)), id + ' advance');
+      assert.ok(neutral.equals(await start(travel, 2)), id + ' turn');
+      assert.ok(neutral.equals(await start(assets('sheets/' + dir + id + '.webp'), 0)), id + ' idle');
     }
-    for (const bytes of views) {
-      const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      assert.equal(info.width, size * 160);
-      assert.equal(info.height, size * 128);
-      const opaque = new Uint32Array(size * size);
-      for (let y = 0; y < info.height; y++)
-        for (let x = 0; x < info.width; x++) {
-          if (!data[(x + y * info.width) * 4 + 3]) continue;
-          if (x % 160 === 0 || x % 160 === 159 || y % 128 === 0 || y % 128 === 127) assert.fail('cropped frame ' + id);
-          const i = Math.floor(x / 160) + Math.floor(y / 128) * size;
-          opaque[i] = (opaque[i] ?? 0) + 1;
-        }
-      assert.ok(
-        opaque.every((count) => count > 400),
-        id,
-      );
-      assert.ok(new Set(opaque).size >= 6, id + ' should change pose');
-    }
+    for (const bytes of views) await checkFrames(bytes, id, size, size);
   }
 });
+async function checkFrames(bytes, id, columns, rows) {
+  const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.width, columns * 160);
+  assert.equal(info.height, rows * 128);
+  const opaque = new Uint32Array(columns * rows);
+  // Vehicles turn their wheels without changing the silhouette.
+  const colors = new Uint32Array(columns * rows);
+  for (let y = 0; y < info.height; y++)
+    for (let x = 0; x < info.width; x++) {
+      if (!data[(x + y * info.width) * 4 + 3]) continue;
+      if (x % 160 === 0 || x % 160 === 159 || y % 128 === 0 || y % 128 === 127) assert.fail('cropped frame ' + id);
+      const i = Math.floor(x / 160) + Math.floor(y / 128) * columns;
+      opaque[i] = (opaque[i] ?? 0) + 1;
+      colors[i] = (colors[i] ?? 0) + data.readUInt32LE((x + y * info.width) * 4);
+    }
+  assert.ok(
+    opaque.every((count) => count > 400),
+    id,
+  );
+  assert.ok(new Set(colors).size >= 6, id + ' should change pose');
+}
 test('each portrait floor is smaller than its landscape original', async () => {
   for (const key of maps) {
     const bytes = assets('mobile/' + key + '.webp');
@@ -102,5 +124,43 @@ test('the full salvo leaves the loaded barrel before recoil, at its projected ti
       measured = { x: x / 160, y: y / 128, angle: Math.atan2(y - v, x - u) };
     });
     assert.deepEqual(muzzle[side], measured);
+  }
+});
+
+test('a switch fills only the departing reserve’s spot, including on the return trip', () => {
+  const start = reserveOrder(3, 0, []);
+  assert.deepEqual(start, [1, 2]);
+  const first = reserveOrder(3, 2, start);
+  assert.deepEqual(first, [1, 0]);
+  assert.deepEqual(reserveOrder(3, 2, first), first);
+  assert.deepEqual(reserveOrder(3, 0, first), start);
+  assert.deepEqual(reserveOrder(3, 1, first), [2, 0]);
+});
+
+test('on both sides switching paths meet at the marks with separate lanes and neutral poses', () => {
+  for (const side of ['player', 'rival']) {
+    const player = side === 'player';
+    const options = {
+      side,
+      height: 540,
+      lead: { x: 190, y: player ? 410 : 280, width: 220 },
+      bench: { x: player ? 130 : 260, y: player ? 510 : 180, width: 100 },
+    };
+    for (const gait of ['run', 'fly', 'float', 'bound', 'drive', 'roll', 'scuttle']) {
+      const other = gait === 'run' ? 'fly' : 'run';
+      const back = crossing({ ...options, gait, other, arriving: false });
+      const next = crossing({ ...options, gait: other, other: gait, arriving: true });
+      assert.notEqual(back.high, next.high);
+      assert.equal(back.body[0].transform, next.body.at(-1).transform);
+      assert.equal(back.body.at(-1).transform, next.body[0].transform);
+      const middle = (route) => parseFloat(route.body[24].transform.split('(')[1]);
+      assert.ok(Math.abs(middle(back) - middle(next)) > 65, gait);
+      for (const route of [back, next]) {
+        assert.equal(route.poses[0].cell % stride, 0);
+        assert.equal(route.poses.at(-1).cell % stride, 0);
+        assert.ok(route.poses.every(({ cell }) => cell >= 0 && cell < stride * travelRows));
+        assert.ok(route.body.every((k) => k.transform.endsWith(player ? 'scaleX(1)' : 'scaleX(-1)')));
+      }
+    }
   }
 });

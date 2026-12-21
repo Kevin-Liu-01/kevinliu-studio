@@ -5,21 +5,45 @@ import sharp from 'sharp';
 import { FIGHTERS } from '../../vendor/battle/vendor/engine.js';
 import { FORMS } from '../../public/battle/shared/forms.js';
 import { cells, size } from '../../src/battle/motion.js';
-import { frame } from './actors.js';
+import { stride, travelRows } from '../../src/battle/travel.js';
+import { frame, travelFrame } from './actors.js';
 import { W, H } from './pixel.js';
 const target = fileURLToPath(new URL('../../src/battle/sheets/', import.meta.url));
 fs.mkdirSync(target + 'rear/', { recursive: true });
-const filter = process.argv.slice(2);
+const travelOnly = process.argv.includes('--travel');
+const filter = process.argv.slice(2).filter((arg) => arg !== '--travel');
 const forms = Object.keys(FORMS['princeton-td'].forms);
 const all = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? forms.map((k) => 'td-' + k) : [f.id]));
 const ids = filter.length ? filter : all;
 const angles = ['rival', 'player'];
+async function sheet(file, cols, rows, cel) {
+  const tile = Buffer.alloc(W * H * 4 * cols * rows);
+  for (let i = 0; i < cols * rows; i++) {
+    const data = cel(i);
+    for (let y = 0; y < H; y++) {
+      const dest = ((Math.floor(i / cols) * H + y) * cols * W + (i % cols) * W) * 4;
+      data.copy(tile, dest, y * W * 4, (y + 1) * W * 4);
+    }
+  }
+  await sharp(tile, { raw: { width: W * cols, height: H * rows, channels: 4 } })
+    .webp({ lossless: true, effort: 5 })
+    .toFile(file);
+}
+const travelDir = target + '../travel/';
+fs.mkdirSync(travelDir + 'rear/', { recursive: true });
+for (const id of ids)
+  for (const side of angles) {
+    const file = (side === 'player' ? 'rear/' : '') + id + '.webp';
+    await sheet(travelDir + file, stride, travelRows, (i) => travelFrame(id, i, side));
+    console.log('travel', file);
+  }
+if (travelOnly) process.exit(0);
 const barrels = {};
 for (const id of ids)
   for (const side of angles) {
-    const tile = Buffer.alloc(W * H * 4 * size * size);
-    for (let i = 0; i < size * size; i++) {
-      const data = frame(
+    const file = target + (side === 'player' ? 'rear/' : '') + id + '.webp';
+    await sheet(file, size, size, (i) =>
+      frame(
         id,
         i,
         side,
@@ -28,16 +52,9 @@ for (const id of ids)
               barrels[side] = { x: x / W, y: y / H, angle: Math.atan2(y - v, x - u) };
             }
           : undefined,
-      );
-      for (let y = 0; y < H; y++) {
-        const dest = ((Math.floor(i / size) * H + y) * size * W + (i % size) * W) * 4;
-        data.copy(tile, dest, y * W * 4, (y + 1) * W * 4);
-      }
-    }
-    const result = await sharp(tile, { raw: { width: W * size, height: H * size, channels: 4 } })
-      .webp({ lossless: true, effort: 5 })
-      .toFile(target + (side === 'player' ? 'rear/' : '') + id + '.webp');
-    console.log(side, id, Math.round(result.size / 1024) + ' KiB');
+      ),
+    );
+    console.log(side, id);
   }
 if (barrels.player) fs.writeFileSync(target + '../muzzle.json', JSON.stringify(barrels) + '\n');
 // One compact, native-resolution idle strip per angle. Only the four reserves
@@ -47,14 +64,7 @@ fs.mkdirSync(small + 'rear/', { recursive: true });
 for (const id of ids)
   for (const side of angles) {
     const file = (side === 'player' ? 'rear/' : '') + id + '.webp';
-    const strip = Buffer.alloc(W * H * 4 * size);
-    for (let i = 0; i < size; i++) {
-      const cel = frame(id, i * 2, side);
-      for (let y = 0; y < H; y++) cel.copy(strip, (y * size + i) * W * 4, y * W * 4, (y + 1) * W * 4);
-    }
-    await sharp(strip, { raw: { width: W * size, height: H, channels: 4 } })
-      .webp({ lossless: true, effort: 5 })
-      .toFile(small + file);
+    await sheet(small + file, size, 1, (i) => frame(id, i * 2, side));
   }
 
 // The portrait layout shows only the center of each floor. Encode that viewport

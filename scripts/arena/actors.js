@@ -1,3 +1,4 @@
+import { stride, gaitOf } from '../../src/battle/travel.js';
 import { cells } from '../../src/battle/motion.js';
 import { project, begin, finish, joint as part, box, rod, orb, ring, drum, tau } from './pixel.js';
 const { sin, cos, max } = Math;
@@ -42,7 +43,7 @@ function lens(x, y, z, r, col = ice) {
     rod(c, [x, y, z + d], [x, y, z + d + 1.7], r * size);
   orb(light, x - r * 0.23, y + r * 0.24, z + 4.7, r * 0.16);
 }
-function tank({ muzzle, load, fire, sway, guard, hit, t, fall, tired }) {
+function tank({ roll, muzzle, load, fire, sway, guard, hit, t, fall, tired }) {
   const olive = 0x79885d,
     armor = 0x9ca374,
     dark = 0x435144,
@@ -63,12 +64,12 @@ function tank({ muzzle, load, fire, sway, guard, hit, t, fall, tired }) {
       ])
         rod(c, [x, y, d], [x, y, d + f * s], r);
       for (let j = 0; j < 6; j++) {
-        const a = (j * tau) / 6 + fire * 0.43;
+        const a = (j * tau) / 6 + fire * 0.43 + (roll * tau) / 3;
         orb(foil, x + 4.7 * sin(a), y + 4.7 * cos(a), d + 7.3 * s, 0.68, 0.68, 0.62, 6);
       }
     }
     for (let i = 0; i < 18; i++) {
-      const x = -44 + 4 * i;
+      const x = -44 + 4 * i + ((roll * 12) % 4);
       box(steel, x, 2 + max(0, Math.abs(i - 8.5) - 7) * 2, d, 3, 2, 13);
       box(ink, x, 21, d, 3, 2, 13);
     }
@@ -227,10 +228,24 @@ function ramp(i, range) {
   const x = Math.max(0, Math.min(1, (i - a + 1) / (b - a + 1)));
   return x * x * (3 - 2 * x);
 }
-export function frame(id, i, side = 'rival', muzzle) {
+// The three travel rows are advancing, returning, and turning on the spot.
+// Cell zero of the first and last rows must coincide with the neutral pose.
+export function travelFrame(id, cell, side) {
+  const row = Math.floor(cell / stride);
+  const gait = gaitOf(id);
+  const reversing = gait === 'drive';
+  const turn = reversing ? 0 : row === 2 ? (cell % stride) / (stride - 1) : row;
+  const phase = row === 2 ? 0 : (cell % stride) / stride;
+  return frame(id, 0, side, undefined, { phase, turn, reverse: reversing && row === 1 });
+}
+
+export function frame(id, i, side = 'rival', muzzle, travel) {
   const [draw, yaw, zoom = 1] = models[id] || [];
   if (!draw) throw Error(id);
-  const t = i <= cells.idle[1] ? i / (cells.idle[1] + 1) : 0;
+  const t = travel?.phase ?? (i <= cells.idle[1] ? i / (cells.idle[1] + 1) : 0);
+  const turn = travel?.turn || 0;
+  const step = travel ? sin(t * tau) : 0;
+  const roll = travel ? (travel.reverse ? -t : t) : 0;
   const sway = sin(t * tau);
   const load = ramp(i, cells.draw) - ramp(i, cells.release);
   const fire = ramp(i, cells.release) - ramp(i, [cells.recover[0], cells.recover[1] + 1]);
@@ -249,7 +264,9 @@ export function frame(id, i, side = 'rival', muzzle) {
   const rear = side === 'player';
   const alongX = draw === tank || draw === fly || draw === racer;
   const view = alongX ? (rear ? yaw : -yaw) : rear ? -Math.PI + 0.55 - yaw * 0.75 : yaw;
-  begin(view + (ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire), 0.24, zoom);
+  // Rotate through the camera-facing quarter when heading back to the trainer.
+  const heading = view + turn * Math.PI * (rear ? 1 : -1);
+  begin(heading + (ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire), 0.24, zoom);
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
   part(
     ground ? 0 : fire * 4 - hit * 7,
@@ -260,14 +277,14 @@ export function frame(id, i, side = 'rival', muzzle) {
     ground ? 0 : 0.04 * sway + 0.12 * hit - 0.06 * fire,
     () => {
       part(0, 0, 0, 0, 0, fall * squash, () => {
-        draw({ id, t, load, fire, guard, hit, tired, fall, cheer, blink, bob, sway, muzzle, rear });
+        draw({ id, t, load, fire, guard, hit, tired, fall, cheer, blink, bob, sway, muzzle, rear, step, roll });
       });
     },
   );
   return finish();
 }
 // The cat, tiger and insect share a rigged spine but have separate silhouettes.
-function cat({ load, fire, bob, sway, guard, blink, cheer, t, hit }) {
+function cat({ step, load, fire, bob, sway, guard, blink, cheer, t, hit }) {
   const fur = 0xc6b2a4,
     stripeCol = 0x655467;
   let tail = [-11, 17, -9];
@@ -280,13 +297,24 @@ function cat({ load, fire, bob, sway, guard, blink, cheer, t, hit }) {
   orb(fur, 0, 27, 0, 20, 23 + bob, 18);
   orb(paper, 4, 23, 11, 14, 19, 11);
   for (const s of sides) {
-    orb(paper, s * 15, 7, 9, 9, 6, 12);
-    for (let j = -1; j <= 1; j++) stripe(fur, [s * 15 + j * 4, 5, 19], [s * 15 + j * 4, 10, 17]);
-    part(s * 14, 34, 10, -0.28 - guard * 1.6 - fire * 1.9 - cheer * 1.8 - load * 0.7, 0, s * (0.17 + bob * 0.11), () => {
-      rod(fur, [0, 0, 0], [0, -18, 5], 6, 7);
-      orb(paper, 0, -20, 5, 7, 8, 7);
-      rod(stripeCol, [0, -6, 1], [0, -9, 2], 6.9);
-    });
+    const reach = step * s;
+    const paw = 9 + reach * 15,
+      lift = 7 + max(0, reach) * 7;
+    orb(paper, s * 15, lift, paw, 9, 6, 12);
+    for (let j = -1; j <= 1; j++) stripe(fur, [s * 15 + j * 4, lift - 2, paw + 10], [s * 15 + j * 4, lift + 3, paw + 8]);
+    part(
+      s * 14,
+      34,
+      10,
+      -0.28 + reach * 0.94 - guard * 1.6 - fire * 1.9 - cheer * 1.8 - load * 0.7,
+      0,
+      s * (0.17 + bob * 0.11),
+      () => {
+        rod(fur, [0, 0, 0], [0, -18, 5], 6, 7);
+        orb(paper, 0, -20, 5, 7, 8, 7);
+        rod(stripeCol, [0, -6, 1], [0, -9, 2], 6.9);
+      },
+    );
   }
   drum(red, 0, 41, 0, 22, 7, 20);
   orb(gold, 0, 37, 21, 5);
@@ -350,7 +378,7 @@ function fly({ load, fire, t, bob, hit, sway }) {
     rod(foil, [31, -4, 0], [46 + fire * 10, -12, 0], 3, 0.8);
   });
 }
-function racer({ load, fire, t, hit }) {
+function racer({ roll, load, fire, t, hit }) {
   const c = 0xeb3528;
   for (const s of sides) {
     for (const x of [-34, 32]) {
@@ -363,7 +391,11 @@ function racer({ load, fire, t, hit }) {
         [4, 32, gold],
       ])
         rod(color, [x, y, 16 * s], [x, y, d * s], r, r, 20);
-      arc(7, (a, b) => stripe(foil, [x, y, s * 31], [x + a * 8, y + b * 8, s * 31], 1), t + fire);
+      arc(
+        7,
+        (a, b) => stripe(foil, [x, y, s * 31], [x + a * 8, y + b * 8, s * 31], 1),
+        (roll ? (-roll * tau) / 7 : t) + fire,
+      );
     }
     box(ink, -40, 30, s * 11, 4, 24, 3);
     box(c, -43, 42, s * 22, 16, 10, 2);
@@ -410,11 +442,12 @@ function birthday({ t, bob, sway, guard, load, fire, blink }) {
     orb(flare, 0, 30, 0, 3, 5 + sway, 3);
   });
 }
-function strength({ load, bob, sway, fire, guard, blink, cheer }) {
+function strength({ step, load, bob, sway, fire, guard, blink, cheer }) {
   const y = 42 + fire * 33 + load * 9 + bob * 2 + cheer * 31;
   for (const s of sides) {
     box(coal, s * 13, 10, 1, 15, 18, 14);
-    box(ink, s * 13, 5, 6, 17, 8, 20);
+    box(ink, s * 13, 5 + max(0, s * step) * 8, 6 + s * step * 16, 17, 8, 20);
+    if (step) rod(coal, [s * 13, 15, 1], [s * 13, 6 + max(0, s * step) * 8, 6 + s * step * 14], 6);
     rod(gold, [s * 13, 37, 0], [s * 23, y, 18], 8, 6);
     orb(0xe88629, s * 22, y, 18, 7);
     for (let j = 0; j < 3; j++) {
@@ -445,7 +478,7 @@ function strength({ load, bob, sway, fire, guard, blink, cheer }) {
   rod(foil, [-56, y, 18], [56, y, 18], 2.5);
 }
 
-function walker({ rear, id, fire, guard, t, load, bob, blink, cheer }) {
+function walker({ step, rear, id, fire, guard, t, load, bob, blink, cheer }) {
   const server = id === 'agent-machines',
     search = id === 'local-search',
     crt = id === 'dedalus-terminal',
@@ -457,12 +490,13 @@ function walker({ rear, id, fire, guard, t, load, bob, blink, cheer }) {
     for (let i = 0; i < n; i++) {
       const x = s * (server ? 37 : 21),
         z = (i - (n - 1) / 2) * 21;
-      const foot = [x + 3 * s, 6, z * 1.45],
-        knee = [x, 24 + 3 * sin(t * tau + i + s), z];
+      const reach = step * s * (i % 2 ? -1 : 1);
+      const foot = [x + 3 * s, 6 + max(0, reach) * 11, z * 1.45 + reach * 11],
+        knee = [x, 24 + 3 * sin(t * tau + i + s) + max(0, reach) * 5, z + reach * 6];
       rod(ink, [s * 12, height - 10, z], knee, 6);
       rod(c, knee, foot, 6, 3);
       orb(gold, ...knee, 5);
-      box(coal, foot[0], 5, foot[2], 10, 8, 14, 0.6);
+      box(coal, foot[0], foot[1] - 1, foot[2], 10, 8, 14, 0.6);
     }
   }
   part(0, height, 0, fire * 0.15, 0.13 * sin(t * tau), 0, () => {
@@ -766,7 +800,7 @@ function globe({ bob, load, t, fire }) {
     );
   });
 }
-function prism({ id, sway, bob, t, guard, fire, load }) {
+function prism({ step, id, sway, bob, t, guard, fire, load }) {
   const y = 48 + bob * 5;
   if (id === 'prototemplate') {
     orb(0x100c27, 0, y, 0, 28, 28, 28, 24);
@@ -779,8 +813,8 @@ function prism({ id, sway, bob, t, guard, fire, load }) {
   } else if (id === 'sigil-ui') {
     for (const s of sides) {
       box(steel, s * 13, 13, 0, 13, 22, 12);
-      box(ink, s * 13, 6, 4, 19, 10, 20);
-      part(s * (33 - guard * 17), 48 + bob * 3, 10 + fire * 18 + guard * 12, 0, 0, 0.2 * s, () => {
+      box(ink, s * 13, 6 + max(0, s * step) * 9, 4 + s * step * 11, 19, 10, 20);
+      part(s * (33 - guard * 17), 48 + bob * 3, 10 - step * s * 13 + fire * 18 + guard * 12, 0, 0, 0.2 * s, () => {
         box(ink, 0, 0, 0, 18, 26, 24);
         box(foil, 0, 0, 2, 16, 23, 23);
         lens(0, 0, 14, 7, s === 1 ? ice : flare);
