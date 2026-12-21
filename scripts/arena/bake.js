@@ -42,3 +42,15 @@ await sharp({ create: { width: 640, height: 320, channels: 4, background: '#0000
   .composite(cells)
   .webp({ quality: 87 })
   .toFile(target + '../portraits.webp');
+
+// The portrait layout shows only the center of each floor. Encode that viewport
+// here so a phone needn't download or decode the wings of every landscape.
+const mapsDir = fileURLToPath(new URL('../../public/battle/assets/maps/', import.meta.url));
+const outDir = fileURLToPath(new URL('../../src/battle/mobile/', import.meta.url));
+fs.mkdirSync(outDir, { recursive: true });
+for (const map of fs.readdirSync(mapsDir).filter((file) => file.endsWith('.webp'))) {
+  await sharp(mapsDir + map)
+    .resize(840, 800, { fit: 'cover' })
+    .webp({ quality: 80, effort: 5 })
+    .toFile(outDir + map);
+}

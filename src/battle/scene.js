@@ -1,6 +1,9 @@
 import { $, active, esc, effect, glyph } from './hud.js';
 import { beats } from './engine.js';
 import { icon, sigil } from './art.js';
+import { pose } from './sprites.js';
+import { signature } from './attacks.js';
+import { perform } from './particles.js';
 
 const hues = {
   Game: '#ffbe64',
@@ -66,17 +69,17 @@ export function describe(e, E, t) {
   }
 }
 
-// Effects live only for the duration of the shot. No idle render loop, texture atlas
-// or retained drawing surface. Skip interrupts the current wait as well as the visuals.
+// Idle poses are CSS only. Shots own their temporary drawing surface and animation handles.
 export function createScene(E, t, paint, play, speed) {
   const layer = $('.effects'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const short = new URLSearchParams(location.search).get('reduced') === '1';
   const animations = new Set();
-  let timer,
+  let dispose,
+    timer,
     release,
     skipped = false;
-  const calm = () => reduced.matches || short;
+  const calm = () => reduced.matches || short || document.documentElement.hasAttribute('data-paused');
   function wait(ms) {
     return new Promise((resolve) => {
       release = resolve;
@@ -90,6 +93,8 @@ export function createScene(E, t, paint, play, speed) {
     a.onfinish = () => animations.delete(a);
   }
   function clear() {
+    dispose?.();
+    dispose = undefined;
     for (const a of animations) a.cancel();
     animations.clear();
     layer.replaceChildren();
@@ -124,6 +129,9 @@ export function createScene(E, t, paint, play, speed) {
       const pos = center(el);
       return { x: pos.x - origin.left, y: pos.y - origin.top };
     };
+    const arena = $('#app').dataset.mode === 'arena';
+    const transform = find('transform');
+    if (transform) paint(transform.state);
     const origin = layer.getBoundingClientRect(),
       start = point(actor(side)),
       end = point(actor(target));
@@ -136,7 +144,14 @@ export function createScene(E, t, paint, play, speed) {
     const user = active(e.state, side);
     const moveDef = move && E.fighterDef(move.card, user).moves[move.move.index];
     const mark = moveDef ? glyph(moveDef) : 'pulse';
-    const hue = hues[move?.move.discipline] ?? (strike ? '#ffbc73' : '#85ffe1');
+    const recipe = move
+      ? signature(move.card, move.move.id)
+      : find('guard')
+        ? { path: 'shield', icon: 'plate', n: 6, color: '#94caff' }
+        : item
+          ? { path: 'rise', icon: 'plus', n: 6, color: '#74ffca' }
+          : null;
+    const hue = (arena && recipe ? recipe.color : hues[move?.move.discipline]) ?? (strike ? '#ffbc73' : '#85ffe1');
     layer.style.setProperty('--spark', hue);
     const badge = fx(
       'cast',
@@ -166,7 +181,39 @@ export function createScene(E, t, paint, play, speed) {
             ? 'bt.launch'
             : 'bt.support';
     play(cue);
-    if (!calm()) {
+    if (arena && !calm()) {
+      const role = find('guard') ? 'guard' : strike ? 'cast' : 'support';
+      if (recipe) {
+        pose(side, role, 620, animate);
+        const figure = actor(side).querySelector('.fighter');
+        const bounds = figure.getBoundingClientRect();
+        const drive = recipe.path === 'dash' || recipe.path === 'track';
+        const offset = dir * bounds.width * (drive ? 0.35 : 0.065);
+        const tank = move?.card === 'claude-of-tanks';
+        const from = { ...start };
+        if (strike) {
+          from.x += dir * bounds.width * (tank ? 0.32 : 0.12);
+          from.y -= bounds.height * (tank ? 0.16 : 0.035);
+        }
+        animate(
+          figure,
+          [
+            { transform: 'none' },
+            { transform: `translateX(${-offset * 0.25}px)`, offset: 0.29 },
+            { transform: `translateX(${tank ? -offset : offset}px) translateY(${drive ? -12 : 0}px)`, offset: 0.55 },
+            { transform: 'none' },
+          ],
+          615,
+          'ease-in-out',
+        );
+        dispose = perform(layer, origin, from, end, recipe, 980 / speed(), miss, move?.wght);
+        await wait(490);
+      } else if (find('switch')) {
+        animate(actor(side), [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-16px) scale(.45)' }], 165);
+        await wait(165);
+      }
+      if (skipped) return;
+    } else if (!calm()) {
       if (move && !strike) {
         const seal = fx('ward', start, sigil(mark));
         animate(
@@ -179,15 +226,6 @@ export function createScene(E, t, paint, play, speed) {
           780,
         );
       }
-      const trainer = $(`.side[data-side="${side}"] .trainer`);
-      animate(
-        trainer,
-        [
-          { backgroundPosition: dir === 1 ? '33.333% 100%' : '0 33.333%' },
-          { backgroundPosition: dir === 1 ? '33.333% 100%' : '0 33.333%' },
-        ],
-        480,
-      );
       const lunge = dir * Math.min(origin.width * 0.06, 84);
       animate(
         actor(side),
@@ -238,6 +276,19 @@ export function createScene(E, t, paint, play, speed) {
       if (skipped) return;
     }
     paint(group.at(-1).state);
+    if (arena && !calm()) {
+      if (find('switch')) {
+        pose(side, 'enter', 515, animate);
+        animate(
+          actor(side),
+          [
+            { opacity: 0, transform: 'translateY(-35px) scale(.65)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          295,
+        );
+      } else if (hit) pose(target, ko ? 'out' : 'hurt', ko ? 615 : 370, animate);
+    }
     const change = group.find((x) => x.hp && x.hp[0] !== x.hp[1]);
     const amount = change ? change.hp[1] - change.hp[0] : 0;
     const text = hit
@@ -290,7 +341,7 @@ export function createScene(E, t, paint, play, speed) {
         ],
         315,
       );
-      if (hit && !calm()) {
+      if (hit && !calm() && !arena) {
         const burst = fx('impact', end, icon('star'));
         animate(
           burst,
@@ -315,7 +366,11 @@ export function createScene(E, t, paint, play, speed) {
       }
     }
     if (text || detail) {
-      const score = fx('impact-text', { x: end.x, y: end.y - 22 }, `${esc(text)}<small>${esc(detail)}</small>`);
+      const score = fx(
+        'impact-text',
+        { x: end.x, y: end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22) },
+        `${esc(text)}<small>${esc(detail)}</small>`,
+      );
       animate(
         score,
         [
@@ -344,5 +399,36 @@ export function createScene(E, t, paint, play, speed) {
       clear();
     }
   }
-  return { prepare, present, skip };
+  // The detail sheet uses the same loaded fighters and the same shot, without touching the match.
+  function sample(stage, card, move, weight) {
+    const [me, foe] = stage.querySelectorAll('.figure');
+    const box = stage.getBoundingClientRect();
+    const at = (el) => {
+      const { x, y } = center(el);
+      return { x: x - box.left, y: y - box.top };
+    };
+    let timer;
+    const motion = [];
+    const playFrame = (el, keyframes, duration, easing) => motion.push(el.animate(keyframes, { duration, easing }));
+    const stopParticles = perform(
+      stage,
+      box,
+      at(me),
+      at(move.power ? foe : me),
+      signature(card, move.id),
+      1200,
+      false,
+      weight,
+    );
+    pose('player', move.power ? 'cast' : 'support', 720, playFrame, stage);
+    timer = setTimeout(() => {
+      if (move.power) pose('rival', 'hurt', 360, playFrame, stage);
+    }, 600);
+    return () => {
+      clearTimeout(timer);
+      stopParticles();
+      for (const anim of motion) anim.cancel();
+    };
+  }
+  return { prepare, present, skip, clear, sample, calm };
 }

@@ -1,4 +1,5 @@
 import { icon, sigil, foil } from './art.js';
+import { sprite, portrait } from './sprites.js';
 import { figure, print, forecast } from './engine.js';
 
 export const esc = (s) =>
@@ -145,14 +146,23 @@ export function createHud(rules, t) {
       const key = mode + stateKey(f);
       if (card.dataset.key !== key) {
         card.dataset.key = key;
-        card.innerHTML =
-          mode === 'mat'
-            ? face(f, def, t, false)
-            : `<img class="figure" src="${figure(f, me ? 'rear' : 'front', true)}" alt="" draggable="false" fetchpriority="high">`;
+        card.innerHTML = mode === 'mat' ? face(f, def, t, false) : sprite(f);
       }
       card.setAttribute('aria-label', t('arena.card.active', { card: def.title, hp: f.hp, max: f.maxHp }));
       card.dataset.inspect = side;
       zone.dataset.down = String(f.hp <= 0);
+      zone.dataset.stance = !f.hp
+        ? 'down'
+        : state.winner === side
+          ? 'won'
+          : f.status === 'sleep'
+            ? 'sleep'
+            : f.hp <= f.maxHp * 0.28
+              ? 'tired'
+              : f.barrier
+                ? 'guard'
+                : 'idle';
+      zone.dataset.level = f.level || '';
       const bench = $('.reserves', zone);
       const reserves = group.team.filter((x) => x.uid !== f.uid);
       const signature = mode + reserves.map((x) => stateKey(x) + ':' + x.hp).join('|');
@@ -163,7 +173,7 @@ export function createHud(rules, t) {
             const d = E.fighterDef(x.id, x);
             const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
             return `<button class="reserve" data-slot="${group.team.indexOf(x)}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
-            ${mode === 'mat' ? face(x, d, t, true) : `<img alt="" src="${figure(x)}">`}
+            ${mode === 'mat' ? face(x, d, t, true) : portrait(x)}
             <span class="mini-hp"><i style="width:${pct(x.hp / x.maxHp)}%"></i></span></button>`;
           })
           .join('');

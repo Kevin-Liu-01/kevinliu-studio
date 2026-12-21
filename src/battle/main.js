@@ -1,4 +1,6 @@
-import { loadBattle, address, deal, figure, settings } from './engine.js';
+import { KEY } from '../lib/state.mjs';
+import { openingArt, portrait, sprite } from './sprites.js';
+import { loadBattle, address, deal, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe } from './scene.js';
 import { connect } from './audio.js';
@@ -51,17 +53,27 @@ async function boot() {
     $('#leave').href =
       root.dataset.home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
   }
+  const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
+  const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
+  const floor = () =>
+    vertical.matches ? floors[`./mobile/${config.map}.webp`] : `/battle/assets/maps/${config.map}.webp`;
+  function setFloor() {
+    $('.sky').style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
+  }
+  vertical.addEventListener('change', setFloor);
   function setMode(mode) {
+    if (busy) scene.clear();
     config.mode = root.dataset.mode = mode;
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
     document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
-    if (mode === 'mat') $('.sky').style.removeProperty('background-image');
+    setFloor();
     if (mode === 'arena') {
-      $('.sky').style.backgroundImage = `url("/battle/assets/maps/${config.map}.webp")`;
       document.querySelectorAll('.trainer').forEach((el, i) => {
-        el.style.backgroundImage = `url("/battle/media/trainers/${config.leaders[i]}.png")`;
+        el.dataset.src = `/battle/media/trainers/${config.leaders[i]}.png`;
+        el.style.backgroundImage = `url("${el.dataset.src}")`;
       });
     }
+    root.dataset.map = config.map;
     if (visible) {
       paint(visible);
       save();
@@ -99,7 +111,10 @@ async function boot() {
     if (e.target === sheet && !$('#close').hidden) sheet.close();
   };
   $('#close').onclick = () => sheet.close();
+  let stopSample;
   sheet.onclose = () => {
+    stopSample?.();
+    stopSample = undefined;
     content.replaceChildren();
     if (!busy) schedule();
   };
@@ -141,7 +156,7 @@ async function boot() {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `<img alt="" src="${figure(f)}"><span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        `${portrait(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
         () =>
           run(() =>
             item
@@ -171,9 +186,9 @@ async function boot() {
       .filter((a) => ['upgrade', 'build'].includes(a.kind))
       .reverse()) {
       const v = rules.towerPreview(match.state, 'player', a);
-      const src = figure({ id: 'princeton-td', form: v.form, level: v.level });
+      const face = portrait({ id: 'princeton-td', form: v.form });
       pick(
-        `<img alt="" src="${src}"><span>${t('verb.' + a.kind)} · ${esc(v.name)} · ${t('level', { n: v.level })}<small>${esc(v.moves[0].name)} · ${t('tower.power', { n: v.numbers[0].power })} · ${pct(v.numbers[0].accuracy)}%</small></span>`,
+        `${face}<span>${t('verb.' + a.kind)} · ${esc(v.name)} · ${t('level', { n: v.level })}<small>${esc(v.moves[0].name)} · ${t('tower.power', { n: v.numbers[0].power })} · ${pct(v.numbers[0].accuracy)}%</small></span>`,
         () => run(() => match.act(a)),
       );
     }
@@ -185,7 +200,7 @@ async function boot() {
     const conditions = statuses(f, t);
     panel(
       sideName(side) + ' · ' + def.title,
-      `<div class="sheet-face"><img alt="" src="${figure(f)}"><div><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
+      `<div class="sheet-face">${portrait(f)}<div><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
         <div class="stats">${stats(def)}</div></div></div>
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
@@ -203,16 +218,30 @@ async function boot() {
       !match.active('player').form &&
       E.FIGHTERS.some((d) => d.id === id && d.moves.some((x) => x.id === m.id));
     const axis = m.axis;
+    const arena = config.mode === 'arena';
     panel(
       m.name,
-      (film
-        ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
-        : '') +
+      (arena
+        ? `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
+        <span class="sprite-pair" data-side="player">${sprite(match.active('player'))}</span>
+        <span class="sprite-pair" data-side="rival">${sprite(match.active('rival'))}</span>${icon('replay')}</button>`
+        : film
+          ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
+          : '') +
         `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
         (axis
           ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
     );
+    if (arena) {
+      const stage = $('#sample');
+      stage.style.backgroundImage = $('.sky').style.backgroundImage;
+      stage.onclick = () => {
+        stopSample?.();
+        stopSample = scene.sample(stage, id, m, weight);
+      };
+      if (!scene.calm()) stage.click();
+    }
     if (axis)
       $('input', content).oninput = (e) => {
         weight = Number(e.target.value);
@@ -221,7 +250,7 @@ async function boot() {
         $('.details', content).textContent = hud.move(i).about;
         $('h3', content).textContent = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '%';
       };
-    pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action)));
+    pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action))).id = 'cast';
   }
 
   function showResult() {
@@ -318,6 +347,19 @@ async function boot() {
   }
   $('#speed').onclick = () => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length]);
   $('#skip').onclick = scene.skip;
+  const pause = $('#motion');
+  function syncMotion() {
+    pressed(pause, document.documentElement.hasAttribute('data-paused'));
+  }
+  syncMotion();
+  pause.onclick = () => {
+    const paused = document.documentElement.toggleAttribute('data-paused');
+    if (paused) scene.clear();
+    try {
+      localStorage.setItem(KEY.pause, paused ? '1' : '0');
+    } catch {}
+    syncMotion();
+  };
   $('#logb').onclick = log;
   $('#replay').onclick = () => {
     if (last) replay(last.events, last.before);
@@ -437,8 +479,8 @@ async function boot() {
   const media = [...document.querySelectorAll('.fighter img,.reserve img')];
   if (config.mode === 'arena') {
     const bg = new Image();
-    bg.src = `/battle/assets/maps/${config.map}.webp`;
-    media.push(bg);
+    bg.src = floor();
+    media.push(bg, ...openingArt());
   }
   await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
   ready();

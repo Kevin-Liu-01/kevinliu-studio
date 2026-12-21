@@ -236,11 +236,19 @@ export function frame(id, i) {
   const ground = draw === tank || id.startsWith('td-') || id === 'sandbox-arena';
   begin(yaw + 0.04 * sway + 0.12 * load - 0.13 * fire, 0.24, zoom);
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
-  part(fire * 4 - hit * 7, cheer * 7 + fall * 9, 0, 0, 0, ground ? 0 : 0.04 * sway + 0.12 * hit - 0.06 * fire, () => {
-    part(0, 0, 0, 0, 0, fall * squash, () => {
-      draw({ id, i, t, load, fire, guard, hit, tired, fall, cheer, blink, bob: tired ? -1 - (i % 2) : bob, sway });
-    });
-  });
+  part(
+    fire * 4 - hit * 7,
+    cheer * 7 + fall * 9 + (id === 'agent-machines' ? hit * 5 : 0),
+    0,
+    0,
+    0,
+    ground ? 0 : 0.04 * sway + 0.12 * hit - 0.06 * fire,
+    () => {
+      part(0, 0, 0, 0, 0, fall * squash, () => {
+        draw({ id, i, t, load, fire, guard, hit, tired, fall, cheer, blink, bob: tired ? -1 - (i % 2) : bob, sway });
+      });
+    },
+  );
   return finish();
 }
 // The cat, tiger and insect share a rigged spine but have separate silhouettes.
@@ -314,7 +322,8 @@ function fly({ load, fire, t, bob, hit, sway }) {
     for (const s of sides) {
       orb(hit ? paper : 0xdc2d36, 23, 6, s * 12, 13, 14, 11, 16);
       for (let i = -1; i <= 1; i++)
-        for (let j = -1; j <= 1; j++) orb(i === j ? 0xff7b56 : 0xc7193c, 29 + i * 3, 8 + j * 4, s * (20 - i * 2), 2, 2, 2, 6);
+        for (let j = -1; j <= 1; j++)
+          orb(i === j ? 0xff7b56 : 0xc7193c, 29 + i * 3, 8 + j * 4, s * (20 - i * 2), 2, 2, 2, 6);
       stripe(ink, [21, 16, s * 7], [30, 29 + 4 * sway, s * 13], 1.3);
       orb(flare, 30, 29 + 4 * sway, s * 13, 2.5);
     }
@@ -451,7 +460,8 @@ function walker({ id, fire, guard, t, load, bob, blink, cheer }) {
       });
     } else if (search) {
       orb(0x255b62, 0, 0, 0, 25, 24, 25);
-      for (let j = 0; j < 4; j++) rod([steel, teal, ink, gold][j], [0, 0, 10 + j * 7], [0, 0, 17 + j * 7 + fire * 4], 18 - j);
+      for (let j = 0; j < 4; j++)
+        rod([steel, teal, ink, gold][j], [0, 0, 10 + j * 7], [0, 0, 17 + j * 7 + fire * 4], 18 - j);
       lens(0, 0, 37 + fire * 4, 16);
       part(-8, 25, 5, 0, 0.6 * bob, 0, () => {
         ring(gold, 0, 7, 0, 12, 2.5);
