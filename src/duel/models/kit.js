@@ -53,6 +53,8 @@ export function kit() {
     const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); draw(g, w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     if (pixel) { t.magFilter = THREE.NearestFilter; }
+    // a material's key is its words as JSON, and a texture left to itself writes its whole picture into that
+    /** @type {any} */ (t).toJSON = () => t.uuid;
     trash.push(t);
     return t;
   }
