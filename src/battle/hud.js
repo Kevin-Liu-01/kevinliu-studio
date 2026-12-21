@@ -62,7 +62,8 @@ export function stats(def) {
 }
 
 function face(f, def, t, small) {
-  const art = f.form ? figure(f, 'front', !small) : print(f.id, small);
+  // The large colour print is only visible while dealing or exchanging. Reuse the reserve image.
+  const art = f.form ? figure(f) : print(f.id, true);
   const title = f.form ? def.moves[0].name : def.title;
   return `<span class="card" style="--h:${edition[f.id] ?? ink[def.disciplines[0]]}">
     <span class="illustration">${artwork}</span><img class="print" alt="" draggable="false" src="${art}" fetchpriority="${small ? 'low' : 'high'}">
@@ -155,7 +156,9 @@ export function createHud(rules, t) {
       const key = mode + (mode === 'arena' ? f.id + '/' + f.form : stateKey(f));
       if (card.dataset.key !== key) {
         card.dataset.key = key;
-        card.innerHTML = mode === 'mat' ? face(f, def, t, false) : sprite(f, side);
+        const mat = mode === 'mat';
+        card.innerHTML = mat ? face(f, def, t, false) : sprite(f, side);
+        $('.stand', zone).innerHTML = mat ? sprite(f, side) : '';
       }
       card.setAttribute('aria-label', t('arena.card.active', { card: def.title, hp: f.hp, max: f.maxHp }));
       card.dataset.inspect = side;
@@ -171,7 +174,7 @@ export function createHud(rules, t) {
               : f.barrier
                 ? 'guard'
                 : 'idle';
-      if (mode === 'arena') stance($('.figure', card), zone.dataset.stance, animate);
+      stance($('.figure', zone), zone.dataset.stance, animate);
       zone.dataset.level = f.level || '';
       const bench = $('.reserves', zone);
       const previous = Array.from(bench.children, (node) => Number(node.dataset.slot));

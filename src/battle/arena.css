@@ -56,7 +56,8 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 .sheet-face .portrait {width:90px}
 
 /* Arena. Feet stay anchored to the floor, including during recoil. */
-[data-mode=arena] .versus {display:none}
+[data-mode=arena] :is(.tray,.turns) {display:contents}
+[data-mode=arena] :is(.cloth,.swatches,.summon) {display:none}
 [data-mode=arena] .sky {background-position:center bottom;top:-15%}
 [data-mode=arena] .plane {inset:0;margin:auto;width:min(100%,230cqh);height:100%}
 [data-mode=arena] .sky::after {background:linear-gradient(#13224626,transparent 39%,transparent 80%,#0a13374d)}
@@ -291,11 +292,11 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 
 
 /* Keep the winning pair in view for the curtain call. */
-#app[data-mode=arena][data-phase=result] {
+#app[data-phase=result] {
  & #board {display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--ground);box-shadow:none}
  & .world {position:relative;grid-row:1;visibility:visible;container-type:size;border-radius:clamp(16px,2vw,32px);overflow:hidden}
- & .plane {height:100%}
- & .reserves {display:none}
+ &[data-mode=arena] .plane {height:100%}
+ &[data-mode=arena] .reserves {display:none}
  & .trainer img {top:-200%;left:-100%}
  & [data-side=player] .trainer img {scale:-1 1;left:-200%}
  & .plane:not(:has([data-stance=won])) .trainer img {left:-300%}

@@ -1,19 +1,19 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
-import { dealCards, playCard, bendCard, slideCards, slideTime } from './mat.js';
+import { dealCards, bendCard, slideCards, foldTime, slideTime } from './mat.js';
 import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, exchangeTime } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
-import { pose, leadToRest, strikePoses, cancelMotion } from './sprites.js';
+import { pose, leadToRest, strikePoses, cancelMotion, source } from './sprites.js';
 import { coach, respond } from './trainers.js';
 import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
 import { perform } from './particles.js';
 
 const rival = (s) => (s === 'player' ? 'rival' : 'player');
-const actor = (s) => $(`.side[data-side="${s}"] .actor`);
+const actor = (s) => $(`.side[data-side="${s}"] .figure`).closest('.actor,.summon');
 const center = (el) => {
   const { left, top, width, height } = el.getBoundingClientRect();
   return { x: left + width / 2, y: top + height / 2 };
@@ -83,7 +83,7 @@ function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
     b = feet(defender);
   const plan = approach(a, b, dir, box, recipe, hits);
   const sprite = attacker.querySelector('.figure');
-  const layer = attacker.closest('.actor') || attacker;
+  const layer = attacker.closest('.actor,.summon') || attacker;
   // Only the sprite and its shadow cross the floor. The pad stays home.
   animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], plan.duration, 'linear');
   plan.clock = animate(attacker, plan.ground, plan.duration, 'linear');
@@ -93,7 +93,7 @@ function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
   if (miss) {
     // Sidestep before contact, in front of the reserve health bars.
     const x = dir * b.width * 0.22;
-    const mark = defender.closest('.actor');
+    const mark = defender.closest('.actor,.summon');
     if (mark) animate(mark, [{ zIndex: 5 }, { zIndex: 5 }], contactTime + 390, 'linear');
     animate(
       defender,
@@ -151,7 +151,7 @@ function react(node, side, hit, ko, quick, animate, scope) {
     { offset: 1, transform: 'none' },
   ];
   const length = quick ? repeatTime - 10 : duration;
-  const layer = node.closest('.actor');
+  const layer = node.closest('.actor,.summon');
   if (layer) animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], length, 'linear');
   animate(node, keys, length, 'linear');
   animate(
@@ -234,17 +234,14 @@ function strikeAnimation({
   finish,
 }) {
   const hits = hit?.hits || 1;
-  const plan =
-    !mat && recipe.melee && closeIn(me.parentElement, foe.parentElement, side, box, recipe, hits, !hit, animate);
-  const flight = mat
-    ? playCard(me, foe, side, box, recipe, hits, !hit, animate)
-    : !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
+  const plan = recipe.melee && closeIn(me.parentElement, foe.parentElement, side, box, recipe, hits, !hit, animate);
+  const flight = !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
   const timing = plan || flight;
   timing.onImpact = (i) => {
     const last = i === hits - 1;
     if (hit) {
-      if (mat) bendCard(foe, side, !last, ko || hit.crit, animate);
-      else react(foe.parentElement, rival(side), hit, last && ko, !last, animate, scope);
+      if (mat) bendCard(foe.closest('.side').querySelector('.actor'), side, !last, ko || hit.crit, animate);
+      react(foe.parentElement, rival(side), hit, last && ko, !last, animate, scope);
       onHit?.(i);
     }
     if (last) finish?.();
@@ -394,7 +391,7 @@ export function createScene(E, t, paint, play, speed, health) {
       landed = 0;
     function land(i) {
       if (skipped || !badge.isConnected) return;
-      if (arena && !calm()) {
+      if (!calm()) {
         if (hit.crit && !i) respond(side, 'crit', animate);
         const followUps = (chain?.length || 1) - 1;
         if (!hit.ko || i < followUps) {
@@ -434,8 +431,8 @@ export function createScene(E, t, paint, play, speed, health) {
             box: origin,
             start,
             mat: !arena,
-            me: arena ? actor(side).querySelector('.figure') : actor(side),
-            foe: arena ? actor(target).querySelector('.figure') : actor(target),
+            me: actor(side).querySelector('.figure'),
+            foe: actor(target).querySelector('.figure'),
             side,
             recipe,
             hit,
@@ -450,8 +447,8 @@ export function createScene(E, t, paint, play, speed, health) {
           dispose = action.clear;
         });
       } else if (recipe) {
-        if (arena) pose(side, role, shotTime, animate);
-        const figure = actor(side).querySelector('.fighter');
+        pose(side, role, shotTime, animate);
+        const figure = actor(side).querySelector('.fighter,.stand');
         const offset = dir * figure.getBoundingClientRect().width * 0.065;
         animate(
           figure,
@@ -467,9 +464,9 @@ export function createScene(E, t, paint, play, speed, health) {
         dispose = perform(layer, origin, start, end, recipe, shotTime / rate, miss, move?.wght);
         await wait(shotTime / 2);
       } else if (!arena && find('switch')) {
-        const slide = slideCards(actor(side).closest('.side'), find('switch'), paint, animate);
+        const slide = slideCards(actor(side).closest('.side'), find('switch'), paint, animate, source);
         if (slide) {
-          await Promise.race([slide.ready, wait(130)]);
+          await wait(foldTime);
           if (!skipped && badge.isConnected) {
             slide.start();
             await wait(slideTime);
@@ -500,7 +497,7 @@ export function createScene(E, t, paint, play, speed, health) {
       }
     }
     // Recoil, poison and even a double KO can knock out someone other than the target.
-    if (arena && !calm() && badge.isConnected) {
+    if (!calm() && badge.isConnected) {
       for (const event of group) if (event.kind === 'ko') respond(event.side, 'out', animate);
     }
     paint(group.at(-1).state);
@@ -575,7 +572,7 @@ export function createScene(E, t, paint, play, speed, health) {
     clear();
   }
   function result(winner) {
-    if (calm() || skipped || $('#app').dataset.mode !== 'arena') return;
+    if (calm() || skipped) return;
     rate = speed();
     for (const side of ['player', 'rival'])
       respond(side, winner === side ? 'win' : ['rival', 'player'].includes(winner) ? 'lose' : 'draw', animate);

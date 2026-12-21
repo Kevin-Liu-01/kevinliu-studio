@@ -7,6 +7,7 @@ export const DEFAULT = {
   seed: 30,
 };
 export const maps = ['observatory', 'terrace', 'foundry', 'archive', 'atelier', 'runtime'];
+export const playmats = ['astrarium', 'seigaiha', 'momiji'];
 const trainers = ['noor', 'bram', 'mae', 'sol', 'tavi', 'iona', 'oren', 'coda'];
 
 export async function loadBattle(urls) {
@@ -27,6 +28,7 @@ export function settings(hash, defaultMode, seed) {
   const pair = (query.get('leaders') || '').split(',');
   return {
     mode: ['arena', 'mat'].includes(mode) ? mode : defaultMode,
+    mat: playmats.find((id) => id === query.get('mat')) ?? playmats[0],
     map: maps.includes(map) ? map : maps[seed % maps.length],
     leaders:
       pair.length === 2 && pair.every((id) => trainers.includes(id))
@@ -64,11 +66,12 @@ export function deal(rules, hash, refused, t) {
   }
 }
 
-export function address(rules, match, { mode, map, leaders }) {
+export function address(rules, match, { mode, map, leaders, mat }) {
   const base = rules.toHash({ ...match.record(), forms: !!match.forms, stamp: true });
   const off = !match.forms && rules.needsForms(match.team, match.rival) ? '&forms=0' : '';
   const resume = match.phase !== 'over' && base.includes('&log=');
-  return base + off + (resume ? '&resume=1' : '') + `&mode=${mode}&map=${map}&leaders=${leaders.join(',')}`;
+  const cloth = mat && mat !== playmats[0] ? `&mat=${mat}` : '';
+  return base + off + (resume ? '&resume=1' : '') + `&mode=${mode}&map=${map}&leaders=${leaders.join(',')}` + cloth;
 }
 
 export const figure = (f, view = 'front', large = false) => {

@@ -8,7 +8,7 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { playCard } from '../src/battle/mat.js';
+import { exchangePath } from '../src/battle/mat.js';
 import { gesture } from '../src/battle/trainers.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
@@ -388,25 +388,16 @@ test('trainer reactions recover to the right view and the final poses match thei
   }
 });
 
-test('Mat projects attack from either hand and deliver one contact per hit', () => {
-  const card = (left = 0) => ({
-    offsetWidth: 140,
-    getBoundingClientRect: () => ({ left, top: 150, width: 140, height: 199 }),
-    querySelector: () => ({}),
-  });
-  for (const side of ['player', 'rival']) {
-    const [a, b] = side === 'player' ? [card(20), card(220)] : [card(220), card(20)];
-    for (const move of [signature('agent-pets', 'run-cycle'), signature('claude-of-tanks', 'column-fire')]) {
-      const plan = playCard(a, b, side, { left: 0, top: 0 }, move, 3, false, () => ({}));
-      const [first] = plan.arrivals;
-      assert.deepEqual(plan.arrivals, [first, first + repeatTime, first + repeatTime * 2]);
-      assert.ok(plan.duration > first + repeatTime * 2);
-      assert.equal(plan.shots.length === 0, move.melee);
-      for (const shot of plan.shots) {
-        assert.deepEqual(shot.at(0), plan.sources[0]);
-        assert.deepEqual(shot.at(1), plan.impact);
-        assert.equal(Math.sign(plan.impact.x - shot.from.x), side === 'player' ? 1 : -1);
-      }
-    }
+test('both rows exchange cards in table coordinates and lift the incoming print clear of the retiring one', () => {
+  const active = { offsetWidth: 160, offsetLeft: 345, offsetTop: 294 };
+  for (const dir of [1, -1]) {
+    const reserve = { offsetWidth: 120, offsetLeft: 345 + dir * 285, offsetTop: 294 + dir * 35 };
+    const { incoming, outgoing } = exchangePath(active, reserve, dir);
+    assert.equal(incoming[0].transform, `translate3d(${dir * 285}px,${dir * 35}px,0px) rotate(0deg) scale(0.75)`);
+    assert.equal(outgoing[0].transform, `translate3d(${-dir * 285}px,${-dir * 35}px,0px) rotate(0deg) scale(${4 / 3})`);
+    const lift = (track) => Number(track[1].transform.split(',')[2].split('px')[0]);
+    assert.ok(lift(incoming) > lift(outgoing) && lift(outgoing) > 0);
+    assert.equal(incoming.at(-1)?.transform, 'none');
+    assert.equal(outgoing.at(-1)?.transform, 'none');
   }
 });

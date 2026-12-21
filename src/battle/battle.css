@@ -76,7 +76,7 @@ button:disabled {cursor:default;opacity:.4}
 .stats span,.numbers span {display:flex;align-items:center;gap:.28em}
 .stats .ic {width:1.05em;height:1.05em}
 [data-down=true] .fighter,[data-out=true] {filter:grayscale(1) brightness(.54)}
-[data-mode=mat] :is(.pad,.trainer) {display:none}
+[data-mode=mat] .pad {display:none}
 /* Moves and other commands */
 #console {position:relative;z-index:5;padding:clamp(12px,1.8vh,22px) max(var(--gutter),calc((100% - 1380px)/2)) clamp(16px,3.5vh,38px);
   background:linear-gradient(#101c2f,#080e1a);border-top:1px solid #ae8c55b0;box-shadow:0 -8px 36px #0003}

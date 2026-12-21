@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -59,12 +59,23 @@ test('an aim does not roll the dice and a turn is presented once, in order', () 
   assert.equal(range.floor, m.active('rival').hp);
 });
 
+test('each selectable mat has art and old or unknown links open on the default cloth', () => {
+  for (const mat of playmats)
+    assert.ok(existsSync(new URL(`../src/battle/mats/${mat}.svg`, import.meta.url)));
+  const base = settings('', 'mat', DEFAULT.seed);
+  assert.equal(base.mat, playmats[0]);
+  assert.equal(settings('#mat=../bad', 'mat', DEFAULT.seed).mat, base.mat);
+  assert.ok(!address(R, R.start(DEFAULT), base).includes('&mat='));
+});
+
 test('tower actions and the match survive changing stages, reloading and finishing', () => {
   const m = R.start({ ...DEFAULT, team: ['princeton-td', 'katagami', 'bday-land'] });
   m.act({ kind: 'build', form: 'cannon' });
   for (let turn = 0; turn < 100; turn++) {
     const mode = turn % 2 ? 'mat' : 'arena';
-    const cfg = settings('#map=terrace&leaders=sol,noor', mode, 30);
+    const mat = playmats[turn % playmats.length];
+    const cfg = settings(`#map=terrace&leaders=sol,noor&mat=${mat}`, mode, 30);
+    assert.equal(cfg.mat, mat);
     const hash = address(R, m, cfg);
     const restored = settings(hash, 'mat', 30);
     assert.deepEqual(restored, { ...cfg, resume: m.phase !== 'over' });

@@ -61,18 +61,32 @@ async function boot() {
     $('.sky').style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
   }
   vertical.addEventListener('change', setFloor);
+  function selectMat(id) {
+    root.dataset.mat = config.mat = id;
+    for (const button of document.querySelectorAll('[data-cloth]')) pressed(button, button.dataset.cloth === id);
+  }
+  $('.swatches').onclick = (event) => {
+    event.stopPropagation();
+    const id = event.target.closest('[data-cloth]')?.dataset.cloth;
+    if (id && id !== config.mat) {
+      selectMat(id);
+      save();
+      play('bt.ui.mode');
+    }
+  };
+  selectMat(config.mat);
   function setMode(mode) {
     scene.clear();
     config.mode = root.dataset.mode = mode;
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
     document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
     setFloor();
-    if (mode === 'arena') {
-      document.querySelectorAll('.trainer').forEach((el, i) => {
-        el.dataset.src = `/battle/media/trainers/${config.leaders[i]}.png`;
-        for (const image of el.querySelectorAll('img')) image.src = el.dataset.src;
-      });
-    }
+    document.querySelectorAll('.trainer').forEach((el, i) => {
+      const src = `/battle/media/trainers/${config.leaders[i]}.png`;
+      if (el.dataset.src === src) return;
+      el.dataset.src = src;
+      for (const image of el.querySelectorAll('img')) image.src = src;
+    });
     root.dataset.map = config.map;
     if (visible) {
       paint(visible);
@@ -272,7 +286,7 @@ async function boot() {
   }
   function restart(rival) {
     match = rules.start({ team: match.team, rival, seed: seed() });
-    Object.assign(config, settings('', config.mode, match.seed));
+    Object.assign(config, settings('', config.mode, match.seed), { mat: config.mat });
     last = null;
     $('#result').hidden = true;
     visible = null;
@@ -392,6 +406,8 @@ async function boot() {
       scene.skip();
       return;
     }
+    const stand = e.target.closest('.stand');
+    if (stand) return inspect(stand.closest('.side').dataset.side);
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.inspect) inspect(b.dataset.inspect);
@@ -479,11 +495,11 @@ async function boot() {
   const watch = match.record().log && !config.resume;
   paint(watch ? match.events[1].state : match.state);
   if (watch) hud.commands(match);
-  const media = [...document.querySelectorAll('.fighter img,.reserve img')];
+  const media = [...document.querySelectorAll('.fighter img,.reserve img'), ...openingArt()];
   if (config.mode === 'arena') {
     const bg = new Image();
     bg.src = floor();
-    media.push(bg, ...openingArt());
+    media.push(bg);
   }
   await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
   ready();
