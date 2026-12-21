@@ -4,7 +4,7 @@
 // on the scene clock, so a hit-stop holds every spark in the air.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear } from './gfx.js';
+import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear, compile } from './gfx.js';
 import { gust, crowd } from './world.js';
 import * as A from './actors.js';
 import { tween, ease, wait } from './clock.js';
@@ -12,9 +12,9 @@ import { disc, STATUS } from './palette.js';
 import { FACE, poly, holed, slab } from './models/kit.js';
 
 const TAU = Math.PI * 2, { foe, anchor, AT } = A;
-const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
-const pick = (/** @type {any[]} */ a) => a[Math.floor(Math.random() * a.length)];
-const some = (/** @type {number} */ n) => Math.max(1, Math.round(n * (calm.matches ? 0.3 : touch ? 0.6 : 1)));
+export const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+export const pick = (/** @type {any[]} */ a) => a[Math.floor(Math.random() * a.length)];
+export const some = (/** @type {number} */ n) => Math.max(1, Math.round(n * (calm.matches ? 0.3 : touch ? 0.6 : 1)));
 const colors = new Map();
 const col = (/** @type {string} */ h) => { let c = colors.get(h); if (!c) colors.set(h, (c = new THREE.Color(h))); return c; };
 
@@ -102,9 +102,9 @@ onFrame((dt) => {
 });
 
 // ---------------------------------------------------------------- common pieces
-const sph = (/** @type {number} */ r = 1) => { const a = rnd(0, TAU), y = rnd(-1, 1), q = Math.sqrt(1 - y * y); return V(Math.cos(a) * q, y, Math.sin(a) * q).multiplyScalar(r); };
+export const sph = (/** @type {number} */ r = 1) => { const a = rnd(0, TAU), y = rnd(-1, 1), q = Math.sqrt(1 - y * y); return V(Math.cos(a) * q, y, Math.sin(a) * q).multiplyScalar(r); };
 export function dust(at, n = 10, spread = 1.4, color = '#e9e2d4') { for (let i = 0; i < some(n); i++) { const a = rnd(0, TAU); spr({ p: V(at.x + Math.cos(a) * 0.4, 0.15, at.z + Math.sin(a) * 0.4), v: V(Math.cos(a) * rnd(1, 3) * spread, rnd(0.3, 1.2), Math.sin(a) * rnd(1, 3) * spread), tile: 'puff', c: color, s: [0.25, rnd(0.7, 1.2)], life: rnd(0.4, 0.8), add: 0, a: 0.6, drag: 4 }); } }
-function sparks(at, d, n = 16, power = 1) { for (let i = 0; i < some(n); i++) { const v = sph(rnd(3, 8) * power); v.y = Math.abs(v.y) * 0.9; spr({ p: at, v, tile: 'spark', c: i % 3 ? d.glow : '#ffffff', k: 1.7, s: [rnd(0.16, 0.3), 0.02], life: rnd(0.25, 0.55), add: 0.5, g: 9, drag: 1.2, long: 0.28 }); } }
+export function sparks(at, d, n = 16, power = 1) { for (let i = 0; i < some(n); i++) { const v = sph(rnd(3, 8) * power); v.y = Math.abs(v.y) * 0.9; spr({ p: at, v, tile: 'spark', c: i % 3 ? d.glow : '#ffffff', k: 1.7, s: [rnd(0.16, 0.3), 0.02], life: rnd(0.25, 0.55), add: 0.5, g: 9, drag: 1.2, long: 0.28 }); } }
 /** What every blow has in common: the flare, the shock, the ring, dust off the ground, and the light it throws. */
 function blow(side, d, { hard = 0.4, crit = false, strong = false } = {}) {
   const at = anchor(side, 0.52, 0.55), k = 0.75 + hard * 1.1 + (crit ? 0.35 : 0);
@@ -114,7 +114,7 @@ function blow(side, d, { hard = 0.4, crit = false, strong = false } = {}) {
   if (crit || strong || hard > 0.34) { tear(at, crit ? 1 : 0.45 + hard * 0.7); crowd(crit || hard > 0.5 ? 1 : 0.5); }
 }
 /** Light drawn in from all round to a point. */
-function gather(side, d, n = 18, ms = 320) { const t0 = time(), to = () => anchor(side, 0.55, 0.3); for (let i = 0; i < some(n); i++) { const o = sph(rnd(1.5, 2.6)); o.y *= 0.8; const at = to(); spr({ p: at.clone().add(o), tile: i % 4 ? 'spark' : 'star', c: i % 3 ? d.hue : '#ffffff', k: 1.5, s: [i % 4 ? 0.2 : 0.24, 0.05], life: ms / 1000 * rnd(0.6, 1), add: 0.4, long: 0.18, v: o.clone().multiplyScalar(-2.6), t: -rnd(0, ms / 2600) }); } void t0; ring(AT[side], d.hue, { r: 2.2, ms: ms + 80, w: 0.12, a: 0.7 }); A.light(to(), d.glow, 24); }
+export function gather(side, d, n = 18, ms = 320) { const t0 = time(), to = () => anchor(side, 0.55, 0.3); for (let i = 0; i < some(n); i++) { const o = sph(rnd(1.5, 2.6)); o.y *= 0.8; const at = to(); spr({ p: at.clone().add(o), tile: i % 4 ? 'spark' : 'star', c: i % 3 ? d.hue : '#ffffff', k: 1.5, s: [i % 4 ? 0.2 : 0.24, 0.05], life: ms / 1000 * rnd(0.6, 1), add: 0.4, long: 0.18, v: o.clone().multiplyScalar(-2.6), t: -rnd(0, ms / 2600) }); } void t0; ring(AT[side], d.hue, { r: 2.2, ms: ms + 80, w: 0.12, a: 0.7 }); A.light(to(), d.glow, 24); }
 
 // ---------------------------------------------------------------- the seven disciplines
 const propM = (/** @type {string} */ c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, emissive: c, emissiveIntensity: 0.25, ...o });
@@ -229,10 +229,10 @@ export function status(side, kind) {
 export function confetti(list, side) { crowd(1.4); const at = AT[side]; let n = 0; const stop = feed(0.04, () => { for (let i = 0; i < 3; i++) block({ p: V(at.x + rnd(-3.6, 3.6), rnd(5, 6.5), at.z + rnd(-2.5, 2)), v: V(rnd(-0.6, 0.6), rnd(-1.6, -0.6), rnd(-0.6, 0.6)), g: 0.8, c: pick(list), s: V(0.2, 0.012, 0.12), life: 3.2, w: V(rnd(-6, 6), rnd(-4, 4), rnd(-6, 6)) }); if (++n > (calm.matches ? 12 : 70)) stop(); }); return stop; }
 
 /** Draw one of everything out of sight, so no blow waits for a shader. */
-export async function prime(renderer) {
+export async function prime() {
   const map = smat.uniforms.map; if (map && !map.value) map.value = sheet();
   const g = new THREE.Group(), y = -60; for (const m of [...racks, ...letters, ...wins, cursor, orbM]) { m.position.set(0, y, 0); g.add(m); } scene.add(g); const seen = [ringM(), shockM(), pillarM(), beam, bars]; for (const m of seen) m.visible = true; block({ p: V(0, y, 0), life: 0.2, g: 0 }); spr({ p: V(0, y, 0), life: 0.2 });
-  await renderer.compileAsync(scene, camera).catch(() => {}); await wait(60); for (const m of seen) m.visible = false; g.clear(); scene.remove(g);
+  await compile(scene); await wait(60); for (const m of seen) m.visible = false; g.clear(); scene.remove(g);
 }
 /** Nothing from the last battle stays. */
 export function clear() { live.length = 0; blocks.length = 0; for (const s of ['player', 'rival']) { held[s]?.stop(); held[s] = null; } feeds.clear(); bars.visible = false; beam.visible = false; }

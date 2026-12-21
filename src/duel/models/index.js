@@ -1,10 +1,12 @@
-// The cast as real models: `model(id)` builds one fighter, sized and standing on the ground, facing +z.
-import { THREE, kit } from './kit.js';
-import { A } from './a.js';
-import { B } from './b.js';
-import { C } from './c.js';
+// The cast as real models: after `loadModel(id)`, `model(id)` builds one fighter, sized and standing on the ground, facing +z.
+import { THREE, kit, rbox } from './kit.js';
 
-export const BUILD = { ...A, ...B, ...C };
+// one file a fighter (`cast/<id>.js`), fetched when a team that has it is dealt
+const FILES = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('./cast/*.js')), BUILD = /** @type {Record<string, any>} */ ({});
+export const IDS = Object.keys(FILES).map((f) => f.slice(7, -3));
+// a fighter whose file will not load still stands, as a plain block, and the battle goes on
+const block = (/** @type {any} */ k) => { const g = k.group(); k.mesh(rbox(1.6, 2, 0.5, 0.2), k.mat('#dfe4ec', { rough: 0.4 }), 0, 1, 0, g); return { g }; };
+export async function loadModel(/** @type {string} */ id) { if (BUILD[id]) return; try { BUILD[id] = (await FILES[`./cast/${id}.js`]?.())?.default ?? block; } catch (e) { console.error(`model of ${id}`, e); BUILD[id] = block; } }
 // every fighter gets about the same presence: the same face area, within a box
 const FIT = { area: 5.6, w: 3.0, h: 2.6 };
 // a few whose outline is mostly air stand bigger
@@ -13,7 +15,8 @@ const still = { charge: 0, strike: 0, hurt: 0, go: 0 };
 
 /** @returns {{ root: any, tick: (t: number, a: any) => void, size: any, u: any, dispose: () => void }} */
 export function model(/** @type {string} */ id, /** @type {string} */ energy = '#ffffff') {
-  const k = kit(), make = BUILD[id] ?? BUILD.elo, m = make(k), root = new THREE.Group(), inner = new THREE.Group();
+  const k = kit(); let m; try { m = BUILD[id](k); } catch (e) { console.error(`model of ${id}`, e); m = block(k); }
+  const root = new THREE.Group(), inner = new THREE.Group();
   inner.add(m.g); root.add(inner);
   for (const t of [0, 0.4, 1.1]) m.tick?.(t, still);
   root.updateMatrixWorld(true);

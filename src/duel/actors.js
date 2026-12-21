@@ -2,9 +2,9 @@
 // watches them. A model moves its own parts (`models/`); this file moves the whole of it. Everything runs on the scene
 // clock (`clock.js`), so speed, hurry and hit-stop reach it.
 import * as THREE from 'three';
-import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view } from './gfx.js';
+import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view, compile } from './gfx.js';
 import { AT, ringColor } from './world.js';
-import { model } from './models/index.js';
+import { model, loadModel } from './models/index.js';
 import { tween, ease, wait } from './clock.js';
 
 export { AT };
@@ -44,8 +44,8 @@ for (const side of ['player', 'rival']) {
 // ---------------------------------------------------------------- the cast, built once and kept while its team plays
 const built = new Map();
 const keyOf = (side, who) => `${side}:${who.id}`;
-export function build(side, who) {
-  const key = keyOf(side, who);
+export async function build(side, who) {
+  const key = keyOf(side, who); await loadModel(who.id);
   if (!built.has(key)) { const m = model(who.id, who.energy); m.root.visible = false; built.set(key, m); }
   return built.get(key);
 }
@@ -53,11 +53,11 @@ export function build(side, who) {
 export async function warm(list) {
   const me = ++warming;
   for (const [side, who] of list) {
-    const m = build(side, who), spare = sides[side].m !== m, seen = /** @type {any[]} */ ([]);
+    const m = await build(side, who), spare = sides[side].m !== m, seen = /** @type {any[]} */ ([]);
     const face = await faceOf(who); if (me !== warming) return; if (face) renderer.initTexture(face);
     if (spare) { scene.add(m.root); m.root.position.set(0, -40, 0); } else if (m.root.visible) continue;
     // compiled first without blocking, then drawn for a frame or two under the ground: that sends every buffer and the shadow's programs too
-    await renderer.compileAsync(m.root, camera, scene).catch(() => {}); if (me !== warming) return;
+    await compile(m.root); if (me !== warming) return;
     m.root.traverse((o) => { if (o.frustumCulled) { seen.push(o); o.frustumCulled = false; } }); if (!spare) m.root.position.y = -40; m.root.visible = true;
     await new Promise((r) => setTimeout(r, 50));
     for (const o of seen) o.frustumCulled = true;
@@ -83,7 +83,7 @@ async function faceOf(who) {
 
 /** Put a fighter on a side, unseen until it enters. */
 export async function cast(side, who) {
-  const s = sides[side], m = build(side, who);
+  const s = sides[side], m = await build(side, who);
   if (s.m && s.m !== m) { s.pose.remove(s.m.root); s.m.root.visible = false; }
   s.m = m; s.who = who; s.out = false; s.down = false; s.tint = null;
   Object.assign(s.a, { charge: 0, strike: 0, hurt: 0, go: 0 });
@@ -117,16 +117,18 @@ const SHOT = {
   hitplayer: () => [V(0.7, 1.75, 8.6), V(-2.45, 1.2, 2.0)],
   seerival: () => [V(1.1, 1.35, 3.4), V(2.75, 1.35, -2.0)],
   seeplayer: () => [V(-1.4, 1.35, 7.2), V(-2.8, 1.3, 2.0)],
+  // close on the middle of the court, where a move's screen stands, with both at the sides
+  show: () => [V(-0.75, 2.25, 8.3), V(-0.1, 1.95, -0.3)],
   sky: () => [V(13, 9.5, 12), V(0, 1.4, -3)],
   won: () => [V(sides.player.root.position.x + 2.6, 1.1, 6.6), V(-2.9, 1.45, 2)],
 };
 const cam = { pos: V(-1.5, 2.4, 11), at: V(-0.25, 1.3, -0.7), idle: 0, idleTo: 1, shake: 0, kick: V() };
 let job = 0;
 /** Move the camera to a named shot; 0 ms cuts. */
-export function shot(name, ms = 500, { idle = name === 'wide' ? 1 : 0.25, curve = ease.inOut } = {}) {
-  const [p1, a1] = (SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
+export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide' ? 1 : 0.25, curve = ease.inOut } = {}) {
+  const [p1, a1] = Array.isArray(name) ? [name[0].clone(), name[1].clone()] : (SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
   // a narrow view stands further back, so both stay whole in it
-  if (view.aspect < 1.25) { const back = 1.14; /* the lens widens too (gfx.js) */ p1.sub(a1).multiplyScalar(name.startsWith('hit') || name.startsWith('see') ? 1 + (back - 1) * 0.5 : back).add(a1); }
+  if (view.aspect < 1.25) { const back = 1.14; /* the lens widens too (gfx.js) */ p1.sub(a1).multiplyScalar(String(name).startsWith('hit') || String(name).startsWith('see') ? 1 + (back - 1) * 0.5 : back).add(a1); }
   cam.idleTo = idle;
   if (calm.matches) ms = 0;
   return tween(ms, (t) => { if (me !== job) return; cam.pos.lerpVectors(p0, p1, t); cam.at.lerpVectors(a0, a1, t); }, curve);

@@ -7,6 +7,8 @@ import * as W from './world.js';
 import * as A from './actors.js';
 import * as FX from './fx.js';
 import * as H from './hud.js';
+import * as M from './moves/index.js';
+import { model, loadModel } from './models/index.js';
 import { wait, freeze, tween, ease, setSpeed, setHurry } from './clock.js';
 import { disc, STATUS, STAT } from './palette.js';
 import { initSound, cards as soundCards, sfx, sig, music, stopMusic } from './audio.js';
@@ -84,10 +86,10 @@ async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
   H.log(`${B(n0)} used <b>${esc(e.move.name)}</b>`, side); H.caption(`${B(n0)} used <b style="color:${hue.light}">${esc(e.move.name)}</b>`);
   for (const t of group.filter((x) => x.kind === 'trait')) { sfx('bt.trait'); H.shout(t.trait, 'trait', hue.light); }
   sig(e.card, e.move.id, e.power ? `bt.disc.${d.toLowerCase()}.charge` : 'bt.support');
-  if (!hit && !miss) { A.shot(`see${side}`, 360, { idle: 0 }); await A.windup(side, 220); FX.aura(side, hue.hue); A.release(side, 0); await wait(380); return; }
+  if (!hit && !miss) { A.shot(`see${side}`, 360, { idle: 0 }); await M.play({ id: e.card, move: e.move.id, side, name: d, support: true }); return; }
   const tgt = sideOf((hit ?? miss).target), tf = (hit?.state ?? match.state).sides[tgt].team[slotOf((hit ?? miss).target)];
   const eff = hit?.effectiveness ?? 1, share = hit ? Math.min(1, hit.damage / tf.maxHp) : 0, power = e.power ?? 60, missed = Boolean(miss && !hit), strong = eff > 1.01, weak = eff < 0.99, hits = Math.max(1, hit?.hits ?? 1);
-  A.shot(side, 340, { idle: 0 }); wait(230 + power * 0.6).then(() => A.shot(`hit${to}`, 420, { idle: 0 }));
+  A.shot(side, 340, { idle: 0 });
   /** @type {Promise<any>} */ let bar = Promise.resolve();
   const landed = async () => {
     A.struck(to, share); FX.land(d, to, { hard: share, crit, strong, weak }); A.shake(0.35 + share * 0.9 + (crit ? 0.3 : 0)); A.kick(to, 0.12 + share * 0.5);
@@ -95,7 +97,7 @@ async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
     H.pop(A.spot(to), `${hit.damage}`, crit ? 'crit' : strong ? 'strong' : weak ? 'weak' : ''); if (crit) H.shout('Critical hit', 'crit'); else if (strong) { H.shout('Strong', 'strong', hue.light); sfx('bt.strong'); } else if (weak) { H.shout('Weak', 'weak'); sfx('bt.resisted'); }
     bar = H.health(tgt, hit.hp[0], hit.hp[1], tf.maxHp, 300 + share * 420); await freeze(crit ? 130 : share > 0.3 ? 95 : 55);
   };
-  await FX.attack(d, side, { power, hits, miss: missed, onHit: (i, n) => { if (i < n - 1) { FX.tap(d, to); A.shake(0.28); A.flash(to, '#ffffff', 0.7, 80); sfx(`bt.disc.${d.toLowerCase()}.hit`); } else landed(); } });
+  await M.play({ id: e.card, move: e.move.id, side, name: d, power, hits, miss: missed, onHit: (i, n) => { if (i < n - 1) { FX.tap(d, to); A.shake(0.28); A.flash(to, '#ffffff', 0.7, 80); sfx(`bt.disc.${d.toLowerCase()}.hit`); } else landed(); } });
   if (missed) { sfx('bt.miss'); H.shout('Missed', 'weak'); H.log(`${esc(named(tgt, who(tf.id).title))} dodged it`); await wait(420); }
   else { H.log(`${esc(named(tgt, who(tf.id).title))} lost ${Math.round((100 * hit.damage) / tf.maxHp)}%${hits > 1 ? ` in ${hits} hits` : ''}${crit ? ', a critical hit' : ''}${strong ? ', strong' : weak ? ', weak' : ''}`); await bar; plate(tgt, hit.state ?? match.state); await wait(130); }
 }
@@ -149,12 +151,12 @@ async function start(/** @type {{ team?: string[], rival?: string[], seed?: numb
   const teams = E.legalTeams(); seed = seed ?? ((Math.random() * 2 ** 31) >>> 0); team = team ?? teams[seed % teams.length];
   match = new E.Match({ team, rival, seed }); seen = new Set([0]);
   history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`);
-  root.dataset.phase = 'load'; H.plates(false); H.away(); H.hush(); H.clearLog(); FX.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
+  root.dataset.phase = 'load'; H.plates(false); H.away(); H.hush(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
   const lead = { player: match.state.teams.player[match.state.sides.player.active], rival: match.state.teams.rival[match.state.sides.rival.active] };
-  await document.fonts.load('800 20px "Katagami Sans"').catch(() => {});
-  const place = W.travel(E.fighterDef(lead.rival).disciplines[0]);
+  await Promise.all([document.fonts.load('800 20px "Katagami Sans"'), document.fonts.load('600 20px "Katagami Mono"')]).catch(() => {});
+  const place = await W.travel(E.fighterDef(lead.rival).disciplines[0]);
   await Promise.all([A.cast('rival', who(lead.rival)), A.cast('player', who(lead.player))]);
-  room(); A.shot('sky', 0, { idle: 0 }); await FX.prime(G.renderer); await A.warm([['player', who(lead.player)], ['rival', who(lead.rival)]]);
+  room(); A.shot('sky', 0, { idle: 0 }); await M.loadMoves([...match.team, ...match.rival]); await FX.prime(); await M.prime(); await A.warm([['player', who(lead.player)], ['rival', who(lead.rival)]]);
   if (id !== run) return;
   // the place first, from the air, then each lead thrown onto the court
   root.dataset.phase = 'intro'; music('mus.arena');
@@ -193,6 +195,6 @@ addEventListener('keydown', (/** @type {any} */ e) => {
 });
 addEventListener('keyup', (e) => { if (e.key === ' ') hurry(false); });
 // the check scripts read the running battle through this; the dev server is the only thing that serves it
-if (import.meta.env.DEV) /** @type {any} */ (window).__duel = { E, G, W, A, FX, H, match: () => match };
+if (import.meta.env.DEV) /** @type {any} */ (window).__duel = { E, G, W, A, FX, H, M, setSpeed, model, loadModel, match: () => match };
 initSound($('.snd')); G.begin();
 start({ team: q.get('team')?.split(',').filter(Boolean), rival: q.get('rival')?.split(',').filter(Boolean), seed: q.get('seed') ? Number(q.get('seed')) >>> 0 : undefined }).catch((err) => { console.error(err); root.dataset.phase = 'error'; H.caption(`The battle could not start: ${esc(err.message)}`); });

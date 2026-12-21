@@ -104,6 +104,14 @@ function frame(/** @type {number} */ ts) {
 }
 export function draw() { if (composer) composer.render(); else renderer.render(scene, camera); }
 
+/** Build the programs something needs without holding a frame. They are built for the buffer the picture is really drawn into: a
+ * program for the page itself is another program, and the right one would still be built at the first blow. */
+export function compile(/** @type {any} */ o) {
+  const was = renderer.getRenderTarget(); if (composer) renderer.setRenderTarget(composer.renderTarget1);
+  const p = renderer.compileAsync(o, camera, o === scene ? undefined : scene); renderer.setRenderTarget(was);
+  return p.catch(() => {});
+}
+
 /** The part of the stage the HUD leaves free, in pixels from each edge; the view is centred in it. */
 export const free = { top: 0, right: 0, bottom: 0, left: 0 };
 export const view = { w: 1, h: 1, aspect: 1.6 };
