@@ -16,7 +16,7 @@ const any = (o, rand) => { const a = [...R.lines(o)]; return /** @type {any} */ 
 
 test('every battle ends, every round is what its forecast said', () => {
   for (let seed = 1; seed <= 60; seed++) {
-    const rand = R.rng(seed); let { you, foe } = deal(), won = null, rounds = 0;
+    const rand = R.rng(seed); let { you, foe } = deal(), won = /** @type {string | null} */ (null), rounds = 0;
     while (!won) {
       const y = any(you, rand), f = any(foe, rand), before = JSON.stringify([y, f]);
       const a = R.play(y.line, f.line, y.plan, f.plan), b = R.play(y.line, f.line, y.plan, f.plan);

@@ -139,7 +139,7 @@ export function intend(foe, you, rand, nerve = 0.5) {
 }
 /** The strongest answer to a shown line: the CPU's own play, and the page's "Suggest". */
 export function best(you, foe, fp) {
-  let top = null;
+  let top = /** @type {any} */ (null);
   for (const o of lines(you)) { const r = play(o.line, foe, o.plan, fp), s = total(r.you) - total(r.foe); if (!top || s > top.s) top = { ...o, s }; }
   return top;
 }
