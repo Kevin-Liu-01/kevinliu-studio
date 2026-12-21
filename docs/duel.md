@@ -13,16 +13,32 @@ pokemon duels that we already built a lot of but i didnt like the result"). Serv
 - Any of the engine's 26 cards: `?team=a,b,c&rival=x,y,z&seed=N` replays a deal, and the page writes its own deal into
   the address. Without one it deals a legal team from the seed and the engine picks the rival.
 
+## The fighters (`tools/duel-depth`, `src/duel/fighters/`)
+
+Each card's character is a lit solid, not a picture. Kevin, 12-20: "we have to do better than using the existing
+assets. start from what we have already as a base", and chose depth reliefs built on this Mac over paid image-to-3D
+models. `tools/duel-depth/depth.mjs` reads each cut-out (the card room's, else the broadcast's) through Depth Anything
+V2 Small (Apache-2.0, ONNX, about a second a card) and writes a 320 px depth map with the solid silhouette in alpha:
+the model's depth inside the figure, blended with a swell toward its middle so flat marks read round, falling to
+nothing at the edge. A mostly see-through figure (Katagami's letter) keeps all it shows; a panel (Turboslide's slide)
+takes mostly the swell, since the model reads its picture as hills. The tool keeps its own install
+(`cd tools/duel-depth && npm install && node depth.mjs [id ...]`), so the site's install never pulls the model's runtime.
+
+The stage builds the solid in the browser from that map: a relief for the front, a shallower greyed mirror for the
+back, a rim in the card's deep colour between them, all painted with the cut-out. Every card gets the same area (a slim
+tower is not dwarfed by a tank). A fighter can flash, lunge, rear, be knocked back, dodge, hop or slump, and a
+knock-out burns it away from the inside in its own colour.
+
 ## The stage (`stage.js`, `duel.css`)
 
-A real 3D field in CSS, no WebGL: one `preserve-3d` world under a perspective. The floor recedes, the rival lead's own
-world (its wide picture, softened and graded on a canvas once) stands at the far edge, and the floor takes that
-picture's colour, so each battle is a place. Each side's card stands on a lit platform in its own colour, its
-character (the card room's cut-out, or the broadcast's) always turned to the camera, breathing.
-
-The camera is six registered properties on the world (target, distance, yaw, pitch); a shot is one Web Animation:
-the opening flies in from the far world, each lead is thrown onto its platform as its printed card, lands flat and the
-character rises out of it; a move pushes in from behind the attacker; the end turns to the winner.
+One WebGL scene (three.js), one context. The rival lead's world (its wide picture, softened) stands on a curved screen
+behind a floor painted as a court in that picture's colour, with fog and a haze between. A key light casts real
+shadows, a sky light takes the field's colours, each fighter has a rim light in its card's colour, and a blow lights
+the target in the attacker's. Glow (bloom) runs on desktop only. On a touch screen the pixel ratio is capped at 1.5,
+textures at 1024 px and the shadow map at 1024. The scene is drawn only while it is on screen and the tab is in
+front. The camera is a position and a target tweened on the scene clock: the opening flies in from the far world, each
+lead is thrown onto its platform as its printed card and rises in a column of light, and a blow is seen from where the
+target's face shows.
 
 ## A turn (`main.js`, `fx.js`, `clock.js`)
 
@@ -48,7 +64,10 @@ Keys: 1 to 4, G, K, A.
 - Replay links and resume, team picking from the wall's dock, the Machine view, translations, the Markdown twin.
 - The engine holds 26 of the 31 cards and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
   battle needs a release before the duel can show the rest.
-- Phone memory (`pnpm phone-gate`), paint capture and the perf harness have not been run on it.
+- Phone memory (`pnpm phone-gate`), paint capture and the perf harness have not been run on it, nor has a real
+  phone: the WebGL stage was checked in the browser pane at 390x844 and at 1440x900 (about 90 frames a second there
+  with glow).
+- A fighter's back is its front mirrored and greyed; the shots keep the camera on the front half.
 
 The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.
 

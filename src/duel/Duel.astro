@@ -1,23 +1,26 @@
 ---
-// The duel: the battle rebuilt as a singles duel on a 3D stage (docs/duel.md). The engine is the battle's own, loaded from
+// The duel: the battle rebuilt as a singles duel on a WebGL stage (docs/duel.md). The engine is the battle's own, loaded from
 // the shipped kit at run time (engine.js); this page carries only what the stage draws: each card's title, colours and
 // pictures. Served at /duel by the dev server only (astro.config.mjs).
-import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
 import { byId, hueOf, posterOf } from '../lib/cards';
 import './duel.css';
 
-// the character on the field: the card room's own cut-out where there is one (bday.land's blob, Elo's tiles), else the
-// broadcast's; Turboslide's and Agent Machines' broadcast cut-outs read better on the dark field
-const BROADCAST = new Set(['turboslide', 'agent-machines']);
-const figureOf = (id: string) => (!BROADCAST.has(id) && fs.existsSync(`public/ex/media/${id}/object.webp`) ? `/ex/media/${id}/object.webp` : `/battle/r3/broadcast/media/${id}/object.webp`);
-const cast = Object.fromEntries(Object.values(byId).map((f: any) => {
+// each fighter: its cut-out and the depth map tools/duel-depth made from it (index.json names the cut-out it read, so the
+// two always match); the stage builds the solid from both
+import reliefs from './fighters/index.json';
+const depthUrls = import.meta.glob('./fighters/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const cast = Object.fromEntries(Object.values(byId).flatMap((f: any) => {
+  const r = (reliefs as Record<string, { w: number; h: number; src: string; full: number[]; crop: number[]; cut?: number }>)[f.id];
+  const url = depthUrls[`./fighters/${f.id}.png`];
+  if (!r || !url) return [];
   const h = hueOf(f);
-  return [f.id, {
-    title: f.title, energy: h.energy ?? '#c9c2b8', deep: h.deep ?? '#3a332c',
-    figure: figureOf(f.id),
+  return [[f.id, {
+    id: f.id, title: f.title, energy: h.energy ?? '#c9c2b8', deep: h.deep ?? '#3a332c',
+    figure: `/${r.src.replace(/^public\//, '')}`,
+    relief: { url, w: r.w, h: r.h, full: r.full, crop: r.crop, cut: r.cut ?? 0.5 },
     world: `/battle/r3/broadcast/media/${f.id}/wide.webp`, card: posterOf(f.id),
-  }];
+  }]];
 }));
 ---
 <Base seo={{ title: 'Duel', description: 'The battle, rebuilt: a singles duel on a 3D stage.', path: '/battle', og: 'battle', imageAlt: 'Duel', jsonld: {} as any }} html={{ 'data-duel': '' }}>
@@ -25,16 +28,7 @@ const cast = Object.fromEntries(Object.values(byId).map((f: any) => {
     <h1 class="sr">Duel</h1>
     <section class="arena" aria-label="Battle">
       <div class="stage">
-        <div class="rig"><div class="world">
-          <canvas class="backdrop" width="1200" height="750" aria-hidden="true"></canvas>
-          <div class="floor" aria-hidden="true"></div>
-          <div class="pad rival" aria-hidden="true"><i class="ring"></i></div>
-          <div class="pad player" aria-hidden="true"><i class="ring"></i></div>
-          <div class="mon rival" aria-hidden="true"><div class="act"><img alt="" /></div></div>
-          <div class="mon player" aria-hidden="true"><div class="act"><img alt="" /></div></div>
-          <img class="throw rival" alt="" aria-hidden="true" />
-          <img class="throw player" alt="" aria-hidden="true" />
-        </div></div>
+        <canvas class="gl" aria-hidden="true"></canvas>
         <canvas class="fx" aria-hidden="true"></canvas>
         <div class="pops" aria-hidden="true"></div>
       </div>

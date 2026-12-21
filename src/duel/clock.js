@@ -62,3 +62,33 @@ export function freeze(ms) {
   T.frozen = true; retime();
   return new Promise((r) => setTimeout(() => { T.frozen = false; retime(); r(); }, ms));
 }
+
+const tweens = new Set();
+let tr = 0, tlast = 0;
+function ttick(now) {
+  const dt = tlast ? Math.min(64, now - tlast) : 16;
+  tlast = now;
+  const r = rate();
+  for (const t of tweens) {
+    t.at = Math.min(t.ms, t.at + dt * r);
+    t.step(t.ease(t.at / t.ms));
+    if (t.at >= t.ms) { tweens.delete(t); t.done(true); }
+  }
+  tr = tweens.size ? requestAnimationFrame(ttick) : 0;
+  if (!tr) tlast = 0;
+}
+export const ease = {
+  out: (t) => 1 - (1 - t) ** 3,
+  in: (t) => t ** 3,
+  inOut: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
+  back: (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2,
+  linear: (t) => t,
+};
+/** Run `step(eased 0..1)` every frame for `ms` of scene time. Resolves when it ends. */
+export function tween(ms, step, easing = ease.out) {
+  if (ms <= 0) { step(1); return Promise.resolve(true); }
+  return new Promise((done) => {
+    tweens.add({ ms, at: 0, step, ease: easing, done });
+    if (!tr) tr = requestAnimationFrame(ttick);
+  });
+}

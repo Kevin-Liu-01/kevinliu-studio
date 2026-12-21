@@ -1,0 +1,10 @@
+{
+  "name": "duel-depth",
+  "private": true,
+  "description": "Builds the duel's fighter depth maps on this machine. Kept apart from the site's install: run `npm install` here once, then `node depth.mjs`.",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "3.7.6",
+    "sharp": "0.34.5"
+  }
+}
