@@ -7,6 +7,8 @@
 // (.fig[data-stat="atk"]) prints the build's count from #stars as it is written, and the live count once it is here;
 // a record written before the live count came is dropped (globalThis.__sheetDrop, the site's patch to gallery.js) and
 // written again at its next lift, and an open lens's record is set in place.
+import { LENS_FIG } from '../lib/stars.mjs';
+
 const lang = document.documentElement.lang || 'en';
 const fmt = new Intl.NumberFormat(lang);
 const DAY = /\((\d{4}-\d\d-\d\d)\)\s*$/;
@@ -19,16 +21,15 @@ const cfg = cfgEl ? JSON.parse(cfgEl.textContent || 'null') : null;
 /** card id → [count, day]: the build's, then the live one */
 const cur = { ...(cfg?.bake ?? {}) };
 
-// a lens record's reach, as markup.js writes it: <details class="fig" data-stat="atk" style="--n:3"><summary><b>584</b>
-// <span class="unit">GitHub stars</span></summary><code>… (2026-12-18)</code></details>
-const FIG = /(<details class="fig" data-stat="atk" style="--n:)\d+("><summary><b>)([^<]*)(<\/b> <span class="unit">)([^<]*)(<\/span><\/summary><code>)([^<]*)(<\/code>)/;
+// a lens record's reach, as the pinned markup.js writes it (src/lib/stars.mjs LENS_FIG)
+const FIG = LENS_FIG;
 const fixSheet = (html, id) => {
   const c = cur[id];
   if (!c || !cfg) return html;
-  return html.replace(FIG, (all, a, b, num, d, unit, e, code, g) => {
+  return html.replace(FIG, (all, b, num, d, unit, e, code, g) => {
     const v = fmt.format(c[0]), was = count(num);
     const u = (was === 1) === (c[0] === 1) ? unit : esc(c[0] === 1 ? cfg.one : cfg.many);
-    return `${a}${v.length}${b}${v}${d}${u}${e}${c[1] ? code.replace(DAY, `(${c[1]})`) : code}${g}`;
+    return `${b}${v}${d}${u}${e}${c[1] ? code.replace(DAY, `(${c[1]})`) : code}${g}`;
   });
 };
 const fixFig = (fig, id) => {
@@ -37,7 +38,6 @@ const fixFig = (fig, id) => {
   const v = fmt.format(c[0]);
   if (unit && (count(b.textContent) === 1) !== (c[0] === 1)) unit.textContent = c[0] === 1 ? cfg.one : cfg.many;
   b.textContent = v;
-  fig.style.setProperty('--n', String(v.length));
   if (code && c[1]) code.textContent = (code.textContent || '').replace(DAY, `(${c[1]})`);
 };
 
@@ -45,7 +45,8 @@ const lens = () => {
   const M = globalThis.MARKUP;
   if (!cfg || !M || M.__stars) return;
   const sheet = M.sheet;
-  M.sheet = function (f, m) { return fixSheet(sheet.call(this, f, m), f && f.id); };
+  // every argument passes through (gallery.js gives the record a third, { stills })
+  M.sheet = function (f, ...rest) { return fixSheet(sheet.call(this, f, ...rest), f && f.id); };
   M.__stars = true;
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lens, { once: true });

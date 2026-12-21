@@ -1858,3 +1858,79 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   other four have no post that carried them. Built with Claude and the product films show other companies' public launch
   films translated by General Translation, the same footage prototemplate.com/transcreate plays; no customer data,
   dashboards or mail.
+
+## 2026-12-20 card frames: the lens's frame row back, logos on the name line, the team sleeve at 0.016 (feat/frames-1220)
+
+- **Why**: Kevin 12-20: "i noticed the card borders changed. we had varieties for the border and frame art, see why it
+  changed and if we can give the option to customize this too" and "in card description sections, use the logo to left
+  of the card name".
+- **Changed**: cards and battle pinned to rounds e05724e63 (cards/frames-1220 on cards/one-engine 847dfa930). The sync's
+  `frs.hidden = true` patch on gallery.js is gone: the row now shows each frame's name from
+  `public/ex/design/frame-names.gen.js` (4 KB, loaded with the wall's scripts) and fetches `design/frames.gen.js` and
+  `frames.js` on its first hover, focus or press (gallery.js loadFrames), so no page loads their 70 KB up front.
+  `src/views/Card.astro` and `src/styles/cardpage.css` put the card's logo inside its h1 at 0.84em, as the lens's record
+  now does (rounds ui.css).
+- **Decision**: no primary frame changed since 11-04; the frame choice had been hidden on the site since 11-07, and round
+  6 (12-19) widened a team card's sleeve from 0.016 to 0.022 of the card, which read as a heavier border. The sleeve is
+  0.016 again and the seal stays. A chosen frame lasts the visit, as an art printing does; the dock's wells show a poster
+  and logo, never the card, and the battle prints the primary (its faces come from r4/play).
+
+## 2026-12-20 Play from a short team and the pack's opening (feat/fixes-1220)
+
+- **Why**: Kevin 12-20: "fix how we don't enter the game empty (no cards picked yet), and the opening a pack animation is
+  gutted. fix these and any other regressions".
+- **Found**: a fresh visit adopts the page's default team and plays (Chromium 1440 and 393), and a direct /battle picks
+  its own team, both before and after the redesign. With fewer than three cards (after Remove, or on 12-17 production
+  from the first visit) Play was a dead "Pick N" on desktop and phone, and the empty team survived a reload. The 12-10
+  redesign had cut the pack's opening down to three posters over the wall and the art's 0.24 s arrival fade.
+- **Changed**: cards pinned to rounds fd5b148d1 (cards/fixes-1220 on e05724e63). Play is live with any team: a short team
+  is dealt the rest through the pack, the cards land in the dock, then the battle opens with that team (an input lands
+  the opening at once, Esc stays, reduced motion holds the dock 350 ms). Every deal opens its pack on 12-17 production's
+  cadence again (the tear, the flaps, the turns cheapest first, the costliest card's world in the dimmed room and its
+  foil, the flight home, the rival turning in), over a team already committed at the press. The arrival fade is back.
+- **Decision**: the battle entry ritual stays cut (rounds verify C20 holds Play to navigating on the press), and the
+  opening takes no input of its own, so the 12-10 "every answer on the next paint" contract still holds.
+
+## 2026-12-20 The lens's frame press, frame swatches, four move rows and live stars (feat/fixes-1220)
+
+- **Why**: Kevin 12-20: "make clicking the card also change frame, make the previews better instead of just buttons, and
+  make all correct moves actually represented". Card building's sweep found Jarhead's lens at 84 stars beside its card
+  page's 93.
+- **Changed**: cards pinned to rounds 6da947e6d.
+  - A press on the lens card steps to its next frame.
+  - The frame row is picture swatches (public/ex/design/frame-thumbs, 142 files).
+  - The record prints every battle move as a row: the battle's still (design/move-thumbs, 104 files), name, power and
+    numbers in the battle's own tooltip words.
+  - sync ships both picture folders. sheetIn translates the rows from battle.json (numbers) and content.json (features),
+    and stops the build if a row's English is not the battle's.
+  - The translated walls ship each record with its move receipts as markers that the shim fills from fighters.js, which
+    keeps their js under the 130 KB budget (127.7 KB).
+- **Found**: src/scripts/stars.js matched the lens's reach figure by its old shape, so it had never rewritten the lens
+  since the record gained its star mark. The pattern is now src/lib/stars.mjs LENS_FIG, and scripts/stars.test.mjs
+  holds it to the pinned markup.js. The site's Machine view hides every .mx in the Human view, so the rows use
+  mv-prefixed classes. scripts/lens-record.test.mjs guards against that collision.
+- **Open**: New Pack, Swap In, Card Page, Motion, Theme, More and the frame names have no ui.json keys in any language.
+  Filling them needs `pnpm i18n:translate`, which waits for Kevin.
+
+## 2026-12-21 Regressions on fixes-1220: translations, the battle's glyph-key tips, phone step keys, inks (feat/fixes-1220)
+
+- **Why**: Portfolio redesign's regression list for fixes-1220: the room's new words printed English in every language,
+  icon-only keys lacked tooltips, the lens's phone step keys stood on the card, and inks looked changed.
+- **Changed**: cards pinned to rounds e95ad5db1, which merges Card building's cards/jarhead-esc-1220 (Jarhead's whole
+  esc keycap; its media and og images re-derived).
+  - Every language's ui.json gained by hand the eleven keys it lacked (Theme, More, Motion, New Pack, Card Page, Undo,
+    {n} left, Swap In, the swap row's ink, the toast's joined and left lines) and `frameName`, the 95 frame names, which
+    en/ui.json now holds too. The Kevin-GT free monthly limit is spent, so src/i18n/manual.json records the new English
+    ui hash. galleryShim renames design/frame-names.gen.js in place before gallery.js reads it, and the rounds'
+    frameList now always reads names from that file. scripts/frame-names.test.mjs holds every frame name to a key and
+    every language to every key of frame, home and frameName.
+  - The battle's rail keys carry their word as data-tip (BattlePage.astro iconize), shown only where the key is a glyph
+    alone (battle-flat.css); the sound key's tip shows at every width. The lens's Close carries a translated tip.
+  - On a phone the lens's step keys stand under the card at the screen's edges, and on a short phone in the top row.
+  - Leave from the battle lands the wall at the scroll Play left (rounds e95ad5db1, sessionStorage kl:wally), as Back
+    already did. The address's #you= drops once the wall adopts the team, on purpose (gallery.js restore: kl:team holds
+    it, so a later change and a reload keep the change).
+- **Found**: the ink change is Kevin's 12-18 star re-read (rounds 68bf5fb3a: Katagami 2 to 3, Atlas 2 to 1), not the
+  logo's `ink` flag; rounds 847dfa930 already holds the new values. tools/test.mjs now pins all 31.
+- **Open**: the dock's Pack and Play and the header's brand mark are glyphs alone on a phone with no tooltip: the site's
+  tooltips are for a mouse (site.css), and a phone shows none.

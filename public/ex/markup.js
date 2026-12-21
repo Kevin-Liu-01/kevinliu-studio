@@ -3,7 +3,7 @@
 // the same functions. Works as a classic script (globalThis.MARKUP) and as a CommonJS module.
 //   card(f, opts, env)   env = { face, media, order, set, art, recipes } (each optional: without face or media it reads
 //                        face.gen.js and media.gen.js beside it; the page never prints a card, it clones the printed one)
-//   sheet(f)             disciplines, facts with receipts, trait, moves as prose, pinned commit, credit
+//   sheet(f, media, o)   the record: name, figures with receipts, range, the four moves as rows, pinned commit, credit
 //   dock(you, rival, fighters, rules), deck(), pack(fighters), header(), inspect()
 //   icon(name, cls)      a <use> of the sprite build.mjs inlines from icons/icons.svg (the only svg source)
 (function (root, factory) {
@@ -349,15 +349,15 @@
   // ARRIVE: the page's own script for the loading state, inlined in <head> by each page that prints cards with .pv
   // (build.mjs here, the site's pages), so it runs before any card is parsed. It marks the page (html[data-arrive]), which
   // lets card.css hide a card's pictures behind .pv; when every picture of a card (its poster, cast, subject, glow and front
-  // effects) is loaded and decoded it sets the card's data-in to "", and they show at once (Kevin, 12-10: every answer
-  // on the next paint; a 0.24 s crossfade before). A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
+  // effects) is loaded and decoded it sets the card's data-in to "fade" and they come in over 0.24 s (card.css), or to "" at
+  // once before the page has painted and under reduced motion. A picture that fails counts as arrived. A copy of a card (gallery.js copyOf) takes
   // the card's state, and one whose picture changes (toHi) loses it until the new one arrives. self.Arrive.check(card)
   // asks again. It listens on document: a picture's load event never reaches window. A picture that has loaded once
   // counts as arrived while a new cut loads (gallery.js resizes each wall subject at boot): the browser keeps showing
   // the first until the new one is in, though complete reads false meanwhile. Before the page is live a card whose pictures are
   // in shows at once, without waiting on decode(): the site's hold already decodes the first screen, and a decode that
   // resolved a few frames after the hold let go showed the first screen's previews for 80 ms at 1440.
-  const ARRIVE = `(function(){var R=document.documentElement,S='.en>img,.pop>img,.face>img.glw,.fx>img',live=0;R.setAttribute('data-arrive','');function wait(i){return(i.getAttribute('src')||i.getAttribute('srcset'))&&!i.complete&&!i.__in}function show(c){if(!c.hasAttribute('data-in'))c.setAttribute('data-in','')}function check(c){if(!c||c.hasAttribute('data-in'))return;var l=c.querySelectorAll(S),p=[];for(var k=0;k<l.length;k++)if(wait(l[k]))return;if(!live)return show(c);for(k=0;k<l.length;k++)if(l[k].decode&&l[k].naturalWidth)p.push(l[k].decode().catch(function(){}));c.__arrive=(c.__arrive||0)+1;var n=c.__arrive;Promise.all(p).then(function(){if(n===c.__arrive)show(c)})}function on(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest){t.__in=1;check(t.closest('.card'))}}document.addEventListener('load',on,true);document.addEventListener('error',on,true);function sweep(){var l=document.querySelectorAll('.card:not([data-in])');for(var k=0;k<l.length;k++)check(l[k])}document.addEventListener('DOMContentLoaded',sweep);function go(){if(R.hasAttribute('data-hold'))return requestAnimationFrame(go);requestAnimationFrame(function(){live=1})}requestAnimationFrame(go);self.Arrive={check:check,sweep:sweep}})()`;
+  const ARRIVE = `(function(){var R=document.documentElement,S='.en>img,.pop>img,.face>img.glw,.fx>img',live=0,rm=matchMedia('(prefers-reduced-motion: reduce)');R.setAttribute('data-arrive','');function wait(i){return(i.getAttribute('src')||i.getAttribute('srcset'))&&!i.complete&&!i.__in}function show(c){if(c.hasAttribute('data-in'))return;if(live&&!rm.matches){c.setAttribute('data-in','fade');setTimeout(function(){if(c.getAttribute('data-in')==='fade')c.setAttribute('data-in','')},400)}else c.setAttribute('data-in','')}function check(c){if(!c||c.hasAttribute('data-in'))return;var l=c.querySelectorAll(S),p=[];for(var k=0;k<l.length;k++)if(wait(l[k]))return;if(!live)return show(c);for(k=0;k<l.length;k++)if(l[k].decode&&l[k].naturalWidth)p.push(l[k].decode().catch(function(){}));c.__arrive=(c.__arrive||0)+1;var n=c.__arrive;Promise.all(p).then(function(){if(n===c.__arrive)show(c)})}function on(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest){t.__in=1;check(t.closest('.card'))}}document.addEventListener('load',on,true);document.addEventListener('error',on,true);function sweep(){var l=document.querySelectorAll('.card:not([data-in])');for(var k=0;k<l.length;k++)check(l[k])}document.addEventListener('DOMContentLoaded',sweep);function go(){if(R.hasAttribute('data-hold'))return requestAnimationFrame(go);requestAnimationFrame(function(){live=1})}requestAnimationFrame(go);self.Arrive={check:check,sweep:sweep}})()`;
 
   // multipliers print the multiplication sign (U+00D7, in the subset) before tabular figures: 30 ×2, ×1.5
   const TIMES = '×';
@@ -612,6 +612,53 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const act = parts.length ? parts.join(' and ') : 'holds its ground';
     return `<b>${t(mv.name)}</b> ${t(act)}. ${t(mv.feature)}.`.replace(/\.\.$/, '.');
   }
+  // A move's numbers as the battle's own tooltips print them (r3/battle, the site's battle.json "tip." and "self." keys, in
+  // English here): each phrase is a span naming its key and its values (data-t, data-a), so a page in another language
+  // prints the battle's words for it (the site's i18n room) and a key the battle renames fails that build, not the page
+  const MOVEWORD = {
+    'tip.toHit': 'to hit', 'tip.pp': 'PP', 'tip.priority': 'Priority {n}', 'tip.critical': 'Critical {n}%', 'tip.pierces': 'Pierces {n}% of barrier',
+    'tip.execute': '\u00d71.3 under {n}% HP', 'tip.adapts': "Takes its card's better discipline", 'tip.axis': 'Weight axis {min} to {max}',
+    'tip.effect': '{status} {n}%', 'status.stun': 'Stun', 'self.stat': '{stat} +{n}{chance}', 'self.crit': 'Crit +{n}%{chance}',
+    'self.barrier': 'Barrier {n}%{chance}', 'self.heals': 'Heals {n} HP{chance}', 'self.chance': ' {n}%', 'stat.atk': 'Reach', 'stat.def': 'Proof', 'stat.spd': 'Pace',
+  };
+  // a value that names another key (@status.stun) is that key's words; an empty one stays empty
+  const moveWord = (k, a = {}) => MOVEWORD[k].replace(/\{(\w+)\}/g, (m, x) => (x in a ? (String(a[x]).startsWith('@') ? MOVEWORD[String(a[x]).slice(1)] : String(a[x])) : m));
+  const wordSpan = (k, a) => `<span data-t="${k}"${a ? ` data-a="${esc(Object.entries(a).map(([x, v]) => `${x}=${v}`).join(';'))}"` : ''}>${esc(moveWord(k, a))}</span>`;
+  const per = (v) => Math.round(v * 100);
+  // the phrases after a move's power: how often it lands and its uses, then what else the engine gives it, in the
+  // battle's order (to hit, PP, priority, critical, pierce, execute, axis, adapts, its status, its own effect)
+  function moveNumbers(mv) {
+    const out = [`<span><b>${per(mv.accuracy)}%</b> ${wordSpan('tip.toHit')}</span>`, `<span><b>${mv.uses}</b> ${wordSpan('tip.pp')}</span>`];
+    if (mv.priority) out.push(wordSpan('tip.priority', { n: mv.priority > 0 ? `+${mv.priority}` : mv.priority }));
+    if (mv.critChance) out.push(wordSpan('tip.critical', { n: per(mv.critChance) }));
+    if (mv.piercing) out.push(wordSpan('tip.pierces', { n: per(mv.piercing) }));
+    if (mv.executeThreshold) out.push(wordSpan('tip.execute', { n: per(mv.executeThreshold) }));
+    if (mv.axis) out.push(wordSpan('tip.axis', { min: mv.axis.min, max: mv.axis.max }));
+    if (mv.adapts) out.push(wordSpan('tip.adapts'));
+    if (mv.effect && mv.effect.type === 'stun') out.push(wordSpan('tip.effect', { status: '@status.stun', n: per(mv.effect.chance) }));
+    const fx = mv.selfEffect, k = fx && String(fx.type);
+    if (fx) {
+      const chance = fx.chance < 1 ? moveWord('self.chance', { n: per(fx.chance) }) : '';
+      const stat = k && /^(atk|def|spd)Up$/.exec(k);
+      if (stat) out.push(wordSpan('self.stat', { stat: `@stat.${stat[1]}`, n: fx.amount, chance }));
+      else if (k === 'critUp') out.push(wordSpan('self.crit', { n: per(fx.amount), chance }));
+      else if (k === 'barrier') out.push(wordSpan('self.barrier', { n: per(fx.amount), chance }));
+      else if (k === 'heal') out.push(wordSpan('self.heals', { n: fx.amount, chance }));
+    }
+    return out.join('');
+  }
+  // A move's row in the record (Kevin 12-20: "make all correct moves actually represented"): the battle's still of it
+  // (design/move-thumbs, tools/move-thumbs.mjs; a card the battle does not hold prints its discipline's mark there), its
+  // discipline, name and power as its face prints them, and its numbers; the feature it stands for and its receipt behind
+  // its disclosure, so the four rows hold in the wide record with nothing to scroll (verify D9b)
+  // The cards the battle does not hold whose move rows still show a picture of each move: their own product, shot at the
+  // commit their receipts cite (media/<id>/src/sources.json, one file per move by its name; tools/move-thumbs.mjs bakes
+  // them beside the battle's stills)
+  const OWN_STILLS = ['redline'];
+  function moveRow(f, mv, i, stills) {
+    const tile = stills ? `<img src="design/move-thumbs/${esc(f.id)}.${i}.webp" alt="" width="56" height="40" loading="lazy" decoding="async" draggable="false">` : icon(String(mv.discipline).toLowerCase());
+    return `<details class="mv" data-disc="${esc(mv.discipline)}"><summary><span class="mvt">${tile}</span><span class="mvh"><span class="mc">${costIcons(mv, f)}</span><b>${t(mv.name)}</b><span class="mp">${power(mv)}</span></span><span class="mvn">${moveNumbers(mv)}</span></summary><p class="mvf">${t(mv.feature)}</p><code>${t(mv.receipt)}</code></details>`;
+  }
   // media: media.gen.js's entries (env.media in the build, MEDIA.media in the page); a frame's credit prints last
   // Facts with a value lead and a zero follows them (owner ex.4: Powerlifting's sheet opened on '0 GitHub stars'), in
   // STAT's order otherwise; the info back and the sheet list them alike.
@@ -628,17 +675,19 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   }
   const hostOf = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
   const sourceOf = (f) => (f.repo && !NOLINK.has(f.id) ? f.repo.replace(/ .*$/, '') : '');
-  // The record (redesign A, 12-11, in B's order): the logo, the name and what it is; then (in the lens, its keys) the four
+  // The record (redesign A, 12-11, in B's order): the name on its logo's line and what it is; then (in the lens, its keys) the four
   // figures as one row, each its number and unit with its receipt behind its own disclosure; the range of dates its work
-  // spans; the two moves the face does not print, in full, each receipt behind its own disclosure (round 6: the trait and
-  // the face's moves are the card's own, printed beside it); then the pinned commit and the credit. The lens lifts .rhead
+  // spans; the card's four moves as rows, each receipt behind its own disclosure (the trait is the card's own, printed
+  // beside it); then the pinned commit and the credit. The lens lifts .rhead
   // beside Close and puts its keys before the record and its frame printings before the pin (its art under the card).
-  function sheet(f, media) {
+  function sheet(f, media, o = {}) {
     const face = givenFace(f, {});
     const m = mediaOf(f, { media });
     const l = m.logo;
     const pn = pinOf(f, face), what = whatOf(f, face);
-    const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
+    // the card's own mark, the one its face prints, opens the name's line (Kevin 12-20: "use the logo to left of the card
+    // name"); a mark in dark ink alone (media.gen.js logo.ink) takes the text's colour on the dark theme (ui.css)
+    const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}${l.ink ? ' ink' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
     const figs = factOrder(f).map(([k]) => {
       const fact = f.facts[FACT[k]];
       // its stat's mark closes the summary, after the figure and its unit (the line a page localizes, the site's i18n
@@ -647,14 +696,13 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
       return `<details class="fig" data-stat="${k}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span>${icon(k === 'atk' ? 'star' : k)}</summary><code>${t(fact.receipt)}</code></details>`;
     }).join('');
     const sp = spanOf(f);
-    // the moves the face does not print (round 6, Kevin 12-19: the lens repeated the trait and the face's two moves beside
-    // the card that prints them); the face's own by its index (face.gen.js where a page or node has it, else the same
-    // derivation, faceIndex: equal for all 31), so a re-derived face moves them here by itself
-    const onFace = new Set((face && face.idx) || faceIndex(f));
-    const moves = f.moves.filter((mv, i) => !onFace.has(i)).map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
+    // every move the battle gives the card, in its order, as rows (moveRow; Kevin 12-20: "make all correct moves actually
+    // represented", after round 6 had kept only the two the face does not print). o.stills: the battle holds the card, so
+    // each move has its still (gallery.js passes inBattle); a card in OWN_STILLS has its own product's picture of each move
+    const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false || OWN_STILLS.includes(f.id))).join('');
     const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
     const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
-    return `<div class="rhead">${logoHtml}<div class="rname"><h2>${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
+    return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
 <div class="figs">${figs}</div>
 <p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
 ${moves ? `<div class="moves">${moves}</div>` : ''}
@@ -727,10 +775,10 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <span class="cardlike lead" aria-hidden="true">${BACK}<span class="prev"></span></span>
 </a>`;
   }
-  // Play: the dock's one primary. Until both teams stand it keeps its place, flat, and says how many cards are left to
-  // pick ("Pick 2", round 5); held while a team holds a card the battle does not hold yet (Battle Soon, ui.css).
-  const leftOf = (you, size = 3) => Math.max(0, size - you.length);
-  const playButton = (ready, cls = '', left = 3) => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'wait'}"${ready ? '' : ' aria-disabled="true"'} aria-label="${ready ? 'Play' : `Play, Pick ${left}`}" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}<span class="t">Pick <span class="n" data-roll>${left}</span></span></span></span></button>`;
+  // Play: the dock's one primary, always live: with a team still forming (fill) its press deals the rest into the dock
+  // and then enters (12-20, gallery.js play); held while a team holds a card the battle does not hold yet (Battle Soon,
+  // ui.css).
+  const playButton = (ready, cls = '') => `<button type="button" class="play${cls}" id="play" data-state="${ready ? 'go' : 'fill'}" aria-label="Play" aria-keyshortcuts="P"><span class="stack2" aria-hidden="true"><span class="lab l-go">${icon('play')}<span class="t">Play</span></span><span class="lab l-wait">${icon('play')}</span></span></button>`;
   // Add To Team: the record's primary, in the card's hue; one control, its labels in one cell: Add To Team, Remove, Swap In
   // (a full team: the chooser below it), Team Full, and Over Budget where the card costs more than the team can still
   // spend (round 5b: no cost pips on the key, which read as part of its label; the dock says the inks in words)
@@ -790,7 +838,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <div class="side you">${wells('you')}</div>
 <div class="mid"><span class="gauge" role="img" aria-label="${n} of ${B} inks"><span class="n" data-roll>${n}</span> of ${B} inks</span></div>
 <div class="side rival" role="group" aria-label="Rival">${wells('rival')}</div>
-<div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both, '', leftOf(you, SZ))}</div>
+<div class="keys">${pack(fighters, 0, env, you.length === SZ)}${playButton(both)}</div>
 </nav>`;
   }
   // The lens: a modal dialog over the card's whole world. The card stands in .ins-card with the step keys at its edges (each
@@ -812,7 +860,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <p class="lpos" data-lpos aria-hidden="true"><span class="roll" data-roll>1</span> / <span class="roll" data-roll>26</span></p>
 <aside class="sheet">
 <i class="grab" aria-hidden="true"></i>
-<div class="sheet-head"><div class="rhead"></div><button type="button" class="press icon close" aria-label="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
+<div class="sheet-head"><div class="rhead"></div><button type="button" class="press icon close" aria-label="Close" data-tip="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
 <div class="sheet-body">
 <div class="acts">${addButton()}<a class="press visit" target="_blank" rel="noopener">${icon('visit')}<span class="host"></span></a><a class="press src" target="_blank" rel="noopener" href="#">${icon('source')}<span>Source</span></a><a class="press page" data-page href="#">${icon('page')}<span>Card Page</span></a></div>
 <div class="swapin" role="group" aria-label="Swap In" hidden></div>
@@ -822,5 +870,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, leftOf, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, moveRow, MOVEWORD, OWN_STILLS, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, weights };
 });

@@ -56,7 +56,11 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: '22fc7af08', sound: 'e581f231', battle: '42082168' };
+// On it the lens's frame row by each frame's name with its markup fetched on first use, the card's logo on the record's
+// name line, and the team sleeve back to 0.016 (Kevin 12-20; e05724e63, branch cards/frames-1220)
+// On it the frames upgrade (Kevin 12-21, "abc are all good"): every frame in depth, and each card's struck and bezel
+// frames with its motifs kept, the frame names fetched at idle and with the first lens (6d89c0ea8, branch cards/frames-up-1221)
+const PIN = { cards: '6d89c0ea8', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -172,6 +176,9 @@ function pageFiles(list) {
   // design/bake/ holds the rim bake every card prints at rest (data-bake, src/lib/cards.ts env.bake: Kevin, 12-01, the
   // frames on every screen); its record and rungs reach the page through each card's own style, so they are named here
   for (const f of list) if (/^design\/bake\/[\w.-]+\.(?:webp|json)$/.test(f)) out.add(f);
+  // the lens's frame swatches and move stills (rounds tools/frame-thumbs.mjs, tools/move-thumbs.mjs, 12-20): asked for only
+  // when a lens shows them
+  for (const f of list) if (/^design\/(?:frame|move)-thumbs\/[\w.-]+\.webp$/.test(f)) out.add(f);
   return [...out].sort();
 }
 
@@ -248,8 +255,9 @@ const TRANSFORMS = {
     // (plan 008's address and boot errors, the mode key, keptError, bootFailed and the fixture's catch, are round 6's own
     // code from battle pin 3bc364c1: r4/play REQUESTS.md "Round 6 closed")
     // one batch's outcomes are announced together: a shot lands all its events in one loop, and each one overwrote
-    // the live region, so a hit was lost behind the knockout that followed it
-    ["function live(text) { $('#live').textContent = text; }", "// kevinliu.studio: one batch's outcomes are announced together, not only the last one written (scripts/sync.mjs)\nlet liveLines = [];\nfunction live(text) { if (!liveLines.length) queueMicrotask(() => { $('#live').textContent = liveLines.join(' '); liveLines = []; }); liveLines.push(text); }"],
+    // the live region, so a hit was lost behind the knockout that followed it. battle-026 gathers a turn committed at
+    // once (commitNow's liveLines); every other burst in one loop is still gathered here
+    ["let liveLines = null;\nfunction live(text) { if (liveLines) liveLines.push(text); else $('#live').textContent = text; }", "let liveLines = null, liveBurst = [];\n// kevinliu.studio: a burst written in one loop is announced together, not only its last line (scripts/sync.mjs)\nfunction live(text) { if (liveLines) { liveLines.push(text); return; } if (!liveBurst.length) queueMicrotask(() => { $('#live').textContent = liveBurst.join(' '); liveBurst = []; }); liveBurst.push(text); }"],
     // (Enter or Space on a focused speed, mode or sound key presses that key instead of skipping the scene: the battle's
     // own code since battle-026's Skip key, which also skips on Escape)
     // the page's h1 is its wordmark (src/lib/battle.ts); the result's title is the next level down
@@ -363,8 +371,9 @@ const TRANSFORMS = {
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     // live GitHub stars (src/scripts/stars.js): a card's record written before the live count came is dropped, so its next
-    // lift writes it again with the live count
-    ['  const sheets = {};\n', "  const sheets = {};\n  globalThis.__sheetDrop = (id) => { delete sheets[id]; };\n"],
+    // lift writes it again with the live count; with no id (a translated wall's records arriving, i18n-room.ts recordsJs)
+    // every record is dropped and an open lens's is written again in place
+    ['  const sheets = {};\n', "  const sheets = {};\n  globalThis.__sheetDrop = (id) => { if (id) { delete sheets[id]; return; } for (const k in sheets) delete sheets[k]; if (I.id && recEl.dataset.id === I.id) { recEl.dataset.id = ''; writeSheet(I.id); } };\n"],
     // The wall sends a cue event at each input it sounds (the rounds' cue(), gallery.js and rituals.js); the site plays
     // them through the pinned player here, in the input's own task, with the options its manifest takes. One listener
     // instead of a patch per call site, so a change to the wall's code moves no anchor. Cues the pinned manifest does
@@ -377,10 +386,6 @@ const TRANSFORMS = {
     ["history.replaceState({ card: id }, '', `cards/${id}/`);", "history.replaceState({ card: id }, '', `/cards/${id}`); retitle();"],
     ["else history.replaceState(null, '', document.baseURI.replace(location.origin, '') + location.search + location.hash);", "else { history.replaceState(null, '', '/' + location.search + location.hash); retitle(); }"],
     ["location.pathname.replace(/cards\\/[^/]+\\/$/, '')", "location.pathname.replace(/\\/cards\\/[^/]+$/, '/')"],
-    // the lens's frame row stays in the rounds: its buttons carry the design lanes' working names ("studio border lane,
-    // studio2-before") and one unwrapped row of up to seven ran off both edges of a phone (release 11-07 ship checks);
-    // every card prints its primary frame, so the frame printings never run and src/lib/cards.ts loads none of their code
-    ['    frs.hidden = !F || F.length < 2;', '    frs.hidden = true;'],
     // the bare P key played from anywhere on the page (WCAG 2.1.4); it plays while focus is in the dock, where the Play
     // button announces it (aria-keyshortcuts)
     ["(e.key === 'p' || e.key === 'P') && !e.target.closest('input, textarea')", "(e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock')"],
@@ -489,8 +494,29 @@ for (const [stage, rules] of Object.entries(STAGES)) {
 for (const key of PATCHED) if (!shipped.has(key)) problems.push(`${key}: a TRANSFORMS, PHONE or BINARY patch names this file, but no rule shipped it (renamed or dropped in the rounds?)`);
 // a shipped script that imports a file no rule shipped would fetch a 404 when it runs (battle 613e63644's engine-v2.js)
 for (const p of unshippedImports(scripts, new Set(Object.values(lock.stages).flatMap((s) => Object.keys(s.list))))) problems.push(p);
+// one battle engine: the battle pin was built from the cards pin's roster and words (the CARDS_COMMIT its engine
+// records), and the cards pin's battle-roster.json from the battle pin's balance; scripts/battle-roster.test.mjs then
+// checks the shipped numbers themselves, at every build
+{
+  const engine = path.join(ROUNDS, 'r4/play/vendor/engine.js');
+  const built = fs.existsSync(engine) ? fs.readFileSync(engine, 'utf8').match(/CARDS_COMMIT\s*=\s*["']([0-9a-f]{40})["']/)?.[1] : undefined;
+  if (!built) problems.push('battle: r4/play/vendor/engine.js records no CARDS_COMMIT; pin a battle built by r3/battle tools/build-data.mjs --cards');
+  else {
+    for (const [file, a, b] of [['r4/ex/copy/overrides.json', built, PIN.cards], ['r3/battle/engine/balance.overrides.json', PIN.battle, PIN.cards]]) {
+      const x = blobsAt(a, [file])?.get(file), y = blobsAt(b, [file])?.get(file);
+      if (!x || x !== y) problems.push(`${file}: ${a.slice(0, 9)} and ${b.slice(0, 9)} differ; build the battle and the cards from one roster and one balance`);
+    }
+    // the roster may gain what the battle never reads (a card's pictures) after the battle is built, so compare the
+    // battle's form of it: the cards pin's battle-roster.json must be what the battle's roster and balance make
+    const at = (c, f) => { try { return JSON.parse(execFileSync('git', ['-C', ROUNDS_GIT, 'show', `${c}:./${f}`], { encoding: 'utf8', maxBuffer: 1 << 28 })); } catch { return null; } };
+    const { battleOf } = await import(path.join(ROUNDS, 'r4/ex/roster/tools/build-battle.mjs'));
+    const roster = at(built, 'r4/ex/roster/roster.json'), balance = at(PIN.battle, 'r3/battle/engine/balance.overrides.json'), printed = at(PIN.cards, 'r4/ex/roster/battle-roster.json');
+    const plays = roster && balance ? battleOf(roster, balance) : null;
+    if (!plays || !printed || JSON.stringify([plays.RULES, plays.FIGHTERS]) !== JSON.stringify([printed.RULES, printed.FIGHTERS])) problems.push(`r4/ex/roster/battle-roster.json at ${PIN.cards.slice(0, 9)} is not the battle's form of ${built.slice(0, 9)}'s roster with ${PIN.battle.slice(0, 9)}'s balance; build the battle and the cards from one roster and one balance`);
+  }
+}
 // the rounds' commits: one per stage, every tracked file checked against it above
-lock.head = [...new Set(Object.values(PIN))].join(' + ');
+lock.head =[...new Set(Object.values(PIN))].join(' + ');
 for (const [stage, s] of Object.entries(lock.stages)) console.log(`${stage}: ${s.files} files, ${(s.bytes / 1e6).toFixed(1)} MB, pinned at ${PIN[stage]}`);
 if (unpinned) console.log(`${unpinned} shipped files are not in their pinned commit; each ships only as the lock records it${ADMIT ? ' (--admit-unpinned: new bytes admitted)' : ''}`);
 if (problems.length) {

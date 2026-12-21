@@ -24,6 +24,8 @@ import { t as txt } from '../shared/strings.js';
 const K = window.bcKit;
 const { SLAM, OUT, IN_OUT, WHIP } = EASE;
 /** The map is the rival leader's home ground (MODES.md section 4), or `&map=`. */
+/** A hand card's sizes: its drawn width at no more than 2x density, as the Mat's cards are (a 3x phone took 3x art). */
+const at2x = (w) => { const dpr = devicePixelRatio || 1; return `${Math.ceil((w * Math.min(dpr, 2)) / dpr)}px`; };
 export const HOME = { noor: 'atelier', tavi: 'atelier', bram: 'runtime', mae: 'archive', sol: 'terrace', oren: 'terrace', iona: 'observatory', coda: 'foundry' };
 export const MAPS = { archive: 'Lantern Archive', atelier: 'Design Atelier', foundry: 'Red Machine Foundry', observatory: 'Cloud Observatory', runtime: 'Runtime Engine Hall', terrace: 'Moss Survey Terrace' };
 const SUBJECT_1X = (src) => src.replace('@2x.', '.');
@@ -56,10 +58,16 @@ const loadFigures = () => (figuresP ??= fetch(new URL('manifest.json', FIGURES))
 const ATLAS_PER_M = 100 / LEADER.h;
 /** Floor elements are drawn at this many of their own px per metre, then projected (never magnified much). */
 const S = 100;
+/** img.decode(), or the load on a prerendered page (shared/pace.js). */
+const decodedNow = (im) => (window.battlePace?.decoded ?? ((x) => x.decode()))(im);
 /** Pictures decoded once a visit (the map and the figures), so a mount draws at once. */
 const decoded = new Map();
 function decode(src) {
-  if (!decoded.has(src)) { const im = new Image(); im.decoding = 'async'; im.src = src; decoded.set(src, { im, ready: im.decode().catch(() => {}) }); }
+  if (!decoded.has(src)) {
+    const im = new Image(); im.decoding = 'async'; im.src = src;
+    // (a prerendered page boots on the picture's load: shared/pace.js decoded)
+    decoded.set(src, { im, ready: decodedNow(im).catch(() => {}) });
+  }
   return decoded.get(src);
 }
 /** A picture's mean colour over its opaque pixels, sRGB 0-1, from a 64 px copy, once a visit (round 6 fix H7's key
@@ -283,7 +291,7 @@ export class ArenaBoard extends Layout {
         await yieldTask();
         const box = el('div', '', hold);
         box.style.cssText = `position:absolute;width:${w}px;height:${h}px`;
-        this.printed.set(f.uid, K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: box, sizes: `${w}px` }));
+        this.printed.set(f.uid, K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: box, sizes: at2x(w) }));
       }
       await yieldTask();
       this.printHold = hold;
@@ -371,7 +379,7 @@ export class ArenaBoard extends Layout {
     // reduced motion turned on (or off) mid-battle: the idles, your leader's breath and the auras go to their rest
     // frame at once (or come back), with no reload
     this.mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-    this.onMq = () => this.living('reduced', Boolean(this.mq?.matches));
+    this.onMq = () => this.living('reduced', this.reduced());
     this.mq?.addEventListener?.('change', this.onMq);
     this.watchBusy();
   }
@@ -439,7 +447,7 @@ export class ArenaBoard extends Layout {
       if (side === 'player') { c.type = 'button'; c.tabIndex = -1; c.addEventListener('click', () => this.ctx.onBench?.(i)); }
       c.style.setProperty('--c', K.accent(f.id));
       const pre = this.printed?.get(f.uid);
-      if (pre) { this.printed.delete(f.uid); c.append(pre.root); } else K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: c, sizes: this.handW ? `${this.handW}px` : undefined });
+      if (pre) { this.printed.delete(f.uid); c.append(pre.root); } else K.cardParts(f.id, { size: 'mini', back: false, live: false, parent: c, sizes: this.handW ? at2x(this.handW) : undefined });
       el('i', 'hcard-back', c);
       const tab = el('b', 'hcard-hp', c);
       tab.style.setProperty('--tab', K.accent(f.id));
@@ -452,7 +460,7 @@ export class ArenaBoard extends Layout {
     // (the HP tab's own face too, Katagami Sans 800: a tab whose face lands late widens and shifts)
     if (pics.length || !document.fonts.check('700 1em "Katagami Sans Cards"') || !document.fonts.check('800 1em "Katagami Sans"')) {
       box.style.visibility = 'hidden';
-      Promise.all([document.fonts.load('700 1em "Katagami Sans Cards"').catch(() => {}), document.fonts.load('800 1em "Katagami Sans"').catch(() => {}), ...pics.map((im) => im.decode().catch(() => {}))])
+      Promise.all([document.fonts.load('700 1em "Katagami Sans Cards"').catch(() => {}), document.fonts.load('800 1em "Katagami Sans"').catch(() => {}), ...pics.map((im) => decodedNow(im).catch(() => {}))])
         .then(() => requestAnimationFrame(() => { box.style.visibility = ''; }));
     }
     return { el: box, cards };
@@ -925,15 +933,19 @@ export class ArenaBoard extends Layout {
 
   // ---------------------------------------------------------------- the snapshot on the board
   /** Draw the board from a snapshot with no motion: first frame, mode switch, reload. */
-  set(view) {
+  /** `o.reveal`: an Instant turn's snapshot (shared/battle.js commitNow) shows each side's active card even if it has
+   *  not entered on this board yet; its entrance is that one frame. */
+  set(view, o = {}) {
     if (this.pending) this.settle();
     this.view = view;
     for (const s of SIDES) for (const f of view.sides[s].team) { const fig = this.figs.get(f.uid); if (fig) { fig.hp = f.hp; fig.maxHp = f.maxHp; fig.fallen = f.hp <= 0; this.formTo(fig, f); } }
+    // a snapshot draws the HP it reaches: the reactions its events queued are spent (a later flush never replays them)
+    this.reactions.length = 0;
     this.falling.clear();
     this.away.clear();
     for (const s of SIDES) {
       const side = view.sides[s], f = side.team[side.active];
-      const show = f && f.hp > 0 && (this.revealed.has(f.uid) || !this.ctx.dealing) ? f.uid : null;
+      const show = f && f.hp > 0 && (o.reveal || this.revealed.has(f.uid) || !this.ctx.dealing) ? f.uid : null;
       this.showFig(s, show);
       if (show) this.revealed.add(show);
     }
@@ -1386,13 +1398,14 @@ export class ArenaBoard extends Layout {
   }
   /** A hit's lunge, kept for what still calls it (a board ending): the class's attack. */
   lunge(fig, m, ms) { return this.attack(fig, ms); }
-  /** Shake the picture 1.2% of the width, decaying over 300 ms (the painting with it: the camera shakes). */
+  /** Shake the picture 1.2% of the width over 300 ms (the painting with it: the camera shakes): one kick and two
+   *  rebounds that die away. (It turned eight times in its 300 ms, 27 a second, and each turn swept an edge across the
+   *  frame: block transitions on the impact's board, flash scan 2026-12-19.) */
   shake(amp = 0.012, ms = 300) {
     if (this.reduced()) return;
-    const A = this.g.W * amp, f = [];
-    for (let i = 0; i <= 8; i++) { const d = 1 - i / 8, s = i % 2 ? -1 : 1; f.push({ transform: `translate3d(${(s * A * d * (i % 3 ? 1 : 0.6)).toFixed(1)}px,${(-s * A * 0.5 * d).toFixed(1)}px,0)` }); }
-    f[8] = { transform: 'translate3d(0,0,0)' };
-    this.anim(this.shakeEl, f, { duration: ms, easing: 'linear' });
+    const A = this.g.W * amp, at = (k) => `translate3d(${(A * k).toFixed(1)}px,${(-A * 0.5 * k).toFixed(1)}px,0)`;
+    const f = [{ transform: at(0) }, { transform: at(1), offset: 0.12 }, { transform: at(-0.45), offset: 0.4 }, { transform: at(0.15), offset: 0.68 }, { transform: at(0) }];
+    this.anim(this.shakeEl, f, { duration: ms, easing: 'ease-in-out' });
   }
   /** A ring that grows out of the pad in the floor's plane. */
   ring(side, kind = 'support') {
@@ -2111,8 +2124,10 @@ export class ArenaBoard extends Layout {
     });
     if (ok()) return Promise.resolve(true);
     return new Promise((r) => {
-      const t0 = performance.now();
-      const tick = () => { if (ok()) return r(true); if (performance.now() - t0 > cap || !this.host?.isConnected) { this.dealStall = SIDES.map((s) => ({ side: s, stands: this.stands(this.active(s)), hand: Boolean(this.hands[s]?.box) && this.hands[s].el.style.visibility !== 'hidden' })); return r(false); } setTimeout(tick, 50); };
+      // on real time (shared/pace.js): the Instant speed's 8x clock would cut a slow phone's deal to 1.2 s
+      const real = () => (window.battlePace?.realNow ?? performance.now.bind(performance))();
+      const t0 = real();
+      const tick = () => { if (ok()) return r(true); if (real() - t0 > cap || !this.host?.isConnected) { this.dealStall = SIDES.map((s) => ({ side: s, stands: this.stands(this.active(s)), hand: Boolean(this.hands[s]?.box) && this.hands[s].el.style.visibility !== 'hidden' })); return r(false); } setTimeout(tick, 50); };
       setTimeout(tick, 50);
     });
   }

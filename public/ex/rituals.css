@@ -100,9 +100,18 @@
 /* the packet a tear plays on: a copy of the tile, the same box to the pixel */
 .stage .ghost { position: absolute; left: 0; top: 0; z-index: 30; box-sizing: border-box; aspect-ratio: 63 / 88; container-type: inline-size; border-radius: var(--r); will-change: transform, opacity; }
 .ghost .lab.on { opacity: 1; }
-/* the reveal after a deal (rituals.js): three posters over the wall, a flourish any input ends */
-.stage .reveal { position: absolute; inset: 0; pointer-events: none; }
-.stage .reveal img { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 8px; box-shadow: var(--cast-lift); will-change: transform, opacity; }
+/* ---------- a pack's opening (rituals.js opening) ---------- */
+/* the room's dimmer sits under the worlds and over the gallery: the lights go down for the pack's hit */
+.dimmer { position: fixed; inset: 0; z-index: 9; background: oklch(14% 0.012 70); opacity: 0; pointer-events: none; will-change: opacity; }
+/* A pack's copies hold the 3D group a turn needs from the moment they stand on the stage until they land: the body on its
+   own layer, each side hiding its far side, the sleeve a px off the print (card.css .turned), so the opening never adds
+   or removes a layer as a card turns, rocks and lies flat */
+.stage > .card { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; pointer-events: none; }
+.stage > .card .body { transform-style: preserve-3d; will-change: transform; }
+.stage > .card .body > :is(.face, .back) { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.stage > .card .body > .sleeve { transform: translateZ(1px); }
+/* a well whose card is still on its way waits empty until it lands */
+.dock .well.due .pic { opacity: 0; }
 
 /* ---------- the compositor takes every value an input writes ----------
    rituals.js writes a transform or an opacity on these elements on every pointermove of a tilt, a drag and a tear: a 3D
@@ -118,7 +127,7 @@
 @media (pointer: fine) {
   .card .body { transition: transform 250ms step-start; }
   :is(.card .art, .card .glw, .card .fx, .rim .spec, .card .glare, .card .band, .well .card .sleeve, .well .hold > .card,
-    .card .gl > .tw, .ghost :is(.half, .strip, .strip i, .strip .sheen, .pk-foot)) {
+    .card .gl > .tw, .ghost :is(.half, .strip, .strip i, .strip .sheen, .pk-foot), .stage > .card, .dock .well .pic) {
     transition: transform 250ms step-start, opacity 250ms step-start;
   }
 }

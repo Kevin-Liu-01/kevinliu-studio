@@ -365,17 +365,16 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
    Over Budget the gauge; nothing moves */
 .dock[data-refused='full'] .side.you { outline: 2px solid var(--ink-1); outline-offset: 2px; border-radius: 8px; }
 .dock[data-refused='over'] .gauge { outline: 2px solid var(--ink-1); outline-offset: 3px; border-radius: 2px; }
-/* Play: its labels share one cell; waiting it reads how many cards are left (data, "2 left"), and held while a team holds
-   a card the battle does not hold yet (Battle Soon). That third label is drawn here, so it sizes the cell from the first
+/* Play: its labels share one cell; held while a team holds a card the battle does not hold yet (Battle Soon); a team
+   still forming plays too (fill, gallery.js play). That third label is drawn here, so it sizes the cell from the first
    paint and no state ever moves a box. */
 .play .stack2::after {
   content: 'Battle Soon'; grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center;
   opacity: 0; text-box: trim-both cap alphabetic; white-space: nowrap;
 }
 .play .l-go { opacity: 1; }
-.play:is([data-state='wait'], [data-state='held']) .l-go { opacity: 0; }
-.play[data-state='wait'] .l-wait, .play[data-state='held'] .stack2::after { opacity: 1; }
-.play .l-wait .n { font-variant-numeric: tabular-nums; }
+.play[data-state='held'] .l-go { opacity: 0; }
+.play[data-state='held'] .stack2::after { opacity: 1; }
 /* under the lens the dock stays on a wide screen (Add To Team lands the card in its well while the lens stays open) and
    leaves on a narrow one, where the record is a bottom sheet */
 @media (max-width: 1055px) { html[data-lens] .dock { visibility: hidden; } }
@@ -453,6 +452,8 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .inspect[hidden] { display: block; visibility: hidden; pointer-events: none; }
 .ins-card { position: absolute; width: var(--iw); aspect-ratio: 63 / 88; left: var(--il); top: var(--it); }
 .ins-card > .card { --card: var(--iw); position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* a lens card with frames to step through is pressed for its next one (gallery.js nextFrame) */
+.ins-card > .card[role='button'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ins-card > .card:is(:focus-visible, .is-focus) { box-shadow: 0 0 0 7px var(--clay); }
 .ins-card > .card:is(.mine, .theirs):is(:focus-visible, .is-focus) { box-shadow: 0 0 0 calc(var(--slw) + 7px) var(--clay); }
 /* the step keys stand at the lens's outer edges on the card's axis; their names are the neighbours' titles (gallery.js) */
@@ -460,11 +461,11 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .inspect .step[data-step='prev'] { left: max(12px, calc(var(--il) - var(--ctl) - 24px)); }
 .inspect .step[data-step='next'] { left: min(calc(100vw - var(--ctl) - 12px), calc(var(--il) + var(--iw) + var(--sg) + var(--sw) + 24px)); }
 .inspect .step .i { width: var(--icon); height: var(--icon); }
-/* a step key's ::after is its tooltip where a page sets one ([data-tip], the site's): the press's sunk layer gives it that
-   pseudo-element, so the key sinks by its own shadow and its ::after is only ever the tip */
-.inspect .step[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
-.inspect .step[data-tip]:is(:active, .is-active)::after { opacity: 0; }
-.inspect .step[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
+/* an icon key's ::after is its tooltip where a page sets one ([data-tip], the site's: the step keys and Close): the press's
+   sunk layer gives it that pseudo-element, so the key sinks by its own shadow and its ::after is only ever the tip */
+.inspect :is(.step, .close)[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
+.inspect :is(.step, .close)[data-tip]:is(:active, .is-active)::after { opacity: 0; }
+.inspect :is(.step, .close)[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
 /* where the lens card stands in Kevin's order: two rolling counters. Wide, in the record's head on Close's line (round 6),
    over the record, which stands later in the lens; narrow, a white pill over the world (below) */
 .lpos { position: absolute; z-index: 1; left: calc(var(--il) + var(--iw) + var(--sg) + 24px); top: calc(var(--it) + 16px + (var(--ctl) - 16px) / 2); margin: 0;
@@ -482,23 +483,24 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .sheet .grab { display: none; }
 .sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 0 20px; }
 .sheet .close { flex: none; margin-left: auto; }
-.rhead { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: var(--ctl); }
-.rhead .rlogo { flex: none; width: 40px; height: 40px; border-radius: var(--r-key); overflow: hidden; display: grid; place-items: center; }
-.rhead .rlogo.on { background: var(--lg); }
-.rhead .rlogo img { width: 28px; height: 28px; object-fit: contain; }
-.rhead .rlogo.fill img { width: 40px; height: 40px; object-fit: cover; }
+.rhead { display: flex; align-items: flex-start; min-width: 0; min-height: var(--ctl); }
+/* the name's line opens on the card's own mark (Kevin 12-20): 0.84em, a little over Katagami Sans's 0.7275em caps, centred
+   on them; a mark on its own ground sits inside it, a full tile fills it, a dark-ink mark turns to the text's colour */
+.rhead h2 .rlogo { display: inline-block; width: .84em; height: .84em; margin-right: .28em; vertical-align: -.056em; border-radius: .2em; overflow: hidden; }
+.rhead h2 .rlogo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rhead h2 .rlogo.on img { width: 76%; height: 76%; margin: 12%; }
+.rhead h2 .rlogo.fill img { object-fit: cover; }
+[data-theme='dark'] .rhead h2 .rlogo.ink img { filter: invert(1); }
 .rname { min-width: 0; }
 .rname h2 { margin: 0; font: 700 20px/24px var(--sans); text-wrap: balance; }
 .swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); text-wrap: pretty; } /* whole: the record says what the product is */
 .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
 /* The wide record (round 6): the name at 28 px on Close's line, the place chip between them, and what it is at 15 px under
-   it (no logo: the card beside it prints it); the keys; the four figures two by two; the range; the moves the face does
+   it (its logo opens the name's line); the keys; the four figures two by two; the range; the moves the face does
    not print; the frame printings in one row; the pin and the credit at its foot. A short window may still scroll it
    (overflow stays auto). */
 @media (min-width: 1056px) {
   .sheet-head { padding: 16px 16px 0 24px; }
-  .rhead { gap: 0; }
-  .rhead .rlogo { display: none; }
   .rname h2 { padding-right: 72px; font: 800 28px/40px var(--sans); letter-spacing: -0.01em; }
   .swhat { margin-top: 2px; font: 500 15px/21px var(--sans); color: var(--ink-1); }
   .lpos { left: calc(var(--il) + var(--iw) + var(--sg) + var(--sw) - 28px - var(--ctl)); translate: -100% 0; }
@@ -506,11 +508,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .sheet .acts { gap: 8px; margin-bottom: 14px; }
   .sheet .rec { flex: 1 0 auto; display: flex; flex-direction: column; }
   .sheet .span { margin-bottom: 12px; }
-  .sheet .moves { gap: 10px; margin-bottom: 14px; }
-  .sheet .mv summary, .sheet .mv b { font-size: 14px; line-height: 20px; }
-  /* a card's two to seven frames as small pills, wrapping to at most three rows (Kevin-Wiki's seven) */
+  .sheet .moves { gap: 6px; margin-bottom: 12px; }
+  /* a card's two to seven frames as swatches, the art tray's size, wrapping to at most two rows (Kevin-Wiki's seven) */
   .sheet .frs { gap: 4px; }
-  .sheet .frs .press { height: 32px; padding: 0 12px; font-size: 13px; }
+  .sheet .frs .pthumb { height: 36px; }
   .sheet .rec > .pin { margin: auto 0 8px; }
   .sheet .prints { margin-bottom: 12px; }
 }
@@ -551,16 +552,14 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 @media (hover: hover) and (pointer: fine) { .swaprow:not([aria-disabled='true']):hover { background: oklch(from var(--ink-1) l c h / 0.06); } }
 .swaprow:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
 /* the record (B's order): four figures (card.css, which only the pages that open a card load), the commit range, the
-   moves the face does not print, the pinned commit */
+   card's moves, the pinned commit */
 .fig summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fig summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
 .span { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
 .span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }
 code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ink-2); overflow-wrap: anywhere; word-break: break-word; }
-.mv summary { font: 500 15px/22px var(--sans); text-wrap: pretty; }
-.mv b { font: 600 15px/22px var(--sans); }
-.moves { display: grid; gap: 10px; margin: 0 0 16px; }
+.moves { display: grid; gap: 6px; margin: 0 0 16px; }
 .pin { display: flow-root; margin: 0 0 12px; font: 500 12px/16px var(--mono); }
 .pin a { display: flex; align-items: center; min-height: var(--ctl); margin-block: calc((16px - var(--ctl)) / 2); color: var(--ink-1); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
 .credit { margin: 0; font: 500 12px/16px var(--sans); color: var(--ink-2); }
@@ -568,10 +567,11 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 .prints { display: grid; gap: 6px; margin: 0 0 16px; }
 .arts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .arts[hidden] { display: none; }
-.arts .press { padding: 0 12px; }
 /* an art printing: its own subject on the card's tint, the one printed ringed in ink (round 5) */
 .pthumb { width: 56px; height: 40px; padding: 2px; box-sizing: border-box; border: 0; border-radius: 10px; background: oklch(from var(--hc, var(--ink-2)) l c h / 0.14); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .pthumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a frame swatch is a corner of the card itself, so it fills its button, its corner rounded as the button's is */
+.frs .pthumb img { object-fit: cover; border-radius: 8px; }
 .pthumb[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ink-1); }
 .pthumb:active { scale: var(--press-s); }
 @media (pointer: coarse) { .pthumb { width: 62px; height: 44px; } }
@@ -597,19 +597,22 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
     --it: calc(36px + env(safe-area-inset-top, 0px));
     --ah: 64px;
     --iw: max(164px, var(--wallw, 0px), min(560px, 100vw - 44px, (100dvh - var(--it) - var(--peek) - var(--ah) - 8px) / 1.397));
-    --il: calc((100vw - var(--iw)) / 2); }
+    --il: calc((100vw - var(--iw)) / 2);
+    --lrow: min(calc(var(--it) + var(--iw) * 1.397 + 12px), calc(100dvh - var(--peek) - 60px)); }
   html[data-lens] #world { z-index: 46; }
-  .inspect .step { top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); }
-  .inspect .step[data-step='prev'] { left: max(4px, env(safe-area-inset-left, 0px)); }
-  .inspect .step[data-step='next'] { left: auto; right: max(4px, env(safe-area-inset-right, 0px)); }
+  /* the step keys stand in the row under the card, at the screen's edges either side of the art tray, never on the card's
+     face: a phone's gutter beside the card is narrower than a key (Kevin 12-20) */
+  .inspect .step { top: calc(var(--lrow) + (52px - var(--ctl)) / 2); }
+  .inspect .step[data-step='prev'] { left: max(8px, env(safe-area-inset-left, 0px)); }
+  .inspect .step[data-step='next'] { left: auto; right: max(8px, env(safe-area-inset-right, 0px)); }
   .lpos { left: 50%; translate: -50% 0; top: calc(6px + env(safe-area-inset-top, 0px)); padding: 4px 10px; border-radius: 999px; background: var(--clay); box-shadow: var(--raise-s); }
   /* the art tray 12 px under the card, or, where the screen is too short for it there, just above the sheet's peek (over
      the card's foot, which the peek covers there too), so a printing is always a tap away; a card's ten thumbnails narrow
      to 36 px and the rest scroll in the tray */
-  .lart { top: min(calc(var(--it) + var(--iw) * 1.397 + 12px), calc(100dvh - var(--peek) - 60px)); max-width: calc(100vw - 16px);
+  .lart { top: var(--lrow); max-width: calc(100vw - 2 * var(--ctl) - 32px);
     overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .lart::-webkit-scrollbar { display: none; }
-  .lart .pthumb { flex: 0 0 auto; width: max(36px, min(56px, (100vw - 24px - (var(--n, 6) - 1) * 4px) / var(--n, 6))); height: 44px; }
+  .lart .pthumb { flex: 0 0 auto; width: max(36px, min(56px, (100vw - 2 * var(--ctl) - 40px - (var(--n, 6) - 1) * 4px) / var(--n, 6))); height: 44px; }
   .sheet { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(100dvh - 40px); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     transform: translateY(calc(100% - var(--peek))); touch-action: none; }
   .sheet[data-detent='full'] { transform: none; touch-action: auto; }
@@ -625,11 +628,16 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
   .sheet-body { overflow: hidden; padding: 16px max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
   .sheet[data-detent='full'] .sheet-body { overflow-y: auto; }
   .acts { max-width: 560px; }
-  .arts .press { padding: 0 10px; }
 }
 /* the phone's wall card (the wall-rule block's one column, read here in vw: the wall's cqw is never wider) */
 @media (max-width: 563.98px) {
   .inspect { --wallw: min(100vw - 2 * max(16px, 7.26vw - 6px) - 12px, max(var(--tw), (100vh - var(--hdr) - var(--dockcap, var(--dock)) - 36px) / 1.397)); }
+}
+/* a short phone (375 by 667): the row under the card stands over its foot, where the peek stands too, so the step keys
+   stand 36 px in the top row either side of the place chip and the card 8 px lower */
+@media (max-width: 1055px) and (max-height: 700px) and (orientation: portrait) {
+  .inspect { --it: calc(44px + env(safe-area-inset-top, 0px)); }
+  .inspect .step { top: calc(4px + env(safe-area-inset-top, 0px)); width: 36px; min-width: 36px; height: 36px; }
 }
 /* A phone on its side: the card at the screen's height beside its record (no bottom sheet: its peek would cover half the
    card), the step keys outside them and every edge clear of the safe areas (the sensor housing's side). Its place chip
@@ -639,6 +647,7 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
     --iw: max(164px, calc((100dvh - 2 * var(--it) - var(--ah)) / 1.397)); --sg: 20px;
     --sw: min(400px, 100vw - var(--lx) - var(--rx) - 2 * var(--ctl) - 16px - var(--iw) - var(--sg));
     --il: calc(var(--lx) + var(--ctl) + 8px + (100vw - var(--lx) - var(--rx) - 2 * var(--ctl) - 16px - var(--iw) - var(--sg) - var(--sw)) / 2); }
+  .inspect .step { top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); }
   .inspect .step[data-step='prev'] { left: calc(var(--il) - var(--ctl) - 8px); right: auto; }
   .inspect .step[data-step='next'] { left: calc(var(--il) + var(--iw) + var(--sg) + var(--sw) + 8px); right: auto; }
   .lpos { display: none; }

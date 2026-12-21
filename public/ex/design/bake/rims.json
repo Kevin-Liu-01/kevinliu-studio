@@ -1,40 +1,40 @@
 {
  "w": 600,
- "src": "design/bake/rims.webp?v=d8f32a2186d8",
+ "src": "design/bake/rims.webp?v=2bdb09e40291",
  "rungs": [
   {
    "w": 480,
-   "src": "design/bake/rims-480.webp?v=bae763dff710"
+   "src": "design/bake/rims-480.webp?v=20d8a2d75b46"
   },
   {
    "w": 420,
-   "src": "design/bake/rims-420.webp?v=abb8ff92fc02"
+   "src": "design/bake/rims-420.webp?v=77d6feed99e0"
   },
   {
    "w": 360,
-   "src": "design/bake/rims-360.webp?v=ca0762b3e3d8"
+   "src": "design/bake/rims-360.webp?v=e8b3213bc2b1"
   },
   {
    "w": 300,
-   "src": "design/bake/rims-300.webp?v=44a80dd778ab"
+   "src": "design/bake/rims-300.webp?v=cef32b6b0c12"
   },
   {
    "w": 240,
-   "src": "design/bake/rims-240.webp?v=30c254aaf93b"
+   "src": "design/bake/rims-240.webp?v=0632bdfaa946"
   },
   {
    "w": 180,
-   "src": "design/bake/rims-180.webp?v=cfc97d0d51da"
+   "src": "design/bake/rims-180.webp?v=f7c687fbc13f"
   },
   {
    "w": 150,
-   "src": "design/bake/rims-150.webp?v=64b545803017"
+   "src": "design/bake/rims-150.webp?v=790f3432def9"
   }
  ],
- "css": "637c243125d5",
+ "css": "6dea4570c052",
  "cards": {
   "turboslide": {
-   "key": "0ad798f0",
+   "key": "ff64d7e9",
    "frame": "dir-a",
    "slices": [
     [
@@ -60,81 +60,44 @@
    }
   },
   "glyphfield": {
-   "key": "da3e05bf",
+   "key": "0bb2d212",
    "frame": "dir-c",
    "slices": [
     [
      0,
      40,
-     0
+     360
     ],
     [
      800,
      840,
-     60
+     420
     ]
    ],
    "files": {
     "design/frames/glyphfield.svg": "ab2e1f030c00",
     "borders/glyphfield/frames/dir-c/border.svg": "bd3ebf96175f",
     "design/lit/glyphfield@dir-c.svg": "904085910105"
-   },
-   "atlas": {
-    "src": "design/bake/rims-glyphfield.webp?v=f565717f4c98",
-    "size": [
-     600,
-     120
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-glyphfield-480.webp?v=f565717f4c98"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-glyphfield-420.webp?v=f565717f4c98"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-glyphfield-360.webp?v=f565717f4c98"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-glyphfield-300.webp?v=f565717f4c98"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-glyphfield-240.webp?v=f565717f4c98"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-glyphfield-180.webp?v=f565717f4c98"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-glyphfield-150.webp?v=f565717f4c98"
-     }
-    ]
    }
   },
   "jarhead": {
-   "key": "8a838691",
+   "key": "3a2bcff2",
    "frame": "studio-studio2-before",
    "slices": [
     [
      0,
      140,
-     0
+     480
     ],
     [
      400,
      440,
-     160
+     640
     ],
     [
      720,
      840,
-     220
+     700
     ]
    ],
    "files": {
@@ -142,121 +105,47 @@
     "borders/jarhead/frames/studio-studio2-before/border.svg": "8ea9afafd085",
     "design/lit/jarhead@studio-studio2-before.svg": "23c9c6d5417a"
    },
-   "atlas": {
-    "src": "design/bake/rims-jarhead.webp?v=f1efef1e7c7c",
-    "size": [
-     600,
-     360
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-jarhead-480.webp?v=f1efef1e7c7c"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-jarhead-420.webp?v=f1efef1e7c7c"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-jarhead-360.webp?v=f1efef1e7c7c"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-jarhead-300.webp?v=f1efef1e7c7c"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-jarhead-240.webp?v=f1efef1e7c7c"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-jarhead-180.webp?v=f1efef1e7c7c"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-jarhead-150.webp?v=f1efef1e7c7c"
-     }
-    ]
-   },
    "keyline": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20174%201000%20516%22%20preserveAspectRatio%3D%22none%22%3E%3CclipPath%20id%3D%22k%22%3E%3Cpath%20d%3D%22M0%20208A34%2034%200%200%201%2034%20174H966A34%2034%200%200%201%201000%20208V670A20%2020%200%200%201%20980%20690H20A20%2020%200%200%201%200%20670Z%22%2F%3E%3C%2FclipPath%3E%3Cpath%20d%3D%22M0%20208A34%2034%200%200%201%2034%20174H966A34%2034%200%200%201%201000%20208V670A20%2020%200%200%201%20980%20690H20A20%2020%200%200%201%200%20670Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20clip-path%3D%22url%28%23k%29%22%2F%3E%3C%2Fsvg%3E"
   },
   "katagami": {
-   "key": "c7d3ee95",
+   "key": "86edc158",
    "frame": "ex",
    "slices": [
     [
      0,
      140,
-     0
+     840
     ],
     [
      400,
      440,
-     160
+     1000
     ],
     [
      720,
      840,
-     220
+     1060
     ]
    ],
    "files": {
     "design/frames/katagami.svg": "72d76b640d0c",
     "borders/katagami/border.svg": "0fc9aa171358",
     "design/lit/katagami.svg": "0fcceaca9a2d"
-   },
-   "atlas": {
-    "src": "design/bake/rims-katagami.webp?v=73a6c5c52132",
-    "size": [
-     600,
-     360
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-katagami-480.webp?v=73a6c5c52132"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-katagami-420.webp?v=73a6c5c52132"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-katagami-360.webp?v=73a6c5c52132"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-katagami-300.webp?v=73a6c5c52132"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-katagami-240.webp?v=73a6c5c52132"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-katagami-180.webp?v=73a6c5c52132"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-katagami-150.webp?v=73a6c5c52132"
-     }
-    ]
    }
   },
   "claude-of-tanks": {
-   "key": "1957a0c4",
+   "key": "6dafa4ed",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     0
+     1200
     ],
     [
      800,
      840,
-     60
+     1260
     ]
    ],
    "files": {
@@ -266,47 +155,10 @@
     "design/frames/claude-of-tanks-over.svg": "2065f049a556",
     "borders/claude-of-tanks/over.svg": "5b4afdf48cb5",
     "design/lit/claude-of-tanks-over.svg": "dd2d67da7868"
-   },
-   "atlas": {
-    "src": "design/bake/rims-claude-of-tanks.webp?v=4f11d91cbf2e",
-    "size": [
-     600,
-     120
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-claude-of-tanks-480.webp?v=4f11d91cbf2e"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-claude-of-tanks-420.webp?v=4f11d91cbf2e"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-claude-of-tanks-360.webp?v=4f11d91cbf2e"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-claude-of-tanks-300.webp?v=4f11d91cbf2e"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-claude-of-tanks-240.webp?v=4f11d91cbf2e"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-claude-of-tanks-180.webp?v=4f11d91cbf2e"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-claude-of-tanks-150.webp?v=4f11d91cbf2e"
-     }
-    ]
    }
   },
   "mailroom": {
-   "key": "26d5e36d",
+   "key": "3a8d2c32",
    "frame": "dir-a",
    "slices": [
     [
@@ -332,7 +184,7 @@
    }
   },
   "local-search": {
-   "key": "a401cae7",
+   "key": "86be3274",
    "frame": "studio-studio1-before",
    "slices": [
     [
@@ -360,7 +212,7 @@
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M40.0%200.0H960.0L1000.0%2040.0V1357.0L960.0%201397.0H40.0L0.0%201357.0V40.0Z%22%2F%3E%3C%2Fsvg%3E"
   },
   "agent-pets": {
-   "key": "bb67e3c1",
+   "key": "0757cb50",
    "frame": "dir-c",
    "slices": [
     [
@@ -385,7 +237,7 @@
    }
   },
   "loop": {
-   "key": "bde69346",
+   "key": "0451fba3",
    "frame": "ex",
    "slices": [
     [
@@ -411,23 +263,23 @@
    }
   },
   "agent-machines": {
-   "key": "068f3345",
+   "key": "aee48848",
    "frame": "studio-studio1-before",
    "slices": [
     [
      0,
      100,
-     0
+     2800
     ],
     [
      360,
      440,
-     120
+     2920
     ],
     [
      720,
      840,
-     220
+     3020
     ]
    ],
    "files": {
@@ -436,58 +288,21 @@
     "borders/agent-machines/frames/studio-studio1-before/trim.svg": "0b13e9a3fcf4",
     "design/lit/agent-machines@studio-studio1-before.svg": "cf5823b9c98a"
    },
-   "atlas": {
-    "src": "design/bake/rims-agent-machines.webp?v=b3acbeaa85b2",
-    "size": [
-     600,
-     360
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-agent-machines-480.webp?v=b3acbeaa85b2"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-agent-machines-420.webp?v=b3acbeaa85b2"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-agent-machines-360.webp?v=b3acbeaa85b2"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-agent-machines-300.webp?v=b3acbeaa85b2"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-agent-machines-240.webp?v=b3acbeaa85b2"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-agent-machines-180.webp?v=b3acbeaa85b2"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-agent-machines-150.webp?v=b3acbeaa85b2"
-     }
-    ]
-   },
    "trim": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%201397%22%20width%3D%221000%22%20height%3D%221397%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M0%20200V48A48%2048%200%200%201%2048%200H952A48%2048%200%200%201%201000%2048V200Z%22%2F%3E%3Cpath%20d%3D%22M0%201197H1000V1349A48%2048%200%200%201%20952%201397H48A48%2048%200%200%201%200%201349Z%22%2F%3E%3Cpath%20d%3D%22M12%20190H988V1207H12Z%22%2F%3E%3Cpath%20d%3D%22M12%20214L0%20219V243L12%20248Z%22%2F%3E%3Cpath%20d%3D%22M988%20214L1000%20219V243L988%20248Z%22%2F%3E%3Cpath%20d%3D%22M12%20278L0%20283V307L12%20312Z%22%2F%3E%3Cpath%20d%3D%22M988%20278L1000%20283V307L988%20312Z%22%2F%3E%3Cpath%20d%3D%22M12%20342L0%20347V371L12%20376Z%22%2F%3E%3Cpath%20d%3D%22M988%20342L1000%20347V371L988%20376Z%22%2F%3E%3Cpath%20d%3D%22M12%20406L0%20411V435L12%20440Z%22%2F%3E%3Cpath%20d%3D%22M988%20406L1000%20411V435L988%20440Z%22%2F%3E%3Cpath%20d%3D%22M12%20470L0%20475V499L12%20504Z%22%2F%3E%3Cpath%20d%3D%22M988%20470L1000%20475V499L988%20504Z%22%2F%3E%3Cpath%20d%3D%22M12%20534L0%20539V563L12%20568Z%22%2F%3E%3Cpath%20d%3D%22M988%20534L1000%20539V563L988%20568Z%22%2F%3E%3Cpath%20d%3D%22M12%20598L0%20603V627L12%20632Z%22%2F%3E%3Cpath%20d%3D%22M988%20598L1000%20603V627L988%20632Z%22%2F%3E%3Cpath%20d%3D%22M12%20662L0%20667V691L12%20696Z%22%2F%3E%3Cpath%20d%3D%22M988%20662L1000%20667V691L988%20696Z%22%2F%3E%3Cpath%20d%3D%22M12%20726L0%20731V755L12%20760Z%22%2F%3E%3Cpath%20d%3D%22M988%20726L1000%20731V755L988%20760Z%22%2F%3E%3Cpath%20d%3D%22M12%20790L0%20795V819L12%20824Z%22%2F%3E%3Cpath%20d%3D%22M988%20790L1000%20795V819L988%20824Z%22%2F%3E%3Cpath%20d%3D%22M12%20854L0%20859V883L12%20888Z%22%2F%3E%3Cpath%20d%3D%22M988%20854L1000%20859V883L988%20888Z%22%2F%3E%3Cpath%20d%3D%22M12%20918L0%20923V947L12%20952Z%22%2F%3E%3Cpath%20d%3D%22M988%20918L1000%20923V947L988%20952Z%22%2F%3E%3Cpath%20d%3D%22M12%20982L0%20987V1011L12%201016Z%22%2F%3E%3Cpath%20d%3D%22M988%20982L1000%20987V1011L988%201016Z%22%2F%3E%3Cpath%20d%3D%22M12%201046L0%201051V1075L12%201080Z%22%2F%3E%3Cpath%20d%3D%22M988%201046L1000%201051V1075L988%201080Z%22%2F%3E%3Cpath%20d%3D%22M12%201110L0%201115V1139L12%201144Z%22%2F%3E%3Cpath%20d%3D%22M988%201110L1000%201115V1139L988%201144Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
   },
   "prototemplate": {
-   "key": "d8ca1808",
+   "key": "b4d46a43",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     0
+     3160
     ],
     [
      800,
      840,
-     60
+     3220
     ]
    ],
    "files": {
@@ -497,47 +312,10 @@
     "design/frames/prototemplate-over.svg": "2065f049a556",
     "borders/prototemplate/over.svg": "aa5062f9877a",
     "design/lit/prototemplate-over.svg": "06578365ef97"
-   },
-   "atlas": {
-    "src": "design/bake/rims-prototemplate.webp?v=4b8dc2ec95a9",
-    "size": [
-     600,
-     120
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-prototemplate-480.webp?v=4b8dc2ec95a9"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-prototemplate-420.webp?v=4b8dc2ec95a9"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-prototemplate-360.webp?v=4b8dc2ec95a9"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-prototemplate-300.webp?v=4b8dc2ec95a9"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-prototemplate-240.webp?v=4b8dc2ec95a9"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-prototemplate-180.webp?v=4b8dc2ec95a9"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-prototemplate-150.webp?v=4b8dc2ec95a9"
-     }
-    ]
    }
   },
   "bday-land": {
-   "key": "5ff61353",
+   "key": "28d3f946",
    "frame": "ex-ex5-before",
    "slices": [
     [
@@ -566,7 +344,7 @@
    }
   },
   "powerlifting": {
-   "key": "dfd83e6e",
+   "key": "44eece7f",
    "frame": "dir-c",
    "slices": [
     [
@@ -591,65 +369,28 @@
    }
   },
   "elo": {
-   "key": "69849b4c",
+   "key": "ae31f557",
    "frame": "engraved",
    "slices": [
     [
      0,
      440,
-     0
+     3980
     ],
     [
      720,
      840,
-     460
+     4440
     ]
    ],
    "files": {
     "design/frames/elo.svg": "49c5200e6287",
     "borders/elo/border.svg": "457e67d6928d",
     "borders/elo/band.svg": "5cdf3e3c4415"
-   },
-   "atlas": {
-    "src": "design/bake/rims-elo.webp?v=6073549dc453",
-    "size": [
-     600,
-     600
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-elo-480.webp?v=6073549dc453"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-elo-420.webp?v=6073549dc453"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-elo-360.webp?v=6073549dc453"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-elo-300.webp?v=6073549dc453"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-elo-240.webp?v=6073549dc453"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-elo-180.webp?v=6073549dc453"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-elo-150.webp?v=6073549dc453"
-     }
-    ]
    }
   },
   "cotfly": {
-   "key": "411f858c",
+   "key": "9d3d6713",
    "frame": "dir-a",
    "slices": [
     [
@@ -675,127 +416,53 @@
    }
   },
   "relay": {
-   "key": "c5510015",
+   "key": "4dc6bb74",
    "frame": "dir-a",
    "slices": [
     [
      0,
      140,
-     0
+     4900
     ],
     [
      360,
      440,
-     160
+     5060
     ],
     [
      720,
      840,
-     260
+     5160
     ]
    ],
    "files": {
     "design/frames/relay.svg": "b2d810c39fb0",
     "borders/relay/frames/dir-a/border.svg": "2864b00632be",
     "design/lit/relay@dir-a.svg": "fc067cf2b16e"
-   },
-   "atlas": {
-    "src": "design/bake/rims-relay.webp?v=a502ab92d543",
-    "size": [
-     600,
-     400
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-relay-480.webp?v=a502ab92d543"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-relay-420.webp?v=a502ab92d543"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-relay-360.webp?v=a502ab92d543"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-relay-300.webp?v=a502ab92d543"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-relay-240.webp?v=a502ab92d543"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-relay-180.webp?v=a502ab92d543"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-relay-150.webp?v=a502ab92d543"
-     }
-    ]
    }
   },
   "princeton-td": {
-   "key": "9c8e3880",
+   "key": "3325b097",
    "frame": "solid",
    "slices": [
     [
      0,
      40,
-     0
+     5300
     ],
     [
      800,
      840,
-     60
+     5360
     ]
    ],
    "files": {
     "design/frames/princeton-td.svg": "ab2e1f030c00",
     "borders/princeton-td/band.svg": "839324f94e46"
-   },
-   "atlas": {
-    "src": "design/bake/rims-princeton-td.webp?v=b84609e88dd7",
-    "size": [
-     600,
-     120
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-princeton-td-480.webp?v=b84609e88dd7"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-princeton-td-420.webp?v=b84609e88dd7"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-princeton-td-360.webp?v=b84609e88dd7"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-princeton-td-300.webp?v=b84609e88dd7"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-princeton-td-240.webp?v=b84609e88dd7"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-princeton-td-180.webp?v=b84609e88dd7"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-princeton-td-150.webp?v=b84609e88dd7"
-     }
-    ]
    }
   },
   "kevin-wiki": {
-   "key": "59153c10",
+   "key": "f1918449",
    "frame": "dir-c",
    "slices": [
     [
@@ -821,7 +488,7 @@
    }
   },
   "sandbox-arena": {
-   "key": "57e43f14",
+   "key": "ccc2df5b",
    "frame": "studio-v2",
    "slices": [
     [
@@ -846,127 +513,53 @@
    }
   },
   "ariadne": {
-   "key": "cfe0dc02",
+   "key": "0f3da0c9",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     0
+     6100
     ],
     [
      800,
      840,
-     60
+     6160
     ]
    ],
    "files": {
     "design/frames/ariadne.svg": "ab2e1f030c00",
     "borders/ariadne/border.svg": "3bbde4eaf6e3",
     "design/lit/ariadne.svg": "3688c482f75a"
-   },
-   "atlas": {
-    "src": "design/bake/rims-ariadne.webp?v=9790526ccdc4",
-    "size": [
-     600,
-     120
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-ariadne-480.webp?v=9790526ccdc4"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-ariadne-420.webp?v=9790526ccdc4"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-ariadne-360.webp?v=9790526ccdc4"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-ariadne-300.webp?v=9790526ccdc4"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-ariadne-240.webp?v=9790526ccdc4"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-ariadne-180.webp?v=9790526ccdc4"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-ariadne-150.webp?v=9790526ccdc4"
-     }
-    ]
    }
   },
   "sigil-ui": {
-   "key": "ec8abf86",
+   "key": "57f5dbe5",
    "frame": "dir-b",
    "slices": [
     [
      0,
      100,
-     0
+     6220
     ],
     [
      360,
      440,
-     120
+     6340
     ],
     [
      720,
      840,
-     220
+     6440
     ]
    ],
    "files": {
     "design/frames/sigil-ui.svg": "e6c261f891da",
     "borders/sigil-ui/frames/dir-b/border.svg": "97b5c644be61"
-   },
-   "atlas": {
-    "src": "design/bake/rims-sigil-ui.webp?v=660882785f6f",
-    "size": [
-     600,
-     360
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-sigil-ui-480.webp?v=660882785f6f"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-sigil-ui-420.webp?v=660882785f6f"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-sigil-ui-360.webp?v=660882785f6f"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-sigil-ui-300.webp?v=660882785f6f"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-sigil-ui-240.webp?v=660882785f6f"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-sigil-ui-180.webp?v=660882785f6f"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-sigil-ui-150.webp?v=660882785f6f"
-     }
-    ]
    }
   },
   "dedalus-terminal": {
-   "key": "0e32facd",
+   "key": "1e36d074",
    "frame": "dir-a",
    "slices": [
     [
@@ -991,126 +584,52 @@
    }
   },
   "sevenfold": {
-   "key": "286bedb5",
+   "key": "e109e530",
    "frame": "studio-t3",
    "slices": [
     [
      0,
      440,
-     0
+     6940
     ],
     [
      720,
      840,
-     460
+     7400
     ]
    ],
    "files": {
     "design/frames/sevenfold.svg": "20513636fba8",
     "borders/sevenfold/frames/studio-t3/border.svg": "c112465d957e"
-   },
-   "atlas": {
-    "src": "design/bake/rims-sevenfold.webp?v=3daf25e6fe6e",
-    "size": [
-     600,
-     600
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-sevenfold-480.webp?v=3daf25e6fe6e"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-sevenfold-420.webp?v=3daf25e6fe6e"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-sevenfold-360.webp?v=3daf25e6fe6e"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-sevenfold-300.webp?v=3daf25e6fe6e"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-sevenfold-240.webp?v=3daf25e6fe6e"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-sevenfold-180.webp?v=3daf25e6fe6e"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-sevenfold-150.webp?v=3daf25e6fe6e"
-     }
-    ]
    }
   },
   "podium": {
-   "key": "e0c8640d",
+   "key": "85fe6ece",
    "frame": "studio-final",
    "slices": [
     [
      0,
      100,
-     0
+     7540
     ],
     [
      360,
      440,
-     120
+     7660
     ],
     [
      720,
      840,
-     220
+     7760
     ]
    ],
    "files": {
     "design/frames/podium.svg": "e6c261f891da",
     "borders/podium/frames/studio-final/border.svg": "e6eead99d7fd"
-   },
-   "atlas": {
-    "src": "design/bake/rims-podium.webp?v=dea818be2c0f",
-    "size": [
-     600,
-     360
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-podium-480.webp?v=dea818be2c0f"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-podium-420.webp?v=dea818be2c0f"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-podium-360.webp?v=dea818be2c0f"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-podium-300.webp?v=dea818be2c0f"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-podium-240.webp?v=dea818be2c0f"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-podium-180.webp?v=dea818be2c0f"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-podium-150.webp?v=dea818be2c0f"
-     }
-    ]
    }
   },
   "ommc": {
-   "key": "e204fda8",
+   "key": "dc97b35d",
    "frame": "solid",
    "slices": [
     [
@@ -1135,363 +654,141 @@
    }
   },
   "atlas": {
-   "key": "14a3db9c",
+   "key": "3258bac9",
    "frame": "studio-final",
    "slices": [
     [
      0,
      440,
-     0
+     8300
     ],
     [
      720,
      840,
-     460
+     8760
     ]
    ],
    "files": {
     "design/frames/atlas.svg": "49c5200e6287",
     "borders/atlas/frames/studio-final/border.svg": "83b834bd58ea",
     "design/lit/atlas@studio-final.svg": "3820be904121"
-   },
-   "atlas": {
-    "src": "design/bake/rims-atlas.webp?v=58acede4fa4d",
-    "size": [
-     600,
-     600
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-atlas-480.webp?v=58acede4fa4d"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-atlas-420.webp?v=58acede4fa4d"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-atlas-360.webp?v=58acede4fa4d"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-atlas-300.webp?v=58acede4fa4d"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-atlas-240.webp?v=58acede4fa4d"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-atlas-180.webp?v=58acede4fa4d"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-atlas-150.webp?v=58acede4fa4d"
-     }
-    ]
    }
   },
   "redline": {
-   "key": "d4f5be0c",
+   "key": "703eba6d",
    "frame": "ex",
    "slices": [
     [
      0,
      440,
-     0
+     8900
     ],
     [
      720,
      840,
-     460
+     9360
     ]
    ],
    "files": {
     "design/frames/redline.svg": "49c5200e6287",
     "borders/redline/border.svg": "9a0b856ae1a0",
     "design/lit/redline.svg": "46d835efe259"
-   },
-   "atlas": {
-    "src": "design/bake/rims-redline.webp?v=951d6869946d",
-    "size": [
-     600,
-     600
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-redline-480.webp?v=951d6869946d"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-redline-420.webp?v=951d6869946d"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-redline-360.webp?v=951d6869946d"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-redline-300.webp?v=951d6869946d"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-redline-240.webp?v=951d6869946d"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-redline-180.webp?v=951d6869946d"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-redline-150.webp?v=951d6869946d"
-     }
-    ]
    }
   },
   "shirushi": {
-   "key": "3cedb21d",
+   "key": "61cbb8d6",
    "frame": "ex",
    "slices": [
     [
      0,
      140,
-     0
+     9500
     ],
     [
      360,
      440,
-     160
+     9660
     ],
     [
      720,
      840,
-     260
+     9760
     ]
    ],
    "files": {
     "design/frames/shirushi.svg": "b2d810c39fb0",
     "borders/shirushi/border.svg": "a2edfa36baf7",
     "design/lit/shirushi.svg": "eb8f3579d3be"
-   },
-   "atlas": {
-    "src": "design/bake/rims-shirushi.webp?v=2daa55b48dde",
-    "size": [
-     600,
-     400
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-shirushi-480.webp?v=2daa55b48dde"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-shirushi-420.webp?v=2daa55b48dde"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-shirushi-360.webp?v=2daa55b48dde"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-shirushi-300.webp?v=2daa55b48dde"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-shirushi-240.webp?v=2daa55b48dde"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-shirushi-180.webp?v=2daa55b48dde"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-shirushi-150.webp?v=2daa55b48dde"
-     }
-    ]
    }
   },
   "aurematica": {
-   "key": "cfc9c94d",
+   "key": "707e002c",
    "frame": "ex",
    "slices": [
     [
      0,
      100,
-     0
+     9900
     ],
     [
      400,
      440,
-     120
+     10020
     ],
     [
      720,
      840,
-     180
+     10080
     ]
    ],
    "files": {
     "design/frames/aurematica.svg": "41621fbd57ee",
     "borders/aurematica/border.svg": "f5d4c32e0aae"
-   },
-   "atlas": {
-    "src": "design/bake/rims-aurematica.webp?v=b7aa8f86bb15",
-    "size": [
-     600,
-     320
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-aurematica-480.webp?v=b7aa8f86bb15"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-aurematica-420.webp?v=b7aa8f86bb15"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-aurematica-360.webp?v=b7aa8f86bb15"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-aurematica-300.webp?v=b7aa8f86bb15"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-aurematica-240.webp?v=b7aa8f86bb15"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-aurematica-180.webp?v=b7aa8f86bb15"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-aurematica-150.webp?v=b7aa8f86bb15"
-     }
-    ]
    }
   },
   "lootbox-simulator": {
-   "key": "8f796aa1",
+   "key": "217d265e",
    "frame": "ex",
    "slices": [
     [
      0,
      120,
-     0
+     10220
     ],
     [
      380,
      440,
-     140
+     10360
     ],
     [
      720,
      840,
-     220
+     10440
     ]
    ],
    "files": {
     "design/frames/lootbox-simulator.svg": "acf16fca0b41",
     "borders/lootbox-simulator/border.svg": "4f1856e74011"
-   },
-   "atlas": {
-    "src": "design/bake/rims-lootbox-simulator.webp?v=f737b76b8371",
-    "size": [
-     600,
-     360
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-lootbox-simulator-480.webp?v=f737b76b8371"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-lootbox-simulator-420.webp?v=f737b76b8371"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-lootbox-simulator-360.webp?v=f737b76b8371"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-lootbox-simulator-300.webp?v=f737b76b8371"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-lootbox-simulator-240.webp?v=f737b76b8371"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-lootbox-simulator-180.webp?v=f737b76b8371"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-lootbox-simulator-150.webp?v=f737b76b8371"
-     }
-    ]
    }
   },
   "hackprinceton": {
-   "key": "63145622",
+   "key": "05f8afd3",
    "frame": "ex",
    "slices": [
     [
      0,
      40,
-     0
+     10580
     ],
     [
      800,
      840,
-     60
+     10640
     ]
    ],
    "files": {
     "design/frames/hackprinceton.svg": "ab2e1f030c00",
     "borders/hackprinceton/border.svg": "a7529482eb40"
-   },
-   "atlas": {
-    "src": "design/bake/rims-hackprinceton.webp?v=3161d39e8184",
-    "size": [
-     600,
-     120
-    ],
-    "rungs": [
-     {
-      "w": 480,
-      "src": "design/bake/rims-hackprinceton-480.webp?v=3161d39e8184"
-     },
-     {
-      "w": 420,
-      "src": "design/bake/rims-hackprinceton-420.webp?v=3161d39e8184"
-     },
-     {
-      "w": 360,
-      "src": "design/bake/rims-hackprinceton-360.webp?v=3161d39e8184"
-     },
-     {
-      "w": 300,
-      "src": "design/bake/rims-hackprinceton-300.webp?v=3161d39e8184"
-     },
-     {
-      "w": 240,
-      "src": "design/bake/rims-hackprinceton-240.webp?v=3161d39e8184"
-     },
-     {
-      "w": 180,
-      "src": "design/bake/rims-hackprinceton-180.webp?v=3161d39e8184"
-     },
-     {
-      "w": 150,
-      "src": "design/bake/rims-hackprinceton-150.webp?v=3161d39e8184"
-     }
-    ]
    }
   }
  },
@@ -1547,7 +844,7 @@
    },
    "jarhead": {
     "src": "design/fxcut/jarhead.svg?v=4a9243d8",
-    "file": "3aad7440a220",
+    "file": "b078d5c66173",
     "box": [
      17,
      87,

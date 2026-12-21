@@ -157,6 +157,8 @@ export const EN = {
   'kit.rest': '{n} not needed now',
   'speed.key': '{n}×',
   'speed.aria': 'Speed {n} times',
+  'speed.instant': 'Instant',
+  'speed.instantAria': 'Instant speed, no pop-ups',
   'say.quote': '{name}: {text}',
   'say.move': '{name}: {about} {rule}',
   'leader.nameTitle': '{name}, {title}',

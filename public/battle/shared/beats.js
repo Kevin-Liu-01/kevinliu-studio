@@ -8,9 +8,8 @@
 //   onShot(shot, phase)   in the page's onShot (plan, prepared, start, board, impact, end): tag, reticle, arrow;
 // the frozen calls (strip, tag, reticle, arrow, clear) stay available for a page that wires them one by one.
 // install() takes fullTail (beside holdNumber), contactReticle (the `contact` effect) and transformDefs.
-import { formInfo, formKey, stillHtml, levelWord } from './tower.js';
+import { formInfo, formKey, stillHtml, levelWord, formsNow } from './tower.js';
 import { t as txt, list as listOf } from './strings.js';
-import { FORMS } from './forms.js';
 import { clearReads, clearCall, clearCallRead, drawnBox, bodyBox, noteShot, numeral, NUMBER_HOLD, READ_STILL, CLEAR_MS } from './fx.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -117,7 +116,7 @@ export function createBeats(host, layout, o = {}) {
     if (s.kind === 'transform') {
       const e = (shot.post ?? []).find((x) => x.kind === 'transform');
       const to = e?.to ?? { form: s.move?.id, level: 1 };
-      const info = formInfo(s.card, to.form, o.forms ?? FORMS);
+      const info = formInfo(s.card, to.form, o.forms ?? formsNow());
       still = stillHtml(formKey(to.form, to.level ?? 1), { h: 24, hi: true, card: s.card, accent: e?.accent ?? info.accent, cls: 'tw-still tw-plate atag-still' });
       // (the rules' label is English, 'New' or 'Level 3': it is read here, never shown)
       name = txt((e?.change ?? s.change) === 'upgrade' ? 'verb.upgrade' : (e?.change ?? s.change) === 'build' || !s.label || s.label === 'New' ? 'verb.build' : /^(\d|Level)/.test(String(s.label)) && e?.from?.form === e?.to?.form ? 'verb.upgrade' : 'verb.build');
@@ -740,7 +739,7 @@ export const contactReticle = (def) => ({
 /** The transform event a scene carries (rules.js scenesOf puts it first in `post`). */
 const eventOf = (scene) => (scene?.post ?? []).find?.((x) => x.kind === 'transform') ?? null;
 /** The key-1 attack a form has at a level, from the registry: the move an upgrade brings. */
-const keyMove = (card, form, level) => { const f = FORMS[card]; const pair = f?.forms?.[form]?.moves?.[String(level).toLowerCase()]; return pair?.[0] ?? null; };
+const keyMove = (card, form, level) => { const f = formsNow()[card]; const pair = f?.forms?.[form]?.moves?.[String(level).toLowerCase()]; return pair?.[0] ?? null; };
 /** The line under a transform's call-out (ROUND6.md 5.4). A build names the role and the level ("Lightning Damage,
  *  New"). An upgrade to Level 2 or 3 under its next move's name says only the level ("Level 3"); one to 4A or 4B
  *  names the tower too ("Palmer Mortar, Level 4A"). When the call-out is the tower's own name, an upgrade's line
@@ -749,7 +748,7 @@ export function towerLine(scene) {
   if (scene?.line) return scene.line;
   const e = eventOf(scene);
   const form = e?.to?.form ?? scene?.move?.id ?? scene?.form;
-  const info = formInfo(scene?.card, form, FORMS);
+  const info = formInfo(scene?.card, form, formsNow());
   const label = scene?.label ?? e?.label ?? '';
   // the rules' label is English ('New', 'Level 3'): read as such, shown in the page's strings
   const change = e?.change ?? (/^(\d|Level)/.test(label) && e?.from?.form === e?.to?.form ? 'upgrade' : 'build');

@@ -42,7 +42,7 @@ defineSpecial({ card: 'claude-of-tanks', play: (c) => volley(c, 4) });
 // Column Fire walks a column of rounds onto the target, one rank per landed hit
 defineSpecial({ card: 'claude-of-tanks', move: 'column-fire', play: (c) => volley(c, 6) });
 
-// ---------------------------------------------------------------- Jarhead: the blob bounces off and hops home
+// ---------------------------------------------------------------- Jarhead: the blob bounces off and hops home in one arc
 defineSpecial({
   card: 'jarhead',
   play(c) {
@@ -50,14 +50,16 @@ defineSpecial({
     if (!subject) return null;
     const img = el('img', 'mat-blob', layer);
     img.alt = ''; img.decoding = 'async'; img.src = subject;
-    const w = from.w * 0.58, h = w;
+    const w = from.w * 0.5, h = w;
     img.style.width = `${w}px`; img.style.height = `${h}px`;
     const at = (x, y, sx = 1, sy = 1) => `translate3d(${(x - w / 2).toFixed(1)}px,${(y - h).toFixed(1)}px,0) scale(${sx},${sy})`;
-    const land = { x: cx(to) + (miss ? to.w * 0.75 : 0), y: to.y + to.h * 0.42 };
+    // (a cut settles where it lands, so it lands on the card's lower half, under the damage number: on the card's middle
+    // it stood over the number it had just dealt, 29 read for 2 frames then covered for 4, drama judge sitting 5)
+    const land = { x: cx(to) + (miss ? to.w * 0.75 : 0), y: to.y + to.h * (c.shot?.cut ? 0.98 : 0.42) };
     const home = { x: cx(from), y: from.y + from.h * 0.5 };
-    const mid = { x: (land.x + home.x) / 2, y: (land.y + home.y) / 2 };
-    const apex = (a, b, k) => ({ x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - k });
-    const A = apex(land, mid, from.h * 0.35), B = apex(mid, home, from.h * 0.28);
+    // home in one arc (it bounced once on the way, two hops: each pass of the blob over the light felt was a pair of
+    // block transitions, flash scan 2026-12-19)
+    const over = { x: (land.x + home.x) / 2, y: Math.min(land.y, home.y) - from.h * 0.3 };
     // the flight ends on the battle's paced clock too (shared/pace.js patches setTimeout), so a recorder's frozen clock
     // that steps the animation past its end, or a held board, never leaves the blob parked on the felt (fixes-1 I4)
     let done = null;
@@ -65,13 +67,23 @@ defineSpecial({
     let a = null, t = 0;
     const backstop = (ms) => { t = setTimeout(() => { if (a?.playState === 'paused' && !window.battlePace?.manual) { backstop(200); return; } img.remove(); done(); }, ms); };
     backstop(860);
-    a = anim(img, [
+    // a cut (a repeat on the board alone) bounces off and settles where it landed: in a run of repeats its flights home
+    // crossed the felt three times a second (flash scan 2026-12-19)
+    a = anim(img, c.shot?.cut ? [
       { transform: at(land.x, land.y - h * 0.4, 0.4, 0.4), opacity: 0 },
       { transform: at(land.x, land.y, 1.32, 0.66), opacity: 1, offset: 0.12 },
       { transform: at(land.x, land.y, 0.9, 1.12), opacity: 1, offset: 0.2 },
-      { transform: at(A.x, A.y, 1, 1), opacity: 1, offset: 0.38 },
-      { transform: at(mid.x, mid.y, 1.22, 0.78), opacity: 1, offset: 0.54 },
-      { transform: at(B.x, B.y, 0.95, 1.06), opacity: 1, offset: 0.74 },
+      { transform: at(land.x, land.y - h * 0.12, 0.96, 1.06), opacity: 1, offset: 0.34 },
+      { transform: at(land.x, land.y, 1.1, 0.86), opacity: 1, offset: 0.48 },
+      { transform: at(land.x, land.y, 0.3, 0.3), opacity: 0, offset: 0.62 },
+      { transform: at(land.x, land.y, 0.3, 0.3), opacity: 0 },
+    ] : [
+      { transform: at(land.x, land.y - h * 0.4, 0.4, 0.4), opacity: 0 },
+      { transform: at(land.x, land.y, 1.32, 0.66), opacity: 1, offset: 0.12 },
+      { transform: at(land.x, land.y, 0.9, 1.12), opacity: 1, offset: 0.2 },
+      { transform: at((land.x + over.x) / 2, (land.y + over.y) / 2, 0.96, 1.06), opacity: 1, offset: 0.36 },
+      { transform: at(over.x, over.y, 1, 1), opacity: 1, offset: 0.55 },
+      { transform: at((over.x + home.x) / 2, (over.y + home.y) / 2, 0.96, 1.06), opacity: 1, offset: 0.74 },
       { transform: at(home.x, home.y, 1.1, 0.86), opacity: 1, offset: 0.9 },
       { transform: at(home.x, home.y, 0.3, 0.3), opacity: 0 },
     ], { duration: 820, easing: 'linear' });

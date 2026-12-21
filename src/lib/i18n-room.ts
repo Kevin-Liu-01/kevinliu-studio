@@ -12,6 +12,15 @@ import { L } from '../i18n';
 import { whatIn } from './twins';
 import { nth, entry } from './checked.ts';
 import { rulesOf, splitter, tr } from './relabel.mjs';
+import EN_BATTLE from '../i18n/en/battle.json';
+import EN_UI from '../i18n/en/ui.json';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { contentHash } from './assets';
+
+// a move row's phrase in the battle's words: <span data-t="<key>" data-a="n=95;stat=@stat.def">…</span> (rounds markup.js)
+const MOVEWORD = /<span data-t="([\w.]+)"(?: data-a="([^"]*)")?>[^<]*<\/span>/g;
 
 // one exact piece of a round's markup swapped for its translation: it must be there, so a changed round fails the build
 
@@ -34,10 +43,22 @@ export function sheetIn(f: Fighter, code: string) {
     // the figure and its unit; its stat's mark follows them in the summary (rounds markup.js sheet)
     h = swap(h, `<summary><b>${M.t(M.num(fact.value))}</b> <span class="unit">${M.t(M.unitOf(fact.value, fact.unit))}</span>`, `<summary><b>${esc(l.num(fact.value))}</b> <span class="unit">${esc(l.unit(fact.value, fact.unit ?? ''))}</span>`, `i18n room: ${where}`, 'some');
   }
-  // the sheet prints only the moves the face does not (rounds 7e413077c); the trait is the card's own
-  const onFace = new Set<number>(M.faceOf(f).idx);
-  f.moves.forEach((mv, i) => { if (!onFace.has(i)) h = swap(h, `<summary>${M.moveText(mv)}</summary>`, `<summary>${moveHtml(f, i, code)}</summary>`, `i18n room: ${where}`); });
-  return h;
+  // the record's move rows (rounds markup.js moveRow, 12-20): each move's feature in the language, and its numbers in the
+  // battle's own words for them (battle.json "tip." and "self."), which the rows name by key and values; the English a
+  // row prints must be the battle's English, so a word either side renames stops the build here
+  const tc = l.c.cards[f.id as keyof typeof l.c.cards] as { features?: string[] } | undefined;
+  f.moves.forEach((mv, i) => {
+    const tr = tc?.features?.[i];
+    if (tr && tr !== mv.feature) h = swap(h, `<p class="mvf">${M.t(mv.feature)}</p>`, `<p class="mvf">${esc(tr)}</p>`, `i18n room: ${where} move ${i}`);
+  });
+  return swap(h, MOVEWORD, (_m, k: string, a = '') => {
+    const args = Object.fromEntries(a.split(';').filter(Boolean).map((kv) => { const [x = '', v = ''] = kv.split('='); return [x, v]; }));
+    const say = (w: Record<string, string>) => (key: string) => { const s = w[key]; if (typeof s !== 'string') throw new Error(`i18n room: ${where}: the battle has no ${key}`); return s; };
+    const fillIn = (word: (key: string) => string) => l.fill(word(k), Object.fromEntries(Object.entries(args).map(([x, v]) => [x, v.startsWith('@') ? word(v.slice(1)) : v])));
+    const en = fillIn(say(EN_BATTLE)), shown = _m.replace(/^<span[^>]*>|<\/span>$/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    if (en !== shown) throw new Error(`i18n room: ${where}: the row prints "${shown}" for ${k}, the battle "${en}"`);
+    return `<span data-t="${k}"${a ? ` data-a="${esc(a)}"` : ''}>${esc(fillIn(say({ ...EN_BATTLE, ...l.battle })))}</span>`;
+  }, `i18n room: ${where}`, 'some');
 }
 
 // English label or status line → its translation, by the rules in relabel.mjs, which the shim runs too
@@ -81,6 +102,8 @@ export function roomIn(html: string, code: string) {
     ['Swap In</span>', `${esc(t('home.swapIn'))}</span>`],
     // the lens's Source key (rounds markup.js), as the card page says it
     ['<span>Source</span>', `<span>${esc(t('card.source'))}</span>`],
+    // the lens's Close key's tooltip (its aria-label is relabelled above)
+    [' data-tip="Close" aria-keyshortcuts="Escape">', ` data-tip="${esc(t('home.close'))}" aria-keyshortcuts="Escape">`],
   ];
   for (const [from, to] of words) html = html.split(from).join(to);
   // "Pick {n}" round the live number a script rolls (a waiting Play's cards, round 5): the language's words go round the
@@ -94,17 +117,64 @@ export function roomIn(html: string, code: string) {
   return html;
 }
 
+/** A translated record as the shim ships it (the wall's js budget, 12-20, when the record grew to four move rows): each
+ * move's receipt, which the page's own fighters.js holds, is a marker the shim fills from it (\u0001 and the move's
+ * index), and a row's phrases drop the battle keys the client never reads */
+export function packSheet(f: Fighter, h: string) {
+  let i = 0;
+  h = swap(h, /(<details class="mv"[^>]*>[\s\S]*?<code>)([^<]*)(<\/code><\/details>)/g, (_m, a: string, c: string, b: string) => {
+    const mv = nth(f.moves, i, `${f.id} move`);
+    if (c !== M.t(mv.receipt)) throw new Error(`i18n room: ${f.id} move ${i}'s receipt is not the one fighters.js holds`);
+    return `${a}\u0001${i++}${b}`;
+  }, `i18n room: pack ${f.id}`, f.moves.length);
+  return h.replace(/<span data-t="[\w.]+"(?: data-a="[^"]*")?>/g, '<span>');
+}
+
+/** Each frame's English name (en/ui.json frameName, as design/frame-names.gen.js prints it) and its name in this
+ * language, where they differ */
+export function frameNames(code: string): Record<string, string> {
+  const t = L(code).t;
+  return Object.fromEntries(Object.entries(EN_UI.frameName).flatMap(([k, en]) => { const v = t(`frameName.${k}`); return v && v !== en ? [[en, v]] : []; }));
+}
+
+/** Each card's frames as [label, name] in this language (/<code>/frame-names.js): the rounds' design/frame-names.gen.js
+ * with its names translated. gallery.js fetches it at idle and with the first lens (FRAMENAMES_SRC, Kevin 12-21: every
+ * card has three frames or more), so the names never ride in the wall's first bytes */
+export function frameNamesJs(code: string) {
+  const ctx: { FRAMENAMES?: Record<string, [string, string][]> } = {};
+  vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), 'public/ex/design/frame-names.gen.js'), 'utf8'), ctx);
+  const FT = frameNames(code), FN = ctx.FRAMENAMES || {};
+  const out = Object.fromEntries(Object.entries(FN).map(([id, frs]) => [id, frs.map(([label, name]) => [label, FT[name] || name])]));
+  return `/* kevinliu.studio, ${L(code).name}: each card's frames as [label, name] (src/lib/i18n-room.ts frameNamesJs) */\nglobalThis.FRAMENAMES=${JSON.stringify(out).replace(/</g, '\\u003c')};\n`;
+}
+
+/** A translated wall's records, one per card (/<code>/records.js): only the lens prints them, so the wall's own scripts
+ * carry none. The page names the file (meta[name=records], so the build re-hashes it as the bytes it serves), and the
+ * shim runs it once the page has loaded, or at the visitor's first press or key if that comes sooner */
+export function recordsJs(code: string, fighters: Fighter[]) {
+  const sheets = Object.fromEntries(fighters.map((f) => [f.id, packSheet(f, sheetIn(f, code))]));
+  return `/* kevinliu.studio, ${L(code).name}: the lens's records in this language (src/lib/i18n-room.ts recordsJs) */
+(globalThis.__klRecords||function(){})(${JSON.stringify(sheets)});
+`;
+}
+
 /** The file a translated home page runs between markup.js and gallery.js (/<code>/gallery.js) */
-export function galleryShim(code: string, fighters: Fighter[]) {
+export function galleryShim(code: string) {
   const l = L(code);
-  const sheets = Object.fromEntries(fighters.map((f) => [f.id, sheetIn(f, code)]));
   const add = { add: l.t('home.addToTeam'), remove: l.t('home.remove'), full: l.t('home.addFull'), over: l.t('home.addOver') };
   return `/* kevinliu.studio, ${l.name}: the lens's sheets and the room's labels in this language (src/lib/i18n-room.ts) */
 (function(){var M=globalThis.MARKUP;if(!M)return;
 /* src/lib/relabel.mjs, as written (bound to local names, so a bundler's renaming cannot reach the calls): a list splits on this language's joins too, so a rule that meets its own output (es and pt keep "Rival") gives it back unchanged */
 var splitter=${splitter.toString()},tr=${tr.toString()};
-var S=${JSON.stringify(sheets)},R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
-var o=M.sheet;M.sheet=function(f,m){return S[f.id]||o(f,m)};
+var S=null,R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
+/* the frames' names in this language (frameNamesJs), which gallery.js fetches at idle and with the first lens */
+globalThis.FRAMENAMES_SRC=${JSON.stringify(`${l.p('/frame-names.js')}?v=${contentHash(frameNamesJs(code))}`)};
+/* the records (recordsJs) come after the page has loaded; a record written in English before them (the lens's idle warm-up, or a lens
+   opened first) is dropped and the open one written again (__sheetDrop, scripts/sync.mjs's patch to gallery.js) */
+globalThis.__klRecords=function(x){S=x;var d=globalThis.__sheetDrop;if(d)d()};
+var RQ=0;function rec(){if(RQ)return;RQ=1;removeEventListener("pointerdown",rec,true);removeEventListener("keydown",rec,true);var u=document.querySelector('meta[name="records"]');if(!u)return;var e=document.createElement("script");e.src=u.content;e.async=true;document.head.append(e)}
+addEventListener("pointerdown",rec,true);addEventListener("keydown",rec,true);if(document.readyState==="complete")rec();else addEventListener("load",rec,{once:true});
+var o=M.sheet;M.sheet=function(f,m,x){var h=S&&S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):o(f,m,x)};
 /* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) */
 var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}
 /* gallery.js writes the lens's address as /cards/<id> and the wall's as /: in this language they are ${l.p('/cards/<id>')} and ${l.p('/')} */

@@ -77,7 +77,7 @@ const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (d
     <script>import '../scripts/stand.js';</script>
     <script is:inline data-player={versioned('/sound/sound.js')} set:html={CARD_SOUND} />
     <article class="info">
-      <div class="cp-head sw hw">{logo && <span class:list={['cp-logo', logo.ink && 'ink']} style={logo.ground ? `background:${logo.ground}` : undefined}><img src={logo.src} alt="" width="32" height="32" decoding="async" draggable="false" /></span>}<h1>{f.title}</h1><Fragment set:html={hd(`# ${f.title}`)} /></div>
+      <div class="cp-head sw hw"><h1>{logo && <span class:list={['cp-logo', logo.ground && 'on', logo.fill && 'fill', logo.ink && 'ink']} style={logo.ground ? `background:${logo.ground}` : undefined}><img src={logo.src} alt="" width="32" height="32" decoding="async" draggable="false" /></span>}{f.title}</h1><Fragment set:html={hd(`# ${f.title}`)} /></div>
       <p class="cp-what sw"><span class="hx">{answer}</span><span class="mx">{answer}</span></p>
       <p class="cp-go sw">
         <span class="hx">

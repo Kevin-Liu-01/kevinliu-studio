@@ -244,11 +244,15 @@ button.hcard:focus-visible { outline-offset: 3px; }
 /* ============================================================ the stage over the board */
 .stage { position: absolute; inset: 0; z-index: 25; pointer-events: none; container-type: size; }
 .sd-scene { --sd-bayer-cell: 6px; }
-/* at a board ending's board moment the attacker's figure on its pad carries the contact, so the scene's cutout of the
-   same subject goes at once rather than fading with the world: one picture of a card at a time (MODES.md section 4) */
-#app .sd-scene[data-board] .sd-cutout { visibility: hidden; }
+/* at a board ending's board moment the scene's cutout fades with its world (runtime.js boardShort, 120 ms) as the
+   attacker's figure on its pad takes the contact: one dissolve, as on the Mat. It went at once, 20 ms before the world
+   began to fade, so over a light world (Elo's) the frame between was the bare ground, a white flash and a second
+   transition (flash scan 2026-12-19) */
 #app[data-scene] .rail, #app[data-scene] .console { opacity: 0; transition: opacity .12s 0s; pointer-events: none; z-index: 19; }
-#app[data-busy="false"]:not([data-scene]) :is(.rail, .console) { transition-delay: 0s; }
+/* (120 ms, not 0: under Auto the next turn's first scene takes the frame about 50 ms after the last one ends, and a HUD
+   that set off at once rose to half and sank again between them, a flash over the top rail and the console, flash scan
+   2026-12-19; a turn that waits for the player shows its keys 120 ms after it opens) */
+#app[data-busy="false"]:not([data-scene]) :is(.rail, .console) { transition-delay: .12s; }
 #app[data-scene] .result { opacity: 0; }
 #app[data-landed] .bc-mhud { opacity: 1; }
 /* fix pass 3 H2: a phone's batch, the whole of it (board.js watchBusy sets data-batch): the HUD steps aside as for a

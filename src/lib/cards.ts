@@ -143,7 +143,8 @@ export const card = (f: Fighter, opts: Record<string, unknown> = {}) => {
   // hidden from assistive technology, so no screen reader reads the name twice
   return framedCard(f, o, e).replace(/(<img class="poster" [^>]*?) alt=""/, (_m: string, x: string) => `${x} alt="${f.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
 };
-export const sheet = (f: Fighter) => M.sheet(f, MEDIA) as string;
+// the lens's record; a card the battle holds prints the battle's still of each move (rounds design/move-thumbs)
+export const sheet = (f: Fighter) => M.sheet(f, MEDIA, { stills: !battleRoster || f.id in battleRoster.cost }) as string;
 
 // The text a card says about itself, for page copy, meta descriptions and twins: the face's own "what" line.
 export const whatOf = (f: Fighter): string => String(f.what ?? '').trim();
@@ -221,9 +222,11 @@ export const battleRoster = await (async () => {
 // sheet marked data-card-style-sheet is a card style's (Breakout), which styles/breakout/switch.js finds and never adds twice.
 const HEAD = fs.readFileSync(path.join(VX, 'index.html'), 'utf8');
 export const roundSheets = [...HEAD.matchAll(/<link rel="stylesheet" href="([^"]+)"( data-card-style-sheet)?>/g)].map((m) => ({ href: nth(m, 1), style: !!m[2] }));
-// The frame printings (design/frames.gen.js, frames.js) run only from the lens's frame row, which the sync hides
-// (gallery.js `frs.hidden = true`: design-lane working names, release 11-07), so no page loads their 70 KB.
-const UNUSED = new Set(['design/frames.gen.js', 'frames.js']);
+// The frame printings' markup (design/frames.gen.js, frames.js, 70 KB) runs only from the lens's frame row, which reads
+// each card's frame names from design/frame-names.gen.js and fetches the two on its first use (gallery.js loadFrames,
+// Kevin 12-20), so no page loads them up front; the names too, fetched at idle and with the first lens (gallery.js
+// loadNames, Kevin 12-21: every card has three frames or more), a translated wall's from /<code>/frame-names.js
+const UNUSED = new Set(['design/frames.gen.js', 'frames.js', 'design/frame-names.gen.js']);
 export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((m) => nth(m, 1)).filter((f) => !UNUSED.has(f));
 
 // The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-sans-site.woff2, Base.astro)

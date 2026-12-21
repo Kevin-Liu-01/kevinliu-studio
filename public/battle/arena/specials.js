@@ -217,10 +217,15 @@ const JH = defineSpecial({
         ], { duration: flight + 260, easing: OUT }));
       }
     }
+    // a cut (a repeat on the board alone) keeps the blob on its pad and lets the corners lock on alone: its flight home
+    // was cut to a few frames, so the whole figure left and stood again inside 100 ms, and even a bounce in place swept
+    // the big figure's edge through the blocks over it; a run of repeats made 7 to 9 block transitions in a second
+    // (flash scan 2026-12-19). The figure's own lunge (the board's attack) still plays.
+    if (c.shot?.cut) { JH.carries = null; return done(jobs); }
     if (!subject) return done(jobs);
     // half the figure's size in flight; at both ends it is the figure itself (full size, standing where it stands), so
     // the hand-off between the picture and the flier changes nothing on screen
-    const w = Math.max(32, from.w * (g.phone ? 0.34 : 0.5)), h = w * (from.h / Math.max(1, from.w)), F2 = from.w / w;
+    const w = Math.max(32, from.w * (g.phone ? 0.3 : 0.42)), h = w * (from.h / Math.max(1, from.w)), F2 = from.w / w;
     // one hop at a time: a repeat that comes before the last hop has landed takes its place
     for (const x of layer.querySelectorAll(':scope > .jh-blob, :scope > .jh-shade')) x.remove();
     const blob = document.createElement('img'); blob.className = 'jh-blob'; layer.append(blob);
@@ -235,10 +240,15 @@ const JH = defineSpecial({
     const home = { x: from.foot.x, y: from.foot.y - from.h * 0.15 }, stand = { x: from.x + from.w / 2, y: from.y + from.h };
     const landFloor = miss ? { x: to.foot.x + (to.side === 'rival' ? 1 : -1) * g.tw * 0.9, y: to.foot.y + g.th * 0.9 } : { x: to.foot.x, y: to.foot.y };
     const land = miss ? landFloor : { x: to.foot.x, y: to.y + to.h * 0.25 };
-    const md = { x: (home.x + landFloor.x) / 2, y: (from.foot.y + landFloor.y) / 2 };
-    const apex1 = { x: (home.x + md.x) / 2, y: Math.min(home.y, md.y) - g.th * 3.0 };
-    const apex2 = { x: (md.x + land.x) / 2, y: Math.min(md.y, land.y) - g.th * 2.4 };
-    const back = { x: (land.x + home.x) / 2, y: Math.min(land.y, home.y) - g.th * 4.0 };
+    // one arc out, over the middle of the duel (it bounced once on the way, two hops: each pass of the bright blob over
+    // the dark arena was a pair of block transitions, and a Reflex crossed one block three times in 350 ms, flash scan
+    // 2026-12-19)
+    const over = { x: (home.x + land.x) / 2, y: Math.min(home.y, land.y) - g.th * 1.4 };
+    // (home on a low hop, half a tile over the lower of its ends: from the target's shoulders an arc as high as the one
+    // out rose back through the black over the duel, so the bright blob crossed the block over the target twice in
+    // 300 ms, a Reflex 0.08, 0.19, 0.08, 0.19, 0.08, flash scan 2026-12-20)
+    const back = { x: (land.x + home.x) / 2, y: Math.max(land.y, home.y) - g.th * 0.5 };
+
     // (fix 3 A3: the flight out keeps its 860 ms timing to the touch-down at 0.53; the flight home is cut to end inside
     // the shot, its post after the impact plus the lead from the call, never under 220 ms; the board reads `carries`
     // after this call, so the figure stands again the frame the blob lands)
@@ -250,13 +260,19 @@ const JH = defineSpecial({
     jobs.push(anim(blob, [
       { transform: at(stand.x, stand.y, F2, F2), opacity: 1 },
       { transform: at(stand.x, stand.y, F2 * 1.06, F2 * 0.84), opacity: 1, offset: 0.04 },
-      { transform: at((stand.x + apex1.x) / 2, (stand.y + apex1.y) / 2, (F2 + 0.9) / 2, (F2 + 1.12) / 2), offset: 0.1 },
-      { transform: at(apex1.x, apex1.y, 0.9, 1.12), offset: 0.17 },
-      { transform: at(md.x, md.y, 1.3, 0.66), offset: 0.26 },
-      { transform: at(apex2.x, apex2.y, 0.92, 1.1), offset: 0.36 },
-      { transform: at(land.x, land.y, 1.42, 0.58), offset: 0.46 },
-      { transform: at(land.x, land.y, 0.9, 1.14), offset: 0.53 },
-      { transform: at(back.x, back.y, 1, 1), offset: u(0.64) },
+      { transform: at((stand.x + over.x) / 2, (stand.y + over.y) / 2, (F2 + 0.9) / 2, (F2 + 1.12) / 2), offset: 0.12 },
+      { transform: at(over.x, over.y, 0.92, 1.1), offset: 0.26 },
+      { transform: at((over.x + land.x) / 2, (over.y + land.y) / 2, 0.96, 1.06), offset: 0.38 },
+      // (a softer squash, and it rises back only to its own height: squashed to 0.58 and stretched to 1.14 its top
+      // dropped and leapt back over a block's height on the touch-down, a dip and a rise over the target's shoulders
+      // in 120 ms that the arc's own pass made a third and fourth transition of, a Reflex 0.05, 0.17, 0.05, 0.17,
+      // flash scan 2026-12-20)
+      { transform: at(land.x, land.y, 1.24, 0.78), offset: 0.46 },
+      { transform: at(land.x, land.y, 0.96, 1.02), offset: 0.53 },
+      // (and smaller, 0.6 of its flight size, until it nears its pad: at full size the bright blob crossing the dark
+      // arena lit each block on its way home as fully as on the way out, 0.10, 0.21, 0.11, a pair of transitions beside
+      // the target, flash scan 2026-12-20)
+      { transform: at(back.x, back.y, 0.6, 0.6), offset: u(0.64) },
       { transform: at((back.x + stand.x) / 2, (back.y + stand.y) / 2, 0.65 + 0.35 * F2, 0.65 + 0.35 * F2), offset: u(0.77) },
       { transform: at(stand.x, stand.y, F2 * 1.04, F2 * 0.9), opacity: 1, offset: u(0.88) },
       { transform: at(stand.x, stand.y, F2, F2), opacity: 1, offset: u(0.92) },
@@ -267,16 +283,16 @@ const JH = defineSpecial({
     jobs.push(anim(shade, [
       sh(home.x, from.foot.y, 0.8, 0),
       { ...sh(home.x, from.foot.y, 1, 0.9), offset: 0.06 },
-      { ...sh(apex1.x, fy(apex1.x), 0.55, 0.5), offset: 0.16 },
-      { ...sh(md.x, fy(md.x), 1.1, 0.9), offset: 0.26 },
-      { ...sh(apex2.x, fy(apex2.x), 0.6, 0.5), offset: 0.36 },
+      { ...sh(over.x, fy(over.x), 0.5, 0.45), offset: 0.26 },
       { ...sh(landFloor.x, landFloor.y, 1, 0.9), offset: 0.46 },
       { ...sh(landFloor.x, landFloor.y, 1, 0.9), offset: 0.53 },
       { ...sh((landFloor.x + home.x) / 2, (landFloor.y + from.foot.y) / 2, 0.45, 0.4), offset: u(0.64) },
       { ...sh(home.x, from.foot.y, 1, 0.9), offset: u(0.92) },
       sh(home.x, from.foot.y, 0.6, 0),
     ], { duration: ms, easing: 'linear', fill: 'both' }));
-    if (!miss) after(c, shade, N * 0.46, () => c.shake(0.007, 200));
+    // (no shake of its own at the touch-down: the board's hit reaction shakes the duel at the impact, and this second
+    // one, 270 ms on, jolted the tower's lit tube in and out of the block over the target, 0.05, 0.17, 0.04, flash scan
+    // 2026-12-20)
     const flying = jobs.slice(-2), fig = c.me;
     const landed = done(jobs).then(() => { blob.remove(); shade.remove(); if (fig?.carrying === landed) { fig.carrying = null; fig.land = null; } });
     if (fig) {

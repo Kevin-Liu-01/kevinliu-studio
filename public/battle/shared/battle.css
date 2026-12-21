@@ -9,6 +9,10 @@
 
 /* the scene's picture layers (world, plate, footage, target, flash) in one box under the bars (runtime.js Stage) */
 .sd-pics { position: absolute; inset: 0; z-index: 1; }
+/* and the layers over the bars (the dealt card, the upper effects, the call-out, the particles, the screen's effects);
+   a board ending's dissolve masks the two boxes on one grid of cells */
+.sd-upper { position: absolute; inset: 0; z-index: 9; }
+.sd-pics, .sd-upper { -webkit-mask-size: var(--sd-bayer-cell) var(--sd-bayer-cell); mask-size: var(--sd-bayer-cell) var(--sd-bayer-cell); }
 /* a scene staged in a band over the board (the Mat): its bars dim the board instead of hiding it, and the board's
    own cards carry the HP, so the matte HUD stands down */
 :root { --band-dim: oklch(15% 0.012 75 / .64); }

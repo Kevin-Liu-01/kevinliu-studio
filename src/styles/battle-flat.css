@@ -50,6 +50,12 @@
 @media (max-width: 1023px) { #app .rail-keys .keys .key:has(> .i) { font-size: 0; gap: 0; padding: 0; min-width: 44px; } }
 @media (max-width: 719px) { #app .rail-keys .key:has(> .i) { font-size: 0; gap: 0; padding: 0; min-width: 44px; } }
 @media (max-width: 359px) { #app .rail-keys .tray .key:has(> .i) { min-width: 38px; } }
+/* a glyph key's tooltip (the site's [data-tip], BattlePage.astro): its word, shown only while the key is a glyph alone; the
+   sound key is one at every width */
+#app .rail-keys .key[data-tip] { position: relative; }
+#app .rail-keys .key[data-tip]:not(.snd)::after { display: none; }
+@media (max-width: 1023px) { #app .rail-keys .keys .key[data-tip]::after { display: block; } }
+@media (max-width: 719px) { #app .rail-keys .key.key[data-tip]::after { display: block; } }
 /* the phone's command row before it can be used (round 5b): while a scene plays the battle dims the row to 0.36 and takes
    its presses (mat.css), and through the deal and the entrance Guard, Switch and Kit stood disabled, so the entry frame
    showed four grey keys under nothing. The row waits out of sight during a scene, and during the deal and entrance only

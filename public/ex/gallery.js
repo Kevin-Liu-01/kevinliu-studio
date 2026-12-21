@@ -159,6 +159,7 @@
     if (cards[id] && cards[id].el.hasAttribute('data-in')) el.setAttribute('data-in', ''); else el.removeAttribute('data-in');
     return el;
   }
+  G.copyOf = copyOf; // the pack's opening stands its copies on the stage (rituals.js)
   // The art a copy prints: the rest cut serves a 360 css px card at 2x (720 device px); a copy drawn wider
   // than that on this screen takes the large cut, so no copy decodes more pixels than it shows.
   // A pop-out's rest cut is lw px across its box: it serves the card until the box draws wider than that.
@@ -196,6 +197,7 @@
     const box = img.closest('.pop'), share = box ? (parseFloat(box.style.width) || 100) / 100 : 1, d = w * share * DPR;
     return (own.find(([, pw]) => pw >= d) || own[own.length - 1])[0];
   }
+  G.toHi = (el, id, w) => toHi(el, id, w);
   function toHi(el, id, w, late) {
     const img = $('img.art, .art > img', el), src = srcFor(img, id, w);
     if (!src) return;
@@ -706,7 +708,7 @@
   }
   let prerendered = null;
   const was = {};
-  const dockBar0 = $('.dock'), playLeft = $('#play .l-wait [data-roll]');
+  const dockBar0 = $('.dock');
   // the team as the visit left it: written on every change, read back at boot (adopt), so a reload, a card page and the
   // battle's way back all hold the same team. It keeps the packs drawn too (draw's counter), so the visit's next pack is
   // its next draw, never its first again. A change also lets go an address team the boot did not take (the battle's way
@@ -756,13 +758,11 @@
     pack.removeAttribute('aria-disabled');
     const both = full && S.rival.length === SIZE, out = both ? unheld() : [];
     const playEl = $('#play');
-    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css); waiting,
-    // it reads how many cards are left to pick
-    playEl.dataset.state = !both ? 'wait' : out.length ? 'held' : 'go';
-    if (both && !out.length) playEl.removeAttribute('aria-disabled'); else playEl.setAttribute('aria-disabled', 'true');
-    const left = SIZE - S.you.length;
-    if (playLeft) { if (K) K.roll(playLeft, left); else playLeft.textContent = left; }
-    playEl.setAttribute('aria-label', !both ? `Play, Pick ${left}` : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css). A team
+    // still forming plays too (fill): the press deals the rest first, into the dock, then enters (play)
+    playEl.dataset.state = !both ? 'fill' : out.length ? 'held' : 'go';
+    if (out.length) playEl.setAttribute('aria-disabled', 'true'); else playEl.removeAttribute('aria-disabled');
+    playEl.setAttribute('aria-label', out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
     if (dockBar0) dockBar0.dataset.size = S.you.length || S.rival.length ? 'team' : 'compact';
     if (I.id) {
       updateAdd();
@@ -852,7 +852,8 @@
     wells.you.forEach((w, i) => { const p = picOf(w); if (p) p.style.viewTransitionName = `vt-w${i}`; });
     cue('entry', $('#play')); // the entry's glints and riser (r4/sound entryCues), from the press
     // the battle's way back is the wall's own entry with the team in its address and no card in its state
-    const away = () => { history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
+    // and the wall's scroll, so Leave lands where Play was pressed (Back restores it by itself)
+    const away = () => { try { sessionStorage.setItem('kl:wally', String(Math.round(root.scrollTop || scrollY))); } catch (e) {} history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
     // Play pressed over an open lens (a wide screen's dock stays live): the lens closes first and its own history entry
     // goes (a step back), so Back from the battle lands on the wall, closed, with no dead step behind it
     if (I.id && history.state && history.state.card) {
@@ -869,7 +870,10 @@
   addEventListener('pageshow', () => { leaving = false; wells.you.forEach((w) => { const p = picOf(w); if (p) p.style.viewTransitionName = ''; }); });
   function play() {
     if (G.ritual) return; // a pack's tear in the hand
-    if (!battleUrl()) { // waiting: the button reads how many are left, or it is held for a card the battle does not hold yet
+    // a team still forming is filled first: the pack deals the rest into the dock, its opening plays, and the battle opens
+    // once the cards have landed (an input lands them at once; Esc stays on the wall)
+    if (S.you.length < SIZE && !leaving) { if (deal({ then: go })) return; }
+    if (!battleUrl()) { // held for a card the battle does not hold yet
       const out = unheld();
       if (S.you.length === SIZE && S.rival.length === SIZE && out.length) say(`${and(out.map(titleOf))} ${out.length > 1 ? 'are' : 'is'} not in the battle yet`);
       return;
@@ -915,6 +919,7 @@
     for (let k = 0; !given && before.you.length === SIZE && same(ids) && k < 8; k++) ids = draw();
     if (!ids || !ids.length || spent([...S.you, ...ids]) > BUDGET) { Object.assign(S, before); return null; }
     S.you = [...S.you, ...ids];
+    const rivalWas = S.rival.join();
     // the pack sounds once, at its press: its costliest card's reveal and fanfare, and the seat (r4/sound packCues)
     cue('pack.reveal', $('#pack'), { cost: Math.max(...ids.map((id) => cost(id))), n: ids.length, base: S.you.length - ids.length });
     if (S.you.length === SIZE && !(S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id)))) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
@@ -933,7 +938,10 @@
       if (before.you.length) { say(`${and(before.you.map(titleOf))} joined your team, ${spent()} of ${BUDGET} inks`); K.toast({ id: 'pack', text: joined(before.you) }); }
       else say(`${spent()} of ${BUDGET} inks`);
     } });
-    if (!o.quiet && R.reveal) R.reveal(ids);
+    // the pack opens over the wall (rituals.js opening); o.then runs once its cards have landed, or on the next paint
+    // when it does not play (reduced motion, a quiet deal), after a beat in which the dock shows the team
+    const opened = !o.quiet && R.reveal && R.reveal(ids, { base: S.you.length - ids.length, rival: S.rival.join() !== rivalWas, then: o.then });
+    if (o.then && !opened) { if (K) K.afterPaint(() => setTimeout(o.then, 350)); else setTimeout(o.then, 350); }
     return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed };
   }
   G.deal = deal;
@@ -1143,9 +1151,9 @@
   // Each card's record, typeset and parsed once into a template: at idle after boot, one card per idle period, or on
   // demand. A lift then only clones it.
   const sheets = {};
-  globalThis.__sheetDrop = (id) => { delete sheets[id]; };
+  globalThis.__sheetDrop = (id) => { if (id) { delete sheets[id]; return; } for (const k in sheets) delete sheets[k]; if (I.id && recEl.dataset.id === I.id) { recEl.dataset.id = ''; writeSheet(I.id); } };
   const sheetOf = (id) => {
-    if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA); sheets[id] = t; }
+    if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA, { stills: inBattle(id) }); sheets[id] = t; }
     return sheets[id];
   };
   {
@@ -1298,10 +1306,50 @@
     return want;
   }
   arts.addEventListener('click', (e) => { const b = e.target.closest('button[data-art]'); if (b && I.id) art(I.id, b.dataset.art); });
-  // Frame printings (EX.md 25, Kevin 11-06): a card with alternate frames (design/frames.gen.js, frames.js) shows a second
-  // plain control beside the art's, one button per frame. A press prints that frame on the lens card, its wall card and
-  // every later copy for this visit, independent of the art printing and of the style; the battle prints the primary.
-  const FRS = globalThis.FRAMES || null;
+  // Frame printings (EX.md 25, Kevin 11-06; brought back 12-20: "we had varieties for the border and frame art ... give
+  // the option to customize this too"): a card with alternate frames shows a row of them in its record, one button per
+  // frame as a swatch of it on this card, primary first. A press prints that frame on the lens card, its wall card and every later copy for
+  // this visit (prints[id]), as the art printing does, independent of the art and of the style; the battle prints the
+  // primary. The row reads design/frame-names.gen.js (labels and names), fetched at idle after load and by the first lens
+  // (loadNames: every card has three frames or more since 12-21, so their names left the wall's first bytes; a
+  // translated home names its own copy in FRAMENAMES_SRC); the frames' markup (design/frames.gen.js, frames.js, 70 KB)
+  // is fetched on the row's first use (loadFrames), so a page that never asks for one never loads it.
+  let NAMES = globalThis.FRAMENAMES || null;
+  const FRS = () => globalThis.FRAMES || null;
+  const addScript = (src) => new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false; // run in order: frames.js reads the sets frames.gen.js defines
+    s.onload = ok;
+    s.onerror = no;
+    document.head.append(s);
+  });
+  let namesP = null;
+  function loadNames() {
+    if (NAMES) return Promise.resolve(NAMES);
+    if (namesP) return namesP;
+    return (namesP = addScript(globalThis.FRAMENAMES_SRC || 'design/frame-names.gen.js').then(() => {
+      if (!globalThis.FRAMENAMES) throw new Error('frame names');
+      return (NAMES = globalThis.FRAMENAMES);
+    }).catch((e) => { namesP = null; throw e; }));
+  }
+  if (!NAMES) addEventListener('load', () => setTimeout(() => M.idle(() => loadNames().catch(() => {})), 1500), { once: true });
+  let framesP = null;
+  function loadFrames() {
+    if (FRS()) return loadNames().then(FRS);
+    if (framesP) return framesP;
+    return (framesP = Promise.all([loadNames(), addScript('design/frames.gen.js'), addScript('frames.js')]).then(() => {
+      if (!FRS()) throw new Error('frames');
+      return FRS();
+    }).catch((e) => { framesP = null; throw e; }));
+  }
+  // the names are always design/frame-names.gen.js's, before and after the frames' markup is in, so a page that renames
+  // them there (a translated home) is read the same way by the row, its tooltips and the status line
+  const nameOf = (id, label) => (((NAMES || {})[id] || []).find((x) => x[0] === label) || [])[1];
+  const frameList = (id) => {
+    const fs = FRS() && FRS().of(id);
+    return fs ? fs.map((f) => ({ ...f, name: nameOf(id, f.label) || f.name })) : ((NAMES || {})[id] || []).map(([label, name]) => ({ label, name }));
+  };
   const frs = document.createElement('div');
   frs.className = 'arts frs';
   frs.setAttribute('role', 'group');
@@ -1309,51 +1357,97 @@
   frs.hidden = true;
   printsEl.append(frs);
   const frameNow = {};
+  // each frame is a swatch, that frame printed on this card's top-left corner (tools/frame-thumbs.mjs bakes them,
+  // design/frame-thumbs/<id>.<label>.webp, Kevin 12-20: "make the previews better instead of just buttons"), named by
+  // its label and tooltip and ringed when picked, as the art tray's are; a card's swatches are built once (frameBtns) and
+  // asked for only after the next paint of the first lens that shows them, so the wall never loads one
+  const frameBtns = {};
   function setFrames(id) {
-    const F = FRS && FRS.of(id);
-    frs.hidden = true;
+    if (!NAMES) { frs.hidden = true; loadNames().then(() => { if (I.id === id) setFrames(id); }, () => {}); return; }
+    const F = frameList(id);
+    frs.hidden = F.length < 2;
     if (frs.hidden) { frs.replaceChildren(); return; }
     const now = frameNow[id] || F[0].label;
-    frs.replaceChildren(...F.map((f) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'press';
-      b.dataset.frame = f.label;
-      b.setAttribute('aria-pressed', String(f.label === now));
-      const s = document.createElement('span');
-      s.textContent = f.name;
-      b.append(s);
-      return b;
-    }));
+    let bs = frameBtns[id];
+    if (!bs || bs.length !== F.length) {
+      const ims = [];
+      bs = frameBtns[id] = F.map((f) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pthumb';
+        b.dataset.frame = f.label;
+        b.setAttribute('aria-label', f.name);
+        b.title = f.name;
+        const i = document.createElement('img');
+        i.alt = ''; i.decoding = 'async'; i.draggable = false;
+        i.width = 56; i.height = 40;
+        ims.push([i, `design/frame-thumbs/${id}.${f.label}.webp`]);
+        b.append(i);
+        return b;
+      });
+      requestAnimationFrame(() => setTimeout(() => { for (const [i, src] of ims) i.src = src; }));
+    }
+    for (const b of bs) b.setAttribute('aria-pressed', String(b.dataset.frame === now));
+    frs.replaceChildren(...bs);
   }
+  // frame(id, label): the press is marked at once; the frame prints as soon as the frames' markup is in (at once after
+  // the first use), on the card it was asked for even if the lens has stepped on
   function frame(id, label) {
-    const F = FRS && FRS.of(id);
-    if (!F) return null;
+    const F = frameList(id);
+    if (!F.length) return null;
     const want = (F.find((f) => f.label === label) || F[0]).label;
     frameNow[id] = want;
-    FRS.apply(prints[id], id, want);
-    if (cards[id]) FRS.apply(cards[id].el, id, want);
-    const lens = I.id === id ? $('#lifted', insCard) : null;
-    if (lens) FRS.apply(lens, id, want);
     if (I.id === id) setFrames(id);
+    const print = (X) => {
+      if (frameNow[id] !== want) return;
+      X.apply(prints[id], id, want);
+      if (cards[id]) X.apply(cards[id].el, id, want);
+      const lens = I.id === id ? $('#lifted', insCard) : null;
+      if (lens) X.apply(lens, id, want);
+    };
+    if (FRS()) print(FRS()); else loadFrames().then(print, () => {});
     return want;
   }
   frs.addEventListener('click', (e) => { const b = e.target.closest('button[data-frame]'); if (b && I.id) frame(I.id, b.dataset.frame); });
-  // a frame printing's SVGs warm as a hand, a press or focus reaches its button, before the click that prints it
-  const warmFrame = (e) => { const b = e.target.closest && e.target.closest('button[data-frame]'); if (b && I.id) warmRim(I.id, b.dataset.frame); };
+  // a press on the lens card itself (a click, a tap, Enter or Space) prints its next frame, wrapping, and the row's pick
+  // follows (Kevin 12-20: "make clicking the card also change frame"); the status line names it
+  function nextFrame(id) {
+    if (!NAMES) { loadNames().then(() => { if (I.id === id) nextFrame(id); }, () => {}); return null; }
+    const F = frameList(id);
+    if (F.length < 2) return null;
+    const at = F.findIndex((f) => f.label === (frameNow[id] || F[0].label));
+    const f = F[(at + 1) % F.length];
+    loadFrames().then(() => warmRim(id, f.label), () => {});
+    frame(id, f.label);
+    say(`${titleOf(id)}: ${f.name}`);
+    return f.label;
+  }
+  // a hand, a press or focus on the row fetches the frames' markup, then warms that frame's SVGs, before the click that
+  // prints it
+  const warmFrame = (e) => {
+    const b = e.target.closest && e.target.closest('button[data-frame]'), id = I.id;
+    if (b && id) loadFrames().then(() => warmRim(id, b.dataset.frame), () => {});
+  };
   for (const k of ['pointerover', 'pointerdown', 'focusin']) frs.addEventListener(k, warmFrame, { passive: true });
   function fill(id, { hi = true } = {}) {
     const el = copyOf(id);
     el.id = 'lifted';
     el.removeAttribute('aria-hidden');
-    // a picture of the card, named, that holds the lens's focus for its keys (A and the arrows): it has no press of its own
-    el.setAttribute('role', 'img');
+    // the card, named, that holds the lens's focus for its keys (A and the arrows); a card with frames to choose from is a
+    // button whose press prints its next frame (nextFrame), one with a single frame a picture
+    const framed = NAMES ? frameList(id).length > 1 : true;
+    el.setAttribute('role', framed ? 'button' : 'img');
+    if (framed) el.setAttribute('aria-roledescription', 'card');
     el.tabIndex = 0;
     el.classList.add('lift');
     el.classList.toggle('mine', S.you.includes(id));
     el.classList.toggle('theirs', S.rival.includes(id));
     el.setAttribute('aria-label', labelOf(id));
     el.setAttribute('aria-keyshortcuts', 'A ArrowLeft ArrowRight');
+    if (framed) {
+      el.addEventListener('click', () => { if (!swiped) nextFrame(id); swiped = false; });
+      el.addEventListener('keydown', (e) => { if (e.target === el && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); nextFrame(id); } });
+    }
     // the lens's cut and its frame's SVG rim were decoded at idle (warmCard), so both go in before the copy is in the page
     // and its first frame is sharp
     if (hi) toHi(el, id, lensRect().w, true);
@@ -1386,8 +1480,8 @@
     // a finger tilts it by dragging, at most 8 degrees, and it stands flat on release; a sideways swipe past 56 px (or a
     // quick flick) steps to the next card in its direction. A gesture that starts upright belongs to the page's scroll:
     // the card's pan-y lets the browser take it, and the tilt never starts.
-    let tp = null;
-    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; });
+    let tp = null, swiped = false; // swiped: the click a drag ends with is the drag's, not a press for the next frame
+    el.addEventListener('pointerdown', (e) => { swiped = false; if (e.pointerType !== 'mouse') tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; });
     el.addEventListener('pointermove', (e) => {
       if (!tp || e.pointerId !== tp.id) return;
       const dx = e.clientX - tp.x, dy = e.clientY - tp.y;
@@ -1406,6 +1500,7 @@
       const was = tp, v = Math.abs(was.dx || 0) / Math.max(1, e.timeStamp - was.t);
       tp = null;
       if (!was.on) return;
+      swiped = true;
       rest(p);
       if (e.type === 'pointerup' && (Math.abs(was.dx) > 56 || (Math.abs(was.dx) > 24 && v > 0.5))) step(was.dx < 0 ? 1 : -1);
     };
@@ -1663,7 +1758,10 @@
     if (saved && Number(saved.packs) > S.packs) S.packs = Math.floor(Number(saved.packs));
     // once taken, the address lets the team go (kl:team holds it from here): a change after the battle's way back and a
     // reload keep the change, where the old address's team came back over it
-    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); return; }
+    // the battle's way back also lands at the scroll Play left (kl:wally, once)
+    let y = 0;
+    try { y = Number(sessionStorage.getItem('kl:wally')) || 0; sessionStorage.removeItem('kl:wally'); } catch (e) {}
+    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); if (y > 0) scrollTo(0, y); return; }
     if (saved && Array.isArray(saved.you) && adopt(saved)) return;
     const m = $('meta[name="team"]');
     if (m) { const q = new URLSearchParams(m.content.replace(/;/g, '&')); adopt({ you: list(q, 'you'), rival: list(q, 'rival'), seed: q.get('seed') }); }
@@ -1829,7 +1927,7 @@
   new MutationObserver((rs) => { if (stylePick) for (const r of rs) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.matches('.card[data-style-default]')) n.dataset.cardStyle = stylePick; takeStyle(n); } }).observe(document.body, { childList: true, subtree: true });
   globalThis.Gallery = {
     get state() { return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, inspected: I.id, ritual: !!G.ritual, battle: battleUrl() }; },
-    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (K) K.finish(document); },
+    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (R.endReveal) R.endReveal(); if (K) K.finish(document); },
     deal, adopt, swap, step,
     // openFrom(el, id): the lens opens drawn out of any element (a card page's poster, a related card), not the wall card
     openFrom(el, id) { if (!cards[id]) return; I.src = el || null; openInspect(id); },
@@ -1837,7 +1935,8 @@
     printings(id) { return (PR && PR.of(id)) || null; },
     art,
     // a card's frame printings (EX.md 25): the list, and the one to print, independent of the art
-    frames(id) { return (FRS && FRS.of(id)) || null; },
+    frames(id) { const F = frameList(id); return F.length ? F : null; },
+    loadFrames,
     frame,
     // a card's rim and effect from their own files in place of the bake (design/card.js), as a card drawn wider than the
     // bake takes them; w is the drawn width in css px

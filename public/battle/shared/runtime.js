@@ -6,13 +6,17 @@
 //      shot with no scene.
 //   2. Stage: `anchors` (the deal and the pop-up start from the card's place on the board, a FLIP into their slot in
 //      front of the bars), and each card's linked ground kept once built instead of disposed at the next card.
-//   3. The `board` ending every short attack takes: the bars open to 0.86, the scene's world, its dealt card and its
+//   3. The `board` ending every short attack takes: the bars open, the scene's world, its dealt card and its
 //      contact clear at the impact, and the board carries the reaction and owns the number.
 //   4. A scene staged in a band over the board (`Stage.box`): the layout names the band, the Stage plays the scene in a
 //      host around it, its bars close on the band's edges and let the board through, dimmed.
 import { ruleLabel } from './strings.js';
 import { fullTail, contactReticle, transformDefs, transformDefOf } from './beats.js';
 const { runtime } = window.showdown;
+// the fx layer's Bayer rests at all cells (16), as the picture layers' does: with no resting value a board ending's
+// dissolve of it began from 0, so the whole layer left in the dissolve's first frame (Elo's ops panel off its white
+// page, 0.08 to 0.93, flash scan 2026-12-19)
+if (runtime.DEFAULTS?.fx && runtime.DEFAULTS.fx.bayer === undefined) runtime.DEFAULTS.fx.bayer = 16;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const easeInOut = (p) => { p = clamp(p); return p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; };
 /** Run `f` in the first frame that begins after `t0` (as shared/fx.js afterFrame). */
@@ -41,19 +45,42 @@ export function boardShort(beats) {
     return true;
   }).map((b) => (b.dur !== undefined && b.at + b.dur > END ? { ...b, dur: Math.max(0, END - b.at) } : b))
     .map((b) => (b.do === 'fx' && READOUTS.has(b.name) && b.dur !== undefined && b.at + b.dur > I - 130 ? { ...b, dur: Math.max(0, I - 130 - b.at) } : b))
-    .filter((b) => b.at <= END && !(b.do === 'fx' && READOUTS.has(b.name) && b.at >= I - 130));
+    .filter((b) => b.at <= END && !(b.do === 'fx' && READOUTS.has(b.name) && b.at >= I - 130))
+    // (each effect stops where the world starts to dissolve, I - 110, and dissolves as it stood there: played on, its own
+    // contact came through the last cells, Live Pointers' white glow over the board, 0.39, 0.53, 0.45, 0.39, flash scan
+    // 2026-12-19; the contact is the board's)
+    .map((b) => (b.do === 'fx' ? { ...b, params: { ...(b.params ?? {}), boardAt: Math.max(0, I - 110 - b.at) } } : b));
   // the dealt card fades with the world as its own card or figure takes the contact: one of each on screen
   out.push(
     { at: Math.max(0, I - 130), do: 'cue', name: 'board' },
-    { at: Math.max(0, I - 120), dur: 130, do: 'bars', to: 0.86, ease: 'matte' },
-    { at: Math.max(0, I - 110), dur: 120, do: 'fade', layers: ['ground', 'plate', 'feature', 'cutout'] },
-    // the scene's fx (gauges, readouts, tracers) and its call-out clear at the board moment, before the contact
-    { at: Math.max(0, I - 130), dur: 110, do: 'fade', layers: ['fx', 'callout'] },
+    // (the bars open once, from where the scene left them to 1, ending where they did, I + 300: set to 0.86 for the
+    // dissolve and held there, they closed a step on a phone, whose scene stands in wider bars, over the board coming
+    // in, then opened at I + 100, a dip and a rise in the top row, Loop's Refresh Run 0.33, 0.23, 0.54, flash scan
+    // 2026-12-20)
+    { at: Math.max(0, I - 120), dur: I + 20 - Math.max(0, I - 120), do: 'bars', to: 1, ease: 'matte' },
+    // (through the 4x4 Bayer, every layer on the same cells, not an opacity fade: two unrelated pictures crossfaded in
+    // sRGB pass through a frame darker than both, a dip of up to 0.2 that the block measure counts as two transitions
+    // even where the scene and the board stand at one luminance, Symphony Hall 0.29, 0.10, 0.36, flash scan 2026-12-19;
+    // the dither mixes them cell by cell, as light adds). (It ends 10 ms past the contact, so the hit-stop holds one cell
+    // in 16 of the scene over the board: ended on the contact, the clean board's light under the next actor read as one
+    // transition more, 6 a second in 3 of 20 scans, Jarhead's Threads 0.50 to 0.36, flash scan 2026-12-20)
+    ...['ground', 'plate', 'feature', 'cutout'].map((layer) => ({ at: Math.max(0, I - 110), dur: 120, do: 'dissolve', dir: 'out', layer })),
+    // the scene's fx (gauges, readouts, tracers) and its call-out clear at the board moment, with the world and on its
+    // cells: a step ahead of it (I - 130 for 110 ms) a dark readout over a light world (Elo's MCP Server, its tool
+    // panel on the ops page) left the bare ground for the frames between, and faded by opacity over the dissolving
+    // world it let that light world through it as a veil on the board, 0.08, 0.33, 0.15 (flash scan 2026-12-19)
+    ...['fx', 'callout'].map((layer) => ({ at: Math.max(0, I - 110), dur: 120, do: 'dissolve', dir: 'out', layer })),
     { at: I + 100, dur: 160, do: 'fade' },
-    { at: I + 100, dur: 200, do: 'bars', to: 1, ease: 'matte' },
   );
   return out;
 }
+
+/** The stage's 4x4 ordered-Bayer masks (r3 stage.ts MASKS, the same cells): mask[k] keeps the cells ranked below k. */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const BAYER_MASKS = Array.from({ length: 17 }, (_, k) => {
+  const cells = BAYER.map((v, i) => (v < k ? `<rect x="${i % 4}" y="${Math.floor(i / 4)}" width="1" height="1"/>` : '')).join('');
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4" shape-rendering="crispEdges">${cells}</svg>`)}")`;
+});
 
 // ============================================================ 4. a scene staged in a band over the board
 /** The matte every scene's bars rest on (Broadcast's 2.39:1, `AP` in the grammar). */
@@ -209,11 +236,29 @@ function anchored(def, key) {
     unmount: def.unmount,
   };
 }
+/** A repeat's Revision Check proposes the stale revision as an outline wiping in at the clip's edge, without the
+ *  select-blue rule at that edge: over the white chart the rule and the outlines together were one frame a quarter darker
+ *  than the outlines alone (0.875, 0.750, 0.787, 0.867), a pair of block transitions where the outlines are 0.088 (a
+ *  phone, Jarhead's Reflex cut into Turboslide's repeat, flash scan 2026-12-20). The full scene's rule stays. */
+function ruleless(def) {
+  // (the canvas is read at the frame, not at registration: the auto-turn test installs the runtime in Node, which has none)
+  const frame = (s, t, p, c) => {
+    const proto = globalThis.CanvasRenderingContext2D?.prototype;
+    if (!c?.params?.ghost || !proto) return def.frame(s, t, p, c);
+    const fill = proto.fillRect;
+    proto.fillRect = function (x, y, w, h) { if (h > 8 * Math.abs(w) && String(this.fillStyle).toLowerCase() === '#2f5ce0') return undefined; return fill.call(this, x, y, w, h); };
+    try { return def.frame(s, t, p, c); } finally { proto.fillRect = fill; }
+  };
+  return { ...def, frame };
+}
 /** An effect that expects a part of the scene the board ending took away never stops the scene. */
 const FX_FAIL = new Set();
 function guarded(name, def) {
+  if (name === 'turboslide-revisions' && def.frame) def = ruleless(def);
   const safe = (f) => (f ? (...a) => { try { return f(...a); } catch (err) { if (!FX_FAIL.has(name)) { FX_FAIL.add(name); console.warn(`effect ${name}:`, err); } return undefined; } } : undefined);
-  return { mount: safe(def.mount), frame: safe(def.frame) ?? (() => {}), unmount: safe(def.unmount) };
+  // a board ending's effect holds its frame from the world's dissolve on (`boardAt`, boardShort): it clears as it stood
+  const held = def.frame && ((s, t, p, c) => { const h = c?.params?.boardAt; if (h !== undefined && t > h) { p = t > 0 ? (p * h) / t : p; t = h; } return def.frame(s, t, p, c); });
+  return { mount: safe(def.mount), frame: safe(held) ?? (() => {}), unmount: safe(def.unmount) };
 }
 /** Register the Broadcast's effects and scenes as the Broadcast does, with the deal anchored and the board ending. */
 export function install(K, engine, scenes = K.SCENES) {
@@ -326,6 +371,13 @@ export class Stage extends runtime.Stage {
     this.root.insertBefore(pics, this.els.ground);
     pics.append(this.els.ground, this.slots.ground, this.els.plate, this.els.feature, this.els.target, this.slots.below, this.els.flash);
     this.pics = pics;
+    // and the layers over the bars (the dealt card, the upper effects, the call-out, the particles, the screen's effects)
+    // in a second, so a board ending's dissolve masks both boxes on one grid of screen cells, below
+    const upper = document.createElement('div');
+    upper.className = 'sd-upper';
+    this.root.insertBefore(upper, this.els.cutout);
+    upper.append(this.els.cutout, this.slots.above, this.els.callout, this.els.particles, this.els.fx);
+    this.upper = upper;
     this.host = host;
   }
   /** Play the next scenes in a band of the window ({ top, height, open }, viewport px; `open` is the band's share of the
@@ -347,8 +399,49 @@ export class Stage extends runtime.Stage {
     }
     this.sizeCanvas();
   }
+  /** A board ending's footage holds the frame it stands at when the world begins to dissolve, as its effects do (the
+   *  contact is the board's): played on, its own action came through the last cells, Live Pointers' chart re-sorting
+   *  its bars mid-dissolve, 0.48, 0.66, 0.62, 0.47, and Killcam's strike (flash scan 2026-12-19). */
+  syncVideo(f, sought) {
+    // (paused where it stands, not sought to the scene's clip time for that moment: the kit lets a playing clip run up
+    // to 0.25 s off its time and seeks a held one to within 0.02, so a hold by seeking could step the footage back)
+    if (f && 'board' in this.root.dataset && (f.layers.ground.bayer ?? 16) < 16) {
+      const v = this.video;
+      if (v && !v.paused) v.pause();
+      return undefined;
+    }
+    // The footage keeps the scene's clock: through a scene's opening hold (r3 withOpening, ownPace) the clock stands at
+    // `hold` and the kit, mapping the clip there, played it on; the clip holds its frame until the clock moves.
+    // Played through the 250 ms hold at Run Cycle's half speed, the clip reached the impact 0.13 s ahead of its own
+    // time and the kit sought it back there, the cat stepping back and the filmstrip relit a frame behind, 0.33, 0.23,
+    // 0.34 (flash scan 2026-12-20).
+    const hold = this.compiled?.hold, opening = f && !sought && hold !== undefined && f.motion <= hold;
+    return super.syncVideo(opening ? { ...f, frozen: true } : f, sought);
+  }
   render(f, sought) {
     super.render(f, sought);
+    // A board ending's dissolve, on one grid of screen cells: the kit masks each layer in its own box, which its own
+    // transform moves and scales (the footage's zoom, the camera on the effect slots), so the layers' cells fell apart
+    // and wherever an upper layer had left a cell a lower one still filled it, a veil of the scene's light world over
+    // the board mid-dissolve (Live Pointers' chart over its white page, 0.39, 0.53, 0.45, flash scan 2026-12-19). The
+    // world's Bayer masks the two boxes instead, both the stage's own size and unmoved, and the layers' own masks stand
+    // down; the effect slots, which the kit masks never, take the fx layer's anywhere else.
+    if (f) {
+      const board = 'board' in this.root.dataset;
+      // (the board's dissolve run out, no cell left, hides its box instead: the empty mask paints the same nothing, but WebKit keeps
+      // a stage-size mask layer for it through the rest of the scene, a fifth of a battle; memory check 2026-12-20. The effect slots keep
+      // theirs: an fx layer at 0 shows them, and hidden through Live Pointers' opening hold they lit back, 0.92 to 0.68,
+      // flash scan 2026-12-20)
+      const gb = board ? Math.max(0, Math.min(16, Math.round(f.layers.ground.bayer ?? 16))) : 16, gm = gb >= 16 || gb <= 0 ? 'none' : BAYER_MASKS[gb];
+      for (const box of [this.pics, this.upper]) { this.write(box, 'mask', gm); this.write(box, 'visibility', gb <= 0 ? 'hidden' : ''); }
+      const b = board ? 16 : Math.max(0, Math.min(16, Math.round(f.layers.fx.bayer ?? 16))), m = b >= 16 || b <= 0 ? 'none' : BAYER_MASKS[b];
+      for (const k of ['ground', 'below', 'above', 'screen']) if (this.slots[k]) { this.write(this.slots[k], 'mask', m); }
+      if (board) for (const k of ['ground', 'plate', 'feature', 'cutout', 'callout']) {
+        const el = this.els[k];
+        if (el.style.maskImage && el.style.maskImage !== 'none') { el.style.setProperty('-webkit-mask-image', 'none'); el.style.setProperty('mask-image', 'none'); }
+        delete this.cache?.get(el)?.mask; // (so the kit writes its own again in the next scene)
+      }
+    }
     // in a band the pictures end at the bars' edges: what lies past them is the board, dimmed
     if (this.band && f) {
       const v = (1 - (f.layers.bars.aperture ?? 1)) * 50.5;
@@ -645,6 +738,13 @@ export class Stage extends runtime.Stage {
     this.number.style.minWidth = /^\d+$/.test(scene.label) ? `${scene.label.length}ch` : '';
     this.els.credit.textContent = m.credit(scene.card) ?? '';
     this.fxMedia = { feature, plate, cutout, target, ground: groundImage, palette: this.palette, plateFile: (name) => m.plateFile(scene.card, name) };
+    // the stage's own pictures decoded before the scene's first frame: their files are loaded (loadOnce), but each of
+    // the stage's elements given a new file still loads and decodes it, and a first frame drawn before that painted
+    // empty layers over the stage's black (a one-frame dip to black at most scene changes, flash scan 2026-12-19); the
+    // footage keeps its poster until its first frame comes
+    const decoded = window.battlePace?.decoded ?? ((x) => x.decode());
+    const pics = Object.values(this.img).filter((i) => !i.hidden && i.getAttribute('src')).map((i) => decoded(i).catch(() => {}));
+    if (pics.length) await cap(Promise.all(pics));
   }
   /** A card's live ground links its program synchronously (about 350 ms): keep each one once linked, hidden while
    *  another card's world shows, instead of disposing it whenever the next scene's card differs. */
@@ -697,12 +797,31 @@ export class Stage extends runtime.Stage {
       if (dur > 0) setTimeout(() => { if (num && at && performance.now() - at >= 640 && this.plays === token) num.style.visibility = 'hidden'; }, Math.max(0, t0 + dur - 80 - performance.now()));
     }
     const played = super.play(scene, compiled, { ...hooks, onCue: (name, t) => { if (name === 'board') this.root.dataset.board = ''; hooks.onCue?.(name, t); if (name === 'impact') reveal(); } });
+    // the time the turn waited on the scene's media (`waited`, set by the Director) comes out of the scene's opening
+    // hold: every frame of the hold is the one the scene cut to (r3 timeline.ts evaluate), so the scene shows the same
+    // frames and only fewer of the held one, and Auto keeps its 1.85 s turn (Kevin, 2026-11-13; the decode's wait read
+    // 50-150 ms a scene, test 47 at 1900-2100, engineer judge sitting 5)
+    const w = this.waited ?? 0;
+    this.waited = 0;
+    if (w > 0 && compiled?.hold !== undefined && this.t < compiled.hold) this.t = Math.min(compiled.hold, this.t + w * (compiled.rate ?? 1));
     // the result's reduced still is staged from the board too: it has no cues, so its board moment is its first frame
     if (scene.kind === 'result' && (compiled?.variant ?? scene.variant) === 'reduced') { this.root.dataset.board = ''; hooks.onCue?.('board', 0); }
     if (this.playing) this.onPlaying?.(compiled);
     return played;
   }
-  finish() { super.finish(); delete this.root.dataset.board; this.unkeep(); this.onPlaying?.(null); }
+  finish() {
+    super.finish(); delete this.root.dataset.board; this.unkeep(); this.onPlaying?.(null);
+    // the Bayer masks go with the scene: a board ending left its last cells (the world dissolved to none) on the two
+    // stage-size boxes until the next scene, two masked full-stage layers through the whole board turn, 42% of a
+    // battle; WebKit's GPU process carried them at about 280 MB over the unmasked build on an iPhone 15 Pro (memory
+    // check 2026-12-20). Every layer is at opacity 0 here (the kit's finish), so nothing on screen changes.
+    for (const el of [this.pics, this.upper, ...Object.values(this.slots ?? {}), ...Object.values(this.els ?? {})]) {
+      if (el?.style?.visibility === 'hidden' && (el === this.pics || el === this.upper)) { el.style.removeProperty('visibility'); delete this.cache?.get(el)?.visibility; }
+      if (!el?.style || !el.style.maskImage || el.style.maskImage === 'none') continue;
+      el.style.setProperty('-webkit-mask-image', 'none'); el.style.setProperty('mask-image', 'none');
+      delete this.cache?.get(el)?.mask;
+    }
+  }
   /** The page's ear on the stage (its Skip key): `onPlaying(compiled)` once a scene holds the stage, `onPlaying(null)`
    *  once it lets go, however it ends (played out, skipped or stopped). */
   onPlaying = null;
@@ -779,7 +898,7 @@ export class Director {
   stop() { this.gen++; this.stage.stop(); this.stage.box(null); }
   async play(events, o = {}) {
     const my = this.gen, h = this.o.hooks;
-    const shots = (this.o.scenes ?? runtime.scenesFrom)(events, { mode: 'auto', auto: Boolean(o.auto), reduced: this.o.reduced(), cardOf: this.o.cardOf, titleOf: this.o.titleOf, seen: this.o.seen(), session: o.replay ? undefined : this.o.session });
+    const shots = (this.o.scenes ?? runtime.scenesFrom)(events, { mode: this.o.sceneMode?.() ?? 'auto', auto: Boolean(o.auto), reduced: this.o.reduced(), cardOf: this.o.cardOf, titleOf: this.o.titleOf, seen: this.o.seen(), session: o.replay ? undefined : this.o.session });
     // the whole batch is planned first, in order, so a blow knows whether a knockout scene follows it
     // (under Auto a form card's attack, the tower's short, plays at its own pace: `ownPace`)
     for (const shot of shots) {
@@ -828,6 +947,8 @@ export class Director {
    *  events land there and never earlier), the board moment, and the board's settle. */
   async present(shot, my = this.gen) {
     const s = shot.scene, h = this.o.hooks;
+    // the Instant speed chosen after the batch was planned: every shot still to play goes to the board (battle.js)
+    if (s.variant !== 'off' && this.o.sceneMode?.() === 'off') { s.variant = 'off'; shot.ahead = null; shot.framing = undefined; }
     // a scene that pictures a form plays only with that form's still ready; else the board carries it alone, decided
     // before anything of the shot has started (its pre-roll, its record) so every part tells the same shot (I1)
     if (s.kind === 'attack' && s.variant !== 'off' && this.stage.formReady) {
@@ -867,6 +988,9 @@ export class Director {
     // (Kevin, 2026-11-13: Auto keeps 1.85 s a turn; the hold stays). By hand, and for a full scene, the pre-roll leads.
     const inHold = shot.auto && compiled.variant === 'short' && (compiled.hold ?? 0) - (compiled.start ?? 0) > 0;
     await (inHold ? media : Promise.all([pre, media]));
+    // what the media kept the shot waiting, loads and decode (past the pre-roll it ran beside, when the pre-roll leads):
+    // the decode's part alone left a transform's slow load on the turn, test 47 at 1900 in 2 of 4 runs (2026-12-20)
+    this.stage.waited = media ? Math.max(0, (shot.prepMs ?? 0) - (inHold ? 0 : (shot.preMs ?? 0))) : 0;
     await this.o.hold?.(shot);
     if (my !== this.gen) return;
     this.stage.anchors = compiled.variant !== 'off' && ANCHORED.has(s.kind) ? (h.anchors?.(shot) ?? { source: null, target: null }) : { source: null, target: null };

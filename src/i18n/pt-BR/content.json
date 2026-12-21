@@ -97,10 +97,10 @@
         "Katagami Mono, o estilo para programação, dá formas bem distintas a 0, O, 1, l e I, evitando confusões na leitura do código."
       ],
       "moves": [
-        "{move} causa 103 de dano, com 95% de chance. O site desenha Katagami em contornos; arraste qualquer ponto de uma curva para mudar a forma da letra.",
-        "{move} causa 116 de dano com wght 600. Cada estilo de Katagami é uma fonte variável: um arquivo com todos os pesos, além de um itálico correspondente.",
+        "{move} causa 93 de dano, com 95% de chance. O site desenha Katagami em contornos; arraste qualquer ponto de uma curva para mudar a forma da letra.",
+        "{move} causa 106 de dano com wght 600. Cada estilo de Katagami é uma fonte variável: um arquivo com todos os pesos, além de um itálico correspondente.",
         "{move} restaura 60 de vida. Sans, Round, Text, Serif e Mono compartilham a mesma estrutura, e o controle deslizante do site faz uma palavra transitar entre os cinco estilos.",
-        "{move} causa 86 de dano. Katagami Mono, o estilo para programação, dá formas bem distintas a 0, O, 1, l e I, facilitando a leitura do código sem confusão."
+        "{move} causa 77 de dano. Katagami Mono, o estilo para programação, dá formas bem distintas a 0, O, 1, l e I, facilitando a leitura do código sem confusão."
       ]
     },
     "claude-of-tanks": {
@@ -318,10 +318,10 @@
         "O modo livre é uma arena de testes sem fim para torres, com um chefe a cada cinco rodadas."
       ],
       "moves": [
-        "{move} causa 88 de dano, com 90% de chance, e age primeiro. A melhoria final do Palmer Mortar pode ser um lançador de mísseis guiados com seis módulos que dispara salvas, com mira automática ou manual.",
-        "{move} causa 40 de dano três vezes. A primeira fase começa com três grupos de inimigos programados, cada um com quantidade e espaçamento definidos.",
+        "{move} causa 86 de dano, com 90% de chance, e age primeiro. A melhoria final do Palmer Mortar pode ser um lançador de mísseis guiados com seis módulos que dispara salvas, com mira automática ou manual.",
+        "{move} causa 39 de dano três vezes. A primeira fase começa com três grupos de inimigos programados, cada um com quantidade e espaçamento definidos.",
         "{move} ergue uma barreira de 40%. O terreno e os caminhos são desenhados uma única vez e mantidos até você ajustar o zoom, de modo que apenas torres, inimigos e efeitos são redesenhados a cada quadro.",
-        "{move} causa 128 de dano, com 80% de chance. O modo livre é uma arena de testes sem fim para torres, com um chefe a cada cinco rodadas."
+        "{move} causa 125 de dano, com 80% de chance. O modo livre é uma arena de testes sem fim para torres, com um chefe a cada cinco rodadas."
       ]
     },
     "kevin-wiki": {

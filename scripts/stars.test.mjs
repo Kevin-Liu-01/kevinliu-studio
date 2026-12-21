@@ -3,7 +3,9 @@
 // bake covering every card. No test reaches GitHub: each hands the reader its own fetch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchStars, starsResponse, repoOfReceipt, dayOfReceipt, redate, FRESH, FALLBACK } from '../src/lib/stars.mjs';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { fetchStars, starsResponse, repoOfReceipt, dayOfReceipt, redate, FRESH, FALLBACK, LENS_FIG } from '../src/lib/stars.mjs';
 import BAKE from '../src/lib/stars.gen.mjs';
 import { snapshot } from './stars.mjs';
 
@@ -98,4 +100,16 @@ test('the bake holds a count and a day for every card whose reach is a repositor
     assert.match(day, /^\d{4}-\d\d-\d\d$/, id);
   }
   assert.equal(BAKE.at, Object.values(BAKE.stars).map(([, d]) => d).sort().at(-1));
+});
+
+test("the lens's reach is the one the page swaps: LENS_FIG finds it in every card's record (the pinned markup.js)", () => {
+  // the lens printed the rounds' dated count beside a card page's build count (Jarhead 84 and 93, 12-20) once the record
+  // gained its stat's mark and lost its --n, since src/scripts/stars.js no longer found the figure it rewrites
+  const ctx = vm.createContext({});
+  for (const f of ['fighters.js', 'markup.js']) vm.runInContext(fs.readFileSync(new URL(`../public/ex/${f}`, import.meta.url), 'utf8'), ctx);
+  const missed = [...ctx.FIGHTERS].filter((f) => f.facts?.reach && !LENS_FIG.test(ctx.MARKUP.sheet(f))).map((f) => String(f.id));
+  assert.deepEqual(missed, []);
+  const [, , num, , unit] = LENS_FIG.exec(ctx.MARKUP.sheet(ctx.FIGHTERS.find((f) => f.id === 'jarhead'))) ?? [];
+  assert.match(String(num), /^\d[\d,]*$/);
+  assert.match(String(unit), /star/);
 });

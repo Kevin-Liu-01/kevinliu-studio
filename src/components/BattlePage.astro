@@ -2,7 +2,7 @@
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
-import { battlePage, modulePreloads } from '../lib/battle';
+import { battleHead, battlePage, minifyInline, modulePreloads } from '../lib/battle';
 import { graph, page } from '../lib/schema';
 import { SITE, NAME, person } from '../lib/site';
 import { L } from '../i18n';
@@ -60,13 +60,18 @@ function localize(body: string) {
 // the family's. Their symbols come with the cards' sprite, which shared/excard.js fetches and adds to the page (icons.svg,
 // cached), so the page's html carries none.
 const KEY_ICONS: [string, string][] = [['mode-mat', 'mat'], ['mode-arena', 'arena'], ['replay', 'replay'], ['logb', 'log'], ['leave', 'leave'], ['guard', 'guard'], ['switch', 'swap'], ['kit', 'kit'], ['auto', 'auto'], ['log-close', 'close']];
+// The rail's keys are glyphs alone where the rail would run past the screen (src/styles/battle-flat.css), and the sound key
+// always: each carries its word as its tooltip (the site's [data-tip], under a mouse), shown only while its word is not
+const RAIL_TIPS = new Set(['mode-mat', 'mode-arena', 'replay', 'logb', 'leave']);
 function iconize(body: string) {
   for (const [id, name] of KEY_ICONS) {
-    const re = new RegExp(`(<(?:button|a)\\b[^>]*\\bid="${id}"[^>]*>)`, 'g');
+    const re = new RegExp(`(<(?:button|a)\\b[^>]*\\bid="${id}"[^>]*)>([^<]*)`, 'g');
     const n = (body.match(re) ?? []).length;
     if (n !== 1) throw new Error(`battle page: expected one key #${id}, found ${n}`);
-    body = body.replace(re, `$1${M.icon(name)}`);
+    body = body.replace(re, (_, open: string, word: string) => `${open}${RAIL_TIPS.has(id) ? ` data-tip="${word.trim().replace(/"/g, '&quot;')}"` : ''}>${M.icon(name)}${word}`);
   }
+  if (body.split(' id="sound" ').length !== 2) throw new Error('battle page: expected one sound key');
+  body = body.replace(' id="sound" ', ` id="sound" data-tip="${escHtml(t('battle.sound'))}" `);
   for (const [from, to] of [['#bi-sound-on', '#i-sound'], ['#bi-sound-off', '#i-mute']]) {
     if (body.split(`<use href="${from}"/>`).length !== 2) throw new Error(`battle page: expected one ${from}`);
     body = body.replace(`<use href="${from}"/>`, `<use href="${to}"/>`);
@@ -141,8 +146,8 @@ const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Sans";src:url
 <Release />
 <style is:inline>/* the frosted slips' tile: card.css no longer carries it inline (scripts/sync.mjs), so this page names the file, as ui.css does for the wall. It is the same 1x tile the sheet's fallback printed */:root{--frost:url("/ex/icons/frost.webp")}</style>
 {modulePreloads(mode).map((href) => <link rel="modulepreload" href={href} />)}
-<Fragment set:html={battlePage.head} />
-<style is:inline set:html={roomTokens + battleFlat} />
+<Fragment set:html={battleHead} />
+<Fragment set:html={minifyInline(`<style>${roomTokens + battleFlat}</style>`)} />
 <style is:inline>.kl-twin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
 <noscript><style is:inline>.kl-twin{position:relative;width:auto;height:auto;max-height:100dvh;overflow:auto;clip-path:none;white-space:normal;padding:24px;font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}.kl-twin a{color:LinkText}</style></noscript>
 <Analytics />

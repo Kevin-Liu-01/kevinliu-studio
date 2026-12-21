@@ -25,6 +25,22 @@ html[data-fonts] body{visibility:hidden}
   window.MAT_CARD_CODE = new URL('../../../r4/ex/', location.href).href;
 })(document.documentElement);
 </script>
+<script>
+/* the code the battle will import, fetched now, before the stylesheets and pace.js hold scripts back: the layout's board
+   with its static imports, and the hand's card chunks with theirs (the kit's chunk names carry hashes: tools/chunk-map.mjs
+   writes the map after a kit rebuild; tools/preload-check.mjs checks both lists) */
+(function () {
+  var m = /[#&]mode=(mat|arena)\b/.exec(location.hash), mode = m ? m[1] : /\/arena\//.test(location.pathname) ? 'arena' : 'mat';
+  var code = { mat: ['board', 'specials'], arena: ['board', 'specials', 'ground', 'exfx', 'body', 'aura'] }[mode];
+  /* chunk-map:begin (tools/chunk-map.mjs) */ var chunks = {"":["chunks/chunk-236BR65F.js"],"agent-machines":["chunks/agent-machines-QRW2UMB5.js","chunks/chunk-2FGA55OO.js","chunks/chunk-VBU3ASYE.js"],"agent-pets":["chunks/agent-pets-AGMVBJCS.js","chunks/chunk-UA3564KF.js","chunks/chunk-VBU3ASYE.js"],"bday-land":["chunks/bday-land-K2FNA4TB.js","chunks/chunk-2FGA55OO.js","chunks/chunk-VBU3ASYE.js"],"claude-of-tanks":["chunks/claude-of-tanks-XNB675KQ.js","chunks/chunk-UA3564KF.js","chunks/chunk-VBU3ASYE.js"],"cotfly":["chunks/cotfly-WPB7S6UF.js","chunks/chunk-2FGA55OO.js","chunks/chunk-VBU3ASYE.js"],"elo":["chunks/elo-C3VRCFRW.js","chunks/chunk-2FGA55OO.js","chunks/chunk-VBU3ASYE.js"],"glyphfield":["chunks/glyphfield-ZKJRQN54.js","chunks/chunk-LEPIMT7S.js","chunks/chunk-VBU3ASYE.js"],"jarhead":["chunks/jarhead-H45TLF7E.js","chunks/chunk-CMYVR36A.js","chunks/chunk-VBU3ASYE.js"],"katagami":["chunks/katagami-F6VHYHYR.js","chunks/chunk-UA3564KF.js","chunks/chunk-VBU3ASYE.js"],"kevin-wiki":["chunks/kevin-wiki-C6UT6RV6.js","chunks/chunk-LEPIMT7S.js","chunks/chunk-VBU3ASYE.js"],"local-search":["chunks/local-search-2BXZ6AY6.js","chunks/chunk-CMYVR36A.js","chunks/chunk-VBU3ASYE.js"],"loop":["chunks/loop-3AG7QORQ.js","chunks/chunk-CMYVR36A.js","chunks/chunk-VBU3ASYE.js"],"mailroom":["chunks/mailroom-CY36CIC6.js","chunks/chunk-CMYVR36A.js","chunks/chunk-VBU3ASYE.js"],"powerlifting":["chunks/powerlifting-OQIOF6BI.js","chunks/chunk-2FGA55OO.js","chunks/chunk-VBU3ASYE.js"],"princeton-td":["chunks/princeton-td-3NX2NIL3.js","chunks/chunk-UA3564KF.js","chunks/chunk-VBU3ASYE.js"],"prototemplate":["chunks/prototemplate-X3YLBNF5.js","chunks/chunk-LEPIMT7S.js","chunks/chunk-VBU3ASYE.js"],"relay":["chunks/relay-TT4KDNQF.js","chunks/chunk-CMYVR36A.js","chunks/chunk-VBU3ASYE.js"],"turboslide":["chunks/turboslide-WJ4CNVII.js","chunks/chunk-LEPIMT7S.js","chunks/chunk-VBU3ASYE.js"]}; /* chunk-map:end */
+  var files = code.map(function (f) { return '../' + mode + '/' + f + '.js'; }), hand = [''], r = /[#&](team|rival)=([^&]*)/g, x;
+  while ((x = r.exec(location.hash))) { try { hand = hand.concat(decodeURIComponent(x[2]).split(',')); } catch (e) {} }
+  hand.forEach(function (id) { (chunks[id.trim()] || []).forEach(function (f) { f = '../vendor/broadcast/' + f; if (files.indexOf(f) < 0) files.push(f); }); });
+  files.forEach(function (f) { var js = document.createElement('link'); js.rel = 'modulepreload'; js.href = f; document.head.append(js); });
+  /* and the layout's sheet, which the stylesheets' own order adds later (below) */
+  var css = document.createElement('link'); css.rel = 'preload'; css.as = 'style'; css.href = '../' + mode + '/' + mode + '.css'; document.head.append(css);
+})();
+</script>
 <!-- the battle's one clock and speed setting, before any code reads time (round 5) -->
 <script src="../shared/pace.js"></script>
 <link rel="stylesheet" href="../shared/room.css">
@@ -33,6 +49,21 @@ html[data-fonts] body{visibility:hidden}
 <link rel="stylesheet" href="../vendor/broadcast/stage.css">
 <link rel="stylesheet" href="../shared/battle.css">
 <link rel="stylesheet" href="../shared/hud.css">
+<!-- the battle's code, fetched at once rather than one import level at a time (six levels: six round trips on a phone);
+     tools/preload-check.mjs keeps this list equal to shared/battle.js's static imports -->
+<link rel="modulepreload" href="../shared/battle.js">
+<link rel="modulepreload" href="../shared/runtime.js">
+<link rel="modulepreload" href="../shared/strings.js">
+<link rel="modulepreload" href="../shared/beats.js">
+<link rel="modulepreload" href="../shared/tower.js">
+<link rel="modulepreload" href="../shared/forms.js">
+<link rel="modulepreload" href="../shared/fx.js">
+<link rel="modulepreload" href="../shared/icons.js">
+<link rel="modulepreload" href="../shared/plan.js">
+<link rel="modulepreload" href="../shared/leaders.js">
+<link rel="modulepreload" href="../shared/hud.js">
+<link rel="modulepreload" href="../shared/rules.js">
+<link rel="modulepreload" href="../shared/engines.js">
 <script>
 /* one page, two stage layouts: the address picks the mode (&mode=), else the folder. Only that layout's sheet and code
    load now; the other's load once the battle is under way (shared/battle.js) */
@@ -46,9 +77,7 @@ html[data-fonts] body{visibility:hidden}
   /* the Arena's night from the first frame: a browser that paints before its sheet (WebKit, no blocking=render) showed
      one white frame, then the night (battle-026 release check D2); its sheet sets the same colour */
   if (mode === 'arena') { d.style.backgroundColor = 'oklch(14% 0.008 70)'; css.onload = css.onerror = function () { d.style.removeProperty('background-color'); }; }
-  var js = document.createElement('link');
-  js.rel = 'modulepreload'; js.href = '../' + mode + '/board.js';
-  document.head.append(css, js);
+  document.head.append(css);
 })(document.documentElement);
 </script>
 </head>

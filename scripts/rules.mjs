@@ -34,13 +34,14 @@ const GT_ALLOWED = new Set([
   '/ex/fighters.js', '/ex/media.gen.js', '/ex/face.gen.js',
   '/vendor/ex/face.gen.js', '/vendor/ex/roster/battle-roster.json', '/vendor/ex/copy/overrides.json',
   // the battle's roster holds the Atlas card from battle-026 (26 cards): its record (address and receipt) is the one
-  // fighters.js carries, in the engine (build-only) and the kit bundled from it
-  '/vendor/battle/vendor/engine.js', '/battle/vendor/broadcast/kit.js',
+  // fighters.js carries, in the engine (build-only), the kit bundled from it and the frozen v2 engine that replays its links
+  '/vendor/battle/vendor/engine.js', '/battle/vendor/broadcast/kit.js', '/battle/vendor/engine-v2.js',
   '/index.html', '/cards.html', '/cards.md', '/404.html', '/about.html', '/cards/atlas.html',
   '/index.md', '/about.md', '/launches.md', '/cards/atlas.md', '/llms.txt', '/llms-full.txt',
-  // the same pages in every language, and the lens sheet a translated wall loads (src/i18n/locales.mjs)
+  // the same pages in every language, and the lens records a translated wall loads (src/i18n/locales.mjs; i18n-room.ts
+  // recordsJs, which carry Atlas's record since 12-21, where the wall's shim carried them before)
   ...OTHER.flatMap((c) => [`/${c}.html`, `/${c}/cards.html`, `/${c}/cards.md`, `/${c}/404.html`, `/${c}/about.html`,
-    `/${c}/index.md`, `/${c}/about.md`, `/${c}/launches.md`, `/${c}/llms.txt`, `/${c}/llms-full.txt`, `/${c}/gallery.js`]),
+    `/${c}/index.md`, `/${c}/about.md`, `/${c}/launches.md`, `/${c}/llms.txt`, `/${c}/llms-full.txt`, `/${c}/records.js`]),
 ]);
 export const sitePath = (p) => '/' + p.replace(/^\/+/, '').replace(/^public\//, '');
 // every page names Kevin's employer in its Person node (worksFor, Kevin 2026-11-13); its Markdown twin, the battle's and

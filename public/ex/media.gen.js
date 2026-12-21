@@ -680,7 +680,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/katagami/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -1041,7 +1042,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/glyphfield/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -1382,6 +1384,67 @@ globalThis.MEDIA = {
        "h": 430
       }
      }
+    },
+    {
+     "label": "stack",
+     "name": "Alt art 6",
+     "pop": {
+      "src": "media/glyphfield/alt/stack/pop.webp",
+      "hi": "media/glyphfield/alt/stack/pop@2x.webp",
+      "w": 2400,
+      "h": 1642,
+      "lw": 1200,
+      "box": [
+       -0.07,
+       0.06,
+       1.07,
+       0.8399
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.7437,
+         0.7827
+        ]
+       ],
+       "left": [
+        [
+         0.1506,
+         0.6695
+        ]
+       ],
+       "right": [
+        [
+         0.3395,
+         0.5147
+        ]
+       ]
+      },
+      "prov": 0.6325,
+      "cuts": [
+       [
+        0.25,
+        "media/glyphfield/alt/stack/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/glyphfield/alt/stack/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/glyphfield/alt/stack/cast.webp",
+       "box": [
+        -0.0815,
+        0.056,
+        1.0965,
+        0.873
+       ],
+       "w": 620,
+       "h": 430
+      }
+     }
     }
    ]
   },
@@ -1432,7 +1495,7 @@ globalThis.MEDIA = {
       ],
       [
        0.4009,
-       0.5876
+       0.6012
       ]
      ],
      "right": [
@@ -1696,7 +1759,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/turboslide/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -3969,7 +4033,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/mailroom/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -6334,7 +6399,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/atlas/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -9288,6 +9354,67 @@ globalThis.MEDIA = {
       ],
       "cast": {
        "src": "media/relay/alt/press-run/cast.webp",
+       "box": [
+        -0.0774,
+        0.0821,
+        1.0924,
+        0.8236
+       ],
+       "w": 620,
+       "h": 393
+      }
+     }
+    },
+    {
+     "label": "head-to-head",
+     "name": "Alt art 4",
+     "pop": {
+      "src": "media/relay/alt/head-to-head/pop.webp",
+      "hi": "media/relay/alt/head-to-head/pop@2x.webp",
+      "w": 2400,
+      "h": 1493,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.086,
+       1.066,
+       0.7902
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.849,
+         0.966
+        ]
+       ],
+       "left": [
+        [
+         0.1619,
+         0.6741
+        ]
+       ],
+       "right": [
+        [
+         0.1642,
+         0.69
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/relay/alt/head-to-head/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/relay/alt/head-to-head/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/relay/alt/head-to-head/cast.webp",
        "box": [
         -0.0774,
         0.0821,
