@@ -47,7 +47,7 @@ function scale(r1) { const out = []; for (let i = 0; i < 180; i++) { const a = (
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
   const g = k.group(), sheet = k.tex(S, S, paint), on = { vertexColors: true }, skin = (m) => { m.map = sheet; return m; };
-  const gloss = skin(k.mat('#ffffff', { ...on, rough: 0.18, coat: 1 })), matte = skin(k.mat('#ffffff', { ...on, rough: 0.7 })), brass = k.mat('#ffffff', { vertexColors: true, rough: 0.24, metal: 0.9 }), core = k.mat('#ffb04a', { rough: 0.15, glow: 1.3, emissive: '#ff8a2e', flatShading: true });
+  const gloss = skin(k.mat('#ffffff', { ...on, rough: 0.18, coat: 1 })), matte = skin(k.mat('#ffffff', { ...on, rough: 0.7 })), brass = k.mat('#ffffff', { vertexColors: true, rough: 0.5, metal: 0.4, envMapIntensity: 0.6 }), core = k.mat('#ffb04a', { rough: 0.15, glow: 1.3, emissive: '#ff8a2e', flatShading: true });
   const put = (to, m, ...gs) => k.mesh(fuse(gs), m, 0, 0, 0, to);
   // the desk: a red board on brass feet, three tests on it, a steel rule, a rubber, three answers
   put(g, gloss, dye(at(rbox(2.3, 0.14, 1.62, 0.06, 4), 0, 0.15, 0), '#8d1526', 0.6), dye(at(rbox(0.3, 0.1, 0.17, 0.04, 3), 0.86, 0.33, 0.52, 0, 0.5), '#ffffff'), dye(at(rbox(0.17, 0.106, 0.176, 0.03, 2), 0.9, 0.33, 0.5, 0, 0.5), '#2f62c9'));

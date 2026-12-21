@@ -53,7 +53,7 @@ function screen(/** @type {string} */ to, /** @type {any} */ { draw, at, w = 3.6
     /** Send it somewhere: `{ at, scale, yaw, spin }`. */
     move(to, ms = 260, e = ease.inOut) { const a = p.root.position.clone(), s0 = p.root.scale.x, y0 = p.root.rotation.y; if (to.yaw !== undefined || to.spin) s.face = false; return tween(calm.matches ? 1 : ms, (k) => { if (!mine()) return; if (to.at) p.root.position.lerpVectors(a, to.at, k); if (to.arc) p.root.position.y += Math.sin(k * Math.PI) * to.arc; if (to.scale !== undefined) p.root.scale.setScalar(Math.max(0.001, s0 + (to.scale - s0) * k)); if (to.yaw !== undefined) p.root.rotation.y = y0 + (to.yaw - y0) * k; if (to.spin) p.root.rotation.z = to.spin * k; }, e); },
     /** Slide beside the one who takes it, small, so the 'foe' shot shows both. Call it with `see('foe')`. */
-    aside(ms = 320) { return this.move({ at: to === 'rival' ? V(0.62, 2.35, -2.9) : V(-0.7, 2.35, 0.75), scale: Math.min(1, 2.2 / w) }, ms); },
+    aside(ms = 320) { return this.move({ at: to === 'rival' ? V(0.62, 2.35, -2.9) : V(-0.35, 1.72, 0.7), scale: Math.min(1, (to === 'rival' ? 2.2 : 2) / w) }, ms); },
     /** Where a pixel of it is in the world, so what it shows can leave it. */
     point(x, y, out = 0.08) { p.root.updateMatrixWorld(true); return p.root.localToWorld(V((x / W - 0.5) * w, (0.5 - y / H) * h, out)); },
     async close(ms = 200) { const s0 = p.root.scale.x; await tween(calm.matches ? 1 : ms, (k) => { if (!mine()) return; fade(1 - k); p.root.scale.setScalar(Math.max(0.001, s0 * (1 - k * 0.25))); }, ease.in); if (mine()) { p.root.visible = false; p.live = null; } },
@@ -78,8 +78,14 @@ const shader = (/** @type {string} */ key) => shaders[key];
 export function register(/** @type {string} */ id, /** @type {Record<string, any>} */ defs) { for (const [k, d] of Object.entries(defs ?? {})) shaders[`${id}.${k}`] ??= new THREE.ShaderMaterial(d); }
 const add = (/** @type {any} */ o) => { o.traverse((/** @type {any} */ m) => { if (m.isMesh && !m.material.transparent) m.castShadow = true; }); scene.add(o); placed.add(o); return o; };
 const drop = (/** @type {any} */ o) => { scene.remove(o); placed.delete(o); if (o.isInstancedMesh) o.dispose(); };
-/** Compile what moves register, and the surfaces they share, before the first turn. */
-export async function prime() { const g = new THREE.Group(), q = geo('prime', () => new THREE.PlaneGeometry(1, 1)); while (pool.length < N) pool.push(makeScreen()); for (const m of [...Object.values(shaders), mat('#ffffff'), mat('#ffffff', { transparent: true }), lit('#ffffff'), lit('#ffffff', 1.5, { transparent: true }), mat('#ffffff', { map: pic('prime', 4, 4, () => {}) })]) g.add(new THREE.Mesh(q, m)); g.add(new THREE.InstancedMesh(q, mat('#ffffff'), 1)); g.position.y = -60; scene.add(g); for (const p of pool) { p.root.visible = true; p.root.position.set(0, -60, 0); } await compile(scene); scene.remove(g); for (const p of pool) if (!p.live) p.root.visible = false; }
+/** A move gives some uniforms their value only when it starts. Lend those one of the right kind, to be drawn with. */
+function lend() {
+  const out = [], KIND = /** @type {Record<string, () => any>} */ ({ vec2: () => new THREE.Vector2(), vec3: () => V(), vec4: () => new THREE.Vector4(), mat3: () => new THREE.Matrix3(), mat4: () => new THREE.Matrix4(), float: () => 0, int: () => 0 });
+  for (const m of Object.values(shaders)) for (const [k, u] of Object.entries(/** @type {Record<string, any>} */ (m.uniforms ?? {}))) { if (u.value !== null && u.value !== undefined) continue; const t = `${m.vertexShader}\n${m.fragmentShader}`.match(new RegExp(`uniform\\s+(\\w+)[^;]*\\b${k}\\b`))?.[1] ?? ''; if (KIND[t]) { u.value = KIND[t](); out.push(u); } }
+  return out;
+}
+/** Compile what moves register, and the surfaces they share, before the first turn, and draw them for a frame or two under the ground: a driver may finish a program only when it is drawn. */
+export async function prime() { const g = new THREE.Group(), q = geo('prime', () => new THREE.PlaneGeometry(1, 1)); while (pool.length < N) pool.push(makeScreen()); for (const m of [...Object.values(shaders), mat('#ffffff'), mat('#ffffff', { transparent: true }), lit('#ffffff'), lit('#ffffff', 1.5, { transparent: true }), mat('#ffffff', { map: pic('prime', 4, 4, () => {}) })]) g.add(new THREE.Mesh(q, m)); g.add(new THREE.InstancedMesh(q, mat('#ffffff'), 1)); g.position.y = -60; scene.add(g); for (const p of pool) { p.root.visible = true; p.root.position.set(0, -60, 0); } const lent = lend(); await compile(scene); g.traverse((m) => { m.frustumCulled = false; }); await new Promise((ok) => setTimeout(ok, 60)); for (const u of lent) u.value = null; scene.remove(g); for (const p of pool) if (!p.live) p.root.visible = false; }
 /** Nothing of a move stays. */
 export function clear() { for (const p of pool) { p.live = null; p.root.visible = false; } for (const o of placed) scene.remove(o); placed.clear(); for (const q of geos.values()) q.dispose?.(); geos.clear(); for (const m of mats.values()) m.dispose(); mats.clear(); for (const k of Object.keys(shaders)) { shaders[k].dispose(); delete shaders[k]; } }
 
@@ -111,6 +117,8 @@ export function context({ id, side, name, power, hits, miss, onHit }) {
     mesh: (/** @type {any} */ q, /** @type {any} */ m) => new THREE.Mesh(q, typeof m === 'string' ? mat(m) : m),
     inst: (/** @type {any} */ q, /** @type {any} */ m, /** @type {number} */ n) => { const o = new THREE.InstancedMesh(q, typeof m === 'string' ? mat(m) : m, n); o.frustumCulled = false; return o; },
     add, drop,
+    /** How the close shot of `who` is held: `r` to its right, `n` out of the picture, and the turn that faces it. */
+    sight: (who = to) => (who === 'rival' ? { r: V(0.917, 0, 0.398), n: V(-0.398, 0, 0.917), yaw: -0.41 } : { r: V(0.9, 0, -0.43), n: V(0.43, 0, 0.9), yaw: 0.445 }),
     /** Put a thing in the world for as long as `f(thing)` runs. */
     async prop(/** @type {any} */ o, /** @type {(o: any) => Promise<any>} */ f) { add(o); try { await f(o); } finally { drop(o); } },
   };
