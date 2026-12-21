@@ -8,7 +8,7 @@ export { AT, ringColor, gust, crowd } from './land.js';
 const PLACES = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('./places/*.js'));
 
 // ---------------------------------------------------------------- go somewhere
-let here = /** @type {any} */ (null), group = /** @type {any} */ (null), ticks = /** @type {any[]} */ ([]);
+let here_ = /** @type {any} */ (null), group = /** @type {any} */ (null), ticks = /** @type {any[]} */ ([]);
 const pmrem = new THREE.PMREMGenerator(renderer);
 /** @type {any} */ let envRT = null;
 function drop(o) { o.traverse((m) => { m.geometry?.dispose(); for (const x of [m.material].flat()) if (x && x !== groundMat) { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); } m.dispose?.(); }); }
@@ -16,8 +16,8 @@ function drop(o) { o.traverse((m) => { m.geometry?.dispose(); for (const x of [m
 /** Build the place a discipline stands for. Returns its name. */
 export async function travel(discipline) {
   const load = (/** @type {string} */ d) => PLACES[`./places/${d}.js`]?.(), p = (await (load(discipline) ?? load('Game'))?.catch((e) => { console.error(`place ${discipline}`, e); return load(discipline === 'Game' ? 'Interface' : 'Game'); }))?.default;
-  if (here === p) return p.name;
-  here = p;
+  if (here_ === p) return p.name;
+  here_ = p;
   if (group) { scene.remove(group); drop(group); }
   group = new THREE.Group(); ticks = []; scene.add(group);
   Object.assign(land, { hills: 1, rough: 1, near: 9, sink: 0, ...p.land });
@@ -32,7 +32,7 @@ export async function travel(discipline) {
   // ground
   const G = p.ground;
   gU.uA.value.set(G.a); gU.uB.value.set(G.b); gU.uC.value.set(G.c); gU.uDirt.value.set(G.dirt); gU.uLine.value.set(G.line); gU.uTile.value = G.tile ?? 0; gU.uWorn.value = G.worn ?? 1; gU.uSpark.value = G.spark ?? 0; gU.uMow.value = G.mow ?? 0;
-  const ground = new THREE.Mesh(p.disc ? new THREE.CircleGeometry(p.disc, 96).rotateX(-Math.PI / 2) : groundGeo(), groundMat); ground.receiveShadow = true; group.add(ground);
+  const ground = p.floor === false ? new THREE.Group() : new THREE.Mesh(p.disc ? new THREE.CircleGeometry(p.disc, 96).rotateX(-Math.PI / 2) : groundGeo(), groundMat); ground.receiveShadow = true; Object.assign(sun.shadow.camera, { left: -(p.reach ?? 9), right: p.reach ?? 9, top: p.reach ?? 9, bottom: -(p.reach ?? 9) }); sun.shadow.camera.updateProjectionMatrix(); group.add(ground);
   if (p.grass) group.add(grass({ ...p.grass }));
   if (p.air) { group.add(air(p.air)); ticks.push((t) => { const a = group.children.find((c) => c.userData.u?.uBlink); if (a) a.userData.u.uTime.value = t; }); }
   p.build((...o) => group.add(...o), (f) => ticks.push(f));
@@ -43,6 +43,8 @@ export async function travel(discipline) {
   for (const f of ticks) f(0);
   return p.name;
 }
+/** The place that stands now: its own `shots`, `stand` and `sync`, where it has them. */
+export const here = () => here_;
 onFrame((dt, t) => {
   skyU.uTime.value = t; windU.uTime.value = t; sky.position.copy(camera.position);
   const w = windU.uPush.value; if (w.w > 0.01) { w.z += dt; w.w *= Math.pow(0.12, dt); } else w.w = 0;

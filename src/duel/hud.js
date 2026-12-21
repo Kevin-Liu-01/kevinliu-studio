@@ -22,9 +22,9 @@ export function plate(side, { title: name, disciplines, hp, maxHp, status, stage
   const p = $(`.plate.${side}`), first = p.hidden; p.hidden = false;
   const st = status ? `<b class="st" style="--s:${STATUS[status]?.hue ?? '#fff'}">${esc(STATUS[status]?.name ?? status)}</b>` : '';
   const up = Object.entries(stages ?? {}).filter(([, n]) => n).map(([k, n]) => `<b class="sg ${n > 0 ? 'up' : 'dn'}">${esc(STAT[k] ?? k)} ${n > 0 ? '+' : '−'}${Math.abs(n)}</b>`).join('');
-  p.innerHTML = `<div class="ph"><span class="nm">${esc(name)}</span><span class="ds">${disciplines.map((d) => `<i style="--d:${disc(d).hue}" title="${esc(d)}">${mark(d)}</i>`).join('')}</span><span class="hpn">${word(side, hp, maxHp)}</span></div>
+  p.innerHTML = `<div class="ph"><span class="pnm">${esc(name)}</span><span class="ds">${disciplines.map((d) => `<i style="--d:${disc(d).hue}" title="${esc(d)}">${mark(d)}</i>`).join('')}</span><span class="hpn">${word(side, hp, maxHp)}</span></div>
     <div class="bar"><i class="ghost"></i><i class="fill"></i><i class="aim"></i></div>
-    <div class="pf"><span class="team">${team.map((t, i) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}">${side === 'rival' && !seen.has(i) ? '' : `<img alt="" src="${t.card}"/>`}</i>`).join('')}</span>${st}${up}</div>`;
+    <div class="pf"><span class="team">${team.map((t, i) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}">${side === 'rival' && !seen.has(i) ? '' : `<span class="cf" style="background-image:url(${t.card})"></span>`}</i>`).join('')}</span>${st}${up}</div>`;
   bars[side] = { hp, max: maxHp }; set(side, hp, hp);
   if (first) play(p, [{ opacity: 0, transform: `translateY(${side === 'player' ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], 320, { fill: 'none' });
 }
@@ -54,8 +54,29 @@ export function pop(at, text, tone = '') {
   const n = el('p', `num ${tone}`, esc(text)), x = (Math.random() - 0.5) * 46; n.style.left = `${at.x + x}px`; n.style.top = `${at.y}px`; pops.append(n);
   play(n, [{ opacity: 0, transform: 'translate(-50%,-20%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-96%) scale(1.28)', offset: 0.13 }, { opacity: 1, transform: 'translate(-50%,-82%) scale(1)', offset: 0.24 }, { opacity: 1, transform: 'translate(-50%,-92%) scale(1)', offset: 0.72 }, { opacity: 0, transform: 'translate(-50%,-150%) scale(.92)' }], 1000, { easing: 'linear' }).then(() => n.remove());
 }
-/** The place's name and who meets there, while the camera flies in. */
-export function card({ place, mine, theirs }) { title.innerHTML = `<p class="pl">${esc(place)}</p><p class="vs"><span>${mine.map(esc).join(' · ')}</span><b>vs</b><span>${theirs.map(esc).join(' · ')}</span></p>`; title.hidden = false; play(title, [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], 340, { fill: 'none' }); return () => play(title, [{ opacity: 1 }, { opacity: 0 }], 200, { fill: 'none' }).then(() => { title.hidden = true; }); }
+/** Before a battle: the two trainers, their teams, and where they meet. Returns how to put it away. */
+export function card({ place, player, rival }) {
+  const half = (/** @type {string} */ side, /** @type {any} */ o) => `<div class="hf ${side}" style="--t:${o.who.accent}"><i class="art" style="background-image:url(/battle/media/trainers/${o.who.id}.png)"></i><div class="hwd"><b>${esc(o.who.name)}</b><span>${esc(o.who.title)}</span><span class="hc">${o.team.map((/** @type {any} */ c) => (c ? `<span class="cf" style="background-image:url(${c})"></span>` : '<i></i>')).join('')}</span></div></div>`;
+  title.innerHTML = `${half('rival', rival)}${half('player', player)}<p class="pl">${esc(place)}</p>`; title.hidden = false;
+  for (const [s, x] of /** @type {[string, number][]} */ ([['player', -60], ['rival', 60]])) play($(`.hf.${s}`, title), [{ transform: `translateX(${x}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 380, { fill: 'none' });
+  play($('.pl', title), [{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 0, transform: 'scale(1.5)', offset: 0.4 }, { opacity: 1, transform: 'none' }], 520, { fill: 'none' });
+  return () => { for (const [s, x] of /** @type {[string, number][]} */ ([['player', -110], ['rival', 110]])) play($(`.hf.${s}`, title), [{ transform: 'none' }, { transform: `translateX(${x}%)` }], 260, { easing: 'cubic-bezier(.6,0,1,1)' }); play($('.pl', title), [{ opacity: 1 }, { opacity: 0 }], 200); wait(270).then(() => { title.hidden = true; }); };
+}
+/** A trainer speaks. `at()` gives the top of the head in pixels, followed while it is up. */
+const says = /** @type {Record<string, any>} */ ({});
+export function bubble(side, { name, accent, text, at, ms = 1900 }) {
+  const b = $(`.bub.${side}`), me = (says[side] = { at }); b.innerHTML = `<b style="--t:${accent}">${esc(name)}</b>${esc(text)}`; b.dataset.on = ''; follow();
+  play(b, [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], 180, { fill: 'none' });
+  wait(ms).then(() => { if (says[side] !== me) return; delete b.dataset.on; delete says[side]; });
+}
+/** Keep every bubble over its speaker and inside the field; the page calls it on each frame. */
+export function follow() { for (const [side, s] of Object.entries(says)) { const b = $(`.bub.${side}`), p = s.at(), w = b.offsetWidth, W = b.offsetParent?.clientWidth ?? innerWidth, x = Math.min(W - w - 12, Math.max(12, p.x - w * (side === 'rival' ? 0.8 : 0.2))); b.style.transform = `translate(${x}px, ${Math.max(70, p.y - b.offsetHeight - 14)}px)`; b.style.setProperty('--tip', `${Math.min(w - 26, Math.max(26, p.x - x))}px`); } }
+export function quiet() { for (const s of Object.keys(says)) { delete says[s]; delete $(`.bub.${s}`).dataset.on; } }
+/** The eight trainers, to choose yours from. */
+export function trainers(list, mine, pick) {
+  const p = $('.pick'); p.innerHTML = ''; for (const r of list) { const b = btn('tr', `<i class="art" style="background-image:url(/battle/media/trainers/${r.id}.png)"></i><b>${esc(r.name)}</b><span>${esc(r.title)}</span>`, () => pick(r.id)); b.style.setProperty('--t', r.accent); b.setAttribute('aria-pressed', String(r.id === mine)); p.append(b); }
+}
+export function me(r) { const b = $('.tools .who'); b.innerHTML = `<i class="art" style="background-image:url(/battle/media/trainers/${r.id}.png)"></i>`; b.style.setProperty('--t', r.accent); b.setAttribute('aria-label', `Your trainer: ${r.name}. Change`); }
 export function log(html, kind = '') { logList.append(el('li', kind, html)); logList.parentElement.scrollTop = logList.parentElement.scrollHeight; }
 export function clearLog() { logList.innerHTML = ''; }
 
@@ -64,7 +85,7 @@ const slide = () => play(deck, [{ opacity: 0, transform: 'translateY(26px)' }, {
 function open(mode) { deck.innerHTML = ''; deck.inert = false; deck.hidden = false; deck.dataset.mode = mode; hush(); }
 export function away() { deck.inert = true; deck.dataset.mode = 'away'; aim(null); }
 const btn = (cls, html, on, { key = '', off = false, label = '' } = {}) => { const b = el('button', cls, html); b.type = 'button'; b.disabled = off; if (key) b.dataset.key = key; if (label) b.setAttribute('aria-label', label); b.onclick = on; return b; };
-const cardKey = (f, on, { off = false, key = '', foeDisc = /** @type {string[]} */ ([]), matchup = /** @type {any} */ (null) } = {}) => { const best = matchup ? Math.max(...f.disciplines.map((/** @type {string} */ d) => matchup(d, foeDisc))) : 1; return btn('pk', `<img alt="" src="${f.card}"/><span class="pk-n">${esc(f.title)}</span><span class="pk-d">${f.disciplines.map((d) => `<i style="--d:${disc(d).hue}">${mark(d)}</i>`).join('')}${best > 1 ? '<em>Strong here</em>' : ''}</span><span class="pk-b"><i style="width:${pct(f.hp, f.maxHp)}" data-b="${band(f.hp / f.maxHp)}"></i></span>`, on, { off, key, label: `${f.title}, ${f.hp} of ${f.maxHp} health` }); };
+const cardKey = (f, on, { off = false, key = '', foeDisc = /** @type {string[]} */ ([]), matchup = /** @type {any} */ (null) } = {}) => { const best = matchup ? Math.max(...f.disciplines.map((/** @type {string} */ d) => matchup(d, foeDisc))) : 1; return btn('pk', `<span class="cf" style="background-image:url(${f.card})"></span><span class="pk-n">${esc(f.title)}</span><span class="pk-d">${f.disciplines.map((d) => `<i style="--d:${disc(d).hue}">${mark(d)}</i>`).join('')}${best > 1 ? '<em>Strong here</em>' : ''}</span><span class="pk-b"><i style="width:${pct(f.hp, f.maxHp)}" data-b="${band(f.hp / f.maxHp)}"></i></span>`, on, { off, key, label: `${f.title}, ${f.hp} of ${f.maxHp} health` }); };
 
 /** Ask for a command and hand back the engine's action. */
 export function ask(o) {

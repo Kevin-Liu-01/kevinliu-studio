@@ -76,8 +76,9 @@ export function clearCast() {
 
 const load = (/** @type {string} */ src) => new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 const faces = new Map();
-async function faceOf(who) {
-  if (!faces.has(who.id)) { const i = /** @type {any} */ (await load(who.card)); if (!i) return null; const c = document.createElement('canvas'); c.width = 320; c.height = 448; c.getContext('2d')?.drawImage(i, 0, 0, 320, 448); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; faces.set(who.id, t); if (faces.size > 8) { const [k, old] = faces.entries().next().value ?? []; if (k !== who.id) { old?.dispose(); faces.delete(k); } } }
+/** A card's whole face, cut out of its share image. */
+export async function faceOf(who) {
+  if (!faces.has(who.id)) { const i = /** @type {any} */ (await load(who.card)); if (!i) return null; const c = document.createElement('canvas'); c.width = 396; c.height = 553; c.getContext('2d')?.drawImage(i, 402, 42, 396, 553, 0, 0, 396, 553); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; faces.set(who.id, t); if (faces.size > 8) { const [k, old] = faces.entries().next().value ?? []; if (k !== who.id) { old?.dispose(); faces.delete(k); } } }
   return faces.get(who.id);
 }
 
@@ -122,11 +123,14 @@ const SHOT = {
   sky: () => [V(13, 9.5, 12), V(0, 1.4, -3)],
   won: () => [V(sides.player.root.position.x + 2.6, 1.1, 6.6), V(-2.9, 1.45, 2)],
 };
+/** A place may frame its own shots. */
+export function frames(/** @type {Record<string, () => [any, any]> | undefined} */ own) { over = own ?? {}; }
+/** @type {Record<string, () => [any, any]>} */ let over = {};
 const cam = { pos: V(-1.5, 2.4, 11), at: V(-0.25, 1.3, -0.7), idle: 0, idleTo: 1, shake: 0, kick: V() };
 let job = 0;
 /** Move the camera to a named shot; 0 ms cuts. */
 export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide' ? 1 : 0.25, curve = ease.inOut } = {}) {
-  const [p1, a1] = Array.isArray(name) ? [name[0].clone(), name[1].clone()] : (SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
+  const [p1, a1] = Array.isArray(name) ? [name[0].clone(), name[1].clone()] : (over[name] ?? SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
   // a narrow view stands further back, so both stay whole in it
   if (view.aspect < 1.25) { const back = 1.14; /* the lens widens too (gfx.js) */ p1.sub(a1).multiplyScalar(String(name).startsWith('hit') || String(name).startsWith('see') ? 1 + (back - 1) * 0.5 : back).add(a1); }
   cam.idleTo = idle;
@@ -165,11 +169,11 @@ export function signal(side, name, to, n, e = ease.out) { const a = sides[side].
 function face(side, yaw, n) { const o = sides[side].turn.rotation, from = o.y; return tween(ms(n), (t) => { o.y = from + (yaw - from) * t; }, ease.inOut); }
 
 /** The printed card is thrown in, stands up over its place, and its fighter bursts out of it. */
-export async function enter(side, { onOpen } = {}) {
-  const s = sides[side], c = s.card, home = AT[side].clone().add(V(0, 1.25, 0)), from = side === 'player' ? V(-7.5, 3.4, 9) : V(9, 4.2, 1);
+export async function enter(side, { onOpen, from: hand = null } = {}) {
+  const s = sides[side], c = s.card, home = AT[side].clone().add(V(0, 1.25, 0)), from = hand ?? (side === 'player' ? V(-7.5, 3.4, 9) : V(9, 4.2, 1));
   ringColor(side, s.who.energy);
-  c.visible = true; c.material.opacity = 1; c.material.color.setScalar(1); c.scale.setScalar(0.55);
-  await tween(ms(430), (t) => { c.position.lerpVectors(from, home, t); c.position.y += Math.sin(t * Math.PI) * 1.1; c.rotation.set((1 - t) * 1.2, YAW[side] * 0.5 + (1 - t) * Math.PI * 4, (1 - t) * 0.8); c.scale.setScalar(0.55 + t * 0.55); }, ease.out);
+  c.visible = true; c.material.opacity = 1; c.material.color.setScalar(1); c.scale.setScalar(0.2);
+  await tween(ms(430), (t) => { c.position.lerpVectors(from, home, t); c.position.y += Math.sin(t * Math.PI) * 1.1; c.rotation.set((1 - t) * 1.2, YAW[side] * 0.5 + (1 - t) * Math.PI * 4, (1 - t) * 0.8); c.scale.setScalar(0.2 + t * 0.9); }, ease.out);
   await tween(ms(130), (t) => { c.material.color.setScalar(1 + t * 5); c.scale.set(1.1 - t * 0.9, 1.1 + t * 0.5, 1); }, ease.in);
   c.visible = false; s.out = true; s.m.root.visible = true;
   onOpen?.(); light(home, s.who.energy, 40); flash(side, '#ffffff', 1.3, 420);
@@ -177,14 +181,14 @@ export async function enter(side, { onOpen } = {}) {
   s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0);
 }
 /** Back into its card, and away. */
-export async function recall(side) {
+export async function recall(side, { to: hand = null } = {}) {
   const s = sides[side], c = s.card; if (!s.out) return;
   flash(side, '#ffffff', 1.6, 260);
   await tween(ms(200), (t) => { s.pose.scale.set(1 - t * 0.95, 1 + t * 0.25, 1 - t * 0.95); s.pose.position.y = t * 0.4; }, ease.in);
   s.out = false; s.m.root.visible = false; s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0);
-  const home = AT[side].clone().add(V(0, 1.4, 0)), to = side === 'player' ? V(-8, 4.5, 9.5) : V(10, 5, -1);
+  const home = AT[side].clone().add(V(0, 1.4, 0)), to = hand ?? (side === 'player' ? V(-8, 4.5, 9.5) : V(10, 5, -1));
   c.visible = true; c.material.color.setScalar(1); c.scale.setScalar(0.8);
-  tween(ms(300), (t) => { c.position.lerpVectors(home, to, t); c.rotation.set(0, YAW[side] + t * Math.PI * 3, t); c.scale.setScalar(0.8 - t * 0.4); }, ease.in).then(() => { c.visible = false; });
+  tween(ms(300), (t) => { c.position.lerpVectors(home, to, t); c.rotation.set(0, YAW[side] + t * Math.PI * 3, t); c.scale.setScalar(0.8 - t * 0.6); }, ease.in).then(() => { c.visible = false; });
 }
 /** Gather: crouch back from the foe while the parts wind up. */
 export function windup(side, n = 320) {
