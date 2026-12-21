@@ -189,7 +189,7 @@ export function progress(shot, ms) {
 // Sample the contact frame even when a dropped frame skips over it. The caller
 // paints first and then delivers the hit in the same animation frame.
 export function flightFrame(flight, previous, now) {
-  const { arrivals, shots } = flight;
+  const { arrivals, shots = [] } = flight;
   for (let i = arrivals.length - 1; i >= 0; i--) {
     const at = arrivals[i];
     if (previous < at && now >= at) return { ms: at, hit: i };

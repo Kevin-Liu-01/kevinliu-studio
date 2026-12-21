@@ -8,7 +8,7 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { maps } from '../src/battle/engine.js';
+import { maps, damageSteps } from '../src/battle/engine.js';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
 const { FIGHTERS } = await bundle('vendor/battle/vendor/engine.js');
@@ -319,4 +319,46 @@ test('a volley presents contact once per rolled hit across uneven frame rates an
   }
   const miss = volley(a, b, 'player', recipe, 1, true);
   assert.ok(Math.abs(miss.impact.x - b.x - b.width / 2) > b.width * 0.3);
+});
+
+test('individual losses reconcile exactly to the engine after mitigation, overkill and Relaunch', () => {
+  for (let hits = 1; hits <= 7; hits++) {
+    for (const [from, to] of [
+      [340, 188],
+      [328, 175],
+      [28, 0],
+      [5, 1],
+      [1, 1],
+      [1, 0],
+    ]) {
+      const hit = Object.freeze({ hits, damage: from - to, hp: Object.freeze([from, to]) });
+      const steps = damageSteps(hit);
+      assert.equal(steps.length, hits);
+      let hp = from;
+      for (const step of steps) {
+        assert.ok(Number.isInteger(step.damage) && step.damage >= 0);
+        hp -= step.damage;
+        assert.equal(hp, step.hp);
+        assert.ok(hp >= to);
+      }
+      assert.equal(hp, to);
+      assert.equal(from - hp, hit.damage);
+    }
+  }
+  assert.deepEqual(
+    damageSteps({ hp: [31, 0], hits: 3 }).map((s) => s.damage),
+    [10, 10, 11],
+  );
+});
+
+test('melee contacts follow the same impact frame clock as ranged attacks', () => {
+  const a = { id: 'agent-pets', x: 170, y: 412, width: 234 },
+    b = { id: 'jarhead', x: 209, y: 261, width: 200 };
+  const plan = approach(a, b, 1, { width: 380 }, signature(a.id, 'run-cycle'), 3);
+  const at = plan.arrivals;
+  assert.deepEqual(at, [contactTime, contactTime + repeatTime, contactTime + 2 * repeatTime]);
+  for (const [i, ms] of at.entries()) {
+    assert.deepEqual(flightFrame(plan, ms - 16, ms + 16), { ms, hit: i });
+    assert.equal(flightFrame(plan, ms + 16, ms + 32).hit, undefined);
+  }
 });

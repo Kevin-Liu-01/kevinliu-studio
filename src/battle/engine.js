@@ -119,3 +119,17 @@ export function beats(events) {
   }
   return out;
 }
+
+// The engine settles guard, barriers, overkill and Relaunch once per move.
+// Divide the actual HP loss cumulatively so rounding cannot change the result.
+export function damageSteps(hit) {
+  const [from, to] = hit.hp;
+  const count = hit.hits || 1;
+  let previous = from;
+  return Array.from({ length: count }, (_, i) => {
+    const hp = from - Math.floor(((from - to) * (i + 1)) / count);
+    const damage = previous - hp;
+    previous = hp;
+    return { damage, hp };
+  });
+}

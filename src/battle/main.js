@@ -44,7 +44,7 @@ async function boot() {
     visible = state;
     hud.field(state, config.mode, busy ? scene.animate : null);
   }
-  const scene = createScene(E, t, paint, play, () => speed);
+  const scene = createScene(E, t, paint, play, () => speed, hud.health);
   const end = () => match.phase === 'over';
   const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
   function save() {

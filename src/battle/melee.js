@@ -32,6 +32,7 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
   const dy = impact.y + ((112 - ay) * width) / 160 - a.y;
   const extra = (hits - 1) * repeatTime;
   const duration = contactTime + extra + returnTime;
+  const arrivals = Array.from({ length: hits }, (_, i) => contactTime + i * repeatTime);
   const last = contactTime + extra;
   const approachEnd = 375;
   const back = last + 320;
@@ -96,7 +97,7 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
     ground.push({ offset, transform: `translate3d(${x}px,${y}px,0) scale(${scale})` });
     body.push({ offset, transform: `translateY(${-lift / scale}px) rotate(${tilt}deg)` });
   }
-  return { ground, body, poses, impact, dir, duration, hits, sample };
+  return { ground, body, poses, impact, dir, duration, hits, arrivals, sample };
 }
 
 export function meleeSteps(plan, from, loaded) {

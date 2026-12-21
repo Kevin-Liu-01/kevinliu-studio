@@ -136,6 +136,13 @@ export function createHud(rules, t) {
   const sideEl = (side) => $(`.side[data-side="${side}"]`);
   let moves = [];
   const stateKey = (f) => [f.id, f.form, f.level].join('/');
+  function health(side, hp, max, ms) {
+    const hud = plate(side);
+    const bar = $('.meter i', hud);
+    $('.hearts strong', hud).textContent = hp;
+    bar.style.transitionDuration = ms == null ? '' : ms + 'ms';
+    bar.style.transform = `scaleX(${hp / max})`;
+  }
   function field(state, mode, animate) {
     for (const side of ['player', 'rival']) {
       const me = side === 'player',
@@ -190,8 +197,7 @@ export function createHud(rules, t) {
           <b class="${def.title.length > 17 ? 'lengthy' : ''}">${esc(def.title)}</b></span><span class="hearts"><strong></strong> / ${f.maxHp} HP</span>
           <span class="meter"><i></i><em></em></span><span class="conditions"></span>`;
       }
-      $('.hearts strong', hud).textContent = f.hp;
-      $('.meter i', hud).style.transform = `scaleX(${f.hp / f.maxHp})`;
+      health(side, f.hp, f.maxHp);
       $('.conditions', hud).textContent = statuses(f, t).join(' · ');
     }
     $('#turn').innerHTML = `<span>${esc(t('log.turn', { n: state.turn }))}</span>`;
@@ -243,5 +249,5 @@ export function createHud(rules, t) {
       bar.style.width = (100 * (current - v.n.floor)) / max + '%';
     }
   }
-  return { commands, field, aim, move: (i) => moves[i] };
+  return { commands, field, health, aim, move: (i) => moves[i] };
 }

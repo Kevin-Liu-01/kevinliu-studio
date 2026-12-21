@@ -24,6 +24,7 @@ const mark = {
 };
 export function perform(layer, box, start, end, recipe, duration, miss, weight = 600) {
   const { path, icon, n, color, plan, flight } = recipe;
+  const timing = plan || flight;
   const canvas = document.createElement('canvas');
   canvas.className = 'particles';
   canvas.setAttribute('aria-hidden', 'true');
@@ -32,7 +33,7 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   canvas.height = round(box.height * scale);
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) {
-    flight?.onImpact(true);
+    timing?.arrivals.forEach((_, i) => timing.onImpact(i));
     return () => {};
   }
   layer.prepend(canvas);
@@ -487,7 +488,7 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   function draw(p, ms) {
     ctx.clearRect(0, 0, box.width, box.height);
     ctx.save();
-    if (plan) melee(p * plan.duration);
+    if (plan) melee(ms);
     else if (flight) {
       for (const shot of flight.shots) projectile(shot, ms);
       if (!miss) {
@@ -510,16 +511,20 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   function tick(now) {
     // Use the actual sprite's WAAPI clock through release and impact. The
     // remaining sparks can outlive that animation, continuing on the timeline.
-    const clock = flight?.clock;
+    const clock = timing?.clock;
     if (clock?.currentTime != null && clock.playState !== 'finished') then = now - clock.currentTime;
     const p = clamp((now - then) / duration);
     const striking = plan && p * plan.duration < contactTime + (plan.hits - 1) * repeatTime + 285;
-    const ms = flight && p * flight.duration;
+    const ms = timing && p * timing.duration;
     const flying = flight && ms >= flight.first && last <= flight.arrivals.at(-1);
-    if (now - previous >= (flying || striking ? 14 : 30) || p === 1) {
-      const step = flight && flightFrame(flight, last, ms);
+    const step = timing && flightFrame(timing, last, ms);
+    if (step?.hit != null || now - previous >= (flying || striking ? 14 : 30) || p === 1) {
       draw(p, step?.ms);
-      if (step?.hit != null) flight.onImpact(step.hit === flight.arrivals.length - 1);
+      // A stalled frame can cross more than one hit at 3×. Deliver every
+      // HP change in order before presenting the most recent frame.
+      if (step?.hit != null) {
+        for (let i = 0; i <= step.hit; i++) if (timing.arrivals[i] > last) timing.onImpact(i);
+      }
       previous = now;
       last = ms;
     }
