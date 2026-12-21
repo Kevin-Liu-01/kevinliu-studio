@@ -1843,3 +1843,18 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   13 steps.
 - **Open**: `@astrojs/ts-content-mapper` (experimental) is Astro's path to checking `.astro` on TypeScript 7.1 itself;
   move to it, and drop the hook, once it is stable or `@astrojs/check` takes TypeScript 7.
+
+## 2026-12-20 launch films: five General Translation films (feat/launches-1220)
+- **Why**: Kevin picked five more films for /launches from a numbered list ("01 03 04 07 08"), relayed by the Portfolio
+  redesign session.
+- **Changed**: `src/lib/launches.ts` (five entries, newest first, five new `film` keys), `public/launches/gt-{blog-figures,
+  built-with-claude,product-films,shopify-hydrogen,designing-docs}.{mp4,jpg}` (720p-class H.264 CRF 27, Built with Claude's poster the two marks at 12.3 s, the blog figures
+  reel kept portrait at 1080x1350, metadata stripped, encoded by `~/k7-rescue/launch-videos/encode-1220.zsh`), the five
+  titles in all 8 `ui.json` files and the `ui` hash in `src/i18n/manual.json` (translated by Claude; Designing docs for
+  humans takes the blog post's own titles in es, fr, ja and zh-CN).
+- **Decision**: dates come from the post where one carried the film (blog figures, 12-18), else the blog post (Designing
+  docs for humans, 09-17), else the master's file date (Built with Claude 12-08, product films 12-01, Shopify Hydrogen
+  11-18; no Hydrogen post is live). No `post` links: X carried a different 0:21 cut of the blog figures reel, and the
+  other four have no post that carried them. Built with Claude and the product films show other companies' public launch
+  films translated by General Translation, the same footage prototemplate.com/transcreate plays; no customer data,
+  dashboards or mail.

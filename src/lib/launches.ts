@@ -10,8 +10,9 @@ export interface Launch {
   id: string;
   project: string;
   card?: string;
-  film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage';
-  /** the launch post's date */
+  film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
+    | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs';
+  /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
   width: number;
   height: number;
@@ -25,8 +26,16 @@ const X = 'https://x.com/kevskgs/status/';
 const GT = 'General Translation';
 
 export const LAUNCHES: Launch[] = [
+  // the LinkedIn cut, 0:53, of the 12-18 post (X carried a 0:21 cut, so no post link); dated by that post
+  { id: 'gt-blog-figures', project: GT, film: 'blogFigures', date: '2026-12-18', width: 1080, height: 1350, duration: 54 },
   { id: 'byeonhwa-launch', project: 'Byeonhwa', date: '2026-12-16', width: 1280, height: 768, duration: 72, post: `${X}2133292302059921757` },
   { id: 'redline-launch', project: 'redline', card: 'redline', date: '2026-12-15', width: 1280, height: 720, duration: 32, post: `${X}2132928869590335814` },
+  // General Translation's design work made with Claude (~/gt/claude-reel, 12-08, never posted); dated by its file
+  { id: 'gt-built-with-claude', project: GT, film: 'builtWithClaude', date: '2026-12-08', width: 1280, height: 720, duration: 19 },
+  // transcreate-film v12, its end card's title; prototemplate.com/transcreate plays a later 1:04 cut. Dated by its file
+  { id: 'gt-product-films', project: GT, film: 'productFilms', date: '2026-12-01', width: 1280, height: 720, duration: 74 },
+  // the Shopify Hydrogen integration's film; no blog post is live, so dated by its file
+  { id: 'gt-shopify-hydrogen', project: GT, film: 'shopifyHydrogen', date: '2026-11-18', width: 1280, height: 720, duration: 24 },
   { id: 'katagami-launch', project: 'Katagami', card: 'katagami', date: '2026-11-16', width: 1080, height: 1080, duration: 47, post: `${X}2122405696742609245` },
   { id: 'katagami-hello', project: 'Katagami', card: 'katagami', film: 'hello', date: '2026-11-16', width: 1080, height: 1080, duration: 38, post: `${X}2122405696742609245` },
   { id: 'katagami-globe', project: 'Katagami', card: 'katagami', film: 'globe', date: '2026-11-16', width: 1080, height: 1080, duration: 40, post: `${X}2122405696742609245` },
@@ -38,6 +47,8 @@ export const LAUNCHES: Launch[] = [
   { id: 'claude-of-tanks-trailer', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'trailer', date: '2026-10-23', width: 1280, height: 720, duration: 70, post: `${X}2113665940244357475` },
   { id: 'local-search-launch', project: 'Local Search', card: 'local-search', date: '2026-10-14', width: 1280, height: 720, duration: 12, post: `${X}2110466508598260182` },
   { id: 'jarhead-launch', project: 'Jarhead', card: 'jarhead', date: '2026-10-09', width: 1280, height: 720, duration: 275, post: `${X}2108625981011628291` },
+  // the blog post's film, dated by the post (generaltranslation.com/blog/designing-docs-for-humans)
+  { id: 'gt-designing-docs', project: GT, film: 'designingDocs', date: '2026-09-17', width: 1280, height: 720, duration: 56 },
   { id: 'gt-docs', project: GT, film: 'docs', date: '2026-09-15', width: 1280, height: 720, duration: 98 },
   { id: 'cotfly-launch', project: 'CoTFly', card: 'cotfly', date: '2026-09-12', width: 1280, height: 738, duration: 95, post: `${X}2098854433035837758` },
   { id: 'agent-machines-launch', project: 'Agent Machines', card: 'agent-machines', date: '2026-09-09', width: 1280, height: 868, duration: 76, post: `${X}2097706595023282384` },
