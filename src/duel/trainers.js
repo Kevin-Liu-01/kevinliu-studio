@@ -14,7 +14,7 @@ const FRONT = { idle: 0, breath: 1, talk: 2, talk2: 3, command: 4, windup: 5, re
 // where the thrown card is in the hand, from the foot, in the sheet's pixels
 const HAND = { player: [34, 92], rival: [-36, 74] };
 /** @type {Record<string, any>} */
-export const STAND = { player: V(-5.2, 0, -0.6), rival: V(5.5, 0, -3.7) };
+export const STAND = { player: V(-5.95, 0, 0.2), rival: V(5.5, 0, -3.7) };
 
 const texs = new Map();
 async function sheet(/** @type {string} */ id) {
@@ -84,6 +84,8 @@ export async function toss(/** @type {string} */ side) {
   const s = two[side], me = ++s.job; show(s, 'windup'); if (!calm.matches) tween(170, (t) => { s.body.scale.set(1 + t * 0.03, 1 - t * 0.045, 1); }, ease.out);
   await wait(170); if (me !== s.job) return; show(s, 'release'); if (!calm.matches) tween(220, (t) => { s.body.scale.set(1.03 - t * 0.03, 0.955 + 0.045 * ease.back(t), 1); }, ease.linear); wait(520).then(() => { if (me === s.job) show(s, 'idle'); });
 }
+/** Two quick hops to somewhere else. */
+export function hop(/** @type {string} */ side, /** @type {any} */ to) { const p = two[side].root.position, a = p.clone(); return tween(calm.matches ? 0 : 620, (t) => { p.lerpVectors(a, to, t); p.y = Math.abs(Math.sin(t * Math.PI * 2)) * 0.5; }, ease.linear); }
 /** Its fighter is hit hard: it flinches. */
 export function wince(/** @type {string} */ side) { act(side, 'hit', 620); const s = two[side]; s.jolt = 1; }
 /** Mouth moving while it speaks. */

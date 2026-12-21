@@ -110,7 +110,7 @@ export function spot(side) { const a = toScreen(anchor(side, 0.62)), t = toScree
 /** @type {Record<string, () => [any, any]>} */
 const SHOT = {
   // both of them, yours nearer: where a command is given
-  wide: () => [V(-1.5, 2.4, 11), V(-0.25, 1.3, -0.7)],
+  wide: () => [V(-1.9, 2.4, 11.1), V(-0.62, 1.3, -0.7)],
   // over your shoulder at theirs, and past theirs at yours
   player: () => [V(-5.0, 2.75, 8.7), V(0.7, 1.3, -0.9)],
   rival: () => [V(5.2, 2.2, 6.3), V(-0.55, 1.2, -0.1)],

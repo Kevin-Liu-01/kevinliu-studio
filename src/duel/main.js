@@ -172,7 +172,7 @@ async function start(/** @type {{ team?: string[], rival?: string[], seed?: numb
   const id = ++run; stopParty(); await ready; if (id !== run) return;
   const teams = E.legalTeams(); seed = seed ?? ((Math.random() * 2 ** 31) >>> 0); team = team ?? teams[seed % teams.length];
   match = new E.Match({ team, rival, seed }); seen = new Set([0]);
-  history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`);
+  history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}${q.has('mode') ? `&mode=${where}` : ''}`);
   root.dataset.phase = 'load'; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
   const lead = { player: match.state.teams.player[match.state.sides.player.active], rival: match.state.teams.rival[match.state.sides.rival.active] };
   await Promise.all([document.fonts.load('800 20px "Katagami Sans"'), document.fonts.load('600 20px "Katagami Mono"')]).catch(() => {});
@@ -197,7 +197,7 @@ async function start(/** @type {{ team?: string[], rival?: string[], seed?: numb
 
 async function end(/** @type {number} */ id) {
   const st = match.state, won = st.winner === 'player', side = won ? 'player' : 'rival'; root.dataset.phase = 'end'; stopMusic(); sfx(won ? 'bt.result.win' : 'bt.result.lose'); music(won ? 'mus.victory' : 'mus.defeat', { fade: 300 });
-  H.plates(false); H.hush(); T.act(side, 'victory', 0); T.act(A.foe(side), 'defeat', 0); speak(side, 'victory', 4200); A.shot(won ? 'won' : 'seerival', 900, { idle: 0.6 }); A.dance(side, () => id === run); const stop = FX.confetti(match[won ? 'team' : 'rival'].map((/** @type {string} */ x) => who(x).energy).concat(['#ffffff', '#ffd931']), side); stopParty = () => { stop(); stopParty = () => {}; };
+  H.plates(false); H.hush(); T.act(side, 'victory', 0); T.act(A.foe(side), 'defeat', 0); if (won) T.hop('player', G.V(-1.3, 0, -0.4)); speak(side, 'victory', 4200); A.shot(won ? 'won' : 'seerival', 900, { idle: 0.6 }); A.dance(side, () => id === run); const stop = FX.confetti(match[won ? 'team' : 'rival'].map((/** @type {string} */ x) => who(x).energy).concat(['#ffffff', '#ffd931']), side); stopParty = () => { stop(); stopParty = () => {}; };
   H.log(won ? 'You win' : 'The rival wins', 'end'); const dealt = new Map(); for (const e of match.events) if (e.kind === 'hit' && e.side === side) dealt.set(e.actor, (dealt.get(e.actor) ?? 0) + e.damage); const best = [...dealt.entries()].sort((x, y) => y[1] - x[1])[0];
   await wait(700); if (id !== run) return;
   H.result({ won, turns: st.turn, line: best ? `${titleOf(best[0])} dealt ${best[1]}` : 'No damage dealt', again: () => start({}), rematch: () => start({ team: match.team, rival: match.rival }) });
