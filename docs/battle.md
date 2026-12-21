@@ -8,7 +8,8 @@ Mat lays the two leads and four reserves on a star chart. Arena puts the leads a
 
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
-- Tap the move emblem or use **Shift + 1–4** for specifics and a film where available. A move with an adjustable weight opens its control before casting.
+- Tap the move emblem or use **Shift + 1–4** for details. Arena shows the move with the current pair of fighters. Tap that preview to replay it. Mat shows a film where available. These previews never consume a turn. A move with an adjustable weight opens its control before casting.
+- Use the pause icon to stop ambient motion and shorten turns. The site shares this preference between the gallery and the battle. Reduced motion also suppresses automatic previews.
 - Select a fighter or health bar to inspect it. Select a reserve on your side to open the switch choices. The turn label explains who goes first.
 - **G** guards, **S** switches, **K** opens the kit, and **A** toggles automatic play. Princeton TD also has a control for building and upgrading towers.
 - **X** cycles speed, **N** toggles sound, **L** opens the log and **R** replays the last turn. Tap the field or press **Space** to skip playback. At the end, watch the whole battle, rematch or draw another rival.
@@ -23,7 +24,10 @@ The gallery and the battle engine currently assign different costs to several ca
 
 ## Rendering and checks
 
-- `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. The stage has no idle frame loop.
-- `battle.css` and the local SVGs draw the chart, cards and seals. Arena requests the selected floor and two trainers. The figure path for Princeton TD uses tower form and level. Move videos load on inspection. The sound player shares the site's sound preference.
+- `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. CSS steps the Arena's idle poses without a JavaScript frame loop.
+- `battle.css` and the local SVGs draw the chart, cards and seals. `arena.css` uses the gallery's colors and controls. Arena requests the selected floor, the two active sprite sheets, a shared bench portrait sheet and the two trainers. A portrait phone gets the center crop of the floor.
+- `scripts/arena/actors.js` builds articulated models with the offline renderer in `pixel.js`. Run `node scripts/arena/bake.js` to regenerate the 32 WebP sheets, the portraits and the phone floors. An optional list of model IDs limits sheet regeneration. Each sheet has six columns of four rows of 160 × 128 pixel frames. The seven Princeton TD towers each have a sheet, with the current level displayed on the field.
+- `sprites.js` maps combat events to fighter and trainer poses. `attacks.js` maps project and move IDs to choreography. `particles.js` draws the current move at up to 30 updates per second on a temporary canvas capped at 720 × 460 pixels. Skip and view changes cancel the drawing and release the canvas. The same code draws the preview.
+- Run `node --test scripts/arena.test.mjs` to check move coverage, frame bounds, portrait availability and floor sizes. For a mobile check, verify that pause stops the idle poses, a preview leaves the URL unchanged, the field is clear after Skip and rotating the phone preserves the match.
 - The synced client and engine files come through `pnpm sync`. `scripts/battle-page.test.mjs` checks compatibility with the upstream page. The site owns the rendered battle shell.
 - Run `node --test scripts/battle-client.test.mjs` for art coverage, forecasts, turn order, tower state, invalid links and replay compatibility. Run `pnpm build` for the site checks. For browser verification, test the gallery round trip, a view change mid-turn, dragging and canceling, a saved link, an automatic finish and a replay. Include a small phone and reduced motion.
