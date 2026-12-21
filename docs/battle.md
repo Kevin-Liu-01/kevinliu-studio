@@ -1,38 +1,29 @@
 # Battle
 
-One engine, two modes, one page: r4/play's `mat/index.html`, served at `/battle` (Mat) and `/battle/arena` (Arena).
-The engine is deterministic: teams, a seed and the commands always replay the same battle.
+`/battle` opens Mat. `/battle/arena` opens Arena. Both routes use `src/components/BattlePage.astro` and the same browser client under `src/battle/`. The gallery can send a team of three to either route. Leave returns the two teams and seed to the gallery. The experimental `/duel` route has its own [notes](duel.md).
 
-- Address: `#team=a,b,c&rival=x,y,z&seed=N&mode=mat|arena` (also `&log=`, `&resume=1`, `&leaders=`, `&map=`).
-- A link that cannot start says why in the page's alert and plays the same teams without the log, or the default hand; mode= and map= accept only their own names; a boot that fails un-hides the page with the reason (sync transforms, and one inline script in BattlePage.astro).
-- Mat plays on a card mat with Broadcast's cutscenes, call-outs and black bars. Arena plays on a painted floor with the
-  eight original trainer figures from the round, each map calibrated so figures stand on the floor.
-- The home page's Play button opens it with the dock's teams. Leave returns to `/` with `#you=` so the dock keeps them.
+## Playing
 
-## Round 5 (shipped with the release after 11-08)
+Mat lays the two leads and four reserves on a star chart. Arena puts the leads and trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
-Round 5 (r4/play at 42ff51c7, r4/play `SPEC.md`) prints the wall's own card (`shared/excard.js` hands `markup.js`'s
-card to the kit; plain on phones, framed on desktop, as on the wall), adds one clock with a 1x, 1.5x and 2x speed
-setting (`shared/pace.js`, X), the HUD (`shared/hud.js`: plates, the log rail, multiplier call-outs, tooltips with each
-move's preview loop from `/battle/previews/`), and sound: `shared/battle.js` imports `/sound/sound.js` and plays r4/sound's
-battle slice, following the stage's clock (`SPEC.md` section 10). The rail's speaker key (N) is the site's sound
-setting (`kevin-liu-studio:sound`). The roster is still the engine's 18 cards (`vendor/battle/vendor/engine.js`). A card page's Moves list shows the same previews, for each move the battle fields under the card's own name (`previewOf` in `src/lib/cards.ts`; 60 of the 72 moves on the 18 fielded cards on 2026-11-10).
+- Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
+- Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
+- Tap the move emblem or use **Shift + 1–4** for specifics and a film where available. A move with an adjustable weight opens its control before casting.
+- Select a fighter or health bar to inspect it. Select a reserve on your side to open the switch choices. The turn label explains who goes first.
+- **G** guards, **S** switches, **K** opens the kit, and **A** toggles automatic play. Princeton TD also has a control for building and upgrading towers.
+- **X** cycles speed, **N** toggles sound, **L** opens the log and **R** replays the last turn. Tap the field or press **Space** to skip playback. At the end, watch the whole battle, rematch or draw another rival.
 
-## Open work (written 2026-11-05, corrected 2026-11-10)
+## Links and rules
 
-- The battle holds 18 of the 26 cards. The eight added on 11-01 have staged scenes in
-  `r3/battle/broadcast/scenes/next/`; registering them (adopting `roster/battle-roster.json`, moving the scenes up,
-  rebuilding the engine and kit) waits on a kit rebuild from r3/battle. The run that was writing r3/battle
-  (battle-r4b) was retired on 2026-11-08 with its work left in place there, so that work has to be accepted or set
-  aside first (rounds `r4/play/REQUESTS.md`, "battle-r4b, left in place").
-- Since round 5 the board prints the wall's own card (above). The Broadcast kit's cutscenes still carry the round-3
-  card sprite and art masks (`public/battle/vendor/cards/`); the same kit rebuild replaces them.
-- Claude of Tanks' five new move videos (`r4/stage/cot2/footage`) go into r3/battle's media-moves with the same merge.
-- The gallery's dock only offers teams the battle holds (`<meta name="battle-roster">`), so Play never opens a battle
-  with a card it cannot field.
+For example, open [a tower match](/battle/arena#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
 
-## Under way (branch battle/arena-redesign)
+The gallery and the battle engine currently assign different costs to several cards. Both starter teams must fit both budgets so the gallery can restore the hand on Leave. A custom link can still specify a battle-legal team that exceeds the gallery's budget. The gallery applies its own rules on return.
 
-The battle is being rebuilt as a singles duel on a 3D stage (`docs/duel.md`), served at `/duel` by the dev server only.
-`src/battle/` is the 12-18 attempt, kept for its engine loader and not used by any page: it fails on a battle that deals
-Princeton TD (no front or rear figure).
+`engine.js` adapts the synced kit and rules. The version recorded in a replay selects the engine that produced it. Forecasts use its damage calculation without advancing the random sequence. `main.js` submits actions and records the resulting commands. `scene.js` groups engine events for playback, so skipping or replaying has no effect on outcomes.
+
+## Rendering and checks
+
+- `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. The stage has no idle frame loop.
+- `battle.css` and the local SVGs draw the chart, cards and seals. Arena requests the selected floor and two trainers. The figure path for Princeton TD uses tower form and level. Move videos load on inspection. The sound player shares the site's sound preference.
+- The synced client and engine files come through `pnpm sync`. `scripts/battle-page.test.mjs` checks compatibility with the upstream page. The site owns the rendered battle shell.
+- Run `node --test scripts/battle-client.test.mjs` for art coverage, forecasts, turn order, tower state, invalid links and replay compatibility. Run `pnpm build` for the site checks. For browser verification, test the gallery round trip, a view change mid-turn, dragging and canceling, a saved link, an automatic finish and a replay. Include a small phone and reduced motion.
