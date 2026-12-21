@@ -44,26 +44,33 @@ function silhouette(bytes) {
         sum += y;
         count++;
       }
-  let cy = Math.round(sum / count);
-  // For hollow rigs choose the nearest solid row to the center of mass.
-  for (let d = 0; d < 48; d++) {
-    const row = [cy - d, cy + d].find((y) => solid(80, y) && solid(77, y) && solid(83, y));
-    if (row !== undefined) {
-      cy = row;
-      break;
-    }
-  }
-  const edge = Array.from({ length: 16 }, (_, i) => {
-    const angle = (Math.PI * i) / 8;
-    for (let r = 64; r >= 0; r--) {
-      const x = Math.round(80 + r * Math.cos(angle)),
-        y = Math.round(cy + r * Math.sin(angle));
+  const cy = Math.round(sum / count);
+  // Support points give the flight a tangent plane to approach. Discard
+  // isolated effects and prefer a central point on long, flat edges.
+  const boundary = [];
+  for (let y = 2; y < H - 2; y++)
+    for (let x = 2; x < W - 2; x++) {
       if (!solid(x, y)) continue;
       let density = 0;
-      for (let j = -3; j <= 3; j++) for (let k = -3; k <= 3; k++) if (solid(x + k, y + j)) density++;
-      if (density >= 31 || r === 0) return r;
+      for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) if (solid(x + k, y + j)) density++;
+      if (density >= 14 && density < 25) boundary.push([x, y]);
     }
-    throw Error('No solid center');
+  const edge = Array.from({ length: 16 }, (_, i) => {
+    const u = Math.cos((i * Math.PI) / 8),
+      v = Math.sin((i * Math.PI) / 8);
+    let best = -Infinity,
+      point;
+    for (const [x, y] of boundary) {
+      const along = (x - 80) * u + (y - cy) * v;
+      const across = (x - 80) * v - (y - cy) * u;
+      const score = along - Math.abs(across) * 0.1;
+      if (score > best) {
+        best = score;
+        point = [x, y];
+      }
+    }
+    if (!point) throw Error('No silhouette');
+    return point;
   });
   return { cy, edge };
 }

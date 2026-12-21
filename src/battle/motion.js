@@ -43,13 +43,16 @@ export function span(sequence, from, to) {
   return sequence.map((cell, i) => [from + ((to - from) * i) / Math.max(1, sequence.length - 1), cell]);
 }
 
-export function action(name, from) {
+export function action(name, from, hold = 0) {
   const sequence = span(toNeutral(from), 0, 0.12);
   const add = (steps, a, b) => sequence.push(...span(steps, a, b));
   if (name === 'cast') {
     add(path(...cells.draw), 0.14, fireAt - 0.035);
     add(path(...cells.release), fireAt + 0.045, 0.41);
     add([...path(...cells.recover), 0], 0.445, 0.82);
+    // Additional groups fire from the same loaded cel. Stretch the hold
+    // alone so anticipation and recoil keep their original speed.
+    if (hold) return sequence.map(([t, c]) => [(t * shotTime + (t > fireAt ? hold : 0)) / (shotTime + hold), c]);
   } else if (name === 'hurt' || name === 'out') {
     add(path(...cells.hit), 0.14, 0.32);
     if (name === 'out') add(path(...cells.fall), 0.4, 0.85);

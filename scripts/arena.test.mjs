@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { signature, attacks } from '../src/battle/attacks.js';
-import { size, cells, toNeutral, action, fireAt, path, restCell } from '../src/battle/motion.js';
+import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from '../src/battle/motion.js';
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
+import { volley, progress, flightFrame } from '../src/battle/ranged.js';
 import { maps } from '../src/battle/engine.js';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
@@ -135,7 +136,7 @@ const launches = JSON.parse(assets('launches.json').toString());
 test('all firing ports follow their joints and every approach angle hits a solid sprite pixel', () => {
   for (const [id, views] of Object.entries(launches)) {
     for (const side of ['player', 'rival']) {
-      const { ports, edge, cy } = views[side];
+      const { ports, edge } = views[side];
       const measured = {};
       const loaded = frame(id, cells.draw[1], side, measured);
       assert.deepEqual(ports, measured, id + ' ' + side);
@@ -147,9 +148,7 @@ test('all firing ports follow their joints and every approach angle hits a solid
         );
       }
       const rest = frame(id, 0, side);
-      for (const [i, r] of edge.entries()) {
-        const x = Math.round(80 + r * Math.cos((i * Math.PI) / 8)),
-          y = Math.round(cy + r * Math.sin((i * Math.PI) / 8));
+      for (const [x, y] of edge) {
         assert.ok(rest[(y * 160 + x) * 4 + 3], id + ' impact');
       }
     }
@@ -248,4 +247,76 @@ test('each melee swing connects on its release frame and runs back to the origin
         }
       }
     }
+});
+
+test('every ranged move leaves a loaded joint and reaches the visible defender on its hit frame', () => {
+  const roster = FIGHTERS.map(({ id, moves }) => ({ id, model: id === 'princeton-td' ? 'td-mortar' : id, moves }));
+  for (const [form, tower] of Object.entries(/** @type {Record<string,any>} */ (forms)))
+    roster.push({ id: 'princeton-td', model: 'td-' + form, moves: Object.values(tower.moves).flat() });
+
+  for (const side of ['player', 'rival']) {
+    const player = side === 'player';
+    const target = player ? 'rival' : 'player';
+    for (const portrait of [true, false]) {
+      const near = portrait ? { x: 57, y: 252, width: 235, height: 188 } : { x: 225, y: 119, width: 450, height: 360 };
+      const far = portrait ? { x: 103, y: 127, width: 205, height: 164 } : { x: 630, y: 108, width: 390, height: 312 };
+      for (const id of ['jarhead', 'claude-of-tanks', 'sandbox-arena', 'agent-pets']) {
+        const b = { id, ...(player ? far : near) };
+        const bytes = frame(id, 0, target);
+        const touches = ({ x, y }) => {
+          const u = Math.round((player ? 1 - (x - b.x) / b.width : (x - b.x) / b.width) * 160);
+          const v = Math.round(((y - b.y) * 128) / b.height);
+          return u >= 0 && u < 160 && v >= 0 && v < 128 && !!bytes[(v * 160 + u) * 4 + 3];
+        };
+        for (const f of roster)
+          for (const move of f.moves) {
+            const recipe = signature(f.id, move.id);
+            if (!move.power || recipe.melee) continue;
+            const a = { id: f.model, ...(player ? near : far) };
+            const hits = move.hits?.max || 1;
+            const v = volley(a, b, side, recipe, hits);
+            const ports = launches[a.id][side].ports;
+            const origins = ports[recipe.path] || ports.main;
+            const cast = action('cast', 5, v.hold);
+            assert.equal(v.first, fireAt * shotTime);
+            assert.equal(new Set(v.shots.map((s) => s.arrival)).size, hits);
+            if (recipe.icon === 'shell') assert.equal(v.shots.length, hits);
+            for (const shot of v.shots) {
+              const tag = side + ' ' + f.model + ' ' + move.id + ' vs ' + id;
+              const [x, y] = origins[shot.i % origins.length];
+              const start = shot.at(progress(shot, shot.launch));
+              assert.equal(cast.filter(([p]) => p * v.duration <= shot.launch).at(-1)[1], cells.draw[1], tag);
+              assert.ok(Math.abs(start.x - a.x - v.brace.x - a.width * (player ? x / 160 : 1 - x / 160)) < 0.01, tag);
+              assert.ok(Math.abs(start.y - a.y - v.brace.y - (a.height * y) / 128) < 0.01, tag);
+              if (start.angle != null) {
+                const p = shot.at(shot.straight || 0.00001);
+                assert.ok(Math.abs(Math.sin(Math.atan2(p.y - start.y, p.x - start.x) - start.angle)) < 0.002, tag);
+              }
+              for (let i = 0; i < 9; i++) assert.ok(!touches(shot.at(i / 10)), tag + ' early at ' + i);
+              assert.ok(touches(shot.at(progress(shot, shot.arrival))), tag);
+            }
+          }
+      }
+    }
+  }
+});
+
+test('a volley presents contact once per rolled hit across uneven frame rates and speed changes', () => {
+  const a = { id: 'td-lab', x: 35, y: 300, width: 235, height: 188 };
+  const b = { id: 'cotfly', x: 100, y: 120, width: 208, height: 166 };
+  const recipe = signature('princeton-td', 'chain-lightning');
+  const v = volley(a, b, 'player', recipe, 7);
+  for (const dt of [16.67, 33, 67, 105]) {
+    const seen = [];
+    for (let ms = 0; ms < v.duration; ms += dt) {
+      const step = flightFrame(v, ms - dt, ms);
+      if (step.hit !== undefined) {
+        assert.equal(step.ms, v.arrivals[step.hit]);
+        seen.push(step.hit);
+      }
+    }
+    assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6]);
+  }
+  const miss = volley(a, b, 'player', recipe, 1, true);
+  assert.ok(Math.abs(miss.impact.x - b.x - b.width / 2) > b.width * 0.3);
 });
