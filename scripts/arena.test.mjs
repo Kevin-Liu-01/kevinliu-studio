@@ -8,7 +8,8 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { cameraPath, switchPath } from '../src/battle/camera.js';
+import { cameraPath, replacementView, switchPath } from '../src/battle/camera.js';
+import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { exchangePath } from '../src/battle/mat.js';
 import { gesture } from '../src/battle/trainers.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
@@ -500,4 +501,84 @@ test('Arena tracks the chosen lane, including on centred ultrawide fields and fo
       }
     }
   }
+});
+
+test('a critical combo slows once, with knockout taking precedence on its last contact', () => {
+  assert.equal(accentFor(null, 0), undefined);
+  assert.equal(accentFor({ hits: 1, crit: false, ko: false }, 0), undefined);
+  assert.equal(accentFor({ crit: true }, 0), 'crit');
+  for (const ko of [false, true]) {
+    const hit = { hits: 4, crit: true, ko };
+    assert.deepEqual(
+      [0, 1, 2, 3].map((i) => accentFor(hit, i)),
+      [undefined, undefined, undefined, ko ? 'ko' : 'crit'],
+    );
+  }
+});
+
+test('the slow motion curve agrees with the effects clock at all speeds and resumes at full speed', () => {
+  for (const accent of ['crit', 'ko']) {
+    const clock = impactClock(accent);
+    assert.equal(clock.elapsed(-1), -1);
+    assert.equal(clock.elapsed(0), 0);
+    assert.ok(clock.elapsed(80) < 21);
+    assert.equal(clock.elapsed(600), 600 - clock.extra);
+    for (let t = 1; t <= 450; t++) {
+      const dt = clock.elapsed(t) - clock.elapsed(t - 1);
+      assert.ok(dt > 0 && dt <= 1);
+    }
+    for (const rate of [1, 1.5, 2, 3]) {
+      let curve;
+      const animation = {
+        currentTime: 480 / rate,
+        effect: {
+          getTiming: () => ({ duration: 980 / rate, easing: 'linear' }),
+          updateTiming: (opts) => {
+            curve = opts;
+          },
+        },
+      };
+      clock.stretch(animation, rate);
+      assert.ok(curve);
+      assert.equal(Math.round(curve.duration * rate), 980 + clock.extra);
+      for (const stop of curve.easing.slice(7, -1).split(',').slice(1, -1)) {
+        const [y, x] = stop.split(' ').map(parseFloat);
+        const t = (x * curve.duration * rate) / 100 - 480;
+        assert.ok(Math.abs(y * 980 - 480 - clock.elapsed(t)) < 1e-6);
+      }
+    }
+  }
+});
+
+test('both attack cameras land on the exact starting transform of the replacement', () => {
+  for (const [width, height] of [
+    [1360, 610],
+    [378, 540],
+  ])
+    for (const dir of [1, -1]) {
+      const side = dir === 1 ? 'rival' : 'player';
+      const box = { width, height, left: 13, top: 77 };
+      const a = { id: 'agent-pets', x: width * (0.5 - dir * 0.15), y: height * 0.65, width: height * 0.45 };
+      const lead = { id: 'jarhead', x: width - a.x, y: height * 0.5, width: height * 0.39 };
+      const bench = { x: width * (0.5 + dir * 0.38), y: height * 0.38, width: height * 0.2 };
+      const plan = approach(a, lead, dir, box, signature('agent-pets', 'run-cycle'), 3);
+      const held = replacementView(box, lead, 1);
+      const lane = { lead, bench, height, side };
+      const last = crossing({ ...lane, gait: 'down', other: 'fly', arriving: false });
+      const next = crossing({ ...lane, gait: 'fly', other: 'down', arriving: true });
+      const swap = switchPath(box, box, last.focus, next.focus, 1, held);
+      assert.deepEqual(swap[0], { ...held, offset: 0 });
+      assert.equal(swap.at(-1).zoom, 1);
+      for (const arena of [false, true]) {
+        const { frames } = cameraPath(box, a, plan, 1, arena, held);
+        assert.deepEqual(frames.at(-1), held);
+        assert.ok(frames.slice(-5).every((f) => f.zoom > 1));
+      }
+      const shake = kickFrames(box, dir, true, 1);
+      for (const frame of shake) {
+        const [x, y] = frame.translate.split(' ').map(parseFloat);
+        assert.ok(Math.max(Math.abs(x), Math.abs(y)) <= ((Number(frame.scale) - 1) * Math.min(width, height)) / 2);
+      }
+      assert.equal(shake.at(-1)?.scale, '1');
+    }
 });

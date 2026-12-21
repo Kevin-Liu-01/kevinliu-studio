@@ -75,7 +75,7 @@ button:disabled {cursor:default;opacity:.4}
 .stats {display:flex;align-items:center;justify-content:center;font-weight:700}
 .stats span,.numbers span {display:flex;align-items:center;gap:.28em}
 .stats .ic {width:1.05em;height:1.05em}
-[data-down=true] .fighter,[data-out=true] {filter:grayscale(1) brightness(.54)}
+[data-down=true] .fighter,[data-down=true] .stand,[data-out=true] {filter:grayscale(1) brightness(.54)}
 [data-mode=mat] .pad {display:none}
 /* Moves and other commands */
 #console {position:relative;z-index:5;padding:clamp(12px,1.8vh,22px) max(var(--gutter),calc((100% - 1380px)/2)) clamp(16px,3.5vh,38px);
@@ -314,3 +314,21 @@ button:active:enabled {filter:brightness(1.36)}
 #board .impact-text.combo,#board .impact-text.finisher {font-size:clamp(23px,3.5cqw,52px);font-variant-numeric:tabular-nums;white-space:nowrap}
 #board .impact-text.combo {font-size:clamp(21px,3.2cqw,48px)}
 #board .impact-text.finisher small {font-size:clamp(12px,1.5cqw,21px)}
+
+/* The accent rides with the world. Score plates and controls stay still. */
+.effects .spotlight {
+ inset:0;translate:none;opacity:0;
+ background:radial-gradient(ellipse 52% 62% at var(--contact),transparent 11%,#100e255c 54%,#07091ac9)
+}
+#board .impact-text[data-hit] {
+ --metal:#ffdb66;color:#fff5d1;line-height:1;
+ -webkit-text-stroke:.095em #251c36;paint-order:stroke fill;
+ text-shadow:0 .07em #281f39,0 .07em .22em #24172f99;
+}
+#board .impact-text[data-hit=ko] {--metal:#ff8068;color:#fff}
+#board .impact-text[data-hit] small {
+ display:table;margin:.24em auto 0;padding:.19em .57em .25em;
+ color:#201834;background:var(--metal);border-radius:.28em;
+ box-shadow:0 .11em #261936;rotate:-4deg;font-weight:800;letter-spacing:.02em;
+ white-space:nowrap;text-shadow:none;-webkit-text-stroke:0;font-size:clamp(11px,1.46cqw,22px)
+}

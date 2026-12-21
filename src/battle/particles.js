@@ -1,3 +1,4 @@
+import { drawAccent } from './impact.js';
 import { contactTime, repeatTime } from './melee.js';
 import { progress, flightFrame } from './ranged.js';
 // A transient low-resolution stage for project effects. World units follow the
@@ -502,6 +503,11 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       support(p);
       if (p > 0.5) burst((p - 0.5) * 2);
     }
+    if (timing?.accent) {
+      ctx.globalAlpha = 1;
+      ctx.translate(x1, y1);
+      drawAccent(ctx, timing.accent, timing.dir ?? (x1 >= x0 ? 1 : -1), ms - timing.arrivals.at(-1), unit, color);
+    }
     ctx.restore();
   }
   let frame,
@@ -513,10 +519,15 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
     // remaining sparks can outlive that animation, continuing on the timeline.
     const clock = timing?.clock;
     if (clock?.currentTime != null && clock.playState !== 'finished') then = now - clock.currentTime;
-    const p = clamp((now - then) / duration);
+    let fraction = (now - then) / duration;
+    if (timing?.slow) {
+      const hit = timing.arrivals.at(-1);
+      fraction = (hit + timing.slow.elapsed(fraction * timing.duration - hit)) / timing.duration;
+    }
+    const p = clamp(fraction);
     const striking = plan && p * plan.duration < contactTime + (plan.hits - 1) * repeatTime + 285;
     const ms = timing && p * timing.duration;
-    const flying = flight && ms >= flight.first && last <= flight.arrivals.at(-1);
+    const flying = flight && ms >= flight.first && (last <= flight.arrivals.at(-1) || timing.accent);
     const step = timing && flightFrame(timing, last, ms);
     if (step?.hit != null || now - previous >= (flying || striking ? 14 : 30) || p === 1) {
       draw(p, step?.ms);

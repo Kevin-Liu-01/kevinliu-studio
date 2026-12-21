@@ -202,7 +202,7 @@ export function createHud(rules, t) {
           <span class="meter"><i></i><em></em></span><span class="conditions"></span>`;
       }
       health(side, f.hp, f.maxHp);
-      $('.conditions', hud).textContent = statuses(f, t).join(' · ');
+      $('.conditions', hud).textContent = f.hp ? statuses(f, t).join(' · ') : '';
     }
     $('#turn').innerHTML = `<span>${esc(t('log.turn', { n: state.turn }))}</span>`;
   }

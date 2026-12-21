@@ -1,9 +1,10 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
 import { dealCards, followAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
-import { cameraPath, moveCamera } from './camera.js';
+import { cameraPath, moveCamera, replacementView } from './camera.js';
+import { accentFor, impactClock, accentHit } from './impact.js';
 import { shotTime, fireAt } from './motion.js';
-import { exchange, cueTime } from './exchange.js';
+import { exchange, cueTime, preloadReplacement } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
@@ -231,6 +232,7 @@ function strikeAnimation({
   rate = 1,
   mat = false,
   scope = document,
+  handoff,
   onHit,
   finish,
 }) {
@@ -239,15 +241,22 @@ function strikeAnimation({
   const flight = !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
   const timing = plan || flight;
   const zone = me.closest('.side');
-  if (mat) followAttack(zone, box, start, timing, rate, animate);
+  if (zone) timing.accent = accentFor(hit, hits - 1);
+  if (mat) timing.camera = followAttack(zone, box, start, timing, rate, animate, handoff);
   else if (zone)
-    timing.camera = moveCamera(zone.closest('.world'), cameraPath(box, start, timing, rate, true), animate, box);
+    timing.camera = moveCamera(
+      zone.closest('.world'),
+      cameraPath(box, start, timing, rate, true, handoff?.view),
+      animate,
+      box,
+      handoff,
+    );
   timing.onImpact = (i) => {
     const last = i === hits - 1;
     if (hit) {
       if (mat) bendCard(foe.closest('.side').querySelector('.actor'), side, !last, ko || hit.crit, animate);
       react(foe.parentElement, rival(side), hit, last && ko, !last, animate, scope);
-      onHit?.(i);
+      onHit?.(i, timing);
     }
     if (last) finish?.();
   };
@@ -283,6 +292,7 @@ export function createScene(E, t, paint, play, speed, health) {
     dispose,
     timer,
     release,
+    held,
     skipped = false;
   const calm = () => reduced.matches || short || document.documentElement.hasAttribute('data-paused');
   function wait(ms) {
@@ -299,11 +309,23 @@ export function createScene(E, t, paint, play, speed, health) {
     if (fill === 'none' || fill === 'backwards') a.onfinish = a.oncancel;
     return a;
   }
-  function clear() {
+  // Retain only the camera between a KO and its immediate replacement.
+  // Release and re-measure in the same task so no wide frame can slip in.
+  function releaseView() {
+    const view = held?.view;
+    if (held) for (const a of held.animations) cancelMotion(a);
+    held = undefined;
+    return view;
+  }
+  function clear(keep) {
     dispose?.();
     dispose = undefined;
-    for (const a of animations) cancelMotion(a);
-    animations.clear();
+    held = keep;
+    for (const a of animations) {
+      if (held?.animations.includes(a)) continue;
+      cancelMotion(a);
+      animations.delete(a);
+    }
     layer.replaceChildren();
     $('.cast', board)?.remove();
   }
@@ -321,7 +343,7 @@ export function createScene(E, t, paint, play, speed, health) {
     parent.append(el);
     return el;
   }
-  async function shot(group) {
+  async function shot(group, next) {
     // Apply speed changes at the next beat so they can't cut a return trip short.
     rate = speed();
     const find = (key) => group.find((x) => x.kind === key);
@@ -342,7 +364,7 @@ export function createScene(E, t, paint, play, speed, health) {
     const arena = $('#app').dataset.mode === 'arena';
     const transform = find('transform');
     if (transform) paint(transform.state);
-    const origin = layer.getBoundingClientRect(),
+    const origin = (held ? board : layer).getBoundingClientRect(),
       start = point(actor(side)),
       end = point(actor(target));
     const title =
@@ -391,20 +413,48 @@ export function createScene(E, t, paint, play, speed, health) {
             ? 'bt.launch'
             : 'bt.support';
     play(cue);
+    const recoil = ko && group.find((e) => e.effect === 'recoil' && e.hp?.[1] === 0);
     const chain = hit?.hits > 1 ? damageSteps(hit) : null;
     const defender = chain && active(hit.state, target);
     // Leave the centre of the zoomed-in fighter clear for the hit animation.
     const scoreX = strike && !arena ? end.x + dir * Math.min(origin.width * 0.104, origin.height * 0.204) : end.x;
-    // On short phones a two-line heading can cover the top of a hit label.
-    const safe = arena && strike ? $('.score', board).getBoundingClientRect().bottom - origin.top + 46 : 0;
-    const high = strike && Math.max(safe, origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
+    // Reserve the label's upward drift and scaled font size under the fixed HP bars.
+    const safe =
+      arena && strike
+        ? $('.score', board).getBoundingClientRect().bottom - origin.top + 46 + Math.min(origin.width * 0.041, 67)
+        : 0;
+    const high =
+      strike && Math.max(safe, origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
+    const handoff =
+      hit?.ko && next?.kind === 'switch' && next.reason === 'replace' && next.side === target
+        ? { view: replacementView(origin, end, rate), animations: [] }
+        : null;
     let swap,
       camera,
+      accent,
+      extra = 0,
       recovery = 0,
       landed = 0;
-    function land(i) {
+    function emphasize(kind, location, attacker) {
+      let slow;
+      if (CSS.supports('animation-timing-function', 'linear(0,1)')) {
+        slow = impactClock(kind);
+        extra = slow.extra;
+        for (const a of animations) slow.stretch(a, rate);
+      }
+      accentHit(layer.parentElement, layer, origin, location, attacker, kind, rate, animate);
+      return slow;
+    }
+    function land(i, timing) {
       if (skipped || !badge.isConnected) return;
-      if (!calm()) {
+      if (!calm() && timing) {
+        accent = accentFor(hit, i);
+        if (accent) {
+          timing.slow = emphasize(accent, timing.impact, side);
+          if (arena && handoff) handoff.assets = preloadReplacement(next);
+        } else if (recoil && i === (hit.hits || 1) - 1) {
+          timing.slow = emphasize('ko', start, rival(side));
+        }
         if (hit.crit && !i) respond(side, 'crit', animate);
         const followUps = (chain?.length || 1) - 1;
         if (!hit.ko || i < followUps) {
@@ -454,6 +504,7 @@ export function createScene(E, t, paint, play, speed, health) {
             weight: move?.wght,
             animate,
             rate,
+            handoff,
             onHit: land,
             finish: resolve,
           });
@@ -483,12 +534,12 @@ export function createScene(E, t, paint, play, speed, health) {
         if (slide) {
           await wait(foldTime);
           if (!skipped && badge.isConnected) {
-            slide.start();
+            slide.start(releaseView());
             await wait(slideTime);
           }
         }
       } else if (find('switch')) {
-        swap = exchange(actor(side).closest('.side'), find('switch'), animate, rate);
+        swap = exchange(actor(side).closest('.side'), find('switch'), animate, rate, held?.assets);
         if (swap) {
           dispose = swap.clear;
           // Give a cold connection a short head start, bounded even on a failed request.
@@ -497,7 +548,7 @@ export function createScene(E, t, paint, play, speed, health) {
             Promise.race([swap.ready, new Promise((resolve) => setTimeout(resolve, 300))]),
           ]);
           if (!skipped && dispose === swap.clear) {
-            await swap.start();
+            await swap.start(releaseView());
           }
         }
       }
@@ -511,10 +562,24 @@ export function createScene(E, t, paint, play, speed, health) {
       }
     }
     // Recoil, poison and even a double KO can knock out someone other than the target.
-    if (!calm() && badge.isConnected) {
-      for (const event of group) if (event.kind === 'ko') respond(event.side, 'out', animate);
-    }
     paint(group.at(-1).state);
+    if (ko && !calm() && badge.isConnected) {
+      if (!accent && !strike) {
+        accent = 'ko';
+        emphasize(accent, point(actor(ko.side)), rival(ko.side));
+      }
+      for (const event of group)
+        if (event.kind === 'ko') {
+          respond(event.side, 'out', animate);
+          // Let the fighter finish its fall before it turns to the reserve grey.
+          animate(
+            actor(event.side).querySelector('.figure').parentElement,
+            [{ filter: 'none' }, { filter: 'none', offset: 0.31 }, { filter: 'grayscale(1) brightness(.54)' }],
+            520 + extra,
+            'ease-in',
+          );
+        }
+    }
     if (swap) {
       swap.landed();
       swap.clear();
@@ -531,7 +596,7 @@ export function createScene(E, t, paint, play, speed, health) {
           : find('effect')
             ? effect(t, { type: find('effect').effect, amount: find('effect').amount })
             : '';
-    const detail = ko
+    const detail = (strike ? hit?.ko : ko)
       ? t('scene.ko')
       : hit?.crit
         ? t('chip.critical')
@@ -548,7 +613,7 @@ export function createScene(E, t, paint, play, speed, health) {
       const bench = $(`.side[data-side="${side}"] [data-slot="${item.target.split(':')[1]}"]`);
       if (bench) Object.assign(end, point(bench));
     }
-    if (hit || miss) {
+    if (hit || miss || ko) {
       play(
         ko
           ? 'bt.ko'
@@ -563,6 +628,19 @@ export function createScene(E, t, paint, play, speed, health) {
                   : 'bt.hit.medium',
       );
     }
+    if (recoil) {
+      const loss = fx(
+        'impact-text',
+        { x: start.x, y: start.y - 30 },
+        `−${recoil.hp[0]}<small>${esc(t('scene.ko'))}</small>`,
+      );
+      loss.dataset.hit = 'ko';
+      animate(
+        loss,
+        [{ opacity: 1 }, { opacity: 1, offset: 0.74 }, { opacity: 0, transform: 'translateY(-20px)' }],
+        570 + extra,
+      );
+    }
     if (text || detail) {
       const scoreY = strike ? high : end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22);
       const score = fx(
@@ -570,6 +648,7 @@ export function createScene(E, t, paint, play, speed, health) {
         { x: strike ? scoreX : end.x, y: scoreY },
         `${esc(text)}<small>${esc(detail)}</small>`,
       );
+      if (accent) score.dataset.hit = accent;
       animate(
         score,
         [
@@ -578,13 +657,13 @@ export function createScene(E, t, paint, play, speed, health) {
           { transform: 'translateY(-20px)', opacity: 1, offset: 0.83 },
           { transform: 'translateY(-26px)', opacity: 0 },
         ],
-        570,
+        570 + extra,
       );
     }
     if (recovery) recovery += actor(side).querySelector('.figure')?.dataset.rest === 'idle' ? 45 : 180;
     const settle = calm() ? 280 : Math.max(recovery, ko ? 770 : find('switch') && !text && !detail ? 105 : 585);
-    await Promise.all([wait(settle), camera]);
-    clear();
+    await Promise.all([wait(settle + extra), camera]);
+    clear(!skipped && !calm() && badge.isConnected && handoff?.animations.length ? handoff : undefined);
   }
   function result(winner) {
     if (calm() || skipped) return;
@@ -612,9 +691,10 @@ export function createScene(E, t, paint, play, speed, health) {
   }
   async function present(events) {
     try {
-      for (const group of beats(events)) {
+      const groups = beats(events);
+      for (const [i, group] of groups.entries()) {
         if (skipped) break;
-        await shot(group);
+        await shot(group, groups[i + 1]?.[0]);
       }
     } finally {
       clear();

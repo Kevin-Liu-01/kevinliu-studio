@@ -146,9 +146,18 @@ export function slideCards(zone, event, paint, animate, source) {
     'forwards',
   );
   return {
-    start() {
+    start(held) {
       fold?.cancel();
       paint(event.state);
+      summon(zone, slideTime + 70, animate);
+      if (held) {
+        const frames = Array.from({ length: 21 }, (_, i) => {
+          const offset = i / 20;
+          const gain = 1 - offset * offset * (3 - 2 * offset);
+          return { offset, x: held.x * gain, y: held.y * gain, zoom: 1 + (held.zoom - 1) * gain };
+        });
+        tableView(zone, { frames, duration: slideTime }, animate);
+      }
       const bench = zone.querySelector(`.reserve[data-slot="${slot}"]`);
       if (!bench) return;
       for (const [slot, track] of [
@@ -232,10 +241,9 @@ export function bendCard(foe, side, quick, heavy, animate) {
   if (!quick) shine(foe, duration, animate);
 }
 
-export function followAttack(zone, box, start, timing, rate, animate) {
+function tableView(zone, { frames, duration }, animate, handoff) {
   const world = zone.closest('.world');
   const card = zone.querySelector('.actor');
-  const { duration, frames } = cameraPath(box, start, timing, rate);
   // The two lead slots are opposite one another. Orbit around their shared
   // diagonal in *table space*, so neither projection slides off its card.
   const dir = zone.dataset.side === 'player' ? 1 : -1;
@@ -245,7 +253,17 @@ export function followAttack(zone, box, start, timing, rate, animate) {
     offset,
     transform: `var(--view) rotate3d(${ax},${ay},0,${(zoom - 1) * 17}deg)`,
   }));
-  moveCamera(world, { frames, duration }, animate);
-  for (const surface of world.querySelectorAll('.cloth,.tray')) animate(surface, orbit, duration, 'linear');
-  playStock(card, dir, timing, animate);
+  const done = moveCamera(world, { frames, duration }, animate, undefined, handoff);
+  for (const surface of world.querySelectorAll('.cloth,.tray')) {
+    const motion = animate(surface, orbit, duration, 'linear', handoff ? 'forwards' : 'none');
+    handoff?.animations.push(motion);
+  }
+  return done;
+}
+
+export function followAttack(zone, box, start, timing, rate, animate, handoff) {
+  const path = cameraPath(box, start, timing, rate, false, handoff?.view);
+  const done = tableView(zone, path, animate, handoff);
+  playStock(zone.querySelector('.actor'), zone.dataset.side === 'player' ? 1 : -1, timing, animate);
+  return done;
 }

@@ -77,7 +77,19 @@ function travel(node, img, route, width, animate, fallen) {
   };
 }
 
-export function exchange(zone, event, animate, rate) {
+// On a knockout the engine may already have picked the replacement. Decode
+// just that fighter while the camera is still on the finishing blow.
+export function preloadReplacement({ side, state }) {
+  const group = state.sides[side];
+  const incoming = group.team[group.active];
+  return {
+    print: load(printSource(incoming)),
+    forward: load(source(incoming, side, 'travel')),
+    leadArt: load(source(incoming, side)),
+  };
+}
+
+export function exchange(zone, event, animate, rate, prepared) {
   const { side, from, state } = event;
   const group = state.sides[side];
   const slot = group.team.findIndex((f) => f.uid === from);
@@ -88,11 +100,9 @@ export function exchange(zone, event, animate, rate) {
   if (!outgoing || !replacement || !card.querySelector('.figure')) return;
   // Only the two moving fighters fetch travel rows. The trainer signals
   // while those decode and the lead settles from its current idle phase.
-  const print = load(printSource(incoming));
+  const { print, forward, leadArt } = prepared ?? preloadReplacement(event);
   const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
-  const forward = load(source(incoming, side, 'travel'));
-  const reserveArt = load(source(outgoing, side, 'portraits')),
-    leadArt = load(source(incoming, side));
+  const reserveArt = load(source(outgoing, side, 'portraits'));
   const oldLead = card.querySelector('.figure').style.backgroundImage;
   const oldBench = replacement.querySelector('.portrait').style.backgroundImage;
   coach(zone.querySelector('.trainer'), side === 'player', 'enter', exchangeTime, animate);
@@ -112,7 +122,7 @@ export function exchange(zone, event, animate, rate) {
   const remove = [];
   return {
     ready: Promise.all([back?.ready, forward.ready]),
-    start() {
+    start(held) {
       const box = zone.getBoundingClientRect();
       const lead = anchor(card, box),
         bench = anchor(replacement, box, true);
@@ -123,7 +133,7 @@ export function exchange(zone, event, animate, rate) {
       const advance = crossing({ ...params, arriving: true, gait: b, other: a });
       const world = zone.closest('.world');
       const view = world.getBoundingClientRect();
-      const frames = switchPath(view, box, retreat.focus, advance.focus, rate);
+      const frames = switchPath(view, box, retreat.focus, advance.focus, rate, held);
       const oldCard = document.querySelector(`.plate[data-side="${side}"] .print`);
       if (print.img.naturalWidth) {
         const next = print.img;
@@ -148,6 +158,24 @@ export function exchange(zone, event, animate, rate) {
         animate(
           next,
           [{ transform: edge }, { transform: edge, offset: 0.72, easing: 'ease-out' }, { transform: rest }],
+          exchangeTime,
+          'linear',
+          'both',
+        );
+      }
+      if (!back) {
+        const ring = document.createElement('span');
+        ring.className = 'launch-ring';
+        zone.querySelector('.pad').append(ring);
+        remove.push(() => ring.remove());
+        animate(
+          ring,
+          [
+            { opacity: 0, transform: 'scale(.18)' },
+            { opacity: 0, transform: 'scale(.18)', offset: 0.68, easing: 'ease-out' },
+            { opacity: 1, transform: 'scale(.88)', offset: 0.85 },
+            { opacity: 0, transform: 'scale(1.21)' },
+          ],
           exchangeTime,
           'linear',
           'both',
