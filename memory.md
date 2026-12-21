@@ -1890,3 +1890,24 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   foil, the flight home, the rival turning in), over a team already committed at the press. The arrival fade is back.
 - **Decision**: the battle entry ritual stays cut (rounds verify C20 holds Play to navigating on the press), and the
   opening takes no input of its own, so the 12-10 "every answer on the next paint" contract still holds.
+
+## 2026-12-20 The lens's frame press, frame swatches, four move rows and live stars (feat/fixes-1220)
+
+- **Why**: Kevin 12-20: "make clicking the card also change frame, make the previews better instead of just buttons, and
+  make all correct moves actually represented". Card building's sweep found Jarhead's lens at 84 stars beside its card
+  page's 93.
+- **Changed**: cards pinned to rounds 6da947e6d.
+  - A press on the lens card steps to its next frame.
+  - The frame row is picture swatches (public/ex/design/frame-thumbs, 142 files).
+  - The record prints every battle move as a row: the battle's still (design/move-thumbs, 104 files), name, power and
+    numbers in the battle's own tooltip words.
+  - sync ships both picture folders. sheetIn translates the rows from battle.json (numbers) and content.json (features),
+    and stops the build if a row's English is not the battle's.
+  - The translated walls ship each record with its move receipts as markers that the shim fills from fighters.js, which
+    keeps their js under the 130 KB budget (127.7 KB).
+- **Found**: src/scripts/stars.js matched the lens's reach figure by its old shape, so it had never rewritten the lens
+  since the record gained its star mark. The pattern is now src/lib/stars.mjs LENS_FIG, and scripts/stars.test.mjs
+  holds it to the pinned markup.js. The site's Machine view hides every .mx in the Human view, so the rows use
+  mv-prefixed classes. scripts/lens-record.test.mjs guards against that collision.
+- **Open**: New Pack, Swap In, Card Page, Motion, Theme, More and the frame names have no ui.json keys in any language.
+  Filling them needs `pnpm i18n:translate`, which waits for Kevin.

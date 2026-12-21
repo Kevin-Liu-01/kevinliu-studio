@@ -452,6 +452,8 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .inspect[hidden] { display: block; visibility: hidden; pointer-events: none; }
 .ins-card { position: absolute; width: var(--iw); aspect-ratio: 63 / 88; left: var(--il); top: var(--it); }
 .ins-card > .card { --card: var(--iw); position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* a lens card with frames to step through is pressed for its next one (gallery.js nextFrame) */
+.ins-card > .card[role='button'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ins-card > .card:is(:focus-visible, .is-focus) { box-shadow: 0 0 0 7px var(--clay); }
 .ins-card > .card:is(.mine, .theirs):is(:focus-visible, .is-focus) { box-shadow: 0 0 0 calc(var(--slw) + 7px) var(--clay); }
 /* the step keys stand at the lens's outer edges on the card's axis; their names are the neighbours' titles (gallery.js) */
@@ -506,11 +508,10 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .sheet .acts { gap: 8px; margin-bottom: 14px; }
   .sheet .rec { flex: 1 0 auto; display: flex; flex-direction: column; }
   .sheet .span { margin-bottom: 12px; }
-  .sheet .moves { gap: 10px; margin-bottom: 14px; }
-  .sheet .mv summary, .sheet .mv b { font-size: 14px; line-height: 20px; }
-  /* a card's two to seven frames as small pills, wrapping to at most three rows (Kevin-Wiki's seven) */
+  .sheet .moves { gap: 6px; margin-bottom: 12px; }
+  /* a card's two to seven frames as swatches, the art tray's size, wrapping to at most two rows (Kevin-Wiki's seven) */
   .sheet .frs { gap: 4px; }
-  .sheet .frs .press { height: 32px; padding: 0 12px; font-size: 13px; }
+  .sheet .frs .pthumb { height: 36px; }
   .sheet .rec > .pin { margin: auto 0 8px; }
   .sheet .prints { margin-bottom: 12px; }
 }
@@ -551,16 +552,14 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 @media (hover: hover) and (pointer: fine) { .swaprow:not([aria-disabled='true']):hover { background: oklch(from var(--ink-1) l c h / 0.06); } }
 .swaprow:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
 /* the record (B's order): four figures (card.css, which only the pages that open a card load), the commit range, the
-   moves the face does not print, the pinned commit */
+   card's moves, the pinned commit */
 .fig summary, .mv summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fig summary::-webkit-details-marker, .mv summary::-webkit-details-marker { display: none; }
 .span { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .span .bar { position: relative; flex: 1 1 auto; height: 4px; border-radius: 2px; background: oklch(from var(--ink-1) l c h / 0.1); overflow: hidden; }
 .span .bar::after { content: ''; position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(var(--d, 1)); background: var(--hc); }
 code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ink-2); overflow-wrap: anywhere; word-break: break-word; }
-.mv summary { font: 500 15px/22px var(--sans); text-wrap: pretty; }
-.mv b { font: 600 15px/22px var(--sans); }
-.moves { display: grid; gap: 10px; margin: 0 0 16px; }
+.moves { display: grid; gap: 6px; margin: 0 0 16px; }
 .pin { display: flow-root; margin: 0 0 12px; font: 500 12px/16px var(--mono); }
 .pin a { display: flex; align-items: center; min-height: var(--ctl); margin-block: calc((16px - var(--ctl)) / 2); color: var(--ink-1); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
 .credit { margin: 0; font: 500 12px/16px var(--sans); color: var(--ink-2); }
@@ -568,10 +567,11 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 .prints { display: grid; gap: 6px; margin: 0 0 16px; }
 .arts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .arts[hidden] { display: none; }
-.arts .press { padding: 0 12px; }
 /* an art printing: its own subject on the card's tint, the one printed ringed in ink (round 5) */
 .pthumb { width: 56px; height: 40px; padding: 2px; box-sizing: border-box; border: 0; border-radius: 10px; background: oklch(from var(--hc, var(--ink-2)) l c h / 0.14); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .pthumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a frame swatch is a corner of the card itself, so it fills its button, its corner rounded as the button's is */
+.frs .pthumb img { object-fit: cover; border-radius: 8px; }
 .pthumb[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ink-1); }
 .pthumb:active { scale: var(--press-s); }
 @media (pointer: coarse) { .pthumb { width: 62px; height: 44px; } }
@@ -625,7 +625,6 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
   .sheet-body { overflow: hidden; padding: 16px max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
   .sheet[data-detent='full'] .sheet-body { overflow-y: auto; }
   .acts { max-width: 560px; }
-  .arts .press { padding: 0 10px; }
 }
 /* the phone's wall card (the wall-rule block's one column, read here in vw: the wall's cqw is never wider) */
 @media (max-width: 563.98px) {

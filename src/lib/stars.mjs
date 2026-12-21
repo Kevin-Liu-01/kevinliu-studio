@@ -17,6 +17,12 @@ export const FRESH = 'public, s-maxage=3600, stale-while-revalidate=86400';
 export const FALLBACK = 'public, s-maxage=300, stale-while-revalidate=86400';
 const PAGES = 5;
 
+/** a lens record's reach as the rounds' markup.js writes it (12-20, its stat's mark after the unit): <details class="fig"
+ * data-stat="atk"><summary><b>584</b> <span class="unit">GitHub stars</span><svg …></svg></summary><code>… (2026-12-18)
+ * </code></details>; src/scripts/stars.js puts the build's and then the live count in it, and scripts/stars.test.mjs
+ * holds it to the pinned markup.js, so a changed record fails the test, not the lens (it printed the rounds' snapshot
+ * while the card page printed the live count, 12-20) */
+export const LENS_FIG = /(<details class="fig" data-stat="atk"><summary><b>)([^<]*)(<\/b> <span class="unit">)([^<]*)(<\/span>(?:<svg[^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg>)?<\/summary><code>)([^<]*)(<\/code>)/;
 /** the repository a reach receipt counts: `gh api repos/<owner>/<name> --jq .stargazers_count (date)` */
 export const repoOfReceipt = (/** @type {string} */ receipt) => /\brepos\/([\w.-]+\/[\w.-]+)\s/.exec(receipt)?.[1] ?? null;
 /** a receipt's date: the day its count was read */

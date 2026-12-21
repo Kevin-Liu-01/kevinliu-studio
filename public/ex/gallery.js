@@ -1152,7 +1152,7 @@
   const sheets = {};
   globalThis.__sheetDrop = (id) => { delete sheets[id]; };
   const sheetOf = (id) => {
-    if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA); sheets[id] = t; }
+    if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA, { stills: inBattle(id) }); sheets[id] = t; }
     return sheets[id];
   };
   {
@@ -1307,7 +1307,7 @@
   arts.addEventListener('click', (e) => { const b = e.target.closest('button[data-art]'); if (b && I.id) art(I.id, b.dataset.art); });
   // Frame printings (EX.md 25, Kevin 11-06; brought back 12-20: "we had varieties for the border and frame art ... give
   // the option to customize this too"): a card with alternate frames shows a row of them in its record, one button per
-  // frame by its name, primary first. A press prints that frame on the lens card, its wall card and every later copy for
+  // frame as a swatch of it on this card, primary first. A press prints that frame on the lens card, its wall card and every later copy for
   // this visit (prints[id]), as the art printing does, independent of the art and of the style; the battle prints the
   // primary. The row reads design/frame-names.gen.js (labels and names); the frames' markup (design/frames.gen.js,
   // frames.js, 70 KB) is fetched on the row's first use (loadFrames), so a page that never asks for one never loads it.
@@ -1338,22 +1338,37 @@
   frs.hidden = true;
   printsEl.append(frs);
   const frameNow = {};
+  // each frame is a swatch, that frame printed on this card's top-left corner (tools/frame-thumbs.mjs bakes them,
+  // design/frame-thumbs/<id>.<label>.webp, Kevin 12-20: "make the previews better instead of just buttons"), named by
+  // its label and tooltip and ringed when picked, as the art tray's are; a card's swatches are built once (frameBtns) and
+  // asked for only after the next paint of the first lens that shows them, so the wall never loads one
+  const frameBtns = {};
   function setFrames(id) {
     const F = frameList(id);
     frs.hidden = F.length < 2;
     if (frs.hidden) { frs.replaceChildren(); return; }
     const now = frameNow[id] || F[0].label;
-    frs.replaceChildren(...F.map((f) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'press';
-      b.dataset.frame = f.label;
-      b.setAttribute('aria-pressed', String(f.label === now));
-      const s = document.createElement('span');
-      s.textContent = f.name;
-      b.append(s);
-      return b;
-    }));
+    let bs = frameBtns[id];
+    if (!bs || bs.length !== F.length) {
+      const ims = [];
+      bs = frameBtns[id] = F.map((f) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pthumb';
+        b.dataset.frame = f.label;
+        b.setAttribute('aria-label', f.name);
+        b.title = f.name;
+        const i = document.createElement('img');
+        i.alt = ''; i.decoding = 'async'; i.draggable = false;
+        i.width = 56; i.height = 40;
+        ims.push([i, `design/frame-thumbs/${id}.${f.label}.webp`]);
+        b.append(i);
+        return b;
+      });
+      requestAnimationFrame(() => setTimeout(() => { for (const [i, src] of ims) i.src = src; }));
+    }
+    for (const b of bs) b.setAttribute('aria-pressed', String(b.dataset.frame === now));
+    frs.replaceChildren(...bs);
   }
   // frame(id, label): the press is marked at once; the frame prints as soon as the frames' markup is in (at once after
   // the first use), on the card it was asked for even if the lens has stepped on
@@ -1374,6 +1389,18 @@
     return want;
   }
   frs.addEventListener('click', (e) => { const b = e.target.closest('button[data-frame]'); if (b && I.id) frame(I.id, b.dataset.frame); });
+  // a press on the lens card itself (a click, a tap, Enter or Space) prints its next frame, wrapping, and the row's pick
+  // follows (Kevin 12-20: "make clicking the card also change frame"); the status line names it
+  function nextFrame(id) {
+    const F = frameList(id);
+    if (F.length < 2) return null;
+    const at = F.findIndex((f) => f.label === (frameNow[id] || F[0].label));
+    const f = F[(at + 1) % F.length];
+    loadFrames().then(() => warmRim(id, f.label), () => {});
+    frame(id, f.label);
+    say(`${titleOf(id)}: ${f.name}`);
+    return f.label;
+  }
   // a hand, a press or focus on the row fetches the frames' markup, then warms that frame's SVGs, before the click that
   // prints it
   const warmFrame = (e) => {
@@ -1385,14 +1412,21 @@
     const el = copyOf(id);
     el.id = 'lifted';
     el.removeAttribute('aria-hidden');
-    // a picture of the card, named, that holds the lens's focus for its keys (A and the arrows): it has no press of its own
-    el.setAttribute('role', 'img');
+    // the card, named, that holds the lens's focus for its keys (A and the arrows); a card with frames to choose from is a
+    // button whose press prints its next frame (nextFrame), one with a single frame a picture
+    const framed = frameList(id).length > 1;
+    el.setAttribute('role', framed ? 'button' : 'img');
+    if (framed) el.setAttribute('aria-roledescription', 'card');
     el.tabIndex = 0;
     el.classList.add('lift');
     el.classList.toggle('mine', S.you.includes(id));
     el.classList.toggle('theirs', S.rival.includes(id));
     el.setAttribute('aria-label', labelOf(id));
     el.setAttribute('aria-keyshortcuts', 'A ArrowLeft ArrowRight');
+    if (framed) {
+      el.addEventListener('click', () => { if (!swiped) nextFrame(id); swiped = false; });
+      el.addEventListener('keydown', (e) => { if (e.target === el && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); nextFrame(id); } });
+    }
     // the lens's cut and its frame's SVG rim were decoded at idle (warmCard), so both go in before the copy is in the page
     // and its first frame is sharp
     if (hi) toHi(el, id, lensRect().w, true);
@@ -1425,8 +1459,8 @@
     // a finger tilts it by dragging, at most 8 degrees, and it stands flat on release; a sideways swipe past 56 px (or a
     // quick flick) steps to the next card in its direction. A gesture that starts upright belongs to the page's scroll:
     // the card's pan-y lets the browser take it, and the tilt never starts.
-    let tp = null;
-    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; });
+    let tp = null, swiped = false; // swiped: the click a drag ends with is the drag's, not a press for the next frame
+    el.addEventListener('pointerdown', (e) => { swiped = false; if (e.pointerType !== 'mouse') tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; });
     el.addEventListener('pointermove', (e) => {
       if (!tp || e.pointerId !== tp.id) return;
       const dx = e.clientX - tp.x, dy = e.clientY - tp.y;
@@ -1445,6 +1479,7 @@
       const was = tp, v = Math.abs(was.dx || 0) / Math.max(1, e.timeStamp - was.t);
       tp = null;
       if (!was.on) return;
+      swiped = true;
       rest(p);
       if (e.type === 'pointerup' && (Math.abs(was.dx) > 56 || (Math.abs(was.dx) > 24 && v > 0.5))) step(was.dx < 0 ? 1 : -1);
     };

@@ -1312,6 +1312,20 @@ html[data-og] .inspect { --iw: calc((100vh - 78px) / 1.397); --il: calc((100vw -
    whole under it when the cell is too narrow, and its stat's mark at the cell's right in the text's ink (markup.js
    sheet). Here, not in ui.css: only the pages that open a card load this sheet */
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 0 0 12px; }
+/* a move's row in the record (markup.js moveRow), here with the figures since only a page that opens a card prints one
+   (mv-prefixed: the site's Machine view owns .mx):
+   the battle's still of it beside its name and power and its numbers; its feature and receipt open under it */
+.mv summary { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; font: 500 14px/18px var(--sans); }
+.mvt { grid-row: span 2; display: grid; place-items: center; height: 34px; border-radius: 8px; overflow: hidden; background: oklch(from var(--ink-1) l c h / 0.06); }
+.mvt img { width: 100%; height: 100%; object-fit: cover; }
+.mvh { display: flex; align-items: center; gap: 6px; height: 18px; }
+.mvh .mc { display: flex; }
+.mvh .i { --icon: 16px; }
+.mvh .mp { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mvn { display: flex; flex-wrap: wrap; gap: 0 10px; font: 500 12px/16px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mvn b, .mv summary b { font-weight: 600; color: var(--ink-1); }
+.mvf { margin: 6px 0 0 60px; font: 500 14px/20px var(--sans); color: var(--ink-2); text-wrap: pretty; }
+.mv > code { margin-left: 60px; }
 .fig summary { position: relative; padding-right: 40px; }
 .fig b { font: 600 28px/32px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .fig .unit { display: inline-block; font: 500 12px/16px var(--sans); color: var(--ink-2); }

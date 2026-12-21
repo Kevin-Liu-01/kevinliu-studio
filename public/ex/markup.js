@@ -3,7 +3,7 @@
 // the same functions. Works as a classic script (globalThis.MARKUP) and as a CommonJS module.
 //   card(f, opts, env)   env = { face, media, order, set, art, recipes } (each optional: without face or media it reads
 //                        face.gen.js and media.gen.js beside it; the page never prints a card, it clones the printed one)
-//   sheet(f)             disciplines, facts with receipts, trait, moves as prose, pinned commit, credit
+//   sheet(f, media, o)   the record: name, figures with receipts, range, the four moves as rows, pinned commit, credit
 //   dock(you, rival, fighters, rules), deck(), pack(fighters), header(), inspect()
 //   icon(name, cls)      a <use> of the sprite build.mjs inlines from icons/icons.svg (the only svg source)
 (function (root, factory) {
@@ -612,6 +612,49 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const act = parts.length ? parts.join(' and ') : 'holds its ground';
     return `<b>${t(mv.name)}</b> ${t(act)}. ${t(mv.feature)}.`.replace(/\.\.$/, '.');
   }
+  // A move's numbers as the battle's own tooltips print them (r3/battle, the site's battle.json "tip." and "self." keys, in
+  // English here): each phrase is a span naming its key and its values (data-t, data-a), so a page in another language
+  // prints the battle's words for it (the site's i18n room) and a key the battle renames fails that build, not the page
+  const MOVEWORD = {
+    'tip.toHit': 'to hit', 'tip.pp': 'PP', 'tip.priority': 'Priority {n}', 'tip.critical': 'Critical {n}%', 'tip.pierces': 'Pierces {n}% of barrier',
+    'tip.execute': '\u00d71.3 under {n}% HP', 'tip.adapts': "Takes its card's better discipline", 'tip.axis': 'Weight axis {min} to {max}',
+    'tip.effect': '{status} {n}%', 'status.stun': 'Stun', 'self.stat': '{stat} +{n}{chance}', 'self.crit': 'Crit +{n}%{chance}',
+    'self.barrier': 'Barrier {n}%{chance}', 'self.heals': 'Heals {n} HP{chance}', 'self.chance': ' {n}%', 'stat.atk': 'Reach', 'stat.def': 'Proof', 'stat.spd': 'Pace',
+  };
+  // a value that names another key (@status.stun) is that key's words; an empty one stays empty
+  const moveWord = (k, a = {}) => MOVEWORD[k].replace(/\{(\w+)\}/g, (m, x) => (x in a ? (String(a[x]).startsWith('@') ? MOVEWORD[String(a[x]).slice(1)] : String(a[x])) : m));
+  const wordSpan = (k, a) => `<span data-t="${k}"${a ? ` data-a="${esc(Object.entries(a).map(([x, v]) => `${x}=${v}`).join(';'))}"` : ''}>${esc(moveWord(k, a))}</span>`;
+  const per = (v) => Math.round(v * 100);
+  // the phrases after a move's power: how often it lands and its uses, then what else the engine gives it, in the
+  // battle's order (to hit, PP, priority, critical, pierce, execute, axis, adapts, its status, its own effect)
+  function moveNumbers(mv) {
+    const out = [`<span><b>${per(mv.accuracy)}%</b> ${wordSpan('tip.toHit')}</span>`, `<span><b>${mv.uses}</b> ${wordSpan('tip.pp')}</span>`];
+    if (mv.priority) out.push(wordSpan('tip.priority', { n: mv.priority > 0 ? `+${mv.priority}` : mv.priority }));
+    if (mv.critChance) out.push(wordSpan('tip.critical', { n: per(mv.critChance) }));
+    if (mv.piercing) out.push(wordSpan('tip.pierces', { n: per(mv.piercing) }));
+    if (mv.executeThreshold) out.push(wordSpan('tip.execute', { n: per(mv.executeThreshold) }));
+    if (mv.axis) out.push(wordSpan('tip.axis', { min: mv.axis.min, max: mv.axis.max }));
+    if (mv.adapts) out.push(wordSpan('tip.adapts'));
+    if (mv.effect && mv.effect.type === 'stun') out.push(wordSpan('tip.effect', { status: '@status.stun', n: per(mv.effect.chance) }));
+    const fx = mv.selfEffect, k = fx && String(fx.type);
+    if (fx) {
+      const chance = fx.chance < 1 ? moveWord('self.chance', { n: per(fx.chance) }) : '';
+      const stat = k && /^(atk|def|spd)Up$/.exec(k);
+      if (stat) out.push(wordSpan('self.stat', { stat: `@stat.${stat[1]}`, n: fx.amount, chance }));
+      else if (k === 'critUp') out.push(wordSpan('self.crit', { n: per(fx.amount), chance }));
+      else if (k === 'barrier') out.push(wordSpan('self.barrier', { n: per(fx.amount), chance }));
+      else if (k === 'heal') out.push(wordSpan('self.heals', { n: fx.amount, chance }));
+    }
+    return out.join('');
+  }
+  // A move's row in the record (Kevin 12-20: "make all correct moves actually represented"): the battle's still of it
+  // (design/move-thumbs, tools/move-thumbs.mjs; a card the battle does not hold prints its discipline's mark there), its
+  // discipline, name and power as its face prints them, and its numbers; the feature it stands for and its receipt behind
+  // its disclosure, so the four rows hold in the wide record with nothing to scroll (verify D9b)
+  function moveRow(f, mv, i, stills) {
+    const tile = stills ? `<img src="design/move-thumbs/${esc(f.id)}.${i}.webp" alt="" width="56" height="40" loading="lazy" decoding="async" draggable="false">` : icon(String(mv.discipline).toLowerCase());
+    return `<details class="mv" data-disc="${esc(mv.discipline)}"><summary><span class="mvt">${tile}</span><span class="mvh"><span class="mc">${costIcons(mv, f)}</span><b>${t(mv.name)}</b><span class="mp">${power(mv)}</span></span><span class="mvn">${moveNumbers(mv)}</span></summary><p class="mvf">${t(mv.feature)}</p><code>${t(mv.receipt)}</code></details>`;
+  }
   // media: media.gen.js's entries (env.media in the build, MEDIA.media in the page); a frame's credit prints last
   // Facts with a value lead and a zero follows them (owner ex.4: Powerlifting's sheet opened on '0 GitHub stars'), in
   // STAT's order otherwise; the info back and the sheet list them alike.
@@ -630,10 +673,10 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   const sourceOf = (f) => (f.repo && !NOLINK.has(f.id) ? f.repo.replace(/ .*$/, '') : '');
   // The record (redesign A, 12-11, in B's order): the name on its logo's line and what it is; then (in the lens, its keys) the four
   // figures as one row, each its number and unit with its receipt behind its own disclosure; the range of dates its work
-  // spans; the two moves the face does not print, in full, each receipt behind its own disclosure (round 6: the trait and
-  // the face's moves are the card's own, printed beside it); then the pinned commit and the credit. The lens lifts .rhead
+  // spans; the card's four moves as rows, each receipt behind its own disclosure (the trait is the card's own, printed
+  // beside it); then the pinned commit and the credit. The lens lifts .rhead
   // beside Close and puts its keys before the record and its frame printings before the pin (its art under the card).
-  function sheet(f, media) {
+  function sheet(f, media, o = {}) {
     const face = givenFace(f, {});
     const m = mediaOf(f, { media });
     const l = m.logo;
@@ -649,11 +692,10 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
       return `<details class="fig" data-stat="${k}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span>${icon(k === 'atk' ? 'star' : k)}</summary><code>${t(fact.receipt)}</code></details>`;
     }).join('');
     const sp = spanOf(f);
-    // the moves the face does not print (round 6, Kevin 12-19: the lens repeated the trait and the face's two moves beside
-    // the card that prints them); the face's own by its index (face.gen.js where a page or node has it, else the same
-    // derivation, faceIndex: equal for all 31), so a re-derived face moves them here by itself
-    const onFace = new Set((face && face.idx) || faceIndex(f));
-    const moves = f.moves.filter((mv, i) => !onFace.has(i)).map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
+    // every move the battle gives the card, in its order, as rows (moveRow; Kevin 12-20: "make all correct moves actually
+    // represented", after round 6 had kept only the two the face does not print). o.stills: the battle holds the card, so
+    // each move has its still (gallery.js passes inBattle)
+    const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false)).join('');
     const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
     const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
     return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
@@ -824,5 +866,5 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 </div>`;
   }
 
-  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, weights };
+  return { ARRIVE, previewOf, esc, typeset, t, kept, linesOf, adv5, ADV5, COL, num, unitOf, icon, faceIcon, RINGED, KL, BACK, PREVIOUS, PREVIOUS_NAME, STAT, ADD_LABEL, ADV, SLOT, SLOT_FREE, advOf, fitOf, nameFit, faceTitle, SHORT, factOrder, faceOf, faceIndex, WIN, FXBOX, breaks, glass, mediaOf, popOf, pop, glow, logo, power, card, baseCard, family, sizesOf, infoBack, sheet, spanOf, hostOf, sourceOf, moveText, moveRow, MOVEWORD, header, fan, fanOrder, pack, deck, dock, inspect, playButton, addButton, wellPic, defaultTeam, weights };
 });

@@ -143,7 +143,8 @@ export const card = (f: Fighter, opts: Record<string, unknown> = {}) => {
   // hidden from assistive technology, so no screen reader reads the name twice
   return framedCard(f, o, e).replace(/(<img class="poster" [^>]*?) alt=""/, (_m: string, x: string) => `${x} alt="${f.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
 };
-export const sheet = (f: Fighter) => M.sheet(f, MEDIA) as string;
+// the lens's record; a card the battle holds prints the battle's still of each move (rounds design/move-thumbs)
+export const sheet = (f: Fighter) => M.sheet(f, MEDIA, { stills: !battleRoster || f.id in battleRoster.cost }) as string;
 
 // The text a card says about itself, for page copy, meta descriptions and twins: the face's own "what" line.
 export const whatOf = (f: Fighter): string => String(f.what ?? '').trim();

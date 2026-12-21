@@ -58,7 +58,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
 // On it the lens's frame row by each frame's name with its markup fetched on first use, the card's logo on the record's
 // name line, and the team sleeve back to 0.016 (Kevin 12-20; e05724e63, branch cards/frames-1220)
-const PIN = { cards: 'fd5b148d1', sound: 'e581f231', battle: 'e05724e63' };
+const PIN = { cards: '6da947e6d', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -174,6 +174,9 @@ function pageFiles(list) {
   // design/bake/ holds the rim bake every card prints at rest (data-bake, src/lib/cards.ts env.bake: Kevin, 12-01, the
   // frames on every screen); its record and rungs reach the page through each card's own style, so they are named here
   for (const f of list) if (/^design\/bake\/[\w.-]+\.(?:webp|json)$/.test(f)) out.add(f);
+  // the lens's frame swatches and move stills (rounds tools/frame-thumbs.mjs, tools/move-thumbs.mjs, 12-20): asked for only
+  // when a lens shows them
+  for (const f of list) if (/^design\/(?:frame|move)-thumbs\/[\w.-]+\.webp$/.test(f)) out.add(f);
   return [...out].sort();
 }
 
