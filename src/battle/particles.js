@@ -1,5 +1,5 @@
 import { contactTime, repeatTime } from './melee.js';
-import { fireAt } from './motion.js';
+import { progress, flightFrame } from './ranged.js';
 // A transient low-resolution stage for project effects. World units follow the
 // visible board. Only the current shot owns a frame callback and a drawing buffer.
 const { PI, cos, sin, min, max, round } = Math,
@@ -23,7 +23,7 @@ const mark = {
   snow: '✳',
 };
 export function perform(layer, box, start, end, recipe, duration, miss, weight = 600) {
-  const { path, icon, n, color, plan } = recipe;
+  const { path, icon, n, color, plan, flight } = recipe;
   const canvas = document.createElement('canvas');
   canvas.className = 'particles';
   canvas.setAttribute('aria-hidden', 'true');
@@ -31,18 +31,16 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   canvas.width = round(box.width * scale);
   canvas.height = round(box.height * scale);
   const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return () => {};
+  if (!ctx) {
+    flight?.onImpact(true);
+    return () => {};
+  }
   layer.prepend(canvas);
   const unit = min(1.6, box.width / 820 + 0.36, box.height / 380 + 0.2);
-  const cannon = start.angle != null;
-  const sign = cannon ? Math.sign(cos(start.angle)) : start.x < box.width / 2 ? 1 : -1;
   const x0 = start.x,
     y0 = start.y,
     x1 = end.x,
-    y1 = end.y - (miss ? 95 * unit : 0);
-  const dx = x1 - x0,
-    dy = y1 - y0;
-  const angle = Math.atan2(dy, dx);
+    y1 = end.y;
   ctx.scale(scale, scale);
   ctx.lineJoin = 'round';
   function line(c, w, ...pts) {
@@ -88,7 +86,7 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
     ctx.fillStyle = white;
     ctx.fillText(text, 0, 0);
   }
-  function stamp(x, y, s, rotation, i = 0, c = color) {
+  function stamp(x, y, s, rotation, i = 0, c = color, exposed = 32) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rotation);
@@ -96,6 +94,11 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
     switch (icon) {
       case 'shell':
       case 'rocket':
+        if (exposed < 32) {
+          ctx.beginPath();
+          ctx.rect(17 - exposed, -12, exposed, 24);
+          ctx.clip();
+        }
         poly(c, -15, -6, 5, -6, 17, 0, 5, 6, -15, 6);
         rect(white, -12, -4, 17, 3);
         rect(ink, -9, -6, 3, 12);
@@ -306,296 +309,228 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       stamp(x, y, (heavy ? 1.6 : 1.1) * (1 - k * 0.5), dir * (0.35 + k * 0.6), i);
     }
   }
-  // Projectiles originate at the visible source and converge at the engine's contact time.
-  function draw(p) {
-    ctx.clearRect(0, 0, box.width, box.height);
+  function flash(x, y, radius, opacity) {
     ctx.save();
-    if (plan) {
-      melee(p * plan.duration);
-      ctx.restore();
+    ctx.globalAlpha *= opacity;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, radius);
+    g.addColorStop(0, white);
+    g.addColorStop(0.24, color);
+    g.addColorStop(1, color + '00');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
+  function target(u, x, y) {
+    const d = unit * (68 - 31 * u);
+    if (path === 'scope') {
+      circle(color, x, y, d, 3 * unit);
+      circle(white, x, y, d * 0.75, unit);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * PI) / 2 + u * PI;
+        line(white, 2 * unit, x + cos(a) * d * 0.48, y + sin(a) * d * 0.48, x + cos(a) * d * 1.1, y + sin(a) * d * 1.1);
+      }
+    } else if (path === 'scan') {
+      for (let i = 0; i < 4; i++) {
+        const sx = (i % 2 ? 1 : -1) * d,
+          sy = (i < 2 ? 1 : -1) * d;
+        line(white, 2 * unit, x + sx, y + sy * 0.6, x + sx, y + sy, x + sx * 0.6, y + sy);
+      }
+      rect(color, x - d, y + d * (u * 2 - 1), d * 2, unit * 3);
+    } else if (path === 'click') circle(white, x, y, d, unit * 2);
+  }
+
+  function pulse(x, y, u) {
+    for (let i = 0; i < 3; i++) circle(color, x, y, unit * (8 + 34 * ((u + i / 3) % 1)), unit * 2);
+    for (let i = -9; i <= 9; i++) {
+      const h = (1 - Math.abs(i) / 10) * (9 + 13 * sin(i * 2 + u * 19)) * unit;
+      rect(white, x + i * 5 * unit, y - h, 3 * unit, 2 * h);
+    }
+  }
+
+  function projectile(shot, ms) {
+    const { i, m, from, at, launch, arrival } = shot;
+    if (ms < launch || ms > arrival) return;
+    const u = progress(shot, ms);
+    const { x, y } = at(u);
+    const prev = at(u - 0.012),
+      next = at(u + 0.012);
+    const heading = Math.atan2(next.y - prev.y, next.x - prev.x);
+    const shell = icon === 'shell' || icon === 'rocket';
+    const hot = shell || icon === 'fire';
+    const ribbon = path === 'braid' || path === 'curve' || path === 'split';
+    const tint = ribbon || path === 'rainbow' ? spectrum[(i + 2) % 6] : color;
+    const glow = clamp(1 - (ms - launch) / 88);
+    if (glow && (i === 0 || flight.sources.length > 1 || flight.shots[i - 1].group !== shot.group))
+      flash(from.x, from.y, unit * (hot ? 32 : 21), glow * 0.9);
+
+    // The trail samples the very same curve as its head. Tethered moves
+    // pull their tails free before the firing pose changes.
+    const tether = ribbon || path === 'network' || path === 'scope';
+    const tail = tether ? u * u * 0.65 : max(0, u - (hot ? 0.32 : 0.16));
+    const steps = tether ? 12 : hot ? 8 : 3;
+    let a = at(tail);
+    for (let j = 1; j <= steps; j++) {
+      const k = j / steps,
+        t = tail + (u - tail) * k;
+      const b = at(t);
+      let bx = b.x,
+        by = b.y;
+      if (path === 'network' && j < steps) {
+        const spread = unit * 23 * sin(PI * k) * sin(PI * u);
+        bx += cos(j * 3.1) * spread;
+        by += sin(j * 5 + i) * spread;
+        if (j % 2 === 0) {
+          circle(ink, bx, by, 6 * unit);
+          circle(color, bx, by, 4 * unit);
+        }
+      }
+      line(tint, unit * (hot ? 10 : tether ? 5 : 3) * k, a.x, a.y, bx, by);
+      if (tether || (hot && k > 0.45)) line(white, unit * (hot ? 3 : 1.4) * k, a.x, a.y, bx, by);
+      if (hot && j % 3 === 0) rect('#42324699', bx, by, unit * 6, unit * 6);
+      if (path === 'curve' && j % 4 === 0) rect(ink, bx, by, unit * 7, unit * 7);
+      a = { x: bx, y: by };
+    }
+    if (shot.straight) {
+      // Clip at the muzzle, then carry the entire round by its nose.
+      const size = min(0.92, (shot.straight * shot.reach) / (32 * unit));
+      const back = 17 * unit * size;
+      stamp(x - back * cos(heading), y - back * sin(heading), size, heading, i, tint, (32 * u) / shot.straight);
       return;
     }
+    const size = min(1, 0.32 + u * 5, 0.45 + (1 - u) * 5);
+    if (path === 'type') {
+      rect(ink, x - 14 * unit * size, y - 17 * unit * size, 28 * unit * size, 34 * unit * size);
+      rect(color, x - 11 * unit * size, y + 11 * unit * size, 22 * unit * size, 3 * unit * size);
+    }
+    if (path === 'pulse') pulse(x, y, u);
+    if (path === 'vortex' && !i) circle(ink, x, y, 16 * unit * size);
+    if (path === 'rewind') circle(color, x, y, 17 * unit * size, 2 * unit);
+    if (!miss) target(u, x1, y1);
+    const turn = shell ? heading : icon === 'fire' ? heading + PI / 2 : path === 'page' ? sin(PI * u) * m * 0.32 : 0;
+    // Draw a round by its nose, keeping its tip at the contact point.
+    const back = shell ? 17 * unit * size * min(1, u * 6) : 0;
+    stamp(x - back * cos(heading), y - back * sin(heading), size * (path === 'type' ? 0.72 : 1), turn, i, tint);
+  }
+
+  function support(p) {
     const u = clamp((p - 0.18) / 0.32),
-      q = clamp((p - 0.5) * 2);
-    const x = x0 + dx * u,
-      y = y0 + dy * u;
-    const r = unit * (38 + 38 * u);
-    const travel = (i, delay = 0.11) => clamp((p - 0.15 - (i * delay) / n) / (0.34 - delay * 0.4));
-    const flash = (cx, cy, radius, opacity) => {
-      ctx.save();
-      ctx.globalAlpha *= opacity;
-      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, radius);
-      g.addColorStop(0, white);
-      g.addColorStop(0.24, color);
-      g.addColorStop(1, color + '00');
-      ctx.fillStyle = g;
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-      ctx.restore();
-    };
-    if (cannon) {
-      if (p < fireAt) {
-        ctx.restore();
-        return;
-      }
-      const glow = clamp(1 - (p - fireAt) / 0.13);
-      if (glow) flash(x0, y0, unit * (20 + glow * 28), glow);
-    } else if (p < 0.27) {
-      const a = p / 0.27;
+      r = unit * (38 + 38 * u);
+    if (p < 0.27) {
+      const k = p / 0.27;
       for (let i = 0; i < 10; i++) {
         const t = i * 2.4 + p,
-          d = (1 - a) * unit * 70 + 15;
+          d = (1 - k) * unit * 70 + 15;
         rect(i % 2 ? white : color, x0 + cos(t) * d, y0 + sin(t) * d, 4 * unit, 4 * unit);
       }
-      flash(x0, y0, 26 * unit + a * 30, 0.6);
+      flash(x0, y0, 26 * unit + k * 30, 0.6);
     }
-    ctx.globalAlpha = clamp(p * 9) * clamp(1.4 - q * 2.5);
-    switch (path) {
-      case 'ballistic':
-      case 'salvo':
-        for (let i = 0; i < n; i++) {
-          const launch = fireAt + (i / n) * 0.05;
-          if (cannon && p < launch) continue;
-          const a = cannon ? clamp((p - launch) / (0.5 - launch)) : travel(i),
-            h = unit * (path === 'salvo' ? 65 + i * 24 : 10 + i * 8);
-          // Leave the bore along its projected axis, then curve toward the target.
-          const d = min(Math.hypot(dx, dy) * 0.37, 96 * unit);
-          const pos = cannon
-            ? (t) => {
-                const k = 2 * t * (1 - t);
-                return [
-                  x0 + dx * t * t + k * d * cos(start.angle),
-                  y0 + dy * t * t + k * d * sin(start.angle) - (n > 1 ? k * t * h * 1.65 : 0),
-                ];
-              }
-            : (t) => [x0 + dx * t, y0 + dy * t - sin(PI * t) * h];
-          const [ax, ay] = pos(a);
-          for (let j = 1; j <= 11; j++) {
-            const v = max(0, a - j * 0.026),
-              [tx, ty] = pos(v);
-            const w = unit * (12 - j);
-            if (j % 2 === 0) rect('#49334588', tx - w, ty - w, w * 1.5, w * 1.5);
-            line(j < 4 ? white : color, w, ...pos(max(0, a - (j - 1) * 0.026)), tx, ty);
-          }
-          const [nextX, nextY] = pos(a + 0.005);
-          stamp(ax, ay, cannon ? min(1, 0.5 + a * 6) : 1, Math.atan2(nextY - ay, nextX - ax), i);
-        }
-        break;
-      case 'scope':
-      case 'scan':
-      case 'click': {
-        const d = r * (1.85 - u);
-        const cx = x1 + (1 - u) * 52 * sign,
-          cy = y1 - (1 - u) * 54;
-        if (path === 'scope') {
-          circle(color, cx, cy, d, 4);
-          circle(white, cx, cy, d * 0.75, 2);
-          for (let j = 0; j < 4; j++) {
-            const t = (j * PI) / 2 + u * PI;
-            line(white, 4, cx + cos(t) * d * 0.48, cy + sin(t) * d * 0.48, cx + cos(t) * d * 1.1, cy + sin(t) * d * 1.1);
-          }
-          if (u > 0.8) {
-            line(color, 5, x0, y0, cx, cy);
-            line(white, 2, x0, y0, cx, cy);
-          }
-        } else if (path === 'scan') {
-          for (let j = 0; j < 4; j++) {
-            const sx = j % 2 ? 1 : -1,
-              sy = j < 2 ? 1 : -1;
-            line(white, 3, x1 + sx * d, y1 + sy * d * 0.6, x1 + sx * d, y1 + sy * d, x1 + sx * d * 0.6, y1 + sy * d);
-          }
-          rect(color, x1 - d, y1 + d * (u * 2 - 1), d * 2, unit * 4);
-        } else
-          for (let j = 0; j < n; j++) {
-            circle(white, x1 + sin(j * 6) * 20, y1 + cos(j * 3) * 20, unit * (8 + 42 * ((p * 3 + j / n) % 1)), 2);
-          }
-        stamp(x, y, 1.3, 0, 1);
-        break;
+    ctx.globalAlpha = clamp(p * 9) * clamp((0.78 - p) * 5);
+    if (path === 'scan') {
+      target(u, x0, y0);
+      stamp(x0, y0, 1.3, 0);
+      return;
+    }
+    if (path === 'pulse') {
+      pulse(x0, y0, p);
+      stamp(x0, y0, 1, 0);
+      return;
+    }
+    if (path === 'shield' || path === 'rewind') {
+      circle(color, x0, y0, r, 5);
+      circle(white, x0, y0, r - 7, 2);
+    }
+    let ax = x0,
+      ay = y0;
+    for (let i = 0; i < n; i++) {
+      const a = (i * tau) / n + p * (path === 'rewind' ? -7 : 7);
+      const d = path === 'rise' ? unit * 35 : path === 'shrink' ? r * (2 - 1.8 * u) : r;
+      const x = x0 + d * cos(a),
+        y = path === 'rise' ? y0 + unit * (85 - ((i / n + p * 1.45) % 1) * 175) : y0 + d * sin(a);
+      if (path === 'network') {
+        line(color, 3, ax, ay, x, y);
+        ax = x;
+        ay = y;
       }
-      case 'type':
-      case 'rain':
-      case 'grid':
-      case 'sort':
-      case 'page': {
-        const columns = Math.ceil(Math.sqrt(n));
-        for (let i = 0; i < n; i++) {
-          const a = travel(i, 0.18),
-            arc = sin(a * PI),
-            m = i - (n - 1) / 2;
-          let ax = x0 + dx * a,
-            ay = y0 + dy * a;
-          if (path === 'rain') {
-            ax = x1 + sin(i * 7.8) * r;
-            ay = y1 - (1 - a) * (165 + i * 12) * unit + q * 110;
-          }
-          if (path === 'grid') {
-            ax += ((i % columns) - (columns - 1) / 2) * 32 * unit;
-            ay += (Math.floor(i / columns) - (columns - 1) / 2) * 32 * unit;
-          }
-          if (path === 'type') {
-            ax -= m * unit * 28 * sign;
-            ay += sin(i + p * 12) * 10;
-            rect(ink, ax - 14 * unit, ay - 17 * unit, 28 * unit, 34 * unit);
-            rect(color, ax - 11 * unit, ay + 11 * unit, 22 * unit, 3 * unit);
-          }
-          if (path === 'page') {
-            ax += arc * m * 23;
-            ay -= unit * arc * (110 + m * 20);
-          }
-          if (path === 'sort') {
-            ay += m * 38 * unit * (1 - a);
-            ax += arc * m * 28;
-            line(color, 2, ax, ay, x1, y1);
-          }
-          stamp(ax, ay, path === 'type' ? 0.7 : 1, path === 'page' ? arc * m * 0.42 : 0, i);
-        }
-        break;
+      stamp(x, y, 1, path === 'shield' ? a : 0, i, path === 'rainbow' ? spectrum[i % 6] : color);
+    }
+  }
+  function burst(q, quick = false) {
+    const spread = unit * (12 + Math.sqrt(q) * (quick ? 58 : 98));
+    const heavy = icon === 'shell' || icon === 'fire' || icon === 'rocket';
+    ctx.save();
+    ctx.globalAlpha = 1 - q;
+    if (q < 0.67) flash(x1, y1, unit * (quick ? 52 : heavy ? 100 : 76), 1 - q);
+    if (heavy && !quick) {
+      for (let i = 0; i < 12; i++) {
+        const a = i * 2.4;
+        circle(
+          i % 2 ? '#4d3942b3' : '#523e57a8',
+          x1 + cos(a) * spread * 0.6,
+          y1 + sin(a) * spread * 0.5 - q * 27,
+          unit * (14 + 14 * sin(q * PI + i * 0.3)),
+        );
+        if (q < 0.63)
+          circle(i % 2 ? warm : '#ff7124', x1 + cos(a) * spread * 0.44, y1 + sin(a) * spread * 0.4, unit * (20 - 19 * q));
       }
-      case 'track':
-      case 'dash':
-      case 'braid':
-      case 'curve':
-      case 'split': {
-        const count = path === 'curve' || path === 'dash' ? 1 : n;
-        for (let i = 0; i < count; i++) {
-          const m = i - (count - 1) / 2;
-          const at = (a) => {
-            let offset = m * unit * 30;
-            if (path === 'braid') offset = sin(tau * (a * 1.7 + i / n)) * sin(a * PI) * 55 * unit;
-            if (path === 'curve') offset = sin(a * tau) * unit * 65;
-            if (path === 'split') offset = m * unit * 150 * sin(a * PI);
-            return [x0 + dx * a, y0 + dy * a + offset];
-          };
-          const tint = path === 'split' || path === 'braid' ? spectrum[(i + 2) % 6] : color;
-          for (let j = 0; j < 22; j++) {
-            const a = (j / 22) * u,
-              b = ((j + 1) / 22) * u;
-            line(tint, unit * (2 + j * 0.26), ...at(a), ...at(b));
-            line(white, 1.4, ...at(a), ...at(b));
-            if (j % 5 === 0 && path === 'curve') rect(ink, ...at(a), 9 * unit, 9 * unit);
-            if (path === 'dash' && j % 3 === 0) stamp(...at(a), 0.56, j % 2 ? 0.22 : -0.22, j);
-          }
-          const a = path === 'track' ? u ** (1 + 0.6 * i) : u;
-          stamp(...at(a), 1.12, icon === 'car' ? angle : 0, i, tint);
+    }
+    for (let i = 0; i < 18; i++) {
+      const a = i * 2.4,
+        b = spread * (0.7 + (i % 4) * 0.21);
+      const px = x1 + cos(a) * b,
+        py = y1 + sin(a) * b + q * q * unit * 48;
+      line(i % 3 ? color : white, unit * (3 + (i % 3)), px, py, px - cos(a) * 16 * unit, py - sin(a) * 16 * unit);
+    }
+    if (!flight) circle(white, x1, y1, spread, 3);
+    ctx.restore();
+  }
+  function draw(p, ms) {
+    ctx.clearRect(0, 0, box.width, box.height);
+    ctx.save();
+    if (plan) melee(p * plan.duration);
+    else if (flight) {
+      for (const shot of flight.shots) projectile(shot, ms);
+      if (!miss) {
+        for (const [i, at] of flight.arrivals.entries()) {
+          const quick = i < flight.arrivals.length - 1;
+          const q = (ms - at) / (quick ? repeatTime : 350);
+          if (q >= 0 && q < 1) burst(q, quick);
         }
-        break;
       }
-      case 'pulse': {
-        for (let i = 0; i < n; i++) circle(color, x, y, unit * (10 + 95 * ((p * 2 + i / n) % 1)), 3);
-        for (let i = -14; i <= 14; i++) {
-          const h = (1 - Math.abs(i) / 15) * (16 + 19 * sin(i * 2 + p * 40)) * unit;
-          rect(white, x + i * 7 * unit, y - h, 4 * unit, 2 * h);
-        }
-        stamp(x, y, 1, 0, 0);
-        break;
-      }
-      case 'network': {
-        let a = x0,
-          b = y0;
-        for (let i = 0; i < n; i++) {
-          const v = (i + 1) / n;
-          const px = x0 + dx * v * u + cos(tau * v) * r * 0.43,
-            py = y0 + dy * v * u + sin(i * 5 + p * 13) * r * 0.54;
-          line(color, 5, a, b, px, py);
-          line(white, 1.5, a, b, px, py);
-          if (i % 2) line(white, 1, px, py, x, y);
-          circle(ink, px, py, 8 * unit);
-          circle(color, px, py, 5 * unit);
-          if (i % 3 === 0) stamp(px, py, 0.78, 0, i);
-          a = px;
-          b = py;
-        }
-        break;
-      }
-      case 'slam':
-        for (let i = 0; i < n; i++) {
-          const a = travel(i, 0.12);
-          const px = x0 + dx * a,
-            py = y0 + dy * a - sin(a * PI) * unit * 148;
-          line(color, 5, px, py, px - 16 * sign, py - 55);
-          stamp(px, py, 1.9 + i * 0.14, (a - 1) * 0.7, i);
-        }
-        break;
-      case 'shield':
-      case 'shrink':
-      case 'orbit':
-      case 'vortex':
-      case 'rise':
-      case 'rainbow':
-      case 'rewind': {
-        const spin = path === 'rewind' ? -1 : 1;
-        const radius = path === 'vortex' || path === 'shrink' ? r * (2 - 1.8 * u) : r;
-        if (path === 'vortex') circle(ink, x, y, 42 * unit);
-        if (path === 'shield' || path === 'rewind') {
-          circle(color, x, y, r, 5);
-          circle(white, x, y, r - 7, 2);
-        }
-        for (let i = 0; i < n; i++) {
-          const a = (i * tau) / n + p * spin * 7;
-          const d = path === 'rise' ? unit * 35 : radius;
-          const ax = x + d * cos(a),
-            ay = path === 'rise' ? y + unit * 85 - ((i / n + p * 1.45) % 1) * 175 * unit : y + d * sin(a);
-          stamp(ax, ay, 1, path === 'shield' ? a : 0, i, path === 'rainbow' ? spectrum[i % 6] : color);
-        }
-        break;
-      }
+    } else {
+      support(p);
+      if (p > 0.5) burst((p - 0.5) * 2);
     }
     ctx.restore();
-    if (!miss && q > 0) {
-      const spread = unit * (12 + Math.sqrt(q) * 98);
-      const fire = icon === 'shell' || icon === 'fire' || icon === 'rocket';
-      const heavy = path === 'slam' || fire;
-      ctx.save();
-      ctx.globalAlpha = 1 - q;
-      if (q < 0.67) flash(x1, y1, unit * (heavy ? 112 : 76), 1 - q);
-      if (heavy) {
-        for (let i = 0; i < 12; i++) {
-          const a = i * 2.4;
-          circle(
-            i % 2 ? '#4d3942b3' : '#523e57a8',
-            x1 + cos(a) * spread * 0.6,
-            y1 + sin(a) * spread * 0.5 - q * 27,
-            unit * (14 + 14 * sin(q * PI + i * 0.3)),
-          );
-          if (q < 0.63)
-            circle(
-              i % 2 ? warm : '#ff7124',
-              x1 + cos(a) * spread * 0.44,
-              y1 + sin(a) * spread * 0.4,
-              unit * (20 - 19 * q),
-            );
-        }
-      }
-      for (let i = 0; i < 18; i++) {
-        const a = i * 2.4,
-          b = spread * (0.7 + (i % 4) * 0.21);
-        const px = x1 + cos(a) * b,
-          py = y1 + sin(a) * b + q * q * unit * 48;
-        line(i % 3 ? color : white, unit * (3 + (i % 3)), px, py, px - cos(a) * 16 * unit, py - sin(a) * 16 * unit);
-      }
-      if (!dx) circle(white, x1, y1, spread, 3);
-      ctx.restore();
-    }
   }
   let frame,
-    previous = -100;
-  const then = document.timeline.currentTime ?? performance.now();
+    previous = -100,
+    last = -1;
+  let then = document.timeline.currentTime ?? performance.now();
   function tick(now) {
+    // Use the actual sprite's WAAPI clock through release and impact. The
+    // remaining sparks can outlive that animation, continuing on the timeline.
+    const clock = flight?.clock;
+    if (clock?.currentTime != null && clock.playState !== 'finished') then = now - clock.currentTime;
     const p = clamp((now - then) / duration);
     const striking = plan && p * plan.duration < contactTime + (plan.hits - 1) * repeatTime + 285;
-    if (now - previous >= ((cannon && p >= fireAt && p < 0.51) || striking ? 14 : 30) || p === 1) {
-      draw(p);
+    const ms = flight && p * flight.duration;
+    const flying = flight && ms >= flight.first && last <= flight.arrivals.at(-1);
+    if (now - previous >= (flying || striking ? 14 : 30) || p === 1) {
+      const step = flight && flightFrame(flight, last, ms);
+      draw(p, step?.ms);
+      if (step?.hit != null) flight.onImpact(step.hit === flight.arrivals.length - 1);
       previous = now;
+      last = ms;
     }
     if (p < 1 && (!plan || striking)) frame = requestAnimationFrame(tick);
-    else {
-      canvas.remove();
-      canvas.width = canvas.height = 1;
-    }
+    else dispose();
   }
-  tick(then);
-  return () => {
+  function dispose() {
     cancelAnimationFrame(frame);
     canvas.remove();
     canvas.width = canvas.height = 1;
-  };
+  }
+  tick(then);
+  return dispose;
 }

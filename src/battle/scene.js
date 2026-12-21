@@ -5,7 +5,8 @@ import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, exchangeTime } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
-import { pose, barrel, strikePoses, coach, cancelMotion } from './sprites.js';
+import { volley } from './ranged.js';
+import { pose, leadToRest, strikePoses, coach, cancelMotion } from './sprites.js';
 import { signature } from './attacks.js';
 import { perform } from './particles.js';
 
@@ -163,15 +164,87 @@ function react(node, side, hit, ko, plan, animate, scope = document) {
     },
     { offset: 1, transform: 'none' },
   );
+  const length = plan?.quick ? repeatTime - 10 : duration;
   const layer = node.closest('.actor');
-  if (layer) animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], duration, 'linear');
-  animate(node, keys, duration, 'linear');
+  if (layer) animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], length, 'linear');
+  animate(node, keys, length, 'linear');
   animate(
     sprite,
-    [{ filter: 'brightness(1)' }, { filter: 'brightness(2.35) saturate(.4)', offset: 0.22 }, { filter: 'brightness(1)' }],
+    [
+      { filter: plan?.ranged ? 'brightness(1.65)' : 'brightness(1)' },
+      { filter: 'brightness(2.35) saturate(.4)', offset: 0.22 },
+      { filter: 'brightness(1)' },
+    ],
     128,
+    'ease-out',
+    'backwards',
   );
-  pose(side, ko ? 'out' : 'hurt', duration, animate, scope);
+  pose(side, ko ? 'out' : 'hurt', length, animate, scope);
+}
+
+// Match and detail preview both measure the two visible sprite cells once.
+// The canvas announces arrivals as it draws them, including each follow-up.
+function shoot(layer, box, me, foe, side, recipe, hit, ko, weight, animate, rate, finish, scope = document) {
+  function bounds(el) {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return { id: el.dataset.model, x: left - box.left, y: top - box.top, width, height };
+  }
+  const target = rival(side);
+  const miss = !hit;
+  const flight = volley(bounds(me), bounds(foe), side, recipe, hit?.hits || 1, miss);
+  flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold);
+  const { x, y } = flight.brace;
+  if (x || y) {
+    const braced = `translate(${x}px,${y}px)`;
+    animate(
+      me.parentElement,
+      [
+        { transform: 'none', easing: 'ease-in-out' },
+        { transform: braced, offset: (flight.first - 35) / flight.duration },
+        { transform: braced, offset: (flight.first + flight.hold + 45) / flight.duration, easing: 'ease-in-out' },
+        { transform: 'none', offset: 0.9 },
+        { transform: 'none' },
+      ],
+      flight.duration,
+      'linear',
+    );
+  }
+  if (miss) {
+    const dir = side === 'player' ? 1 : -1;
+    animate(
+      foe.parentElement,
+      [
+        { offset: 0, transform: 'none' },
+        { offset: 0.27, transform: 'none', easing: 'ease-out' },
+        { offset: 0.51, transform: `translate(${dir * 19}%,4%) rotate(${dir * 9}deg)` },
+        { offset: 0.67, transform: `translate(${dir * 16}%,2%) rotate(${dir * 6}deg)`, easing: 'ease-in-out' },
+        { transform: 'none' },
+      ],
+      flight.duration,
+      'linear',
+    );
+  } else {
+    leadToRest(foe, 175, animate, flight.arrivals[0]);
+  }
+  flight.onImpact = (last) => {
+    if (!miss) react(foe.parentElement, target, hit, last && ko, { ranged: true, quick: !last }, animate, scope);
+    if (last) finish?.();
+  };
+  const stop = perform(
+    layer,
+    box,
+    flight.sources[0],
+    flight.impact,
+    { ...recipe, flight },
+    flight.duration / rate,
+    miss,
+    weight,
+  );
+  return () => {
+    stop();
+    // A mode change or pause may remove the canvas before the final hit.
+    finish?.();
+  };
 }
 
 // Idle poses are CSS only. Shots own their temporary drawing surface and animation handles.
@@ -293,7 +366,7 @@ export function createScene(E, t, paint, play, speed) {
     play(cue);
     let swap, plan;
     if (arena && !calm()) {
-      const role = find('guard') ? 'guard' : strike ? 'cast' : 'support';
+      const role = find('guard') ? 'guard' : 'support';
       if (strike && recipe?.melee) {
         plan = closeIn(
           actor(side).querySelector('.fighter'),
@@ -307,36 +380,39 @@ export function createScene(E, t, paint, play, speed) {
         );
         dispose = perform(layer, origin, start, plan.impact, { ...recipe, plan }, plan.duration / rate, miss);
         await wait(contactTime);
+      } else if (strike && recipe) {
+        await new Promise((resolve) => {
+          dispose = shoot(
+            layer,
+            origin,
+            actor(side).querySelector('.figure'),
+            actor(target).querySelector('.figure'),
+            side,
+            recipe,
+            hit,
+            ko,
+            move?.wght,
+            animate,
+            rate,
+            resolve,
+          );
+        });
       } else if (recipe) {
         pose(side, role, shotTime, animate);
         const figure = actor(side).querySelector('.fighter');
-        const bounds = figure.getBoundingClientRect();
-        const offset = dir * bounds.width * 0.065;
-        const tank = recipe.icon === 'shell' && move?.card === 'claude-of-tanks';
-        const from = tank ? barrel(bounds, origin, side) : { ...start };
-        if (strike && !tank) {
-          from.x += dir * bounds.width * 0.12;
-          from.y -= bounds.height * 0.035;
-        }
-        // Hold the gun still through ignition. The breech recoils after the
-        // round exits. Move the fighter, leaving its floor marker in place.
-        if (!tank)
-          animate(
-            figure,
-            [
-              { transform: 'none', easing: 'ease-in-out' },
-              {
-                transform: `translateX(${-offset * 0.24}px)`,
-                offset: fireAt - 0.04,
-                easing: 'cubic-bezier(.32,0,.22,1)',
-              },
-              { transform: `translateX(${offset}px)`, offset: 0.44, easing: 'ease-in-out' },
-              { transform: 'none' },
-            ],
-            shotTime * 0.85,
-            'linear',
-          );
-        dispose = perform(layer, origin, from, end, recipe, shotTime / rate, miss, move?.wght);
+        const offset = dir * figure.getBoundingClientRect().width * 0.065;
+        animate(
+          figure,
+          [
+            { transform: 'none', easing: 'ease-in-out' },
+            { transform: `translateX(${-offset * 0.24}px)`, offset: fireAt - 0.04, easing: 'cubic-bezier(.32,0,.22,1)' },
+            { transform: `translateX(${offset}px)`, offset: 0.44, easing: 'ease-in-out' },
+            { transform: 'none' },
+          ],
+          shotTime * 0.85,
+          'linear',
+        );
+        dispose = perform(layer, origin, start, end, recipe, shotTime / rate, miss, move?.wght);
         await wait(shotTime / 2);
       } else if (find('switch')) {
         swap = exchange(actor(side).closest('.side'), find('switch'), animate);
@@ -416,7 +492,7 @@ export function createScene(E, t, paint, play, speed) {
       await wait(190);
       if (skipped) return;
     }
-    if (arena && !calm() && hit) react(actor(target).querySelector('.fighter'), target, hit, ko, plan, animate);
+    if (plan && !calm() && hit) react(actor(target).querySelector('.fighter'), target, hit, ko, plan, animate);
     paint(group.at(-1).state);
     if (swap) {
       swap.landed();
@@ -466,9 +542,9 @@ export function createScene(E, t, paint, play, speed) {
                   : 'bt.hit.medium',
       );
       const x = dir * (miss ? 46 : 15);
-      if (!arena || (miss && !plan))
+      if (!arena)
         animate(
-          arena ? actor(target).querySelector('.fighter') : actor(target),
+          actor(target),
           [
             { transform: 'none', easing: 'ease-out' },
             { transform: `translateX(${x}px) rotate(${dir * (miss ? 4 : 2)}deg)`, offset: 0.25, easing: 'ease-in-out' },
@@ -555,27 +631,43 @@ export function createScene(E, t, paint, play, speed) {
       return entry;
     };
     const recipe = signature(card, move.id);
-    const plan =
-      move.power && recipe.melee
-        ? closeIn(me.parentElement, foe.parentElement, 'player', box, recipe, move.hits?.min || 1, false, playFrame)
-        : null;
-    const stopParticles = perform(
-      stage,
-      box,
-      card === 'claude-of-tanks' && recipe.icon === 'shell' ? barrel(me.getBoundingClientRect(), box, 'player') : at(me),
-      plan?.impact ?? at(move.power ? foe : me),
-      plan ? { ...recipe, plan } : recipe,
-      plan?.duration ?? 1200,
-      false,
-      weight,
-    );
-    if (!plan) pose('player', move.power ? 'cast' : 'support', 1200, playFrame, stage);
-    timer = setTimeout(
-      () => {
-        if (move.power) react(foe.parentElement, 'rival', { damage: move.power }, false, plan, playFrame, stage);
-      },
-      plan ? contactTime : 600,
-    );
+    let stopParticles;
+    if (move.power && !recipe.melee) {
+      stopParticles = shoot(
+        stage,
+        box,
+        me,
+        foe,
+        'player',
+        recipe,
+        { damage: move.power, hits: move.hits?.min || 1 },
+        false,
+        weight,
+        playFrame,
+        1,
+        undefined,
+        stage,
+      );
+    } else if (move.power) {
+      const plan = closeIn(
+        me.parentElement,
+        foe.parentElement,
+        'player',
+        box,
+        recipe,
+        move.hits?.min || 1,
+        false,
+        playFrame,
+      );
+      stopParticles = perform(stage, box, at(me), plan.impact, { ...recipe, plan }, plan.duration, false, weight);
+      timer = setTimeout(
+        () => react(foe.parentElement, 'rival', { damage: move.power }, false, plan, playFrame, stage),
+        contactTime,
+      );
+    } else {
+      stopParticles = perform(stage, box, at(me), at(me), recipe, 1200, false, weight);
+      pose('player', 'support', 1200, playFrame, stage);
+    }
     return () => {
       clearTimeout(timer);
       stopParticles();

@@ -1,7 +1,6 @@
 import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
 import { travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
-import launches from './launches.json';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
 const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp'], {
   eager: true,
@@ -22,8 +21,10 @@ export function sprite(f, side) {
   const src = source(f, side);
   return `<span class="figure" data-src="${src}" data-unit="${f.id}" data-model="${model(f)}" style="background-image:url('${src}')"></span>`;
 }
-export function leadToRest(el, ms, animate) {
-  strip(el, span(toNeutral(visibleCell(el)), 0, 1), ms, animate);
+export function leadToRest(el, ms, animate, hold = 0) {
+  const steps = span(toNeutral(visibleCell(el)), 0, ms / (ms + hold));
+  if (hold) steps.push([1, 0]);
+  strip(el, steps, ms + hold, animate);
 }
 export function openingArt() {
   const art = [...document.querySelectorAll('.figure,.trainer,.reserve .portrait')].map((el) => el.dataset.src);
@@ -32,16 +33,6 @@ export function openingArt() {
     img.src = url;
     return img;
   });
-}
-
-export function barrel(bounds, stage, side) {
-  const right = side === 'player';
-  const [x, y, angle] = launches['claude-of-tanks'][side].ports.main[0];
-  return {
-    x: bounds.left - stage.left + bounds.width * (right ? x / 160 : 1 - x / 160),
-    y: bounds.top - stage.top + bounds.height * (y / 128),
-    angle: right ? angle : Math.PI - angle,
-  };
 }
 
 const position = (cell, columns = size, rows = columns) =>
@@ -197,15 +188,15 @@ export function coach(el, rear, name, duration, animate) {
   );
 }
 
-export function pose(side, name, length, animate, scope = document) {
+export function pose(side, name, length, animate, scope = document, hold = 0) {
   const zone = scope.querySelector(`[data-side="${side}"].sprite-pair, .side[data-side="${side}"]`);
   const el = zone.querySelector('.figure');
   if (!el) return;
-  const steps = action(name, visibleCell(el));
+  const steps = action(name, visibleCell(el), hold);
   // Return control as soon as the last cel lands. This leaves time to settle
   // into a newly acquired stance before the next command starts.
   const [end, last] = steps.at(-1);
-  strip(
+  const clock = strip(
     el,
     steps.map(([offset, cell]) => [offset / end, cell]),
     length * end,
@@ -213,4 +204,5 @@ export function pose(side, name, length, animate, scope = document) {
     () => settle(el, last, animate),
   );
   coach(zone.querySelector('.trainer'), side === 'player', name, length, animate);
+  return clock;
 }
