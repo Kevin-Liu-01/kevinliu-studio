@@ -1,30 +1,81 @@
-// The worker and its four parts: five gears that mesh, three small ones behind
-import { THREE, TAU, FACE, rbox, cyl, ball, tor, rod, slab, gearShape, fuse } from '../kit.js';
+// The worker and the four parts it runs on: white gears with black faces that really mesh, a face of pixels at the
+// centre, four terminals on the bench below, and behind them the motor, the arms and the cables that feed it all
+import { THREE, TAU, FACE, rbox, cyl, tor, lathe, rod, poly, slab, mergeGeometries } from '../kit.js';
+
+const MONO = '"Katagami Mono", ui-monospace, Menlo, monospace';
+/** Solids of one finish, each in its own colour, joined into one mesh. `shade(x, y, z)` darkens or heats a corner. */
+const bin = (k, shade = /** @type {(x: number, y: number, z: number) => number} */ (() => 1)) => {
+  const l = /** @type {any[]} */ ([]), C = new THREE.Color();
+  const add = (geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const g = geo.index ? geo.toNonIndexed() : geo; if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); if (rz) g.rotateZ(rz); g.translate(x, y, z); C.set(c);
+    const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const s = shade(p.getX(i), p.getY(i), p.getZ(i)); a[i * 3] = C.r * s; a[i * 3 + 1] = C.g * s; a[i * 3 + 2] = C.b * s; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); l.push(g); return add;
+  };
+  add.geo = () => mergeGeometries(l); add.into = (m, parent, x = 0, y = 0, z = 0) => k.mesh(mergeGeometries(l), m, x, y, z, parent);
+  return add;
+};
+/** A painted texture that a material's key names by id: left alone, the key would hold the whole picture as text. */
+const tex = (k, w, h, draw) => Object.assign(k.tex(w, h, draw), { toJSON: undefined });
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), white = k.mat('#f4f5f7', { rough: 0.32, coat: 0.5 }), steel = k.mat('#8d97a3', { rough: 0.35, metal: 0.8 }), dark = k.mat('#343b45', { rough: 0.4, metal: 0.6 });
-  const gears = [];
-  const gear = (x, y, z, r, n, m, name, big) => {
-    const o = k.group(x, y, z, g), w = k.group(0, 0, 0, o);
-    k.mesh(slab(gearShape(n, r * 0.92, r * 1.03, 0), 0.3, 0.025, 2, 4), m, 0, 0, 0, w);
-    k.mesh(tor(r * 0.8, 0.022, 56), steel, 0, 0, 0.15, w);
-    for (let i = 0; i < 6; i++) k.mesh(cyl(0.03, 0.05, 12).rotateX(Math.PI / 2), dark, Math.cos((i / 6) * TAU) * r * 0.86, Math.sin((i / 6) * TAU) * r * 0.86, 0.15, w);
-    if (name) {
-      const t = k.tex(512, 512, (c) => { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(256, 256, 254, 0, TAU); c.fill(); c.strokeStyle = '#d3d9e0'; c.lineWidth = 3; c.setLineDash([4, 10]); c.beginPath(); c.arc(256, 256, 226, 0, TAU); c.stroke(); c.setLineDash([]); c.fillStyle = '#14181f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${big ? 78 : 62}px ${FACE}`; const l = name.split('|'); l.forEach((s, i) => c.fillText(s, 256, 256 + (i - (l.length - 1) / 2) * 74 + (big ? 10 : 0))); if (big) for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if ((x * 7 + y * 5 + x * y) % 3) c.fillRect(214 + x * 17, 110 + y * 12, 15, 10); });
-      const f = k.mesh(new THREE.CircleGeometry(r * 0.76, 56), k.mat('#ffffff', { map: t, rough: 0.4 }), 0, 0, 0.158, o); f.castShadow = false;
-      const b = f.clone(); b.rotation.y = Math.PI; b.position.z = -0.158; o.add(b);
-    }
-    gears.push([w, n, x, y]);
-    return o;
+  const g = k.group(), VC = { vertexColors: true }, CY = 1.62, m = 0.0478;
+  const white = k.mat('#f4f5f3', { rough: 0.26, coat: 0.9 }), gloss = k.mat('#ffffff', { ...VC, rough: 0.2, coat: 1 }), matte = k.mat('#ffffff', { ...VC, rough: 0.6 }), metal = k.mat('#ffffff', { ...VC, rough: 0.27, metal: 0.88 }), BLK = '#0f1214', INK = '#1a1f23', ALU = '#c4ccd4', GRN = '#35e07c';
+
+  // ---------------------------------------------------------------- the gears: one tooth size, so every pair fits
+  const cut = (n, r, spokes) => {
+    const p = /** @type {number[][]} */ ([]), a = TAU / n, ro = r + m * 0.92, ri = r - m * 1.12; for (let i = 0; i < n; i++) for (const [q, e] of [[-0.315, ri], [-0.235, r], [-0.13, ro], [0.13, ro], [0.235, r], [0.315, ri]]) p.push([Math.cos((i + q) * a) * e, Math.sin((i + q) * a) * e]);
+    const s = poly(p); if (!spokes) { const h = new THREE.Path(); h.absarc(0, 0, r * 0.765, 0, TAU, true); s.holes.push(h); } else { for (let i = 0; i < spokes; i++) { const b = (i / spokes) * TAU + 0.2, w = TAU / spokes - 0.42, h = new THREE.Path(); h.absarc(0, 0, r * 0.72, b, b + w, false); h.absarc(0, 0, r * 0.36, b + w - 0.12, b + 0.12, true); h.closePath(); s.holes.push(h); } const h = new THREE.Path(); h.absarc(0, 0, r * 0.13, 0, TAU, true); s.holes.push(h); } return s;
   };
-  gear(0, 1.22, 0, 0.86, 48, white, 'Your|Worker', true);
-  gear(-1.02, 0.52, 0.06, 0.4, 22, white, 'Sandbox'); gear(1.02, 0.5, 0.06, 0.4, 22, white, 'Tools');
-  gear(1.06, 1.94, 0.02, 0.44, 24, white, 'Runtime'); gear(-0.5, 2.36, 0.03, 0.4, 22, white, 'Models');
-  gear(-1.13, 1.62, -0.16, 0.3, 16, steel); gear(0.24, 2.52, -0.18, 0.24, 13, steel); gear(0.2, 0.18, -0.16, 0.26, 14, steel);
-  // the frame that holds them
-  k.mesh(fuse(rod([-1.02, 0.52, -0.22], [0, 1.22, -0.22], 0.05), rod([1.02, 0.5, -0.22], [0, 1.22, -0.22], 0.05), rod([1.06, 1.94, -0.22], [0, 1.22, -0.22], 0.05), rod([-0.5, 2.36, -0.22], [0, 1.22, -0.22], 0.05), rbox(1.5, 0.12, 0.7, 0.05).translate(0, 0.06, -0.2), rod([0, 0.1, -0.24], [0, 1.22, -0.24], 0.08)), dark, 0, 0, 0, g);
-  const light = k.lit('#4dff8e', 1.6); const led = k.mesh(ball(0.05, 12), light, 0, 0.09, 0.2, g); void led;
-  let spin = 0, last = 0;
-  return { g, tick(t, a) { const dt = Math.min(0.1, Math.max(0, t - last)); last = t; spin += dt * (0.35 + a.charge * 5 + a.strike * 9); gears.forEach(([w, n], i) => { w.rotation.z = (i ? -1 : 1) * spin * (48 / n) + (i ? TAU / n / 2 : 0); }); } };
+  const at = (phi, n, from = [0, CY, 36]) => { const d = (m / 2) * (n + from[2]); return [from[0] + Math.cos(phi) * d, from[1] + Math.sin(phi) * d]; };
+  // [name, x, y, z, teeth, direction from the gear that drives it, the driver]
+  const G = [['', 0, CY, 0, 36, 0, -1]], put = (name, phi, n, z = 0, from = 0) => { const f = G[from], [x, y] = at(phi, n, [Number(f[1]), Number(f[2]), Number(f[4])]); G.push([name, x, y, z, n, phi, from]); };
+  put('Sandbox', 3.62, 17); put('Tools', -0.46, 17); put('Runtime', 0.62, 19); put('Models', 1.98, 17); put('', 2.86, 10); put('', 1.24, 11); put('', -1.72, 10);
+  const spin = G.map(([, x, y, z, n], i) => { const r = (m * Number(n)) / 2, w = k.group(Number(x), Number(y), Number(z), g), small = i > 4; const o = slab(cut(Number(n), r, small ? 5 : 0), small ? 0.2 : i ? 0.3 : 0.36, 0.014, 2, small ? 10 : 36); if (small) bin(k)(o, '#9aa5ae').into(metal, w); else k.mesh(o, white, 0, 0, 0, w); return w; });
+  // what turns with each white rim: bolts and a fine groove; what stays still: the black face, its steel lip, the back
+  const still = bin(k), lip = bin(k); G.slice(0, 5).forEach(([, x, y, , n], i) => {
+    const r = (m * Number(n)) / 2, d = i ? 0.15 : 0.18, b = bin(k), N = i ? 8 : 16; for (const s of [-1, 1]) for (let j = 0; j < N; j++) { const e = (j / N) * TAU; b(cyl(i ? 0.014 : 0.018, 0.012, 6), '#8f98a1', Math.cos(e) * r * 0.865, Math.sin(e) * r * 0.865, s * d, Math.PI / 2); } b.into(metal, spin[i]);
+    still(cyl(r * 0.78, d * 2 - 0.07, 56), BLK, Number(x), Number(y), 0, Math.PI / 2); for (const s of [-1, 1]) lip(tor(r * 0.75, 0.011, 56), '#59636c', Number(x), Number(y), s * (d - 0.032)); if (i) { still(cyl(r * 0.42, 0.1, 28), INK, Number(x), Number(y), -d + 0.02, Math.PI / 2); lip(cyl(0.045, 0.14, 6), ALU, Number(x), Number(y), -d, Math.PI / 2); for (let j = 0; j < 6; j++) lip(cyl(0.013, 0.02, 6), ALU, Number(x) + Math.cos((j / 6) * TAU) * r * 0.6, Number(y) + Math.sin((j / 6) * TAU) * r * 0.6, -d + 0.033, Math.PI / 2); }
+  });
+  for (let i = 5; i < 8; i++) lip(cyl(0.035, 0.44, 14), ALU, Number(G[i][1]), Number(G[i][2]), -0.06, Math.PI / 2);
+
+  // ---------------------------------------------------------------- the faces
+  const icon = (c, i) => { c.lineWidth = 13; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = c.fillStyle = GRN; c.beginPath(); if (i === 0) { for (const [x, y] of [[0, -58], [52, -29], [52, 29], [0, 58], [-52, 29], [-52, -29]]) c.lineTo(x, y); c.closePath(); c.moveTo(-52, -29); c.lineTo(0, 0); c.lineTo(52, -29); c.moveTo(0, 0); c.lineTo(0, 58); } else if (i === 1) { c.arc(-26, -26, 28, 0.9, 5.4); c.moveTo(-6, -6); c.lineTo(46, 46); c.moveTo(40, -46); c.lineTo(-44, 46); } else if (i === 2) { c.rect(-56, -42, 112, 84); c.moveTo(-30, -14); c.lineTo(-10, 4); c.lineTo(-30, 22); c.moveTo(6, 22); c.lineTo(32, 22); } else { for (const [x, y] of [[-46, -30], [-46, 30], [0, 0], [46, -30], [46, 30]]) { c.moveTo(x + 10, y); c.arc(x, y, 10, 0, TAU); } c.moveTo(-36, -24); c.lineTo(-10, -6); c.moveTo(-36, 24); c.lineTo(-10, 6); c.moveTo(36, -24); c.lineTo(10, -6); c.moveTo(36, 24); c.lineTo(10, 6); } c.stroke(); };
+  const faces = tex(k, 1024, 1024, (c) => { G.slice(1, 5).forEach(([name], i) => { c.save(); c.translate((i % 2) * 512 + 256, Math.floor(i / 2) * 512 + 256); c.fillStyle = BLK; c.fillRect(-256, -256, 512, 512); c.strokeStyle = '#3b444b'; c.lineWidth = 4; c.setLineDash([4, 13]); c.beginPath(); c.arc(0, 0, 226, 0, TAU); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(53,224,124,.6)'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, 204, -2.2, -0.94); c.stroke(); c.fillStyle = '#f4f7f5'; c.font = `700 80px ${FACE}`; c.textAlign = 'center'; c.fillText(String(name), 0, 92); c.translate(0, -62); icon(c, i); c.restore(); }); });
+  const FM = k.mat('#ffffff', { map: faces, emissiveMap: faces, emissive: '#ffffff', glow: 0.35, rough: 0.3 }); k.mesh(mergeGeometries(G.slice(1, 5).map(([, x, y, , n], i) => { const o = new THREE.CircleGeometry(((m * Number(n)) / 2) * 0.735, 48), u = o.attributes.uv; for (let j = 0; j < u.count; j++) u.setXY(j, ((i % 2) + u.getX(j)) / 2, (1 - Math.floor(i / 2) + u.getY(j)) / 2); return o.translate(Number(x), Number(y), 0.1165); })), FM, 0, 0, 0, g).castShadow = false;
+  const dish = k.panel(1, 1, tex(k, 768, 768, (c) => { c.fillStyle = BLK; c.fillRect(0, 0, 768, 768); c.translate(384, 384); for (let i = 0; i < 72; i++) { c.save(); c.rotate((i / 72) * TAU); c.fillStyle = i % 6 ? '#333c43' : '#8d99a3'; c.fillRect(-2, -362, 4, i % 6 ? 12 : 22); c.restore(); } c.strokeStyle = '#232a2f'; c.lineWidth = 2; for (let q = -300; q <= 300; q += 30) { const e = Math.sqrt(Math.max(0, 318 ** 2 - q * q)); c.beginPath(); c.moveTo(q, -e); c.lineTo(q, e); c.moveTo(-e, q); c.lineTo(e, q); c.stroke(); } c.strokeStyle = '#46515a'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 320, 0, TAU); c.stroke(); c.fillStyle = '#f4f7f5'; c.textAlign = 'center'; c.font = `800 82px ${FACE}`; c.fillText('Your worker', 0, 196); c.fillStyle = GRN; c.font = `600 36px ${MONO}`; c.fillText('running', 14, 250); c.beginPath(); c.arc(-82, 238, 10, 0, TAU); c.fill(); }), { rough: 0.24 }); dish.geometry.dispose(); dish.geometry = new THREE.CircleGeometry(0.638, 64); dish.position.set(0, CY, 0.1465); g.add(dish);
+  // its eyes and mouth are pixels on the same grid
+  const px = 0.052, lamp = k.lit('#d9ffe9', 1.35), look = k.group(0, CY + 0.12, 0.155, g), dots = (l) => mergeGeometries(l.map(([x, y]) => rbox(px * 0.9, px * 0.9, 0.03, 0.007, 1).translate(x * px, y * px, 0)));
+  const eyes = [-1, 1].map((s) => { const o = k.group(s * 0.215, 0.04, 0, look), l = /** @type {number[][]} */ ([]); for (let y = -2; y < 3; y++) for (let x = -1; x < 2; x++) if (!(x === 1 && y > 0)) l.push([x, y]); k.mesh(dots(l), lamp, 0, 0, 0, o).castShadow = false; return o; }), smile = k.group(0, -0.17, 0, look); k.mesh(dots([[-2, 0.6], [-1, 0], [0, 0], [1, 0], [2, 0.6]]), lamp, 0, 0, 0, smile).castShadow = false;
+
+  // ---------------------------------------------------------------- behind: the arms, the motor with its fins, the ring of light
+  const back = -0.27; for (let i = 1; i < 5; i++) { const [, x, y] = G[i].map(Number), l = Math.hypot(x, y - CY), a = Math.atan2(y - CY, x); still(slab(poly([[0.1, -0.11, 0.05], [l - 0.05, -0.07, 0.06], [l + 0.07, -0.05, 0.05], [l + 0.07, 0.05, 0.05], [l - 0.05, 0.07, 0.06], [0.1, 0.11, 0.05]]), 0.07, 0.016, 2, 4), '#2b3238', 0, CY, back, 0, 0, a); lip(rod([Math.cos(a) * 0.5, CY + Math.sin(a) * 0.5, back - 0.04], [Math.cos(a) * (l - 0.1), CY + Math.sin(a) * (l - 0.1), back - 0.04], 0.014, 8), ALU)(cyl(0.05, 0.09, 6), ALU, x, y, back, Math.PI / 2); }
+  still(lathe([[0, 0], [0.46, 0], [0.48, 0.03], [0.48, 0.1], [0.4, 0.12], [0.4, 0.42], [0.34, 0.47], [0, 0.47]], 48), INK, 0, CY, -0.17, -Math.PI / 2); for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; still(rbox(0.07, 0.022, 0.28, 0.007, 1), '#3a434a', Math.cos(a) * 0.425, CY + Math.sin(a) * 0.425, -0.44, 0, 0, a); } lip(tor(0.3, 0.014, 40), ALU, 0, CY, -0.645)(cyl(0.05, 0.06, 6), '#e6bd62', 0, CY, -0.66, Math.PI / 2); for (let i = 0; i < 5; i++) lip(rbox(0.38 - Math.abs(i - 2) * 0.06, 0.02, 0.02, 0.005, 1), '#59636c', 0, CY + (i - 2) * 0.075, -0.645);
+  const ring = k.lit(GRN, 1.5), halo = k.mesh(tor(0.44, 0.014, 56), ring, 0, CY, -0.285, g); halo.castShadow = false;
+
+  // ---------------------------------------------------------------- the bench: a rack for the machines, four terminals on it
+  still(rbox(2.72, 0.2, 1.06, 0.06, 3), INK, 0, 0.14, 0.02)(rbox(2.6, 0.07, 0.94, 0.03, 2), '#2b3238', 0, 0.26, 0.02)(slab(poly([[-0.3, 0.25, 0.03], [0.3, 0.25, 0.03], [0.17, 0.95, 0.1], [0.15, CY, 0.12], [-0.15, CY, 0.12], [-0.17, 0.95, 0.1]]), 0.13, 0.03, 3, 6), '#2b3238', 0, 0, -0.38); lip(rbox(2.735, 0.018, 1.075, 0.009, 1), ALU, 0, 0.19, 0.02); for (const x of [-1.2, 1.2]) for (const z of [-0.34, 0.4]) still(cyl(0.09, 0.05, 18), '#07090a', x, 0.025, z);
+  for (let u = 0; u < 4; u++) { const x = -0.96 + u * 0.64; still(rbox(0.56, 0.12, 0.02, 0.012, 1), '#0a0c0e', x, 0.125, -0.512); for (let i = 0; i < 7; i++) lip(rbox(0.012, 0.075, 0.012, 0.003, 1), '#59636c', x - 0.23 + i * 0.03, 0.125, -0.525); lip(rbox(0.07, 0.04, 0.014, 0.004, 1), ALU, x + 0.06, 0.125, -0.525)(rbox(0.05, 0.022, 0.02, 0.003, 1), '#07090a', x + 0.06, 0.125, -0.526); for (const e of [-0.262, 0.262]) lip(cyl(0.012, 0.012, 6), ALU, x + e, 0.125, -0.525, Math.PI / 2); }
+  const NAMES = ['Claude Code', 'Codex', 'Hermes', 'OpenClaw'], tt = tex(k, 1024, 640, (c) => { NAMES.forEach((q, i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * 320; c.fillStyle = '#07120c'; c.fillRect(x, y, 512, 320); c.fillStyle = '#0f2518'; c.fillRect(x, y, 512, 64); c.fillStyle = '#ddffe9'; c.font = `700 38px ${FACE}`; c.fillText(q, x + 26, y + 45); c.fillStyle = GRN; c.beginPath(); c.arc(x + 476, y + 32, 11, 0, TAU); c.fill(); c.font = `600 34px ${MONO}`; ['$ start', '  machine ready', '$ run task', '  files  logs'].forEach((w, j) => { c.fillStyle = w[0] === '$' ? '#ddffe9' : '#35e07c'; c.fillText(w, x + 26, y + 116 + j * 46); }); c.fillStyle = '#ddffe9'; c.fillRect(x + 26, y + 276, 18, 28); }); }), TM = k.mat('#ffffff', { map: tt, emissiveMap: tt, emissive: '#ffffff', glow: 0.95, rough: 0.25 });
+  const term = NAMES.map((_, i) => { const o = k.group(-0.99 + i * 0.66, 0.29, 0.3, g), B = bin(k), f = new THREE.PlaneGeometry(0.5, 0.3125), u = f.attributes.uv; for (let j = 0; j < 4; j++) u.setXY(j, ((i % 2) + u.getX(j)) / 2, (1 - Math.floor(i / 2) + u.getY(j)) / 2); B(rbox(0.58, 0.4, 0.13, 0.04, 3), '#e9ecea', 0, 0.22, 0)(rbox(0.53, 0.345, 0.02, 0.012, 1), '#07090a', 0, 0.225, 0.062)(rbox(0.26, 0.05, 0.2, 0.02, 2), '#a8b0b6', 0, 0.02, 0)(rbox(0.36, 0.22, 0.03, 0.02, 2), '#c3c9cd', 0, 0.22, -0.07); for (let j = 0; j < 4; j++) B(rbox(0.26, 0.016, 0.012, 0.004, 1), '#59636c', 0, 0.16 + j * 0.04, -0.087); B.into(gloss, o); k.mesh(f, TM, 0, 0.225, 0.0735, o).castShadow = false; return o; });
+  // cables from the rack to each part, with work running along them
+  const ends = [1, 2, 3, 4].map((i) => { const [, x, y] = G[i].map(Number), s = Math.sign(x), low = y < CY; return new THREE.CatmullRomCurve3([[x * (low ? 0.86 : 0.5), 0.13, -0.52], [x * (low ? 0.92 : 0.56), 0.16, -0.78], [x * (low ? 1.02 : 0.8) + s * 0.06, y * 0.52, -0.72], [x + s * 0.03, y - 0.16, -0.52], [x, y, -0.24]].map((p) => new THREE.Vector3(...p))); });
+  ends.forEach((c, i) => { still(new THREE.TubeGeometry(c, 34, 0.026, 8), i % 2 ? '#14181b' : '#1f8f52'); const p = c.getPointAt(0); lip(cyl(0.042, 0.07, 14), ALU, p.x, p.y, -0.53, Math.PI / 2); }); still.into(matte, g); lip.into(metal, g);
+  const BN = 12, HOPS = 40, way = new Float32Array(4 * HOPS * 3); ends.forEach((c, i) => { for (let j = 0; j < HOPS; j++) { const p = c.getPointAt(j / (HOPS - 1)); way.set([p.x, p.y, p.z], (i * HOPS + j) * 3); } });
+  const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.04, 12, 8), ring, BN), leds = new THREE.InstancedMesh(rbox(0.034, 0.018, 0.012, 0.004, 1), k.lit('#ffffff', 1), 40); beads.frustumCulled = leds.frustumCulled = false; g.add(beads, leds);
+  const q = new THREE.Object3D(), C = new THREE.Color(), ON = new THREE.Color(GRN); for (let i = 0; i < 40; i++) { const f = i < 24; q.position.set(f ? -1.15 + (i % 24) * 0.1 : -0.96 + Math.floor((i - 24) / 4) * 0.64 + 0.13 + ((i - 24) % 2) * 0.05, f ? 0.12 : 0.105 + Math.floor(((i - 24) % 4) / 2) * 0.04, f ? 0.553 : -0.526); q.updateMatrix(); leds.setMatrixAt(i, q.matrix); leds.setColorAt(i, C.set(GRN)); }
+
+  let turn = 0, last = 0;
+  return { g, tick(t, a) {
+    const dt = Math.min(0.1, Math.max(0, t - last)), c = a.charge, s = a.strike, h = a.hurt; last = t; turn += dt * (0.22 + c * 2.6 + s * 4.5 + (a.go ?? 0)) * (h > 0.4 ? -0.6 : 1);
+    // every gear follows the one that drives it, tooth into gap
+    for (let i = 0; i < G.length; i++) { const [, , , , n, phi, from] = G[i], w = spin[i]; if (Number(from) < 0) w.rotation.z = turn; else { const f = Number(from), r = Number(G[f][4]) / Number(n); w.rotation.z = Number(phi) + Math.PI + (Number(phi) - spin[f].rotation.z) * r - Math.PI / Number(n); } w.position.z = i && i < 5 ? Math.sin(t * 33 + i * 2) * h * 0.05 + s * 0.1 : 0; }
+    g.rotation.y = Math.sin(t * 0.6) * 0.05; g.rotation.x = -c * 0.05 + s * 0.09; g.rotation.z = Math.sin(t * 40) * h * 0.025; g.position.y = Math.sin(t * 60) * (c * 0.006 + h * 0.012);
+    // it looks along the bench, blinks, narrows its eyes to work
+    const i0 = Math.floor(t * 0.55) % 4, lx = c > 0.05 ? 0 : Math.round((i0 - 1.5) * 1.1) * px, ly = c > 0.05 ? 0 : (Math.sin(t * 0.9) > 0 ? 0 : -px), lid = Math.min(t % 3.9 > 3.77 ? 0.12 : 1, 1 - h * 0.75, 1 - c * 0.45); look.position.set(lx, CY + 0.12 + ly, 0.155); for (let i = 0; i < 2; i++) { eyes[i].scale.set(1 + c * 0.15, lid, 1); eyes[i].rotation.z = (i ? 1 : -1) * (h * 0.5 + c * 0.16); } smile.scale.set(1 + s * 0.35, 1 - h * 1.8 + s * 0.8, 1); lamp.color.setRGB(0.85 - c * 0.45, 1, 0.91 - c * 0.35).multiplyScalar(1.3 + c * 1.3 + s - h * 0.8);
+    ring.color.copy(ON).multiplyScalar(1.3 + Math.sin(t * 2.4) * 0.3 + c * 2.4 + s * 2 - h * 0.9); halo.scale.setScalar(1 + c * 0.03);
+    for (let i = 0; i < 4; i++) { const on = i === i0 ? 1 : 0, o = term[i]; o.position.y = 0.29 + (on * 0.035 * (1 - c) + c * 0.03 * (1 + Math.sin(t * 19 + i * 1.6)) + s * 0.06); o.rotation.set(-0.16 + s * 0.25, -(i - 1.5) * 0.07, Math.sin(t * 36 + i) * h * 0.1); }
+    for (let i = 0; i < BN; i++) { const p = ((t * (0.22 + c * 0.9) + i / 3) % 1) * (HOPS - 1), e = (i % 4) * HOPS, j = Math.min(HOPS - 2, Math.floor(p)), f = p - j, A = (e + j) * 3; q.position.set(way[A] + (way[A + 3] - way[A]) * f, way[A + 1] + (way[A + 4] - way[A + 1]) * f, way[A + 2] + (way[A + 5] - way[A + 2]) * f); q.scale.setScalar(1 + c * 0.4); q.updateMatrix(); beads.setMatrixAt(i, q.matrix); } beads.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < 40; i++) { const on = i < 24 ? (c > 0.02 ? i < c * 24 : (Math.floor(t * 9) + 24 - i) % 24 < 5) : Math.sin(t * (4 + (i % 5)) + i * 2.4) > 0; leds.setColorAt(i, C.copy(ON).multiplyScalar(on ? 1.7 + s : 0.08)); } leds.instanceColor.needsUpdate = true;
+  } };
 }
