@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { signature, attacks } from '../src/battle/attacks.js';
 import { size, cells, toNeutral, action, fireAt, path, restCell } from '../src/battle/motion.js';
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
+import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { maps } from '../src/battle/engine.js';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
@@ -13,6 +14,7 @@ const { FIGHTERS } = await bundle('vendor/battle/vendor/engine.js');
 const { FORMS } = await bundle('public/battle/shared/forms.js');
 const forms = FORMS['princeton-td'].forms;
 const assets = (file) => readFileSync(new URL('../src/battle/' + file, import.meta.url));
+const contacts = JSON.parse(assets('contacts.json').toString());
 test('all fielded moves including tower variants have a project effect', () => {
   const signatures = new Set();
   for (const { id, moves } of FIGHTERS) {
@@ -39,6 +41,24 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
       const strip = assets('portraits/' + dir + id + '.webp');
       const { width, height } = await sharp(strip).metadata();
       assert.deepEqual([width, height], [8 * 160, 128]);
+      const side = dir ? 'player' : 'rival';
+      const [x, y, u, v] = contacts[id][side];
+      for (const [cell, col, row] of [
+        [0, x, y],
+        [cells.release[1], u, v],
+      ]) {
+        const pixel = await sharp(assets('sheets/' + dir + id + '.webp'))
+          .extract({
+            top: Math.floor(cell / size) * 128 + row,
+            left: (cell % size) * 160 + col,
+            width: 1,
+            height: 1,
+          })
+          .ensureAlpha()
+          .raw()
+          .toBuffer();
+        assert.ok(pixel[3], id + ' ' + side + ' has a contact point over empty space');
+      }
       const travel = assets('travel/' + dir + id + '.webp');
       assert.ok(gaitOf(id), id);
       await checkFrames(travel, id, stride, travelRows);
@@ -163,4 +183,58 @@ test('on both sides switching paths meet at the marks with separate lanes and ne
       }
     }
   }
+});
+
+test('dashes, slams and close attacks travel, while shells and support stay on the pad', () => {
+  for (const { id, moves } of FIGHTERS)
+    for (const move of moves) {
+      const recipe = signature(id, move.id);
+      if (!move.power || recipe.icon === 'shell') assert.equal(recipe.melee, false, move.id);
+      if (['dash', 'track', 'slam'].includes(recipe.path) || ['swift-hands', 'inhibition'].includes(move.id))
+        assert.ok(recipe.melee, move.id);
+    }
+});
+
+test('each melee swing connects on its release frame and runs back to the original mark', () => {
+  for (const portrait of [true, false])
+    for (const dir of [1, -1]) {
+      const width = portrait ? 380 : 1300;
+      const player = { x: width * (portrait ? 0.46 : 0.35), y: portrait ? 420 : 490, width: portrait ? 235 : 460 };
+      const rival = { x: width * (portrait ? 0.54 : 0.65), y: portrait ? 270 : 425, width: portrait ? 200 : 410 };
+      for (const [id, target, moves, hits] of [
+        ['agent-pets', 'jarhead', 'run-cycle', 3],
+        ['jarhead', 'powerlifting', 'swift-hands', 1],
+        ['powerlifting', 'agent-pets', 'primary-mark', 1],
+        ['sandbox-arena', 'claude-of-tanks', 'side-by-side', 2],
+        ['td-station', 'cotfly', 'centaur-stables', 3],
+      ]) {
+        const a = { ...(dir === 1 ? player : rival), id },
+          b = { ...(dir === 1 ? rival : player), id: target };
+        const plan = approach(
+          a,
+          b,
+          dir,
+          { width },
+          signature(id === 'td-station' ? 'princeton-td' : id, moves),
+          Number(hits),
+        );
+        const [, , x, y] = contacts[String(id)][dir === 1 ? 'player' : 'rival'];
+        const steps = meleeSteps(plan, 6, true);
+        assert.deepEqual(plan.sample(0), plan.sample(plan.duration));
+        assert.equal(steps[0][1], 6);
+        assert.equal(steps.at(-1)?.[1], 0);
+        assert.ok(steps.every(([time], i) => time >= 0 && time <= 1 && (!i || time >= steps[i - 1][0])));
+        assert.ok(steps.some(([, cell, travel]) => travel && cell >= stride && cell < 2 * stride));
+        assert.ok(meleeSteps(plan, 6, false).every(([, cell, travel]) => !travel && cell < size * size));
+        for (let i = 0; i < Number(hits); i++) {
+          const time = contactTime + i * repeatTime;
+          const pose = plan.sample(time);
+          const scale = (a.width * pose.scale) / 160;
+          assert.ok(Math.abs(a.x + pose.x + dir * (x - 80) * scale - plan.impact.x) < 0.001);
+          assert.ok(Math.abs(a.y + pose.y - (112 - y) * scale - plan.impact.y) < 0.001);
+          assert.ok(Math.abs(pose.lift) + Math.abs(pose.tilt) < 0.001);
+          assert.equal(steps.find(([p]) => p === time / plan.duration)?.[1], cells.release[1]);
+        }
+      }
+    }
 });

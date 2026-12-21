@@ -3,7 +3,9 @@ import { beats } from './engine.js';
 import { icon, sigil } from './art.js';
 import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, exchangeTime } from './exchange.js';
-import { pose, barrel } from './sprites.js';
+import { approach, contactTime, repeatTime } from './melee.js';
+import { gaitOf } from './travel.js';
+import { pose, barrel, strikePoses, coach, cancelMotion } from './sprites.js';
 import { signature } from './attacks.js';
 import { perform } from './particles.js';
 
@@ -71,13 +73,115 @@ export function describe(e, E, t) {
   }
 }
 
+// The full field and move preview share the exact same foot and strike marks.
+function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
+  const dir = side === 'player' ? 1 : -1;
+  const feet = (node) => {
+    const bounds = node.getBoundingClientRect();
+    return {
+      id: node.querySelector('.figure').dataset.model,
+      x: bounds.left - box.left + bounds.width / 2,
+      y: bounds.top - box.top + bounds.height * 0.875,
+      width: bounds.width,
+    };
+  };
+  const a = feet(attacker),
+    b = feet(defender);
+  const plan = approach(a, b, dir, box, recipe, hits);
+  const sprite = attacker.querySelector('.figure');
+  const layer = attacker.closest('.actor') || attacker;
+  // Only the sprite and its shadow cross the floor. The pad stays home.
+  animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], plan.duration, 'linear');
+  animate(attacker, plan.ground, plan.duration, 'linear');
+  animate(sprite, plan.body, plan.duration, 'linear');
+  strikePoses(sprite, side, plan, animate);
+  coach(attacker.closest('.side')?.querySelector('.trainer'), dir === 1, 'cast', plan.duration, animate);
+  if (miss) {
+    // Sidestep before contact, in front of the reserve health bars.
+    const x = dir * b.width * 0.22;
+    const mark = defender.closest('.actor');
+    if (mark) animate(mark, [{ zIndex: 5 }, { zIndex: 5 }], contactTime + 390, 'linear');
+    animate(
+      defender,
+      [
+        { offset: 0, transform: 'translate(0,0) rotate(0deg)' },
+        { offset: 0.32, transform: 'translate(0,0) rotate(0deg)', easing: 'ease-out' },
+        { offset: 0.54, transform: `translate(${x}px,-8%) rotate(${dir * 8}deg)` },
+        { offset: 0.72, transform: `translate(${x}px,0) rotate(${dir * 5}deg)`, easing: 'ease-in-out' },
+        { transform: 'translate(0,0) rotate(0deg)' },
+      ],
+      contactTime + 390,
+      'linear',
+    );
+  }
+  return plan;
+}
+
+// Heavy rigs skid on the floor, airborne ones tumble, and runners brace.
+// Repeated blows interrupt the recovery without resetting the feet.
+function react(node, side, hit, ko, plan, animate, scope = document) {
+  const sprite = node.querySelector('.figure');
+  if (!sprite) return; // The player may have changed to Mat on the approach.
+  const gait = gaitOf(sprite.dataset.model);
+  const air = gait === 'fly' || gait === 'float';
+  const heavy = gait === 'drive' || gait === 'bound';
+  const dir = side === 'player' ? -1 : 1;
+  const follow = (plan?.hits ?? 1) - 1;
+  const duration = (ko ? 635 : 470) + follow * repeatTime;
+  const power = ko || hit.crit ? 1.25 : Math.min(1.12, 0.68 + hit.damage / 250);
+  const distance = dir * power * (heavy ? 9 : air ? 16 : 13);
+  const angle = dir * power * (heavy ? 4 : air ? 15 : 10);
+  const up = power * (heavy ? 1 : air ? 11 : 6);
+  const keys = [{ offset: 0, transform: 'none', easing: 'ease-out' }];
+  for (let i = 0; i <= follow; i++) {
+    const offset = (ms) => (ms + i * repeatTime) / duration;
+    const kick = i === follow ? 1 : 0.62;
+    keys.push(
+      {
+        offset: offset(42),
+        transform: `translateX(${distance * 0.42}%) rotate(${angle * 0.45}deg) scale(1.05,.87)`,
+        easing: 'ease-out',
+      },
+      {
+        offset: offset(102),
+        transform: `translate(${distance * kick}%,${-up * kick}%) rotate(${angle * kick}deg)`,
+        easing: 'ease-in-out',
+      },
+    );
+    if (i < follow) keys.push({ offset: offset(151), transform: 'none', easing: 'ease-out' });
+  }
+  keys.push(
+    {
+      offset: 1 - 225 / duration,
+      transform: `translateX(${distance * 0.15}%) rotate(${-angle * 0.23}deg) scale(1.04,.94)`,
+      easing: 'ease-out',
+    },
+    {
+      offset: 1 - 120 / duration,
+      transform: `translateX(${-distance * 0.07}%) rotate(${angle * 0.08}deg)`,
+      easing: 'ease-in-out',
+    },
+    { offset: 1, transform: 'none' },
+  );
+  const layer = node.closest('.actor');
+  if (layer) animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], duration, 'linear');
+  animate(node, keys, duration, 'linear');
+  animate(
+    sprite,
+    [{ filter: 'brightness(1)' }, { filter: 'brightness(2.35) saturate(.4)', offset: 0.22 }, { filter: 'brightness(1)' }],
+    128,
+  );
+  pose(side, ko ? 'out' : 'hurt', duration, animate, scope);
+}
+
 // Idle poses are CSS only. Shots own their temporary drawing surface and animation handles.
 export function createScene(E, t, paint, play, speed) {
   const layer = $('.effects'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const short = new URLSearchParams(location.search).get('reduced') === '1';
   const animations = new Set();
-  let dispose,
+  let rate = 1,
+    dispose,
     timer,
     release,
     skipped = false;
@@ -85,12 +189,12 @@ export function createScene(E, t, paint, play, speed) {
   function wait(ms) {
     return new Promise((resolve) => {
       release = resolve;
-      timer = setTimeout(resolve, ms / speed());
+      timer = setTimeout(resolve, ms / rate);
     });
   }
   function animate(node, frames, ms, easing = 'ease-out', fill = 'none') {
     if (calm()) return;
-    const a = node.animate(frames, { duration: ms / speed(), easing, fill });
+    const a = node.animate(frames, { duration: ms / rate, easing, fill });
     animations.add(a);
     a.oncancel = () => animations.delete(a);
     if (fill === 'none' || fill === 'backwards') a.onfinish = a.oncancel;
@@ -99,7 +203,7 @@ export function createScene(E, t, paint, play, speed) {
   function clear() {
     dispose?.();
     dispose = undefined;
-    for (const a of animations) a.cancel();
+    for (const a of animations) cancelMotion(a);
     animations.clear();
     layer.replaceChildren();
   }
@@ -118,6 +222,8 @@ export function createScene(E, t, paint, play, speed) {
     return el;
   }
   async function shot(group) {
+    // Apply speed changes at the next beat so they can't cut a return trip short.
+    rate = speed();
     const find = (key) => group.find((x) => x.kind === key);
     const move = find('move'),
       hit = find('hit'),
@@ -185,15 +291,27 @@ export function createScene(E, t, paint, play, speed) {
             ? 'bt.launch'
             : 'bt.support';
     play(cue);
-    let swap;
+    let swap, plan;
     if (arena && !calm()) {
       const role = find('guard') ? 'guard' : strike ? 'cast' : 'support';
-      if (recipe) {
+      if (strike && recipe?.melee) {
+        plan = closeIn(
+          actor(side).querySelector('.fighter'),
+          actor(target).querySelector('.fighter'),
+          side,
+          origin,
+          recipe,
+          hit?.hits || 1,
+          miss,
+          animate,
+        );
+        dispose = perform(layer, origin, start, plan.impact, { ...recipe, plan }, plan.duration / rate, miss);
+        await wait(contactTime);
+      } else if (recipe) {
         pose(side, role, shotTime, animate);
         const figure = actor(side).querySelector('.fighter');
         const bounds = figure.getBoundingClientRect();
-        const drive = recipe.path === 'dash' || recipe.path === 'track';
-        const offset = dir * bounds.width * (drive ? 0.35 : 0.065);
+        const offset = dir * bounds.width * 0.065;
         const tank = recipe.icon === 'shell' && move?.card === 'claude-of-tanks';
         const from = tank ? barrel(bounds, origin, side) : { ...start };
         if (strike && !tank) {
@@ -212,13 +330,13 @@ export function createScene(E, t, paint, play, speed) {
                 offset: fireAt - 0.04,
                 easing: 'cubic-bezier(.32,0,.22,1)',
               },
-              { transform: `translate(${offset}px,${drive ? -12 : 0}px)`, offset: 0.44, easing: 'ease-in-out' },
+              { transform: `translateX(${offset}px)`, offset: 0.44, easing: 'ease-in-out' },
               { transform: 'none' },
             ],
             shotTime * 0.85,
             'linear',
           );
-        dispose = perform(layer, origin, from, end, recipe, shotTime / speed(), miss, move?.wght);
+        dispose = perform(layer, origin, from, end, recipe, shotTime / rate, miss, move?.wght);
         await wait(shotTime / 2);
       } else if (find('switch')) {
         swap = exchange(actor(side).closest('.side'), find('switch'), animate);
@@ -298,7 +416,7 @@ export function createScene(E, t, paint, play, speed) {
       await wait(190);
       if (skipped) return;
     }
-    if (arena && !calm() && hit) pose(target, ko ? 'out' : 'hurt', ko ? 585 : 345, animate);
+    if (arena && !calm() && hit) react(actor(target).querySelector('.fighter'), target, hit, ko, plan, animate);
     paint(group.at(-1).state);
     if (swap) {
       swap.landed();
@@ -348,17 +466,18 @@ export function createScene(E, t, paint, play, speed) {
                   : 'bt.hit.medium',
       );
       const x = dir * (miss ? 46 : 15);
-      animate(
-        arena ? actor(target).querySelector('.fighter') : actor(target),
-        [
-          { transform: 'none', easing: 'ease-out' },
-          { transform: `translateX(${x}px) rotate(${dir * (miss ? 4 : 2)}deg)`, offset: 0.25, easing: 'ease-in-out' },
-          { transform: `translateX(${-x / 5}px)`, offset: 0.7, easing: 'ease-out' },
-          { transform: 'none' },
-        ],
-        345,
-        'linear',
-      );
+      if (!arena || (miss && !plan))
+        animate(
+          arena ? actor(target).querySelector('.fighter') : actor(target),
+          [
+            { transform: 'none', easing: 'ease-out' },
+            { transform: `translateX(${x}px) rotate(${dir * (miss ? 4 : 2)}deg)`, offset: 0.25, easing: 'ease-in-out' },
+            { transform: `translateX(${-x / 5}px)`, offset: 0.7, easing: 'ease-out' },
+            { transform: 'none' },
+          ],
+          345,
+          'linear',
+        );
       if (hit && !calm() && !arena) {
         const burst = fx('impact', end, icon('star'));
         animate(
@@ -384,11 +503,11 @@ export function createScene(E, t, paint, play, speed) {
       }
     }
     if (text || detail) {
-      const score = fx(
-        'impact-text',
-        { x: end.x, y: end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22) },
-        `${esc(text)}<small>${esc(detail)}</small>`,
-      );
+      const scoreY =
+        arena && strike
+          ? Math.max(origin.height * 0.27, end.y - actor(target).getBoundingClientRect().height * 0.39)
+          : end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22);
+      const score = fx('impact-text', { x: end.x, y: scoreY }, `${esc(text)}<small>${esc(detail)}</small>`);
       animate(
         score,
         [
@@ -400,7 +519,10 @@ export function createScene(E, t, paint, play, speed) {
         570,
       );
     }
-    await wait(calm() ? 280 : ko ? 770 : swap && !text && !detail ? 105 : 585);
+    const recovery = plan
+      ? plan.duration - contactTime + (actor(side).querySelector('.figure')?.dataset.rest === 'idle' ? 45 : 180)
+      : 0;
+    await wait(calm() ? 280 : recovery || (ko ? 770 : swap && !text && !detail ? 105 : 585));
     clear();
   }
   // A Skip can arrive while the browser paints the command, before the first shot.
@@ -427,30 +549,37 @@ export function createScene(E, t, paint, play, speed) {
     };
     let timer;
     const motion = [];
-    const playFrame = (el, keyframes, duration, easing) => {
-      const entry = el.animate(keyframes, { duration, easing });
+    const playFrame = (el, keyframes, duration, easing = 'ease-out', fill = 'none') => {
+      const entry = el.animate(keyframes, { duration, easing, fill });
       motion.push(entry);
       return entry;
     };
     const recipe = signature(card, move.id);
+    const plan =
+      move.power && recipe.melee
+        ? closeIn(me.parentElement, foe.parentElement, 'player', box, recipe, move.hits?.min || 1, false, playFrame)
+        : null;
     const stopParticles = perform(
       stage,
       box,
       card === 'claude-of-tanks' && recipe.icon === 'shell' ? barrel(me.getBoundingClientRect(), box, 'player') : at(me),
-      at(move.power ? foe : me),
-      recipe,
-      1200,
+      plan?.impact ?? at(move.power ? foe : me),
+      plan ? { ...recipe, plan } : recipe,
+      plan?.duration ?? 1200,
       false,
       weight,
     );
-    pose('player', move.power ? 'cast' : 'support', 1200, playFrame, stage);
-    timer = setTimeout(() => {
-      if (move.power) pose('rival', 'hurt', 360, playFrame, stage);
-    }, 600);
+    if (!plan) pose('player', move.power ? 'cast' : 'support', 1200, playFrame, stage);
+    timer = setTimeout(
+      () => {
+        if (move.power) react(foe.parentElement, 'rival', { damage: move.power }, false, plan, playFrame, stage);
+      },
+      plan ? contactTime : 600,
+    );
     return () => {
       clearTimeout(timer);
       stopParticles();
-      for (const anim of motion) anim.cancel();
+      for (const anim of motion) cancelMotion(anim);
     };
   }
   return { prepare, present, skip, clear, sample, calm, animate };

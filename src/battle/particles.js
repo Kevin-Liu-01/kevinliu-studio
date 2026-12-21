@@ -1,3 +1,4 @@
+import { contactTime, repeatTime } from './melee.js';
 import { fireAt } from './motion.js';
 // A transient low-resolution stage for project effects. World units follow the
 // visible board. Only the current shot owns a frame callback and a drawing buffer.
@@ -22,7 +23,7 @@ const mark = {
   snow: '✳',
 };
 export function perform(layer, box, start, end, recipe, duration, miss, weight = 600) {
-  const { path, icon, n, color } = recipe;
+  const { path, icon, n, color, plan } = recipe;
   const canvas = document.createElement('canvas');
   canvas.className = 'particles';
   canvas.setAttribute('aria-hidden', 'true');
@@ -243,10 +244,77 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
     }
     ctx.restore();
   }
+  // Close attacks leave their project marks in the fighter's wake. The
+  // strike itself only appears at the point where the silhouettes meet.
+  function melee(ms) {
+    const { dir, impact, hits, sample } = plan;
+    if (ms < contactTime) {
+      for (let i = 0; i < Math.min(n, 6); i++) {
+        const at = 95 + i * 46;
+        const age = (ms - at) / 190;
+        if (age < 0 || age > 1) continue;
+        const p = sample(at);
+        ctx.globalAlpha = 0.58 * sin(PI * age);
+        stamp(
+          x0 + p.x - dir * unit * 32,
+          y0 + p.y - p.lift + (i % 2 ? 14 : -14) * unit,
+          0.6,
+          dir * (i % 2 ? 0.3 : -0.3),
+          i,
+        );
+      }
+    }
+    for (let i = 0; i < hits; i++) {
+      const age = ms - contactTime - repeatTime * i;
+      if (age < -105 || age > 285) continue;
+      const heavy = path === 'slam';
+      const { x, y } = impact;
+      const p = clamp((age + 105) / 105);
+      const k = clamp(age / 285);
+      ctx.globalAlpha = p * (1 - k);
+      if (age < 0 || miss) {
+        const arc = 1 - p;
+        stamp(
+          x - dir * unit * (arc * 54 + 7 - k * 38),
+          y - unit * (arc * (heavy ? 82 : 30) - k * 22),
+          heavy ? 1.65 : 0.85,
+          dir * (0.35 - 1.7 * arc),
+          i,
+        );
+        continue;
+      }
+      const d = unit * (heavy ? 60 : 45);
+      const flare = d * (1 - k) ** 2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(dir * (i % 2 === 0 ? -0.36 : 0.36));
+      for (let j = 0; j < 8; j++) {
+        ctx.rotate(PI / 4);
+        const radius = flare * (j % 2 ? 0.68 : 1.4);
+        poly(color, -flare * 0.21, 0, 0, -radius, flare * 0.21, 0);
+        poly(white, -flare * 0.11, 0, 0, -radius * 0.81, flare * 0.11, 0);
+      }
+      ctx.restore();
+      circle(white, x, y, d * (0.18 + Math.sqrt(k) * 1.1), unit * (4 - 3 * k));
+      for (let j = 0; j < 10; j++) {
+        const a = j * 2.4 + i,
+          r = d * (0.4 + Math.sqrt(k) * (j % 2 ? 1.35 : 1.85));
+        const px = x + cos(a) * r,
+          py = y + sin(a) * r;
+        line(j % 3 ? color : white, unit * 3, px, py, px - cos(a) * d * 0.29, py - sin(a) * d * 0.29);
+      }
+      stamp(x, y, (heavy ? 1.6 : 1.1) * (1 - k * 0.5), dir * (0.35 + k * 0.6), i);
+    }
+  }
   // Projectiles originate at the visible source and converge at the engine's contact time.
   function draw(p) {
     ctx.clearRect(0, 0, box.width, box.height);
     ctx.save();
+    if (plan) {
+      melee(p * plan.duration);
+      ctx.restore();
+      return;
+    }
     const u = clamp((p - 0.18) / 0.32),
       q = clamp((p - 0.5) * 2);
     const x = x0 + dx * u,
@@ -513,11 +581,12 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   const then = document.timeline.currentTime ?? performance.now();
   function tick(now) {
     const p = clamp((now - then) / duration);
-    if (now - previous >= (cannon && p >= fireAt && p < 0.51 ? 14 : 30) || p === 1) {
+    const striking = plan && p * plan.duration < contactTime + (plan.hits - 1) * repeatTime + 285;
+    if (now - previous >= ((cannon && p >= fireAt && p < 0.51) || striking ? 14 : 30) || p === 1) {
       draw(p);
       previous = now;
     }
-    if (p < 1) frame = requestAnimationFrame(tick);
+    if (p < 1 && (!plan || striking)) frame = requestAnimationFrame(tick);
     else {
       canvas.remove();
       canvas.width = canvas.height = 1;

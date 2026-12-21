@@ -1,4 +1,6 @@
 import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
+import { travelRows } from './travel.js';
+import { meleeSteps } from './melee.js';
 import barrels from './muzzle.json';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
 const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp'], {
@@ -6,8 +8,9 @@ const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp', '
   query: '?url',
   import: 'default',
 });
+const model = (f) => (f.id === 'princeton-td' ? 'td-' + (f.form || 'lab') : f.id);
 export function source(f, side, folder = 'sheets') {
-  const id = f.id === 'princeton-td' ? 'td-' + (f.form || 'lab') : f.id;
+  const id = model(f);
   const dir = side === 'player' ? 'rear/' : '';
   return files[`./${folder}/${dir}${id}.webp`];
 }
@@ -17,7 +20,7 @@ export function portrait(f, side = 'rival') {
 }
 export function sprite(f, side) {
   const src = source(f, side);
-  return `<span class="figure" data-src="${src}" data-unit="${f.id}" style="background-image:url('${src}')"></span>`;
+  return `<span class="figure" data-src="${src}" data-unit="${f.id}" data-model="${model(f)}" style="background-image:url('${src}')"></span>`;
 }
 export function leadToRest(el, ms, animate) {
   strip(el, span(toNeutral(visibleCell(el)), 0, 1), ms, animate);
@@ -41,8 +44,8 @@ export function barrel(bounds, stage, side) {
   };
 }
 
-const position = (cell, columns = size) =>
-  `${((cell % columns) * 100) / (columns - 1)}% ${(Math.floor(cell / columns) * 100) / (columns - 1)}%`;
+const position = (cell, columns = size, rows = columns) =>
+  `${((cell % columns) * 100) / (columns - 1)}% ${(Math.floor(cell / columns) * 100) / (rows - 1)}%`;
 
 function visibleCell(el) {
   const { backgroundPositionX: x, backgroundPositionY: y } = getComputedStyle(el);
@@ -53,19 +56,20 @@ function visibleCell(el) {
 // Play the short arc from the *displayed* idle or held pose. The clock for
 // breathing starts again only after the last recovery cel reaches neutral.
 const playing = new WeakMap();
-function strip(el, steps, length, animate, onFinish) {
+// WebKit delivers animationcancel after the next paint. Release the idle
+// loop synchronously when Skip or a mode switch cuts an attack short.
+export function cancelMotion(animation) {
+  const el = animation.effect?.target;
+  if (playing.get(el) === animation) {
+    playing.delete(el);
+    delete el.dataset.acting;
+  }
+  animation.cancel();
+}
+
+function strip(el, steps, length, animate, onFinish, frames = spriteFrames) {
   playing.get(el)?.cancel();
-  const animation = animate(
-    el,
-    steps.map(([offset, cell]) => ({
-      offset,
-      backgroundPosition: position(cell),
-      easing: 'step-end',
-    })),
-    length,
-    'linear',
-    'both',
-  );
+  const animation = animate(el, frames(steps), length, 'linear', 'both');
   if (!animation) return;
   playing.set(el, animation);
   el.dataset.acting = '';
@@ -86,6 +90,41 @@ function strip(el, steps, length, animate, onFinish) {
     },
     { once: true },
   );
+  return animation;
+}
+
+function spriteFrames(steps) {
+  return steps.map(([offset, cell]) => ({ offset, backgroundPosition: position(cell), easing: 'step-end' }));
+}
+
+export function strikePoses(el, side, plan, animate) {
+  const image = new Image();
+  image.src = source({ id: el.dataset.model }, side, 'travel');
+  const from = visibleCell(el);
+  const frames = (steps) =>
+    steps.map(([offset, cell, travel]) => ({
+      offset,
+      easing: 'step-end',
+      backgroundImage: travel ? `url("${image.src}")` : el.style.backgroundImage,
+      backgroundSize: travel ? '800% 300%' : '800% 800%',
+      backgroundPosition: position(cell, size, travel ? travelRows : size),
+    }));
+  // The action clock never waits on the network. Until decode, follow the
+  // same trajectory with the already-loaded idle and combat rows.
+  const animation = strip(
+    el,
+    meleeSteps(plan, from, false),
+    plan.duration,
+    animate,
+    () => settle(el, 0, animate),
+    frames,
+  );
+  image
+    .decode()
+    .then(() => {
+      if (animation && playing.get(el) === animation) animation.effect.setKeyframes(frames(meleeSteps(plan, from, true)));
+    })
+    .catch(() => {});
 }
 
 function settle(el, source, animate) {

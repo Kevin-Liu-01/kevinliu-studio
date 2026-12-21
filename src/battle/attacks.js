@@ -250,8 +250,22 @@ for (const [style, prop, moves] of towers) {
     .split(' ')
     .forEach((key, i) => (attacks['princeton-td'][1][key] = `${i === 5 ? 'shield' : style} ${prop} ${i + 2}`));
 }
+// These keep their project effects, but deliver them at arm's reach. Replay
+// data has no range field, so classification follows move IDs, never power.
+const closeMoves = new Set([
+  'sixteen-looks',
+  'reflex',
+  'swift-hands',
+  'refresh-run',
+  '1v1',
+  'bezier-points',
+  'confusables-apart',
+  'inhibition',
+  'preset-swap',
+]);
 export function signature(id, move) {
   const entry = attacks[id];
   const [path, icon, n] = (entry?.[1][move] || 'ballistic star 1').split(' ');
-  return { path, icon, n: Number(n), color: entry?.[0] || '#cce8ff' };
+  const melee = path === 'dash' || path === 'track' || path === 'slam' || closeMoves.has(move);
+  return { path, icon, melee, n: Number(n), color: entry?.[0] || '#cce8ff' };
 }
