@@ -1,5 +1,5 @@
 import { icon, sigil, foil } from './art.js';
-import { sprite, portrait } from './sprites.js';
+import { sprite, portrait, stance } from './sprites.js';
 import { figure, print, forecast } from './engine.js';
 
 export const esc = (s) =>
@@ -135,7 +135,7 @@ export function createHud(rules, t) {
   const sideEl = (side) => $(`.side[data-side="${side}"]`);
   let moves = [];
   const stateKey = (f) => [f.id, f.form, f.level].join('/');
-  function field(state, mode) {
+  function field(state, mode, animate) {
     for (const side of ['player', 'rival']) {
       const me = side === 'player',
         group = state.sides[side];
@@ -143,10 +143,10 @@ export function createHud(rules, t) {
         def = E.fighterDef(f.id, f);
       const zone = sideEl(side),
         card = $('.fighter', zone);
-      const key = mode + stateKey(f);
+      const key = mode + (mode === 'arena' ? f.id + '/' + f.form : stateKey(f));
       if (card.dataset.key !== key) {
         card.dataset.key = key;
-        card.innerHTML = mode === 'mat' ? face(f, def, t, false) : sprite(f);
+        card.innerHTML = mode === 'mat' ? face(f, def, t, false) : sprite(f, side);
       }
       card.setAttribute('aria-label', t('arena.card.active', { card: def.title, hp: f.hp, max: f.maxHp }));
       card.dataset.inspect = side;
@@ -162,6 +162,7 @@ export function createHud(rules, t) {
               : f.barrier
                 ? 'guard'
                 : 'idle';
+      if (mode === 'arena') stance($('.figure', card), zone.dataset.stance, animate);
       zone.dataset.level = f.level || '';
       const bench = $('.reserves', zone);
       const reserves = group.team.filter((x) => x.uid !== f.uid);
@@ -173,7 +174,7 @@ export function createHud(rules, t) {
             const d = E.fighterDef(x.id, x);
             const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
             return `<button class="reserve" data-slot="${group.team.indexOf(x)}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
-            ${mode === 'mat' ? face(x, d, t, true) : portrait(x)}
+            ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side)}
             <span class="mini-hp"><i style="width:${pct(x.hp / x.maxHp)}%"></i></span></button>`;
           })
           .join('');

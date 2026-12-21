@@ -1,3 +1,4 @@
+import { fireAt } from './motion.js';
 // A transient low-resolution stage for project effects. World units follow the
 // visible board. Only the current shot owns a frame callback and a drawing buffer.
 const { PI, cos, sin, min, max, round } = Math,
@@ -32,7 +33,8 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   if (!ctx) return () => {};
   layer.prepend(canvas);
   const unit = min(1.6, box.width / 820 + 0.36, box.height / 380 + 0.2);
-  const sign = start.x < box.width / 2 ? 1 : -1;
+  const cannon = start.angle != null;
+  const sign = cannon ? Math.sign(cos(start.angle)) : start.x < box.width / 2 ? 1 : -1;
   const x0 = start.x,
     y0 = start.y,
     x1 = end.x,
@@ -262,7 +264,14 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.restore();
     };
-    if (p < 0.27) {
+    if (cannon) {
+      if (p < fireAt) {
+        ctx.restore();
+        return;
+      }
+      const glow = clamp(1 - (p - fireAt) / 0.13);
+      if (glow) flash(x0, y0, unit * (20 + glow * 28), glow);
+    } else if (p < 0.27) {
       const a = p / 0.27;
       for (let i = 0; i < 10; i++) {
         const t = i * 2.4 + p,
@@ -276,9 +285,21 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       case 'ballistic':
       case 'salvo':
         for (let i = 0; i < n; i++) {
-          const a = travel(i),
+          const launch = fireAt + (i / n) * 0.05;
+          if (cannon && p < launch) continue;
+          const a = cannon ? clamp((p - launch) / (0.5 - launch)) : travel(i),
             h = unit * (path === 'salvo' ? 65 + i * 24 : 10 + i * 8);
-          const pos = (t) => [x0 + dx * t, y0 + dy * t - sin(PI * t) * h];
+          // Leave the bore along its projected axis, then curve toward the target.
+          const d = min(Math.hypot(dx, dy) * 0.37, 96 * unit);
+          const pos = cannon
+            ? (t) => {
+                const k = 2 * t * (1 - t);
+                return [
+                  x0 + dx * t * t + k * d * cos(start.angle),
+                  y0 + dy * t * t + k * d * sin(start.angle) - (n > 1 ? k * t * h * 1.65 : 0),
+                ];
+              }
+            : (t) => [x0 + dx * t, y0 + dy * t - sin(PI * t) * h];
           const [ax, ay] = pos(a);
           for (let j = 1; j <= 11; j++) {
             const v = max(0, a - j * 0.026),
@@ -287,7 +308,8 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
             if (j % 2 === 0) rect('#49334588', tx - w, ty - w, w * 1.5, w * 1.5);
             line(j < 4 ? white : color, w, ...pos(max(0, a - (j - 1) * 0.026)), tx, ty);
           }
-          stamp(ax, ay, 1, Math.atan2(dy - cos(PI * a) * PI * h, dx), i);
+          const [nextX, nextY] = pos(a + 0.005);
+          stamp(ax, ay, cannon ? min(1, 0.5 + a * 6) : 1, Math.atan2(nextY - ay, nextX - ax), i);
         }
         break;
       case 'scope':
@@ -488,10 +510,10 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
   }
   let frame,
     previous = -100;
-  const then = performance.now();
+  const then = document.timeline.currentTime ?? performance.now();
   function tick(now) {
     const p = clamp((now - then) / duration);
-    if (now - previous >= 30 || p === 1) {
+    if (now - previous >= (cannon && p >= fireAt && p < 0.51 ? 14 : 30) || p === 1) {
       draw(p);
       previous = now;
     }

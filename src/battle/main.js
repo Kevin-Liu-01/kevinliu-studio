@@ -42,7 +42,7 @@ async function boot() {
   const modeMusic = () => sound?.music(`mus.${config.mode}`, { fade: 450 });
   function paint(state) {
     visible = state;
-    hud.field(state, config.mode);
+    hud.field(state, config.mode, busy ? scene.animate : null);
   }
   const scene = createScene(E, t, paint, play, () => speed);
   const end = () => match.phase === 'over';
@@ -70,7 +70,7 @@ async function boot() {
     if (mode === 'arena') {
       document.querySelectorAll('.trainer').forEach((el, i) => {
         el.dataset.src = `/battle/media/trainers/${config.leaders[i]}.png`;
-        el.style.backgroundImage = `url("${el.dataset.src}")`;
+        el.style.setProperty('--coach', `url("${el.dataset.src}")`);
       });
     }
     root.dataset.map = config.map;
@@ -223,8 +223,8 @@ async function boot() {
       m.name,
       (arena
         ? `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
-        <span class="sprite-pair" data-side="player">${sprite(match.active('player'))}</span>
-        <span class="sprite-pair" data-side="rival">${sprite(match.active('rival'))}</span>${icon('replay')}</button>`
+        <span class="sprite-pair" data-side="player">${sprite(match.active('player'), 'player')}</span>
+        <span class="sprite-pair" data-side="rival">${sprite(match.active('rival'), 'rival')}</span>${icon('replay')}</button>`
         : film
           ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
           : '') +

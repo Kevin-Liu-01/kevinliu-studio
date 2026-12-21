@@ -1,7 +1,8 @@
 import { $, active, esc, effect, glyph } from './hud.js';
 import { beats } from './engine.js';
 import { icon, sigil } from './art.js';
-import { pose } from './sprites.js';
+import { shotTime, fireAt } from './motion.js';
+import { pose, barrel, prepareSprite } from './sprites.js';
 import { signature } from './attacks.js';
 import { perform } from './particles.js';
 
@@ -86,11 +87,13 @@ export function createScene(E, t, paint, play, speed) {
       timer = setTimeout(resolve, ms / speed());
     });
   }
-  function animate(node, frames, ms, easing = 'ease-out') {
+  function animate(node, frames, ms, easing = 'ease-out', fill = 'none') {
     if (calm()) return;
-    const a = node.animate(frames, { duration: ms / speed(), easing });
+    const a = node.animate(frames, { duration: ms / speed(), easing, fill });
     animations.add(a);
-    a.onfinish = () => animations.delete(a);
+    a.oncancel = () => animations.delete(a);
+    if (fill === 'none' || fill === 'backwards') a.onfinish = a.oncancel;
+    return a;
   }
   function clear() {
     dispose?.();
@@ -181,36 +184,55 @@ export function createScene(E, t, paint, play, speed) {
             ? 'bt.launch'
             : 'bt.support';
     play(cue);
+    let departing;
     if (arena && !calm()) {
       const role = find('guard') ? 'guard' : strike ? 'cast' : 'support';
       if (recipe) {
-        pose(side, role, 620, animate);
+        pose(side, role, shotTime, animate);
         const figure = actor(side).querySelector('.fighter');
         const bounds = figure.getBoundingClientRect();
         const drive = recipe.path === 'dash' || recipe.path === 'track';
         const offset = dir * bounds.width * (drive ? 0.35 : 0.065);
-        const tank = move?.card === 'claude-of-tanks';
-        const from = { ...start };
-        if (strike) {
-          from.x += dir * bounds.width * (tank ? 0.32 : 0.12);
-          from.y -= bounds.height * (tank ? 0.16 : 0.035);
+        const tank = recipe.icon === 'shell' && move?.card === 'claude-of-tanks';
+        const from = tank ? barrel(bounds, origin, side) : { ...start };
+        if (strike && !tank) {
+          from.x += dir * bounds.width * 0.12;
+          from.y -= bounds.height * 0.035;
         }
-        animate(
-          figure,
-          [
-            { transform: 'none' },
-            { transform: `translateX(${-offset * 0.25}px)`, offset: 0.29 },
-            { transform: `translateX(${tank ? -offset : offset}px) translateY(${drive ? -12 : 0}px)`, offset: 0.55 },
-            { transform: 'none' },
-          ],
-          615,
-          'ease-in-out',
-        );
-        dispose = perform(layer, origin, from, end, recipe, 980 / speed(), miss, move?.wght);
-        await wait(490);
+        // Hold the gun still through ignition. The breech recoils after the
+        // round exits. Move the fighter, leaving its floor marker in place.
+        if (!tank)
+          animate(
+            figure,
+            [
+              { transform: 'none', easing: 'ease-in-out' },
+              {
+                transform: `translateX(${-offset * 0.24}px)`,
+                offset: fireAt - 0.04,
+                easing: 'cubic-bezier(.32,0,.22,1)',
+              },
+              { transform: `translate(${offset}px,${drive ? -12 : 0}px)`, offset: 0.44, easing: 'ease-in-out' },
+              { transform: 'none' },
+            ],
+            shotTime * 0.85,
+            'linear',
+          );
+        dispose = perform(layer, origin, from, end, recipe, shotTime / speed(), miss, move?.wght);
+        await wait(shotTime / 2);
       } else if (find('switch')) {
-        animate(actor(side), [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-16px) scale(.45)' }], 165);
-        await wait(165);
+        const ready = prepareSprite(active(group.at(-1).state, side), side);
+        const timeout = new Promise((resolve) => setTimeout(resolve, 350));
+        departing = animate(
+          actor(side).querySelector('.fighter'),
+          [
+            { opacity: 1, transform: 'none' },
+            { opacity: 0, transform: 'translateY(-12px) scale(.75)' },
+          ],
+          190,
+          'ease-in',
+          'forwards',
+        );
+        await Promise.all([wait(190), Promise.race([ready, timeout])]);
       }
       if (skipped) return;
     } else if (!calm()) {
@@ -275,19 +297,21 @@ export function createScene(E, t, paint, play, speed) {
       await wait(190);
       if (skipped) return;
     }
+    if (arena && !calm() && hit) pose(target, ko ? 'out' : 'hurt', ko ? 585 : 345, animate);
     paint(group.at(-1).state);
-    if (arena && !calm()) {
-      if (find('switch')) {
-        pose(side, 'enter', 515, animate);
-        animate(
-          actor(side),
-          [
-            { opacity: 0, transform: 'translateY(-35px) scale(.65)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          295,
-        );
-      } else if (hit) pose(target, ko ? 'out' : 'hurt', ko ? 615 : 370, animate);
+    departing?.cancel();
+    if (arena && !calm() && find('switch')) {
+      pose(side, 'enter', 440, animate);
+      animate(
+        actor(side).querySelector('.fighter'),
+        [
+          { opacity: 0, transform: 'translateY(-18px) scale(.84)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        295,
+        'ease-out',
+        'backwards',
+      );
     }
     const change = group.find((x) => x.hp && x.hp[0] !== x.hp[1]);
     const amount = change ? change.hp[1] - change.hp[0] : 0;
@@ -333,13 +357,15 @@ export function createScene(E, t, paint, play, speed) {
       );
       const x = dir * (miss ? 46 : 15);
       animate(
-        actor(target),
+        arena ? actor(target).querySelector('.fighter') : actor(target),
         [
-          { transform: `translateX(${x}px) rotate(${dir * 5}deg)` },
-          { transform: `translateX(${-x / 3}px)` },
+          { transform: 'none', easing: 'ease-out' },
+          { transform: `translateX(${x}px) rotate(${dir * (miss ? 4 : 2)}deg)`, offset: 0.25, easing: 'ease-in-out' },
+          { transform: `translateX(${-x / 5}px)`, offset: 0.7, easing: 'ease-out' },
           { transform: 'none' },
         ],
-        315,
+        345,
+        'linear',
       );
       if (hit && !calm() && !arena) {
         const burst = fx('impact', end, icon('star'));
@@ -409,18 +435,23 @@ export function createScene(E, t, paint, play, speed) {
     };
     let timer;
     const motion = [];
-    const playFrame = (el, keyframes, duration, easing) => motion.push(el.animate(keyframes, { duration, easing }));
+    const playFrame = (el, keyframes, duration, easing) => {
+      const entry = el.animate(keyframes, { duration, easing });
+      motion.push(entry);
+      return entry;
+    };
+    const recipe = signature(card, move.id);
     const stopParticles = perform(
       stage,
       box,
-      at(me),
+      card === 'claude-of-tanks' && recipe.icon === 'shell' ? barrel(me.getBoundingClientRect(), box, 'player') : at(me),
       at(move.power ? foe : me),
-      signature(card, move.id),
+      recipe,
       1200,
       false,
       weight,
     );
-    pose('player', move.power ? 'cast' : 'support', 720, playFrame, stage);
+    pose('player', move.power ? 'cast' : 'support', 1200, playFrame, stage);
     timer = setTimeout(() => {
       if (move.power) pose('rival', 'hurt', 360, playFrame, stage);
     }, 600);
@@ -430,5 +461,5 @@ export function createScene(E, t, paint, play, speed) {
       for (const anim of motion) anim.cancel();
     };
   }
-  return { prepare, present, skip, clear, sample, calm };
+  return { prepare, present, skip, clear, sample, calm, animate };
 }
