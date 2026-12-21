@@ -97,7 +97,7 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
     ground.push({ offset, transform: `translate3d(${x}px,${y}px,0) scale(${scale})` });
     body.push({ offset, transform: `translateY(${-lift / scale}px) rotate(${tilt}deg)` });
   }
-  return { ground, body, poses, impact, dir, duration, hits, arrivals, sample };
+  return { ground, body, poses, impact, dir, duration, hits, arrivals, back, home, sample };
 }
 
 export function meleeSteps(plan, from, loaded) {

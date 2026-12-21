@@ -61,16 +61,22 @@ export function stats(def) {
   return ['atk', 'def', 'spd'].map((k) => `<span>${icon(k === 'def' ? 'guard' : k)}${def.stats[k]}</span>`).join('');
 }
 
+function reserveHealth(f) {
+  return `<span class="mini-hp"><i style="width:${pct(f.hp / f.maxHp)}%"></i></span>`;
+}
+
 function face(f, def, t, small) {
   // The large colour print is only visible while dealing or exchanging. Reuse the reserve image.
   const art = f.form ? figure(f) : print(f.id, true);
   const title = f.form ? def.moves[0].name : def.title;
-  return `<span class="card" style="--h:${edition[f.id] ?? ink[def.disciplines[0]]}">
+  return `<span class="card-shadow"></span><span class="stock"><span class="card" style="--h:${edition[f.id] ?? ink[def.disciplines[0]]}">
     <span class="illustration">${artwork}</span><img class="print" alt="" draggable="false" src="${art}" fetchpriority="${small ? 'low' : 'high'}">
     <span class="types">${f.form ? icon('tower') + esc(t('level', { n: f.level })) : def.disciplines.map((d) => icon(d) + esc(t('discipline.' + d))).join('')}</span>
     <strong class="card-title ${title.length > 16 ? 'long' : ''}">${esc(title)}</strong>
     <span class="stats">${stats(def)}</span>
-  </span>`;
+    ${small ? reserveHealth(f) : ''}
+    <span class="laminate"><i></i></span>
+  </span></span>`;
 }
 
 function moveView(E, t, me, foe, m, index, weight) {
@@ -187,8 +193,7 @@ export function createHud(rules, t) {
         const d = E.fighterDef(x.id, x);
         const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
         const html = `<button class="reserve" data-slot="${slot}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
-          ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side)}
-          <span class="mini-hp"><i style="width:${pct(x.hp / x.maxHp)}%"></i></span></button>`;
+          ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side) + reserveHealth(x)}</button>`;
         if (old) old.outerHTML = html;
         else bench.insertAdjacentHTML('beforeend', html);
         bench.children[index].dataset.key = key;

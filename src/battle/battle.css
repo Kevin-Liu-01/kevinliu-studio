@@ -129,8 +129,8 @@ button:active:enabled {filter:brightness(1.36)}
 
 /* Shared action overlays. */
 .effects {z-index:5;overflow:hidden}
-.effects > * {position:absolute;translate:-50% -50%;pointer-events:none}
-.effects .cast {background:#0a1021ed;box-shadow:0 0 25px #0009;border-color:var(--spark);font:700 clamp(16px,2.1vw,28px)/1.1 var(--serif);text-align:center;z-index:2}
+.effects > *,#board > .cast {position:absolute;translate:-50% -50%;pointer-events:none}
+#board .cast {background:#0a1021ed;box-shadow:0 0 25px #0009;border-color:var(--spark);font:700 clamp(16px,2.1vw,28px)/1.1 var(--serif);text-align:center;z-index:8}
 .cast span {font:700 13px/1 "Katagami Round",sans-serif;letter-spacing:.1em;color:var(--spark);text-transform:uppercase}
 .impact-text {color:white;font-size:clamp(34px,5.6cqw,94px);text-shadow:0 4px 0 #11182b,0 0 16px #02050c,0 0 28px #010714;font-weight:950;letter-spacing:-.055em;text-align:center;line-height:1.05}
 .impact-text small {display:block;font-size:.44em;letter-spacing:0;color:var(--bright)}
@@ -241,7 +241,7 @@ button:active:enabled {filter:brightness(1.36)}
   #forecast {font-size:12px;width:92%;padding:8px 10px}
   #skip {font-size:13px;padding:6px 9px}
   .cast span {font-size:11px}
-  .effects .cast {top:93%!important}
+  #board .cast {top:93%!important}
 }
 @media (max-width:445px) {
   .brand {display:none}
@@ -294,7 +294,7 @@ button:active:enabled {filter:brightness(1.36)}
   .actions button {min-width:0;font-size:11px;padding:0 3px;min-height:26px;gap:3px;flex-direction:row}
   .actions .ic {width:14px;height:14px}
   #skip {top:-6px;min-height:26px;font-size:11px;padding:3px 9px}
-  .effects .cast {font-size:14px;padding:6px}
+  #board .cast {font-size:14px;padding:6px}
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important}

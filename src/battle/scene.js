@@ -1,6 +1,6 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
-import { dealCards, bendCard, slideCards, foldTime, slideTime } from './mat.js';
+import { dealCards, followAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
 import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, exchangeTime } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
@@ -237,6 +237,7 @@ function strikeAnimation({
   const plan = recipe.melee && closeIn(me.parentElement, foe.parentElement, side, box, recipe, hits, !hit, animate);
   const flight = !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
   const timing = plan || flight;
+  if (mat) followAttack(me.closest('.side'), box, start, timing, rate, animate);
   timing.onImpact = (i) => {
     const last = i === hits - 1;
     if (hit) {
@@ -268,7 +269,8 @@ function strikeAnimation({
 
 // Idle poses are CSS only. Shots own their temporary drawing surface and animation handles.
 export function createScene(E, t, paint, play, speed, health) {
-  const layer = $('.effects'),
+  const board = $('#board'),
+    layer = $('.effects', board),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const short = new URLSearchParams(location.search).get('reduced') === '1';
   const animations = new Set();
@@ -298,6 +300,7 @@ export function createScene(E, t, paint, play, speed, health) {
     for (const a of animations) cancelMotion(a);
     animations.clear();
     layer.replaceChildren();
+    $('.cast', board)?.remove();
   }
   function skip() {
     skipped = true;
@@ -305,12 +308,12 @@ export function createScene(E, t, paint, play, speed, health) {
     release?.();
     clear();
   }
-  function fx(cls, pos, html = '') {
+  function fx(cls, pos, html = '', parent = layer) {
     const el = document.createElement('div');
     el.className = cls;
     el.style.cssText = `left:${pos.x}px;top:${pos.y}px`;
     el.innerHTML = html;
-    layer.append(el);
+    parent.append(el);
     return el;
   }
   async function shot(group) {
@@ -352,12 +355,14 @@ export function createScene(E, t, paint, play, speed, health) {
           ? { path: 'rise', icon: 'plus', n: 6, color: '#74ffca' }
           : null;
     const hue = recipe?.color ?? (strike ? '#ffbc73' : '#85ffe1');
-    layer.style.setProperty('--spark', hue);
+    board.style.setProperty('--spark', hue);
     const badge = fx(
       find('switch') ? 'cast switch' : 'cast',
       { x: origin.width / 2, y: origin.height * 0.87 },
       `<span>${t(side === 'player' ? 'side.you' : 'side.rival')}</span>${esc(title)}`,
+      board,
     );
+    badge.setAttribute('aria-hidden', 'true');
     $('#live').textContent = group
       .map((x) => describe(x, E, t))
       .filter(Boolean)
@@ -383,9 +388,9 @@ export function createScene(E, t, paint, play, speed, health) {
     play(cue);
     const chain = hit?.hits > 1 ? damageSteps(hit) : null;
     const defender = chain && active(hit.state, target);
-    const high =
-      strike &&
-      Math.max(origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * (arena ? 0.39 : 0.28));
+    // Leave the centre of the zoomed-in fighter clear for the hit animation.
+    const scoreX = strike && !arena ? end.x + dir * Math.min(origin.width * 0.104, origin.height * 0.204) : end.x;
+    const high = strike && Math.max(origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
     let swap,
       recovery = 0,
       landed = 0;
@@ -406,8 +411,9 @@ export function createScene(E, t, paint, play, speed, health) {
       if (calm()) layer.querySelector('.combo')?.remove();
       if (i === chain.length - 1) return; // The last number carries the result label.
       play('bt.hit.light');
-      const lane = [0, -1, 1][(chain.length - 1 - i) % 3] * dir;
-      const x = end.x + lane * Math.min(origin.width * 0.158, origin.height * 0.19, 132);
+      const index = (chain.length - 1 - i) % 3;
+      const lane = (arena ? [0, -1, 1][index] : -index) * dir;
+      const x = scoreX + lane * Math.min(origin.width * 0.158, origin.height * 0.19, 132);
       const score = fx('impact-text combo', { x, y: high }, damage ? '−' + damage : '0');
       animate(
         score,
@@ -553,7 +559,7 @@ export function createScene(E, t, paint, play, speed, health) {
       const scoreY = strike ? high : end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22);
       const score = fx(
         landed ? 'impact-text finisher' : 'impact-text',
-        { x: end.x, y: scoreY },
+        { x: strike ? scoreX : end.x, y: scoreY },
         `${esc(text)}<small>${esc(detail)}</small>`,
       );
       animate(

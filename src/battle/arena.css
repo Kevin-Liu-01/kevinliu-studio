@@ -50,8 +50,8 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 #contents button:enabled:hover,#result button:hover {color:var(--ink-1);background:var(--fill)}
 #result button,#result button:not(:first-child),#skip {background:var(--ink-1);color:var(--clay);border:0;box-shadow:var(--raise-s);border-radius:30px}
 #result button:not(:first-child){background:var(--ground);color:var(--ink-1)}
-#forecast,.effects .cast {border:0;border-radius:18px;background:#121b31ef;color:#fff;box-shadow:0 4px 14px #0003}
-.effects .cast{font-size:clamp(16px,1.6vw,25px)}
+#forecast,#board .cast {border:0;border-radius:18px;background:#121b31ef;color:#fff;box-shadow:0 4px 14px #0003}
+#board .cast{font-size:clamp(16px,1.6vw,25px)}
 .portrait {width:62px;aspect-ratio:1;display:block;flex:none;background-size:1000% 100%;background-position:1.388889% 0;image-rendering:pixelated}
 .sheet-face .portrait {width:90px}
 
@@ -209,9 +209,9 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  [data-mode=arena] #turn {background:#161c31a8;color:white;font-size:11px;padding:0 4px;min-height:26px}
  [data-mode=arena] .conditions:not(:empty) {top:calc(100% + 5px);max-width:100%;white-space:nowrap;overflow:hidden}
  [data-mode=arena] .pad {border-width:1.5px}
- [data-mode=arena] .effects .cast {left:51%!important;top:81%!important;translate:0 0;max-width:47%;font-size:13px;gap:5px;padding:7px 9px}
- [data-mode=arena] .effects .cast.switch {left:3%!important;top:26%!important;max-width:46%}
- [data-mode=arena] .effects .cast span {font-size:10px}
+ [data-mode=arena] #board .cast {left:51%!important;top:81%!important;translate:0 0;max-width:47%;font-size:13px;gap:5px;padding:7px 9px}
+ [data-mode=arena] #board .cast.switch {left:3%!important;top:26%!important;max-width:46%}
+ [data-mode=arena] #board .cast span {font-size:10px}
  [data-mode=arena] .actor {top:78%;left:46%;width:min(62cqw,45cqh)}
  [data-mode=arena] [data-side=player] .actor {z-index:4}
  [data-mode=arena] [data-side=rival] .actor {top:50%;left:54%;width:min(54cqw,38cqh)}
@@ -314,7 +314,7 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  #app[data-mode=arena][data-phase=result] [data-side=rival] .actor {left:59%;top:46%}
 }
 @media(max-width:720px){
- .effects .cast {max-width:calc(100% - 110px);padding:8px 11px;font-size:14px}
+ #board .cast {max-width:calc(100% - 110px);padding:8px 11px;font-size:14px}
  #app[data-mode=arena][data-phase=result] #result button {font-size:13px;padding:0 10px}
 }
 @media(max-height:615px){

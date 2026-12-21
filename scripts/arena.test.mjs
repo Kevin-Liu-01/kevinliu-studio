@@ -8,7 +8,7 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { exchangePath } from '../src/battle/mat.js';
+import { cameraPath, exchangePath } from '../src/battle/mat.js';
 import { gesture } from '../src/battle/trainers.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
@@ -393,11 +393,65 @@ test('both rows exchange cards in table coordinates and lift the incoming print 
   for (const dir of [1, -1]) {
     const reserve = { offsetWidth: 120, offsetLeft: 345 + dir * 285, offsetTop: 294 + dir * 35 };
     const { incoming, outgoing } = exchangePath(active, reserve, dir);
-    assert.equal(incoming[0].transform, `translate3d(${dir * 285}px,${dir * 35}px,0px) rotate(0deg) scale(0.75)`);
-    assert.equal(outgoing[0].transform, `translate3d(${-dir * 285}px,${-dir * 35}px,0px) rotate(0deg) scale(${4 / 3})`);
+    assert.ok(
+      incoming.stock[0].transform.startsWith(`translate3d(${dir * 285}px,${dir * 35}px,0px) rotate(0deg) scale(0.75)`),
+    );
+    assert.ok(
+      outgoing.stock[0].transform.startsWith(
+        `translate3d(${-dir * 285}px,${-dir * 35}px,0px) rotate(0deg) scale(${4 / 3})`,
+      ),
+    );
     const lift = (track) => Number(track[1].transform.split(',')[2].split('px')[0]);
-    assert.ok(lift(incoming) > lift(outgoing) && lift(outgoing) > 0);
-    assert.equal(incoming.at(-1)?.transform, 'none');
-    assert.equal(outgoing.at(-1)?.transform, 'none');
+    assert.ok(lift(incoming.stock) > lift(outgoing.stock) && lift(outgoing.stock) > 0);
+    for (const { stock, shadow } of [incoming, outgoing]) {
+      assert.equal(lift(shadow), 0);
+      assert.equal(shadow[1].offset, stock[1].offset);
+      assert.equal(stock.at(-1)?.transform, 'none');
+    }
+  }
+});
+
+test('Mat follows an attack once across all contacts and pulls back as the fighter returns', () => {
+  for (const box of [
+    { width: 1360, height: 610 },
+    { width: 378, height: 540 },
+  ]) {
+    const { width, height } = box;
+    const near = { id: 'agent-pets', x: width * 0.35, y: height * 0.715, width: height * 0.35 };
+    const far = { id: 'jarhead', x: width * 0.65, y: height * 0.39, width: height * 0.31 };
+    for (const dir of [1, -1]) {
+      const [a, b] = dir === 1 ? [near, far] : [far, near];
+      const melee = approach(a, b, dir, box, signature('agent-pets', 'run-cycle'), 3);
+      const ranged = volley(
+        { ...a, height: a.width * 0.8 },
+        { ...b, height: b.width * 0.8 },
+        dir === 1 ? 'player' : 'rival',
+        signature('claude-of-tanks', 'column-fire'),
+        5,
+      );
+      for (const timing of [melee, ranged]) {
+        const { duration, frames } = cameraPath(box, a, timing, 1);
+        const peak = Math.max(...frames.map((f) => f.zoom));
+        assert.ok(peak > 1.2);
+        assert.ok(Math.max(...cameraPath(box, a, timing, 3).frames.map((f) => f.zoom)) < peak);
+        const lastHit = timing.arrivals.at(-1);
+        assert.ok(lastHit != null && duration > lastHit && duration <= timing.duration);
+        assert.equal(frames[0].offset, 0);
+        assert.equal(frames.at(-1)?.offset, 1);
+        assert.equal(frames[0].zoom, 1);
+        assert.equal(frames.at(-1)?.zoom, 1);
+        for (const [i, { x, y, offset, zoom }] of frames.entries()) {
+          assert.ok(Math.max(Math.abs(x), Math.abs(y)) <= (zoom - 1) / 2 + 1e-8, 'no empty board edge');
+          if (i) assert.ok(offset > frames[i - 1].offset);
+          const ms = offset * duration;
+          if (ms >= timing.arrivals[0] + 39 && ms <= lastHit + 80) assert.equal(zoom, peak);
+          if (ms > lastHit + 80) assert.ok(zoom <= frames[i - 1].zoom);
+        }
+        const atPeak = frames.filter((frame) => frame.zoom === peak);
+        assert.ok(atPeak[0].offset * duration < timing.arrivals[0] + 40);
+        const release = atPeak.at(-1);
+        assert.ok(release && release.offset * duration > lastHit);
+      }
+    }
   }
 });

@@ -3,6 +3,7 @@
 :is([data-mat=seigaiha],[data-cloth=seigaiha]) {--art:url('./mats/seigaiha.svg');--thread:#fff0c3}
 :is([data-mat=momiji],[data-cloth=momiji]) {--art:url('./mats/momiji.svg');--thread:#ffbc72}
 [data-mode=mat] .world {
+ isolation:isolate;
  background:
  linear-gradient(180deg,#100e19cc,transparent 35%,#1b0e180a 85%,#1b0d174d),
  radial-gradient(ellipse,#aa7044 13%,#79402a88 67%,#251b21c9 100%),
@@ -18,7 +19,8 @@
  height:var(--height);width:min(84cqw,193cqh)
 }
 [data-mode=mat] :is(.tray,.cloth) {
- position:absolute;inset:0;transform:perspective(calc(var(--height)*var(--depth))) rotateX(var(--tilt))
+ --view:perspective(calc(var(--height)*var(--depth))) rotateX(var(--tilt));
+ position:absolute;inset:0;transform:var(--view)
 }
 [data-mode=mat] .cloth {
  border:3px solid #0f1322;border-radius:clamp(16px,4.6cqh,46px);
@@ -32,7 +34,7 @@
  inset:2.15cqh;border:1px solid var(--thread);border-radius:2.2cqh;
  background:repeating-linear-gradient(40deg,transparent 0 2px,#f6f3ff0f 2px 3px),repeating-linear-gradient(-40deg,transparent 0 2px,#130a2221 2px 3px)
 }
-[data-mode=mat] .tray {transform-style:preserve-3d}
+[data-mode=mat] :is(.tray,.actor,.fighter,.reserve,.stock) {transform-style:preserve-3d}
 [data-mode=mat] .actor {
  top:calc(50% + var(--dir)*var(--row)*100%);left:calc(50% - var(--dir)*var(--column)*100%);
  width:var(--size);aspect-ratio:26/37
@@ -45,7 +47,16 @@
 [data-mode=mat] [data-side=player] .reserve:first-child,
 [data-mode=mat] [data-side=rival] .reserve+.reserve {left:calc(50% + var(--dir)*(var(--bench)*100% - var(--spare)*var(--spacing)))}
 [data-mode=mat] .mini-hp {bottom:7%;left:12%;right:12%;height:4%;background:#1e2943;border-radius:8px;box-shadow:0 0 0 1.75px #1e2943}
-[data-mode=mat] :is(.fighter,.reserve) {border-radius:7.6%/5.35%;isolation:isolate}
+[data-mode=mat] :is(.fighter,.reserve) {border-radius:7.6%/5.35%;--edge:clamp(3px,.96cqh,8px)}
+[data-mode=mat] .reserve {--edge:clamp(2px,.65cqh,6px)}
+/* The well and cast shadow stay on the cloth. Three bevels turn with the print. */
+.stock,.card-shadow,.stock::before,.laminate {position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.card-shadow {background:#0b0d21c9;box-shadow:0 5px 9px #080b1ee6;transform:translate3d(1%,1.3%,0)}
+.stock {background:linear-gradient(110deg,#525d79,#acb8d1 56%,#6b7797);box-shadow:0 2px 0 1px #11192e}
+.stock::before {content:'';transform:translateZ(calc(var(--edge)*.5));background:linear-gradient(120deg,#bdc8d8,#e8edf8 48%,#8797af);box-shadow:0 1px 0 1px #818fa7}
+.laminate {overflow:hidden;background:linear-gradient(121deg,#fff3,transparent 24%,transparent 73%,#bacade17);box-shadow:inset 0 0 0 1px #fff9,inset 0 2px 1px #fff}
+.laminate i {position:absolute;inset:-60% -10%;transform:translateX(-115%) skewX(-21deg);
+ background:linear-gradient(90deg,transparent 24%,#fff4 34%,#fff9 39%,#fff3 42%,transparent 46%,#fff6 48%,#e4f7ff17 51%,transparent 64%)}
 [data-mode=mat] .reserve::before {
  content:'';position:absolute;inset:-4.7% -6.5%;border:1.5px solid #fff5;border-radius:11%/8%;
  box-shadow:inset 0 2px 6px #0006;background:#0a102648
@@ -103,9 +114,9 @@
 .card {
  position:absolute;inset:0;display:block;container-type:inline-size;
  --deep:hsl(var(--h) 78% 45%);--tint:hsl(var(--h) 100% 78%);
- background:linear-gradient(125deg,#fff,#f1f5fd 36%,#fff);color:#16233e;
- border-radius:inherit;
- box-shadow:0 1px 0 1px #ffffffd9 inset,0 2px 0 #c1cddf,0 4px 0 #8994ab,0 6px 0 1px #111930,0 16px 22px -4px #050e2680,0 0 0 2px #111930
+ background:linear-gradient(125deg,#fff,#eff4fd 38%,#fff);color:#16233e;
+ border-radius:inherit;transform:translateZ(var(--edge));
+ box-shadow:0 1px 0 1px #ffffffd9 inset,0 2px 0 #b9c6d8,0 0 0 1px #16223b
 }
 .illustration {position:absolute;inset:2.2% 3% 36%;overflow:hidden;border-radius:5.3cqw 5.3cqw 3.2cqw 3.2cqw;
  background:radial-gradient(ellipse at 52% 66%,#fff9e1 0%,var(--tint) 46%,transparent 76%),linear-gradient(160deg,var(--tint),var(--deep))}
@@ -129,7 +140,6 @@
 .reserve .card-title {font-size:10.6cqw;top:63%;height:20%}
 .reserve .card-title.long {font-size:9.4cqw;line-height:.97}
 .reserve .print {top:4%;width:109%;left:-4.5%;height:58%;filter:none}
-.reserve .card {box-shadow:0 2px #a2b0c9,0 4px #131e34,0 7px 13px #0716327a,0 0 0 1px #131e34}
 
 
 .fighter .print {opacity:0}
@@ -191,9 +201,9 @@
 /* Keep the announcement between the teams, above the project art. */
 [data-mode=mat] .effects {z-index:7}
 [data-mode=mat] #board:has(.cast) .turns {visibility:hidden}
-[data-mode=mat] .effects .cast {top:8.4%!important;border:1px solid #ffffff35;max-width:min(20%,410px);padding:8px 12px;font-size:clamp(13px,1.42cqw,21px);border-radius:14px;text-wrap:balance;overflow-wrap:anywhere}
-[data-mode=mat] .effects .cast span {font-size:.72em}
-[data-mode=mat] .impact-text {font-size:clamp(29px,4.35cqw,78px);white-space:nowrap;text-shadow:0 3px 0 #10203a,0 0 8px #101b30;-webkit-text-stroke:.09em #142442;paint-order:stroke fill}
+[data-mode=mat] #board .cast {top:8.4%!important;border:1px solid #ffffff35;max-width:min(20%,410px);padding:8px 12px;font-size:clamp(13px,1.42cqw,21px);border-radius:14px;text-wrap:balance;overflow-wrap:anywhere}
+[data-mode=mat] #board .cast span {font-size:.72em}
+[data-mode=mat] .impact-text {font-size:clamp(23px,min(3.25cqw,7.5cqh),62px);white-space:nowrap;text-shadow:0 3px 0 #10203a,0 0 8px #101b30;-webkit-text-stroke:.09em #142442;paint-order:stroke fill}
 [data-mode=mat] .impact-text small {color:#ffdf7d;-webkit-text-stroke:.17em #142442}
 [data-mode=mat][data-phase=result] .plane {top:48%;--height:96cqh}
 [data-mode=mat][data-phase=result] #result {padding-bottom:0}
@@ -201,21 +211,28 @@
 [data-mode=mat] [data-stance=tired] .actor .stats {color:#913832;background:#ffe2df}
 [data-mode=mat] .reserve[data-out=true] {filter:grayscale(1) brightness(.62)}
 @media(max-width:940px) and (orientation:portrait) {
- [data-mode=mat] .effects .cast {top:min(10%,50px)!important;font-size:clamp(12px,3.4cqw,17px);padding:5px;max-width:26%;border-radius:9px;display:grid;gap:3px}
+ [data-mode=mat] #board .cast {top:min(10%,50px)!important;font-size:clamp(12px,3.4cqw,17px);padding:5px;max-width:26%;border-radius:9px;display:grid;gap:3px}
  [data-mode=mat][data-phase=result] #result button {font-size:13px;padding:0 10px}
  [data-mode=mat][data-phase=result] #result>div {padding:12px 6px}
 }
 @media(max-height:710px) and (orientation:portrait){
- [data-mode=mat] .effects .cast {top:10%!important;padding:3px;font-size:11px}
+ [data-mode=mat] #board .cast {top:10%!important;padding:3px;font-size:11px}
 }
 @media(max-height:600px) and (orientation:landscape){
- [data-mode=mat] .effects .cast {font-size:12px;padding:5px}
+ [data-mode=mat] #board .cast {font-size:12px;padding:5px}
  [data-mode=mat][data-phase=result] #result>div {padding:6px 12px}
  [data-mode=mat][data-phase=result] #result h2 {font-size:22px}
  [data-mode=mat][data-phase=result] #result>div>div {margin-top:6px}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- html:not([data-paused]) [data-mode=mat][data-phase=live] .reserve:hover {transform:translateZ(15px) rotateX(-9deg)}
+ html:not([data-paused]) [data-mode=mat][data-phase=live] {
+  & :is(.reserve[data-out=false],.fighter):hover {filter:none}
+  & :is(.stock,.card-shadow) {transition:transform .24s cubic-bezier(.19,.8,.32,1)}
+  & button:is(:hover,:focus-visible) .stock {transform:translateZ(14px) rotateX(-10deg) rotateY(calc(var(--dir)*6deg))}
+  & button:is(:hover,:focus-visible) .card-shadow {transform:translate3d(4%,6%,0) scale(.98)}
+  & button:is(:hover,:focus-visible) .laminate i {transform:translateX(115%) skewX(-21deg);transition:transform .55s}
+  & button:active .stock {transform:translateZ(2px) rotateX(3deg);transition-duration:70ms}
+ }
  [data-mode=mat] .illustration::before {transition:transform .38s ease-out}
  html:not([data-paused]) [data-mode=mat][data-phase=live] button:hover .illustration::before {transform:scale(1.28) rotate(6deg)}
 }
