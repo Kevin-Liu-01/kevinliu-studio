@@ -381,6 +381,10 @@ test('trainer reactions recover to the right view and the final poses match thei
     }
     assert.ok(gesture(rear, 'crit').some(([, cell]) => cell === 8));
     assert.notDeepEqual(gesture(rear, 'hurt'), gesture(rear, 'out'));
+    const hold = 4 * repeatTime;
+    const brace = gesture(rear, 'hurt', hold);
+    assert.ok(brace[1][0] * (430 + hold) < 20);
+    assert.ok(brace[2][0] * (430 + hold) > hold);
   }
 });
 

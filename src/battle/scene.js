@@ -396,7 +396,11 @@ export function createScene(E, t, paint, play, speed, health) {
       if (skipped || !badge.isConnected) return;
       if (arena && !calm()) {
         if (hit.crit && !i) respond(side, 'crit', animate);
-        if (!i && !(hit.ko && !chain)) respond(target, 'hurt', animate);
+        const followUps = (chain?.length || 1) - 1;
+        if (!hit.ko || i < followUps) {
+          if (i) respond(target, 'stagger', animate);
+          else respond(target, 'hurt', animate, followUps * repeatTime);
+        }
       }
       if (!chain) return;
       const { hp, damage } = chain[i];

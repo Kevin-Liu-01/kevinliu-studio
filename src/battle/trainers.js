@@ -1,14 +1,14 @@
 // Trainer sheets have three rows facing the camera, one facing the field.
 // Each cue is [time, cell]. A player turning to the camera still looks right.
-export function gesture(rear, name) {
+export function gesture(rear, name, hold = 0) {
   const idle = rear ? 12 : 0,
     brace = rear ? 14 : 7;
   switch (name) {
     case 'hurt':
       return [
         [0, idle],
-        [0.035, brace],
-        [0.54, idle],
+        [15 / (430 + hold), brace],
+        [(230 + hold) / (430 + hold), idle],
       ];
     case 'out':
       return [
@@ -111,14 +111,14 @@ function cel(cell, rear) {
   };
 }
 
-export function coach(el, rear, name, duration, animate) {
+export function coach(el, rear, name, duration, animate, hold = 0) {
   if (!el) return;
   // Crossfade the two clipped images only while a limb is moving. Change
   // the hidden image in a single step, never scrolling through adjacent cels.
   /** @type {Keyframe[][]} */
   const keys = [[], []];
   let previous;
-  for (const [i, [start, cell]] of gesture(rear, name).entries()) {
+  for (const [i, [start, cell]] of gesture(rear, name, hold).entries()) {
     const end = start + (i ? Math.min(0.08, 45 / duration) : 0);
     const here = keys[i % 2],
       other = keys[1 - (i % 2)];
@@ -172,13 +172,31 @@ export function coach(el, rear, name, duration, animate) {
   );
 }
 
-export function respond(side, name, animate) {
+export function respond(side, name, animate, hold = 0) {
   const trainer = document.querySelector(`.side[data-side="${side}"] .trainer`);
+  if (!trainer?.firstElementChild) return;
+  // Let each following hit jolt the shoulders without replaying the
+  // gesture or flashing the surprise mark a second time.
+  if (name === 'stagger') {
+    const dir = side === 'player' ? -1 : 1;
+    animate(
+      trainer.firstElementChild,
+      [
+        { transform: 'none' },
+        { offset: 0.31, transform: `translateX(${dir * 4}%) rotate(${dir * 4}deg)` },
+        { transform: 'none' },
+      ],
+      135,
+      'ease-out',
+    );
+    return;
+  }
   coach(
     trainer,
     side === 'player',
     name,
-    { hurt: 430, out: 710, crit: 550, win: 1540, lose: 1480, draw: 1020 }[name],
+    { hurt: 430 + hold, out: 710, crit: 550, win: 1540, lose: 1480, draw: 1020 }[name],
     animate,
+    hold,
   );
 }
