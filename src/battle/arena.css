@@ -53,12 +53,27 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 #forecast,#board .cast {border:0;border-radius:18px;background:#121b31ef;color:#fff;box-shadow:0 4px 14px #0003}
 #board .cast{font-size:clamp(16px,1.6vw,25px)}
 .portrait {width:62px;aspect-ratio:1;display:block;flex:none;background-size:1000% 100%;background-position:1.388889% 0;image-rendering:pixelated}
-.sheet-face .portrait {width:90px}
+/* The larger gallery print loads only when a fighter is inspected. */
+#contents .print,.plate .print {
+ display:block;height:auto;aspect-ratio:63/88;border-radius:6%/4.3%;box-shadow:0 1px 1px #16223b,0 4px 9px #060d2745
+}
+#contents button .print {width:clamp(40px,12vw,54px);rotate:-4deg}
+#contents button:has(.print) {gap:clamp(9px,3vw,14px);overflow-wrap:anywhere}
+#contents button:has(.print) b {font-size:clamp(11px,3.4vw,14px);white-space:nowrap}
+.sheet-face {flex-direction:column;gap:12px}
+#contents .sheet-face .print {width:min(100%,300px)}
+.readout {display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:6px 15px;width:100%}
+#contents .readout .stats {margin:0}
+@media(min-width:720px) {
+ #sheet:has(.sheet-face) {width:min(760px,95vw)}
+ #contents:has(.sheet-face) {display:flow-root}
+ .sheet-face {float:left;width:46%;margin:5px 24px 14px 0}
+}
 
 /* Arena. Feet stay anchored to the floor, including during recoil. */
 [data-mode=arena] :is(.tray,.turns) {display:contents}
 [data-mode=arena] :is(.cloth,.swatches,.summon) {display:none}
-[data-mode=arena] .sky {background-position:center bottom;top:-15%}
+[data-mode=arena] .sky {background-position:center bottom;top:-15%;transform-origin:50% 100%}
 [data-mode=arena] .plane {inset:0;margin:auto;width:min(100%,230cqh);height:100%}
 [data-mode=arena] .sky::after {background:linear-gradient(#13224626,transparent 39%,transparent 80%,#0a13374d)}
 [data-mode=arena] .sky {background-size:100% 100%}
@@ -335,3 +350,46 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 .launch-spark {width:clamp(4px,.6cqw,9px);aspect-ratio:1;background:#fffbdc;box-shadow:0 0 5px 2px var(--side);left:49%;top:42%;rotate:45deg}
 .launch-trail {left:0;top:0;width:clamp(4px,.44cqw,7px);aspect-ratio:1;background:#fff5d2;box-shadow:0 0 5px 1px var(--side)}
 .recall svg {position:absolute;top:66%;left:43%;width:14%;color:var(--side);filter:drop-shadow(0 0 10px currentColor)}
+
+/* Card edges float over the two outside shoulders of the fixed score. */
+[data-mode=arena] .plate {
+ --paper:clamp(41px,4.7cqw,72px);
+ --room:calc(var(--paper) + 16px);align-self:stretch
+}
+[data-mode=arena] .plate[data-side=player] {padding-left:var(--room)}
+[data-mode=arena] .plate[data-side=rival] {padding-right:var(--room)}
+.plate .print {position:absolute;left:2px;top:50%;translate:0 -50%;--turn:-6deg;transform:rotate(var(--turn));width:var(--paper);pointer-events:none}
+.plate[data-side=rival] .print {left:auto;right:2px;--turn:6deg}
+@media(max-width:1200px) {
+ [data-mode=arena] .plate {--room:calc(var(--paper) + 10px)}
+ [data-mode=arena] .identity b {white-space:normal;line-height:1.06;text-align:left}
+ [data-mode=arena] [data-side=rival] .identity b {text-align:right}
+}
+@media(max-width:940px) and (orientation:portrait) {
+ [data-mode=arena] .plate {--paper:clamp(28px,10cqw,56px);--room:calc(var(--paper) + 13px);grid-template-rows:1fr auto auto}
+ [data-mode=arena] .identity b {font-size:clamp(11px,3.2vw,18px);overflow-wrap:anywhere}
+ [data-mode=arena] .plate .hearts {font-size:clamp(9px,2.7vw,12px);gap:3px;white-space:nowrap}
+ [data-mode=arena] .hearts strong {font-size:clamp(11px,3.3vw,15px)}
+ [data-mode=arena] .identity b.lengthy {font-size:clamp(10px,2.95vw,16px);white-space:normal}
+ .plate .print {left:4px}
+ .plate[data-side=rival] .print {right:4px}
+}
+/* Leave a row below the health panels even on a short phone. */
+@media(orientation:portrait) {
+ @container (height < 430px) {
+  [data-mode=arena] [data-side=rival] .reserve {--y:max(34%,calc(85px + 12cqh))}
+  [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:74%;--y:max(33%,calc(83px + 12cqh))}
+  [data-mode=arena] .impact-text {font-size:24px}
+ }
+}
+@media(max-width:360px) and (orientation:portrait) {
+ [data-mode=arena] .plate {--paper:28px;--room:38px}
+ [data-mode=arena] .identity b {font-size:10.5px}
+}
+@media(max-height:600px) and (orientation:landscape) {
+ [data-mode=arena] .plate {--paper:27px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ html:not([data-paused]) .plate .print {transition:scale .25s}
+ html:not([data-paused]) .plate:is(:hover,:focus-visible) .print {scale:1.11}
+}

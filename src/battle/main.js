@@ -1,5 +1,5 @@
 import { KEY } from '../lib/state.mjs';
-import { openingArt, portrait, sprite } from './sprites.js';
+import { openingArt, portrait, sprite, cardFace } from './sprites.js';
 import { loadBattle, address, deal, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe } from './scene.js';
@@ -171,7 +171,7 @@ async function boot() {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `${portrait(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
         () =>
           run(() =>
             item
@@ -215,7 +215,7 @@ async function boot() {
     const conditions = statuses(f, t);
     panel(
       sideName(side) + ' · ' + def.title,
-      `<div class="sheet-face">${portrait(f)}<div><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
+      `<div class="sheet-face">${cardFace(f, true)}<div class="readout"><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
         <div class="stats">${stats(def)}</div></div></div>
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
@@ -495,7 +495,7 @@ async function boot() {
   const watch = match.record().log && !config.resume;
   paint(watch ? match.events[1].state : match.state);
   if (watch) hud.commands(match);
-  const media = [...document.querySelectorAll('.fighter img,.reserve img'), ...openingArt()];
+  const media = [...document.querySelectorAll('#board .print'), ...openingArt()];
   if (config.mode === 'arena') {
     const bg = new Image();
     bg.src = floor();

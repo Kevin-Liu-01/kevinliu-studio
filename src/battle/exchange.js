@@ -1,7 +1,8 @@
+import { switchPath, moveCamera } from './camera.js';
 import { recall } from './entrance.js';
 import { crossing, gaitOf, stride, travelRows } from './travel.js';
 import { coach } from './trainers.js';
-import { source, leadToRest } from './sprites.js';
+import { source, leadToRest, printSource } from './sprites.js';
 
 export const cueTime = 130;
 export const exchangeTime = 1040;
@@ -76,7 +77,7 @@ function travel(node, img, route, width, animate, fallen) {
   };
 }
 
-export function exchange(zone, event, animate) {
+export function exchange(zone, event, animate, rate) {
   const { side, from, state } = event;
   const group = state.sides[side];
   const slot = group.team.findIndex((f) => f.uid === from);
@@ -87,6 +88,7 @@ export function exchange(zone, event, animate) {
   if (!outgoing || !replacement || !card.querySelector('.figure')) return;
   // Only the two moving fighters fetch travel rows. The trainer signals
   // while those decode and the lead settles from its current idle phase.
+  const print = load(printSource(incoming));
   const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
   const forward = load(source(incoming, side, 'travel'));
   const reserveArt = load(source(outgoing, side, 'portraits')),
@@ -119,8 +121,41 @@ export function exchange(zone, event, animate) {
         b = gaitOf(incoming.id);
       const retreat = crossing({ ...params, arriving: false, gait: a, other: b });
       const advance = crossing({ ...params, arriving: true, gait: b, other: a });
+      const world = zone.closest('.world');
+      const view = world.getBoundingClientRect();
+      const frames = switchPath(view, box, retreat.focus, advance.focus, rate);
+      const oldCard = document.querySelector(`.plate[data-side="${side}"] .print`);
+      if (print.img.naturalWidth) {
+        const next = print.img;
+        next.className = 'print';
+        next.alt = '';
+        oldCard.after(next);
+        remove.push(() => next.remove());
+        const rest = 'rotate(var(--turn))';
+        const edge = `perspective(320px) rotateY(${side === 'player' ? -90 : 90}deg)`;
+        animate(
+          oldCard,
+          [
+            { transform: rest },
+            { transform: rest, offset: 0.52, easing: 'ease-in' },
+            { transform: edge, offset: 0.72 },
+            { transform: edge },
+          ],
+          exchangeTime,
+          'linear',
+          'both',
+        );
+        animate(
+          next,
+          [{ transform: edge }, { transform: edge, offset: 0.72, easing: 'ease-out' }, { transform: rest }],
+          exchangeTime,
+          'linear',
+          'both',
+        );
+      }
       remove.push(travel(card, back?.img, retreat, lead.width, animate, !back));
       remove.push(travel(replacement, forward.img, advance, lead.width, animate, false));
+      return moveCamera(world, { frames, duration: exchangeTime }, animate, view);
     },
     landed() {
       holdUntilReady(card.querySelector('.figure'), leadArt, oldBench);

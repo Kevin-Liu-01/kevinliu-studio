@@ -3,16 +3,26 @@ import { coach } from './trainers.js';
 import { travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
-const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp'], {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+const files = import.meta.glob(
+  ['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp', './prints/**/*.webp'],
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  },
+);
 const model = (f) => (f.id === 'princeton-td' ? 'td-' + (f.form || 'lab') : f.id);
 export function source(f, side, folder = 'sheets') {
   const id = model(f);
   const dir = side === 'player' ? 'rear/' : '';
   return files[`./${folder}/${dir}${id}.webp`];
+}
+// The gallery renders the full-size face once offline. Only inspection
+// needs the larger print. Swapping teams can reuse the small one in cache.
+export const printSource = (f, large = false) => files[`./prints/${large ? '' : 'small/'}${f.id}.webp`];
+export function cardFace(f, large = false) {
+  const src = printSource(f, large);
+  return `<img class="print" src="${src}" width="189" height="264" alt="" draggable="false">`;
 }
 export function portrait(f, side = 'rival') {
   const src = source(f, side, 'portraits');

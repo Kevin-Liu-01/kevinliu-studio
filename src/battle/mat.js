@@ -1,3 +1,4 @@
+import { cameraPath, moveCamera } from './camera.js';
 import { repeatTime } from './melee.js';
 
 const smooth = 'cubic-bezier(.22,.76,.26,1)';
@@ -26,7 +27,6 @@ function summon(zone, ms, animate) {
     ms,
     'linear',
   );
-  animate(zone.querySelector('.actor .print'), [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, {}], ms, 'linear');
 }
 
 export function dealCards(animate) {
@@ -137,7 +137,7 @@ export function slideCards(zone, event, paint, animate, source) {
     slot = team.findIndex((f) => f.uid === event.from);
   const sheet = new Image();
   sheet.src = source(incoming, event.side);
-  const ready = sheet.decode().catch(() => {});
+  sheet.decode().catch(() => {});
   const fold = animate(
     zone.querySelector('.summon'),
     [rest, { transform: 'scale(.5,.02)', opacity: 0 }],
@@ -145,21 +145,12 @@ export function slideCards(zone, event, paint, animate, source) {
     'ease-in',
     'forwards',
   );
-  animate(lead.querySelector('.print'), [{ opacity: 0 }, { opacity: 1 }], foldTime, 'ease-in', 'forwards');
   return {
     start() {
       fold?.cancel();
       paint(event.state);
       const bench = zone.querySelector(`.reserve[data-slot="${slot}"]`);
       if (!bench) return;
-      // Leave the printed illustration visible when the sheet is still loading.
-      if (!sheet.naturalWidth) {
-        const print = lead.querySelector('.print');
-        print.style.opacity = '1';
-        ready.then(() => {
-          if (sheet.naturalWidth) print.style.removeProperty('opacity');
-        });
-      }
       for (const [slot, track] of [
         [lead, path.incoming],
         [bench, path.outgoing],
@@ -168,7 +159,6 @@ export function slideCards(zone, event, paint, animate, source) {
         animate(slot.querySelector('.card-shadow'), track.shadow, slideTime, 'linear');
         shine(slot, slideTime, animate);
       }
-      animate(lead.querySelector('.stats'), [{ opacity: 0 }, { opacity: 1 }], slideTime * 0.7);
     },
   };
 }
@@ -242,54 +232,10 @@ export function bendCard(foe, side, quick, heavy, animate) {
   if (!quick) shine(foe, duration, animate);
 }
 
-// Compose once in board coordinates. Keyframe interpolation, including speed
-// changes between actions, is owned by the same timeline as the fighter.
-function ease(t) {
-  t = Math.max(0, Math.min(1, t));
-  return t * t * (3 - 2 * t);
-}
-
-export function cameraPath({ width, height }, start, timing, rate) {
-  const { arrivals, impact, back, home } = timing;
-  const first = arrivals[0],
-    last = arrivals.at(-1);
-  const melee = back != null;
-  const pull = melee ? back - 115 : last + 84;
-  const duration = melee ? home + 62 : timing.duration;
-  const reach = ((melee ? 0.54 : 0.32) * (width < height ? 0.75 : 1)) / Math.sqrt(rate);
-  const frames = [];
-  // Anchor the move wide enough to keep the muzzle and target in shot.
-  // A close attack follows the runner the rest of the way to contact.
-  const bound = (n) => Math.max(-0.465, Math.min(0.465, n));
-  const sample = (ms) => {
-    const follow = ease((ms - first * 0.18) / (first * 0.85));
-    const blend = melee ? 0.1 + follow * 0.9 : 0.34 + follow * 0.32;
-    const px = (start.x + (impact.x - start.x) * blend) / width;
-    const py = (start.y + (impact.y - start.y) * blend) / height;
-    const inView = ease(ms / (first + 38));
-    const out = ease((ms - pull) / (duration - pull));
-    const push = inView * (1 - out) * reach;
-    const x = bound((0.5 - px) * 1.65) * push;
-    const y = bound((0.5 - py) * 1.65 + 0.16) * push;
-    return { offset: ms / duration, zoom: 1 + push, x, y };
-  };
-  // One continuous hold across a whole combo. Start easing back before the
-  // return stride, arriving at the wide shot as the fighter settles.
-  for (let ms = 0; ms < first + 38; ms += 32) frames.push(sample(ms));
-  frames.push(sample(first + 38));
-  for (let ms = pull; ms < duration; ms += 32) frames.push(sample(ms));
-  frames.push(sample(duration));
-  return { duration, frames };
-}
-
 export function followAttack(zone, box, start, timing, rate, animate) {
   const world = zone.closest('.world');
   const card = zone.querySelector('.actor');
   const { duration, frames } = cameraPath(box, start, timing, rate);
-  const view = frames.map(({ offset, zoom, x, y }) => ({
-    offset,
-    transform: `translate3d(${x * 100}%,${y * 100}%,0) scale(${zoom})`,
-  }));
   // The two lead slots are opposite one another. Orbit around their shared
   // diagonal in *table space*, so neither projection slides off its card.
   const dir = zone.dataset.side === 'player' ? 1 : -1;
@@ -299,7 +245,7 @@ export function followAttack(zone, box, start, timing, rate, animate) {
     offset,
     transform: `var(--view) rotate3d(${ax},${ay},0,${(zoom - 1) * 17}deg)`,
   }));
-  animate(world, view, duration, 'linear');
+  moveCamera(world, { frames, duration }, animate);
   for (const surface of world.querySelectorAll('.cloth,.tray')) animate(surface, orbit, duration, 'linear');
   playStock(card, dir, timing, animate);
 }

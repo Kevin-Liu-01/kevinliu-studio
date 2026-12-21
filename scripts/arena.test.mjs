@@ -8,7 +8,8 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { cameraPath, exchangePath } from '../src/battle/mat.js';
+import { cameraPath, switchPath } from '../src/battle/camera.js';
+import { exchangePath } from '../src/battle/mat.js';
 import { gesture } from '../src/battle/trainers.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
@@ -18,6 +19,20 @@ const { FORMS } = await bundle('public/battle/shared/forms.js');
 const forms = FORMS['princeton-td'].forms;
 const assets = (file) => readFileSync(new URL('../src/battle/' + file, import.meta.url));
 const contacts = JSON.parse(assets('contacts.json').toString());
+test('each playable project has both a lightweight table print and an inspection face', async () => {
+  for (const { id } of FIGHTERS) {
+    for (const [folder, width, height] of [
+      ['small/', 189, 264],
+      ['', 378, 528],
+    ]) {
+      const image = assets('prints/' + folder + id + '.webp');
+      const meta = await sharp(image).metadata();
+      assert.deepEqual([meta.width, meta.height], [width, height], id);
+      if (folder) assert.ok(image.length < 32 * 1024, id);
+    }
+  }
+});
+
 test('all fielded moves including tower variants have a project effect', () => {
   const signatures = new Set();
   for (const { id, moves } of FIGHTERS) {
@@ -411,7 +426,7 @@ test('both rows exchange cards in table coordinates and lift the incoming print 
   }
 });
 
-test('Mat follows an attack once across all contacts and pulls back as the fighter returns', () => {
+test('both cameras hold across contacts and pull back as the attacker returns', () => {
   for (const box of [
     { width: 1360, height: 610 },
     { width: 378, height: 540 },
@@ -429,28 +444,59 @@ test('Mat follows an attack once across all contacts and pulls back as the fight
         signature('claude-of-tanks', 'column-fire'),
         5,
       );
-      for (const timing of [melee, ranged]) {
-        const { duration, frames } = cameraPath(box, a, timing, 1);
-        const peak = Math.max(...frames.map((f) => f.zoom));
-        assert.ok(peak > 1.2);
-        assert.ok(Math.max(...cameraPath(box, a, timing, 3).frames.map((f) => f.zoom)) < peak);
-        const lastHit = timing.arrivals.at(-1);
-        assert.ok(lastHit != null && duration > lastHit && duration <= timing.duration);
-        assert.equal(frames[0].offset, 0);
-        assert.equal(frames.at(-1)?.offset, 1);
-        assert.equal(frames[0].zoom, 1);
-        assert.equal(frames.at(-1)?.zoom, 1);
-        for (const [i, { x, y, offset, zoom }] of frames.entries()) {
-          assert.ok(Math.max(Math.abs(x), Math.abs(y)) <= (zoom - 1) / 2 + 1e-8, 'no empty board edge');
-          if (i) assert.ok(offset > frames[i - 1].offset);
-          const ms = offset * duration;
-          if (ms >= timing.arrivals[0] + 39 && ms <= lastHit + 80) assert.equal(zoom, peak);
-          if (ms > lastHit + 80) assert.ok(zoom <= frames[i - 1].zoom);
+      for (const timing of [melee, ranged])
+        for (const arena of [false, true]) {
+          const { duration, frames } = cameraPath(box, a, timing, 1, arena);
+          const peak = Math.max(...frames.map((f) => f.zoom));
+          assert.ok(peak > 1.2);
+          assert.ok(Math.max(...cameraPath(box, a, timing, 3, arena).frames.map((f) => f.zoom)) < peak);
+          const lastHit = timing.arrivals.at(-1);
+          assert.ok(lastHit != null && duration > lastHit && duration <= timing.duration);
+          assert.equal(frames[0].offset, 0);
+          assert.equal(frames.at(-1)?.offset, 1);
+          assert.equal(frames[0].zoom, 1);
+          assert.equal(frames.at(-1)?.zoom, 1);
+          for (const [i, { x, y, offset, zoom }] of frames.entries()) {
+            assert.ok(Math.max(Math.abs(x), Math.abs(y)) <= (zoom - 1) / 2 + 1e-8, 'no empty board edge');
+            if (i) assert.ok(offset > frames[i - 1].offset);
+            const ms = offset * duration;
+            if (ms >= timing.arrivals[0] + 39 && ms <= lastHit + 80) assert.equal(zoom, peak);
+            if (ms > lastHit + 80) assert.ok(zoom <= frames[i - 1].zoom);
+          }
+          const atPeak = frames.filter((frame) => frame.zoom === peak);
+          assert.ok(atPeak[0].offset * duration < timing.arrivals[0] + 40);
+          const release = atPeak.at(-1);
+          assert.ok(release && release.offset * duration > lastHit);
         }
-        const atPeak = frames.filter((frame) => frame.zoom === peak);
-        assert.ok(atPeak[0].offset * duration < timing.arrivals[0] + 40);
-        const release = atPeak.at(-1);
-        assert.ok(release && release.offset * duration > lastHit);
+    }
+  }
+});
+
+test('Arena tracks the chosen lane, including on centred ultrawide fields and forced replacements', () => {
+  for (const [width, height, gutter] of [
+    [375, 540, 0],
+    [1800, 600, 210],
+  ]) {
+    const box = { left: 15, top: 72, width, height };
+    const plane = { left: box.left + gutter, top: box.top };
+    for (const side of ['player', 'rival']) {
+      const dir = side === 'player' ? 1 : -1;
+      const x = (u) => (dir > 0 ? u : 1 - u) * (width - 2 * gutter);
+      const lead = { x: x(0.36), y: height * 0.7, width: height * 0.5 };
+      const bench = { x: x(0.08), y: height * (dir > 0 ? 0.9 : 0.4), width: 110 };
+      for (const gait of ['run', 'fly', 'down']) {
+        const spec = { lead, bench, side, height };
+        const a = crossing({ ...spec, arriving: false, gait, other: 'float' });
+        const b = crossing({ ...spec, arriving: true, gait: 'float', other: gait });
+        const track = switchPath(box, plane, a.focus, b.focus, 1);
+        assert.equal(track[0].zoom, 1);
+        assert.equal(track.at(-1).zoom, 1);
+        assert.ok(track[24].zoom > 1.2 && dir * track[24].x > 0);
+        for (const [i, frame] of track.entries()) {
+          assert.equal(frame.offset, b.body[i].offset);
+          assert.ok(Math.max(Math.abs(frame.x), Math.abs(frame.y)) <= (frame.zoom - 1) / 2 + 1e-8);
+          if (i) assert.ok(Math.abs(frame.zoom - track[i - 1].zoom) < 0.03);
+        }
       }
     }
   }

@@ -58,6 +58,7 @@ export function crossing({ lead, bench, height, arriving, gait, other, side }) {
   const steer = (side === 'player' ? 1 : -1) * (high ? -1 : 1) * slope ** 2 * Math.min(lead.width * 0.28, height * 0.135);
   const body = [],
     ground = [],
+    focus = [],
     poses = [];
   const cycles = gait === 'scuttle' || gait === 'run' ? 2 : 1;
   const start = arriving ? 0.18 : turns ? 0.145 : 0.035;
@@ -87,6 +88,7 @@ export function crossing({ lead, bench, height, arriving, gait, other, side }) {
       arc;
     const translate = (h) =>
       `translate3d(${(x - lead.width / 2).toFixed(2)}px,${(y - lead.width * 0.7 - h).toFixed(2)}px,0)`;
+    focus.push({ offset, x, y: y - width * 0.3 - (air(gait) ? lift : 0) });
     body.push({
       offset,
       transform: `${translate(lift)} scale(${scale}) rotate(${tilt}deg) scaleX(${side === 'player' ? 1 : -1})`,
@@ -103,5 +105,5 @@ export function crossing({ lead, bench, height, arriving, gait, other, side }) {
     }
     if (poses.at(-1)?.cell !== cell) poses.push({ offset, cell });
   }
-  return { body, ground, poses, high };
+  return { body, ground, poses, high, focus };
 }

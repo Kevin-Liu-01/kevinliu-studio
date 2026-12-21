@@ -1,15 +1,13 @@
 import { reserveOrder } from './travel.js';
-import { icon, sigil, plate as artwork } from './art.js';
-import { sprite, portrait, stance } from './sprites.js';
-import { figure, print, forecast } from './engine.js';
+import { icon, sigil } from './art.js';
+import { sprite, portrait, stance, cardFace } from './sprites.js';
+import { forecast } from './engine.js';
 
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const $ = (selector, parent = document) => parent.querySelector(selector);
 export const active = (state, side) => state.sides[side].team[state.sides[side].active];
 export const pct = (x) => Math.round(100 * x);
-const ink = { Game: 38, Shader: 293, Type: 344, Agent: 205, Interface: 171, Data: 262, Infra: 155 };
-const edition = { 'bday-land': 336, 'agent-pets': 25, cotfly: 181, katagami: 353, relay: 232, 'princeton-td': 22 };
 export const glyph = (m) =>
   m.piercing
     ? 'dart'
@@ -66,14 +64,11 @@ function reserveHealth(f) {
 }
 
 function face(f, def, t, small) {
-  // The large colour print is only visible while dealing or exchanging. Reuse the reserve image.
-  const art = f.form ? figure(f) : print(f.id, true);
   const title = f.form ? def.moves[0].name : def.title;
-  return `<span class="card-shadow"></span><span class="stock"><span class="card" style="--h:${edition[f.id] ?? ink[def.disciplines[0]]}">
-    <span class="illustration">${artwork}</span><img class="print" alt="" draggable="false" src="${art}" fetchpriority="${small ? 'low' : 'high'}">
-    <span class="types">${f.form ? icon('tower') + esc(t('level', { n: f.level })) : def.disciplines.map((d) => icon(d) + esc(t('discipline.' + d))).join('')}</span>
-    <strong class="card-title ${title.length > 16 ? 'long' : ''}">${esc(title)}</strong>
-    <span class="stats">${stats(def)}</span>
+  const level = f.form ? icon('tower') + esc(t('level', { n: f.level })) : '';
+  return `<span class="card-shadow"></span><span class="stock"><span class="card">
+    ${cardFace(f)}
+    <strong class="card-title ${title.length > 16 ? 'long' : ''}">${level}${esc(title)}</strong>
     ${small ? reserveHealth(f) : ''}
     <span class="laminate"><i></i></span>
   </span></span>`;
@@ -202,7 +197,7 @@ export function createHud(rules, t) {
       if (hud.dataset.card !== key) {
         hud.dataset.card = key;
         hud.dataset.inspect = side;
-        hud.innerHTML = `<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
+        hud.innerHTML = `${mode === 'arena' ? cardFace(f) : ''}<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
           <b class="${def.title.length > 17 ? 'lengthy' : ''}">${esc(def.title)}</b></span><span class="hearts"><strong></strong> / ${f.maxHp} HP</span>
           <span class="meter"><i></i><em></em></span><span class="conditions"></span>`;
       }

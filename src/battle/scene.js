@@ -1,8 +1,9 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
 import { dealCards, followAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
+import { cameraPath, moveCamera } from './camera.js';
 import { shotTime, fireAt } from './motion.js';
-import { exchange, cueTime, exchangeTime } from './exchange.js';
+import { exchange, cueTime } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
@@ -237,7 +238,10 @@ function strikeAnimation({
   const plan = recipe.melee && closeIn(me.parentElement, foe.parentElement, side, box, recipe, hits, !hit, animate);
   const flight = !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
   const timing = plan || flight;
-  if (mat) followAttack(me.closest('.side'), box, start, timing, rate, animate);
+  const zone = me.closest('.side');
+  if (mat) followAttack(zone, box, start, timing, rate, animate);
+  else if (zone)
+    timing.camera = moveCamera(zone.closest('.world'), cameraPath(box, start, timing, rate, true), animate, box);
   timing.onImpact = (i) => {
     const last = i === hits - 1;
     if (hit) {
@@ -258,6 +262,7 @@ function strikeAnimation({
     weight,
   );
   return {
+    camera: timing.camera,
     recovery: plan ? plan.duration - plan.arrivals.at(-1) : 0,
     clear() {
       stop();
@@ -390,8 +395,11 @@ export function createScene(E, t, paint, play, speed, health) {
     const defender = chain && active(hit.state, target);
     // Leave the centre of the zoomed-in fighter clear for the hit animation.
     const scoreX = strike && !arena ? end.x + dir * Math.min(origin.width * 0.104, origin.height * 0.204) : end.x;
-    const high = strike && Math.max(origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
+    // On short phones a two-line heading can cover the top of a hit label.
+    const safe = arena && strike ? $('.score', board).getBoundingClientRect().bottom - origin.top + 46 : 0;
+    const high = strike && Math.max(safe, origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
     let swap,
+      camera,
       recovery = 0,
       landed = 0;
     function land(i) {
@@ -449,6 +457,7 @@ export function createScene(E, t, paint, play, speed, health) {
             onHit: land,
             finish: resolve,
           });
+          camera = action.camera;
           recovery = action.recovery;
           dispose = action.clear;
         });
@@ -479,7 +488,7 @@ export function createScene(E, t, paint, play, speed, health) {
           }
         }
       } else if (find('switch')) {
-        swap = exchange(actor(side).closest('.side'), find('switch'), animate);
+        swap = exchange(actor(side).closest('.side'), find('switch'), animate, rate);
         if (swap) {
           dispose = swap.clear;
           // Give a cold connection a short head start, bounded even on a failed request.
@@ -488,8 +497,7 @@ export function createScene(E, t, paint, play, speed, health) {
             Promise.race([swap.ready, new Promise((resolve) => setTimeout(resolve, 300))]),
           ]);
           if (!skipped && dispose === swap.clear) {
-            swap.start();
-            await wait(exchangeTime);
+            await swap.start();
           }
         }
       }
@@ -574,7 +582,8 @@ export function createScene(E, t, paint, play, speed, health) {
       );
     }
     if (recovery) recovery += actor(side).querySelector('.figure')?.dataset.rest === 'idle' ? 45 : 180;
-    await wait(calm() ? 280 : Math.max(recovery, ko ? 770 : find('switch') && !text && !detail ? 105 : 585));
+    const settle = calm() ? 280 : Math.max(recovery, ko ? 770 : find('switch') && !text && !detail ? 105 : 585);
+    await Promise.all([wait(settle), camera]);
     clear();
   }
   function result(winner) {

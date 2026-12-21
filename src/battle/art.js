@@ -47,13 +47,3 @@ const sigils = {
 export function sigil(key) {
   return `<svg aria-hidden="true" class="sigil" viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd"><path d="${sigils[key]}"/></svg>`;
 }
-
-// Four-colour print. The plate sits behind the cutout with a fine
-// halftone and highlights that catch the light as the card tilts.
-export const plate = `<svg class="plate-art" viewBox="0 0 260 218" preserveAspectRatio="none" aria-hidden="true" fill="white">
- <circle cx="130" cy="128" r="89" opacity=".25"/>
- <circle cx="130" cy="128" r="96" stroke="white" stroke-width="1.5" stroke-dasharray="2 4" fill="none" opacity=".8"/>
- <path opacity=".32" d="M0 112 64 137 12 90 116 140 79 200H0ZM260 124 227 137 260 108V73L148 170 224 192 260 182Z"/>
- <path opacity=".45" d="M0 177Q48 165 65 185T115 179Q145 202 178 185T260 175V218H0Z"/>
- <path d="M17 76Q27 76 28 63Q29 75 39 76Q29 77 28 88Q27 78 17 76M191 36Q200 35 201 24Q202 35 211 36Q202 37 201 47Q200 37 191 36M213 54Q228 53 229 36Q230 53 245 54Q230 55 229 72Q228 55 213 54"/>
-</svg>`;

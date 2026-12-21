@@ -80,6 +80,28 @@ export function entrance(layer, animate, rate, play) {
     const toss = lead + 225,
       flight = 340,
       land = toss + flight;
+    // Project the print out of the opening orb and into its fixed HUD slot.
+    // Animate the very same image so even an interrupted throw lands cleanly.
+    const card = document.querySelector(`.plate[data-side="${zone.dataset.side}"] .print`);
+    const rect = card.getBoundingClientRect();
+    const dx = x + box.left - rect.left - rect.width / 2;
+    const dy = y + box.top - rect.top - rect.height / 2;
+    const lift = Math.min(width * 0.35, box.height * 0.26);
+    at(
+      land - 20,
+      card,
+      [
+        { opacity: 0, transform: `translate3d(${dx}px,${dy}px,0) rotateY(75deg) scale(.15)`, easing: 'ease-out' },
+        {
+          opacity: 1,
+          transform: `translate3d(${dx}px,${dy - lift}px,0) rotate(${-dir * 9}deg) scale(1.72)`,
+          offset: 0.33,
+          easing: 'ease-in-out',
+        },
+        { opacity: 1, transform: 'rotate(var(--turn))', offset: 1 },
+      ],
+      510,
+    );
     const height = Math.min(width * 0.34, Math.min(fromY, y) - box.height * 0.2);
     coach(trainer, player, 'enter', 760, (...args) => at(lead, ...args));
     const device = add(layer, 'launch-orb');
