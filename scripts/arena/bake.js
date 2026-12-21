@@ -10,12 +10,44 @@ import { frame, travelFrame } from './actors.js';
 import { W, H } from './pixel.js';
 const target = fileURLToPath(new URL('../../src/battle/sheets/', import.meta.url));
 fs.mkdirSync(target + 'rear/', { recursive: true });
+// Pick a solid leading edge near the torso, ignoring narrow aerials, tips
+// and stray particles. The two camera angles project different silhouettes.
+function contactPoint(bytes) {
+  let best = -Infinity,
+    point;
+  for (let y = 35; y <= 94; y++) {
+    for (let x = W - 5; x > W / 2; x--) {
+      if (!bytes[(y * W + x) * 4 + 3]) continue;
+      let solid = 0;
+      for (let j = -4; j <= 4; j++) for (let i = -7; i <= 0; i++) if (bytes[((y + j) * W + x + i) * 4 + 3]) solid++;
+      if (solid < 60) continue;
+      const score = x - Math.abs(y - 66) * 0.42;
+      if (score > best) {
+        best = score;
+        point = [x - 2, y];
+      }
+      break;
+    }
+  }
+  if (!point) throw Error('No contact point');
+  return point;
+}
 const travelOnly = process.argv.includes('--travel');
 const filter = process.argv.slice(2).filter((arg) => arg !== '--travel');
 const forms = Object.keys(FORMS['princeton-td'].forms);
 const all = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? forms.map((k) => 'td-' + k) : [f.id]));
 const ids = filter.length ? filter : all;
 const angles = ['rival', 'player'];
+if (!travelOnly) {
+  const contacts = {};
+  for (const id of all) {
+    contacts[id] = {};
+    for (const side of angles)
+      contacts[id][side] = [...contactPoint(frame(id, 0, side)), ...contactPoint(frame(id, cells.release[1], side))];
+  }
+  fs.writeFileSync(target + '../contacts.json', JSON.stringify(contacts) + '\n');
+  if (process.argv.includes('--contacts')) process.exit(0);
+}
 async function sheet(file, cols, rows, cel) {
   const tile = Buffer.alloc(W * H * 4 * cols * rows);
   for (let i = 0; i < cols * rows; i++) {

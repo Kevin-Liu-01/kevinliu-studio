@@ -136,7 +136,7 @@ function tank({ roll, muzzle, load, fire, sway, guard, hit, t, fall, tired }) {
     orb(i % 2 ? 0xbbaf91 : 0x73828c, -54 - 12 * p, 19 + 25 * p, 18 + 3 * sin(p * 6), 4 - 3 * p, 3 - p, 3, 8);
   }
 }
-function jar({ load, fire, guard, sway, bob, blink, hit, cheer, t }) {
+function jar({ rear, load, fire, guard, sway, bob, blink, hit, cheer, t }) {
   const y = 50 + bob * 4 + fire * 5 - guard * 7;
   part(0, y, 0, 0.02 - 0.08 * load, -0.08 * sway, -0.05 * sway + 0.14 * load, () => {
     // A voice bubble with a glass shell, a moving level meter and a studio headset.
@@ -167,10 +167,11 @@ function jar({ load, fire, guard, sway, bob, blink, hit, cheer, t }) {
       ]) {
         rod(c, [s * x, 1, 0], [s * (x + 3), 1, 0], r);
       }
+      const punch = s === (rear ? -1 : 1) ? fire : 0;
       part(
         s * (38 + fire * 10 - guard * 10),
-        -16 + sin(t * tau + s) * 3 + load * 11 + cheer * 20,
-        14 + guard * 19,
+        -16 + sin(t * tau + s) * 3 + load * 11 + cheer * 20 + punch * 7,
+        14 + guard * 19 + punch * 14,
         0,
         0,
         0.6 * s,
@@ -284,7 +285,7 @@ export function frame(id, i, side = 'rival', muzzle, travel) {
   return finish();
 }
 // The cat, tiger and insect share a rigged spine but have separate silhouettes.
-function cat({ step, load, fire, bob, sway, guard, blink, cheer, t, hit }) {
+function cat({ rear, step, load, fire, bob, sway, guard, blink, cheer, t, hit }) {
   const fur = 0xc6b2a4,
     stripeCol = 0x655467;
   let tail = [-11, 17, -9];
@@ -298,6 +299,7 @@ function cat({ step, load, fire, bob, sway, guard, blink, cheer, t, hit }) {
   orb(paper, 4, 23, 11, 14, 19, 11);
   for (const s of sides) {
     const reach = step * s;
+    const swipe = s === (rear ? -1 : 1) ? fire : 0;
     const paw = 9 + reach * 15,
       lift = 7 + max(0, reach) * 7;
     orb(paper, s * 15, lift, paw, 9, 6, 12);
@@ -306,12 +308,13 @@ function cat({ step, load, fire, bob, sway, guard, blink, cheer, t, hit }) {
       s * 14,
       34,
       10,
-      -0.28 + reach * 0.94 - guard * 1.6 - fire * 1.9 - cheer * 1.8 - load * 0.7,
+      -0.28 + reach * 0.94 - guard * 1.6 - fire * 1.9 + swipe * 0.64 - cheer * 1.8 - load * 0.7,
       0,
       s * (0.17 + bob * 0.11),
       () => {
-        rod(fur, [0, 0, 0], [0, -18, 5], 6, 7);
-        orb(paper, 0, -20, 5, 7, 8, 7);
+        const wrist = -20 - 24 * swipe;
+        rod(fur, [0, 0, 0], [0, wrist + 2, 5], 6, 7);
+        orb(paper, 0, wrist, 5, 7 + swipe, 8 + swipe, 7 + swipe);
         rod(stripeCol, [0, -6, 1], [0, -9, 2], 6.9);
       },
     );
@@ -443,7 +446,7 @@ function birthday({ t, bob, sway, guard, load, fire, blink }) {
   });
 }
 function strength({ step, load, bob, sway, fire, guard, blink, cheer }) {
-  const y = 42 + fire * 33 + load * 9 + bob * 2 + cheer * 31;
+  const y = 42 - fire * 8 + load * 32 + bob * 2 + cheer * 31;
   for (const s of sides) {
     box(coal, s * 13, 10, 1, 15, 18, 14);
     box(ink, s * 13, 5 + max(0, s * step) * 8, 6 + s * step * 16, 17, 8, 20);
