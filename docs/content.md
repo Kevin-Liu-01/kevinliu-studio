@@ -57,7 +57,7 @@ the llms files and the questions on `/about`; `ALSO_KNOWN_AS`; Devpost among the
 | --- | --- |
 | The kl signature (favicon and header mark) | Kevin's mark; the cards' seal prints the same one |
 | Social links | canonical, already public |
-| Katagami Sans (Latin subset, 45 KB) | Kevin's own type family, OFL; the cards already set in it |
+| Katagami Round (Latin subset, 33 KiB) | Kevin's own type family, OFL; the cards already set in it |
 | The release-guard idea (GPS, truncation, per-page checks) | rewritten for static output in `scripts/verify-build.mjs` |
 
 | Left behind | Why |

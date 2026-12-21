@@ -4,7 +4,7 @@
   --gold:#edc788; --bright:#ffe8b5; --rule:#a58a59; --muted:#b0bccd;
   --night:#090f1c; --serif:Georgia,"Times New Roman",serif;
   --gutter:clamp(18px,4vw,78px);
-  font: 16px/1.3 "Katagami Sans",system-ui,sans-serif;
+  font: 16px/1.3 "Katagami Round",system-ui,sans-serif;
   color:#fff8e8;
   background:var(--night);
   font-variant-numeric:tabular-nums;
@@ -151,7 +151,7 @@ button:disabled {cursor:default;opacity:.4}
 }
 .numbers span:first-child {color:var(--accent)}
 .numbers .ic {width:1em;height:1em}
-kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Sans",sans-serif;text-align:center;width:19px;border:1px solid #ffffff30;border-radius:4px;color:#c6d0e4}
+kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sans-serif;text-align:center;width:19px;border:1px solid #ffffff30;border-radius:4px;color:#c6d0e4}
 #forecast,#skip,.cast {position:absolute;left:50%;top:-14px;translate:-50% -100%;width:max-content;max-width:94%;display:flex;align-items:center;gap:10px;padding:11px 18px;
   background:#080f1bf7;border:1px solid var(--accent,var(--gold));border-radius:7px;color:#fff7e5;box-shadow:0 8px 26px #02051055}
 #forecast {pointer-events:none;font-size:14px}
@@ -173,7 +173,7 @@ button:active:enabled {filter:brightness(1.36)}
 .effects {z-index:5;overflow:hidden}
 .effects > * {position:absolute;translate:-50% -50%;pointer-events:none}
 .effects .cast {background:#0a1021ed;box-shadow:0 0 25px #0009;border-color:var(--spark);font:700 clamp(16px,2.1vw,28px)/1.1 var(--serif);text-align:center;z-index:2}
-.cast span {font:700 13px/1 "Katagami Sans",sans-serif;letter-spacing:.1em;color:var(--spark);text-transform:uppercase}
+.cast span {font:700 13px/1 "Katagami Round",sans-serif;letter-spacing:.1em;color:var(--spark);text-transform:uppercase}
 .charge,.impact {aspect-ratio:1;width:min(32cqw,54cqh);border-radius:50%;background:radial-gradient(circle,transparent 40%,var(--spark) 61%,transparent 65%);opacity:0}
 .bolt {opacity:0;width:19%;height:6%;border-radius:80%;translate:-100% -50%;transform-origin:100% 50%;background:linear-gradient(90deg,transparent,var(--spark),white);filter:drop-shadow(0 0 14px var(--spark))}
 .bolt svg {position:absolute;right:-12%;top:-100%;width:30%;height:300%;color:white}

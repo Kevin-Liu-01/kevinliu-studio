@@ -23,4 +23,4 @@ can build without the rounds folder, and they are never edited by hand. See `doc
 
 Every page has a Markdown twin (`/index.md`, `/cards/<id>.md`) and answers `Accept: text/markdown`. `/llms.txt` lists
 them all. Code is MIT where it is Kevin's; the card art, logos and sound are Kevin's and not licensed for reuse.
-Katagami Sans is OFL (`public/fonts/OFL.txt`).
+Katagami Round is OFL (`public/fonts/OFL.txt`).

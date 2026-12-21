@@ -76,7 +76,7 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
     ctx.fillRect(round(x), round(y), round(w), round(h));
   }
   function label(text, px = 22) {
-    ctx.font = `900 ${px}px monospace`;
+    ctx.font = `900 ${px}px "Katagami Round",sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 4;

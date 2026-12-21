@@ -25,14 +25,14 @@ for (const p of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap-index.x
 // what a page names by content address is kept for a year (vercel.json): its stylesheets and scripts and both faces;
 // the same face asked for without ?v= is not
 const { text: home } = await get('/');
-for (const [what, u] of [['ui.css', home.match(/\/ex\/ui\.css\?v=[0-9a-f]+/)?.[0]], ['Sans face', home.match(/\/fonts\/katagami-sans-site\.woff2\?v=[0-9a-f]+/)?.[0]], ['Mono face', home.match(/\/fonts\/katagami-mono-site\.woff2\?v=[0-9a-f]+/)?.[0]]]) {
+for (const [what, u] of [['ui.css', home.match(/\/ex\/ui\.css\?v=[0-9a-f]+/)?.[0]], ['Round face', home.match(/\/fonts\/katagami-round-site\.woff2\?v=[0-9a-f]+/)?.[0]], ['Mono face', home.match(/\/fonts\/katagami-mono-site\.woff2\?v=[0-9a-f]+/)?.[0]]]) {
   if (!u) { fails.push(`/: no versioned ${what}`); continue; }
   const { r } = await get(u);
   if (r.status !== 200 || !/immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`${u}: ${r.status} cache-control ${r.headers.get('cache-control')}`);
 }
 {
-  const { r } = await get('/fonts/katagami-sans-site.woff2');
-  if (r.status !== 200 || /immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`/fonts/katagami-sans-site.woff2 without ?v=: ${r.status} cache-control ${r.headers.get('cache-control')}, expected 200 and no immutable`);
+  const { r } = await get('/fonts/katagami-round-site.woff2');
+  if (r.status !== 200 || /immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`/fonts/katagami-round-site.woff2 without ?v=: ${r.status} cache-control ${r.headers.get('cache-control')}, expected 200 and no immutable`);
 }
 // the card frames print from the baked atlases the wall names (url(design/bake/*.webp?v=) under <base href="/ex/">);
 // every one it names must load as an image, cached for a day at least (vercel.json's media rule), so a repeat visit does
@@ -61,7 +61,7 @@ const { r: nfl } = await get('/de/no-such-page');
 if (nfl.status !== 404) fails.push(`/de/no-such-page: ${nfl.status}, expected 404`);
 // a translated home names its gallery shim and face by content address, kept a year
 const { text: es } = await get('/es');
-for (const u of [es.match(/\/es\/gallery\.js\?v=[0-9a-f]+/)?.[0], es.match(/\/fonts\/katagami-sans-ext\.woff2\?v=[0-9a-f]+/)?.[0]]) {
+for (const u of [es.match(/\/es\/gallery\.js\?v=[0-9a-f]+/)?.[0], es.match(/\/fonts\/katagami-round-ext\.woff2\?v=[0-9a-f]+/)?.[0]]) {
   if (!u) { fails.push('/es: no versioned gallery.js or accented-Latin face'); continue; }
   const { r } = await get(u);
   if (!/immutable/.test(r.headers.get('cache-control') ?? '')) fails.push(`${u}: cache-control ${r.headers.get('cache-control')}`);
@@ -84,8 +84,8 @@ for (const p of ['/no-such-page.md', '/.md', '/es/no-such-page.md']) {
   const { r: page } = await get('/about');
   if (!/accept/i.test(page.headers.get('vary') ?? '')) fails.push(`/about: vary ${page.headers.get('vary')}, expected Accept`);
   if (!/frame-ancestors 'self'/.test(page.headers.get('content-security-policy') ?? '')) fails.push(`/about: content-security-policy ${page.headers.get('content-security-policy')}`);
-  const { r: face } = await get('/fonts/katagami-sans-site.woff2');
-  if (/accept(?!-encoding)/i.test(face.headers.get('vary') ?? '')) fails.push(`/fonts/katagami-sans-site.woff2: vary ${face.headers.get('vary')}, expected no Accept`);
+  const { r: face } = await get('/fonts/katagami-round-site.woff2');
+  if (/accept(?!-encoding)/i.test(face.headers.get('vary') ?? '')) fails.push(`/fonts/katagami-round-site.woff2: vary ${face.headers.get('vary')}, expected no Accept`);
 }
 for (const [p, to] of [['/about/', '/about'], ['/index', '/'], ['/about.html', '/about'], ['/en', '/'], ['/en/cards/elo', '/cards/elo'], ['/cards/index', '/cards'], ['/sitemap.xml', '/sitemap-index.xml'], ['/es/', '/es'], ['/ja/about/', '/ja/about'], ['/kevin_liu_resume_25.pdf', 'https://portfoliomon.kevinliu.studio/kevin_liu_resume_25.pdf']]) {
   const { r } = await get(p);

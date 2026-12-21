@@ -1,7 +1,7 @@
 /* The battle shares the gallery's surface, type, ink and saved theme. */
 :root {
   --gutter:clamp(10px,1.7vw,36px);
-  --serif:"Katagami Sans",system-ui,sans-serif;
+  --serif:"Katagami Round",system-ui,sans-serif;
   background:var(--ground); color:var(--ink-1);
 }
 #app {--frame:clamp(7px,1.15vw,22px)}
