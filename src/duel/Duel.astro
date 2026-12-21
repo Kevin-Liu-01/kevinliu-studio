@@ -1,44 +1,32 @@
 ---
-// The duel: the battle rebuilt as a singles duel on a WebGL stage (docs/duel.md). The engine is the battle's own, loaded from
-// the shipped kit at run time (engine.js); this page carries only what the stage draws: each card's title, colours and
-// pictures. Served at /duel by the dev server only (astro.config.mjs).
+// The duel: the battle rebuilt as a singles duel in a modelled 3D world (docs/duel.md). The engine is the battle's own, loaded from
+// the shipped kit at run time (engine.js); this page carries only each card's title, colours and
+// face. Served at /duel by the dev server only (astro.config.mjs).
 import Base from '../layouts/Base.astro';
 import { byId, hueOf, posterOf } from '../lib/cards';
 import './duel.css';
 
-// each fighter: its cut-out and the depth map tools/duel-depth made from it (index.json names the cut-out it read, so the
-// two always match); the stage builds the solid from both
-import reliefs from './fighters/index.json';
-const depthUrls = import.meta.glob('./fighters/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const cast = Object.fromEntries(Object.values(byId).flatMap((f: any) => {
-  const r = (reliefs as Record<string, { w: number; h: number; src: string; full: number[]; crop: number[]; cut?: number }>)[f.id];
-  const url = depthUrls[`./fighters/${f.id}.png`];
-  if (!r || !url) return [];
+// The fighters are built in the browser (models/), so the page ships no picture of them, only each card's own face.
+const cast = Object.fromEntries(Object.values(byId).map((f: any) => {
   const h = hueOf(f);
-  return [[f.id, {
-    id: f.id, title: f.title, energy: h.energy ?? '#c9c2b8', deep: h.deep ?? '#3a332c',
-    figure: `/${r.src.replace(/^public\//, '')}`,
-    relief: { url, w: r.w, h: r.h, full: r.full, crop: r.crop, cut: r.cut ?? 0.5 },
-    world: `/battle/r3/broadcast/media/${f.id}/wide.webp`, card: posterOf(f.id),
-  }]];
+  return [f.id, { id: f.id, title: f.title, energy: h.energy ?? '#c9c2b8', deep: h.deep ?? '#3a332c', card: posterOf(f.id) }];
 }));
 ---
 <Base seo={{ title: 'Duel', description: 'The battle, rebuilt: a singles duel on a 3D stage.', path: '/battle', og: 'battle', imageAlt: 'Duel', jsonld: {} as any }} html={{ 'data-duel': '' }}>
   <main id="main" class="duel" data-phase="load">
     <h1 class="sr">Duel</h1>
     <section class="arena" aria-label="Battle">
-      <div class="stage">
-        <canvas class="gl" aria-hidden="true"></canvas>
-        <div class="pops" aria-hidden="true"></div>
-      </div>
+      <div class="stage"><canvas class="gl" aria-hidden="true"></canvas></div>
+      <div class="pops" aria-hidden="true"></div>
+      <div class="callout" aria-hidden="true"></div>
+      <div class="title" hidden></div>
       <div class="plate rival" hidden></div>
       <div class="plate player" hidden></div>
       <p class="say" aria-live="polite"></p>
-      <div class="callout" aria-hidden="true"></div>
-      <div class="tools"><button type="button" class="speed">1×</button><button type="button" class="snd" aria-pressed="false">Sound</button><button type="button" class="logb">Log</button></div>
+      <div class="tools"><button type="button" class="speed">1×</button><button type="button" class="snd" aria-pressed="false">Sound</button><button type="button" class="logb" aria-pressed="false">Log</button></div>
+      <section class="deck" aria-label="Your commands" data-mode="away"></section>
+      <aside class="log" aria-label="Battle log"><h2>Log</h2><ol></ol></aside>
     </section>
-    <section class="deck" aria-label="Your commands"></section>
-    <aside class="log" aria-label="Battle log"><h2>Log</h2><ol></ol></aside>
   </main>
   <script is:inline type="application/json" id="duel-cast" set:html={JSON.stringify(cast)} />
   <script>import './main.js';</script>

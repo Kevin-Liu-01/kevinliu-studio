@@ -17,7 +17,8 @@ function player() {
 export function initSound(toggle) {
   return player().then((m) => {
     S = m.Sound ?? m.default;
-    S.init({ manifest: '/sound/manifest.battle.json', page: 'battle', groups: ['battle', 'arena', 'music:mus.arena'] });
+    // opening the audio output holds the page about a quarter of a second: spend it while the battle loads, not on the first move
+    S.init({ manifest: '/sound/manifest.battle.json', page: 'battle', resumeAtLoad: true, groups: ['battle', 'arena', 'music:mus.arena'] });
     if (toggle) S.bindToggle(toggle);
     return S;
   }).catch(() => null);

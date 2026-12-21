@@ -1,557 +1,238 @@
-// The effects, inside the stage's own scene: they stand between the fighters, pass in front of and behind them, light
-// them, and their pieces fall on the floor with shadows. Four parts do all of it, each one pooled draw call: sprites
-// (glows, streaks, glyphs, from one painted sheet), solids (blocks that tumble and bounce), panes (Interface's
-// windows) and a few shader shapes (floor rings, shock spheres, the beam). Each of the seven disciplines gathers,
-// travels and lands in its own way. All of it runs on the scene clock, so a hit-stop holds every spark in the air.
+// The effects. They are things in the world: bars that break the ground, racks that fall out of the sky, letters with
+// weight. Three pools draw almost all of it (sprites from one sheet painted at load, tumbling solids, floor rings), and
+// each discipline adds its own props. `attack` plays one move from the wind-up to the moment it lands. All of it runs
+// on the scene clock, so a hit-stop holds every spark in the air.
 import * as THREE from 'three';
-import { gl, onFrame, anchor, surface, sizeOf, ground, burst as light, flash, punch, tint, ghost, AT } from './stage.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear } from './gfx.js';
+import { gust, crowd } from './world.js';
+import * as A from './actors.js';
 import { tween, ease, wait } from './clock.js';
 import { disc, STATUS } from './palette.js';
+import { FACE, poly, holed, slab } from './models/kit.js';
 
-const { scene, camera, touch, calm } = gl;
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const rnd = (a, b) => a + Math.random() * (b - a);
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const some = (n) => Math.max(1, Math.round(n * (calm.matches ? 0.3 : touch ? 0.65 : 1)));
-const foe = (side) => (side === 'player' ? 'rival' : 'player');
-const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
-const cache = new Map();
-/** A hex colour as linear light, `k` times as bright (over 1 it glows). */
-function hue(hex, k = 1) {
-  if (!cache.has(hex)) cache.set(hex, new THREE.Color(hex));
-  return cache.get(hex).clone().multiplyScalar(k);
-}
+const TAU = Math.PI * 2, { foe, anchor, AT } = A;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const pick = (/** @type {any[]} */ a) => a[Math.floor(Math.random() * a.length)];
+const some = (/** @type {number} */ n) => Math.max(1, Math.round(n * (calm.matches ? 0.3 : touch ? 0.6 : 1)));
+const colors = new Map();
+const col = (/** @type {string} */ h) => { let c = colors.get(h); if (!c) colors.set(h, (c = new THREE.Color(h))); return c; };
 
-// ---------------------------------------------------------------- the sheet of sprites
-const TILE = ['glow', 'core', 'streak', 'flare', 'ring', 'pixel', '0', '1', 'A', 'g', '&', '?', 'R', 'f', 'plus', 'chevron', 'Z', 'puff', 'cursor', 'hex', 'bubble', 'star', 'k', 'Q'];
-const COLS = 6, ROWS = 4;
-const tileOf = Object.fromEntries(TILE.map((t, i) => [t, i]));
+// ---------------------------------------------------------------- the sheet
+const TILES = ['glow', 'spark', 'star', 'ring', 'puff', 'pixel', '0', '1', 'plus', 'up', 'zz', 'bubble', 'flame', 'bolt', 'burst', 'shard'];
+const T = Object.fromEntries(TILES.map((t, i) => [t, i]));
 function sheet() {
-  const n = touch ? 64 : 128, c = document.createElement('canvas');
-  c.width = COLS * n; c.height = ROWS * n;
-  const g = c.getContext('2d');
-  const soft = (stops, r = 0.5) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, n * r); for (const [a, o] of stops) q.addColorStop(a, `rgba(255,255,255,${o})`); g.fillStyle = q; g.fillRect(-n / 2, -n / 2, n, n); };
-  const poly = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * n, y * n) : g.moveTo(x * n, y * n))); g.closePath(); };
-  TILE.forEach((t, i) => {
-    g.save();
-    g.beginPath(); g.rect((i % COLS) * n, Math.floor(i / COLS) * n, n, n); g.clip();
-    g.translate(((i % COLS) + 0.5) * n, (Math.floor(i / COLS) + 0.5) * n);
-    g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineCap = 'round';
-    switch (t) {
-      case 'glow': soft([[0, 1], [0.2, 0.55], [0.5, 0.16], [1, 0]]); break;
-      case 'core': soft([[0, 1], [0.32, 1], [0.5, 0.35], [1, 0]]); break;
-      case 'streak': g.scale(1, 0.16); soft([[0, 1], [0.35, 0.8], [1, 0]]); break;
-      case 'flare': soft([[0, 0.8], [0.12, 0.3], [0.4, 0]]); for (const [sx, sy] of [[1, 0.022], [0.022, 0.7]]) { g.save(); g.scale(sx, sy); soft([[0, 1], [0.5, 0.6], [1, 0]]); g.restore(); } break;
-      case 'ring': g.lineWidth = n * 0.05; g.shadowColor = '#fff'; g.shadowBlur = n * 0.06; g.beginPath(); g.arc(0, 0, n * 0.36, 0, 7); g.stroke(); break;
-      case 'pixel': g.fillRect(-n * 0.3, -n * 0.3, n * 0.6, n * 0.6); break;
-      case 'plus': g.fillRect(-n * 0.1, -n * 0.32, n * 0.2, n * 0.64); g.fillRect(-n * 0.32, -n * 0.1, n * 0.64, n * 0.2); break;
-      case 'chevron': g.lineWidth = n * 0.13; g.beginPath(); g.moveTo(-n * 0.28, n * 0.14); g.lineTo(0, -n * 0.16); g.lineTo(n * 0.28, n * 0.14); g.stroke(); break;
-      case 'puff': for (let k = 0; k < 9; k++) { const a = k * 2.4, r = k ? 0.17 : 0; g.save(); g.translate(Math.cos(a) * r * n, Math.sin(a) * r * n); soft([[0, 0.3], [0.6, 0.12], [1, 0]], 0.3); g.restore(); } break;
-      case 'cursor': poly([[-0.2, -0.36], [-0.2, 0.26], [-0.05, 0.13], [0.06, 0.36], [0.16, 0.31], [0.05, 0.09], [0.24, 0.07]]); g.fill(); break;
-      case 'hex': g.lineWidth = n * 0.05; poly(Array.from({ length: 6 }, (_, k) => [Math.cos(k * Math.PI / 3) * 0.38, Math.sin(k * Math.PI / 3) * 0.38])); g.stroke(); g.globalAlpha = 0.18; g.fill(); break;
-      case 'bubble': g.lineWidth = n * 0.035; g.beginPath(); g.arc(0, 0, n * 0.34, 0, 7); g.stroke(); g.globalAlpha = 0.2; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(-n * 0.12, -n * 0.13, n * 0.055, 0, 7); g.fill(); break;
-      case 'star': poly(Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 0.19 : 0.42; return [Math.cos(a) * r, Math.sin(a) * r]; })); g.fill(); break;
-      default: g.font = `800 ${n * 0.8}px ui-sans-serif, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, n * 0.04);
-    }
-    g.restore();
-  });
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 2;
-  return tex;
+  const n = touch ? 96 : 128, c = document.createElement('canvas'); c.width = c.height = n * 4; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+  const cell = (/** @type {string} */ t, /** @type {() => void} */ f) => { const i = T[t] ?? 0; g.save(); g.translate((i % 4) * n + n / 2, Math.floor(i / 4) * n + n / 2); g.scale(n / 128, n / 128); g.beginPath(); g.rect(-62, -62, 124, 124); g.clip(); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; f(); g.restore(); };
+  const rad = (/** @type {[number, string][]} */ st, r = 60) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); for (const [a, b] of st) q.addColorStop(a, b); g.fillStyle = q; g.fillRect(-64, -64, 128, 128); };
+  const starry = (/** @type {number} */ k, /** @type {number} */ r0, /** @type {number} */ r1) => { g.beginPath(); for (let i = 0; i < k * 2; i++) { const r = i % 2 ? r0 : r1, a = (i / (k * 2)) * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
+  cell('glow', () => rad([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,255,255,.72)'], [0.5, 'rgba(255,255,255,.18)'], [1, 'rgba(255,255,255,0)']]));
+  cell('spark', () => { const q = g.createLinearGradient(-58, 0, 58, 0); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(0.75, '#fff'); q.addColorStop(1, 'rgba(255,255,255,.5)'); g.fillStyle = q; g.beginPath(); g.moveTo(-58, 0); g.quadraticCurveTo(30, -11, 58, 0); g.quadraticCurveTo(30, 11, -58, 0); g.fill(); });
+  cell('star', () => { g.beginPath(); for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; g.lineTo(Math.cos(a) * 58, Math.sin(a) * 58); g.quadraticCurveTo(0, 0, Math.cos(a + TAU / 4) * 58, Math.sin(a + TAU / 4) * 58); } g.fill(); });
+  cell('ring', () => { g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 50, 0, TAU); g.stroke(); });
+  cell('puff', () => { for (const [x, y, r] of [[0, 4, 34], [-24, 10, 24], [24, 10, 25], [-10, -16, 25], [16, -14, 22]]) { const q = g.createRadialGradient(x, y - 6, 2, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(0.7, 'rgba(236,240,246,.75)'); q.addColorStop(1, 'rgba(220,226,236,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });
+  cell('pixel', () => { g.fillRect(-40, -40, 80, 80); });
+  for (const t of ['0', '1']) cell(t, () => { g.font = `900 118px ${FACE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, 6); });
+  cell('plus', () => { g.beginPath(); g.roundRect(-15, -48, 30, 96, 8); g.roundRect(-48, -15, 96, 30, 8); g.fill(); });
+  cell('up', () => { g.beginPath(); g.moveTo(0, -50); g.lineTo(46, 4); g.lineTo(20, 4); g.lineTo(20, 48); g.lineTo(-20, 48); g.lineTo(-20, 4); g.lineTo(-46, 4); g.closePath(); g.fill(); });
+  cell('zz', () => { g.font = `900 112px ${FACE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('z', 0, 0); });
+  cell('bubble', () => { g.globalAlpha = 0.35; g.beginPath(); g.arc(0, 0, 46, 0, TAU); g.fill(); g.globalAlpha = 1; g.lineWidth = 8; g.stroke(); g.beginPath(); g.arc(-16, -16, 10, 0, TAU); g.fill(); });
+  cell('flame', () => { g.beginPath(); g.moveTo(0, -58); g.bezierCurveTo(10, -30, 40, -12, 36, 20); g.bezierCurveTo(32, 50, -32, 50, -36, 20); g.bezierCurveTo(-38, 0, -20, -8, -14, -26); g.bezierCurveTo(-6, -14, 2, -30, 0, -58); g.fill(); });
+  cell('bolt', () => { g.beginPath(); g.moveTo(12, -58); g.lineTo(-32, 8); g.lineTo(-4, 8); g.lineTo(-14, 58); g.lineTo(34, -12); g.lineTo(6, -12); g.closePath(); g.fill(); });
+  cell('burst', () => starry(11, 30, 60)); cell('shard', () => { g.beginPath(); g.moveTo(-30, 34); g.lineTo(8, -46); g.lineTo(34, 22); g.closePath(); g.fill(); });
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 
-// ---------------------------------------------------------------- sprites: one instanced draw, faced to the camera
-const MAX = touch ? 1000 : 2600;
-const iPos = new Float32Array(MAX * 3), iVel = new Float32Array(MAX * 3), iCol = new Float32Array(MAX * 4), iSize = new Float32Array(MAX * 4);
-const quad = new THREE.PlaneGeometry(1, 1);
-const pg = new THREE.InstancedBufferGeometry();
-pg.index = quad.index; pg.setAttribute('position', quad.attributes.position); pg.setAttribute('uv', quad.attributes.uv);
-const attr = { iPos: new THREE.InstancedBufferAttribute(iPos, 3), iVel: new THREE.InstancedBufferAttribute(iVel, 3), iCol: new THREE.InstancedBufferAttribute(iCol, 4), iSize: new THREE.InstancedBufferAttribute(iSize, 4) };
-for (const [k, a] of Object.entries(attr)) { a.setUsage(THREE.DynamicDrawUsage); pg.setAttribute(k, a); }
-pg.instanceCount = 0;
-const sprites = new THREE.Mesh(pg, new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { map: { value: sheet() } },
-  // iSize: size, stretch along the velocity, turn, tile
-  vertexShader: `attribute vec3 iPos; attribute vec3 iVel; attribute vec4 iCol; attribute vec4 iSize; varying vec2 vUv; varying vec4 vCol;
-    void main(){
-      vec4 mv = modelViewMatrix * vec4(iPos, 1.);
-      vec2 q = position.xy * iSize.x;
-      if (iSize.y > 0.) {
-        vec2 d = (modelViewMatrix * vec4(iVel, 0.)).xy; float L = length(d); d = L > 1e-4 ? d / L : vec2(1., 0.);
-        q = d * q.x * (1. + iSize.y * L) + vec2(-d.y, d.x) * q.y;
-      } else { float c = cos(iSize.z), s = sin(iSize.z); q = mat2(c, s, -s, c) * q; }
-      mv.xy += q; gl_Position = projectionMatrix * mv;
-      vec2 t = vec2(mod(iSize.w, ${COLS}.), floor(iSize.w / ${COLS}. + .001));
-      vUv = vec2((t.x + uv.x) / ${COLS}., 1. - (t.y + 1. - uv.y) / ${ROWS}.); vCol = iCol;
-    }`,
-  fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec4 vCol; void main(){ float a = texture2D(map, vUv).a * vCol.a; if (a < .004) discard; gl_FragColor = vec4(vCol.rgb, a);${OUT}`,
-}));
-sprites.frustumCulled = false; sprites.renderOrder = 5;
-scene.add(sprites);
-const live = [];
-
-/** One sprite. `s1` is its size at the end, `fade` its share of life spent fading, `at` a function that places it. */
-function spr(o) {
-  if (live.length >= MAX) return null;
-  const p = { p: V(), v: V(), t: 0, life: 0.6, s0: 0.2, s1: null, col: hue('#ffffff'), a: 1, tile: 'glow', rot: 0, vr: 0, drag: 0, grav: 0, stretch: 0, bounce: false, delay: 0, born: 0.06, fade: 0.6, at: null, ...o };
-  p.tile = tileOf[p.tile] ?? 0;
-  if (p.s1 === null) p.s1 = p.s0;
-  live.push(p);
-  return p;
-}
-function stepSprites(dt) {
-  let n = 0;
-  for (let i = 0; i < live.length;) {
-    const p = live[i];
-    if (p.delay > 0) { p.delay -= dt; i++; continue; }
-    p.t += dt;
-    if (p.t >= p.life) { live[i] = live[live.length - 1]; live.pop(); continue; }
-    const k = p.t / p.life;
-    if (p.at) p.at(p, k);
-    else {
-      const f = Math.exp(-p.drag * dt);
-      p.v.multiplyScalar(f); p.v.y -= p.grav * dt;
-      p.p.addScaledVector(p.v, dt);
-      if (p.bounce && p.v.y < 0) { const y = ground(p.p.x, p.p.z) + 0.03; if (p.p.y < y) { p.p.y = y; p.v.y *= -0.45; p.v.x *= 0.7; p.v.z *= 0.7; } }
-    }
-    p.rot += p.vr * dt;
-    const a = p.a * Math.min(1, p.t / p.born) * Math.min(1, (1 - k) / p.fade);
-    iPos.set([p.p.x, p.p.y, p.p.z], n * 3); iVel.set([p.v.x, p.v.y, p.v.z], n * 3);
-    iCol.set([p.col.r, p.col.g, p.col.b, a], n * 4);
-    iSize.set([p.s0 + (p.s1 - p.s0) * ease.out(k), p.stretch, p.rot, p.tile], n * 4);
-    n++; i++;
-  }
-  pg.instanceCount = n;
-  if (n) for (const a of Object.values(attr)) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
-  sprites.visible = n > 0;
-}
-
-// ---------------------------------------------------------------- solids: blocks and panes that tumble, bounce and throw shadows
-const dummy = new THREE.Object3D();
-function pool(geo, mat, max) {
-  const mesh = new THREE.InstancedMesh(geo, mat, max);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.setColorAt(0, new THREE.Color('#fff'));
-  mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false;
-  scene.add(mesh);
-  return { mesh, max, all: [] };
-}
-const blockMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.25 });
-blockMat.onBeforeCompile = (sh) => {
-  // a block glows in its own colour, brightest along its edges
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFace;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFace = uv;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFace;')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nvec2 fe = abs(vFace - .5); float ed = smoothstep(.4, .47, max(fe.x, fe.y)); totalEmissiveRadiance += vColor.rgb * (.22 + ed * 1.7);');
-};
-const blocks = pool(new THREE.BoxGeometry(1, 1, 1), blockMat, touch ? 90 : 240);
-
-function paneTexture() {
-  const c = document.createElement('canvas'); c.width = 384; c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#eafcff'; g.fillRect(0, 0, 384, 256);
-  g.fillStyle = '#22d3e6'; g.fillRect(0, 0, 384, 46);
-  g.fillStyle = '#ffffff'; for (const x of [24, 48, 72]) { g.beginPath(); g.arc(x, 23, 8, 0, 7); g.fill(); }
-  g.fillStyle = '#9fe9f3'; g.fillRect(24, 72, 104, 160);
-  g.fillStyle = '#c4eff5'; for (const [x, y, w] of [[148, 76, 200], [148, 106, 160], [148, 136, 184], [148, 166, 120]]) g.fillRect(x, y, w, 16);
-  g.fillStyle = '#0a93a5'; g.fillRect(148, 202, 84, 30);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
-const paneTex = paneTexture();
-const panes = pool(new THREE.PlaneGeometry(1.5, 1), new THREE.MeshStandardMaterial({ map: paneTex, emissive: '#ffffff', emissiveMap: paneTex, emissiveIntensity: 0.22, roughness: 0.4, side: THREE.DoubleSide }), 12);
-
-/** One tumbling solid; `at` drives it by hand (a flight), else it falls, bounces and shrinks away. */
-function solid(into, o) {
-  if (into.all.length >= into.max) return null;
-  const b = { p: V(), v: V(), r: new THREE.Euler(rnd(0, 6), rnd(0, 6), rnd(0, 6)), w: V(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)), s: V(0.2, 0.2, 0.2), col: hue('#ffffff'), t: 0, life: 1.1, grav: 13, drag: 0.4, at: null, dead: false, delay: 0, flutter: 0, ...o };
-  into.all.push(b);
-  return b;
-}
-function stepSolids(q, dt) {
-  let n = 0;
-  for (let i = 0; i < q.all.length;) {
-    const b = q.all[i];
-    if (b.delay > 0) { b.delay -= dt; i++; continue; }
-    b.t += dt;
-    if (b.dead || (!b.at && b.t >= b.life)) { q.all[i] = q.all[q.all.length - 1]; q.all.pop(); continue; }
-    if (b.at) b.at(b, dt);
-    else {
-      b.v.multiplyScalar(Math.exp(-b.drag * dt)); b.v.y -= b.grav * dt;
-      if (b.flutter) { b.v.x += Math.sin(b.t * 5 + b.r.x) * b.flutter * dt; b.v.z += Math.cos(b.t * 4 + b.r.z) * b.flutter * dt; }
-      b.p.addScaledVector(b.v, dt);
-      const y = ground(b.p.x, b.p.z) + Math.min(b.s.x, b.s.y, b.s.z) * 0.5;
-      if (b.p.y < y && b.v.y < 0) { b.p.y = y; b.v.y *= -0.38; b.v.x *= 0.72; b.v.z *= 0.72; b.w.multiplyScalar(b.v.y < 0.5 ? 0.2 : 0.7); }
-    }
-    b.r.x += b.w.x * dt; b.r.y += b.w.y * dt; b.r.z += b.w.z * dt;
-    dummy.position.copy(b.p); dummy.rotation.copy(b.r);
-    const out = b.at ? 1 : Math.min(1, (1 - b.t / b.life) * 4);
-    dummy.scale.copy(b.s).multiplyScalar(Math.max(0.001, out * Math.min(1, b.t * 14)));
-    dummy.updateMatrix();
-    q.mesh.setMatrixAt(n, dummy.matrix); q.mesh.setColorAt(n, b.col);
-    n++; i++;
-  }
-  q.mesh.count = n; q.mesh.visible = n > 0;
-  if (n) { q.mesh.instanceMatrix.needsUpdate = true; q.mesh.instanceColor.needsUpdate = true; }
-}
-
-// ---------------------------------------------------------------- shapes: rings on the floor, shock spheres, the beam
-function shapes(n, geo, make) {
-  return Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, make()); m.visible = false; m.frustumCulled = false; m.renderOrder = 4; scene.add(m); return { m, job: 0 }; });
-}
-let turn = 0;
-/** Show the next free shape for `ms`, drawn by `step(mesh, 0..1)`. */
-function show(set, ms, step, easing = ease.linear) {
-  const s = set[turn++ % set.length], job = ++s.job;
-  s.m.visible = true; step(s.m, 0);
-  return tween(ms, (t) => { if (job === s.job) step(s.m, t); }, easing).then(() => { if (job === s.job) s.m.visible = false; });
-}
-const flatGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-const additive = (uniforms, vertexShader, fragmentShader, more = {}) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms, vertexShader, fragmentShader, ...more });
-const VUV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }';
-const NOISE = 'float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float n2(vec2 x){ vec2 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }';
-const rings = shapes(8, flatGeo, () => additive(
-  { uColor: { value: new THREE.Color() }, uA: { value: 1 }, uR: { value: 0.5 }, uW: { value: 0.1 }, uFill: { value: 0 }, uRainbow: { value: 0 } }, VUV,
-  `uniform vec3 uColor; uniform float uA, uR, uW, uFill, uRainbow; varying vec2 vUv; ${NOISE}
-   void main(){ vec2 q = (vUv - .5)*2.; float d = length(q), an = atan(q.y, q.x);
-     float e = d + (n2(vec2(an*4., uR*6.)) - .5)*.02;
-     float ring = pow(smoothstep(uR - uW, uR, e), 2.2) * (1. - smoothstep(uR, uR + uW*.22, e));
-     float fill = (1. - smoothstep(0., uR, d)) * uFill;
-     vec3 c = mix(uColor, .5 + .5*cos(6.2831*(d*1.6 + vec3(0.,.33,.67))) * 2.4, uRainbow);
-     gl_FragColor = vec4(c * (ring + fill) * uA, 1.);${OUT}`));
-/** A ring running out over the floor from a point. */
-function ring(at, color, { r = 3, ms = 480, w = 0.22, a = 1, fill = 0.25, rainbow = 0, y = 0.02, back = false } = {}) {
-  show(rings, ms, (m, t) => {
-    m.position.set(at.x, ground(at.x, at.z) + y, at.z); m.scale.setScalar(r);
-    const u = m.material.uniforms;
-    u.uColor.value.copy(color); u.uR.value = 0.06 + 0.84 * (back ? 1 - ease.in(t) : ease.out(t)); u.uW.value = w * (1 - t * 0.6);
-    u.uA.value = (back ? Math.sin(t * Math.PI) : (1 - t) ** 1.4) * a; u.uFill.value = fill; u.uRainbow.value = rainbow;
-  });
-}
-const NV = 'varying vec3 vN; varying vec3 vE; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vE = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix*viewMatrix*w; }';
-const shocks = shapes(4, new THREE.SphereGeometry(1, 40, 24), () => additive({ uColor: { value: new THREE.Color() }, uA: { value: 0 } }, NV,
-  `uniform vec3 uColor; uniform float uA; varying vec3 vN; varying vec3 vE; void main(){ float f = pow(clamp(1. - abs(dot(normalize(vN), normalize(vE))), 0., 1.), 4.); gl_FragColor = vec4(uColor * f * uA, 1.);${OUT}`));
-function shock(at, color, r = 1.6, ms = 300) {
-  show(shocks, ms, (m, t) => { m.position.copy(at); m.scale.setScalar(0.2 + r * ease.out(t)); m.material.uniforms.uColor.value.copy(color); m.material.uniforms.uA.value = (1 - t) ** 1.5 * 1.3; });
-}
-// the beam: tubes from hand to target, bright down their middle, with energy running along them
-const tube = new THREE.CylinderGeometry(1, 1, 1, 16, 60, true).translate(0, 0.5, 0);
-const beams = shapes(4, tube, () => additive({ uColor: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 }, uSwirl: { value: 0 }, uPh: { value: 0 } },
-  NV.replace('void main(){', 'uniform float uSwirl, uPh, uT, uL; void main(){').replace('vec4(position,1.)', 'vec4(position + vec3(cos(uPh + position.y*uL*1.5 - uT*16.), 0., sin(uPh + position.y*uL*1.5 - uT*16.))*uSwirl*sin(3.1416*position.y), 1.)'),
-  `uniform vec3 uColor; uniform float uA, uT, uL; varying vec3 vN; varying vec3 vE; varying vec2 vUv; ${NOISE}
-   void main(){ float f = pow(clamp(abs(dot(normalize(vN), normalize(vE))), 0., 1.), 1.8); float run = n2(vec2(vUv.x*8., vUv.y*uL*1.6 - uT*22.)); float ends = smoothstep(0., .06, vUv.y) * (1. - smoothstep(.93, 1., vUv.y));
-     gl_FragColor = vec4((uColor * f * (.55 + run*.9) + vec3(1.) * pow(f, 6.) * .7) * uA * ends, 1.);${OUT}`));
-const UP = V(0, 1, 0);
-function beam(a, b, color, { r = 0.2, ms = 560, swirl = 0, phase = 0 } = {}) {
-  const d = b.clone().sub(a), L = d.length(), dir = d.clone().normalize();
-  return show(beams, ms, (m, t) => {
-    const grow = Math.min(1, t * 5), thin = t < 0.72 ? 1 + Math.sin(t * 90) * 0.08 : (1 - t) / 0.28;
-    m.position.copy(a);
-    m.quaternion.setFromUnitVectors(UP, dir); m.scale.set(r * Math.max(0.01, thin), L * grow, r * Math.max(0.01, thin));
-    const u = m.material.uniforms; u.uColor.value.copy(color); u.uA.value = 1; u.uT.value = t; u.uL.value = L; u.uPh.value = phase; u.uSwirl.value = swirl / r;
-  });
-}
-// a light over the whole view, held to the camera
-const veil = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, fog: false }));
-veil.position.z = -0.5; veil.renderOrder = 50; veil.visible = false;
-camera.add(veil); scene.add(camera);
-function glare(color, a = 0.3, ms = 200) {
-  if (calm.matches) return;
-  veil.material.color.set(color); veil.visible = true;
-  tween(ms, (t) => { veil.material.opacity = a * (1 - t); }, ease.out).then(() => { veil.visible = false; });
-}
-
-// ---------------------------------------------------------------- things that keep giving
-const feeds = new Set();
-/** Make `rate` things a second for `ms` of scene time (forever without one). Returns a stop. */
-function feed(rate, make, ms = Infinity) {
-  const f = { rate: calm.matches ? rate * 0.3 : touch ? rate * 0.6 : rate, make, left: ms / 1000, owed: 0 };
-  feeds.add(f);
-  return () => feeds.delete(f);
-}
-onFrame((dt) => {
-  for (const f of feeds) {
-    f.left -= dt; f.owed = Math.min(f.owed + f.rate * dt, 40);
-    while (f.owed >= 1) { f.owed--; f.make(); }
-    if (f.left <= 0) feeds.delete(f);
-  }
-  stepSprites(dt); stepSolids(blocks, dt); stepSolids(panes, dt);
+// ---------------------------------------------------------------- sprites
+const MAX = touch ? 700 : 1600, q0 = new THREE.PlaneGeometry(1, 1), sg = new THREE.InstancedBufferGeometry();
+sg.index = q0.index; sg.setAttribute('position', q0.attributes.position); sg.setAttribute('uv', q0.attributes.uv);
+const aP = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), aC = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), aM = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), aV = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
+for (const [n, a] of /** @type {[string, any][]} */ ([['aP', aP], ['aC', aC], ['aM', aM], ['aV', aV]])) { a.setUsage(THREE.DynamicDrawUsage); sg.setAttribute(n, a); }
+// one draw for light and for matter: `add` says how much of what is behind a sprite it hides
+const smat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { map: { value: null } },
+  vertexShader: `attribute vec4 aP, aC, aM; attribute vec3 aV; varying vec2 vUv; varying vec4 vC; varying float vAdd;
+    void main(){ vec4 mv = viewMatrix*vec4(aP.xyz, 1.); vec2 p = position.xy*aP.w; float a = aM.y; float sp = length(aV);
+      if (aM.w > 0. && sp > .01) { vec4 m2 = viewMatrix*vec4(aP.xyz + aV*.01, 1.); vec2 d = m2.xy/m2.z*mv.z - mv.xy; a = atan(d.y, d.x); p.x *= 1. + sp*aM.w; }
+      float s = sin(a), c = cos(a); mv.xy += mat2(c, s, -s, c)*p; gl_Position = projectionMatrix*mv; vUv = (vec2(mod(aM.x, 4.), 3. - floor(aM.x/4.)) + uv)/4.; vC = aC; vAdd = aM.z; }`,
+  fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec4 vC; varying float vAdd; void main(){ vec4 t = texture2D(map, vUv); float a = t.a*vC.a; if (a < .004) discard; gl_FragColor = vec4(vC.rgb*mix(vec3(1.), t.rgb, 1. - vAdd), 1.); ${OUT} gl_FragColor = vec4(gl_FragColor.rgb*a, a*(1. - vAdd)); }`,
 });
-// dust hanging in the light over the court
-if (!calm.matches) feed(5, () => spr({ p: V(rnd(-6, 6), rnd(0.3, 4.5), rnd(-6, 5)), v: V(rnd(-0.1, 0.1), rnd(0.02, 0.14), rnd(-0.1, 0.1)), life: rnd(5, 9), s0: rnd(0.03, 0.07), a: 0.4, col: hue('#fff1dc'), tile: 'core', born: 1.5, fade: 0.4 }));
+const sprites = new THREE.Mesh(sg, smat); sprites.frustumCulled = false; sprites.renderOrder = 6; scene.add(sprites);
+/** @type {any[]} */ const live = [];
+/**
+ * One sprite. `p` place, `v` velocity, `c` colour, `k` brightness (over 1 glows), `s` size [from, to], `life` seconds, `add` 0 solid to 1 light,
+ * `g` gravity, `drag`, `spin`, `long` stretch along its way, `floor` bounce.
+ */
+export function spr(o) { if (live.length >= MAX) live.shift(); live.push({ v: V(), c: '#ffffff', k: 1, s: [0.2, 0], life: 0.6, add: 0.6, g: 0, drag: 0, rot: rnd(0, TAU), spin: 0, long: 0, a: 1, t: 0, tile: 'glow', ...o, p: o.p.clone() }); }
 
-const ball = (r = 1) => { const a = rnd(0, Math.PI * 2), y = rnd(-1, 1), q = Math.sqrt(1 - y * y); return V(Math.cos(a) * q, y, Math.sin(a) * q).multiplyScalar(r); };
-const reach = (side) => AT[foe(side)].clone().sub(AT[side]).setY(0).normalize();
-/** Where a move leaves its caster: in front of its chest, toward its foe. */
-const hand = (side) => anchor(side, 0.58).addScaledVector(reach(side), sizeOf(side).x * 0.3 + 0.35);
-const GLYPHS = ['A', 'g', '&', '?', 'R', 'f', 'k', 'Q'];
-const PRISM = ['#ff4fd8', '#ffd23f', '#3ef0ff', '#8a6bff', '#5dff9b'];
+// ---------------------------------------------------------------- solids that tumble
+const BMAX = touch ? 90 : 220, bm = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 2, 0.12), new THREE.MeshStandardMaterial({ roughness: 0.35, emissive: '#ffffff', emissiveIntensity: 0 }), BMAX);
+bm.castShadow = true; bm.frustumCulled = false; bm.count = 0; for (let i = 0; i < BMAX; i++) bm.setColorAt(i, col('#ffffff')); scene.add(bm);
+/** @type {any[]} */ const blocks = [];
+export function block(o) { if (blocks.length >= BMAX) blocks.shift(); blocks.push({ v: V(), c: '#ffffff', s: V(0.2, 0.2, 0.2), life: 1.1, g: 11, r: new THREE.Euler(rnd(0, 6), rnd(0, 6), 0), w: V(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)), t: 0, ...o, p: o.p.clone() }); }
 
-/** Something thrown along a curve; `trail(point, direction)` runs every frame of it. Resolves when it lands. */
-function fly(a, b, { ms = 420, lift = 1, side = 0, easing = ease.linear, trail, head } = {}) {
-  const across = V().crossVectors(b.clone().sub(a).normalize(), UP);
-  const c = a.clone().lerp(b, 0.5).add(V(0, lift, 0)).addScaledVector(across, side);
-  const at = a.clone(), was = a.clone(), dir = V();
-  return tween(ms, (t) => {
-    const u = 1 - t;
-    was.copy(at);
-    at.set(0, 0, 0).addScaledVector(a, u * u).addScaledVector(c, 2 * u * t).addScaledVector(b, t * t);
-    dir.subVectors(at, was);
-    head?.(at, dir, t); trail?.(at, dir, t);
-  }, easing);
-}
-/** A glowing head that a flight carries, let go of when it lands. */
-function lantern(color, size, from) {
-  const g = spr({ p: from.clone(), s0: size, col: color, life: 9, tile: 'glow', at: () => {} }), c = spr({ p: from.clone(), s0: size * 0.42, col: hue('#ffffff', 2), life: 9, tile: 'core', at: () => {} });
-  const set = (at) => { g?.p.copy(at); c?.p.copy(at); };
-  set.end = () => { if (g) g.life = 0; if (c) c.life = 0; };
-  return set;
-}
+// ---------------------------------------------------------------- rings on the ground, shells of air, the column of light
+const quad = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), pool = (/** @type {() => any} */ f, n = 6) => { const a = Array.from({ length: n }, () => { const m = f(); m.visible = false; m.frustumCulled = false; scene.add(m); return m; }); let i = 0; return () => a[i++ % n]; };
+const ringM = pool(() => { const m = new THREE.Mesh(quad, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color() }, uT: { value: 0 }, uW: { value: 0.1 }, uA: { value: 1 } }, vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform vec3 uC; uniform float uT, uW, uA; varying vec2 vP; ${NOISE} void main(){ float r = length(vP), n = vn(vec2(atan(vP.y, vP.x)*4., uT*3.))*.06; float d = abs(r - uT*.92 - n*uT); float a = smoothstep(uW*(1.15 - uT), 0., d)*(1. - uT*uT)*uA; if (a < .01) discard; gl_FragColor = vec4(mix(uC, vec3(1.6), smoothstep(.55, 1., a)*.6), a); ${OUT} }` })); m.renderOrder = 2; return m; });
+export function ring(at, color, { r = 3, ms = 460, w = 0.16, k = 1.5, a = 1 } = {}) { const m = ringM(), u = m.material.uniforms; m.visible = true; m.position.set(at.x, 0.045, at.z); m.scale.setScalar(r); u.uC.value.set(color).multiplyScalar(k); u.uW.value = w; u.uA.value = a; return tween(ms, (t) => { u.uT.value = t; }, ease.out).then(() => { m.visible = false; }); }
+const shockM = pool(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color() }, uT: { value: 0 } }, vertexShader: 'varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }', fragmentShader: `uniform vec3 uC; uniform float uT; varying vec3 vN, vV; void main(){ float f = pow(clamp(1. - dot(vN, vV), 0., 1.), 2.6); float a = f*(1. - uT)*(1. - uT)*.95; gl_FragColor = vec4(uC, a); ${OUT} }` })); m.renderOrder = 5; return m; }, 4);
+export function shock(at, color, { r = 1.8, ms = 300 } = {}) { const m = shockM(), u = m.material.uniforms; m.visible = true; m.position.copy(at); u.uC.value.set(color).lerp(col('#ffffff'), 0.4).multiplyScalar(1.7); return tween(ms, (t) => { u.uT.value = t; m.scale.setScalar(0.25 + r * t); }, ease.out).then(() => { m.visible = false; }); }
+const pillarM = pool(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.12, 6, 48, 1, true).translate(0, 3, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color() }, uT: { value: 0 }, uTime: { value: 0 } }, vertexShader: 'varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vF = abs(dot(normalize(normalMatrix*normal), normalize(-mv.xyz + 1e-5))); gl_Position = projectionMatrix*mv; }', fragmentShader: `uniform vec3 uC; uniform float uT, uTime; varying vec2 vUv; varying float vF; ${NOISE} void main(){ float s = vn(vec2(vUv.x*40., vUv.y*2. - uTime*5.)); float a = pow(clamp(1. - vUv.y, 0., 1.), 1.5)*pow(clamp(vF, 0., 1.), 1.4)*(.25 + s*.75)*sin(min(1., uT*1.05)*3.1416); gl_FragColor = vec4(uC*(1.2 + s), clamp(a, 0., 1.)); ${OUT} }` })); m.renderOrder = 5; return m; }, 3);
+export function pillar(at, color, { r = 1.3, ms = 620 } = {}) { const m = pillarM(), u = m.material.uniforms; m.visible = true; m.position.set(at.x, 0, at.z); u.uC.value.set(color).lerp(col('#ffffff'), 0.25).multiplyScalar(1.4); return tween(ms, (t) => { u.uT.value = t; u.uTime.value = time(); m.scale.set(r * (1 - t * 0.35), 0.5 + t * 0.5, r * (1 - t * 0.35)); }, ease.linear).then(() => { m.visible = false; }); }
 
-// ---------------------------------------------------------------- a move, in three parts
-const held = { player: [], rival: [] }; // what a caster has gathered (Infra's blocks), waiting to be thrown
+// ---------------------------------------------------------------- each frame
+const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), S0 = V();
+const feeds = /** @type {Set<any>} */ (new Set());
+/** Something that goes on: `fn(dt)` about `every` seconds until `stop()`. */
+function feed(every, fn) { const f = { left: 0, every: every / (calm.matches ? 0.35 : touch ? 0.7 : 1), fn }; feeds.add(f); return () => feeds.delete(f); }
+onFrame((dt) => {
+  for (const f of feeds) { f.left -= dt; if (f.left <= 0) { f.left = f.every; f.fn(); } }
+  for (let i = live.length - 1; i >= 0; i--) { const o = live[i]; o.t += dt; if (o.t >= o.life) { live[i] = live[live.length - 1]; live.pop(); } }
+  const n = live.length;
+  for (let i = 0; i < n; i++) {
+    const o = live[i], t = Math.max(0, o.t / o.life); if (o.t >= 0) { if (o.g) o.v.y -= o.g * dt; if (o.drag) o.v.multiplyScalar(Math.exp(-o.drag * dt)); o.p.addScaledVector(o.v, dt); if (o.p.y < 0.05 && o.g > 0) { o.p.y = 0.05; o.v.y *= -0.35; o.v.x *= 0.6; o.v.z *= 0.6; } o.rot += o.spin * dt; if (o.on) o.on(o, t, dt); }
+    const s = o.s.length === 3 ? (t < 0.25 ? o.s[0] + (o.s[1] - o.s[0]) * (t / 0.25) : o.s[1] + (o.s[2] - o.s[1]) * ((t - 0.25) / 0.75)) : o.s[0] + (o.s[1] - o.s[0]) * t, c = col(o.c), fade = o.t < 0 ? 0 : Math.min(1, (1 - t) * 2.5);
+    aP.setXYZW(i, o.p.x, o.p.y, o.p.z, Math.max(0, s)); aC.setXYZW(i, c.r * o.k, c.g * o.k, c.b * o.k, o.a * fade); aM.setXYZW(i, T[o.tile] ?? 0, o.rot, o.add, o.long); aV.setXYZ(i, o.v.x, o.v.y, o.v.z);
+  }
+  sg.instanceCount = n; for (const a of [aP, aC, aM, aV]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+  for (let i = blocks.length - 1; i >= 0; i--) { const o = blocks[i]; o.t += dt; if (o.t >= o.life) { blocks[i] = blocks[blocks.length - 1]; blocks.pop(); } }
+  blocks.forEach((o, i) => { o.v.y -= o.g * dt; o.p.addScaledVector(o.v, dt); const h = o.s.y * 0.5; if (o.p.y < h && o.g) { o.p.y = h; if (o.v.y < 0) { o.v.y *= -0.42; o.v.x *= 0.7; o.v.z *= 0.7; o.w.multiplyScalar(0.55); } } o.r.x += o.w.x * dt; o.r.y += o.w.y * dt; o.r.z += o.w.z * dt; const k = Math.min(1, o.t * 14, (o.life - o.t) * 5); bm.setMatrixAt(i, M4.compose(o.p, Q.setFromEuler(o.r), S0.copy(o.s).multiplyScalar(k))); bm.setColorAt(i, col(o.c)); });
+  bm.count = blocks.length; bm.instanceMatrix.needsUpdate = true; if (bm.instanceColor) bm.instanceColor.needsUpdate = true;
+  bm.visible = blocks.length > 0;
+});
 
-/** Gather: the discipline's light is drawn in from around the caster. */
-export async function charge(d, side, { power = 60 } = {}) {
-  const c = disc(d), big = 0.7 + power / 150, at = anchor(side, 0.5), foot = anchor(side, 0), ms = calm.matches ? 80 : 300 + Math.min(160, power);
-  ring(foot, hue(c.hue, 1.6), { r: 1.9, ms: ms + 80, back: true, fill: 0.5, a: 0.9 });
-  flash(side, c.hue, 0.5, ms + 200);
-  const to = d === 'Shader' ? hand(side) : at;
-  for (let i = 0, n = some(38 * big); i < n; i++) {
-    const from = ball(rnd(1.4, 2.3)); from.y = Math.abs(from.y) * 0.9;
-    const life = rnd(0.2, 0.36) * (ms / 340);
-    spr({ p: to.clone().add(from), v: from.multiplyScalar(-1 / life), life, delay: rnd(0, ms / 1000 - 0.12), s0: rnd(0.11, 0.2), s1: 0.05, stretch: 0.16, tile: 'streak', col: hue(i % 3 ? c.hue : c.light, 2.2), fade: 0.2 });
-  }
-  if (d === 'Infra') {
-    // servers rack up over the caster
-    const top = anchor(side, 1).add(V(0, 0.7, 0)), n = some(9);
-    for (let i = 0; i < n; i++) {
-      const home = top.clone().add(V(((i % 3) - 1) * 0.42, Math.floor(i / 3) * 0.42, 0)), from = home.clone().add(ball(1.6)), s = 0.36, spin = V(rnd(-5, 5), rnd(-5, 5), 0);
-      const b = solid(blocks, { p: from.clone(), s: V(s, s, s), col: hue(i % 3 ? c.hue : c.light), delay: i * 0.018, w: V() });
-      if (!b) break;
-      b.at = (o) => { const k = ease.out(Math.min(1, o.t / 0.24)); o.p.lerpVectors(from, home, k); o.r.set(spin.x * (1 - k), spin.y * (1 - k), 0); };
-      held[side].push(b);
-    }
-  }
-  if (d === 'Shader') {
-    const orb = spr({ p: to.clone(), life: ms / 1000 + 0.2, s0: 0.1, s1: 2.3 * big, col: hue(c.hue, 1.3), born: 0.1, fade: 0.2 });
-    spr({ p: to.clone(), life: ms / 1000 + 0.2, s0: 0.05, s1: 0.75 * big, col: hue('#ffffff', 2), tile: 'core', fade: 0.2 });
-    if (orb) spr({ p: to.clone(), life: ms / 1000 + 0.1, s0: 0.2, s1: 2.6, vr: 3, col: hue(c.light, 1.4), tile: 'flare' });
-  }
-  if (d === 'Type') for (let i = 0; i < some(7); i++) {
-    const a = (i / 7) * Math.PI * 2, home = at.clone();
-    spr({ tile: GLYPHS[i % 8], life: ms / 1000 + 0.12, s0: 0.1, s1: 0.62, col: hue(i % 2 ? c.hue : '#ffffff', 1.3), fade: 0.15, at: (p, k) => p.p.set(home.x + Math.cos(a + k * 4) * 1.35, home.y + 0.2 + Math.sin(k * 3 + i) * 0.25, home.z + Math.sin(a + k * 4) * 1.35) });
-  }
-  await wait(ms);
+// ---------------------------------------------------------------- common pieces
+const sph = (/** @type {number} */ r = 1) => { const a = rnd(0, TAU), y = rnd(-1, 1), q = Math.sqrt(1 - y * y); return V(Math.cos(a) * q, y, Math.sin(a) * q).multiplyScalar(r); };
+export function dust(at, n = 10, spread = 1.4, color = '#e9e2d4') { for (let i = 0; i < some(n); i++) { const a = rnd(0, TAU); spr({ p: V(at.x + Math.cos(a) * 0.4, 0.15, at.z + Math.sin(a) * 0.4), v: V(Math.cos(a) * rnd(1, 3) * spread, rnd(0.3, 1.2), Math.sin(a) * rnd(1, 3) * spread), tile: 'puff', c: color, s: [0.25, rnd(0.7, 1.2)], life: rnd(0.4, 0.8), add: 0, a: 0.6, drag: 4 }); } }
+function sparks(at, d, n = 16, power = 1) { for (let i = 0; i < some(n); i++) { const v = sph(rnd(3, 8) * power); v.y = Math.abs(v.y) * 0.9; spr({ p: at, v, tile: 'spark', c: i % 3 ? d.glow : '#ffffff', k: 1.7, s: [rnd(0.16, 0.3), 0.02], life: rnd(0.25, 0.55), add: 0.5, g: 9, drag: 1.2, long: 0.28 }); } }
+/** What every blow has in common: the flare, the shock, the ring, dust off the ground, and the light it throws. */
+function blow(side, d, { hard = 0.4, crit = false, strong = false } = {}) {
+  const at = anchor(side, 0.52, 0.55), k = 0.75 + hard * 1.1 + (crit ? 0.35 : 0);
+  spr({ p: at, tile: 'burst', c: '#ffffff', k: 1.5, s: [0.4 * k, 1.9 * k, 1.5 * k], life: 0.13, add: 0.35 }); spr({ p: at, tile: 'burst', c: d.hue, k: 1.1, s: [0.6 * k, 2.6 * k, 1.8 * k], life: 0.18, add: 0 }); spr({ p: at, tile: 'glow', c: d.glow, k: 1.3, s: [1.4 * k, 3.4 * k], life: 0.22, add: 0.8, a: 0.55 });
+  shock(at, d.glow, { r: 1.7 * k }); ring(AT[side], d.hue, { r: 2.4 + 2 * k }); if (hard > 0.3 || crit) ring(AT[side], '#ffffff', { r: 4.4 + 2 * k, ms: 620, w: 0.07, a: 0.8 });
+  sparks(at, d, 12 + hard * 26, 0.8 + k * 0.4); dust(AT[side], 7 + hard * 12, 0.9 + k * 0.5); A.light(at, d.glow, 14 + 22 * hard); gust(AT[side], 0.7 + k * 0.7);
+  if (crit || strong || hard > 0.34) { tear(at, crit ? 1 : 0.45 + hard * 0.7); crowd(crit || hard > 0.5 ? 1 : 0.5); }
 }
+/** Light drawn in from all round to a point. */
+function gather(side, d, n = 18, ms = 320) { const t0 = time(), to = () => anchor(side, 0.55, 0.3); for (let i = 0; i < some(n); i++) { const o = sph(rnd(1.5, 2.6)); o.y *= 0.8; const at = to(); spr({ p: at.clone().add(o), tile: i % 4 ? 'spark' : 'star', c: i % 3 ? d.hue : '#ffffff', k: 1.5, s: [i % 4 ? 0.2 : 0.24, 0.05], life: ms / 1000 * rnd(0.6, 1), add: 0.4, long: 0.18, v: o.clone().multiplyScalar(-2.6), t: -rnd(0, ms / 2600) }); } void t0; ring(AT[side], d.hue, { r: 2.2, ms: ms + 80, w: 0.12, a: 0.7 }); A.light(to(), d.glow, 24); }
 
-/** Travel: from the caster to its foe (or past it, on a miss). Resolves when it lands. */
-export async function shoot(d, side, { hits = 1, power = 60, miss = false } = {}) {
-  const c = disc(d), t = foe(side), a = hand(side), b = anchor(t, 0.52), big = Math.min(1.5, 0.75 + power / 160);
-  const to = reach(side), lat = V(-to.z, 0, to.x);
-  if (miss) b.addScaledVector(lat, side === 'player' ? -1.7 : 1.7).addScaledVector(to, 1.6);
-  const near = (r) => b.clone().add(V(rnd(-r, r), rnd(-r, r), rnd(-r, r) * 0.4));
-  switch (d) {
-    case 'Infra': {
-      // the rack goes over in one high throw, block after block
-      const rack = held[side].splice(0);
-      const all = rack.map((bk, i) => {
-        const from = bk.p.clone(), w = V(rnd(-14, 14), rnd(-14, 14), rnd(-8, 8)), end = near(0.5);
-        return wait(i * 26).then(() => {
-          bk.at = (o, dt) => { o.r.x += w.x * dt; o.r.y += w.y * dt; };
-          return fly(from, end, { ms: 400, lift: 2.4, easing: (x) => x ** 1.7, head: (p) => bk.p.copy(p), trail: (p, dir) => { if (Math.random() < 0.6) spr({ p: p.clone(), v: dir.clone().multiplyScalar(4), s0: 0.24, s1: 0.04, life: 0.24, col: hue(c.hue, 1.5) }); } });
-        }).then(() => {
-          // it breaks off the target and falls
-          bk.at = null; bk.t = 0.1; bk.life = rnd(0.9, 1.5); bk.w.set(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9));
-          bk.v.copy(miss ? to : ball(1)).multiplyScalar(rnd(1.5, 3.5)).add(V(0, rnd(1, 4), 0)).addScaledVector(to, 1.2);
-          if (!miss) for (let k = 0; k < some(3); k++) spr({ p: end.clone(), v: ball(rnd(2, 5)), life: 0.28, s0: 0.12, stretch: 0.12, tile: 'streak', col: hue(c.light, 2), drag: 3 });
-        });
-      });
-      await (all[Math.min(2, all.length - 1)] ?? wait(200)); break;
-    }
-    case 'Agent': {
-      // orbs that each find their own way round
-      const n = some(3 + Math.min(3, hits) + Math.round(power / 50));
-      const all = Array.from({ length: n }, (_, i) => wait(i * 42).then(() => {
-        const l = lantern(hue(i % 2 ? c.hue : c.glow, 1.8), 0.62 * big, a), end = near(0.3);
-        return fly(a, end, { ms: 430, lift: rnd(-0.4, 3), side: (i % 2 ? 1 : -1) * rnd(0.8, 2.8), easing: (x) => x * (0.35 + 0.65 * x), head: l,
-          trail: (p) => { for (let k = 0; k < 2; k++) spr({ p: p.clone().add(ball(0.05)), v: ball(0.35), s0: rnd(0.16, 0.3), s1: 0.02, life: rnd(0.24, 0.5), col: hue(k ? c.light : c.hue, 1.4), tile: Math.random() < 0.2 ? 'flare' : 'glow' }); } })
-          .then(() => { l.end(); spr({ p: end, s0: 0.3, s1: 1.3, life: 0.24, tile: 'flare', col: hue(c.light, 1.8) }); });
-      }));
-      await all[Math.min(1, n - 1)]; break;
-    }
-    case 'Data': {
-      // two strands of bits wound round each other
-      const n = some(64), dirv = b.clone().sub(a), across = V().crossVectors(dirv.clone().normalize(), UP), up = V(0, 1, 0);
-      for (let i = 0; i < n; i++) {
-        const ph = (i % 2) * Math.PI, w = 0.42 * big, from = a.clone(), late = i * (0.36 / n);
-        spr({ delay: late, tile: i % 4 < 2 ? '0' : '1', life: 0.36, s0: rnd(0.24, 0.38) * big, col: hue(i % 3 ? c.hue : c.light, 1.9), fade: 0.08, at: (p, k) => { const an = k * 11 + ph, env = Math.sin(k * Math.PI) ** 0.6 * w; p.p.copy(from).addScaledVector(dirv, k).addScaledVector(across, Math.cos(an) * env).addScaledVector(up, Math.sin(an) * env); } });
-      }
-      const l = lantern(hue(c.hue, 1.5), 0.8 * big, a);
-      await fly(a, b, { ms: 330, lift: 0, head: l, trail: (p) => spr({ p: p.clone(), s0: 0.5, s1: 0.1, life: 0.3, a: 0.5, col: hue(c.hue, 1) }) });
-      l.end(); break;
-    }
-    case 'Game': {
-      // already there: the blow itself, a star at the point of contact
-      for (let i = 0; i < 3; i++) spr({ p: b.clone().addScaledVector(to, -0.5), delay: i * 0.03, s0: 0.4, s1: 2.6 - i * 0.6, life: 0.26, rot: i * 0.5, vr: 5, tile: 'star', col: hue([c.hue, c.light, '#ffffff'][i], 1.5) });
-      break;
-    }
-    case 'Shader': {
-      const r = 0.24 * big, end = miss ? b.clone().addScaledVector(b.clone().sub(a).normalize(), 5) : b;
-      beam(a, end, hue(c.hue, 2.4), { r: r * 1.15, ms: 620 });
-      ['#ffd23f', '#3ef0ff', '#8a6bff'].forEach((h, i) => beam(a, end, hue(h, 2), { r: r * 0.24, ms: 600, swirl: r * 2.1, phase: i * 2.1 }));
-      light(side, c.hue, 0.7);
-      feed(110, () => { const k = Math.random(), p = a.clone().lerp(end, k); spr({ p: p.add(ball(r)), v: ball(1.6), life: rnd(0.25, 0.5), s0: 0.12, s1: 0.02, col: hue(pick(PRISM), 2), tile: 'glow' }); }, 440);
-      if (!miss) feed(130, () => spr({ p: b.clone(), v: ball(rnd(3, 7)), life: rnd(0.16, 0.34), s0: 0.13, stretch: 0.14, tile: 'streak', drag: 2, col: hue(pick(PRISM), 2) }), 420);
-      await wait(150); break;
-    }
-    case 'Type': {
-      // letters thrown in a fan, each tumbling
-      const n = some(8), all = Array.from({ length: n }, (_, i) => wait(i * 34).then(() => {
-        const col = hue(i % 2 ? c.hue : '#fff3cf', 1), h = spr({ p: a.clone(), tile: GLYPHS[(i * 3) % 8], life: 9, s0: rnd(0.62, 0.95) * big, col, vr: rnd(-13, 13), at: () => {} }), end = near(0.35);
-        return fly(a, end, { ms: 380, lift: rnd(0, 1.7), side: rnd(-1.5, 1.5), easing: (x) => x ** 1.4, head: (p) => h?.p.copy(p), trail: (p) => spr({ p: p.clone(), s0: 0.26, s1: 0.04, life: 0.2, a: 0.3, col: hue(c.hue, 1) }) }).then(() => { if (h) h.life = 0; });
-      }));
-      await all[Math.min(1, n - 1)]; break;
-    }
-    case 'Interface': {
-      // windows thrown like cards, stacking up on the target; then the click
-      const face = Math.atan2(-to.x, -to.z), all = Array.from({ length: 4 }, (_, i) => wait(i * 62).then(() => {
-        const s = (0.62 + i * 0.12) * big, w = solid(panes, { p: a.clone(), s: V(s, s, s), r: new THREE.Euler(0, face, 0), w: V() }), end = near(0.3).addScaledVector(to, -0.35 - i * 0.05);
-        return fly(a, end, { ms: 340, lift: rnd(0.3, 1.5), side: rnd(-1.4, 1.4), easing: (x) => x ** 1.5, head: (p, _d, k) => { if (!w) return; w.p.copy(p); w.at = (o) => o.r.set((1 - k) * 0.7, face + (1 - k) * 7, (1 - k) * 0.6); }, trail: (p) => spr({ p: p.clone(), s0: 0.4, s1: 0.1, life: 0.24, a: 0.45, col: hue(c.hue, 1) }) })
-          .then(() => { if (w) { w.at = null; w.t = 0.1; w.life = 0.85; w.v.copy(ball(1.6)).add(V(0, 2.2, 0)).addScaledVector(to, miss ? 4 : -0.6); w.w.set(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)); } });
-      }));
-      await all[1];
-      if (!miss) {
-        const cur = b.clone().addScaledVector(to, -0.9);
-        spr({ p: cur.clone().add(V(0.1, -0.18, 0)), tile: 'cursor', life: 0.5, s0: 1.15, s1: 0.8, col: hue('#ffffff', 1.6), fade: 0.3 });
-        for (let i = 0; i < 2; i++) spr({ p: cur.clone(), delay: 0.05 + i * 0.07, tile: 'ring', life: 0.36, s0: 0.2, s1: 1.9, col: hue(c.light, 1.8) });
-      }
-      break;
-    }
-    default: { const l = lantern(hue(c.hue, 1.6), 0.7, a); await fly(a, b, { ms: 340, head: l }); l.end(); }
-  }
-}
+// ---------------------------------------------------------------- the seven disciplines
+const propM = (/** @type {string} */ c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, emissive: c, emissiveIntensity: 0.25, ...o });
+/** Put a mesh in the world for as long as `f` runs. */
+async function prop(mesh, f) { mesh.castShadow = true; scene.add(mesh); try { await f(mesh); } finally { scene.remove(mesh); } }
 
-/** The landing: a flare and a shock where it strikes, a ring over the floor, sparks, and the discipline's own pieces. */
-export function land(d, side, { hard = 0.4, crit = false, weak = false, strong = false } = {}) {
-  const c = disc(d), at = anchor(side, 0.5), foot = anchor(side, 0), away = reach(side).multiplyScalar(-1), k = weak ? 0.5 : 1;
-  const front = at.clone().addScaledVector(away, -0.55), col = hue(c.hue, { Interface: 0.9, Data: 1.3 }[d] ?? 1.8), pale = hue(c.light, 2);
-  spr({ p: front.clone(), life: 0.2 + hard * 0.12, s0: 1.2, s1: (2.4 + hard * 3) * k, tile: 'glow', a: 0.42, col, born: 0.01, fade: 1 });
-  spr({ p: front.clone(), life: 0.26 + hard * 0.1, s0: 1.4, s1: (5.5 + hard * 6) * k, rot: rnd(-0.4, 0.4), tile: 'flare', col: hue('#ffffff', 1.7), born: 0.01, fade: 0.8 });
-  // lines thrown straight out of the blow
-  for (let i = 0, n = some((10 + hard * 16) * k); i < n; i++) {
-    const v = ball(rnd(13, 20 + hard * 12));
-    spr({ p: front.clone().addScaledVector(v, 0.03), v, life: rnd(0.16, 0.3), s0: rnd(0.1, 0.2), s1: 0.02, stretch: 0.13, tile: 'streak', drag: 8, born: 0.01, fade: 0.5, col: i % 2 ? hue('#ffffff', 2) : pale });
-  }
-  if (!weak) shock(at, col, 1.3 + hard * 1.5, 280 + hard * 160);
-  ring(foot, col, { r: (2.2 + hard * 3.2) * k, ms: 420 + hard * 260, rainbow: d === 'Shader' ? 1 : 0, fill: 0.35 });
-  if (strong || crit) wait(90).then(() => ring(foot, crit ? hue('#ffe27a', 1.8) : pale, { r: 3.2 + hard * 3.4, ms: 560, w: 0.12, fill: 0 }));
-  for (let i = 0, n = some((14 + hard * 46) * k); i < n; i++) {
-    const v = ball(rnd(2.5, 6 + hard * 9)).addScaledVector(away, 1.8); v.y = Math.abs(v.y) * 0.8 + 0.6;
-    spr({ p: front.clone(), v, life: rnd(0.35, 0.8), s0: rnd(0.1, 0.2), s1: 0.04, stretch: 0.13, tile: 'streak', drag: 1.7, grav: 9, bounce: true, fade: 0.4, col: weak ? hue('#c9d0dc', 1.2) : hue(d === 'Shader' ? pick(PRISM) : pick([c.hue, c.light, '#ffffff']), 2.2) });
-  }
-  for (let i = 0, n = some(9 + hard * 14); i < n; i++) {
-    const a = rnd(0, Math.PI * 2), v = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(rnd(1.4, 3.2 + hard * 3));
-    spr({ p: foot.clone().add(V(Math.cos(a) * 0.6, 0.14, Math.sin(a) * 0.6)), v: v.setY(rnd(0.2, 0.7)), life: rnd(0.6, 1.1), s0: 0.5, s1: rnd(1.2, 2), tile: 'puff', a: 0.32, drag: 2.6, vr: rnd(-1, 1), rot: rnd(0, 6), col: hue('#cfd3e0', 0.8) });
-  }
-  const throwUp = (lo, hi) => ball(1).setY(0).normalize().multiplyScalar(rnd(lo, hi)).addScaledVector(away, 1.4).setY(rnd(2.4, 5.5 + hard * 3));
-  const n = some((12 + hard * 30) * k);
-  for (let i = 0; i < n; i++) switch (d) {
-    case 'Infra': { const s = rnd(0.09, 0.22); solid(blocks, { p: front.clone(), v: throwUp(1, 4), s: V(s, s, s), life: rnd(1, 1.7), col: hue(i % 3 ? c.hue : c.light) }); break; }
-    case 'Game': { const s = rnd(0.08, 0.17); solid(blocks, { p: front.clone(), v: throwUp(1.5, 5), s: V(s, s, s), life: rnd(0.9, 1.6), col: hue(pick([c.hue, c.light, '#ffffff', '#ff4f3a', '#ffd23f'])) }); break; }
-    case 'Interface': { const s = rnd(0.12, 0.34); solid(blocks, { p: front.clone(), v: throwUp(1, 4), s: V(s, s * rnd(0.5, 1), 0.025), life: rnd(0.9, 1.5), col: hue(i % 3 ? c.hue : c.light, 0.55) }); break; }
-    case 'Data': spr({ p: front.clone(), v: throwUp(1, 3.6), tile: i % 2 ? '0' : '1', s0: rnd(0.22, 0.4), life: rnd(0.8, 1.4), grav: 10, bounce: true, vr: rnd(-6, 6), col: hue(i % 3 ? c.hue : c.light, 1.7), fade: 0.35 }); break;
-    case 'Type': spr({ p: front.clone(), v: throwUp(1, 4), tile: GLYPHS[i % 8], s0: rnd(0.3, 0.58), life: rnd(0.8, 1.4), grav: 10, bounce: true, vr: rnd(-9, 9), col: hue(i % 2 ? c.hue : '#ffffff', 1.4), fade: 0.35 }); break;
-    case 'Agent': spr({ p: at.clone().add(ball(0.4)), v: ball(rnd(0.8, 3)), tile: 'flare', s0: rnd(0.3, 0.8), s1: 0.1, life: rnd(0.4, 1), drag: 2.4, col: hue(i % 2 ? c.hue : c.light, 1.8), delay: rnd(0, 0.15) }); break;
-    default: spr({ p: front.clone(), v: ball(rnd(0.6, 2.6)), tile: 'glow', s0: rnd(0.2, 0.5), s1: 0.05, life: rnd(0.5, 1), drag: 1.6, col: hue(pick(PRISM), 1.6) });
-  }
-  light(side, c.hue, 0.6 + hard * 1.5);
-  if (crit) { glare('#fff0c0', 0.5, 260); punch(side, 1); } else if (hard > 0.3 || strong) { glare(c.light, 0.08 + hard * 0.12); punch(side, 0.35 + hard * 0.6); }
-}
+// Infra: racks fall out of the sky
+const rackG = new RoundedBoxGeometry(1.15, 0.5, 0.95, 2, 0.05);
+const rackT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 112; const g = /** @type {any} */ (c.getContext('2d')); g.fillStyle = '#2b3750'; g.fillRect(0, 0, 256, 112); for (let y = 0; y < 3; y++) { g.fillStyle = '#18202f'; g.fillRect(12, 12 + y * 32, 232, 24); for (let x = 0; x < 15; x++) { g.fillStyle = ['#4d8dff', '#8fe3ff', '#59f0a4', '#33425e'][(x * 5 + y * 3 + x * y) % 4]; g.fillRect(22 + x * 14.4, 19 + y * 32, 9, 9); } } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const rackM = new THREE.MeshStandardMaterial({ map: rackT, emissiveMap: rackT, emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.2 });
+const racks = Array.from({ length: 4 }, () => new THREE.Mesh(rackG, rackM));
+// Data: bars break the ground in a line, like a chart being drawn at the foe
+const barN = 13, bars = new THREE.InstancedMesh(new RoundedBoxGeometry(0.44, 1, 0.44, 2, 0.05).translate(0, 0.5, 0), propM('#1fcf8f', { emissiveIntensity: 0.4 }), barN); bars.frustumCulled = false; bars.castShadow = true; bars.visible = false; scene.add(bars);
+// Type: letters with weight
+const LET = [holed(poly([[-0.5, -0.5], [-0.26, -0.5], [-0.17, -0.22], [0.17, -0.22], [0.26, -0.5], [0.5, -0.5], [0.14, 0.5], [-0.14, 0.5]]), poly([[-0.09, 0], [0, 0.28], [0.09, 0]], THREE.Path)), poly([[-0.4, -0.5], [0.4, -0.5], [0.4, -0.29], [-0.15, -0.29], [-0.15, -0.1], [0.3, -0.1], [0.3, 0.1], [-0.15, 0.1], [-0.15, 0.29], [0.4, 0.29], [0.4, 0.5], [-0.4, 0.5]]), poly([[-0.12, -0.5], [0.12, -0.5], [0.12, 0.28], [0.44, 0.28], [0.44, 0.5], [-0.44, 0.5], [-0.44, 0.28], [-0.12, 0.28]]), poly([[-0.48, -0.5], [-0.2, -0.5], [0, -0.17], [0.2, -0.5], [0.48, -0.5], [0.16, 0.02], [0.44, 0.5], [0.17, 0.5], [0, 0.2], [-0.17, 0.5], [-0.44, 0.5], [-0.16, 0.02]])].map((s) => slab(s, 0.28, 0.025, 2, 8, 0));
+const letM = [propM('#ffcd2e', { emissiveIntensity: 0.18 }), new THREE.MeshStandardMaterial({ color: '#1b2030', roughness: 0.35 }), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 })];
+const letters = Array.from({ length: 6 }, (_, i) => new THREE.Mesh(LET[i % 4], letM[i % 3]));
+// Interface: windows that shut round the foe, and a click
+const winT = ['#22d3e6', '#ff7a59', '#ffcd2e', '#7b6cf6'].map((h, i) => { const c = document.createElement('canvas'); c.width = 256; c.height = 190; const g = /** @type {any} */ (c.getContext('2d')); g.fillStyle = '#fbfdff'; g.fillRect(0, 0, 256, 190); g.fillStyle = '#d8e4ec'; g.fillRect(0, 0, 256, 28); ['#ff7a59', '#ffcd2e', '#35c98a'].forEach((q, k) => { g.fillStyle = q; g.beginPath(); g.arc(18 + k * 18, 14, 5.5, 0, TAU); g.fill(); }); g.fillStyle = h; if (i % 2) g.fillRect(16, 44, 100, 128); else for (let k = 0; k < 5; k++) g.fillRect(20 + k * 45, 172 - 24 - ((k * 37) % 80), 30, 24 + ((k * 37) % 80)); g.fillStyle = '#c3d2dc'; if (i % 2) for (let k = 0; k < 5; k++) g.fillRect(132, 46 + k * 26, k % 2 ? 72 : 106, 11); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; });
+const wins = winT.map((t) => { const g = new THREE.Group(), b = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.12, 0.07, 2, 0.035), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 })); b.castShadow = true; for (const s of [1, -1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 1.06), new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.3, roughness: 0.4 })); f.position.z = 0.037 * s; if (s < 0) f.rotation.y = Math.PI; g.add(f); } g.add(b); return g; });
+const cursor = new THREE.Mesh(slab(poly([[0, 0, 0.02], [0.62, -0.62, 0.04], [0.33, -0.65, 0.02], [0.5, -1.0, 0.03], [0.32, -1.08, 0.03], [0.17, -0.72, 0.02], [0, -0.9, 0.04]]), 0.16, 0.03), new THREE.MeshStandardMaterial({ color: '#16202e', roughness: 0.25 }));
+// Shader: a beam with three strands wound round it
+const beamU = { uT: { value: 0 }, uL: { value: 1 }, uA: { value: 0 }, uHead: { value: 0 } };
+const beam = new THREE.Group(); beam.visible = false; scene.add(beam);
+const beamMat = (/** @type {string} */ c, phase = -1) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...beamU, uC: { value: new THREE.Color(c) }, uPh: { value: phase } }, vertexShader: 'uniform float uPh, uT, uL, uA; varying float vY; varying float vF; void main(){ vec3 p = position; vY = p.y; float w = smoothstep(0., .12, vY)*(1. + .1*sin(vY*uL*3. - uT*30.)); if (uPh >= 0.) { float a = vY*uL*2.1 - uT*13. + uPh; float r = .5*smoothstep(0., .2, vY); p.x += cos(a)*r; p.z += sin(a)*r; } else { p.xz *= w; } p.xz *= mix(.25, 1., uA); p.y *= uL; vec4 mv = modelViewMatrix*vec4(p, 1.); vF = abs(dot(normalize(normalMatrix*normal), normalize(-mv.xyz + 1e-5))); gl_Position = projectionMatrix*mv; }', fragmentShader: `uniform vec3 uC; uniform float uT, uL, uA, uHead, uPh; varying float vY, vF; ${NOISE} void main(){ if (vY > uHead) discard; float n = vn(vec2(vY*uL*2. - uT*22., vF*3.)); vec3 c = uPh >= 0. ? uC*1.9 : mix(uC*1.5, vec3(2.4), smoothstep(.35, .95, vF + n*.2)); float a = (uPh >= 0. ? 1. : smoothstep(0., .5, vF)*(.7 + n*.5))*uA; gl_FragColor = vec4(c, clamp(a, 0., 1.)); ${OUT} }` });
+{ const g = new THREE.CylinderGeometry(0.3, 0.3, 1, 28, 40, true).translate(0, 0.5, 0), s = new THREE.CylinderGeometry(0.05, 0.05, 1, 8, 90, true).translate(0, 0.5, 0); for (const [m, geo] of [[beamMat('#ff3fae'), g], [beamMat('#37e6ff', 0), s], [beamMat('#ffe14a', 2.09), s], [beamMat('#8f6bff', 4.19), s]]) { const o = new THREE.Mesh(/** @type {any} */ (geo), /** @type {any} */ (m)); o.frustumCulled = false; o.renderOrder = 5; beam.add(o); } }
+const orbM = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd0ec').multiplyScalar(1.9) }));
 
-// ---------------------------------------------------------------- what is not a blow
-const foot = (side) => anchor(side, 0);
-/** Motes climbing in a coil round a fighter: `tile` at its heads, light behind them. */
-function coil(side, color, { tile = 'glow', n = 30, down = false, size = 0.3 } = {}) {
-  const at = foot(side), { x, y } = sizeOf(side), r = x * 0.5 + 0.25, col = hue(color, 1.8);
-  for (let i = 0, m = some(n); i < m; i++) {
-    const ph = (i % 3) * (Math.PI * 2 / 3), lead = i < 6;
-    spr({ delay: i * 0.018, life: 0.85, s0: lead ? size * 1.5 : size * 0.7, s1: size * 0.3, tile: lead || i % 4 === 0 ? tile : 'glow', col, fade: 0.3, rot: down ? Math.PI : 0, at: (p, k) => { const a = ph + k * 6.5, h = down ? 1 - k : k; p.p.set(at.x + Math.cos(a) * r * (1 - k * 0.3), at.y + 0.1 + h * (y + 0.5), at.z + Math.sin(a) * r * (1 - k * 0.3)); } });
-  }
-}
-/** A support move: the discipline's own sign winds up round the caster. */
-export function aura(d, side, { color } = {}) {
-  const c = disc(d), col = color ?? c.hue;
-  ring(foot(side), hue(col, 1.6), { r: 2.4, ms: 700, fill: 0.7 });
-  flash(side, col, 0.7, 600); light(side, col, 0.6);
-  coil(side, col, { tile: { Infra: 'hex', Agent: 'flare', Data: '1', Game: 'star', Shader: 'flare', Type: 'A', Interface: 'ring' }[d] ?? 'flare' });
-}
-/** A stat goes up (or down): chevrons rise past the fighter, or sink. */
-export function rise(side, up, color) {
-  const col = color ?? (up ? '#6ae4ff' : '#ff6a8a'), at = foot(side), { x, y } = sizeOf(side);
-  ring(at, hue(col, 1.6), { r: 2.2, ms: 620, fill: 0.6, back: !up });
-  flash(side, col, 0.6, 600);
-  for (let i = 0, n = some(16); i < n; i++) {
-    const a = rnd(0, Math.PI * 2), r = rnd(0.3, 0.6) * x + 0.15;
-    spr({ p: V(at.x + Math.cos(a) * r, at.y + (up ? rnd(0, 0.5) : y + rnd(-0.2, 0.5)), at.z + Math.sin(a) * r), v: V(0, (up ? 1 : -1) * rnd(2, 3.4), 0), delay: rnd(0, 0.35), life: rnd(0.5, 0.8), s0: rnd(0.34, 0.6), rot: up ? 0 : Math.PI, tile: 'chevron', col: hue(col, 1.7), fade: 0.4 });
-    spr({ p: V(at.x + Math.cos(a) * r, at.y + (up ? 0 : y), at.z + Math.sin(a) * r), v: V(0, (up ? 1 : -1) * rnd(2, 5), 0), delay: rnd(0, 0.35), life: 0.5, s0: 0.1, stretch: 0.3, tile: 'streak', col: hue(col, 1.6) });
-  }
-}
-/** Health comes back. */
-export function heal(side) {
-  const col = '#5fe3a8', at = foot(side), { x, y } = sizeOf(side);
-  ring(at, hue(col, 1.5), { r: 2.2, ms: 800, fill: 0.9 });
-  flash(side, col, 0.6, 700); light(side, col, 0.5);
-  for (let i = 0, n = some(30); i < n; i++) spr({ p: V(at.x + rnd(-0.55, 0.55) * x, at.y + rnd(0, 0.6) * y, at.z + rnd(-0.2, 0.7)), v: V(0, rnd(0.7, 1.8), 0), delay: rnd(0, 0.45), life: rnd(0.6, 1), s0: i % 3 ? rnd(0.1, 0.24) : rnd(0.28, 0.46), tile: i % 3 ? 'glow' : 'plus', col: hue(i % 2 ? col : '#d8ffe9', 1.6) });
-}
-/** A card lands and its fighter comes out: a ring, dust, and light thrown up. */
-export function arrive(side, color) {
-  const at = foot(side), col = hue(color, 1.8);
-  ring(at, col, { r: 4, ms: 640, fill: 0.5 });
-  wait(110).then(() => ring(at, hue('#ffffff', 1.4), { r: 2.8, ms: 460, w: 0.1, fill: 0 }));
-  light(side, color, 1.4);
-  for (let i = 0, n = some(40); i < n; i++) { const a = rnd(0, Math.PI * 2), r = rnd(0.7, 1.4); spr({ p: V(at.x + Math.cos(a) * r, at.y + 0.1, at.z + Math.sin(a) * r), v: V(Math.cos(a) * rnd(0.3, 2), rnd(3, 8), Math.sin(a) * rnd(0.3, 2)), delay: rnd(0, 0.12), life: rnd(0.5, 1), s0: 0.12, s1: 0.03, stretch: 0.12, tile: 'streak', grav: 7, drag: 1, col: i % 3 ? col : hue('#ffffff', 2) }); }
-  for (let i = 0, n = some(14); i < n; i++) { const a = rnd(0, Math.PI * 2); spr({ p: V(at.x + Math.cos(a), at.y + 0.1, at.z + Math.sin(a)), v: V(Math.cos(a) * 2.6, 0.4, Math.sin(a) * 2.6), life: rnd(0.7, 1.2), s0: 0.6, s1: 1.8, a: 0.3, tile: 'puff', drag: 2.4, rot: rnd(0, 6), col: hue('#cfd3e0', 0.8) }); }
-}
-/** Knocked out: its colour lifts off it as embers while the stage burns it away. */
-export function ko(side, color) {
-  const at = anchor(side, 0.5);
-  shock(at, hue('#ffffff', 1.4), 2, 420);
-  wait(160).then(() => feed(170, () => { const p = surface(side); if (p) spr({ p, v: V(rnd(-0.5, 0.5), rnd(0.8, 2.6), rnd(-0.5, 0.5)), life: rnd(0.7, 1.5), s0: rnd(0.06, 0.16), s1: 0.02, drag: 0.6, grav: -0.8, col: hue(Math.random() < 0.3 ? '#ffffff' : color, 2.2), tile: Math.random() < 0.15 ? 'flare' : 'core' }); }, 950));
-}
+const mid = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ t, /** @type {number} */ h) => a.clone().lerp(b, t).add(V(0, Math.sin(t * Math.PI) * h, 0));
+/** Each: `go(ctx)` plays its way across; `hit(i)` must be called as blow `i` lands. */
+const WAY = /** @type {Record<string, (x: any) => Promise<void>>} */ ({
+  async Infra({ side, to, d, hits, miss, hit, power }) {
+    A.release(side, 0.35); const base = AT[to].clone(); if (miss) base.add(V(to === 'rival' ? 1.7 : -1.7, 0, 0.8));
+    ring(base, d.hue, { r: 1.9, ms: 420, w: 0.2 }); const n = Math.max(hits, power > 75 ? 4 : 3);
+    const top = miss ? 0 : A.sizeOf(to).y * 0.62; /** @type {Promise<any>[]} */ const all = [];
+    for (let i = 0; i < n; i++) { const r = racks[i % racks.length], ry = rnd(-0.5, 0.5), x = rnd(-0.22, 0.22); all.push(prop(r, async (m) => { m.rotation.set(rnd(-0.2, 0.2), ry, rnd(-0.2, 0.2)); m.scale.setScalar(0.9 + power / 260); await tween(200, (t) => m.position.set(base.x + x, 8.5 - (8.5 - top - 0.3) * t, base.z), ease.in); dust(base, 6, 1); for (let j = 0; j < some(8); j++) { const v = sph(rnd(2, 5)); v.y = rnd(2, 6); block({ p: V(base.x, top + 0.4, base.z), v, c: pick([d.hue, d.light, '#2b3750', '#ffffff']), s: V(rnd(0.12, 0.34), rnd(0.1, 0.2), rnd(0.12, 0.3)), life: rnd(0.8, 1.4) }); } A.shake(0.45); if (!miss) hit(i, n); })); await wait(105); }
+    await Promise.all(all);
+  },
+  async Agent({ side, to, d, hits, miss, hit }) {
+    A.release(side, 0.4); const n = Math.max(hits, 5), a = anchor(side, 0.65, 0.6);
+    await Promise.all(Array.from({ length: n }, async (_, i) => {
+      await wait(i * 42); const b = miss ? anchor(to, 0.6).add(sph(2.2)) : anchor(to, rnd(0.35, 0.7), 0.3), q = (i / n) * TAU + 0.6, c1 = a.clone().add(V(Math.cos(q) * 2.2, 1.4 + Math.sin(q) * 1.7, Math.sin(q) * 1.6)), c2 = b.clone().add(V(Math.cos(q + 2) * 1.9, 0.9 + Math.sin(q + 2) * 1.3, 1.5)), cur = new THREE.CubicBezierCurve3(a, c1, c2, b), tone = i % 2 ? d.hue : d.light; let last = a.clone();
+      await tween(380, (t) => { const p = cur.getPoint(t); spr({ p, tile: 'glow', c: d.glow, k: 1.8, s: [0.85, 0.5], life: 0.05, add: 0.7 }); spr({ p, tile: 'star', c: '#ffffff', k: 1.6, s: [0.5, 0.4], life: 0.05, add: 0.2, rot: t * 9 }); for (let j = 0; j < 3; j++) spr({ p: last.clone().lerp(p, j / 3), tile: 'glow', c: tone, k: 1.3, s: [0.36, 0], life: 0.32, add: 0.35 }); last = p; }, ease.in);
+      for (let j = 0; j < some(5); j++) spr({ p: b, v: sph(rnd(1, 4)), tile: 'star', c: pick([d.light, d.hue, '#ffffff']), k: 1.5, s: [0.3, 0], life: rnd(0.3, 0.6), add: 0.3, spin: 6, drag: 2 }); if (!miss) hit(i, n);
+    }));
+  },
+  async Data({ side, to, d, hits, miss, hit, power }) {
+    A.release(side, 0.4); const a = AT[side].clone(), b = AT[to].clone(); if (miss) b.add(V(to === 'rival' ? 1.4 : -1.4, 0, to === 'rival' ? 1.4 : -0.6)); const n = barN, born = /** @type {number[]} */ ([]), o = new THREE.Object3D(); bars.visible = true; bars.count = n; let shown = 0;
+    const h = (/** @type {number} */ i) => (i === n - 1 ? 1.5 + power / 90 : 0.35 + 0.9 * (i / n) + ((i * 37) % 10) * 0.05);
+    const grow = tween(780, (t) => { const q = t * 780; for (let i = 0; i < n; i++) { const at = i * 23, u = (q - at) / 120, dn = (q - at - 230) / 230, y = u <= 0 ? 0 : ease.back(Math.min(1, u)) * (dn > 0 ? Math.max(0, 1 - dn * dn) : 1), f = 0.2 + 0.8 * (i / (n - 1)), p = a.clone().lerp(b, f); o.position.set(p.x, -0.02, p.z); o.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); const w = i === n - 1 ? 2.1 : 1; o.scale.set(w, Math.max(0.001, h(i) * y), w); o.updateMatrix(); bars.setMatrixAt(i, o.matrix); if (u > 0 && born[i] === undefined) { born[i] = 1; shown = i; for (let j = 0; j < some(3); j++) spr({ p: V(p.x, h(i), p.z), v: V(rnd(-1, 1), rnd(1.5, 4), rnd(-1, 1)), tile: pick(['0', '1']), c: i % 2 ? d.light : d.glow, k: 1.4, s: [0.26, 0.12], life: rnd(0.4, 0.8), add: 0.25, g: 5, rot: 0 }); dust(p, 2, 0.5); } } bars.instanceMatrix.needsUpdate = true; }, ease.linear).then(() => { bars.visible = false; });
+    await wait(n * 23 + 45); void shown; for (let i = 0; i < Math.max(1, hits); i++) { if (!miss) hit(i, Math.max(1, hits)); for (let j = 0; j < some(12); j++) spr({ p: anchor(to, 0.4), v: V(rnd(-3, 3), rnd(2, 7), rnd(-3, 3)), tile: pick(['0', '1']), c: pick([d.hue, d.light, '#ffffff']), k: 1.3, s: [0.34, 0.14], life: rnd(0.5, 1), add: 0.2, g: 9, rot: rnd(-0.4, 0.4) }); if (i < hits - 1) await wait(110); } void grow;
+  },
+  async Game({ side, to, d, hits, miss, hit }) {
+    const trail = (/** @type {any} */ p) => { for (let j = 0; j < 4; j++) spr({ p: p.clone().add(sph(0.7)), tile: 'pixel', c: pick([d.hue, '#ffd34d', '#ffffff', '#ff5a4d']), k: 1.2, s: [rnd(0.16, 0.34), 0.05], life: rnd(0.25, 0.5), add: 0.1, rot: 0 }); dust(p, 1, 0.4); };
+    if (miss) { A.dodge(to); await A.dash(side, { miss: true, trail }); return; }
+    await A.dash(side, { trail }); const n = Math.max(1, hits);
+    for (let i = 0; i < n; i++) { hit(i, n); for (let j = 0; j < some(n > 1 ? 7 : 16); j++) { const v = sph(rnd(2, 6)); v.y = rnd(2, 7); block({ p: anchor(to, 0.5, 0.4), v, c: pick([d.hue, '#ffd34d', '#ff5a4d', '#4db8ff', '#ffffff']), s: V(1, 1, 1).multiplyScalar(rnd(0.12, 0.26)), life: rnd(0.7, 1.3) }); } if (i < n - 1) await wait(95); }
+  },
+  async Shader({ side, to, d, hits, miss, hit }) {
+    const a = anchor(side, 0.6, 0.95), b = miss ? anchor(to, 0.7).add(V(to === 'rival' ? 1.9 : -1.6, 0.8, 0)) : anchor(to, 0.5, 0.25), v = b.clone().sub(a), L = v.length() * (miss ? 2.4 : 1);
+    A.release(side, 0.2); beam.visible = true; beam.position.copy(a); beam.quaternion.setFromUnitVectors(V(0, 1, 0), v.normalize()); beamU.uL.value = L; beamU.uA.value = 1; beamU.uHead.value = 0; orbM.scale.setScalar(0.36); orbM.position.copy(a); scene.add(orbM);
+    const n = Math.max(3, hits), run = tween(640, (t) => { beamU.uT.value = time(); beamU.uHead.value = Math.min(1, t * 5.4); beamU.uA.value = t > 0.72 ? 1 - (t - 0.72) / 0.28 : 1; orbM.scale.setScalar(0.36 * beamU.uA.value * (1 + Math.sin(t * 60) * 0.1)); if (beamU.uHead.value >= 1 && !miss) { spr({ p: b.clone().add(sph(0.3)), v: sph(5), tile: 'spark', c: pick(['#37e6ff', '#ffe14a', d.glow, '#ffffff']), k: 1.8, s: [0.26, 0], life: 0.35, add: 0.5, long: 0.2 }); A.light(b, d.glow, 18); } }, ease.linear).then(() => { beam.visible = false; scene.remove(orbM); });
+    await wait(125); if (!miss) for (let i = 0; i < n; i++) { hit(i, n); if (i < n - 1) await wait(95); } else await wait(200); void run;
+    if (!miss) for (const [c, k] of [['#37e6ff', 0], ['#ffe14a', 70], ['#ff3fae', 140]]) wait(+k).then(() => ring(AT[to], String(c), { r: 4.2, ms: 520, w: 0.08 }));
+  },
+  async Type({ side, to, d, hits, miss, hit, power }) {
+    A.release(side, 0.5); const n = Math.max(hits, power > 75 ? 4 : 3), a = anchor(side, 0.85, 0.5);
+    await Promise.all(Array.from({ length: n }, async (_, i) => { await wait(i * 85); const m = letters[i % letters.length], b = miss ? anchor(to, 0.4).add(V((to === 'rival' ? 1.9 : -1.9), 0, rnd(-0.6, 1.2))) : anchor(to, 0.45 + (i % 2) * 0.2, 0.35), s = 1.0 + power / 150; if (!m) return;
+      await prop(m, async () => { const w = V(rnd(4, 8), rnd(-6, 6), rnd(3, 7)); await tween(310, (t) => { m.position.copy(mid(a, b, t, 1.7 + (i % 3) * 0.5)); m.rotation.set(w.x * (1 - t), w.y * (1 - t) + (side === 'player' ? 0.5 : -0.5), w.z * (1 - t)); m.scale.setScalar(s * (0.35 + 0.65 * Math.min(1, t * 2.4))); if (t > 0.1) spr({ p: m.position, tile: 'spark', c: d.hue, s: [0.7, 0.1], life: 0.18, add: 0.1, a: 0.6, v: b.clone().sub(a).multiplyScalar(0.6), long: 0.14 }); }, ease.in); if (!miss) hit(i, n);
+        const v = V(rnd(-3.5, 3.5), rnd(3, 5.5), rnd(0.5, 3)); let y = v.y; await tween(520, (t) => { const q = t * 0.52; m.position.set(b.x + v.x * q, Math.max(0.35 * s, b.y + y * q - 9 * q * q), b.z + v.z * q); m.rotation.x += 0.12; m.rotation.z += 0.09; m.scale.setScalar(s * (t > 0.75 ? (1 - t) * 4 : 1)); }, ease.linear); }); }).map((p, i) => (i < n ? Promise.race([p, wait(i * 85 + 330)]) : p)));
+  },
+  async Interface({ side, to, d, hits, miss, hit }) {
+    A.release(side, 0.4); const a = anchor(side, 0.7, 0.6), c = anchor(to, 0.5); if (miss) c.x += to === 'rival' ? 2 : -2; const face0 = Math.atan2(camera.position.x - c.x, camera.position.z - c.z); const s = A.sizeOf(to), R = Math.max(s.x, s.z) * 0.5 + 0.55, n = Math.max(1, hits);
+    const hold = wait(470 + n * 90), fly = wins.map((w, i) => prop(w, async () => { const q = face0 + (i / 4) * TAU + 0.785, b = V(c.x + Math.sin(q) * R, c.y + 0.1, c.z + Math.cos(q) * R); await wait(i * 38); await tween(290, (t) => { w.position.copy(mid(a, b, t, 1.2 + (i % 2) * 0.8)); w.rotation.set(0, q * t + (1 - t) * 7, (1 - t) * 1.5); w.scale.setScalar(0.4 + 0.75 * t); }, ease.out); await hold; for (let j = 0; j < some(7); j++) { const v = sph(rnd(2, 6)); v.y = rnd(1.5, 6); block({ p: b.clone().add(sph(0.35)), v, c: pick(['#ffffff', d.light, d.hue, '#dfe9ef']), s: V(rnd(0.12, 0.42), rnd(0.1, 0.36), 0.04), life: rnd(0.7, 1.3) }); } }));
+    const click = prop(cursor, async () => { const p = V(c.x + Math.sin(face0) * (R + 0.7), c.y + 0.3, c.z + Math.cos(face0) * (R + 0.7)); cursor.rotation.set(0, face0, 0); await wait(260); await tween(170, (t) => { cursor.position.copy(p).add(V(1.6 * (1 - t), 1.5 * (1 - t), 0)); cursor.scale.setScalar(0.95); }, ease.out); for (let i = 0; i < n; i++) { await tween(45, (t) => cursor.scale.setScalar(0.95 - 0.25 * t)); spr({ p, tile: 'ring', c: d.hue, k: 1.4, s: [0.3, 2.4], life: 0.3, add: 0.2 }); if (!miss) hit(i, n); await tween(45, (t) => cursor.scale.setScalar(0.7 + 0.25 * t)); } await wait(80); });
+    await Promise.race([click, wait(470 + n * 90)]); void fly;
+  },
+});
 
-// a status stays on its fighter for as long as it lasts
-const AILING = {
-  burn: [34, (p) => spr({ p, v: V(rnd(-0.2, 0.2), rnd(0.8, 1.9), rnd(-0.1, 0.2)), life: rnd(0.5, 1.1), s0: rnd(0.28, 0.6), s1: 0.03, col: hue(pick(['#ff6a2b', '#ffb02b', '#ff3b1f']), 1.7), tile: 'glow' })],
-  poison: [12, (p) => spr({ p, v: V(rnd(-0.15, 0.15), rnd(0.4, 0.9), 0.1), life: rnd(0.9, 1.5), s0: 0.08, s1: rnd(0.3, 0.6), col: hue('#b25cff', 2.4), tile: 'bubble', fade: 0.2 })],
-  sleep: [1.6, (_p, side) => { const a = anchor(side, 0.95); spr({ p: a, life: 2, s0: 0.24, s1: 0.9, col: hue('#cfdcff', 1.4), tile: 'Z', fade: 0.4, at: (o, k) => o.p.set(a.x + k * 0.9 + Math.sin(k * 9) * 0.12, a.y + k * 1.2, a.z + 0.3), rot: 0.2 }); }],
-  stun: [38, (p) => spr({ p, v: ball(rnd(2, 6)), life: rnd(0.1, 0.24), s0: 0.17, stretch: 0.2, col: hue(pick(['#ffd84a', '#ffffff']), 2.4), tile: 'streak' })],
-};
-const ailing = { player: null, rival: null };
-/** Keep a side's status showing on it (null when it has none). */
+/** Play one attack to the moment its last blow lands. `onHit(i, n)` fires for each blow in time with what is seen. */
+export async function attack(name, side, { power = 60, hits = 1, miss = false, onHit = (/** @type {number} */ _i, /** @type {number} */ _n) => {} } = {}) {
+  const d = disc(name), to = foe(side); gather(side, d, 14 + power / 8, 260 + power * 0.8);
+  await A.windup(side, 230 + power * 0.9);
+  if (miss && name !== 'Game') wait(150).then(() => A.dodge(to));
+  await (WAY[name] ?? WAY.Infra)?.({ side, to, d, hits, miss, power, hit: onHit });
+}
+/** The last blow: everything a hit shares, in the discipline's colour. */
+export const land = (name, side, o) => blow(side, disc(name), o);
+/** A smaller blow on the way to the last one. */
+export function tap(name, side) { const d = disc(name), at = anchor(side, rnd(0.35, 0.7), 0.5).add(sph(0.3)); spr({ p: at, tile: 'burst', c: '#ffffff', k: 1.4, s: [0.3, 1.2, 0.9], life: 0.13, add: 0.3 }); spr({ p: at, tile: 'burst', c: d.hue, k: 1.2, s: [0.4, 1.7, 1.2], life: 0.18, add: 0.1 }); sparks(at, d, 6, 0.7); A.light(at, d.glow, 12); }
+
+// ---------------------------------------------------------------- support, statuses, comings and goings
+/** Light winds up round a fighter in a colour. */
+export function aura(side, color, tile = 'star') { const at = AT[side]; pillar(at, color, { r: 1.35 }); ring(at, color, { r: 2.6, ms: 520 }); for (let i = 0; i < some(26); i++) { const q0 = (i / 26) * TAU * 2, r = rnd(1.0, 1.4); spr({ p: V(at.x, 0.1, at.z), tile: i % 3 ? 'glow' : tile, c: i % 2 ? color : '#ffffff', k: 1.5, s: [0.1, 0.32, 0.05], life: rnd(0.55, 0.85), add: 0.4, t: -i * 0.012, rot: 0, on: (o, t) => { const q = q0 + t * 5; o.p.set(at.x + Math.cos(q) * r * (1 - t * 0.35), 0.1 + t * 2.8, at.z + Math.sin(q) * r * (1 - t * 0.35)); } }); } A.light(anchor(side, 0.5), color, 30); }
+export function rise(side, up = true, color = '') { const at = AT[side], c = color || (up ? '#4fd6ff' : '#ff6a5e'); ring(at, c, { r: 2.4 }); for (let i = 0; i < some(12); i++) { const q = rnd(0, TAU), r = rnd(0.5, 1.4); spr({ p: V(at.x + Math.cos(q) * r, up ? 0.2 : 2.6, at.z + Math.sin(q) * r), v: V(0, up ? rnd(2, 3.6) : -rnd(2, 3.4), 0), tile: 'up', c, k: 1.35, s: [0.2, 0.46, 0.3], life: rnd(0.5, 0.8), add: 0.15, rot: up ? 0 : Math.PI, t: -rnd(0, 0.25) }); } }
+export function heal(side) { const at = AT[side]; pillar(at, '#5df0a0', { r: 1.2 }); for (let i = 0; i < some(16); i++) { const q = rnd(0, TAU), r = rnd(0.4, 1.4); spr({ p: V(at.x + Math.cos(q) * r, rnd(0.1, 1), at.z + Math.sin(q) * r), v: V(0, rnd(1.2, 2.6), 0), tile: i % 3 ? 'plus' : 'star', c: i % 3 ? '#3fe08c' : '#ffffff', k: 1.35, s: [0.1, 0.36, 0.12], life: rnd(0.6, 1), add: 0.15, rot: 0, t: -rnd(0, 0.3) }); } }
+export function arrive(side, color) { const at = AT[side], c = anchor(side, 0.5); shock(c, color, { r: 2.4, ms: 380 }); ring(at, color, { r: 4.4, ms: 560 }); ring(at, '#ffffff', { r: 2.8, ms: 380, w: 0.1 }); pillar(at, color, { r: 1.5, ms: 560 }); spr({ p: c, tile: 'burst', c: '#ffffff', k: 1.5, s: [1, 4.4, 3.4], life: 0.2, add: 0.4 }); dust(at, 14, 1.4); gust(at, 1.4); for (let i = 0; i < some(22); i++) { const v = sph(rnd(2, 6)); v.y = Math.abs(v.y) + 1; spr({ p: c, v, tile: i % 2 ? 'star' : 'spark', c: i % 3 ? color : '#ffffff', k: 1.6, s: [0.34, 0], life: rnd(0.4, 0.9), add: 0.35, g: 5, spin: 4, long: i % 2 ? 0 : 0.2 }); } }
+export function ko(side, color) { const s = A.sizeOf(side); crowd(1); for (let i = 0; i < some(54); i++) spr({ p: anchor(side, rnd(0, 1)).add(V(rnd(-0.5, 0.5) * s.x, 0, rnd(-0.5, 0.5) * s.z)), v: V(rnd(-0.6, 0.6), rnd(0.8, 3), rnd(-0.6, 0.6)), tile: i % 3 ? 'glow' : 'pixel', c: i % 4 ? color : '#ffffff', k: 1.7, s: [rnd(0.12, 0.3), 0], life: rnd(0.7, 1.5), add: 0.35, t: -rnd(0, 0.75), rot: 0, drag: 0.6 }); wait(320).then(() => { ring(AT[side], color, { r: 3.6, ms: 700 }); dust(AT[side], 12, 1.1); }); }
+const held = /** @type {Record<string, any>} */ ({});
+/** What a status looks like while it lasts. */
 export function status(side, kind) {
-  const was = ailing[side];
-  if ((was?.kind ?? null) === (AILING[kind] ? kind : null)) return;
-  was?.stop(); ailing[side] = null; tint(side, AILING[kind] ? STATUS[kind].hue : null);
-  if (!AILING[kind]) return;
-  const [rate, make] = AILING[kind];
-  ailing[side] = { kind, stop: feed(rate, () => { const p = surface(side); if (p) make(p.add(camera.position.clone().sub(p).setLength(0.3)), side); }) };
+  if (held[side]?.kind === kind) return; held[side]?.stop(); held[side] = null; A.tint(side, kind ? STATUS[kind]?.hue ?? null : null); if (!kind) return;
+  const at = AT[side], hue = STATUS[kind]?.hue ?? '#ffffff', near = () => { const s = A.sizeOf(side), q = rnd(0, TAU); return anchor(side, 0).add(V(Math.cos(q) * s.x * 0.5, 0, Math.abs(Math.sin(q)) * (s.z * 0.5 + 0.35) + 0.25)); }; void at;
+  const make = /** @type {Record<string, [number, () => void]>} */ ({
+    burn: [0.035, () => spr({ p: near().add(V(0, rnd(0.1, 1.2), 0)), v: V(rnd(-0.2, 0.2), rnd(1.2, 2.2), 0), tile: 'flame', c: pick(['#ff6a2b', '#ffb02e', '#ff3b1f']), k: 1.6, s: [0.36, 0.44, 0.04], life: rnd(0.35, 0.65), add: 0.3, rot: 0 })],
+    poison: [0.12, () => spr({ p: near().add(V(0, 0.15, 0)), v: V(rnd(-0.15, 0.15), rnd(0.7, 1.3), 0), tile: 'bubble', c: pick(['#b25cff', '#7c2fd0', '#d99bff']), k: 1.1, s: [0.08, 0.34, 0.4], life: rnd(0.8, 1.4), add: 0, rot: 0 })],
+    sleep: [0.5, () => { const p = anchor(side, 0.95); spr({ p, v: V(0.35, 0.75, 0), tile: 'zz', c: '#ffffff', s: [0.12, 0.5, 0.62], life: 1.7, add: 0, rot: 0.15, on: (o, t, dt) => { o.p.x += Math.sin(t * 9) * dt * 0.5; } }); }],
+    stun: [0.07, () => { const q = rnd(0, TAU), p = anchor(side, rnd(0.1, 1)); p.x += Math.cos(q) * A.sizeOf(side).x * 0.55; p.z += 0.5; spr({ p, tile: 'bolt', c: pick(['#ffd84a', '#fff6c2']), k: 1.7, s: [0.2, 0.5, 0.3], life: 0.13, add: 0.25, rot: rnd(-0.9, 0.9) }); }],
+  })[kind] ?? [0.2, () => spr({ p: near(), v: V(0, 1, 0), c: hue, s: [0.2, 0], life: 0.8 })];
+  held[side] = { kind, stop: feed(make[0], make[1]) };
 }
-/** The win: paper falling round the winner, lit and shadowed like everything else. */
-export function confetti(colors, side = 'player') {
-  const at = foot(side);
-  feed(70, () => solid(blocks, { p: V(at.x + rnd(-4, 4), rnd(4.5, 6.5), at.z + rnd(-3, 2.4)), v: V(rnd(-0.6, 0.6), rnd(-1, 0), rnd(-0.6, 0.6)), s: V(0.11, 0.19, 0.012), grav: 2.4, drag: 1.1, flutter: 7, life: rnd(2.6, 3.8), col: hue(pick(colors)) }), 2800);
+export function confetti(list, side) { crowd(1.4); const at = AT[side]; let n = 0; const stop = feed(0.04, () => { for (let i = 0; i < 3; i++) block({ p: V(at.x + rnd(-3.6, 3.6), rnd(5, 6.5), at.z + rnd(-2.5, 2)), v: V(rnd(-0.6, 0.6), rnd(-1.6, -0.6), rnd(-0.6, 0.6)), g: 0.8, c: pick(list), s: V(0.2, 0.012, 0.12), life: 3.2, w: V(rnd(-6, 6), rnd(-4, 4), rnd(-6, 6)) }); if (++n > (calm.matches ? 12 : 70)) stop(); }); return stop; }
+
+/** Draw one of everything out of sight, so no blow waits for a shader. */
+export async function prime(renderer) {
+  const map = smat.uniforms.map; if (map && !map.value) map.value = sheet();
+  const g = new THREE.Group(), y = -60; for (const m of [...racks, ...letters, ...wins, cursor, orbM]) { m.position.set(0, y, 0); g.add(m); } scene.add(g); const seen = [ringM(), shockM(), pillarM(), beam, bars]; for (const m of seen) m.visible = true; block({ p: V(0, y, 0), life: 0.2, g: 0 }); spr({ p: V(0, y, 0), life: 0.2 });
+  await renderer.compileAsync(scene, camera).catch(() => {}); await wait(60); for (const m of seen) m.visible = false; g.clear(); scene.remove(g);
 }
-/** Draw one of everything far out of sight, so its shader is ready before the first turn needs it. */
-export async function prime() {
-  const far = V(300, 0, 300), up = V(300, 5, 300);
-  solid(blocks, { p: up.clone(), life: 0.2 }); solid(panes, { p: up.clone(), life: 0.2 }); spr({ p: up.clone(), life: 0.2 });
-  ring(far, hue('#ffffff'), { ms: 200 }); shock(far, hue('#ffffff'), 1, 200); beam(far, up, hue('#ffffff'), { ms: 200 });
-  glare('#000000', 0, 200); ghost('player', 0); punch('player', 0.03);
-  await new Promise((r) => setTimeout(r, 120));
-}
-/** Everything off the field, for a new battle. */
-export function clear() {
-  for (const side of ['player', 'rival']) { status(side, null); held[side].length = 0; }
-  live.length = 0; blocks.all.length = 0; panes.all.length = 0;
-}
+/** Nothing from the last battle stays. */
+export function clear() { live.length = 0; blocks.length = 0; for (const s of ['player', 'rival']) { held[s]?.stop(); held[s] = null; } feeds.clear(); bars.visible = false; beam.visible = false; }

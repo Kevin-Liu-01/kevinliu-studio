@@ -1,216 +1,101 @@
-// What the duel says and asks: the two name plates with their health, the caption under the stage, callouts and damage
-// numbers over it, the command deck below it and the log beside it. Built in the site's own room: its panels, inks and
-// face. The stage is the only place with the cards' colours.
+// What stands over the field: two health plates, the line that says what happens, the callouts and numbers, the command
+// deck, the title card and the log. The field fills the page; these float on it in the site's own white panels. A move
+// is a solid key in its discipline's colour, and aiming one shows on the rival's bar what it should take.
 import { play, wait } from './clock.js';
-import { disc, DISC, STATUS, STAT } from './palette.js';
+import { disc, STATUS, STAT } from './palette.js';
 
-const $ = (s, e = document) => e.querySelector(s);
-const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const mark = (d) => `<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><path d="${disc(d).mark}"/></svg>`;
-const band = (p) => (p > 0.5 ? 'hi' : p > 0.2 ? 'mid' : 'lo');
-
-const say = $('.say'), callout = $('.callout'), pops = $('.pops'), deck = $('.deck'), logList = $('.log ol');
+/** @returns {any} */
+const $ = (/** @type {string} */ s, /** @type {any} */ e = document) => e.querySelector(s);
+// a keyboard starts on the first key; a finger needs no focus, and one would open that move's note unasked
+const first = (/** @type {any} */ e) => { if (!matchMedia('(pointer: coarse)').matches) e?.focus({ preventScroll: true }); };
+const el = (/** @type {string} */ tag, cls = '', html = '') => { const e = /** @type {any} */ (document.createElement(tag)); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+const esc = (/** @type {any} */ s) => String(s).replace(/[&<>"]/g, (c) => /** @type {any} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const mark = (/** @type {string} */ d) => `<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><path d="${disc(d).mark}"/></svg>`;
+const band = (/** @type {number} */ p) => (p > 0.5 ? 'hi' : p > 0.2 ? 'mid' : 'lo');
+const pct = (/** @type {number} */ a, /** @type {number} */ b) => `${Math.max(0, Math.min(100, (100 * a) / b))}%`;
+const say = $('.say'), callout = $('.callout'), pops = $('.pops'), deck = $('.deck'), logList = $('.log ol'), title = $('.title');
 
 // ---------------------------------------------------------------- the plates
-const shown = { player: null, rival: null };
-/** Draw a side's plate: its active card, its health, its status and how many of its three still stand. */
-export function plate(side, { title, energy, hp, maxHp, status, stages, team, seen }) {
-  const p = $(`.plate.${side}`);
-  p.hidden = false;
-  p.style.setProperty('--e', energy);
-  const dots = team.map((t, i) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}${side === 'rival' && !seen.has(i) ? ' unseen' : ''}"></i>`).join('');
-  const st = status ? `<b class="st" style="--s:${STATUS[status]?.hue ?? '#fff'}">${STATUS[status]?.short ?? status}</b>` : '';
-  const up = Object.entries(stages ?? {}).filter(([, n]) => n).map(([k, n]) => `<b class="sg ${n > 0 ? 'up' : 'dn'}">${STAT[k] ?? k} ${n > 0 ? '+' : ''}${n}</b>`).join('');
-  p.innerHTML = `<p class="pn"><span class="nm">${esc(title)}</span>${st}<span class="team">${dots}</span></p>
-    <div class="bar"><i class="ghost"></i><i class="fill"></i></div>
-    <p class="pf"><span class="hpn"></span>${up}</p>`;
-  shown[side] = { hp, maxHp };
-  setBar(side, hp, maxHp, hp);
+const bars = /** @type {Record<string, { hp: number, max: number }>} */ ({});
+const word = (/** @type {string} */ side, /** @type {number} */ v, /** @type {number} */ max) => (side === 'player' ? `${Math.round(v)}<small>/${max}</small>` : `${Math.ceil((100 * v) / max)}<small>%</small>`);
+export function plate(side, { title: name, disciplines, hp, maxHp, status, stages, team, seen }) {
+  const p = $(`.plate.${side}`), first = p.hidden; p.hidden = false;
+  const st = status ? `<b class="st" style="--s:${STATUS[status]?.hue ?? '#fff'}">${esc(STATUS[status]?.name ?? status)}</b>` : '';
+  const up = Object.entries(stages ?? {}).filter(([, n]) => n).map(([k, n]) => `<b class="sg ${n > 0 ? 'up' : 'dn'}">${esc(STAT[k] ?? k)} ${n > 0 ? '+' : '−'}${Math.abs(n)}</b>`).join('');
+  p.innerHTML = `<div class="ph"><span class="nm">${esc(name)}</span><span class="ds">${disciplines.map((d) => `<i style="--d:${disc(d).hue}" title="${esc(d)}">${mark(d)}</i>`).join('')}</span><span class="hpn">${word(side, hp, maxHp)}</span></div>
+    <div class="bar"><i class="ghost"></i><i class="fill"></i><i class="aim"></i></div>
+    <div class="pf"><span class="team">${team.map((t, i) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}">${side === 'rival' && !seen.has(i) ? '' : `<img alt="" src="${t.card}"/>`}</i>`).join('')}</span>${st}${up}</div>`;
+  bars[side] = { hp, max: maxHp }; set(side, hp, hp);
+  if (first) play(p, [{ opacity: 0, transform: `translateY(${side === 'player' ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], 320, { fill: 'none' });
 }
-function setBar(side, hp, max, ghost) {
-  const p = $(`.plate.${side}`), f = $('.fill', p), g = $('.ghost', p);
-  f.style.width = `${(100 * hp) / max}%`; g.style.width = `${(100 * ghost) / max}%`;
-  f.dataset.b = band(hp / max);
-  $('.hpn', p).textContent = side === 'player' ? `${Math.round(hp)} / ${max}` : `${Math.ceil((100 * hp) / max)}%`;
+function set(side, hp, ghost) { const p = $(`.plate.${side}`), { max } = bars[side] ?? { max: 1 }, f = $('.fill', p); f.style.width = pct(hp, max); f.dataset.b = band(hp / max); $('.ghost', p).style.width = pct(ghost, max); $('.hpn', p).innerHTML = word(side, hp, max); if (bars[side]) bars[side].hp = hp; }
+/** Drain or fill a side's health: the bar goes at once, the ghost and the number follow. */
+export async function health(side, a, b, max, ms = 460) {
+  const p = $(`.plate.${side}`); if (!p || p.hidden) return; aim(null); bars[side] = { hp: b, max };
+  const f = $('.fill', p), g = $('.ghost', p), n = $('.hpn', p), down = b < a; g.classList.toggle('gain', !down); g.style.width = pct(Math.max(a, b), max); f.style.width = pct(down ? b : a, max); f.dataset.b = band(b / max);
+  if (down) play(p, [{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(6px,-2px)' }, { transform: 'translate(-3px,1px)' }, { transform: 'none' }], 260, { fill: 'none' });
+  const steps = Math.max(1, Math.round(ms / 32)); await wait(down ? 140 : 0);
+  for (let i = 1; i <= steps; i++) { const k = 1 - (1 - i / steps) ** 2, v = a + (b - a) * k; n.innerHTML = word(side, v, max); (down ? g : f).style.width = pct(v, max); await wait(32); }
+  set(side, b, b); g.classList.remove('gain');
 }
-/** Drain (or fill) a side's health from `a` to `b`: the bar moves at once, the ghost and the number follow. */
-export async function health(side, a, b, max, ms = 520) {
-  const p = $(`.plate.${side}`);
-  if (!p || p.hidden) return;
-  const f = $('.fill', p), g = $('.ghost', p);
-  const lo = Math.min(a, b);
-  f.style.width = `${(100 * (b < a ? b : a)) / max}%`; f.dataset.b = band(b / max);
-  g.style.width = `${(100 * Math.max(a, b)) / max}%`;
-  if (b > a) { g.dataset.gain = ''; } else delete g.dataset.gain;
-  const t0 = performance.now(), n = $('.hpn', p);
-  const step = () => {
-    const k = Math.min(1, (performance.now() - t0) / ms), v = a + (b - a) * (1 - (1 - k) ** 2);
-    n.textContent = side === 'player' ? `${Math.round(v)} / ${max}` : `${Math.ceil((100 * v) / max)}%`;
-    if (b < a) g.style.width = `${(100 * v) / max}%`; else f.style.width = `${(100 * v) / max}%`;
-    if (k < 1) requestAnimationFrame(step);
-  };
-  await wait(b < a ? 120 : 0);
-  requestAnimationFrame(step);
-  await wait(ms);
-  setBar(side, b, max, b);
-  void lo;
-}
-export function plates(on) { for (const p of document.querySelectorAll('.plate')) p.hidden = !on; }
+/** Show on the rival's bar what an aimed move should take. */
+export function aim(dmg) { const p = $('.plate.rival'), a = $('.aim', p), b = bars.rival; if (!a || !b) return; if (!dmg) { a.style.opacity = '0'; return; } const lo = Math.max(0, b.hp - dmg); a.style.left = pct(lo, b.max); a.style.width = pct(b.hp - lo, b.max); a.style.opacity = '1'; }
+export function plates(on) { for (const p of document.querySelectorAll('.plate')) /** @type {any} */ (p).hidden = !on; }
 
-// ---------------------------------------------------------------- the caption, callouts and numbers
-let saying = Promise.resolve();
-/** Put a line in the caption; resolves after it has been read (`hold` in seconds of scene time). */
-export function caption(text, { hold = 0.5 } = {}) {
-  say.textContent = text;
-  play(say, [{ opacity: 0.2, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 160, { fill: 'none' });
-  saying = wait(260 + hold * 1000);
-  return saying;
-}
-/** A big word over the stage: Critical, Strong, Missed, a trait's name. */
+// ---------------------------------------------------------------- the line, callouts, numbers, the title card
+/** Say what happens. Resolves once it has been up long enough to read; nothing has to wait for it. */
+export function caption(text, { hold = 0.5 } = {}) { say.innerHTML = text; say.dataset.on = ''; play(say, [{ opacity: 0.3, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 140, { fill: 'none' }); return wait(180 + hold * 1000); }
+export function hush() { delete say.dataset.on; }
 export function shout(text, tone = '', color = '') {
-  const c = el('p', `co ${tone}`, esc(text));
-  if (color) c.style.setProperty('--c', color);
-  callout.append(c);
-  play(c, [
-    { opacity: 0, transform: 'scale(1.6)' },
-    { opacity: 1, transform: 'scale(1)', offset: 0.12 },
-    { opacity: 1, transform: 'scale(1)', offset: 0.75 },
-    { opacity: 0, transform: 'translateY(-14px) scale(0.96)' },
-  ], 1000).then(() => c.remove());
+  const c = el('p', `co ${tone}`, esc(text)); if (color) c.style.setProperty('--c', color); callout.append(c);
+  play(c, [{ opacity: 0, transform: 'scale(2.1) rotate(-3deg)' }, { opacity: 1, transform: 'scale(.94) rotate(-3deg)', offset: 0.12 }, { opacity: 1, transform: 'scale(1) rotate(-3deg)', offset: 0.2 }, { opacity: 1, transform: 'scale(1.02) rotate(-3deg)', offset: 0.76 }, { opacity: 0, transform: 'translateY(-18px) scale(1) rotate(-3deg)' }], 900).then(() => c.remove());
 }
-/** A number over a fighter: damage, a heal, a stat. */
 export function pop(at, text, tone = '') {
-  const n = el('p', `num ${tone}`, esc(text));
-  n.style.left = `${at.x}px`; n.style.top = `${at.y - at.h * 0.18}px`;
-  pops.append(n);
-  play(n, [
-    { opacity: 0, transform: 'translate(-50%, -30%) scale(1.8)' },
-    { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.12 },
-    { opacity: 1, transform: 'translate(-50%, -70%) scale(1)', offset: 0.7 },
-    { opacity: 0, transform: 'translate(-50%, -110%) scale(0.96)' },
-  ], 1100, { easing: 'cubic-bezier(.2,.9,.2,1)' }).then(() => n.remove());
+  const n = el('p', `num ${tone}`, esc(text)), x = (Math.random() - 0.5) * 46; n.style.left = `${at.x + x}px`; n.style.top = `${at.y}px`; pops.append(n);
+  play(n, [{ opacity: 0, transform: 'translate(-50%,-20%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-96%) scale(1.28)', offset: 0.13 }, { opacity: 1, transform: 'translate(-50%,-82%) scale(1)', offset: 0.24 }, { opacity: 1, transform: 'translate(-50%,-92%) scale(1)', offset: 0.72 }, { opacity: 0, transform: 'translate(-50%,-150%) scale(.92)' }], 1000, { easing: 'linear' }).then(() => n.remove());
 }
-
-// ---------------------------------------------------------------- the log
-export function log(html, kind = '') {
-  const li = el('li', kind, html);
-  logList.append(li);
-  logList.parentElement.scrollTop = logList.parentElement.scrollHeight;
-}
+/** The place's name and who meets there, while the camera flies in. */
+export function card({ place, mine, theirs }) { title.innerHTML = `<p class="pl">${esc(place)}</p><p class="vs"><span>${mine.map(esc).join(' · ')}</span><b>vs</b><span>${theirs.map(esc).join(' · ')}</span></p>`; title.hidden = false; play(title, [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], 340, { fill: 'none' }); return () => play(title, [{ opacity: 1 }, { opacity: 0 }], 200, { fill: 'none' }).then(() => { title.hidden = true; }); }
+export function log(html, kind = '') { logList.append(el('li', kind, html)); logList.parentElement.scrollTop = logList.parentElement.scrollHeight; }
+export function clearLog() { logList.innerHTML = ''; }
 
 // ---------------------------------------------------------------- the deck
-/** Ask for a command. `moves` from the engine's card, `legal` its legal actions; calls `pick` with the chosen action. */
-export function ask({ who, moves, foeDisc, matchup, legal, kit, kitLeft, bench, pick, auto }) {
-  deck.innerHTML = '';
-  deck.inert = false;
-  deck.dataset.mode = 'moves';
-  const head = el('div', 'dk-head', `<p class="q">What will <b>${esc(who.title)}</b> do?</p>`);
-  const tools = el('div', 'dk-tools');
-  head.append(tools);
-  const grid = el('div', 'moves');
-  moves.forEach((m, i) => {
-    const ok = legal.some((a) => a.kind === 'move' && a.index === i);
-    const x = m.power ? matchup(m.discipline, foeDisc) : 1;
-    const c = disc(m.discipline);
-    const b = el('button', 'mv', `<span class="mv-d">${mark(m.discipline)}${esc(m.discipline)}</span>
-      <span class="mv-n">${esc(m.name)}</span>
-      <span class="mv-s">${m.power ? `<b>${m.power}</b> power` : '<b>Support</b>'}${m.accuracy < 1 ? ` · ${Math.round(m.accuracy * 100)}%` : ''}${m.priority > 0 ? ' · Quick' : ''}</span>
-      <span class="mv-u">${m.pp}/${m.uses}</span>${x > 1 ? '<em class="tag up">Strong</em>' : x < 1 ? '<em class="tag dn">Weak</em>' : ''}`);
-    b.type = 'button'; b.disabled = !ok; b.title = m.feature ?? '';
-    b.style.setProperty('--d', c.hue); b.style.setProperty('--dl', c.light);
-    b.dataset.key = String(i + 1);
-    b.onclick = () => pick({ kind: 'move', index: i });
-    grid.append(b);
+const slide = () => play(deck, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 200, { fill: 'none' });
+function open(mode) { deck.innerHTML = ''; deck.inert = false; deck.hidden = false; deck.dataset.mode = mode; hush(); }
+export function away() { deck.inert = true; deck.dataset.mode = 'away'; aim(null); }
+const btn = (cls, html, on, { key = '', off = false, label = '' } = {}) => { const b = el('button', cls, html); b.type = 'button'; b.disabled = off; if (key) b.dataset.key = key; if (label) b.setAttribute('aria-label', label); b.onclick = on; return b; };
+const cardKey = (f, on, { off = false, key = '', foeDisc = /** @type {string[]} */ ([]), matchup = /** @type {any} */ (null) } = {}) => { const best = matchup ? Math.max(...f.disciplines.map((/** @type {string} */ d) => matchup(d, foeDisc))) : 1; return btn('pk', `<img alt="" src="${f.card}"/><span class="pk-n">${esc(f.title)}</span><span class="pk-d">${f.disciplines.map((d) => `<i style="--d:${disc(d).hue}">${mark(d)}</i>`).join('')}${best > 1 ? '<em>Strong here</em>' : ''}</span><span class="pk-b"><i style="width:${pct(f.hp, f.maxHp)}" data-b="${band(f.hp / f.maxHp)}"></i></span>`, on, { off, key, label: `${f.title}, ${f.hp} of ${f.maxHp} health` }); };
+
+/** Ask for a command and hand back the engine's action. */
+export function ask(o) {
+  const { moves, foeDisc, matchup, legal, kit, kitLeft, bench, pick, auto, expect, foeHp } = o, can = (/** @type {(a: any) => boolean} */ f) => legal.some(f);
+  open('moves');
+  const top = el('div', 'dk-top'), grid = el('div', 'moves'), note = el('p', 'note');
+  const items = kit.filter((/** @type {any} */ k) => k.left > 0 && k.targets.length), living = bench.filter((/** @type {any} */ b) => b.hp > 0);
+  top.append(
+    btn('ac', 'Switch', () => switchSheet(o), { key: 's', off: !can((a) => a.kind === 'switch') || !living.length }),
+    btn('ac', 'Guard', () => pick({ kind: 'guard' }), { key: 'g', off: !can((a) => a.kind === 'guard') }),
+    btn('ac', `Kit <small>${kitLeft}</small>`, () => kitSheet(o, items), { key: 'k', off: !items.length }),
+    btn('ac', 'Auto', auto, { key: 'a' }),
+  );
+  const usual = `What will <b>${esc(o.who.title)}</b> do?`; note.innerHTML = usual;
+  moves.forEach((/** @type {any} */ m, /** @type {number} */ i) => {
+    const c = disc(m.discipline), x = m.power ? matchup(m.discipline, foeDisc) : 1, e = m.power ? expect(m) : null, ko = e && e.damage >= foeHp;
+    const b = btn('mv', `<span class="mv-i">${mark(m.discipline)}</span><span class="mv-n">${esc(m.name)}</span><span class="mv-s">${m.power ? `<b>${e?.power || m.power}</b>${(e?.accuracy ?? m.accuracy) < 1 ? ` <span>${Math.round((e?.accuracy ?? m.accuracy) * 100)}%</span>` : ''}` : 'Support'}${m.priority > 0 ? ' <span>Quick</span>' : ''}</span><span class="mv-u">${m.pp}</span>${ko ? '<em class="hi">Knocks out</em>' : x > 1 ? '<em class="hi">Strong</em>' : x < 1 ? '<em>Weak</em>' : ''}`, () => pick({ kind: 'move', index: i }), { key: String(i + 1), off: !can((a) => a.kind === 'move' && a.index === i) });
+    b.style.setProperty('--d', c.hue); b.style.setProperty('--dl', c.light); b.style.setProperty('--dd', c.deep);
+    const on = () => { aim(e?.damage); note.textContent = m.feature ?? m.name; }, offf = () => { aim(null); note.innerHTML = usual; };
+    b.onpointerenter = (/** @type {any} */ ev) => { if (ev.pointerType === 'mouse') on(); }; b.onpointerleave = offf; b.onfocus = () => { if (b.matches(':focus-visible')) on(); }; b.onblur = offf; grid.append(b);
   });
-  if (!moves.some((_, i) => legal.some((a) => a.kind === 'move' && a.index === i)) && legal.some((a) => a.kind === 'move')) {
-    const b = el('button', 'mv struggle', '<span class="mv-n">Push through</span><span class="mv-s">Every move is spent</span>');
-    b.type = 'button'; b.onclick = () => pick(legal.find((a) => a.kind === 'move'));
-    grid.append(b);
-  }
-  const row = el('div', 'row');
-  const swaps = el('div', 'bench');
-  for (const f of bench) {
-    const ok = legal.some((a) => a.kind === 'switch' && a.to === f.slot);
-    const b = el('button', 'sw', `<img alt="" src="${f.figure}"/><span class="sw-n">${esc(f.title)}</span><i class="sw-b"><i style="width:${(100 * f.hp) / f.maxHp}%" data-b="${band(f.hp / f.maxHp)}"></i></i>`);
-    b.type = 'button'; b.disabled = !ok; b.setAttribute('aria-label', `Switch to ${f.title}, ${f.hp} of ${f.maxHp} health`);
-    b.onclick = () => pick({ kind: 'switch', to: f.slot });
-    swaps.append(b);
-  }
-  row.append(el('p', 'lbl', 'Switch'), swaps);
-  const acts = el('div', 'acts');
-  const guardOk = legal.some((a) => a.kind === 'guard');
-  const g = el('button', 'ac', 'Guard'); g.type = 'button'; g.disabled = !guardOk; g.title = 'Brace for one turn'; g.dataset.key = 'g';
-  g.onclick = () => pick({ kind: 'guard' });
-  const items = kit.filter((k) => k.left > 0 && k.targets.length);
-  const k = el('button', 'ac', `Kit <small>${kitLeft}</small>`); k.type = 'button'; k.disabled = !items.length; k.dataset.key = 'k';
-  k.onclick = () => kitSheet({ items, bench: [who, ...bench], pick, back: () => ask(arguments[0]) });
-  const a = el('button', 'ac', 'Auto'); a.type = 'button'; a.title = 'Let the rival’s own policy choose for you'; a.dataset.key = 'a';
-  a.onclick = auto;
-  acts.append(g, k, a);
-  row.append(acts);
-  deck.append(head, grid, row);
-  deck.hidden = false;
-  grid.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  if (!moves.some((/** @type {any} */ _, /** @type {number} */ i) => can((a) => a.kind === 'move' && a.index === i)) && can((a) => a.kind === 'move')) grid.append(btn('mv plain', '<span class="mv-n">Push through</span><span class="mv-s">Every move is spent</span>', () => pick(legal.find((/** @type {any} */ a) => a.kind === 'move')), { key: '1' }));
+  deck.append(top, note, grid); slide(); first($('.mv:not(:disabled)', grid));
 }
-function kitSheet({ items, bench, pick, back }) {
-  deck.dataset.mode = 'kit';
-  deck.innerHTML = '';
-  const head = el('div', 'dk-head', '<p class="q">Use an item <small>two a battle, and it goes first</small></p>');
-  const close = el('button', 'ac', 'Back'); close.type = 'button'; close.onclick = back;
-  head.append(close);
-  const grid = el('div', 'items');
-  for (const it of items) {
-    const b = el('button', 'it', `<span class="mv-n">${esc(it.name)}</span><span class="mv-s">${esc(it.short)} · ${it.left} left</span>`);
-    b.type = 'button';
-    b.onclick = () => {
-      if (it.targets.length === 1) return pick({ kind: 'item', item: it.id, target: it.targets[0] });
-      grid.innerHTML = '';
-      for (const t of it.targets) {
-        const f = bench.find((x) => x.slot === t);
-        const x = el('button', 'it', `<span class="mv-n">${esc(f?.title ?? t)}</span><span class="mv-s">${f ? `${f.hp} / ${f.maxHp}` : ''}</span>`);
-        x.type = 'button'; x.onclick = () => pick({ kind: 'item', item: it.id, target: t });
-        grid.append(x);
-      }
-    };
-    grid.append(b);
-  }
-  deck.append(head, grid);
+const back = (o) => btn('ac', 'Back', () => ask(o), { key: 'Escape' });
+function switchSheet(o) { open('sheet'); const top = el('div', 'dk-top'), g = el('div', 'cards'); top.append(back(o)); o.bench.forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => o.pick({ kind: 'switch', to: f.slot }), { off: !o.legal.some((/** @type {any} */ a) => a.kind === 'switch' && a.to === f.slot), key: String(i + 1), foeDisc: o.foeDisc, matchup: o.matchup }))); deck.append(top, el('p', 'note', 'Switching takes your turn.'), g); slide(); first($('.pk:not(:disabled)', g)); }
+function kitSheet(o, items) {
+  open('sheet'); const top = el('div', 'dk-top'), g = el('div', 'items'), note = el('p', 'note', 'Two items a battle. An item goes first.'); top.append(back(o));
+  items.forEach((/** @type {any} */ it, /** @type {number} */ i) => g.append(btn('it', `<b>${esc(it.name)}</b><span>${esc(it.short)}</span>`, () => { if (it.targets.length === 1) return o.pick({ kind: 'item', item: it.id, target: it.targets[0] }); note.textContent = `${it.name} on whom?`; g.className = 'cards'; g.innerHTML = ''; it.targets.forEach((/** @type {number} */ t, /** @type {number} */ n) => { const f = [o.who, ...o.bench].find((x) => x.slot === t); if (f) g.append(cardKey(f, () => o.pick({ kind: 'item', item: it.id, target: t }), { key: String(n + 1) })); }); first($('.pk', g)); return null; }, { key: String(i + 1) })));
+  deck.append(top, note, g); slide(); first($('.it', g));
 }
-/** A forced switch after a knock-out. */
-export function askReplace({ bench, pick }) {
-  deck.innerHTML = '';
-  deck.inert = false;
-  deck.dataset.mode = 'replace';
-  deck.append(el('div', 'dk-head', '<p class="q">Who goes in next?</p>'));
-  const grid = el('div', 'bench big');
-  for (const f of bench.filter((x) => x.hp > 0)) {
-    const b = el('button', 'sw', `<img alt="" src="${f.figure}"/><span class="sw-n">${esc(f.title)}</span><i class="sw-b"><i style="width:${(100 * f.hp) / f.maxHp}%" data-b="${band(f.hp / f.maxHp)}"></i></i>`);
-    b.type = 'button'; b.onclick = () => pick(f.slot);
-    grid.append(b);
-  }
-  deck.append(grid);
-  deck.hidden = false;
-  grid.querySelector('button')?.focus({ preventScroll: true });
-}
-/** While a turn plays: the deck rests, showing whose turn it is. */
-export function busy(text = '') {
-  // the last command stays in view, dimmed and closed, so the deck does not jump between turns
-  if (deck.querySelector('.moves')) { deck.dataset.mode = 'busy'; deck.inert = true; return; }
-  deck.dataset.mode = 'wait'; deck.inert = true;
-  deck.innerHTML = `<p class="wait">${esc(text)}</p>`;
-}
-/** The end: who won, and the ways on. */
-export function result({ won, turns, line, again, rematch }) {
-  deck.dataset.mode = 'end';
-  deck.inert = false;
-  deck.innerHTML = '';
-  const h = el('div', 'dk-end', `<p class="res">${won ? 'You win' : 'The rival wins'}</p><p class="sub">${esc(line)} · ${turns} turns</p>`);
-  const a = el('button', 'go', 'New battle'); a.type = 'button'; a.onclick = again;
-  const r = el('button', 'ac', 'Rematch'); r.type = 'button'; r.onclick = rematch;
-  h.append(el('p', 'btns'));
-  h.lastChild.append(a, r);
-  deck.append(h);
-  a.focus({ preventScroll: true });
-}
-export { DISC };
+/** Someone must go in after a knock-out. */
+export function askReplace({ bench, pick, foeDisc, matchup }) { open('sheet'); const g = el('div', 'cards'); bench.filter((/** @type {any} */ x) => x.hp > 0).forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => pick(f.slot), { key: String(i + 1), foeDisc, matchup }))); deck.append(el('p', 'note', 'Who goes in next?'), g); slide(); first($('.pk', g)); }
+export function result({ won, turns, line, again, rematch }) { open('end'); const h = el('div', 'fin', `<p class="res">${won ? 'You win' : 'The rival wins'}</p><p class="sub">${esc(line)} · ${turns} turns</p>`), r = el('p', 'btns'), a = btn('go', 'New battle', again, { key: 'Enter' }); r.append(a, btn('ac', 'Rematch', rematch, { key: 'r' })); h.append(r); deck.append(h); slide(); a.focus({ preventScroll: true }); }
