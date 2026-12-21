@@ -628,7 +628,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   }
   const hostOf = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
   const sourceOf = (f) => (f.repo && !NOLINK.has(f.id) ? f.repo.replace(/ .*$/, '') : '');
-  // The record (redesign A, 12-11, in B's order): the logo, the name and what it is; then (in the lens, its keys) the four
+  // The record (redesign A, 12-11, in B's order): the name on its logo's line and what it is; then (in the lens, its keys) the four
   // figures as one row, each its number and unit with its receipt behind its own disclosure; the range of dates its work
   // spans; the two moves the face does not print, in full, each receipt behind its own disclosure (round 6: the trait and
   // the face's moves are the card's own, printed beside it); then the pinned commit and the credit. The lens lifts .rhead
@@ -638,7 +638,9 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const m = mediaOf(f, { media });
     const l = m.logo;
     const pn = pinOf(f, face), what = whatOf(f, face);
-    const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
+    // the card's own mark, the one its face prints, opens the name's line (Kevin 12-20: "use the logo to left of the card
+    // name"); a mark in dark ink alone (media.gen.js logo.ink) takes the text's colour on the dark theme (ui.css)
+    const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}${l.ink ? ' ink' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
     const figs = factOrder(f).map(([k]) => {
       const fact = f.facts[FACT[k]];
       // its stat's mark closes the summary, after the figure and its unit (the line a page localizes, the site's i18n
@@ -654,7 +656,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const moves = f.moves.filter((mv, i) => !onFace.has(i)).map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
     const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
     const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
-    return `<div class="rhead">${logoHtml}<div class="rname"><h2>${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
+    return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
 <div class="figs">${figs}</div>
 <p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
 ${moves ? `<div class="moves">${moves}</div>` : ''}

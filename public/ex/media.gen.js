@@ -680,7 +680,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/katagami/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -1041,7 +1042,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/glyphfield/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -1757,7 +1759,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/turboslide/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -4030,7 +4033,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/mailroom/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {
@@ -6395,7 +6399,8 @@ globalThis.MEDIA = {
    },
    "logo": {
     "src": "media/atlas/logo.svg",
-    "kind": "logo"
+    "kind": "logo",
+    "ink": true
    },
    "printings": [
     {

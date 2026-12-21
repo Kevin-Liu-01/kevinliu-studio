@@ -1298,10 +1298,32 @@
     return want;
   }
   arts.addEventListener('click', (e) => { const b = e.target.closest('button[data-art]'); if (b && I.id) art(I.id, b.dataset.art); });
-  // Frame printings (EX.md 25, Kevin 11-06): a card with alternate frames (design/frames.gen.js, frames.js) shows a second
-  // plain control beside the art's, one button per frame. A press prints that frame on the lens card, its wall card and
-  // every later copy for this visit, independent of the art printing and of the style; the battle prints the primary.
-  const FRS = globalThis.FRAMES || null;
+  // Frame printings (EX.md 25, Kevin 11-06; brought back 12-20: "we had varieties for the border and frame art ... give
+  // the option to customize this too"): a card with alternate frames shows a row of them in its record, one button per
+  // frame by its name, primary first. A press prints that frame on the lens card, its wall card and every later copy for
+  // this visit (prints[id]), as the art printing does, independent of the art and of the style; the battle prints the
+  // primary. The row reads design/frame-names.gen.js (labels and names); the frames' markup (design/frames.gen.js,
+  // frames.js, 70 KB) is fetched on the row's first use (loadFrames), so a page that never asks for one never loads it.
+  const NAMES = globalThis.FRAMENAMES || {};
+  const FRS = () => globalThis.FRAMES || null;
+  let framesP = null;
+  function loadFrames() {
+    if (FRS()) return Promise.resolve(FRS());
+    if (framesP) return framesP;
+    const add = (src) => new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false; // run in order: frames.js reads the sets frames.gen.js defines
+      s.onload = ok;
+      s.onerror = no;
+      document.head.append(s);
+    });
+    return (framesP = Promise.all([add('design/frames.gen.js'), add('frames.js')]).then(() => {
+      if (!FRS()) throw new Error('frames');
+      return FRS();
+    }).catch((e) => { framesP = null; throw e; }));
+  }
+  const frameList = (id) => (FRS() && FRS().of(id)) || (NAMES[id] || []).map(([label, name]) => ({ label, name }));
   const frs = document.createElement('div');
   frs.className = 'arts frs';
   frs.setAttribute('role', 'group');
@@ -1310,8 +1332,8 @@
   printsEl.append(frs);
   const frameNow = {};
   function setFrames(id) {
-    const F = FRS && FRS.of(id);
-    frs.hidden = true;
+    const F = frameList(id);
+    frs.hidden = F.length < 2;
     if (frs.hidden) { frs.replaceChildren(); return; }
     const now = frameNow[id] || F[0].label;
     frs.replaceChildren(...F.map((f) => {
@@ -1326,21 +1348,31 @@
       return b;
     }));
   }
+  // frame(id, label): the press is marked at once; the frame prints as soon as the frames' markup is in (at once after
+  // the first use), on the card it was asked for even if the lens has stepped on
   function frame(id, label) {
-    const F = FRS && FRS.of(id);
-    if (!F) return null;
+    const F = frameList(id);
+    if (!F.length) return null;
     const want = (F.find((f) => f.label === label) || F[0]).label;
     frameNow[id] = want;
-    FRS.apply(prints[id], id, want);
-    if (cards[id]) FRS.apply(cards[id].el, id, want);
-    const lens = I.id === id ? $('#lifted', insCard) : null;
-    if (lens) FRS.apply(lens, id, want);
     if (I.id === id) setFrames(id);
+    const print = (X) => {
+      if (frameNow[id] !== want) return;
+      X.apply(prints[id], id, want);
+      if (cards[id]) X.apply(cards[id].el, id, want);
+      const lens = I.id === id ? $('#lifted', insCard) : null;
+      if (lens) X.apply(lens, id, want);
+    };
+    if (FRS()) print(FRS()); else loadFrames().then(print, () => {});
     return want;
   }
   frs.addEventListener('click', (e) => { const b = e.target.closest('button[data-frame]'); if (b && I.id) frame(I.id, b.dataset.frame); });
-  // a frame printing's SVGs warm as a hand, a press or focus reaches its button, before the click that prints it
-  const warmFrame = (e) => { const b = e.target.closest && e.target.closest('button[data-frame]'); if (b && I.id) warmRim(I.id, b.dataset.frame); };
+  // a hand, a press or focus on the row fetches the frames' markup, then warms that frame's SVGs, before the click that
+  // prints it
+  const warmFrame = (e) => {
+    const b = e.target.closest && e.target.closest('button[data-frame]'), id = I.id;
+    if (b && id) loadFrames().then(() => warmRim(id, b.dataset.frame), () => {});
+  };
   for (const k of ['pointerover', 'pointerdown', 'focusin']) frs.addEventListener(k, warmFrame, { passive: true });
   function fill(id, { hi = true } = {}) {
     const el = copyOf(id);
@@ -1837,7 +1869,8 @@
     printings(id) { return (PR && PR.of(id)) || null; },
     art,
     // a card's frame printings (EX.md 25): the list, and the one to print, independent of the art
-    frames(id) { return (FRS && FRS.of(id)) || null; },
+    frames(id) { const F = frameList(id); return F.length ? F : null; },
+    loadFrames,
     frame,
     // a card's rim and effect from their own files in place of the bake (design/card.js), as a card drawn wider than the
     // bake takes them; w is the drawn width in css px

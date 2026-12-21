@@ -1858,3 +1858,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   other four have no post that carried them. Built with Claude and the product films show other companies' public launch
   films translated by General Translation, the same footage prototemplate.com/transcreate plays; no customer data,
   dashboards or mail.
+
+## 2026-12-20 card frames: the lens's frame row back, logos on the name line, the team sleeve at 0.016 (feat/frames-1220)
+
+- **Why**: Kevin 12-20: "i noticed the card borders changed. we had varieties for the border and frame art, see why it
+  changed and if we can give the option to customize this too" and "in card description sections, use the logo to left
+  of the card name".
+- **Changed**: cards and battle pinned to rounds e05724e63 (cards/frames-1220 on cards/one-engine 847dfa930). The sync's
+  `frs.hidden = true` patch on gallery.js is gone: the row now shows each frame's name from
+  `public/ex/design/frame-names.gen.js` (4 KB, loaded with the wall's scripts) and fetches `design/frames.gen.js` and
+  `frames.js` on its first hover, focus or press (gallery.js loadFrames), so no page loads their 70 KB up front.
+  `src/views/Card.astro` and `src/styles/cardpage.css` put the card's logo inside its h1 at 0.84em, as the lens's record
+  now does (rounds ui.css).
+- **Decision**: no primary frame changed since 11-04; the frame choice had been hidden on the site since 11-07, and round
+  6 (12-19) widened a team card's sleeve from 0.016 to 0.022 of the card, which read as a heavier border. The sleeve is
+  0.016 again and the seal stays. A chosen frame lasts the visit, as an art printing does; the dock's wells show a poster
+  and logo, never the card, and the battle prints the primary (its faces come from r4/play).

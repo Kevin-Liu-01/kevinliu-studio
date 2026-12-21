@@ -14,8 +14,12 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage .cp-arts { justify-content: center; margin-top: 16px; }
 .cardpage .info { max-width: var(--measure); font: 400 16px/1.55 var(--site); color: var(--ink-1); }
 .cardpage .cp-head { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
-.cardpage .cp-logo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-key, 12px); background: var(--clay); box-shadow: var(--raise-s); }
-.cardpage .cp-logo img { width: 32px; height: 32px; object-fit: contain; }
+/* the name's line opens on the card's own mark, as the lens's record prints it (rounds ui.css .rhead h2 .rlogo, Kevin 12-20):
+   0.84em, a little over Katagami Sans's 0.7275em caps, centred on them */
+.cardpage .cp-logo { display: inline-block; width: .84em; height: .84em; margin-right: .28em; vertical-align: -.056em; border-radius: .2em; overflow: hidden; }
+.cardpage .cp-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cardpage .cp-logo.on img { width: 76%; height: 76%; margin: 12%; }
+.cardpage .cp-logo.fill img { object-fit: cover; }
 [data-theme='dark'] .cardpage .cp-logo.ink img { filter: invert(1); }
 .cardpage h1 { margin: 0; font: 800 clamp(34px, 5vw, 52px)/1.04 var(--sans); }
 .cardpage .cp-what { margin: 0 0 20px; font-size: 19px; line-height: 1.45; color: var(--ink-1); }

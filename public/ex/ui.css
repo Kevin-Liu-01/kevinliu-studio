@@ -482,23 +482,24 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .sheet .grab { display: none; }
 .sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 0 20px; }
 .sheet .close { flex: none; margin-left: auto; }
-.rhead { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: var(--ctl); }
-.rhead .rlogo { flex: none; width: 40px; height: 40px; border-radius: var(--r-key); overflow: hidden; display: grid; place-items: center; }
-.rhead .rlogo.on { background: var(--lg); }
-.rhead .rlogo img { width: 28px; height: 28px; object-fit: contain; }
-.rhead .rlogo.fill img { width: 40px; height: 40px; object-fit: cover; }
+.rhead { display: flex; align-items: flex-start; min-width: 0; min-height: var(--ctl); }
+/* the name's line opens on the card's own mark (Kevin 12-20): 0.84em, a little over Katagami Sans's 0.7275em caps, centred
+   on them; a mark on its own ground sits inside it, a full tile fills it, a dark-ink mark turns to the text's colour */
+.rhead h2 .rlogo { display: inline-block; width: .84em; height: .84em; margin-right: .28em; vertical-align: -.056em; border-radius: .2em; overflow: hidden; }
+.rhead h2 .rlogo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rhead h2 .rlogo.on img { width: 76%; height: 76%; margin: 12%; }
+.rhead h2 .rlogo.fill img { object-fit: cover; }
+[data-theme='dark'] .rhead h2 .rlogo.ink img { filter: invert(1); }
 .rname { min-width: 0; }
 .rname h2 { margin: 0; font: 700 20px/24px var(--sans); text-wrap: balance; }
 .swhat { margin: 2px 0 0; font: 500 13px/18px var(--sans); color: var(--ink-2); text-wrap: pretty; } /* whole: the record says what the product is */
 .sheet-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
 /* The wide record (round 6): the name at 28 px on Close's line, the place chip between them, and what it is at 15 px under
-   it (no logo: the card beside it prints it); the keys; the four figures two by two; the range; the moves the face does
+   it (its logo opens the name's line); the keys; the four figures two by two; the range; the moves the face does
    not print; the frame printings in one row; the pin and the credit at its foot. A short window may still scroll it
    (overflow stays auto). */
 @media (min-width: 1056px) {
   .sheet-head { padding: 16px 16px 0 24px; }
-  .rhead { gap: 0; }
-  .rhead .rlogo { display: none; }
   .rname h2 { padding-right: 72px; font: 800 28px/40px var(--sans); letter-spacing: -0.01em; }
   .swhat { margin-top: 2px; font: 500 15px/21px var(--sans); color: var(--ink-1); }
   .lpos { left: calc(var(--il) + var(--iw) + var(--sg) + var(--sw) - 28px - var(--ctl)); translate: -100% 0; }

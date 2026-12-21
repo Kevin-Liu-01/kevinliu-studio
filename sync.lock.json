@@ -1,26 +1,26 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "847dfa930 + e581f231",
+ "head": "e05724e63 + e581f231",
  "pins": {
-  "cards": "847dfa930",
+  "cards": "e05724e63",
   "sound": "e581f231",
-  "battle": "847dfa930"
+  "battle": "e05724e63"
  },
- "synced": "2026-12-21T03:14:53.209Z",
+ "synced": "2026-12-21T05:15:16.895Z",
  "stages": {
   "cards": {
-   "files": 1884,
-   "bytes": 149822270,
+   "files": 1885,
+   "bytes": 149829009,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "389604640a944cef32066cbcb06e72505d653e3240b999d0d76637a1ca74a815",
-     "bytes": 60224
+     "sha256": "c4966ffc2f88c8b626b1276df381f426784f8dafb896096bd99172f6cd6d1a7c",
+     "bytes": 60498
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "4e8ce1b1c03a0f466206ad926eb616277f866b6d9df6d83dc78a9e91f1c90952",
-     "bytes": 152161
+     "sha256": "be52b4d666be87ecc188ad2532e242cf6ef30ac0f321b922a5694bdbcbf21a52",
+     "bytes": 152223
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "4fcd2c724e66c68406335725bcf2ea5346d363179ca66ae77508a3a5e0fba171",
-     "bytes": 160914
+     "sha256": "ab25f284a8b10c3f03af283726e74a9a7d1ee3cb06b11e71ff3d936ce0668e1f",
+     "bytes": 160999
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "b1609ca277cf311f50e0c8396537ce2acdce18eb44a919c1f076ce28ea2c5e4e",
-     "bytes": 73454
+     "sha256": "caecdd53aec1ad14d834af83cdc00f437518a1a3d3cd4543e77c5f77e8686a47",
+     "bytes": 73723
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "cd5673b92625059e8c84d6e81a4125c5ae23a8c15738c225dcc7e450007483d5",
-     "bytes": 117713
+     "sha256": "74e585085644f9445ef629e8b06595ecc4be5fcc64a6b7d0079f56aafd80b9ee",
+     "bytes": 119331
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -4611,6 +4611,11 @@
      "src": "r4/ex/design/card.js",
      "sha256": "54ffc84d6120c8961cf8436cdf80b267faa3f1da7d3c2ef61f7d5d25038819b9",
      "bytes": 21236
+    },
+    "public/ex/design/frame-names.gen.js": {
+     "src": "r4/ex/design/frame-names.gen.js",
+     "sha256": "aad0c25cb0deca2052bfd730ffb5c31b62e47ea3b0c7424a34621438992881c1",
+     "bytes": 4375
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
@@ -9394,8 +9399,8 @@
     },
     "vendor/ex/index.html": {
      "src": "r4/ex/index.html",
-     "sha256": "3ec22579248f03bd9f2b66916fbe60edc0938f6effd081002936d762c33322f0",
-     "bytes": 708
+     "sha256": "f4c946b023450fea2b81b98a50e2915c8eb8c61dea37ac86f2949370236c1b1b",
+     "bytes": 764
     },
     "vendor/ex/bands.json": {
      "src": "r4/ex/bands.json",

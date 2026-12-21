@@ -56,7 +56,9 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: '847dfa930', sound: 'e581f231', battle: '847dfa930' };
+// On it the lens's frame row by each frame's name with its markup fetched on first use, the card's logo on the record's
+// name line, and the team sleeve back to 0.016 (Kevin 12-20; e05724e63, branch cards/frames-1220)
+const PIN = { cards: 'e05724e63', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
@@ -378,10 +380,6 @@ const TRANSFORMS = {
     ["history.replaceState({ card: id }, '', `cards/${id}/`);", "history.replaceState({ card: id }, '', `/cards/${id}`); retitle();"],
     ["else history.replaceState(null, '', document.baseURI.replace(location.origin, '') + location.search + location.hash);", "else { history.replaceState(null, '', '/' + location.search + location.hash); retitle(); }"],
     ["location.pathname.replace(/cards\\/[^/]+\\/$/, '')", "location.pathname.replace(/\\/cards\\/[^/]+$/, '/')"],
-    // the lens's frame row stays in the rounds: its buttons carry the design lanes' working names ("studio border lane,
-    // studio2-before") and one unwrapped row of up to seven ran off both edges of a phone (release 11-07 ship checks);
-    // every card prints its primary frame, so the frame printings never run and src/lib/cards.ts loads none of their code
-    ['    frs.hidden = !F || F.length < 2;', '    frs.hidden = true;'],
     // the bare P key played from anywhere on the page (WCAG 2.1.4); it plays while focus is in the dock, where the Play
     // button announces it (aria-keyshortcuts)
     ["(e.key === 'p' || e.key === 'P') && !e.target.closest('input, textarea')", "(e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock')"],

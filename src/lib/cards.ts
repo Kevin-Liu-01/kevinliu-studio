@@ -221,8 +221,9 @@ export const battleRoster = await (async () => {
 // sheet marked data-card-style-sheet is a card style's (Breakout), which styles/breakout/switch.js finds and never adds twice.
 const HEAD = fs.readFileSync(path.join(VX, 'index.html'), 'utf8');
 export const roundSheets = [...HEAD.matchAll(/<link rel="stylesheet" href="([^"]+)"( data-card-style-sheet)?>/g)].map((m) => ({ href: nth(m, 1), style: !!m[2] }));
-// The frame printings (design/frames.gen.js, frames.js) run only from the lens's frame row, which the sync hides
-// (gallery.js `frs.hidden = true`: design-lane working names, release 11-07), so no page loads their 70 KB.
+// The frame printings' markup (design/frames.gen.js, frames.js, 70 KB) runs only from the lens's frame row, which reads
+// each card's frame names from design/frame-names.gen.js and fetches the two on its first use (gallery.js loadFrames,
+// Kevin 12-20), so no page loads them up front.
 const UNUSED = new Set(['design/frames.gen.js', 'frames.js']);
 export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((m) => nth(m, 1)).filter((f) => !UNUSED.has(f));
 

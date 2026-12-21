@@ -716,7 +716,7 @@
 
 /* ---------- the sleeve: a rim of your ink round the trim (a rival wears theirs), parted from the print by a hairline of
    the clay it sits on. Both widths come from the card's registered width, never cqw. ---------- */
-.card { --slg: max(1px, calc(var(--card) * 0.005)); --slw: calc(var(--slg) + max(3px, calc(var(--card) * 0.022))); }
+.card { --slg: max(1px, calc(var(--card) * 0.005)); --slw: calc(var(--slg) + max(2px, calc(var(--card) * 0.016))); }
 .sleeve {
   position: absolute; inset: 0; border-radius: var(--r);
   box-shadow: 0 0 0 var(--slg) var(--clay), 0 0 0 var(--slw) var(--sleeve, var(--ink-1));
@@ -727,7 +727,7 @@
 /* the seal (round 6, Kevin 12-19: a card in the team showed only a thin white ring): a card in your team wears a disc of
    your ink on its upper right corner, ringed in the clay it sits on, with the set's check (icons/icons.svg i-check, its
    measured centring: 0.96 of 24 units high) cut in clay, so the state reads at every size and over any print; the sleeve
-   above is 0.022 of the card wide for it (was 0.016). On the card element, outside the turned body and the trimmed
+   above stays 0.016 of the card wide (round 6's 0.022 read as a heavier border round every team card, Kevin 12-20). On the card element, outside the turned body and the trimmed
    sleeve's mask, so it shows on every frame and stays flat over a tilt */
 .card { --sb: clamp(22px, calc(var(--card) * 0.1), 38px); }
 .card.mine::before, .card.mine::after { content: ''; position: absolute; z-index: 6; width: var(--sb); height: var(--sb); border-radius: 50%; pointer-events: none;
