@@ -1,4 +1,5 @@
-import { begin, finish, joint as part, box, rod, orb, ring, drum, tau } from './pixel.js';
+import { cells } from '../../src/battle/motion.js';
+import { project, begin, finish, joint as part, box, rod, orb, ring, drum, tau } from './pixel.js';
 const { sin, cos, max } = Math;
 const ink = 0x1a2131,
   steel = 0x697996,
@@ -41,7 +42,7 @@ function lens(x, y, z, r, col = ice) {
     rod(c, [x, y, z + d], [x, y, z + d + 1.7], r * size);
   orb(light, x - r * 0.23, y + r * 0.24, z + 4.7, r * 0.16);
 }
-function tank({ load, fire, sway, guard, hit, t, fall, tired }) {
+function tank({ muzzle, load, fire, sway, guard, hit, t, fall, tired }) {
   const olive = 0x79885d,
     armor = 0x9ca374,
     dark = 0x435144,
@@ -125,7 +126,7 @@ function tank({ load, fire, sway, guard, hit, t, fall, tired }) {
           const u = x - 8 * fire;
           rod(c, [u, 0, 0], [u + len, 0, 0], r);
         }
-        if (fire > 0.35) rod(light, [47, 0, 0], [61, 0, 0], 7 * fire, 0.1, 8);
+        muzzle?.(project([54 - 8 * fire, 0, 0]), project([8 - 8 * fire, 0, 0]));
       });
     });
   });
@@ -218,26 +219,40 @@ const models = {
   'claude-of-tanks': [tank, -0.55, 1.04],
   jarhead: [jar, -0.52, 1.02],
 };
-// Idle, draw back, release, block, flinch, exhausted, collapse, celebrate.
-export function frame(id, i) {
+// Ease each joint through anticipation, extension and follow-through. Actions
+// have their own phase instead of inheriting a random point in the idle loop.
+/** @param {number[]} range */
+function ramp(i, range) {
+  const [a, b] = range;
+  const x = Math.max(0, Math.min(1, (i - a + 1) / (b - a + 1)));
+  return x * x * (3 - 2 * x);
+}
+export function frame(id, i, side = 'rival', muzzle) {
   const [draw, yaw, zoom = 1] = models[id] || [];
   if (!draw) throw Error(id);
-  const t = i < 6 ? i / 6 : (i - 6) / 18,
-    sway = sin(t * tau),
-    bob = cos(t * tau);
-  const load = [0.33, 0.7, 1][i - 6] || 0,
-    fire = [1, 0.55, 0.18][i - 9] || 0;
-  const guard = [0.48, 1][i - 12] || 0,
-    hit = [0.55, 1, 0.39][i - 14] || 0;
-  const tired = i === 17 || i === 18 ? 1 : 0,
-    fall = [0.3, 0.7, 1][i - 19] || 0,
-    cheer = [0.48, 1][i - 22] || 0;
-  const blink = i === 4 || (tired && i === 18) || fall > 0.35;
+  const t = i <= cells.idle[1] ? i / (cells.idle[1] + 1) : 0;
+  const sway = sin(t * tau);
+  const load = ramp(i, cells.draw) - ramp(i, cells.release);
+  const fire = ramp(i, cells.release) - ramp(i, [cells.recover[0], cells.recover[1] + 1]);
+  const strength = (range) => (i <= range[1] ? ramp(i, range) : 0);
+  const guard = strength(cells.guard);
+  const fall = strength(cells.fall);
+  const hit = i >= cells.fall[0] && i <= cells.fall[1] ? 1 - fall : strength(cells.hit);
+  const tired = strength(cells.tired);
+  const cheer = strength(cells.celebrate);
+  const blink = i === 11 || tired > 0.97 || fall > 0.35;
+  const bob = cos(t * tau) - tired * 2.55;
   const ground = draw === tank || id.startsWith('td-') || id === 'sandbox-arena';
-  begin(yaw + 0.04 * sway + 0.12 * load - 0.13 * fire, 0.24, zoom);
+  // The vehicles and insect point along +X. Other rigs look down +Z.
+  // Turn the camera through the rear quarter, keeping the opposing side
+  // looking into the scene after its horizontal facing is applied.
+  const rear = side === 'player';
+  const alongX = draw === tank || draw === fly || draw === racer;
+  const view = alongX ? (rear ? yaw : -yaw) : rear ? -Math.PI + 0.55 - yaw * 0.75 : yaw;
+  begin(view + (ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire), 0.24, zoom);
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
   part(
-    fire * 4 - hit * 7,
+    ground ? 0 : fire * 4 - hit * 7,
     cheer * 7 + fall * 9 + (id === 'agent-machines' ? hit * 5 : 0),
     0,
     0,
@@ -245,7 +260,7 @@ export function frame(id, i) {
     ground ? 0 : 0.04 * sway + 0.12 * hit - 0.06 * fire,
     () => {
       part(0, 0, 0, 0, 0, fall * squash, () => {
-        draw({ id, i, t, load, fire, guard, hit, tired, fall, cheer, blink, bob: tired ? -1 - (i % 2) : bob, sway });
+        draw({ id, t, load, fire, guard, hit, tired, fall, cheer, blink, bob, sway, muzzle, rear });
       });
     },
   );
@@ -281,6 +296,10 @@ function cat({ load, fire, bob, sway, guard, blink, cheer, t, hit }) {
       rod(pink, [s * 16, 11, 5], [s * 24, 29, 3], 8, 0.6, 5);
     }
     orb(fur, 0, 0, 0, 27, 23, 23, 20);
+    for (let j = -1; j <= 1; j++) {
+      rod(stripeCol, [j * 8, 18, -13], [j * 8, 6 + Math.abs(j) * 4, -22], 3, 1);
+      for (const s of sides) rod(stripeCol, [s * 24, j * 5, -8], [s * 14, j * 5 - 2, -20], 2.6, 0.35);
+    }
     for (let j = -1; j <= 1; j++) rod(stripeCol, [j * 7, 21, 9], [j * 6, 8 + Math.abs(j) * 4, 22], 3, 0.5, 6);
     for (const s of sides) {
       orb(paper, s * 5, -7, 20, 7, 6, 5);
@@ -299,6 +318,7 @@ function cat({ load, fire, bob, sway, guard, blink, cheer, t, hit }) {
   // A floating agent activity light.
   const dx = 32 + 3 * sin(t * tau);
   box(ink, dx, 79, 2, 20, 13, 6);
+  for (let j = -1; j <= 1; j++) box(ice, dx + j * 5, 79 + sin(j * 2 + t * tau) * 2, -2, 3, 3, 2);
   for (let j = -1; j <= 1; j++) box(fire ? flare : ice, dx + j * 5, 79 + sin(j * 2 + t * tau) * 2, 5, 3, 3, 2);
 }
 function fly({ load, fire, t, bob, hit, sway }) {
@@ -409,6 +429,10 @@ function strength({ load, bob, sway, fire, guard, blink, cheer }) {
       orb(paper, s * 16, 14, 2, 6);
     }
     orb(0xed862c, 0, 0, 0, 24, 21, 19);
+    for (let j = -1; j <= 1; j++) {
+      rod(ink, [j * 7, 18, -9], [j * 7, 4, -19], 3, 0.4);
+      for (const s of sides) rod(ink, [s * 21, j * 6, -7], [s * 12, j * 6 - 2, -17], 3, 0.3);
+    }
     for (const s of sides) {
       for (let j = 0; j < 3; j++) rod(ink, [s * 23, 8 - j * 7, 3], [s * 14, 5 - j * 6, 16], 3, 0.3);
       orb(paper, s * 6, -6, 17, 8, 6, 5);
@@ -421,7 +445,7 @@ function strength({ load, bob, sway, fire, guard, blink, cheer }) {
   rod(foil, [-56, y, 18], [56, y, 18], 2.5);
 }
 
-function walker({ id, fire, guard, t, load, bob, blink, cheer }) {
+function walker({ rear, id, fire, guard, t, load, bob, blink, cheer }) {
   const server = id === 'agent-machines',
     search = id === 'local-search',
     crt = id === 'dedalus-terminal',
@@ -442,6 +466,19 @@ function walker({ id, fire, guard, t, load, bob, blink, cheer }) {
     }
   }
   part(0, height, 0, fire * 0.15, 0.13 * sin(t * tau), 0, () => {
+    // Service panel on the reverse of the CRT, slide projector and server rack.
+    if (rear && !search) {
+      const d = slides ? -22 : -19;
+      box(ink, 0, 0, d, 42, slides ? 15 : 30, 3);
+      for (const s of sides) {
+        for (let j = 0; j < 5; j++) box(steel, s * (4 + j * 3), slides ? 1 : 6, d - 2, 1.4, 8, 2);
+        if (!slides) {
+          box(coal, s * 10, -7, d - 2, 16, 8, 2);
+          for (let k = 0; k < 3; k++)
+            box((k + Math.round(t * 6)) % 3 ? teal : flare, s * (5 + k * 4), -7, d - 4, 2, 3, 1);
+        }
+      }
+    }
     if (server) {
       for (let i = -1; i < 2; i++) {
         const y = i * 14;
@@ -488,7 +525,7 @@ function walker({ id, fire, guard, t, load, bob, blink, cheer }) {
       if (crt) {
         for (let i = 0; i < 4; i++)
           for (let j = 0; j < 3; j++)
-            box((i + j) % 2 ? ice : teal, -15 + j * 11, 11 - i * 4, 22.4, 5 + sin(t * 6 + i + j) * 4, 2, 1);
+            box((i + j) % 2 ? ice : teal, -15 + j * 11, 11 - i * 4, 22.4, 5 + sin(t * tau + i + j) * 4, 2, 1);
         box(ice, -15, -8, 22, 5, 3, 1);
         box(paper, 0, -18, 27, 55, 4, 17);
         for (let i = -5; i <= 5; i++)
@@ -497,7 +534,7 @@ function walker({ id, fire, guard, t, load, bob, blink, cheer }) {
         for (let j = 0; j < 4; j++) {
           const x = j * 10 - 15;
           drum(j % 2 ? pink : teal, x, 27, 3, 2.7, 12);
-          orb(flare, x, 35, 3, 2, 4 + sin(t * 6 + j), 2);
+          orb(flare, x, 35, 3, 2, 4 + sin(t * tau + j), 2);
         }
       } else {
         for (const s of sides) eye(s * 9, 4, 23, blink ? 1 : 6, ice);
@@ -527,6 +564,9 @@ function post({ sway, bob, fire, load, guard, blink }) {
     }
     box(0xe2bc86, 0, -5, 0, 54, 37, 23);
     box(paper, 0, -6, 11, 54, 34, 4);
+    box(paper, -9, -7, -12, 23, 9, 1);
+    box(red, 17, 4, -12, 9, 11, 1);
+    for (let i = 0; i < 3; i++) box(steel, -9, -5 - i * 2, -13, 17 - i * 2, 1, 1);
     for (const s of sides) {
       stripe(0xa76242, [s * 26, 9, 14], [0, -9, 14], 1.4);
       stripe(0xc2865d, [s * 26, -21, 14], [0, -6, 14], 1);
@@ -559,7 +599,7 @@ function clock({ t, load, fire, bob, guard }) {
     lens(0, 0, 4, 16, guard ? gold : ice);
   });
   for (const s of sides)
-    part(s * 41, 49 + bob * 3, 0, 0, 0, -t * 4, () => {
+    part(s * 41, 49 + bob * 3, 0, 0, 0, -t * tau, () => {
       ring(foil, 0, 0, 0, 9, 3, 10);
       arc(7, (a, b, i, ang) => part(11 * a, 11 * b, 0, 0, 0, ang, () => box(foil, 0, 0, 0, 6, 4, 5)));
     });
@@ -573,6 +613,15 @@ function book({ id, t, bob, sway, load, guard, fire }) {
       part(0, 0, 0, 0, s * (0.44 - guard * 0.78 + load * 0.43), 0, () => {
         box(cover, 15 * s, 0, 0, 31, 52, 8);
         box(paper, 15 * s, 1, 4, 29, 47, 5);
+        for (const j of sides) {
+          box(gold, s * 16, 21 * j, -4, 24, 1, 1);
+          box(gold, s * (16 + 11 * j), 0, -4, 1, 42, 1);
+        }
+        part(16 * s, 0, -5, 0, 0, Math.PI / 4, () => {
+          box(gold, 0, 0, 0, 11, 11, 1);
+          box(cover, 0, 0, -1, 8, 8, 1);
+          box(wiki ? ice : paper, 0, 0, -2, 4, 4, 1);
+        });
         for (let i = 0; i < 7; i++) box(steel, 16 * s, 10 - i * 4, 7, i % 3 ? 20 : 14, 1, 1);
         box(0x964539, s * 16, 17, 7, 21, 4, 1);
         for (const j of sides) box(gold, s * 28, 23 * j, 1, 6, 6, 9);
@@ -593,7 +642,7 @@ function book({ id, t, bob, sway, load, guard, fire }) {
         stripe(ice, p, q, 0.84);
         orb(i % 2 ? teal : blue, ...q, 5.5);
       },
-      t * 4,
+      t * tau,
     );
     orb(flare, ...p, 7);
   } else
@@ -611,6 +660,8 @@ function pen({ sway, t, bob, load, fire, guard }) {
     rod(gold, [0, -29, 0], [0, 6, 0], 1, 20, 6);
     rod(paper, [0, 6, 0], [0, 18, 0], 20, 12, 6);
     drum(0x892846, 0, 21, 0, 13, 9, 12);
+    stripe(ink, [0, -23, -5], [0, 7, -19], 1);
+    orb(gold, 0, 5, -18, 4);
     stripe(ink, [0, -23, 5], [0, 7, 19], 1);
     lens(0, 5, 17, 5, pink);
   });
@@ -739,6 +790,7 @@ function prism({ id, sway, bob, t, guard, fire, load }) {
     box(ink, 0, 81 + bob * 2, 0, 38, 19, 28, 0.85);
     for (const s of sides) eye(s * 7, 81 + bob * 2, 14, 4, ice);
     box(gold, 0, y, 14, 7, 7, 6);
+    for (const s of sides) stripe(gold, [-s * 17, y + 18, -14], [s * 17, y - 16, -14], 2);
   } else if (id === 'ommc') {
     part(0, y, 0, 0.52, 0.3 + sway * 0.24 + load, 0.34, () => {
       box(red, 0, 0, 0, 47, 47, 47);

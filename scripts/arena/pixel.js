@@ -7,14 +7,20 @@ const { min, max, floor, sin, cos, hypot } = Math;
 const z = new Float32Array(W * H),
   paint = new Uint32Array(W * H),
   normal = new Float32Array(W * H);
+/** @typedef {number[]} Vec */
+/** @type {(a: Vec, b: Vec) => Vec} */
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+/** @type {(a: Vec, b: Vec) => Vec} */
 const cross = ([x, y, z], [u, v, w]) => [y * w - z * v, z * u - x * w, x * v - y * u];
+/** @type {(v: Vec) => Vec} */
 const unit = ([x, y, z]) => {
   const d = hypot(x, y, z) || 1;
   return [x / d, y / d, z / d];
 };
+/** @type {(p: Vec, axis: Vec, scale?: number) => Vec} */
 const at = ([x, y, z], [u, v, w], s = 1) => [x + s * u, y + s * v, z + s * w];
 let transform;
+export const project = (point) => transform(point);
 export function begin(yaw = 0.44, pitch = 0.235, zoom = 1) {
   z.fill(-1e6);
   const a = cos(yaw),
