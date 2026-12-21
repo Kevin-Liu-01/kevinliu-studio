@@ -203,7 +203,8 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  [data-mode=arena] [data-side=rival] .actor {top:50%;left:54%;width:min(54cqw,38cqh)}
  [data-mode=arena] .reserve {--x:12%;--y:92%;width:min(22cqw,14.5cqh)}
  [data-mode=arena] .reserve+.reserve {--x:38%;--y:95%}
- [data-mode=arena] [data-side=rival] .reserve {--x:89%;--y:34%}
+ /* Give taps on the back line priority over transparent pixels of the lead. */
+ [data-mode=arena] [data-side=rival] .reserve {--x:89%;--y:34%;z-index:4}
  [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:70%;--y:33%}
  .trainer {width:min(28cqw,22cqh);bottom:22%;left:calc(12% - min(14cqw,11cqh))}
  [data-side=rival] .trainer {width:min(24cqw,17cqh);bottom:39%;right:calc(11.5% - min(12.5cqw,9.5cqh))}
