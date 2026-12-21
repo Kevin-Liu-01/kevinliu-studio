@@ -1,4 +1,5 @@
 import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
+import { coach } from './trainers.js';
 import { travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
@@ -138,56 +139,6 @@ export function stance(el, name, animate) {
   else strip(el, span(route, 0, 1), 120, animate, () => settle(el, 0, animate));
 }
 
-// A pair of alternating cels lets the command arm sweep between the hand-drawn
-// extremes while a continuous weight shift keeps the trainer's feet planted.
-export function coach(el, rear, name, duration, animate) {
-  if (!el) return;
-  const hurt = name === 'hurt' || name === 'out';
-  const frames = hurt
-    ? rear
-      ? [12, 14, 12]
-      : [0, 7, 0]
-    : rear
-      ? [12, 14, 15, 13, 12]
-      : name === 'cast' || name === 'enter'
-        ? [0, 5, 6, 4, 0]
-        : [0, 10, 11, 1, 0];
-  const times = hurt ? [0, 0.15, 0.68] : [0, 0.1, 0.235, 0.405, 0.655];
-  const keys = [[], []];
-  for (const [i, cell] of frames.entries()) {
-    const start = times[i],
-      end = start + (i === 0 ? 0 : hurt ? 0.11 : 0.055);
-    const here = keys[i % 2],
-      other = keys[1 - (i % 2)];
-    const backgroundPosition = position(cell, 4);
-    if (i) {
-      const previous = position(frames[i - 1], 4);
-      other.push(
-        { offset: start, backgroundPosition: previous, opacity: 1 },
-        { offset: end, backgroundPosition: previous, opacity: 0 },
-      );
-      here.push({ offset: start, backgroundPosition, opacity: 0 });
-    }
-    here.push({ offset: end, backgroundPosition, opacity: 1 });
-  }
-  for (const [i, layer] of Array.from(el.children).entries()) {
-    animate(layer, keys[i], duration, 'linear');
-  }
-  const direction = rear ? 1 : -1;
-  animate(
-    el,
-    [
-      { transform: 'none' },
-      { transform: `rotate(${-direction * (hurt ? 6 : 3)}deg) scaleY(.972)`, offset: 0.19, easing: 'ease-in-out' },
-      { transform: `rotate(${direction * (hurt ? 1 : 4)}deg)`, offset: 0.36, easing: 'ease-in-out' },
-      { transform: 'none', offset: 0.86 },
-      { transform: 'none' },
-    ],
-    duration,
-    'linear',
-  );
-}
-
 export function pose(side, name, length, animate, scope = document, hold = 0) {
   const zone = scope.querySelector(`[data-side="${side}"].sprite-pair, .side[data-side="${side}"]`);
   const el = zone.querySelector('.figure');
@@ -203,6 +154,6 @@ export function pose(side, name, length, animate, scope = document, hold = 0) {
     animate,
     () => settle(el, last, animate),
   );
-  coach(zone.querySelector('.trainer'), side === 'player', name, length, animate);
+  if (name !== 'hurt' && name !== 'out') coach(zone.querySelector('.trainer'), side === 'player', name, length, animate);
   return clock;
 }

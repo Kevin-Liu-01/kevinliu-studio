@@ -103,9 +103,21 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 [data-mode=arena] .fighter::after {content:"";position:absolute;inset:12% 11% 0;pointer-events:auto}
 .trainer {position:absolute;z-index:2;aspect-ratio:3/4;transform-origin:center 90%;width:min(17.5cqw,31cqh);bottom:24%;left:calc(14% - min(8.75cqw,15.5cqh))}
 [data-side=rival] .trainer {width:min(16cqw,29cqh);bottom:24%;right:calc(15% - min(8cqw,14.5cqh));left:auto}
-.trainer span {position:absolute;inset:0;background:var(--coach) 0 100%/400% 400% no-repeat;image-rendering:pixelated}
-[data-side=rival] .trainer span {background-position:0 0}
-.trainer span+span {opacity:0}
+.trainer span {position:absolute;inset:0;overflow:hidden;contain:paint}
+.trainer img {position:absolute;width:400%;height:400%;max-width:none;left:0;top:-300%;image-rendering:pixelated}
+[data-side=rival] .trainer img {top:0}
+.trainer img+img {opacity:0}
+/* Pixel accents for surprise, a knockout and a well-placed strike. */
+.trainer i {position:absolute;opacity:0;left:calc(38% - var(--dir)*18%);top:1%;width:24%;aspect-ratio:1;color:#fff8cc;
+ filter:drop-shadow(0 2px 0 #21233a) drop-shadow(1px 0 0 #21233a);transform-origin:50% 95%}
+.trainer i::before,.trainer i::after {content:"";position:absolute;background:currentColor}
+.trainer i.hurt::before {inset:13% 12% 10% 12%;clip-path:polygon(18% 0,57% 0,48% 44%,81% 19%,96% 40%,48% 69%,55% 100%,17% 100%,27% 62%)}
+.trainer i.out {color:#ff9c7d;width:28%}
+.trainer i.out::before,.trainer i.out::after {inset:0 58% 0 17%;clip-path:polygon(0 0,100% 0,100% 41%,72% 41%,72% 64%,21% 64%,21% 41%,0 41%,0 0,0 76%,100% 76%,100% 100%,0 100%);rotate:-12deg}
+.trainer i.out::after {inset:10% 16% 0 59%;rotate:9deg}
+.trainer i:is(.win,.crit){color:#ffde65;width:36%;left:calc(32% + var(--dir)*12%);top:-12%}
+.trainer i:is(.win,.crit)::before,.trainer i:is(.win,.crit)::after {inset:0 23% 22% 0;clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%)}
+.trainer i:is(.win,.crit)::after {inset:63% 0 0 63%;color:#fffef0}
 [data-mode=arena] .pad {position:absolute;border-radius:50%;height:18%;bottom:4.3%;width:83%;border:2px solid color-mix(in srgb,var(--side) 70%,white);opacity:.86;
  box-shadow:0 0 0 2px #17213977,0 0 12px color-mix(in srgb,var(--side) 45%,transparent),inset 0 0 18px #13213c75;
  background:radial-gradient(ellipse,#141832ad 0%,#12112377 46%,#0d153944 65%,#e5f8ff22)}
@@ -284,9 +296,12 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  & .world {position:relative;grid-row:1;visibility:visible;container-type:size;border-radius:clamp(16px,2vw,32px);overflow:hidden}
  & .plane {height:100%}
  & .reserves {display:none}
- & .trainer span {background-position:33.3333% 66.6667%}
- & [data-side=player] .trainer {scale:-1 1}
- & [data-stance=won] .trainer span {background-position:0 66.6667%}
+ & .trainer img {top:-200%;left:-100%}
+ & [data-side=player] .trainer img {scale:-1 1;left:-200%}
+ & .plane:not(:has([data-stance=won])) .trainer img {left:-300%}
+ & .plane:not(:has([data-stance=won])) [data-side=player] .trainer img {left:0}
+ & [data-stance=won] .trainer img {left:0}
+ & [data-side=player][data-stance=won] .trainer img {left:-300%}
  & #result {position:relative;grid-row:2;align-items:center;background:var(--ground);padding:clamp(10px,2dvh,24px) 2px}
  & #result>div {padding:18px;box-shadow:var(--raise-m)}
  & #result svg {display:none}

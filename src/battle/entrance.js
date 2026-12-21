@@ -1,4 +1,4 @@
-import { coach } from './sprites.js';
+import { coach } from './trainers.js';
 import { gaitOf } from './travel.js';
 
 // Center of the tiny thrown object in each 96 × 128 trainer cel.

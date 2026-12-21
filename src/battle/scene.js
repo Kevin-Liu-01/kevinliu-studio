@@ -6,7 +6,8 @@ import { exchange, cueTime, exchangeTime } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
-import { pose, leadToRest, strikePoses, coach, cancelMotion } from './sprites.js';
+import { pose, leadToRest, strikePoses, cancelMotion } from './sprites.js';
+import { coach, respond } from './trainers.js';
 import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
 import { perform } from './particles.js';
@@ -398,7 +399,12 @@ export function createScene(E, t, paint, play, speed, health) {
       recovery = 0,
       landed = 0;
     function land(i) {
-      if (!chain || skipped || !badge.isConnected) return;
+      if (skipped || !badge.isConnected) return;
+      if (arena && !calm()) {
+        if (hit.crit && !i) respond(side, 'crit', animate);
+        if (!i && !(hit.ko && !chain)) respond(target, 'hurt', animate);
+      }
+      if (!chain) return;
       const { hp, damage } = chain[i];
       landed++;
       health(target, hp, defender.maxHp, calm() ? 0 : 100 / rate);
@@ -434,7 +440,7 @@ export function createScene(E, t, paint, play, speed, health) {
             side,
             recipe,
             hit,
-            ko,
+            ko: hit?.ko,
             weight: move?.wght,
             animate,
             rate,
@@ -566,6 +572,10 @@ export function createScene(E, t, paint, play, speed, health) {
         land(i);
       }
     }
+    // Recoil, poison and even a double KO can knock out someone other than the target.
+    if (arena && !calm() && badge.isConnected) {
+      for (const event of group) if (event.kind === 'ko') respond(event.side, 'out', animate);
+    }
     paint(group.at(-1).state);
     if (swap) {
       swap.landed();
@@ -674,8 +684,14 @@ export function createScene(E, t, paint, play, speed, health) {
       );
     }
     if (recovery) recovery += actor(side).querySelector('.figure')?.dataset.rest === 'idle' ? 45 : 180;
-    await wait(calm() ? 280 : recovery || (ko ? 770 : swap && !text && !detail ? 105 : 585));
+    await wait(calm() ? 280 : Math.max(recovery, ko ? 770 : swap && !text && !detail ? 105 : 585));
     clear();
+  }
+  function result(winner) {
+    if (calm() || skipped || $('#app').dataset.mode !== 'arena') return;
+    rate = speed();
+    for (const side of ['player', 'rival'])
+      respond(side, winner === side ? 'win' : ['rival', 'player'].includes(winner) ? 'lose' : 'draw', animate);
   }
   function enter() {
     if (calm() || $('#app').dataset.mode !== 'arena') return;
@@ -743,5 +759,5 @@ export function createScene(E, t, paint, play, speed, health) {
       for (const anim of motion) cancelMotion(anim);
     };
   }
-  return { enter, prepare, present, skip, clear, sample, calm, animate };
+  return { result, enter, prepare, present, skip, clear, sample, calm, animate };
 }

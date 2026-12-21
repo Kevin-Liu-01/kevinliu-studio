@@ -70,7 +70,7 @@ async function boot() {
     if (mode === 'arena') {
       document.querySelectorAll('.trainer').forEach((el, i) => {
         el.dataset.src = `/battle/media/trainers/${config.leaders[i]}.png`;
-        el.style.setProperty('--coach', `url("${el.dataset.src}")`);
+        for (const image of el.querySelectorAll('img')) image.src = el.dataset.src;
       });
     }
     root.dataset.map = config.map;
@@ -307,6 +307,7 @@ async function boot() {
     if (end()) {
       automate(false);
       showResult();
+      scene.result(match.state.winner);
     } else if (match.mustReplace && !auto) choose('replace');
     else schedule();
   }

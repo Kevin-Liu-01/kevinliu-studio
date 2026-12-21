@@ -8,6 +8,7 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
+import { gesture } from '../src/battle/trainers.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
@@ -360,5 +361,24 @@ test('melee contacts follow the same impact frame clock as ranged attacks', () =
   for (const [i, ms] of at.entries()) {
     assert.deepEqual(flightFrame(plan, ms - 16, ms + 16), { ms, hit: i });
     assert.equal(flightFrame(plan, ms + 16, ms + 32).hit, undefined);
+  }
+});
+
+test('trainer reactions recover to the right view and the final poses match their held cells', () => {
+  for (const rear of [false, true]) {
+    const idle = rear ? 12 : 0;
+    const last = { hurt: idle, out: idle, crit: idle, win: 8, lose: 9, draw: 11, enter: idle };
+    for (const [name, end] of Object.entries(last)) {
+      const steps = gesture(rear, name);
+      let previous = -1;
+      for (const [offset, cell] of steps) {
+        assert.ok(offset > previous && offset <= 0.92);
+        assert.ok(Number.isInteger(cell) && cell >= 0 && cell < 16);
+        previous = offset;
+      }
+      assert.equal(steps.at(-1)?.[1], end);
+    }
+    assert.ok(gesture(rear, 'crit').some(([, cell]) => cell === 8));
+    assert.notDeepEqual(gesture(rear, 'hurt'), gesture(rear, 'out'));
   }
 });
