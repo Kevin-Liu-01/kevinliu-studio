@@ -856,7 +856,7 @@ ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}
 <p class="lpos" data-lpos aria-hidden="true"><span class="roll" data-roll>1</span> / <span class="roll" data-roll>26</span></p>
 <aside class="sheet">
 <i class="grab" aria-hidden="true"></i>
-<div class="sheet-head"><div class="rhead"></div><button type="button" class="press icon close" aria-label="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
+<div class="sheet-head"><div class="rhead"></div><button type="button" class="press icon close" aria-label="Close" data-tip="Close" aria-keyshortcuts="Escape">${icon('close')}</button></div>
 <div class="sheet-body">
 <div class="acts">${addButton()}<a class="press visit" target="_blank" rel="noopener">${icon('visit')}<span class="host"></span></a><a class="press src" target="_blank" rel="noopener" href="#">${icon('source')}<span>Source</span></a><a class="press page" data-page href="#">${icon('page')}<span>Card Page</span></a></div>
 <div class="swapin" role="group" aria-label="Swap In" hidden></div>

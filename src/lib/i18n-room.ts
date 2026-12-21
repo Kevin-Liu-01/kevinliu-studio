@@ -13,6 +13,7 @@ import { whatIn } from './twins';
 import { nth, entry } from './checked.ts';
 import { rulesOf, splitter, tr } from './relabel.mjs';
 import EN_BATTLE from '../i18n/en/battle.json';
+import EN_UI from '../i18n/en/ui.json';
 
 // a move row's phrase in the battle's words: <span data-t="<key>" data-a="n=95;stat=@stat.def">…</span> (rounds markup.js)
 const MOVEWORD = /<span data-t="([\w.]+)"(?: data-a="([^"]*)")?>[^<]*<\/span>/g;
@@ -97,6 +98,8 @@ export function roomIn(html: string, code: string) {
     ['Swap In</span>', `${esc(t('home.swapIn'))}</span>`],
     // the lens's Source key (rounds markup.js), as the card page says it
     ['<span>Source</span>', `<span>${esc(t('card.source'))}</span>`],
+    // the lens's Close key's tooltip (its aria-label is relabelled above)
+    [' data-tip="Close" aria-keyshortcuts="Escape">', ` data-tip="${esc(t('home.close'))}" aria-keyshortcuts="Escape">`],
   ];
   for (const [from, to] of words) html = html.split(from).join(to);
   // "Pick {n}" round the live number a script rolls (a waiting Play's cards, round 5): the language's words go round the
@@ -123,6 +126,13 @@ export function packSheet(f: Fighter, h: string) {
   return h.replace(/<span data-t="[\w.]+"(?: data-a="[^"]*")?>/g, '<span>');
 }
 
+/** Each frame's English name (en/ui.json frameName, as design/frame-names.gen.js prints it) and its name in this
+ * language, where they differ */
+export function frameNames(code: string): Record<string, string> {
+  const t = L(code).t;
+  return Object.fromEntries(Object.entries(EN_UI.frameName).flatMap(([k, en]) => { const v = t(`frameName.${k}`); return v && v !== en ? [[en, v]] : []; }));
+}
+
 /** The file a translated home page runs between markup.js and gallery.js (/<code>/gallery.js) */
 export function galleryShim(code: string, fighters: Fighter[]) {
   const l = L(code);
@@ -133,6 +143,8 @@ export function galleryShim(code: string, fighters: Fighter[]) {
 /* src/lib/relabel.mjs, as written (bound to local names, so a bundler's renaming cannot reach the calls): a list splits on this language's joins too, so a rule that meets its own output (es and pt keep "Rival") gives it back unchanged */
 var splitter=${splitter.toString()},tr=${tr.toString()};
 var S=${JSON.stringify(sheets)},R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
+/* the frames' names (design/frame-names.gen.js, read by gallery.js's frame row and its status line), renamed in place before gallery.js reads them */
+var FT=${JSON.stringify(frameNames(code))},FN=globalThis.FRAMENAMES;if(FN)Object.keys(FN).forEach(function(k){FN[k].forEach(function(p){if(FT[p[1]])p[1]=FT[p[1]]})});
 var o=M.sheet;M.sheet=function(f,m,x){var h=S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):o(f,m,x)};
 /* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) */
 var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}

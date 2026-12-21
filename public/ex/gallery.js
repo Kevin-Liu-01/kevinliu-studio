@@ -1330,7 +1330,13 @@
       return FRS();
     }).catch((e) => { framesP = null; throw e; }));
   }
-  const frameList = (id) => (FRS() && FRS().of(id)) || (NAMES[id] || []).map(([label, name]) => ({ label, name }));
+  // the names are always design/frame-names.gen.js's, before and after the frames' markup is in, so a page that renames
+  // them there (a translated home) is read the same way by the row, its tooltips and the status line
+  const nameOf = (id, label) => ((NAMES[id] || []).find((x) => x[0] === label) || [])[1];
+  const frameList = (id) => {
+    const fs = FRS() && FRS().of(id);
+    return fs ? fs.map((f) => ({ ...f, name: nameOf(id, f.label) || f.name })) : (NAMES[id] || []).map(([label, name]) => ({ label, name }));
+  };
   const frs = document.createElement('div');
   frs.className = 'arts frs';
   frs.setAttribute('role', 'group');

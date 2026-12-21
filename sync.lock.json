@@ -1,21 +1,21 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "6da947e6d + e581f231 + e05724e63",
+ "head": "7aade413a + e581f231 + e05724e63",
  "pins": {
-  "cards": "6da947e6d",
+  "cards": "7aade413a",
   "sound": "e581f231",
   "battle": "e05724e63"
  },
- "synced": "2026-12-21T07:12:59.896Z",
+ "synced": "2026-12-21T08:10:44.404Z",
  "stages": {
   "cards": {
    "files": 2131,
-   "bytes": 150787024,
+   "bytes": 150792031,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "78ef4bcf159d291c6b26898ead69f5d7bc9a45e51b094207c6b7aceb4cc8283e",
-     "bytes": 60450
+     "sha256": "540fc78399daec6c6064680ecccbdaa925c32ad52733d8422878f89a09dc93b8",
+     "bytes": 61320
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
@@ -39,7 +39,7 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "ab25f284a8b10c3f03af283726e74a9a7d1ee3cb06b11e71ff3d936ce0668e1f",
+     "sha256": "de8e137c0e7ed633fc42ff241a1d4ef260eab2edadafb00a61ff492310ed9e2d",
      "bytes": 160999
     },
     "public/ex/art.js": {
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "593dadcf9f57cbde9d7eb027adc65938475f351356af36565732c2ba66355f4e",
-     "bytes": 77756
+     "sha256": "ff00a792c5d1705b29f477aff6fa682c867015d2bc90206fd86f620fe42a619f",
+     "bytes": 77773
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "d2a93afc274cd900086e8a8b8b3043bbffe145cc34f244fd76254a7745692eaa",
-     "bytes": 122270
+     "sha256": "90d4963c66104298f9d73465f590b7a8c039657e8821d0538897146b3bcbe6d2",
+     "bytes": 122682
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -84,7 +84,7 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "37672be4b0473f9a6474ec837ad58a65c6c28b3fc8b3c7ffa905ca8e8caa48e1",
+     "sha256": "2dd210d111e07069526bc917bcde5585e3370df4b4f876b5582c2acff300ec38",
      "bytes": 101035
     },
     "public/ex/posters/agent-machines-fx.webp": {
@@ -1439,8 +1439,8 @@
     },
     "public/ex/media/jarhead/cast.webp": {
      "src": "r4/ex/media/jarhead/cast.webp",
-     "sha256": "c9349c4c14d6e3e33eaf4e7c37486392c0e3e43d276eec1b5761934783e055ef",
-     "bytes": 10758
+     "sha256": "d5b3ff354fb357ae729327ad86c1a1a790727a34217e20959d27de7a52123313",
+     "bytes": 10880
     },
     "public/ex/media/jarhead/logo.webp": {
      "src": "r4/ex/media/jarhead/logo.webp",
@@ -1449,23 +1449,23 @@
     },
     "public/ex/media/jarhead/pop.webp": {
      "src": "r4/ex/media/jarhead/pop.webp",
-     "sha256": "b91b9d5efd136be8dc1c646535554c9f28657379c50a4bbe79ad8caee6c62203",
-     "bytes": 172100
+     "sha256": "cf59690e90b0c340f27a9968d52fcfdff706b1ef88eea7d1f7f0f42ee8f0b76e",
+     "bytes": 172046
     },
     "public/ex/media/jarhead/pop@0.25x.webp": {
      "src": "r4/ex/media/jarhead/pop@0.25x.webp",
-     "sha256": "6e182462d7bea9854bfb3f3d82706609b4efe903b3e201c9d7fe0bb8d2f8211c",
-     "bytes": 23454
+     "sha256": "c580f2cac7d67f92c26a43d140c7ce55c861f5f2c39e2e0d591e21fa98932f9f",
+     "bytes": 23436
     },
     "public/ex/media/jarhead/pop@0.5x.webp": {
      "src": "r4/ex/media/jarhead/pop@0.5x.webp",
-     "sha256": "b750a9c5e706c94eccd8d965599ee34552df18c83f1ed0bb2560a0b3fde5d82f",
-     "bytes": 68474
+     "sha256": "509ba70510657ef97b2b0a1b69bebab499548f8e7107e9fb67e4d8e1b5c2123e",
+     "bytes": 68548
     },
     "public/ex/media/jarhead/pop@2x.webp": {
      "src": "r4/ex/media/jarhead/pop@2x.webp",
-     "sha256": "4c84217e5f4b8f54424c8d5e6447cc1302e8604c5afdfebc529d7c38a469b378",
-     "bytes": 404892
+     "sha256": "8595d25b02a416c624daa0ebdc05ba2ab75784c350f38628073825ceae7237c2",
+     "bytes": 411442
     },
     "public/ex/media/katagami/cast.webp": {
      "src": "r4/ex/media/katagami/cast.webp",
@@ -2714,8 +2714,8 @@
     },
     "public/ex/design/fxcut/jarhead.svg": {
      "src": "r4/ex/design/fxcut/jarhead.svg",
-     "sha256": "8f00e2b384c7686c63722d52eaba09b80d90642f879daeeb8aaca2203da5ba6c",
-     "bytes": 5138
+     "sha256": "d3254225b45ebfbfcb413f7976e2fd320521f1cf3ee51103718ec418dd26407b",
+     "bytes": 5146
     },
     "public/ex/design/fxcut/katagami.svg": {
      "src": "r4/ex/design/fxcut/katagami.svg",
@@ -3174,13 +3174,13 @@
     },
     "public/og/home.jpg": {
      "src": "r4/ex/og/home.jpg",
-     "sha256": "d3a3ab64549b0672fa519ebb3144a0c0c11480cbdb0a0540fbf0ed9310a39f83",
+     "sha256": "9c0c6756bcf522d6f0cb1991b6eb0a11ac746890097599b60e56cd09e441c573",
      "bytes": 259704
     },
     "public/og/jarhead.jpg": {
      "src": "r4/ex/og/jarhead.jpg",
-     "sha256": "bafb5a2216319e2d4c3a532216d1ecdc16e850fafea13e0c1fea6906ad691371",
-     "bytes": 215381
+     "sha256": "65dca6bf5caa685097eac918b1e889dd5297edeff12a46c8615af8405a7b3bae",
+     "bytes": 212341
     },
     "public/og/katagami.jpg": {
      "src": "r4/ex/og/katagami.jpg",
@@ -4599,7 +4599,7 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "1f1c097f9e6d0178319866edb1a3e5872d9c62c0e082c2484593a07f5014f33a",
+     "sha256": "b7aadd39ebb80c3430b6f22d9f0bfff195ee0e1db7528160d34e5beef69928de",
      "bytes": 40319
     },
     "public/ex/design/bake/rims.webp": {
@@ -4889,38 +4889,38 @@
     },
     "public/ex/design/frame-thumbs/jarhead.dir-a.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.dir-a.webp",
-     "sha256": "491f609207bd37cc399a151847e989055ed5358283606e299dc333e8699f8d9c",
-     "bytes": 5482
+     "sha256": "fb8f0af9cd38c4e3883d762932d67a03c47e33f1efe5c5ade50c952369b98ce8",
+     "bytes": 5518
     },
     "public/ex/design/frame-thumbs/jarhead.dir-b.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.dir-b.webp",
-     "sha256": "12a432ca850a91b344e338911dcdea92020acaaa2542ff751f5c5e82932750f4",
-     "bytes": 5584
+     "sha256": "e8b9412d0e6357938ed6e3a46b6a855aea25a0677084f1509f16be887ce59cc9",
+     "bytes": 5590
     },
     "public/ex/design/frame-thumbs/jarhead.engraved.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.engraved.webp",
-     "sha256": "55f051cb569902dc0918fc970905f130cebb7ae3a119221646a19457e11771b8",
-     "bytes": 5054
+     "sha256": "7aaf2ff603ca33967a5e4d8b0453ccd986ffc6fe0ef5301d27e8f982b4a8ea06",
+     "bytes": 5068
     },
     "public/ex/design/frame-thumbs/jarhead.ex.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.ex.webp",
-     "sha256": "ad014842f15dce171f6c1e8d6f15bef4ffbb56eaaeb654ddd6f2e130c406abe9",
-     "bytes": 5288
+     "sha256": "4ac13a2d9b0a1863a424659487b2cc2938a6fc291a8ad04324ac437163d3cd0b",
+     "bytes": 5302
     },
     "public/ex/design/frame-thumbs/jarhead.metal.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.metal.webp",
-     "sha256": "94c07934494d190baedbb62dfd123d7b64ac1a76a550a69daf0b6f30ed22d1b0",
-     "bytes": 4944
+     "sha256": "6cf70a0a7bc4853ec66b931244a85cdb0901fb9f820a391d20c030b8cda1e0c7",
+     "bytes": 4982
     },
     "public/ex/design/frame-thumbs/jarhead.solid.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.solid.webp",
-     "sha256": "c5f96ac37b6b0e2db836a41ccb4b7ef4c14f1f693f9b14753e1491614f5aa42e",
-     "bytes": 4892
+     "sha256": "0a961c278b8e4728c0b830c3c0248ee679be88bd35993523c32d49b8e4e16d73",
+     "bytes": 4934
     },
     "public/ex/design/frame-thumbs/jarhead.studio-studio2-before.webp": {
      "src": "r4/ex/design/frame-thumbs/jarhead.studio-studio2-before.webp",
-     "sha256": "5d977d271d1efdf7151ccb3cded55794c348def24b2ed5dbba8997c6b637d86f",
-     "bytes": 5852
+     "sha256": "3ec4ba41810f80727772e9295806e6899d6c47f494218c50c3e231fd60c720bf",
+     "bytes": 5760
     },
     "public/ex/design/frame-thumbs/katagami.dir-a.webp": {
      "src": "r4/ex/design/frame-thumbs/katagami.dir-a.webp",
@@ -10649,13 +10649,13 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "3c2ef7c00bfed0df6d94cd8ca6798efbc3e956ae32dbf4059bd8ef45c5a683c9",
+     "sha256": "aa1a3aae8646c1ad628e5b5c2b9ca048ff342ccbf345d64bed7b6fb5c906dfa5",
      "bytes": 7417
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "9e07b6d5c958ccdf5b14283c28332f87b9160af8fbee66a6b2beb299bcf5b2e6",
-     "bytes": 9655
+     "sha256": "9a3de89f49994da5ad05ac8509cd5d8778e926a2026c5adeb02d187728090fd6",
+     "bytes": 9663
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",

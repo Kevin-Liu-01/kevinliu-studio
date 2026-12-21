@@ -461,11 +461,11 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .inspect .step[data-step='prev'] { left: max(12px, calc(var(--il) - var(--ctl) - 24px)); }
 .inspect .step[data-step='next'] { left: min(calc(100vw - var(--ctl) - 12px), calc(var(--il) + var(--iw) + var(--sg) + var(--sw) + 24px)); }
 .inspect .step .i { width: var(--icon); height: var(--icon); }
-/* a step key's ::after is its tooltip where a page sets one ([data-tip], the site's): the press's sunk layer gives it that
-   pseudo-element, so the key sinks by its own shadow and its ::after is only ever the tip */
-.inspect .step[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
-.inspect .step[data-tip]:is(:active, .is-active)::after { opacity: 0; }
-.inspect .step[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
+/* an icon key's ::after is its tooltip where a page sets one ([data-tip], the site's: the step keys and Close): the press's
+   sunk layer gives it that pseudo-element, so the key sinks by its own shadow and its ::after is only ever the tip */
+.inspect :is(.step, .close)[data-tip]::after { right: auto; bottom: auto; box-shadow: none; }
+.inspect :is(.step, .close)[data-tip]:is(:active, .is-active)::after { opacity: 0; }
+.inspect :is(.step, .close)[data-tip]:is(:active, .is-active) { box-shadow: var(--sink-s); }
 /* where the lens card stands in Kevin's order: two rolling counters. Wide, in the record's head on Close's line (round 6),
    over the record, which stands later in the lens; narrow, a white pill over the world (below) */
 .lpos { position: absolute; z-index: 1; left: calc(var(--il) + var(--iw) + var(--sg) + 24px); top: calc(var(--it) + 16px + (var(--ctl) - 16px) / 2); margin: 0;
@@ -597,19 +597,22 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
     --it: calc(36px + env(safe-area-inset-top, 0px));
     --ah: 64px;
     --iw: max(164px, var(--wallw, 0px), min(560px, 100vw - 44px, (100dvh - var(--it) - var(--peek) - var(--ah) - 8px) / 1.397));
-    --il: calc((100vw - var(--iw)) / 2); }
+    --il: calc((100vw - var(--iw)) / 2);
+    --lrow: min(calc(var(--it) + var(--iw) * 1.397 + 12px), calc(100dvh - var(--peek) - 60px)); }
   html[data-lens] #world { z-index: 46; }
-  .inspect .step { top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); }
-  .inspect .step[data-step='prev'] { left: max(4px, env(safe-area-inset-left, 0px)); }
-  .inspect .step[data-step='next'] { left: auto; right: max(4px, env(safe-area-inset-right, 0px)); }
+  /* the step keys stand in the row under the card, at the screen's edges either side of the art tray, never on the card's
+     face: a phone's gutter beside the card is narrower than a key (Kevin 12-20) */
+  .inspect .step { top: calc(var(--lrow) + (52px - var(--ctl)) / 2); }
+  .inspect .step[data-step='prev'] { left: max(8px, env(safe-area-inset-left, 0px)); }
+  .inspect .step[data-step='next'] { left: auto; right: max(8px, env(safe-area-inset-right, 0px)); }
   .lpos { left: 50%; translate: -50% 0; top: calc(6px + env(safe-area-inset-top, 0px)); padding: 4px 10px; border-radius: 999px; background: var(--clay); box-shadow: var(--raise-s); }
   /* the art tray 12 px under the card, or, where the screen is too short for it there, just above the sheet's peek (over
      the card's foot, which the peek covers there too), so a printing is always a tap away; a card's ten thumbnails narrow
      to 36 px and the rest scroll in the tray */
-  .lart { top: min(calc(var(--it) + var(--iw) * 1.397 + 12px), calc(100dvh - var(--peek) - 60px)); max-width: calc(100vw - 16px);
+  .lart { top: var(--lrow); max-width: calc(100vw - 2 * var(--ctl) - 32px);
     overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .lart::-webkit-scrollbar { display: none; }
-  .lart .pthumb { flex: 0 0 auto; width: max(36px, min(56px, (100vw - 24px - (var(--n, 6) - 1) * 4px) / var(--n, 6))); height: 44px; }
+  .lart .pthumb { flex: 0 0 auto; width: max(36px, min(56px, (100vw - 2 * var(--ctl) - 40px - (var(--n, 6) - 1) * 4px) / var(--n, 6))); height: 44px; }
   .sheet { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(100dvh - 40px); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
     transform: translateY(calc(100% - var(--peek))); touch-action: none; }
   .sheet[data-detent='full'] { transform: none; touch-action: auto; }
@@ -630,6 +633,12 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
 @media (max-width: 563.98px) {
   .inspect { --wallw: min(100vw - 2 * max(16px, 7.26vw - 6px) - 12px, max(var(--tw), (100vh - var(--hdr) - var(--dockcap, var(--dock)) - 36px) / 1.397)); }
 }
+/* a short phone (375 by 667): the row under the card stands over its foot, where the peek stands too, so the step keys
+   stand 36 px in the top row either side of the place chip and the card 8 px lower */
+@media (max-width: 1055px) and (max-height: 700px) and (orientation: portrait) {
+  .inspect { --it: calc(44px + env(safe-area-inset-top, 0px)); }
+  .inspect .step { top: calc(4px + env(safe-area-inset-top, 0px)); width: 36px; min-width: 36px; height: 36px; }
+}
 /* A phone on its side: the card at the screen's height beside its record (no bottom sheet: its peek would cover half the
    card), the step keys outside them and every edge clear of the safe areas (the sensor housing's side). Its place chip
    has no room above the card and steps aside (the step keys still name the neighbours). */
@@ -638,6 +647,7 @@ code { display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: 
     --iw: max(164px, calc((100dvh - 2 * var(--it) - var(--ah)) / 1.397)); --sg: 20px;
     --sw: min(400px, 100vw - var(--lx) - var(--rx) - 2 * var(--ctl) - 16px - var(--iw) - var(--sg));
     --il: calc(var(--lx) + var(--ctl) + 8px + (100vw - var(--lx) - var(--rx) - 2 * var(--ctl) - 16px - var(--iw) - var(--sg) - var(--sw)) / 2); }
+  .inspect .step { top: calc(var(--it) + var(--iw) * 0.6985 - var(--ctl) / 2); }
   .inspect .step[data-step='prev'] { left: calc(var(--il) - var(--ctl) - 8px); right: auto; }
   .inspect .step[data-step='next'] { left: calc(var(--il) + var(--iw) + var(--sg) + var(--sw) + 8px); right: auto; }
   .lpos { display: none; }
