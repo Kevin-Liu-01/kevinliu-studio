@@ -224,8 +224,9 @@ const HEAD = fs.readFileSync(path.join(VX, 'index.html'), 'utf8');
 export const roundSheets = [...HEAD.matchAll(/<link rel="stylesheet" href="([^"]+)"( data-card-style-sheet)?>/g)].map((m) => ({ href: nth(m, 1), style: !!m[2] }));
 // The frame printings' markup (design/frames.gen.js, frames.js, 70 KB) runs only from the lens's frame row, which reads
 // each card's frame names from design/frame-names.gen.js and fetches the two on its first use (gallery.js loadFrames,
-// Kevin 12-20), so no page loads them up front.
-const UNUSED = new Set(['design/frames.gen.js', 'frames.js']);
+// Kevin 12-20), so no page loads them up front; the names too, fetched at idle and with the first lens (gallery.js
+// loadNames, Kevin 12-21: every card has three frames or more), a translated wall's from /<code>/frame-names.js
+const UNUSED = new Set(['design/frames.gen.js', 'frames.js', 'design/frame-names.gen.js']);
 export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((m) => nth(m, 1)).filter((f) => !UNUSED.has(f));
 
 // The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-sans-site.woff2, Base.astro)
