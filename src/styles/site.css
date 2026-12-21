@@ -1,6 +1,7 @@
-/* The site's own layer over the card room (public/ex/ui.css, the rounds' clay): the header's brand and links, the
-   footer, the card pages and the plain pages. The room's tokens (--clay, --ink-1..3, --raise-s, --sink-s) come from
-   the neumorphic tokens every page inlines, so a card page and the gallery stand in the same light. */
+/* The site's own layer over the card room (public/ex/ui.css): the header's brand and links, the footer, the card pages
+   and the plain pages. The room's tokens (--ground the page, --clay a white panel, --ink-1..3, --raise-s a hairline and
+   one soft shadow, --sink-s a tint) come from the tokens every page inlines (vendor/ex/neu-tokens.css), so a card page
+   and the gallery stand in the same light. No skeuomorphism (Kevin, 12-15): flat panels, pills, slate ink. */
 /* the room names its face with no fallback (ui.css --sans); every page adds the Arial cut to the face's width and line
    (Base.astro), so text never lands on a default serif */
 :root { --sans: 'Katagami Sans', 'Katagami Sans Fallback', ui-sans-serif, system-ui, sans-serif; --site: var(--sans); --measure: 64ch; }
@@ -8,9 +9,54 @@
    priority beside the first screen's pictures, the 1x 23 KB, and the grain is noise at 180 px either way */
 @media (pointer: coarse) { :root { --frost: url("/ex/icons/frost.webp"); } }
 
-/* the home page waits for its first screen's pictures (index.astro; only a page with scripts sets data-hold). Nothing
-   contentful paints meanwhile, so a visitor arriving from another page keeps seeing it until the whole wall is ready */
-[data-hold] .human { visibility: hidden; }
+/* ---------- motion (redesign A, 12-11; BRIEF.md section 3) ----------
+   Every input commits its state in its own task and shows it in the next frame; what moves after that is a cosmetic
+   tail on transform or opacity that never gates the next input, and a press finishes it (src/scripts/frame.js). The
+   tokens are the rounds' (ui.css :root); each use here names its value too, so the frame keeps its timing on a page
+   whose round sheet predates them. Under reduced motion every duration is 0 and every distance 0: the still is the
+   end state, never a delay. Ambient motion (the grounds, idle loops, the holo, the brand mark's hover loop) is
+   animation, not transition, and keeps its speed. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --t-roll: 0ms; --rise: 0px; }
+}
+/* the frame's height: 56 px, 64 on a touch screen, on every page; the room's lens and wall caps read it as --hdr */
+:root { --frame: 56px; --hdr: var(--frame); --mono: 'Katagami Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
+@media (pointer: coarse) { :root { --frame: 64px; } }
+
+/* Page changes. The root never animates: the old page is gone and the new one is there in the same frame. Only a card
+   that travels is named (vt-card: the lens's card, a related card or a /cards poster into a card page's stand, and
+   the stand into the next stand on the pager, from the side it came from); the frame and the dock hold still under
+   their own names. ::view-transition takes no input, so a click during one lands on the live page. Reduced motion
+   (and ?reduced) has none (Base.astro VT skips them). */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* a touch screen changes page with none: WebKit's capture of the travelling card held the new page's first frame about
+   60 ms (iPhone 15 Pro pager 138 ms against the speed pass's 63; redesign A fix 1, speed-1-7), so the page is there in
+   the frame it loads, as the speed pass had it */
+@media (pointer: coarse) { @view-transition { navigation: none; } }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+header.top.site { view-transition-name: frame; }
+nav.dock { view-transition-name: dock; }
+::view-transition-group(frame), ::view-transition-new(frame), ::view-transition-group(dock), ::view-transition-new(dock) { animation: none; }
+::view-transition-old(frame), ::view-transition-old(dock) { display: none; }
+::view-transition-group(*) { animation-duration: var(--t-view-in, 180ms); animation-timing-function: var(--spring, ease-out); }
+::view-transition-old(*) { animation-duration: var(--t-view-out, 90ms); animation-timing-function: var(--ease, ease-out); }
+::view-transition-new(*) { animation-duration: var(--t-view-in, 180ms); animation-timing-function: var(--ease, ease-out); }
+/* a card with no partner on the other page simply is there */
+::view-transition-old(*):only-child { display: none; }
+::view-transition-new(*):only-child { animation: none; }
+/* the pager: the next card arrives 24 px from the side it came from, the old leaves the other way */
+html:active-view-transition-type(next, prev) ::view-transition-group(vt-card) { animation: none; }
+html:active-view-transition-type(next) ::view-transition-old(vt-card) { animation: kl-out-l var(--t-view-out, 90ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(next) ::view-transition-new(vt-card) { animation: kl-in-r var(--t-view-in, 180ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(prev) ::view-transition-old(vt-card) { animation: kl-out-r var(--t-view-out, 90ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animation: kl-in-l var(--t-view-in, 180ms) var(--ease, ease-out) both; }
+@keyframes kl-in-r { from { opacity: 0; transform: translateX(24px); } }
+@keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }
 
 /* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
    it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
@@ -18,9 +64,6 @@
    raster and no composited layer (docs/performance.md, Memory) */
 @media (pointer: coarse) {
   .wall > .pocket :is(.card, .card *) { filter: none !important; }
-  /* and its pictures arrive without the 0.24 s fade, as under reduced motion (card.css): an opacity transition is
-     composited while it runs, and so is everything over it in the card (261 layers, 168 MB just after a jump) */
-  .wall > .pocket .card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none !important; }
   /* a touch-lifted card is dragged flat to the dock (rituals.js aims a tilt for a mouse only), so the tilt's layers draw
      nothing here: the glitter's and the rim's sliding streaks, the gloss (whose translate3d at opacity 0 outlived every
      drop and kept the card's face composited, 25 layers and 24 MB a card), and the body's 3D context. The one live print
@@ -52,6 +95,11 @@
     [data-mode="human"] .wall > .pocket[data-skip]:not(.tile) { content-visibility: auto; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); overflow-clip-margin: 160px; }
   }
 }
+/* a theme flip's cards well off screen (frame.js skipFar): skipped for the flip's own frame at the box they already
+   have, so their restyle waits until frame.js lets them back, two a frame, or all at once on a scroll */
+@media (scripting: enabled) {
+  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
+}
 /* the deck and the pack print every card's poster as a background (the pack's fan, twice over; the deck's previous-site
    face), and a background is never lazy: on a phone those 1.5 MB came with the page, ahead of the first card. Both tiles
    start far in the HTML, so their backgrounds wait until the same observer finds them a screen away, by which time the
@@ -62,144 +110,191 @@
 .skip { position: absolute; left: 12px; top: -48px; z-index: 50; padding: 10px 14px; border-radius: var(--r-ctl); background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font: 600 14px/20px var(--site); text-decoration: none; }
 .skip:focus-visible { top: 12px; }
 
-/* ---------- header ---------- */
-header.top.site { gap: 16px; }
-header.top .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink-1); text-decoration: none; min-height: var(--ctl); }
+/* ---------- the frame (Header.astro) ----------
+   One bar the full width of the window on the page's own ground, the same on every page: the name, the four places as
+   pills (the current one filled with ink) and one white pill of settings. */
+header.top.site {
+  position: relative; z-index: 45; max-width: none; height: var(--frame); margin: 0; box-sizing: border-box;
+  padding: 0 max(var(--g), env(safe-area-inset-right)) 0 max(var(--g), env(safe-area-inset-left));
+  display: flex; align-items: center; gap: 8px; background: var(--ground);
+}
+/* the lens is modal (the frame is inert while it is open): its ground covers the frame, so the frame never paints over
+   the lens's card, its rail or its "1 / 26" (ui.css .inspect is z-index 30) */
+html[data-lens] header.top.site { z-index: 1; }
+header.top .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 8px; color: var(--ink-1); text-decoration: none; min-height: 40px; -webkit-tap-highlight-color: transparent; }
 header.top .brand .kl { width: 28px; height: 28px; flex: none; }
-header.top .brand h1, header.top .brand .name { margin: 0; font: 700 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
-header.top .links { display: flex; gap: 4px; }
+header.top .brand :is(h1, .name) { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
+/* the places; the current one is a pill of ink with the panel's white label at 600 */
+header.top .links { position: relative; isolation: isolate; display: flex; gap: 2px; margin-right: auto; min-width: 0; }
 header.top .links a {
-  display: grid; place-items: center; min-height: var(--ctl); padding: 0 12px; border-radius: var(--r-ctl);
-  font: 500 var(--lab)/20px var(--sans); color: var(--ink-2); text-decoration: none;
+  position: relative; display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: 22px;
+  font: 500 14px/20px var(--sans); color: var(--ink-2); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }
-header.top .links a[aria-current='page'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
-@media (hover: hover) { header.top .links a:hover { color: var(--ink-1); } }
-header.top .spacer { visibility: hidden; pointer-events: none; }
-/* a CJK nav key holds its Machine-view address (/ja/battle) though its word is two characters (対戦); below 900 px the
-   header (with the language key from 800) has no room for it, so there the address scrolls in its key (machine.css
-   data-over) */
-@media (min-width: 900px) { html:is([lang='ja'], [lang='ko'], [lang='zh-Hans']) header.top .links a { min-width: 72px; } }
-header.top .swapi .on { display: none; }
-header.top #sound[aria-pressed='true'] .on { display: block; }
-header.top #sound[aria-pressed='true'] .off { display: none; }
-/* the language key (Lang.astro): in the header a key the size of the sound and pause keys, its face the page's code; on a
-   narrower screen the header is full, so it hides there and the footer's key shows instead, as the Human and Machine
-   switch does on a phone. Its list opens over the page (absolute), so opening it or changing language moves nothing. Each language
-   names itself in the system face, which holds every script */
-.lang { position: relative; flex: none; }
-.lang > summary { list-style: none; cursor: pointer; }
-.lang > summary::-webkit-details-marker { display: none; }
-.lang.in-head > summary { font: 600 13px/1 var(--sans); letter-spacing: 0.04em; }
-.lang.in-head[open] > summary::before { opacity: 0; }
-.lang.in-head[open] > summary::after { opacity: 1; }
-.lang ul { position: absolute; z-index: 60; display: grid; min-width: 168px; margin: 0; padding: 6px; list-style: none; border-radius: var(--r-ctl); background: var(--clay); box-shadow: var(--raise-s); }
-.lang.in-head ul { right: 0; top: calc(100% + 8px); }
-/* the footer's list opens from the footer's line of links, centred on it, not on the key, which may sit at either edge */
-.foot > nav { position: relative; }
-.foot .lang.in-foot { position: static; }
-.lang.in-foot ul { left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); }
-.lang ul a { display: flex; align-items: center; min-height: var(--ctl); padding: 0 12px; border-radius: calc(var(--r-ctl) - 4px); font: 500 15px/20px ui-sans-serif, system-ui, sans-serif; color: var(--ink-2); text-decoration: none; }
-.lang ul a[aria-current] { color: var(--ink-1); font-weight: 650; box-shadow: var(--sink-s); }
-@media (hover: hover) { .lang ul a:hover { color: var(--ink-1); background: var(--clay-hi); } }
-.foot .lang.in-foot { display: none; }
-.foot .lang.in-foot > summary { display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; font: 500 14px/20px var(--site); color: var(--ink-2); }
-/* the header holds the language key from 800 px: below that a translated nav (Acerca de, Über mich) fills it */
-@media (max-width: 799px) {
-  header.top .lang.in-head { display: none; }
-  .foot .lang.in-foot { display: block; }
+header.top .links a[aria-current='page'] { color: var(--clay); background: var(--ink-1); font-weight: 600; }
+/* a hover lifts a place's label to ink; the current place keeps its panel-white label on its ink pill (round 6, Kevin
+   12-19: the hover's ink on the ink pill left the current pill blank in every theme) */
+@media (hover: hover) and (pointer: fine) { header.top .links a:not([aria-current='page']):hover { color: var(--ink-1); } }
+header.top .links a:active { transform: scale(var(--press-s, 0.98)); transition: none; }
+@media (pointer: coarse) { header.top .links a { height: 44px; font-size: 16px; line-height: 22px; } }
+/* the track: one white pill for every setting */
+header.top .track {
+  position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: 22px; background: var(--clay); box-shadow: var(--raise-s);
 }
-@media (max-width: 639px) {
-  header.top.site { gap: 6px; }
+.tk {
+  position: relative; display: inline-grid; place-items: center; height: 32px; min-width: 32px; padding: 0 8px; box-sizing: border-box;
+  border: 0; border-radius: 18px; background: none; color: var(--ink-2); font: 600 13px/1 var(--sans); letter-spacing: 0.03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform var(--t-out, 90ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
+}
+.tk.icon { width: 32px; padding: 0; }
+.tk .i { width: 18px; height: 18px; }
+.tk:is([aria-pressed='true'], [aria-expanded='true']) { color: var(--ink-1); }
+@media (hover: hover) and (pointer: fine) { .tk:hover { color: var(--ink-1); } }
+.tk:active { transform: scale(var(--press-s, 0.98)); transition: none; }
+header.top .track .seg { height: 32px; border-radius: 18px; margin: 0 2px; --segw: 76px; }
+header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: 15px; }
+header.top .seg::before, #more-sheet .seg::before { transition: transform var(--t-spring, 180ms) var(--spring, ease-out); }
+header.top .track .seg > button { font-size: 13px; border-radius: 18px; }
+@media (pointer: coarse) { .tk { height: 36px; min-width: 36px; } .tk.icon { width: 36px; } header.top .track .seg { height: 36px; } }
+/* Sound and Motion swap their glyph in the frame they are pressed; Theme turns its lit half over */
+header.top .swapi > .i { transition: none; }
+:is(#sound, [data-proxy=sound]) .on, :is(#sound, [data-proxy=sound])[aria-pressed=true] .off, #more-sheet .row.snd { display: none; }
+:is(#sound, [data-proxy=sound])[aria-pressed=true] .on { display: block; opacity: 1; transform: none; }
+[data-theme='dark'] [data-theme-toggle] .i { rotate: 180deg; }
+/* the More sheet's language row names the language in its own words */
+.tk.lang-key.wide { padding: 0 10px; }
+/* a touch screen's keys take 44 px to the finger whatever their drawn size */
+@media (pointer: coarse) { .tk::before { content: ''; position: absolute; inset: -4px; } }
+.track .narrow { display: none; }
+/* below 840 px the track keeps Sound and More (four places and the full track meet at 830 in Spanish); More's sheet
+   holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
+@media (max-width: 439px) { #sound { display: none; } #more-sheet .row.snd { display: flex; } }
+@media (max-width: 839px) {
+  header.top.site { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  header.top .brand { gap: 8px; margin-right: 4px; }
   header.top .brand .kl { width: 24px; height: 24px; }
-  header.top .brand h1, header.top .brand .name { font-size: 17px; }
-  header.top .links a { padding: 0 8px; }
+  header.top .brand :is(h1, .name) { font-size: 17px; line-height: 22px; }
+  header.top .links a { padding: 0 8px; font-size: 15px; }
+  header.top .track .wide, header.top .track .lang-key { display: none; }
+  header.top .track .narrow { display: inline-grid; }
+  header.top .track { padding: 2px; }
 }
-/* The header holds the name, three nav keys and the wall's two keys (a page without them keeps their room) on the wall's
-   rails, which are narrower than the screen. Measured at every width from 300 to 1100 px in all eight languages
-   (12-15): the Human and Machine switch fits beside them from 880 px, so below that the footer and the skip key hold
-   the way in (machine.css); the name fits from 520 px, so below that it gives way in every language (the kl mark stays
-   the way home and the name stays the h1); below 430 the keys tighten and their words step down, so every language fits
-   from 320 px. A nav word never wraps inside its key (Acerca de, Über mich, À propos) */
-header.top .links a { white-space: nowrap; }
-@media (max-width: 879px) { header.top .seg { display: none; } }
+/* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten */
+@media (max-width: 419px) {
+  header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
+  header.top .links { gap: 0; }
+  header.top .links a { padding: 0 6px; font-size: 14px; }
+  [lang]:not([lang=en]) .links a { padding: 0 3px; font-size: 13px; }
+}
+/* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
+   every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
 @media (max-width: 519px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 429px) { header.top.site { gap: 4px; } header.top .links { gap: 0; } header.top .links a { padding: 0 5px; font-size: 14px; } }
-@media (max-width: 379px) { header.top .links a { padding: 0 3px; font-size: 13px; } }
-@media (max-width: 339px) { header.top .links a { padding: 0 2px; } }
-/* from 800 the language key joins the header: there, up to 880, a translated header (longer words, or a CJK face's wider
-   advances) needs its gaps and the keys' padding a little tighter */
-@media (min-width: 640px) and (max-width: 879px) { html:not([lang='en']) header.top.site { gap: 8px; } html:not([lang='en']) header.top .links a { padding: 0 8px; } }
 
-/* ---------- footer: one line of where else Kevin is ---------- */
-.foot { padding: 32px var(--g) calc(var(--dock) + 40px); }
-.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
-.foot :is(a, button) { display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; font: 500 14px/20px var(--site); color: var(--ink-2); text-decoration: none; }
-@media (hover: hover) { .foot :is(a, button):hover { color: var(--ink-1); } }
-.foot button { border: 0; background: none; cursor: pointer; }
-/* the header's Human and Machine switch hides below 880 px (the header rules above); the footer keeps the way in */
-.foot .tomachine { display: none; }
-@media (max-width: 879px) { .foot .tomachine { display: inline-grid; } }
+/* the shared plate: one per group, sliding between neighbours on --ease over min(180, 120 + d * 0.2) ms (frame.js). It
+   covers its whole group and shows only its key's box and radius through clip-path, so a slide lays out nothing, and
+   it never shows on touch. Its group is its stacking context, so it lies under the keys and over the group's ground */
+:is(.filt, .swapin)[data-plates] { position: relative; isolation: isolate; }
+[data-plates] > .plate {
+  position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--clay-hi);
+  opacity: 0; transition: opacity var(--t-out, 90ms) var(--ease, ease-out);
+}
+[data-plates] > .plate.on { opacity: 1; transition: opacity var(--t-in, 140ms) var(--ease, ease-out), clip-path var(--plate-t, 160ms) var(--ease, ease-out); }
+[data-plates] > .plate.on[data-fresh] { transition: opacity var(--t-in, 140ms) var(--ease, ease-out); }
+[data-theme='dark'] [data-plates] > .plate { background: oklch(from var(--clay) calc(l + 0.06) c h); }
+:root[data-mode='machine'] [data-plates] > .plate { display: none; }
+/* Swap In tints its rows on hover itself (ui.css); where the plate stands in its group, the plate is the hover */
+@media (hover: hover) and (pointer: fine) { :root .swapin:has(> .plate) > .swaprow:hover { background: none; } }
+/* the wall's plate is the keyboard's focus as the arrows walk it: an ink ring 2 px outside the focused pocket, sized
+   once (every pocket is the same size) and slid on transform. It stands over the wall rather than under it, since a
+   pocket is opaque clay, and replaces the card's own outline while it shows (a forced-colours ring is its border) */
+.wall[data-plates] { position: relative; }
+.wall[data-plates] > .plate {
+  inset: auto; left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
+}
+.wall[data-plates] > .plate.on { transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--plate-t, 160ms) var(--ease, ease-out); }
+.wall[data-plates] > .plate.on[data-fresh] { transition: opacity var(--t-in, 140ms) var(--ease, ease-out); }
+:root:not([data-mode='machine']) .wall[data-plated] > .pocket > :first-child:focus-visible { outline-color: transparent; }
+
+/* the tooltip: icon-only keys under a mouse, the accessible name and nothing else, 8 px below, 200 ms after intent
+   (an affordance, never a gate) and at once on keyboard focus; hidden while pressed or while its menu is open */
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]::after {
+    content: attr(data-tip); position: absolute; z-index: 70; left: 50%; top: calc(100% + 8px); translate: -50% var(--rise, 4px);
+    padding: 5px 8px; border-radius: var(--r-chip, 8px); background: var(--ink-1); color: var(--clay); font: 500 12px/16px var(--sans);
+    letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0;
+    transition: opacity var(--t-out, 90ms) var(--ease, ease-out), translate var(--t-out, 90ms) var(--ease, ease-out);
+  }
+  [data-tip]:hover::after { opacity: 1; translate: -50% 0; transition: opacity var(--t-in, 140ms) var(--ease, ease-out) 200ms, translate var(--t-in, 140ms) var(--ease, ease-out) 200ms; }
+  [data-tip]:focus-visible::after { opacity: 1; translate: -50% 0; transition-delay: 0ms; }
+  [data-tip]:is(:active, [aria-expanded='true'])::after { opacity: 0; transition: none; }
+  :root[data-mode='machine'] [data-tip]::after { display: none; }
+}
+
+/* the menus: the language Select and the More sheet, popovers in the top layer (frame.js anchors the Select). Opens over
+   --t-in from scale(.96) and 4 px off its key, its origin at the key; closes over --t-out */
+header.top .menu {
+  position: fixed; inset: auto; margin: 0; padding: 6px; border: 0; border-radius: var(--r-menu, 16px); min-width: 220px; box-sizing: border-box;
+  background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s); overflow: visible;
+  transform-origin: var(--ox, 100%) var(--oy, 0%);
+  transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--t-in, 140ms) var(--ease, ease-out), overlay var(--t-in, 140ms) allow-discrete, display var(--t-in, 140ms) allow-discrete;
+}
+header.top .menu:popover-open { display: grid; gap: 2px; }
+header.top .menu:not(:popover-open) { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-out, 0.98)); transition-duration: var(--t-out, 90ms); }
+@starting-style { header.top .menu:popover-open { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-in, 0.96)); } }
+header.top .menu a {
+  display: grid; grid-template-columns: 1fr auto 18px; align-items: center; gap: 12px; min-height: 36px; padding: 0 10px; border-radius: 10px;
+  color: var(--ink-2); text-decoration: none; font: 500 15px/20px ui-sans-serif, system-ui, sans-serif; outline-offset: -2px;
+  transition: background-color var(--t-tint, 100ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
+}
+header.top .menu a:focus { background: var(--clay-hi); color: var(--ink-1); }
+header.top .menu a .code { font: 500 12px/1 var(--mono); color: var(--ink-3); }
+header.top .menu a .ck { width: 16px; height: 16px; opacity: 0; }
+header.top .menu a[aria-selected='true'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
+header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
+@media (pointer: coarse) { header.top .menu a { min-height: 44px; } }
+/* the More sheet: a bottom sheet of spaced rows, over the thumb */
+#more-sheet {
+  position: fixed; inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  width: auto; margin: 0; padding: 8px 16px; border: 0; box-sizing: border-box; border-radius: var(--r-sheet, 24px);
+  background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s);
+  transition: transform var(--t-spring, 180ms) var(--spring, ease-out), opacity var(--t-in, 140ms) var(--ease, ease-out), overlay var(--t-spring, 180ms) allow-discrete, display var(--t-spring, 180ms) allow-discrete;
+}
+#more-sheet:popover-open { display: grid; gap: 4px; }
+#more-sheet:not(:popover-open) { transform: translateY(24px); opacity: 0; transition-duration: var(--t-out, 90ms); }
+@starting-style { #more-sheet:popover-open { transform: translateY(24px); opacity: 0; } }
+#more-sheet::backdrop { background: oklch(25% 0.04 262 / 0.2); }
+#more-sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font: 500 16px/22px var(--sans); }
+#more-sheet .tk { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font-size: 15px; letter-spacing: 0; }
+#more-sheet .tk.icon { width: 44px; padding: 0; }
+#more-sheet .seg { height: 44px; --segw: 92px; }
+@media (min-width: 840px) { #more-sheet { display: none !important; } }
+
+/* ---------- footer: one row of where else Kevin is ---------- */
+footer.foot { padding: 32px var(--g) 40px; }
+footer.foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+footer.foot :is(a, button) {
+  display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 22px;
+  font: 500 14px/20px var(--site); color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
+}
+@media (hover: hover) and (pointer: fine) { footer.foot :is(a, button):hover { color: var(--ink-1); } }
+footer.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); transition: none; }
+footer.foot button { border: 0; background: none; cursor: pointer; }
+/* the wall's foot keeps 96 px clear under the last row and the dock, so the last cards scroll clear of it */
+html:has(.dock) footer.foot { padding-bottom: calc(var(--dock) + 96px); }
 /* focus scrolling keeps a focused control clear of the fixed Pick Three dock */
 html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
    while focused, as a label at the foot of its pocket */
 .wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
-html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 
-/* ---------- a card's own page: the card at full size on its own colour, its sheet beside it ---------- */
-.cardpage {
-  --e: var(--hue-e, #c9c2b8); --dp: var(--hue-d, #3a332c);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start;
-  padding: 24px var(--g) 0; max-width: 1160px; margin: 0 auto; box-sizing: border-box;
-}
-.cardpage .stand {
-  position: relative; display: grid; place-items: center; padding: clamp(28px, 6vw, 72px) clamp(16px, 4vw, 56px);
-  border-radius: 28px; isolation: isolate;
-  background: radial-gradient(110% 80% at 50% 38%, color-mix(in oklab, var(--e) 78%, white 6%), color-mix(in oklab, var(--e) 40%, var(--clay)) 72%);
-  container-type: inline-size;
-}
-[data-theme='dark'] .cardpage .stand { background: radial-gradient(110% 80% at 50% 38%, color-mix(in oklab, var(--e) 62%, black 8%), color-mix(in oklab, var(--dp) 70%, var(--clay)) 78%); }
-.cardpage .stand .card { --card: min(440px, 100cqw - 8px); width: var(--card); }
-.cardpage .info { max-width: var(--measure); font: 400 16px/1.55 var(--site); color: var(--ink-1); }
-.cardpage h1 { margin: 0 0 12px; font: 800 clamp(34px, 5vw, 52px)/1.04 var(--sans); }
-.cardpage .cp-what { margin: 0 0 20px; font-size: 19px; line-height: 1.45; color: var(--ink-1); }
-.cardpage .cp-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
-.cardpage .cp-go a { text-decoration: none; padding: 0 16px; min-height: var(--ctl); display: inline-flex; align-items: center; gap: 8px; font: 600 var(--lab)/20px var(--sans); }
-.cardpage .cp-go a .i { width: 16px; height: 16px; }
-.cardpage h2 { margin: 28px 0 10px; font: 700 15px/20px var(--sans); color: var(--ink-2); }
-.cardpage .cp-facts, .cardpage .cp-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.cardpage .cp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cardpage .cp-facts li, .cardpage .cp-moves li, .cardpage .cp-trait { padding: 14px 16px; border-radius: 16px; background: var(--clay); box-shadow: var(--raise-s); }
-.cardpage .cp-facts b { display: block; font: 800 24px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
-.cardpage .cp-facts span { color: var(--ink-2); font-size: 14px; }
-.cardpage .cp-moves p, .cardpage .cp-trait p { margin: 0; }
-/* a move's battle preview: its poster at the contact, the loop over it while it plays (views/Card.astro) */
-.cardpage .cp-moves li.pv { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 14px; align-items: start; }
-.cardpage .cp-moves li.pv > .mv { grid-row: 1 / span 2; }
-.cardpage .cp-moves .mv { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--ink-1) 12%, var(--clay)); cursor: pointer; }
-.cardpage .cp-moves .mv :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 559px) {
-  .cardpage .cp-moves li.pv { grid-template-columns: minmax(0, 1fr); }
-  .cardpage .cp-moves li.pv > .mv { grid-row: auto; margin-bottom: 10px; }
-}
-.cardpage code { display: block; margin-top: 8px; font: 500 12px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
-.cardpage .cp-pin { margin-top: 20px; font-size: 14px; color: var(--ink-2); }
-.cardpage .cp-pin a { color: inherit; }
-.cardpage .cp-related { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-.cardpage .cp-related a { display: grid; gap: 2px; padding: 12px 16px; border-radius: 16px; background: var(--clay); box-shadow: var(--raise-s); color: var(--ink-1); text-decoration: none; }
-.cardpage .cp-related a:active { box-shadow: var(--sink-s); }
-.cardpage .cp-related b { font: 700 15px/20px var(--sans); }
-.cardpage .cp-related span { font-size: 13px; color: var(--ink-2); }
-.cardpage .cp-disc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
-.cardpage .cp-disc span { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 32px; border-radius: 999px; background: var(--clay); box-shadow: var(--sink-s); font: 600 13px/20px var(--sans); }
-.cardpage .cp-disc .i { width: 16px; height: 16px; }
-.pager { display: flex; justify-content: space-between; gap: 12px; max-width: 1160px; margin: 40px auto 0; padding: 0 var(--g); box-sizing: border-box; }
-.pager a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: var(--r-ctl); background: var(--clay); box-shadow: var(--raise-s); color: var(--ink-1); text-decoration: none; font: 600 14px/20px var(--sans); }
-.pager a:active { box-shadow: var(--sink-s); }
-@media (min-width: 900px) {
-  .cardpage { grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); gap: 56px; padding-top: 32px; }
-  .cardpage .stand { position: sticky; top: 24px; }
-}
+/* a card's mini (cards.ts miniHtml): its poster ground with its subject standing on it, at the card's own ratio */
+.mini { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 8px; background: color-mix(in oklab, var(--ink-1) 10%, var(--clay)); box-shadow: var(--raise-s); }
+.mini .mp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.mini .ms { position: absolute; height: auto; max-width: none; pointer-events: none; }
+:active > .mini, :active > .hx > .mini { transform: scale(var(--press-s, .98)); }
 
 /* ---------- plain pages: about, the battle's notes, 404 ---------- */
 .prose { max-width: var(--measure); margin: 0 auto; padding: 40px var(--g) 0; font: 400 17px/1.6 var(--site); color: var(--ink-1); }
@@ -211,53 +306,3 @@ html:not(:has(.dock)) .foot { padding-bottom: 40px; }
 .prose .lede { font-size: 20px; line-height: 1.45; }
 .prose dt { margin-top: 18px; font: 700 17px/24px var(--sans); }
 .prose dd { margin: 4px 0 0; }
-/* /about's marks: a project's logo as its card prints it, and the brand marks of the paragraph and elsewhere links
-   (lib/brands.ts), straight on the page with no tile (Kevin 11-18), a little over one cap height and centred on the
-   caps, before its underlined text. A mark drawn in dark ink alone follows the text's colour (lib/ink.ts), so it reads
-   on both themes; a mark drawn for a dark ground keeps that ground. In the project list the mark hangs in a fixed
-   column, so a name without a logo starts at the same x */
-.prose { --cap: 1cap; --pad: 2px; --tile: calc(var(--cap) + 2 * var(--pad)); --slot: calc(var(--tile) + 0.5em); }
-@supports not (width: 1cap) { .prose { --cap: 0.7em; } }
-.prose .projects { list-style: none; padding-left: 0; }
-.prose .projects li { padding-left: var(--slot); }
-.prose a.pl { text-decoration: none; }
-.prose a.pl .pt { text-decoration: underline; text-underline-offset: 3px; }
-.prose a.pl .nw { white-space: nowrap; }
-.plogo {
-  --w: var(--tile); display: inline-block; box-sizing: border-box; width: var(--w); height: var(--tile); padding: calc(var(--pad) / 2);
-  margin-right: 0.3em; vertical-align: calc(-1 * var(--pad)); color: var(--ink-1);
-}
-.projects .plogo { margin: 0 calc(var(--slot) - var(--w)) 0 calc(-1 * var(--slot)); }
-/* a wide mark (Claude of Tanks' commander on its tank) takes the column's width less a small gap, so it reads at its height */
-.plogo.wide { --w: calc(var(--slot) - 0.3em); padding: 0; }
-.plogo .on-dark, [data-theme='dark'] .plogo .on-light { display: none; }
-[data-theme='dark'] .plogo .on-dark { display: block; }
-.plogo.on { padding: 0; border-radius: calc(var(--tile) * 0.2); background: var(--lg); }
-[data-theme='dark'] .plogo.ink img { filter: invert(1); }
-.plogo.fill { padding: 0; overflow: hidden; }
-.plogo :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
-.plogo.fill img { object-fit: cover; }
-/* 𝕏: no Katagami face holds it, so it is the system's own symbol, at the line's height */
-.sym { font-family: 'Apple Symbols', 'STIX Two Math', 'Cambria Math', 'Segoe UI Symbol', 'Noto Sans Math', math, sans-serif; line-height: 1; }
-.index { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
-.index li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 0; border-top: 1px solid color-mix(in oklab, var(--ink-2) 22%, transparent); }
-.index .t { font: 700 17px/24px var(--sans); }
-.index .w { grid-column: 1; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
-.index .y { grid-column: 2; grid-row: 1; color: var(--ink-2); font: 500 14px/24px var(--sans); font-variant-numeric: tabular-nums; }
-.index .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
-.minis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.minis a { display: grid; gap: 8px; text-decoration: none; color: var(--ink-1); font: 600 14px/18px var(--sans); }
-.minis img { width: 100%; height: auto; aspect-ratio: 63 / 88; border-radius: 10px; box-shadow: var(--raise-s); background: var(--clay); }
-
-/* ---------- /launches: the films as one grid of players, wider than the reading measure. Every frame is 16:9 so the
-   rows line up; a square film sits in it whole. A film loads nothing until played (preload="none"; the poster is the
-   first frame) ---------- */
-.prose.launches { max-width: 1440px; }
-.films { list-style: none; padding: 0; margin: 8px 0 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 32px 20px; }
-.prose .films li { margin: 0; }
-.films figure { margin: 0; display: grid; gap: 10px; }
-.films video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 12px; box-shadow: var(--raise-s); }
-.films figcaption { display: grid; gap: 2px; }
-.films .fn { font: 700 17px/24px var(--sans); }
-.films .ft { margin-left: 0.4em; font-weight: 500; color: var(--ink-2); }
-.films .fmeta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; }

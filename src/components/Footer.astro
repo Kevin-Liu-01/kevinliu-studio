@@ -1,11 +1,13 @@
 ---
-// The footer: where else Kevin is. In the Machine view the same box holds those links as addresses, the files an agent
+// The footer: where else Kevin is, one row: GitHub, X, LinkedIn, Devpost, Email (redesign A, 12-11; BRIEF.md section
+// 5). Cards moved to the header, the language and the view to the header's track (or its More sheet on a phone).
+// Markdown, llms.txt and the sitemap are for agents: they live in the Machine view's footer, in <link rel="alternate">
+// (Seo.astro) and in llms.txt. In the Machine view the same box holds those links as addresses, the files an agent
 // starts from, and behind one line (its status, type and size) the commands that fetch this page and its whole twin.
 import { SOCIAL, EMAIL, SITE } from '../lib/site';
 import { TWINS, twinOf } from '../lib/twins';
 import { entry } from '../lib/checked.ts';
 import { of } from '../i18n';
-import Lang from './Lang.astro';
 interface Props { path: string }
 const { path } = Astro.props;
 const l = of(path);
@@ -22,11 +24,6 @@ const bare = (u: string) => u.replace(/^https?:\/\//, '');
   <nav aria-label={l.t('frame.elsewhere')}>
     {SOCIAL.map((s) => <a href={s.url} rel="me">{s.name}</a>)}
     <a href={`mailto:${EMAIL}`}>{l.t('frame.email')}</a>
-    <a href={l.p('/cards')}>{l.t('frame.cards')}</a>
-    {twin && <a href={twin} type="text/markdown">{l.t('frame.markdown')}</a>}
-    <a href={l.p('/llms.txt')}>llms.txt</a>
-    <button type="button" class="tomachine" data-mode-go="machine">{l.t('frame.machine')}</button>
-    <Lang path={path} where="foot" />
   </nav>
   <div class="mx fm">
     <nav aria-label={l.t('frame.elsewhere')}>

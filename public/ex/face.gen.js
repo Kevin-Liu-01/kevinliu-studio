@@ -47,7 +47,7 @@
    "sha": "ccb2041c4",
    "date": "2026-10-30"
   },
-  "what": "A free browser tank game: 7 v 7 online, 33 destructible battlefields, 13 modes."
+  "what": "A free browser tank game: 13 modes, 33 destructible maps, 7 v 7 online."
  },
  "katagami": {
   "idx": [

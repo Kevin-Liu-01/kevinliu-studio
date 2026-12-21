@@ -37,7 +37,7 @@ export const PHONE = {
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
-    // and a card lifted by a touch (the hold that starts a drag) prints live while it is held: one surface at a time,
+    // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
     // made at the lift and taken away once the card is home after the drop, its canvases released whole (no size, no
     // layer, its effects' poster back), so a phone's wall holds at most one card's live stack
     ["  const dockEl = $('.dock');\n  function bindPress(c) {", `  const dockEl = $('.dock');
@@ -61,15 +61,27 @@ export const PHONE = {
     if (liveId !== c.id) return;
     M.add(() => {
       if (liveId !== c.id) return false;
-      if (c.drag || Math.abs(c.rise.x) + Math.abs(c.rx.x) + Math.abs(c.ry.x) + Math.abs(c.flip.x) > 0.01) return true;
+      if (c.drag || Math.abs(c.to.rx) + Math.abs(c.to.ry) > 0.01) return true; // the tilt's spring home (rituals.js rest); the lift and the turn are written at once
       freeLive(); return false;
     });
   }
   function bindPress(c) {`],
-    ['    function startDrag(e) {\n      st.drag = true;', `    function startDrag(e) {\n      st.drag = true;\n      liftLive(c); // ${MARK}`],
+    ['    function startDrag() {\n      st.drag = true;', `    function startDrag() {\n      st.drag = true;\n      liftLive(c); // ${MARK}`],
     ["        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        return;", `        c.el.classList.remove('lift'); c.pocket.classList.remove('up');\n        rest(c);\n        dropLive(c); // ${MARK}\n        return;`],
-    ["      if (url && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {", `      // ${MARK}: no battle prerender on a touch screen or a small-memory device (scripts/phone-memory.mjs)
-      if (url && !(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {`],
+    ["      if (url && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {", `      // ${MARK}: on a touch screen or a small-memory device the battle is not held prerendered while the wall is browsed;
+      // Play's own press (pointerdown, before its click) starts it, so the page it opens is already loading (redesign A, S7)
+      const lean = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;
+      if (url && lean && !playEl.dataset.pr && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        playEl.dataset.pr = '1';
+        playEl.addEventListener('pointerdown', () => {
+          if (!prerendered || playEl.dataset.state !== 'go' || $('#prerender')) return;
+          const s = document.createElement('script');
+          s.type = 'speculationrules'; s.id = 'prerender';
+          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [prerendered], eagerness: 'immediate' }] });
+          document.head.append(s);
+        });
+      }
+      if (url && !lean && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {`],
   ]),
   // The wall's face (r4/ex rituals.css) is laid out at zoom 2 and drawn at scale 0.5, so a tilt resamples 2x pictures.
   // Every layer inside it rasters in the face's own coordinates: at DPR 3 four times the screen's pixels (49 MB for one
@@ -81,19 +93,8 @@ export const PHONE = {
 @media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }`],
     ['.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }', '@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }'],
   ]),
-  // The rituals (r4/ex rituals.js) keep the next pack rastered at all times on a desktop: three full 3D card copies
-  // and the packet on the stage at opacity 0.001, and their well cards in the dock. On a touch screen or a
-  // small-memory device they are cut when the pack is pressed instead (the press path's own prepare()), as under
-  // reduced motion: the first frames of the tear pay for them, and the tab does not hold them.
-  'public/ex/rituals.js': (t) => patch('rituals.js', t, [
-    ['        if (packOff() || RM()) {', `        if (packOff() || RM() || LEAN) { // ${MARK} (scripts/phone-memory.mjs)`],
-    ['    const live = () => !!(Ground && Ground.available);', "    const live = () => !!(Ground && Ground.available);\n    const LEAN = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;"],
-    // the battle's opening cast (six subjects on the stage at opacity 0.001, six leads drawn into the shared canvas) is
-    // built at idle once both teams exist; on a touch screen or a small-memory device only the battle's acceptance is
-    // read then (probe), and the press builds the cast (pointerenter on #play and entry() call warm() themselves)
-    ['own(T); idle(warm); });', 'own(T); idle(LEAN ? probe : warm); });'],
-    ['        if ((!sized || !warm()) && ++tries < 40) setTimeout(boot, 250);', '        if (LEAN && sized) { if (G.S.you.length + G.S.rival.length === 6) probe(); } else if ((!sized || !warm()) && ++tries < 40) setTimeout(boot, 250);'],
-  ]),
+  // (rituals.js no longer keeps a next pack rastered: redesign A's Pack key commits both teams at once and its reveal
+  // is a flourish over the wall, so ready() holds nothing and the touch-screen cut of it is gone)
   // The battle's media preload (r4/play vendor/broadcast/kit.js, preload()) warms each move's clips with a detached
   // <video preload="auto"> it never lets go, so every cutscene left decoders and buffers behind until a collection. Once
   // its first frame has loaded (the cache is warm and its size is known) the element drops its source.

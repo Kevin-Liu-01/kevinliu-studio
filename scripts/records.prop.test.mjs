@@ -81,6 +81,7 @@ const typo = (id) => (d) => {
 const idList = array(oneOf(pick(IDS), (d) => typo(pick(IDS)(d))(d)), { max: 8 });
 const checksIds = (cardIdsF) => (ids) => {
   const bad = ids.filter((id) => !IDS.includes(id));
+  /** @type {string | null} */
   let threw = null;
   try { assert.equal(cardIdsF(ids, 'test'), ids); } catch (e) { threw = e instanceof Error ? e.message : String(e); }
   if (!bad.length) { if (threw) throw new Error(`${JSON.stringify(ids)} threw: ${threw}`); return true; }

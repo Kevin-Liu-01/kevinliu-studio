@@ -30,6 +30,8 @@ description: Procedure for scripts/ in kevinliu-studio: the round sync, the rele
   of both modes. Layout shifts while switching need `ENGINE=chromium` (it runs without WebGL); WebKit reports none and
   the report says "not measured". Run both after a change to a page's markup or `src/styles/machine.css`.
 - `icons.mjs`: rewrites the touch, manifest and ico icons from `public/favicon.svg`.
+- `about-name.py` and `about-name.mjs`: /about's name as outlines (`src/lib/name.gen.mjs`) and its strips of posters
+  (`public/share/about-*.avif`, `about-name.json`), both checked in; `src/lib/name.ts` reads them.
 - `paint-capture.mjs`: screencasts an agent-browser page to timestamped frames for the `ui-recording-timeline`
   skill; the procedure is in `docs/performance.md`.
 - `smoke.mjs` takes `VERCEL_OIDC_TOKEN="$(vercel project token kevinliu-studio --scope kl01s-projects)"` for a

@@ -47,7 +47,7 @@ their own commit rows.
 | C3 | Content rules (banned names, the employer, location metadata) | P1 `scripts/rules.test.mjs` obfuscation property | NODE | 4 | 5 | 0 | 8 | 1 |
 | C4 | Bare-address links end where the address ends | A6 `linkify()` property | NODE | 6 | 3 | 0 | 0 | 0 |
 | C5 | Translation shims reach a fixed point in one pass | A3 `tr(tr(s))` property | NODE | 3 | 4 | 0 | 0 | 0 |
-| C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm; `scripts/hold.prop.test.mjs` | NODE | 10 | 5 | 0 | 2 | 0 |
+| C6 | Saved choices, view state and back-forward restores | A4 `SOUND_WANTED` exhaustive test; P5 inline scripts under node:vm; `scripts/near.prop.test.mjs` (the hold's test until redesign A deleted the hold) | NODE | 10 | 5 | 0 | 2 | 0 |
 | C7 | Battle link parsing and the record codec | W1 (r4/play rules-test R4/R5 on `prop.mjs`) | NODE | 1 | 5 | 5 | 1 | 0 |
 | C8 | Battle rules, determinism and timing caps | W1 engine properties; r4/play speed-check S2 flash scan | NODE + BROWSER | 0 | 5 | 44 | 24 | 0 |
 | C9 | One action at a time; late events act only on their own generation | browser walk today (r4/play dbl and auto checks); NODE after the controllers are extracted (W5/K) | BROWSER | 0 | 6 | 7 | 5 | 0 |

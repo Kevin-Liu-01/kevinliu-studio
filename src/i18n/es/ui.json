@@ -125,7 +125,12 @@
       "atlas": "Atlas",
       "docs": "Documentación",
       "openSource": "Código abierto",
-      "everyLanguage": "Lanzamiento en todos los idiomas"
+      "everyLanguage": "Lanzamiento en todos los idiomas",
+      "blogFigures": "Figuras del blog",
+      "builtWithClaude": "Hecho con Claude",
+      "productFilms": "Traducción de vídeo para vídeos de producto",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "Diseñar documentación para personas"
     }
   },
   "notFound": {
@@ -137,8 +142,8 @@
   "battle": {
     "title": "Batalla",
     "titleArena": "Batalla, arena",
-    "description": "Juegue con tres cartas de proyectos de {name} contra otras tres en un tapete de juego, donde cada luchador surge como holograma sobre su propia carta.",
-    "descriptionArena": "Juegue con tres cartas de proyectos de {name} contra otras tres en un estadio iluminado por focos, con efectos de ataque propios de cada disciplina y velocidad ajustable hasta ×3.",
+    "description": "Juegue con tres cartas de proyectos de {name} contra otras tres en un tapete de juego, con una cinemática para cada movimiento.",
+    "descriptionArena": "Juegue con tres cartas de proyectos de {name} contra otras tres sobre un suelo pintado, con ocho figuras originales de entrenadores y una cinemática para cada movimiento.",
     "game": "Batalla de cartas de {name}",
     "gameDescription": "Juegue con tres cartas de proyectos de {name} contra otras tres, en un tapete de juego o en una arena.",
     "alt": "Tres cartas de proyectos contra otras tres en el tapete de juego",
@@ -200,7 +205,7 @@
     "battleLead": "La batalla de cartas de {name} es un juego gratuito para navegador en el que tres cartas de sus proyectos se enfrentan a otras tres. El motor es determinista: los mismos equipos y la misma semilla siempre producen la misma batalla.",
     "teams": "Equipos: {size} cartas cuyo coste total en tintas sea de {budget} o menos.",
     "ring": "Las disciplinas forman un anillo: {ring}.",
-    "modes": "Dos modos comparten el mismo motor. Arena presenta la batalla en un estadio iluminado por focos. Tapete la sitúa sobre un tapete de juego, con cada luchador como holograma sobre su carta. Ambos se juegan a ×1, ×2 o ×3, y mantener pulsada la barra espaciadora acelera un turno.",
+    "modes": "Dos modos comparten el mismo motor. Tapete presenta la batalla sobre un tapete de juego, con una cinemática para cada movimiento. Arena la sitúa sobre un suelo pintado, con ocho figuras originales de entrenadores.",
     "roster": "La batalla incluye hoy {n} cartas: {list}.",
     "playAt": "Juegue en {mat} (Tapete) o {arena} (Arena). La dirección admite {hash}.",
     "aboutCards": "Este sitio presenta {n} de los proyectos como cartas coleccionables. Cada cifra de las cartas está respaldada por un comprobante del repositorio del proyecto.",

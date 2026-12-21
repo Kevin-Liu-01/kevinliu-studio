@@ -125,7 +125,9 @@ async function measure(leg, page, errors) {
       c.setAttribute('data-gate-lift', '');
       const r = c.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 3;
       c.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
-      return { x, y };
+      // a plainly sideways move lifts it (no touch hold since cards speed review 2)
+      c.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x + 24, clientY: y, bubbles: true, cancelable: true }));
+      return { x: x + 24, y };
     }, k);
     await sleep(700);
     peak = Math.max(peak, read().mb ?? 0);

@@ -1,14 +1,15 @@
 // The gallery, the ui lane's: state, keys, the dock, team logic and the inspection's content. Every card
 // is face up at first paint (the HTML is prerendered); this file adds state and wiring, and rituals.js
-// moves things, through Motion's one loop, on transform, opacity and shader uniforms.
+// writes each print's transform, opacity and shader uniforms. Every answer lands on the next paint (Kevin, 12-10: "make
+// every single operation ... 100x faster"):
 //   hover     the card rises 4 px out of its pocket and tilts toward the hand; its finish answers
-//   lift      a click, Enter or Space: the lens opens (rituals.js lifts the card while its world prints out)
-//   flip      F, or a click, Enter or Space on the inspected card
-//   team      A, the dock's wells, or a drag onto the dock; a refused card springs back
-//   pack      the pack tile or an empty well (rituals.js tears it)
-//   rival     your third card deals the rival from the deck
-//   play      the battle entry (rituals.js), then the battle opens
-// Esc, a click outside or a second press ends any sequence; reduced motion crossfades to its end.
+//   lift      a click, Enter or Space: the lens opens with the card over its whole world
+//   flip      F on a wall card (the lens's card is a picture: its keys are A and the arrows)
+//   team      A, the dock's wells, or a drag onto the dock; a refused card says why
+//   pack      the pack tile, an empty well, or N from the dock: its three cards join at once (a drag tears it with the hand)
+//   rival     your third card forms the rival
+//   play      the battle opens (prerendered once both teams exist)
+// Esc, a click outside or a second press ends a tear; reduced motion takes the same path.
 (function () {
   'use strict';
   const { RULES, FIGHTERS, Engine, Ground, Motion: M, ART, MARKUP } = globalThis;
@@ -23,6 +24,18 @@
   const SND = () => globalThis.Sound || null;
   const snd = (id, o) => SND()?.play(id, o) ?? null;
   const pan = (el) => SND()?.panOf(el) ?? 0;
+  document.addEventListener('cue', (e) => { const d = e.detail || {}, p = d.el ? pan(d.el) : 0; switch (d.id) {
+    case 'ui.hover': snd('ui.hover', { pan: p, key: d.card }); if (d.card) SND()?.load('sig:' + d.card); break;
+    case 'ui.step': snd('ui.step', { pan: p }); if (d.card) SND()?.load('sig:' + d.card); break;
+    case 'card.tilt': snd('card.tilt', { key: d.card, pan: p }); break;
+    case 'ui.press': case 'pack.grab': snd(d.id, { pan: p }); break;
+    case 'pack.tear.grain': snd(d.id, { gainDb: d.gainDb, pan: p }); break;
+    case 'pack.reveal': snd('pack.reveal', { cost: Math.min(4, Math.max(1, d.cost || 1)) }); snd(d.base + d.n >= SIZE ? 'team.complete' : 'team.add', { offsetMs: 0 }); break;
+    case 'team.add': case 'team.complete': snd(d.id, { offsetMs: 0 }); break;
+    case 'card.lift': snd('card.lift'); snd('lift', { card: d.card }); break;
+    case 'entry': { const S = SND(); if (S?.entryCues) S.schedule(S.entryCues()); else snd('ui.tap'); break; }
+    case 'ui.mode': case 'ui.toggle': case 'ui.tap': case 'card.flip': case 'card.step': case 'card.close': case 'team.remove': case 'team.refuse': case 'pack.rip': case 'pack.reseal': snd(d.id); break;
+  } });
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });
   // The cards that battle holds, with its own costs and budget (tools/agents.mjs reads its roster at build). A pack
   // and the rival's deal draw only those, and a team holding a card it does not hold yet keeps Play held, so Play
@@ -43,8 +56,10 @@
   // the last hand used: a lens opened from the keyboard puts focus on the card, one opened by pointer
   // keeps it on the dialog itself, so a click never draws a ring
   let viaKeys = false, downOn = null;
-  addEventListener('keydown', () => { viaKeys = true; }, true);
-  addEventListener('pointerdown', (e) => { viaKeys = false; downOn = e.target; }, true);
+  // a refused card's reason holds on the dock until the next press or key (refuse)
+  const unrefuse = () => { const d = $('.dock'); if (d && d.dataset.refused) delete d.dataset.refused; };
+  addEventListener('keydown', () => { viaKeys = true; unrefuse(); }, true);
+  addEventListener('pointerdown', (e) => { viaKeys = false; downOn = e.target; unrefuse(); }, true);
   // A click acts only where its press began. A tap's click is hit-tested after its pointerup, so it lands on
   // whatever that pointerup just put under the finger: the pack's packet on the stage, the lens over the card,
   // the lens's own Add To Team. A pointer's click that lands outside the element its press began on is
@@ -54,10 +69,29 @@
     if (!e.isTrusted || e.detail === 0 || !downOn || !downOn.isConnected || e.target.contains(downOn)) return;
     e.stopImmediatePropagation(); e.preventDefault();
   }, true);
-  // one status line for the page and one inside the inspect dialog (aria-modal): a message goes where focus is
+  // one status line for the page and one inside the inspect dialog (aria-modal): a message goes where focus is. The
+  // messages of one task go out as one line, written before the next paint (a pack says its cards and the rival together);
+  // a line that repeats the last one takes or drops a trailing no-break space, so it changes and is read again.
   const status = $('#status'), insStatus = $('#ins-status');
-  let sayQ = [], sayT = 0;
-  const say = (text) => { const s = insStatus && root.classList.contains('inspecting') ? insStatus : status; status.textContent = ''; if (insStatus) insStatus.textContent = ''; sayQ.push(text); clearTimeout(sayT); let n = 0; const flush = () => { if (G.ritual && G.ritual.rival && n++ < 20) { sayT = setTimeout(flush, 30); return; } s.textContent = sayQ.join('. '); sayQ = []; }; sayT = setTimeout(flush, 30); };
+  let sayQ = [];
+  const say = (text) => {
+    sayQ.push(text);
+    if (sayQ.length > 1) return;
+    queueMicrotask(() => {
+      const s = insStatus && root.classList.contains('inspecting') ? insStatus : status;
+      let line = sayQ.join('. ');
+      sayQ = [];
+      if (s.textContent === line) line += ' ';
+      status.textContent = ''; if (insStatus) insStatus.textContent = '';
+      s.textContent = line;
+    });
+  };
+  // Sound (r4/sound INTEGRATION.md 2): each moment that sounds sends one 'cue' event on the document from inside the
+  // handler of the input that caused it, so the page's sound boot plays it at the input; the cards hold no player. The
+  // detail is { id, el, card, cost }: el places the cue left or right, card names a card's own lift. A card's cues send
+  // its place (placeOf) for el: its box as the idle measure holds it, so a listener that pans by el.getBoundingClientRect()
+  // reads no layout in the input's task, before or after the input's own writes.
+  const cue = (id, el, o) => document.dispatchEvent(new CustomEvent('cue', { detail: { id, el: el || null, ...o } }));
   const and = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1));
   const { clamp } = M;
   const optsOf = (id) => ({ pass: ART.passOf(F[id].cost), k: KS[id], subject: ART.subjectOf(id) });
@@ -76,17 +110,18 @@
   const titleOf = (id) => F[id].title;
   const TITLE0 = document.title;
   const retitle = () => { const c = history.state && history.state.card; document.title = c && F[c] ? `${F[c].title} | ${TITLE0}` : TITLE0; };
-  // G is what rituals.js reads: the state, the cards, the wells and the team functions. G.ritual is the
-  // live sequence ({ finish() }), or null.
-  const G = { S, F, SIZE, BUDGET, $, $$, RM, say, and, optsOf, rectOf, titleOf, cost, spent, fits, hiOf, ritual: null };
+  // G is what rituals.js reads: the state, the cards and the team functions. G.ritual is a pack's tear while the hand
+  // drives it ({ finish(), reverse() }), or null.
+  const G = { S, SIZE, BUDGET, $, $$, say, cue, and, cost, optsOf, rectOf, titleOf, spent, ritual: null };
   // ---------- mode, theme, pause ----------
   function setMode(mode) {
     root.dataset.mode = mode;
+    Ground.keep = mode === 'machine'; // ui.css: the human view is skipped, not taken down, while the machine view shows
     try { localStorage.setItem('ill-mode', mode); } catch (e) {}
     $$('[data-mode-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modeSet === mode)));
     $$('.seg').forEach((s) => s.style.setProperty('--i', mode === 'machine' ? 1 : 0));
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mode-set]'); if (b) { snd('ui.mode'); setMode(b.dataset.modeSet); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mode-set]'); if (b) { cue('ui.mode', b); setMode(b.dataset.modeSet); } });
   setMode(root.dataset.mode || 'human');
   const pauseBtn = $('#pause');
   function setPaused(on, save) {
@@ -95,12 +130,12 @@
     Ground.paused = p;
     if (save) try { localStorage.setItem('ill-pause', on ? '1' : '0'); } catch (e) {}
   }
-  pauseBtn.addEventListener('click', () => { snd('ui.toggle'); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });
+  pauseBtn.addEventListener('click', () => { cue('ui.toggle', pauseBtn); setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true', true); });
   setPaused('paused' in root.dataset);
 
   // ---------- the rituals ----------
   const R = globalThis.Rituals(G);
-  const { printOf, wake, aim, rest } = R;
+  const { printOf, write, aim, rest } = R;
   const I = R.I;
 
   // ---------- cards ----------
@@ -169,8 +204,9 @@
     const was = img && img.getAttribute('src'), panels = was ? $$('.sb > .sbp > img', el).filter((i) => i.getAttribute('src') === was) : [];
     if (img && was === src && !img.hasAttribute('srcset') && !glw) return;
     const set = () => { if (img) { img.removeAttribute('srcset'); img.src = src; } for (const i of panels) { i.removeAttribute('srcset'); i.src = src; } if (glw) { glw.removeAttribute('srcset'); glw.src = g; } };
-    // a copy that takes a cut not yet decoded shows its preview until the cut arrives (markup.js ARRIVE), never a blank subject
-    if (!late) { set(); if (img && !img.complete && $('.en > .pv', el)) { el.removeAttribute('data-in'); if (globalThis.Arrive) Arrive.check(el); } if (img) img.decode().catch(() => {}); return; }
+    // a copy that takes a cut not yet decoded shows its preview until the cut arrives (markup.js ARRIVE), never a blank subject;
+    // a late one keeps the cut it has until its new one is decoded, unless that one was decoded ahead (warmCard)
+    if (!late || (ahead.has(src) && (!glw || ahead.has(g)))) { set(); if (img && !img.complete && $('.en > .pv', el)) { el.removeAttribute('data-in'); if (globalThis.Arrive) Arrive.check(el); } if (img) img.decode().catch(() => {}); return; }
     const load = (u) => { const i = new Image(); i.src = u; return i.decode(); };
     Promise.all([load(src), ...(glw ? [load(g)] : [])]).then(() => { if (el.isConnected) set(); }).catch(() => {});
   }
@@ -184,18 +220,105 @@
   // frames, then sharpened at idle): a hand on a wall card, or focus on it, fetches and decodes its primary frame's SVG
   // files; once they are in, the lens builds its copy with the SVG rim before the copy is in the page, so its first
   // frame is sharp and no swap lands in a lift frame. A lens opened before they are in swaps at idle, as before.
-  const warm = {};
-  function warmRim(id) {
-    if (warm[id] || !globalThis.FRAMES || !prints[id]) return;
-    warm[id] = { done: false };
+  // Each SVG is warmed once a visit (svgs, by its url and fetch mode) and its Image kept: Blink parses every SVG image
+  // into a document of its own, and a warm copy dropped and made again parsed another (review 2, 12-11: 611 Images over
+  // 242 urls in 26 opens, live documents 84 at base to 327). So the documents are at most the files warmed, never more
+  // with each open; the rasters (warmCut) are the ones given back.
+  const warm = {}, svgs = new Map();
+  const warmSvg = (u, cors) => {
+    const k = (cors ? 'c ' : 'i ') + u;
+    if (!svgs.has(k)) { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.src = u; svgs.set(k, { i, p: i.decode().catch(() => {}) }); }
+    return svgs.get(k).p;
+  };
+  // warmRim(id, label): a frame printing's files (EX.md 25) warm under their own key; the primary under the card's id
+  function warmRim(id, label) {
+    const key = label ? id + '|' + label : id;
+    if (warm[key] || !globalThis.FRAMES || !prints[id]) return;
+    warm[key] = { done: false };
     const t = prints[id].cloneNode(true);
-    if (!FRAMES.apply(t, id, t.dataset.bd || FRAMES.primary(id))) return;
+    if (!FRAMES.apply(t, id, label || t.dataset.bd || FRAMES.primary(id))) return;
     // innerHTML serialises a style's url("…") as url(&quot;…&quot;) (collector ex10: the two trim cards asked for
-    // '&quot;borders/…' and got a 404), so the entities are decoded before the urls are read
+    // '&quot;borders/…' and got a 404), so the entities are decoded before the urls are read. A CSS mask is fetched in
+    // CORS mode, so its warm copy is too, or it would be fetched again; an <img> is fetched without.
     const html = t.innerHTML.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-    const urls = [...new Set([...html.matchAll(/(?:src="|url\(["']?)([^"')]+\.svg[^"')]*)/g)].map((m) => m[1]))];
-    warm[id].p = Promise.all(urls.map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })).then(() => { warm[id].done = true; });
+    const urls = [...new Set([...html.matchAll(/(src="|url\(["']?)([^"')]+\.svg[^"')]*)/g)].map((m) => (m[1] === 'src="' ? 'i' : 'c') + ' ' + m[2]))];
+    const w = warm[key];
+    w.p = Promise.all(urls.map((u) => warmSvg(u.slice(2), u[0] === 'c'))).then(() => { w.done = true; });
   }
+  // What an open shows is fetched and decoded before it: once the page's boxes are read (measure), one card per idle
+  // period, each card within half a screen of the view gets its frame SVGs (warmRim) and the cut its lens copy takes
+  // (warmCut), so a lens opens with its sharp rim and its own cut in its first frame and no picture arrives after the
+  // press. An open lens's two neighbours (the arrows' steps) and its other art printings are warmed as it opens; a frame
+  // printing's SVGs warm when a hand or focus reaches its button. The cuts stay referenced here while their card is near,
+  // so their decodes are kept; a card that moves away gives them back (release), so the page holds a screen's worth of
+  // decoded cuts, never the whole set's (all 26 held went from 140 to 385 live documents and 1.6 to 2.0 GB over 78 opens,
+  // review 12-11). The queue starts once the first screen's grounds are drawn, so it never competes with the load.
+  const ahead = new Set(), held = new Map(), aheadOf = new Map();
+  const keep = (id, i, u) => {
+    if (!held.has(id)) held.set(id, []);
+    held.get(id).push(i);
+    if (u) { if (!aheadOf.has(id)) aheadOf.set(id, new Set()); aheadOf.get(id).add(u); }
+  };
+  const pending = new Map();
+  function decodeAhead(u, id) {
+    if (!u || ahead.has(u)) return Promise.resolve();
+    if (pending.has(u)) return pending.get(u);
+    const i = new Image();
+    i.decoding = 'async';
+    i.src = u;
+    keep(id, i, u);
+    const p = i.decode().then(() => { if (held.has(id)) ahead.add(u); }, () => {}).finally(() => pending.delete(u));
+    pending.set(u, p);
+    return p;
+  }
+  function release(id) {
+    if (!held.has(id)) return;
+    held.delete(id);
+    for (const u of aheadOf.get(id) || []) ahead.delete(u);
+    aheadOf.delete(id);
+  }
+  function warmCut(el, id) {
+    const w = lensAt && lensAt.w, img = el && $('img.art, .art > img', el);
+    if (!w || !img) return;
+    decodeAhead(srcFor(img, id, w), id);
+    if (!ownSet(img, id) && cutFor(id, w)) decodeAhead((((MEDIA[id] || {}).pop || {}).glow || {}).hi, id);
+  }
+  // the cards near the view (an observer on each pocket) and the lens's own three; a queue warms one card per idle period
+  const near = new Set();
+  let lensNear = new Set(), warmQ = [], warming = false;
+  const wanted = (id) => near.has(id) || lensNear.has(id);
+  // the screen's grounds are drawn (as tools' load probe reads them), or the page is six seconds old
+  const groundsUp = () => {
+    const Gd = globalThis.Ground;
+    if (performance.now() > 6000 || !Gd || !Gd.surfaces || document.documentElement.hasAttribute('data-nogpu')) return true;
+    for (const x of Gd.surfaces.values()) if (x.seen && !x.painted) return false;
+    return true;
+  };
+  function warmNext() {
+    if (!lensAt) { warming = false; return; } // measure() starts the queue again once the lens's width is known
+    if (!groundsUp()) { setTimeout(() => M.idle(warmNext), 100); return; }
+    const id = warmQ.shift();
+    if (!id) { warming = false; return; }
+    if (wanted(id)) { warmRim(id); warmCut(prints[id], id); }
+    M.idle(warmNext);
+  }
+  function warmSoon(id) {
+    warmQ.push(id);
+    if (!warming && lensAt) { warming = true; M.idle(warmNext); }
+  }
+  function warmLens(id) {
+    const order = FIGHTERS.map((f) => f.id), i = order.indexOf(id), n = order.length;
+    const now = new Set([id, order[(i + 1) % n], order[(i + n - 1) % n]]);
+    for (const x of lensNear) if (!now.has(x) && !near.has(x)) release(x);
+    lensNear = now;
+    for (const x of now) if (x !== id) warmSoon(x);
+    const P = PR && PR.of(id);
+    if (P && P.length > 1) M.idle(() => {
+      if (!lensNear.has(id)) return;
+      for (const p of P.slice(1)) { const t = prints[id].cloneNode(true); PR.apply(t, id, p.label); warmCut(t, id); }
+    });
+  }
+  function unwarmLens() { for (const x of lensNear) if (!near.has(x)) release(x); lensNear = new Set(); }
   // On a touch screen a wall card keeps its baked rim at any drawn width (Kevin, 12-01: "add borders", the frames on every
   // screen): the atlas is one flat raster, where the SVG rim is a masked stack per card that WebKit composites (about 250
   // MB over a phone's wall, the 11-08 "desktop-only frames" read). A 3x phone draws the 600 px strike up to 1.75 times
@@ -217,7 +340,6 @@
     const c = cards[id];
     if (c && c.el === el) c.spec = $$('.rim .spec, .gl > .tw', el);
   }
-  Object.assign(G, { copyOf, cutFor, srcFor, toHi, unbake, warmRim });
   $$('.wall .card').forEach((el, i) => {
     const id = el.dataset.id;
     prints[id] = INERT.importNode(el, true);
@@ -225,6 +347,16 @@
     Object.assign(c, { id, i, f: F[id], pocket: el.parentElement, canvas: $('canvas.ground', el) });
     cards[id] = c;
   });
+  if (typeof IntersectionObserver === 'function') {
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        const id = e.target.dataset.id;
+        if (e.isIntersecting) { if (!near.has(id)) { near.add(id); warmSoon(id); } }
+        else if (near.delete(id) && !lensNear.has(id)) release(id);
+      }
+    }, { rootMargin: '50% 0px' });
+    for (const c of Object.values(cards)) io.observe(c.el);
+  }
   // The subjects take their cut by their own drawn width (the cut ladder, markup.js pop() with sizes): the page prints
   // the gallery's own width formula as sizes (build.mjs GALLERY_SIZES), so the first fetch is the cut each screen draws,
   // and a card drawn at any other width (a resize, or a sheet or probe that moves or clones cards onto <body>, as
@@ -286,29 +418,38 @@
       R.measure(c);
     }
     lensAt = ins.hidden ? rectOf(insCard) : null;
-    snapDock();
+    snapDock(dockBar ? dockBar.getBoundingClientRect().width : 0);
+    measureWells();
     measuredAt = innerWidth; sy = y;
+    if (!warming && warmQ.length && lensAt) { warming = true; M.idle(warmNext); }
   };
   // The dock centres itself by translate: -50%, and its width is its Play cell's text, a fraction of a px (526.48 at
   // 1440), so every well card stood at x.26 and printed resampled (E6b: Turboslide's 50 px well card matched 98.9% of
   // its own pixels). Read at idle with the other boxes, the centring is written in whole px, so a well's card stands on
-  // the device grid at scale 1, as the pack's climax holds its copies. A phone's dock (no translate) is left alone.
+  // the device grid at scale 1. A phone's dock (no translate) is left alone. w is the dock's width as the caller knows it
+  // (the idle read, or the ResizeObserver's entry): its untranslated left edge is the viewport's centre (left: 50% of the
+  // viewport, wherever the scrollbar gutter puts it), read before the one write, so it forces no layout or style.
   const dockBar = $('.dock');
-  function snapDock() {
+  function snapDock(w) {
     if (!dockBar) return;
-    dockBar.style.translate = '';
-    if (getComputedStyle(dockBar).translate === 'none') return;
-    // its box untranslated: its left edge is the viewport's centre, wherever the scrollbar gutter puts it
-    dockBar.style.translate = '0px 0';
-    const dpr = devicePixelRatio || 1, r = dockBar.getBoundingClientRect();
-    dockBar.style.translate = `${(Math.round((r.left - r.width / 2) * dpr) / dpr - r.left).toFixed(4)}px 0`;
+    if (phoneQ.matches) { dockBar.style.translate = ''; return; }
+    const cx = document.documentElement.clientWidth / 2, dpr = devicePixelRatio || 1;
+    dockBar.style.translate = `${(Math.round((cx - w / 2) * dpr) / dpr - cx).toFixed(4)}px 0`;
   }
-  const measureLater = () => (globalThis.requestIdleCallback || setTimeout)(measure, { timeout: 1000 });
+  // your wells' boxes, read at idle with the rest (the dock is fixed, so a scroll never moves them) and again after the
+  // dock resizes, so a card that lands in its well (land) reads no layout in its press
+  let wellAt = null;
+  function measureWells() {
+    wellAt = dockBar0 ? { size: dockBar0.dataset.size, iw: innerWidth, ih: innerHeight, you: wells.you.map(rectOf), dock: rectOf(dockBar0) } : null;
+  }
+  const measureLater = () => M.idle(measure);
   // the page's scroll as its scroll events leave it, so no frame reads it (window.scrollY lays the page out first)
   let sy = 0;
   addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
   const cardRect = (id) => { const c = cards[id]; return measuredAt === innerWidth && c.at ? { x: c.at.x, y: c.at.y - sy, w: c.at.w, h: c.at.h } : rectOf(c.el); };
   const lensRect = () => (measuredAt === innerWidth && lensAt ? { ...lensAt } : rectOf(insCard));
+  // a card's place for a cue's pan: its box read only if a listener asks, and then from the idle measure (cardRect)
+  const placeOf = (id) => ({ getBoundingClientRect() { const r = cardRect(id); return { x: r.x, y: r.y, left: r.x, top: r.y, width: r.w, height: r.h, right: r.x + r.w, bottom: r.y + r.h }; } });
   if (document.readyState === 'complete') measureLater(); else addEventListener('load', measureLater, { once: true });
   addEventListener('resize', () => { measuredAt = -1; measureLater(); });
   // hover and tilt, the active card only; a fine pointer and motion allowed
@@ -319,19 +460,29 @@
     el.addEventListener('focus', () => warmRim(c.id));
     el.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') warmRim(c.id);
-      if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return; snd('ui.hover', { pan: pan(el), key: el.dataset.id }); SND()?.load('sig:' + el.dataset.id);
+      if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;
       c.sy = sy;
       c.box = measuredAt === innerWidth && c.home ? { x: c.home.x, y: c.home.y - c.sy, w: c.home.w, h: c.home.h } : rectOf(c.pocket);
+      // the cue first, and with the card's place: nothing in this task reads layout after its writes
+      cue('ui.hover', placeOf(c.id), { card: c.id });
       el.classList.add('lift'); c.pocket.classList.add('up');
-      c.to.rise = 4; wake(c);
+      c.to.rise = 4; write(c);
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || c.drag) return;
       if (!c.box) { c.box = rectOf(c.pocket); c.sy = sy; }
       const r = c.box, top = r.y - (sy - c.sy);
+      // a hand that turns back faster than 0.6 card widths a second sounds the tilt (the cue's own cooldown spaces them),
+      // sent before the tilt's write and with the card's place, so it reads no layout
+      const t = e.timeStamp;
+      if (c.tx !== undefined) {
+        const v = (((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000) / r.w;
+        if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) cue('card.tilt', placeOf(c.id), { card: c.id });
+        if (Math.abs(v) > 0.05) c.tdir = Math.sign(v);
+      }
+      c.tx = e.clientX; c.tt = t;
       aim(c, clamp((e.clientX - r.x - 6) / (r.w - 12)), clamp((e.clientY - top - 6) / (r.h - 12)));
-      { const w = c.box.w, t = e.timeStamp; if (c.tx !== undefined) { const v = ((e.clientX - c.tx) / Math.max(1, t - c.tt)) * 1000 / w; if (c.tdir && Math.sign(v) && Math.sign(v) !== c.tdir && Math.abs(v) > 0.6) snd('card.tilt', { key: el.dataset.id, pan: pan(el) }); if (Math.abs(v) > 0.05) c.tdir = Math.sign(v); } c.tx = e.clientX; c.tt = t; }
-      wake(c);
+      write(c);
     });
     el.addEventListener('pointerleave', () => {
       c.box = null;
@@ -340,9 +491,9 @@
       rest(c);
     });
     el.addEventListener('focus', () => {
-      if (!el.matches(':focus-visible') || RM()) return; snd('ui.step', { pan: pan(el) }); SND()?.load('sig:' + el.dataset.id);
-      el.classList.add('lift');
-      c.sweep = 0; wake(c);
+      if (!el.matches(':focus-visible')) return;
+      cue('ui.step', placeOf(c.id), { card: c.id });
+      if (!RM()) el.classList.add('lift');
     });
     el.addEventListener('blur', () => { if (!el.matches(':hover')) el.classList.remove('lift'); });
     el.addEventListener('keydown', (e) => onCardKey(e, c));
@@ -372,7 +523,11 @@
     for (const k of kinds) addEventListener(k, prime, { capture: true, passive: true });
   }
 
-  // press, click and drag. A drag starts after 3 px (mouse) or a 300 ms hold (touch), yields to scroll
+  // press, click and drag. A mouse drags after 3 px, any way. A touch drags at once on a move that is plainly sideways
+  // (10 px, more than twice as far across as up or down), then anywhere, down onto the dock included; any other move is
+  // the page's scroll, so a thumb's scroll that leans a few px sideways never picks a card up. No timer gates a touch
+  // (review 2, 12-11: a 300 ms hold lifted a resting thumb's card and swallowed its scroll and its tap): a press of any
+  // length that does not move opens the lens on its release.
   const dockEl = $('.dock');
   // kevinliu.studio phone memory: a touch-lifted wall card's live print, a pool of one (scripts/phone-memory.mjs)
   let liveId = null;
@@ -394,7 +549,7 @@
     if (liveId !== c.id) return;
     M.add(() => {
       if (liveId !== c.id) return false;
-      if (c.drag || Math.abs(c.rise.x) + Math.abs(c.rx.x) + Math.abs(c.ry.x) + Math.abs(c.flip.x) > 0.01) return true;
+      if (c.drag || Math.abs(c.to.rx) + Math.abs(c.to.ry) > 0.01) return true; // the tilt's spring home (rituals.js rest); the lift and the turn are written at once
       freeLive(); return false;
     });
   }
@@ -403,43 +558,40 @@
     c.el.addEventListener('pointerdown', (e) => {
       warmRim(c.id); // a press opens the lens: a touch, which never hovers, starts its rim's decode here (craft ex10)
       if (e.button !== 0 || G.ritual) return;
-      snd('ui.press', { pan: pan(c.el) }); st = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType, moved: false, hold: 0 };
-      if (e.pointerType !== 'mouse') st.hold = setTimeout(() => { if (st && !st.moved) startDrag(e); }, 300);
+      cue('ui.press', placeOf(c.id));
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };
     });
-    function startDrag(e) {
+    function startDrag() {
       st.drag = true;
       liftLive(c); // kevinliu.studio phone memory
       try { c.el.setPointerCapture(st.id); } catch (err) {}
       c.drag = { x: 0, y: 0 };
       c.el.classList.add('lift'); c.pocket.classList.add('up', 'dragging');
-      wake(c);
     }
     c.el.addEventListener('pointermove', (e) => {
       if (!st || e.pointerId !== st.id) return;
       const dx = e.clientX - st.x, dy = e.clientY - st.y;
       if (!st.drag && Math.hypot(dx, dy) > 3) {
         st.moved = true;
-        if (st.type === 'mouse') startDrag(e);
-        else { clearTimeout(st.hold); st = null; return; }
+        if (st.type === 'mouse' || (Math.abs(dx) > 10 && Math.abs(dx) > 2 * Math.abs(dy))) startDrag();
+        else if (Math.hypot(dx, dy) > 10) { st = null; return; }
       }
       if (st && st.drag) {
         c.drag.x = dx; c.drag.y = dy;
         dockEl.classList.toggle('drop', overDock(e.clientX, e.clientY));
-        wake(c);
+        write(c);
       }
     });
     c.el.addEventListener('touchmove', (e) => { if (st && st.drag) e.preventDefault(); }, { passive: false });
     const end = (e, cancel) => {
       if (!st || e.pointerId !== st.id) return;
-      clearTimeout(st.hold);
       const was = st; st = null;
       if (was.drag) {
         dockEl.classList.remove('drop');
         const into = !cancel && overDock(e.clientX, e.clientY);
-        const from = into ? rectOf(c.body) : null;
         c.drag = null;
         c.pocket.classList.remove('dragging');
-        if (into) { if (!add(c.id, { from })) refuse(c.id); }
+        if (into) { if (!add(c.id)) refuse(c.id); }
         c.el.classList.remove('lift'); c.pocket.classList.remove('up');
         rest(c);
         dropLive(c); // kevinliu.studio phone memory
@@ -466,105 +618,114 @@
     const n = cols();
     const j = key === 'ArrowRight' ? i + 1 : key === 'ArrowLeft' ? i - 1 : key === 'ArrowDown' ? i + n : i - n;
     const to = seen[clamp(j, 0, seen.length - 1)];
-    if (to && to !== from) { to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); }
+    if (to && to !== from) { to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'nearest' }); }
   }
   function onCardKey(e, c) {
     if (e.altKey || e.metaKey || e.ctrlKey) return;
     const k = e.key;
     if (/^Arrow/.test(k)) { e.preventDefault(); walk(c.el, k); }
-    else if (k === 'a' || k === 'A') { e.preventDefault(); toggle(c.id, { from: rectOf(c.body) }); }
+    else if (k === 'a' || k === 'A') { e.preventDefault(); toggle(c.id); }
     else if (k === 'Enter' || k === ' ') { e.preventDefault(); openInspect(c.id); }
-    else if (k === 'f' || k === 'F') { e.preventDefault(); snd('card.flip'); c.to.flip = c.to.flip ? 0 : 180; if (RM()) c.flip.x = c.to.flip; wake(c); }
+    else if (k === 'f' || k === 'F') { e.preventDefault(); cue('card.flip', placeOf(c.id)); c.to.flip = c.to.flip ? 0 : 180; write(c); }
   }
   for (const t of tiles) if (!t.classList.contains('card')) t.addEventListener('keydown', (e) => { if (/^Arrow/.test(e.key)) { e.preventDefault(); walk(t, e.key); } });
 
   // ---------- your team ----------
-  function toggle(id, o) { if (S.you.includes(id)) removeCard(id); else if (!add(id, o)) refuse(id); }
-  function add(id, { from = null, silent = false, rivalNext = false } = {}) {
+  // Every change is committed in the input's own task and shows on the next frame (the well's picture, the budget's
+  // counter, Play); what moves after is a settle that the next input finishes (motion.js Kit). A removed card says so
+  // in the toast with Undo, which puts it back in its slot.
+  const K = globalThis.Kit;
+  function toggle(id) { if (S.you.includes(id)) removeCard(id); else if (!add(id)) refuse(id); }
+  // rival: false leaves the rival to the caller, so a pack names its own cards before the rival they complete
+  function add(id, { silent = false, at = -1, rival = true } = {}) {
     if (S.you.includes(id) || !fits(id)) return false;
     if (S.rival.includes(id)) S.rival = [];
-    const slot = S.you.length;
     S.you.push(id);
+    if (!silent) cue(S.you.length === SIZE ? 'team.complete' : 'team.add');
     teamChanged();
-    if (!silent) snd(S.you.length === SIZE ? 'team.complete' : 'team.add', from && !RM() ? {} : { offsetMs: 0 });
-    if (from && !RM()) R.fly(id, from, wellOf('you', slot));
+    if (at >= 0 && at < S.you.length - 1) { S.you.splice(S.you.indexOf(id), 1); S.you.splice(at, 0, id); teamChanged(); }
     if (!silent) say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
-    if (S.you.length === SIZE) { if (rivalNext && !RM()) dealNext(); else formRival(); }
+    if (rival && S.you.length === SIZE) formRival({ silent });
     return true;
   }
-  function removeCard(id) {
-    S.you = S.you.filter((x) => x !== id); snd('team.remove');
+  function removeCard(id, { silent = false } = {}) {
+    const at = S.you.indexOf(id);
+    S.you = S.you.filter((x) => x !== id);
+    cue('team.remove');
     teamChanged();
     say(`${titleOf(id)} left your team, ${spent()} of ${BUDGET} inks`);
+    if (!silent && K) K.toast({ id: 'team', text: `${titleOf(id)} left your team`, action: 'Undo', actionIcon: 'undo', onAction: () => undo(id, at) });
   }
+  // Undo: the card goes back to the slot it left, and the same toast says so in place. A toast never repeats the dock's
+  // count or its Play: the dock shows one team count and one Play at a time (fix 1)
+  const joined = (ids) => `${and(ids.map(titleOf))} joined your team`;
+  function undo(id, at) {
+    if (!add(id, { silent: true, at })) { refuse(id); return; }
+    say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
+    if (K) K.toast({ id: 'team', text: joined([id]) });
+  }
+  // A refused card names its reason on the dock in the frame of the press, and the reason holds until the next press or
+  // key: Team Full rings your three wells, Over Budget rings the gauge (ui.css [data-refused]); the status line says it.
   function refuse(id) {
-    const why = S.you.length >= SIZE ? 'Team Full' : 'Over Budget'; snd('team.refuse');
+    const full = S.you.length >= SIZE, why = full ? 'Team Full' : 'Over Budget';
+    cue('team.refuse');
+    dockEl.dataset.refused = full ? 'full' : 'over';
     say(`${titleOf(id)}: ${why}`);
-    const c = cards[id];
-    if (c && !RM()) { c.push.v = 520; wake(c); }
-    const p = I.print;
-    if (p && I.id === id && !RM()) { p.push.v = 520; wake(p); }
   }
   const wells = { you: $$('.dock .you .well'), rival: $$('.dock .rival .well') };
-  const wellOf = (who, i) => wells[who][i];
-  Object.assign(G, { wells, mini, add });
-  function mini(id) {
-    const el = copyOf(id);
-    $$('canvas, .glare', el).forEach((n) => n.remove());
-    return el;
-  }
-  // The next pack's well cards wait in the empty wells they will fill, unseen (ui.css .premini), cut and laid out at
-  // idle (rituals.js ready()), so a pack's card that lands only shows its well's card: cut and laid out as it landed, each
-  // landing was a frame of 111 to 213 ms with the CPU slowed 4x (style, layout and paint of a new card in the dock)
-  // A pack that completes the team also deals the rival as its last card lands: the rival it will deal is known (formRival's
-  // own rule), so its well cards wait too, and the last landing shares its frame with no new card.
-  function premini(ids) {
-    for (const n of $$('.dock .premini')) n.remove();
-    if (!ids) return;
-    const wait = (hold, id, theirs) => {
-      if (!('id' in hold.dataset)) hold.dataset.id = ($('.card:not(.premini)', hold) || { dataset: {} }).dataset.id || '';
-      const m = mini(id);
-      m.classList.add('premini');
-      if (theirs) m.classList.add('theirs');
-      hold.append(m);
-      m.offsetWidth; // its style and layout, now, in idle time
+  G.add = add;
+  G.formRival = formRival;
+  // a well's picture: the card's poster at its half and its logo (markup.js wellPic), never a copy of the card
+  const picOf = (w) => $('.pic', w);
+  // logoInto(canvas, id): a card's logo drawn from the wall card's own logo picture, contained and centred, so a well and the
+  // readout ask for no second copy of a picture the wall already holds (phone-1-8: a phone whose
+  // worker answers the pictures fetches and decodes one copy per <img>). A wall logo not yet loaded (a far card's lazy
+  // one) is asked for now, once, and drawn when it lands.
+  function logoInto(cv, id) {
+    const img = cv && cards[id] && $('.logo img', cards[id].el);
+    if (!img) return;
+    cv.dataset.logo = id;
+    const draw = () => {
+      const x = cv.dataset.logo === id && cv.getContext('2d');
+      if (!x) return;
+      const W = cv.width, H = cv.height, iw = img.naturalWidth || W, ih = img.naturalHeight || H, k = Math.min(W / iw, H / ih);
+      x.clearRect(0, 0, W, H);
+      try { x.drawImage(img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k); } catch (e) {}
     };
-    ids.forEach((id, j) => {
-      const w = wells.you[S.you.length + j], hold = w && $('.hold', w);
-      if (hold && !hold.dataset.id) wait(hold, id, false);
-    });
-    const you = [...S.you, ...ids];
-    if (you.length !== SIZE) return;
-    const rival = S.rival.length === SIZE && !S.rival.some((id) => you.includes(id)) ? S.rival : Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), you, S.seed);
-    rival.forEach((id, j) => {
-      const hold = wells.rival[j] && $('.hold', wells.rival[j]);
-      if (hold && (('id' in hold.dataset ? hold.dataset.id : ($('.card:not(.premini)', hold) || { dataset: {} }).dataset.id) || '') !== id) wait(hold, id, true);
-    });
+    if (img.complete && img.naturalWidth) draw();
+    else { if (img.loading === 'lazy') img.loading = 'eager'; img.addEventListener('load', draw, { once: true }); }
   }
-  G.premini = premini;
+  // the wells the page printed (meta[name=team]) take their logos from the wall the same way
+  for (const w of [...$$('.dock .you .well'), ...$$('.dock .rival .well')]) { const pic = picOf(w), cv = pic && $('.pl canvas', pic); if (cv) logoInto(cv, pic.dataset.id); }
+  function setPic(w, id) {
+    const p = picOf(w);
+    if ((p ? p.dataset.id : '') === (id || '')) return false;
+    if (p) p.remove();
+    if (id) { $('.hold', w).insertAdjacentHTML('afterend', MARKUP.wellPic(F[id], { media: MEDIA })); logoInto($('.pl canvas', w), id); }
+    return true;
+  }
   let prerendered = null;
   const was = {};
-  // A card whose only change is that it no longer fits (or fits again) has its cost squares written later, one card a
-  // frame from the next frame on: the squares are all that changes (its label does not carry them), and the add that
-  // fills the team hollows every other card's squares at once (engineer ex.5: the pack's last landing restyled, laid
-  // out and repainted 23 wall cards in one frame, 180 to 300 ms of render work with the CPU slowed 4x)
-  const hollow = new Map();
-  function writeHollow() {
-    for (const [id, nofit] of hollow) { hollow.delete(id); cards[id].el.classList.toggle('nofit', nofit); break; }
-    return hollow.size > 0;
-  }
+  const dockBar0 = $('.dock'), playLeft = $('#play .l-wait [data-roll]');
+  // the team as the visit left it: written on every change, read back at boot (adopt), so a reload, a card page and the
+  // battle's way back all hold the same team. It keeps the packs drawn too (draw's counter), so the visit's next pack is
+  // its next draw, never its first again. A change also lets go an address team the boot did not take (the battle's way
+  // back restored from the back-forward cache, or a hash typed on the wall), so a reload after it keeps the change
+  const saveTeam = () => {
+    try { sessionStorage.setItem('kl:team', JSON.stringify({ you: S.you, rival: S.rival, seed: S.seed, packs: S.packs })); } catch (e) {}
+    if (/(^#|&)you=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
+  };
   function teamChanged() {
     const full = S.you.length >= SIZE;
+    unrefuse();
     // each card's state is one key; a card is written only when its key changes, so adding a card restyles
-    // the few cards it touches, not all eighteen
+    // the cards it touches, not all of them
     for (const [id, c] of Object.entries(cards)) {
       const mine = S.you.includes(id), theirs = S.rival.includes(id), nofit = !mine && !fits(id);
       const key = (mine ? 'm' : '') + (theirs ? 't' : '') + (nofit ? 'n' : '');
       const prev = was[id];
       if (prev === key) continue;
       was[id] = key;
-      if (prev != null && !RM() && prev.replace('n', '') === key.replace('n', '')) { hollow.set(id, nofit); M.add(writeHollow); continue; }
-      hollow.delete(id);
       c.el.classList.toggle('mine', mine);
       c.el.classList.toggle('theirs', theirs);
       c.el.classList.toggle('nofit', nofit);
@@ -572,14 +733,7 @@
     }
     wells.you.forEach((w, i) => {
       const id = S.you[i];
-      const hold = $('.hold', w);
-      if (hold.dataset.id !== (id || '')) {
-        hold.dataset.id = id || '';
-        // a pack's card lands on the well card that waited for it (premini); any other add cuts its own
-        const pre = id && [...hold.children].find((n) => n.classList.contains('premini') && n.dataset.id === id);
-        if (pre) { for (const n of [...hold.children]) if (n !== pre) n.remove(); pre.classList.remove('premini'); }
-        else hold.replaceChildren(...(id ? [mini(id)] : []));
-      }
+      setPic(w, id);
       w.classList.toggle('full', !!id);
       w.setAttribute('aria-label', id ? `Remove ${titleOf(id)}` : `Fill Team, Slot ${i + 1}`);
       w.tabIndex = id ? 0 : -1;
@@ -587,114 +741,140 @@
     });
     wells.rival.forEach((w, i) => {
       const id = S.rival[i];
-      const hold = $('.hold', w);
-      if (!('id' in hold.dataset)) hold.dataset.id = ($('.card:not(.premini)', hold) || { dataset: {} }).dataset.id || '';
-      if (hold.dataset.id !== (id || '')) {
-        hold.dataset.id = id || '';
-        const pre = id && [...hold.children].find((n) => n.classList.contains('premini') && n.dataset.id === id);
-        if (pre) { for (const n of [...hold.children]) if (n !== pre) n.remove(); pre.classList.remove('premini'); }
-        else {
-          const m = id ? mini(id) : null;
-          if (m) m.classList.add('theirs'); // rimmed in their ink
-          hold.replaceChildren(...(m ? [m] : []));
-        }
-      }
+      setPic(w, id);
+      if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }
       w.classList.toggle('full', !!id);
       if (id) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', titleOf(id)); } else { w.removeAttribute('role'); w.removeAttribute('aria-label'); }
     });
     const g = $('.gauge');
-    $$('i', g).forEach((sq, i) => sq.classList.toggle('on', i < spent()));
+    const gn = $('.n', g);
+    if (K) K.roll(gn, spent()); else gn.textContent = spent();
     g.setAttribute('aria-label', `${spent()} of ${BUDGET} inks`);
     const pack = $('#pack');
-    if (full) pack.setAttribute('aria-disabled', 'true'); else pack.removeAttribute('aria-disabled');
-    pack.setAttribute('aria-label', full ? 'Open Pack, Team Full' : 'Open Pack');
+    pack.dataset.state = full ? 'new' : 'open';
+    pack.setAttribute('aria-label', full ? 'New Pack' : 'Open Pack');
+    pack.removeAttribute('aria-disabled');
     const both = full && S.rival.length === SIZE, out = both ? unheld() : [];
     const playEl = $('#play');
-    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css)
+    // held: both teams exist but the battle does not hold one of their cards yet, and the cell says so (ui.css); waiting,
+    // it reads how many cards are left to pick
     playEl.dataset.state = !both ? 'wait' : out.length ? 'held' : 'go';
     if (both && !out.length) playEl.removeAttribute('aria-disabled'); else playEl.setAttribute('aria-disabled', 'true');
-    playEl.setAttribute('aria-label', !both ? 'Play, Pick Three' : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    const left = SIZE - S.you.length;
+    if (playLeft) { if (K) K.roll(playLeft, left); else playLeft.textContent = left; }
+    playEl.setAttribute('aria-label', !both ? `Play, Pick ${left}` : out.length ? `Play, ${and(out.map(titleOf))} Not In The Battle Yet` : 'Play');
+    if (dockBar0) dockBar0.dataset.size = S.you.length || S.rival.length ? 'team' : 'compact';
     if (I.id) {
       updateAdd();
       const l = $('#lifted');
       if (l) { l.classList.toggle('mine', S.you.includes(I.id)); l.classList.toggle('theirs', S.rival.includes(I.id)); }
     }
-    // the six dock cards carry view-transition names; the battle prerenders once both teams exist
+    saveTeam();
+    document.dispatchEvent(new CustomEvent('gallery:team', { detail: { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, complete: both } }));
+    // the battle prerenders once both teams exist, so Play shows it at once: at once on a fine pointer, and at moderate
+    // eagerness on a touch screen (a phone holds one prerendered page at a time)
     const url = battleUrl();
-    [...wells.you, ...wells.rival].forEach((w) => { const card = $('.hold > .card:not(.premini)', w); if (card) card.style.viewTransitionName = url ? 'card-' + card.dataset.id : ''; });
     if (url !== prerendered) {
       prerendered = url;
       const old = $('#prerender');
       if (old) old.remove();
-      // kevinliu.studio phone memory: no battle prerender on a touch screen or a small-memory device (scripts/phone-memory.mjs)
-      if (url && !(matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4) && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
-        // at idle, so the add that completes the teams never shares its frame with the rule
-        (globalThis.requestIdleCallback || setTimeout)(() => {
+      // kevinliu.studio phone memory: on a touch screen or a small-memory device the battle is not held prerendered while the wall is browsed;
+      // Play's own press (pointerdown, before its click) starts it, so the page it opens is already loading (redesign A, S7)
+      const lean = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;
+      if (url && lean && !playEl.dataset.pr && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        playEl.dataset.pr = '1';
+        playEl.addEventListener('pointerdown', () => {
+          if (!prerendered || playEl.dataset.state !== 'go' || $('#prerender')) return;
+          const s = document.createElement('script');
+          s.type = 'speculationrules'; s.id = 'prerender';
+          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [prerendered], eagerness: 'immediate' }] });
+          document.head.append(s);
+        });
+      }
+      if (url && !lean && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        // right after the add's own paint (an idle period, at most 50 ms on), so the add that completes the teams never
+        // shares its frame with the rule and a quick Play still finds the battle prerendering
+        M.idle(() => {
           if (prerendered !== url || $('#prerender')) return;
           const s = document.createElement('script');
           s.type = 'speculationrules'; s.id = 'prerender';
-          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: 'immediate' }] });
+          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: fine.matches ? 'immediate' : 'moderate' }] });
           document.head.append(s);
-        }, { timeout: 300 });
+        }, 50);
       }
     }
-    R.ready(); // the next pack's copies and packet wait ready, cut at idle
   }
   wells.you.forEach((w, i) => w.addEventListener('click', () => {
     if (G.ritual) return;
     const id = S.you[i];
-    if (id) removeCard(id); else openPack({ keyboard: true });
+    if (id) removeCard(id); else deal();
   }));
 
-  // ---------- the rival: dealt from the deck once your team is whole ----------
-  // A pack's last landing forms the rival on the next frame, so the landing and the rival's wells never print in one
-  // frame (engineer ex.5: with every other card's cost squares, that frame was 180 to 300 ms of render work with the CPU
-  // slowed 4x). The frame between holds the deal's place: Play waits for it, and a click or Gallery.finish() lands it.
-  function dealNext() {
-    const now = () => { if (G.ritual === hold) G.ritual = null; if (S.you.length === SIZE) formRival(); };
-    const tick = () => { now(); return false; };
-    const hold = { kind: 'deal', rival: true, finish() { M.remove(tick); now(); if (G.ritual) G.ritual.finish(); } };
-    G.ritual = hold;
-    M.add(tick);
-  }
-  function formRival() {
+  // ---------- the rival: formed once your team is whole ----------
+  function formRival({ silent = false } = {}) {
     if (S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id))) { teamChanged(); return; }
     S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    cue('rival.deal');
     teamChanged();
-    say(`Rival: ${and(S.rival.map(titleOf))}`);
-    if (RM()) return;
-    R.deal();
+    if (!silent) say(`Rival: ${and(S.rival.map(titleOf))}`);
+  }
+  // adopt({ you, rival, seed }): a whole state at once (a saved visit, the page's printed team, a caller), checked as an
+  // add would check it; returns whether it took
+  function adopt(o) {
+    if (!o) return false;
+    const ok = (ids) => Array.isArray(ids) && ids.every((id) => cards[id]) && new Set(ids).size === ids.length;
+    const you = ok(o.you) ? o.you.slice(0, SIZE) : null;
+    if (!you || spent(you) > BUDGET) return false;
+    if (Number(o.seed) > 0) S.seed = Math.floor(Number(o.seed));
+    if (Number(o.packs) > S.packs) S.packs = Math.floor(Number(o.packs));
+    S.you = you;
+    // a rival is kept whatever the team's length, as the visit keeps it after a Remove (one rule for the visit and the
+    // boot): a whole rival that shares no card with the team
+    S.rival = ok(o.rival) && o.rival.length === SIZE && spent(o.rival) <= BUDGET && !o.rival.some((id) => you.includes(id)) ? o.rival.slice() : [];
+    if (you.length === SIZE && !S.rival.length) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    teamChanged();
+    return true;
   }
 
-  // ---------- the battle: the entry runs, then the battle opens with both teams ----------
+  // ---------- the battle: Play opens it with both teams ----------
   function battleUrl() {
     if (S.you.length < SIZE || S.rival.length < SIZE || !battleTakes(S.you) || !battleTakes(S.rival)) return null;
     return `${BATTLE}#team=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`;
   }
-  let leaving = false, playNext = false;
+  let leaving = false;
   function go() {
     const url = battleUrl();
     if (!url || leaving) return;
     if (globalThis.__holdNavigation) return; // the judges' frame-time probe stays on the page
     leaving = true;
-    history.replaceState(history.state, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`);
-    location.assign(url);
-  }
-  addEventListener('pageshow', () => { leaving = false; });
-  function play() {
-    // a press while the rival's deal lands plays once it has landed, so keys alone reach the battle without waiting;
-    // Esc forgets it, and a press during any other sequence (a pack's reveal ends on the key itself) does nothing
-    if (G.ritual) {
-      if (G.ritual.kind === 'deal' && !playNext) { playNext = true; M.add(() => { if (G.ritual && playNext) return true; if (playNext) { playNext = false; play(); } return false; }); }
+    // the three well pictures are the cross-document transition's named elements (the battle lands them in its slots)
+    try { sessionStorage.setItem('kl:handoff', JSON.stringify({ ids: S.you.slice(), at: Date.now() })); } catch (e) {}
+    wells.you.forEach((w, i) => { const p = picOf(w); if (p) p.style.viewTransitionName = `vt-w${i}`; });
+    cue('entry', $('#play')); // the entry's glints and riser (r4/sound entryCues), from the press
+    // the battle's way back is the wall's own entry with the team in its address and no card in its state
+    const away = () => { history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
+    // Play pressed over an open lens (a wide screen's dock stays live): the lens closes first and its own history entry
+    // goes (a step back), so Back from the battle lands on the wall, closed, with no dead step behind it
+    if (I.id && history.state && history.state.card) {
+      let done = false;
+      const once = () => { if (done) return; done = true; removeEventListener('popstate', once); away(); };
+      addEventListener('popstate', once);
+      closeInspect(false);
+      setTimeout(once, 400); // a step back that never lands still leaves
       return;
     }
-    if (!battleUrl()) { // waiting: the button reads Pick Three, or it is held for a card the battle does not hold yet
+    if (I.id) closeInspect(true);
+    away();
+  }
+  addEventListener('pageshow', () => { leaving = false; wells.you.forEach((w) => { const p = picOf(w); if (p) p.style.viewTransitionName = ''; }); });
+  function play() {
+    if (G.ritual) return; // a pack's tear in the hand
+    if (!battleUrl()) { // waiting: the button reads how many are left, or it is held for a card the battle does not hold yet
       const out = unheld();
       if (S.you.length === SIZE && S.rival.length === SIZE && out.length) say(`${and(out.map(titleOf))} ${out.length > 1 ? 'are' : 'is'} not in the battle yet`);
       return;
     }
-    if (RM() || !Ground.available) { snd('ui.tap'); go(); return; }
-    R.entry(go);
+    go();
   }
   $('#play').addEventListener('click', play);
 
@@ -721,55 +901,320 @@
     return pick.sort((x, y) => cost(x) - cost(y) || FIGHTERS.findIndex((f) => f.id === x) - FIGHTERS.findIndex((f) => f.id === y));
   }
   G.draw = draw;
-  const openPack = R.openPack;
+  // deal(): the Pack key's press. A team still forming is completed; a whole team is dealt again (New Pack). Your three and
+  // the rival are committed in this task, so the next frame shows both teams and Play live; the reveal is a flourish over
+  // the wall that any input ends (rituals.js). o.ids: these cards instead of a draw (the judges' scripts deal this way).
+  function deal(o = {}) {
+    if (G.ritual) G.ritual.finish();
+    const before = { you: S.you.slice(), rival: S.rival.slice() };
+    if (S.you.length >= SIZE) { S.you = []; S.rival = []; }
+    const given = Array.isArray(o.ids) && o.ids.length && o.ids.every((id) => cards[id]) ? o.ids.slice(0, SIZE - S.you.length) : null;
+    let ids = given || draw();
+    // New Pack never deals the team it replaces: a draw of the same three draws again (the next pack, a few at most)
+    const same = (a) => a && a.length === before.you.length && a.every((id) => before.you.includes(id));
+    for (let k = 0; !given && before.you.length === SIZE && same(ids) && k < 8; k++) ids = draw();
+    if (!ids || !ids.length || spent([...S.you, ...ids]) > BUDGET) { Object.assign(S, before); return null; }
+    S.you = [...S.you, ...ids];
+    // the pack sounds once, at its press: its costliest card's reveal and fanfare, and the seat (r4/sound packCues)
+    cue('pack.reveal', $('#pack'), { cost: Math.max(...ids.map((id) => cost(id))), n: ids.length, base: S.you.length - ids.length });
+    if (S.you.length === SIZE && !(S.rival.length === SIZE && !S.rival.some((id) => S.you.includes(id)))) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    teamChanged();
+    say(`Pack: ${and(ids.map(titleOf))}, ${spent()} of ${BUDGET} inks${S.rival.length === SIZE ? `. Rival: ${and(S.rival.map(titleOf))}` : ''}`);
+    // the toast names the cards dealt, and Undo puts back the team (and rival) the pack replaced; the dock keeps the one
+    // count and the one Play
+    // (only while the team is still the one the pack dealt)
+    const dealt = S.you.join();
+    // Undo answers as Remove's does: the status line and the same toast say the team it put back (no toast for an empty one)
+    if (K) K.toast({ id: 'pack', text: joined(ids), action: 'Undo', actionIcon: 'undo', onAction: () => {
+      if (S.you.join() !== dealt) return;
+      if (G.ritual) G.ritual.finish();
+      S.you = before.you; S.rival = before.rival;
+      teamChanged();
+      if (before.you.length) { say(`${and(before.you.map(titleOf))} joined your team, ${spent()} of ${BUDGET} inks`); K.toast({ id: 'pack', text: joined(before.you) }); }
+      else say(`${spent()} of ${BUDGET} inks`);
+    } });
+    if (!o.quiet && R.reveal) R.reveal(ids);
+    return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed };
+  }
+  G.deal = deal;
+  const openPack = (o = {}) => deal(o);
 
-  // ---------- inspection: the lens holds the lifted card and its sheet ----------
+  // ---------- the readout: the card under the hand, read out in the dock ----------
+  // Its logo, what it is and its live address, written in the task of the hover or focus that names the card (a text
+  // swap on touch, where it follows the card nearest the screen's middle as the wall scrolls). On a wide screen it floats
+  // over the pill (ui.css), so it never moves the dock, and it never describes a card the dock or itself stands over. The dock's width follows its team and morphs by clip-path (a settle).
+  const readout = $('.dock .readout'), rLogo = readout && $('.rlogo', readout), rWhat = readout && $('.rwhat', readout), rLive = readout && $('.rlive', readout);
+  let readId = null, dockAt = null;
+  // the dock and the readout over it, read once (the dock is fixed) and again after a resize: a card any part of which
+  // stands under them is not described, so the readout never covers the card it names. The readout is as wide as its
+  // line (ui.css), centred on the dock: each card's width is measured once, off the page, in the readout's own fonts
+  // (a canvas, no layout), so the test is the box the readout would take for that card
+  addEventListener('resize', () => { dockAt = null; });
+  const readW = {};
+  let measureCx = null, fWhat = '', fLive = '';
+  // the readout's fonts are read at idle, so a first hover reads no style either
+  const fontsOf = () => {
+    if (measureCx || !readout) return;
+    measureCx = document.createElement('canvas').getContext('2d');
+    const a = getComputedStyle(rWhat), b = getComputedStyle(rLive);
+    fWhat = `${a.fontWeight} ${a.fontSize} ${a.fontFamily}`; fLive = `${b.fontWeight} ${b.fontSize} ${b.fontFamily}`;
+  };
+  M.idle(fontsOf);
+  const widthOf = (id) => {
+    if (readW[id] != null) return readW[id];
+    fontsOf();
+    measureCx.font = fWhat; const w1 = measureCx.measureText(F[id].what || '').width;
+    measureCx.font = fLive; const w2 = measureCx.measureText(MARKUP.hostOf(F[id].url || '')).width;
+    return (readW[id] = Math.ceil(6 + 28 + 10 + w1 + 10 + w2 + 14));
+  };
+  const under = (id) => {
+    // (the dock's box from the idle read with the wells', so a first hover reads no layout either)
+    if (!dockAt) { const r = wellAt && wellAt.iw === innerWidth && wellAt.ih === innerHeight ? wellAt.dock : rectOf(dockBar0); dockAt = { x: r.x, y: r.y, w: r.w, h: r.h, cx: r.x + r.w / 2, max: innerWidth - 32 }; }
+    const r = cardRect(id), d = dockAt;
+    if (!r) return false;
+    const hw = Math.min(widthOf(id), d.max) / 2;
+    const hit = (x, y, w, h) => r.x < x + w && r.x + r.w > x && r.y < y + h && r.y + r.h > y;
+    return hit(d.x, d.y, d.w, d.h) || hit(d.cx - hw, d.y - 48, hw * 2, 48);
+  };
+  function setRead(id) {
+    if (!readout) return;
+    if (id && fine.matches && under(id)) id = null;
+    if (id === readId) return;
+    readId = id;
+    if (!id) { hideRead(); delete dockBar0.dataset.reading; return; }
+    const l = (MEDIA[id] || {}).logo;
+    if (l) { logoInto(rLogo, id); rLogo.hidden = false; rLogo.style.setProperty('--lg', l.ground || 'transparent'); } else rLogo.hidden = true;
+    rWhat.textContent = (F[id].what || '').replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2'); // a score (7 v 7) never breaks at its v
+    rLive.textContent = MARKUP.hostOf(F[id].url || '');
+    // its arrival rises 4 px in over --t-in from the frame the hover names a card; from one card to the next it is a text
+    // swap (and always on touch, where it follows the scroll)
+    const fresh = readout.hidden || 'out' in readout.dataset;
+    delete readout.dataset.out;
+    readout.hidden = false;
+    dockBar0.dataset.reading = '';
+    if (fresh && K && fine.matches) K.fade(readout, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
+  }
+  // it leaves over --t-out (it takes no pointer at any time), and is hidden once the fade is done unless a card came back
+  function hideRead() {
+    if (readout.hidden) return;
+    const a = K && fine.matches ? K.fade(readout, [{ opacity: 1 }, { opacity: 0 }], { token: 'out' }) : null;
+    if (!a) { readout.hidden = true; return; }
+    readout.dataset.out = '';
+    a.addEventListener('finish', () => { if ('out' in readout.dataset) { delete readout.dataset.out; readout.hidden = true; } });
+  }
+  G.setRead = setRead;
+  // a toast takes the readout's place over the dock (ui.css .readout[data-toast]): marked on the readout alone
+  if (readout) document.addEventListener('kit:toast', (e) => readout.toggleAttribute('data-toast', !!e.detail.on));
+  if (readout && wallEl) {
+    wallEl.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !fine.matches) return; const c = e.target.closest('.card'); if (c && c.dataset.id && cards[c.dataset.id]) setRead(c.dataset.id); });
+    wallEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setRead(null); });
+    wallEl.addEventListener('focusin', (e) => { const c = e.target.closest('.card'); if (c && cards[c.dataset.id]) setRead(c.dataset.id); });
+    wallEl.addEventListener('focusout', (e) => { if (fine.matches && !wallEl.contains(e.relatedTarget)) setRead(null); });
+    if (!fine.matches && 'IntersectionObserver' in globalThis) {
+      const mid = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const c = $('.card', e.target); if (c && cards[c.dataset.id]) setRead(c.dataset.id); } }, { rootMargin: '-48% 0px -48% 0px' });
+      for (const c of Object.values(cards)) mid.observe(c.pocket);
+    }
+  }
+  if (dockBar0 && typeof ResizeObserver === 'function') {
+    let w0 = 0, held = false;
+    new ResizeObserver((es) => {
+      const e = es[es.length - 1], b = e.borderBoxSize && e.borderBoxSize[0];
+      const w = b ? b.inlineSize : dockBar0.offsetWidth;
+      if (held) return;
+      const d = w - w0, first = !w0;
+      w0 = w;
+      snapDock(w);
+      if (Math.abs(d) >= 0.5) { wellAt = null; dockAt = null; M.idle(measureWells); }
+      if (first || Math.abs(d) < 0.5 || !K || phoneQ.matches) return;
+      if (d > 0) { K.fade(dockBar0, [{ clipPath: `inset(0 ${(d / 2).toFixed(1)}px round 22px)` }, { clipPath: 'inset(0 0 round 22px)' }], { token: 'spring' }); return; }
+      // a shrinking dock holds its width while the clip closes in, then lets go
+      held = true;
+      dockBar0.style.width = `${w - d}px`;
+      const a = K.fade(dockBar0, [{ clipPath: 'inset(0 0 round 22px)' }, { clipPath: `inset(0 ${(-d / 2).toFixed(1)}px round 22px)` }], { token: 'out' });
+      const done = () => { held = false; dockBar0.style.width = ''; };
+      if (a) { a.addEventListener('finish', done); a.addEventListener('cancel', done); } else done();
+    }).observe(dockBar0);
+  }
+
+  // ---------- inspection: the lens holds the lifted card and its record ----------
   const ins = $('#inspect'), insCard = $('.ins-card', ins), sheetHead = $('.sheet-head', ins), sheetBody = $('.sheet-body', ins);
   const addBtn = $('.addbtn', ins), visit = $('.visit', ins), closeBtn = $('.close', ins), room = $('.room', ins);
+  const srcKey = $('.src', ins), pageKey = $('a[data-page]', ins), recEl = $('.rec', ins), swapEl = $('.swapin', ins), sheetEl = $('.sheet', ins);
+  const stepKeys = { prev: $('[data-step="prev"]', ins), next: $('[data-step="next"]', ins) };
+  const lposRolls = $$('[data-lpos] [data-roll]', ins);
+  const ORDER = FIGHTERS.map((f) => f.id).filter((id) => cards[id]);
+  // the card one step away in Kevin's order, round the end
+  const nextOf = (id, dir) => ORDER[(ORDER.indexOf(id) + (dir > 0 ? 1 : ORDER.length - 1)) % ORDER.length];
+  // a card's page: the site's own address where it sets one (language-prefixed), else the round's
+  const pageOf = (id) => (typeof globalThis.__cardHref === 'function' ? globalThis.__cardHref(id) : `cards/${id}/`);
+  // Add To Team says what a press does here: Add To Team (it fits), Remove (it is yours), Swap In (the team is whole and a
+  // swap fits the budget: the chooser), Team Full (no swap fits), or Over Budget where it costs more
+  const swapsOf = (id) => S.you.map((cur, slot) => ({ slot, cur, after: spent() - cost(cur) + cost(id) })).map((r) => ({ ...r, ok: r.after <= BUDGET && battleTakes(S.you.map((x, i) => (i === r.slot ? id : x))) }));
   function updateAdd() {
     const id = I.id;
     if (!id) return;
     const mine = S.you.includes(id);
-    const state = mine ? 'remove' : fits(id) ? 'add' : S.you.length >= SIZE ? 'full' : 'over';
+    const full = S.you.length >= SIZE;
+    const state = mine ? 'remove' : fits(id) ? 'add' : full ? (swapsOf(id).some((r) => r.ok) ? 'swap' : 'full') : 'over';
     addBtn.dataset.state = state;
     if (state === 'full' || state === 'over') addBtn.setAttribute('aria-disabled', 'true'); else addBtn.removeAttribute('aria-disabled');
     addBtn.setAttribute('aria-label', state === 'remove' ? `Remove ${titleOf(id)}` : MARKUP.ADD_LABEL[state]);
+    if (state !== 'swap' && !swapEl.hidden) closeSwap();
+    else if (state === 'swap' && !swapEl.hidden) openSwap(false);
   }
-  addBtn.addEventListener('click', () => { if (addBtn.getAttribute('aria-disabled') === 'true') { refuse(I.id); return; } toggle(I.id, {}); updateAdd(); });
-  // Each card's sheet, typeset and parsed once into a template: at idle after boot, one card per idle
-  // period, or on demand. A lift then only clones it.
+  // The Swap In chooser (C graft): one row per slot, each naming the card it replaces and the budget after the swap
+  // ("6 / 7 ink"); a row that would pass the budget is shown and disabled. Choosing one commits in its own click task.
+  function openSwap(raise = true) {
+    const id = I.id;
+    swapEl.replaceChildren(...swapsOf(id).map((r) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swaprow';
+      b.dataset.slot = String(r.slot);
+      if (!r.ok) b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = `${MARKUP.wellPic(F[r.cur], { media: MEDIA })}<span class="sn">${MARKUP.esc(titleOf(r.cur))}</span><span class="sb"><span class="n">${r.after}</span> / ${BUDGET} <span class="unit">ink</span></span>`;
+      b.setAttribute('aria-label', `${titleOf(r.cur)}, ${r.after} of ${BUDGET} inks`);
+      return b;
+    }));
+    swapEl.hidden = false;
+    addBtn.setAttribute('aria-expanded', 'true');
+    // the narrow lens's sheet rises to full in this task, so the rows show under the press on the next frame (at its peek
+    // they stood below the screen)
+    if (raise && G.sheetFull) G.sheetFull();
+  }
+  function closeSwap() { swapEl.hidden = true; swapEl.replaceChildren(); addBtn.setAttribute('aria-expanded', 'false'); }
+  // swap(slot, id): the card takes that slot, the one there leaves (the toast says so, with Undo), the rival is dealt
+  // again against the new team if it shares a card; committed in the caller's task
+  function swap(slot, id) {
+    const cur = S.you[slot];
+    if (!cur || !cards[id] || S.you.includes(id)) return false;
+    const after = spent() - cost(cur) + cost(id);
+    if (after > BUDGET) return false;
+    const before = { you: S.you.slice(), rival: S.rival.slice() };
+    S.you = S.you.map((x, i) => (i === slot ? id : x));
+    if (S.rival.includes(id)) S.rival = Engine.rivalHand(RULES, FIGHTERS.filter((f) => inBattle(f.id)), S.you, S.seed);
+    teamChanged();
+    say(`${titleOf(id)} joined your team, ${titleOf(cur)} left, ${spent()} of ${BUDGET} inks`);
+    // Undo puts back the team and the rival the swap replaced, as the pack's Undo does (only while the team is still the
+    // one the swap made), and the same toast says so in place
+    const made = S.you.join();
+    if (K) K.toast({ id: 'team', text: `${titleOf(cur)} left your team`, action: 'Undo', actionIcon: 'undo', onAction: () => {
+      if (S.you.join() !== made) return;
+      S.you = before.you; S.rival = before.rival;
+      teamChanged();
+      say(`${titleOf(cur)} joined your team, ${spent()} of ${BUDGET} inks`);
+      K.toast({ id: 'team', text: joined([cur]) });
+      land(cur);
+    } });
+    land(id);
+    return true;
+  }
+  swapEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.swaprow');
+    if (!b || b.getAttribute('aria-disabled') === 'true' || !I.id) return;
+    swap(Number(b.dataset.slot), I.id);
+    closeSwap();
+    updateAdd();
+  });
+  // A card that joins lands in its well from where it stands (the lens card): its picture is drawn from that rect to the
+  // well's on --spring, a settle; the well already holds it
+  function land(id) {
+    const i = S.you.indexOf(id), w = wells.you[i], p = w && picOf(w);
+    const from = I.id === id ? lensRect() : cardRect(id);
+    if (!p || !K || !from) return;
+    p.style.zIndex = '5';
+    // the well's box as the idle read holds it (the press reads no layout); a dock that changed since reads it once
+    const wa = wellAt && wellAt.size === dockBar0.dataset.size && wellAt.iw === innerWidth && wellAt.ih === innerHeight ? wellAt.you[i] : null;
+    const a = K.tail(p, from, { uniform: false, to: wa || undefined });
+    const done = () => { p.style.zIndex = ''; };
+    if (a) { a.addEventListener('finish', done); a.addEventListener('cancel', done); } else done();
+  }
+  addBtn.addEventListener('click', () => {
+    const id = I.id;
+    if (!id) return;
+    const st = addBtn.dataset.state;
+    if (st === 'swap') { if (swapEl.hidden) openSwap(); else closeSwap(); return; }
+    if (addBtn.getAttribute('aria-disabled') === 'true') { refuse(id); return; }
+    const had = S.you.includes(id);
+    toggle(id);
+    if (!had && S.you.includes(id)) land(id);
+    updateAdd();
+  });
+  // Each card's record, typeset and parsed once into a template: at idle after boot, one card per idle period, or on
+  // demand. A lift then only clones it.
   const sheets = {};
+  globalThis.__sheetDrop = (id) => { delete sheets[id]; };
   const sheetOf = (id) => {
     if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA); sheets[id] = t; }
     return sheets[id];
   };
   {
-    const idle = globalThis.requestIdleCallback || ((f) => setTimeout(f, 200));
     const queue = FIGHTERS.map((f) => f.id);
-    const next = (d) => { while (queue.length && (!d || d.timeRemaining() > 8)) { sheetOf(queue.shift()); if (!d) break; } if (queue.length) idle(next); };
-    addEventListener('load', () => idle(next), { once: true });
+    // one card per idle period, more while the period has room
+    const next = (d) => { do { const id = queue.shift(); sheetOf(id); } while (queue.length && d && d.timeRemaining() > 3); if (queue.length) M.idle(next); };
+    addEventListener('load', () => M.idle(next), { once: true });
   }
-  // A card's sheet, written into the lens: its head takes the disciplines beside Close, its body the rest.
-  // The lift writes it on the frame after the one that shows the card, so no frame lays out both; the sheet
-  // shows 120 ms later. It starts at its top, and pointing at a stat on the lifted face lights its row.
+  // A card's record, written into the lens in the task that opens or steps it: its head (logo, name, what) beside Close,
+  // its keys' addresses, the record itself with the printings before the pinned commit, its place in Kevin's order and
+  // the step keys' names. Stepping, the four figures roll from the last card's numbers to this one's.
   // A scroll position is written only once it has moved (its scroll event says so): writing one lays the page out
   // first, in whatever frame writes it.
   let sheetMoved = false, lensMoved = false;
   sheetBody.addEventListener('scroll', () => { sheetMoved = sheetBody.scrollTop !== 0; }, { passive: true });
   ins.addEventListener('scroll', () => { lensMoved = ins.scrollTop !== 0; }, { passive: true });
   const top0 = (el, moved) => { if (moved) el.scrollTop = 0; return false; };
+  // The lens's one primary (Add To Team, Swap In) on the card's own colour at 7:1 for its label (BRIEF 4): the card's energy
+  // where white or near-black ink reads at 7:1 on it, else its deep colour, else ink, with the ink that reads best (WCAG
+  // relative luminance). The same rule as the card page's Battle key (kevinliu-studio src/lib/cards.ts primaryOf). The
+  // colours are the wall card's own (markup.js card(): --e and --d on its inline style), read without a layout.
+  const lum = (hex) => { const n = hex.slice(1), c = (n.length === 3 ? [...n].map((x) => x + x).join('') : n).match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const prim = {};
+  function primaryOf(id) {
+    if (prim[id]) return prim[id];
+    const st = cards[id].el.style, INK = '#1a1714', DARK = lum('#111111');
+    for (const bg of [st.getPropertyValue('--e').trim(), st.getPropertyValue('--d').trim(), INK].filter((x) => /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(x))) {
+      const L = lum(bg), w = contrast(L, 1), k = contrast(L, DARK);
+      if (Math.max(w, k) >= 7) return (prim[id] = { bg, ink: w >= k ? '#ffffff' : '#111111' });
+    }
+    return (prim[id] = { bg: INK, ink: '#ffffff' });
+  }
+  const printsEl = document.createElement('div');
+  printsEl.className = 'prints';
   function writeSheet(id) {
     sheetMoved = top0(sheetBody, sheetMoved); // before the write, while the lens's layout is clean
-    if (sheetBody.dataset.id !== id) {
-      const frag = sheetOf(id).content.cloneNode(true);
-      $('.disc', sheetHead).replaceWith($('.disc', frag));
-      sheetBody.replaceChildren(frag);
-      sheetBody.dataset.id = id;
-    }
+    if (recEl.dataset.id === id) return;
+    const was = recEl.dataset.id ? [...$$('.figs .fig b', recEl)].map((b) => b.textContent) : null;
+    const frag = sheetOf(id).content.cloneNode(true);
+    $('.rhead', sheetHead).replaceWith($('.rhead', frag));
+    const pin = $('.pin', frag) || $('.credit', frag);
+    if (pin) pin.before(printsEl); else frag.append(printsEl);
+    recEl.replaceChildren(frag);
+    recEl.dataset.id = id;
+    const f = F[id];
+    visit.href = f.url || '#';
+    const host = MARKUP.hostOf(f.url || '');
+    $('.host', visit).textContent = host;
+    visit.style.setProperty('--hn', String(Math.max(1, host.length))); // its length: the address fits its key by its size (ui.css)
+    visit.hidden = !f.url;
+    const src = MARKUP.sourceOf(f);
+    srcKey.href = src || '#';
+    srcKey.hidden = !src;
+    pageKey.href = pageOf(id);
+    ins.style.setProperty('--hue', cards[id].el.dataset.hue || '250');
+    const pr = primaryOf(id);
+    ins.style.setProperty('--hc', pr.bg); ins.style.setProperty('--hc-ink', pr.ink); ins.style.setProperty('--hc-away', pr.ink === '#ffffff' ? '#000000' : '#ffffff');
+    closeSwap();
+    const at = ORDER.indexOf(id) + 1;
+    if (K && lposRolls.length === 2) { K.roll(lposRolls[0], at); K.roll(lposRolls[1], ORDER.length); }
+    // the step keys are icon keys: their tooltip (the site's [data-tip]) says their accessible name, the card they step to
+    for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) { const n = titleOf(nextOf(id, dir)); stepKeys[k].setAttribute('aria-label', n); stepKeys[k].dataset.tip = n; }
+    // the figures roll from the last card's numbers (the same column count rolls digit by digit)
+    if (was && K) $$('.figs .fig b', recEl).forEach((b, i) => { const v = b.textContent; if (was[i] != null && was[i] !== v) { b.dataset.v = was[i]; b.textContent = was[i]; b.setAttribute('data-roll', ''); K.roll(b, v); } });
   }
   const litRow = (e, on) => {
     const s = e.target.closest('.stat'), face = s && s.parentElement;
-    const row = s && sheetBody.querySelectorAll('.facts li')[[...face.children].indexOf(s)];
+    const row = s && sheetBody.querySelectorAll('.figs .fig')[[...face.children].indexOf(s)];
     if (row) row.classList.toggle('lit', on);
   };
   // the lens card's box, read once per lens and again only after the lens scrolls or the window resizes, so
@@ -791,45 +1236,54 @@
     const k = at ? (I.at.w / Ground.ROOM.W) * (devicePixelRatio || 1) : 0;
     room.classList.toggle('whole', k >= 1 && Math.abs(k - Math.round(k)) < 0.01);
   }
-  // The info back of a lens copy is styled and laid out only when the card turns over (flipLens): it faces away until
-  // then, and printed with the face it made the lift's two longest frames longer (the copy's layout 37 to 49 ms with the
-  // CPU slowed 4x, then the lens's restyle as it shows, 31 ms; 19 and 29 without it; .work/room-ex5/t/liftstyle.mjs).
-  // Skipped (content-visibility: hidden), its parts take no style, layout, focus or reading until it is let go; let go in
-  // a frame of its own after the lift settled, it cost 60 ms of that frame, so the turn that shows it pays for it.
-  let lockedBack = null;
-  function lockBack(b) { lockedBack = b; b.style.contentVisibility = 'hidden'; }
-  function backLive() { const b = lockedBack; lockedBack = null; if (b) b.style.contentVisibility = ''; }
-  // A lens copy's print starts on the frame after the copy is written into the lens (live: false, G.lensLive), so its
-  // surface reads the copy's box from a layout the browser already did, never forcing one in the frame that wrote it
-  let lensLive = null;
   // Art printings (EX.md 24, k6 install 11-05): a card with alternate art (media.gen.js printings, printings.js) shows a
-  // plain control in the lens, one button per printing. A press prints that art on the lens card, on its wall card and
+  // picker in the lens, one button per printing, each showing that printing's own subject at its smallest cut (round 5,
+  // Kevin 12-18: no "Art / Alt art 2" text pills; the name is the button's accessible name and its tooltip). A press prints that art on the lens card, on its wall card and
   // on every later copy of it (prints[id]) for this visit. Style (data-card-style) and art are independent; the battle
   // prints the primary only.
   const PR = globalThis.PRINTINGS || null;
   const arts = document.createElement('div');
-  arts.className = 'arts';
+  arts.className = 'arts lart';
   arts.setAttribute('role', 'group');
   arts.setAttribute('aria-label', 'Art');
   arts.hidden = true;
-  $('.acts', ins).append(arts);
+  // under the lens card, as the card page's stand holds them (round 6, Kevin 12-19), not in the record; after the card in
+  // the dialog's order, so Tab reaches them before the step keys and the record
+  insCard.after(arts);
   const artNow = {};
+  // each card's picker is built once and kept (artBtns), and its pictures are asked for only after the step's next paint,
+  // so stepping the lens paints the card first (round 5 A/B: a fresh lazy <img> per printing per step cost lens-step ~100 ms)
+  const artBtns = {};
   function setArts(id) {
     const P = PR && PR.of(id);
     arts.hidden = !P;
     if (!P) { arts.replaceChildren(); return; }
+    arts.style.setProperty('--n', String(P.length)); // the narrow tray sizes its thumbnails by their count (ui.css .lart)
     const now = artNow[id] || P[0].label;
-    arts.replaceChildren(...P.map((p) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'press';
-      b.dataset.art = p.label;
-      b.setAttribute('aria-pressed', String(p.label === now));
-      const s = document.createElement('span');
-      s.textContent = p.name;
-      b.append(s);
-      return b;
-    }));
+    let bs = artBtns[id];
+    if (!bs) {
+      const m = (globalThis.MEDIA || {}).media || {}, ims = [];
+      bs = artBtns[id] = P.map((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pthumb';
+        b.dataset.art = p.label;
+        b.setAttribute('aria-label', p.name);
+        b.title = p.name;
+        const pop = p.primary ? (m[id] || {}).pop : p.pop, cut = pop && pop.cuts && pop.cuts[0];
+        if (cut) {
+          const i = document.createElement('img');
+          i.alt = ''; i.decoding = 'async'; i.draggable = false;
+          i.width = 56; i.height = 40;
+          ims.push([i, cut[1]]);
+          b.append(i);
+        }
+        return b;
+      });
+      requestAnimationFrame(() => setTimeout(() => { for (const [i, src] of ims) i.src = src; }));
+    }
+    for (const b of bs) b.setAttribute('aria-pressed', String(b.dataset.art === now));
+    arts.replaceChildren(...bs);
   }
   function art(id, label) {
     const P = PR && PR.of(id);
@@ -853,7 +1307,7 @@
   frs.setAttribute('role', 'group');
   frs.setAttribute('aria-label', 'Frame');
   frs.hidden = true;
-  $('.acts', ins).append(frs);
+  printsEl.append(frs);
   const frameNow = {};
   function setFrames(id) {
     const F = FRS && FRS.of(id);
@@ -885,53 +1339,34 @@
     return want;
   }
   frs.addEventListener('click', (e) => { const b = e.target.closest('button[data-frame]'); if (b && I.id) frame(I.id, b.dataset.frame); });
-  // The tray wraps to as many rows as a card's printings need; on the phone it floats over the sheet's foot, so the sheet
-  // ends its height clear of it (ui.css --trayh). Read from the observer's own box after layout, written on the next frame.
-  if (typeof ResizeObserver === 'function') {
-    let trayRaf = 0, trayH = 0;
-    new ResizeObserver((es) => {
-      const e = es[es.length - 1], b = e.borderBoxSize && e.borderBoxSize[0];
-      const h = Math.ceil(b ? b.blockSize : e.contentRect.height + 8);
-      if (h <= 0 || h === trayH) return;
-      trayH = h;
-      if (!trayRaf) trayRaf = requestAnimationFrame(() => { trayRaf = 0; ins.style.setProperty('--trayh', trayH + 'px'); });
-    }).observe($('.acts', ins));
-  }
-  function fill(id, { hi = true, live = true } = {}) {
+  // a frame printing's SVGs warm as a hand, a press or focus reaches its button, before the click that prints it
+  const warmFrame = (e) => { const b = e.target.closest && e.target.closest('button[data-frame]'); if (b && I.id) warmRim(I.id, b.dataset.frame); };
+  for (const k of ['pointerover', 'pointerdown', 'focusin']) frs.addEventListener(k, warmFrame, { passive: true });
+  function fill(id, { hi = true } = {}) {
     const el = copyOf(id);
     el.id = 'lifted';
-    ins.dataset.side = 'front'; // card.css hides the sheet's what line, trait and moves while the info back shows them
     el.removeAttribute('aria-hidden');
-    el.setAttribute('role', 'button');
+    // a picture of the card, named, that holds the lens's focus for its keys (A and the arrows): it has no press of its own
+    el.setAttribute('role', 'img');
     el.tabIndex = 0;
     el.classList.add('lift');
     el.classList.toggle('mine', S.you.includes(id));
     el.classList.toggle('theirs', S.rival.includes(id));
     el.setAttribute('aria-label', labelOf(id));
-    el.setAttribute('aria-keyshortcuts', 'Enter A Space F');
-    // its flip side is the info back: the product, its trait, all four moves and the receipts (markup.js infoBack)
-    const back = $('.back', el);
-    if (back && MARKUP.infoBack) { const tb = document.createElement('template'); tb.innerHTML = MARKUP.infoBack(F[id], MEDIA); const nb = tb.content.firstElementChild; back.replaceWith(nb); lockBack(nb); }
+    el.setAttribute('aria-keyshortcuts', 'A ArrowLeft ArrowRight');
+    // the lens's cut and its frame's SVG rim were decoded at idle (warmCard), so both go in before the copy is in the page
+    // and its first frame is sharp
     if (hi) toHi(el, id, lensRect().w, true);
-    // a warm rim (warmRim) goes in before the copy is in the page: its first frame is sharp
     const warmed = hi && warm[id] && warm[id].done;
     if (warmed) unbake(el, lensRect().w);
     insCard.replaceChildren(el);
     placeRoom(id);
     const p = printOf(el, 'lens');
-    // the lens draws wider than the bake: a cold one's rim and effect take their SVGs once the lift has landed, at idle, so
-    // the swap never lands in a lift frame (engineer ex8: SPEC 11's long frames at 4x); the print's streaks are read again
+    // a lens opened before its rim was in (a deep link, a press in the first idle seconds) takes the SVGs as they decode;
+    // the print's streaks are read again
     if (hi && !warmed) {
-      const swap = () => { if (!el.isConnected || !el.querySelector('.rim[data-bake]')) return; unbake(el, lensRect().w); p.spec = $$('.rim .spec, .gl > .tw', el); };
-      // a rim still decoding when the lens opened (a press, or a short hover: craft ex10 read 20 enlarged baked frames
-      // after a 1.5 s hover under load) swaps once its SVGs are decoded and the lift has settled (engineer ex11: swapped on
-      // decode alone it landed 175 to 686 ms into a lift that settles at 1.1 to 1.5 s); a cold one still waits for idle
-      const settled = () => { if (!el.isConnected) return; if (R.I && R.I.settled) swap(); else requestAnimationFrame(settled); };
-      // a cold lens (a deep link, assistive tech: craft ex11 read 17 to 23 enlarged frames) starts its decode as it opens
-      if (!warm[id]) warmRim(id);
-      if (warm[id] && warm[id].p) warm[id].p.then(() => requestAnimationFrame(settled));
-      // the idle swap waits for the lift too (engineer ex12: a cold open swapped 335 to 792 ms into a 0.9 to 1.1 s lift)
-      if (typeof requestIdleCallback === 'function') requestIdleCallback(settled, { timeout: 1500 }); else setTimeout(settled, 700);
+      warmRim(id);
+      if (warm[id] && warm[id].p) warm[id].p.then(() => { if (!el.isConnected || !el.querySelector('.rim[data-bake]')) return; unbake(el, lensRect().w); p.spec = $$('.rim .spec, .gl > .tw', el); });
     }
     const at = lensRect();
     R.size(p, at.w, at.h); // its size is the lens's, known: its first frame reads no layout
@@ -939,24 +1374,20 @@
     const cv = $('canvas.ground', el);
     cv.style.opacity = 0;
     // the lens's width is known (lensRect), so its ground's first size reads no layout (engineer ex9)
-    const print = () => { if (Ground.available && el.isConnected) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; } };
-    lensLive = null;
-    if (live) print(); else lensLive = print;
-    // a click on the lens turns it over (the tap that lifted it never reaches it: one press, one click)
-    el.addEventListener('click', flipLens);
+    if (Ground.available) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; }
     // a mouse tilts the lens toward the hand
     lensBox = null;
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || RM()) return;
       const r = boxOfLens();
-      aim(p, clamp((e.clientX - r.x) / r.w), clamp((e.clientY - r.y) / r.h)); p.to.rise = 0; wake(p);
+      aim(p, clamp((e.clientX - r.x) / r.w), clamp((e.clientY - r.y) / r.h)); p.to.rise = 0; write(p);
     });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(p); });
-    // a finger tilts it by dragging, at most 8 degrees, and springs back on release. A gesture that starts
-    // upright belongs to the page's scroll: the card's pan-y lets the browser take it, and the tilt
-    // never starts.
+    // a finger tilts it by dragging, at most 8 degrees, and it stands flat on release; a sideways swipe past 56 px (or a
+    // quick flick) steps to the next card in its direction. A gesture that starts upright belongs to the page's scroll:
+    // the card's pan-y lets the browser take it, and the tilt never starts.
     let tp = null;
-    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !RM()) tp = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') tp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; });
     el.addEventListener('pointermove', (e) => {
       if (!tp || e.pointerId !== tp.id) return;
       const dx = e.clientX - tp.x, dy = e.clientY - tp.y;
@@ -965,13 +1396,21 @@
         if (Math.abs(dy) > Math.abs(dx)) { tp = null; return; }
         tp.on = true;
       }
+      tp.dx = dx;
+      if (RM()) return;
       const r = boxOfLens();
-      aim(p, clamp(0.5 + dx / r.w), clamp(0.5 + dy / r.h)); p.to.rise = 0; wake(p);
+      aim(p, clamp(0.5 + dx / r.w), clamp(0.5 + dy / r.h)); p.to.rise = 0; write(p);
     });
-    const release = (e) => { if (tp && e.pointerId === tp.id) { const was = tp.on; tp = null; if (was) rest(p); } };
+    const release = (e) => {
+      if (!tp || e.pointerId !== tp.id) return;
+      const was = tp, v = Math.abs(was.dx || 0) / Math.max(1, e.timeStamp - was.t);
+      tp = null;
+      if (!was.on) return;
+      rest(p);
+      if (e.type === 'pointerup' && (Math.abs(was.dx) > 56 || (Math.abs(was.dx) > 24 && v > 0.5))) step(was.dx < 0 ? 1 : -1);
+    };
     el.addEventListener('pointerup', release);
     el.addEventListener('pointercancel', release);
-    visit.href = F[id].url;
     ins.setAttribute('aria-label', titleOf(id));
     p.flipped = 0;
     I.print = p;
@@ -985,29 +1424,21 @@
     });
     return el;
   }
-  function flipLens() {
-    const p = I.print;
-    if (!p) return; snd('card.flip');
-    backLive();
-    p.to.flip = p.to.flip ? 0 : 180;
-    ins.dataset.side = p.to.flip ? 'back' : 'front';
-    if (RM()) p.flip.x = p.to.flip;
-    wake(p);
-  }
   // While the lens is open the page behind it is inert: Tab, the pointer and assistive technology stay in the
-  // dialog, and the one status line outside it still speaks. Switching inert restyles and repaints everything under
-  // the switch, and Chrome then lays out every layer on the page again: spread over a lift's frames a piece at a
-  // time, that made each of them 30 to 50 ms of main thread with the CPU slowed 6x. So it switches once, whole, in a
-  // frame with nothing moving: the lift calls it as the card settles, and the close as the card has landed. Until
-  // then the dialog already holds the focus and Tab, covers the page from the pointer, and is aria-modal.
+  // dialog, and the one status line outside it still speaks.
   const behind = $('#behind');
+  // The status line (#toast) is printed beside the lens, outside #behind. While the lens is open it stands inside the dialog,
+  // so an Undo raised by Remove or Swap In is pressed, tabbed to and read there; the close puts it back, where it stays
+  // over the dock until its time is up.
+  const toastEl = $('#toast');
+  const toastIn = (on) => { if (!toastEl || !ins) return; if (on) { if (toastEl.parentNode !== ins) ins.append(toastEl); } else if (toastEl.parentNode === ins) ins.before(toastEl); };
   // inert is inherited: switched on #behind at once it restyled every element under it in one frame (3,615 with a full
   // dock, 229 to 264 ms with the CPU slowed 4x, engineer ex.3). So it switches a piece at a time, in idle time between
   // frames, each piece's restyle paid there (its computed style read at once) within the idle period's budget: the
   // header, each pocket of the wall, each well and the dock's middle, then #behind, whose own switch restyles only the
-  // boxes between it and the pieces (a piece already inert keeps its style, so the change stops there). The lift starts
-  // it as the card settles; the close wakes #behind and the card's own pocket first, as it starts, and the rest as the
-  // card flies home. Until it is whole the dialog already holds the focus and Tab, covers the page from the pointer and
+  // boxes between it and the pieces (a piece already inert keeps its style, so the change stops there). The open starts
+  // it after its own frame; the close wakes #behind and the card's own pocket in its own task, and the rest of the page at
+  // idle after it. Until it is whole the dialog already holds the focus and Tab, covers the page from the pointer and
   // is aria-modal.
   // A card is switched in its parts (round ex.5): each part of its face and its back first, then its pocket or well,
   // whose own switch then restyles only the few boxes between them. Switched whole, one card's restyle was 45 to 60 ms
@@ -1022,7 +1453,7 @@
     out.push($('.dock .mid', behind));
     return out.filter(Boolean);
   };
-  const idle = globalThis.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 60 }) : (f) => setTimeout(f, 16);
+  const idle = (f) => M.idle(f, 60);
   let inertTo = false, inertTodo = [], inertQueued = false;
   function inertIdle(d) {
     inertQueued = false;
@@ -1049,47 +1480,69 @@
     if (now) for (const n of first) if (n.inert) { n.inert = false; inertTodo = inertTodo.filter((x) => x !== n); }
     if (inertTodo.length && !inertQueued) { inertQueued = true; idle(inertIdle); }
   }
-  // focus, in a task after this frame, whose style is clean by then: a focus inside a motion frame forced the style of
-  // everything the frame had written (89 to 110 ms with the CPU slowed 4x, as the lift poured its world)
-  const focusSoon = (fn) => setTimeout(fn, 0);
-
-  // the lift calls these to print the lens and its sheet and to keep the address and the focus; it makes the
-  // page behind inert once the card has settled in the lens and lets it go once the close has landed
+  // the lens calls these to print its card and its sheet and to keep the address and the focus, which moves in the same
+  // task as the press; it makes the page behind inert as it opens and lets it go as it closes
+  let pushing = null;
+  const pushAddress = (id, push) => {
+    if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
+  };
   Object.assign(G, {
     fill,
-    lensLive() { const f = lensLive; lensLive = null; if (f) f(); },
     sheet: writeSheet,
-    cardRect,
     lensRect,
+    cardRect,
     lensTop() { lensMoved = top0(ins, lensMoved); },
     inert: setInert,
     opened(id, push) {
-      if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
-      const keys = viaKeys;
-      focusSoon(() => { if (I.id === id) (keys ? $('#lifted') : ins).focus({ preventScroll: true }); });
+      toastIn(true);
+      // the address is pushed once the open has painted: pushState in the press's task laid the open's whole restyle out
+      // there (11 ms of forced style and layout in Chromium's pointerup, speed review 2). A step before then moves the
+      // address it will push; a close before then pushes none
+      if (push) { pushing = id; const now = () => { if (!pushing) return; const at = pushing; pushing = null; pushAddress(at, true); }; if (K && K.afterPaint) K.afterPaint(now); else now(); }
+      // a key's open shows its ring on the card in the same frame; a pointer's focus goes to the dialog, which draws
+      // nothing, right after the open's paint, so the paint does not wait on the focus's style pass (4.9 ms, review 12-11)
+      if (viaKeys) $('#lifted').focus({ preventScroll: true });
+      else requestAnimationFrame(() => setTimeout(() => { if (I.id === id && !ins.contains(document.activeElement)) ins.focus({ preventScroll: true }); }, 0));
+      warmLens(id);
+      document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: true } }));
     },
+    // a step replaces the address (history.replaceState): the lens is one entry however far it walks
     stepped(id) {
-      history.replaceState({ card: id }, '', `/cards/${id}`); retitle();
-      const keys = viaKeys;
-      focusSoon(() => { if (I.id === id && !ins.contains(document.activeElement)) (keys ? $('#lifted') : ins).focus({ preventScroll: true }); });
+      if (pushing) pushing = id; else history.replaceState({ card: id }, '', `/cards/${id}`); retitle();
+      if (!ins.contains(document.activeElement)) (viaKeys ? $('#lifted') : ins).focus({ preventScroll: true });
+      warmLens(id);
+      document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: true } }));
     },
     leaving(fromPop) {
+      pushing = null;
       if (!fromPop) {
         if (history.state && history.state.card) history.back();
         else { history.replaceState(null, '', '/' + location.search + location.hash); retitle(); }
       }
       I.pushed = false;
     },
-    // the close has landed: the page behind woke as it flew home; the card takes the focus in a task after this frame,
-    // whose style is clean by then, so the focus forces no style
-    // (#behind and the card's own pocket wake here at the latest, so the focus always lands)
+    // the lens has closed: #behind and the card's own pocket wake now, the rest of the page at idle; the card takes the
+    // focus back once the close has painted (refocus, from rituals.js close), so the close's task reads no layout
     closed(id) {
+      toastIn(false);
+      unwarmLens();
+      document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: false } }));
       setInert(false, id);
       for (const n of [behind, cards[id].pocket]) if (n.inert) { n.inert = false; inertTodo = inertTodo.filter((x) => x !== n); }
-      focusSoon(() => { if (!I.id) { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); } });
+    },
+    // the frame after a close: the card it closed takes the focus (unless a lens opened again or the focus moved on)
+    refocus(id) {
+      if (I.id || !cards[id]) return;
+      const a = document.activeElement;
+      if (a && a !== document.body && !ins.contains(a)) return;
+      { const el = cards[id].el, r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); }
     },
   });
-  const openInspect = R.lift.open, closeInspect = R.lift.close, stepTo = R.lift.step, tickInspect = R.lift.tick;
+  const openInspect = R.lift.open, closeInspect = R.lift.close, stepTo = R.lift.step, landInspect = R.lift.land;
+  // step(dir): the next card in Kevin's order (-1 or 1), committed in the input's own task; the lens slides it in from
+  // that side as a settle the next step finishes
+  function step(dir) { if (!I.id) return null; const id = nextOf(I.id, dir); stepTo(id, dir); return id; }
+  for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) stepKeys[k].addEventListener('click', () => step(dir));
   closeBtn.addEventListener('click', () => closeInspect(false));
   ins.addEventListener('click', (e) => { if (e.target === ins || e.target === insCard || e.target === room) closeInspect(false); });
   addEventListener('popstate', (e) => {
@@ -1098,50 +1551,122 @@
     if (id && cards[id] && root.dataset.mode !== 'machine') openInspect(id, { push: false });
     else if (I.id) closeInspect(true);
   });
-  // Keys in the lens, from any focus inside it: arrows step card to card, A adds or removes, F (or Enter and Space
-  // on the card, which press it as a click does) turns it over, the up and down keys scroll the sheet, and Tab
-  // cycles the dialog's own stops.
+  // Keys in the lens, from any focus inside it: arrows step card to card, A adds or removes, the up and down keys
+  // scroll the sheet, and Tab cycles the dialog's own stops.
   ins.addEventListener('keydown', (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || !I.id) return;
     const k = e.key;
     if (k === 'ArrowRight' || k === 'ArrowLeft') {
       e.preventDefault();
-      const order = FIGHTERS.map((f) => f.id);
-      const i = order.indexOf(I.id);
-      stepTo(order[(i + (k === 'ArrowRight' ? 1 : order.length - 1)) % order.length]);
+      step(k === 'ArrowRight' ? 1 : -1);
     } else if (k === 'a' || k === 'A') { e.preventDefault(); addBtn.click(); }
-    else if (k === 'f' || k === 'F' || ((k === ' ' || k === 'Enter') && e.target.id === 'lifted')) { e.preventDefault(); flipLens(); }
     else if (/^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(k) && sheetBody.scrollHeight > sheetBody.clientHeight + 1 && getComputedStyle(sheetBody).overflowY === 'auto') {
       e.preventDefault();
       const page = sheetBody.clientHeight * 0.85;
       sheetBody.scrollBy({ top: { ArrowUp: -48, ArrowDown: 48, PageUp: -page, PageDown: page }[k], behavior: 'instant' });
     } else if (k === 'Tab') {
-      const f = $$('#lifted, .sheet a[href], .sheet button:not([disabled])', ins).filter((n) => n.offsetParent || n.id === 'lifted');
+      const f = $$('#lifted, .lart button, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary, #toast:not([hidden]) .toast-act', ins).filter((n) => n.offsetParent || n.id === 'lifted');
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
     }
   });
 
-  // ---------- global keys: Esc ends any sequence or closes; P plays ----------
+  // ---------- the narrow lens's bottom sheet: a peek and full ----------
+  // It follows the finger 1:1 from its head (or from anywhere on it while it peeks); the release commits the detent the
+  // position plus 120 ms of the release velocity is nearer, in the release's own task, and the sheet lands there on the
+  // gesture spring carrying that velocity. A tap on the grab or the head toggles it. The sheet's height and its peek (the
+  // registered --peek, ui.css, so it reads in px with the safe area in it) are read once at the press. A phone on its side
+  // has no bottom sheet (ui.css). Reduced motion lands at once.
+  {
+    const narrowQ = matchMedia('(max-width: 1055px)'), sideQ = matchMedia('(orientation: landscape) and (max-height: 560px)');
+    const narrow = { get matches() { return narrowQ.matches && !sideQ.matches; } };
+    let g = null, stop = null, swallow = false;
+    const setY = (y) => { sheetEl.style.transform = `translateY(${y.toFixed(1)}px)`; };
+    const live = (t) => !t.closest('a, button, summary, .swapin');
+    function landAt(detent, y, v) {
+      if (stop) { stop(); stop = null; }
+      sheetEl.dataset.detent = detent;
+      const to = detent === 'full' ? 0 : g ? g.max : 0;
+      if (!K || !K.tokens().spring || y == null) { sheetEl.style.transform = ''; return; }
+      const s = { x: y, v: v * 1000 };
+      stop = M.add((dt) => { const more = K.spring(s, to, dt); setY(s.x); if (!more) { sheetEl.style.transform = ''; stop = null; } return more; });
+    }
+    // full, from a key (Swap In): the detent is committed in the press's task and the sheet rises from its peek on --spring
+    G.sheetFull = () => {
+      if (!narrow.matches || !I.id || sheetEl.dataset.detent === 'full') return;
+      if (stop) { stop(); stop = null; }
+      sheetEl.style.transform = '';
+      sheetEl.dataset.detent = 'full';
+      if (K) K.tail(sheetEl, 'translateY(calc(100% - var(--peek)))');
+    };
+    sheetEl.addEventListener('pointerdown', (e) => {
+      // a new press is never the drag's click: a touch drag makes none, so the flag would eat the next tap (phone review 2)
+      swallow = false;
+      if (!narrow.matches || !I.id || e.button) return;
+      const full = sheetEl.dataset.detent === 'full';
+      const onHead = !!e.target.closest('.grab, .sheet-head');
+      if (full ? !onHead : !live(e.target) && !onHead) return;
+      if (stop) { stop(); stop = null; }
+      const max = sheetEl.offsetHeight - (parseFloat(getComputedStyle(sheetEl).getPropertyValue('--peek')) || 0);
+      g = { id: e.pointerId, y0: e.clientY, at: full ? 0 : max, y: full ? 0 : max, max, t: e.timeStamp, v: 0, on: false, head: onHead && live(e.target) };
+    });
+    sheetEl.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dy = e.clientY - g.y0;
+      if (!g.on) { if (Math.abs(dy) < 6) return; g.on = true; try { sheetEl.setPointerCapture(g.id); } catch (x) {} }
+      const y = clamp(g.at + dy, 0, g.max);
+      const dt = Math.max(1, e.timeStamp - g.t);
+      g.v = 0.6 * ((y - g.y) / dt) + 0.4 * g.v;
+      g.y = y; g.t = e.timeStamp;
+      setY(y);
+    });
+    const end = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const was = g;
+      swallow = was.on;
+      if (!was.on) { g = null; if (was.head && e.type === 'pointerup') landAt(sheetEl.dataset.detent === 'full' ? 'peek' : 'full', null, 0); return; }
+      const v = e.type === 'pointercancel' ? 0 : was.v;
+      const fling = was.y + v * 120;
+      landAt(fling < was.max / 2 ? 'full' : 'peek', was.y, v);
+      g = null;
+    };
+    sheetEl.addEventListener('pointerup', end);
+    sheetEl.addEventListener('pointercancel', end);
+    // a drag that moved swallows the click its own release makes (a mouse's); the next pointerdown lets the flag go
+    sheetEl.addEventListener('click', (e) => { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    // every lift starts at the peek
+    document.addEventListener('gallery:lens', (e) => { if (!e.detail.open) { if (stop) { stop(); stop = null; } sheetEl.style.transform = ''; delete sheetEl.dataset.detent; } });
+  }
+
+  // ---------- global keys: Esc closes the lens (a tear's Esc is rituals.js's); P plays ----------
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      playNext = false;
-      if (G.ritual) { e.preventDefault(); G.ritual.finish(); return; }
       if (I.id) { e.preventDefault(); closeInspect(false); }
     } else if ((e.key === 'p' || e.key === 'P') && e.target.closest && e.target.closest('.dock') && !I.id && !e.metaKey && !e.ctrlKey) { play(); }
+    // N deals a pack, as the Pack key announces (aria-keyshortcuts), while focus is in the dock: a bare letter key
+    // nowhere else on the page (WCAG 2.1.4)
+    else if ((e.key === 'n' || e.key === 'N') && e.target.closest && e.target.closest('.dock') && !I.id && !G.ritual && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); deal(); }
   });
 
   // ---------- boot ----------
+  // The team at boot: the address's (the battle's way back carries #you=&rival=&seed=), else this visit's own
+  // (sessionStorage kl:team, written on every change), else the team the page printed (meta[name=team], which the dock already
+  // shows, so Play is live from the first paint). A visit that emptied its team keeps it empty, and keeps its rival.
   function restore() {
+    // the address first: the battle's way back is fresher than anything this visit kept
     const h = new URLSearchParams(location.hash.slice(1));
-    const ids = (k) => (h.get(k) || '').split(',').filter((id) => cards[id]);
-    const mine = ids('you'), theirs = ids('rival').filter((id) => !mine.includes(id));
-    if (Number(h.get('seed')) > 0) S.seed = Math.floor(Number(h.get('seed')));
-    if (!mine.length || mine.length > SIZE || spent(mine) > BUDGET) return;
-    S.you = mine;
-    if (theirs.length === SIZE && spent(theirs) <= BUDGET && mine.length === SIZE) S.rival = theirs;
-    teamChanged();
+    const list = (q, k) => (q.get(k) || '').split(',').filter((id) => cards[id]);
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('kl:team') || 'null'); } catch (e) {}
+    // the packs this visit drew count whichever team wins, so a pack after the battle's way back is still a new draw
+    if (saved && Number(saved.packs) > S.packs) S.packs = Math.floor(Number(saved.packs));
+    // once taken, the address lets the team go (kl:team holds it from here): a change after the battle's way back and a
+    // reload keep the change, where the old address's team came back over it
+    if (h.get('you') && adopt({ you: list(h, 'you'), rival: list(h, 'rival'), seed: h.get('seed') })) { history.replaceState(history.state, '', location.pathname + location.search); return; }
+    if (saved && Array.isArray(saved.you) && adopt(saved)) return;
+    const m = $('meta[name="team"]');
+    if (m) { const q = new URLSearchParams(m.content.replace(/;/g, '&')); adopt({ you: list(q, 'you'), rival: list(q, 'rival'), seed: q.get('seed') }); }
   }
   restore();
   teamChanged();
@@ -1162,7 +1687,7 @@
       if (I.id) {
         const cv = $('#lifted canvas.ground');
         if (cv) { const s = Ground.surface('lens', cv, I.id, 'fit', optsOf(I.id)); if (s) s.active = true; }
-        I.pw = 1; M.add(tickInspect);
+        landInspect();
       }
       return true;
     });
@@ -1172,7 +1697,7 @@
   // a share frame holds the card and its world, never the controls or the sheet around it
   if (og && og.split(',').every((id) => cards[id])) root.dataset.og = '';
   const lens = root.dataset.lens || (og && cards[og] ? og : '');
-  if (lens && cards[lens]) openInspect(lens, { instant: true, push: false });
+  if (lens && cards[lens]) openInspect(lens, { push: false });
   const booting = bootGround();
   // window.ogFrame(t), t in [0, 1): one frame of a seamless loop for tools/og.cjs. The worlds hold still
   // (the clock pauses); the hand's light circles the inspected card once, tilting it with the light, so
@@ -1211,8 +1736,7 @@
         }
         const a = 2 * Math.PI * ((((t - j / ps.length) % 1) + 1) % 1);
         aim(p, 0.5 + 0.32 * Math.sin(a), 0.42 - 0.22 * Math.cos(a));
-        for (const k of ['rx', 'ry', 'lu', 'lv', 'lz']) { p[k].x = p.to[k]; p[k].v = 0; }
-        wake(p);
+        write(p);
       });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       for (const p of ps) { const s = Ground.surfaces && Ground.surfaces.get(p.surfId); if (s) s.dirty = true; }
@@ -1221,21 +1745,22 @@
       return true;
     };
   }
-  addEventListener('resize', () => { if (I.id) { I.at = rectOf(insCard); placeRoom(I.id); M.add(tickInspect); } });
+  addEventListener('resize', () => { if (I.id) { I.at = rectOf(insCard); placeRoom(I.id); landInspect(); } });
 
   // ---------- the deck: its lead card turns to the previous site's own card ----------
   // The deck is a link to Kevin's previous site (markup.js deck()); its lead card's face is that site as a promo card of
   // this set (build.mjs prints it into media/previous-site/card.html, so no page carries its markup).
   // A fine pointer turns it on hover and a key on focus, and Enter opens the site; a touch, which never hovers, turns it
-  // with its first tap and opens the site with the next; a press anywhere else turns it back.
+  // with its first tap and opens the site with the next; a press anywhere else turns it back. The turn shows the face at
+  // once (.face): at rest, back or face up, the deck holds no layer, no will-change and no 3D.
   {
-    const deck = $('#deck'), turn = deck && $('.turn', deck), prev = deck && $('.prev', deck);
-    if (deck && turn && prev) {
+    const deck = $('#deck'), prev = deck && $('.prev', deck);
+    if (deck && prev) {
       // The face is built before it can show: card.html is fetched at idle once the deck nears the screen (or at the first
-      // hover, focus or press, whichever is first), held in the hidden .prev, and its pictures and the rim's masks are
-      // decoded. Only then does a turn start, so the face never shows half-built: a slow network delays the turn, the back
-      // holding meanwhile, never a blank or a bare face. If the face cannot be fetched the card never turns and a tap opens
-      // the site at once (each press fetches again).
+      // hover, focus or press, whichever is first), held in the hidden .prev, and its pictures and the rim's masks are decoded.
+      // Only then does it turn, so the face never shows half-built: a slow network delays the turn, the back holding
+      // meanwhile, never a blank or a bare face. If the face cannot be fetched the card never turns and a tap opens the
+      // site at once (each press fetches again).
       let ready = null, failed = false, touch = false;
       // loaded, then decoded: WebKit's decode() of an SVG can settle before the file arrives, so the load is awaited first
       const loaded = (i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })).then(() => i.decode()).catch(() => {});
@@ -1249,11 +1774,13 @@
         prev.replaceChildren(c);
         const waits = [...c.querySelectorAll('img')].map(loaded);
         for (const m of new Set([...html.matchAll(/url\(([^)"']+)\)/g)].map((m) => m[1]))) waits.push(decoded(new URL(m, document.baseURI).href));
-        // decoded here, so the card's arrival fade (markup.js ARRIVE) never plays on the face
+        // decoded here, so the card's loading state (markup.js ARRIVE) never shows on the face
         return Promise.all(waits).then(() => { c.setAttribute('data-in', ''); failed = false; return true; });
       }).catch(() => { ready = null; failed = true; return false; }));
+      // fetched once the deck is within a screen of the view: built earlier, its card would join the wall's own cards for
+      // every reader of .wall .card before anyone could turn it, and a phone would hold it from the first load
       {
-        const soon = () => (self.requestIdleCallback ? requestIdleCallback(build, { timeout: 2000 }) : setTimeout(build, 500));
+        const soon = () => M.idle(build, 300);
         const near = new IntersectionObserver((es) => {
           if (!es.some((e) => e.isIntersecting)) return;
           near.disconnect();
@@ -1261,54 +1788,12 @@
         }, { rootMargin: '100% 0px' });
         near.observe(deck);
       }
-      // The turn: .turn narrows to its edge and opens again, a 2D scaleX of |cos| of the turn's angle on ui.css
-      // --ease-move over 350 ms (the picture a rotateY with no perspective draws), sampled into one Web Animation per
-      // half, so the compositor runs it and nothing repaints a frame; at the edge the back hides and the face shows
-      // (.face), the one repaint. The running animation holds the deck's only layer, and only while it runs: at rest,
-      // back or face up, the deck holds no layer, no will-change and no 3D. Reduced motion shows the face at once.
-      const MS = 350, N = 12;
-      const ease = (() => { // cubic-bezier(0.25, 1, 0.5, 1), solved for x by Newton's method
-        const X1 = 0.25, Y1 = 1, X2 = 0.5, Y2 = 1, bz = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-        return (x) => { let t = x; for (let i = 0; i < 8; i++) { const d = 3 * X1 * (1 - t) ** 2 + 6 * (X2 - X1) * t * (1 - t) + 3 * (1 - X2) * t * t; if (Math.abs(d) < 1e-6) break; t -= (bz(t, X1, X2) - x) / d; t = Math.min(1, Math.max(0, t)); } return bz(t, Y1, Y2); };
-      })();
-      const sx = (k) => Math.abs(Math.cos(Math.PI * k));
-      let want = false, seq = 0, rest = 0, run = null; // rest: the turn at rest (0 back, 1 face); run: the half in flight
-      const kAt = () => {
-        if (!run) return rest;
-        const p = Math.min(1, run.p0 + (run.anim.currentTime || 0) / run.ms);
-        return run.k0 + (run.k1 - run.k0) * ease(p);
-      };
-      const stop = () => { if (run) { run.anim.cancel(); run = null; } };
-      // one half: p from p0 to p1 of a turn from k0 to k1, then the next
-      const half = (k0, k1, ms, p0, p1, then) => {
-        const frames = [];
-        for (let i = 0; i <= N; i++) { const p = p0 + ((p1 - p0) * i) / N; frames.push({ transform: `scaleX(${Math.max(0.0001, sx(k0 + (k1 - k0) * ease(p))).toFixed(4)})`, offset: i / N }); }
-        const anim = turn.animate(frames, { duration: Math.max(1, ms * (p1 - p0)), easing: 'linear', fill: 'forwards' });
-        const prevRun = run;
-        run = { k0, k1, ms, p0, anim };
-        if (prevRun) prevRun.anim.cancel(); // after the new half holds the transform, so no frame falls back to the rest state
-        anim.onfinish = then;
-      };
+      let want = false, seq = 0;
       const go = async (to) => {
         want = to;
         const n = ++seq;
         if (to && !(await build())) { if (n === seq) want = false; return; }
-        if (n !== seq) return;
-        const k1 = to ? 1 : 0, k0 = kAt();
-        if (RM() || k0 === k1) { stop(); rest = k1; deck.classList.toggle('face', to); return; }
-        const ms = MS * Math.abs(k1 - k0), cross = (k0 - 0.5) * (k1 - 0.5) < 0;
-        deck.classList.toggle('face', k0 >= 0.5);
-        const end = () => { if (n === seq) { stop(); rest = k1; } };
-        if (!cross) return half(k0, k1, ms, 0, 1, end);
-        // the edge: the p where the turn's angle passes 90 degrees (ease is monotone: bisect)
-        let lo = 0, hi = 1;
-        const f = (0.5 - k0) / (k1 - k0);
-        for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < f) lo = m; else hi = m; }
-        half(k0, k1, ms, 0, hi, () => {
-          if (n !== seq) return;
-          deck.classList.toggle('face', to);
-          half(k0, k1, ms, hi, 1, end);
-        });
+        if (n === seq) deck.classList.toggle('face', to);
       };
       const up = () => { if (!want) go(true); };
       const down = () => { if (want) go(false); };
@@ -1344,7 +1829,10 @@
   new MutationObserver((rs) => { if (stylePick) for (const r of rs) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.matches('.card[data-style-default]')) n.dataset.cardStyle = stylePick; takeStyle(n); } }).observe(document.body, { childList: true, subtree: true });
   globalThis.Gallery = {
     get state() { return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, inspected: I.id, ritual: !!G.ritual, battle: battleUrl() }; },
-    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); },
+    openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (K) K.finish(document); },
+    deal, adopt, swap, step,
+    // openFrom(el, id): the lens opens drawn out of any element (a card page's poster, a related card), not the wall card
+    openFrom(el, id) { if (!cards[id]) return; I.src = el || null; openInspect(id); },
     // a card's art printings (EX.md 24): the list, and the one to print (the lens, its wall card and later copies)
     printings(id) { return (PR && PR.of(id)) || null; },
     art,
@@ -1354,10 +1842,9 @@
     // a card's rim and effect from their own files in place of the bake (design/card.js), as a card drawn wider than the
     // bake takes them; w is the drawn width in css px
     unbake(el, w) { unbake(el, w); },
-    // ms until the running pack's climax (every card turned and printed, before the first leaves), or null
-    climaxIn() { const r = G.ritual; return r && r.climax != null ? Math.max(0, r.climax - r.t) : null; },
-    // true once the lens's card has landed and its world has poured (rituals.js lift: the frame the page behind starts
-    // turning inert), until it steps, closes or opens again; a probe that reads the lens waits for it (E6b, owner ex6)
+    // true while the lens is open: its card stands at rest over its whole world from the press on (a probe that reads the
+    // lens checks it, E6b, owner ex6)
     get lensSettled() { return !!(R.I && R.I.id && R.I.settled); },
   };
+  document.dispatchEvent(new CustomEvent('gallery:ready'));
 })();

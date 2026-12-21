@@ -1,0 +1,38 @@
+/* /cards (views/Cards.astro), loaded by that page alone */
+.cards-page { padding: 40px max(var(--g), (100% - 1160px) / 2) 0; box-sizing: border-box; }
+.cards-page h1 { margin: 0 0 12px; font: 800 clamp(34px, 5vw, 48px)/1.05 var(--sans); }
+.cards-page .lede { max-width: var(--measure); margin: 0 0 28px; font: 400 19px/1.45 var(--site); }
+/* the record of making: one ruler with its uneven years printed on it, each card a span from its first to its last
+   commit date, packed into lanes so every title prints whole. A picture of the grid below, so it is hidden from
+   assistive technology, the Machine view and narrow screens, where the grid alone says it */
+.tl { --lane: 22px; position: relative; margin: 0 0 28px; height: calc(var(--lanes) * var(--lane) + 24px); font: 500 12px/18px var(--mono); }
+.tl > div { position: absolute; inset: 0; }
+/* the years are bands of tint, every other one, never rules */
+.tl .yrs span { position: absolute; top: 0; bottom: 0; padding-left: 6px; border-radius: 8px; color: var(--ink-2); }
+.tl .yrs span:nth-child(even) { background: color-mix(in oklab, var(--ink-1) 5%, transparent); }
+.tl .clips { top: 24px; }
+.tl i { position: absolute; height: 4px; margin-top: 16px; border-radius: 2px; background: var(--e); font-style: normal; }
+.tl b { position: absolute; bottom: 6px; white-space: nowrap; font-weight: 500; }
+.tl .off { opacity: .16; }
+@media (max-width: 759.98px) { .tl { display: none; } }
+[data-mode='machine'] :is(.tl, .filt) { display: none; }
+/* the filter: one segmented row; the pressed key is raised */
+.filt { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; margin: 0 0 24px; padding: 4px; border-radius: var(--r-key); box-shadow: var(--sink-s); }
+.filt button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-chip); background: none; color: var(--ink-2); font: 600 14px/20px var(--sans); }
+@media (pointer: coarse) { .filt button { min-height: 44px; } }
+.filt .i { width: 16px; height: 16px; }
+.filt [aria-pressed='true'] { background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); }
+.posters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 40vw), 1fr)); gap: 24px 16px; }
+/* one column as wide as the grid gives the poster, never wider: the track's minimum is 0, so nothing under the poster
+   can widen it past its column */
+.posters li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; min-width: 0; }
+.posters li[hidden] { display: none; }
+.posters .t { display: grid; gap: 8px; min-width: 0; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
+.posters .w { color: var(--ink-2); font: 400 13px/18px var(--sans); }
+/* the year, then the live site and the source as glyph keys (round 5: no address cut to "cot.kev...") */
+.posters .go { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.posters .go .y { margin-right: auto; font-variant-numeric: tabular-nums; }
+.posters .go a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; color: inherit; }
+.posters .go a:hover { color: var(--ink-1); background: var(--clay-hi); }
+.posters .go .i { width: 16px; height: 16px; }
+@media (pointer: coarse) { .posters .go a { width: 44px; height: 44px; margin: -6px 0; } }

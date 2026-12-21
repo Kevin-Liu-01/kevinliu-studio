@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { logoOf, cardIds, byCard } from '../lib/cards';
+import '../styles/about.css';
+import { logoOf, cardIds, byCard, M } from '../lib/cards';
 import Link from '../components/BrandLink.astro';
 import { inlineLogo, markPair } from '../lib/brands';
 import { cardPath, qaOf, aboutParts, aboutProjects, whatIn, bioIn } from '../lib/twins';
@@ -9,6 +10,8 @@ import { mdHtml } from '../lib/machine';
 import { nth } from '../lib/checked.ts';
 import { website, page } from '../lib/schema';
 import { SITE, NAME, ABOUT, ABOUT_NO_LOGO, ABOUT_INK_FIGURE, ABOUT_LOGO_PAIR, SOCIAL, EMAIL, person } from '../lib/site';
+import { words, nameW, nameH, nameGap, totals, starsBake, runs, runLanes, commitsOf } from '../lib/name';
+import { years, pct } from '../lib/timeline';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
@@ -40,11 +43,53 @@ const logos = Object.fromEntries(aboutProjects.map((f) => [f.id, noLogo.includes
 const pairs = Object.fromEntries(Object.entries(byCard(ABOUT_LOGO_PAIR, 'site.ts ABOUT_LOGO_PAIR')).map(([id, files]) => [id, markPair(files)]));
 // X prints as 𝕏 in the system's symbol face (no Katagami face holds it), named "X" for screen readers
 const heading = l.t('about.heading', { name: NAME });
+// the name (lib/name.ts): one column a card, oldest first; the pointer's lens names the card under it with its year and
+// commits, and a press opens its card. The words share one line from 640 px, each its share of the line, and stack
+// below. The image's sizes follow the same widths (the page's gutter is 16 px, 24 from 640)
+const fmt = new Intl.NumberFormat(code);
+const lensLine = (f: (typeof words)[number]['cards'][number]) => { const n = commitsOf(f); return `${f.year}${l.t('twin.list')}${fmt.format(n)} ${l.t(n === 1 ? 'units.commit' : 'units.commits')}`; };
+const sizesOf = (w: number) => `(min-width: 640px) calc((100vw - 48px) * ${(w / nameW).toFixed(4)}), calc((100vw - 32px) * ${(w / (words[0]?.w ?? 1)).toFixed(4)})`;
+// each count under its unit as the cards print it, its first letter a capital as a label's is
+const cap = (t: string) => t.charAt(0).toLocaleUpperCase(code) + t.slice(1);
+const figures: [number, string][] = [[totals.cards, l.t('about.projects')], [totals.commits, cap(l.t('units.commits'))], [totals.stars, cap(l.t('units.GitHub stars'))], [totals.films, l.t('frame.launches')]];
+// each count's mark at its cell's right, as the lens's record and a card page set theirs: the card page, the Health mark
+// a card prints beside its commits, the star of its GitHub stars, and the films' play
+const icons = ['page', 'hp', 'star', 'play'].map((k) => M.icon(k) as string);
+// the ruler's years: the first, the last, and a year between only where it starts a tenth of the ruler from both, so
+// no label comes closer to the next than about its own width (2023 and 2024 are narrow; 2025 stands). A phone keeps
+// the first and the last
+const marks = years.reduce<typeof years>((k, y, i) => { const p = k.at(-1), n = years.at(-1); if (!p || i === years.length - 1 || (n && y.x - p.x >= 0.1 && n.x - y.x >= 0.1)) k.push(y); return k; }, []);
+const figuresMd = figures.map(([n, t]) => mdHtml(`- ${fmt.format(n)} ${t}`)).join('<br>');
+// the stars' total, live: /api/stars's counts where it has one, the build's for a card it does not list (Card.astro
+// STARS_SWAP does the same for one card)
+const STAR_SUM = String.raw`fetch("/api/stars").then(function(r){return r.ok?r.json():null}).then(function(j){var d=document.querySelector("data[data-sum]");if(!j||!j.stars||typeof j.stars!=="object"||!d)return;var b=JSON.parse(d.dataset.sum),n=0;for(var k in b)n+=Number.isInteger(j.stars[k])?j.stars[k]:b[k];if(String(n)!==d.value){d.value=String(n);d.textContent=new Intl.NumberFormat(document.documentElement.lang||"en").format(n)}}).catch(function(){})`;
+// the lens: the card under the pointer in the name or the record, by its title, year and commits, beside the pointer
+// and inside the window; the name lights that card's column and dims the rest (data-g: the card's place, oldest first)
+const LENS = String.raw`(function(){var L=document.querySelector(".lens"),N=document.querySelector(".nmb");if(!L||!N)return;var W=N.querySelectorAll(".wd"),b=L.firstChild,s=L.lastChild,w=0,h=0;function lit(g){var o=0;W.forEach(function(d){var k=+d.style.getPropertyValue("--k");d.style.setProperty("--i",g>=o&&g<o+k?g-o:-1);o+=k})}document.querySelectorAll(".lz").forEach(function(z){z.addEventListener("pointerover",function(e){var a=e.target.closest("a[data-t]");if(!a)return;b.textContent=a.dataset.t;s.textContent=a.dataset.n;lit(+a.dataset.g);N.dataset.on=L.dataset.on="";w=L.offsetWidth;h=L.offsetHeight});z.addEventListener("pointermove",function(e){var x=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8)),y=e.clientY+20;if(y+h>innerHeight-8)y=e.clientY-h-14;L.style.transform="translate("+x+"px,"+y+"px)"});z.addEventListener("pointerleave",function(){delete L.dataset.on;delete N.dataset.on})})})()`;
 const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePage', name: heading, description: BIO, image: `${SITE}/share/about.jpg`, crumbs: [[l.t('about.title'), l.p('/about')]], mainEntity: { '@id': person['@id'] }, code })];
 ---
 <Base seo={{ title: l.t('about.title'), fullTitle: heading, description: BIO, path: l.p('/about'), type: 'profile', share: 'about', imageAlt: l.t('about.imageAlt', { name: NAME }), jsonld }}>
-  <main class="prose" id="main">
-    <div class="sw hw"><h1>{heading}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
+  <main class="about" id="main">
+    <div class="sw hw nmw"><h1 class="sr">{heading}</h1><div class="hx"><div class="nmb lz" aria-hidden="true" style={`--nw:${nameW};--gp:${nameGap};--w0:${words[0]?.w}`}>
+      {words.map((w, wi) => (
+        <div class="wd" style={`--w:${w.w};--k:${w.cards.length};aspect-ratio:${w.w}/${nameH}`}>
+          <span class="nk" style={`--m:${w.mask}`}><img src={w.src} srcset={w.srcset} sizes={sizesOf(w.w)} alt="" width={Math.round((480 * w.w) / nameH)} height="480" fetchpriority={wi ? undefined : 'high'} draggable="false" /><i class="hl"></i></span>
+          <span class="cols">{w.cards.map((f, i) => <a href={cardPath(f, code)} tabindex="-1" draggable="false" data-g={words.slice(0, wi).reduce((n, x) => n + x.cards.length, 0) + i} data-t={f.title} data-n={lensLine(f)}></a>)}</span>
+        </div>
+      ))}
+    </div></div><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
+    <div class="st sw">
+      <div class="hx"><div class="cnt">{figures.map(([n, t], i) => <div><b>{i === 2 ? <data data-sum={JSON.stringify(starsBake)} value={n}>{fmt.format(n)}</data> : fmt.format(n)}</b><p>{t}</p><Fragment set:html={icons[i]} /></div>)}</div>
+      <div class="runs lz" aria-hidden="true" style={`height:${runLanes * 10 + 66}px`}>
+        {marks.map((y, i) => <span class:list={['yr', i && i < marks.length - 1 && 'sm']} style={`left:${pct(y.x)};top:30px`}>{y.y}</span>)}
+        {runs.map((r, g) => <a href={cardPath(r.f, code)} tabindex="-1" draggable="false" data-g={g} data-t={r.f.title} data-n={lensLine(r.f)} style={`left:${pct(r.x0)};width:${pct(r.x1 - r.x0)};top:${r.lane * 10 + 66}px;--e:${r.e};--a:${r.a.toFixed(2)}`}></a>)}
+      </div></div>
+      <p class="mx" set:html={figuresMd} />
+    </div>
+    <div class="lens" aria-hidden="true"><b></b><span></span></div>
+    <script is:inline set:html={LENS} />
+    <script is:inline set:html={STAR_SUM} />
+    <div class="prose">
     {ABOUT.map((_, i) => (
       <p class:list={[i === 0 && 'lede', 'sw']}><span class="hx">{runsOf(i).map((r) => (typeof r === 'string' ? r : <Link href={r[1]} text={r[0]} />))}</span><span class="mx" set:html={mdHtml(nth(paras, i, 'about paragraph'))} /></p>
     ))}
@@ -60,5 +105,6 @@ const jsonld = [website, person, ...page({ path: l.p('/about'), type: 'ProfilePa
       {/* each question and answer is one paragraph of the twin, "**question** answer", split across its dt and dd */}
       {QA.map(([q, a], i) => { const qa = nth(questions, i, 'about question'); return <Fragment><dt class="sw"><span class="hx">{q}</span><span class="mx" set:html={mdHtml(qa.slice(0, qa.indexOf('** ') + 2))} /></dt><dd class="sw"><span class="hx">{a}</span><span class="mx" set:html={mdHtml(qa.slice(qa.indexOf('** ') + 3))} /></dd></Fragment>; })}
     </dl>
+    </div>
   </main>
 </Base>

@@ -1,36 +1,36 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "cb8ec1663 + e581f231 + 42082168",
+ "head": "22fc7af08 + e581f231 + 42082168",
  "pins": {
-  "cards": "cb8ec1663",
+  "cards": "22fc7af08",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-18T04:33:08.854Z",
+ "synced": "2026-12-20T22:55:46.710Z",
  "stages": {
   "cards": {
    "files": 1872,
-   "bytes": 148744474,
+   "bytes": 148806098,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "d1e4234750278d1ccbf6784b1c3eab2077d978c04540461187a14cfc19f3f766",
-     "bytes": 45035
+     "sha256": "389604640a944cef32066cbcb06e72505d653e3240b999d0d76637a1ca74a815",
+     "bytes": 60224
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "6b2f449448814e335c2c47e03ed17881affed4808b645f226c38191416d80553",
-     "bytes": 148667
+     "sha256": "4e8ce1b1c03a0f466206ad926eb616277f866b6d9df6d83dc78a9e91f1c90952",
+     "bytes": 152161
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
-     "sha256": "8a62e02a7243820a35637008f9c502ea090f98196c173c0a8c64fc9c9f861e15",
-     "bytes": 17709
+     "sha256": "84d67b824d4cb98e32184d2dfe7c1522a9852b8bb88446fb08892df2d07fded1",
+     "bytes": 10947
     },
     "public/ex/fighters.js": {
      "src": "r4/ex/fighters.js",
-     "sha256": "752f891928e1380b6dd8b03b32645f6042cf89bd19f623ea4afddbae6f162c3f",
-     "bytes": 135721
+     "sha256": "ee1cba59f84c27db95cabe06c9698e5635a0bbbc9dc8efb75816e860a7ce2c49",
+     "bytes": 135715
     },
     "public/ex/engine.js": {
      "src": "r4/ex/engine.js",
@@ -49,33 +49,33 @@
     },
     "public/ex/motion.js": {
      "src": "r4/ex/motion.js",
-     "sha256": "dafd8d60a0440d5d15c69f819eda72fb01d94120f93dcfb6fa6401b04ef0492d",
-     "bytes": 4637
+     "sha256": "4a1684ca505ab10f51bb78dc705bb037973959940b53a0a9ca467c07295b90f8",
+     "bytes": 18107
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "1556af9a52e032730fac59fc127f25f676787b735d3126d4d3732c1c15e8cf1b",
-     "bytes": 65899
+     "sha256": "b1609ca277cf311f50e0c8396537ce2acdce18eb44a919c1f076ce28ea2c5e4e",
+     "bytes": 73454
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "58ba4be8b7fbc82844ff37e5d9d128f202ede41c72bc64b3ae093013a22fa9e4",
-     "bytes": 70989
+     "sha256": "3b1ee7c84a645a3bfff0e8b1b16a49d7f0665799b6b6eec9c86b8485e630fa07",
+     "bytes": 31081
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "cb388326aeff4fd52b7464ad9d041bed75a95ed37a14ba02f436d72c5ae05388",
-     "bytes": 85376
+     "sha256": "cd5673b92625059e8c84d6e81a4125c5ae23a8c15738c225dcc7e450007483d5",
+     "bytes": 117713
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
-     "sha256": "c8f748a79bc4d8f2e958b993a1b0190e0a0ea60da91f4f728b28a322dd429ab6",
-     "bytes": 56721
+     "sha256": "28a234191ffe97c10a0b07f07c94210ed9dd92e9fe3047bdd8fbd87acf23b14b",
+     "bytes": 59819
     },
     "public/ex/grounds/shell.js": {
      "src": "r4/ex/grounds/shell.js",
-     "sha256": "d3695b784fb99766d0ebfe474222d8dc9e47dc2600888f92134f3a69a4e34702",
-     "bytes": 15417
+     "sha256": "76a116f43bbfccf823a07fb4ee31b88cdaa4994ad0c4e2cf1c727b03cfcdc701",
+     "bytes": 15361
     },
     "public/ex/grounds/recipes.js": {
      "src": "r4/ex/grounds/recipes.js",
@@ -174,18 +174,18 @@
     },
     "public/ex/posters/atlas.avif": {
      "src": "r4/ex/posters/atlas.avif",
-     "sha256": "3eaf52a1a1d7d10885b5dbb00651089f4afb918c4b4f132dbaa095b4edeb4eb9",
-     "bytes": 64853
+     "sha256": "d1c59af04a47d55854ee66eed946d41e6da44f1922347509635a9f020fe509dd",
+     "bytes": 62740
     },
     "public/ex/posters/atlas.webp": {
      "src": "r4/ex/posters/atlas.webp",
-     "sha256": "2cdb12cd18c6fb9e91b957a8f9e43045269dc734ea0c4ba3df169883e827d03a",
-     "bytes": 106474
+     "sha256": "5f96a67629d5d98e593fc34121f118d7d9f3c61cbc0969a925cb2ca3e3810198",
+     "bytes": 105420
     },
     "public/ex/posters/atlas@0.5x.avif": {
      "src": "r4/ex/posters/atlas@0.5x.avif",
-     "sha256": "cdfbe1817d33783d69d8ff9fd89c72f8209d5ec682e6bf7ccfed5b562e947c77",
-     "bytes": 33622
+     "sha256": "8f26d83b0be84c4ca2441d5500129a9397027825429a78ba2a28708a9be555b9",
+     "bytes": 32586
     },
     "public/ex/posters/aurematica-fx.webp": {
      "src": "r4/ex/posters/aurematica-fx.webp",
@@ -424,18 +424,18 @@
     },
     "public/ex/posters/katagami.avif": {
      "src": "r4/ex/posters/katagami.avif",
-     "sha256": "278f4cce86c32420b102fb4a6ad1e0ba28a2cd608596b6860d510f3294c6485a",
-     "bytes": 107297
+     "sha256": "47bff90cff0daf8230be7577faad781cde0a462f1bcf28cd9caa7ff5d5c1f7db",
+     "bytes": 120587
     },
     "public/ex/posters/katagami.webp": {
      "src": "r4/ex/posters/katagami.webp",
-     "sha256": "668cfb3618cb9be8b911626a3c620fdddd8a1ad9499544ea1ed2a944da93e5ac",
-     "bytes": 169158
+     "sha256": "0ac58c8f2f97d78f17273620c59a181114435a64b68fdf55f4638ef33b6ade03",
+     "bytes": 171266
     },
     "public/ex/posters/katagami@0.5x.avif": {
      "src": "r4/ex/posters/katagami@0.5x.avif",
-     "sha256": "2dc94958031cb34a31009713351285b21307dfcf5f0dea8a1b38b7182a47382e",
-     "bytes": 45529
+     "sha256": "4171210e598b7d517775f0ba9a74fb2300ab19ab854cdb60ecee78de08fe5616",
+     "bytes": 51132
     },
     "public/ex/posters/kevin-wiki-fx.webp": {
      "src": "r4/ex/posters/kevin-wiki-fx.webp",
@@ -589,13 +589,13 @@
     },
     "public/ex/posters/pack.avif": {
      "src": "r4/ex/posters/pack.avif",
-     "sha256": "5c41f6a85d01302532c2145c69fefb57a43c2f42bf9d7e722daab44ce768e655",
-     "bytes": 109496
+     "sha256": "de9c53255475e50a34f6b06c4d9af600752708f4dea0bed3d3e8954a342d1a42",
+     "bytes": 109670
     },
     "public/ex/posters/pack@0.5x.avif": {
      "src": "r4/ex/posters/pack@0.5x.avif",
-     "sha256": "2e9c5c10ffc819197787e3672a9eb375a70290e6371470255293c834d628106f",
-     "bytes": 68910
+     "sha256": "b8a0664aebc2d9ac5a51bb5957809503f8c0bacf60475dc04a15a789dcfed1ff",
+     "bytes": 68921
     },
     "public/ex/posters/podium-fx.webp": {
      "src": "r4/ex/posters/podium-fx.webp",
@@ -1739,8 +1739,8 @@
     },
     "public/ex/media/previous-site/card.html": {
      "src": "r4/ex/media/previous-site/card.html",
-     "sha256": "d7c3277d45a7044b0265728f41e2ae8ae52922795106d1170fe8464c69b6ca2e",
-     "bytes": 6475
+     "sha256": "48b06c580c2c33cde0337678141141af75cbafb3565eeed19f934dd9eb87c9c2",
+     "bytes": 6036
     },
     "public/ex/media/previous-site/cast.webp": {
      "src": "r4/ex/media/previous-site/cast.webp",
@@ -3129,8 +3129,8 @@
     },
     "public/og/atlas.jpg": {
      "src": "r4/ex/og/atlas.jpg",
-     "sha256": "a01cd28b5850b9b0a9751a252bdec1f99a260ba28fa9b40f475776d469733705",
-     "bytes": 236862
+     "sha256": "58a3619c17a883b1927373f51139d6d41eefee974c3b8168c6446ef33d472e64",
+     "bytes": 235671
     },
     "public/og/aurematica.jpg": {
      "src": "r4/ex/og/aurematica.jpg",
@@ -3144,8 +3144,8 @@
     },
     "public/og/claude-of-tanks.jpg": {
      "src": "r4/ex/og/claude-of-tanks.jpg",
-     "sha256": "3a303865307b50be30788c58d3fe5a6d083fa267cc613e09d64ce2cee07f65b9",
-     "bytes": 290669
+     "sha256": "3ee7e65d1a09ad1b3d5f3c25f5ce85e097031d41ce70deb84168befd9bcd669d",
+     "bytes": 301201
     },
     "public/og/cotfly.jpg": {
      "src": "r4/ex/og/cotfly.jpg",
@@ -3174,8 +3174,8 @@
     },
     "public/og/home.jpg": {
      "src": "r4/ex/og/home.jpg",
-     "sha256": "5ca093a09f2c40306a45753ea228e38ea6d3c8e853500ea54f683b128cb883b1",
-     "bytes": 260504
+     "sha256": "a8c36b8ebab16938782ff96661f05e2f0e6cabdbd4758f64316104021c18fe22",
+     "bytes": 259588
     },
     "public/og/jarhead.jpg": {
      "src": "r4/ex/og/jarhead.jpg",
@@ -3184,8 +3184,8 @@
     },
     "public/og/katagami.jpg": {
      "src": "r4/ex/og/katagami.jpg",
-     "sha256": "6c58c6471a52aa70c5656009693cfa835c3a03a68f6cf6c52cf86319d65e53bc",
-     "bytes": 249906
+     "sha256": "7ee0216f02697bb77f58710c0cd7395624208133cd7e025ea1fc96e0f8217f52",
+     "bytes": 249771
     },
     "public/og/kevin-wiki.jpg": {
      "src": "r4/ex/og/kevin-wiki.jpg",
@@ -5364,8 +5364,8 @@
     },
     "public/ex/icons/icons.svg": {
      "src": "r4/ex/icons/icons.svg",
-     "sha256": "06055ab93ae3f13b05c3e952e31e5328f2e35be26b4226d27f2cc15aef969528",
-     "bytes": 11926
+     "sha256": "6b2ce6a5d80507087a4a2696140288b9991fddbcee2f04ac55a5493be5d74466",
+     "bytes": 20435
     },
     "public/ex/media/agent-machines/alt/aisle/cast.webp": {
      "src": "r4/ex/media/agent-machines/alt/aisle/cast.webp",
@@ -9344,28 +9344,28 @@
     },
     "vendor/ex/vendor/neu-tokens.css": {
      "src": "r4/ex/vendor/neu-tokens.css",
-     "sha256": "ab9ea219d0a53226d335fac4869752e7e0aa88ee4d9854a9a44dbc64be4b65df",
-     "bytes": 3635
+     "sha256": "6e93f03c79f83690068c57cd053bfe2505de694d25e21b6c65b780e072b84898",
+     "bytes": 2208
     },
     "vendor/ex/tools/wall-rule.mjs": {
      "src": "r4/ex/tools/wall-rule.mjs",
-     "sha256": "b4a8e2badb25d6c564d5948a820658165a9512cc7defdf0ef644006277c51593",
-     "bytes": 7466
+     "sha256": "36ebf460d3620e6716b6da82517d73f7a1219d9ea9ed90166f0f56a5426b5031",
+     "bytes": 8776
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "8666822be1676b34fcb7c61cdcaed3141b233214ecf63fdf895b9b965239a400",
+     "sha256": "3c2ef7c00bfed0df6d94cd8ca6798efbc3e956ae32dbf4059bd8ef45c5a683c9",
      "bytes": 7417
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "fce20fb5bb95f975412b70f969f36c9c75daaf0a701f2b44f3fab64b4897ffff",
-     "bytes": 9660
+     "sha256": "9e07b6d5c958ccdf5b14283c28332f87b9160af8fbee66a6b2beb299bcf5b2e6",
+     "bytes": 9655
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",
-     "sha256": "ee1794c77bccff9e63a75df67e3ac522694c1ae15dfc882b04f146a7b2c96e4b",
-     "bytes": 19416
+     "sha256": "3daaa9e0f0489efe8a94da76309b090a619e37ee713c7a675a85fc40ba250af5",
+     "bytes": 19408
     },
     "public/ex/icons/card-symbols.svg": {
      "src": "r4/ex/icons/card-symbols.svg",
@@ -9376,12 +9376,12 @@
   },
   "sound": {
    "files": 1184,
-   "bytes": 23921132,
+   "bytes": 23921283,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
-     "sha256": "9259f237a4729cec46111b3fe2224a9e73a854c12b9e1f8295179dc180a39186",
-     "bytes": 90935
+     "sha256": "9dc8e75ea7f16eb459d4b3984034a23fc2c32fbc64665ed7c8256ad33e623c42",
+     "bytes": 91086
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",
@@ -15302,7 +15302,7 @@
   },
   "battle": {
    "files": 1101,
-   "bytes": 148337255,
+   "bytes": 148337252,
    "list": {
     "public/battle/arena/arena.css": {
      "src": "r4/play/arena/arena.css",
@@ -15376,8 +15376,8 @@
     },
     "public/battle/shared/battle.js": {
      "src": "r4/play/shared/battle.js",
-     "sha256": "3f717678caedcb42f06caed587e2a977f1224ceb33a0b6a08ed5725acae3e7a7",
-     "bytes": 105103
+     "sha256": "000298f2a6ba54b29d21b6a054681b833229e98005ddf13bf67f27af04fac31e",
+     "bytes": 105100
     },
     "public/battle/shared/beats.js": {
      "src": "r4/play/shared/beats.js",

@@ -6,9 +6,10 @@
 // language and rewrites their English labels as they are written, by the same rules the build applies to the HTML.
 import { swap } from './patch';
 import { esc } from './machine';
-import { M, sheet, factLines, type Fighter } from './cards';
+import { M, sheet, factLines, fighters, type Fighter } from './cards';
+import { dayOfReceipt } from './stars.mjs';
 import { L } from '../i18n';
-import { ruleIn, whatIn } from './twins';
+import { whatIn } from './twins';
 import { nth, entry } from './checked.ts';
 import { rulesOf, splitter, tr } from './relabel.mjs';
 
@@ -27,14 +28,15 @@ export function sheetIn(f: Fighter, code: string) {
   let h = sheet(f);
   if (L(code).en) return h;
   const l = L(code), where = `sheet ${f.id}`;
-  for (const d of f.disciplines) h = swap(h, `</svg>${M.t(d)}</span>`, `</svg>${esc(l.disc(d))}</span>`, `i18n room: ${where}`, 'some');
   if (f.what) h = swap(h, `<p class="swhat">${M.t(f.what)}</p>`, `<p class="swhat">${esc(whatIn(f, code))}</p>`, `i18n room: ${where}`);
   for (const x of factLines(f)) {
     const fact = entry(f.facts, x.key, `${f.id} fact`);
-    h = swap(h, `<p><b>${M.t(M.num(fact.value))}</b> ${M.t(M.unitOf(fact.value, fact.unit))}</p>`, `<p><b>${esc(l.num(fact.value))}</b> ${esc(l.unit(fact.value, fact.unit ?? ''))}</p>`, `i18n room: ${where}`, 'some');
+    // the figure and its unit; its stat's mark follows them in the summary (rounds markup.js sheet)
+    h = swap(h, `<summary><b>${M.t(M.num(fact.value))}</b> <span class="unit">${M.t(M.unitOf(fact.value, fact.unit))}</span>`, `<summary><b>${esc(l.num(fact.value))}</b> <span class="unit">${esc(l.unit(fact.value, fact.unit ?? ''))}</span>`, `i18n room: ${where}`, 'some');
   }
-  if (f.trait) h = swap(h, `<b>${M.t(f.trait.name)}</b> ${M.t(f.trait.rule)}</p>`, `<b>${M.t(f.trait.name)}</b> ${esc(ruleIn(f, code))}</p>`, `i18n room: ${where}`);
-  f.moves.forEach((mv, i) => { h = swap(h, `<p>${M.moveText(mv)}</p>`, `<p>${moveHtml(f, i, code)}</p>`, `i18n room: ${where}`); });
+  // the sheet prints only the moves the face does not (rounds 7e413077c); the trait is the card's own
+  const onFace = new Set<number>(M.faceOf(f).idx);
+  f.moves.forEach((mv, i) => { if (!onFace.has(i)) h = swap(h, `<summary>${M.moveText(mv)}</summary>`, `<summary>${moveHtml(f, i, code)}</summary>`, `i18n room: ${where}`); });
   return h;
 }
 
@@ -72,8 +74,23 @@ export function roomIn(html: string, code: string) {
     ['<span class="t">Play</span>', `<span class="t">${esc(t('home.play'))}</span>`],
     ['<span class="t">Pick Three</span>', `<span class="t">${esc(t('home.pickThree'))}</span>`],
     ['<span>Visit</span>', `<span>${esc(t('home.visit'))}</span>`],
+    // redesign A (12-11): the budget's unit, the dock's New Pack, the lens's Card Page and Swap In (rounds markup.js)
+    ['<span class="unit">ink</span>', `<span class="unit">${esc(t('home.inkUnit'))}</span>`],
+    ['New Pack</span>', `${esc(t('home.newPack'))}</span>`],
+    ['Card Page</span>', `${esc(t('home.cardPage'))}</span>`],
+    ['Swap In</span>', `${esc(t('home.swapIn'))}</span>`],
+    // the lens's Source key (rounds markup.js), as the card page says it
+    ['<span>Source</span>', `<span>${esc(t('card.source'))}</span>`],
   ];
   for (const [from, to] of words) html = html.split(from).join(to);
+  // "Pick {n}" round the live number a script rolls (a waiting Play's cards, round 5): the language's words go round the
+  // same span, so the number stays the one node the scripts write
+  const [before = '', after = ''] = t('home.nLeft', { n: '\u0000' }).split('\u0000');
+  html = html.replace(/Pick (<span class="n" data-roll>\d*<\/span>)<\/span>/g, (_, n) => `${esc(before)}${n}${esc(after)}</span>`);
+  // the dock's budget in words round the number gallery.js rolls (round 5b, rounds markup.js): "{n} of {budget} inks" in
+  // the language's order (ko sets the budget first), so the number stays the one node the script writes
+  const [gb = '', ga = ''] = t('home.gauge', { n: '\u0000', budget: '\u0001' }).split('\u0000');
+  html = html.replace(/(<span class="gauge"[^>]*>)(<span class="n" data-roll>\d*<\/span>) of (\d+) inks<\/span>/g, (_, open, n, b) => `${open}${esc(gb.replace('\u0001', b))}${n}${esc(ga.replace('\u0001', b))}</span>`);
   return html;
 }
 
@@ -97,8 +114,20 @@ var WA=new WeakMap(),WT=new WeakMap();
 function fix(n){if(n.nodeType!==1)return;var a=n.getAttribute("aria-label");if(a&&WA.get(n)!==a){var r=tr(a,R,F,SEP);if(r!==null&&r!==a){WA.set(n,r);n.setAttribute("aria-label",r)}}}
 /* gallery.js says the lines of one moment as one, joined by ". " (a pack's "Rival: ..." and "Pack: ..."): each line is translated on its own; no rule and no card title holds ". " */
 function said(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var ps=s.split(". "),hit=false,r=ps.map(function(p){var t=tr(p,R,F,SEP);if(t!==null&&t!==p){hit=true;return t}return p}).join(". ");if(hit&&r!==s){WT.set(e,r);e.textContent=r}}
-function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
+/* Kit.toast (motion.js) writes its line and its action key as text: each is translated where it is written. A line's
+   number (.n, the budget spent) stays its own span inside the translated words */
+function toast(t){t.querySelectorAll(".toast-line,.toast-act>span").forEach(function(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var r=tr(s,R,F,SEP);if(r===null||r===s)return;var n=e.querySelector(".n"),v=n&&n.textContent,i=-1;if(v)for(var j=r.indexOf(v);j>=0;j=r.indexOf(v,j+1)){var a=r.charAt(j-1),z=r.charAt(j+v.length);if(!(a>="0"&&a<="9")&&!(z>="0"&&z<="9")){i=j;break}}if(i<0){e.textContent=r}else{var k=document.createElement("span");k.className="n";k.textContent=v;e.replaceChildren(r.slice(0,i),k,r.slice(i+v.length))}WT.set(e,e.textContent)})}
+function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement,tt=e&&e.closest&&e.closest("#toast");if(tt){toast(tt);m.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})}else if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
 if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
 `;
 }
 export { contentHash as shimHash } from './assets';
+
+/** The wall's star counts for the lens (src/scripts/stars.js, read from <script type="application/json" id="stars">): each
+ * card's build count and the day it was read, which the lens prints over the rounds' snapshot until the live count
+ * comes, and the unit in this language for one star and for more */
+export function starsConfig(code: string) {
+  const l = L(code);
+  const bake = Object.fromEntries(fighters.flatMap((f) => { const r = f.facts['reach']; return r && typeof r.value === 'number' ? [[f.id, [r.value, dayOfReceipt(r.receipt) ?? '']]] : []; }));
+  return JSON.stringify({ one: l.unit(1, 'GitHub stars'), many: l.unit(2, 'GitHub stars'), bake }).replace(/</g, '\\u003c');
+}

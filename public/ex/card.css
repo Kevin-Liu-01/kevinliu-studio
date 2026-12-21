@@ -32,7 +32,7 @@
   container-type: inline-size; border-radius: var(--r); outline-offset: 3px; text-align: left;
   font-family: 'Katagami Sans', ui-sans-serif, system-ui, sans-serif; font-synthesis: none; font-kerning: normal;
   cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
-  -webkit-touch-callout: none; /* a held card drags to the dock; it never opens the image menu */
+  -webkit-touch-callout: none; /* a held card opens the lens on release; it never opens the image menu */
   color: var(--k);
   /* cost 1: a cool silver rim */
   --m1: #f2f3f5; --m2: #cdd0d4; --m3: #8f9399; --m4: #55585d; --white: #fff;
@@ -48,7 +48,7 @@
 }
 .card:focus-visible, .card.is-focus { outline: 2px solid var(--ink-1); }
 .card:is(.mine, .theirs):is(:focus-visible, .is-focus) { outline-offset: round(calc(var(--slw) + 3px), 1px); }
-/* At rest a card is flat and paints into the page's own layer; turned (a tilt, a lift, a deal or a flip) it is a 3D
+/* At rest a card is flat and paints into the page's own layer; turned (a tilt, a drag or a flip) it is a 3D
    group of its own, so the face and the back each hide their far side, and its subject and front effects ride their own
    layers, so a tilt moves them without painting the card again */
 .body {
@@ -61,11 +61,10 @@
    nothing) */
 .body::before {
   content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: var(--cast-lift);
-  opacity: 0; transition: opacity 150ms var(--ease); pointer-events: none;
+  opacity: 0; pointer-events: none;
 }
 .card.lift .body::before, .card.is-hover .body::before { opacity: 1; }
-.body { transition: scale 220ms var(--ease); }
-.card:active .body, .card.is-active .body { scale: 0.97; transition-duration: 90ms; }
+.card:active .body, .card.is-active .body { scale: 0.97; }
 .face, .back { position: absolute; inset: 0; border-radius: var(--r); }
 /* each side hides its far side only while the card turns: a flat card's back is hidden outright (below), and a
    backface rule on a flat card would only cost it a layer */
@@ -87,8 +86,7 @@
    the card reads as being printed (the judges' pick of three, ~/k7-rescue/card-loading/NOTES.md). The subject, its cast
    and glow and the front effects wait unseen (not the logo: it lands first, and a narrow copy, a dock well, never
    lays it out, so a lazy one would never load); once all of the card's pictures are decoded they come in
-   together over .pv in one 0.24 s fade (data-in="fade"), or at once (data-in="") when the page had not painted yet,
-   under reduced motion, or from the cache. Opacity only, so no box moves. Without scripts .pv never shows; visibility
+   together over .pv at once (data-in="", Kevin 12-10: every answer on the next paint). Opacity only, so no box moves. Without scripts .pv never shows; visibility
    inherits while it shows, so a held page (the site's data-hold) keeps it hidden too. */
 .en > .pv {
   position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; pointer-events: none;
@@ -97,8 +95,6 @@
 }
 :root[data-arrive] .card:not([data-in]) .en > .pv { opacity: 1; visibility: inherit; }
 :root[data-arrive] .card:not([data-in]) :is(.en > .cast, .pop > img, .face > img.glw, .fx > img) { opacity: 0; }
-.card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: opacity 0.24s cubic-bezier(0.2, 0, 0, 1), visibility 0s linear 0.24s; }
-@media (prefers-reduced-motion: reduce) { .card[data-in="fade"] :is(.en > .pv, .en > .cast, .pop > img, .face > img.glw, .fx > img) { transition: none; } }
 /* cost 4: glitter across the whole print (.gl.gp, in the card's glint family since round ex.5): 116 seeded flakes (.work/face/glitter/gen.py)
    on two tiles, 38cqw and 50cqw, so the print never shows one repeat. Round ex.4 (craft): the flakes are each 1.25x the
    seeded diamond and softened by 0.14 of a tile unit (about half a device px on the 215 px wall at 1x), so they draw the
@@ -119,7 +115,7 @@
    the fields print as before in position, in the card's glint (the prism sweep they had put cyan and pink specks, 6.8%
    of Claude of Tanks' window, over its fire and smoke) */
 .card .gl { position: absolute; display: block; pointer-events: none; overflow: hidden; }
-.card .gl > .tw { position: absolute; inset: -32cqw; display: block; pointer-events: none; transition: transform 250ms step-start;
+.card .gl > .tw { position: absolute; inset: -32cqw; display: block; pointer-events: none;
   background:
     repeating-linear-gradient(63deg, transparent 0, rgb(255 255 255 / 0.6) 1.6cqw, transparent 3.2cqw, transparent 12.4cqw),
     repeating-linear-gradient(153deg, oklch(0.55 0.16 calc(var(--hue) - 12)) 0, var(--e) 2.5cqw, var(--g) 4.5cqw, var(--white) 5.5cqw,
@@ -490,9 +486,12 @@
    the block is trimmed to the first line's cap and the last line's descent (Katagami Sans: cap 0.7275em, descent
    0.24em, the ink of p, g and y 0.216em) at a 0.040W pitch, so the slip holds cap, pitch and descent with 0.0039W above
    the cap and 0.0048W under the lowest ink) */
+/* the what line wraps greedily (round 5c, 12-18): kept() already holds its last words together, and Safari's pretty
+   set 12 of the 31 lines on three where the slip holds two (Claude of Tanks from 240 to 320 px wide: the phone wall and
+   lens), while Chromium's pretty broke every line where a greedy fill does, 240 to 760 px (a width sweep of the 31, round 5c) */
 .card .what { position: absolute; left: 4.8cqw; top: 127.5cqw; width: 72.1cqw; height: 8.4cqw; box-sizing: border-box; padding: 0 1.6cqw 0 1.8cqw;
   display: none; align-items: center; }
-.card .what p { position: relative; z-index: 7; margin: 0; font-size: 3.75cqw; line-height: 4cqw; font-weight: 500; letter-spacing: -0.006em; color: var(--k); text-wrap: pretty; text-box: trim-both cap text; }
+.card .what p { position: relative; z-index: 7; margin: 0; font-size: 3.75cqw; line-height: 4cqw; font-weight: 500; letter-spacing: -0.006em; color: var(--k); text-wrap: wrap; text-box: trim-both cap text; }
 
 /* cost 4: holographic glitter over the text panel (round ex.4; .gt since round ex.5). The etch of rays before it (one
    every 1 degree at L 0.93 over the window and the panel) washed the energy out: the chase tier read as the calmest,
@@ -717,14 +716,26 @@
 
 /* ---------- the sleeve: a rim of your ink round the trim (a rival wears theirs), parted from the print by a hairline of
    the clay it sits on. Both widths come from the card's registered width, never cqw. ---------- */
-.card { --slg: max(1px, calc(var(--card) * 0.005)); --slw: calc(var(--slg) + max(2px, calc(var(--card) * 0.016))); }
+.card { --slg: max(1px, calc(var(--card) * 0.005)); --slw: calc(var(--slg) + max(3px, calc(var(--card) * 0.022))); }
 .sleeve {
   position: absolute; inset: 0; border-radius: var(--r);
   box-shadow: 0 0 0 var(--slg) var(--clay), 0 0 0 var(--slw) var(--sleeve, var(--ink-1));
-  opacity: 0; transition: opacity 150ms var(--ease); pointer-events: none;
+  opacity: 0; pointer-events: none;
 }
 .card.mine .sleeve { opacity: 1; }
 .card.theirs .sleeve { opacity: 1; --sleeve: var(--rival); }
+/* the seal (round 6, Kevin 12-19: a card in the team showed only a thin white ring): a card in your team wears a disc of
+   your ink on its upper right corner, ringed in the clay it sits on, with the set's check (icons/icons.svg i-check, its
+   measured centring: 0.96 of 24 units high) cut in clay, so the state reads at every size and over any print; the sleeve
+   above is 0.022 of the card wide for it (was 0.016). On the card element, outside the turned body and the trimmed
+   sleeve's mask, so it shows on every frame and stays flat over a tilt */
+.card { --sb: clamp(22px, calc(var(--card) * 0.1), 38px); }
+.card.mine::before, .card.mine::after { content: ''; position: absolute; z-index: 6; width: var(--sb); height: var(--sb); border-radius: 50%; pointer-events: none;
+  right: calc(var(--sb) / -2 + var(--r) * 0.15); top: calc(var(--sb) / -2 + var(--r) * 0.15); }
+.card.mine::before { background: var(--sleeve, var(--ink-1)); box-shadow: 0 0 0 calc(var(--slg) * 2) var(--clay); }
+.card.mine::after { background: var(--clay);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.561 11.439L8.707 14.585A1 1 0 0 0 10.154 14.551L18.39 5.491A1.5 1.5 0 0 1 20.509 5.39A1.5 1.5 0 0 1 20.61 7.509L10.61 18.509A1.5 1.5 0 0 1 8.439 18.561L3.439 13.561A1.5 1.5 0 0 1 3.439 11.439A1.5 1.5 0 0 1 5.561 11.439Z'/%3E%3C/svg%3E") calc(50% - var(--sb) * 0.006) calc(50% - var(--sb) * 0.025) / 62% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.561 11.439L8.707 14.585A1 1 0 0 0 10.154 14.551L18.39 5.491A1.5 1.5 0 0 1 20.509 5.39A1.5 1.5 0 0 1 20.61 7.509L10.61 18.509A1.5 1.5 0 0 1 8.439 18.561L3.439 13.561A1.5 1.5 0 0 1 3.439 11.439A1.5 1.5 0 0 1 5.561 11.439Z'/%3E%3C/svg%3E") calc(50% - var(--sb) * 0.006) calc(50% - var(--sb) * 0.025) / 62% no-repeat; }
 /* a turned card lifts its sleeve a px off the print, so the 3D group never sorts it under the face */
 .card.turned .body > .sleeve, .card.flipped .sleeve { transform: translateZ(1px); }
 
@@ -734,6 +745,8 @@
   .sleeve { inset: calc(-1 * var(--slw)); border: var(--slw) solid CanvasText; border-radius: calc(var(--r) + var(--slw)); }
   .card.mine .sleeve { border-color: Highlight; }
   .card.theirs .sleeve { border-color: CanvasText; }
+  .card.mine::before { forced-color-adjust: none; background: Highlight; box-shadow: 0 0 0 2px Canvas; }
+  .card.mine::after { forced-color-adjust: none; background: HighlightText; }
   .card .cost i { forced-color-adjust: none; background: CanvasText; }
   .card.nofit .cost i { background: transparent; border: 1px solid CanvasText; }
 }
@@ -1284,3 +1297,19 @@
    both trims and meet the case the border draws above and below the window */
 .card.dz[data-id="dedalus-terminal"] .set { inset: 0; border-radius: 0; }
 /* ===== end of the families ===== */
+/* ---------- ?og=a,b,c: the home share loop, a team of three on the ground (gallery.js ogFrame) ----------
+   Here, not in ui.css: every page tools/og.cjs films loads card.css after ui.css, and a page that prints no card (the
+   site's /cards index, under its 14 KB) never carries the share loop's rules */
+.og3 { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 5vw; background: var(--ground); }
+.og3 .card { --card: min(28vw, calc((100vh - 150px) / 1.397)); flex: none; }
+/* ?og=<id>: one card the frame's height less 39 px above and below, centred, with no steps, counter, record or tray */
+html[data-og] .human > :not(.og3, .inspect, #world), html[data-og] .inspect :is(.sheet, .lart, .lpos, .step) { visibility: hidden; }
+html[data-og] .inspect { --iw: calc((100vh - 78px) / 1.397); --il: calc((100vw - var(--iw)) / 2); --it: 39px; }
+/* the lens's record: its four figures two by two (Kevin 12-20), each its number and unit on one line, the unit dropping
+   whole under it when the cell is too narrow, and its stat's mark at the cell's right in the text's ink (markup.js
+   sheet). Here, not in ui.css: only the pages that open a card load this sheet */
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 0 0 12px; }
+.fig summary { position: relative; padding-right: 40px; }
+.fig b { font: 600 28px/32px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.fig .unit { display: inline-block; font: 500 12px/16px var(--sans); color: var(--ink-2); }
+.fig .i { --icon: 32px; position: absolute; top: 50%; right: 0; translate: 0 -50%; }

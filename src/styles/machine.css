@@ -28,8 +28,11 @@ html:root[data-mode='machine'] {
   color-scheme: dark; background: var(--t-bg);
 }
 :root[data-mode='machine'] body { background: var(--t-bg); }
-:root[data-mode='machine'] body .human { display: block; }
+:root[data-mode='machine'] body .human { display: block; content-visibility: visible; } /* the site's machine forms live in the wall's pockets, so the rounds' skip of the human view (ui.css) stays off here */
 :root[data-mode='machine'] :is(#world, #stage, #inspect) { display: none !important; }
+/* the toast is the human view's: the status line (#status) already says each team change for an agent, so the terminal
+   prints no pill over the dock */
+:root[data-mode='machine'] #toast { display: none !important; }
 :root[data-mode='machine'] .mx, :root[data-mode='machine'] .mx * { font-family: var(--mono) !important; font-variant-ligatures: none; }
 :root[data-mode='machine'] .mx { font-variant-numeric: tabular-nums; color: var(--t-fg); text-shadow: 0 0 6px rgb(201 220 205 / 0.16); }
 :root[data-mode='machine'] .mk { color: var(--t-dim); }
@@ -39,6 +42,8 @@ html:root[data-mode='machine'] {
 /* the room's surfaces keep their boxes and lose their clay: no fills, no raised or sunk light */
 :root[data-mode='machine'] :is(.press, .play)::before, :root[data-mode='machine'] :is(.press, .play)::after { display: none; }
 :root[data-mode='machine'] header.top .links a { box-shadow: none; }
+/* the current place is its underlined bright line (below), not the human view's ink pill */
+:root[data-mode='machine'] header.top .links a[aria-current='page'] { background: none; }
 :root[data-mode='machine'] :is(.pocket, .deck, .pack, .dock .well, .seg, .press, .play, .pager a, .skip, .cardpage .stand, .cardpage .cp-facts > li, .cardpage .cp-moves > li, .cardpage .cp-trait, .cardpage .cp-related a) { background: none; box-shadow: none; }
 :root[data-mode='machine'] .skip { background: var(--t-fg); color: var(--t-bg); border-radius: 0; font-family: var(--mono); }
 
@@ -82,11 +87,12 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .bx > i:last-child::after { content: '┘'; }
 
 /* ---------- header: # Kevin Liu, the addresses of the nav, the type each half asks for, the keys' states ---------- */
+:root[data-mode='machine'] header.top.site { background: var(--t-bg); } /* the frame's --ground is the human page's */
 :root[data-mode='machine'] header.top .brand { color: var(--t-hi); }
 :root[data-mode='machine'] header.top .nm > .mx { display: flex; align-items: center; white-space: nowrap; font: 700 20px/1 var(--mono); color: var(--t-hi); }
-@media (max-width: 639px) { :root[data-mode='machine'] header.top .nm > .mx { font-size: 17px; } }
-/* under 520 the name is read but not shown (site.css): its wrapper leaves the brand's row, as the name did, and its
-   machine form goes with it */
+@media (max-width: 759px) { :root[data-mode='machine'] header.top .nm > .mx { font-size: 16px; } }
+/* the name shows beside the mark from 520 px (site.css: four places); under 520 it is read but not shown: its
+   wrapper leaves the brand's row, as the name did, and its machine form goes with it */
 @media (max-width: 519px) { header.top .nm { display: contents; } :root[data-mode='machine'] header.top .nm > .mx { display: none; } }
 :root[data-mode='machine'] header.top .brand .kl { display: none; }
 :root[data-mode='machine'] header.top .kl-mx { display: grid; place-items: center; width: 28px; height: 28px; flex: none; font: 700 22px/1 var(--mono); color: var(--t-dim); }
@@ -98,13 +104,19 @@ html:root[data-mode='machine'] {
 /* the switch: [text/html][text/markdown], the view in force in inverse video */
 :root[data-mode='machine'] .seg::before { display: none; }
 :root[data-mode='machine'] .seg > button > .stack2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root[data-mode='machine'] .seg > button > .mx { display: block; padding: 2px 0.5ch; font: 500 11px/16px var(--mono); color: var(--t-dim); white-space: nowrap; }
+/* each half keeps its human box (76 px in the header's track): a type too long for it breaks after its slash */
+:root[data-mode='machine'] .seg > button > .mx { display: block; max-width: 100%; padding: 1px 0.25ch; box-sizing: border-box; font: 500 11px/13px var(--mono); color: var(--t-dim); text-align: center; white-space: normal; overflow-wrap: normal; }
 :root[data-mode='machine'] .seg > button[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
-/* sound and pause: snd, and || or > ; on, or paused, in inverse video */
-:root[data-mode='machine'] .press.icon { position: relative; border-color: transparent; }
-:root[data-mode='machine'] .press.icon > .swapi { visibility: hidden; }
-:root[data-mode='machine'] .press.icon > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
-:root[data-mode='machine'] #sound[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
+/* the language key: its code, as the address's own segment */
+:root[data-mode='machine'] .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
+:root[data-mode='machine'] .tk.lang-key { position: relative; }
+:root[data-mode='machine'] .tk.lang-key > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
+:root[data-mode='machine'] header.top .track { background: none; box-shadow: none; }
+/* sound, pause and theme: snd, || or >, thm; on, paused or dark in inverse video */
+:root[data-mode='machine'] :is(.press, .tk).icon { position: relative; border-color: transparent; }
+:root[data-mode='machine'] :is(.press, .tk).icon > :is(.swapi, .i) { visibility: hidden; }
+:root[data-mode='machine'] :is(.press, .tk).icon > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
+:root[data-mode='machine'] :is(#sound, #theme)[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 :root[data-mode='machine'] #pause > .mx > .on, :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .off { display: none; }
 :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .on { display: inline; }
 
@@ -133,7 +145,11 @@ html:root[data-mode='machine'] {
    still loaded as the wall scrolled (16 MB more on an iPhone 14); now nothing in it loads, paints, decodes or reports
    itself on screen to the grounds */
 :root[data-mode='machine'] .wall > .pocket > .card { display: none; }
-:root[data-mode='machine'] .wall > .pocket > .rec { width: var(--card); aspect-ratio: 63 / 88; }
+:root[data-mode='machine'] .wall > :is(.pocket, .rectile) > .rec { width: var(--card); aspect-ratio: 63 / 88; }
+/* the pack's record, once the Pack key is the dock's: a Machine-only cell after the deck, padded as a pocket is and
+   ordered after it at every column count (ui.css wall-order puts the deck at 26), but no pocket, so the arrow walk
+   never takes it (views/Home.astro) */
+:root[data-mode='machine'] .wall > .rectile { position: relative; padding: 6px; order: 27; }
 /* the deck and the pack: the record sits inside the link and the button, which keep working. The pack's fan paints the
    cards' posters as backgrounds; hidden, they still fetched, and the wall's lazy posters then completed from that cache
    (12 pictures on an iPhone 14), so in the Machine view the fan paints none */
@@ -141,37 +157,50 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .pack > .pk * { background-image: none !important; }
 :root[data-mode='machine'] :is(.deck, .pack) > .rec { position: absolute; inset: 0; }
 
-/* ---------- the dock: framed; each well framed with the id the battle address will carry; the gauge's squares as
-   # and . ; Play's path and seed, in inverse video once both teams can play ---------- */
+/* ---------- the dock: framed; each well framed with the id the battle address will carry; the budget's words in mono;
+   Play's path and seed, in inverse video once both teams can play ---------- */
 :root[data-mode='machine'] .dock { background: var(--t-bg); box-shadow: none; border-radius: 0; }
 :root[data-mode='machine'] .dock .well { position: relative; border-radius: 0; }
 :root[data-mode='machine'] .dock .well > :not(.mx) { visibility: hidden; }
+/* a well's id wraps inside the well (the dock sets nowrap for its human row) and never leaves it, so no id reaches its
+   neighbour or the budget */
 :root[data-mode='machine'] .dock .well > .mx:not(.bx) {
-  position: absolute; inset: 0; display: grid; place-items: center; padding: 12px 8px; box-sizing: border-box;
-  font: 600 10px/1.15 var(--mono); color: var(--t-fg); text-align: center; overflow-wrap: anywhere;
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 3px 2px; box-sizing: border-box; overflow: hidden;
+  font: 600 9px/1.15 var(--mono); color: var(--t-fg); text-align: center; white-space: normal; overflow-wrap: anywhere;
 }
-:root[data-mode='machine'] .dock .gauge > i { position: relative; background: none; border-color: transparent; box-shadow: none; }
-:root[data-mode='machine'] .dock .gauge > i::before { content: '.'; position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px/1 var(--mono); color: var(--t-dim); }
-:root[data-mode='machine'] .dock .gauge > i.on::before { content: '#'; color: var(--t-fg); }
+:root[data-mode='machine'] .dock .gauge { font: 600 12px/16px var(--mono); color: var(--t-dim); }
+:root[data-mode='machine'] .dock .gauge .n { color: var(--t-fg); }
 :root[data-mode='machine'] .dock .play { position: relative; color: var(--t-fg); }
 :root[data-mode='machine'] .dock .play > .stack2 { visibility: hidden; }
 :root[data-mode='machine'] .dock .play > .mx { position: absolute; z-index: 1; inset: 2px; display: grid; place-content: center; text-align: center; font: 600 13px/16px var(--mono); }
 :root[data-mode='machine'] .dock .play[data-state='go'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 :root[data-mode='machine'] .dock .play > .mx > [data-live] { font-weight: 500; font-size: 11px; color: var(--t-dim); }
 :root[data-mode='machine'] .dock .play[data-state='go'] > .mx > [data-live] { color: var(--t-bg); }
+/* the Pack key: its form and its shortcut over the key's own box (its record is the tile after the deck) */
+:root[data-mode='machine'] .dock .pack > .stack2 { visibility: hidden; }
+:root[data-mode='machine'] .dock .pack > .mx { position: absolute; z-index: 1; inset: 2px; display: grid; place-content: center; text-align: center; font: 600 13px/16px var(--mono); color: var(--t-fg); }
+:root[data-mode='machine'] .dock .pack > .mx > :last-child { font-weight: 500; font-size: 11px; color: var(--t-dim); }
 @media (max-width: 639px) {
-  :root[data-mode='machine'] .dock .play > .mx { font-size: 10px; line-height: 13px; white-space: nowrap; }
-  :root[data-mode='machine'] .dock .play > .mx > [data-live] { font-size: 9px; }
+  /* Play's path drops its brackets to fit the 44 px key; the Pack key's form at the same size */
+  :root[data-mode='machine'] .dock :is(.play, .pack) > .mx { font-size: 9px; line-height: 12px; white-space: nowrap; }
+  :root[data-mode='machine'] .dock :is(.play, .pack) > .mx > :last-child { font-size: 9px; }
+  :root[data-mode='machine'] .dock .play > .mx .br { display: none; }
+  :root[data-mode='machine'] .dock .play > .mx { inset: 2px 1px; letter-spacing: -0.04em; }
+  /* the rival's stack shows 14 px of its first two wells: each id runs down that strip, ended with an ellipsis */
+  :root[data-mode='machine'] .dock .rival .well > .mx:not(.bx) {
+    display: block; inset: 2px auto 2px 1px; width: 12px; padding: 0; writing-mode: vertical-rl;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; line-height: 12px;
+  }
 }
 
 /* ---------- footer: its links as addresses and the files an agent starts from, laid over the footer's own box (clear of
    the fixed dock); the last item, the twin's status, type and size, opens the curl commands and the whole twin, which
    then runs on below the footer ---------- */
-:root[data-mode='machine'] .foot { position: relative; }
-:root[data-mode='machine'] .foot > nav { visibility: hidden; }
-:root[data-mode='machine'] .foot > .fm { display: block; position: absolute; inset: 0; padding: 2px var(--g); box-sizing: border-box; overflow: hidden; color: var(--t-dim); font: 500 13px/1.5 var(--mono); }
-:root[data-mode='machine']:has(.dock) .foot > .fm { bottom: calc(var(--dock) + 8px); }
-:root[data-mode='machine'] .foot > .fm:has(details[open]) { bottom: auto; overflow: visible; }
+:root[data-mode='machine'] footer.foot { position: relative; }
+:root[data-mode='machine'] footer.foot > nav { visibility: hidden; }
+:root[data-mode='machine'] footer.foot > .fm { display: block; position: absolute; inset: 0; padding: 2px var(--g); box-sizing: border-box; overflow: hidden; color: var(--t-dim); font: 500 13px/1.5 var(--mono); }
+:root[data-mode='machine']:has(.dock) footer.foot > .fm { bottom: calc(var(--dock) + 8px); }
+:root[data-mode='machine'] footer.foot > .fm:has(details[open]) { bottom: auto; overflow: visible; }
 :root[data-mode='machine'] .fm > nav { visibility: visible; gap: 0; }
 /* the addresses' rows scale with the text the fit step sets, never under the 24 px a target needs */
 :root[data-mode='machine'] .fm :is(a, button) { min-height: max(24px, 2.2em); padding: 0 0.5em; font: inherit; color: var(--t-link); }
@@ -190,8 +219,10 @@ html:root[data-mode='machine'] {
 /* ---------- a card's page: the stand holds the record, the info column its twin block by block, each tile framed ---------- */
 /* the stand's card is out of layout as on the wall: hidden, its glare and gloss layers still reached past the screen's
    edge at 390 and scrolled the page sideways; the record takes its size from the same rules */
-:root[data-mode='machine'] .cardpage .stand > .card { display: none; }
+:root[data-mode='machine'] .cardpage .stand > :is(.card, .cp-arts) { display: none; }
 :root[data-mode='machine'] .cardpage .stand > .rec { --card: min(440px, 100cqw - 8px); grid-area: 1 / 1; width: var(--card); aspect-ratio: 63 / 88; font-size: max(10px, calc(var(--card) * 0.034)); }
+/* the head's logo is the human form's picture: it keeps its box, hidden, under the heading's twin line */
+:root[data-mode='machine'] .cardpage .cp-logo { visibility: hidden; }
 :root[data-mode='machine'] .cardpage .info .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 14px/1.5 var(--mono); }
 /* an address inside a twin line is text, not the tile its human link is (.cp-related a is a padded grid that cannot wrap) */
 :root[data-mode='machine'] .cardpage .info .mx a { display: inline; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; }
@@ -206,4 +237,7 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .prose .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 var(--mono); }
 :root[data-mode='machine'] .prose .lede > .mx { font-size: 17px; color: var(--t-hi); }
 :root[data-mode='machine'] .prose li.sw::marker { color: transparent; }
-:root[data-mode='machine'] .index > li { border-top-color: var(--t-line); }
+:root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
+:root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
+/* each card is its row of the twin's table, so its hidden poster gives up its box (at one column wide it was 1.6k px) */
+:root[data-mode='machine'] .posters .mini { display: none; }

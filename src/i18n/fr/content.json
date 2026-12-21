@@ -104,8 +104,8 @@
       ]
     },
     "claude-of-tanks": {
-      "what": "Un jeu de chars gratuit sur navigateur : 7 contre 7 en ligne, 33 champs de bataille destructibles, 13 modes.",
-      "answer": "Claude of Tanks est un jeu de chars gratuit sur navigateur : 7 contre 7 en ligne, 33 champs de bataille destructibles, 13 modes.",
+      "what": "Un jeu de chars gratuit sur navigateur : 13 modes, 33 cartes destructibles, 7 contre 7 en ligne.",
+      "answer": "Claude of Tanks est un jeu de chars gratuit sur navigateur : 13 modes, 33 cartes destructibles, 7 contre 7 en ligne.",
       "rule": "La simulation du jeu repose sur une graine aléatoire : les dégâts de cette carte ne varient donc qu’en cas de coup critique.",
       "features": [
         "Tire un obus-flèche perforant, dont l'effet est calculé selon la plaque de blindage touchée et l'angle d'impact.",

@@ -4,13 +4,15 @@
 //   - no zoom outside @media (pointer: fine) (the 2x face rastered every layer inside it at 4x a phone's pixels);
 //   - a will-change on a card or its face only in a state (lifted, turned, flipped, lit, the stage, the lens) or under a
 //     fine pointer, never on a resting wall card;
-//   - site.css drops every filter and the pictures' arrival fade on every wall card under (pointer: coarse);
+//   - site.css drops every filter on every wall card under (pointer: coarse), and no shipped sheet of the cards declares
+//     a transition (scripts/lib/still.mjs), so the pictures' arrival composites nothing;
 //   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited), and a
 //     touch-lifted card prints live from a pool of one that the drop releases whole.
 // Masks are not checked: unlayered, WebKit paints a mask into the page's own raster (layers.mjs counts them).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { still } from './lib/still.mjs';
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 // every rule of a stylesheet with the @media conditions around it
@@ -52,13 +54,18 @@ test('a will-change on a card or its face only in a state or under a fine pointe
   }
 });
 
-test('site.css drops every filter and the arrival fade on a touch screen wall card', () => {
+test('site.css drops every filter and the tilt\'s layers on a touch screen wall card', () => {
   const coarse = rules(read('src/styles/site.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket :is(.card, .card *)' && /filter:\s*none\s*!important/.test(r.body)), 'no coarse-pointer filter: none for every wall card');
-  assert.ok(coarse.some((r) => r.selector.startsWith('.wall > .pocket .card[data-in="fade"]') && /transition:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the arrival fade off wall cards');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card :is(.tw, .spec, .glare)' && /will-change:\s*auto\s*!important/.test(r.body) && /transform:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the tilt\'s streaks and gloss off the layer tree');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card .body' && /transform-style:\s*flat\s*!important/.test(r.body)), 'no coarse-pointer flat body for a lifted wall card');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card canvas' && /will-change:\s*auto\s*!important/.test(r.body)), 'no coarse-pointer rule keeping a lifted card\'s live print off its own layer');
+});
+
+test('no sheet of the cards ships a transition or a View Transition opt-in', () => {
+  const sheets = fs.readdirSync(new URL('../public/ex/', import.meta.url), { recursive: true }).filter((f) => String(f).endsWith('.css'));
+  assert.ok(sheets.length >= 4, 'the cards\' sheets were not found');
+  for (const f of sheets) assert.equal(still(read(`public/ex/${f}`)).removed, 0, `public/ex/${f} declares a transition (run pnpm sync)`);
 });
 
 test('a touch-lifted card prints live from a pool of one, released whole at the drop', () => {
@@ -66,7 +73,7 @@ test('a touch-lifted card prints live from a pool of one, released whole at the 
   assert.match(js, /function liftLive\(c\) \{\n\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches/, 'no coarse-pointer liftLive in gallery.js');
   assert.match(js, /freeLive\(\);\n\s*const s = Ground\.surface\(c\.id/, 'liftLive does not free the pool before it prints');
   assert.match(js, /Ground\.remove\(c\.id\);\n.*cv\.width = cv\.height = 0; cv\.style\.display = 'none'; cv\.style\.willChange = '';/, 'freeLive does not release the canvases whole');
-  assert.match(js, /startDrag\(e\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
+  assert.match(js, /startDrag\(\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
   assert.match(js, /rest\(c\);\n\s*dropLive\(c\);/, 'the drop does not give the pool back');
 });
 

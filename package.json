@@ -12,7 +12,7 @@
     "dev": "astro dev",
     "build": "node scripts/build.mjs",
     "preview": "astro preview",
-    "check": "astro check && tsc -p tsconfig.scripts.json",
+    "check": "astro sync && astro-check && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json",
     "lint": "oxlint --deny-warnings src scripts astro.config.mjs",
     "i18n:extract": "node scripts/i18n-extract.mjs",
     "i18n:translate": "node scripts/i18n-extract.mjs && node --env-file=.env.local node_modules/gt/bin/main.js translate && node scripts/i18n-polish.mjs && node --env-file=.env.local node_modules/gt/bin/main.js save-local",
@@ -35,6 +35,6 @@
     "oxlint": "1.95.0",
     "satori": "0.63.2",
     "sharp": "0.35.5",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   }
 }

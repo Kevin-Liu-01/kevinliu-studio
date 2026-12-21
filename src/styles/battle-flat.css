@@ -1,0 +1,60 @@
+/* The battle in the flat room (Kevin, 12-15 and 12-17: no skeuomorphism). The battle is vendored from its own repository at
+   PIN.battle and keeps its own clay (shared/room.css) and its felt mat (mat/mat.css); this site-owned layer, inlined after
+   the battle's head by BattlePage.astro, restyles it without touching a vendored file. BattlePage.astro writes the room's
+   tokens (vendor/ex/vendor/neu-tokens.css) as the battle's --room-* names first, so its keys, trays, panels, log and
+   console turn flat with the wall; the rules below flatten what the mat draws with its own values. Selectors are doubled
+   (or carry :root three times) so they win whatever order the mode's own sheet loads in. */
+
+/* the page is the room's pale ground; the mat is one white panel on it, like the wall */
+:root:root:root {
+  --room: var(--room-ground);
+  --tray: var(--room-clay);
+  --well: var(--room-ground);
+  --well-sink: inset 0 0 0 1px oklch(32% 0.05 260 / 0.08);
+  /* each half's colour block: your side the room's slate, the rival's its red, both flat */
+  --screen-ink: oklch(55% 0.09 255 / 0.07);
+  --screen-rival: oklch(60% 0.16 28 / 0.07);
+}
+:root:root:root[data-theme="dark"] {
+  --well-sink: inset 0 0 0 1px oklch(100% 0 0 / 0.07);
+  --screen-ink: oklch(70% 0.08 255 / 0.08);
+  --screen-rival: oklch(68% 0.14 28 / 0.09);
+}
+
+/* the controls are pills, as on the wall (a 44 px key, a 52 px tray) */
+.key.key { border-radius: 22px; }
+.tray.tray { border-radius: 26px; }
+
+/* the mat: a raised white panel, no sunk tray, no lamp, no stitched edge */
+.mat.mat { box-shadow: var(--room-raise-m); }
+.mat-light.mat-light, .mat-stitch.mat-stitch { display: none; }
+/* each half a flat colour block (the Bayer print is gone) */
+.mat-screen.mat-screen > i { -webkit-mask: none; mask: none; }
+/* the centre line a hairline, the turn disc a flat glyph in the third ink */
+.mat-line.mat-line { background: oklch(32% 0.05 260 / 0.12); box-shadow: none; }
+:root[data-theme="dark"] .mat-line.mat-line { background: oklch(100% 0 0 / 0.1); box-shadow: none; }
+.mat-mark.mat-mark .i { color: var(--room-ink-3); opacity: 0.4; filter: none; }
+:root[data-theme="dark"] .mat-mark.mat-mark .i { filter: none; }
+/* the leads' worlds a soft wash round their wells, not a halftone print */
+.mat-tint.mat-tint {
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%); mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+
+/* the keys' glyphs (round 5): the cards' one icon family, drawn before each key's word. Where the rail would run past
+   the screen its keys are glyphs alone, each word still its key's name: Replay, Log and Leave below 1024 px, every key
+   below 720 (44 px to the finger), and under 360 the glyph keys narrow to 38 px so the rail ends 8 px in at 320 */
+#app .key > .i { width: 18px; height: 18px; flex: none; fill: currentColor; }
+#app .key:has(> .i) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+@media (max-width: 1023px) { #app .rail-keys .keys .key:has(> .i) { font-size: 0; gap: 0; padding: 0; min-width: 44px; } }
+@media (max-width: 719px) { #app .rail-keys .key:has(> .i) { font-size: 0; gap: 0; padding: 0; min-width: 44px; } }
+@media (max-width: 359px) { #app .rail-keys .tray .key:has(> .i) { min-width: 38px; } }
+/* the phone's command row before it can be used (round 5b): while a scene plays the battle dims the row to 0.36 and takes
+   its presses (mat.css), and through the deal and the entrance Guard, Switch and Kit stood disabled, so the entry frame
+   showed four grey keys under nothing. The row waits out of sight during a scene, and during the deal and entrance only
+   the keys a press can use show (Auto); each keeps its place, so nothing moves when the turn brings them in */
+@media (max-width: 719px) {
+  html #app[data-turn='true'][data-scene] .acts { opacity: 0; }
+  html #app:is([data-phase='deal'], [data-phase='entrance']) .acts .key:is(:disabled, [aria-disabled='true']) { visibility: hidden; }
+}

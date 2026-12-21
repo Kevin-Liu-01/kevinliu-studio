@@ -6,6 +6,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { CLOSED as CLOSED_IDS } from './closed-repos.mjs';
 import { inkOnly } from './ink.mjs';
+import { redate } from './stars.mjs';
+import STARS from './stars.gen.mjs';
 import { nth, entry } from './checked.ts';
 
 const ROOT = process.cwd();
@@ -72,6 +74,14 @@ function checkRecords(fs: Fighter[]) {
 }
 
 const { RULES, FIGHTERS } = require(path.join(EX, 'fighters.js')) as { RULES: any; FIGHTERS: Fighter[] };
+// A card's reach (its GitHub stars) is the build's own count (scripts/stars.mjs, src/lib/stars.mjs), with the day it was
+// read in its receipt: the card page, the lens's sheets, the twins and llms.txt print it, and src/scripts/stars.js puts
+// the live count over it after the page paints. The battle's ATK rank and deck cost stay the rounds' dated snapshot
+// (stats and cost, untouched here), so live stars never move a team's cost.
+for (const f of FIGHTERS) {
+  const r = f.facts?.reach, s = STARS.stars[f.id as keyof typeof STARS.stars] as [number, string] | undefined;
+  if (r && s) f.facts.reach = { ...r, value: s[0], receipt: redate(r.receipt, s[1]) };
+}
 const { RECIPES } = require(path.join(EX, 'grounds/recipes.js'));
 const ART = require(path.join(EX, 'art.js'));
 export const M = require(path.join(EX, 'markup.js'));
@@ -143,8 +153,8 @@ const FACT: Record<string, string> = { hp: 'build', atk: 'reach', def: 'proof', 
 export const factLines = (f: Fighter) => M.factOrder(f).map(([k]: [string]) => {
   const key = FACT[k];
   const fact = key === undefined ? undefined : f.facts[key];
-  return key !== undefined && fact ? { key, value: String(M.num(fact.value)), unit: String(M.unitOf(fact.value, fact.unit) ?? ''), receipt: fact.receipt } : null;
-}).filter(Boolean) as { key: string; value: string; unit: string; receipt: string }[];
+  return key !== undefined && fact ? { key, stat: k, value: String(M.num(fact.value)), unit: String(M.unitOf(fact.value, fact.unit) ?? ''), receipt: fact.receipt } : null;
+}).filter(Boolean) as { key: string; stat: string; value: string; unit: string; receipt: string }[];
 
 // The logo a card prints in its top-left tile (media.gen.js), its address from the site root, and whether it is drawn
 // in dark ink alone (lib/ink.ts); null when the card has none
@@ -155,6 +165,40 @@ export const logoOf = (f: Fighter): Logo | null => {
   const ink = !l.ground && l.src.endsWith('.svg') && inkOnly(fs.readFileSync(path.join(EX, l.src), 'utf8'));
   return { src: `/ex/${l.src}`, ground: l.ground, fill: !!l.fill, ink };
 };
+
+// A card as a poster where the card itself is too large (a card page's related cards and pager, the /cards grid): its
+// half-size AVIF where the build has one, else its full poster
+export const posterOf = (id: string): string => (fs.existsSync(path.join(EX, 'posters', `${id}@0.5x.avif`)) ? `/ex/posters/${id}@0.5x.avif` : `/ex/posters/${id}.webp`);
+
+// A mini of a card for the places too small for the card itself (a card page's related cards and pager, the /cards
+// grid; after direction B's studio): its poster ground with its subject's smallest cut standing where the card prints
+// it. The box is the subject's place on the art window (media.gen.js pop.box), the window 63 of the card's 88 high.
+type Pop = { box: [number, number, number, number]; src: string; cuts?: [number, string, number][] };
+export function miniHtml(f: Fighter): string {
+  const p = (MEDIA[f.id] as { pop?: Pop } | undefined)?.pop;
+  const sub = p ? `<img class="ms" src="/ex/${p.cuts?.[0]?.[1] ?? p.src}" alt="" loading="lazy" decoding="async" draggable="false" style="left:${(p.box[0] * 100).toFixed(1)}%;top:${(((p.box[1] * 63) / 88) * 100).toFixed(1)}%;width:${((p.box[2] - p.box[0]) * 100).toFixed(1)}%">` : '';
+  // the poster is a lazy picture, not a background: a background is never lazy, so a card page's related and pager
+  // posters, screens below, loaded beside the stand's pictures (iPhone 15 Pro pager 138 ms against the speed pass's 63;
+  // redesign A fix 1, speed-1-7), and /cards fetched all 26 with the page
+  return `<span class="mini"><img class="mp" src="${posterOf(f.id)}" alt="" loading="lazy" decoding="async" draggable="false">${sub}</span>`;
+}
+
+// The card page's one primary key on the card's own colour: its energy where black or white ink reads at 7:1 on it,
+// else its deep colour, with the ink that reads best (WCAG relative luminance)
+const lum = (hex: string) => {
+  const n = hex.replace('#', '');
+  const c = (n.length === 3 ? n.split('').map((x) => x + x).join('') : n).match(/../g)!.map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [r = 0, g = 0, b = 0] = c;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+export function primaryOf(hue: Record<string, string>): { bg: string; ink: string } {
+  for (const bg of [hue.energy, hue.deep, '#1a1714'].filter((x): x is string => /^#[0-9a-f]{3,6}$/i.test(x ?? ''))) {
+    const L = lum(bg), w = ratio(L, 1), k = ratio(L, lum('#111111'));
+    if (Math.max(w, k) >= 7) return { bg, ink: w >= k ? '#ffffff' : '#111111' };
+  }
+  return { bg: '#1a1714', ink: '#ffffff' };
+}
 
 // The card's own colours, for the page around it (face.gen.js: energy, deep, panel, glint, ink)
 export const hueOf = (f: Fighter): Record<string, string> => (FACE?.[f.id]?.hue ?? {}) as Record<string, string>;
@@ -185,9 +229,13 @@ export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/sc
 // The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-sans-site.woff2, Base.astro)
 export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'), 'utf8').replace(/^\/\*.*\*\/\n/, '');
 
-// The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols)
+// The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols), less the battle
+// keys' glyphs (round 5), which only the battle draws: it gets the whole set from shared/excard.js. A page that does not
+// load the wall's markup.js keeps only the symbols it names (scripts/minify-dist.mjs pruneSprite)
+const ICONS_SVG = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8');
+const BATTLE_ONLY = ['mat', 'arena', 'log', 'leave', 'guard', 'kit', 'auto', 'replay'];
 export const sprite = (() => {
-  const s0 = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8')
+  const s0 = ICONS_SVG.replace(new RegExp(`\\s*<symbol id="i-(?:${BATTLE_ONLY.join('|')})"[^>]*>.*?</symbol>`, 'g'), '')
     .replace(/<\?xml[^>]*>\s*/, '')
     .replace('<svg xmlns="http://www.w3.org/2000/svg">', '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">')
     .trim();
@@ -210,6 +258,33 @@ export function teamFor(lead: string): string[] | null {
     if (cost(a) + cost(b) <= left) return [lead, a, b];
   }
   return null;
+}
+
+// The team and rival the wall prints in its dock (redesign A, 12-11; PLAN.md R7/S3), so Play is live from the first
+// visit with no script run. The rounds' markup.js M.defaultTeam(fighters, rules) decides it once it exists; until then
+// this mirrors its contract: deterministic, within the budget, only cards the battle holds. Kevin's first card leads,
+// with the first two after it in his order that fit the budget beside it, and the rival is the engine's own deal for
+// that team and seed (engine.js rivalHand, as gallery.js deals it), so the wall and the battle agree on both.
+const ENGINE = require(path.join(EX, 'engine.js'));
+export const DEFAULT_SEED = 1;
+export type Team = { you: string[]; rival: string[]; seed: number };
+export function defaultTeam(): Team {
+  // with the battle's holdings and its engine, as the rounds' build.mjs calls it: a card the pinned battle does not hold
+  // yet (12-15: the five new cards on battle 42082168) never joins either side, or Play is printed held
+  if (typeof M.defaultTeam === 'function') return M.defaultTeam(FIGHTERS, RULES, { holds: battleRoster, engine: ENGINE }) as Team;
+  const r = battleRoster;
+  const pool = FIGHTERS.filter((f) => !r || f.id in r.cost);
+  const budget = r?.budget ?? RULES.team.budget;
+  const cost = (f: Fighter) => r?.cost[f.id] ?? f.cost;
+  const lead = nth(pool, 0, 'default team lead');
+  let you: string[] | null = null;
+  for (let i = 1; i < pool.length && !you; i++) for (let j = i + 1; j < pool.length && !you; j++) {
+    const a = nth(pool, i), b = nth(pool, j);
+    if (cost(lead) + cost(a) + cost(b) <= budget) you = [lead.id, a.id, b.id];
+  }
+  if (!you) throw new Error('cards.ts defaultTeam: no team of three fits the battle budget');
+  const rival = ENGINE.rivalHand(RULES, pool, you, DEFAULT_SEED) as string[];
+  return { you, rival, seed: DEFAULT_SEED };
 }
 
 // A move's battle preview for the card page's Moves list: the loop r4/play recorded of it (480 x 270) and its poster
@@ -249,4 +324,21 @@ export function relatedOf(f: Fighter, n = 3): Fighter[] {
     .sort((a, b) => b.s - a.s || a.d - b.d)
     .slice(0, n)
     .map((x) => x.g);
+}
+
+// A card's art printings for its own page (media.gen.js printings, the rounds' printings.js): each key's label and name
+// in order, the primary first, and the record PRINTINGS.apply reads, as inline JSON with only the fields it uses, so the
+// stand prints them as the lens does without the page loading all of media.gen.js; null for a card with one picture
+type Raw = { label: string; name: string; primary?: boolean; pop?: Record<string, any> };
+const pick = (o: Record<string, any> | undefined, keys: string[]) => (o ? Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) : undefined);
+// each key shows its printing's own subject at its smallest cut (round 5, Kevin 12-18: no "Art / Alt art 2" text pills)
+const thumbOf = (pop?: object) => { const c = (pop as { cuts?: [number, string][] } | undefined)?.cuts?.[0]; return c ? `/ex/${c[1]}` : null; };
+export function printingsOf(f: Fighter): { keys: { label: string; name: string; thumb: string | null }[]; json: string } | null {
+  const P = (MEDIA[f.id] as { printings?: Raw[] } | undefined)?.printings;
+  if (!Array.isArray(P) || P.length < 2) return null;
+  const rec = P.map(({ label, name, primary, pop: a }) => (primary || !a ? { label, name, primary: true } : {
+    label, name, pop: { ...pick(a, ['src', 'hi', 'w', 'h', 'lw', 'box', 'pixel', 'cuts']), glow: pick(a.glow, ['src', 'box', 'cuts', 'lw', 'w', 'h']), cast: pick(a.cast, ['src', 'box', 'w', 'h']) },
+  }));
+  const own = (MEDIA[f.id] as { pop?: object } | undefined)?.pop;
+  return { keys: P.map(({ label, name, primary, pop }) => ({ label, name, thumb: thumbOf(primary || !pop ? own : pop) })), json: JSON.stringify(rec).replace(/</g, '\\u003c') };
 }

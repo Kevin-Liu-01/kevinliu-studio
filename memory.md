@@ -1559,6 +1559,83 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   with the final footprint.mjs, are queued (chain12, chain13; logs ~/k7-rescue/phone-mem-1204/fix/logs/c10). Kevin's
   phone is in the Google app, whose WKWebView may not run service workers at all; not checked on the device.
 
+## 2026-12-10 cards release-1210a: four new card pictures (branch release/cards-1210a)
+
+- **Type**: release, PIN.cards fa40b774 → 1b374cf6 (rounds cards/release-1210a). PIN.sound e581f231 and PIN.battle
+  223218dd (battle-026, already on main 74889f0) unchanged.
+- **Why**: Kevin 12-08 and 12-10 asked for bigger, more dynamic card art. Four art lanes passed verification and ship
+  together: Turboslide's Tunnel, bday.land's big toss, Princeton Powerlifting's Crossfire and Kevin Wiki's flyover. The
+  other 22 cards are unchanged (rounds EX.md 11.1 and NOTES "The 12-10 release").
+- **Changed files**: scripts/sync.mjs (pin and its comment), the synced public/ex (the four cards' media, fx SVGs,
+  fxcut, grounds, posters, plan and programs, and the three new design/bake/fx-{turboslide,bday-land,powerlifting}.webp
+  atlases, picked up by pageFiles' design/bake rule), public/og (the four share jpgs), vendor/ex/posters,
+  sync.lock.json, lastmod.json. Synced from a git-archive export at the pins: 74 written, 0 removed, no
+  --admit-unpinned. CARD_MEDIA unchanged; i18n extract unchanged (no en/*.json diff).
+- **Open**: production waits for Kevin's OK on the sheets. Kevin Wiki's record still names its 11-06 pick (k7) and
+  Turboslide keeps the printing label round2-final: his to confirm or rename (rounds side).
+
+## 2026-12-10 site chrome speed (branch perf/speed-1210)
+
+- **Type**: performance, from release/cards-1210a 4db3743. Pins unchanged.
+- **Why**: Kevin 12-10: "make every single operation, frontend interaction/transition/animation, battle operation, etc
+  100x faster. make it happen. no excuses". Target per op: max(16.7 ms, before/100).
+- **Changed files**: src/styles/site.css (no chrome transitions, no cross-document View Transition, no data-hold),
+  src/views/Home.astro (no 1000 ms hold; rows near before the first frame), src/lib/cards.ts (ARRIVE without its fade),
+  src/components/Signature.astro (leave cancels the loop), src/layouts/Base.astro (batched fit, prerenderingchange),
+  src/components/Header.astro, src/lib/device.mjs (prerender on hover), src/views/Card.astro (warm cues, ready move
+  clips), scripts/sync.mjs (sound.js warm decode, boot.gallery warm list) with the synced public/sound and
+  sync.lock.json, scripts/hold.prop.test.mjs deleted, phone-wall and inline.prop tests, docs/performance.md,
+  docs/entropy.md, docs/sound.md, docs/sync.md, docs/bugs.md, docs/speed-2026-12-10.md.
+- **Decisions**: one mechanism, no flag or slow mode. Ambient motion untouched. The AudioContext still waits for a
+  gesture (12-03).
+- **Measured**: press, switch, keys, hovers, brand-mark leave (1261 to 14), card art (401 to 0), card first-press sound
+  (94 to 5) pass; page loads and navigations, battle loads, wall Machine switch, card sound-on, phone next-frame keys and
+  move preview first frame miss (docs/speed-2026-12-10.md). Build, sync check and CLS 0 at three widths pass.
+- **Open**: hover prerender is unproven (headless Chromium: PrerenderingDisabled); check in real Chrome and Safari. The
+  wall's Machine switch recalc. Logs: ~/k7-rescue/speed-1210/site.
+
+## 2026-12-11 site chrome speed, fix 1 after review (branch perf/speed-1210)
+
+- **Type**: fix after review 1 of the 12-10 speed pass.
+- **Changed files**: src/layouts/Base.astro (fit steps half a pixel in lockstep, BOOT as released, data-rituals),
+  src/styles/site.css (one no-transition rule for every page but the wall's inside; the data-hold rule back),
+  src/views/Home.astro and scripts/hold.prop.test.mjs (the hold back), src/views/Card.astro (sound and move clips as
+  released), src/lib/device.mjs and src/components/Header.astro (prerender from the press, as released),
+  scripts/sync.mjs, public/sound, sync.lock.json (no warm cues), scripts/fit.prop.test.mjs (new), docs.
+- **Why**: review 1 measured a 1 px fit regression in the Machine header at 390, wall pops without the hold, a 5x
+  slower first press on card pages from the idle sound boot, audio fetched with sound off, clip downloads on phones,
+  and an unverifiable hover prerender that booted the battle.
+- **Decisions**: keep the wall's rituals.css step-start transitions (they are a compositor technique, not time); the
+  wall's own timed controls wait for a zero duration token in r4/ex (cards lane).
+- **Measured**: release and branch on one static server, back to back (docs/speed-2026-12-10.md); logs in
+  ~/k7-rescue/speed-1210/site/fix1.
+- **Open**: wall Human/Machine switch (gallery.js restyle), page loads and navigations, card-page first sound.
+- **Follow-up (c2a1406)**: the phone gate's layers check failed on the first fix: the ARRIVE swap (data-in="" at once)
+  let the wall's arriving pictures run rituals.css's step-start opacity transition, which holds layers on a phone. The
+  swap is gone and site.css takes the transition off `.card[data-in="fade"]` everywhere; layers pass as released.
+
+## 2026-12-11 site speed, fix 2 after review 2 (branch perf/speed-1210, de8345e..4c8a5b0)
+
+- **Type**: fix after review 2 of the 12-10 speed pass; the wall's own operations came into scope.
+- **Changed files**: scripts/lib/still.mjs and still.test.mjs (new: every cards sheet loses its transitions and
+  `@view-transition` at sync), scripts/sync.mjs (motion.js timelines finish in their first frame and springs stand at
+  their target; rituals.js loses its fade-in Web Animations, the lens world's own dt clock, the reduced-motion lens
+  crossfade and the lamp's sweep; gallery.js loses the deck's sampled turn and the team change's per-card stagger;
+  markup.js ARRIVE loses its 400 ms fade state), the synced public/ex files, src/styles/site.css (the fix-1 override
+  rules and `data-rituals` gone), src/layouts/Base.astro (fit() on resize once a frame passes with no resize, not for a
+  touch screen's toolbar; the width it keeps read at load), src/views/Card.astro (the sound player made after the
+  press's frame), scripts/phone-wall.test.mjs, scripts/fit.prop.test.mjs, docs/sync.md, docs/speed-2026-12-10.md.
+- **Decisions**: one mechanism at sync (no site-side override, flag or slow mode); ambient `Motion.add` tickers keep
+  their speed; the anchored patches are deleted once the rounds' speed lane (`cards/speed-1210`) carries the same cuts.
+- **Measured** (docs/speed-2026-12-10.md, logs in ~/k7-rescue/speed-1210/site/fix2d and fix2e): wall hover, tilt,
+  flips, arrow walk, deck, pause settle in 10 to 14 ms (release 300 to 806); lens open 54 ms (489), close in its first
+  frame (146); deal 54 (1371), pack 96 (1945). Card-page first paint had slipped 20 to 50 ms behind the release from a
+  parse-time innerWidth read; fixed in 4c8a5b0, loads now match the release interleaved.
+- **Open**: page loads and navigations; the wall's Human/Machine switch (52 / 89 ms, a 5,403-element restyle in the
+  rounds' sheets); Event Timing on the wall sits at 24 ms while ambient grounds run; the first pointer press of a
+  header control (48 to 80 ms on both builds, outside handlers, style and layout); long frames over 50 wall switches
+  rise with the time taken out (the release with transitions stripped matches head); the battle (battle-026).
+
 ## 2026-12-10 fonts: every Katagami face from 2.0 (branch fonts/katagami-2-0, not pushed)
 
 - **Type**: fonts. Asked by Kevin: re-cut the site and battle faces from Katagami 2.0 (~/repos/Katagami v2.0-3,
@@ -1623,6 +1700,29 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open, blocks the 613 pin**: TRANSFORMS' battle.js `live()` anchor is gone at 613 (8eee9649b batches the Instant
   path's lines itself with `let liveLines = null`); the site's microtask batch must be re-anchored on 613's form in the
   pin commit. Every other battle TRANSFORMS and PHONE anchor matches 613.
+
+## 2026-12-15: redesign A on the 12-15 card release (design/redesign-a-1211)
+- **Merge**: release/cards-1211 (8b60f21: Katagami 2.0 faces, card release pass 2, battle route readiness) merged into
+  design/redesign-a-1211; the cards pin moves to the rounds' cards/redesign-a-1211 at e203c3e18 (redesign A merged with
+  cards/release-1215 at 8c7185616, derived files regenerated); sound e581f231 and battle 42082168 as the release pins them.
+- **Sync**: card.css's trait, move and foot grid patches are dropped; the rounds' card.css carries `1em auto` and
+  `auto auto 1fr` itself since 76d90bdef. The export ships only git-ignored frame SVGs, so 26 stale untracked fxcut
+  leftovers (cotfly.svg and old @ cuts no card prints) left public/ex.
+- **i18n**: the release rebalanced 31 move powers; content.json changed only in those numbers, which each locale took in
+  place by hand (manual.json content hash). The eleven redesign interface strings stay English until pnpm i18n:translate.
+- **Checked**: pnpm build 12 steps pass.
+
+## 2026-12-15: redesign A goes flat and light (cards pinned at 2239f5a4a)
+
+- **Why**: Kevin, 12-15: no skeuomorphism; the consumer feel of a mobile card-collection app's screens (white panels on a
+  pale ground, pills, slate ink) in place of the clay lit from the top left.
+- **Tokens first**: the rounds' vendor/neu-tokens.css (synced to vendor/ex) keeps its names and changes its values:
+  `--ground` is the page, `--clay` a white panel, `--raise-*` a hairline and one soft shadow, `--sink-*` a tint (an inset
+  spread fill), slate inks in both themes. Every page, the wall and the battle's vendored sheets follow without edits.
+- **Site**: the frame stands on `--ground`, its places and its settings track are pills (the current place filled with
+  ink), the footer's keys and the pager are pills, and the card page's colour fades to `--ground`.
+- **Sync guard**: a franchise name in any synced file stops the sync ("franchise name"); keep the reference out of comments.
+- **Not changed**: card faces and frames (the release's), the battle (pinned 42082168), the pack's knurled crimp.
 
 ## 2026-12-15 cards release 12-15: the 15 lane cards (branch release/cards-1215)
 
@@ -1716,3 +1816,45 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Sync**: 27 files written, 6 removed (the vortex's alternate copy); no move text changed. `sync --check` is in sync.
 - **Checked**: rounds gates as 12-17 (check.mjs 11 of 13, the same E18 three and E19); pnpm build 12 steps; phone gate
   PASS on a local serve, wall peak 57.4 MB, back 301-314 MB.
+
+## 2026-12-18 — cards: star counts re-read (local check branch stars/1218, not pushed)
+
+- **Why**: Kevin, 12-18: "also update star counts". Rounds lane `cards/r18-stars` 68bf5fb3a re-reads every card's GitHub
+  stars (dated 2026-12-18) and re-ranks Reach; Katagami goes to cost 3 and Atlas to cost 1 (their posters, pack and
+  share images re-render).
+- **Sync**: PIN cards 68bf5fb3a; 14 files written, 0 removed; `sync --check` in sync.
+- **Checked**: pnpm build 12 steps; phone gate PASS on a local serve, wall peak 57.4 MB, back 276-288 MB.
+- **Open**: the battle's engine (battle pin 42082168) keeps its own 26-card stats and costs, so team costs on the wall
+  follow the engine, not the card faces. This branch is for verification; Redesign A merges the rounds lane itself.
+
+## 2026-12-18 — TypeScript 7.1 (redesign A round 5d, local)
+
+- **Why**: Kevin, 12-18: "our personal website should be in typescript 7.1".
+- **Changed**: `typescript` 7.1.2 exact. `astro check` refuses a project on TypeScript 7 (astro 7.4.7 reads the root's
+  version first), so `pnpm check` and the build run `@astrojs/check`'s own `astro-check`, which loads the TypeScript
+  beside it: `.pnpmfile.cjs` gives `@astrojs/check` typescript 6.0.3 as a dependency in place of its peer, and the
+  `@volar` peers under it follow (an override or packageExtensions cannot: pnpm resolves a name that is also a peer as
+  the peer). A new build step, `tsc src` (`tsc -p tsconfig.json --noEmit`, 48 files), checks `src/` on 7.1.2.
+  TypeScript 7 found five spots in the scripts that 5.9 let through (`let x = null` with no declared type, a
+  `typeof fetch` that named its own parameter, a CDP session read after a null start); each is typed, no behaviour
+  changes.
+- **Checked**: a planted error in `src/components/Lang.astro` and one in `src/lib/site.ts` fail `astro-check` (3
+  errors), and `tsc src` fails on the `.ts` one; both removed. `pnpm check`, `pnpm test` (214 pass), lint, `pnpm build`
+  13 steps.
+- **Open**: `@astrojs/ts-content-mapper` (experimental) is Astro's path to checking `.astro` on TypeScript 7.1 itself;
+  move to it, and drop the hook, once it is stable or `@astrojs/check` takes TypeScript 7.
+
+## 2026-12-20 launch films: five General Translation films (feat/launches-1220)
+- **Why**: Kevin picked five more films for /launches from a numbered list ("01 03 04 07 08"), relayed by the Portfolio
+  redesign session.
+- **Changed**: `src/lib/launches.ts` (five entries, newest first, five new `film` keys), `public/launches/gt-{blog-figures,
+  built-with-claude,product-films,shopify-hydrogen,designing-docs}.{mp4,jpg}` (720p-class H.264 CRF 27, Built with Claude's poster the two marks at 12.3 s, the blog figures
+  reel kept portrait at 1080x1350, metadata stripped, encoded by `~/k7-rescue/launch-videos/encode-1220.zsh`), the five
+  titles in all 8 `ui.json` files and the `ui` hash in `src/i18n/manual.json` (translated by Claude; Designing docs for
+  humans takes the blog post's own titles in es, fr, ja and zh-CN).
+- **Decision**: dates come from the post where one carried the film (blog figures, 12-18), else the blog post (Designing
+  docs for humans, 09-17), else the master's file date (Built with Claude 12-08, product films 12-01, Shopify Hydrogen
+  11-18; no Hydrogen post is live). No `post` links: X carried a different 0:21 cut of the blog figures reel, and the
+  other four have no post that carried them. Built with Claude and the product films show other companies' public launch
+  films translated by General Translation, the same footage prototemplate.com/transcreate plays; no customer data,
+  dashboards or mail.

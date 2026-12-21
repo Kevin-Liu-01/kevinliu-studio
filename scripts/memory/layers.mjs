@@ -96,7 +96,7 @@ for (const pass of [1, 2]) for (const dir of [1, -1]) {
     if ((dir > 0 && y >= max - 2) || (dir < 0 && y <= 2)) break;
   }
 }
-// a touch lifts a card (the 300 ms hold that starts a drag) and lets it go, ten times, two cards in turn: the lifted
+// a touch lifts a card (a plainly sideways move starts its drag) and lets it go, ten times, two cards in turn: the lifted
 // card may print live while it is held, only it may add layers, and once it is home everything is as it was
 await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(1200);
 const lift = { before: await read('lift-before', 0), held: /** @type {any[]} */ ([]), after: /** @type {any[]} */ ([]), surfaces: /** @type {number[]} */ ([]) };
@@ -111,7 +111,8 @@ for (let i = 0; i < 10; i++) {
     /** @type {HTMLElement} */ (c.parentElement).setAttribute('data-gate-lift', '');
     const r = c.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 3;
     c.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
-    return { x, y };
+    c.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x + 24, clientY: y, bubbles: true, cancelable: true }));
+    return { x: x + 24, y };
   }, i);
   await page.waitForTimeout(700);
   const held = await read(`lift${i}-held`, 0); held.live = await surfaces(); lift.held.push(held);
@@ -132,6 +133,8 @@ const touch = (type, i, at) => page.evaluate(({ type, i, at }) => {
   let x = at && at.x, y = at && at.y;
   if (!at) { const r = c.getBoundingClientRect(); x = r.x + r.width / 2; y = r.y + r.height / 3; }
   c.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, buttons: type === 'pointerdown' ? 1 : 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+  // a touch drag starts on a plainly sideways move (no hold since cards speed review 2): 24 px across, none down
+  if (type === 'pointerdown') { x += 24; c.dispatchEvent(new PointerEvent('pointermove', { pointerId: 9, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true, cancelable: true })); }
   return { x, y };
 }, { type, i, at });
 const mark = (i, attr) => page.evaluate(({ i, attr }) => {

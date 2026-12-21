@@ -125,7 +125,12 @@
       "atlas": "Atlas",
       "docs": "Dokumentation",
       "openSource": "Open Source",
-      "everyLanguage": "Launch in jeder Sprache"
+      "everyLanguage": "Launch in jeder Sprache",
+      "blogFigures": "Blog-Grafiken",
+      "builtWithClaude": "Mit Claude gebaut",
+      "productFilms": "Videoübersetzung für Produktfilme",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "Dokumentation für Menschen gestalten"
     }
   },
   "notFound": {
@@ -137,8 +142,8 @@
   "battle": {
     "title": "Kampf",
     "titleArena": "Kampf, Arena",
-    "description": "Lassen Sie drei Projektkarten von {name} auf einer Spielmatte gegen drei weitere antreten – jede Figur erhebt sich als Hologramm über ihrer eigenen Karte.",
-    "descriptionArena": "Lassen Sie drei Projektkarten von {name} in einem flutlichterhellten Stadion gegen drei weitere antreten – mit eigenen Angriffseffekten für jede Disziplin und einstellbarem Tempo bis ×3.",
+    "description": "Lassen Sie drei Projektkarten von {name} auf einer Mat gegen drei weitere antreten – mit einer Zwischensequenz für jeden Spielzug.",
+    "descriptionArena": "Lassen Sie drei Projektkarten von {name} auf einem bemalten Boden gegen drei weitere antreten – mit acht eigens gestalteten Trainerfiguren und einer Zwischensequenz für jeden Spielzug.",
     "game": "Kartenkampf von {name}",
     "gameDescription": "Lassen Sie drei Projektkarten von {name} gegen drei weitere antreten – auf einer Mat oder in einer Arena.",
     "alt": "Drei Projektkarten gegen drei weitere auf der Mat",
@@ -200,7 +205,7 @@
     "battleLead": "Das Kartenkampfspiel von {name} ist ein kostenloses Browserspiel, in dem drei seiner Projektkarten gegen drei weitere antreten. Die Spiel-Engine ist deterministisch: Mit denselben Teams und demselben Startwert verläuft der Kampf immer gleich.",
     "teams": "Teams: {size} Karten mit Tintenkosten von insgesamt höchstens {budget}.",
     "ring": "Die Disziplinen bilden einen Ring: {ring}.",
-    "modes": "Zwei Modi nutzen dieselbe Spiel-Engine. Im Modus Arena wird in einem flutlichterhellten Stadion gekämpft. Im Modus Mat findet der Kampf auf einer Spielmatte statt, jede Figur als Hologramm über ihrer Karte. Beide laufen mit ×1, ×2 oder ×3, und wer die Leertaste hält, beschleunigt einen Zug.",
+    "modes": "Zwei Modi nutzen dieselbe Spiel-Engine. Im Modus Mat findet der Kampf auf einer Spielmatte statt, mit einer Zwischensequenz für jeden Spielzug. Im Modus Arena wird auf einem bemalten Boden gekämpft, mit acht eigens gestalteten Trainerfiguren.",
     "roster": "Aktuell stehen im Kampf {n} Karten zur Verfügung: {list}.",
     "playAt": "Spielen: {mat} (Mat) oder {arena} (Arena). Die Adresse unterstützt {hash}.",
     "aboutCards": "Diese Website zeigt {n} der Projekte als Sammelkarten. Jede Zahl auf einer Karte ist durch einen Beleg aus dem Repository des Projekts nachgewiesen.",

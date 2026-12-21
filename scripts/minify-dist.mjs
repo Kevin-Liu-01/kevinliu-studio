@@ -76,6 +76,29 @@ export function readdress(/** @type {string} */ dist, /** @type {string[]} */ pa
   return { pages: pages.length, refs, rewritten };
 }
 
+// The icon sprite Base.astro inlines on every page (src/lib/cards.ts) holds every glyph the site draws. Only the wall's
+// markup.js draws glyphs at run time; a page that does not load it keeps the symbols its own markup names and those they
+// name in turn, and drops the rest (redesign A round 5: about 1.5 KB on the wire of a card page)
+const SPRITE = /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" class="sprite"[^>]*>([\s\S]*?)<\/svg>/;
+const NAMED = /href="#([\w-]+)"/g;
+/** A page's html with its sprite cut to the symbols the page draws (unchanged on a page that loads markup.js) */
+export function pruneSprite(/** @type {string} */ html) {
+  const m = html.match(SPRITE);
+  if (!m || m.index === undefined || /\bmarkup\.js\b/.test(html)) return html;
+  const rest = html.slice(0, m.index) + html.slice(m.index + m[0].length);
+  const byId = new Map([...m[1].matchAll(/<symbol id="([\w-]+)"[\s\S]*?<\/symbol>/g)].map((x) => [x[1], x[0]]));
+  const keep = new Set(), todo = [...rest.matchAll(NAMED)].map((x) => x[1]);
+  while (todo.length) {
+    const id = /** @type {string} */ (todo.pop());
+    if (keep.has(id) || !byId.has(id)) continue;
+    keep.add(id);
+    for (const x of /** @type {string} */ (byId.get(id)).matchAll(NAMED)) todo.push(x[1]);
+  }
+  const open = m[0].slice(0, m[0].indexOf('>') + 1);
+  const sprite = keep.size ? `${open}${[...byId].filter(([id]) => keep.has(id)).map(([, s]) => s).join('')}</svg>` : '';
+  return html.slice(0, m.index) + sprite + html.slice(m.index + m[0].length);
+}
+
 /** Every page of dist, as paths under it (lib/pages.mjs: not the rounds' fragments under /ex/). */
 export const pagesOf = (/** @type {string} */ dist) => (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : isPage(path.relative(dist, path.join(dir, e.name)).split(path.sep).join('/')) ? [path.join(dir, e.name)] : [])); })(dist);
 
@@ -122,6 +145,12 @@ function run(dist) {
   if (failed.length) { console.error(`minify-dist: ${failed.length} file(s) did not parse:\n  ${failed.join('\n  ')}`); process.exit(1); }
   console.log(`minify-dist: ${written} files minified, ${(before / 1048576).toFixed(2)} -> ${(after / 1048576).toFixed(2)} MB before compression`);
   const pages = pagesOf(dist);
+  let cut = 0;
+  for (const file of pages) {
+    const html = fs.readFileSync(file, 'utf8'), out = pruneSprite(html);
+    if (out !== html) { fs.writeFileSync(file, out); cut += Buffer.byteLength(html) - Buffer.byteLength(out); }
+  }
+  console.log(`minify-dist: the icon sprite cut to each page's own glyphs, ${(cut / 1048576).toFixed(2)} MB before compression`);
   const a = readdress(dist, pages);
   console.log(`minify-dist: ${a.rewritten} of ${a.refs} year-kept code addresses in ${a.pages} pages renamed to the served bytes`);
   const id = stamp(dist, pages);

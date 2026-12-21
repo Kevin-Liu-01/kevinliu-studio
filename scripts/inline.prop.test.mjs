@@ -49,9 +49,9 @@ function el(attrs = {}, { seg = null, top = 0 } = {}) {
   let page = /** @type {any} */ (null);
   return Object.assign(e, { bind(p) { page = p; return e; } });
 }
-/** @param {{ mode: string | null, pause: string | null, reduced: boolean, dark: boolean, theme: string | null, throws: boolean, path?: string }} c */
+/** @param {{ mode: string | null, pause: string | null, reduced: boolean, dark: boolean, theme: string | null, saved?: string | null, throws: boolean, path?: string }} c */
 function page(c) {
-  const store = new Map(Object.entries({ [KEY.mode]: c.mode, [KEY.pause]: c.pause }).filter(([, v]) => v !== null));
+  const store = new Map(Object.entries({ [KEY.mode]: c.mode, [KEY.pause]: c.pause, [KEY.theme]: c.saved ?? null }).filter(([, v]) => v !== null));
   const p = /** @type {any} */ ({ store, writes: 0, focused: null, head: [], on: {}, don: {}, calls: [] });
   const seg = el();
   const header = ['human', 'machine'].map((m) => el({ modeSet: m }, { seg, top: 10 }).bind(p));
@@ -85,11 +85,12 @@ const run = (p, src) => vm.runInContext(src, p.ctx);
 // ---- BOOT, exhaustively
 const BOOT_DOMAIN = [];
 for (const mode of [null, 'machine', 'human', 'x']) for (const pause of [null, '1', '0', 'true']) for (const reduced of [false, true]) for (const dark of [false, true])
-  for (const theme of [null, 'dark', 'light', '']) for (const throws of [false, true]) BOOT_DOMAIN.push({ mode, pause, reduced, dark, theme, throws });
-// the model: a saved view and pause count only where storage can be read; reduced motion pauses regardless
+  for (const theme of [null, 'dark', 'light', '']) for (const saved of [null, 'dark', 'light', 'x']) for (const throws of [false, true]) BOOT_DOMAIN.push({ mode, pause, reduced, dark, theme, saved, throws });
+// the model: a saved view, pause and theme count only where storage can be read; ?theme= wins over a saved theme, a
+// saved theme (dark or light, nothing else) over the system's; reduced motion pauses regardless
 const bootModel = (c) => ({
   mode: !c.throws && c.mode === 'machine' ? 'machine' : 'human',
-  theme: c.theme || (c.dark ? 'dark' : 'light'),
+  theme: c.theme || (!c.throws && (c.saved === 'dark' || c.saved === 'light') ? c.saved : c.dark ? 'dark' : 'light'),
   paused: c.reduced || (!c.throws && c.pause === '1'),
   preload: !c.throws && c.mode === 'machine' ? 1 : 0,
 });
@@ -100,8 +101,8 @@ const bootMatches = (boot) => (c) => {
   assert.deepEqual(got, bootModel(c), JSON.stringify(c));
   return true;
 };
-test('BOOT sets the view, theme and pause the saved state and the system ask for, in all 512 cases', () => {
-  assert.equal(BOOT_DOMAIN.length, 512);
+test('BOOT sets the view, theme and pause the saved state and the system ask for, in all 2048 cases', () => {
+  assert.equal(BOOT_DOMAIN.length, 2048);
   for (const c of BOOT_DOMAIN) bootMatches(BOOT)(c);
 });
 
@@ -180,7 +181,8 @@ test('mutation controls: every inline-script property fails on its planted chang
   const swap = (src, from, to) => { assert.equal(src.split(from).length, 2, from); return src.replace(from, to); };
   // the boot before this change: one try around the saved pause and reduced motion, so a storage that throws drops
   // the reduced-motion pause
-  const oneTry = swap(BOOT, "var p=matchMedia('(prefers-reduced-motion: reduce)').matches;try{p=p||localStorage.getItem(\"ill-pause\")==='1'}catch(e){}if(p)d.dataset.paused=''", "try{if(localStorage.getItem(\"ill-pause\")==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.paused=''}catch(e){}");
+  // (the redesign's BOOT keeps its prerender re-read, so its pause line also clears a stale pause)
+  const oneTry = swap(BOOT, "var p=matchMedia('(prefers-reduced-motion: reduce)').matches;try{p=p||localStorage.getItem(\"ill-pause\")==='1'}catch(e){}if(p)d.dataset.paused='';else delete d.dataset.paused", "try{if(localStorage.getItem(\"ill-pause\")==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.paused=''}catch(e){}");
   assert.throws(() => { for (const c of BOOT_DOMAIN) bootMatches(oneTry)(c); }, /"throws":true/);
   // B26 (3b99726) reverted: a restored page keeps the view it was left in
   refuted('the view follows the model over generated visits (control: restore ignored)', visit, visitMatches(swap(MODE_SWITCH, 'if(!e.persisted)return;var m=', 'return;var m=')));

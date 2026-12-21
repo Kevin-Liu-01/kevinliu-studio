@@ -9,12 +9,13 @@
 //     rewrites the checked-in lastmod.json) waits for every gate, as it did when the gates ran first.
 // Each step's output prints whole when it ends, under a line with its name, time and result.
 // Locally, a build whose inputs (scripts/lib/inputs.mjs: every file git sees, the installed packages, Node and the
-// build's variables) and dist/ are what the last green build left is skipped. Never under CI or VERCEL, or with --force.
+// build's variables) and dist/ are what the last green build left is skipped. The star bake runs first, always. Never under CI or VERCEL, or with --force.
 //   node scripts/build.mjs [--force]
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { inputs, keyOf, distPrint } from './lib/inputs.mjs';
+import { bake } from './stars.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const bin = (name) => path.join(ROOT, 'node_modules/.bin', name);
@@ -27,7 +28,10 @@ const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 const STEPS = [
   { name: 'astro build', cmd: [bin('astro'), 'build'] },
   { name: 'lint', cmd: [bin('oxlint'), '--deny-warnings', 'src', 'scripts', 'astro.config.mjs'] },
-  { name: 'astro check', cmd: [bin('astro'), 'check', '--noSync'], startOn: ['astro build', /\[types\] Generated/] },
+  // the .astro files are checked by @astrojs/check's own command on its own TypeScript 6 (.pnpmfile.cjs): `astro check`
+  // refuses a project on TypeScript 7, and the project's tsc (7.1) checks src and the scripts itself
+  { name: 'astro check', cmd: [bin('astro-check')], startOn: ['astro build', /\[types\] Generated/] },
+  { name: 'tsc src', cmd: [bin('tsc'), '-p', 'tsconfig.json', '--noEmit'], startOn: ['astro build', /\[types\] Generated/] },
   { name: 'tsc scripts', cmd: [bin('tsc'), '-p', 'tsconfig.scripts.json'] },
   // the tests run while Astro writes dist/, so the ones that read dist/ skip it here (KL_DIST=building) and run again
   // over the finished dist/ once it is verified
@@ -35,10 +39,10 @@ const STEPS = [
   { name: 'lock-check', cmd: node('scripts/lock-check.mjs') },
   { name: 'i18n check', cmd: node('scripts/i18n-extract.mjs', '--check') },
   { name: 'minify', cmd: node('scripts/minify-dist.mjs'), after: ['astro build'] },
-  { name: 'lastmod', cmd: node('scripts/lastmod.mjs'), after: ['minify', 'lint', 'astro check', 'tsc scripts', 'test', 'lock-check', 'i18n check'] },
+  { name: 'lastmod', cmd: node('scripts/lastmod.mjs'), after: ['minify', 'lint', 'astro check', 'tsc src', 'tsc scripts', 'test', 'lock-check', 'i18n check'] },
   { name: 'verify-build', cmd: node('scripts/verify-build.mjs'), after: ['lastmod'] },
   { name: 'check-release', cmd: node('scripts/check-release.mjs', 'dist/index.html'), after: ['verify-build'] },
-  { name: 'dist tests', cmd: node('--test', 'scripts/sw.prop.test.mjs', 'scripts/cache.prop.test.mjs'), after: ['verify-build'] },
+  { name: 'dist tests', cmd: node('--test', 'scripts/sw.prop.test.mjs', 'scripts/cache.prop.test.mjs', 'scripts/cards-filter.test.mjs', 'scripts/cards-grid.test.mjs'), after: ['verify-build'] },
 ];
 
 const t0 = performance.now();
@@ -49,6 +53,9 @@ const secs = (t) => ((t - t0) / 1000).toFixed(1);
 const DIST = path.join(ROOT, 'dist');
 const STAMP = path.join(ROOT, 'node_modules/.cache/build/stamp.json');
 const OWN = ['lastmod.json'];
+// the star bake comes first (scripts/stars.mjs): each card's GitHub star count, read fresh by every build and written
+// to src/lib/stars.gen.mjs, so a changed count is a changed input below. STARS=off keeps the last counts (no network)
+await bake({ offline: process.env.STARS === 'off' });
 const full = Boolean(process.env.CI || process.env.VERCEL || process.argv.includes('--force'));
 const before = full ? null : inputs(ROOT);
 if (before) {

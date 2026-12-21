@@ -18,7 +18,10 @@
     "email": "Email",
     "cards": "Cards",
     "markdown": "Markdown",
-    "noTwin": "no twin"
+    "noTwin": "no twin",
+    "theme": "Theme",
+    "more": "More",
+    "motion": "Motion"
   },
   "home": {
     "imageAlt": "{name}'s {n} project cards",
@@ -59,7 +62,15 @@
     "art": "Art",
     "frame": "Frame",
     "altArt": "Alt art",
-    "altArtN": "Alt art {n}"
+    "altArtN": "Alt art {n}",
+    "newPack": "New Pack",
+    "cardPage": "Card Page",
+    "undo": "Undo",
+    "nLeft": "{n} left",
+    "swapIn": "Swap In",
+    "inkUnit": "ink",
+    "joinedTeam": "{title} joined your team",
+    "leftTeam": "{title} left your team"
   },
   "cards": {
     "title": "Cards",
@@ -125,7 +136,12 @@
       "atlas": "Atlas",
       "docs": "Docs",
       "openSource": "Open source",
-      "everyLanguage": "Launch in every language"
+      "everyLanguage": "Launch in every language",
+      "blogFigures": "Blog figures",
+      "builtWithClaude": "Built with Claude",
+      "productFilms": "Video translation for product films",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "Designing docs for humans"
     }
   },
   "notFound": {
@@ -137,8 +153,8 @@
   "battle": {
     "title": "Battle",
     "titleArena": "Battle, Arena",
-    "description": "Play three of {name}'s project cards against three more on a card mat, each fighter rising as a hologram over its own card.",
-    "descriptionArena": "Play three of {name}'s project cards against three more in a floodlit stadium, with each discipline's own attack effects and a speed control up to ×3.",
+    "description": "Play three of {name}'s project cards against three more on a card mat, with a cutscene for every move.",
+    "descriptionArena": "Play three of {name}'s project cards against three more on a painted floor, with eight original trainer figures and a cutscene for every move.",
     "game": "{name}'s card battle",
     "gameDescription": "Play three of {name}'s project cards against three more, on a card mat or in an arena.",
     "alt": "Three project cards against three more on the card mat",
@@ -200,7 +216,7 @@
     "battleLead": "{name}'s card battle is a free browser game in which three of his project cards play three more. The engine is deterministic: the same teams and seed always play the same battle.",
     "teams": "Teams: {size} cards whose inks add up to {budget} or less.",
     "ring": "Disciplines form a ring: {ring}.",
-    "modes": "Two modes share one engine. Arena plays the battle in a floodlit stadium. Mat plays it on a card mat, each fighter a hologram over its card. Both play at ×1, ×2 or ×3, and holding Space hurries a turn along.",
+    "modes": "Two modes share one engine. Mat plays the battle on a card mat with a cutscene for every move. Arena plays it on a painted floor, with eight original trainer figures.",
     "roster": "The battle holds {n} cards today: {list}.",
     "playAt": "Play: {mat} (Mat) or {arena} (Arena). The address takes {hash}.",
     "aboutCards": "This site shows {n} of the projects as collectible cards. Every number on a card has a receipt from the project's repository.",

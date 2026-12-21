@@ -125,7 +125,12 @@
       "atlas": "Atlas",
       "docs": "Documentação",
       "openSource": "Código aberto",
-      "everyLanguage": "Lançamento em todos os idiomas"
+      "everyLanguage": "Lançamento em todos os idiomas",
+      "blogFigures": "Figuras do blog",
+      "builtWithClaude": "Feito com Claude",
+      "productFilms": "Tradução de vídeo para vídeos de produto",
+      "shopifyHydrogen": "Shopify Hydrogen",
+      "designingDocs": "Projetar documentação para pessoas"
     }
   },
   "notFound": {
@@ -137,8 +142,8 @@
   "battle": {
     "title": "Batalha",
     "titleArena": "Batalha, Arena",
-    "description": "Jogue com três cartas de projetos de {name} contra outras três em um tapete de jogo, com cada lutador surgindo como holograma sobre a própria carta.",
-    "descriptionArena": "Jogue com três cartas de projetos de {name} contra outras três em um estádio iluminado por refletores, com efeitos de ataque próprios de cada disciplina e velocidade ajustável até ×3.",
+    "description": "Jogue com três cartas de projetos de {name} contra outras três em um tapete de jogo, com uma cena animada para cada golpe.",
+    "descriptionArena": "Jogue com três cartas de projetos de {name} contra outras três em um piso pintado, com oito figuras originais de treinadores e uma cena animada para cada golpe.",
     "game": "Batalha de cartas de {name}",
     "gameDescription": "Jogue com três cartas de projetos de {name} contra outras três, em um tapete de jogo ou em uma arena.",
     "alt": "Três cartas de projetos contra outras três no tapete de jogo",
@@ -200,7 +205,7 @@
     "battleLead": "A batalha de cartas de {name} é um jogo gratuito para navegador em que três cartas de seus projetos enfrentam outras três. O motor é determinístico: as mesmas equipes e a mesma semente sempre produzem a mesma batalha.",
     "teams": "Equipes: {size} cartas com custo total de até {budget} tintas.",
     "ring": "As disciplinas formam um ciclo: {ring}.",
-    "modes": "Dois modos compartilham o mesmo motor. No modo Arena, a batalha acontece em um estádio iluminado por refletores. No modo Tapete, ela acontece em um tapete de jogo, com cada lutador como holograma sobre sua carta. Os dois rodam em ×1, ×2 ou ×3, e segurar a barra de espaço acelera um turno.",
+    "modes": "Dois modos compartilham o mesmo motor. No modo Tapete, a batalha acontece em um tapete de jogo, com uma cena animada para cada golpe. No modo Arena, ela acontece em um piso pintado, com oito figuras originais de treinadores.",
     "roster": "Hoje, a batalha conta com {n} cartas: {list}.",
     "playAt": "Jogue: {mat} (Tapete) ou {arena} (Arena). O endereço aceita {hash}.",
     "aboutCards": "Este site apresenta {n} dos projetos como cartas colecionáveis. Cada número em uma carta tem um comprovante no repositório do projeto.",
