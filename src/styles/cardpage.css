@@ -42,6 +42,10 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage .rc > summary { display: block; list-style: none; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
 .cardpage .rc > summary::-webkit-details-marker { display: none; }
 .cardpage .rc > summary:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 4px; }
+/* a figure's stat mark at its cell's right, in the text's ink, as the lens's record and /about's counts set theirs (Kevin
+   12-20); Reach (GitHub stars) wears the star */
+.cardpage .cp-facts summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cardpage .cp-facts .i { --icon: 32px; }
 .cardpage .cp-facts code { margin-top: 6px; }
 /* the card's span on the record of making: its first and last commit dates on the same ruler as /cards */
 .cardpage .cp-span { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 24px 0 20px; font: 500 13px/20px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }

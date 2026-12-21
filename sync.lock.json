@@ -1,26 +1,26 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "611489b91 + e581f231 + 42082168",
+ "head": "22fc7af08 + e581f231 + 42082168",
  "pins": {
-  "cards": "611489b91",
+  "cards": "22fc7af08",
   "sound": "e581f231",
   "battle": "42082168"
  },
- "synced": "2026-12-19T00:33:54.056Z",
+ "synced": "2026-12-20T22:55:46.710Z",
  "stages": {
   "cards": {
    "files": 1872,
-   "bytes": 148796985,
+   "bytes": 148806098,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "3330e9f66b783b4f4095b07b30fa339742983a8f75db70a066e7b09ea5ed3337",
-     "bytes": 57060
+     "sha256": "389604640a944cef32066cbcb06e72505d653e3240b999d0d76637a1ca74a815",
+     "bytes": 60224
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "2817cc7f46c7af2ba217e236e322c40af3a49c2cd350d9c36984ed99726a44a5",
-     "bytes": 148436
+     "sha256": "4e8ce1b1c03a0f466206ad926eb616277f866b6d9df6d83dc78a9e91f1c90952",
+     "bytes": 152161
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -54,18 +54,18 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "e020f779c6779c5b307209cafd94614e95d6c38dc557d77232cc3ae16f6ffbb7",
-     "bytes": 72993
+     "sha256": "b1609ca277cf311f50e0c8396537ce2acdce18eb44a919c1f076ce28ea2c5e4e",
+     "bytes": 73454
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "c3e12fa6183987c280ab96e5a39c0f8f8ab86ada72c7bcb733938850122ce5b6",
-     "bytes": 30800
+     "sha256": "3b1ee7c84a645a3bfff0e8b1b16a49d7f0665799b6b6eec9c86b8485e630fa07",
+     "bytes": 31081
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "c4523045ccbf71c7e948c6314d5976dac61b5bee9ceb0dc6f7c168806db87614",
-     "bytes": 117369
+     "sha256": "cd5673b92625059e8c84d6e81a4125c5ae23a8c15738c225dcc7e450007483d5",
+     "bytes": 117713
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",
@@ -5364,8 +5364,8 @@
     },
     "public/ex/icons/icons.svg": {
      "src": "r4/ex/icons/icons.svg",
-     "sha256": "6c4bcd404d1bb4dc3326f62ddd90950595966400a5609d99a8087c18be35fbc7",
-     "bytes": 19956
+     "sha256": "6b2ce6a5d80507087a4a2696140288b9991fddbcee2f04ac55a5493be5d74466",
+     "bytes": 20435
     },
     "public/ex/media/agent-machines/alt/aisle/cast.webp": {
      "src": "r4/ex/media/agent-machines/alt/aisle/cast.webp",
@@ -9349,8 +9349,8 @@
     },
     "vendor/ex/tools/wall-rule.mjs": {
      "src": "r4/ex/tools/wall-rule.mjs",
-     "sha256": "fa94e130409395b0c9c065026985709238d782737d3233924e029ca250e0ac8b",
-     "bytes": 8117
+     "sha256": "36ebf460d3620e6716b6da82517d73f7a1219d9ea9ed90166f0f56a5426b5031",
+     "bytes": 8776
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",

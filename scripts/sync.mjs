@@ -56,7 +56,7 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // every pop-up skippable with a Skip key, the boot cuts, Kevin Wiki media), which carries production f28393ef itself, so the
 // site needs no bench-row, cardText or board-card-size transform, and on it the battle's three faces cut again from Katagami
 // 2.0 (42082168, branch play/katagami-2-0-on-223218dd)
-const PIN = { cards: '611489b91', sound: 'e581f231', battle: '42082168' };
+const PIN = { cards: '22fc7af08', sound: 'e581f231', battle: '42082168' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

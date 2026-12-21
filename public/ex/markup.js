@@ -630,8 +630,9 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   const sourceOf = (f) => (f.repo && !NOLINK.has(f.id) ? f.repo.replace(/ .*$/, '') : '');
   // The record (redesign A, 12-11, in B's order): the logo, the name and what it is; then (in the lens, its keys) the four
   // figures as one row, each its number and unit with its receipt behind its own disclosure; the range of dates its work
-  // spans; the trait and every move once in full, each receipt behind its own disclosure; then the pinned commit and the
-  // credit. The lens lifts .rhead beside Close and puts its keys and printings between the parts.
+  // spans; the two moves the face does not print, in full, each receipt behind its own disclosure (round 6: the trait and
+  // the face's moves are the card's own, printed beside it); then the pinned commit and the credit. The lens lifts .rhead
+  // beside Close and puts its keys before the record and its frame printings before the pin (its art under the card).
   function sheet(f, media) {
     const face = givenFace(f, {});
     const m = mediaOf(f, { media });
@@ -640,20 +641,23 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
     const figs = factOrder(f).map(([k]) => {
       const fact = f.facts[FACT[k]];
-      // --n: the figure's length, so the record's four in one row set each in one line by its size (ui.css .fig b); on the
-      // figure, so the summary stays the line a page localizes (the site's i18n room)
+      // its stat's mark closes the summary, after the figure and its unit (the line a page localizes, the site's i18n
+      // room); Reach (GitHub stars) wears the star (Kevin 12-20), the others the card's own stat marks
       const v = num(fact.value);
-      return `<details class="fig" data-stat="${k}" style="--n:${String(v).length}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span></summary><code>${t(fact.receipt)}</code></details>`;
+      return `<details class="fig" data-stat="${k}"><summary><b>${t(v)}</b> <span class="unit">${t(unitOf(fact.value, fact.unit))}</span>${icon(k === 'atk' ? 'star' : k)}</summary><code>${t(fact.receipt)}</code></details>`;
     }).join('');
     const sp = spanOf(f);
-    const moves = f.moves.map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
+    // the moves the face does not print (round 6, Kevin 12-19: the lens repeated the trait and the face's two moves beside
+    // the card that prints them); the face's own by its index (face.gen.js where a page or node has it, else the same
+    // derivation, faceIndex: equal for all 31), so a re-derived face moves them here by itself
+    const onFace = new Set((face && face.idx) || faceIndex(f));
+    const moves = f.moves.filter((mv, i) => !onFace.has(i)).map((mv) => `<details class="mv"><summary>${moveText(mv)}</summary><code>${t(mv.receipt)}</code></details>`).join('');
     const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
     const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
     return `<div class="rhead">${logoHtml}<div class="rname"><h2>${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
 <div class="figs">${figs}</div>
 <p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
-${f.trait ? `<details class="trait"><summary><b>${t(f.trait.name)}</b> ${t(f.trait.rule)}</summary><code>${t(f.trait.receipt)}</code></details>` : ''}
-<div class="moves">${moves}</div>
+${moves ? `<div class="moves">${moves}</div>` : ''}
 ${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}).credit].filter(Boolean).map((c) => `<p class="credit">${t(c)}</p>`).join('')}`;
   }
 

@@ -1243,11 +1243,13 @@
   // prints the primary only.
   const PR = globalThis.PRINTINGS || null;
   const arts = document.createElement('div');
-  arts.className = 'arts';
+  arts.className = 'arts lart';
   arts.setAttribute('role', 'group');
   arts.setAttribute('aria-label', 'Art');
   arts.hidden = true;
-  printsEl.append(arts);
+  // under the lens card, as the card page's stand holds them (round 6, Kevin 12-19), not in the record; after the card in
+  // the dialog's order, so Tab reaches them before the step keys and the record
+  insCard.after(arts);
   const artNow = {};
   // each card's picker is built once and kept (artBtns), and its pictures are asked for only after the step's next paint,
   // so stepping the lens paints the card first (round 5 A/B: a fresh lazy <img> per printing per step cost lens-step ~100 ms)
@@ -1256,6 +1258,7 @@
     const P = PR && PR.of(id);
     arts.hidden = !P;
     if (!P) { arts.replaceChildren(); return; }
+    arts.style.setProperty('--n', String(P.length)); // the narrow tray sizes its thumbnails by their count (ui.css .lart)
     const now = artNow[id] || P[0].label;
     let bs = artBtns[id];
     if (!bs) {
@@ -1562,7 +1565,7 @@
       const page = sheetBody.clientHeight * 0.85;
       sheetBody.scrollBy({ top: { ArrowUp: -48, ArrowDown: 48, PageUp: -page, PageDown: page }[k], behavior: 'instant' });
     } else if (k === 'Tab') {
-      const f = $$('#lifted, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary, #toast:not([hidden]) .toast-act', ins).filter((n) => n.offsetParent || n.id === 'lifted');
+      const f = $$('#lifted, .lart button, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary, #toast:not([hidden]) .toast-act', ins).filter((n) => n.offsetParent || n.id === 'lifted');
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }

@@ -132,7 +132,9 @@ header.top .links a {
   transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }
 header.top .links a[aria-current='page'] { color: var(--clay); background: var(--ink-1); font-weight: 600; }
-@media (hover: hover) and (pointer: fine) { header.top .links a:hover { color: var(--ink-1); } }
+/* a hover lifts a place's label to ink; the current place keeps its panel-white label on its ink pill (round 6, Kevin
+   12-19: the hover's ink on the ink pill left the current pill blank in every theme) */
+@media (hover: hover) and (pointer: fine) { header.top .links a:not([aria-current='page']):hover { color: var(--ink-1); } }
 header.top .links a:active { transform: scale(var(--press-s, 0.98)); transition: none; }
 @media (pointer: coarse) { header.top .links a { height: 44px; font-size: 16px; line-height: 22px; } }
 /* the track: one white pill for every setting */
