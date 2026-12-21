@@ -3,13 +3,14 @@
 // with the cut-out itself, lit by a key light that casts real shadows, a sky light and a rim light in the card's own
 // colour. The field is the rival lead's world: its picture, softened, on a curved screen behind a lit floor that takes
 // its colour, with fog between. The camera is a position and a target moved on the scene clock (`clock.js`), so speed,
-// hurry and hit-stop reach it like everything else. The 2D effects canvas and the numbers sit over this canvas and ask
-// `spot()` where a fighter is on screen.
+// hurry and hit-stop reach it like everything else. The effects (`fx.js`) live in this same scene; the numbers sit over
+// the canvas and ask `spot()` where a fighter is on screen.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { rate, tween, ease, wait } from './clock.js';
 
 const $ = (s, e = document) => e.querySelector(s);
@@ -23,7 +24,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -34,13 +35,24 @@ scene.fog = new THREE.Fog('#0b0d14', 18, 40);
 const camera = new THREE.PerspectiveCamera(36, 1.6, 0.1, 140);
 
 // glow only where the light is hottest; off on touch screens, where its buffers cost more memory than it is worth
-let composer = null, bloom = null;
+let composer = null, bloom = null, punchPass = null;
 if (!touch) {
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.5, 0.9);
   composer.addPass(bloom);
+  punchPass = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uAt: { value: new THREE.Vector2(0.5, 0.5) }, uAmt: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uAt; uniform float uAmt; varying vec2 vUv;
+      void main(){ vec2 d = vUv - uAt; float L = smoothstep(.05, .9, length(d)); vec3 c = vec3(0.);
+        for (int i = 0; i < 7; i++) { float k = 1. - uAmt * L * .16 * float(i) / 6.; float s = uAmt * L * .02;
+          c += vec3(texture2D(tDiffuse, uAt + d*(k + s)).r, texture2D(tDiffuse, uAt + d*k).g, texture2D(tDiffuse, uAt + d*(k - s)).b); }
+        gl_FragColor = vec4(c / 7., 1.); }`,
+  });
+  punchPass.enabled = false;
+  composer.addPass(punchPass);
   composer.addPass(new OutputPass());
 }
 
@@ -155,7 +167,7 @@ export async function field(src) {
     avg = [d[0], d[1], d[2]]; top = [d[12], d[13], d[14]];
   } else { g.fillStyle = '#1a1d28'; g.fillRect(0, 0, W, H); }
   backTex.needsUpdate = true;
-  const floorRgb = avg.map((v) => Math.round(26 + v * 0.42));
+  const floorRgb = avg.map((v) => Math.round(42 + v * 0.42));
   paintFloor(floorRgb);
   const fog = new THREE.Color(`rgb(${top.map((v) => Math.round(8 + v * 0.3)).join(',')})`);
   scene.background = fog; scene.fog.color = fog; haze.material.color = fog;
@@ -175,7 +187,7 @@ function shellMaterial() {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uColor: { value: new THREE.Color('#9fd0ff') }, uOn: { value: 0 }, uTime: { value: 0 } },
     vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 w = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = normalize(cameraPosition - w.xyz); vP = position; gl_Position = projectionMatrix*viewMatrix*w; }',
-    fragmentShader: 'uniform vec3 uColor; uniform float uOn; uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.4); float hex = smoothstep(.92,.98, abs(sin(vP.y*18. + uTime*2.)) ); gl_FragColor = vec4(uColor * (f*1.3 + hex*.12 + .04), 1.) * uOn; }',
+    fragmentShader: 'uniform vec3 uColor; uniform float uOn; uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ float f = pow(clamp(1. - abs(dot(normalize(vN), normalize(vV))), 0., 1.), 2.4); float hex = smoothstep(.92,.98, abs(sin(vP.y*18. + uTime*2.)) ); gl_FragColor = vec4(uColor * (f*1.3 + hex*.12 + .04), 1.) * uOn;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
   });
 }
 
@@ -194,6 +206,11 @@ for (const side of ['player', 'rival']) {
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.02;
   const rim = new THREE.PointLight('#ffffff', 0, 7, 1.4);
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.4, 7, 48, 1, true), new THREE.MeshBasicMaterial({ map: pillarTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0, toneMapped: false }));
+  // brightest down its middle, so the column has no edge
+  pillar.material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFc;').replace('#include <project_vertex>', '#include <project_vertex>\nvFc = abs(dot(normalize(normalMatrix*normal), normalize(mvPosition.xyz)));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFc;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= pow(clamp(vFc, 0., 1.), 2.2) * .7;');
+  };
   pillar.position.y = 3.5; pillar.visible = false;
   const card = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.29), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, toneMapped: false }));
   card.visible = false;
@@ -297,7 +314,7 @@ async function solid(who) {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const map = texture(cimg, touch ? 1024 : 1600);
-  const u = { uCut: { value: R.cut ?? 0.5 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uDissolve: { value: 0 }, uRim: { value: new THREE.Color(who.deep || '#333') }, uEdge: { value: new THREE.Color(who.energy || '#fff') } };
+  const u = { uCut: { value: R.cut ?? 0.5 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uTint: { value: new THREE.Color(0, 0, 0) }, uDissolve: { value: 0 }, uRim: { value: new THREE.Color(who.deep || '#333') }, uEdge: { value: new THREE.Color(who.energy || '#fff') } };
   const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.58, metalness: 0.06, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -305,7 +322,7 @@ async function solid(who) {
       .replace('#include <common>', '#include <common>\nattribute vec2 flag; varying vec2 vFlag; varying vec3 vObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlag = flag; vObj = position;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uFlash; uniform float uDissolve; uniform float uCut; uniform vec3 uRim; uniform vec3 uEdge; varying vec2 vFlag; varying vec3 vObj;\nfloat hash3(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }\nfloat vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uFlash; uniform vec3 uTint; uniform float uDissolve; uniform float uCut; uniform vec3 uRim; uniform vec3 uEdge; varying vec2 vFlag; varying vec3 vObj;\nfloat hash3(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }\nfloat vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }')
       .replace('#include <alphatest_fragment>', `
         float dn = vnoise(vObj * 3.2) * .7 + vnoise(vObj * 9.) * .3;
         float cut = uDissolve * 1.15 - .08;
@@ -315,13 +332,14 @@ async function solid(who) {
         diffuseColor.a = 1.;
         if (vFlag.x > .5) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3,.59,.11))), diffuseColor.rgb, .6) * .62;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += uFlash;
+        totalEmissiveRadiance += uFlash + uTint * (.35 + .65 * smoothstep(1.6, 0., vObj.y));
         if (uDissolve > 0.) totalEmissiveRadiance += uEdge * 3. * (1. - smoothstep(0., .07, dn - cut));`);
   };
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: R.cut ?? 0.5 });
   mesh.userData.u = u;
+  mesh.userData.fronts = front.filter((i) => i >= 0);
   const out = { mesh, size: V(W, H, D) };
   solids.set(who.id, out);
   // keep six: a battle's two teams; the oldest that is not on the field goes
@@ -372,6 +390,15 @@ export async function cast(side, who) {
   }).catch(() => {});
 }
 
+/** Build fighters before they are needed, one at a time, so no switch waits for one. */
+export async function warm(whos) {
+  for (const who of whos) {
+    const s = await solid(who).catch(() => null);
+    if (s) renderer.initTexture(s.mesh.material.map);
+    await new Promise((r) => setTimeout(r, 120));
+  }
+}
+
 /** Where a side's fighter is on screen, relative to the stage: its centre, foot and size. */
 export function spot(side) {
   const s = sides[side];
@@ -417,6 +444,35 @@ let shakeAmp = 0;
 /** A jolt of the whole view. */
 export function shake(amount = 0.5) { if (!calm.matches) shakeAmp = Math.max(shakeAmp, amount * 0.16); }
 
+/** The picture tears outward from a side for a moment: zoom blur and split colours, for a blow that matters. */
+export function punch(side, amount = 0.6) {
+  if (!punchPass || calm.matches) return;
+  const p = anchor(side).project(camera);
+  punchPass.uniforms.uAt.value.set((p.x + 1) / 2, (p.y + 1) / 2);
+  punchPass.uniforms.uAmt.value = amount; punchPass.enabled = true;
+}
+
+// ---------------------------------------------------------------- for the effects
+/** The scene itself, for `fx.js`. */
+export const gl = { scene, camera, touch, calm };
+const hooks = new Set();
+/** Run every drawn frame with the scene time passed (0 in a hit-stop) and the scene clock, in seconds. */
+export function onFrame(fn) { hooks.add(fn); }
+/** The top of what is under a point: the floor or a platform. */
+export const ground = (x, z) => (Math.min(Math.hypot(x - AT.player.x, z - AT.player.z), Math.hypot(x - AT.rival.x, z - AT.rival.z)) < 1.65 ? 0.165 : 0);
+/** A side's fighter in the world at a height (0 its foot, 1 its top), where it is now. */
+export function anchor(side, k = 0.5) {
+  const s = sides[side];
+  return s.pose.getWorldPosition(V()).add(V(0, s.size.y * k, 0));
+}
+export const sizeOf = (side) => sides[side].size;
+/** A random point on the front of a side's fighter, or null while it is not on the field. */
+export function surface(side) {
+  const s = sides[side], f = s.mesh?.userData.fronts;
+  if (!f?.length || !s.body.visible) return null;
+  return V().fromBufferAttribute(s.mesh.geometry.attributes.position, f[Math.floor(Math.random() * f.length)]).applyMatrix4(s.mesh.matrixWorld);
+}
+
 // ---------------------------------------------------------------- frames
 let sceneT = 0, wall = 0, visible = true;
 function frame(now) {
@@ -434,6 +490,7 @@ function frame(now) {
   // the fighters breathe, the platforms' light turns
   for (const side of ['player', 'rival']) {
     const s = sides[side];
+    if (s.mesh) { const c = s.mesh.userData.u.uTint.value; if (s.tint) c.set(s.tint).multiplyScalar(0.3 + Math.sin(sceneT * 4.5) * 0.12); else c.setRGB(0, 0, 0); }
     if (s.mesh && !s.down && !calm.matches) {
       const b = Math.sin(sceneT * 2.2 + s.phase);
       s.mesh.scale.set(1 - b * 0.008, 1 + b * 0.016, 1);
@@ -442,6 +499,8 @@ function frame(now) {
     s.glow.material.opacity = 0.42 + Math.sin(sceneT * 1.6 + s.phase) * 0.08;
     s.shell.material.uniforms.uTime.value = sceneT;
   }
+  for (const fn of hooks) fn(dt * r, sceneT);
+  if (punchPass?.enabled) { const u = punchPass.uniforms.uAmt; u.value *= Math.pow(0.002, dt); if (u.value < 0.02) punchPass.enabled = false; }
   impact.intensity *= Math.pow(0.004, dt * Math.max(r, 0.2));
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
@@ -469,7 +528,10 @@ run();
 // ---------------------------------------------------------------- what fighters do
 const S = (side) => sides[side];
 const toward = (side) => { const d = AT[other(side)].clone().sub(AT[side]); d.y = 0; return d.normalize(); };
-const flash = (side, color = '#ffffff', amount = 1, ms = 260) => {
+/** A colour that pulses in a fighter from its feet up while a status holds it; null for none. */
+export const tint = (side, color) => { S(side).tint = color; };
+/** Light a fighter from within for a moment. */
+export const flash = (side, color = '#ffffff', amount = 1, ms = 260) => {
   const u = S(side).mesh?.userData.u; if (!u) return;
   const c = new THREE.Color(color);
   return tween(ms, (t) => u.uFlash.value.copy(c).multiplyScalar(amount * (1 - t)), ease.out);
@@ -526,12 +588,31 @@ export async function recall(side) {
   s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0);
 }
 
+// what a charge leaves behind: its own shape in its card's colour, thinning
+const ghostMat = (map, color) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { map: { value: map }, uColor: { value: new THREE.Color(color) }, uA: { value: 0.5 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform sampler2D map; uniform vec3 uColor; uniform float uA; varying vec2 vUv; void main(){ vec4 t = texture2D(map, vUv); if (t.a < .4) discard; gl_FragColor = vec4(uColor*(.35 + dot(t.rgb, vec3(.33))*.9)*uA, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+});
+/** Leave a fighter's shape where it is now, thinning from `a`. */
+export function ghost(side, a = 0.5) {
+  const s = S(side); if (!s.mesh || calm.matches) return;
+  const m = new THREE.Mesh(s.mesh.geometry, ghostMat(s.mesh.material.map, s.who.energy));
+  s.mesh.updateWorldMatrix(true, false); m.matrixAutoUpdate = false; m.matrix.copy(s.mesh.matrixWorld);
+  m.frustumCulled = false;
+  scene.add(m);
+  tween(320, (t) => { m.material.uniforms.uA.value = a * (1 - t); }, ease.linear).then(() => { scene.remove(m); m.material.dispose(); });
+}
+
 /** A charge across the field: resolves at contact, then goes home on its own. */
 export async function lunge(side, { far = 1 } = {}) {
   const s = S(side), d = toward(side), dist = AT[side].distanceTo(AT[other(side)]) * 0.56 * far;
   // gather, then go
   await tween(calm.matches ? 1 : 140, (t) => { s.pose.position.copy(d).multiplyScalar(-0.25 * t); s.pose.scale.set(1 + t * 0.06, 1 - t * 0.08, 1); }, ease.out);
+  let shed = 0;
   await tween(calm.matches ? 1 : 200, (t) => {
+    if (t > shed) { ghost(side); shed += 0.16; }
     s.pose.position.copy(d).multiplyScalar(-0.25 + (dist + 0.25) * t);
     s.pose.position.y = Math.sin(t * Math.PI) * 0.35;
     s.pose.scale.set(1 - t * 0.04, 1 + t * 0.05, 1);
@@ -557,9 +638,8 @@ export function rear(side, ms = 320) {
 /** Hit: a white flash, knocked back and shaken. */
 export function struck(side, hard = 0.5) {
   const s = S(side), d = toward(side), tilt = side === 'player' ? 1 : -1, k = 0.35 + hard * 0.9;
-  flash(side, '#ffffff', 1.2 + hard, 220 + hard * 200);
-  burst(side, s.who?.energy ?? '#fff', 0.4 + hard);
-  return tween(calm.matches ? 1 : 360 + hard * 260, (t) => {
+  flash(side, '#ffffff', 0.7 + hard * 0.7, 160 + hard * 160);
+    return tween(calm.matches ? 1 : 360 + hard * 260, (t) => {
     const back = Math.sin(Math.min(1, t * 2.2) * Math.PI / 2) * (1 - t);
     const wob = Math.sin(t * 28) * (1 - t) * 0.05 * k;
     s.pose.position.copy(d).multiplyScalar(-0.75 * k * back);

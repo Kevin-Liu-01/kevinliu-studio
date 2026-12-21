@@ -40,14 +40,36 @@ front. The camera is a position and a target tweened on the scene clock: the ope
 lead is thrown onto its platform as its printed card and rises in a column of light, and a blow is seen from where the
 target's face shows.
 
-## A turn (`main.js`, `fx.js`, `clock.js`)
+## A turn (`main.js`, `clock.js`)
 
-The engine's events for the turn play as one sequence. A move: caption, the card's own sound, the camera pushes in,
-the attacker lunges (Game, Infra) or rears and casts, the discipline's own travel crosses the field on one canvas
-(Infra blocks, Agent homing orbs, a Data bit stream, a Game pixel star, a Shader prism beam, Type glyphs, Interface
-windows and a cursor click), a hit-stop, the target flashes and is knocked back, a ring on the floor, the number, the
-health drains behind a ghost bar. Misses sidestep. Knock-outs drain the colour and sink into the platform. Everything runs on one scene
-clock: Speed (1, 1.5, 2) and holding the stage or Space (three times faster) reach what is already playing.
+The engine's events for the turn play as one sequence. A move: caption, the card's own sound, the camera pushes in, the
+attacker gathers its discipline's light, the move crosses, a hit-stop holds every spark in the air, the target flashes
+and is knocked back, the number, the health drains behind a ghost bar. Misses fly past a sidestep. Everything runs on
+one scene clock: Speed (1, 1.5, 2) and holding the stage or Space (three times faster) reach what is already playing.
+
+## The effects (`fx.js`)
+
+Kevin, 12-20, picked "Better effects next". They were drawings on a 2D canvas over the stage; they are now in the scene,
+so they pass behind and in front of the fighters, light them, and leave pieces on the floor with shadows. Four pooled
+parts: sprites (one instanced draw from a sheet painted at load), solids that tumble and bounce, Interface's window
+panes, and shader shapes (floor rings, shock spheres, the beam). No image files.
+
+| Discipline | Gathers | Travels | Lands |
+| --- | --- | --- | --- |
+| Infra | blocks rack up overhead | the rack is thrown in a high arc | blocks break off and bounce |
+| Agent | light drawn in | orbs that each curve their own way | sparkles |
+| Data | light drawn in | a double helix of bits | bits fall |
+| Game | light drawn in | a charge that leaves its own shape behind | a star and bright cubes |
+| Shader | an orb and a flare | a beam with three strands wound round it | a rainbow ring |
+| Type | letters circle the caster | letters in a fan | letters fall |
+| Interface | light drawn in | windows thrown like cards, then a click | shards |
+
+A status stays on its fighter while it lasts (embers, bubbles, Zs, sparks, and a pulse of its colour from the feet up).
+Support moves wind the discipline's sign up round the caster, stats raise or sink chevrons, healing sends up plus signs,
+a knock-out lifts off as embers, a win drops paper. Critical and heavy hits tear the picture outward for a moment
+(desktop only, a pass that is off otherwise). `prime()` draws one of everything out of sight during loading, and
+`warm()` builds the bench while the first command is chosen, so no turn waits for a shader or a fighter. Reduced motion
+keeps a third of the pieces and drops the flash, the tear, the shake and the dust.
 
 Sound is the site's player with the battle's slice and each card's own kit (`card:<id>`: entrance, every move,
 knock-out), loaded after the first press.
@@ -65,8 +87,8 @@ Keys: 1 to 4, G, K, A.
 - The engine holds 26 of the 31 cards and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
   battle needs a release before the duel can show the rest.
 - Phone memory (`pnpm phone-gate`), paint capture and the perf harness have not been run on it, nor has a real
-  phone: the WebGL stage was checked in the browser pane at 390x844 and at 1440x900 (about 90 frames a second there
-  with glow).
+  phone: full battles were played in headless Chrome on this Mac's GPU at 1440x900 and at 390x844 with touch (60 frames
+  a second, its cap; the worst frame 50 ms at the desktop size and 83 ms at the phone size).
 - A fighter's back is its front mirrored and greyed; the shots keep the camera on the front half.
 
 The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.

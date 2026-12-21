@@ -14,7 +14,7 @@
   background: radial-gradient(ellipse 80% 60% at 50% 25%, rgb(var(--glow-rgb, 80 90 120) / 0.35), transparent 70%), #07080c;
 }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.fx, .pops { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pops { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.5)); }
 
 .num, .co { margin: 0; font-weight: 900; letter-spacing: -0.035em; color: #fff; -webkit-text-stroke: 8px #12141a; paint-order: stroke fill; font-variant-numeric: tabular-nums; white-space: nowrap; }

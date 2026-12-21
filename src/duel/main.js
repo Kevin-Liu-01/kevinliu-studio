@@ -26,6 +26,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 function plate(side, st = match.state) {
   const s = st.sides[side], f = s.team[s.active], c = who(f.id);
+  FX.status(side, f.hp > 0 ? f.status : null);
   H.plate(side, { title: c.title, energy: c.energy, hp: f.hp, maxHp: f.maxHp, status: f.status, stages: f.stages, team: s.team.map((t, i) => ({ hp: t.hp, active: i === s.active })), seen });
 }
 function benchOf(side, st = match.state) {
@@ -54,7 +55,7 @@ async function present(events) {
       case 'guard': {
         sfx('bt.guard');
         S.guard(e.side, true);
-        FX.aura('Infra', S.spot(e.side), { color: '#ffffff' });
+        FX.aura('Infra', e.side, { color: '#cfe0ff' });
         H.log(`${esc(named(e.side, titleOf(e.fighter)))} braces behind a guard`);
         await H.caption(`${named(e.side, titleOf(e.fighter))} braces behind a guard.`);
         break;
@@ -65,7 +66,7 @@ async function present(events) {
         H.log(`${e.side === 'player' ? 'You use' : 'The rival uses'} <b>${esc(e.name)}</b> on ${esc(titleOf(e.target))}${e.detail ? `: ${esc(e.detail)}` : ''}`);
         H.caption(`${e.side === 'player' ? 'You use' : 'The rival uses'} ${e.name} on ${titleOf(e.target)}.`);
         if (on) {
-          FX.aura('Data', S.spot(t), { color: '#5fe3a8' }); S.bob(t, true);
+          FX.heal(t); S.bob(t, true);
           if (e.hp && e.hp[1] !== e.hp[0]) { H.pop(S.spot(t), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(t, e.hp[0], e.hp[1], st.sides[t].team[slotOf(e.target)].maxHp); }
           else await wait(600);
         } else await wait(700);
@@ -88,6 +89,8 @@ async function present(events) {
         sig(id, 'ko', 'bt.ko');
         H.log(`${esc(named(e.side, titleOf(e.fighter)))} is down`, 'ko');
         H.caption(`${named(e.side, titleOf(e.fighter))} is down!`, { hold: 0.6 });
+        FX.status(e.side, null);
+        FX.ko(e.side, who(id).energy);
         await S.faint(e.side);
         plate(e.side, st);
         await wait(300);
@@ -104,6 +107,7 @@ async function doSwitch(e, st) {
   if (e.from && st.sides[side].team[slotOf(e.from)]?.hp > 0) {
     H.caption(side === 'player' ? `${titleOf(e.from)}, come back!` : `The rival calls back ${titleOf(e.from)}.`, { hold: 0.3 });
     sfx('bt.switch.fly');
+    FX.status(side, null);
     await S.recall(side);
   }
   if (side === 'rival') seen.add(slot);
@@ -113,7 +117,7 @@ async function doSwitch(e, st) {
   S.shot(side, 420);
   H.caption(side === 'player' ? `Go, ${c.title}!` : `The rival sends out ${c.title}!`, { hold: 0.3 });
   sfx('bt.launch');
-  await S.enter(side, { onLand: () => { FX.arrive(S.spot(side), c.energy); sig(e.card, 'entrance', 'bt.switch.fly'); } });
+  await S.enter(side, { onLand: () => { FX.arrive(side, c.energy); sig(e.card, 'entrance', 'bt.switch.fly'); } });
   plate(side, st);
   await S.shot('wide', 420);
 }
@@ -132,7 +136,7 @@ async function doMove(e, group) {
     S.shot(side, 380);
     S.rear(side, 420);
     await wait(120);
-    FX.aura(d, S.spot(side));
+    FX.aura(d, side);
     await said;
     await wait(260);
     return;
@@ -140,12 +144,13 @@ async function doMove(e, group) {
   const t = sideOf((hit ?? miss).target), tf = (hit?.state ?? match.state).sides[t].team[slotOf((hit ?? miss).target)];
   const eff = hit?.effectiveness ?? 1, share = hit ? Math.min(1, hit.damage / tf.maxHp) : 0.1;
   S.shot(`from-${side}`, 420);
-  const melee = d === 'Game' || d === 'Infra';
-  if (melee) await S.lunge(side); else { S.rear(side, 300); await wait(140); }
-  const a = S.spot(side), b = S.spot(t);
-  await FX.shoot(d, a, miss && !hit ? { ...b, x: b.x + (t === 'rival' ? 140 : -140), y: b.y - 60 } : b, { hits: hit?.hits ?? 1, power: e.power ?? 60 });
-  if (miss && !hit) {
-    S.sidestep(t);
+  const power = e.power ?? 60, missed = Boolean(miss && !hit);
+  // gather, then go: Game charges in, the others throw from where they stand
+  if (d === 'Game') { await FX.charge(d, side, { power }); await S.lunge(side); }
+  else { S.rear(side, 620); await FX.charge(d, side, { power }); }
+  if (missed) wait(d === 'Game' ? 0 : 200).then(() => S.sidestep(t));
+  await FX.shoot(d, side, { hits: hit?.hits ?? 1, power, miss: missed });
+  if (missed) {
     sfx('bt.miss');
     H.shout('Missed', 'weak');
     H.log(`${esc(named(t, tf ? who(tf.id).title : ''))} dodged it`);
@@ -158,7 +163,7 @@ async function doMove(e, group) {
     const last = k === n - 1;
     if (last) await freeze(crit ? 120 : share > 0.3 ? 90 : 55);
     S.struck(t, last ? share : share * 0.4);
-    FX.land(d, S.spot(t), { hard: last ? share : share * 0.4, crit: crit && last, weak });
+    FX.land(d, t, { hard: last ? share : share * 0.4, crit: crit && last, weak, strong: strong && last });
     S.shake(Math.min(1, (last ? share * 1.8 : 0.2) + (crit && last ? 0.35 : 0)));
     sfx(`bt.disc.${d.toLowerCase()}.hit`);
     if (k < n - 1) await wait(150);
@@ -180,24 +185,24 @@ async function doEffect(e, st) {
   if (/Up$/.test(t) && t !== 'critUp') {
     const key = t.replace('Up', ''), up = (e.amount ?? 1) > 0;
     sfx('bt.fx.statup');
-    if (on) { S.bob(side, up); FX.aura('Type', S.spot(side), { color: up ? '#6ae4ff' : '#ff7a9a' }); H.pop(S.spot(side), `${STAT[key] ?? key} ${up ? '+' : ''}${e.amount}`, up ? 'stat' : 'weak'); }
+    if (on) { S.bob(side, up); FX.rise(side, up); H.pop(S.spot(side), `${STAT[key] ?? key} ${up ? '+' : ''}${e.amount}`, up ? 'stat' : 'weak'); }
     plate(side, st);
     H.log(`${esc(nm)}: ${STAT[key] ?? key} ${up ? 'up' : 'down'}`);
     await H.caption(`${nm}'s ${STAT[key] ?? key} ${up ? (Math.abs(e.amount) > 1 ? 'rose sharply' : 'rose') : 'fell'}!`);
   } else if (t === 'critUp') {
     sfx('bt.fx.critup');
-    if (on) { S.bob(side); FX.aura('Type', S.spot(side), { color: '#ffe066' }); }
+    if (on) { S.bob(side); FX.rise(side, true, '#ffe066'); }
     H.log(`${esc(nm)} lines up a critical hit`);
     await H.caption(`${nm} is lining up a critical hit.`);
   } else if (t === 'barrier') {
     sfx('bt.fx.barrier');
-    if (on) { S.guard(side, true); FX.aura('Infra', S.spot(side), { color: '#9fd0ff' }); }
+    if (on) { S.guard(side, true); FX.aura('Infra', side, { color: '#9fd0ff' }); }
     H.log(`${esc(nm)} raises a barrier`);
     await H.caption(`${nm} raises a barrier.`);
   } else if (t === 'heal' || t === 'drain') {
     sfx('bt.fx.heal');
     if (on && e.hp && e.hp[1] > e.hp[0]) {
-      FX.aura('Data', S.spot(side), { color: '#5fe3a8' });
+      FX.heal(side);
       H.pop(S.spot(side), `+${e.hp[1] - e.hp[0]}`, 'heal');
       await H.health(side, e.hp[0], e.hp[1], f.maxHp, 460);
     }
@@ -218,7 +223,7 @@ async function doStatus(e, st) {
   const nm = named(side, titleOf(e.fighter));
   if (e.change === 'applied') {
     sfx(`bt.status.${e.status}`);
-    FX.aura('Shader', S.spot(side), { color: s.hue });
+    FX.aura('Shader', side, { color: s.hue });
     plate(side, st);
     H.log(`${esc(nm)}: ${s.name}`);
     await H.caption(`${nm} ${{ burn: 'is burning!', poison: 'is poisoned!', sleep: 'fell asleep!', stun: 'is stunned!' }[e.status] ?? `has ${s.name}.`}`);
@@ -276,6 +281,7 @@ async function start({ team, rival, seed }) {
   match = new E.Match({ team, rival, seed });
   seen = new Set([0]);
   history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`);
+  FX.clear();
   root.dataset.phase = 'load';
   H.plates(false); H.busy('Dealing the cards');
   $('.log ol').innerHTML = '';
@@ -283,6 +289,7 @@ async function start({ team, rival, seed }) {
   const lead = { player: match.state.teams.player[match.state.sides.player.active], rival: match.state.teams.rival[match.state.sides.rival.active] };
   [...match.team, ...match.rival].forEach((x) => { const i = new Image(); i.src = who(x).figure; const p = new Image(); p.src = who(x).card; });
   await Promise.all([S.field(who(lead.rival).world), S.cast('rival', who(lead.rival)), S.cast('player', who(lead.player))]);
+  await FX.prime();
   if (id !== run) return;
   // the opening: the far world first, then each lead thrown onto its platform
   root.dataset.phase = 'intro';
@@ -293,18 +300,20 @@ async function start({ team, rival, seed }) {
   await S.shot('rival', 1300, 'cubic-bezier(.6,0,.2,1)');
   H.caption(`The rival sends out ${who(lead.rival).title}!`, { hold: 0.2 });
   sfx('bt.launch');
-  await S.enter('rival', { onLand: () => { FX.arrive(S.spot('rival'), who(lead.rival).energy); sig(lead.rival, 'entrance', 'bt.switch.fly'); } });
+  await S.enter('rival', { onLand: () => { FX.arrive('rival', who(lead.rival).energy); sig(lead.rival, 'entrance', 'bt.switch.fly'); } });
   H.log(`The rival sends out <b>${esc(who(lead.rival).title)}</b>`, 'switch');
   plate('rival');
   S.shot('player', 600);
   await wait(250);
   H.caption(`Go, ${who(lead.player).title}!`, { hold: 0.2 });
   sfx('bt.launch');
-  await S.enter('player', { onLand: () => { FX.arrive(S.spot('player'), who(lead.player).energy); sig(lead.player, 'entrance', 'bt.switch.fly'); } });
+  await S.enter('player', { onLand: () => { FX.arrive('player', who(lead.player).energy); sig(lead.player, 'entrance', 'bt.switch.fly'); } });
   H.log(`Go, <b>${esc(who(lead.player).title)}</b>`, 'switch');
   plate('player');
   await S.shot('wide', 600);
   if (id !== run) return;
+  // while the first command is chosen, everyone still on the bench is built
+  S.warm([...match.team, ...match.rival].filter((x) => x !== lead.player && x !== lead.rival).map(who));
   while (id === run) {
     if (match.phase === 'over') return end(id);
     let events;
@@ -326,7 +335,7 @@ async function end(id) {
   music(won ? 'mus.victory' : 'mus.defeat', { fade: 300 });
   const side = won ? 'player' : 'rival';
   S.shot(side, 900);
-  if (won) FX.confetti(match.team.map((x) => who(x).energy).concat(['#ffffff', '#ffe066']));
+  if (won) FX.confetti(match.team.map((x) => who(x).energy).concat(['#ffffff', '#ffe066']), side);
   H.log(won ? 'You win' : 'The rival wins', 'end');
   await H.caption(won ? 'You won the battle!' : 'The rival won the battle.', { hold: 0.6 });
   if (id !== run) return;
