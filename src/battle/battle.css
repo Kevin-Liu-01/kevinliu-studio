@@ -1,4 +1,4 @@
-/* The chart and both hands fit in the space between the instruments and the controls. */
+/* The field and both hands fit in the space between the instruments and the controls. */
 :root {
   color-scheme:dark;
   --gold:#edc788; --bright:#ffe8b5; --rule:#a58a59; --muted:#b0bccd;
@@ -39,22 +39,8 @@ button:disabled {cursor:default;opacity:.4}
 #sound[aria-pressed=false] .i-sound,#sound[aria-pressed=true] .i-mute {display:none}
 #speed {font-size:16px;font-weight:750;color:var(--bright)}
 #board {position:relative;overflow:hidden;container-type:size;isolation:isolate;background:#0a1526}
-.world,.sky,.ecliptic,.effects,.side,.plane {position:absolute;inset:0;pointer-events:none}
-.sky {background:
- radial-gradient(ellipse 37% 72% at 29% 58%,#1a789958,transparent),
- radial-gradient(ellipse 37% 72% at 71% 58%,#76365854,transparent),
- radial-gradient(ellipse at center,#1a3046,#0c1729 72%,#050d1a)}
-.sky::before,.sky::after {content:"";position:absolute;inset:0}
-.sky::before {background:url(./sky.svg) center;opacity:.86}
-.sky::after {background:linear-gradient(#050b15ab,transparent 28%,transparent 78%,#050b1594)}
-.ecliptic {top:58%;left:50%;width:max(90cqw,120cqh);aspect-ratio:1;bottom:auto;transform:translate(-50%,-50%);opacity:.16;background:url(./chart.svg) center / contain no-repeat}
-.plane {top:19%;margin:auto;width:min(100%,190cqh,1650px);--size:min(22cqw,43cqh,366px)}
-.plane::before,.plane::after {content:"";position:absolute;inset:1% -18% 4%;border:1px solid #f2ca7e26;border-radius:50%;transform:rotate(-14deg)}
-.plane::after {transform:rotate(14deg)}
-.versus {position:absolute;z-index:2;left:50%;top:49%;translate:-50% -50%;display:grid;place-items:center;
-  width:min(16cqw,30cqh);aspect-ratio:1;background:url(./seal.svg) center/contain no-repeat;
-  filter:drop-shadow(0 4px 15px #0007);color:var(--bright)}
-.versus span {font:bold italic min(3.2cqw,6cqh)/1 var(--serif);letter-spacing:-.09em;padding-right:.14em}
+.world,.sky,.effects,.side,.plane {position:absolute;inset:0;pointer-events:none}
+.sky::after {content:"";position:absolute;inset:0}
 [data-side=player] {--side:#68eddc;--dir:1}
 [data-side=rival] {--side:#ff877d;--dir:-1}
 .score {position:absolute;top:clamp(14px,4cqh,38px);width:min(82%,1280px);left:50%;translate:-50%;display:grid;grid-template-columns:1fr 22% 1fr;align-items:center;z-index:4}
@@ -82,41 +68,13 @@ button:disabled {cursor:default;opacity:.4}
 #turn::before,#turn::after {content:'';height:8px;width:2.6cqw;background:linear-gradient(90deg,transparent,var(--gold));clip-path:polygon(0 45%,78% 42%,89% 0,100% 50%,89% 100%,78% 58%,0 55%)}
 #turn::after {scale:-1 1}
 .actor,.reserves {position:absolute;top:49%;left:calc(50% - var(--dir)*20%);translate:-50% -50%;display:grid;place-items:center}
-.actor {width:var(--size);aspect-ratio:26/37;z-index:3}
+.actor {z-index:3}
 .fighter,.reserve {position:relative;width:100%;height:100%;pointer-events:auto;transition:filter .25s,transform .18s}
-[data-mode=mat] .fighter {transform:rotate(calc(var(--dir)*-4deg))}
-.reserves {width:calc(var(--size)*.46);left:calc(50% - var(--dir)*40%);aspect-ratio:26/37;z-index:1}
-.reserve {position:absolute;rotate:calc(var(--dir)*-12deg);translate:calc(var(--dir)*-15%) -42%}
-[data-mode=mat] .reserve + .reserve {rotate:calc(var(--dir)*7deg);translate:calc(var(--dir)*12%) 44%}
-.reserve .types{display:none}
-.mini-hp {position:absolute;bottom:7%;left:16%;right:16%;height:5px;border-radius:2px;background:#07111d;box-shadow:0 0 0 2px #07111d}
-.card {
-  --ink:hsl(var(--h) 51% 13%);--haze:hsl(var(--h) 75% 60%);
-  display:block;position:absolute;inset:0;container-type:inline-size;
-  background:linear-gradient(120deg,#b98947,#fff5c2 14%,#966436 39%,#ffdda2 75%,#805428);
-  border-radius:6% / 4.2%;padding:1%;color:#ffdb98;
-  box-shadow:0 2px 1px #fff6c7 inset,0 -4px 2px #78512d inset,0 1px #f6e2ab,0 14px 30px #02060f99,0 2px 6px #0008;
-}
-.card::before {content:"";position:absolute;inset:1%;border:2px solid #11192d;border-radius:5% / 3.5%;
-  background:linear-gradient(to top,var(--ink) 0 36%,transparent 63%),
-    repeating-conic-gradient(from -3deg at 50% 36%,#ffecac20 0 3deg,transparent 3deg 9deg),
-    radial-gradient(circle at 50% 36%,#fff8c5 0%,var(--haze) 32%,var(--ink) 68%)}
-.foil {position:absolute;inset:0;height:100%;width:100%}
-.print {position:absolute;left:-10%;top:9%;width:120%;height:49%;object-fit:contain;filter:drop-shadow(0 4cqw 2cqw #03071680)}
-.types,.card-title,.stats {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:center}
-.types {top:53.7%;color:#fff4ce;text-shadow:0 1px 4px #000;font-size:4.3cqw;gap:1.8cqw;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.types .ic:nth-child(2) {margin-left:3cqw}
-.card-title {top:64.3%;height:14%;font:bold 9.4cqw/1.04 var(--serif);letter-spacing:-.045em;color:#fff1ce}
-.card-title.long {font-size:7.5cqw}
-.stats {top:83%;gap:5cqw;font-size:5.8cqw;font-weight:700}
+.reserve {position:absolute}
+.mini-hp {position:absolute}
+.stats {display:flex;align-items:center;justify-content:center;font-weight:700}
 .stats span,.numbers span {display:flex;align-items:center;gap:.28em}
 .stats .ic {width:1.05em;height:1.05em}
-.reserve .stats {display:none}
-.types {white-space:nowrap;font-size:4cqw;letter-spacing:.04em}
-.types:lang(de),.types:lang(fr) {font-size:3.5cqw}
-.reserve .print {filter:none}
-.reserve .card {box-shadow:0 8px 17px #020815cc,0 0 0 2px #070e18}
-.reserve .card-title {font-size:10cqw}
 [data-down=true] .fighter,[data-out=true] {filter:grayscale(1) brightness(.54)}
 [data-mode=mat] :is(.pad,.trainer) {display:none}
 /* Moves and other commands */
@@ -159,7 +117,7 @@ kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sa
 #skip {left:auto;right:3%;translate:0 -100%}
 #app[data-busy=true] #moves,#app[data-busy=true] .actions button:not(#auto) {pointer-events:none;opacity:.48}
 #app[data-phase=result] #console {visibility:hidden}
-#app[data-phase=boot] :is(.score,.plane,.ecliptic,#console) {visibility:hidden}
+#app[data-phase=boot] :is(.score,.plane,#console) {visibility:hidden}
 #app[data-phase=boot] #board::before {position:absolute;content:"";inset:0;margin:auto;width:92px;height:92px;background:url(./seal.svg) center/contain;z-index:2}
 #error:not(:empty) {position:absolute;top:15%;left:50%;translate:-50%;width:min(90%,600px);padding:14px 20px;background:#541d26;border:1px solid #ffb2a7;border-radius:6px;z-index:8;overflow-wrap:anywhere}
 @media (hover:hover) {
@@ -169,17 +127,11 @@ kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sa
 button:active:enabled {filter:brightness(1.36)}
 
 
-/* Shared action overlays. The Mat uses vector effects. */
+/* Shared action overlays. */
 .effects {z-index:5;overflow:hidden}
 .effects > * {position:absolute;translate:-50% -50%;pointer-events:none}
 .effects .cast {background:#0a1021ed;box-shadow:0 0 25px #0009;border-color:var(--spark);font:700 clamp(16px,2.1vw,28px)/1.1 var(--serif);text-align:center;z-index:2}
 .cast span {font:700 13px/1 "Katagami Round",sans-serif;letter-spacing:.1em;color:var(--spark);text-transform:uppercase}
-.charge,.impact {aspect-ratio:1;width:min(32cqw,54cqh);border-radius:50%;background:radial-gradient(circle,transparent 40%,var(--spark) 61%,transparent 65%);opacity:0}
-.bolt {opacity:0;width:19%;height:6%;border-radius:80%;translate:-100% -50%;transform-origin:100% 50%;background:linear-gradient(90deg,transparent,var(--spark),white);filter:drop-shadow(0 0 14px var(--spark))}
-.bolt svg {position:absolute;right:-12%;top:-100%;width:30%;height:300%;color:white}
-.impact {display:grid;place-items:center;color:#fff8db;background:radial-gradient(closest-side,white,var(--spark) 20%,transparent 75%)}
-.impact svg {width:90%;height:90%}
-.shard {background:var(--spark);width:9px;height:16px;clip-path:polygon(0 100%,24% 0,100% 68%);opacity:0}
 .impact-text {color:white;font-size:clamp(34px,5.6cqw,94px);text-shadow:0 4px 0 #11182b,0 0 16px #02050c,0 0 28px #010714;font-weight:950;letter-spacing:-.055em;text-align:center;line-height:1.05}
 .impact-text small {display:block;font-size:.44em;letter-spacing:0;color:var(--bright)}
 #sheet,#result>div {background:linear-gradient(145deg,#172841,#0b1424 68%);border:1px solid #be995f;color:#fff6e8;border-radius:16px;box-shadow:0 15px 80px #0009}
@@ -205,7 +157,7 @@ button:active:enabled {filter:brightness(1.36)}
 #result>div {width:min(550px,100%);text-align:center;padding:clamp(18px,5vw,46px)}
 #result svg {color:var(--gold);width:54px;height:54px}
 #result h2 {font-size:clamp(38px,5vw,64px);margin:10px 0}
-#result p {white-space:pre-wrap}
+#result p {white-space:pre-wrap;text-wrap:balance;font-size:clamp(13px,3.5vw,16px)}
 #result>div>div {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
 #result button:not(:first-child) {background:#14233b;color:#ffeac3;border:1px solid #4d5b73}
 [data-phase=result] #board {grid-row:2 / 4}
@@ -270,18 +222,6 @@ button:active:enabled {filter:brightness(1.36)}
   .meter {margin-top:4px;height:10px}
   .conditions {font-size:10px;top:100%}
   #turn {font-size:11px;letter-spacing:.06em;padding-top:2px}
-  .plane {top:22%;width:min(100%,156cqh)}
-  .ecliptic {width:max(140cqw,112cqh);top:53%}
-  .versus {width:20cqw;top:39%}
-  .versus span {font-size:4.6cqw}
-  [data-mode=mat] .actor {width:min(35cqw,32cqh);left:calc(50% - var(--dir)*24%);top:39%}
-  .reserves {left:calc(50% - var(--dir)*24%);top:81%;width:min(18cqw,16cqh)}
-  .reserve {translate:calc(var(--dir)*-43%) 0;rotate:calc(var(--dir)*-8deg)}
-  [data-mode=mat] .reserve+.reserve {translate:calc(var(--dir)*43%) 0;rotate:calc(var(--dir)*8deg)}
-  .mini-hp {height:3px}
-  .reserve .print {left:0;width:100%}
-  .fighter .print {left:-4%;width:108%}
-
   #console {padding:11px var(--gutter) 8px;display:flex;flex-direction:column}
   .command-row {display:contents}
   .prompt {margin:1px 0 11px;justify-content:space-between;min-height:22px}
@@ -319,9 +259,6 @@ button:active:enabled {filter:brightness(1.36)}
 @media (max-height:710px) and (max-width:720px) {
   .rail {height:48px}
   .score {top:2.5%}
-  .plane {top:27%}
-  [data-mode=mat] .actor {width:min(35cqw,29cqh)}
-  .reserves {top:81%;width:min(17cqw,14cqh)}
   .cmove {height:60px}
   .move-copy {gap:3px}
   .actions button {flex-direction:row;gap:4px;min-height:38px}
@@ -373,13 +310,6 @@ button:active:enabled {filter:brightness(1.36)}
 .aiming div::before,.aiming div::after {content:"";position:absolute;top:50%;left:-12%;width:124%;height:2px;background:currentColor}
 .aiming div::after {rotate:90deg}
 .actor.target .fighter {filter:drop-shadow(0 0 14px var(--side)) brightness(1.1)}
-.charge,.ward {display:grid;place-items:center;color:var(--spark)}
-.charge svg {width:48%;height:48%}
-.ward {width:25%;opacity:0}
-.ward svg {width:100%;height:100%}
-.bolt.extra {height:2%;width:10%}
-.bolt svg {rotate:45deg}
-
 /* Each strike owns a short lane beside the final damage number. */
 #board .impact-text.combo,#board .impact-text.finisher {font-size:clamp(23px,3.5cqw,52px);font-variant-numeric:tabular-nums;white-space:nowrap}
 #board .impact-text.combo {font-size:clamp(21px,3.2cqw,48px)}

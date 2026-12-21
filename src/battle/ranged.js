@@ -50,7 +50,7 @@ function contact(box, dir, sources, miss) {
 // All times in action milliseconds. A seven-heart effect delivering two hits
 // fires in two groups. The loaded joint holds until the last group is clear.
 export function volley(a, b, side, recipe, hits = 1, miss = false) {
-  const { path, n } = recipe;
+  const { path } = recipe;
   const dir = side === 'player' ? 1 : -1;
   const { ports } = launches[a.id][side];
   const sources = (ports[path] || ports.main).map((port) => point(a, dir, port));
@@ -64,6 +64,13 @@ export function volley(a, b, side, recipe, hits = 1, miss = false) {
     p.x += brace.x;
     p.y += brace.y;
   }
+  return { ...trajectory(a.width, dir, recipe, hits, miss, sources, impact), brace };
+}
+
+// Card art and Arena sprites have different emitters but share the flight paths and hit clock.
+export function trajectory(width, dir, recipe, hits, miss, sources, impact) {
+  const { path, n } = recipe;
+  const { nx, ny } = impact;
   const hold = repeatTime * (hits - 1);
   const first = fireAt * shotTime;
   const shell = recipe.icon === 'shell';
@@ -86,10 +93,10 @@ export function volley(a, b, side, recipe, hits = 1, miss = false) {
       dy = impact.y - from.y;
     const distance = hypot(dx, dy);
     const depth = -dx * nx - dy * ny;
-    const unit = min(a.width / 255, distance / 172, 1.5);
+    const unit = min(width / 255, distance / 172, 1.5);
     const angle = from.angle ?? Math.atan2(dy, dx);
     // Preserve the actual bore tangent even on a tall, narrow stage.
-    const reach = min(distance, a.width * 0.58);
+    const reach = min(distance, width * 0.58);
     // Keep the round on the barrel axis until its trailing edge clears the
     // rim. Match both position and velocity where the turn starts.
     const straight = shell ? 0.2 : 0;
@@ -177,7 +184,7 @@ export function volley(a, b, side, recipe, hits = 1, miss = false) {
     }
     return { i, group, launch, arrival: arrivals[group], from, at, m, straight, reach };
   });
-  return { shots, arrivals, first, sources, impact, hold, brace, duration: shotTime + hold };
+  return { shots, arrivals, first, sources, impact, hold, duration: shotTime + hold };
 }
 
 // Clamp crossings to the event frame, including under dropped frames and at

@@ -48,16 +48,12 @@ export function sigil(key) {
   return `<svg aria-hidden="true" class="sigil" viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd"><path d="${sigils[key]}"/></svg>`;
 }
 
-// A foil print with a scalloped bezel, rising sun, etched rays and overlapping ridges.
-export const foil = `<svg class="foil" viewBox="0 0 260 370" aria-hidden="true" fill="none" stroke="currentColor">
-  <circle cx="130" cy="131" r="84" stroke-dasharray="1 3"/><circle cx="130" cy="131" r="78"/>
-  <circle cx="130" cy="131" r="72" fill="currentColor" opacity=".32"/>
-  <path d="M0 197l22-26 12 6 18-15 26 26 23-9 22 17 48-35 22 8 28-24 39 40v110H0Z" fill="var(--ink)" opacity=".62"/>
-  <path d="M0 183l34 21 25-7 37 25 32-6 24 4 36-19 18 4 30-22 24-6v118H0Z" fill="var(--ink)" stroke="none"/>
-  <path d="M0 206l35 12 29-4 34 13m162-38-49 26-13-4-38 19" opacity=".5"/>
-  <path d="M34 10H226Q227 33 250 34V336Q227 337 226 360H34Q33 337 10 336V34Q33 33 34 10Z" stroke-width="1.5"/>
-  <path d="M38 15H222Q226 34 245 38V332Q226 336 222 355H38Q34 336 15 332V38Q34 34 38 15Z" opacity=".7"/>
-  <path d="M15 57Q26 17 77 15M245 57Q234 17 183 15M15 313Q26 353 77 355M245 313Q234 353 183 355M81 19h39l10 6 10-6h39M81 351h39l10-6 10 6h39"/>
-  <path fill="currentColor" d="M12 12l13 4-9 9zm236 0-13 4 9 9zM12 358l13-4-9-9zm236 0-13-4 9-9zM130 30l3 8 7 3-7 3-3 8-3-8-7-3 7-3zM38 74l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM213 50l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
-  <path d="M21 228h82l10 5h34l10-5h82M51 294h65l14-5 14 5h65"/>
+// Four-colour print. The plate sits behind the cutout with a fine
+// halftone and highlights that catch the light as the card tilts.
+export const plate = `<svg class="plate-art" viewBox="0 0 260 218" preserveAspectRatio="none" aria-hidden="true" fill="white">
+ <circle cx="130" cy="128" r="89" opacity=".25"/>
+ <circle cx="130" cy="128" r="96" stroke="white" stroke-width="1.5" stroke-dasharray="2 4" fill="none" opacity=".8"/>
+ <path opacity=".32" d="M0 112 64 137 12 90 116 140 79 200H0ZM260 124 227 137 260 108V73L148 170 224 192 260 182Z"/>
+ <path opacity=".45" d="M0 177Q48 165 65 185T115 179Q145 202 178 185T260 175V218H0Z"/>
+ <path d="M17 76Q27 76 28 63Q29 75 39 76Q29 77 28 88Q27 78 17 76M191 36Q200 35 201 24Q202 35 211 36Q202 37 201 47Q200 37 191 36M213 54Q228 53 229 36Q230 53 245 54Q230 55 229 72Q228 55 213 54"/>
 </svg>`;

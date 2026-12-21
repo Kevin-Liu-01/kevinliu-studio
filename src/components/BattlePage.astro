@@ -14,6 +14,7 @@ import { KL_PATH, neuTokens } from '../lib/cards';
 import { KEY } from '../lib/state.mjs';
 import '../battle/battle.css';
 import '../battle/arena.css';
+import '../battle/mat.css';
 import { icon } from '../battle/art.js';
 interface Props { mode: 'mat' | 'arena'; code?: string }
 const { mode, code = 'en' } = Astro.props;
@@ -109,7 +110,6 @@ const sound = versioned('/sound/sound.js');
       <div class="world">
         <div class="sky"></div>
         <div class="weather" aria-hidden="true">{Array.from({length:12},(_,i)=><i style={`--x:${(i*43+2)%99}%;--y:${(i*67+21)%85}%;--time:${5+i%4}s;--delay:-${i*.82}s`}></i>)}</div>
-        <div class="ecliptic"></div>
         <div class="plane">
           <div class="versus" aria-hidden="true"><span>VS</span></div>
           {['player','rival'].map(side => <div class="side" data-side={side}>

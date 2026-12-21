@@ -8,6 +8,7 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
+import { playCard } from '../src/battle/mat.js';
 import { gesture } from '../src/battle/trainers.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
@@ -380,5 +381,28 @@ test('trainer reactions recover to the right view and the final poses match thei
     }
     assert.ok(gesture(rear, 'crit').some(([, cell]) => cell === 8));
     assert.notDeepEqual(gesture(rear, 'hurt'), gesture(rear, 'out'));
+  }
+});
+
+test('Mat projects attack from either hand and deliver one contact per hit', () => {
+  const card = (left = 0) => ({
+    offsetWidth: 140,
+    getBoundingClientRect: () => ({ left, top: 150, width: 140, height: 199 }),
+    querySelector: () => ({}),
+  });
+  for (const side of ['player', 'rival']) {
+    const [a, b] = side === 'player' ? [card(20), card(220)] : [card(220), card(20)];
+    for (const move of [signature('agent-pets', 'run-cycle'), signature('claude-of-tanks', 'column-fire')]) {
+      const plan = playCard(a, b, side, { left: 0, top: 0 }, move, 3, false, () => ({}));
+      const [first] = plan.arrivals;
+      assert.deepEqual(plan.arrivals, [first, first + repeatTime, first + repeatTime * 2]);
+      assert.ok(plan.duration > first + repeatTime * 2);
+      assert.equal(plan.shots.length === 0, move.melee);
+      for (const shot of plan.shots) {
+        assert.deepEqual(shot.at(0), plan.sources[0]);
+        assert.deepEqual(shot.at(1), plan.impact);
+        assert.equal(Math.sign(plan.impact.x - shot.from.x), side === 'player' ? 1 : -1);
+      }
+    }
   }
 });

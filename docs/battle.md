@@ -4,7 +4,7 @@
 
 ## Playing
 
-Mat lays the two leads and four reserves on a star chart. Arena puts both teams and their trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
+Mat deals two active cards and four reserves onto a stitched playmat. Arena puts both teams and their trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
@@ -25,7 +25,8 @@ The gallery and the battle engine currently assign different costs to several ca
 ## Rendering and checks
 
 - `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. CSS steps the Arena's idle poses without a JavaScript frame loop.
-- `battle.css` and the local SVGs draw the chart, cards and seals. `arena.css` uses the gallery's colors and controls. Arena requests the selected floor, two active sprite sheets, one eight-frame idle strip for each reserve and the two trainers. A portrait phone gets the center crop of the floor.
+- `mat.css` and `art.js` draw the cloth and halftone prints. `mat.js` deals the cards, trades places with the selected reserve and plays close attacks with the leading edge of the card. Ranged moves use the same paths and project effects as Arena, launched from the printed artwork.
+- `battle.css` and `arena.css` use the gallery's colors and controls. Arena requests the selected floor, two active sprite sheets, one eight-frame idle strip for each reserve and the two trainers. A portrait phone gets the center crop of the floor.
 - `scripts/arena/actors.js` builds articulated models with the offline renderer in `pixel.js`. Run `node scripts/arena/bake.js` to regenerate the 32 pairs of WebP sheets, the idle strips, the firing and contact points and the phone floors. An optional list of model IDs limits sheet regeneration. Each sheet has eight rows of eight 160 × 128 pixel frames. The player uses the rear view, and the rival faces the camera. Select a reserve on the field to open the switch or inspection panel. The seven Princeton TD towers each have a sheet, with the current level displayed on the field.
 - `trainers.js` plays the same 4 × 4 sheets through two clipped images. Hits start a brace, critical hits cue the attacking trainer, and knockout events identify the affected trainer even on recoil. Results play both gestures before holding the matching poses. Reduced motion goes straight to those poses.
 - On fresh matches and rematches, `entrance.js` sends the two leads out of the trainers’ launch orbs. Both throws start on the release poses. Commands interrupt the sequence immediately. Resuming a game or disabling motion skips it.

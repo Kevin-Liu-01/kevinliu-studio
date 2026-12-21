@@ -1,6 +1,6 @@
-import { $, active, esc, effect, glyph } from './hud.js';
+import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
-import { icon, sigil } from './art.js';
+import { dealCards, playCard, bendCard, slideCards, slideTime } from './mat.js';
 import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, exchangeTime } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
@@ -12,15 +12,6 @@ import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
 import { perform } from './particles.js';
 
-const hues = {
-  Game: '#ffbe64',
-  Shader: '#f09aff',
-  Agent: '#9ea3ff',
-  Infra: '#6bbaff',
-  Type: '#ffe282',
-  Interface: '#64ecff',
-  Data: '#60ffd5',
-};
 const rival = (s) => (s === 'player' ? 'rival' : 'player');
 const actor = (s) => $(`.side[data-side="${s}"] .actor`);
 const center = (el) => {
@@ -237,18 +228,23 @@ function strikeAnimation({
   weight,
   animate,
   rate = 1,
+  mat = false,
   scope = document,
   onHit,
   finish,
 }) {
   const hits = hit?.hits || 1;
-  const plan = recipe.melee && closeIn(me.parentElement, foe.parentElement, side, box, recipe, hits, !hit, animate);
-  const flight = !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
+  const plan =
+    !mat && recipe.melee && closeIn(me.parentElement, foe.parentElement, side, box, recipe, hits, !hit, animate);
+  const flight = mat
+    ? playCard(me, foe, side, box, recipe, hits, !hit, animate)
+    : !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
   const timing = plan || flight;
   timing.onImpact = (i) => {
     const last = i === hits - 1;
     if (hit) {
-      react(foe.parentElement, rival(side), hit, last && ko, !last, animate, scope);
+      if (mat) bendCard(foe, side, !last, ko || hit.crit, animate);
+      else react(foe.parentElement, rival(side), hit, last && ko, !last, animate, scope);
       onHit?.(i);
     }
     if (last) finish?.();
@@ -351,8 +347,6 @@ export function createScene(E, t, paint, play, speed, health) {
       (e.card && E.fighterDef(e.card).title) ||
       describe(e, E, t);
     const user = active(e.state, side);
-    const moveDef = move && E.fighterDef(move.card, user).moves[move.move.index];
-    const mark = moveDef ? glyph(moveDef) : 'pulse';
     const recipe = move
       ? signature(move.card, move.move.id)
       : find('guard')
@@ -360,7 +354,7 @@ export function createScene(E, t, paint, play, speed, health) {
         : item
           ? { path: 'rise', icon: 'plus', n: 6, color: '#74ffca' }
           : null;
-    const hue = (arena && recipe ? recipe.color : hues[move?.move.discipline]) ?? (strike ? '#ffbc73' : '#85ffe1');
+    const hue = recipe?.color ?? (strike ? '#ffbc73' : '#85ffe1');
     layer.style.setProperty('--spark', hue);
     const badge = fx(
       find('switch') ? 'cast switch' : 'cast',
@@ -393,8 +387,8 @@ export function createScene(E, t, paint, play, speed, health) {
     const chain = hit?.hits > 1 ? damageSteps(hit) : null;
     const defender = chain && active(hit.state, target);
     const high =
-      chain &&
-      (arena ? Math.max(origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39) : end.y - 22);
+      strike &&
+      Math.max(origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * (arena ? 0.39 : 0.28));
     let swap,
       recovery = 0,
       landed = 0;
@@ -427,7 +421,7 @@ export function createScene(E, t, paint, play, speed, health) {
         'both',
       );
     }
-    if (arena && !calm()) {
+    if (!calm()) {
       const role = find('guard') ? 'guard' : 'support';
       if (strike && recipe) {
         await new Promise((resolve) => {
@@ -435,8 +429,9 @@ export function createScene(E, t, paint, play, speed, health) {
             layer,
             box: origin,
             start,
-            me: actor(side).querySelector('.figure'),
-            foe: actor(target).querySelector('.figure'),
+            mat: !arena,
+            me: arena ? actor(side).querySelector('.figure') : actor(side),
+            foe: arena ? actor(target).querySelector('.figure') : actor(target),
             side,
             recipe,
             hit,
@@ -451,7 +446,7 @@ export function createScene(E, t, paint, play, speed, health) {
           dispose = action.clear;
         });
       } else if (recipe) {
-        pose(side, role, shotTime, animate);
+        if (arena) pose(side, role, shotTime, animate);
         const figure = actor(side).querySelector('.fighter');
         const offset = dir * figure.getBoundingClientRect().width * 0.065;
         animate(
@@ -467,6 +462,15 @@ export function createScene(E, t, paint, play, speed, health) {
         );
         dispose = perform(layer, origin, start, end, recipe, shotTime / rate, miss, move?.wght);
         await wait(shotTime / 2);
+      } else if (!arena && find('switch')) {
+        const slide = slideCards(actor(side).closest('.side'), find('switch'), paint, animate);
+        if (slide) {
+          await Promise.race([slide.ready, wait(130)]);
+          if (!skipped && badge.isConnected) {
+            slide.start();
+            await wait(slideTime);
+          }
+        }
       } else if (find('switch')) {
         swap = exchange(actor(side).closest('.side'), find('switch'), animate);
         if (swap) {
@@ -483,87 +487,6 @@ export function createScene(E, t, paint, play, speed, health) {
         }
       }
       if (skipped) return;
-    } else if (!calm()) {
-      if (move && !strike) {
-        const seal = fx('ward', start, sigil(mark));
-        animate(
-          seal,
-          [
-            { opacity: 0, transform: 'scale(.5)' },
-            { opacity: 1, offset: 0.5 },
-            { opacity: 0, transform: 'scale(1.6)' },
-          ],
-          780,
-        );
-      }
-      const lunge = dir * Math.min(origin.width * 0.06, 84);
-      animate(
-        actor(side),
-        [
-          { transform: 'none' },
-          { transform: `translateX(${-lunge * 0.25}px) scale(1.06)`, offset: 0.34 },
-          { transform: `translateX(${strike ? lunge : 0}px) scale(1.09)`, offset: 0.61 },
-          { transform: 'none' },
-        ],
-        610,
-        'ease-in-out',
-      );
-      const ring = fx('charge', start, sigil(mark));
-      animate(
-        ring,
-        [
-          { opacity: 0, transform: 'scale(.28)' },
-          { opacity: 1, offset: 0.55 },
-          { opacity: 0, transform: 'scale(1.4)' },
-        ],
-        450,
-      );
-      await wait(180);
-      if (skipped) return;
-      if (strike) {
-        const angle = Math.atan2(end.y - start.y, end.x - start.x);
-        const bolt = fx('bolt', start, sigil(mark));
-        const path = (p, y) => `translate(${(end.x - start.x) * p}px,${(end.y - start.y) * p + y}px) rotate(${angle}rad)`;
-        function fly(node, curve) {
-          animate(
-            node,
-            [
-              { opacity: 1, transform: path(0.04, 0) },
-              { transform: path(0.55, curve) },
-              { opacity: 1, transform: path(1, miss ? -60 : 0) },
-            ],
-            190,
-            'ease-in',
-          );
-        }
-        fly(bolt, -12);
-      }
-      await wait(190);
-      if (skipped) return;
-      if (chain && badge.isConnected) {
-        land(0);
-        for (let i = 1; i < chain.length; i++) {
-          animate(
-            actor(target),
-            [{ transform: 'none' }, { transform: `translateX(${dir * 9}px)`, offset: 0.32 }, { transform: 'none' }],
-            repeatTime - 10,
-          );
-          const next = fx('bolt extra', start, sigil(mark));
-          animate(
-            next,
-            [
-              { opacity: 1, transform: `translateY(${i % 2 ? 22 : -22}px)` },
-              { opacity: 1, transform: `translate(${end.x - start.x}px,${end.y - start.y}px)` },
-            ],
-            repeatTime,
-            'ease-in',
-          );
-          await wait(repeatTime);
-          if (skipped) return;
-          if (!badge.isConnected) break;
-          land(i);
-        }
-      }
     } else if (chain) {
       for (let i = 0; i < chain.length; i++) {
         if (i) await wait(repeatTime);
@@ -624,49 +547,9 @@ export function createScene(E, t, paint, play, speed, health) {
                   ? 'bt.hit.heavy'
                   : 'bt.hit.medium',
       );
-      const x = dir * (miss ? 46 : 15);
-      if (!arena)
-        animate(
-          actor(target),
-          [
-            { transform: 'none', easing: 'ease-out' },
-            { transform: `translateX(${x}px) rotate(${dir * (miss ? 4 : 2)}deg)`, offset: 0.25, easing: 'ease-in-out' },
-            { transform: `translateX(${-x / 5}px)`, offset: 0.7, easing: 'ease-out' },
-            { transform: 'none' },
-          ],
-          345,
-          'linear',
-        );
-      if (hit && !calm() && !arena) {
-        const burst = fx('impact', end, icon('star'));
-        animate(
-          burst,
-          [
-            { opacity: 1, transform: 'scale(.4) rotate(-10deg)' },
-            { opacity: 0, transform: 'scale(1.7) rotate(23deg)' },
-          ],
-          360,
-        );
-        for (let i = 0; i < 10; i++) {
-          const a = i * 2.4,
-            d = origin.width < 700 ? 60 : 110 + i * 5;
-          animate(
-            fx('shard', end),
-            [
-              { opacity: 1 },
-              { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${i * 73}deg)` },
-            ],
-            360 + i * 15,
-          );
-        }
-      }
     }
     if (text || detail) {
-      const scoreY = landed
-        ? high
-        : arena && strike
-          ? Math.max(origin.height * 0.27, end.y - actor(target).getBoundingClientRect().height * 0.39)
-          : end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22);
+      const scoreY = strike ? high : end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22);
       const score = fx(
         landed ? 'impact-text finisher' : 'impact-text',
         { x: end.x, y: scoreY },
@@ -684,7 +567,7 @@ export function createScene(E, t, paint, play, speed, health) {
       );
     }
     if (recovery) recovery += actor(side).querySelector('.figure')?.dataset.rest === 'idle' ? 45 : 180;
-    await wait(calm() ? 280 : Math.max(recovery, ko ? 770 : swap && !text && !detail ? 105 : 585));
+    await wait(calm() ? 280 : Math.max(recovery, ko ? 770 : find('switch') && !text && !detail ? 105 : 585));
     clear();
   }
   function result(winner) {
@@ -694,8 +577,9 @@ export function createScene(E, t, paint, play, speed, health) {
       respond(side, winner === side ? 'win' : ['rival', 'player'].includes(winner) ? 'lose' : 'draw', animate);
   }
   function enter() {
-    if (calm() || $('#app').dataset.mode !== 'arena') return;
+    if (calm()) return;
     rate = speed();
+    if ($('#app').dataset.mode === 'mat') return dealCards(animate);
     const intro = entrance(layer, animate, rate, play);
     dispose = intro.clear;
     intro.finished.then(

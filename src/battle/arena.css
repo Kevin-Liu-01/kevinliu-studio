@@ -56,7 +56,7 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 .sheet-face .portrait {width:90px}
 
 /* Arena. Feet stay anchored to the floor, including during recoil. */
-[data-mode=arena] :is(.sky,.plane)::before,[data-mode=arena] .plane::after,[data-mode=arena] :is(.versus,.ecliptic) {display:none}
+[data-mode=arena] .versus {display:none}
 [data-mode=arena] .sky {background-position:center bottom;top:-15%}
 [data-mode=arena] .plane {inset:0;margin:auto;width:min(100%,230cqh);height:100%}
 [data-mode=arena] .sky::after {background:linear-gradient(#13224626,transparent 39%,transparent 80%,#0a13374d)}

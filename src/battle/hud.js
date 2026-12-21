@@ -1,5 +1,5 @@
 import { reserveOrder } from './travel.js';
-import { icon, sigil, foil } from './art.js';
+import { icon, sigil, plate as artwork } from './art.js';
 import { sprite, portrait, stance } from './sprites.js';
 import { figure, print, forecast } from './engine.js';
 
@@ -8,7 +8,8 @@ export const esc = (s) =>
 export const $ = (selector, parent = document) => parent.querySelector(selector);
 export const active = (state, side) => state.sides[side].team[state.sides[side].active];
 export const pct = (x) => Math.round(100 * x);
-const ink = { Game: 30, Shader: 309, Type: 345, Agent: 208, Interface: 172, Data: 271, Infra: 159 };
+const ink = { Game: 38, Shader: 293, Type: 344, Agent: 205, Interface: 171, Data: 262, Infra: 155 };
+const edition = { 'bday-land': 336, 'agent-pets': 25, cotfly: 181, katagami: 353, relay: 232, 'princeton-td': 22 };
 export const glyph = (m) =>
   m.piercing
     ? 'dart'
@@ -63,8 +64,8 @@ export function stats(def) {
 function face(f, def, t, small) {
   const art = f.form ? figure(f, 'front', !small) : print(f.id, small);
   const title = f.form ? def.moves[0].name : def.title;
-  return `<span class="card" style="--h:${ink[def.disciplines[0]]}">
-    ${foil}<img class="print" alt="" draggable="false" src="${art}" fetchpriority="${small ? 'low' : 'high'}">
+  return `<span class="card" style="--h:${edition[f.id] ?? ink[def.disciplines[0]]}">
+    <span class="illustration">${artwork}</span><img class="print" alt="" draggable="false" src="${art}" fetchpriority="${small ? 'low' : 'high'}">
     <span class="types">${f.form ? icon('tower') + esc(t('level', { n: f.level })) : def.disciplines.map((d) => icon(d) + esc(t('discipline.' + d))).join('')}</span>
     <strong class="card-title ${title.length > 16 ? 'long' : ''}">${esc(title)}</strong>
     <span class="stats">${stats(def)}</span>
@@ -173,7 +174,7 @@ export function createHud(rules, t) {
       if (mode === 'arena') stance($('.figure', card), zone.dataset.stance, animate);
       zone.dataset.level = f.level || '';
       const bench = $('.reserves', zone);
-      const previous = mode === 'arena' ? Array.from(bench.children, (node) => Number(node.dataset.slot)) : [];
+      const previous = Array.from(bench.children, (node) => Number(node.dataset.slot));
       const order = reserveOrder(group.team.length, group.active, previous);
       order.forEach((slot, index) => {
         const x = group.team[slot],
