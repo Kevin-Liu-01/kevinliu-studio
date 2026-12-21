@@ -1,3 +1,4 @@
+import { reserveOrder } from './travel.js';
 import { icon, sigil, foil } from './art.js';
 import { sprite, portrait, stance } from './sprites.js';
 import { figure, print, forecast } from './engine.js';
@@ -165,20 +166,22 @@ export function createHud(rules, t) {
       if (mode === 'arena') stance($('.figure', card), zone.dataset.stance, animate);
       zone.dataset.level = f.level || '';
       const bench = $('.reserves', zone);
-      const reserves = group.team.filter((x) => x.uid !== f.uid);
-      const signature = mode + reserves.map((x) => stateKey(x) + ':' + x.hp).join('|');
-      if (bench.dataset.key !== signature) {
-        bench.dataset.key = signature;
-        bench.innerHTML = reserves
-          .map((x) => {
-            const d = E.fighterDef(x.id, x);
-            const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
-            return `<button class="reserve" data-slot="${group.team.indexOf(x)}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
-            ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side)}
-            <span class="mini-hp"><i style="width:${pct(x.hp / x.maxHp)}%"></i></span></button>`;
-          })
-          .join('');
-      }
+      const previous = mode === 'arena' ? Array.from(bench.children, (node) => Number(node.dataset.slot)) : [];
+      const order = reserveOrder(group.team.length, group.active, previous);
+      order.forEach((slot, index) => {
+        const x = group.team[slot],
+          old = bench.children[index];
+        const key = mode + stateKey(x) + ':' + x.hp + ':' + slot;
+        if (old?.dataset.key === key) return;
+        const d = E.fighterDef(x.id, x);
+        const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
+        const html = `<button class="reserve" data-slot="${slot}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
+          ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side)}
+          <span class="mini-hp"><i style="width:${pct(x.hp / x.maxHp)}%"></i></span></button>`;
+        if (old) old.outerHTML = html;
+        else bench.insertAdjacentHTML('beforeend', html);
+        bench.children[index].dataset.key = key;
+      });
       const hud = plate(side);
       if (hud.dataset.card !== key) {
         hud.dataset.card = key;

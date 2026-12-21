@@ -57,7 +57,7 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 
 /* Arena. Feet stay anchored to the floor, including during recoil. */
 [data-mode=arena] :is(.sky,.plane)::before,[data-mode=arena] .plane::after,[data-mode=arena] :is(.versus,.ecliptic) {display:none}
-[data-mode=arena] .sky {background-position:center}
+[data-mode=arena] .sky {background-position:center bottom;top:-15%}
 [data-mode=arena] .plane {inset:0;margin:auto;width:min(100%,230cqh);height:100%}
 [data-mode=arena] .sky::after {background:linear-gradient(#13224626,transparent 39%,transparent 80%,#0a13374d)}
 [data-mode=arena] .sky {background-size:100% 100%}
@@ -85,23 +85,23 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 [data-mode=arena] .reserves {display:contents}
 [data-mode=arena] .reserve {
  position:absolute;z-index:2;left:var(--x);top:var(--y);width:min(13cqw,21cqh);min-width:44px;
- height:auto;aspect-ratio:1;rotate:none;translate:-50% -89%;border-radius:40%;--x:9%;--y:53%;
+ height:auto;aspect-ratio:1;rotate:none;translate:-50% -89%;border-radius:40%;--x:7%;--y:87%;
 }
-[data-mode=arena] .reserve+.reserve {--x:21%;--y:48%}
-[data-mode=arena] [data-side=rival] .reserve {--x:91%;--y:48%}
-[data-mode=arena] [data-side=rival] .reserve+.reserve {--x:79%;--y:45%}
+[data-mode=arena] .reserve+.reserve {--x:19%;--y:94%}
+[data-mode=arena] [data-side=rival] .reserve {--x:93%;--y:53%}
+[data-mode=arena] [data-side=rival] .reserve+.reserve {--x:81%;--y:42%}
 [data-mode=arena] .reserve::before {content:'';position:absolute;inset:82% 6% 1%;border-radius:50%;background:radial-gradient(ellipse,#12172de0,transparent 72%)}
 [data-mode=arena] .reserve .portrait {position:relative;width:100%;transform-origin:50% 91%}
 [data-mode=arena] [data-side=rival] .reserve .portrait {scale:-1 1}
 [data-mode=arena] .mini-hp {height:clamp(3px,.65cqh,6px);bottom:0;left:23%;right:23%;background:#151a2d;box-shadow:0 0 0 2px #171b2cde;border-radius:5px}
 [data-mode=arena] .mini-hp i {background:var(--side);border-radius:inherit}
 [data-mode=arena] .reserve:is(:hover,:focus-visible) .mini-hp {box-shadow:0 0 0 2px white}
-[data-mode=arena] .actor {width:min(41cqw,78cqh);height:auto;aspect-ratio:5/4;left:33%;top:88%;translate:-50% -87%}
-[data-mode=arena] [data-side=rival] .actor {width:min(36cqw,68cqh);left:67%;top:80%}
+[data-mode=arena] .actor {width:min(41cqw,78cqh);height:auto;aspect-ratio:5/4;left:35%;top:75%;translate:-50% -87%}
+[data-mode=arena] [data-side=rival] .actor {width:min(36cqw,68cqh);left:65%;top:66%}
 [data-mode=arena] .fighter {pointer-events:none}
 [data-mode=arena] .fighter::after {content:"";position:absolute;inset:12% 11% 0;pointer-events:auto}
-.trainer {position:absolute;z-index:2;aspect-ratio:3/4;transform-origin:center 90%;width:min(17.5cqw,31cqh);bottom:6%;left:0}
-[data-side=rival] .trainer {width:min(16cqw,29cqh);bottom:10%;right:.4%;left:auto}
+.trainer {position:absolute;z-index:2;aspect-ratio:3/4;transform-origin:center 90%;width:min(17.5cqw,31cqh);bottom:24%;left:calc(14% - min(8.75cqw,15.5cqh))}
+[data-side=rival] .trainer {width:min(16cqw,29cqh);bottom:24%;right:calc(15% - min(8cqw,14.5cqh));left:auto}
 .trainer span {position:absolute;inset:0;background:var(--coach) 0 100%/400% 400% no-repeat;image-rendering:pixelated}
 [data-side=rival] .trainer span {background-position:0 0}
 .trainer span+span {opacity:0}
@@ -111,6 +111,14 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 [data-mode=arena] .fighter::before {content:'';position:absolute;width:66%;height:15%;bottom:6%;left:17%;border-radius:50%;background:radial-gradient(ellipse,#0e1224c2,transparent 70%)}
 [data-mode=arena] .figure {position:absolute;display:block;inset:0;image-rendering:pixelated;background-size:800% 800%;background-repeat:no-repeat;filter:none;contain:paint}
 [data-side=rival] .figure {scale:-1 1}
+[data-mode=arena] [data-moving] {visibility:hidden}
+.figure.awaiting,.portrait.awaiting {background:var(--fallback) 0 0/800% 100% no-repeat!important}
+.portrait.awaiting {background-size:1000% 800%!important;background-position:1.388889% 0!important}
+.exchange {position:absolute;top:0;left:0;aspect-ratio:5/4;z-index:4;pointer-events:none}
+.exchange[data-depth=back] {z-index:3}
+.exchange span {position:absolute;inset:0;transform-origin:50% 87.5%}
+.exchange span:first-child {background:radial-gradient(ellipse 32% 7% at 50% 87.5%,#0c1022ad,transparent)}
+.exchange span:last-child {image-rendering:pixelated;background-repeat:no-repeat}
 .trainer::before {content:'';position:absolute;inset:86% 15% 4%;background:radial-gradient(ellipse,#16172b7a,transparent 70%);z-index:-1}
 [data-mode=mat] .weather {display:none}
 .weather {position:absolute;inset:0;overflow:hidden}
@@ -132,7 +140,7 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
   & .trainer {animation:breathe 2.6s ease-in-out infinite}
   & [data-side=rival] .trainer {animation-duration:2.15s}
   & .reserve[data-out=false] .portrait {animation:ready 1.75s steps(8,jump-none) infinite}
-  & .reserve+.reserve .portrait {animation-delay:-.87s}
+  & .reserve+.reserve .portrait {animation-duration:1.95s}
   &:has(dialog[open]) :is(.figure,.trainer,.portrait,.weather i) {animation-play-state:paused}
   & .weather i {animation:drift var(--time) linear var(--delay) infinite}
  }
@@ -173,7 +181,9 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  .cmove {height:clamp(64px,8.5dvh,90px);gap:8px;padding-inline:9px}
  #moves {gap:8px}
  .jewel {width:clamp(27px,8vw,47px)}
- [data-mode=arena] .sky {background-size:cover}
+}
+@media(max-width:940px) and (orientation:portrait){
+ [data-mode=arena] .sky {background-size:cover;top:-25%}
  [data-mode=arena] .score {grid-template-columns:minmax(0,1fr) 17% minmax(0,1fr);width:95%;top:11px}
  [data-mode=arena] .plate {padding:9px 10px 7px;border-radius:13px}
  [data-mode=arena] .identity b {font-size:clamp(13px,3.8vw,18px)}
@@ -185,25 +195,19 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  [data-mode=arena] #turn {background:#161c31a8;color:white;font-size:11px;padding:0 4px;min-height:26px}
  [data-mode=arena] .conditions:not(:empty) {top:calc(100% + 5px);max-width:100%;white-space:nowrap;overflow:hidden}
  [data-mode=arena] .pad {border-width:1.5px}
- [data-mode=arena] .actor {top:90%;left:42%;width:min(62cqw,52cqh)}
- [data-mode=arena] [data-side=rival] .actor {top:55%;left:58%;width:min(56cqw,42cqh)}
- [data-mode=arena] .reserve {--x:87%;--y:91%;width:min(23cqw,17cqh)}
- [data-mode=arena] .reserve+.reserve {--x:85%;--y:74%}
- [data-mode=arena] [data-side=rival] .reserve {--x:13%;--y:56%}
- [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:15%;--y:39%}
- .trainer {width:min(28cqw,22cqh);bottom:6%;left:calc(10% - min(14cqw,11cqh))}
- [data-side=rival] .trainer {width:min(25cqw,19cqh);bottom:42%;right:calc(10% - min(12.5cqw,9.5cqh))}
+ [data-mode=arena] .effects .cast {left:51%!important;top:81%!important;translate:0 0;max-width:47%;font-size:13px;gap:5px;padding:7px 9px}
+ [data-mode=arena] .effects .cast.switch {left:3%!important;top:26%!important;max-width:46%}
+ [data-mode=arena] .effects .cast span {font-size:10px}
+ [data-mode=arena] .actor {top:78%;left:46%;width:min(62cqw,45cqh)}
+ [data-mode=arena] [data-side=player] .actor {z-index:4}
+ [data-mode=arena] [data-side=rival] .actor {top:50%;left:54%;width:min(54cqw,38cqh)}
+ [data-mode=arena] .reserve {--x:12%;--y:92%;width:min(22cqw,14.5cqh)}
+ [data-mode=arena] .reserve+.reserve {--x:38%;--y:95%}
+ [data-mode=arena] [data-side=rival] .reserve {--x:89%;--y:34%}
+ [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:70%;--y:33%}
+ .trainer {width:min(28cqw,22cqh);bottom:22%;left:calc(12% - min(14cqw,11cqh))}
+ [data-side=rival] .trainer {width:min(24cqw,17cqh);bottom:39%;right:calc(11.5% - min(12.5cqw,9.5cqh))}
 
-}
-@media(max-width:720px) and (orientation:landscape) and (max-height:600px){
- [data-mode=arena] .actor {top:87%;left:32%;width:min(40cqw,76cqh)}
- [data-mode=arena] [data-side=rival] .actor {top:80%;left:68%;width:min(36cqw,65cqh)}
- [data-mode=arena] .reserve {--x:8%;--y:55%;width:min(13cqw,21cqh)}
- [data-mode=arena] .reserve+.reserve {--x:21%;--y:49%}
- [data-mode=arena] [data-side=rival] .reserve {--x:92%;--y:51%}
- [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:79%;--y:46%}
- .trainer {width:30cqh;bottom:6%;left:1%}
- [data-side=rival] .trainer {width:28cqh;bottom:10%;right:1%}
 }
 @media(max-width:385px){
  .modes .ic {display:none}
@@ -286,6 +290,10 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  & #result svg {display:none}
  & #result h2 {font-size:32px;margin:0 0 5px}
  & #result>div>div {margin-top:12px}
+}
+@media(max-width:940px) and (orientation:portrait){
+ #app[data-mode=arena][data-phase=result] [data-side=player] .actor {left:41%;top:82%}
+ #app[data-mode=arena][data-phase=result] [data-side=rival] .actor {left:59%;top:46%}
 }
 @media(max-width:720px){
  .effects .cast {max-width:calc(100% - 110px);padding:8px 11px;font-size:14px}

@@ -2,7 +2,8 @@ import { $, active, esc, effect, glyph } from './hud.js';
 import { beats } from './engine.js';
 import { icon, sigil } from './art.js';
 import { shotTime, fireAt } from './motion.js';
-import { pose, barrel, prepareSprite } from './sprites.js';
+import { exchange, cueTime, exchangeTime } from './exchange.js';
+import { pose, barrel } from './sprites.js';
 import { signature } from './attacks.js';
 import { perform } from './particles.js';
 
@@ -157,7 +158,7 @@ export function createScene(E, t, paint, play, speed) {
     const hue = (arena && recipe ? recipe.color : hues[move?.move.discipline]) ?? (strike ? '#ffbc73' : '#85ffe1');
     layer.style.setProperty('--spark', hue);
     const badge = fx(
-      'cast',
+      find('switch') ? 'cast switch' : 'cast',
       { x: origin.width / 2, y: origin.height * 0.87 },
       `<span>${t(side === 'player' ? 'side.you' : 'side.rival')}</span>${esc(title)}`,
     );
@@ -184,7 +185,7 @@ export function createScene(E, t, paint, play, speed) {
             ? 'bt.launch'
             : 'bt.support';
     play(cue);
-    let departing;
+    let swap;
     if (arena && !calm()) {
       const role = find('guard') ? 'guard' : strike ? 'cast' : 'support';
       if (recipe) {
@@ -220,19 +221,19 @@ export function createScene(E, t, paint, play, speed) {
         dispose = perform(layer, origin, from, end, recipe, shotTime / speed(), miss, move?.wght);
         await wait(shotTime / 2);
       } else if (find('switch')) {
-        const ready = prepareSprite(active(group.at(-1).state, side), side);
-        const timeout = new Promise((resolve) => setTimeout(resolve, 350));
-        departing = animate(
-          actor(side).querySelector('.fighter'),
-          [
-            { opacity: 1, transform: 'none' },
-            { opacity: 0, transform: 'translateY(-12px) scale(.75)' },
-          ],
-          190,
-          'ease-in',
-          'forwards',
-        );
-        await Promise.all([wait(190), Promise.race([ready, timeout])]);
+        swap = exchange(actor(side).closest('.side'), find('switch'), animate);
+        if (swap) {
+          dispose = swap.clear;
+          // Give a cold connection a short head start, bounded even on a failed request.
+          await Promise.all([
+            wait(cueTime),
+            Promise.race([swap.ready, new Promise((resolve) => setTimeout(resolve, 300))]),
+          ]);
+          if (!skipped && dispose === swap.clear) {
+            swap.start();
+            await wait(exchangeTime);
+          }
+        }
       }
       if (skipped) return;
     } else if (!calm()) {
@@ -299,19 +300,10 @@ export function createScene(E, t, paint, play, speed) {
     }
     if (arena && !calm() && hit) pose(target, ko ? 'out' : 'hurt', ko ? 585 : 345, animate);
     paint(group.at(-1).state);
-    departing?.cancel();
-    if (arena && !calm() && find('switch')) {
-      pose(side, 'enter', 440, animate);
-      animate(
-        actor(side).querySelector('.fighter'),
-        [
-          { opacity: 0, transform: 'translateY(-18px) scale(.84)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        295,
-        'ease-out',
-        'backwards',
-      );
+    if (swap) {
+      swap.landed();
+      swap.clear();
+      dispose = undefined;
     }
     const change = group.find((x) => x.hp && x.hp[0] !== x.hp[1]);
     const amount = change ? change.hp[1] - change.hp[0] : 0;
@@ -408,7 +400,7 @@ export function createScene(E, t, paint, play, speed) {
         570,
       );
     }
-    await wait(calm() ? 280 : ko ? 770 : 585);
+    await wait(calm() ? 280 : ko ? 770 : swap && !text && !detail ? 105 : 585);
     clear();
   }
   // A Skip can arrive while the browser paints the command, before the first shot.

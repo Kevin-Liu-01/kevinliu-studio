@@ -1,12 +1,12 @@
 import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
 import barrels from './muzzle.json';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
-const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp'], {
+const files = import.meta.glob(['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp'], {
   eager: true,
   query: '?url',
   import: 'default',
 });
-function source(f, side, folder = 'sheets') {
+export function source(f, side, folder = 'sheets') {
   const id = f.id === 'princeton-td' ? 'td-' + (f.form || 'lab') : f.id;
   const dir = side === 'player' ? 'rear/' : '';
   return files[`./${folder}/${dir}${id}.webp`];
@@ -19,14 +19,8 @@ export function sprite(f, side) {
   const src = source(f, side);
   return `<span class="figure" data-src="${src}" data-unit="${f.id}" style="background-image:url('${src}')"></span>`;
 }
-export async function prepareSprite(f, side) {
-  const img = new Image();
-  img.src = source(f, side);
-  try {
-    await img.decode();
-  } catch {
-    /* CSS still loads the sprite if decode was interrupted. */
-  }
+export function leadToRest(el, ms, animate) {
+  strip(el, span(toNeutral(visibleCell(el)), 0, 1), ms, animate);
 }
 export function openingArt() {
   const art = [...document.querySelectorAll('.figure,.trainer,.reserve .portrait')].map((el) => el.dataset.src);
@@ -116,7 +110,7 @@ export function stance(el, name, animate) {
 
 // A pair of alternating cels lets the command arm sweep between the hand-drawn
 // extremes while a continuous weight shift keeps the trainer's feet planted.
-function coach(el, rear, name, duration, animate) {
+export function coach(el, rear, name, duration, animate) {
   if (!el) return;
   const hurt = name === 'hurt' || name === 'out';
   const frames = hurt
