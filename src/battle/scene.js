@@ -8,6 +8,7 @@ import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
 import { pose, leadToRest, strikePoses, coach, cancelMotion } from './sprites.js';
 import { signature } from './attacks.js';
+import { entrance } from './entrance.js';
 import { perform } from './particles.js';
 
 const hues = {
@@ -676,8 +677,21 @@ export function createScene(E, t, paint, play, speed, health) {
     await wait(calm() ? 280 : recovery || (ko ? 770 : swap && !text && !detail ? 105 : 585));
     clear();
   }
+  function enter() {
+    if (calm() || $('#app').dataset.mode !== 'arena') return;
+    rate = speed();
+    const intro = entrance(layer, animate, rate, play);
+    dispose = intro.clear;
+    intro.finished.then(
+      () => {
+        if (dispose === intro.clear) clear();
+      },
+      () => {},
+    ); // Taking a command cancels the sequence immediately.
+  }
   // A Skip can arrive while the browser paints the command, before the first shot.
   function prepare() {
+    clear();
     skipped = false;
   }
   async function present(events) {
@@ -729,5 +743,5 @@ export function createScene(E, t, paint, play, speed, health) {
       for (const anim of motion) cancelMotion(anim);
     };
   }
-  return { prepare, present, skip, clear, sample, calm, animate };
+  return { enter, prepare, present, skip, clear, sample, calm, animate };
 }

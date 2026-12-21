@@ -1,3 +1,4 @@
+import { recall } from './entrance.js';
 import { crossing, gaitOf, stride, travelRows } from './travel.js';
 import { source, coach, leadToRest } from './sprites.js';
 
@@ -62,6 +63,7 @@ function travel(node, img, route, width, animate, fallen) {
     if (fallen) {
       body.style.backgroundPosition = getComputedStyle(sourceEl).backgroundPosition;
       body.dataset.out = 'true';
+      recall(body, route, exchangeTime, animate);
     }
   }
   node.dataset.moving = '';

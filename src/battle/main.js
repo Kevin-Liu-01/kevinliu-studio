@@ -62,7 +62,7 @@ async function boot() {
   }
   vertical.addEventListener('change', setFloor);
   function setMode(mode) {
-    if (busy) scene.clear();
+    scene.clear();
     config.mode = root.dataset.mode = mode;
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
     document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
@@ -94,6 +94,7 @@ async function boot() {
 
   // One modal handles keyboard focus and touch targets for inspection and decisions.
   function panel(title, body, forced = false) {
+    if (!busy) scene.clear();
     hud.aim(null);
     clearTimeout(timer);
     $('#sheet-title').textContent = title;
@@ -278,6 +279,7 @@ async function boot() {
     setMode(config.mode);
     modeMusic();
     finish();
+    scene.enter();
     $('.cmove').focus({ preventScroll: true });
   }
   function schedule() {
@@ -485,7 +487,10 @@ async function boot() {
   await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
   ready();
   if (watch) replay(match.events);
-  else finish();
+  else {
+    finish();
+    if (!config.resume && !match.record().log) scene.enter();
+  }
 }
 
 boot().catch((error) => {
