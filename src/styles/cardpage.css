@@ -58,8 +58,8 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 [data-mode='machine'] .cardpage .cp-span { display: none; }
 .cardpage .cp-moves li.pv { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 14px; align-items: start; }
 .cardpage .cp-moves li.pv > .mv { grid-row: 1 / span 2; }
-.cardpage .cp-moves .mv { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--ink-1) 12%, var(--clay)); cursor: pointer; }
-.cardpage .cp-moves .mv :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cardpage .cp-moves .mv { position: relative; display: block; width: 100%; aspect-ratio: 15 / 11; margin: 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: color-mix(in oklab, var(--ink-1) 12%, var(--clay)); cursor: pointer; }
+.cardpage .cp-moves .mv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 559px) {
   .cardpage .cp-moves li.pv { grid-template-columns: minmax(0, 1fr); }
   .cardpage .cp-moves li.pv > .mv { grid-row: auto; margin-bottom: 10px; }
@@ -84,3 +84,10 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
   .cardpage .stand { position: sticky; top: 24px; }
 }
 
+
+.cp-moves .move-stage {position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 75% 60%,#415888,#131930);pointer-events:none}
+.move-stage .sprite-pair {position:absolute;left:1%;bottom:8%;width:53%;aspect-ratio:5/4;transform-origin:50% 87.5%}
+.move-stage .sprite-pair[data-side=rival] {left:auto;right:0;bottom:31%;width:39%}
+.move-stage .figure {position:absolute;inset:0;background-size:800% 800%;image-rendering:pixelated;transform-origin:50% 87.5%}
+.move-stage [data-side=rival] .figure {scale:-1 1}
+.move-stage .particles {position:absolute;inset:0;width:100%;height:100%;z-index:6;image-rendering:pixelated}

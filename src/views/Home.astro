@@ -11,6 +11,7 @@ import { L } from '../i18n';
 import { cardRecord, cardLabel, recordHtml, deckRecord, packRecord, BX } from '../lib/machine';
 import { asciiArt } from '../lib/ascii';
 import { versioned } from '../lib/assets';
+import { movePrint } from '../battle/move-art.js';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
 
@@ -79,6 +80,12 @@ const lens = swap(roomIn(M.inspect(), code), / href="#"/g, ` href="${l.p('/')}"`
 const lensPlated = swap(lens, /<div class="swapin" /, '<div class="swapin" data-plates ', 'Home Swap In plate');
 const teamMeta = `you=${team.you.join(',')};rival=${team.rival.join(',')};seed=${team.seed}`;
 const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c]) => `${id}:${c}`).join(' ')} budget:${battleRoster.budget}` : null;
+// The lens builds its rows only on inspection. Give it URLs, never preloaded images.
+const movePrints = Object.fromEntries(fighters.map(({ id, moves }) =>
+  [id, moves.map((move) => {
+    const key = battleRoster?.moves[id]?.[move.name.toLowerCase()];
+    return key ? movePrint(id, key) : null;
+  })]));
 const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, description: DESCRIPTION, image: `${SITE}/og/home.jpg`, mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // a translated wall's lens and labels (src/lib/i18n-room.ts), one cached file between markup.js and gallery.js
 const shim = l.en ? null : `${l.p('/gallery.js')}?v=${shimHash(galleryShim(code))}`;
@@ -125,6 +132,7 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     {roster && <meta name="battle-roster" content={roster} />}
     <script is:inline data-src={versioned('/sound/boot.gallery.js')} set:html={SOUND_BOOT} />
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
+    <script type="application/json" id="move-prints" set:html={JSON.stringify(movePrints)} />
     <script type="application/json" id="stars" set:html={starsCfg} />
     <script>
       import '../scripts/wall.js';
