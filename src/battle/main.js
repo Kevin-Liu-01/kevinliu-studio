@@ -47,11 +47,13 @@ async function boot() {
     visible;
   let shown = match.events.length,
     weight = 600;
+  const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
   const play = (cue) => sound?.play(cue);
   const modeMusic = () => sound?.music(`mus.${config.mode}`, { fade: 450 });
   function paint(state) {
     visible = state;
-    hud.field(state, config.mode, busy ? scene.animate : null);
+    const layout = config.mode === 'arena' && vertical.matches ? 'tall' : 'wide';
+    hud.field(state, config.mode, busy ? scene.animate : null, layout);
   }
   const scene = createScene(E, t, paint, play, () => speed, hud.health);
   const end = () => match.phase === 'over';
@@ -69,7 +71,6 @@ async function boot() {
     $('#leave').href = back;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
-  const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
   const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
   const mapTitle = (id) => id.charAt(0).toUpperCase() + id.slice(1);
   const locationButton = $('#location');
@@ -90,7 +91,11 @@ async function boot() {
       // The next rematch still rotates within this page.
     }
   }
-  vertical.addEventListener('change', setFloor);
+  vertical.addEventListener('change', () => {
+    setFloor();
+    // Turn the fighters with the board. A running turn repaints at its next beat.
+    if (visible && !busy) paint(visible);
+  });
   locationButton.onclick = () => {
     if (busy || end()) return;
     panel(

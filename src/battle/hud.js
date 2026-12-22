@@ -169,7 +169,7 @@ export function createHud(rules, t) {
     bar.style.transitionDuration = ms == null ? '' : ms + 'ms';
     bar.style.transform = `scaleX(${hp / max})`;
   }
-  function field(state, mode, animate) {
+  function field(state, mode, animate, layout = 'wide') {
     for (const side of ['player', 'rival']) {
       const me = side === 'player',
         group = state.sides[side];
@@ -178,10 +178,10 @@ export function createHud(rules, t) {
       const mat = mode === 'mat';
       const zone = sideEl(side),
         card = $('.fighter', zone);
-      const key = mode + (mode === 'arena' ? f.id + '/' + f.form : stateKey(f));
+      const key = mode + layout + (mode === 'arena' ? f.id + '/' + f.form : stateKey(f));
       if (card.dataset.key !== key) {
         card.dataset.key = key;
-        card.innerHTML = mat ? face(f, def, t, false) : sprite(f, side);
+        card.innerHTML = mat ? face(f, def, t, false) : sprite(f, side, layout);
         $('.stand', zone).innerHTML = mat ? sprite(f, side) : '';
         $('.summon .life', zone)?.remove();
         if (mat) $('.summon', zone).insertAdjacentHTML('beforeend', life(f));
@@ -209,12 +209,12 @@ export function createHud(rules, t) {
       order.forEach((slot, index) => {
         const x = group.team[slot],
           old = bench.children[index];
-        const key = mode + stateKey(x) + ':' + x.hp + ':' + slot;
+        const key = mode + layout + stateKey(x) + ':' + x.hp + ':' + slot;
         if (old?.dataset.key === key) return;
         const d = E.fighterDef(x.id, x);
         const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
         const html = `<button class="reserve" data-slot="${slot}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
-          ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side) + reserveHealth(x)}</button>`;
+          ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side, layout) + reserveHealth(x)}</button>`;
         if (old) old.outerHTML = html;
         else bench.insertAdjacentHTML('beforeend', html);
         bench.children[index].dataset.key = key;

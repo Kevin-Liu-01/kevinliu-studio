@@ -9,7 +9,7 @@ import { stride, travelRows } from '../../src/battle/travel.js';
 import { frame, travelFrame } from './actors.js';
 import { W, H } from './pixel.js';
 const target = fileURLToPath(new URL('../../src/battle/sheets/', import.meta.url));
-fs.mkdirSync(target + 'rear/', { recursive: true });
+fs.mkdirSync(target, { recursive: true });
 // Pick a solid leading edge near the torso, ignoring narrow aerials, tips
 // and stray particles. The two camera angles project different silhouettes.
 function contactPoint(bytes) {
@@ -80,18 +80,29 @@ const forms = Object.keys(FORMS['princeton-td'].forms);
 const all = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? forms.map((k) => 'td-' + k) : [f.id]));
 const ids = filter.length ? filter : all;
 const angles = ['rival', 'player'];
+// Every fighter has four views: both sides of a wide board and of a tall one.
+const layouts = ['wide', 'tall'];
+const views = layouts.flatMap((layout) => angles.map((side) => ({ side, layout })));
+const key = ({ side, layout }) => (layout === 'tall' ? side + '-tall' : side);
+const place = (dir, id, { side, layout }) => {
+  const folder = dir + (layout === 'tall' ? 'tall/' : '') + (side === 'player' ? 'rear/' : '');
+  fs.mkdirSync(folder, { recursive: true });
+  return folder + id + '.webp';
+};
 if (!travelOnly) {
   const contacts = {},
     launches = {};
   for (const id of all) {
     contacts[id] = {};
     launches[id] = {};
-    for (const side of angles) {
-      const rest = frame(id, 0, side);
+    for (const view of views) {
+      const { side, layout } = view;
+      const rest = frame(id, 0, side, undefined, undefined, layout);
       const ports = {};
-      frame(id, cells.draw[1], side, ports);
-      launches[id][side] = { ...silhouette(rest), ports };
-      contacts[id][side] = [...contactPoint(rest), ...contactPoint(frame(id, cells.release[1], side))];
+      frame(id, cells.draw[1], side, ports, undefined, layout);
+      const strike = frame(id, cells.release[1], side, undefined, undefined, layout);
+      launches[id][key(view)] = { ...silhouette(rest), ports };
+      contacts[id][key(view)] = [...contactPoint(rest), ...contactPoint(strike)];
     }
   }
   fs.writeFileSync(target + '../launches.json', JSON.stringify(launches) + '\n');
@@ -112,28 +123,26 @@ async function sheet(file, cols, rows, cel) {
     .toFile(file);
 }
 const travelDir = target + '../travel/';
-fs.mkdirSync(travelDir + 'rear/', { recursive: true });
-for (const id of ids)
-  for (const side of angles) {
-    const file = (side === 'player' ? 'rear/' : '') + id + '.webp';
-    await sheet(travelDir + file, stride, travelRows, (i) => travelFrame(id, i, side));
-    console.log('travel', file);
-  }
+for (const id of ids) {
+  for (const view of views)
+    await sheet(place(travelDir, id, view), stride, travelRows, (i) => travelFrame(id, i, view.side, view.layout));
+  console.log('travel', id);
+}
 if (travelOnly) process.exit(0);
-for (const id of ids)
-  for (const side of angles) {
-    const file = target + (side === 'player' ? 'rear/' : '') + id + '.webp';
-    await sheet(file, size, size, (i) => frame(id, i, side));
-    console.log(side, id);
-  }
+for (const id of ids) {
+  for (const view of views)
+    await sheet(place(target, id, view), size, size, (i) =>
+      frame(id, i, view.side, undefined, undefined, view.layout),
+    );
+  console.log('sheets', id);
+}
 // One compact, native-resolution idle strip per angle. Only the four reserves
 // are requested. Use every other idle cel and omit all of the combat poses.
 const small = target + '../portraits/';
-fs.mkdirSync(small + 'rear/', { recursive: true });
 for (const id of ids)
-  for (const side of angles) {
-    const file = (side === 'player' ? 'rear/' : '') + id + '.webp';
-    await sheet(small + file, size, 1, (i) => frame(id, i * 2, side));
-  }
+  for (const view of views)
+    await sheet(place(small, id, view), size, 1, (i) =>
+      frame(id, i * 2, view.side, undefined, undefined, view.layout),
+    );
 
 await import('./locations.js');

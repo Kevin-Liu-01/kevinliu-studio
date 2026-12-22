@@ -78,6 +78,7 @@ function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
     const bounds = node.getBoundingClientRect();
     return {
       id: node.querySelector('.figure').dataset.model,
+      layout: node.querySelector('.figure').dataset.layout,
       x: bounds.left - box.left + bounds.width / 2,
       y: bounds.top - box.top + bounds.height * 0.875,
       width: bounds.width,
@@ -177,7 +178,7 @@ function react(node, side, hit, ko, quick, animate, scope) {
 function shoot(me, foe, side, box, recipe, hits, miss, animate, scope) {
   function bounds(el) {
     const { left, top, width, height } = el.getBoundingClientRect();
-    return { id: el.dataset.model, x: left - box.left, y: top - box.top, width, height };
+    return { id: el.dataset.model, layout: el.dataset.layout, x: left - box.left, y: top - box.top, width, height };
   }
   const flight = volley(bounds(me), bounds(foe), side, recipe, hits, miss);
   flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold);

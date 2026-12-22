@@ -153,14 +153,12 @@ test('bad links fall back safely and an unstamped replay uses its own engine', a
 });
 
 test('a matchup names a clear advantage only, and an even pair of disciplines stays quiet', () => {
-  const { engine } = globalThis.bcKit.showdown;
-  const t = (key) => key;
   assert.equal(tone(1.5), 'up');
   assert.equal(tone(0.67), 'down');
   // Strong against one discipline and resisted by the other is 1.005.
   assert.equal(tone(1.5 * 0.67), '');
   assert.equal(badge(t, 1), '');
-  assert.match(badge(t, 1.5), /data-ring="up".*ring\.up.*×1\.5/s);
+  assert.match(badge(t, 1.5), /data-ring="up".*Strong.*×1\.5/s);
   const tank = { id: 'claude-of-tanks' };
   assert.equal(tone(reach(engine, tank, tank)), 'up');
 });

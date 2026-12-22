@@ -8,6 +8,8 @@ export const repeatTime = 155;
 const returnTime = 785;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
+// The bake measures each of a fighter's four views.
+export const view = (side, layout) => (layout === 'tall' ? side + '-tall' : side);
 
 // Measure from the planted foot, not the transparent edge of a sprite cell.
 // Reach is the forward edge of the release pose. The other anchor is the
@@ -17,8 +19,8 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
   const flying = gait === 'fly' || gait === 'float';
   const leap = gait === 'bound' || recipe.path === 'slam';
   const strides = gait === 'scuttle' || gait === 'run' ? 2 : 1;
-  const [, , ax, ay] = contacts[a.id][dir === 1 ? 'player' : 'rival'];
-  const [bx, by] = contacts[b.id][dir === 1 ? 'rival' : 'player'];
+  const [, , ax, ay] = contacts[a.id][view(dir === 1 ? 'player' : 'rival', a.layout)];
+  const [bx, by] = contacts[b.id][view(dir === 1 ? 'rival' : 'player', b.layout)];
   const impact = { x: b.x - (dir * (bx - 80) * b.width) / 160, y: b.y - ((112 - by) * b.width) / 160 };
   const narrow = Math.abs(b.x - a.x) < Math.abs(b.y - a.y);
   // Approach from an open flank on upright phones. Keep the sprite within

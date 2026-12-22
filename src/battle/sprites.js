@@ -12,9 +12,11 @@ const files = import.meta.glob(
   },
 );
 const model = (f) => (f.id === 'princeton-td' ? 'td-' + (f.form || 'lab') : f.id);
-export function source(f, side, folder = 'sheets') {
+// A tall board puts the rival up the floor instead of across it, so each side
+// has a second view that looks that way.
+export function source(f, side, folder = 'sheets', layout = 'wide') {
   const id = model(f);
-  const dir = side === 'player' ? 'rear/' : '';
+  const dir = (layout === 'tall' ? 'tall/' : '') + (side === 'player' ? 'rear/' : '');
   return files[`./${folder}/${dir}${id}.webp`];
 }
 // The gallery renders the full-size face once offline. Only inspection
@@ -24,13 +26,13 @@ export function cardFace(f, large = false) {
   const src = printSource(f, large);
   return `<img class="print" src="${src}" width="189" height="264" alt="" draggable="false">`;
 }
-export function portrait(f, side = 'rival') {
-  const src = source(f, side, 'portraits');
+export function portrait(f, side = 'rival', layout) {
+  const src = source(f, side, 'portraits', layout);
   return `<span aria-hidden="true" class="portrait" data-src="${src}" style="background-image:url('${src}')"></span>`;
 }
-export function sprite(f, side) {
-  const src = source(f, side);
-  return `<span class="figure" data-src="${src}" data-unit="${f.id}" data-model="${model(f)}" style="background-image:url('${src}')"></span>`;
+export function sprite(f, side, layout = 'wide') {
+  const src = source(f, side, 'sheets', layout);
+  return `<span class="figure" data-src="${src}" data-unit="${f.id}" data-model="${model(f)}" data-layout="${layout}" style="background-image:url('${src}')"></span>`;
 }
 export function leadToRest(el, ms, animate, hold = 0) {
   const steps = span(toNeutral(visibleCell(el)), 0, ms / (ms + hold));
@@ -106,7 +108,7 @@ export function cheer(el, duration, animate) {
 
 export function strikePoses(el, side, plan, animate) {
   const image = new Image();
-  image.src = source({ id: el.dataset.model }, side, 'travel');
+  image.src = source({ id: el.dataset.model }, side, 'travel', el.dataset.layout);
   const from = visibleCell(el);
   const frames = (steps) =>
     steps.map(([offset, cell, travel]) => ({
