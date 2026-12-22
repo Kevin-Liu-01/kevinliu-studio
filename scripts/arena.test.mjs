@@ -1,4 +1,5 @@
 import { frame } from './arena/actors.js';
+import * as people from './arena/people.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
@@ -638,6 +639,45 @@ test('both attack cameras land on the exact starting transform of the replacemen
       }
       assert.equal(shake.at(-1)?.scale, '1');
     }
+});
+
+test('trainers have a view for each field and a stance that starts on the resting pose', async () => {
+  const roster = JSON.parse(
+    readFileSync(new URL('../public/battle/media/trainers/roster.json', import.meta.url)).toString(),
+  );
+  for (const { id } of roster.trainers) {
+    const sheets = ['', 'tall/'].map((dir) => assets('people/' + dir + id + '.webp'));
+    assert.ok(!sheets[0].equals(sheets[1]), id);
+    const original = await sharp(readFileSync(new URL(`../public/battle/media/trainers/${id}.png`, import.meta.url)))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    for (const [tall, sheet] of sheets.entries()) {
+      assert.ok(sheet.length < 40 * 1024, id);
+      const { width, height } = await sharp(sheet).metadata();
+      assert.deepEqual([width, height], [people.columns * 96, people.rows * 128]);
+      const cels = await Promise.all(
+        Array.from({ length: people.columns * people.rows }, (_, i) =>
+          sharp(sheet)
+            .extract({ left: (i % people.columns) * 96, top: Math.floor(i / people.columns) * 128, width: 96, height: 128 })
+            .ensureAlpha()
+            .raw()
+            .toBuffer(),
+        ),
+      );
+      assert.ok(cels[0].equals(cels[16]) && cels[12].equals(cels[24]), id + ' starts its stance at rest');
+      for (const row of [16, 24]) assert.ok(new Set(cels.slice(row, row + 8).map((c) => c.toString('base64'))).size > 3, id);
+      // The turned pose must differ from the one that looks at the camera.
+      const facing = (cell) =>
+        cels[cell].some((value, i) => {
+          const x = (i >> 2) % 96, y = Math.floor((i >> 2) / 96);
+          const at = (((cell >> 2) * 128 + y) * original.info.width + (cell % 4) * 96 + x) * 4 + (i & 3);
+          return cels[cell][(i & ~3) + 3] && value !== original.data[at];
+        });
+      assert.ok(facing(0), id + ' looks at the rival');
+      if (!tall) assert.ok(facing(12), id + ' looks across the wide field');
+    }
+  }
 });
 
 test('each trainer releases once on the throwing cel before following through empty-handed', () => {

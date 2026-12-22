@@ -1,5 +1,5 @@
 import { KEY } from '../lib/state.mjs';
-import { openingArt, portrait, sprite, cardFace } from './sprites.js';
+import { openingArt, personSource, portrait, sprite, cardFace } from './sprites.js';
 import { loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe, loopSample } from './scene.js';
@@ -54,6 +54,12 @@ async function boot() {
     visible = state;
     const layout = config.mode === 'arena' && vertical.matches ? 'tall' : 'wide';
     hud.field(state, config.mode, busy ? scene.animate : null, layout);
+    document.querySelectorAll('.trainer').forEach((el, i) => {
+      const src = personSource(config.leaders[i], layout);
+      if (el.dataset.src === src) return;
+      el.dataset.src = src;
+      for (const image of el.querySelectorAll('img')) image.src = src;
+    });
   }
   const scene = createScene(E, t, paint, play, () => speed, hud.health);
   const end = () => match.phase === 'over';
@@ -161,12 +167,6 @@ async function boot() {
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
     document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
     setFloor();
-    document.querySelectorAll('.trainer').forEach((el, i) => {
-      const src = `/battle/media/trainers/${config.leaders[i]}.png`;
-      if (el.dataset.src === src) return;
-      el.dataset.src = src;
-      for (const image of el.querySelectorAll('img')) image.src = src;
-    });
     if (visible) {
       paint(visible);
       save();

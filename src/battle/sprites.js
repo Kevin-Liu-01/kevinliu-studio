@@ -4,7 +4,7 @@ import { travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
 const files = import.meta.glob(
-  ['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp', './prints/**/*.webp'],
+  ['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp', './prints/**/*.webp', './people/**/*.webp'],
   {
     eager: true,
     query: '?url',
@@ -26,6 +26,7 @@ export function cardFace(f, large = false) {
   const src = printSource(f, large);
   return `<img class="print" src="${src}" width="189" height="264" alt="" draggable="false">`;
 }
+export const personSource = (id, layout) => files[`./people/${layout === 'tall' ? 'tall/' : ''}${id}.webp`];
 export function portrait(f, side = 'rival', layout) {
   const src = source(f, side, 'portraits', layout);
   return `<span aria-hidden="true" class="portrait" data-src="${src}" style="background-image:url('${src}')"></span>`;
