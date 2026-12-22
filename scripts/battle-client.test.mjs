@@ -100,9 +100,9 @@ test('bad links fall back safely and an unstamped replay uses its own engine', a
   const invalid = deal(R, '#team=invalid', undefined, t);
   assert.ok(invalid.warning);
   assert.deepEqual(invalid.match.team, DEFAULT.team);
-  const invalidLog = deal(R, '#team=jarhead,mailroom,cotfly&log=broken', undefined, t);
+  const invalidLog = deal(R, `#team=${DEFAULT.rival.join(',')}&log=broken`, undefined, t);
   assert.ok(invalidLog.warning);
-  assert.deepEqual(invalidLog.match.team, ['jarhead', 'mailroom', 'cotfly']);
+  assert.deepEqual(invalidLog.match.team, DEFAULT.rival);
   const cfg = settings('#map=../no&leaders=x,y&mode=any', 'arena', 30);
   assert.equal(cfg.map, 'observatory');
   assert.equal(cfg.mode, 'arena');

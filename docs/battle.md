@@ -18,7 +18,7 @@ Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise
 
 For example, open [a tower match](/battle/arena#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `mat`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
 
-The gallery and the battle engine currently assign different costs to several cards. Both starter teams must fit both budgets so the gallery can restore the hand on Leave. A custom link can still specify a battle-legal team that exceeds the gallery's budget. The gallery applies its own rules on return.
+Both starter teams fit the gallery's current budget. Older replays use their original costs and tower stats. The gallery applies today's budget on Leave.
 
 `engine.js` adapts the synced kit and rules. The version recorded in a replay selects the engine that produced it. Forecasts use its damage calculation without advancing the random sequence. `main.js` submits actions and records the resulting commands. `scene.js` groups engine events for playback, so skipping or replaying has no effect on outcomes.
 

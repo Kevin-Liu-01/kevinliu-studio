@@ -1,6 +1,6 @@
 // The synced rules own all outcomes, including older replay formats and tower upgrades.
 // Keep the engine in its published kit so the bundle doesn't contain a second roster.
-// The gallery and battle price some cards differently. Both hands fit both budgets.
+// Keep both starter teams within the gallery budget so Leave restores either hand.
 export const DEFAULT = {
   team: ['claude-of-tanks', 'agent-pets', 'bday-land'],
   rival: ['jarhead', 'elo', 'cotfly'],
@@ -18,7 +18,7 @@ export async function loadBattle(urls) {
   );
   const { engine, Match } = globalThis.bcKit.showdown;
   const version = await engineFor(location.hash, { ...engine, Match });
-  return { rules: createRules(version.engine), refused: version.refused, t };
+  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t };
 }
 
 export function settings(hash, defaultMode, seed) {
