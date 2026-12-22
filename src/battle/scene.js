@@ -14,6 +14,7 @@ import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
 import { finale, revealResults } from './finale.js';
 import { perform } from './particles.js';
+import { word } from './matchup.js';
 
 const rival = (s) => (s === 'player' ? 'rival' : 'player');
 const actor = (s) => $(`.side[data-side="${s}"] .figure`).closest('.actor,.summon');
@@ -77,6 +78,7 @@ function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
     const bounds = node.getBoundingClientRect();
     return {
       id: node.querySelector('.figure').dataset.model,
+      layout: node.querySelector('.figure').dataset.layout,
       x: bounds.left - box.left + bounds.width / 2,
       y: bounds.top - box.top + bounds.height * 0.875,
       width: bounds.width,
@@ -176,7 +178,7 @@ function react(node, side, hit, ko, quick, animate, scope) {
 function shoot(me, foe, side, box, recipe, hits, miss, animate, scope) {
   function bounds(el) {
     const { left, top, width, height } = el.getBoundingClientRect();
-    return { id: el.dataset.model, x: left - box.left, y: top - box.top, width, height };
+    return { id: el.dataset.model, layout: el.dataset.layout, x: left - box.left, y: top - box.top, width, height };
   }
   const flight = volley(bounds(me), bounds(foe), side, recipe, hits, miss);
   flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold);
@@ -594,19 +596,16 @@ export function createScene(E, t, paint, play, speed, health) {
           : find('effect')
             ? effect(t, { type: find('effect').effect, amount: find('effect').amount })
             : '';
+    const strength = hit ? word(t, hit.effectiveness) : '';
     const detail = (strike ? hit?.ko : ko)
       ? t('scene.ko')
       : hit?.crit
         ? t('chip.critical')
         : hit?.hits > 1
           ? t('engine.hits', { n: hit.hits })
-          : hit?.effectiveness > 1
-            ? t('ring.up')
-            : hit?.effectiveness < 1
-              ? t('ring.down')
-              : find('status')
-                ? t('status.' + find('status').status)
-                : '';
+          : find('status') && !strength
+            ? t('status.' + find('status').status)
+            : '';
     if (amount && !hit && item && item.target !== user.uid) {
       const bench = $(`.side[data-side="${side}"] [data-slot="${item.target.split(':')[1]}"]`);
       if (bench) Object.assign(end, point(bench));
@@ -639,12 +638,12 @@ export function createScene(E, t, paint, play, speed, health) {
         570 + extra,
       );
     }
-    if (text || detail) {
+    if (text || detail || strength) {
       const scoreY = strike ? high : end.y - (arena ? Math.min(origin.height * 0.09, 50) : 22);
       const score = fx(
         landed ? 'impact-text finisher' : 'impact-text',
         { x: strike ? scoreX : end.x, y: scoreY },
-        `${esc(text)}<small>${esc(detail)}</small>`,
+        `${esc(text)}<small>${esc([detail, !ko && strength].filter(Boolean).join(' · '))}</small>`,
       );
       if (accent) score.dataset.hit = accent;
       else if (!arena && (hit || amount)) score.dataset.change = hit || amount < 0 ? 'damage' : 'heal';

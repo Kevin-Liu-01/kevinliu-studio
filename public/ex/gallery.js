@@ -934,7 +934,7 @@
   // Its logo, what it is and its live address, written in the task of the hover or focus that names the card (a text
   // swap on touch, where it follows the card nearest the screen's middle as the wall scrolls). On a wide screen it floats
   // over the pill (ui.css), so it never moves the dock, and it never describes a card the dock or itself stands over. The dock's width follows its team and morphs by clip-path (a settle).
-  const readout = $('.dock .readout'), rLogo = readout && $('.rlogo', readout), rWhat = readout && $('.rwhat', readout), rLive = readout && $('.rlive', readout);
+  const readout = fine.matches ? null : $('.dock .readout'), rLogo = readout && $('.rlogo', readout), rWhat = readout && $('.rwhat', readout), rLive = readout && $('.rlive', readout);
   let readId = null, dockAt = null;
   // the dock and the readout over it, read once (the dock is fixed) and again after a resize: a card any part of which
   // stands under them is not described, so the readout never covers the card it names. The readout is as wide as its

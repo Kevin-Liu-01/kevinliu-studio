@@ -1,11 +1,12 @@
 import { KEY } from '../lib/state.mjs';
-import { openingArt, portrait, sprite, cardFace } from './sprites.js';
+import { openingArt, personSource, portrait, sprite, cardFace } from './sprites.js';
 import { loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
 import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
+import { badge, outlook } from './matchup.js';
 import { battleJournal, turnPicker } from './journal.js';
 
 const root = $('#app'),
@@ -46,11 +47,19 @@ async function boot() {
     visible;
   let shown = match.events.length,
     weight = 600;
+  const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
   const play = (cue) => sound?.play(cue);
   const modeMusic = () => sound?.music(`mus.${config.mode}`, { fade: 450 });
   function paint(state) {
     visible = state;
-    hud.field(state, config.mode, busy ? scene.animate : null);
+    const layout = config.mode === 'arena' && vertical.matches ? 'tall' : 'wide';
+    hud.field(state, config.mode, busy ? scene.animate : null, layout);
+    document.querySelectorAll('.trainer').forEach((el, i) => {
+      const src = personSource(config.leaders[i], layout);
+      if (el.dataset.src === src) return;
+      el.dataset.src = src;
+      for (const image of el.querySelectorAll('img')) image.src = src;
+    });
   }
   const scene = createScene(E, t, paint, play, () => speed, hud.health);
   const end = () => match.phase === 'over';
@@ -75,7 +84,6 @@ async function boot() {
     $('#leave').href = back;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
-  const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
   const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
   const mapTitle = (id) => id.charAt(0).toUpperCase() + id.slice(1);
   const locationButton = $('#location');
@@ -96,7 +104,11 @@ async function boot() {
       // The next rematch still rotates within this page.
     }
   }
-  vertical.addEventListener('change', setFloor);
+  vertical.addEventListener('change', () => {
+    setFloor();
+    // Turn the fighters with the board. A running turn repaints at its next beat.
+    if (visible && !busy) paint(visible);
+  });
   locationButton.onclick = () => {
     if (busy || end()) return;
     panel(
@@ -161,12 +173,6 @@ async function boot() {
     config.mode = root.dataset.mode = mode;
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
     setFloor();
-    document.querySelectorAll('.trainer').forEach((el, i) => {
-      const src = `/battle/media/trainers/${config.leaders[i]}.png`;
-      if (el.dataset.src === src) return;
-      el.dataset.src = src;
-      for (const image of el.querySelectorAll('img')) image.src = src;
-    });
     if (visible) {
       paint(visible);
       save();
@@ -244,7 +250,7 @@ async function boot() {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${item ? '' : outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
         () =>
           run(() =>
             item
@@ -286,6 +292,8 @@ async function boot() {
     const f = slot == null ? active(visible, side) : visible.sides[side].team[slot],
       def = E.fighterDef(f.id, f);
     const conditions = statuses(f, t);
+    const facing = active(visible, side === 'player' ? 'rival' : 'player');
+    const against = E.fighterDef(facing.id, facing).disciplines;
     panel(
       sideName(side) + ' · ' + def.title,
       `<div class="sheet-face">${cardFace(f, true)}<div class="readout"><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
@@ -293,7 +301,7 @@ async function boot() {
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
         def.moves
-          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b><small>${esc(m.feature)}</small></p>`)
+          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(m.feature)}</small></p>`)
           .join(''),
     );
   }
@@ -315,14 +323,14 @@ async function boot() {
     };
   }
   function detail(i) {
-    const { m, n, about } = hud.move(i);
+    const { m, n, about, ring } = hud.move(i);
     const id = match.active('player').id;
     const axis = m.axis;
     panel(
       m.name,
       `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
         ${pair()}${icon('replay')}</button>` +
-        `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
+        `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
         (axis
           ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
@@ -340,7 +348,7 @@ async function boot() {
         $('output', content).textContent = weight;
         hud.commands(match, weight);
         $('.details', content).textContent = hud.move(i).about;
-        $('h3', content).textContent = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '%';
+        $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
     pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action))).id = 'cast';
   }

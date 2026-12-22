@@ -1,0 +1,39 @@
+/* The mark under a fighter lies in the floor. Its art is drawn from straight
+   above and tilted to the painting's camera, so a line is thinner across the
+   near and far edges than at the sides. Farther up the floor the view is flatter. */
+[data-mode=arena] .actor {--tilt:.315;--lit:var(--side)}
+[data-mode=arena] [data-side=rival] .actor {--tilt:.285}
+[data-mode=arena] .pad {
+ position:absolute;width:80%;left:10%;aspect-ratio:calc(1/var(--tilt));top:87.5%;translate:0 -50%
+}
+.pad :is(i,b) {position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%) scaleY(var(--tilt))}
+.pad i {background:var(--base) center/contain no-repeat}
+.pad b {background:var(--lit);mask:var(--light) center/contain no-repeat}
+.pad::after {
+ content:'';position:absolute;inset:-14% -8%;z-index:-1;border-radius:50%;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--lit) var(--glow,0%),transparent) 62%,transparent)
+}
+/* Weight on the floor, darkest where the fighter touches it. */
+[data-mode=arena] .fighter::before {
+ content:'';position:absolute;width:62%;left:calc(19% + var(--cast-x,0%));top:87.5%;translate:0 -50%;
+ aspect-ratio:calc(1/var(--tilt));border-radius:50%;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--shade,#0e1224) 82%,transparent) 22%,color-mix(in srgb,var(--shade,#0e1224) 46%,transparent) 62%,transparent)
+}
+#app[data-map=terrace] .pad {--base:url('./rings/terrace-base.svg');--light:url('./rings/terrace-light.svg')}
+#app[data-map=terrace] .actor {--shade:#141b12;--cast-x:-3%}
+#app[data-map=foundry] .pad {--base:url('./rings/foundry-base.svg');--light:url('./rings/foundry-light.svg');--glow:20%}
+#app[data-map=foundry] .actor {--shade:#0d0506}
+#app[data-map=foundry] .pad::after {background:radial-gradient(closest-side,#ff6a1e2e 62%,transparent)}
+#app[data-map=archive] .pad {--base:url('./rings/archive-base.svg');--light:url('./rings/archive-light.svg');--glow:12%}
+#app[data-map=archive] .actor {--shade:#0d0610}
+#app[data-map=atelier] .pad {--base:url('./rings/atelier-base.svg');--light:url('./rings/atelier-light.svg')}
+#app[data-map=atelier] .actor {--shade:#2c1206;--cast-x:4%}
+#app[data-map=runtime] .pad {--base:url('./rings/runtime-base.svg');--light:url('./rings/runtime-light.svg');--glow:26%}
+#app[data-map=runtime] .actor {--shade:#010507}
+#app[data-map=observatory] .pad {--base:url('./rings/observatory-base.svg');--light:url('./rings/observatory-light.svg')}
+#app[data-map=observatory] .actor {--shade:#1a2050}
+/* Pastel light disappears into sunlit wood and pale marble. */
+#app:is([data-map=atelier],[data-map=observatory]) [data-side=player] .actor {--lit:#00a896}
+#app:is([data-map=atelier],[data-map=observatory]) [data-side=rival] .actor {--lit:#e8403c}
+#app[data-map=terrace] [data-side=player] .actor {--lit:#4be7d5}
+#app[data-map=terrace] [data-side=rival] .actor {--lit:#ff7068}

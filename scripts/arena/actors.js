@@ -193,35 +193,37 @@ function jar({ port, rear, load, fire, guard, sway, bob, blink, hit, cheer, t })
   });
 }
 
+// Each rig's drawing and its size in the cell. A long vehicle seen end on
+// reaches further down its cell, so it may be a touch smaller there.
 const models = {
-  podium: [laurels, -0.35],
-  elo: [laurels, -0.4],
-  ariadne: [ariadne, -0.39],
-  atlas: [globe, -0.12],
-  prototemplate: [prism, -0.2],
-  'sigil-ui': [prism, -0.47],
-  ommc: [prism, -0.63],
-  glyphfield: [prism, -0.15],
+  podium: [laurels],
+  elo: [laurels],
+  ariadne: [ariadne],
+  atlas: [globe],
+  prototemplate: [prism],
+  'sigil-ui': [prism],
+  ommc: [prism],
+  glyphfield: [prism],
   ...Object.fromEntries(
-    ['cannon', 'station', 'library', 'mortar', 'lab', 'arch', 'club'].map((k) => ['td-' + k, [tower, -0.7, 1]]),
+    ['cannon', 'station', 'library', 'mortar', 'lab', 'arch', 'club'].map((k) => ['td-' + k, [tower, 1]]),
   ),
-  'agent-machines': [walker, -0.58, 0.88],
-  'local-search': [walker, -0.53],
-  'dedalus-terminal': [walker, -0.52],
-  relay: [walker, -0.45],
-  turboslide: [walker, -0.4],
-  mailroom: [post, -0.37],
-  loop: [clock, -0.52],
-  'kevin-wiki': [book, -0.33],
-  sevenfold: [book, -0.42],
-  katagami: [pen, -0.4],
-  'agent-pets': [cat, -0.48],
-  cotfly: [fly, -0.57, 1.11],
-  'bday-land': [birthday, -0.28, 0.95],
-  powerlifting: [strength, -0.34, 1.03],
-  'sandbox-arena': [racer, -0.71, 1.08],
-  'claude-of-tanks': [tank, -0.55, 1.04],
-  jarhead: [jar, -0.52, 1.02],
+  'agent-machines': [walker, 0.78],
+  'local-search': [walker, 0.95],
+  'dedalus-terminal': [walker, 0.95],
+  relay: [walker, 0.95],
+  turboslide: [walker, 0.95],
+  mailroom: [post],
+  loop: [clock],
+  'kevin-wiki': [book],
+  sevenfold: [book],
+  katagami: [pen],
+  'agent-pets': [cat],
+  cotfly: [fly, 1.11],
+  'bday-land': [birthday, 0.91],
+  powerlifting: [strength, 0.95],
+  'sandbox-arena': [racer, 1.04, 0.87],
+  'claude-of-tanks': [tank, 1.04, 0.92],
+  jarhead: [jar, 1.02],
 };
 // Ease each joint through anticipation, extension and follow-through. Actions
 // have their own phase instead of inheriting a random point in the idle loop.
@@ -233,17 +235,26 @@ function ramp(i, range) {
 }
 // The three travel rows are advancing, returning, and turning on the spot.
 // Cell zero of the first and last rows must coincide with the neutral pose.
-export function travelFrame(id, cell, side) {
+export function travelFrame(id, cell, side, layout = 'wide') {
   const row = Math.floor(cell / stride);
   const gait = gaitOf(id);
   const reversing = gait === 'drive';
   const turn = reversing ? 0 : row === 2 ? (cell % stride) / (stride - 1) : row;
   const phase = row === 2 ? 0 : (cell % stride) / stride;
-  return frame(id, 0, side, undefined, { phase, turn, reverse: reversing && row === 1 });
+  return frame(id, 0, side, undefined, { phase, turn, reverse: reversing && row === 1 }, layout);
 }
 
-export function frame(id, i, side = 'rival', ports, travel) {
-  const [draw, yaw, zoom = 1] = models[id] || [];
+// Where a fighter looks, as degrees between the screen's horizontal and its
+// line to the opponent on the floor. On a wide board the pair stands almost
+// level. On a tall one the rival waits further up the same floor. Within the
+// few degrees the eye allows, both turn a little towards the viewer, so your
+// own fighter keeps the near side of its face in sight.
+export const bearing = { wide: { player: 13, rival: 29 }, tall: { player: 64, rival: 66 } };
+// The painted floors look down about this far. The rings use its sine.
+export const pitch = 0.31;
+
+export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
+  const [draw, wide = 1, tall = wide] = models[id] || [];
   if (!draw) throw Error(id);
   const t = travel?.phase ?? (i <= cells.idle[1] ? i / (cells.idle[1] + 1) : 0);
   const turn = travel?.turn || 0;
@@ -278,10 +289,13 @@ export function frame(id, i, side = 'rival', ports, travel) {
     (ports[path] ??= []).push(point);
   };
   const alongX = draw === tank || draw === fly || draw === racer;
-  const view = alongX ? (rear ? yaw : -yaw) : rear ? -Math.PI + 0.55 - yaw * 0.75 : yaw;
+  // The rival is drawn facing right too, then mirrored on the field.
+  // A gear seen edge on is only a bar, so it opens further.
+  const angle = (Math.max(bearing[layout][side], draw === clock ? 36 : 0) * Math.PI) / 180;
+  const view = (alongX ? 0 : -Math.PI / 2) + (rear ? -angle : angle);
   // Rotate through the camera-facing quarter when heading back to the trainer.
   const heading = view + turn * Math.PI * (rear ? 1 : -1);
-  begin(heading + (ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire), 0.24, zoom);
+  begin(heading + (ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire), pitch, layout === 'tall' ? tall : wide);
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
   part(
     ground ? 0 : fire * 4 - hit * 7,

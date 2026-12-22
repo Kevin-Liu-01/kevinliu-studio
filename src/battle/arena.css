@@ -134,9 +134,9 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  height:auto;aspect-ratio:1;rotate:none;translate:-50% -89%;border-radius:40%;--x:7%;--y:87%;
 }
 [data-mode=arena] .reserve+.reserve {--x:19%;--y:94%}
-[data-mode=arena] [data-side=rival] .reserve {--x:93%;--y:53%}
-[data-mode=arena] [data-side=rival] .reserve+.reserve {--x:81%;--y:42%}
-[data-mode=arena] .reserve::before {content:'';position:absolute;inset:82% 6% 1%;border-radius:50%;background:radial-gradient(ellipse,#12172de0,transparent 72%)}
+[data-mode=arena] [data-side=rival] .reserve {--x:92%;--y:85%}
+[data-mode=arena] [data-side=rival] .reserve+.reserve {--x:80%;--y:41%}
+[data-mode=arena] .reserve::before {content:'';position:absolute;inset:77% 9% -2%;border-radius:50%;background:radial-gradient(closest-side,#12172dd0 25%,transparent)}
 [data-mode=arena] .reserve .portrait {position:relative;width:100%;transform-origin:50% 91%}
 [data-mode=arena] [data-side=rival] .reserve .portrait {scale:-1 1}
 [data-mode=arena] .mini-hp {height:clamp(3px,.65cqh,6px);bottom:0;left:23%;right:23%;background:#151a2d;box-shadow:0 0 0 2px #171b2cde;border-radius:5px}
@@ -148,10 +148,11 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 [data-mode=arena] :is(.fighter,.figure,.sprite-pair) {transform-origin:50% 87.5%}
 [data-mode=arena] .fighter::after {content:"";position:absolute;inset:12% 11% 0;pointer-events:auto}
 .trainer {position:absolute;z-index:2;aspect-ratio:3/4;transform-origin:center 90%;width:min(17.5cqw,31cqh);bottom:24%;left:calc(14% - min(8.75cqw,15.5cqh))}
-[data-side=rival] .trainer {width:min(16cqw,29cqh);bottom:24%;right:calc(15% - min(8cqw,14.5cqh));left:auto}
+/* Each trainer stands behind their own fighter on the line between the two. */
+[data-side=rival] .trainer {width:min(14.5cqw,26cqh);bottom:36%;right:calc(12% - min(7.25cqw,13cqh));left:auto}
 .trainer span {position:absolute;inset:0;overflow:hidden;contain:paint}
-.trainer img {position:absolute;width:400%;height:400%;max-width:none;left:0;top:-300%;image-rendering:pixelated}
-[data-side=rival] .trainer img {top:0}
+.trainer img {position:absolute;width:800%;height:400%;max-width:none;left:0;top:-300%;image-rendering:pixelated}
+[data-side=rival] .trainer img {top:-200%}
 .trainer img+img {opacity:0}
 /* Pixel accents for surprise, a knockout and a well-placed strike. */
 .trainer i {position:absolute;opacity:0;left:calc(38% - var(--dir)*18%);top:1%;width:24%;aspect-ratio:1;color:#fff8cc;
@@ -164,10 +165,6 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .trainer i:is(.win,.crit){color:#ffde65;width:36%;left:calc(32% + var(--dir)*12%);top:-12%}
 .trainer i:is(.win,.crit)::before,.trainer i:is(.win,.crit)::after {inset:0 23% 22% 0;clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%)}
 .trainer i:is(.win,.crit)::after {inset:63% 0 0 63%;color:#fffef0}
-[data-mode=arena] .pad {position:absolute;border-radius:50%;height:18%;bottom:4.3%;width:83%;border:2px solid color-mix(in srgb,var(--side) 70%,white);opacity:.86;
- box-shadow:0 0 0 2px #17213977,0 0 12px color-mix(in srgb,var(--side) 45%,transparent),inset 0 0 18px #13213c75;
- background:radial-gradient(ellipse,#141832ad 0%,#12112377 46%,#0d153944 65%,#e5f8ff22)}
-[data-mode=arena] .fighter::before {content:'';position:absolute;width:66%;height:15%;bottom:6%;left:17%;border-radius:50%;background:radial-gradient(ellipse,#0e1224c2,transparent 70%)}
 [data-mode=arena] .figure {position:absolute;display:block;inset:0;image-rendering:pixelated;background-size:800% 800%;background-repeat:no-repeat;filter:none;contain:paint}
 [data-side=rival] .figure {scale:-1 1}
 [data-mode=arena] [data-moving] {visibility:hidden}
@@ -176,9 +173,9 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .exchange {position:absolute;top:0;left:0;aspect-ratio:5/4;z-index:4;pointer-events:none}
 .exchange[data-depth=back] {z-index:3}
 .exchange span {position:absolute;inset:0;transform-origin:50% 87.5%}
-.exchange span:first-child {background:radial-gradient(ellipse 32% 7% at 50% 87.5%,#0c1022ad,transparent)}
+.exchange span:first-child {background:radial-gradient(ellipse 30% 11.5% at 50% 87.5%,#0c1022c9 20%,transparent)}
 .exchange span:last-child {image-rendering:pixelated;background-repeat:no-repeat}
-.trainer::before {content:'';position:absolute;inset:86% 15% 4%;background:radial-gradient(ellipse,#16172b7a,transparent 70%);z-index:-1}
+.trainer::before {content:'';position:absolute;inset:83% 10% 1%;background:radial-gradient(closest-side,#10121fc4 25%,transparent);z-index:-1}
 [data-mode=mat] .weather {display:none}
 .weather {position:absolute;inset:0;overflow:hidden}
 .weather i {position:absolute;top:var(--y);left:var(--x);width:4px;height:4px;background:#fff4ca;box-shadow:0 0 6px #ffdfa2;opacity:0}
@@ -186,7 +183,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 :is([data-map=foundry],[data-map=runtime]) .weather i {background:#ff955b;box-shadow:0 0 8px #f97b3c}
 @keyframes rest {0%{background-position:0 0}49.99%{background-position:100% 0}50%{background-position:0 14.285714%}100%{background-position:100% 14.285714%}}
 @keyframes pant {50%{background-position:14.285714% 85.7142857%}}
-@keyframes breathe {50%{scale:1.012 .978;rotate:-.8deg}}
+@keyframes stance {to{left:-700%}}
 /* A square crops 16px from each side of a native 160 × 128 idle cel. */
 @keyframes ready {from{background-position:1.388889% 0}to{background-position:98.611111% 0}}
 @keyframes drift {0%{transform:translate(0,55px) rotate(0);opacity:0}30%,65%{opacity:.84}100%{transform:translate(80px,-86px) rotate(135deg);opacity:0}}
@@ -196,11 +193,11 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
   & [data-side=rival] .figure {animation-duration:1.66s}
   & [data-rest=tired]:not([data-acting]) {animation:pant 1.2s steps(2,jump-none) infinite}
   & [data-unit=cotfly].figure {animation-duration:.81s}
-  & .trainer {animation:breathe 2.6s ease-in-out infinite}
-  & [data-side=rival] .trainer {animation-duration:2.15s}
+  & .trainer img {animation:stance 2.6s steps(8,jump-none) infinite}
+  & [data-side=rival] .trainer img {animation-duration:2.15s}
   & .reserve[data-out=false] .portrait {animation:ready 1.75s steps(8,jump-none) infinite}
   & .reserve+.reserve .portrait {animation-duration:1.95s}
-  &:has(dialog[open]) :is(.figure,.trainer,.portrait,.weather i) {animation-play-state:paused}
+  &:has(dialog[open]) :is(.figure,.trainer img,.portrait,.weather i) {animation-play-state:paused}
   & .weather i {animation:drift var(--time) linear var(--delay) infinite}
  }
 }
@@ -253,9 +250,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  [data-mode=arena] .meter {margin-top:5px;height:7px}
  [data-mode=arena] #turn {background:#161c31a8;color:white;font-size:11px;padding:0 4px;min-height:26px}
  [data-mode=arena] .conditions:not(:empty) {top:calc(100% + 5px);max-width:100%;white-space:nowrap;overflow:hidden}
- [data-mode=arena] .pad {border-width:1.5px}
  [data-mode=arena] #board .cast {left:51%!important;top:81%!important;translate:0 0;max-width:47%;font-size:13px;gap:5px;padding:7px 9px}
- [data-mode=arena] #board .cast.switch {left:3%!important;top:26%!important;max-width:46%}
  [data-mode=arena] #board .cast span {font-size:10px}
  [data-mode=arena] .actor {top:78%;left:46%;width:min(62cqw,45cqh)}
  [data-mode=arena] [data-side=player] .actor {z-index:4}
@@ -263,10 +258,10 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  [data-mode=arena] .reserve {--x:12%;--y:92%;width:min(22cqw,14.5cqh)}
  [data-mode=arena] .reserve+.reserve {--x:38%;--y:95%}
  /* Give taps on the back line priority over transparent pixels of the lead. */
- [data-mode=arena] [data-side=rival] .reserve {--x:89%;--y:34%;z-index:4}
- [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:70%;--y:33%}
+ [data-mode=arena] [data-side=rival] .reserve {--x:12%;--y:44%;z-index:4}
+ [data-mode=arena] [data-side=rival] .reserve+.reserve {--x:29%;--y:36%}
  .trainer {width:min(28cqw,22cqh);bottom:22%;left:calc(12% - min(14cqw,11cqh))}
- [data-side=rival] .trainer {width:min(24cqw,17cqh);bottom:39%;right:calc(11.5% - min(12.5cqw,9.5cqh))}
+ [data-side=rival] .trainer {width:min(24cqw,17cqh);bottom:51%;right:calc(13% - min(12cqw,8.5cqh))}
 
 }
 @media(max-width:385px){
@@ -346,12 +341,12 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  & .world {position:relative;grid-row:1;visibility:visible;container-type:size;border-radius:clamp(16px,2vw,32px);overflow:hidden}
  &[data-mode=arena] .plane {height:100%}
  &[data-mode=arena] .reserves {display:none}
- & .trainer img {top:-200%;left:-100%}
- & [data-side=player] .trainer img {scale:-1 1;left:-200%}
+ & .trainer img {top:-100%;left:-100%}
+ & [data-side=player] .trainer img {scale:-1 1;left:-600%}
  & .plane:not(:has([data-stance=won])) .trainer img {left:-300%}
- & .plane:not(:has([data-stance=won])) [data-side=player] .trainer img {left:0}
+ & .plane:not(:has([data-stance=won])) [data-side=player] .trainer img {left:-400%}
  & [data-stance=won] .trainer img {left:0}
- & [data-side=player][data-stance=won] .trainer img {left:-300%}
+ & [data-side=player][data-stance=won] .trainer img {left:-700%}
  & #result {position:relative;grid-row:2;align-items:center;background:var(--ground);padding:clamp(10px,2dvh,24px) 2px}
  & #result>div {padding:18px;box-shadow:var(--raise-m)}
  & #result svg {display:none}
@@ -395,7 +390,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .launch-orb svg>g {transform-origin:50% 50%}
 .launch-ring,.launch-beam,.launch-spark {position:absolute;pointer-events:none}
 .launch-ring {inset:0;border:3px solid #fffdea;border-radius:50%;box-shadow:0 0 11px var(--side),inset 0 0 11px var(--side)}
-.launch-beam {width:88%;bottom:47%;height:540%;left:6%;transform-origin:50% 100%;
+.launch-beam {width:88%;bottom:47%;height:330%;left:6%;transform-origin:50% 100%;
   background:linear-gradient(90deg,transparent,var(--side) 19%,transparent 21%,var(--side) 32%,#fff 50%,var(--side) 68%,transparent 79%,var(--side) 81%,transparent);
   mask-image:linear-gradient(to top,#000 0 28%,transparent)}
 .launch-beam::after {content:'';position:absolute;inset:auto 0 -17%;height:34%;background:radial-gradient(ellipse,#fff 0 8%,var(--side) 26%,transparent 69%)}
@@ -486,6 +481,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 @media(max-width:940px) and (orientation:portrait) {
  [data-mode=arena][data-phase=live] #location {left:auto;right:3%;translate:none;font-size:12px;gap:5px;padding-right:8px}
  #location span {width:32px;height:26px}
+ #app:has(#skip:not([hidden])) #location {visibility:hidden}
 }
 @media(max-height:500px) and (orientation:landscape) {
  [data-mode=arena][data-phase=live] #location {font-size:12px;padding:3px 7px 3px 3px}

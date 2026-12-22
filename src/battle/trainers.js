@@ -4,7 +4,8 @@ export const windup = 350;
 export const throwTime = 1000;
 export const cheerTime = 1540;
 
-// Trainer sheets have three rows facing the camera, one facing the field.
+// Trainer sheets are eight cels wide. Twelve poses face the camera and four
+// face the field, then each side has a row for its stance (scripts/arena/people.js).
 // Each cue is [time, cell]. A player turning to the camera still looks right.
 export function gesture(rear, name, hold = 0) {
   const idle = rear ? 12 : 0,
@@ -124,10 +125,10 @@ const motion = {
 
 function cel(cell, rear) {
   const turn = rear && cell < 12;
-  const column = cell % 4;
+  const column = cell % 8;
   return {
-    top: -100 * Math.floor(cell / 4) + '%',
-    left: -100 * (turn ? 3 - column : column) + '%',
+    top: -100 * Math.floor(cell / 8) + '%',
+    left: -100 * (turn ? 7 - column : column) + '%',
     scale: turn ? '-1 1' : '1 1',
   };
 }

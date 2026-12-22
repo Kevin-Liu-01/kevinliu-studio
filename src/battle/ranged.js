@@ -1,6 +1,6 @@
 import launches from './launches.json' with { type: 'json' };
 import { fireAt, shotTime } from './motion.js';
-import { repeatTime } from './melee.js';
+import { repeatTime, view } from './melee.js';
 
 const { min, max, sin, cos, PI, hypot } = Math;
 const tau = 2 * PI;
@@ -18,7 +18,7 @@ function point(box, dir, pixel) {
 }
 
 function contact(box, dir, sources, miss) {
-  const { cy, edge } = launches[box.id][dir === 1 ? 'player' : 'rival'];
+  const { cy, edge } = launches[box.id][view(dir === 1 ? 'player' : 'rival', box.layout)];
   if (miss) {
     // Clear the opposite flank to the defender's dodge.
     const center = point(box, dir, [80, cy]);
@@ -52,7 +52,7 @@ function contact(box, dir, sources, miss) {
 export function volley(a, b, side, recipe, hits = 1, miss = false) {
   const { path } = recipe;
   const dir = side === 'player' ? 1 : -1;
-  const { ports } = launches[a.id][side];
+  const { ports } = launches[a.id][view(side, a.layout)];
   const sources = (ports[path] || ports.main).map((port) => point(a, dir, port));
   const impact = contact(b, -dir, sources, miss);
   const { nx, ny, gap } = impact;

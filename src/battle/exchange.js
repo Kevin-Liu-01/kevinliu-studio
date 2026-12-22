@@ -77,15 +77,18 @@ function travel(node, img, route, width, animate, fallen) {
   };
 }
 
+const layoutOf = (side) => document.querySelector(`.side[data-side="${side}"] .figure`)?.dataset.layout;
+
 // On a knockout the engine may already have picked the replacement. Decode
 // just that fighter while the camera is still on the finishing blow.
 export function preloadReplacement({ side, state }) {
+  const layout = layoutOf(side);
   const group = state.sides[side];
   const incoming = group.team[group.active];
   return {
     print: load(printSource(incoming)),
-    forward: load(source(incoming, side, 'travel')),
-    leadArt: load(source(incoming, side)),
+    forward: load(source(incoming, side, 'travel', layout)),
+    leadArt: load(source(incoming, side, 'sheets', layout)),
   };
 }
 
@@ -101,8 +104,8 @@ export function exchange(zone, event, animate, rate, prepared) {
   // Only the two moving fighters fetch travel rows. The trainer signals
   // while those decode and the lead settles from its current idle phase.
   const { print, forward, leadArt } = prepared ?? preloadReplacement(event);
-  const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
-  const reserveArt = load(source(outgoing, side, 'portraits'));
+  const back = outgoing.hp ? load(source(outgoing, side, 'travel', layoutOf(side))) : null;
+  const reserveArt = load(source(outgoing, side, 'portraits', layoutOf(side)));
   const oldLead = card.querySelector('.figure').style.backgroundImage;
   const oldBench = replacement.querySelector('.portrait').style.backgroundImage;
   coach(zone.querySelector('.trainer'), side === 'player', 'enter', exchangeTime, animate);
