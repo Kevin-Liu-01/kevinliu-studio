@@ -1,11 +1,12 @@
 import { KEY } from '../lib/state.mjs';
 import { openingArt, portrait, sprite, cardFace } from './sprites.js';
-import { loadBattle, address, deal, settings } from './engine.js';
+import { loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
-import { createScene, describe } from './scene.js';
+import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
-import { attachAim } from './aim.js';
+import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
+import { battleJournal, turnPicker } from './journal.js';
 
 const root = $('#app'),
   sheet = $('#sheet'),
@@ -27,7 +28,14 @@ async function boot() {
   const E = rules.engine,
     hud = createHud(rules, t);
   const initial = deal(rules, location.hash, refused, t);
-  const config = settings(location.hash, root.dataset.mode, initial.match.seed);
+  const lastMap = 'kevin-liu-studio:last-arena';
+  let previous;
+  try {
+    previous = sessionStorage.getItem(lastMap);
+  } catch {
+    // The map in a shared link works without storage.
+  }
+  const config = settings(location.hash, root.dataset.mode, initial.match.seed, previous);
   let match = initial.match,
     sound,
     speed = 1,
@@ -48,9 +56,10 @@ async function boot() {
   const end = () => match.phase === 'over';
   const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
   const referrer = document.referrer && new URL(document.referrer);
-  const home = referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
-    ? referrer.pathname + referrer.search
-    : root.dataset.home;
+  const home =
+    referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
+      ? referrer.pathname + referrer.search
+      : root.dataset.home;
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
@@ -67,12 +76,71 @@ async function boot() {
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
-  const floor = () =>
-    vertical.matches ? floors[`./mobile/${config.map}.webp`] : `/battle/assets/maps/${config.map}.webp`;
+  const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
+  const mapTitle = (id) => id.charAt(0).toUpperCase() + id.slice(1);
+  const locationButton = $('#location');
+  const sky = $('.sky');
+  const floor = (id = config.map) =>
+    vertical.matches ? floors[`./mobile/${id}.webp`] : `/battle/assets/maps/${id}.webp`;
+  let fade;
   function setFloor() {
-    $('.sky').style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
+    fade?.cancel();
+    root.dataset.map = config.map;
+    sky.style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
+    if (config.mode !== 'arena') return;
+    $('span', locationButton).style.backgroundImage = sky.style.backgroundImage;
+    $('b', locationButton).textContent = mapTitle(config.map);
+    try {
+      sessionStorage.setItem(lastMap, config.map);
+    } catch {
+      // The next rematch still rotates within this page.
+    }
   }
   vertical.addEventListener('change', setFloor);
+  locationButton.onclick = () => {
+    if (busy || end()) return;
+    panel(
+      locationButton.title,
+      `<div class="locations">${maps
+        .map(
+          (id) =>
+            `<button type="button" data-floor="${id}" aria-pressed="${id === config.map}">
+        <img width="288" height="160" alt="" src="${previews[`./locations/${id}.webp`]}">
+        <b>${mapTitle(id)}</b></button>`,
+        )
+        .join('')}</div>`,
+    );
+    const choices = $('.locations', content);
+    $('[aria-pressed=true]', choices).focus({ preventScroll: true });
+    let pending;
+    choices.onclick = async (event) => {
+      const id = event.target.closest('[data-floor]')?.dataset.floor;
+      if (!maps.includes(id)) return;
+      if (id === config.map) return sheet.close();
+      // Only decode the chosen painting. A late decode after dismissal,
+      // another choice or a change of mode must not revive an old scene.
+      const image = (pending = new Image());
+      image.src = floor(id);
+      choices.setAttribute('aria-busy', 'true');
+      try {
+        await image.decode();
+      } catch {
+        if (pending === image) choices.removeAttribute('aria-busy');
+        return;
+      }
+      if (pending !== image || !sheet.open || !choices.isConnected || config.mode !== 'arena') return;
+      const previousSky = sky.cloneNode();
+      config.map = id;
+      setFloor();
+      save();
+      sheet.close();
+      play('bt.ui.mode');
+      if (scene.calm()) return;
+      sky.after(previousSky);
+      fade = previousSky.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-in-out' });
+      fade.onfinish = fade.oncancel = () => previousSky.remove();
+    };
+  };
   function selectMat(id) {
     root.dataset.mat = config.mat = id;
     for (const button of document.querySelectorAll('[data-cloth]')) pressed(button, button.dataset.cloth === id);
@@ -99,7 +167,6 @@ async function boot() {
       el.dataset.src = src;
       for (const image of el.querySelectorAll('img')) image.src = src;
     });
-    root.dataset.map = config.map;
     if (visible) {
       paint(visible);
       save();
@@ -120,6 +187,7 @@ async function boot() {
 
   // One modal handles keyboard focus and touch targets for inspection and decisions.
   function panel(title, body, forced = false) {
+    $('.turn-picker', sheet)?.remove();
     cancelAim();
     if (!busy) scene.clear();
     hud.aim(null);
@@ -141,6 +209,7 @@ async function boot() {
   $('#close').onclick = () => sheet.close();
   let stopSample;
   sheet.onclose = () => {
+    $('.turn-picker', sheet)?.remove();
     stopSample?.();
     stopSample = undefined;
     content.replaceChildren();
@@ -148,18 +217,9 @@ async function boot() {
   };
 
   function log() {
-    let turn = 0,
-      lines = '';
-    for (const e of match.events.slice(0, shown)) {
-      if (turn !== e.turn) {
-        turn = e.turn;
-        lines += `<h3>${t('log.turn', { n: turn })}</h3>`;
-      }
-      const line = describe(e, E, t);
-      if (line) lines += `<p>${esc(line)}${e.receipt?.line ? `<small>${esc(e.receipt.line)}</small>` : ''}</p>`;
-    }
-    panel(t('log.title'), lines);
-    content.scrollTop = content.scrollHeight;
+    panel(t('log.title'), battleJournal(match.events.slice(0, shown), E, t, describe));
+    const picker = turnPicker(content, t);
+    if (picker) $('#close').before(picker);
   }
   const pick = (html, fn) => {
     const b = document.createElement('button');
@@ -237,68 +297,43 @@ async function boot() {
           .join(''),
     );
   }
-  const pair = () => ['player', 'rival']
-    .map((side) => `<span class="sprite-pair" data-side="${side}">${sprite(match.active(side), side)}</span>`)
-    .join('');
-  function preview(button, { m, clip }) {
+  const pair = () =>
+    ['player', 'rival']
+      .map((side) => `<span class="sprite-pair" data-side="${side}">${sprite(match.active(side), side)}</span>`)
+      .join('');
+  function preview(button, { m }) {
     if (scene.calm()) return;
     const layer = document.createElement('span');
     layer.className = 'move-film';
     layer.setAttribute('aria-hidden', 'true');
-    button.append(layer);
-    let clear, video;
-    // Towers and Hard Reset have no film. Use the actual attack in miniature,
-    // also when the browser can't play WebM or disallows autoplay.
-    function sample() {
-      if (!layer.isConnected || clear) return;
-      layer.innerHTML = pair();
-      layer.classList.add('playing');
-      clear = scene.sample(layer, match.active('player').id, m, weight);
-    }
-    if (clip) {
-      video = document.createElement('video');
-      video.muted = video.playsInline = video.loop = true;
-      video.src = clip + '.webm';
-      layer.append(video);
-      video.play().then(() => layer.classList.add('playing'), sample);
-    } else sample();
+    layer.innerHTML = pair();
+    moves.children[button.dataset.i].append(layer);
+    const clear = loopSample(layer, match.active('player').id, m, weight, scene.calm);
     return () => {
+      clear();
       layer.remove();
-      clear?.();
-      if (video) {
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-      }
     };
   }
   function detail(i) {
-    const { m, n, about, clip } = hud.move(i);
+    const { m, n, about } = hud.move(i);
     const id = match.active('player').id;
     const axis = m.axis;
-    const arena = config.mode === 'arena';
     panel(
       m.name,
-      (arena
-        ? `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
-        ${pair()}${icon('replay')}</button>`
-        : clip
-          ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
-          : '') +
+      `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
+        ${pair()}${icon('replay')}</button>` +
         `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
         (axis
           ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
     );
-    if (arena) {
-      const stage = $('#sample');
-      stage.style.backgroundImage = $('.sky').style.backgroundImage;
-      stage.onclick = () => {
-        stopSample?.();
-        stopSample = scene.sample(stage, id, m, weight);
-      };
-      if (!scene.calm()) stage.click();
-    }
+    const stage = $('#sample');
+    stage.style.backgroundImage = $('.sky').style.backgroundImage;
+    stage.onclick = () => {
+      stopSample?.();
+      stopSample = scene.sample(stage, id, m, weight);
+    };
+    if (!scene.calm()) stage.click();
     if (axis)
       $('input', content).oninput = (e) => {
         weight = Number(e.target.value);
@@ -328,7 +363,7 @@ async function boot() {
   }
   function restart(rival) {
     match = rules.start({ team: match.team, rival, seed: seed() });
-    Object.assign(config, settings('', config.mode, match.seed), { mat: config.mat });
+    Object.assign(config, settings('', config.mode, match.seed, config.map), { mat: config.mat });
     last = null;
     $('#result').hidden = true;
     visible = null;
@@ -392,7 +427,11 @@ async function boot() {
         last = { before, events };
         save();
       }
-      composition = await scene.present(events);
+      // The engine resolves both commands before playback. Expose only
+      // completed actions in the log, including when watching a shared replay.
+      composition = await scene.present(events, (event) => {
+        shown = match.events.indexOf(event, shown) + 1;
+      });
     } catch (error) {
       notify(error.message);
     } finally {
@@ -402,6 +441,7 @@ async function boot() {
   function replay(events, start = events[1]?.state) {
     if (busy) return;
     automate(false);
+    shown = Math.max(2, match.events.length - events.length);
     paint(start);
     run(() => events, true);
   }
@@ -445,7 +485,8 @@ async function boot() {
     if (!busy) tower();
   };
   $('#board').onclick = (e) => {
-    if (e.target.closest('#result')) return;
+    if (e.target.closest('#result,.hand')) return;
+    if (!busy && !$('#skip').hidden && !e.target.closest('button,.stand')) scene.skip();
     if (busy) {
       scene.skip();
       return;
@@ -463,26 +504,28 @@ async function boot() {
     }
   };
   const moves = $('#moves');
-  const index = (e) => e.target.closest('.cmove:enabled')?.dataset.i;
+  const index = (e) => moveButton(e.target)?.dataset.i;
   const useMove = (i) => {
     if (hud.move(i).m.axis) detail(i);
     else run(() => match.act(hud.move(i).action));
   };
-  const cancelAim = attachAim(moves, hud, useMove, () => !busy && !sheet.open && !end(), preview);
-  moves.onclick = (e) => {
-    const i = index(e);
-    if (busy || i == null) return;
-    if (e.target.closest('.jewel') || e.shiftKey) detail(i);
-    else useMove(i);
-  };
-  moves.onpointerover = moves.onfocusin = (e) => {
-    if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
-  };
-  moves.onpointerleave = moves.onfocusout = () => hud.aim(null);
-  moves.oncontextmenu = (e) => {
-    e.preventDefault();
-    if (e.pointerType !== 'touch' && !busy && index(e) != null && !$('.aiming')) detail(index(e));
-  };
+  const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview);
+  for (const dock of [moves, $('.side[data-side=player] .hand')]) {
+    dock.onclick = (e) => {
+      const i = index(e);
+      if (busy || i == null) return;
+      if (e.target.closest('.jewel') || e.shiftKey) detail(i);
+      else useMove(i);
+    };
+    dock.onpointerover = dock.onfocusin = (e) => {
+      if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
+    };
+    dock.onpointerleave = dock.onfocusout = () => hud.aim(null);
+    dock.oncontextmenu = (e) => {
+      e.preventDefault();
+      if (e.pointerType !== 'touch' && !busy && index(e) != null && !$('.aiming')) detail(index(e));
+    };
+  }
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open) return;
     if (root.dataset.phase === 'boot') return;

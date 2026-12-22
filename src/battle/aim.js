@@ -1,5 +1,6 @@
 // Pull a move onto the board to cast. A short press still uses the button.
 // Geometry is read once at pickup. Only the reticle moves between pointer events.
+export const moveButton = (el) => el.closest('button[data-i]:enabled');
 export function attachAim(dock, hud, use, available, preview) {
   let drag,
     frame,
@@ -20,7 +21,7 @@ export function attachAim(dock, hud, use, available, preview) {
     reticle.style.transform = `translate(${x}px,${y}px)`;
     aiming.classList.toggle('armed', inside);
   }
-  // One preview, even if the pointer crosses several buttons while a clip loads.
+  // One muted preview shared by the fan and the command bar.
   let delay, release;
   function hide() {
     clearTimeout(delay);
@@ -29,18 +30,21 @@ export function attachAim(dock, hud, use, available, preview) {
   }
   function queue(button, touch) {
     hide();
-    delay = setTimeout(() => {
-      if (!available() || button.disabled || !button.isConnected || document.hidden) return;
-      if (touch) suppressClick = true;
-      release = preview(button, hud.move(button.dataset.i));
-    }, touch ? 320 : 115);
+    delay = setTimeout(
+      () => {
+        if (!available() || button.disabled || !button.isConnected || document.hidden) return;
+        if (touch) suppressClick = true;
+        release = preview(button, hud.move(button.dataset.i));
+      },
+      touch ? 320 : 115,
+    );
   }
   dock.addEventListener('pointerover', (e) => {
-    const b = e.target.closest('.cmove:enabled');
+    const b = moveButton(e.target);
     if (b && !drag && !e.buttons && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) queue(b, false);
   });
   dock.addEventListener('pointerout', (e) => {
-    const b = e.target.closest('.cmove');
+    const b = moveButton(e.target);
     if (!drag && b && !b.contains(e.relatedTarget)) hide();
   });
 
@@ -59,14 +63,14 @@ export function attachAim(dock, hud, use, available, preview) {
   dock.addEventListener(
     'click',
     (e) => {
-      if (suppressClick && e.detail) e.stopImmediatePropagation();
+      if (suppressClick && e.detail && moveButton(e.target)) e.stopImmediatePropagation();
       suppressClick = false;
     },
     true,
   );
   dock.addEventListener('pointerdown', (e) => {
     if (e.isPrimary) suppressClick = false;
-    const button = e.target.closest('.cmove:enabled');
+    const button = moveButton(e.target);
     if (!button || !e.isPrimary || e.button !== 0 || !available()) return;
     if (e.pointerType !== 'mouse') queue(button, true);
     const i = button.dataset.i;
@@ -105,6 +109,7 @@ export function attachAim(dock, hud, use, available, preview) {
   });
   const inside = (e) => {
     const { top, left, bottom, right } = drag.bounds;
+    if (drag.button.classList.contains('in-hand') && e.clientY >= drag.start.top) return false;
     return e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY < bottom;
   };
   dock.addEventListener('pointerup', (e) => {

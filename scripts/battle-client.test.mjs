@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, moveMedia, playmats, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, logTurns, maps, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -26,14 +26,8 @@ test('the gallery can restore both default teams when a player leaves', () => {
 test('every lead and every tower has art in both modes, including small reserves', () => {
   const check = (path) => assert.ok(existsSync(new URL('../public' + path, import.meta.url)), path);
   for (const f of engine.FIGHTERS) {
-    for (const [i, move] of f.moves.entries()) {
-      const { art, clip } = moveMedia(engine, f, move);
-      assert.equal(art, `/ex/design/move-thumbs/${f.id}.${i}.webp`);
-      check(art);
-      assert.equal(clip, `/battle/previews/${f.id}.${move.id}`);
-      for (const type of ['webm', 'webp']) check(`${clip}.${type}`);
-    }
-    assert.deepEqual(moveMedia(engine, f, engine.STRUGGLE), { art: figure(f) });
+    for (const move of f.moves)
+      assert.ok(existsSync(new URL(`../src/battle/moves/${f.id}.${move.id}.webp`, import.meta.url)));
     for (const small of [true, false]) {
       check(print(f.id, small));
       for (const side of ['front', 'rear']) check(figure(f, side, !small));
@@ -42,7 +36,6 @@ test('every lead and every tower has art in both modes, including small reserves
   for (const form of Object.keys(R.forms['princeton-td'].forms)) {
     for (const level of [1, 2, 3, '4a', '4b']) {
       const f = { id: 'princeton-td', form, level };
-      assert.deepEqual(moveMedia(engine, f, { id: 'tower-only' }), { art: figure(f) });
       check(figure(f));
       check(figure(f, 'rear', true));
     }
@@ -65,6 +58,31 @@ test('an aim does not roll the dice and a turn is presented once, in order', () 
   assert.equal(range.floor, m.active('rival').hp);
 });
 
+test('the log puts recent turns first but keeps each action and its consequences together', () => {
+  const m = R.start(DEFAULT);
+  assert.deepEqual(logTurns(m.events), []);
+  const first = m.act({ kind: 'move', index: 0 });
+  const second = m.act({ kind: 'guard' });
+  const snapshot = structuredClone(m.events);
+  assert.deepEqual(logTurns(m.events), [
+    { turn: 2, actions: beats(second) },
+    { turn: 1, actions: beats(first) },
+  ]);
+  assert.deepEqual(m.events, snapshot);
+});
+
+test('the log pairs simultaneous end-of-turn knockouts with their own HP losses', () => {
+  const ticks = ['player:0', 'rival:2'].map((fighter) => ({
+    kind: 'status', change: 'tick', fighter, hp: [4, 0], turn: 7, act: 3,
+  }));
+  const outs = ticks.map(({ fighter }) => ({ kind: 'ko', fighter, turn: 7, act: 3 }));
+  const next = { kind: 'switch', reason: 'replace', turn: 8, act: 0 };
+  assert.deepEqual(logTurns([...ticks, ...outs, next]), [
+    { turn: 8, actions: [[next]] },
+    { turn: 7, actions: [[ticks[0], outs[0]], [ticks[1], outs[1]]] },
+  ]);
+});
+
 test('each selectable mat has art and old or unknown links open on the default cloth', () => {
   for (const mat of playmats)
     assert.ok(existsSync(new URL(`../src/battle/mats/${mat}.svg`, import.meta.url)));
@@ -72,6 +90,19 @@ test('each selectable mat has art and old or unknown links open on the default c
   assert.equal(base.mat, playmats[0]);
   assert.equal(settings('#mat=../bad', 'mat', DEFAULT.seed).mat, base.mat);
   assert.ok(!address(R, R.start(DEFAULT), base).includes('&mat='));
+});
+
+test('the same team visits all six locations before repeating, and a named map always wins', () => {
+  let previous = '';
+  const seen = new Set();
+  for (let i = 0; i < maps.length; i++) {
+    previous = settings('', 'arena', DEFAULT.seed, previous).map;
+    seen.add(previous);
+    assert.equal(settings('#map=archive', 'arena', DEFAULT.seed, previous).map, 'archive');
+    assert.equal(settings('#log=m1/m4', 'arena', DEFAULT.seed, previous).map, 'observatory');
+  }
+  assert.deepEqual(seen, new Set(maps));
+  assert.equal(settings('', 'arena', DEFAULT.seed, previous).map, 'terrace');
 });
 
 test('tower actions and the match survive changing stages, reloading and finishing', () => {

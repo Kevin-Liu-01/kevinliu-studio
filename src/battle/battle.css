@@ -118,7 +118,7 @@ kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sa
 #app[data-busy=true] #moves,#app[data-busy=true] .actions button:not(#auto) {pointer-events:none;opacity:.48}
 #app[data-phase=result] #console {visibility:hidden}
 #app[data-phase=boot] :is(.score,.plane,#console) {visibility:hidden}
-#app[data-phase=boot] #board::before {position:absolute;content:"";inset:0;margin:auto;width:92px;height:92px;background:url(./seal.svg) center/contain;z-index:2}
+#app[data-phase=boot] #board::before {position:absolute;content:"";inset:0;margin:auto;width:92px;height:92px;background:var(--clay);mask:var(--kl) center/contain no-repeat;z-index:2}
 #error:not(:empty) {position:absolute;top:15%;left:50%;translate:-50%;width:min(90%,600px);padding:14px 20px;background:#541d26;border:1px solid #ffb2a7;border-radius:6px;z-index:8;overflow-wrap:anywhere}
 @media (hover:hover) {
   .reserve:hover,.fighter:hover {filter:brightness(1.12);z-index:5}
@@ -144,7 +144,6 @@ button:active:enabled {filter:brightness(1.36)}
 #contents p {padding:6px 0;color:#deebf5}
 #contents small {display:block;margin-top:4px;color:#bbcadc;font-size:14px;font-weight:500}
 #contents h3 {margin:14px 0 4px;color:var(--gold);font-size:16px}
-#contents video {width:100%;border-radius:8px;aspect-ratio:16/9;background:#050a12;object-fit:contain}
 #contents button,.sheet-face {display:flex;width:100%;align-items:center;gap:14px;text-align:left;border-radius:9px;background:#ffffff08;padding:12px;margin:6px 0;font-weight:700}
 #contents button {border:1px solid #c9d9ff36;min-height:50px}
 #contents button:enabled:hover,#result button:hover {background:#374864;color:#ffecb8}

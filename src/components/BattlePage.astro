@@ -10,6 +10,7 @@ import { KL_PATH } from '../lib/cards';
 import '../battle/battle.css';
 import '../battle/arena.css';
 import '../battle/mat.css';
+import '../battle/journal.css';
 import { playmats } from '../battle/engine.js';
 import { icon } from '../battle/art.js';
 interface Props { mode?: 'mat' | 'arena'; code?: string }
@@ -22,7 +23,7 @@ const engines = versioned('/battle/shared/engines.js');
 const sound = versioned('/sound/sound.js');
 ---
 <BattleFrame kind="classic" code={code} boot base={`/battle/${mode}/`} preload={[kit, engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
-  <main id="app" data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
+  <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
     <header class="rail" aria-label={labels('titleClassic')}>
       <a class="brand" href={l.p('/')} aria-label={t('frame.brand')}><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span></a>
@@ -45,12 +46,14 @@ const sound = versioned('/sound/sound.js');
         <div class="sky"></div>
         <div class="weather" aria-hidden="true">{Array.from({length:12},(_,i)=><i style={`--x:${(i*43+2)%99}%;--y:${(i*67+21)%85}%;--time:${5+i%4}s;--delay:-${i*.82}s`}></i>)}</div>
         <div class="plane">
-          <div class="cloth" aria-hidden="true"></div>
+          <div class="cloth" aria-hidden="true"><span></span></div>
           {['player','rival'].map(side => <div class="side" data-side={side}>
             <div class="tray">
+              <div class="draw-stack" aria-hidden="true"><span class="sleeve"></span></div>
               <div class="reserves"></div>
               <div class="actor"><div class="pad"></div><button class="fighter"></button></div>
             </div>
+            <div class="hand" aria-hidden={side === 'rival' ? 'true' : undefined}></div>
             <div class="trainer" aria-hidden="true"><span><img alt="" /><img alt="" /></span><i></i></div>
             <div class="summon" aria-hidden="true"><div class="stand"></div></div>
           </div>)}
@@ -68,6 +71,10 @@ const sound = versioned('/sound/sound.js');
         </div>
         <button class="plate" data-side="rival"></button>
       </div>
+      <button id="location" aria-haspopup="dialog" title={labels('arena')}>
+        <span aria-hidden="true"></span><b></b>
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m4 10 4-4 4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <section id="result" hidden aria-live="polite"></section>
     </section>
     <nav id="console" aria-label={labels('commands')}>

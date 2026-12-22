@@ -294,18 +294,13 @@ export function defaultTeam(): Team {
   return { you, rival, seed: DEFAULT_SEED };
 }
 
-// A move's battle preview for the card page's Moves list: the loop r4/play recorded of it (480 x 270) and its poster
-// at the contact, /battle/previews/<card>.<engine move id>.webm and .webp (the battle's tooltips name them the same
-// way, shared/hud.js). Only where the battle fields a move of the same name on that card: a move the card has since
-// renamed prints none, because its loop still prints the old name. A preview the sync did not ship fails the build.
-export function previewOf(f: Fighter, mv: Move): { poster: string; clip: string } | null {
+// Card names can change independently of engine slots. Only animate an exact match.
+export function previewOf(f: Fighter, mv: Move): string | null {
   const id = battleRoster?.moves[f.id]?.[mv.name.toLowerCase()];
   if (!id) return null;
-  const stem = `/battle/previews/${f.id}.${id}`;
-  for (const ext of ['webp', 'webm']) {
-    if (!fs.existsSync(path.join(ROOT, 'public', `${stem}.${ext}`))) throw new Error(`card ${f.id}: move "${mv.name}" has no preview at public${stem}.${ext}`);
-  }
-  return { poster: `${stem}.webp`, clip: `${stem}.webm` };
+  const file = `${f.id}.${id}.webp`;
+  if (!fs.existsSync(path.join(ROOT, 'src/battle/moves', file))) throw new Error(`card ${f.id}: move "${mv.name}" has no preview at ${file}`);
+  return id;
 }
 
 // the repositories a visitor cannot open, shared with the card faces' sync patch

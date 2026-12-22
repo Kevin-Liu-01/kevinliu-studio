@@ -1,3 +1,24 @@
+// The room and translated records both go through MARKUP.sheet. Replace
+// the round's thumbnail URLs before the lens parses or requests any image.
+function installMovePrints() {
+  const markup = globalThis.MARKUP;
+  if (!markup) return;
+  const sheet = markup.sheet;
+  let prints;
+  markup.sheet = function (fighter, ...args) {
+    prints ??= JSON.parse(document.getElementById('move-prints').textContent);
+    return sheet.call(this, fighter, ...args).replace(
+      /<img src="(design\/move-thumbs\/[\w-]+\.(\d+)\.webp)"[^>]*>/g,
+      (img, old, i) => {
+        const src = prints[fighter.id]?.[i];
+        return src ? img.replace(old, src) : markup.icon(fighter.moves[i].discipline.toLowerCase());
+      },
+    );
+  };
+}
+if (globalThis.MARKUP) installMovePrints();
+else document.addEventListener('DOMContentLoaded', installMovePrints, { once: true });
+
 // Only the deck and pack need extra pictures as they approach the viewport.
 const wall = document.querySelector('.wall');
 if ('IntersectionObserver' in window) {

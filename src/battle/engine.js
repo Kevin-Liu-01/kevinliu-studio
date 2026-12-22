@@ -7,7 +7,7 @@ export const DEFAULT = {
   seed: 30,
 };
 export const maps = ['observatory', 'terrace', 'foundry', 'archive', 'atelier', 'runtime'];
-export const playmats = ['astrarium', 'seigaiha', 'momiji'];
+export const playmats = ['studio', 'seigaiha', 'momiji'];
 const trainers = ['noor', 'bram', 'mae', 'sol', 'tavi', 'iona', 'oren', 'coda'];
 
 export async function loadBattle(urls) {
@@ -21,7 +21,9 @@ export async function loadBattle(urls) {
   return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, frozen: Boolean(version.frozen), t };
 }
 
-export function settings(hash, defaultMode, seed) {
+// The gallery can send the same seed on successive visits. Rotate the
+// painting independently of combat, preserving shared and replay links.
+export function settings(hash, defaultMode, seed, previous = '') {
   const query = new URLSearchParams(hash.slice(1));
   const mode = query.get('mode') ?? '',
     map = query.get('map') ?? '';
@@ -29,7 +31,11 @@ export function settings(hash, defaultMode, seed) {
   return {
     mode: ['arena', 'mat'].includes(mode) ? mode : defaultMode,
     mat: playmats.find((id) => id === query.get('mat')) ?? playmats[0],
-    map: maps.includes(map) ? map : maps[seed % maps.length],
+    map: maps.includes(map)
+      ? map
+      : map || query.has('log') || query.has('resume')
+        ? maps[seed % maps.length]
+        : maps[(Math.max(0, maps.indexOf(previous)) + 1) % maps.length],
     leaders:
       pair.length === 2 && pair.every((id) => trainers.includes(id))
         ? pair
@@ -80,18 +86,6 @@ export const figure = (f, view = 'front', large = false) => {
 };
 export const print = (id, small) => `/ex/media/${id}/pop${id === 'agent-pets' ? '' : small ? '@0.25x' : '@0.5x'}.webp`;
 
-// Gallery stills follow the printed move order. A tower upgrade or Hard Reset
-// can replace a move in the same slot, so look it up by ID before using its art.
-export function moveMedia(engine, fighter, move) {
-  const base = engine.FIGHTERS.find((f) => f.id === fighter.id);
-  const index = base.moves.findIndex((m) => m.id === move.id);
-  if (index < 0) return { art: figure(fighter) };
-  return {
-    art: `/ex/design/move-thumbs/${fighter.id}.${index}.webp`,
-    clip: `/battle/previews/${fighter.id}.${move.id}`,
-  };
-}
-
 // Forecast a normal hit against the current opponent, without sampling the game's RNG.
 // Guard, a critical hit, or a switch can change the actual damage.
 export function forecast(engine, me, foe, move, weight) {
@@ -133,6 +127,33 @@ export function beats(events) {
     else last.push(event);
   }
   return out;
+}
+
+// Newest turn first, but never reverse the actions within a turn. End-of-turn
+// ticks share act 3 even when both fighters lose HP. Attach their knockouts
+// to the right fighter, independently of the order the engine emits them.
+export function logTurns(events) {
+  const turns = [];
+  for (const group of beats(events)) {
+    const { turn, act } = group[0];
+    if (turns.at(-1)?.turn !== turn) turns.push({ turn, actions: [] });
+    const { actions } = turns.at(-1);
+    if (act !== 3) {
+      actions.push(group);
+      continue;
+    }
+    const ticks = new Map();
+    for (const event of group) {
+      const tick = ticks.get(event.fighter);
+      if (tick && (event.kind === 'ko' || event.change === 'cleared')) tick.push(event);
+      else {
+        const action = [event];
+        actions.push(action);
+        if (event.change === 'tick') ticks.set(event.fighter, action);
+      }
+    }
+  }
+  return turns.reverse();
 }
 
 // The engine settles guard, barriers, overkill and Relaunch once per move.
