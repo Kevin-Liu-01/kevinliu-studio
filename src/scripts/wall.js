@@ -56,7 +56,7 @@ if ('IntersectionObserver' in window) {
 }
 
 // A wheel can move several cards under a stationary mouse. Let only the one
-// that comes to rest under it start the tilt, readout and hover sound.
+// that comes to rest under it start the tilt and hover sound.
 // Leave pointerdown, focus, touch and captured drags entirely to the gallery.
 if (fine.matches) {
   let lastScroll = -Infinity, pending, timer;

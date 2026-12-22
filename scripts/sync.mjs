@@ -370,6 +370,9 @@ const TRANSFORMS = {
     ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
+    // hovering or focusing a card on a desktop opens no line over the dock (Kevin, 12-22): the card already says it. A
+    // phone keeps the line, which is part of its dock and follows the scroll
+    ["const readout = $('.dock .readout'),", "const readout = fine.matches ? null : $('.dock .readout'),"],
     // live GitHub stars (src/scripts/stars.js): a card's record written before the live count came is dropped, so its next
     // lift writes it again with the live count; with no id (a translated wall's records arriving, i18n-room.ts recordsJs)
     // every record is dropped and an open lens's is written again in place
