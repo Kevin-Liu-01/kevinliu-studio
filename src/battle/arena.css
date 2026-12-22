@@ -337,11 +337,23 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  #app[data-mode=arena][data-phase=result] #result h2 {font-size:24px}
 }
 
-/* Frame both throws, then fade back to the normal board before the HUD arrives. */
-.opening-frame {
+/* Frame the introductions and victory pose. Keep the bars above the foil. */
+.opening-frame,.victory-frame::after {
  position:absolute;inset:0;z-index:3;pointer-events:none;
  background:linear-gradient(#0a1020 5%,transparent 5% 95%,#0a1020 95%),
  radial-gradient(ellipse 72% 65% at center,transparent 49%,#080e2559 100%);
+}
+.victory-frame {position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.victory-frame::after {content:""}
+.victory-frame i {
+ position:absolute;top:90%;left:0;width:clamp(5px,.68cqw,11px);aspect-ratio:1.6;
+ background:#ffcd61;box-shadow:0 0 4px #ffc55196;
+}
+.victory-frame i:nth-child(odd) {left:auto;right:0}
+.victory-frame i:nth-child(3n) {background:var(--side);aspect-ratio:.48}
+.victory-frame i:nth-child(4n+1) {
+ width:clamp(11px,1.4cqw,23px);aspect-ratio:1;background:#fff8c2;
+ clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);
 }
 /* The trainer's launch orb splits above the pad. Keep the light behind the lead. */
 .launch-orb {left:0;top:0;width:clamp(24px,min(4.5cqw,9cqh),54px);aspect-ratio:1;color:var(--side)}

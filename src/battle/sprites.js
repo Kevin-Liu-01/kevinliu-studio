@@ -99,6 +99,11 @@ function spriteFrames(steps) {
   return steps.map(([offset, cell]) => ({ offset, backgroundPosition: position(cell), easing: 'step-end' }));
 }
 
+// Hold the final cel through the change to the result layout.
+export function cheer(el, duration, animate) {
+  animate(el, spriteFrames(action('win', visibleCell(el))), duration, 'linear');
+}
+
 export function strikePoses(el, side, plan, animate) {
   const image = new Image();
   image.src = source({ id: el.dataset.model }, side, 'travel');

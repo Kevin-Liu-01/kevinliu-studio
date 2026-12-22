@@ -8,7 +8,14 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import { cameraPath, openingPath, replacementView, switchPath } from '../src/battle/camera.js';
+import {
+  cameraPath,
+  knockoutLabelY,
+  openingPath,
+  replacementView,
+  switchPath,
+  victoryPath,
+} from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { exchangePath } from '../src/battle/mat.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
@@ -640,5 +647,66 @@ test('Arena pans to both trainers and landing marks and hands off to the exact p
       assert.ok(Math.abs(frame.x - before.x) < 0.08);
       assert.ok(Math.abs(frame.y) <= (frame.zoom - 1) * 0.465 + 1e-6);
     }
+  }
+});
+
+test('the last knockout leads into one pan that frames both winners on either side', () => {
+  for (const [width, height] of [
+    [1280, 560],
+    [379, 541],
+    [824, 272],
+  ]) {
+    const phone = width < height;
+    const box = { width, height, left: 14, top: 68 };
+    for (const dir of [-1, 1]) {
+      const make = (x, y, w, h) => ({
+        left: box.left + width * (0.5 + dir * x) - w / 2,
+        right: box.left + width * (0.5 + dir * x) + w / 2,
+        bottom: box.top + height * y,
+        height: h,
+        width: w,
+      });
+      const trainer = make(0.36, 0.78, phone ? width * 0.28 : height * 0.31, height * (phone ? 0.26 : 0.41));
+      const actor = make(phone ? 0.04 : 0.15, 0.83, phone ? width * 0.62 : height * 0.78, height * (phone ? 0.35 : 0.62));
+      const held = replacementView(box, { x: width * (0.5 - dir * 0.15), y: height * 0.55 }, 1);
+      const { frames } = victoryPath(box, trainer, actor, held);
+      assert.deepEqual(frames[0], { ...held, offset: 0 });
+      const end = frames[frames.length - 1];
+      assert.ok(end.zoom > 1);
+      for (const target of [trainer, actor]) {
+        const project = (x) => 0.5 + end.x + ((x - box.left) / width - 0.5) * end.zoom;
+        assert.ok(project(target.left) > 0 && project(target.right) < 1);
+      }
+      for (let i = 1; i < frames.length; i++) {
+        assert.ok(frames[i].offset > frames[i - 1].offset);
+        assert.ok((frames[i].x - frames[i - 1].x) * dir <= 0);
+      }
+    }
+  }
+});
+
+test('both victory cheers hit the trainer jump peaks and finish on the results cel', () => {
+  for (const source of [0, 7, restCell.tired, restCell.guard]) {
+    const steps = action('win', source);
+    assert.deepEqual(steps[0], [0, source]);
+    assert.deepEqual(steps.at(-1), [1, restCell.won]);
+    for (const peak of [0.33, 0.67]) {
+      assert.ok(steps.some(([t, c]) => Math.abs(t - peak) < 1e-6 && c === restCell.won));
+    }
+  }
+});
+
+test('the floating KO label clears the health bar through the last close-up', () => {
+  const box = { width: 1250, height: 564 };
+  const header = 92;
+  const frames = [
+    { offset: 0.4, zoom: 1.28, y: -0.025 },
+    { offset: 0.8, zoom: 1.23, y: 0.035 },
+  ];
+  const label = knockoutLabelY(box, header, { frames, duration: 1000 }, 400);
+  const top = label - 26 - 0.86 * 0.041 * box.width;
+  for (const { zoom, y } of frames) {
+    const projected = (top - box.height / 2) * zoom + (0.5 + y) * box.height;
+    assert.ok(projected > header + 20);
   }
 });

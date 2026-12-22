@@ -1,7 +1,7 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
 import { dealCards, followAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
-import { cameraPath, moveCamera, replacementView } from './camera.js';
+import { cameraPath, knockoutLabelY, moveCamera, replacementView } from './camera.js';
 import { accentFor, impactClock, accentHit } from './impact.js';
 import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, preloadReplacement } from './exchange.js';
@@ -12,6 +12,7 @@ import { pose, leadToRest, strikePoses, cancelMotion, source } from './sprites.j
 import { coach, respond } from './trainers.js';
 import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
+import { finale, revealResults } from './finale.js';
 import { perform } from './particles.js';
 
 const rival = (s) => (s === 'player' ? 'rival' : 'player');
@@ -243,14 +244,10 @@ function strikeAnimation({
   const zone = me.closest('.side');
   if (zone) timing.accent = accentFor(hit, hits - 1);
   if (mat) timing.camera = followAttack(zone, box, start, timing, rate, animate, handoff);
-  else if (zone)
-    timing.camera = moveCamera(
-      zone.closest('.world'),
-      cameraPath(box, start, timing, rate, true, handoff?.view),
-      animate,
-      box,
-      handoff,
-    );
+  else if (zone) {
+    timing.framing = cameraPath(box, start, timing, rate, true, handoff?.view);
+    timing.camera = moveCamera(zone.closest('.world'), timing.framing, animate, box, handoff);
+  }
   timing.onImpact = (i) => {
     const last = i === hits - 1;
     if (hit) {
@@ -309,7 +306,7 @@ export function createScene(E, t, paint, play, speed, health) {
     if (fill === 'none' || fill === 'backwards') a.onfinish = a.oncancel;
     return a;
   }
-  // Retain only the camera between a KO and its immediate replacement.
+  // Retain only the camera between a KO and the replacement or final shot.
   // Release and re-measure in the same task so no wide frame can slip in.
   function releaseView() {
     const view = held?.view;
@@ -343,7 +340,7 @@ export function createScene(E, t, paint, play, speed, health) {
     parent.append(el);
     return el;
   }
-  async function shot(group, next) {
+  async function shot(group, next, final) {
     // Apply speed changes at the next beat so they can't cut a return trip short.
     rate = speed();
     const find = (key) => group.find((x) => x.kind === key);
@@ -419,16 +416,12 @@ export function createScene(E, t, paint, play, speed, health) {
     // Leave the centre of the zoomed-in fighter clear for the hit animation.
     const scoreX = strike && !arena ? end.x + dir * Math.min(origin.width * 0.104, origin.height * 0.204) : end.x;
     // Reserve the label's upward drift and scaled font size under the fixed HP bars.
-    const safe =
-      arena && strike
-        ? $('.score', board).getBoundingClientRect().bottom - origin.top + 46 + Math.min(origin.width * 0.041, 67)
-        : 0;
-    const high =
+    const header = arena && strike ? $('.score', board).getBoundingClientRect().bottom - origin.top : 0;
+    const safe = header ? header + 46 + Math.min(origin.width * 0.041, 67) : 0;
+    let high =
       strike && Math.max(safe, origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
-    const handoff =
-      hit?.ko && next?.kind === 'switch' && next.reason === 'replace' && next.side === target
-        ? { view: replacementView(origin, end, rate), animations: [] }
-        : null;
+    const replace = hit?.ko && next?.kind === 'switch' && next.reason === 'replace' && next.side === target;
+    const handoff = replace || (final && hit?.ko) ? { view: replacementView(origin, end, rate), animations: [] } : null;
     let swap,
       camera,
       accent,
@@ -450,8 +443,11 @@ export function createScene(E, t, paint, play, speed, health) {
       if (!calm() && timing) {
         accent = accentFor(hit, i);
         if (accent) {
+          if (arena && accent === 'ko') {
+            high = Math.max(high, knockoutLabelY(origin, header, timing.framing, timing.arrivals[i]));
+          }
           timing.slow = emphasize(accent, timing.impact, side);
-          if (arena && handoff) handoff.assets = preloadReplacement(next);
+          if (arena && replace) handoff.assets = preloadReplacement(next);
         } else if (recoil && i === (hit.hits || 1) - 1) {
           timing.slow = emphasize('ko', start, rival(side));
         }
@@ -665,9 +661,10 @@ export function createScene(E, t, paint, play, speed, health) {
     await Promise.all([wait(settle + extra), camera]);
     clear(!skipped && !calm() && badge.isConnected && handoff?.animations.length ? handoff : undefined);
   }
-  function result(winner) {
+  function result(winner, composition) {
     if (calm() || skipped) return;
     rate = speed();
+    if (composition) return revealResults(board, composition, animate);
     for (const side of ['player', 'rival'])
       respond(side, winner === side ? 'win' : ['rival', 'player'].includes(winner) ? 'lose' : 'draw', animate);
   }
@@ -700,9 +697,27 @@ export function createScene(E, t, paint, play, speed, health) {
   async function present(events) {
     try {
       const groups = beats(events);
+      const outcome = events.findLast((e) => e.kind === 'result');
+      const winner = outcome?.winner;
+      const celebrate = ['player', 'rival'].includes(winner) && active(outcome.state, winner).hp > 0;
+      const arena = () => $('#app').dataset.mode === 'arena';
       for (const [i, group] of groups.entries()) {
         if (skipped) break;
-        await shot(group, groups[i + 1]?.[0]);
+        const next = groups[i + 1]?.[0];
+        await shot(group, next, !next && celebrate && arena());
+      }
+      if (celebrate && arena() && !skipped && !calm()) {
+        const ending = finale(board, winner, releaseView(), animate, rate);
+        dispose = ending.clear;
+        window.addEventListener('resize', skip);
+        reduced.addEventListener('change', skip);
+        try {
+          await ending.finished;
+          if (dispose === ending.clear && !calm()) return ending.capture();
+        } finally {
+          window.removeEventListener('resize', skip);
+          reduced.removeEventListener('change', skip);
+        }
       }
     } finally {
       clear();

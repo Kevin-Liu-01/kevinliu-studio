@@ -306,7 +306,7 @@ async function boot() {
     pressed($('#auto'), auto);
     schedule();
   }
-  function finish() {
+  function finish(composition) {
     busy = false;
     root.dataset.busy = 'false';
     root.dataset.phase = end() ? 'result' : 'live';
@@ -321,7 +321,7 @@ async function boot() {
     if (end()) {
       automate(false);
       showResult();
-      scene.result(match.state.winner);
+      scene.result(match.state.winner, composition);
     } else if (match.mustReplace && !auto) choose('replace');
     else schedule();
   }
@@ -342,6 +342,7 @@ async function boot() {
     $('#order').textContent = '';
     if (!replaying) play('bt.ui.confirm');
     await afterPaint();
+    let composition;
     try {
       const before = visible;
       const events = act();
@@ -349,11 +350,11 @@ async function boot() {
         last = { before, events };
         save();
       }
-      await scene.present(events);
+      composition = await scene.present(events);
     } catch (error) {
       notify(error.message);
     } finally {
-      finish();
+      finish(composition);
     }
   }
   function replay(events, start = events[1]?.state) {

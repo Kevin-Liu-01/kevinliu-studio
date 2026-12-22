@@ -90,6 +90,47 @@ export function openingPath({ width, height }, teams) {
   return { frames, duration, sample };
 }
 
+// Invert the remaining camera motion to keep the KO label under the fixed
+// health bars, including its 26px rise, two lines of type and impact kick.
+export function knockoutLabelY({ width, height }, header, { frames, duration }, contact) {
+  const font = Math.max(30, Math.min(width * 0.041, 67));
+  const clearance = header + 10 + Math.min(height * 0.025, 16);
+  let y = header;
+  for (const view of frames) {
+    if (view.offset * duration < contact - 32) continue;
+    y = Math.max(y, height / 2 + (clearance - height * (0.5 + view.y)) / view.zoom);
+  }
+  return y + font * 0.86 + 26;
+}
+
+// One move between two compositions. The landing marks are sampled once,
+// before the celebration, so neither jump can tug the camera along with it.
+export function victoryPath(box, trainer, actor, start = frame(0, 0, 0, 0)) {
+  const { width, height, left, top } = box;
+  const near = Math.min(trainer.left, actor.left);
+  const far = Math.max(trainer.right, actor.right);
+  const center = (near + far) / 2 - left;
+  const floor = Math.max(trainer.bottom - trainer.height * 0.09, actor.bottom - actor.height * 0.125) - top;
+  const zoom = Math.min(
+    1.85,
+    (width * 0.98) / (far - near),
+    (height * 1.07) / actor.width,
+    (height * 0.71) / trainer.height,
+  );
+  const margin = (zoom - 1) * 0.465;
+  const base = 0.11 + (actor.width * zoom * 0.2) / height;
+  const end = {
+    zoom,
+    x: (0.5 - center / width) * zoom,
+    y: Math.max(-margin, Math.min(margin, base - (floor / height - 0.5) * zoom)),
+  };
+  const frames = Array.from({ length: 33 }, (_, i) => {
+    const offset = i / 32;
+    return { ...blendView(start, end, ease(offset)), offset };
+  });
+  return { frames, duration: 850 };
+}
+
 // Keep the defeated lead in frame until its reserve can take over the shot.
 export function replacementView({ width, height }, point, rate) {
   const push = (width < height ? 0.14 : 0.23) / Math.sqrt(rate);

@@ -2,6 +2,7 @@
 // on release, and the empty-handed follow-through begins immediately.
 export const windup = 350;
 export const throwTime = 1000;
+export const cheerTime = 1540;
 
 // Trainer sheets have three rows facing the camera, one facing the field.
 // Each cue is [time, cell]. A player turning to the camera still looks right.
@@ -215,7 +216,7 @@ export function respond(side, name, animate, hold = 0) {
     trainer,
     side === 'player',
     name,
-    { hurt: 430 + hold, out: 710, crit: 550, win: 1540, lose: 1480, draw: 1020 }[name],
+    { hurt: 430 + hold, out: 710, crit: 550, win: cheerTime, lose: 1480, draw: 1020 }[name],
     animate,
     hold,
   );

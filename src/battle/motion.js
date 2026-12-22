@@ -46,7 +46,12 @@ export function span(sequence, from, to) {
 export function action(name, from, hold = 0) {
   const sequence = span(toNeutral(from), 0, 0.12);
   const add = (steps, a, b) => sequence.push(...span(steps, a, b));
-  if (name === 'cast') {
+  if (name === 'win') {
+    add(path(...cells.celebrate), 0.16, 0.33);
+    add(path(restCell.won, cells.celebrate[0] + 1), 0.42, 0.54);
+    add(path(cells.celebrate[0] + 1, restCell.won), 0.56, 0.67);
+    sequence.push([1, restCell.won]);
+  } else if (name === 'cast') {
     add(path(...cells.draw), 0.14, fireAt - 0.035);
     add(path(...cells.release), fireAt + 0.045, 0.41);
     add([...path(...cells.recover), 0], 0.445, 0.82);
