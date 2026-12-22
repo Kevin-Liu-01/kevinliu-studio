@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="red" x2=".76" y2=".96">
+   <stop stop-color="#ffb29a"/><stop offset="1" stop-color="#ee777c"/>
+  </linearGradient>
+  <linearGradient id="blue" x1=".3" y1="0" x2=".94" y2="1">
+   <stop stop-color="#b1ceff"/><stop offset="1" stop-color="#85b7ef"/>
+  </linearGradient>
+  <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+   <circle r="1.5" cx="6" cy="6" fill="#fff" opacity=".36"/>
+  </pattern>
+  <g id="lines">
+   <path d="M0 44H900C420 68 110 208 0 398Z" fill="url(#dots)"/>
+   <path d="M0 0H1480C1160 26 1060 246 948 450H834C982 226 1092 47 1370 0H0Z" fill="#fff" opacity=".14"/>
+   <path d="M825 0C475 20 112 127 0 380M0 403C120 165 507 28 980 0" stroke="#fff" opacity=".4" stroke-width="4" fill="none"/>
+   <path d="M100 450V312Q100 61 461 61H1118Q1500 61 1500 312V450" stroke="#fff" opacity=".66" stroke-width="7" fill="none"/>
+   <path d="M100 300H150M1450 300H1500M800 61V112" stroke="#fff" opacity=".7" stroke-width="7"/>
+  </g>
+ </defs>
+ <rect width="1600" height="450" fill="url(#red)"/>
+ <rect width="1600" y="450" height="450" fill="url(#blue)"/>
+ <use href="#lines"/><use href="#lines" transform="rotate(180 800 450)"/>
+ <path stroke="#fff" stroke-width="20" d="M0 450H1600"/>
+</svg>

@@ -10,7 +10,7 @@ import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/mel
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
 import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
-import { exchangePath, lifeTone } from '../src/battle/mat.js';
+import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
@@ -740,4 +740,24 @@ test('mat HP thresholds follow the current card, including the last hit of a vol
     ['full', 'full', 'half', 'half', 'low', 'low', 'out']);
   const volley = damageSteps({ hp: [75, 0], hits: 3 });
   assert.deepEqual(volley.map(({ hp }) => lifeTone(hp, 100)), ['half', 'low', 'out']);
+});
+
+test('a deal lifts from each deck, turns once and settles at the exact fan angle or card well', () => {
+  for (const dir of [1, -1]) for (const hand of [true, false]) {
+    const angle = hand ? dir * 16 : 0;
+    const flip = !hand || dir === 1;
+    const path = dealPath({ x: dir * 200, y: -120, scale: 0.5, angle, pitch: hand ? 32 : 0, width: 110, dir, flip, hand });
+    assert.equal(path[0].transform,
+      `translate3d(${dir * 200}px,-120px,0px) rotate(0deg) scale(0.5) rotateX(${hand ? 32 : 0}deg) rotateY(${flip ? dir * 180 : 0}deg)`);
+    assert.equal(path.at(-1)?.transform,
+      `translate3d(0px,0px,0px) rotate(${angle}deg) scale(1) rotateX(0deg) rotateY(0deg)`);
+    let turn = 180, offset = -1;
+    for (const frame of path) {
+      const roll = Math.abs(Number(/rotateY\((-?[\d.]+)deg/.exec(frame.transform)?.[1]));
+      assert.ok(frame.offset > offset && roll <= turn);
+      if (!flip) assert.equal(roll, 0);
+      turn = roll;
+      offset = frame.offset;
+    }
+  }
 });

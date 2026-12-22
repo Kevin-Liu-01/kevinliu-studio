@@ -2,7 +2,8 @@ import { lifeTone } from './mat.js';
 import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
-import { forecast, moveMedia } from './engine.js';
+import { movePrint } from './move-art.js';
+import { forecast } from './engine.js';
 
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -129,7 +130,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     .join(', ');
   return {
     action,
-    ...moveMedia(E, me, m),
+    art: movePrint(me.id, m.id),
     color,
     n,
     m,
@@ -217,6 +218,11 @@ export function createHud(rules, t) {
         else bench.insertAdjacentHTML('beforeend', html);
         bench.children[index].dataset.key = key;
       });
+      if (!me && mat) {
+        const hand = $('.hand', zone);
+        if (hand.childElementCount !== def.moves.length)
+          hand.innerHTML = def.moves.map(() => '<span class="in-hand"><span class="sleeve"></span></span>').join('');
+      }
       const hud = plate(side);
       if (hud.dataset.card !== key) {
         hud.dataset.card = key;
@@ -237,7 +243,9 @@ export function createHud(rules, t) {
           const earned = tally.title && points > previous;
           tally.title = score;
           tally.setAttribute('aria-label', score);
-          tally.innerHTML = opponents.map((_, i) => `<i${i < points ? ' class="won"' : ''}>${icon('star')}</i>`).join('');
+          tally.innerHTML = opponents
+            .map((_, i) => `<i${i < points ? ' class="won"' : ''}>${i + 1}</i>`)
+            .join('');
           if (earned) animate?.(tally.children[points - 1], [{ scale: 0.7 }, { scale: 1.35 }, { scale: 1 }], 330);
         }
         hud.title = name + ' · ' + score;
@@ -278,12 +286,33 @@ export function createHud(rules, t) {
       b.setAttribute('aria-keyshortcuts', `${i + 1} Shift+${i + 1}`);
       b.innerHTML = html + `<kbd>${i + 1}</kbd>`;
     });
+    // Each hand card is a shortcut to its real command, including upgrades,
+    // exhausted moves and the single Hard Reset fallback.
+    const hand = $('.hand', sideEl('player'));
+    if (hand.childElementCount !== moves.length)
+      hand.innerHTML = moves
+        .map(
+          (_, i) =>
+            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card"><b></b><span></span></span></button>`,
+        )
+        .join('');
+    moves.forEach(({ art, color, label, m }, i) => {
+      const b = hand.children[i];
+      b.style.setProperty('--move-art', `url("${art}")`);
+      b.style.setProperty('--accent', color);
+      b.disabled = dock.children[i].disabled;
+      b.setAttribute('aria-label', label);
+      $('b', b).textContent = m.name;
+      $('.move-card span', b).innerHTML = `${icon(m.discipline)}${i + 1}`;
+    });
   }
 
   function aim(i) {
     const v = moves[i],
       box = $('#forecast');
     box.hidden = !v;
+    for (const card of document.querySelectorAll('.in-hand[data-i]'))
+      card.classList.toggle('chosen', !!v && card.dataset.i === String(i));
     const bar = $('.summon .life-track em', sideEl('rival')) || $('.meter em', plate('rival'));
     if (bar) bar.style.width = '0';
     if (!v) return;

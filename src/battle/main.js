@@ -2,9 +2,9 @@ import { KEY } from '../lib/state.mjs';
 import { openingArt, portrait, sprite, cardFace } from './sprites.js';
 import { loadBattle, address, deal, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
-import { createScene, describe } from './scene.js';
+import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
-import { attachAim } from './aim.js';
+import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
 
 const root = $('#app'),
@@ -234,65 +234,39 @@ async function boot() {
   const pair = () => ['player', 'rival']
     .map((side) => `<span class="sprite-pair" data-side="${side}">${sprite(match.active(side), side)}</span>`)
     .join('');
-  function preview(button, { m, clip }) {
+  function preview(button, { m }) {
     if (scene.calm()) return;
     const layer = document.createElement('span');
     layer.className = 'move-film';
     layer.setAttribute('aria-hidden', 'true');
-    button.append(layer);
-    let clear, video;
-    // Towers and Hard Reset have no film. Use the actual attack in miniature,
-    // also when the browser can't play WebM or disallows autoplay.
-    function sample() {
-      if (!layer.isConnected || clear) return;
-      layer.innerHTML = pair();
-      layer.classList.add('playing');
-      clear = scene.sample(layer, match.active('player').id, m, weight);
-    }
-    if (clip) {
-      video = document.createElement('video');
-      video.muted = video.playsInline = video.loop = true;
-      video.src = clip + '.webm';
-      layer.append(video);
-      video.play().then(() => layer.classList.add('playing'), sample);
-    } else sample();
+    layer.innerHTML = pair();
+    moves.children[button.dataset.i].append(layer);
+    const clear = loopSample(layer, match.active('player').id, m, weight, scene.calm);
     return () => {
+      clear();
       layer.remove();
-      clear?.();
-      if (video) {
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-      }
     };
   }
   function detail(i) {
-    const { m, n, about, clip } = hud.move(i);
+    const { m, n, about } = hud.move(i);
     const id = match.active('player').id;
     const axis = m.axis;
-    const arena = config.mode === 'arena';
     panel(
       m.name,
-      (arena
-        ? `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
-        ${pair()}${icon('replay')}</button>`
-        : clip
-          ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
-          : '') +
+      `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
+        ${pair()}${icon('replay')}</button>` +
         `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
         (axis
           ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
     );
-    if (arena) {
-      const stage = $('#sample');
-      stage.style.backgroundImage = $('.sky').style.backgroundImage;
-      stage.onclick = () => {
-        stopSample?.();
-        stopSample = scene.sample(stage, id, m, weight);
-      };
-      if (!scene.calm()) stage.click();
-    }
+    const stage = $('#sample');
+    stage.style.backgroundImage = $('.sky').style.backgroundImage;
+    stage.onclick = () => {
+      stopSample?.();
+      stopSample = scene.sample(stage, id, m, weight);
+    };
+    if (!scene.calm()) stage.click();
     if (axis)
       $('input', content).oninput = (e) => {
         weight = Number(e.target.value);
@@ -439,7 +413,8 @@ async function boot() {
     if (!busy) tower();
   };
   $('#board').onclick = (e) => {
-    if (e.target.closest('#result')) return;
+    if (e.target.closest('#result,.hand')) return;
+    if (!busy && !$('#skip').hidden && !e.target.closest('button,.stand')) scene.skip();
     if (busy) {
       scene.skip();
       return;
@@ -457,26 +432,28 @@ async function boot() {
     }
   };
   const moves = $('#moves');
-  const index = (e) => e.target.closest('.cmove:enabled')?.dataset.i;
+  const index = (e) => moveButton(e.target)?.dataset.i;
   const useMove = (i) => {
     if (hud.move(i).m.axis) detail(i);
     else run(() => match.act(hud.move(i).action));
   };
-  const cancelAim = attachAim(moves, hud, useMove, () => !busy && !sheet.open && !end(), preview);
-  moves.onclick = (e) => {
-    const i = index(e);
-    if (busy || i == null) return;
-    if (e.target.closest('.jewel') || e.shiftKey) detail(i);
-    else useMove(i);
-  };
-  moves.onpointerover = moves.onfocusin = (e) => {
-    if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
-  };
-  moves.onpointerleave = moves.onfocusout = () => hud.aim(null);
-  moves.oncontextmenu = (e) => {
-    e.preventDefault();
-    if (e.pointerType !== 'touch' && !busy && index(e) != null && !$('.aiming')) detail(index(e));
-  };
+  const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview);
+  for (const dock of [moves, $('.side[data-side=player] .hand')]) {
+    dock.onclick = (e) => {
+      const i = index(e);
+      if (busy || i == null) return;
+      if (e.target.closest('.jewel') || e.shiftKey) detail(i);
+      else useMove(i);
+    };
+    dock.onpointerover = dock.onfocusin = (e) => {
+      if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
+    };
+    dock.onpointerleave = dock.onfocusout = () => hud.aim(null);
+    dock.oncontextmenu = (e) => {
+      e.preventDefault();
+      if (e.pointerType !== 'touch' && !busy && index(e) != null && !$('.aiming')) detail(index(e));
+    };
+  }
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open) return;
     if (root.dataset.phase === 'boot') return;

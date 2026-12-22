@@ -299,9 +299,9 @@ export function createScene(E, t, paint, play, speed, health) {
       timer = setTimeout(resolve, ms / rate);
     });
   }
-  function animate(node, frames, ms, easing = 'ease-out', fill = 'none') {
+  function animate(node, frames, ms, easing = 'ease-out', fill = 'none', delay = 0) {
     if (calm()) return;
-    const a = node.animate(frames, { duration: ms / rate, easing, fill });
+    const a = node.animate(frames, { duration: ms / rate, delay: delay / rate, easing, fill });
     animations.add(a);
     a.oncancel = () => animations.delete(a);
     if (fill === 'none' || fill === 'backwards') a.onfinish = a.oncancel;
@@ -674,8 +674,7 @@ export function createScene(E, t, paint, play, speed, health) {
   function enter() {
     if (calm()) return;
     rate = speed();
-    if ($('#app').dataset.mode === 'mat') return dealCards(animate);
-    const intro = entrance(layer, animate, rate, play);
+    const intro = $('#app').dataset.mode === 'mat' ? dealCards(animate) : entrance(layer, animate, rate, play);
     const skipButton = $('#skip');
     skipButton.hidden = false;
     const finish = () => {
@@ -726,44 +725,61 @@ export function createScene(E, t, paint, play, speed, health) {
       clear();
     }
   }
-  // The detail sheet uses the same loaded fighters and the same shot, without touching the match.
-  function sample(stage, card, move, weight) {
-    const [me, foe] = stage.querySelectorAll('.figure');
-    const box = stage.getBoundingClientRect();
-    const at = (el) => {
-      const { x, y } = center(el);
-      return { x: x - box.left, y: y - box.top };
-    };
-    const motion = [];
-    const playFrame = (el, keyframes, duration, easing = 'ease-out', fill = 'none') => {
-      const entry = el.animate(keyframes, { duration, easing, fill });
-      motion.push(entry);
-      return entry;
-    };
-    const recipe = signature(card, move.id);
-    let stopParticles;
-    if (move.power) {
-      stopParticles = strikeAnimation({
-        layer: stage,
-        box,
-        start: at(me),
-        me,
-        foe,
-        side: 'player',
-        recipe,
-        hit: { damage: move.power, hits: move.hits?.min || 1 },
-        weight,
-        animate: playFrame,
-        scope: stage,
-      }).clear;
-    } else {
-      stopParticles = perform(stage, box, at(me), at(me), recipe, 1200, false, weight);
-      pose('player', 'support', 1200, playFrame, stage);
-    }
-    return () => {
-      stopParticles();
-      for (const anim of motion) cancelMotion(anim);
-    };
-  }
   return { result, enter, prepare, present, skip, clear, sample, calm, animate };
+}
+
+// The detail sheet uses the same loaded fighters and the same shot, without touching the match.
+export function sample(stage, card, move, weight) {
+  const [me, foe] = stage.querySelectorAll('.figure');
+  const box = stage.getBoundingClientRect();
+  const at = (el) => {
+    const { x, y } = center(el);
+    return { x: x - box.left, y: y - box.top };
+  };
+  const motion = [];
+  const playFrame = (el, keyframes, duration, easing = 'ease-out', fill = 'none') => {
+    const entry = el.animate(keyframes, { duration, easing, fill });
+    motion.push(entry);
+    return entry;
+  };
+  const recipe = signature(card, move.id);
+  let stopParticles;
+  if (move.power) {
+    stopParticles = strikeAnimation({
+      layer: stage,
+      box,
+      start: at(me),
+      me,
+      foe,
+      side: 'player',
+      recipe,
+      hit: { damage: move.power, hits: move.hits?.min || 1 },
+      weight,
+      animate: playFrame,
+      scope: stage,
+    }).clear;
+  } else {
+    stopParticles = perform(stage, box, at(me), at(me), recipe, 1200, false, weight);
+    pose('player', 'support', 1200, playFrame, stage);
+  }
+  return () => {
+    stopParticles();
+    for (const anim of motion) cancelMotion(anim);
+  };
+}
+
+// A hover can outlast the action. Replay just this stage, and release the
+// previous canvas and every pose before starting the next run.
+export function loopSample(stage, card, move, weight, calm) {
+  let clear, timer;
+  function run() {
+    clear?.();
+    clear = sample(stage, card, move, weight);
+    if (!calm()) timer = setTimeout(run, 2250);
+  }
+  run();
+  return () => {
+    clearTimeout(timer);
+    clear?.();
+  };
 }

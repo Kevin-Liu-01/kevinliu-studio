@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, moveMedia, playmats, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -26,14 +26,8 @@ test('the gallery can restore both default teams when a player leaves', () => {
 test('every lead and every tower has art in both modes, including small reserves', () => {
   const check = (path) => assert.ok(existsSync(new URL('../public' + path, import.meta.url)), path);
   for (const f of engine.FIGHTERS) {
-    for (const [i, move] of f.moves.entries()) {
-      const { art, clip } = moveMedia(engine, f, move);
-      assert.equal(art, `/ex/design/move-thumbs/${f.id}.${i}.webp`);
-      check(art);
-      assert.equal(clip, `/battle/previews/${f.id}.${move.id}`);
-      for (const type of ['webm', 'webp']) check(`${clip}.${type}`);
-    }
-    assert.deepEqual(moveMedia(engine, f, engine.STRUGGLE), { art: figure(f) });
+    for (const move of f.moves)
+      assert.ok(existsSync(new URL(`../src/battle/moves/${f.id}.${move.id}.webp`, import.meta.url)));
     for (const small of [true, false]) {
       check(print(f.id, small));
       for (const side of ['front', 'rear']) check(figure(f, side, !small));
@@ -42,7 +36,6 @@ test('every lead and every tower has art in both modes, including small reserves
   for (const form of Object.keys(R.forms['princeton-td'].forms)) {
     for (const level of [1, 2, 3, '4a', '4b']) {
       const f = { id: 'princeton-td', form, level };
-      assert.deepEqual(moveMedia(engine, f, { id: 'tower-only' }), { art: figure(f) });
       check(figure(f));
       check(figure(f, 'rear', true));
     }

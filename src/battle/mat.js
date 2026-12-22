@@ -33,41 +33,91 @@ function summon(zone, ms, animate) {
   );
 }
 
+// The table is already projected by the tray. A hand is upright, so it
+// starts at the projected deck centre and sheds the tilt as it reaches us.
+export function dealPath({ x, y, scale, angle, pitch, width, dir, flip, hand }) {
+  const turn = flip ? dir * 180 : 0;
+  const lift = width * (hand ? 0.66 : 0.42);
+  return [
+    { transform: place(x, y, scale, 0, 0, pitch, turn), offset: 0, easing: 'ease-in' },
+    {
+      transform: place(x * 0.82, y * 0.82 - lift * 0.45, scale * 1.08, -dir * 8, lift * 0.7, pitch - 9, turn * 0.91),
+      offset: 0.25,
+      easing: 'linear',
+    },
+    {
+      transform: place(x * 0.48, y * 0.48 - lift * 0.68, (scale + 1) * 0.55, dir * 5, lift, -14, turn * 0.49),
+      offset: 0.46,
+      easing: 'cubic-bezier(.16,.62,.25,1)',
+    },
+    { transform: place(-x * 0.009, -y * 0.009, 1.01, angle + dir * 1.8, 2, 2), offset: 0.87, easing: 'ease-in-out' },
+    { transform: place(0, 0, 1, angle), offset: 1 },
+  ];
+}
+
+function deliveries(zone) {
+  const deck = zone.querySelector('.draw-stack');
+  const source = deck.getBoundingClientRect();
+  const dir = zone.dataset.side === 'player' ? 1 : -1;
+  const tilt = parseFloat(getComputedStyle(deck).getPropertyValue('--tilt'));
+  return [...zone.querySelectorAll('.reserve,.actor,.in-hand')].map((card, i) => {
+    const hand = card.classList.contains('in-hand');
+    const stock = hand ? card : card.querySelector('.stock');
+    const dest = hand && card.getBoundingClientRect();
+    const width = card.offsetWidth;
+    const flip = !hand || dir === 1;
+    const frames = dealPath({
+      x: hand ? source.x + source.width / 2 - dest.x - dest.width / 2 : deck.offsetLeft - card.offsetLeft,
+      y: hand ? source.y + source.height / 2 - dest.y - dest.height / 2 : deck.offsetTop - card.offsetTop,
+      scale: (hand ? source.width : deck.offsetWidth) / width,
+      angle: hand ? parseFloat(getComputedStyle(card).rotate) || 0 : 0,
+      pitch: hand ? tilt : 0,
+      width,
+      dir,
+      flip,
+      hand,
+    });
+    const delay = (hand ? 615 + (i - 3) * 102 : i * 144) + (dir === 1 ? 75 : 0);
+    return { card, stock, frames, delay, flip, hand };
+  });
+}
+
 export function dealCards(animate) {
-  for (const zone of document.querySelectorAll('.plane .side')) {
-    const dir = zone.getAttribute('data-side') === 'player' ? 1 : -1;
-    const cards = [...zone.querySelectorAll('.reserve,.actor')];
-    for (const [i, card] of cards.entries()) {
-      const lead = card.classList.contains('actor');
-      const t = 0.06 * i;
-      const stock = card.querySelector('.stock');
-      animate(
-        stock,
-        [
-          { opacity: 0, offset: 0 },
-          {
-            transform: `translate3d(${-dir * (lead ? 65 : 110)}%,20%,55px) rotate(${-dir * 15}deg) rotateY(${dir * 42}deg) rotateX(-14deg) scale(.8)`,
-            opacity: 0,
-            offset: t,
-            easing: smooth,
-          },
-          { opacity: 1, offset: t + 0.22 },
-          { transform: place(2 * dir, 0, 1, dir * 1.5, 1, 2), offset: 0.76, easing: 'ease-in-out' },
-          { transform: place(0, 0, 1, 0, 3, -1.6), offset: 0.87 },
-          rest,
-        ],
-        480 + i * 55,
-        'linear',
-      );
+  const zones = [...document.querySelectorAll('.plane .side')];
+  const cards = zones.flatMap(deliveries);
+  const backs = [];
+  const motions = [];
+  for (const { card, stock, frames, delay, flip, hand } of cards) {
+    if (flip) {
+      const back = document.createElement('span');
+      back.className = 'sleeve reverse';
+      stock.append(back);
+      backs.push(back);
+    }
+    const duration = hand ? 545 : 620;
+    // The fan's CSS rotate would turn a screen-space translation around
+    // the destination. Fold it into the final transform for this flight.
+    if (hand) for (const frame of frames) frame.rotate = '0deg';
+    // A backwards fill holds each card on top of its own deck. The effect
+    // shares the scene playback rate and cancellation path, including Skip.
+    const flight = animate(stock, frames, duration, 'linear', 'backwards', delay);
+    motions.push(flight.finished);
+    if (!hand) {
       animate(
         card.querySelector('.card-shadow'),
-        [{ opacity: 0 }, { opacity: 0, offset: 0.36 }, { opacity: 1 }],
-        420 + i * 55,
+        [{ opacity: 0 }, { opacity: 0, offset: 0.69 }, { opacity: 1 }],
+        delay + duration,
       );
-      shine(card, 610 + i * 75, animate);
+      shine(card, delay + duration + 215, animate);
     }
-    summon(zone, 795, animate);
   }
+  for (const zone of zones) summon(zone, zone.getAttribute('data-side') === 'player' ? 1430 : 1290, animate);
+  return {
+    finished: Promise.allSettled(motions),
+    clear() {
+      for (const back of backs) back.remove();
+    },
+  };
 }
 
 // Both slots are centered by translate: -50% -50%. Measure in the tray's

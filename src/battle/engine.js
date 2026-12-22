@@ -7,7 +7,7 @@ export const DEFAULT = {
   seed: 30,
 };
 export const maps = ['observatory', 'terrace', 'foundry', 'archive', 'atelier', 'runtime'];
-export const playmats = ['astrarium', 'seigaiha', 'momiji'];
+export const playmats = ['studio', 'seigaiha', 'momiji'];
 const trainers = ['noor', 'bram', 'mae', 'sol', 'tavi', 'iona', 'oren', 'coda'];
 
 export async function loadBattle(urls) {
@@ -79,18 +79,6 @@ export const figure = (f, view = 'front', large = false) => {
   return `/battle/media/figures/${f.id}/${name}${large ? '@2x' : ''}.webp`;
 };
 export const print = (id, small) => `/ex/media/${id}/pop${id === 'agent-pets' ? '' : small ? '@0.25x' : '@0.5x'}.webp`;
-
-// Gallery stills follow the printed move order. A tower upgrade or Hard Reset
-// can replace a move in the same slot, so look it up by ID before using its art.
-export function moveMedia(engine, fighter, move) {
-  const base = engine.FIGHTERS.find((f) => f.id === fighter.id);
-  const index = base.moves.findIndex((m) => m.id === move.id);
-  if (index < 0) return { art: figure(fighter) };
-  return {
-    art: `/ex/design/move-thumbs/${fighter.id}.${index}.webp`,
-    clip: `/battle/previews/${fighter.id}.${move.id}`,
-  };
-}
 
 // Forecast a normal hit against the current opponent, without sampling the game's RNG.
 // Guard, a critical hit, or a switch can change the actual damage.
