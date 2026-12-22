@@ -49,7 +49,7 @@ export const PLANTED = [
   ['GPS in a share image', '/og/home.jpg: GPS in EXIF', ['/og/home.jpg'], append('/og/home.jpg', gps)],
   ['JSON-LD that claims a rating', '/cards/katagami.html: JSON-LD: ItemPage has aggregateRating', ['/cards/katagami.html'], edit('/cards/katagami.html', '"@type":"ItemPage"', '"@type":"ItemPage","aggregateRating":{"@type":"AggregateRating","ratingValue":5}')],
   ['two JSON-LD blocks', '/about.html: 2 JSON-LD blocks', ['/about.html'], edit('/about.html', '</head>', '<script type="application/ld+json">{}</script></head>')],
-  ['a heading in llms.txt that is not an H2', '/llms.txt: line 18 is a heading that is not an H2', ['/llms.txt'], edit('/llms.txt', '\n## ', '\n### x\n\n## ')],
+  ['a heading in llms.txt that is not an H2', '/llms.txt: line 19 is a heading that is not an H2', ['/llms.txt'], edit('/llms.txt', '\n## ', '\n### x\n\n## ')],
   ['a sitemap without a language\'s cards', 'sitemap: does not list /ja/cards', ['/sitemap-0.xml'], edit('/sitemap-0.xml', '<url><loc>https://www.kevinliu.studio/ja/cards</loc>', '<url><loc>https://www.kevinliu.studio/ja/cards-x</loc>')],
   ['a face inlined as base64', '/cards.html: a font is inlined as base64', ['/cards.html'], edit('/cards.html', '</head>', '<style>@font-face{src:url(data:font/woff2;base64,AAAA)}</style></head>')],
   ['a round stylesheet named without its ?v=', '/cards.html: /ex/ui.css has no ?v= content address', ['/cards.html'], edit('/cards.html', '</head>', '<link rel="stylesheet" href="/ex/ui.css"></head>')],

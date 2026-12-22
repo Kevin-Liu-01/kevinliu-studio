@@ -1946,3 +1946,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   are in `src/styles/faces.css`; move them into the rounds when the folder is back.
 - **Styles**: `site.css` holds only what every page uses; the wall (`home.css`), faces and mini posters have their own sheets
   (`docs/performance.md`, Styles by page).
+
+## 2026-12-21 one switch for three battles (branch battle/arena-redesign, not pushed)
+
+- **Decided** (Kevin): stay on Astro (`docs/next.md`). The 3D battle is the main one at `/battle`, its card table is second, and
+  main's pixel battle is third at `/battle/classic`; `/battle/arena` redirects there. The header turns into the battle's rail,
+  as on main.
+- **Both battles read one address**, so a battle carries over between them. Change its form in both (`src/duel/main.js` `save`,
+  `src/battle/engine.js` `address`), or the switch loses the battle.
+- **Small screens are their own design** (`docs/duel.md`, Small screens): do not shrink the wide page back into them.
+- **Not checked**: `pnpm phone-gate` needs Playwright's WebKit, which this Mac does not have, and no real phone has opened it.

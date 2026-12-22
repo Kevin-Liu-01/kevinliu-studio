@@ -424,3 +424,11 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  html:not([data-paused]) .plate:is(:hover,:focus-visible) .print {scale:1.11}
 }
 
+/* three battles to switch between take more of a narrow rail than two did: there they are their icons, and keep their names for a reader */
+@media(max-width:620px){
+  .modes a,.modes a[aria-current] {min-width:clamp(30px,9.4vw,44px);padding:0}
+  .modes .ic {display:block;width:18px;height:18px}
+  .modes span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tools button,.tools a {min-width:clamp(24px,7.7vw,40px)}
+  #speed {padding:0}
+}

@@ -1,6 +1,7 @@
 # Moving to Next.js: the plan
 
-Status: proposed, not started. The site runs on Astro 7.4 and type checks on TypeScript 7.1 today.
+Status: not going ahead. Kevin chose to stay on Astro on 2026-12-21, after one page was tried on Next.js. The plan is kept for
+the record. The site runs on Astro 7.4 and type checks on TypeScript 7.1.
 
 ## What moves
 

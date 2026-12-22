@@ -1,10 +1,12 @@
-# Battle
+# The pixel battle (Classic)
 
-`/battle` opens Mat. `/battle/arena` opens Arena. Both routes use `src/components/BattlePage.astro` and the same browser client under `src/battle/`. The gallery can send a team of three to either route. Leave returns the two teams and seed to the gallery. The experimental `/duel` route has its own [notes](duel.md).
+The site's battle is the 3D one ([notes](duel.md)). This is the one before it, kept whole at `/battle/classic` and one press away in the rail.
+
+`/battle/classic` opens Arena, and a key in the rail changes the floor to Mat. `/battle/arena` redirects here. The page is `src/components/BattlePage.astro`, with the browser client under `src/battle/`. The gallery can send a team of three to either battle. Leave returns the two teams and seed to the gallery.
 
 ## Playing
 
-Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Astrarium](/battle#mat=astrarium), [Seigaiha](/battle#mat=seigaiha) or [Momiji](/battle#mat=momiji). The choice stays with the match link and carries over to a rematch. Arena puts both teams and their trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
+Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Astrarium](/battle/classic#mode=mat&mat=astrarium), [Seigaiha](/battle/classic#mode=mat&mat=seigaiha) or [Momiji](/battle/classic#mode=mat&mat=momiji). The choice stays with the match link and carries over to a rematch. Arena puts both teams and their trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
@@ -17,7 +19,7 @@ Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise
 
 ## Links and rules
 
-For example, open [a tower match](/battle/arena#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `mat`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
+For example, open [a tower match](/battle/classic#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `mat`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
 
 Both starter teams fit the gallery's current budget. Older replays use their original costs and tower stats. The gallery applies today's budget on Leave.
 

@@ -146,7 +146,9 @@ function room() {
   if (from.top === to.top && from.bottom === to.bottom) return;
   tween(first ? 0 : 320, (t) => { G.free.top = from.top + (to.top - from.top) * t; G.free.bottom = from.bottom + (to.bottom - from.bottom) * t; G.aimView(); }, ease.inOut); first = false;
 }
-addEventListener('resize', room);
+let upright = innerHeight > innerWidth;
+// a phone turned over is another picture: the camera goes to where that one is taken from
+addEventListener('resize', () => { room(); const now = innerHeight > innerWidth; if (now !== upright) { upright = now; if (root.dataset.phase === 'command') setTimeout(() => { if (root.dataset.phase === 'command') A.shot('wide', 300); }, 340); } });
 // your plate stands on the deck on an upright phone, whatever the deck holds
 new ResizeObserver(() => { if (root.dataset.phase === 'command') { root.style.setProperty('--deckh', `${$('.deck').offsetHeight}px`); room(); } }).observe($('.deck'));
 const command = () => { root.dataset.phase = 'command'; A.shot('wide', 420); showReplay(); };
@@ -229,7 +231,7 @@ async function play(/** @type {Hand} */ { team, rival, seed, log }, /** @type {n
   // a battle taken up again stands at its last turn; one that is over is shown from its start
   const past = Boolean(match.record().log?.length), watch = past && match.phase === 'over', open = watch ? first1() : match.state;
   seen = new Set([0]); if (!watch) for (const e of match.events) if (e.kind === 'switch' && e.side === 'rival') seen.add(slotOf(e.to));
-  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
+  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); for (const x of [...match.team, ...match.rival]) new Image().src = who(x).card; // all six at once; they are drawn one by one below
   const on = (/** @type {string} */ side) => open.sides[side].team[open.sides[side].active], lead = { player: on('player').id, rival: on('rival').id };
   await document.fonts.load('800 20px "Katagami Round"').catch(() => {});
   const place = await go(match.state.teams.rival[0]); await T.meet(match.seed, asked('trainer')); T.stand(W.here().stand); H.me(T.two.player.who); save();
@@ -238,7 +240,8 @@ async function play(/** @type {Hand} */ { team, rival, seed, log }, /** @type {n
   // all six, before the curtain: built while the first turn plays, the bench made it stutter
   await A.warm([['player', who(lead.player)], ['rival', who(lead.rival)], ...(['player', 'rival'].flatMap((side) => match.state.teams[side].filter((/** @type {string} */ x) => x !== /** @type {any} */ (lead)[side]).map((/** @type {string} */ x) => [side, who(x)])))]);
   if (id !== run) return;
-  music('mus.arena');
+  // what is heard comes after what is seen: the sounds of six cards are most of the page's files
+  soundCards([...match.team, ...match.rival]); music('mus.arena');
   if (past && !watch) { root.dataset.phase = 'intro'; await stageAs(open); if (id !== run) return; await tell(say('resumed'), '', { hold: 0.7 }); }
   else {
     // the place first, from the air, then each lead thrown onto the court

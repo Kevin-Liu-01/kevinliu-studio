@@ -1,8 +1,7 @@
 # The duel
 
-The battle rebuilt from nothing as a singles duel in a modelled 3D world, on the engine the battle already has. `/duel`,
-on the dev server only (`astro.config.mjs`): it is not in a build, and `/battle` is unchanged until Kevin says it takes
-that place.
+The site's battle: a singles duel in a modelled 3D world, on the engine the battle already had. `/battle` is its arena,
+`/battle?mode=mat` its card table, and `/battle/classic` the pixel battle (`docs/battle.md`). Each language has all three.
 
 ## What it is
 
@@ -11,7 +10,11 @@ plays as one sequence. The engine (`engine.js`, the shipped kit, loaded at run t
 everything; the page shows it. The world is made in code. The only pictures are each card's own face, cut out of its
 share image, and the site's own eight trainers (`public/battle/media/trainers`). Nothing comes from the franchise.
 
-It opens in the arena. The other way to play, on the card table, is one press away and keeps the match.
+It opens in the arena. The switch in the rail goes to the card table in place, and to the pixel battle on its own page. The
+address holds the battle (`#team, rival, seed, log`, and `resume=1` while it is not over), written after every command, and
+both pages read the same one (`src/battle/engine.js` `address`, `rules.parseHash`). So a battle under way carries over
+between the three, a reload resumes it, and a link to a finished one plays it back. The 3D battle has no towers: a hand
+fought with them opens Classic, and one carried over from there is dealt again.
 
 | File | What |
 | --- | --- |
@@ -26,11 +29,25 @@ It opens in the arena. The other way to play, on the card table, is one press aw
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
 | `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
 | `previews/` | a still of each of the 104 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
-| `face.webp.ts` | each card's face, cut from its share image as the page is built or served |
+| `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`) |
+| `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), and the shared battle table's |
+| `../pages/battle/face/[id].webp.ts` | each card's face, cut from its share image |
+| `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/handoff.css` | what the two battle pages share: the document, the switch, the header turning into the rail |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
 
 Keys: 1 to 4 a move, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or
-Mat, L the log, F full screen, Space to hurry.
+Mat, R the last turn again (at the end, the whole battle), L the log, F full screen, Space to hurry.
+
+## Small screens
+
+Under 900 px wide or 520 px high the page behaves differently, not only smaller:
+
+- The rail keeps the mark, the switch, the trainer and one key. That key opens the rest as a sheet, with their names.
+- A plate is a name and a bar. A move's note is off screen until a finger holds the move (300 ms); lifting then plays nothing.
+- Upright, the camera stands behind your side (`actors.js` `upright`, `gfx.js` `UPRIGHT`), so the fighters stand one above the
+  other and stay large. The deck gives its place back to the field while a turn plays (`main.js` `room`).
+- On its side, commands sit in the left corner and moves in the right, one for each thumb.
+- On the narrowest screens the switch is three icons, sooner in the languages with longer words.
 
 A page can be asked for: `?mode=mat|arena&team=a,b,c&rival=a,b,c&seed=1&trainer=<id>`.
 
