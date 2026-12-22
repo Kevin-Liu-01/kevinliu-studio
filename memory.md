@@ -1956,3 +1956,18 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   `src/battle/engine.js` `address`), or the switch loses the battle.
 - **Small screens are their own design** (`docs/duel.md`, Small screens): do not shrink the wide page back into them.
 - **Not checked**: `pnpm phone-gate` needs Playwright's WebKit, which this Mac does not have, and no real phone has opened it.
+
+## 2026-12-22 The wall opens with an empty dock (dock-empty-1222)
+
+- **Why**: Kevin: "when we enter cards are filled in the bottom bar when they shouldnt be". This reverses redesign A's
+  printed default team (12-11).
+- **Changed**: Home.astro prints an empty dock and no meta[name=team], so gallery.js has nothing to adopt; cards.ts loses
+  defaultTeam. Picks, a pack, Play (which deals the missing cards) and the battle's way back still fill it.
+  - gallery.js had saved the default to sessionStorage kl:team, so a head script drops that exact team (seed 30).
+  - scripts/sync.mjs patches ui.css: an empty dock on a phone stands at the filled one's left edge (it was 8 px off), both
+    ends have one padding and every well one corner (Kevin, 12-22), and the dock is as wide as its contents.
+  - Titles stay on one line (card.css patch): the name fit reads Katagami Sans' advances but the face prints Katagami
+    Round, so Claude of Tanks, Local Search and Princeton TD broke in two. Their battle prints were rendered again.
+- **Decision**: never print a default team on the wall again. scripts/home-dock.test.mjs holds it.
+- **Open**: the rounds' ADV table (markup.js) should be measured again on Katagami Round. At 320 px wide the ink count
+  still touches the wells beside it, as before.

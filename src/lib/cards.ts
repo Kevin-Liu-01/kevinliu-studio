@@ -267,33 +267,6 @@ export function teamFor(lead: string): string[] | null {
   return null;
 }
 
-// The team and rival the wall prints in its dock (redesign A, 12-11; PLAN.md R7/S3), so Play is live from the first
-// visit with no script run. The rounds' markup.js M.defaultTeam(fighters, rules) decides it once it exists; until then
-// this mirrors its contract: deterministic, within the budget, only cards the battle holds. Kevin's first card leads,
-// with the first two after it in his order that fit the budget beside it, and the rival is the engine's own deal for
-// that team and seed (engine.js rivalHand, as gallery.js deals it), so the wall and the battle agree on both.
-const ENGINE = require(path.join(EX, 'engine.js'));
-export const DEFAULT_SEED = 1;
-export type Team = { you: string[]; rival: string[]; seed: number };
-export function defaultTeam(): Team {
-  // with the battle's holdings and its engine, as the rounds' build.mjs calls it: a card the pinned battle does not hold
-  // yet (12-15: the five new cards on battle 42082168) never joins either side, or Play is printed held
-  if (typeof M.defaultTeam === 'function') return M.defaultTeam(FIGHTERS, RULES, { holds: battleRoster, engine: ENGINE }) as Team;
-  const r = battleRoster;
-  const pool = FIGHTERS.filter((f) => !r || f.id in r.cost);
-  const budget = r?.budget ?? RULES.team.budget;
-  const cost = (f: Fighter) => r?.cost[f.id] ?? f.cost;
-  const lead = nth(pool, 0, 'default team lead');
-  let you: string[] | null = null;
-  for (let i = 1; i < pool.length && !you; i++) for (let j = i + 1; j < pool.length && !you; j++) {
-    const a = nth(pool, i), b = nth(pool, j);
-    if (cost(lead) + cost(a) + cost(b) <= budget) you = [lead.id, a.id, b.id];
-  }
-  if (!you) throw new Error('cards.ts defaultTeam: no team of three fits the battle budget');
-  const rival = ENGINE.rivalHand(RULES, pool, you, DEFAULT_SEED) as string[];
-  return { you, rival, seed: DEFAULT_SEED };
-}
-
 // Card names can change independently of engine slots. Only animate an exact match.
 export function previewOf(f: Fighter, mv: Move): string | null {
   const id = battleRoster?.moves[f.id]?.[mv.name.toLowerCase()];

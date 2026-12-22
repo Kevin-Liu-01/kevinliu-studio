@@ -283,7 +283,7 @@ header.top h1 { margin: 0 auto 0 0; font: 700 20px/24px var(--sans); white-space
    picked it is compact: the Pack key alone. Its layout is its own (contain), so a readout's text never lays out the wall. */
 .dock {
   position: fixed; z-index: 40; left: 50%; bottom: 8px; translate: -50% 0; contain: layout style;
-  display: flex; align-items: center; gap: 10px; height: var(--dockh); padding: 5px 6px 5px 9px; box-sizing: border-box; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; height: var(--dockh); padding: 5px 12px; width: max-content; max-width: calc(100vw - 16px); box-sizing: border-box; white-space: nowrap;
   border-radius: var(--r-dock); background: var(--clay); box-shadow: var(--cast-lift);
 }
 /* the cards scroll under the dock: in the dark room its cast is the lift's shape at about half the depth and reach, so it
@@ -322,10 +322,8 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
 .well.is-hover { color: var(--ink-1); }
 .well .hold:empty { display: none; }
 .well .pic { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: inset 0 0 0 2px var(--ink-1); }
-/* the first well stands inside the pill's round end, concentric with it (round 6, Kevin 12-19: the leftmost picture was cut
-   by the dock's curve, a 10 px corner 5 px in from a 28 px end): 9 px in, its outer corners 19 px, so its corner's circle
-   (centre 28, 24 from the dock's corner) lies 1 px inside the end's (28, 32; r 28) and the picture's ring follows it */
-.side.you .well:first-child { border-radius: 19px 10px 10px 19px; }
+/* just past the phone the longest languages need the room between */
+@media (min-width: 640px) and (max-width: 699px) { .dock { gap: 5px; padding-inline: 8px; } }
 .rival .well .pic { box-shadow: inset 0 0 0 2px var(--rival); }
 .well .pic .pp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .well .pic .pl { position: absolute; left: 4px; bottom: 4px; width: 14px; height: 14px; border-radius: 4px; background: var(--lg, oklch(100% 0 0 / 0.85)); display: grid; place-items: center; }
@@ -393,7 +391,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
      rival's stack and the keys; 122 + 66 + 92 px fixed and 70 for the budget at 390 */
   .dock {
     left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); translate: none; height: auto;
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px; padding: 6px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px; padding: 6px 10px; width: auto; max-width: none;
   }
   .readout { position: static; translate: none; grid-column: 1 / -1; grid-row: 1; width: auto; max-width: none; height: 32px; padding: 0 2px; gap: 8px; box-shadow: none; background: none; }
   .readout[hidden] { display: flex; visibility: hidden; } /* the row keeps its height, so the wells never move */
@@ -401,15 +399,12 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .mid { grid-column: 2; grid-row: 2; padding: 0; }
   .side.rival { grid-column: 3; grid-row: 2; }
   .keys { grid-column: 4; grid-row: 2; gap: 4px; }
-  .dock[data-size='compact'] { left: auto; }
+  @media (max-width: 374px) { .dock { padding-inline: 6px; } }
   .rlogo { width: 18px; height: 18px; border-radius: 5px; }
   /* the what line in two lines (the address is the lens's: Live), its words never cut */
   .rwhat { flex: 1 1 auto; font-size: 13px; line-height: 16px; white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: pretty; }
   .rlive { display: none; }
   .well { width: 38px; height: 52px; }
-  /* the phone's dock is a grid whose first well stands at its foot's round corner only: that corner 16 px, concentric
-     enough to sit 3.5 px inside the dock's 28 px corner at 6 px in */
-  .side.you .well:first-child { border-radius: 10px 10px 10px 16px; }
   .side.rival { gap: 0; }
   .rival .well + .well { margin-left: -24px; }
   .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(32% 0.05 260 / 0.16); }
