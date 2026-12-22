@@ -87,14 +87,14 @@
     let timer = 0, t0 = 0, shown = '';
 
     // the ink from pen fraction a to b
-    function draw(a: number, b: number) {
+    const draw = (a: number, b: number) => {
       const key = `${a.toFixed(3)} ${b.toFixed(3)}`;
       if (key === shown) return;
       shown = key;
       const strokes = penRuns(line, a, b).map((r) => `<path stroke-width="${r.w}" d="${r.d}"/>`).join('');
       const body = strokes ? `<mask id="p" maskUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${strokes}</g></mask><path fill="currentColor" mask="url(#p)" d="${d}"/>` : '';
       link.href = 'data:image/svg+xml,' + encodeURIComponent(`${head}${body}</svg>`);
-    }
+    };
 
     let lastInput = -Infinity;
     const busy = () => { lastInput = performance.now(); };
