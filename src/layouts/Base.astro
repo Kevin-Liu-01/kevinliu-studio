@@ -49,18 +49,38 @@ const preloads = faces.filter((f) => f.locales.includes(l.code)).map((f) => vers
 // the visitor's saved choices, read before the first paint; a page prerendered on hover (lib/device.mjs) reads them
 // again as it is shown, and takes the view chosen since (show and fit are MODE_SWITCH's)
 const BOOT = String.raw`(function(){var d=document.documentElement,q=new URLSearchParams(location.search);try{if(localStorage.getItem(${JSON.stringify(KEY.mode)})==='machine'){d.dataset.mode='machine';var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='';l.href=d.dataset.mono;document.head.append(l)}}catch(e){}function th(){var t=q.get('theme'),s=null;try{s=localStorage.getItem(${JSON.stringify(KEY.theme)})}catch(e){}if(!t&&(s==='dark'||s==='light'))t=s;d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}th();function pause(){var p=matchMedia('(prefers-reduced-motion: reduce)').matches;try{p=p||localStorage.getItem(${JSON.stringify(KEY.pause)})==='1'}catch(e){}if(p)d.dataset.paused='';else delete d.dataset.paused}pause();if(document.prerendering)document.addEventListener('prerenderingchange',function(){pause();th();var m='human';try{if(localStorage.getItem(${JSON.stringify(KEY.mode)})==='machine')m='machine'}catch(e){}if(d.dataset.mode!==m&&self.show){show(m);fit()}},{once:true})})()`;
-// The wall can hand its header to the battle. Name only the visible controls
-// for this navigation, so card links and back/forward restores stay independent.
-const battlePath = JSON.stringify(l.p('/battle'));
-const handoff = main === 'gallery' ? String.raw`
-if(to===${battlePath}||to===${battlePath}+'/arena'){
+// Name the visible end of a battle transition in both directions. The gallery
+// also consumes kl:wally when it adopts a team. Read it before its deferred
+// scripts run so a cold return can scroll before the transition takes its shot.
+const bridge = main === 'gallery' ? String.raw`
+var battle=${JSON.stringify(l.p('/battle'))},wallY=Number(ss('kl:wally'))||0;
+function isBattle(path){return path===battle||path===battle+'/arena'}
+function returning(){
+  var from=window.navigation?.activation?.from?.url||document.referrer;
+  var url=from&&new URL(from);
+  return url&&url.origin===location.origin&&isBattle(url.pathname)
+}
+// A streamed wall can reveal before the dock has even parsed. Only a return
+// needs the complete wall for the scroll offset and the Play destination.
+if(returning()){
+  var link=document.createElement('link');
+  link.rel='expect';link.href=location.pathname+location.search+'#play';
+  link.setAttribute('blocking','render');document.head.append(link)
+}
+function morph(vt){
   var root=document.documentElement;
   if(root.hasAttribute('data-paused')||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)){vt.skipTransition();return}
-  root.dataset.battleExit=scrollY<48?'header':'dock';
+  root.dataset.battleNav=scrollY<48?'header':'dock';
   vt.finished.then(clean,clean);
-  function clean(){delete root.dataset.battleExit}
-  return
-}` : '';
+  function clean(){delete root.dataset.battleNav}
+}
+` : '';
+const handoff = bridge && "if(isBattle(to)){wallY=scrollY;ss('kl:wally',String(wallY));morph(vt);return}";
+const arrival = bridge && `
+if(returning()){
+  if(wallY>0)scrollTo({top:wallY,behavior:'instant'});
+  morph(vt);return
+}`;
 // Cross-document card transitions (site.css). A press on a
 // link to a card page names the picture it came from (a related card, a /cards poster; the lens's card is the rounds'
 // .ins-card) as vt-card, so the card moves from there into the stand; the pager names nothing new, and the next card
@@ -69,7 +89,7 @@ if(to===${battlePath}||to===${battlePath}+'/arena'){
 // (4 s on a software-GL Chrome). Touch screens still skip card transitions.
 // A transition the old page skips in pageswap rejects the new page's promises before its pagereveal can hold them
 // (Chromium reports it as an uncaught AbortError); that one rejection is expected, so it is not reported.
-const VT = String.raw`(function(){var last=null,RM=function(){return matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)},card=/\/cards\/[\w-]+\/?$/,ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');last=a;ss('kl:dir',a&&a.dataset.dir?a.dataset.dir:null)},true);function name(el,n){if(el)el.style.viewTransitionName=n}addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&r.name==='AbortError'&&/transition was skipped/i.test(r.message))e.preventDefault()});addEventListener('pageswap',function(e){var vt=e.viewTransition;if(!vt)return;[vt.ready,vt.finished,vt.updateCallbackDone].forEach(function(p){if(p)p.catch(Boolean)});var to=e.activation&&e.activation.entry?new URL(e.activation.entry.url).pathname:last?last.pathname:'';${handoff}if(RM()||!card.test(to)){vt.skipTransition();return}var lens=document.querySelector('#inspect:not([hidden]) .ins-card');if(lens){name(lens,'vt-card');return}if(document.querySelector('.cardpage')&&(!last||last.closest('.pager')))return;var p=last&&card.test(last.pathname)&&last.querySelector('.mini, img, .card');if(p){name(document.querySelector('.cardpage .stand .card'),'none');name(p,'vt-card');return}vt.skipTransition()});addEventListener('pagereveal',function(e){var vt=e.viewTransition;if(!vt)return;[vt.ready,vt.finished,vt.updateCallbackDone].forEach(function(p){if(p)p.catch(Boolean)});if(RM()){vt.skipTransition();return}var d=ss('kl:dir');ss('kl:dir',null);if((d==='next'||d==='prev')&&vt.types)vt.types.add(d)})})()`;
+const VT = String.raw`(function(){var last=null,RM=function(){return matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)},card=/\/cards\/[\w-]+\/?$/,ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}};${bridge}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');last=a;ss('kl:dir',a&&a.dataset.dir?a.dataset.dir:null)},true);function name(el,n){if(el)el.style.viewTransitionName=n}addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&r.name==='AbortError'&&/transition was skipped/i.test(r.message))e.preventDefault()});addEventListener('pageswap',function(e){var vt=e.viewTransition;if(!vt)return;[vt.ready,vt.finished,vt.updateCallbackDone].forEach(function(p){if(p)p.catch(Boolean)});var to=e.activation&&e.activation.entry?new URL(e.activation.entry.url).pathname:last?last.pathname:'';${handoff}if(RM()||!card.test(to)){vt.skipTransition();return}var lens=document.querySelector('#inspect:not([hidden]) .ins-card');if(lens){name(lens,'vt-card');return}if(document.querySelector('.cardpage')&&(!last||last.closest('.pager')))return;var p=last&&card.test(last.pathname)&&last.querySelector('.mini, img, .card');if(p){name(document.querySelector('.cardpage .stand .card'),'none');name(p,'vt-card');return}vt.skipTransition()});addEventListener('pagereveal',function(e){var vt=e.viewTransition;if(!vt)return;[vt.ready,vt.finished,vt.updateCallbackDone].forEach(function(p){if(p)p.catch(Boolean)});${arrival}if(RM()){vt.skipTransition();return}var d=ss('kl:dir');ss('kl:dir',null);if((d==='next'||d==='prev')&&vt.types)vt.types.add(d)})})()`;
 // Human and Machine on every page (gallery.js does the same on the home page; both write the same state). Focus stays
 // on the header's switch, or else moves to the visible switch nearest the one pressed, so the page never jumps: in the
 // Machine view a region's human form keeps its box but is hidden. fit() lets each machine form use its box and the
@@ -93,6 +113,7 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <html lang={l.lang} data-mode="human" data-mono={MONO} {...html}>
 <head>
 <meta charset="utf-8" />
+{main === 'gallery' && <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation:auto } }</style>}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <link rel="preload" href={FONT} as="font" type="font/woff2" crossorigin />
 {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}

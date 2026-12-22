@@ -6,7 +6,7 @@
 }
 #app {--frame:clamp(7px,1.15vw,22px)}
 .rail {background:var(--ground);border:0;height:clamp(60px,8.5vh,76px);padding:0 var(--gutter)}
-.brand {color:var(--ink-1);text-transform:none;letter-spacing:0;font:700 21px/1 var(--serif);gap:12px}
+.brand {justify-self:start;min-height:40px;color:var(--ink-1);text-transform:none;letter-spacing:0;font:700 21px/1 var(--serif);gap:12px}
 .brand span {letter-spacing:-.035em;white-space:nowrap}
 .brand svg {width:29px;height:29px;color:inherit;stroke:none}
 .brand small {font:600 15px/1 var(--serif);border-left:1px solid var(--ink-3);padding-left:14px;margin-left:3px;color:var(--ink-2)}
@@ -301,15 +301,17 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  .modes button {min-width:57px}
 }
 @media(max-width:480px){
- .brand {display:none}
- .rail {grid-template-columns:auto 1fr}
+ .brand {display:flex;justify-content:center;width:36px}
+ .brand svg {width:24px;height:24px}
+ .rail {grid-template-columns:auto auto 1fr;gap:4px}
  .tools button,.tools a {min-width:clamp(27px,8.25vw,38px)}
  .tools .ic {width:16px;height:16px}
 }
-@media(max-width:400px){
+@media(max-width:445px){
  .modes .ic {display:none}
  .modes button {min-width:48px}
 }
+@media(max-width:374px){ .tools #leave {display:none} }
 @media(max-width:350px){
  .tools button,.tools a {min-width:27px}
  .modes button {font-size:11px;padding-inline:5px}
@@ -422,30 +424,10 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  html:not([data-paused]) .plate:is(:hover,:focus-visible) .print {scale:1.11}
 }
 
-/* Shared controls move independently of the incoming field. Keep the labels
-   at their natural size as the two rounded tracks change width. */
 @media (prefers-reduced-motion: no-preference) {
   .rail {view-transition-name:frame}
   .rail .brand svg {view-transition-name:kl-mark}
   .rail .brand span {view-transition-name:kl-name}
   .modes {view-transition-name:battle-nav}
   .tools {view-transition-name:battle-tools}
-  ::view-transition {pointer-events:none}
-  ::view-transition-group(*) {animation-duration:390ms;animation-timing-function:cubic-bezier(.2,.72,.19,1)}
-  ::view-transition-group(frame) {z-index:1}
-  ::view-transition-group(kl-mark),::view-transition-group(kl-name),
-  ::view-transition-group(battle-nav),::view-transition-group(battle-tools) {z-index:2}
-  ::view-transition-group(battle-nav),::view-transition-group(battle-tools) {
-    border-radius:40px;background:var(--clay);box-shadow:var(--raise-s);overflow:clip}
-  ::view-transition-old(battle-nav),::view-transition-new(battle-nav),
-  ::view-transition-old(battle-tools),::view-transition-new(battle-tools) {
-    height:100%;object-fit:none;object-position:center}
-  ::view-transition-old(*) {animation-duration:155ms}
-  ::view-transition-new(*) {animation-duration:245ms;animation-delay:75ms;animation-fill-mode:both}
-  ::view-transition-old(kl-mark),::view-transition-old(kl-name) {display:none}
-  ::view-transition-new(kl-mark),::view-transition-new(kl-name) {animation:none}
-  ::view-transition-old(root) {animation:wall-away .28s ease-out both}
-  ::view-transition-new(root) {animation:field-in .35s ease-out both}
 }
-@keyframes wall-away {to {opacity:0;translate:0 12px}}
-@keyframes field-in {from {opacity:0;translate:0 14px}}

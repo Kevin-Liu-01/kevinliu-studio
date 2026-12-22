@@ -243,10 +243,6 @@ button:active:enabled {filter:brightness(1.36)}
   .cast span {font-size:11px}
   #board .cast {top:93%!important}
 }
-@media (max-width:445px) {
-  .brand {display:none}
-  .rail {grid-template-columns:auto 1fr;gap:4px}
-}
 @media (max-width:370px) {
   .modes .ic {display:none}
   .modes button {min-width:50px;padding-inline:4px}

@@ -1,4 +1,5 @@
 ---
+import battleNav from '../styles/battle-nav.css?raw';
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
@@ -55,7 +56,7 @@ const engines = versioned('/battle/shared/engines.js');
 const sound = versioned('/sound/sound.js');
 ---
 <!doctype html>
-<html lang={l.lang} data-boot>
+<html lang={l.lang} data-boot data-battle-nav="battle">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -66,6 +67,7 @@ const sound = versioned('/sound/sound.js');
     @view-transition { navigation: auto; }
     @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
+  <style is:inline set:html={battleNav} />
   <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {
@@ -96,7 +98,7 @@ const sound = versioned('/sound/sound.js');
   <main id="app" data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
     <header class="rail" aria-label={labels('title')}>
-      <div class="brand"><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span><small>{labels('title')}</small></div>
+      <a class="brand" href={l.p('/')} aria-label={t('frame.brand')}><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span><small>{labels('title')}</small></a>
       <div class="modes" role="group" aria-label={labels('mode')}>
         {(['mat','arena'] as const).map(m => <button id={`mode-${m}`} aria-pressed={mode === m} aria-keyshortcuts="M">
           <Fragment set:html={icon(m)} />{labels(m)}
