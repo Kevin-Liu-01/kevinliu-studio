@@ -415,7 +415,7 @@ export function createScene(E, t, paint, play, speed, health) {
     const chain = hit?.hits > 1 ? damageSteps(hit) : null;
     const defender = chain && active(hit.state, target);
     // Leave the centre of the zoomed-in fighter clear for the hit animation.
-    const scoreX = strike && !arena ? end.x + dir * Math.min(origin.width * 0.104, origin.height * 0.204) : end.x;
+    const scoreX = strike && !arena ? end.x - dir * Math.min(origin.width * 0.07, origin.height * 0.12) : end.x;
     // Reserve the label's upward drift and scaled font size under the fixed HP bars.
     const header = arena && strike ? $('.score', board).getBoundingClientRect().bottom - origin.top : 0;
     const safe = header ? header + 46 + Math.min(origin.width * 0.041, 67) : 0;
@@ -467,9 +467,10 @@ export function createScene(E, t, paint, play, speed, health) {
       if (i === chain.length - 1) return; // The last number carries the result label.
       play('bt.hit.light');
       const index = (chain.length - 1 - i) % 3;
-      const lane = (arena ? [0, -1, 1][index] : -index) * dir;
+      const lane = [0, -1, 1][index] * dir;
       const x = scoreX + lane * Math.min(origin.width * 0.158, origin.height * 0.19, 132);
       const score = fx('impact-text combo', { x, y: high }, damage ? '−' + damage : '0');
+      if (!arena) score.dataset.change = 'damage';
       animate(
         score,
         [
@@ -646,6 +647,7 @@ export function createScene(E, t, paint, play, speed, health) {
         `${esc(text)}<small>${esc(detail)}</small>`,
       );
       if (accent) score.dataset.hit = accent;
+      else if (!arena && (hit || amount)) score.dataset.change = hit || amount < 0 ? 'damage' : 'heal';
       animate(
         score,
         [

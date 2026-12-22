@@ -25,7 +25,7 @@ const sound = versioned('/sound/sound.js');
   <main id="app" data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
     <header class="rail" aria-label={labels('titleClassic')}>
-      <div class="brand"><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span></div>
+      <a class="brand" href={l.p('/')} aria-label={t('frame.brand')}><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span></a>
       <BattleModes code={code} current="classic" />
       <div class="tools">
         {/* the floor this battle stands on; only the other one shows (arena.css) */}

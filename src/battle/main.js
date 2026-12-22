@@ -47,6 +47,10 @@ async function boot() {
   const scene = createScene(E, t, paint, play, () => speed, hud.health);
   const end = () => match.phase === 'over';
   const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
+  const referrer = document.referrer && new URL(document.referrer);
+  const home = referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
+    ? referrer.pathname + referrer.search
+    : root.dataset.home;
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
@@ -57,8 +61,9 @@ async function boot() {
     for (const where of ['arena', 'mat'])
       $(`.modes [data-where=${where}]`).href =
         root.dataset.battle + (where === 'mat' ? '?mode=mat' : '') + hand + `&trainer=${config.leaders[0]}&mode=${where}`;
-    $('#leave').href =
-      root.dataset.home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+    const back = home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+    $('.rail .brand').href = back;
+    $('#leave').href = back;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');

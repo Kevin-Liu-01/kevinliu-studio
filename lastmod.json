@@ -8,16 +8,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/battle": {
-  "hash": "aadfae3baa3b727c",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "8af8a344890fabb7",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/battle/arena": {
-  "hash": "8f0c125105421a45",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/battle/classic": {
+  "hash": "1436064133f46748",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/cards": {
-  "hash": "96fb03ea5fae27a5",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "3e6b6d96b1b5b254",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/cards/agent-machines": {
   "hash": "f162093c6c145aef",
@@ -152,16 +152,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/de/battle": {
-  "hash": "a8e409664d5ecf50",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "929185136c241f1a",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/de/battle/arena": {
-  "hash": "c4a78cec9f761e84",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/de/battle/classic": {
+  "hash": "06836c0b7051b6e5",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/de/cards": {
-  "hash": "a780f0eb2505bfeb",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "c771c1e6b538b119",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/de/cards/agent-machines": {
   "hash": "556483f750cdbffc",
@@ -300,16 +300,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/es/battle": {
-  "hash": "e43d1a3dbdc285d8",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "a582bb55c1ad2754",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/es/battle/arena": {
-  "hash": "02be87acce13a6c5",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/es/battle/classic": {
+  "hash": "4cd98d29125b2a48",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/es/cards": {
-  "hash": "516d23b666263d03",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "b6fa605df77c0283",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/es/cards/agent-machines": {
   "hash": "cbc820e3dadae49b",
@@ -448,16 +448,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/fr/battle": {
-  "hash": "24719a9231601172",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "22cf5b263ff821f7",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/fr/battle/arena": {
-  "hash": "73ce1339712fbe49",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/fr/battle/classic": {
+  "hash": "efd99e29ea3c2a07",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/fr/cards": {
-  "hash": "959509816c5aa4e8",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "43e7e1dd7d759f8d",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/fr/cards/agent-machines": {
   "hash": "468056333a6fb138",
@@ -596,16 +596,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/ja/battle": {
-  "hash": "01cab1086d6e858a",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "4f57c57dffe30001",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/ja/battle/arena": {
-  "hash": "9171b410131d49ad",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/ja/battle/classic": {
+  "hash": "2d71fac852a00b5d",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/ja/cards": {
-  "hash": "714cd5062ebab9b7",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "0cd4c733c5648c26",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/ja/cards/agent-machines": {
   "hash": "244d47c2abd9231a",
@@ -744,16 +744,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/ko/battle": {
-  "hash": "0b49c08969df81c8",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "e5be990e855519d0",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/ko/battle/arena": {
-  "hash": "5ff54ba6200110e9",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/ko/battle/classic": {
+  "hash": "3193f32d1519515e",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/ko/cards": {
-  "hash": "0125cda027ad27ea",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "b16519223d2fe2cf",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/ko/cards/agent-machines": {
   "hash": "6869413f6c87d0dd",
@@ -896,16 +896,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/pt/battle": {
-  "hash": "bceb30d12df93cc6",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "29c9c97cdbaa571b",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/pt/battle/arena": {
-  "hash": "f5385aeb921fdaaa",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/pt/battle/classic": {
+  "hash": "7b18e3986e8fb449",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/pt/cards": {
-  "hash": "3e70e8ca2d7c1b37",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "7aefa201abc298d2",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/pt/cards/agent-machines": {
   "hash": "65f379d8b39d2d3e",
@@ -1044,16 +1044,16 @@
   "date": "2026-12-22T03:27:38.944Z"
  },
  "/zh/battle": {
-  "hash": "364532570eaadaf6",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "76120af597d984b5",
+  "date": "2026-12-22T09:17:21.002Z"
  },
- "/zh/battle/arena": {
-  "hash": "0528ab1dc391ddaf",
-  "date": "2026-12-22T03:27:38.944Z"
+ "/zh/battle/classic": {
+  "hash": "90e669a54f04e2c3",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/zh/cards": {
-  "hash": "9a114814f8f166d4",
-  "date": "2026-12-22T03:27:38.944Z"
+  "hash": "e03e6cd6d7810a58",
+  "date": "2026-12-22T09:17:21.002Z"
  },
  "/zh/cards/agent-machines": {
   "hash": "8cc56c3feb0adce7",

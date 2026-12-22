@@ -16,6 +16,7 @@ import { linkify } from '../lib/linkify.mjs';
 import { neuTokens } from '../lib/cards';
 import { KEY } from '../lib/state.mjs';
 import '../battle/handoff.css';
+import '../styles/battle-nav.css';
 interface Props { kind: 'duel' | 'classic'; code: string; boot?: boolean; base?: string; preload?: string[] }
 const { kind, code, boot = false, base, preload = [] } = Astro.props;
 const l = L(code), t = l.t, classic = kind === 'classic';
@@ -51,7 +52,7 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
   `@font-face{font-family:"Katagami Round";src:url(${versioned('/fonts/katagami-round-'+tag+'.woff2')}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${range}}`).join('');
 ---
 <!doctype html>
-<html lang={l.lang} data-boot={boot ? '' : undefined}>
+<html lang={l.lang} data-boot={boot ? '' : undefined} data-battle-nav="battle">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

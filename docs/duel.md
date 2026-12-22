@@ -32,7 +32,7 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`) |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), and the shared battle table's |
 | `../pages/battle/face/[id].webp.ts` | each card's face, cut from its share image |
-| `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/handoff.css` | what the two battle pages share: the document, the switch, the header turning into the rail |
+| `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/handoff.css`, `../styles/battle-nav.css` | what the two battle pages share: the document, the switch, the header turning into the rail and back into the header |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
 
 Keys: 1 to 4 a move, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or

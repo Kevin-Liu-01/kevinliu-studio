@@ -10,7 +10,7 @@ import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/mel
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
 import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
-import { exchangePath } from '../src/battle/mat.js';
+import { exchangePath, lifeTone } from '../src/battle/mat.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
@@ -719,4 +719,11 @@ test('the floating KO label clears the health bar through the last close-up', ()
     const projected = (top - box.height / 2) * zoom + (0.5 + y) * box.height;
     assert.ok(projected > header + 20);
   }
+});
+
+test('mat HP thresholds follow the current card, including the last hit of a volley', () => {
+  assert.deepEqual([335, 168, 167, 84, 83, 1, 0].map((hp) => lifeTone(hp, 335)),
+    ['full', 'full', 'half', 'half', 'low', 'low', 'out']);
+  const volley = damageSteps({ hp: [75, 0], hits: 3 });
+  assert.deepEqual(volley.map(({ hp }) => lifeTone(hp, 100)), ['half', 'low', 'out']);
 });

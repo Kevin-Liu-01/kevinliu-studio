@@ -6,7 +6,7 @@
 }
 #app {--frame:clamp(7px,1.15vw,22px)}
 .rail {background:var(--ground);border:0;height:clamp(60px,8.5vh,76px);padding:0 var(--gutter)}
-.brand {color:var(--ink-1);text-transform:none;letter-spacing:0;font:700 21px/1 var(--serif);gap:12px}
+.brand {justify-self:start;min-height:40px;color:var(--ink-1);text-transform:none;letter-spacing:0;font:700 21px/1 var(--serif);gap:12px}
 .brand span {letter-spacing:-.035em;white-space:nowrap}
 .brand svg {width:29px;height:29px;color:inherit;stroke:none}
 .brand small {font:600 15px/1 var(--serif);border-left:1px solid var(--ink-3);padding-left:14px;margin-left:3px;color:var(--ink-2)}
@@ -303,15 +303,17 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
  .modes a {min-width:57px}
 }
 @media(max-width:480px){
- .brand {display:none}
- .rail {grid-template-columns:auto 1fr}
+ .brand {display:flex;justify-content:center;width:36px}
+ .brand svg {width:24px;height:24px}
+ .rail {grid-template-columns:auto auto 1fr;gap:4px}
  .tools button,.tools a {min-width:clamp(27px,8.25vw,38px)}
  .tools .ic {width:16px;height:16px}
 }
-@media(max-width:400px){
+@media(max-width:445px){
  .modes .ic {display:none}
  .modes a {min-width:48px}
 }
+@media(max-width:374px){ .tools #leave {display:none} }
 @media(max-width:350px){
  .tools button,.tools a {min-width:27px}
  .modes a {font-size:11px;padding-inline:5px}
