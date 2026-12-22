@@ -1,10 +1,10 @@
 // The share images (1200 x 630) for pages the rounds draw none for: /about, /cards, /launches, /battle, /battle/arena and
 // the 404.
 // Each is built at build time from the cards' own share images (public/og/<id>.jpg, the card cropped out of its
-// ground) and the site's face, laid out by satori and rastered by sharp. The face is Katagami Sans at two static
-// weights, instanced from public/fonts/katagami-sans-site.woff2 (so it holds exactly the characters the site prints):
+// ground) and the site's face, laid out by satori and rastered by sharp. The face is Katagami Round at two static
+// weights, instanced from public/fonts/katagami-round-site.woff2 (so it holds exactly the characters the site prints):
 //   python3 -c "from fontTools.ttLib import TTFont; from fontTools.varLib import instancer as i
-//   for w in (500, 800): f = i.instantiateVariableFont(TTFont('public/fonts/katagami-sans-site.woff2'), {'wght': w}); f.flavor = None; f.save(f'src/share/katagami-sans-{w}.ttf')"
+//   for w in (500, 800): f = i.instantiateVariableFont(TTFont('public/fonts/katagami-round-site.woff2'), {'wght': w}); f.flavor = None; f.save(f'src/share/katagami-round-{w}.ttf')"
 import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
@@ -17,7 +17,7 @@ import { LAUNCHES } from './launches';
 const ROOT = process.cwd();
 const W = 1200;
 const H = 630;
-const fonts = [500, 800].map((weight) => ({ name: 'Katagami Sans', weight: weight as 500 | 800, style: 'normal' as const, data: fs.readFileSync(path.join(ROOT, `src/share/katagami-sans-${weight}.ttf`)) }));
+const fonts = [500, 800].map((weight) => ({ name: 'Katagami Round', weight: weight as 500 | 800, style: 'normal' as const, data: fs.readFileSync(path.join(ROOT, `src/share/katagami-round-${weight}.ttf`)) }));
 
 // the card's face inside its own share image (the rounds center it at the same place in every one)
 const CARD = { left: 402, top: 42, width: 396, height: 553 };

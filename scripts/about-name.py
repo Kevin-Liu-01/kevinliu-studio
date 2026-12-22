@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The name /about is set in (About.astro): "Kevin" and "Liu" in the site's face, Katagami Sans at its heaviest, as
+"""The name /about is set in (About.astro): "Kevin" and "Liu" in the site's face, Katagami Round at its heaviest, as
 outlines. Written once into src/lib/name.gen.mjs, checked in, and run again only when the face or the name changes:
 
     python3 scripts/about-name.py
@@ -17,7 +17,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 
 ROOT = Path(__file__).resolve().parent.parent
-FONT = ROOT / 'public/fonts/katagami-sans-site.woff2'
+FONT = ROOT / 'public/fonts/katagami-round-site.woff2'
 OUT = ROOT / 'src/lib/name.gen.mjs'
 WORDS = ['Kevin', 'Liu']
 WGHT = 900
@@ -62,6 +62,17 @@ def pair_kern(a, b):
     return 0
 
 
+class OutlinePen(SVGPathPen):
+    """Relative quadratic curves keep the Round wordmark within the inline page budget."""
+    def _qCurveToOne(self, control, end):
+        # Round absolute endpoints first so the relative offsets never accumulate error.
+        x, y = round(self._lastX), round(self._lastY)
+        delta = [v for a, b in (control, end) for v in (round(a) - x, round(b) - y)]
+        self._commands.append('q' + ' '.join(map(str, delta)).replace(' -', '-'))
+        self._lastCommand = 'q'
+        self._lastX, self._lastY = end
+
+
 def word(text):
     """the word's outline in font units, y up, from x 0 at the pen's start, and its ink bounds"""
     pen = SVGPathPen(gs)
@@ -84,7 +95,7 @@ words = []
 for w in WORDS:
     _, (x0, y0, x1, y1) = raw[w]
     # the outline again, in thousandths of an em, y down, with its left ink edge at x 0 and the shared top at y 0
-    pen = SVGPathPen(gs, ntos=lambda v: ('%.1f' % v).rstrip('0').rstrip('.'))
+    pen = OutlinePen(gs, ntos=lambda v: str(round(v)))
     x = 0
     names = [cmap[ord(c)] for c in w]
     for i, g in enumerate(names):
@@ -97,7 +108,7 @@ n, L = cmap[ord('n')], cmap[ord('L')]
 gap = (hmtx[n][0] - raw['Kevin'][1][2] + sum(hmtx[cmap[ord(c)]][0] for c in 'Kevi') + hmtx[cmap[ord(' ')]][0] + raw['Liu'][1][0])
 data = {'wght': WGHT, 'h': r(H), 'gap': r(gap), 'words': words}
 OUT.write_text(
-    '// Written by scripts/about-name.py: "Kevin" and "Liu" in Katagami Sans ' + str(WGHT) + ' as outlines (d, in thousandths of an\n'
+    '// Written by scripts/about-name.py: "Kevin" and "Liu" in Katagami Round ' + str(WGHT) + ' as outlines (d, in thousandths of an\n'
     "// em, y down), each from its left ink edge, both from the highest ink of either to the baseline. w, h and gap (the\n"
     '// space between the words on one line) are in em. Checked in; run the script again when the face or the name changes.\n'
     '/** @type {{ wght: number, h: number, gap: number, words: { text: string, w: number, d: string }[] }} */\n'

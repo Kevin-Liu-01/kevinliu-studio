@@ -21,7 +21,7 @@ function cache(p, v) {
 test('a year only for an address that holds its content', () => {
   const cases = [
     ['/_astro/Base.Jy14gAa_.css', false, YEAR],
-    ['/fonts/katagami-sans-site.woff2', true, YEAR],
+    ['/fonts/katagami-round-site.woff2', true, YEAR],
     ['/fonts/katagami-mono-site.woff2', true, YEAR],
     ['/fonts/katagami-cjk-ja.woff2', true, YEAR],
     ['/ex/ui.css', true, YEAR],
@@ -38,12 +38,12 @@ test('a year only for an address that holds its content', () => {
     ['/ex/posters/elo.webp', false, DAY],
     ['/ex/fx/turboslide/fx.webp', true, DAY],
     ['/og/home.jpg', false, DAY],
-    ['/battle/vendor/fonts/katagami-sans-battle.woff2', false, DAY],
+    ['/battle/vendor/fonts/katagami-round-battle.woff2', false, DAY],
     ['/sound/out/card.flip.webm', false, DAY],
   ];
   for (const [p, v, want] of cases) assert.deepEqual(cache(p, v), [want], `${p}${v ? '?v=…' : ''}`);
 });
 test('a face, stylesheet or script asked for without its content address is not kept', () => {
-  for (const p of ['/fonts/katagami-sans-site.woff2', '/fonts/katagami-mono-site.woff2', '/ex/ui.css', '/battle/shared/battle.js', '/es/gallery.js', '/es/records.js']) assert.deepEqual(cache(p, false), [], p);
+  for (const p of ['/fonts/katagami-round-site.woff2', '/fonts/katagami-mono-site.woff2', '/ex/ui.css', '/battle/shared/battle.js', '/es/gallery.js', '/es/records.js']) assert.deepEqual(cache(p, false), [], p);
   for (const p of ['/', '/about', '/cards/elo', '/about.md', '/llms.txt', '/sitemap-index.xml']) assert.deepEqual(cache(p, false), [], p);
 });

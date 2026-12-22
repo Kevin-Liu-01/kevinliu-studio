@@ -1,32 +1,47 @@
 # Battle
 
-One engine, two modes, one page: r4/play's `mat/index.html`, served at `/battle` (Mat) and `/battle/arena` (Arena).
-The engine is deterministic: teams, a seed and the commands always replay the same battle.
+`/battle` opens Mat. `/battle/arena` opens Arena. Both routes use `src/components/BattlePage.astro` and the same browser client under `src/battle/`. The gallery can send a team of three to either route. Leave returns the two teams and seed to the gallery. The experimental `/duel` route has its own [notes](duel.md).
 
-- Address: `#team=a,b,c&rival=x,y,z&seed=N&mode=mat|arena` (also `&log=`, `&resume=1`, `&leaders=`, `&map=`).
-- A link that cannot start says why in the page's alert and plays the same teams without the log, or the default hand; mode= and map= accept only their own names; a boot that fails un-hides the page with the reason (sync transforms, and one inline script in BattlePage.astro).
-- Mat plays on a card mat with Broadcast's cutscenes, call-outs and black bars. Arena plays on a painted floor with the
-  eight original trainer figures from the round, each map calibrated so figures stand on the floor.
-- The home page's Play button opens it with the dock's teams. Leave returns to `/` with `#you=` so the dock keeps them.
+## Playing
 
-## Round 5 (shipped with the release after 11-08)
+Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Astrarium](/battle#mat=astrarium), [Seigaiha](/battle#mat=seigaiha) or [Momiji](/battle#mat=momiji). The choice stays with the match link and carries over to a rematch. Arena puts both teams and their trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
-Round 5 (r4/play at 42ff51c7, r4/play `SPEC.md`) prints the wall's own card (`shared/excard.js` hands `markup.js`'s
-card to the kit; plain on phones, framed on desktop, as on the wall), adds one clock with a 1x, 1.5x and 2x speed
-setting (`shared/pace.js`, X), the HUD (`shared/hud.js`: plates, the log rail, multiplier call-outs, tooltips with each
-move's preview loop from `/battle/previews/`), and sound: `shared/battle.js` imports `/sound/sound.js` and plays r4/sound's
-battle slice, following the stage's clock (`SPEC.md` section 10). The rail's speaker key (N) is the site's sound
-setting (`kevin-liu-studio:sound`). The roster is still the engine's 18 cards (`vendor/battle/vendor/engine.js`). A card page's Moves list shows the same previews, for each move the battle fields under the card's own name (`previewOf` in `src/lib/cards.ts`; 60 of the 72 moves on the 18 fielded cards on 2026-11-10).
+- Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
+- Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
+- Tap the move emblem or use **Shift + 1–4** for details. Arena shows the move with the current pair of fighters. Tap that preview to replay it. Mat shows a film where available. These previews never consume a turn. A move with an adjustable weight opens its control before casting.
+- Use the pause icon to stop ambient motion and shorten turns. The site shares this preference between the gallery and the battle. Reduced motion also suppresses automatic previews.
+- Select a fighter or health bar to see the original gallery print alongside the live battle stats. Printed values describe the gallery edition. Live HP, moves and upgrades come from the battle engine. Select a reserve on your side to open the switch choices. The turn label explains who goes first.
+- **G** guards, **S** switches, **K** opens the kit, and **A** toggles automatic play. Princeton TD also has a control for building and upgrading towers.
+- **X** cycles speed, **N** toggles sound, **L** opens the log and **R** replays the last turn. Tap the field or press **Space** to skip playback. At the end, watch the whole battle, rematch or draw another rival.
 
-## Open work (written 2026-11-05, corrected 2026-11-10)
+## Links and rules
 
-- The battle holds 18 of the 26 cards. The eight added on 11-01 have staged scenes in
-  `r3/battle/broadcast/scenes/next/`; registering them (adopting `roster/battle-roster.json`, moving the scenes up,
-  rebuilding the engine and kit) waits on a kit rebuild from r3/battle. The run that was writing r3/battle
-  (battle-r4b) was retired on 2026-11-08 with its work left in place there, so that work has to be accepted or set
-  aside first (rounds `r4/play/REQUESTS.md`, "battle-r4b, left in place").
-- Since round 5 the board prints the wall's own card (above). The Broadcast kit's cutscenes still carry the round-3
-  card sprite and art masks (`public/battle/vendor/cards/`); the same kit rebuild replaces them.
-- Claude of Tanks' five new move videos (`r4/stage/cot2/footage`) go into r3/battle's media-moves with the same merge.
-- The gallery's dock only offers teams the battle holds (`<meta name="battle-roster">`), so Play never opens a battle
-  with a card it cannot field.
+For example, open [a tower match](/battle/arena#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `mat`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
+
+The gallery and the battle engine currently assign different costs to several cards. Both starter teams must fit both budgets so the gallery can restore the hand on Leave. A custom link can still specify a battle-legal team that exceeds the gallery's budget. The gallery applies its own rules on return.
+
+`engine.js` adapts the synced kit and rules. The version recorded in a replay selects the engine that produced it. Forecasts use its damage calculation without advancing the random sequence. `main.js` submits actions and records the resulting commands. `scene.js` groups engine events for playback, so skipping or replaying has no effect on outcomes.
+
+## Rendering and checks
+
+- `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. CSS steps the Arena's idle poses without a JavaScript frame loop.
+- `mat.css` projects the cloth and card trays through the same CSS perspective. `mats/*.svg` supplies the prints and thumbnails. `mat.js` measures switches in tray coordinates so the incoming card can lift over the outgoing card. The upright fighters align with the projected row centers in screen space. They use the same sprite sheets, melee paths, launch points and contact timing as Arena. Cards lift out of fixed wells during a deal or swap. Their bevels and highlights move with the print while shadows follow on the table.
+- Both modes use the printed faces from the gallery. To refresh them after card changes, serve a local build and run `PLAYWRIGHT_CORE=/path/to/playwright-core node scripts/arena/prints.js http://127.0.0.1:4891` with Chrome installed. Append project IDs for a partial refresh. The script renders the English card pages at rest and writes two WebP sizes to `src/battle/prints/`. The board and team picker request the 189 × 264 prints. Inspection alone requests 378 × 528.
+- Ordinary attacks and misses leave the camera still in both modes. Only critical hits and knockouts get a centred zoom. Switches still follow the two crossing lanes. Names, HP and controls stay fixed.
+- `impact.js` slows the last contact of a critical hit or knockout. The running Web Animations and the particle canvas use the same curve. A knockout takes priority if both apply. Camera shake, the spotlight and the damage label start on contact. Pause, reduced motion and Skip bypass or clear the effects.
+- If the next event replaces the fallen fighter, both cameras hold their final composition through the switch cue. Arena decodes the incoming fighter during the knockout and follows the exchange from that view. Mat pulls back as the new card lands and projects its fighter. A player who still needs to choose a reserve returns to the normal selection panel.
+- Mat cards lift and bend on every attack. Only the critical hit and knockout close-ups tilt the table around the diagonal through the two lead cards. Faster playback and narrower screens reduce the zoom. Pause, reduced motion and Skip cancel or bypass it.
+- `battle.css` and `arena.css` use the gallery's colors and controls. Arena requests the selected floor, two small card prints, two active sprite sheets, one eight-frame idle strip for each reserve and the two trainers. A portrait phone gets the center crop of the floor.
+- `scripts/arena/actors.js` builds articulated models with the offline renderer in `pixel.js`. Run `node scripts/arena/bake.js` to regenerate the 32 pairs of WebP sheets, the idle strips, the firing and contact points and the phone floors. An optional list of model IDs limits sheet regeneration. Each sheet has eight rows of eight 160 × 128 pixel frames. The player uses the rear view, and the rival faces the camera. Select a reserve on the field to open the switch or inspection panel. The seven Princeton TD towers each have a sheet, with the current level displayed on the field.
+- `trainers.js` plays the same 4 × 4 sheets through two clipped images. Hits start a brace, critical hits cue the attacking trainer, and knockout events identify the affected trainer even on recoil. Reduced motion goes straight to the matching result poses.
+- In Arena, `finale.js` pans once from the final knockout to a fixed view of the winning pair. The trainer and fighter celebrate in place. Their screen positions and the frame height carry over as the result panel replaces the commands. Skip goes directly to results. Draws and Mat battles use the normal result gestures.
+- Fresh Arena matches and rematches open with a continuous pan. `entrance.js` times the rival's throw, then the player's, to the release cells in `trainers.js`. `openingPath` frames each trainer and landing point, then pulls back as the reserves arrive and both prints fly into the health bars. The wide frame matches the first playable view. Skip, commands, resizing and pausing end the shot immediately. Resuming a game or disabling motion bypasses it.
+- In Arena, the two reserves wait behind each trainer. On a switch, `exchange.js` measures the active mark and the chosen reserve's feet. `travel.js` sends the pair along separate paths and keeps the third teammate in place. Runners stride, vehicles reverse, and airborne fighters lift clear of their shadows. During a forced replacement, the defeated fighter returns to its slot in the same orb while the next lead advances.
+- `node scripts/arena/bake.js --travel` regenerates just the advancing, returning and turning strips. Each direction gets 24 frames. They load on demand for an exchange or a close attack. Slow connections keep the existing idle art until the next sheet loads. Reduced motion goes straight to the new formation.
+- `sprites.js` maps combat events to fighter and trainer poses. `motion.js` shares frame ranges and timing between the renderer and the game. Each gesture starts on the displayed cell and returns through neutral before idle restarts. `attacks.js` maps project and move IDs to choreography. `particles.js` draws the current move at up to 30 updates per second (up to 60 during projectile flight and melee strikes) on a temporary canvas capped at 720 × 460 pixels. Skip and view changes cancel the drawing and release the canvas. The same code draws the preview.
+- `ranged.js` plans shots from the loaded sprite’s joints. `node scripts/arena/bake.js --contacts` projects the firing points and barrel angles for each view and records sixteen points on each defender’s outline in `launches.json`. When adding a ranged attack, register its emitter with `port` inside the drawing joint. Use `main` for the usual source or the effect path for an alternate. Repeat a key to alternate sources. Each rolled hit gets a flight group. The sprite holds through the last launch. The canvas triggers recoil and the HP update on each arrival.
+- `damageSteps` in `engine.js` divides the recorded HP change among the hits, including any reductions from guard, barriers, Relaunch or overkill. Each contact in Arena and Mat shows its own number. The last number carries the result label, and the log keeps the engine total. Only the health display changes between contacts. The replay and simulation still use the original action and state.
+- `attacks.js` classifies dashes, slams, races and selected move IDs as melee. `melee.js` plans the approach, each strike and the return for both the field and the move preview. It uses the active fighters' foot positions and the visible edges of the idle and extended poses in `contacts.json`. Regenerate those marks with `node scripts/arena/bake.js --contacts`. Misses trigger a dodge before the swing. Recoil scales with damage, and a change in playback speed applies on the next action.
+- Run `node --test scripts/arena.test.mjs` to check move coverage, frame bounds, idle and travel handoffs, switch paths, reserve order and floor sizes. For a mobile check, verify that pause stops the idle poses, a preview leaves the URL unchanged, the field is clear after Skip and rotating the phone preserves the match.
+- The synced client and engine files come through `pnpm sync`. `scripts/battle-page.test.mjs` checks compatibility with the upstream page. The site owns the rendered battle shell.
+- Run `node --test scripts/battle-client.test.mjs` for art coverage, forecasts, turn order, tower state, invalid links and replay compatibility. Run `pnpm build` for the site checks. For browser verification, test the gallery round trip, a view change mid-turn, dragging and canceling, a saved link, an automatic finish and a replay. Include a small phone and reduced motion.

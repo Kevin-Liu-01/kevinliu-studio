@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#873555"/><stop offset=".3" stop-color="#ee7864"/><stop offset=".55" stop-color="#ffcc89"/>
+  </linearGradient>
+  <linearGradient id="snow" x2=".3" y2="1">
+   <stop stop-color="#813d58"/><stop offset="1" stop-color="#f29174"/>
+  </linearGradient>
+  <path id="leaf" d="m0 0-25-5 8-4-17-21 20 6-2-17 10 7L0-62l8 28 11-8-2 18 19-8-19 24 9 5L3 1 0 16h-3Z"/>
+  <g id="pine">
+   <path d="m0 0-8 29 4-2-16 28 9-4-18 26 11-4-17 31 29-9-1 21H6L5 95l29 7-16-26 10 3-19-29 9 5L4 28l5 1Z"/>
+  </g>
+  <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(61 -50) scale(1.55)"/><use href="#pine" transform="translate(117 -9) scale(1.1)"/><use href="#pine" transform="translate(143 26) scale(.68)"/></g>
+  <g id="bough">
+   <path d="M-60 218 99 114 230 88 475-28 234 60 296-9 192 67 67 88-50 153ZM64 113 93 57 194-20 85 26-3 119" fill="#451f43"/>
+   <use href="#leaf" fill="#f89950" transform="translate(124 37) rotate(130) scale(.93)"/>
+   <use href="#leaf" fill="#ffb55a" transform="translate(189 124) rotate(178) scale(.7)"/>
+   <use href="#leaf" fill="#ce3438" transform="translate(55 104) rotate(192) scale(1.4)"/>
+   <use href="#leaf" fill="#f2563e" transform="translate(275 56) rotate(136) scale(.85)"/>
+   <use href="#leaf" fill="#ec693a" transform="translate(341 35) rotate(203) scale(.52)"/>
+  </g>
+ </defs>
+ <path d="M0 0H1600V900H0Z" fill="url(#sky)"/>
+ <circle cx="744" cy="322" r="189" fill="#ffce86" opacity=".35"/>
+ <circle cx="744" cy="322" r="163" fill="#fff2b6"/>
+ <path d="M0 221h462l111 7H127m355 26h220l-49 8H340m1260-144H969l113-12h381M61 371h420l-60 7H155" fill="#ffce92"/>
+ <path fill="#ee926f" d="m0 266 238 207 228-139 220 209 175-30 266-178 211 97 262-172v640H0"/>
+ <path fill="url(#snow)" d="m212 600 296-116 142-82 154-131 66 3 196 151 147 33 163 142"/>
+ <path fill="#ffcb93" d="m650 402 154-131 66 3-129 160 31-61-36 27 22-41Z"/>
+ <path fill="#fff2d0" d="m675 382 129-111 66 3 103 80-73-38 27 40-60-55-42 49 14-39-62 69 22-55-60 39 27-35Z"/>
+ <path fill="#b54c55" d="m0 360 140 99 134-58 212 87 188 37 139 62 262-90 286-102 239 32v473H0"/>
+ <path fill="#713452" d="M0 345q440 63 766 279 264-104 450-102l384-180v558H0"/>
+ <g fill="#482846">
+  <use href="#grove" x="42" y="382"/><use href="#grove" x="212" y="433"/><use href="#grove" x="363" y="541"/>
+  <use href="#grove" x="1271" y="407"/><use href="#grove" x="1431" y="360"/>
+  <path d="M0 415Q242 492 649 677T1600 380V900H0Z"/>
+ </g>
+ <g fill="#291e38">
+  <use href="#grove" transform="translate(60 480) scale(2.3)"/><use href="#grove" transform="translate(430 658) scale(1.67)"/>
+  <use href="#grove" transform="translate(1132 702) scale(1.55)"/><use href="#grove" transform="translate(1484 480) scale(2.8)"/>
+  <path d="M0 584Q752 1046 1600 683V900H0Z"/>
+ </g>
+ <use href="#bough"/><use href="#bough" transform="translate(1600 0) scale(-1.3 1.6)"/>
+ <g fill="#ff9a53">
+  <use href="#leaf" transform="translate(175 317) rotate(70) scale(.44)"/>
+  <use href="#leaf" transform="translate(601 219) rotate(-50) scale(.4)"/>
+  <use href="#leaf" transform="translate(765 510) rotate(51) scale(.42)"/>
+  <use href="#leaf" transform="translate(673 793) rotate(-76) scale(.7)"/>
+  <use href="#leaf" transform="translate(927 685) rotate(117) scale(.49)" fill="#fe7152"/>
+  <use href="#leaf" transform="translate(1420 410) rotate(-21) scale(.96)"/>
+ </g>
+</svg>

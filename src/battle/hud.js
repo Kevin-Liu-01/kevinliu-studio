@@ -1,0 +1,257 @@
+import { reserveOrder } from './travel.js';
+import { icon, sigil } from './art.js';
+import { sprite, portrait, stance, cardFace } from './sprites.js';
+import { forecast } from './engine.js';
+
+export const esc = (s) =>
+  String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+export const $ = (selector, parent = document) => parent.querySelector(selector);
+export const active = (state, side) => state.sides[side].team[state.sides[side].active];
+export const pct = (x) => Math.round(100 * x);
+export const glyph = (m) =>
+  m.piercing
+    ? 'dart'
+    : m.executeThreshold
+      ? 'aim'
+      : m.hits
+        ? 'volley'
+        : m.selfEffect?.type === 'defUp' || m.selfEffect?.type === 'barrier'
+          ? 'ward'
+          : !m.power
+            ? 'bloom'
+            : m.priority || m.effect
+              ? 'pulse'
+              : 'blade';
+const colors = {
+  dart: '#ffb75b',
+  aim: '#ce99ff',
+  volley: '#ff8677',
+  ward: '#5be0ca',
+  bloom: '#91de83',
+  pulse: '#78d6ff',
+  blade: '#ffc478',
+};
+
+export function effect(t, fx) {
+  if (!fx) return '';
+  const { type, amount } = fx;
+  if (['atkUp', 'defUp', 'spdUp'].includes(type))
+    return t('short.stat', { stat: t('stat.' + type.slice(0, 3)), n: amount });
+  if (type === 'heal') return t('short.heal', { n: amount });
+  if (type === 'barrier') return t('short.barrier', { n: pct(amount) });
+  if (type === 'critUp') return t('short.critUp');
+  if (type === 'drain' || type === 'recoil') return t('short.' + type);
+  return t('tip.effect', { status: t('status.' + type), n: pct(fx.chance) });
+}
+
+export function statuses(f, t) {
+  return [
+    f.status && t('status.' + f.status),
+    f.barrier > 0 && t('chip.barrierPct', { n: pct(f.barrier) }),
+    f.critBoost > 0 && t('chip.critPct', { n: pct(f.critBoost) }),
+    ...Object.entries(f.stages)
+      .filter(([, n]) => n)
+      .map(([k, n]) => t('stat.' + k) + (n > 0 ? ' +' : ' ') + n),
+  ].filter(Boolean);
+}
+
+export function stats(def) {
+  return ['atk', 'def', 'spd'].map((k) => `<span>${icon(k === 'def' ? 'guard' : k)}${def.stats[k]}</span>`).join('');
+}
+
+function reserveHealth(f) {
+  return `<span class="mini-hp"><i style="width:${pct(f.hp / f.maxHp)}%"></i></span>`;
+}
+
+function face(f, def, t, small) {
+  const title = f.form ? def.moves[0].name : def.title;
+  const level = f.form ? icon('tower') + esc(t('level', { n: f.level })) : '';
+  return `<span class="card-shadow"></span><span class="stock"><span class="card">
+    ${cardFace(f)}
+    <strong class="card-title ${title.length > 16 ? 'long' : ''}">${level}${esc(title)}</strong>
+    ${small ? reserveHealth(f) : ''}
+    <span class="laminate"><i></i></span>
+  </span></span>`;
+}
+
+function moveView(E, t, me, foe, m, index, weight) {
+  const action = { kind: 'move', index, ...(m.axis ? { wght: weight } : {}) };
+  const n = forecast(E, me, foe, m, weight);
+  const key = glyph(m),
+    color = colors[key],
+    prio = E.priorityOf(me, action);
+  const dmg = n.lo === n.hi ? n.lo : t('range.short', { lo: n.lo, hi: n.hi });
+  const power = n.power
+    ? `${n.power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
+    : effect(t, m.selfEffect || m.effect) || t('tip.support');
+  const share =
+    n.power &&
+    t('tip.damage', {
+      dmg,
+      pct:
+        (n.lo === n.hi
+          ? pct(n.hi / foe.maxHp)
+          : t('range.short', { lo: pct(n.lo / foe.maxHp), hi: pct(n.hi / foe.maxHp) })) + '%',
+      card: E.fighterDef(foe.id).title,
+    });
+  const about = [
+    n.power ? share : power,
+    n.relaunch && t('tip.relaunch'),
+    n.ring > 1 && t('ring.up'),
+    n.ring < 1 && t('ring.down'),
+    n.power && effect(t, m.selfEffect),
+    n.power && effect(t, m.effect),
+    prio && t('turn.priority', { n: prio }),
+    m.executeThreshold && t('tip.execute', { n: pct(m.executeThreshold) }),
+    m.piercing && t('flag.pierce'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const count = index < 0 ? '' : `${me.pp[index]}/${m.pp}`;
+  const label = [
+    m.name,
+    t('discipline.' + m.discipline),
+    n.power && t('move.aria.power', { n: n.power }),
+    pct(n.accuracy) + '%',
+    count,
+    about,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return {
+    action,
+    color,
+    n,
+    m,
+    foe,
+    about,
+    label,
+    html: `<span class="jewel">${sigil(key)}</span><span class="move-copy"><b>${esc(m.name)}</b>
+    <span class="numbers"><span>${icon(n.power ? 'atk' : 'star')}${esc(power.length > 15 && !n.power ? t('tip.support') : power)}</span>
+    ${n.power || n.accuracy < 1 ? `<span>${icon('aim')}${pct(n.accuracy)}%</span>` : ''}
+    ${count ? `<span class="points">${icon('pp')}<span>${me.pp[index]}<span class="limit">/${m.pp}</span></span></span>` : ''}</span></span>`,
+  };
+}
+
+export function createHud(rules, t) {
+  const E = rules.engine;
+  const plate = (side) => $(`.plate[data-side="${side}"]`);
+  const sideEl = (side) => $(`.side[data-side="${side}"]`);
+  let moves = [];
+  const stateKey = (f) => [f.id, f.form, f.level].join('/');
+  function health(side, hp, max, ms) {
+    const hud = plate(side);
+    const bar = $('.meter i', hud);
+    $('.hearts strong', hud).textContent = hp;
+    bar.style.transitionDuration = ms == null ? '' : ms + 'ms';
+    bar.style.transform = `scaleX(${hp / max})`;
+  }
+  function field(state, mode, animate) {
+    for (const side of ['player', 'rival']) {
+      const me = side === 'player',
+        group = state.sides[side];
+      const f = active(state, side),
+        def = E.fighterDef(f.id, f);
+      const zone = sideEl(side),
+        card = $('.fighter', zone);
+      const key = mode + (mode === 'arena' ? f.id + '/' + f.form : stateKey(f));
+      if (card.dataset.key !== key) {
+        card.dataset.key = key;
+        const mat = mode === 'mat';
+        card.innerHTML = mat ? face(f, def, t, false) : sprite(f, side);
+        $('.stand', zone).innerHTML = mat ? sprite(f, side) : '';
+      }
+      card.setAttribute('aria-label', t('arena.card.active', { card: def.title, hp: f.hp, max: f.maxHp }));
+      card.dataset.inspect = side;
+      zone.dataset.down = String(f.hp <= 0);
+      zone.dataset.stance = !f.hp
+        ? 'down'
+        : state.winner === side
+          ? 'won'
+          : f.status === 'sleep'
+            ? 'sleep'
+            : f.hp <= f.maxHp * 0.28
+              ? 'tired'
+              : f.barrier
+                ? 'guard'
+                : 'idle';
+      stance($('.figure', zone), zone.dataset.stance, animate);
+      zone.dataset.level = f.level || '';
+      const bench = $('.reserves', zone);
+      const previous = Array.from(bench.children, (node) => Number(node.dataset.slot));
+      const order = reserveOrder(group.team.length, group.active, previous);
+      order.forEach((slot, index) => {
+        const x = group.team[slot],
+          old = bench.children[index];
+        const key = mode + stateKey(x) + ':' + x.hp + ':' + slot;
+        if (old?.dataset.key === key) return;
+        const d = E.fighterDef(x.id, x);
+        const label = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
+        const html = `<button class="reserve" data-slot="${slot}" title="${esc(label)}" aria-label="${esc(label + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp }))}" data-out="${!x.hp}">
+          ${mode === 'mat' ? face(x, d, t, true) : portrait(x, side) + reserveHealth(x)}</button>`;
+        if (old) old.outerHTML = html;
+        else bench.insertAdjacentHTML('beforeend', html);
+        bench.children[index].dataset.key = key;
+      });
+      const hud = plate(side);
+      if (hud.dataset.card !== key) {
+        hud.dataset.card = key;
+        hud.dataset.inspect = side;
+        hud.innerHTML = `${mode === 'arena' ? cardFace(f) : ''}<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
+          <b class="${def.title.length > 17 ? 'lengthy' : ''}">${esc(def.title)}</b></span><span class="hearts"><strong></strong> / ${f.maxHp} HP</span>
+          <span class="meter"><i></i><em></em></span><span class="conditions"></span>`;
+      }
+      health(side, f.hp, f.maxHp);
+      $('.conditions', hud).textContent = f.hp ? statuses(f, t).join(' · ') : '';
+    }
+    $('#turn').innerHTML = `<span>${esc(t('log.turn', { n: state.turn }))}</span>`;
+  }
+
+  function commands(match, weight = 600) {
+    const me = match.active('player'),
+      foe = match.active('rival'),
+      legal = match.legal();
+    const can = (kind) => legal.some((x) => x.kind === kind);
+    const diff = E.effectiveSpeed(me) - E.effectiveSpeed(foe);
+    $('#prompt').textContent = t(match.mustReplace ? 'turn.sendIn' : 'turn.yourMove');
+    $('#order').textContent = t('turn.first.' + (diff > 0 ? 'you' : diff < 0 ? 'rival' : 'tie'));
+    for (const kind of ['guard', 'switch', 'kit'])
+      $('#' + kind).disabled = !can(kind === 'kit' ? 'item' : kind) && !(kind === 'switch' && match.mustReplace);
+    $('#tower').hidden = !me.form;
+    $('#tower').innerHTML = icon('tower') + t('tower.key');
+    $('#tower').disabled = !(can('build') || can('upgrade'));
+    const struggle = legal.some((a) => a.kind === 'move' && a.index === -1);
+    const list = struggle ? [E.STRUGGLE] : E.fighterDef(me.id, me).moves;
+    moves = list.map((m, i) => moveView(E, t, me, foe, m, struggle ? -1 : i, weight));
+    const dock = $('#moves');
+    if (dock.childElementCount !== moves.length)
+      dock.innerHTML = moves
+        .map((_, i) => `<button class="cmove" data-i="${i}" aria-keyshortcuts="${i + 1}"></button>`)
+        .join('');
+    moves.forEach(({ action, color, label, html }, i) => {
+      const b = dock.children[i];
+      b.style.setProperty('--accent', color);
+      b.disabled = !legal.some((a) => a.kind === 'move' && a.index === action.index);
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-keyshortcuts', `${i + 1} Shift+${i + 1}`);
+      b.innerHTML = html + `<kbd>${i + 1}</kbd>`;
+    });
+  }
+
+  function aim(i) {
+    const v = moves[i],
+      box = $('#forecast');
+    box.hidden = !v;
+    const bar = $('.meter em', plate('rival'));
+    if (bar) bar.style.width = '0';
+    if (!v) return;
+    box.style.setProperty('--accent', v.color);
+    box.innerHTML = `<b>${esc(v.m.name)}</b><span>${esc(v.about || v.m.feature)}</span>`;
+    if (bar && v.n.power) {
+      const { hp: current, maxHp: max } = v.foe;
+      bar.style.left = (100 * v.n.floor) / max + '%';
+      bar.style.width = (100 * (current - v.n.floor)) / max + '%';
+    }
+  }
+  return { commands, field, health, aim, move: (i) => moves[i] };
+}

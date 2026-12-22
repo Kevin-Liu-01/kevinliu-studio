@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="sea" x2="0" y2="1">
+   <stop stop-color="#0c4d58"/><stop offset=".5" stop-color="#41a496"/><stop offset="1" stop-color="#0f5968"/>
+  </linearGradient>
+  <linearGradient id="coral" x2="0" y2="1">
+   <stop stop-color="#ffb162"/><stop offset=".75" stop-color="#f0543f"/><stop offset="1" stop-color="#b12736"/>
+  </linearGradient>
+  <g id="shell" fill="#13525c" stroke="#a3e3ca" stroke-width="2.4">
+   <path d="M-88 0a88 88 0 0 1 176 0M-79 0a79 79 0 0 1 158 0M-70 0a70 70 0 0 1 140 0M-61 0a61 61 0 0 1 122 0M-52 0a52 52 0 0 1 104 0M-43 0a43 43 0 0 1 86 0M-34 0a34 34 0 0 1 68 0"/>
+  </g>
+  <pattern id="waves" width="176" height="88" patternUnits="userSpaceOnUse">
+   <use href="#shell" x="88" y="88"/><use href="#shell" y="132"/><use href="#shell" x="176" y="132"/>
+  </pattern>
+  <path id="bird" d="M0 0q22-1 36 17Q59-7 88-4 61 1 38 29 26 9 0 0" fill="#123442"/>
+  <g id="mist" fill="#ffefcc">
+   <path d="M0 0h82a36 36 0 0 1 54-37 62 62 0 0 1 118 6 43 43 0 0 1 60 31h175a6 6 0 0 1 0 12H0a6 6 0 0 1 0-12M151 25h194a4 4 0 0 1 0 8H151a4 4 0 0 1 0-8"/>
+  </g>
+  <path id="surf" d="M-10 294Q192 368 320 465T698 494Q795 422 935 443T1278 355Q1482 211 1610 290V920H-10Z"/>
+ </defs>
+ <path fill="url(#sea)" d="M0 0H1600V900H0Z"/>
+ <path fill="url(#waves)" opacity=".16" d="M0 0H1600V900H0Z"/>
+ <g transform="translate(800 402)" fill="none" stroke="#ffe7ad">
+  <circle r="269" stroke-dasharray="2 15" stroke-width="66" opacity=".52"/>
+  <circle r="218" stroke-width="3"/>
+  <circle r="202" fill="url(#coral)"/>
+ </g>
+ <use href="#mist" x="163" y="297"/><use href="#mist" x="1132" y="127"/>
+ <use href="#mist" transform="translate(477 354) scale(.66)"/>
+ <path fill="#fbe5b6" d="M511 405h378l-37 5H491m213-19h405l50 6H730"/>
+ <use href="#bird" transform="translate(782 289) rotate(-14) scale(.9)"/>
+ <use href="#bird" transform="translate(711 310) rotate(12) scale(.52)"/>
+ <use href="#bird" transform="translate(829 339) rotate(-4) scale(.5)"/>
+ <use href="#surf" y="-41" fill="#9ce0c2" opacity=".7"/>
+ <use href="#surf" y="-18" fill="#ffecc6"/>
+ <use href="#surf" fill="#217877"/>
+ <use href="#surf" fill="url(#waves)" opacity=".54"/>
+ <use href="#surf" transform="translate(1600 124) scale(-1 1)" fill="#123f54" stroke="#8dd9c7" stroke-width="6"/>
+ <use href="#surf" transform="translate(1600 142) scale(-1 1)" fill="url(#waves)" opacity=".27"/>
+ <use href="#surf" y="281" fill="#092e42" stroke="#65ac9c" stroke-width="3"/>
+ <use href="#surf" y="310" fill="url(#waves)" opacity=".23"/>
+</svg>

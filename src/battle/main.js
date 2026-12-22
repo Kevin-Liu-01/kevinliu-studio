@@ -1,0 +1,520 @@
+import { KEY } from '../lib/state.mjs';
+import { openingArt, portrait, sprite, cardFace } from './sprites.js';
+import { loadBattle, address, deal, settings } from './engine.js';
+import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
+import { createScene, describe } from './scene.js';
+import { connect } from './audio.js';
+import { attachAim } from './aim.js';
+import { icon } from './art.js';
+
+const root = $('#app'),
+  sheet = $('#sheet'),
+  content = $('#contents');
+const speeds = [1, 1.5, 2, 3],
+  speedKey = 'kevin-liu-studio:battle-speed';
+const pressed = (el, value) => el.setAttribute('aria-pressed', String(value));
+const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+const notify = (text) => {
+  $('#error').textContent = text;
+};
+const ready = () => {
+  delete document.documentElement.dataset.boot;
+};
+
+async function boot() {
+  const { rules, refused, t } = await loadBattle(root.dataset);
+  const E = rules.engine,
+    hud = createHud(rules, t);
+  const initial = deal(rules, location.hash, refused, t);
+  const config = settings(location.hash, root.dataset.mode, initial.match.seed);
+  let match = initial.match,
+    sound,
+    speed = 1,
+    auto = false,
+    timer,
+    busy = false,
+    last,
+    visible;
+  let shown = match.events.length,
+    weight = 600;
+  const play = (cue) => sound?.play(cue);
+  const modeMusic = () => sound?.music(`mus.${config.mode}`, { fade: 450 });
+  function paint(state) {
+    visible = state;
+    hud.field(state, config.mode, busy ? scene.animate : null);
+  }
+  const scene = createScene(E, t, paint, play, () => speed, hud.health);
+  const end = () => match.phase === 'over';
+  const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
+  function save() {
+    const url = location.pathname + location.search + address(rules, match, config);
+    history.replaceState(history.state, '', url);
+    $('#leave').href =
+      root.dataset.home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+  }
+  const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
+  const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
+  const floor = () =>
+    vertical.matches ? floors[`./mobile/${config.map}.webp`] : `/battle/assets/maps/${config.map}.webp`;
+  function setFloor() {
+    $('.sky').style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
+  }
+  vertical.addEventListener('change', setFloor);
+  function selectMat(id) {
+    root.dataset.mat = config.mat = id;
+    for (const button of document.querySelectorAll('[data-cloth]')) pressed(button, button.dataset.cloth === id);
+  }
+  $('.swatches').onclick = (event) => {
+    event.stopPropagation();
+    const id = event.target.closest('[data-cloth]')?.dataset.cloth;
+    if (id && id !== config.mat) {
+      selectMat(id);
+      save();
+      play('bt.ui.mode');
+    }
+  };
+  selectMat(config.mat);
+  function setMode(mode) {
+    scene.clear();
+    config.mode = root.dataset.mode = mode;
+    for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
+    document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
+    setFloor();
+    document.querySelectorAll('.trainer').forEach((el, i) => {
+      const src = `/battle/media/trainers/${config.leaders[i]}.png`;
+      if (el.dataset.src === src) return;
+      el.dataset.src = src;
+      for (const image of el.querySelectorAll('img')) image.src = src;
+    });
+    root.dataset.map = config.map;
+    if (visible) {
+      paint(visible);
+      save();
+      play('bt.ui.mode');
+      if (!end()) modeMusic();
+    }
+  }
+  function setSpeed(n) {
+    speed = speeds.includes(n) ? n : 1;
+    $('#speed').textContent = t('speed.key', { n: speed });
+    $('#speed').setAttribute('aria-label', t('speed.aria', { n: speed }));
+    try {
+      localStorage.setItem(speedKey, String(speed));
+    } catch {
+      /* storage disabled */
+    }
+  }
+
+  // One modal handles keyboard focus and touch targets for inspection and decisions.
+  function panel(title, body, forced = false) {
+    if (!busy) scene.clear();
+    hud.aim(null);
+    clearTimeout(timer);
+    $('#sheet-title').textContent = title;
+    $('#close').hidden = forced;
+    sheet.oncancel = (event) => {
+      if (forced) event.preventDefault();
+    };
+    content.innerHTML = body;
+    if (!sheet.open) sheet.showModal();
+    content.scrollTop = 0;
+    $('button:not(:disabled)', content)?.focus({ preventScroll: true });
+    play('bt.ui.open');
+  }
+  sheet.onclick = (e) => {
+    if (e.target === sheet && !$('#close').hidden) sheet.close();
+  };
+  $('#close').onclick = () => sheet.close();
+  let stopSample;
+  sheet.onclose = () => {
+    stopSample?.();
+    stopSample = undefined;
+    content.replaceChildren();
+    if (!busy) schedule();
+  };
+
+  function log() {
+    let turn = 0,
+      lines = '';
+    for (const e of match.events.slice(0, shown)) {
+      if (turn !== e.turn) {
+        turn = e.turn;
+        lines += `<h3>${t('log.turn', { n: turn })}</h3>`;
+      }
+      const line = describe(e, E, t);
+      if (line) lines += `<p>${esc(line)}${e.receipt?.line ? `<small>${esc(e.receipt.line)}</small>` : ''}</p>`;
+    }
+    panel(t('log.title'), lines);
+    content.scrollTop = content.scrollHeight;
+  }
+  const pick = (html, fn) => {
+    const b = document.createElement('button');
+    b.innerHTML = html;
+    b.onclick = fn;
+    content.append(b);
+    return b;
+  };
+  function choose(kind, chosen) {
+    const forced = match.mustReplace;
+    const item = kind === 'item' && match.kit().find((x) => x.id === chosen);
+    panel(item ? t('panel.kitOn', { item: item.name }) : t(forced ? 'panel.sendIn' : 'panel.switch'), '', forced);
+    const choices = item
+      ? item.targets
+      : forced
+        ? match.reserves()
+        : match
+            .legal()
+            .filter((a) => a.kind === 'switch')
+            .map((a) => a.to);
+    for (const i of choices) {
+      const f = match.state.sides.player.team[i],
+        d = E.fighterDef(f.id, f);
+      const b = pick(
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        () =>
+          run(() =>
+            item
+              ? match.act({ kind: 'item', item: item.id, target: i })
+              : forced
+                ? match.replace(i)
+                : match.act({ kind: 'switch', to: i }),
+          ),
+      );
+      if (i === (item ? choices[0] : (chosen ?? choices[0]))) b.focus();
+    }
+  }
+  function kit() {
+    panel(t('panel.kit'), `<p>${t('panel.kitUses', {}, E.KIT_USES - match.state.stats.player.items)}</p>`);
+    for (const it of match.kit().sort((a, b) => b.targets.length - a.targets.length)) {
+      const b = pick(`${icon('kit')}<span>${esc(it.name)}<small>${esc(t('item.' + it.id))}</small></span>`, () =>
+        choose('item', it.id),
+      );
+      b.disabled = !it.targets.length;
+    }
+    $('button:enabled', content)?.focus();
+  }
+  function tower() {
+    panel(t('tower.panel'), `<p>${t('tower.left', { all: 3 }, match.active('player').upgrades)}</p>`);
+    for (const a of match
+      .legal()
+      .filter((a) => ['upgrade', 'build'].includes(a.kind))
+      .reverse()) {
+      const v = rules.towerPreview(match.state, 'player', a);
+      const face = portrait({ id: 'princeton-td', form: v.form });
+      pick(
+        `${face}<span>${t('verb.' + a.kind)} · ${esc(v.name)} · ${t('level', { n: v.level })}<small>${esc(v.moves[0].name)} · ${t('tower.power', { n: v.numbers[0].power })} · ${pct(v.numbers[0].accuracy)}%</small></span>`,
+        () => run(() => match.act(a)),
+      );
+    }
+    $('button', content)?.focus();
+  }
+  function inspect(side, slot) {
+    const f = slot == null ? active(visible, side) : visible.sides[side].team[slot],
+      def = E.fighterDef(f.id, f);
+    const conditions = statuses(f, t);
+    panel(
+      sideName(side) + ' · ' + def.title,
+      `<div class="sheet-face">${cardFace(f, true)}<div class="readout"><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
+        <div class="stats">${stats(def)}</div></div></div>
+        <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
+        <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
+        def.moves
+          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b><small>${esc(m.feature)}</small></p>`)
+          .join(''),
+    );
+  }
+  function detail(i) {
+    const { m, n, about, action } = hud.move(i);
+    const id = match.active('player').id;
+    const clip = `/battle/previews/${id}.${m.id}`;
+    const film =
+      action.index >= 0 &&
+      !match.active('player').form &&
+      E.FIGHTERS.some((d) => d.id === id && d.moves.some((x) => x.id === m.id));
+    const axis = m.axis;
+    const arena = config.mode === 'arena';
+    panel(
+      m.name,
+      (arena
+        ? `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
+        <span class="sprite-pair" data-side="player">${sprite(match.active('player'), 'player')}</span>
+        <span class="sprite-pair" data-side="rival">${sprite(match.active('rival'), 'rival')}</span>${icon('replay')}</button>`
+        : film
+          ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
+          : '') +
+        `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
+        (axis
+          ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
+          : ''),
+    );
+    if (arena) {
+      const stage = $('#sample');
+      stage.style.backgroundImage = $('.sky').style.backgroundImage;
+      stage.onclick = () => {
+        stopSample?.();
+        stopSample = scene.sample(stage, id, m, weight);
+      };
+      if (!scene.calm()) stage.click();
+    }
+    if (axis)
+      $('input', content).oninput = (e) => {
+        weight = Number(e.target.value);
+        $('output', content).textContent = weight;
+        hud.commands(match, weight);
+        $('.details', content).textContent = hud.move(i).about;
+        $('h3', content).textContent = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '%';
+      };
+    pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action))).id = 'cast';
+  }
+
+  function showResult() {
+    const { winner, turn, sides } = match.state;
+    const out = (side) => sides[side].team.filter((f) => !f.hp).length;
+    const win = winner === 'player';
+    const r = $('#result');
+    r.hidden = false;
+    r.innerHTML = `<div>${icon('crest')}<h2>${t(win ? 'result.victory' : winner === 'rival' ? 'result.defeat' : 'result.draw')}</h2>
+      <p>${t('result.summary', { turns: turn, rivalOut: out('rival'), yoursOut: out('player') }, turn)}</p>
+      <div>${['rematch', 'newRival', 'watchReplay'].map((k) => `<button id="${k}">${t('result.' + k)}</button>`).join('')}</div></div>`;
+    $('#rematch').onclick = () => restart(match.rival);
+    $('#newRival').onclick = () => restart();
+    $('#watchReplay').onclick = () => replay(match.events);
+    $('#rematch').focus({ preventScroll: true });
+    play(win ? 'bt.result.win' : 'bt.result.lose');
+    sound?.music(win ? 'mus.victory' : 'mus.defeat', { fade: 300 });
+  }
+  function restart(rival) {
+    match = rules.start({ team: match.team, rival, seed: seed() });
+    Object.assign(config, settings('', config.mode, match.seed), { mat: config.mat });
+    last = null;
+    $('#result').hidden = true;
+    visible = null;
+    setMode(config.mode);
+    modeMusic();
+    finish();
+    scene.enter();
+    $('.cmove').focus({ preventScroll: true });
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!auto || busy || end() || sheet.open || document.hidden) return;
+    timer = setTimeout(() => run(() => match.step()), 460 / speed);
+  }
+  function automate(value) {
+    auto = value;
+    pressed($('#auto'), auto);
+    schedule();
+  }
+  function finish(composition) {
+    busy = false;
+    root.dataset.busy = 'false';
+    root.dataset.phase = end() ? 'result' : 'live';
+    $('#skip').hidden = true;
+    $('#replay').disabled = !last;
+    $('#auto').disabled = end();
+    shown = match.events.length;
+    paint(match.state);
+    save();
+    weight = 600;
+    hud.commands(match);
+    if (end()) {
+      automate(false);
+      showResult();
+      scene.result(match.state.winner, composition);
+    } else if (match.mustReplace && !auto) choose('replace');
+    else schedule();
+  }
+  async function run(act, replaying = false) {
+    if (busy) return;
+    if ($('#error').textContent) notify('');
+    cancelAim();
+    busy = true;
+    root.dataset.phase = 'playing';
+    $('#replay').disabled = true;
+    clearTimeout(timer);
+    sheet.close();
+    $('#result').hidden = true;
+    hud.aim(null);
+    root.dataset.busy = 'true';
+    scene.prepare();
+    $('#skip').hidden = false;
+    $('#order').textContent = '';
+    if (!replaying) play('bt.ui.confirm');
+    await afterPaint();
+    let composition;
+    try {
+      const before = visible;
+      const events = act();
+      if (!replaying) {
+        last = { before, events };
+        save();
+      }
+      composition = await scene.present(events);
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      finish(composition);
+    }
+  }
+  function replay(events, start = events[1]?.state) {
+    if (busy) return;
+    automate(false);
+    paint(start);
+    run(() => events, true);
+  }
+  $('#speed').onclick = () => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length]);
+  $('#skip').onclick = scene.skip;
+  const pause = $('#motion');
+  function syncMotion() {
+    pressed(pause, document.documentElement.hasAttribute('data-paused'));
+  }
+  syncMotion();
+  pause.onclick = () => {
+    const paused = document.documentElement.toggleAttribute('data-paused');
+    if (paused) scene.clear();
+    try {
+      localStorage.setItem(KEY.pause, paused ? '1' : '0');
+    } catch {}
+    syncMotion();
+  };
+  $('#logb').onclick = log;
+  $('#replay').onclick = () => {
+    if (last) replay(last.events, last.before);
+  };
+  $('#auto').onclick = () => automate(!auto);
+  $('#mode-arena').onclick = () => setMode('arena');
+  $('#mode-mat').onclick = () => setMode('mat');
+  $('#turn').onclick = () =>
+    !busy &&
+    panel(
+      t('tip.order.head'),
+      `<p>${t('tip.order.pace', { you: sideName('player'), youN: Math.round(E.effectiveSpeed(active(visible, 'player'))), rival: sideName('rival'), rivalN: Math.round(E.effectiveSpeed(active(visible, 'rival'))) })}</p><p>${t('tip.order')}</p><p>${t('tip.disc.note')}</p>`,
+    );
+  $('#guard').onclick = () => run(() => match.act({ kind: 'guard' }));
+  $('#kit').onclick = () => {
+    if (!busy) kit();
+  };
+  $('#switch').onclick = () => {
+    if (!busy) choose('switch');
+  };
+  $('#tower').onclick = () => {
+    if (!busy) tower();
+  };
+  $('#board').onclick = (e) => {
+    if (e.target.closest('#result')) return;
+    if (busy) {
+      scene.skip();
+      return;
+    }
+    const stand = e.target.closest('.stand');
+    if (stand) return inspect(stand.closest('.side').dataset.side);
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.inspect) inspect(b.dataset.inspect);
+    if (b.dataset.slot) {
+      const side = b.closest('.side').dataset.side,
+        i = Number(b.dataset.slot);
+      if (side === 'player' && !$('#switch').disabled && b.dataset.out !== 'true') choose('switch', i);
+      else inspect(side, i);
+    }
+  };
+  const moves = $('#moves');
+  const index = (e) => e.target.closest('.cmove:enabled')?.dataset.i;
+  const useMove = (i) => {
+    if (hud.move(i).m.axis) detail(i);
+    else run(() => match.act(hud.move(i).action));
+  };
+  const cancelAim = attachAim(moves, hud, useMove, () => !busy && !sheet.open && !end());
+  moves.onclick = (e) => {
+    const i = index(e);
+    if (busy || i == null) return;
+    if (e.target.closest('.jewel') || e.shiftKey) detail(i);
+    else useMove(i);
+  };
+  moves.onpointerover = moves.onfocusin = (e) => {
+    if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
+  };
+  moves.onpointerleave = moves.onfocusout = () => hud.aim(null);
+  moves.oncontextmenu = (e) => {
+    e.preventDefault();
+    if (!busy && index(e) != null && !$('.aiming')) detail(index(e));
+  };
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open) return;
+    if (root.dataset.phase === 'boot') return;
+    const k = e.key.toLowerCase();
+    const opening = !busy && !$('#skip').hidden;
+    if ((busy || opening) && [' ', 'escape', 'enter'].includes(k)) {
+      if (opening && k !== 'escape' && e.target.closest('button,a')) return;
+      e.preventDefault();
+      scene.skip();
+      return;
+    }
+    const btn = {
+      n: 'sound',
+      x: 'speed',
+      l: 'logb',
+      r: 'replay',
+      m: config.mode === 'mat' ? 'mode-arena' : 'mode-mat',
+      a: 'auto',
+      ...(!busy && !end() ? { g: 'guard', s: 'switch', k: 'kit' } : {}),
+    }[k];
+    if (btn) {
+      e.preventDefault();
+      $('#' + btn).click();
+    }
+    // Shift+1 reports "!" on a US layout. Use the physical number row for inspect.
+    const digit = e.shiftKey && e.code.startsWith('Digit') ? e.code.slice(5) : k;
+    if (!busy && !end() && /^[1-4]$/.test(digit)) {
+      const b = moves.children[Number(digit) - 1];
+      if (b && !b.disabled) {
+        if (e.shiftKey) detail(Number(digit) - 1);
+        else b.click();
+      }
+    }
+  });
+  document.addEventListener('visibilitychange', schedule);
+  addEventListener('hashchange', () => location.reload());
+  try {
+    speed = Number(localStorage.getItem(speedKey));
+  } catch {
+    /* private window */
+  }
+  setSpeed(speed);
+  setMode(config.mode);
+  $('#skip').innerHTML = icon('fast') + t('skip.label');
+  notify(initial.warning);
+  connect(root.dataset.sound, $('#sound'))
+    .then((s) => {
+      sound = s;
+      modeMusic();
+    })
+    .catch(() => {
+      $('#sound').disabled = true;
+    });
+  const lastTurn = match.events.findLastIndex((e) => e.kind === 'turn');
+  if (lastTurn > 0) last = { before: match.events[lastTurn - 1].state, events: match.events.slice(lastTurn) };
+  const watch = match.record().log && !config.resume;
+  paint(watch ? match.events[1].state : match.state);
+  if (watch) hud.commands(match);
+  const media = [...document.querySelectorAll('#board .print'), ...openingArt()];
+  if (config.mode === 'arena') {
+    const bg = new Image();
+    bg.src = floor();
+    media.push(bg);
+  }
+  await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
+  ready();
+  if (watch) replay(match.events);
+  else {
+    finish();
+    if (!config.resume && !match.record().log) scene.enter();
+  }
+}
+
+boot().catch((error) => {
+  ready();
+  notify(error.message);
+  console.error(error);
+});

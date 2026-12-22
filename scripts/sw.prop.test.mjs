@@ -91,7 +91,7 @@ property('over arbitrary addresses, no battle or foreign request is handled and 
 // every address vercel.json keeps a year is cache first, unless it is the battle's
 const YEAR_FILE = map(record({
   base: pick(['/_astro/', '/fonts/', '/ex/', '/ex/borders/a/', '/ex/fx/b/', '/sound/', '/battle/shared/', '/battle/vendor/broadcast/', ...OTHER.map((c) => `/${c}/`)]),
-  name: pick(['gallery.js', 'battle-strings.js', 'ui.css', 'card.css', 'kit.js', 'katagami-sans-site.woff2', 'border.svg', 'fx.svg', 'a.webp', 'x.png']),
+  name: pick(['gallery.js', 'battle-strings.js', 'ui.css', 'card.css', 'kit.js', 'katagami-round-site.woff2', 'border.svg', 'fx.svg', 'a.webp', 'x.png']),
   v: pick(['', '0123456789', 'abcdef01']),
 }), (a) => ({ path: `${a.base}${a.name}`, v: a.v }));
 property('every address vercel.json keeps a year, outside the battle, is cache first', YEAR_FILE, ({ path: p, v }) => {
