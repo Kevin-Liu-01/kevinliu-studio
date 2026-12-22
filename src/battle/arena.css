@@ -34,10 +34,13 @@
 .cmove {--key:color-mix(in srgb,var(--accent) 55%,#15203a);color:var(--ink-1);border:1px solid transparent;border-radius:20px;
   background:var(--clay);box-shadow:var(--raise-m);height:clamp(76px,10.8vh,118px);gap:clamp(8px,1.1vw,18px)}
 [data-theme=dark] .cmove {--key:var(--accent)}
-.cmove::before {content:"";position:absolute;inset:0 0 0 43%;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:var(--move-art) center / cover no-repeat;
-  mask-image:linear-gradient(95deg,transparent,#0003 38%,#000 94%);opacity:.65}
-.cmove:enabled:is(:hover,:focus-visible,[data-aim])::before {opacity:.76}
+.cmove::before,.move-film {content:"";position:absolute;inset:0 0 0 38%;z-index:-1;pointer-events:none;border-radius:inherit;
+  mask-image:linear-gradient(95deg,transparent,#0005 35%,#000 91%)}
+.cmove::before {background:var(--move-art) center / cover no-repeat;opacity:.8}
+.move-film {overflow:hidden;opacity:0;transition:opacity .14s}
+.move-film.playing {opacity:.96}
+.move-film video {position:absolute;inset:-18% 0 auto;width:100%;height:166%;object-fit:cover}
+.cmove:has(.move-film.playing)::before {opacity:.25}
 .jewel {border-radius:32%;background:color-mix(in srgb,var(--accent) 22%,var(--clay));color:var(--key);width:clamp(34px,4.2vw,68px)}
 .jewel:hover {box-shadow:inset 0 0 0 1.5px currentColor}
 .jewel svg {width:64%;height:64%;filter:none}
@@ -287,10 +290,10 @@ kbd {font-size:12px;color:var(--ink-2);background:var(--clay-hi);box-shadow:var(
 
 #motion[aria-pressed=false] .resume,#motion[aria-pressed=true] .pause {display:none}
 #contents #sample {position:relative;display:block;overflow:hidden;background-size:cover;background-position:center bottom;width:100%;aspect-ratio:2.3;isolation:isolate}
-#sample .sprite-pair {position:absolute;display:block;left:0;bottom:1%;width:47%;aspect-ratio:5/4}
-#sample .sprite-pair[data-side=rival] {left:auto;right:0;bottom:21%;width:37%}
+:is(#sample,.move-film) .sprite-pair {position:absolute;display:block;left:0;bottom:1%;width:47%;aspect-ratio:5/4}
+:is(#sample,.move-film) .sprite-pair[data-side=rival] {left:auto;right:0;bottom:21%;width:37%}
 #sample .ic {position:absolute;bottom:7px;right:8px;background:#142037bf;border-radius:50%;padding:6px;width:30px;height:30px;color:#fff}
-#sample .particles {position:absolute;z-index:6;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+:is(#sample,.move-film) .particles {position:absolute;z-index:6;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 #sample:has(canvas) .ic {visibility:hidden}
 @media(max-width:850px){
  .tools {gap:0}

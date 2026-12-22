@@ -1,7 +1,7 @@
 import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
-import { forecast, moveArt } from './engine.js';
+import { forecast, moveMedia } from './engine.js';
 
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -120,7 +120,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     .join(', ');
   return {
     action,
-    art: moveArt(E, me, m),
+    ...moveMedia(E, me, m),
     color,
     n,
     m,

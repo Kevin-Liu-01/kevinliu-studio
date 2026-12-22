@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, moveArt, playmats, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, moveMedia, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -27,12 +27,13 @@ test('every lead and every tower has art in both modes, including small reserves
   const check = (path) => assert.ok(existsSync(new URL('../public' + path, import.meta.url)), path);
   for (const f of engine.FIGHTERS) {
     for (const [i, move] of f.moves.entries()) {
-      const art = moveArt(engine, f, move);
+      const { art, clip } = moveMedia(engine, f, move);
       assert.equal(art, `/ex/design/move-thumbs/${f.id}.${i}.webp`);
       check(art);
-      for (const type of ['webm', 'webp']) check(`/battle/previews/${f.id}.${move.id}.${type}`);
+      assert.equal(clip, `/battle/previews/${f.id}.${move.id}`);
+      for (const type of ['webm', 'webp']) check(`${clip}.${type}`);
     }
-    assert.equal(moveArt(engine, f, engine.STRUGGLE), figure(f));
+    assert.deepEqual(moveMedia(engine, f, engine.STRUGGLE), { art: figure(f) });
     for (const small of [true, false]) {
       check(print(f.id, small));
       for (const side of ['front', 'rear']) check(figure(f, side, !small));
@@ -41,7 +42,7 @@ test('every lead and every tower has art in both modes, including small reserves
   for (const form of Object.keys(R.forms['princeton-td'].forms)) {
     for (const level of [1, 2, 3, '4a', '4b']) {
       const f = { id: 'princeton-td', form, level };
-      assert.equal(moveArt(engine, f, { id: 'tower-only' }), figure(f));
+      assert.deepEqual(moveMedia(engine, f, { id: 'tower-only' }), { art: figure(f) });
       check(figure(f));
       check(figure(f, 'rear', true));
     }

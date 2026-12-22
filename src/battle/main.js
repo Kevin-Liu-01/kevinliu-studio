@@ -76,6 +76,7 @@ async function boot() {
   };
   selectMat(config.mat);
   function setMode(mode) {
+    cancelAim();
     scene.clear();
     config.mode = root.dataset.mode = mode;
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
@@ -108,6 +109,7 @@ async function boot() {
 
   // One modal handles keyboard focus and touch targets for inspection and decisions.
   function panel(title, body, forced = false) {
+    cancelAim();
     if (!busy) scene.clear();
     hud.aim(null);
     clearTimeout(timer);
@@ -224,23 +226,52 @@ async function boot() {
           .join(''),
     );
   }
+  const pair = () => ['player', 'rival']
+    .map((side) => `<span class="sprite-pair" data-side="${side}">${sprite(match.active(side), side)}</span>`)
+    .join('');
+  function preview(button, { m, clip }) {
+    if (scene.calm()) return;
+    const layer = document.createElement('span');
+    layer.className = 'move-film';
+    layer.setAttribute('aria-hidden', 'true');
+    button.append(layer);
+    let clear, video;
+    // Towers and Hard Reset have no film. Use the actual attack in miniature,
+    // also when the browser can't play WebM or disallows autoplay.
+    function sample() {
+      if (!layer.isConnected || clear) return;
+      layer.innerHTML = pair();
+      layer.classList.add('playing');
+      clear = scene.sample(layer, match.active('player').id, m, weight);
+    }
+    if (clip) {
+      video = document.createElement('video');
+      video.muted = video.playsInline = video.loop = true;
+      video.src = clip + '.webm';
+      layer.append(video);
+      video.play().then(() => layer.classList.add('playing'), sample);
+    } else sample();
+    return () => {
+      layer.remove();
+      clear?.();
+      if (video) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+    };
+  }
   function detail(i) {
-    const { m, n, about, action } = hud.move(i);
+    const { m, n, about, clip } = hud.move(i);
     const id = match.active('player').id;
-    const clip = `/battle/previews/${id}.${m.id}`;
-    const film =
-      action.index >= 0 &&
-      !match.active('player').form &&
-      E.FIGHTERS.some((d) => d.id === id && d.moves.some((x) => x.id === m.id));
     const axis = m.axis;
     const arena = config.mode === 'arena';
     panel(
       m.name,
       (arena
         ? `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
-        <span class="sprite-pair" data-side="player">${sprite(match.active('player'), 'player')}</span>
-        <span class="sprite-pair" data-side="rival">${sprite(match.active('rival'), 'rival')}</span>${icon('replay')}</button>`
-        : film
+        ${pair()}${icon('replay')}</button>`
+        : clip
           ? `<video playsinline muted loop ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay'} src="${clip}.webm" poster="${clip}.webp"></video>`
           : '') +
         `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
@@ -371,6 +402,7 @@ async function boot() {
   }
   syncMotion();
   pause.onclick = () => {
+    cancelAim();
     const paused = document.documentElement.toggleAttribute('data-paused');
     if (paused) scene.clear();
     try {
@@ -425,7 +457,7 @@ async function boot() {
     if (hud.move(i).m.axis) detail(i);
     else run(() => match.act(hud.move(i).action));
   };
-  const cancelAim = attachAim(moves, hud, useMove, () => !busy && !sheet.open && !end());
+  const cancelAim = attachAim(moves, hud, useMove, () => !busy && !sheet.open && !end(), preview);
   moves.onclick = (e) => {
     const i = index(e);
     if (busy || i == null) return;
@@ -438,7 +470,7 @@ async function boot() {
   moves.onpointerleave = moves.onfocusout = () => hud.aim(null);
   moves.oncontextmenu = (e) => {
     e.preventDefault();
-    if (!busy && index(e) != null && !$('.aiming')) detail(index(e));
+    if (e.pointerType !== 'touch' && !busy && index(e) != null && !$('.aiming')) detail(index(e));
   };
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open) return;

@@ -1,6 +1,6 @@
 // Pull a move onto the board to cast. A short press still uses the button.
 // Geometry is read once at pickup. Only the reticle moves between pointer events.
-export function attachAim(dock, hud, use, available) {
+export function attachAim(dock, hud, use, available, preview) {
   let drag,
     frame,
     suppressClick = false;
@@ -20,7 +20,32 @@ export function attachAim(dock, hud, use, available) {
     reticle.style.transform = `translate(${x}px,${y}px)`;
     aiming.classList.toggle('armed', inside);
   }
+  // One preview, even if the pointer crosses several buttons while a clip loads.
+  let delay, release;
+  function hide() {
+    clearTimeout(delay);
+    release?.();
+    release = undefined;
+  }
+  function queue(button, touch) {
+    hide();
+    delay = setTimeout(() => {
+      if (!available() || button.disabled || !button.isConnected || document.hidden) return;
+      if (touch) suppressClick = true;
+      release = preview(button, hud.move(button.dataset.i));
+    }, touch ? 320 : 115);
+  }
+  dock.addEventListener('pointerover', (e) => {
+    const b = e.target.closest('.cmove:enabled');
+    if (b && !drag && !e.buttons && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) queue(b, false);
+  });
+  dock.addEventListener('pointerout', (e) => {
+    const b = e.target.closest('.cmove');
+    if (!drag && b && !b.contains(e.relatedTarget)) hide();
+  });
+
   function stop() {
+    hide();
     if (!drag) return;
     if (frame) cancelAnimationFrame(frame);
     frame = undefined;
@@ -43,6 +68,7 @@ export function attachAim(dock, hud, use, available) {
     if (e.isPrimary) suppressClick = false;
     const button = e.target.closest('.cmove:enabled');
     if (!button || !e.isPrimary || e.button !== 0 || !available()) return;
+    if (e.pointerType !== 'mouse') queue(button, true);
     const i = button.dataset.i;
     const move = hud.move(i);
     const side = move.n.power || move.m.effect ? 'rival' : 'player';
@@ -65,6 +91,7 @@ export function attachAim(dock, hud, use, available) {
     if (!aiming.isConnected) {
       if (Math.hypot(drag.x0 - e.clientX, drag.y0 - e.clientY) < 12) return;
       suppressClick = true;
+      hide();
       drag.button.dataset.aim = '';
       drag.actor.classList.add('target');
       aiming.style.color = drag.move.color;
@@ -87,12 +114,15 @@ export function attachAim(dock, hud, use, available) {
     stop();
     if (cast) use(i);
   });
+  dock.addEventListener('pointercancel', stop);
   dock.addEventListener('lostpointercapture', stop);
+  document.addEventListener('visibilitychange', stop);
+  window.addEventListener('pagehide', stop);
   window.addEventListener('blur', stop);
   window.addEventListener('resize', stop);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && drag) {
-      suppressClick = true;
+    if (e.key === 'Escape') {
+      if (drag) suppressClick = true;
       stop();
     }
   });

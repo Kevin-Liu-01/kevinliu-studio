@@ -8,6 +8,7 @@ Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise
 
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
+- Hover a move or hold it on a touch screen to watch its muted preview. Release to dismiss it. Dragging onto the field still casts the move.
 - Tap the move emblem or use **Shift + 1–4** for details. Arena shows the move with the current pair of fighters. Tap that preview to replay it. Mat shows a film where available. These previews never consume a turn. A move with an adjustable weight opens its control before casting.
 - Use the pause icon to stop ambient motion and shorten turns. The site shares this preference between the gallery and the battle. Reduced motion also suppresses automatic previews.
 - Select a fighter or health bar to see the original gallery print alongside the live battle stats. Printed values describe the gallery edition. Live HP, moves and upgrades come from the battle engine. Select a reserve on your side to open the switch choices. The turn label explains who goes first.
@@ -24,7 +25,7 @@ Both starter teams fit the gallery's current budget. Older replays use their ori
 
 ## Rendering and checks
 
-- Both modes fade the active fighter’s gallery move stills into the buttons. A tower move without its own still or Hard Reset uses the fighter’s current figure. The buttons load no video.
+- Both modes load gallery stills for the move buttons. Only the hovered or held button loads a film. Tower moves without films and Hard Reset show the fighter’s current figure and use the combat animation for their preview.
 - `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. CSS steps the Arena's idle poses without a JavaScript frame loop.
 - `mat.css` projects the cloth and card trays through the same CSS perspective. `mats/*.svg` supplies the prints and thumbnails. `mat.js` measures switches in tray coordinates so the incoming card can lift over the outgoing card. The upright fighters align with the projected row centers in screen space. They use the same sprite sheets, melee paths, launch points and contact timing as Arena. Cards lift out of fixed wells during a deal or swap. Their bevels and highlights move with the print while shadows follow on the table.
 - Both modes use the printed faces from the gallery. To refresh them after card changes, serve a local build and run `PLAYWRIGHT_CORE=/path/to/playwright-core node scripts/arena/prints.js http://127.0.0.1:4891` with Chrome installed. Append project IDs for a partial refresh. The script renders the English card pages at rest and writes two WebP sizes to `src/battle/prints/`. The board and team picker request the 189 × 264 prints. Inspection alone requests 378 × 528.
