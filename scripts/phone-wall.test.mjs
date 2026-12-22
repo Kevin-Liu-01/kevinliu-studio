@@ -70,16 +70,21 @@ test('no sheet of the cards ships a transition or a View Transition opt-in', () 
 
 test('a touch-lifted card prints live from a pool of one, released whole at the drop', () => {
   const js = read('public/ex/gallery.js');
-  assert.match(js, /function liftLive\(c\) \{\n\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches/, 'no coarse-pointer liftLive in gallery.js');
+  assert.match(js, /function liftLive\(c\) \{\n\s*if \(!Ground.available/, 'no shared live pool in gallery.js');
   assert.match(js, /freeLive\(\);\n\s*const s = Ground\.surface\(c\.id/, 'liftLive does not free the pool before it prints');
   assert.match(js, /Ground\.remove\(c\.id\);\n.*cv\.width = cv\.height = 0; cv\.style\.display = 'none'; cv\.style\.willChange = '';/, 'freeLive does not release the canvases whole');
   assert.match(js, /startDrag\(\) \{\n\s*st\.drag = true;\n\s*liftLive\(c\);/, 'the lift does not take the pool');
   assert.match(js, /rest\(c\);\n\s*dropLive\(c\);/, 'the drop does not give the pool back');
 });
 
-test('the wall makes no ground surface for its cards on a touch screen', () => {
+test('the wall makes a surface only for an engaged card, never for a row at boot', () => {
   const js = read('public/ex/gallery.js');
-  const loops = js.split('\n').filter((l) => l.includes('for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas'));
-  assert.equal(loops.length, 1, 'the wall surface loop moved: re-check scripts/phone-memory.mjs');
-  assert.match(loops[0], /^\s*if \(!matchMedia\('\(pointer: coarse\)'\)\.matches\) for \(/, 'the wall surface loop is not guarded to a fine pointer');
+  const boot = js.slice(js.indexOf('function bootGround()'), js.indexOf('const booting = bootGround()'));
+  assert.ok(boot.length > 200);
+  assert.doesNotMatch(boot, /Ground\.surface\(c\.id/);
+  assert.equal(js.split('Ground.surface(c.id').length - 1, 1);
+  assert.doesNotMatch(js, /addEventListener\('touchmove'/);
+  assert.match(read('public/ex/card.css'), /touch-action: pan-y/);
+  assert.match(js, /if \(sheets.size > 4\) sheets.delete/);
+  assert.doesNotMatch(js, /queue\.shift\(\); sheetOf/);
 });
