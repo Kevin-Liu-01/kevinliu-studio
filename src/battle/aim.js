@@ -36,7 +36,7 @@ export function attachAim(dock, hud, use, available, preview) {
         if (touch) suppressClick = true;
         release = preview(button, hud.move(button.dataset.i));
       },
-      touch ? 320 : 115,
+      touch ? 320 : 65,
     );
   }
   dock.addEventListener('pointerover', (e) => {

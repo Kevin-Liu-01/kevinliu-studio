@@ -260,10 +260,10 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  html:not([data-paused]) [data-mode=mat][data-phase=live] {
   & :is(.reserve[data-out=false],.fighter):hover {filter:none}
-  & :is(.stock,.card-shadow) {transition:transform .24s cubic-bezier(.19,.8,.32,1)}
+  & :is(.stock,.card-shadow) {transition:transform .15s cubic-bezier(.19,.8,.32,1)}
   & button:is(:hover,:focus-visible) .stock {transform:translateZ(14px) rotateX(-10deg) rotateY(calc(var(--dir)*6deg))}
   & button:is(:hover,:focus-visible) .card-shadow {transform:translate3d(4%,6%,0) scale(.98)}
-  & button:is(:hover,:focus-visible) .laminate i {transform:translateX(115%) skewX(-21deg);transition:transform .55s}
+  & button:is(:hover,:focus-visible) .laminate i {transform:translateX(115%) skewX(-21deg);transition:transform .34s}
   & button:active .stock {transform:translateZ(2px) rotateX(3deg);transition-duration:70ms}
  }
 }
@@ -359,7 +359,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 .in-hand.chosen {z-index:1}
 .in-hand.chosen .move-card {transform:translateY(-38%) scale(1.09);box-shadow:0 0 0 2px var(--accent),0 4px 12px #000a}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-paused]) .move-card {transition:transform .22s cubic-bezier(.19,.8,.32,1)}
+ html:not([data-paused]) .move-card {transition:transform .14s cubic-bezier(.19,.8,.32,1)}
 }
 @container (aspect-ratio >= 1.13) {
  [data-mode=mat] [data-side=rival] .reserve {top:22.5%}
