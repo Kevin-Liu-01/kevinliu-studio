@@ -356,6 +356,10 @@ const TRANSFORMS = {
   // (the trait, move and foot grid tracks that WebKit resolved against half the card are upstream from cards pin
   // 8f2836bd7, rounds 76d90bdef: no track on the face uses cq, vw, vh or rem, and the rounds' tools/test.mjs fails one)
   'public/ex/card.css': (t) => patch('card.css', t, [
+    // one line for every title (Kevin, 11-02 and 12-22): the fit is taken from Katagami Sans' advances and the face now
+    // prints in Katagami Round, where Claude of Tanks, Local Search and Princeton TD run past the slot by up to 0.3cqw of
+    // the 3.2 it keeps before the health block, and broke in two. From 174 px every title has that room
+    ['@container (width < 200px) { .card .name { max-width: 47.5cqw; } }', before('@container (width >= 174px) { .card .name { white-space: nowrap; } }\n')],
     ['background: linear-gradient(color-mix(in oklab, var(--k) 82%, transparent), color-mix(in oklab, var(--k) 82%, transparent)) 2.4cqw 4.9cqw / calc(100% - 4.8cqw) 0.3cqw no-repeat,\n    linear-gradient(', 'background: linear-gradient('],
     frost(t),
   ]),
@@ -368,6 +372,28 @@ const TRANSFORMS = {
     // S.unlocked is set in the press, so its play() and a pending press resolve as before.
     ['  if (S.opts.first && !S.m) {', before('  // kevinliu.studio: the loading leaves the press\'s task (scripts/sync.mjs, redesign A S8)\n  requestAnimationFrame(() => setTimeout(() => {\n')],
     ["}).catch(() => { S.unlocked = false; if (!S.gesturesBound) { bindGestures(); S.gesturesBound = true; } }); // the next gesture asks again (the site's request)\n}", (f) => f.slice(0, -2) + '\n  }, 0));\n}'],
+  ]),
+  'public/ex/ui.css': (t) => patch('ui.css', t, [
+    // the dock's two ends have the same padding and every well the same corner (Kevin, 12-22). 12 px on a wide screen and
+    // 10 on a phone keep the first well's 10 px corner clear of the dock's 28 px one
+    // (its width is its contents': centred by left: 50%, it was held to half the screen, which broke the ink count into
+    // three lines and more on a tablet)
+    ['padding: 5px 6px 5px 9px;', 'padding: 5px 12px; width: max-content; max-width: calc(100vw - 16px);'],
+    [`/* the first well stands inside the pill's round end, concentric with it (round 6, Kevin 12-19: the leftmost picture was cut
+   by the dock's curve, a 10 px corner 5 px in from a 28 px end): 9 px in, its outer corners 19 px, so its corner's circle
+   (centre 28, 24 from the dock's corner) lies 1 px inside the end's (28, 32; r 28) and the picture's ring follows it */
+.side.you .well:first-child { border-radius: 19px 10px 10px 19px; }
+`, '/* just past the phone the longest languages need the room between */\n@media (min-width: 640px) and (max-width: 699px) { .dock { gap: 5px; padding-inline: 8px; } }\n'],
+    ['align-items: center; gap: 4px; padding: 6px;', 'align-items: center; gap: 4px; padding: 6px 10px; width: auto; max-width: none;'],
+    // the narrowest phones have no pixel to spare in the row
+    ["  .rlogo { width: 18px; height: 18px; border-radius: 5px; }\n", before('  @media (max-width: 374px) { .dock { padding-inline: 6px; } }\n')],
+    [`  /* the phone's dock is a grid whose first well stands at its foot's round corner only: that corner 16 px, concentric
+     enough to sit 3.5 px inside the dock's 28 px corner at 6 px in */
+  .side.you .well:first-child { border-radius: 10px 10px 10px 16px; }
+`, ''],
+    // an empty dock stands where a filled one does: its left edge was freed when it was the narrower of the two, which now
+    // sets it 8 px off centre and moves it at the first pick
+    ["  .dock[data-size='compact'] { left: auto; }\n", ''],
   ]),
   'public/ex/gallery.js': (t) => patch('gallery.js', t, [
     // hovering or focusing a card on a desktop opens no line over the dock (Kevin, 12-22): the card already says it. A

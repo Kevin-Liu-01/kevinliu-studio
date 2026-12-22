@@ -1942,5 +1942,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Changed**: Home.astro prints an empty dock and no meta[name=team], so gallery.js has nothing to adopt; cards.ts loses
   defaultTeam. Picks, a pack, Play (which deals the missing cards) and the battle's way back still fill it.
   - gallery.js had saved the default to sessionStorage kl:team, so a head script drops that exact team (seed 30).
-  - An empty dock on a phone stands at the filled one's left edge (site.css); ui.css had it 8 px off.
+  - scripts/sync.mjs patches ui.css: an empty dock on a phone stands at the filled one's left edge (it was 8 px off), both
+    ends have one padding and every well one corner (Kevin, 12-22), and the dock is as wide as its contents.
+  - Titles stay on one line (card.css patch): the name fit reads Katagami Sans' advances but the face prints Katagami
+    Round, so Claude of Tanks, Local Search and Princeton TD broke in two. Their battle prints were rendered again.
 - **Decision**: never print a default team on the wall again. scripts/home-dock.test.mjs holds it.
+- **Open**: the rounds' ADV table (markup.js) should be measured again on Katagami Round. At 320 px wide the ink count
+  still touches the wells beside it, as before.

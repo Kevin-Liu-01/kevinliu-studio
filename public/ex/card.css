@@ -596,6 +596,7 @@
 /* the name's slot widens into whatever the health block has not yet shown, 0.032W short of it, so a 9 px name keeps
    one line as long as it can: 0.42W from 200 px (EX.md 5), 0.475W from 188 px (no health icon), 0.533W from 156 px (no
    second type), 0.55W below that, 0.015W short of the health block */
+@container (width >= 174px) { .card .name { white-space: nowrap; } }
 @container (width < 200px) { .card .name { max-width: 47.5cqw; } }
 @container (width < 188px) { .card .name { max-width: 53.3cqw; } }
 @container (width < 156px) { .card .name { max-width: 55cqw; } }
