@@ -134,9 +134,9 @@ export default {
   name: 'The Card Table', floor: false, reach: 13, sync: (/** @type {any} */ t) => sync(t),
   sky: { top: '#2c1f2e', mid: '#6d4640', low: '#c98a63', cloud: 0 }, sun: { at: [-6, 13, 7], c: '#ffe9cb', k: 3.1, sky: [0, 0.3, 1] }, hemi: ['#ffe8d6', '#6a4a4a', 1.15], fog: ['#6d4640', 30, 90], exp: 1.02, env: 0.55, glow: [0.2, 1.6],
   ground: { a: '#5a3a2a', b: '#6a4632', c: '#5a3a2a', dirt: '#5a3a2a', line: '#ffffff' },
-  stand: { player: V(-7.6, 0, 1.0), rival: V(6.5, 0, -1.2), cut: true, scale: 1.12 },
+  stand: { player: V(-6.0, 0, 4.15), rival: V(5.75, 0, -3.95), cut: true, scale: 1.12 },
   shots: {
-    wide: () => [V(-0.5, 9.3, 11.9), V(-0.1, 0.2, -0.35)],
+    wide: () => [V(-0.75, 9.6, 13.3), V(-0.35, 0.35, -0.55)],
     player: () => [V(-5.6, 5.4, 9.6), V(0.7, 0.9, -0.9)], rival: () => [V(5.6, 4.6, 7.6), V(-0.8, 0.8, 0.1)],
     hitrival: () => [V(-0.2, 3.3, 5.2), V(2.6, 0.95, -1.9)], hitplayer: () => [V(0.6, 3.3, 9.0), V(-2.6, 0.9, 2.0)],
     seerival: () => [V(1.2, 3.1, 4.4), V(3.4, 1.05, -2.3)], seeplayer: () => [V(-1.7, 3.1, 8.6), V(-3.6, 1.0, 1.7)],

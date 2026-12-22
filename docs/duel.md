@@ -34,7 +34,8 @@ A page can be asked for: `?mode=mat|arena&team=a,b,c&rival=a,b,c&seed=1&trainer=
 `model(id, energy)` gives `{ root, u, size, tick(t, a), dispose }`. A model faces +z with its feet on y 0 and moves its own
 parts from `a = { charge, strike, hurt, go }`, each 0 to 1 (`go` is travel). `actors.js` moves the whole of it. The
 uniforms `uFlash`, `uTint`, `uGone` whiten, tint and dissolve any model. Sizes are evened out in `models/index.js`
-(`PRESENCE`). Yours is seen from behind, so a back is made as carefully as a front.
+(`PRESENCE`). Each looks straight at the other for the whole battle, and each trainer stands behind its fighter on the same
+line. Yours is seen from behind, so a back is made as carefully as a front; it turns to the camera only when it has won.
 
 ## The places
 

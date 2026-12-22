@@ -10,8 +10,9 @@ import { tween, ease, wait } from './clock.js';
 export { AT };
 export const foe = (side) => (side === 'player' ? 'rival' : 'player');
 const dirTo = (side) => AT[foe(side)].clone().sub(AT[side]).setY(0).normalize();
-// each is turned toward the other, and cheated toward the camera so its face shows
-const YAW = { player: 0.92, rival: -0.72 }, YAW_ACT = { player: 1.62, rival: -0.95 };
+// each looks straight at the other, whatever it is doing
+const toward = (side) => { const d = dirTo(side); return Math.atan2(d.x, d.z); };
+const YAW = { player: toward('player'), rival: toward('rival') };
 
 // a soft dark patch where a fighter meets the ground
 const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); if (g) { const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(0.55, 'rgba(0,0,0,.26)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); } return new THREE.CanvasTexture(c); })();
@@ -110,7 +111,7 @@ export function spot(side) { const a = toScreen(anchor(side, 0.62)), t = toScree
 /** @type {Record<string, () => [any, any]>} */
 const SHOT = {
   // both of them, yours nearer: where a command is given
-  wide: () => [V(-1.9, 2.4, 11.1), V(-0.62, 1.3, -0.7)],
+  wide: () => [V(-2.6, 2.7, 12.6), V(-0.95, 1.3, -0.7)],
   // over your shoulder at theirs, and past theirs at yours
   player: () => [V(-5.0, 2.75, 8.7), V(0.7, 1.3, -0.9)],
   rival: () => [V(5.2, 2.2, 6.3), V(-0.55, 1.2, -0.1)],
@@ -126,7 +127,7 @@ const SHOT = {
 /** A place may frame its own shots. */
 export function frames(/** @type {Record<string, () => [any, any]> | undefined} */ own) { over = own ?? {}; }
 /** @type {Record<string, () => [any, any]>} */ let over = {};
-const cam = { pos: V(-1.5, 2.4, 11), at: V(-0.25, 1.3, -0.7), idle: 0, idleTo: 1, shake: 0, kick: V() };
+const cam = { pos: V(-2.6, 2.7, 12.6), at: V(-0.95, 1.3, -0.7), idle: 0, idleTo: 1, shake: 0, kick: V() };
 let job = 0;
 /** Move the camera to a named shot; 0 ms cuts. */
 export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide' ? 1 : 0.25, curve = ease.inOut } = {}) {
@@ -166,7 +167,6 @@ export function flash(side, color = '#ffffff', k = 1, n = 220) { const u = sides
 export function light(at, color, power = 40) { spark.position.copy(at); spark.color.set(color); spark.intensity = power * (touch ? 0.6 : 1); }
 /** Move one of a model's own signals (`charge`, `strike`, `hurt`) to a value. */
 export function signal(side, name, to, n, e = ease.out) { const a = sides[side].a, from = a[name]; return tween(ms(n), (t) => { a[name] = from + (to - from) * t; }, e); }
-function face(side, yaw, n) { const o = sides[side].turn.rotation, from = o.y; return tween(ms(n), (t) => { o.y = from + (yaw - from) * t; }, ease.inOut); }
 
 /** The printed card is thrown in, stands up over its place, and its fighter bursts out of it. */
 export async function enter(side, { onOpen, from: hand = null } = {}) {
@@ -192,20 +192,20 @@ export async function recall(side, { to: hand = null } = {}) {
 }
 /** Gather: crouch back from the foe while the parts wind up. */
 export function windup(side, n = 320) {
-  const s = sides[side], d = dirTo(side); face(side, YAW_ACT[side], n * 0.8); signal(side, 'charge', 1, n);
+  const s = sides[side], d = dirTo(side); signal(side, 'charge', 1, n);
   return tween(ms(n), (t) => { s.pose.position.copy(d).multiplyScalar(-0.34 * t); s.pose.scale.set(1 + t * 0.06, 1 - t * 0.09, 1 + t * 0.06); s.pose.position.x += Math.sin(t * 60) * 0.012 * t; }, ease.out);
 }
 /** Let go: snap forward, then settle home. */
 export function release(side, reach = 0.55) {
   const s = sides[side], d = dirTo(side); s.a.charge = 0;
   tween(ms(90), (t) => { s.a.strike = t; s.pose.position.copy(d).multiplyScalar(-0.34 + (0.34 + reach) * t); s.pose.scale.set(1 - t * 0.05, 1 + t * 0.07, 1 - t * 0.05); }, ease.out)
-    .then(() => { face(side, YAW[side], 420); return tween(ms(380), (t) => { s.a.strike = 1 - t; s.pose.position.copy(d).multiplyScalar(reach * (1 - t)); s.pose.scale.set(1 - (1 - t) * 0.05, 1 + (1 - t) * 0.07, 1 - (1 - t) * 0.05); }, ease.inOut); });
+    .then(() => tween(ms(380), (t) => { s.a.strike = 1 - t; s.pose.position.copy(d).multiplyScalar(reach * (1 - t)); s.pose.scale.set(1 - (1 - t) * 0.05, 1 + (1 - t) * 0.07, 1 - (1 - t) * 0.05); }, ease.inOut));
 }
 /** Charge across the court. Resolves at contact and goes home by itself. `trail(p)` is called along the way. */
 export async function dash(side, { miss = false, trail } = {}) {
   const s = sides[side], d = dirTo(side), far = AT[side].distanceTo(AT[foe(side)]) - (miss ? -0.6 : 1.7); s.a.charge = 0; s.a.go = 1.6;
   await tween(ms(210), (t) => { s.a.strike = t; s.pose.position.copy(d).multiplyScalar(-0.34 + (far + 0.34) * t); s.pose.position.y = Math.sin(t * Math.PI) * 0.42; s.pose.scale.set(1 - 0.05 * t, 1 + 0.06 * t, 1 + 0.1 * t); trail?.(anchor(side, 0.5)); }, ease.in);
-  (async () => { await wait(90); s.a.go = -0.6; tween(ms(420), (t) => { s.a.strike = 1 - t; s.pose.position.copy(d).multiplyScalar(far * (1 - t)); s.pose.position.y = Math.sin(t * Math.PI) * 1.1; s.pose.scale.setScalar(1); }, ease.inOut).then(() => { s.a.go = 0; }); await face(side, YAW[side], 420); })();
+  wait(90).then(() => { s.a.go = -0.6; tween(ms(420), (t) => { s.a.strike = 1 - t; s.pose.position.copy(d).multiplyScalar(far * (1 - t)); s.pose.position.y = Math.sin(t * Math.PI) * 1.1; s.pose.scale.setScalar(1); }, ease.inOut).then(() => { s.a.go = 0; }); });
 }
 /** Take a blow: white, thrown back, rattled, and home again. */
 export function struck(side, hard = 0.4) {
@@ -226,5 +226,5 @@ export async function faint(side) {
 export function guard(side, on, color = '#8fd0ff') { const s = sides[side]; if (s.guard === on) return; s.guard = on; s.shield.visible = true; const u = s.shield.material.uniforms; u.uC.value.set(color); tween(ms(240), (t) => { u.uOn.value = on ? t : 1 - t; }, ease.out).then(() => { if (!s.guard) s.shield.visible = false; }); }
 /** A leap (up) or a slump (down). */
 export function bob(side, up = true) { const s = sides[side]; return tween(ms(up ? 420 : 480), (t) => { const k = Math.sin(t * Math.PI); if (up) { s.pose.position.y = k * 0.62; s.pose.scale.set(1 - k * 0.05, 1 + k * 0.09, 1 - k * 0.05); } else { s.pose.scale.set(1 + k * 0.09, 1 - k * 0.17, 1 + k * 0.09); s.pose.rotation.x = k * 0.12; } }, ease.linear).then(() => { s.pose.rotation.set(0, 0, 0); s.pose.scale.setScalar(1); s.pose.position.y = 0; }); }
-/** Won: leaps, over and over, until the next battle. */
-export async function dance(side, going) { const s = sides[side]; while (going() && s.out && !calm.matches) { signal(side, 'charge', 0.6, 160).then(() => signal(side, 'charge', 0, 200)); await bob(side, true); await wait(180); } }
+/** Won, with nobody left to face: it turns to the camera and leaps, over and over, until the next battle. */
+export async function dance(side, going) { const s = sides[side], o = s.turn.rotation, from = o.y; tween(ms(520), (t) => { if (going()) o.y = from + ((side === 'player' ? 0.51 : -0.4) - from) * t; }, ease.inOut); while (going() && s.out && !calm.matches) { signal(side, 'charge', 0.6, 160).then(() => signal(side, 'charge', 0, 200)); await bob(side, true); await wait(180); } }
