@@ -46,7 +46,6 @@
 }
 [data-mode=mat] [data-side=player] .reserve:first-child,
 [data-mode=mat] [data-side=rival] .reserve+.reserve {left:calc(50% + var(--dir)*(var(--bench)*100% - var(--spare)*var(--spacing)))}
-[data-mode=mat] .mini-hp {bottom:7%;left:12%;right:12%;height:4%;background:#1e2943;border-radius:8px;box-shadow:0 0 0 1.75px #1e2943}
 [data-mode=mat] :is(.fighter,.reserve) {border-radius:7.6%/5.35%;--edge:clamp(3px,.96cqh,8px)}
 [data-mode=mat] .reserve {--edge:clamp(2px,.65cqh,6px)}
 /* The well and cast shadow stay on the cloth. Three bevels turn with the print. */
@@ -89,14 +88,27 @@
  background:linear-gradient(150deg,#526077,#1a233c 68%);border:2px solid var(--side);border-radius:50%;inset:80% 12% 0;
  box-shadow:0 3px #0d172e,0 5px 6px #0a122993,inset 0 0 0 3px #232a42
 }
-[data-mode=mat] .score {width:min(93%,1570px);top:2.8cqh;grid-template-columns:minmax(0,1fr) 23% minmax(0,1fr)}
-[data-mode=mat] .plate {color:#fbfdff;text-shadow:none;background:#111524cb;padding:1.35cqh 1.45cqw 1.68cqh;border-radius:2.9cqh;border:1px solid #fff2;box-shadow:0 4px 14px #170a1d35}
-[data-mode=mat] .identity small {color:#102441;padding:5px 10px;border-radius:8px;background:var(--side);font-size:clamp(11px,1.05cqw,16px);letter-spacing:.04em;line-height:1}
+[data-mode=mat] .score {width:min(94%,1490px);top:2.7cqh;grid-template-columns:minmax(0,1fr) 23% minmax(0,1fr);align-items:start}
+[data-mode=mat] .plate {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;
+ justify-self:start;min-width:0;max-width:100%;gap:1.8cqw;
+ background:#10192deb;border:1px solid #ffffff29;box-shadow:0 4px 14px #170a1d35;
+ padding:clamp(7px,1.9cqh,15px) 1.25cqw;border-radius:2.5cqh;color:#fff;text-shadow:none
+}
+[data-mode=mat] .plate[data-side=rival] {justify-self:end;flex-direction:row-reverse}
+[data-mode=mat] .identity small {color:var(--side);font-size:clamp(11px,1.05cqw,16px);letter-spacing:.04em;line-height:1}
 [data-mode=mat] .identity small::before,[data-mode=mat] #turn::before,[data-mode=mat] #turn::after {display:none}
-[data-mode=mat] .meter {height:clamp(7px,1.66cqh,15px);background:#fff2;border:0;padding:0;border-radius:12px;overflow:hidden;margin-top:1cqh}
-[data-mode=mat] .meter i,[data-mode=mat] .mini-hp i {background:var(--side);border-radius:inherit}
-[data-mode=mat] .meter::after {inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),#15233d 0 10%)}
-[data-mode=mat] .meter em {top:0;bottom:0}
+.tally {display:flex;gap:.32em;font-size:clamp(12px,min(1.7cqw,3.4cqh),26px)}
+[data-side=rival] .tally {flex-direction:row-reverse}
+.tally i {
+ display:grid;place-items:center;border-radius:50%;width:1em;aspect-ratio:1;
+ background:#071124;color:#60718d;box-shadow:inset 0 1px 2px #0007,0 1px 0 #fff4
+}
+.tally .ic {width:72%;height:72%}
+.tally .won {
+ background:linear-gradient(#fff5b4,#fbb533);color:#8c4618;
+ box-shadow:inset 0 0 0 1px #fff1a4,0 0 .48em #ffbd4a70
+}
 [data-mode=mat] .conditions:not(:empty) {font-size:clamp(11px,1.05cqw,16px);text-shadow:none;top:100%;background:#151a2d;padding:3px 8px;border-radius:9px;max-width:100%}
 [data-mode=mat] .turns {display:grid;gap:.75cqh;justify-items:center;align-self:start}
 [data-mode=mat] #turn {font-size:clamp(13px,1.44cqw,24px);font-weight:750;color:white;text-transform:none;letter-spacing:0;min-height:0}
@@ -111,6 +123,51 @@
 }
 .swatches button[aria-pressed=true]::before {content:'';position:absolute;right:0;bottom:1px;width:6px;height:3px;border:solid #162445;border-width:0 0 2px 2px;rotate:-45deg;z-index:1}
 .swatches button:hover {filter:brightness(1.25)}
+/* Live ink is separate from the card's printed, starting HP. A trailing
+   gold band holds the part of the gauge lost to the last impact. */
+.life {
+ --tone:#44f3b5;--drain:145ms;
+ position:absolute;display:grid;justify-items:center;gap:.09em;pointer-events:none;
+ font:850 clamp(20px,min(3.1cqw,5.4cqh),44px)/.94 var(--serif);letter-spacing:-.04em;
+ color:#fbfdff;text-shadow:0 .08em .08em #071327b0;white-space:nowrap;
+ width:2.32em;translate:-50% 0;z-index:4
+}
+.life[data-tone=half] {--tone:#ffbe46}
+.life[data-tone=low] {--tone:#ff6268}
+.life[data-tone=out] {--tone:transparent}
+.life b {font:inherit;paint-order:stroke fill;-webkit-text-stroke:.18em #11223d}
+.life-track {
+ display:block;position:relative;height:.38em;width:100%;border-radius:1em;
+ border:.09em solid #11223d;background:#24334c;overflow:hidden;
+ box-shadow:0 1px 1px #081127b0,0 0 0 1px #fff7
+}
+.life-track::before,.life-track i,.life-track em {position:absolute;inset:0;border-radius:inherit}
+.life-track::before,.life-track i {transform:scaleX(var(--hp));transform-origin:left}
+.life-track::before {content:"";background:#ffdc7b}
+.life-track i {background:linear-gradient(#fff7,transparent 48%),var(--tone)}
+.life-track em {width:0;background:repeating-linear-gradient(120deg,#ffcb66 0 3px,#c55340 3px 6px)}
+html:not([data-paused]) .life-track i {transition:transform var(--drain) ease-out}
+html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease-out}
+.summon .life {left:84%;bottom:57%}
+.reserve .life {
+ font-size:clamp(15px,min(2.35cqw,4.5cqh),34px);left:81%;bottom:93%;
+ transform-origin:bottom;transform:translateZ(calc(var(--edge) + 2px)) rotateX(calc(-1 * var(--tilt)))
+}
+/* Enamel pins use the project's actual disciplines. */
+.discs {position:absolute;display:flex;flex-direction:column;left:-7%;bottom:-2%;font-size:clamp(10px,16cqw,29px);color:#14283c}
+.discs .ic {
+ width:1.12em;height:1.12em;padding:.14em;border-radius:50%;stroke-width:2.2;
+ background:linear-gradient(145deg,#fff9,transparent 48%,#10285f45),var(--gem,#9bdfff);
+ box-shadow:inset 0 1px 1px #ffffffe0,0 0 0 1.5px #1a253f,0 2px 2px #071127cc
+}
+.discs .ic+.ic {margin-top:-.06em}
+.discs .i-Game {--gem:#ffbd67}
+.discs .i-Infra {--gem:#c6ceef}
+.discs .i-Interface {--gem:#7ff0cf}
+.discs .i-Agent {--gem:#91ceff}
+.discs .i-Type {--gem:#ffa6bd}
+.discs .i-Shader {--gem:#cab0ff}
+.discs .i-Data {--gem:#b9ea7c}
 .card {
  position:absolute;inset:0;display:block;container-type:inline-size;
  background:#17243c;border-radius:inherit;transform:translateZ(var(--edge));
@@ -118,12 +175,12 @@
 }
 .card .print {display:block;width:100%;height:100%;border-radius:inherit}
 .card-title {
- position:absolute;display:flex;align-items:center;justify-content:center;gap:2cqw;inset:auto 2% 2%;
- min-height:17%;padding:2% 2.5%;background:#10192df2;color:#fff;border-radius:5cqw;
- font:750 9.8cqw/1.05 var(--serif);letter-spacing:-.03em;text-wrap:balance
+ position:absolute;display:flex;align-items:center;justify-content:center;gap:2cqw;inset:auto 2% 2% 12%;
+ min-height:14%;padding:2% 2.5%;background:#10192df2;color:#fff;border-radius:5cqw;
+ font:750 9.3cqw/1.05 var(--serif);letter-spacing:-.03em;text-wrap:balance
 }
 .card-title.long {font-size:8.4cqw}
-.reserve .card-title {font-size:10.6cqw;min-height:27%;padding-bottom:11%}
+.reserve .card-title {font-size:10.6cqw;min-height:16%}
 .reserve .card-title.long {font-size:9.4cqw}
 .fighter .card::before {
  content:'';position:absolute;inset:0;border-radius:inherit;
@@ -135,38 +192,39 @@
 }
 @media(max-width:940px) and (orientation:portrait){
  [data-mode=mat] .score {width:96%;top:2%;grid-template-columns:minmax(0,1fr) 29% minmax(0,1fr)}
- [data-mode=mat] .plate {padding:7px 8px;border-radius:12px}
- [data-mode=mat] .identity {gap:3px}
- [data-mode=mat] .identity small {padding:2px 5px;font-size:10px}
+ [data-mode=mat] .plate {padding:8px 9px;border-radius:13px;gap:4px;justify-self:stretch;align-items:start}
+ [data-mode=mat] .plate[data-side=rival] {justify-self:stretch}
+ [data-mode=mat] .tally {position:absolute;right:9px;top:8px;font-size:clamp(9px,2.85cqw,13px);gap:.22em}
+ [data-mode=mat] [data-side=rival] .tally {right:auto;left:9px}
+ [data-mode=mat] .identity {width:100%;gap:6px}
+ [data-mode=mat] .identity small {font-size:11px;display:block;max-width:calc(100% - clamp(34px,10.5cqw,49px));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  [data-mode=mat] .identity b {font-size:clamp(12px,3.55cqw,18px)}
  [data-mode=mat] #turn {font-size:clamp(11px,3.25cqw,16px);white-space:nowrap}
- [data-mode=mat] .meter {height:clamp(6px,1.1cqh,10px);margin-top:4px}
- [data-mode=mat] .meter::after {background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#15233d 0 10%)}
  [data-mode=mat] .turns {align-self:center}
  .swatches {gap:4px;padding:4px;border-radius:7px}
  .swatches button {width:clamp(24px,7.15cqw,50px);aspect-ratio:.86;border-radius:4px}
  [data-mode=mat] .conditions:not(:empty) {font-size:10px;white-space:nowrap;overflow:hidden}
 }
 @container (aspect-ratio < 1.13) {
- [data-mode=mat] .plane {--row:.217;--column:.176;--bench:.355;--spacing:1.16;--size:min(29cqw,22.4cqh);--spare:min(17cqw,14cqh);--project:1.5;--height:83cqh;top:58%}
+ [data-mode=mat] .plane {--row:.243;--column:.18;--bench:.355;--spacing:1.16;--size:min(29cqw,22.4cqh);--spare:min(17cqw,14cqh);--project:1.5;--height:83cqh;top:58%}
  [data-mode=mat] .trainer {width:min(14cqw,15cqh);left:calc(50% - var(--dir)*44%);top:calc(var(--line) + 5%)}
  [data-mode=mat] .reserve {top:calc(50% + var(--dir)*24%)}
- .reserve .card-title {font-size:11.6cqw;line-height:.97}
+ [data-side=player] .summon .life {left:78%;bottom:56%}
+ .reserve .card-title {font-size:10.8cqw;line-height:.99}
  .reserve .card-title.long {font-size:9.4cqw}
 }
 @media(max-height:710px) and (orientation:portrait){
- [data-mode=mat] .plate {padding:4px 6px}
- [data-mode=mat] .identity small {display:none}
+ [data-mode=mat] .plate {padding-block:7px}
+ [data-mode=mat] .identity small {font-size:10px}
  [data-mode=mat] .identity b {font-size:3.48cqw}
- [data-mode=mat] .hearts strong {font-size:13px}
- [data-mode=mat] .hearts {margin-top:1px}
  .swatches {padding:3px;gap:4px}
  .swatches button {aspect-ratio:1}
 }
 @media(max-height:600px) and (orientation:landscape){
  [data-mode=mat] .score {top:2%;width:94%}
+ [data-mode=mat] .plate {padding:4px 9px}
+ [data-mode=mat] .identity b {font-size:clamp(12px,2.1cqw,16px)}
  [data-mode=mat] .plane {--height:92cqh;top:54%;--size:26cqh;--spare:18.5cqh}
- [data-mode=mat] .meter {height:6px}
  [data-mode=mat] .turns {display:flex;align-items:center;justify-content:center;gap:1cqw}
  [data-mode=mat] #turn {font-size:12px;white-space:nowrap}
  .swatches {gap:4px;padding:4px}
@@ -208,3 +266,12 @@
   & button:active .stock {transform:translateZ(2px) rotateX(3deg);transition-duration:70ms}
  }
 }
+
+/* Damage is warm, recovery is mint. Leave the upper corner free for HP. */
+[data-mode=mat] #board .impact-text[data-change] {
+ color:#ffb384;font-size:clamp(28px,min(4.2cqw,8.8cqh),68px);
+ -webkit-text-stroke:.15em #2c1727;text-shadow:0 .08em .035em #1d1228,0 .1em .28em #120c27a8
+}
+[data-mode=mat] #board .impact-text[data-change=heal] {color:#81ffcc;-webkit-text-stroke-color:#102e39}
+[data-mode=mat] #board .impact-text[data-change] small {font-size:clamp(12px,.41em,22px);color:white}
+[data-mode=mat] .impact-text small:empty {display:none}

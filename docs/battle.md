@@ -6,6 +6,8 @@
 
 Mat deals two rows of cards onto a tilted tabletop. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Astrarium](/battle#mat=astrarium), [Seigaiha](/battle#mat=seigaiha) or [Momiji](/battle#mat=momiji). The choice stays with the match link and carries over to a rematch. Arena puts both teams and their trainers on one of six painted floors. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
+- The logo at the top left and Leave take you back to the same spot on the gallery. On the smallest screens the logo doubles as Leave.
+- Each mat card shows its live HP and its two discipline pins. The bar turns amber at half health and red at a quarter. The gold trail shows recent damage. Each star beside a team lights up for one opposing card knocked out.
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
 - Hover a move or hold it on a touch screen to watch its muted preview. Release to dismiss it. Dragging onto the field still casts the move.

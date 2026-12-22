@@ -1,6 +1,10 @@
 import { moveCamera } from './camera.js';
 import { repeatTime } from './melee.js';
 
+export function lifeTone(hp, max) {
+  return hp <= 0 ? 'out' : hp <= max * 0.25 ? 'low' : hp <= max * 0.5 ? 'half' : 'full';
+}
+
 const smooth = 'cubic-bezier(.22,.76,.26,1)';
 const rest = { transform: 'none' };
 const place = (x, y, scale = 1, angle = 0, z = 0, pitch = 0, roll = 0) =>

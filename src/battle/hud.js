@@ -1,3 +1,4 @@
+import { lifeTone } from './mat.js';
 import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
@@ -63,15 +64,23 @@ function reserveHealth(f) {
   return `<span class="mini-hp"><i style="width:${pct(f.hp / f.maxHp)}%"></i></span>`;
 }
 
+// These labels sit on the print for the bench and on the upright projection
+// for the active fighter. Both use the same live health thresholds.
+function life(f) {
+  return `<span class="life" aria-hidden="true" data-tone="${lifeTone(f.hp, f.maxHp)}" style="--hp:${f.hp / f.maxHp}">
+    <b>${f.hp}</b><span class="life-track"><i></i><em></em></span>
+  </span>`;
+}
+
 function face(f, def, t, small) {
   const title = f.form ? def.moves[0].name : def.title;
   const level = f.form ? icon('tower') + esc(t('level', { n: f.level })) : '';
   return `<span class="card-shadow"></span><span class="stock"><span class="card">
     ${cardFace(f)}
     <strong class="card-title ${title.length > 16 ? 'long' : ''}">${level}${esc(title)}</strong>
-    ${small ? reserveHealth(f) : ''}
+    <span class="discs" aria-hidden="true">${def.disciplines.map((d) => icon(d)).join('')}</span>
     <span class="laminate"><i></i></span>
-  </span></span>`;
+  </span>${small ? life(f) : ''}</span>`;
 }
 
 function moveView(E, t, me, foe, m, index, weight) {
@@ -141,6 +150,17 @@ export function createHud(rules, t) {
   let moves = [];
   const stateKey = (f) => [f.id, f.form, f.level].join('/');
   function health(side, hp, max, ms) {
+    const label = $('.summon .life', sideEl(side));
+    if (label) {
+      const value = $('b', label);
+      if (hp !== Number(value.textContent) || label.style.getPropertyValue('--hp') !== String(hp / max)) {
+        label.dataset.tone = lifeTone(hp, max);
+        label.style.setProperty('--hp', String(hp / max));
+        label.style.setProperty('--drain', (ms ?? 145) + 'ms');
+        value.textContent = hp;
+      }
+      return;
+    }
     const hud = plate(side);
     const bar = $('.meter i', hud);
     $('.hearts strong', hud).textContent = hp;
@@ -153,16 +173,19 @@ export function createHud(rules, t) {
         group = state.sides[side];
       const f = active(state, side),
         def = E.fighterDef(f.id, f);
+      const mat = mode === 'mat';
       const zone = sideEl(side),
         card = $('.fighter', zone);
       const key = mode + (mode === 'arena' ? f.id + '/' + f.form : stateKey(f));
       if (card.dataset.key !== key) {
         card.dataset.key = key;
-        const mat = mode === 'mat';
         card.innerHTML = mat ? face(f, def, t, false) : sprite(f, side);
         $('.stand', zone).innerHTML = mat ? sprite(f, side) : '';
+        $('.summon .life', zone)?.remove();
+        if (mat) $('.summon', zone).insertAdjacentHTML('beforeend', life(f));
       }
-      card.setAttribute('aria-label', t('arena.card.active', { card: def.title, hp: f.hp, max: f.maxHp }));
+      const name = t('arena.card.active', { card: def.title, hp: f.hp, max: f.maxHp });
+      card.setAttribute('aria-label', name);
       card.dataset.inspect = side;
       zone.dataset.down = String(f.hp <= 0);
       zone.dataset.stance = !f.hp
@@ -198,10 +221,27 @@ export function createHud(rules, t) {
       if (hud.dataset.card !== key) {
         hud.dataset.card = key;
         hud.dataset.inspect = side;
-        hud.innerHTML = `${mode === 'arena' ? cardFace(f) : ''}<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
-          <b class="${def.title.length > 17 ? 'lengthy' : ''}">${esc(def.title)}</b></span><span class="hearts"><strong></strong> / ${f.maxHp} HP</span>
-          <span class="meter"><i></i><em></em></span><span class="conditions"></span>`;
+        const readout = mat
+          ? '<span class="tally" role="img"></span>'
+          : `<span class="hearts"><strong></strong> / ${f.maxHp} HP</span><span class="meter"><i></i><em></em></span>`;
+        hud.innerHTML = `${mat ? '' : cardFace(f)}<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
+          <b class="${def.title.length > 17 ? 'lengthy' : ''}">${esc(def.title)}</b></span>${readout}<span class="conditions"></span>`;
       }
+      if (mat) {
+        const opponents = state.sides[me ? 'rival' : 'player'].team;
+        const points = opponents.filter((x) => x.hp === 0).length;
+        const tally = $('.tally', hud);
+        const score = t('scene.ko') + ' ' + points + '/' + opponents.length;
+        if (tally.title !== score) {
+          const previous = tally.querySelectorAll('.won').length;
+          const earned = tally.title && points > previous;
+          tally.title = score;
+          tally.setAttribute('aria-label', score);
+          tally.innerHTML = opponents.map((_, i) => `<i${i < points ? ' class="won"' : ''}>${icon('star')}</i>`).join('');
+          if (earned) animate?.(tally.children[points - 1], [{ scale: 0.7 }, { scale: 1.35 }, { scale: 1 }], 330);
+        }
+        hud.title = name + ' · ' + score;
+      } else hud.removeAttribute('title');
       health(side, f.hp, f.maxHp);
       $('.conditions', hud).textContent = f.hp ? statuses(f, t).join(' · ') : '';
     }
@@ -244,7 +284,7 @@ export function createHud(rules, t) {
     const v = moves[i],
       box = $('#forecast');
     box.hidden = !v;
-    const bar = $('.meter em', plate('rival'));
+    const bar = $('.summon .life-track em', sideEl('rival')) || $('.meter em', plate('rival'));
     if (bar) bar.style.width = '0';
     if (!v) return;
     box.style.setProperty('--accent', v.color);
