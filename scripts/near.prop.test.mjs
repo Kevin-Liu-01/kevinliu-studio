@@ -15,7 +15,7 @@ import { refuted } from './lib/mutant.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const HOME = fs.readFileSync(path.join(ROOT, 'src/views/Home.astro'), 'utf8');
-const SITE_CSS = fs.readFileSync(path.join(ROOT, 'src/styles/site.css'), 'utf8');
+const SITE_CSS = ['site', 'home'].map((sheet) => fs.readFileSync(path.join(ROOT, `src/styles/${sheet}.css`), 'utf8')).join('\n');
 const num = (/** @type {string} */ k) => { const m = new RegExp(`^const ${k} = (\\d+);$`, 'm').exec(HOME); if (!m) throw new Error(`no const ${k} in Home.astro`); return +(m[1] ?? 0); };
 const FIRST_SCREEN = num('FIRST_SCREEN'), TOUCH_FIRST = num('TOUCH_FIRST');
 const m = /^const NEAR = (.*);$/m.exec(HOME);
@@ -64,7 +64,7 @@ const right = (/** @type {string} */ script) => (/** @type {Wall} */ w) => {
 
 test('the home page sets no hold and the site has no rule that hides it', () => {
   assert.ok(!HOME.includes('dataset.hold') && !HOME.includes('data-hold'), 'Home.astro sets no data-hold');
-  assert.ok(!/\[data-hold\]/.test(SITE_CSS), 'site.css hides nothing under data-hold');
+  assert.ok(!/\[data-hold\]/.test(SITE_CSS), 'the wall styles hide nothing under data-hold');
 });
 
 property('the wall is never held, its first screen is near at parse, and the observer skips exactly the far pockets', wall, right(NEAR), { runs: 500 });
