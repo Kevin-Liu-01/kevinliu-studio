@@ -145,6 +145,7 @@ function borrow(cel, head, front, face, mirror) {
 }
 
 // One breath: the chest rises a pixel, the head follows a beat later.
+/** @type {[number, number][]} */
 const breath = [
   [0, 0],
   [0, 0],
