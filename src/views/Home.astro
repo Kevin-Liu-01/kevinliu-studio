@@ -31,7 +31,13 @@ const ART_RATIO = 88 / 63;
 const FIRST_SCREEN = 14;
 const TOUCH_FIRST = 2;
 const EAGER = `if(!matchMedia("(pointer: coarse)").matches)document.querySelectorAll('.wall > .pocket:nth-child(-n+${FIRST_SCREEN}) img[loading="lazy"]').forEach(function(i){i.loading="eager"})`;
-const lazy = (html: string) => swap(html, /<img (?!loading=)/, '<img loading="lazy" ', 'Home lazy pictures', 'some');
+// Let lazy art pick its source at layout. Otherwise WebKit requests the whole
+// wall again on return from a card, then repeats each download as it scrolls in.
+// Keep the explicit sizes for eager loads and browsers without auto sizing.
+const lazy = (html: string) => {
+  const images = swap(html, /<img (?!loading=)/, '<img loading="lazy" ', 'Home lazy pictures', 'some');
+  return swap(images, /(<img loading="lazy" [^>]*? sizes=")(?!auto,)/, '$1auto, ', 'Home lazy sizes', 'some');
+};
 // the Machine view's art: each card's subject as text, 40 characters wide (lib/ascii.ts)
 const arts = await Promise.all(fighters.map((f) => asciiArt(f.id, 40)));
 const wall = fighters.map((f, i) => {

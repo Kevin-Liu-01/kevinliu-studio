@@ -779,3 +779,8 @@ layer, so `scripts/memory/layers.mjs` (47.9 MB of backing in both builds) could 
   260). It fails 1de31a7 (first visit 83 to 91 repeats, 336 / 234 / 284) and passes fdbe84c (no repeats, 181 / 91 /
   137; 12-04, first and return legs). On the wall after a card page (12-08, the same path without the lifts) 1de31a7
   had 104 to 201 repeats and 3e080e3 224 to 238, both far over the caps; no worker had 1, pictures left alone 1.
+- **Returning to the wall (2026-12-21).** On WebKit 2413 with the iPhone 15 Pro profile, opening a card and
+  revisiting the wall on `0a71acbd` downloaded 59 lazy card images twice. A local server with production cache
+  headers recorded 7.4 MB of extra responses. The wall now starts each lazy image's `sizes` with `auto` so
+  the browser can choose a source at layout. The previous sizes remain as a fallback for eager images and
+  older browsers. Both fresh and persistent profiles repeated only the small Previous Site border SVG.
