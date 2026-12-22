@@ -3,10 +3,10 @@
 // sync.mjs applies them after TRANSFORMS, so every sync writes them. When the rounds are not at hand,
 //   node scripts/phone-memory.mjs           applies them once to the synced files here and records the new bytes in
 //                                           sync.lock.json (only to a file whose bytes are still the lock's)
-//                                           A file that already carries the marker is skipped, so a NEW patch for it
-//                                           needs the full sync (ROUNDS=<export> pnpm sync), not this command.
+//                                           Only the wall has a versioned upgrade for the original phone patch.
 //   node scripts/phone-memory.mjs --check   exits 1 when a synced file lacks them
 // The same anchored-patch contract as TRANSFORMS: each anchor must occur exactly once.
+import { viewportGallery, WALL_MARK } from './lib/gallery-memory.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,7 @@ export const PHONE = {
   // 39 to 46 MB without them (Inspector LayerTree, 2026-11-30, docs/performance.md); on a phone those are IOSurfaces,
   // and the page was killed. On a touch screen a wall card is its poster: no surface, so no canvas is backed, layered,
   // held or shown. The lens, the pack and the stage make their own surfaces and stay live.
-  'public/ex/gallery.js': (t) => patch('gallery.js', t, [
+  'public/ex/gallery.js': (t) => viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
@@ -82,7 +82,7 @@ export const PHONE = {
         });
       }
       if (url && !lean && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {`],
-  ]),
+  ])),
   // The wall's face (r4/ex rituals.css) is laid out at zoom 2 and drawn at scale 0.5, so a tilt resamples 2x pictures.
   // Every layer inside it rasters in the face's own coordinates: at DPR 3 four times the screen's pixels (49 MB for one
   // card's glass layer). Only a fine pointer tilts a wall card toward the hand, so only there is the face zoomed; on a
@@ -135,7 +135,8 @@ if (isMain) {
   for (const [dest, fn] of Object.entries(PHONE)) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
-    if (text.includes(MARK)) { console.log(`${dest}: has the phone patches`); continue; }
+    const applied = dest === 'public/ex/gallery.js' ? WALL_MARK : MARK;
+    if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }
     const stage = Object.values(lock.stages).find((s) => s.list[dest]);
     const rec = stage && stage.list[dest];

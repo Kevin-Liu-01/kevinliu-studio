@@ -42,7 +42,7 @@ header.top.site { view-transition-name: frame; }
 nav.dock { view-transition-name: dock; }
 ::view-transition-group(frame), ::view-transition-new(frame), ::view-transition-group(dock), ::view-transition-new(dock) { animation: none; }
 ::view-transition-old(frame), ::view-transition-old(dock) { display: none; }
-::view-transition-group(*) { animation-duration: var(--t-view-in, 180ms); animation-timing-function: var(--spring, ease-out); }
+::view-transition-group(*) { animation-duration: var(--t-view-in, 150ms); animation-timing-function: var(--spring, ease-out); }
 ::view-transition-old(*) { animation-duration: var(--t-view-out, 90ms); animation-timing-function: var(--ease, ease-out); }
 ::view-transition-new(*) { animation-duration: var(--t-view-in, 180ms); animation-timing-function: var(--ease, ease-out); }
 /* a card with no partner on the other page simply is there */
@@ -144,16 +144,13 @@ header.top .swapi > .i { transition: none; }
    every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
 @media (max-width: 519px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
-/* the shared plate: one per group, sliding between neighbours on --ease over min(180, 120 + d * 0.2) ms (frame.js). It
-   covers its whole group and shows only its key's box and radius through clip-path, so a slide lays out nothing, and
-   it never shows on touch. Its group is its stacking context, so it lies under the keys and over the group's ground */
+/* Hover keys and the wall ring use a small layer sized to the active key. */
 :is(.filt, .swapin)[data-plates] { position: relative; isolation: isolate; }
 [data-plates] > .plate {
-  position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--clay-hi);
+  position: absolute; z-index: -1; inset: auto; pointer-events: none; background: var(--clay-hi);
   opacity: 0; transition: opacity var(--t-out, 90ms) var(--ease, ease-out);
 }
-[data-plates] > .plate.on { opacity: 1; transition: opacity var(--t-in, 140ms) var(--ease, ease-out), clip-path var(--plate-t, 160ms) var(--ease, ease-out); }
-[data-plates] > .plate.on[data-fresh] { transition: opacity var(--t-in, 140ms) var(--ease, ease-out); }
+[data-plates] > .plate.on { opacity: 1; transition: opacity var(--t-in, 105ms) var(--ease, ease-out); }
 [data-theme='dark'] [data-plates] > .plate { background: oklch(from var(--clay) calc(l + 0.06) c h); }
 :root[data-mode='machine'] [data-plates] > .plate { display: none; }
 

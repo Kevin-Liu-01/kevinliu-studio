@@ -287,27 +287,32 @@
   }
   // the cards near the view (an observer on each pocket) and the lens's own three; a queue warms one card per idle period
   const near = new Set();
-  let lensNear = new Set(), warmQ = [], warming = false;
-  const wanted = (id) => near.has(id) || lensNear.has(id);
-  // the screen's grounds are drawn (as tools' load probe reads them), or the page is six seconds old
-  const groundsUp = () => {
-    const Gd = globalThis.Ground;
-    if (performance.now() > 6000 || !Gd || !Gd.surfaces || document.documentElement.hasAttribute('data-nogpu')) return true;
-    for (const x of Gd.surfaces.values()) if (x.seen && !x.painted) return false;
-    return true;
-  };
+  // kevinliu.studio viewport gallery
+  let lensNear = new Set();
+  const warmQ = new Set();
+  let warming = false;
   function warmNext() {
-    if (!lensAt) { warming = false; return; } // measure() starts the queue again once the lens's width is known
-    if (!groundsUp()) { setTimeout(() => M.idle(warmNext), 100); return; }
-    const id = warmQ.shift();
-    if (!id) { warming = false; return; }
-    if (wanted(id)) { warmRim(id); warmCut(prints[id], id); }
+    warming = false;
+    if (!lensAt || document.hidden || !warmQ.size) return;
+    const id = warmQ.values().next().value;
+    warmQ.delete(id);
+    if (near.has(id) || lensNear.has(id)) {
+      warmRim(id);
+      warmCut(prints[id], id);
+      sheetOf(id);
+    }
+    scheduleWarm();
+  }
+  function scheduleWarm() {
+    if (warming || !warmQ.size || !lensAt) return;
+    warming = true;
     M.idle(warmNext);
   }
   function warmSoon(id) {
-    warmQ.push(id);
-    if (!warming && lensAt) { warming = true; M.idle(warmNext); }
+    warmQ.add(id);
+    scheduleWarm();
   }
+  document.addEventListener('visibilitychange', scheduleWarm);
   function warmLens(id) {
     const order = FIGHTERS.map((f) => f.id), i = order.indexOf(id), n = order.length;
     const now = new Set([id, order[(i + 1) % n], order[(i + n - 1) % n]]);
@@ -353,7 +358,7 @@
     const io = new IntersectionObserver((es) => {
       for (const e of es) {
         const id = e.target.dataset.id;
-        if (e.isIntersecting) { if (!near.has(id)) { near.add(id); warmSoon(id); } }
+        if (e.isIntersecting) near.add(id);
         else if (near.delete(id) && !lensNear.has(id)) release(id);
       }
     }, { rootMargin: '50% 0px' });
@@ -414,6 +419,7 @@
   const measure = () => {
     const y = scrollY;
     for (const c of Object.values(cards)) {
+      if (!near.has(c.id)) { c.at = c.home = null; continue; }
       const r = rectOf(c.pocket), e = rectOf(c.el);
       c.home = { x: r.x, y: r.y + y, w: r.w, h: r.h };
       c.at = { x: e.x, y: e.y + y, w: e.w, h: e.h };
@@ -423,7 +429,7 @@
     snapDock(dockBar ? dockBar.getBoundingClientRect().width : 0);
     measureWells();
     measuredAt = innerWidth; sy = y;
-    if (!warming && warmQ.length && lensAt) { warming = true; M.idle(warmNext); }
+    scheduleWarm();
   };
   // The dock centres itself by translate: -50%, and its width is its Play cell's text, a fraction of a px (526.48 at
   // 1440), so every well card stood at x.26 and printed resampled (E6b: Turboslide's 50 px well card matched 98.9% of
@@ -444,11 +450,19 @@
   function measureWells() {
     wellAt = dockBar0 ? { size: dockBar0.dataset.size, iw: innerWidth, ih: innerHeight, you: wells.you.map(rectOf), dock: rectOf(dockBar0) } : null;
   }
-  const measureLater = () => M.idle(measure);
-  // the page's scroll as its scroll events leave it, so no frame reads it (window.scrollY lays the page out first)
-  let sy = 0;
-  addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
-  const cardRect = (id) => { const c = cards[id]; return measuredAt === innerWidth && c.at ? { x: c.at.x, y: c.at.y - sy, w: c.at.w, h: c.at.h } : rectOf(c.el); };
+  let measuring = false;
+  const measureLater = () => {
+    if (measuring) return;
+    measuring = true;
+    M.idle(() => { measuring = false; measure(); });
+  };
+  let sy = 0, moved = true;
+  addEventListener('scroll', () => { moved = true; }, { passive: true });
+  function pageTop() {
+    if (moved) { sy = scrollY; moved = false; }
+    return sy;
+  }
+  const cardRect = (id) => { const c = cards[id]; return measuredAt === innerWidth && c.at ? { x: c.at.x, y: c.at.y - pageTop(), w: c.at.w, h: c.at.h } : rectOf(c.el); };
   const lensRect = () => (measuredAt === innerWidth && lensAt ? { ...lensAt } : rectOf(insCard));
   // a card's place for a cue's pan: its box read only if a listener asks, and then from the idle measure (cardRect)
   const placeOf = (id) => ({ getBoundingClientRect() { const r = cardRect(id); return { x: r.x, y: r.y, left: r.x, top: r.y, width: r.w, height: r.h, right: r.x + r.w, bottom: r.y + r.h }; } });
@@ -459,21 +473,22 @@
     const el = c.el;
     // the pocket's box is held while the hand stays (shifted by any scroll since), so no pointermove forces
     // a layout
-    el.addEventListener('focus', () => warmRim(c.id));
+    el.addEventListener('focus', () => warmSoon(c.id));
     el.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') warmRim(c.id);
+      if (e.pointerType === 'mouse') warmSoon(c.id);
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;
-      c.sy = sy;
+      c.sy = pageTop();
       c.box = measuredAt === innerWidth && c.home ? { x: c.home.x, y: c.home.y - c.sy, w: c.home.w, h: c.home.h } : rectOf(c.pocket);
       // the cue first, and with the card's place: nothing in this task reads layout after its writes
       cue('ui.hover', placeOf(c.id), { card: c.id });
       el.classList.add('lift'); c.pocket.classList.add('up');
+      liftLive(c);
       c.to.rise = 4; write(c);
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || c.drag) return;
-      if (!c.box) { c.box = rectOf(c.pocket); c.sy = sy; }
-      const r = c.box, top = r.y - (sy - c.sy);
+      if (!c.box) { c.box = rectOf(c.pocket); c.sy = pageTop(); }
+      const r = c.box, top = r.y - (pageTop() - c.sy);
       // a hand that turns back faster than 0.6 card widths a second sounds the tilt (the cue's own cooldown spaces them),
       // sent before the tilt's write and with the card's place, so it reads no layout
       const t = e.timeStamp;
@@ -490,7 +505,7 @@
       c.box = null;
       if (c.drag) return;
       el.classList.remove('lift'); c.pocket.classList.remove('up');
-      rest(c);
+      rest(c); dropLive(c);
     });
     el.addEventListener('focus', () => {
       if (!el.matches(':focus-visible')) return;
@@ -500,29 +515,6 @@
     el.addEventListener('blur', () => { if (!el.matches(':hover')) el.classList.remove('lift'); });
     el.addEventListener('keydown', (e) => onCardKey(e, c));
     bindPress(c);
-  }
-
-  // The first input pays a wait once. In this browser the first frame that rasters anything while input is in
-  // flight holds 40 to 60 ms with every thread idle, once a page (.work/lane-motion/r2/first-input.mjs: a hover
-  // that changes nothing, a frame that only moves layers, a raster with no input in flight and the second
-  // card's hover all pay nothing). So the page pays it on its first pointer, key or wheel event, wherever that
-  // lands: one card on screen prints its poster at 0.999 for three frames, under half a level, and the hover,
-  // lift or pack that follows never meets the wait.
-  {
-    const kinds = ['pointermove', 'pointerdown', 'keydown', 'wheel'];
-    const prime = (e) => {
-      if (!e.isTrusted) return;
-      for (const k of kinds) removeEventListener(k, prime, true);
-      const vh = innerHeight;
-      // where each card stands is the idle read's (cardRect), so this first input reads no layout
-      const c = Object.values(cards).find((x) => { const r = cardRect(x.id); return r.y + r.h > 0 && r.y < vh; });
-      const img = c && $('.poster', c.el);
-      if (!img) return;
-      img.style.opacity = '0.999';
-      let n = 0;
-      M.add(() => { if (++n < 3) return true; img.style.opacity = ''; return false; });
-    };
-    for (const k of kinds) addEventListener(k, prime, { capture: true, passive: true });
   }
 
   // press, click and drag. A mouse drags after 3 px, any way. A touch drags at once on a move that is plainly sideways
@@ -542,15 +534,17 @@
     for (const im of $$('.fx > img, .en > img', c.el)) im.style.visibility = '';
   }
   function liftLive(c) {
-    if (!matchMedia('(pointer: coarse)').matches || !Ground.available || liveId === c.id) return;
+    if (!Ground.available || liveId === c.id || Ground.paused || RM()) return;
     freeLive();
     const s = Ground.surface(c.id, c.canvas, c.id, 'fit', optsOf(c.id));
     if (s) { s.active = true; liveId = c.id; }
   }
+  addEventListener('pagehide', freeLive);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) freeLive(); });
   function dropLive(c) {
     if (liveId !== c.id) return;
     M.add(() => {
-      if (liveId !== c.id) return false;
+      if (liveId !== c.id || c.el.classList.contains('lift')) return false;
       if (c.drag || Math.abs(c.to.rx) + Math.abs(c.to.ry) > 0.01) return true; // the tilt's spring home (rituals.js rest); the lift and the turn are written at once
       freeLive(); return false;
     });
@@ -584,7 +578,7 @@
         write(c);
       }
     });
-    c.el.addEventListener('touchmove', (e) => { if (st && st.drag) e.preventDefault(); }, { passive: false });
+    // card.css delegates pan-y to the browser. Pointer capture handles horizontal drags.
     const end = (e, cancel) => {
       if (!st || e.pointerId !== st.id) return;
       const was = st; st = null;
@@ -778,29 +772,18 @@
       prerendered = url;
       const old = $('#prerender');
       if (old) old.remove();
-      // kevinliu.studio phone memory: on a touch screen or a small-memory device the battle is not held prerendered while the wall is browsed;
-      // Play's own press (pointerdown, before its click) starts it, so the page it opens is already loading (redesign A, S7)
-      const lean = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4;
-      if (url && lean && !playEl.dataset.pr && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      if (url && !playEl.dataset.pr && HTMLScriptElement.supports?.('speculationrules')) {
         playEl.dataset.pr = '1';
-        playEl.addEventListener('pointerdown', () => {
-          if (!prerendered || playEl.dataset.state !== 'go' || $('#prerender')) return;
+        const prepare = () => {
+          if (!prerendered || playEl.dataset.state !== 'go' || $('#prerender') || navigator.connection?.saveData) return;
           const s = document.createElement('script');
           s.type = 'speculationrules'; s.id = 'prerender';
           s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [prerendered], eagerness: 'immediate' }] });
           document.head.append(s);
-        });
-      }
-      if (url && !lean && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
-        // right after the add's own paint (an idle period, at most 50 ms on), so the add that completes the teams never
-        // shares its frame with the rule and a quick Play still finds the battle prerendering
-        M.idle(() => {
-          if (prerendered !== url || $('#prerender')) return;
-          const s = document.createElement('script');
-          s.type = 'speculationrules'; s.id = 'prerender';
-          s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: fine.matches ? 'immediate' : 'moderate' }] });
-          document.head.append(s);
-        }, 50);
+        };
+        playEl.addEventListener('pointerdown', prepare);
+        playEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') prepare(); });
+        playEl.addEventListener('focus', () => { if (playEl.matches(':focus-visible')) prepare(); });
       }
     }
   }
@@ -1148,19 +1131,24 @@
     if (!had && S.you.includes(id)) land(id);
     updateAdd();
   });
-  // Each card's record, typeset and parsed once into a template: at idle after boot, one card per idle period, or on
-  // demand. A lift then only clones it.
-  const sheets = {};
-  globalThis.__sheetDrop = (id) => { if (id) { delete sheets[id]; return; } for (const k in sheets) delete sheets[k]; if (I.id && recEl.dataset.id === I.id) { recEl.dataset.id = ''; writeSheet(I.id); } };
-  const sheetOf = (id) => {
-    if (!sheets[id]) { const t = document.createElement('template'); t.innerHTML = MARKUP.sheet(F[id], MEDIA, { stills: inBattle(id) }); sheets[id] = t; }
-    return sheets[id];
+  const sheets = new Map();
+  globalThis.__sheetDrop = (id) => {
+    if (id) sheets.delete(id); else sheets.clear();
+    if (I.id && (!id || id === I.id) && recEl.dataset.id === I.id) {
+      recEl.dataset.id = '';
+      writeSheet(I.id);
+    }
   };
-  {
-    const queue = FIGHTERS.map((f) => f.id);
-    // one card per idle period, more while the period has room
-    const next = (d) => { do { const id = queue.shift(); sheetOf(id); } while (queue.length && d && d.timeRemaining() > 3); if (queue.length) M.idle(next); };
-    addEventListener('load', () => M.idle(next), { once: true });
+  function sheetOf(id) {
+    let sheet = sheets.get(id);
+    if (sheet) sheets.delete(id);
+    else {
+      sheet = document.createElement('template');
+      sheet.innerHTML = MARKUP.sheet(F[id], MEDIA, { stills: inBattle(id) });
+    }
+    sheets.set(id, sheet);
+    if (sheets.size > 4) sheets.delete(sheets.keys().next().value);
+    return sheet;
   }
   // A card's record, written into the lens in the task that opens or steps it: its head (logo, name, what) beside Close,
   // its keys' addresses, the record itself with the printings before the pinned commit, its place in Kevin's order and
@@ -1430,6 +1418,7 @@
   };
   for (const k of ['pointerover', 'pointerdown', 'focusin']) frs.addEventListener(k, warmFrame, { passive: true });
   function fill(id, { hi = true } = {}) {
+    freeLive();
     const el = copyOf(id);
     el.id = 'lifted';
     el.removeAttribute('aria-hidden');
@@ -1777,8 +1766,7 @@
     return Ground.init().then((ok) => {
       if (!ok) { root.dataset.nogpu = ''; return false; }
       Ground.table = getComputedStyle(root).getPropertyValue('--clay').trim() ? '#e6e2dc' : '#e6e2dc';
-      // kevinliu.studio phone memory: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
-      if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));
+      // Resting cards always use their posters.
       const tick = (dt) => Ground.frame(dt);
       Ground.driver = () => M.add(tick);
       Ground.paused = pauseBtn.getAttribute('aria-pressed') === 'true';

@@ -4,11 +4,9 @@
 //   again in the frame after it leaves (Kevin, 12-10: every operation 100x faster). Its mask is built from the mark's own path on the first hover, so pages carry no extra
 //   markup, and the drawn mark is the same path as at rest.
 // - The tab icon starts whole, undraws in the same order, redraws, holds and loops. Each frame is an SVG of the mark
-//   through a mask of the pen line so far, with favicon.svg's own light and dark style. Chrome ranks a sizeless PNG below the
-//   static SVG and .ico and never shows it, so the one added link is an SVG too: it ties with favicon.svg and wins as
-//   the later link. A frame every 90 ms only while the ink moves, none under reduced motion or the site's Pause, and
-//   the whole mark in a hidden tab. The static links in Base.astro stay the icon before this runs and wherever a
-//   browser ignores a changed icon (Safari).
+//   through a mask of the pen line so far, with favicon.svg's own light and dark style. Update the original SVG
+//   link in place. A second SVG candidate makes Chrome request the first one again on every frame.
+//   The ICO fallback stays in place. Hidden tabs, reduced motion and Pause keep the whole mark.
 // Nothing runs under reduced motion.
 ---
 <script>
@@ -79,28 +77,31 @@
   const ease = (t: number) => (t + 0.5 - Math.cos(Math.PI * t) / 2) / 2;
 
   async function animateIcon() {
-    const svg = await (await fetch('/favicon.svg')).text();
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+    if (!link) return;
+    const svg = await (await fetch(link.href)).text();
     const d = svg.match(/ d="([^"]+)"/)?.[1], box = svg.match(/viewBox="([^"]+)"/)?.[1];
     if (!d || !box) return;
     const line = lineOf(d);
     const head = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${svg.match(/<style>.*?<\/style>/s)?.[0] ?? ''}`;
-    const link = document.createElement('link');
-    link.rel = 'icon';
-    link.type = 'image/svg+xml';
     let timer = 0, t0 = 0, shown = '';
 
     // the ink from pen fraction a to b
-    function draw(a: number, b: number) {
+    const draw = (a: number, b: number) => {
       const key = `${a.toFixed(3)} ${b.toFixed(3)}`;
       if (key === shown) return;
       shown = key;
       const strokes = penRuns(line, a, b).map((r) => `<path stroke-width="${r.w}" d="${r.d}"/>`).join('');
       const body = strokes ? `<mask id="p" maskUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${strokes}</g></mask><path fill="currentColor" mask="url(#p)" d="${d}"/>` : '';
       link.href = 'data:image/svg+xml,' + encodeURIComponent(`${head}${body}</svg>`);
-      if (!link.isConnected) document.head.append(link);
-    }
+    };
 
+    let lastInput = -Infinity;
+    const busy = () => { lastInput = performance.now(); };
+    window.addEventListener('scroll', busy, { passive: true });
+    window.addEventListener('pointerdown', busy, { passive: true });
     function frame() {
+      if (performance.now() - lastInput < 220) return;
       const t = (performance.now() - t0) % CYCLE;
       if (t < LIFT) draw(ease(t / LIFT), 1);
       else if (t < LIFT + WRITE) draw(0, ease((t - LIFT) / WRITE));
@@ -127,7 +128,7 @@
   }
 
   // after load and at idle, never before first paint
-  if (!still.matches) {
+  if (!still.matches && matchMedia('(pointer: fine)').matches) {
     const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => animateIcon().catch(() => {})) : setTimeout(() => animateIcon().catch(() => {}), 200));
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }

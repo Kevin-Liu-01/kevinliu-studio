@@ -137,7 +137,7 @@ async function boot() {
       play('bt.ui.mode');
       if (scene.calm()) return;
       sky.after(previousSky);
-      fade = previousSky.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-in-out' });
+      fade = previousSky.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in-out' });
       fade.onfinish = fade.oncancel = () => previousSky.remove();
     };
   };

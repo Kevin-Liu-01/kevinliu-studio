@@ -3,7 +3,7 @@
 @media (prefers-reduced-motion: no-preference) {
  :root[data-battle-nav] {
   &::view-transition {pointer-events:none}
-  &::view-transition-group(*) {animation-duration:390ms;animation-timing-function:cubic-bezier(.2,.72,.19,1)}
+  &::view-transition-group(*) {animation-duration:240ms;animation-timing-function:cubic-bezier(.2,.72,.19,1)}
   &::view-transition-group(frame) {animation-name:revert;z-index:1}
   &::view-transition-group(kl-mark),&::view-transition-group(kl-name),
   &::view-transition-group(battle-nav),&::view-transition-group(battle-tools) {z-index:2}
@@ -12,16 +12,16 @@
   &::view-transition-old(battle-nav),&::view-transition-new(battle-nav),
   &::view-transition-old(battle-tools),&::view-transition-new(battle-tools) {
     height:100%;object-fit:none;object-position:center}
-  &::view-transition-old(*) {animation-duration:155ms}
-  &::view-transition-new(*) {animation-duration:245ms;animation-delay:75ms;animation-fill-mode:both}
+  &::view-transition-old(*) {animation-duration:90ms}
+  &::view-transition-new(*) {animation-duration:160ms;animation-delay:20ms;animation-fill-mode:both}
   &::view-transition-old(kl-mark),&::view-transition-old(kl-name) {display:none}
   &::view-transition-new(kl-mark),&::view-transition-new(kl-name) {animation:none}
-  &::view-transition-old(root) {display:block;animation:wall-away .28s ease-out both}
-  &::view-transition-new(root) {animation:field-in .35s ease-out both}
+  &::view-transition-old(root) {display:block;animation:wall-away .15s ease-out both}
+  &::view-transition-new(root) {animation:field-in .20s ease-out both}
  }
  :root[data-battle-nav=header]::view-transition-old(frame) {display:block}
  :root[data-battle-nav=dock]::view-transition-group(frame) {display:none}
- :root[data-battle-nav=dock]::view-transition-new(dock) {animation:field-in .35s ease-out both}
+ :root[data-battle-nav=dock]::view-transition-new(dock) {animation:field-in .20s ease-out both}
 }
-@keyframes wall-away {to {opacity:0;translate:0 12px}}
-@keyframes field-in {from {opacity:0;translate:0 14px}}
+@keyframes wall-away {to {opacity:0}}
+@keyframes field-in {from {opacity:0;translate:0 4px}}

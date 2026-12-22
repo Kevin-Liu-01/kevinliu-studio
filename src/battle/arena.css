@@ -47,6 +47,16 @@
  background:radial-gradient(ellipse at 77% 55%,color-mix(in srgb,var(--accent) 32%,#273b71),#101933);
  mask-image:linear-gradient(100deg,transparent 4%,#0004 23%,#000 52%)}
 .cmove:has(.move-film)::before {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-paused]) {
+    & .cmove::before,& .cmove .move-film {transition:opacity 90ms ease-out}
+    & #sheet[open] {transition:opacity 105ms ease-out,transform 135ms cubic-bezier(.2,.8,.2,1)}
+    @starting-style {
+      & .cmove .move-film {opacity:0}
+      & #sheet[open] {opacity:0;transform:translateY(6px)}
+    }
+  }
+}
 .cmove .move-film .sprite-pair {left:22%;width:44%}
 .cmove .move-film .sprite-pair[data-side=rival] {left:auto;right:0;width:33%}
 [data-mode=mat] #contents #sample {background-color:#182844;background-image:var(--art)}
@@ -432,7 +442,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  [data-mode=arena] .plate {--paper:27px}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
- html:not([data-paused]) .plate .print {transition:scale .25s}
+ html:not([data-paused]) .plate .print {transition:scale .16s}
  html:not([data-paused]) .plate:is(:hover,:focus-visible) .print {scale:1.11}
 }
 

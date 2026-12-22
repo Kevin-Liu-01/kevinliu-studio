@@ -4,6 +4,7 @@
 // the card page's stand. In the Machine view each card is its row of the twin's table.
 import Base from '../layouts/Base.astro';
 import '../styles/mini.css';
+import FILTER from '../scripts/filter.js?raw';
 import '../styles/cards.css';
 import { fighters, repoOf, miniHtml, hueOf, M } from '../lib/cards';
 import { cardPath, cardsLead, host, cardsRows, whatIn } from '../lib/twins';
@@ -23,9 +24,6 @@ const rows = cardsRows(code);
 const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l.t('cards.pageName', { name: NAME }), description: CARDS_LEAD, image: `${SITE}/share/cards.jpg`, crumbs: [[title, l.p('/cards')]], mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // the disciplines in the order the cards first use them
 const discs = [...new Set(fighters.flatMap((f) => f.disciplines))];
-// the filter: one press commits the choice and shows it in the next frame (the list's hidden flags change in the same
-// task); the thumb's slide is a transform tail. Its last position is kept for the session (kl:seg:cards).
-const FILTER = String.raw`(function(){var g=document.querySelector('.filt'),list=document.querySelector('.posters'),tl=document.querySelector('.tl');if(!g||!list)return;var bs=[].slice.call(g.querySelectorAll('button'));function set(i,save){var d=bs[i].dataset.d||'';bs.forEach(function(b,j){b.setAttribute('aria-pressed',String(j===i))});[].forEach.call(list.children,function(li){li.hidden=!!d&&(' '+li.dataset.d+' ').indexOf(' '+d+' ')<0});if(tl)[].forEach.call(tl.querySelectorAll('[data-d]'),function(c){c.classList.toggle('off',!!d&&(' '+c.dataset.d+' ').indexOf(' '+d+' ')<0)});if(save)try{sessionStorage.setItem('kl:seg:cards',String(i))}catch(e){}}g.addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(bs.indexOf(b),true)});var k=null;try{k=sessionStorage.getItem('kl:seg:cards')}catch(e){}if(k&&bs[+k])set(+k,false)})()`;
 // the ruler and the grid point at each other: a card under the pointer or the focus lights its span, and a span lights
 // and opens its card. The ruler is a picture for a pointer; the grid below holds the same links for everyone
 const PAIR = String.raw`(function(){var tl=document.querySelector('.tl'),list=document.querySelector('.posters');if(!tl||!list)return;var at=null;function find(r,id){return id&&r.querySelector('[data-id="'+id+'"]')}function on(id){if(id===at)return;[tl,list].forEach(function(r){var a=find(r,at),b=find(r,id);if(a)a.classList.remove('on');if(b)b.classList.add('on')});tl.classList.toggle('lit',!!id);at=id}function idOf(e){var x=e.target.closest&&e.target.closest('[data-id]');return x?x.dataset.id:null}[tl,list].forEach(function(r){r.addEventListener('pointerover',function(e){if(e.pointerType!=='touch')on(idOf(e))});r.addEventListener('pointerleave',function(){on(null)})});list.addEventListener('focusin',function(e){on(idOf(e))});list.addEventListener('focusout',function(){on(null)});tl.addEventListener('click',function(e){var li=find(list,idOf(e)),a=li&&li.querySelector('a.t');if(a)a.click()})})()`;

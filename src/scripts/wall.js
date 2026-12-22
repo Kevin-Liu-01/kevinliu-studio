@@ -19,33 +19,59 @@ function installMovePrints() {
 if (globalThis.MARKUP) installMovePrints();
 else document.addEventListener('DOMContentLoaded', installMovePrints, { once: true });
 
-// Only the deck and pack need extra pictures as they approach the viewport.
 const wall = document.querySelector('.wall');
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+
+// Gallery transactions carry a complete snapshot. Updating the machine
+// view never needs to observe every label mutation on the visible dock.
+function team({ you, rival, seed }) {
+  const dock = document.querySelector('.dock');
+  if (!dock) return;
+  for (const well of dock.querySelectorAll('.well')) {
+    const label = well.querySelector('[data-live="slot"]');
+    const id = (well.closest('.rival') ? rival : you)[Number(well.dataset.slot)] || '';
+    if (label && label.textContent !== id) label.textContent = id;
+  }
+  for (const el of document.querySelectorAll('[data-live="seed"]')) {
+    el.textContent = (el.closest('.play') ? 'seed=' : '') + seed;
+  }
+}
+document.addEventListener('gallery:team', e => team(e.detail));
+if (globalThis.__table) team(globalThis.__table);
+
+// Leave the back of the deck and the pack fan unloaded until they approach.
+// With no observer their backgrounds must still be available.
+const tiles = wall.querySelectorAll('.tile[data-far]');
 if ('IntersectionObserver' in window) {
-  const tiles = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.removeAttribute('data-far');
-      tiles.unobserve(entry.target);
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.removeAttribute('data-far');
+      observer.unobserve(target);
     }
   }, { rootMargin: '100% 0px' });
-  wall.querySelectorAll('.tile[data-far]').forEach((tile) => tiles.observe(tile));
+  tiles.forEach(tile => observer.observe(tile));
+} else {
+  tiles.forEach(tile => tile.removeAttribute('data-far'));
 }
 
 // A wheel can move several cards under a stationary mouse. Let only the one
 // that comes to rest under it start the tilt, readout and hover sound.
 // Leave pointerdown, focus, touch and captured drags entirely to the gallery.
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+if (fine.matches) {
   let lastScroll = -Infinity, pending, timer;
+  // scrollend is more accurate than a timeout during a busy frame.
+  // Retain a fallback for older engines and wheels at the page edge.
+  const quiet = 'onscrollend' in document ? 200 : 125;
   const settle = () => {
-    const remaining = lastScroll + 100 - performance.now();
+    const remaining = lastScroll + quiet - performance.now();
     if (remaining > 0) {
       timer = setTimeout(settle, remaining);
       return;
     }
     const card = pending;
     pending = null;
-    if (card?.matches(':hover') && !document.hidden) {
+    if (card?.matches(':hover') && !document.hidden && !document.documentElement.hasAttribute('data-lens')) {
       card.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true }));
       card.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     }
@@ -54,8 +80,20 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     clearTimeout(timer);
     pending = null;
   };
-  window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
-  const passing = (e) => e.pointerType === 'mouse' && !e.buttons && performance.now() - lastScroll < 100;
+  // A wheel event precedes the first scroll. Record only a timestamp,
+  // never a layout measurement in the scroll path.
+  const moving = () => { lastScroll = performance.now(); };
+  window.addEventListener('wheel', moving, { passive: true });
+  window.addEventListener('scroll', moving, { passive: true });
+  document.addEventListener('scrollend', () => {
+    lastScroll = -Infinity;
+    clearTimeout(timer);
+    if (pending) settle();
+  });
+  wall.addEventListener('pointermove', e => {
+    if (passing(e) && pending && pending.contains(e.target)) e.stopPropagation();
+  }, true);
+  const passing = (e) => e.pointerType === 'mouse' && !e.buttons && performance.now() - lastScroll < quiet;
   wall.addEventListener('pointerover', (e) => {
     if (passing(e) && e.target.closest('.pocket > .card')) e.stopPropagation();
   }, true);
@@ -65,7 +103,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     e.stopPropagation();
     cancel();
     pending = e.target;
-    timer = setTimeout(settle, 100);
+    timer = setTimeout(settle, quiet);
   }, true);
   wall.addEventListener('pointerleave', (e) => {
     if (e.target !== pending) return;
@@ -74,4 +112,5 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   }, true);
   wall.addEventListener('pointerdown', cancel, true);
   window.addEventListener('pagehide', cancel);
+  window.addEventListener('blur', cancel);
 }

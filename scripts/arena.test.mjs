@@ -35,7 +35,7 @@ test('each playable project has both a lightweight table print and an inspection
   }
 });
 
-test('each move has its own lightweight transparent gameplay still, including tower upgrades', async () => {
+test('each move has its own lightweight transparent effect print, including tower upgrades', async () => {
   const art = new Set();
   const keys = Object.entries(attacks).flatMap(([id, [, moves]]) => Object.keys(moves).map((m) => id + '.' + m));
   for (const key of ['reset', ...keys]) {
@@ -46,6 +46,26 @@ test('each move has its own lightweight transparent gameplay still, including to
     const data = bytes.toString('base64');
     assert.ok(!art.has(data), key);
     art.add(data);
+  }
+});
+
+test('moves on the same project remain visually distinct at thumbnail size', async () => {
+  // Re-encoding a repeated pose defeats byte comparisons. Blur away the
+  // fine detail and compare the large shapes and colors against a light UI.
+  for (const [id, [, moves]] of Object.entries(attacks)) {
+    const prints = new Map();
+    for (const key of Object.keys(moves)) {
+      const pixels = await sharp(assets('moves/' + id + '.' + key + '.webp'))
+        .resize(24, 18)
+        .flatten({ background: '#fcfcfc' })
+        .raw()
+        .toBuffer();
+      for (const [other, print] of prints) {
+        const difference = pixels.reduce((sum, value, i) => sum + Math.abs(value - print[i]), 0);
+        assert.ok(difference / pixels.length >= 10, id + ': ' + key + ' resembles ' + other);
+      }
+      prints.set(key, pixels);
+    }
   }
 });
 
