@@ -76,19 +76,29 @@ A auto, Escape back, Space or a held press to hurry. On a tall screen the field 
 
 ## Speed
 
-- A turn is about 4 seconds at 1x (median, two attacks), and the first action starts with the press. Captions hold nothing up.
-- Fighters are built, compiled and drawn once under the ground before they are needed (`warm`). Without the hidden draw
-  the first entrance of a card held the page up to 417 ms.
+- A turn is about 5.5 seconds at 1x (median, two attacks), a move 1.5 to 2.5. The first action starts with the press.
+- All six fighters are built, compiled and drawn once under the ground while the page loads (`warm`), half a second for
+  the lot. Built during the first turn, the bench held frames up to 683 ms. What moves are made of is drawn the same way
+  (`moves/kit.js`, `prime`).
 - The browser takes about a quarter of a second to open its audio output, so `audio.js` opens it while the battle loads.
+- Measure with nothing else on the GPU: another browser, or a build, shows up as hitches of 100 to 600 ms.
 
 ## Checked, 2026-12-21
 
-Whole battles in headless Chrome on this Mac's GPU, at 1440x900, at 390x844 with touch, and with reduced motion:
-60 frames a second, 17 ms at the 99th percentile. Every control by key. Graphics memory flat over a rematch.
+In headless Chrome on this Mac's GPU, against the dev server:
+
+- All 104 moves from both sides at 1280x760 (the rival's as misses), then at phone size and with reduced motion: none
+  throws, hangs or leaves anything in the scene.
+- Whole battles, one at a time, that between them field all 26 fighters: arena and Mat at 1440x900, both at 390x844 with
+  touch, one with reduced motion. 60 frames a second, 17 ms at the 99th percentile, 33 ms
+  at worst. Three of the eight first caught a few longer frames (up to 333 ms) while other programs ran, and were clean
+  when played again.
+- Changing between the arena and the Mat four times in a battle: the match goes on and graphics memory stays flat.
+- Every discipline's blow in every place, looking for a frame that goes black: none.
 
 ## Not done
 
-- A real phone, `pnpm phone-gate`, paint capture and the perf harness. Sound has not been judged by ear.
+- A real phone, `pnpm phone-gate`, paint capture and the perf harness. A stadium draws up to 380,000 triangles on a phone. Sound has not been judged by ear.
 - Team picking, translations, the Machine view and the Markdown twin.
 - The engine holds 26 of the 31 cards, and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
   battle needs a release before the duel can show the rest.

@@ -171,14 +171,18 @@ whoBtn.onclick = () => openPick(picker.hidden); addEventListener('keydown', (e) 
 async function start(/** @type {{ team?: string[], rival?: string[], seed?: number }} */ { team, rival, seed }) {
   const id = ++run; stopParty(); await ready; if (id !== run) return;
   const teams = E.legalTeams(); seed = seed ?? ((Math.random() * 2 ** 31) >>> 0); team = team ?? teams[seed % teams.length];
-  match = new E.Match({ team, rival, seed }); seen = new Set([0]);
+  // an address can ask for a team over the budget, or a card that is not in the engine: deal one instead
+  try { match = new E.Match({ team, rival, seed }); } catch { match = new E.Match({ team: teams[seed % teams.length], seed }); }
+  seen = new Set([0]);
   history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}${q.has('mode') ? `&mode=${where}` : ''}`);
   root.dataset.phase = 'load'; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
   const lead = { player: match.state.teams.player[match.state.sides.player.active], rival: match.state.teams.rival[match.state.sides.rival.active] };
   await Promise.all([document.fonts.load('800 20px "Katagami Sans"'), document.fonts.load('600 20px "Katagami Mono"')]).catch(() => {});
   const place = await go(lead.rival); await T.meet(match.seed, q.get('trainer')); T.stand(W.here().stand); H.me(T.two.player.who);
   await Promise.all([A.cast('rival', who(lead.rival)), A.cast('player', who(lead.player))]);
-  room(); A.shot('sky', 0, { idle: 0 }); await M.loadMoves([...match.team, ...match.rival]); await FX.prime(); await M.prime(); await T.prime(); await A.warm([['player', who(lead.player)], ['rival', who(lead.rival)]]);
+  room(); A.shot('sky', 0, { idle: 0 }); await M.loadMoves([...match.team, ...match.rival]); await FX.prime(); await M.prime(); await T.prime(); 
+  // all six, before the curtain: built while the first turn plays, the bench made it stutter
+  await A.warm([['player', who(lead.player)], ['rival', who(lead.rival)], ...(['player', 'rival'].flatMap((side) => match.state.teams[side].filter((/** @type {string} */ x) => x !== /** @type {any} */ (lead)[side]).map((/** @type {string} */ x) => [side, who(x)])))]);
   if (id !== run) return;
   // the place first, from the air, then each lead thrown onto the court
   root.dataset.phase = 'intro'; music('mus.arena');
@@ -187,7 +191,6 @@ async function start(/** @type {{ team?: string[], rival?: string[], seed?: numb
   await bring('rival', who(lead.rival), `The rival sends out ${B(who(lead.rival).title)}`);
   await bring('player', who(lead.player), `Go, ${B(who(lead.player).title)}`);
   if (id !== run) return; speak('player', 'enter', 1500);
-  A.warm([...match.team.map((/** @type {string} */ x) => ['player', who(x)]), ...match.rival.map((/** @type {string} */ x) => ['rival', who(x)])].filter(([s, w]) => w.id !== /** @type {any} */ (lead)[s]));
   while (id === run) {
     if (match.phase === 'over') return end(id);
     let events; if (match.mustReplace) events = match.replace(await askReplace()); else { const a = await ask(); events = a === 'auto' ? match.step() : match.act(a); }

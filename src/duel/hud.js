@@ -69,8 +69,14 @@ export function bubble(side, { name, accent, text, at, ms = 1900 }) {
   play(b, [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], 180, { fill: 'none' });
   wait(ms).then(() => { if (says[side] !== me) return; delete b.dataset.on; delete says[side]; });
 }
-/** Keep every bubble over its speaker and inside the field; the page calls it on each frame. */
-export function follow() { for (const [side, s] of Object.entries(says)) { const b = $(`.bub.${side}`), p = s.at(), w = b.offsetWidth, W = b.offsetParent?.clientWidth ?? innerWidth, x = Math.min(W - w - 12, Math.max(12, p.x - w * (side === 'rival' ? 0.8 : 0.2))); b.style.transform = `translate(${x}px, ${Math.max(70, p.y - b.offsetHeight - 14)}px)`; b.style.setProperty('--tip', `${Math.min(w - 26, Math.max(26, p.x - x))}px`); } }
+/** Keep every bubble over its speaker, inside the field and off the rival's plate; one whose speaker is out of the picture is put away. The page calls it on each frame. */
+export function follow() {
+  for (const [side, s] of Object.entries(says)) {
+    const b = $(`.bub.${side}`), p = s.at(), w = b.offsetWidth, h = b.offsetHeight, W = b.offsetParent?.clientWidth ?? innerWidth, x = Math.min(W - w - 12, Math.max(12, p.x - w * (side === 'rival' ? 0.8 : 0.2))); let y = Math.max(70, p.y - h - 14);
+    const q = $('.plate.rival'), l = q.offsetLeft, t = q.offsetTop, low = t + q.offsetHeight; if (x < l + q.offsetWidth && x + w > l && y < low && y + h > t) y = low + 12;
+    b.style.opacity = p.x < -20 || p.x > W + 20 ? '0' : ''; b.style.transform = `translate(${x}px, ${y}px)`; b.style.setProperty('--tip', `${Math.min(w - 26, Math.max(26, p.x - x))}px`);
+  }
+}
 export function quiet() { for (const s of Object.keys(says)) { delete says[s]; delete $(`.bub.${s}`).dataset.on; } }
 /** The eight trainers, to choose yours from. */
 export function trainers(list, mine, pick) {
