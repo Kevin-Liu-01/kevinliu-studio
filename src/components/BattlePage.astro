@@ -60,6 +60,12 @@ const sound = versioned('/sound/sound.js');
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ecf1f8" />
+  {/* Opt in before external styles arrive. A cold navigation can otherwise
+      miss the transition before the battle stylesheet is available. */}
+  <style is:inline>
+    @view-transition { navigation: auto; }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  </style>
   <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {

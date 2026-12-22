@@ -9,6 +9,18 @@
   :root .inspect { --wallw: min(100vw - 2 * max(16px, 7.26vw - 6px) - 12px, max(var(--tw), (100svh - var(--hdr) - 147px) / 1.397)); }
 }
 
+/* The header's controls travel only on the way to battle. Play can also
+   leave from deep in the collection, when only the dock is on screen. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+[data-battle-exit=header] header.top .kl { view-transition-name: kl-mark; }
+[data-battle-exit=header] header.top .nm { view-transition-name: kl-name; }
+[data-battle-exit=header] header.top .links,
+[data-battle-exit=dock] #play { view-transition-name: battle-nav; }
+[data-battle-exit=header] header.top .track { view-transition-name: battle-tools; }
+[data-battle-exit=dock] header.top.site { view-transition-name: none; }
+
 /* Keep a resting wall card cheap to raster. The two oversize masked foil
    fields, moving rim reflections and drop shadows are for tilted cards.
    The face, printed rim, subject and live ground stay visible at rest.

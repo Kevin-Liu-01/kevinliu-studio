@@ -30,12 +30,11 @@ body .card, body .back.info code { font-family: var(--sans); }
    the stand into the next stand on the pager, from the side it came from); the frame and the dock hold still under
    their own names. ::view-transition takes no input, so a click during one lands on the live page. Reduced motion
    (and ?reduced) has none (Base.astro VT skips them). */
-@view-transition { navigation: auto; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-/* a touch screen changes page with none: WebKit's capture of the travelling card held the new page's first frame about
-   60 ms (iPhone 15 Pro pager 138 ms against the speed pass's 63; redesign A fix 1, speed-1-7), so the page is there in
-   the frame it loads, as the speed pass had it */
-@media (pointer: coarse) { @view-transition { navigation: none; } }
+/* Card captures cost a frame on phone WebKit. Only Home and Battle
+   also opt into the shared header transition on a touch screen. */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
