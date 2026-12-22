@@ -399,7 +399,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .mid { grid-column: 2; grid-row: 2; padding: 0; }
   .side.rival { grid-column: 3; grid-row: 2; }
   .keys { grid-column: 4; grid-row: 2; gap: 4px; }
-  @media (max-width: 374px) { .dock { padding-inline: 6px; } }
+  @media (max-width: 379px) { .dock { padding-inline: 6px; } }
   .rlogo { width: 18px; height: 18px; border-radius: 5px; }
   /* the what line in two lines (the address is the lens's: Live), its words never cut */
   .rwhat { flex: 1 1 auto; font-size: 13px; line-height: 16px; white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: pretty; }
@@ -408,6 +408,7 @@ button.well:disabled { color: var(--ink-3); cursor: default; }
   .side.rival { gap: 0; }
   .rival .well + .well { margin-left: -24px; }
   .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(32% 0.05 260 / 0.16); }
+  @media (max-width: 379px) { .well { width: 32px; } .rival .well + .well { margin-left: -26px; } }
   .dock .key { width: 44px; padding: 0; justify-content: center; }
   .dock .key .stack2 { display: none; }
   .pack .pk { width: 22px; }

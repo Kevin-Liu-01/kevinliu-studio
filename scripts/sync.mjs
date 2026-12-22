@@ -386,7 +386,10 @@ const TRANSFORMS = {
 `, '/* just past the phone the longest languages need the room between */\n@media (min-width: 640px) and (max-width: 699px) { .dock { gap: 5px; padding-inline: 8px; } }\n'],
     ['align-items: center; gap: 4px; padding: 6px;', 'align-items: center; gap: 4px; padding: 6px 10px; width: auto; max-width: none;'],
     // the narrowest phones have no pixel to spare in the row
-    ["  .rlogo { width: 18px; height: 18px; border-radius: 5px; }\n", before('  @media (max-width: 374px) { .dock { padding-inline: 6px; } }\n')],
+    ["  .rlogo { width: 18px; height: 18px; border-radius: 5px; }\n", before('  @media (max-width: 379px) { .dock { padding-inline: 6px; } }\n')],
+    // and at 320 px the row left the ink count no width at all, so it printed over the wells beside it: on those phones
+    // the wells are 6 px narrower and the rival's stack closer, which gives the count its room
+    ["  .rival .well { box-shadow: var(--sink-s), -2px 0 4px oklch(32% 0.05 260 / 0.16); }\n", after('  @media (max-width: 379px) { .well { width: 32px; } .rival .well + .well { margin-left: -26px; } }\n')],
     [`  /* the phone's dock is a grid whose first well stands at its foot's round corner only: that corner 16 px, concentric
      enough to sit 3.5 px inside the dock's 28 px corner at 6 px in */
   .side.you .well:first-child { border-radius: 10px 10px 10px 16px; }

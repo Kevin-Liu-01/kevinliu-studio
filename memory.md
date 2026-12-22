@@ -1947,5 +1947,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   - Titles stay on one line (card.css patch): the name fit reads Katagami Sans' advances but the face prints Katagami
     Round, so Claude of Tanks, Local Search and Princeton TD broke in two. Their battle prints were rendered again.
 - **Decision**: never print a default team on the wall again. scripts/home-dock.test.mjs holds it.
-- **Open**: the rounds' ADV table (markup.js) should be measured again on Katagami Round. At 320 px wide the ink count
-  still touches the wells beside it, as before.
+- **Open**: the rounds' ADV table (markup.js) should be measured again on Katagami Round.
+
+## 2026-12-22 The ink count fits on the narrowest phones (dock-320-1222)
+
+- **Changed**: under 380 px the dock's wells are 32 px wide and the rival's stack steps by 6 px (sync.mjs, ui.css patch).
+  At 320 the row had left the count no width, so it printed over the wells. Pack and Play keep their 44 px.

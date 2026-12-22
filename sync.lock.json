@@ -6,16 +6,16 @@
   "sound": "e581f231",
   "battle": "e05724e63"
  },
- "synced": "2026-12-22T21:49:17.658Z",
+ "synced": "2026-12-22T22:08:08.936Z",
  "stages": {
   "cards": {
    "files": 2163,
-   "bytes": 156007763,
+   "bytes": 156007863,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "af29101b695ce949c52f40a3f50edd2a30ab711586d026735b8cac5a3cd98122",
-     "bytes": 60884
+     "sha256": "fd883fd592ff876a6b63dfa793b510ebf3a1f1ac39ea64fbf82b95620b37b44c",
+     "bytes": 60984
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
