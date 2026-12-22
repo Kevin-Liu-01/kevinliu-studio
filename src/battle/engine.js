@@ -21,7 +21,9 @@ export async function loadBattle(urls) {
   return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t };
 }
 
-export function settings(hash, defaultMode, seed) {
+// The gallery can send the same seed on successive visits. Rotate the
+// painting independently of combat, preserving shared and replay links.
+export function settings(hash, defaultMode, seed, previous = '') {
   const query = new URLSearchParams(hash.slice(1));
   const mode = query.get('mode') ?? '',
     map = query.get('map') ?? '';
@@ -29,7 +31,11 @@ export function settings(hash, defaultMode, seed) {
   return {
     mode: ['arena', 'mat'].includes(mode) ? mode : defaultMode,
     mat: playmats.find((id) => id === query.get('mat')) ?? playmats[0],
-    map: maps.includes(map) ? map : maps[seed % maps.length],
+    map: maps.includes(map)
+      ? map
+      : map || query.has('log') || query.has('resume')
+        ? maps[seed % maps.length]
+        : maps[(Math.max(0, maps.indexOf(previous)) + 1) % maps.length],
     leaders:
       pair.length === 2 && pair.every((id) => trainers.includes(id))
         ? pair

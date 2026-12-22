@@ -1,6 +1,6 @@
 import { KEY } from '../lib/state.mjs';
 import { openingArt, portrait, sprite, cardFace } from './sprites.js';
-import { loadBattle, address, deal, settings } from './engine.js';
+import { loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
@@ -27,7 +27,14 @@ async function boot() {
   const E = rules.engine,
     hud = createHud(rules, t);
   const initial = deal(rules, location.hash, refused, t);
-  const config = settings(location.hash, root.dataset.mode, initial.match.seed);
+  const lastMap = 'kevin-liu-studio:last-arena';
+  let previous;
+  try {
+    previous = sessionStorage.getItem(lastMap);
+  } catch {
+    // The map in a shared link works without storage.
+  }
+  const config = settings(location.hash, root.dataset.mode, initial.match.seed, previous);
   let match = initial.match,
     sound,
     speed = 1,
@@ -48,9 +55,10 @@ async function boot() {
   const end = () => match.phase === 'over';
   const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
   const referrer = document.referrer && new URL(document.referrer);
-  const home = referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
-    ? referrer.pathname + referrer.search
-    : root.dataset.home;
+  const home =
+    referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
+      ? referrer.pathname + referrer.search
+      : root.dataset.home;
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
@@ -60,12 +68,71 @@ async function boot() {
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
-  const floor = () =>
-    vertical.matches ? floors[`./mobile/${config.map}.webp`] : `/battle/assets/maps/${config.map}.webp`;
+  const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
+  const mapTitle = (id) => id.charAt(0).toUpperCase() + id.slice(1);
+  const locationButton = $('#location');
+  const sky = $('.sky');
+  const floor = (id = config.map) =>
+    vertical.matches ? floors[`./mobile/${id}.webp`] : `/battle/assets/maps/${id}.webp`;
+  let fade;
   function setFloor() {
-    $('.sky').style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
+    fade?.cancel();
+    root.dataset.map = config.map;
+    sky.style.backgroundImage = config.mode === 'arena' ? `url("${floor()}")` : '';
+    if (config.mode !== 'arena') return;
+    $('span', locationButton).style.backgroundImage = sky.style.backgroundImage;
+    $('b', locationButton).textContent = mapTitle(config.map);
+    try {
+      sessionStorage.setItem(lastMap, config.map);
+    } catch {
+      // The next rematch still rotates within this page.
+    }
   }
   vertical.addEventListener('change', setFloor);
+  locationButton.onclick = () => {
+    if (busy || end()) return;
+    panel(
+      locationButton.title,
+      `<div class="locations">${maps
+        .map(
+          (id) =>
+            `<button type="button" data-floor="${id}" aria-pressed="${id === config.map}">
+        <img width="288" height="160" alt="" src="${previews[`./locations/${id}.webp`]}">
+        <b>${mapTitle(id)}</b></button>`,
+        )
+        .join('')}</div>`,
+    );
+    const choices = $('.locations', content);
+    $('[aria-pressed=true]', choices).focus({ preventScroll: true });
+    let pending;
+    choices.onclick = async (event) => {
+      const id = event.target.closest('[data-floor]')?.dataset.floor;
+      if (!maps.includes(id)) return;
+      if (id === config.map) return sheet.close();
+      // Only decode the chosen painting. A late decode after dismissal,
+      // another choice or a change of mode must not revive an old scene.
+      const image = (pending = new Image());
+      image.src = floor(id);
+      choices.setAttribute('aria-busy', 'true');
+      try {
+        await image.decode();
+      } catch {
+        if (pending === image) choices.removeAttribute('aria-busy');
+        return;
+      }
+      if (pending !== image || !sheet.open || !choices.isConnected || config.mode !== 'arena') return;
+      const previousSky = sky.cloneNode();
+      config.map = id;
+      setFloor();
+      save();
+      sheet.close();
+      play('bt.ui.mode');
+      if (scene.calm()) return;
+      sky.after(previousSky);
+      fade = previousSky.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-in-out' });
+      fade.onfinish = fade.oncancel = () => previousSky.remove();
+    };
+  };
   function selectMat(id) {
     root.dataset.mat = config.mat = id;
     for (const button of document.querySelectorAll('[data-cloth]')) pressed(button, button.dataset.cloth === id);
@@ -93,7 +160,6 @@ async function boot() {
       el.dataset.src = src;
       for (const image of el.querySelectorAll('img')) image.src = src;
     });
-    root.dataset.map = config.map;
     if (visible) {
       paint(visible);
       save();
@@ -231,9 +297,10 @@ async function boot() {
           .join(''),
     );
   }
-  const pair = () => ['player', 'rival']
-    .map((side) => `<span class="sprite-pair" data-side="${side}">${sprite(match.active(side), side)}</span>`)
-    .join('');
+  const pair = () =>
+    ['player', 'rival']
+      .map((side) => `<span class="sprite-pair" data-side="${side}">${sprite(match.active(side), side)}</span>`)
+      .join('');
   function preview(button, { m }) {
     if (scene.calm()) return;
     const layer = document.createElement('span');
@@ -296,7 +363,7 @@ async function boot() {
   }
   function restart(rival) {
     match = rules.start({ team: match.team, rival, seed: seed() });
-    Object.assign(config, settings('', config.mode, match.seed), { mat: config.mat });
+    Object.assign(config, settings('', config.mode, match.seed, config.map), { mat: config.mat });
     last = null;
     $('#result').hidden = true;
     visible = null;

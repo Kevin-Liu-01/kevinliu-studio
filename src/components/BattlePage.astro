@@ -145,6 +145,10 @@ const sound = versioned('/sound/sound.js');
         </div>
         <button class="plate" data-side="rival"></button>
       </div>
+      <button id="location" aria-haspopup="dialog" title={labels('arena')}>
+        <span aria-hidden="true"></span><b></b>
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m4 10 4-4 4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <section id="result" hidden aria-live="polite"></section>
     </section>
     <nav id="console" aria-label={labels('commands')}>

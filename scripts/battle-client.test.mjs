@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, playmats, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, maps, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -65,6 +65,19 @@ test('each selectable mat has art and old or unknown links open on the default c
   assert.equal(base.mat, playmats[0]);
   assert.equal(settings('#mat=../bad', 'mat', DEFAULT.seed).mat, base.mat);
   assert.ok(!address(R, R.start(DEFAULT), base).includes('&mat='));
+});
+
+test('the same team visits all six locations before repeating, and a named map always wins', () => {
+  let previous = '';
+  const seen = new Set();
+  for (let i = 0; i < maps.length; i++) {
+    previous = settings('', 'arena', DEFAULT.seed, previous).map;
+    seen.add(previous);
+    assert.equal(settings('#map=archive', 'arena', DEFAULT.seed, previous).map, 'archive');
+    assert.equal(settings('#log=m1/m4', 'arena', DEFAULT.seed, previous).map, 'observatory');
+  }
+  assert.deepEqual(seen, new Set(maps));
+  assert.equal(settings('', 'arena', DEFAULT.seed, previous).map, 'terrace');
 });
 
 test('tower actions and the match survive changing stages, reloading and finishing', () => {

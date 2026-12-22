@@ -137,6 +137,10 @@ async function checkFrames(bytes, id, columns, rows) {
 }
 test('each portrait floor is smaller than its landscape original', async () => {
   for (const key of maps) {
+    const preview = assets('locations/' + key + '.webp');
+    const size = await sharp(preview).metadata();
+    assert.deepEqual([size.width, size.height], [288, 160]);
+    assert.ok(preview.length < 14 * 1024, key);
     const bytes = assets('mobile/' + key + '.webp');
     assert.ok(
       bytes.length < readFileSync(new URL('../public/battle/assets/maps/' + key + '.webp', import.meta.url)).length,
