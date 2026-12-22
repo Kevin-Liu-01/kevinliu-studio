@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { badge, reach, tone } from '../src/battle/matchup.js';
 import { address, beats, deal, DEFAULT, figure, forecast, logTurns, maps, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
@@ -149,4 +150,17 @@ test('bad links fall back safely and an unstamped replay uses its own engine', a
   const old = deal(createRules(v1.engine), '#log=m1/m4', undefined, t);
   assert.equal(old.warning, '');
   assert.equal(old.match.record().log, 'm1/m4');
+});
+
+test('a matchup names a clear advantage only, and an even pair of disciplines stays quiet', () => {
+  const { engine } = globalThis.bcKit.showdown;
+  const t = (key) => key;
+  assert.equal(tone(1.5), 'up');
+  assert.equal(tone(0.67), 'down');
+  // Strong against one discipline and resisted by the other is 1.005.
+  assert.equal(tone(1.5 * 0.67), '');
+  assert.equal(badge(t, 1), '');
+  assert.match(badge(t, 1.5), /data-ring="up".*ring\.up.*×1\.5/s);
+  const tank = { id: 'claude-of-tanks' };
+  assert.equal(tone(reach(engine, tank, tank)), 'up');
 });

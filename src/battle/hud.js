@@ -4,6 +4,7 @@ import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
 import { movePrint } from './move-art.js';
 import { forecast } from './engine.js';
+import { badge, reach, tone, word } from './matchup.js';
 
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -107,8 +108,6 @@ function moveView(E, t, me, foe, m, index, weight) {
   const about = [
     n.power ? share : power,
     n.relaunch && t('tip.relaunch'),
-    n.ring > 1 && t('ring.up'),
-    n.ring < 1 && t('ring.down'),
     n.power && effect(t, m.selfEffect),
     n.power && effect(t, m.effect),
     prio && t('turn.priority', { n: prio }),
@@ -124,6 +123,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     n.power && t('move.aria.power', { n: n.power }),
     pct(n.accuracy) + '%',
     count,
+    n.power && word(t, n.ring),
     about,
   ]
     .filter(Boolean)
@@ -137,6 +137,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     foe,
     about,
     label,
+    ring: n.power ? badge(t, n.ring) : '',
     html: `<span class="jewel">${sigil(key)}</span><span class="move-copy"><b>${esc(m.name)}</b>
     <span class="numbers"><span>${icon(n.power ? 'atk' : 'star')}${esc(power.length > 15 && !n.power ? t('tip.support') : power)}</span>
     ${n.power || n.accuracy < 1 ? `<span>${icon('aim')}${pct(n.accuracy)}%</span>` : ''}
@@ -218,6 +219,16 @@ export function createHud(rules, t) {
         else bench.insertAdjacentHTML('beforeend', html);
         bench.children[index].dataset.key = key;
       });
+      // Point out the reserves whose attacks beat the fighter now in front of you.
+      const rivalLead = active(state, 'rival');
+      if (me)
+        order.forEach((slot, index) => {
+          const x = group.team[slot];
+          const node = bench.children[index];
+          const ring = x.hp && rivalLead.hp ? reach(E, x, rivalLead) : 1;
+          node.dataset.ring = tone(ring);
+          node.setAttribute('aria-description', tone(ring) && t('tip.disc.attacks', { up: word(t, ring), down: '' }));
+        });
       if (!me && mat) {
         const hand = $('.hand', zone);
         if (hand.childElementCount !== def.moves.length)
@@ -277,14 +288,14 @@ export function createHud(rules, t) {
       dock.innerHTML = moves
         .map((_, i) => `<button class="cmove" data-i="${i}" aria-keyshortcuts="${i + 1}"></button>`)
         .join('');
-    moves.forEach(({ action, art, color, label, html }, i) => {
+    moves.forEach(({ action, art, color, label, html, ring }, i) => {
       const b = dock.children[i];
       b.style.setProperty('--accent', color);
       b.style.setProperty('--move-art', `url("${art}")`);
       b.disabled = !legal.some((a) => a.kind === 'move' && a.index === action.index);
       b.setAttribute('aria-label', label);
       b.setAttribute('aria-keyshortcuts', `${i + 1} Shift+${i + 1}`);
-      b.innerHTML = html + `<kbd>${i + 1}</kbd>`;
+      b.innerHTML = html + `<kbd>${i + 1}</kbd>` + ring;
     });
     // Each hand card is a shortcut to its real command, including upgrades,
     // exhausted moves and the single Hard Reset fallback.
@@ -296,11 +307,12 @@ export function createHud(rules, t) {
             `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card"><b></b><span></span></span></button>`,
         )
         .join('');
-    moves.forEach(({ art, color, label, m }, i) => {
+    moves.forEach(({ art, color, label, m, n }, i) => {
       const b = hand.children[i];
       b.style.setProperty('--move-art', `url("${art}")`);
       b.style.setProperty('--accent', color);
       b.disabled = dock.children[i].disabled;
+      b.dataset.ring = n.power ? tone(n.ring) : '';
       b.setAttribute('aria-label', label);
       $('b', b).textContent = m.name;
       $('.move-card span', b).innerHTML = `${icon(m.discipline)}${i + 1}`;
@@ -317,7 +329,7 @@ export function createHud(rules, t) {
     if (bar) bar.style.width = '0';
     if (!v) return;
     box.style.setProperty('--accent', v.color);
-    box.innerHTML = `<b>${esc(v.m.name)}</b><span>${esc(v.about || v.m.feature)}</span>`;
+    box.innerHTML = `<b>${esc(v.m.name)}</b>${v.ring}<span>${esc(v.about || v.m.feature)}</span>`;
     if (bar && v.n.power) {
       const { hp: current, maxHp: max } = v.foe;
       bar.style.left = (100 * v.n.floor) / max + '%';

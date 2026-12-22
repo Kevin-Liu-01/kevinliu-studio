@@ -6,6 +6,7 @@ import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
 import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
+import { badge, outlook } from './matchup.js';
 import { battleJournal, turnPicker } from './journal.js';
 
 const root = $('#app'),
@@ -238,7 +239,7 @@ async function boot() {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small></span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${item ? '' : outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
         () =>
           run(() =>
             item
@@ -280,6 +281,8 @@ async function boot() {
     const f = slot == null ? active(visible, side) : visible.sides[side].team[slot],
       def = E.fighterDef(f.id, f);
     const conditions = statuses(f, t);
+    const facing = active(visible, side === 'player' ? 'rival' : 'player');
+    const against = E.fighterDef(facing.id, facing).disciplines;
     panel(
       sideName(side) + ' · ' + def.title,
       `<div class="sheet-face">${cardFace(f, true)}<div class="readout"><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
@@ -287,7 +290,7 @@ async function boot() {
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
         def.moves
-          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b><small>${esc(m.feature)}</small></p>`)
+          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(m.feature)}</small></p>`)
           .join(''),
     );
   }
@@ -309,14 +312,14 @@ async function boot() {
     };
   }
   function detail(i) {
-    const { m, n, about } = hud.move(i);
+    const { m, n, about, ring } = hud.move(i);
     const id = match.active('player').id;
     const axis = m.axis;
     panel(
       m.name,
       `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
         ${pair()}${icon('replay')}</button>` +
-        `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}%</h3><p class="details">${esc(about)}</p>` +
+        `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
         (axis
           ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
@@ -334,7 +337,7 @@ async function boot() {
         $('output', content).textContent = weight;
         hud.commands(match, weight);
         $('.details', content).textContent = hud.move(i).about;
-        $('h3', content).textContent = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '%';
+        $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
     pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action))).id = 'cast';
   }
