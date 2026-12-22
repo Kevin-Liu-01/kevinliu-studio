@@ -1,0 +1,25 @@
+// The duel's words in the page's language: its own (src/i18n/<locale>/ui.json `duel`, printed into the page by Duel.astro) and
+// the ones the battle already had (public/battle/shared/strings.js: statuses, stats, traits, items, what trainers say).
+// Move, trait, item and card names are printed as they are, in every language.
+import { STATUS, STAT } from './palette.js';
+
+/** @type {Record<string, string>} */
+const OWN = JSON.parse(document.querySelector('#duel-words')?.textContent ?? '{}');
+/** One of the duel's own lines, its {placeholders} filled in as they are (markup the caller built). */
+export const t = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars = {}) => (OWN[key] ?? key).replace(/\{(\w+)\}/g, (all, k) => (k in vars ? String(vars[k]) : all));
+/** @type {(key: string) => string} */ let shared = () => '';
+/** Take the battle's table once it has loaded. */
+export function learn(/** @type {(key: string) => string} */ table) { shared = table; }
+const or = (/** @type {string} */ key, /** @type {string} */ english) => shared(key) || english;
+export const status = (/** @type {string} */ id) => or(`status.${id}`, /** @type {any} */ (STATUS)[id]?.name ?? id);
+/** A status inside a sentence. */
+export const condition = (/** @type {string} */ id) => or(`status.${id}.lower`, status(id).toLowerCase());
+export const stat = (/** @type {string} */ id) => or(`stat.${id}`, /** @type {any} */ (STAT)[id] ?? id);
+export const discipline = (/** @type {string} */ id) => or(`discipline.${id}`, id);
+export const rule = (/** @type {string} */ id, /** @type {string} */ english) => or(`card.${id}.trait.rule`, english);
+export const feature = (/** @type {string} */ id, /** @type {string} */ move, /** @type {string} */ english) => or(`card.${id}.move.${move}.feature`, english);
+export const item = (/** @type {string} */ id, /** @type {string} */ english) => (document.documentElement.lang === 'en' ? english : or(`item.${id}`, english));
+export const quote = (/** @type {string} */ id, /** @type {string} */ what, /** @type {string} */ english) => or(`leader.${id}.quote.${what}`, english);
+export const role = (/** @type {string} */ id, /** @type {string} */ english) => or(`leader.${id}.title`, english);
+export const verb = (/** @type {string} */ id) => OWN[`battle.${id}`] ?? id;
+export const close = () => verb('close');

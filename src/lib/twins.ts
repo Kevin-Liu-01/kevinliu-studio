@@ -168,7 +168,7 @@ ${edition(code, '/battle.md')}${t('twin.battleLead', { name: NAME })}
 - ${t('twin.modes')}
 ${battleRoster ? `- ${t('twin.roster', { n: roster.length, list: roster.map((id) => { const f = fighters.find((g) => g.id === id); return f ? link(f, code) : id; }).join(', ') })}` : ''}
 
-${t('twin.playAt', { mat: at(code, '/battle'), arena: at(code, '/battle/arena'), hash: '`#team=a,b,c&rival=x,y,z&seed=N`' })}
+${t('twin.playAt', { arena: at(code, '/battle'), mat: `${at(code, '/battle')}?mode=mat`, classic: at(code, '/battle/classic'), hash: '`#team=a,b,c&rival=x,y,z&seed=N`' })}
 
 ${t('twin.everyCard')}: ${at(code, '/cards')}
 `;
@@ -276,7 +276,7 @@ export function llmsTxt(code = DEFAULT) {
 - [${t('frame.about')}](${at(code, '/about')}.md): ${t('twin.pageAbout', { name: NAME })}
 - [${t('launches.title')}](${at(code, '/launches')}.md): ${t('twin.pageLaunches', { n: LAUNCHES.length })}
 - [${t('battle.title')}](${at(code, '/battle')}.md): ${t('twin.pageBattle')}
-- [${t('battle.titleArena')}](${at(code, '/battle/arena')}.md): ${t('battle.descriptionArena', { name: NAME })}
+- [${t('battle.titleClassic')}](${at(code, '/battle/classic')}.md): ${t('battle.descriptionClassic', { name: NAME })}
 - [${t('twin.everyCardInFull')}](${at(code, '/llms-full.txt')})
 
 ## ${t('twin.projects')}
@@ -300,7 +300,7 @@ const twinsOf = (code: string): Record<string, () => string> => ({
   '/about': () => aboutMd(code),
   '/launches': () => launchesMd(code),
   '/battle': () => battleMd(code),
-  '/battle/arena': () => battleMd(code), // the same rules; the Arena only changes the floor
+  '/battle/classic': () => battleMd(code), // the same rules, drawn another way
   ...Object.fromEntries(fighters.map((f) => [`/cards/${f.id}`, () => cardMd(f, code)])),
 });
 /** every page with a twin, by its full path: '/cards' and '/es/cards' */

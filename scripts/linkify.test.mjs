@@ -34,6 +34,6 @@ property('text with no address is left as it is', string('ahtps:/ .,()（）。�
 test('an address already in an anchor, or two in a row, links once each', () => {
   assert.equal(linkify('<a href="https://x.test/a">https://x.test/a</a>'), '<a href="https://x.test/a">https://x.test/a</a>');
   assert.equal(linkify('https://a.test https://b.test/'), '<a href="https://a.test">https://a.test</a> <a href="https://b.test/">https://b.test/</a>');
-  assert.equal(linkify('在https://www.kevinliu.studio/zh/battle/arena竞技场。'), '在<a href="https://www.kevinliu.studio/zh/battle/arena">https://www.kevinliu.studio/zh/battle/arena</a>竞技场。');
+  assert.equal(linkify('在https://www.kevinliu.studio/zh/battle/classic竞技场。'), '在<a href="https://www.kevinliu.studio/zh/battle/classic">https://www.kevinliu.studio/zh/battle/classic</a>竞技场。');
   assert.equal(linkify('&lt;https://www.kevinliu.studio/cards/elo.md&gt;'), '&lt;<a href="https://www.kevinliu.studio/cards/elo.md">https://www.kevinliu.studio/cards/elo.md</a>&gt;');
 });

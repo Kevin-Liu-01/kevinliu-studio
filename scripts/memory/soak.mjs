@@ -101,7 +101,7 @@ async function act(page, path) {
   }
 }
 
-const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['/', '/cards/turboslide', '/cards/claude-of-tanks', '/about', '/battle', '/battle/arena', '/404'];
+const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['/', '/cards/turboslide', '/cards/claude-of-tanks', '/about', '/battle', '/battle/classic', '/404'];
 
 async function pagesMode(name) {
   for (const path of PAGES) {
@@ -145,7 +145,7 @@ async function soakMode(name) {
   const left = () => SECS * 1000 - (Date.now() - t0);
   const visited = new Set();
   while (left() > 0 || visited.size < 6) {
-    const plan = ['/', `/cards/${CARDS[i % CARDS.length]}`, '/about', '/battle', '/battle/arena', '/', 'BACK', 'BACK', `/cards/${CARDS[(i + 9) % CARDS.length]}`, '/404'];
+    const plan = ['/', `/cards/${CARDS[i % CARDS.length]}`, '/about', '/battle', '/battle/classic', '/', 'BACK', 'BACK', `/cards/${CARDS[(i + 9) % CARDS.length]}`, '/404'];
     for (step of plan) {
       if (left() <= 0 && visited.size >= 6) break;
       if (step === 'BACK') await page.goBack({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});

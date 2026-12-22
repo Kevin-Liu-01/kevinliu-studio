@@ -1,9 +1,9 @@
-// Each card's whole face, cut out of its share image (public/og/<id>.jpg has the whole card in its middle, lib/share.ts), for the duel's
-// plates, sheets, thrown cards and the Mat. A tenth of the share image's weight, and always cut from the one the site ships.
+// Each card's whole face, cut out of its share image (public/og/<id>.jpg has the whole card in its middle, lib/share.ts), for the 3D
+// battle's plates, sheets, thrown cards and the Mat. A tenth of the share image's weight, and always cut from the one the site ships.
 import type { APIRoute } from 'astro';
 import path from 'node:path';
 import sharp from 'sharp';
-import { byId } from '../lib/cards';
+import { byId } from '../../../lib/cards';
 
 export const prerender = true;
 export const getStaticPaths = () => Object.keys(byId).map((id) => ({ params: { id } }));

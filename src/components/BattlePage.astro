@@ -1,108 +1,35 @@
 ---
-import Seo from './Seo.astro';
-import Analytics from './Analytics.astro';
-import Release from './Release.astro';
-import { graph, page } from '../lib/schema';
-import { SITE, NAME, person } from '../lib/site';
+// Main's pixel battle (src/battle/), at /battle/classic: the same engine as the 3D battle (src/duel/), drawn with sprites on a
+// card mat or a painted floor. The switch in its rail carries the battle under way between the two.
+import BattleFrame from './BattleFrame.astro';
+import BattleModes from './BattleModes.astro';
+import { NAME } from '../lib/site';
 import { L } from '../i18n';
 import { versioned } from '../lib/assets';
-import { FACES } from '../i18n/faces';
-import { battleStringsSrc } from '../lib/i18n-battle';
-import { battleMd } from '../lib/twins';
-import { linkify } from '../lib/linkify.mjs';
-import { KL_PATH, neuTokens } from '../lib/cards';
-import { KEY } from '../lib/state.mjs';
+import { KL_PATH } from '../lib/cards';
 import '../battle/battle.css';
 import '../battle/arena.css';
 import '../battle/mat.css';
 import { playmats } from '../battle/engine.js';
 import { icon } from '../battle/art.js';
-interface Props { mode: 'mat' | 'arena'; code?: string }
-const { mode, code = 'en' } = Astro.props;
+interface Props { mode?: 'mat' | 'arena'; code?: string }
+const { mode = 'arena', code = 'en' } = Astro.props;
 const l = L(code), t = l.t;
-const path = l.p(mode === 'arena' ? '/battle/arena' : '/battle');
-const title = t(mode === 'arena' ? 'battle.titleArena' : 'battle.title');
-const description = t(mode === 'arena' ? 'battle.descriptionArena' : 'battle.description', { name: NAME });
-const game = { '@type': 'VideoGame', '@id': `${SITE}${l.p('/battle')}#game`, name: t('battle.game', { name: NAME }), url: `${SITE}${l.p('/battle')}`, description: t('battle.gameDescription', { name: NAME }), genre: 'Card battle', playMode: 'SinglePlayer', gamePlatform: 'Web browser', applicationCategory: 'GameApplication', operatingSystem: 'Web browser', isAccessibleForFree: true, inLanguage: l.lang, image: `${SITE}/share/battle.jpg`, author: { '@id': person['@id'] }, creator: { '@id': person['@id'] } };
-const share = mode === 'arena' ? 'arena' : 'battle';
-const jsonld = graph(page({ path, type: 'WebPage', name: title, description, image: `${SITE}/share/${share}.jpg`, crumbs: mode === 'arena' ? [[t('battle.title'), l.p('/battle')], [t('battle.arena'), path]] : [[t('battle.title'), path]], mainEntity: { '@id': game['@id'] }, code }), game);
-const alt = t(mode === 'arena' ? 'battle.altArena' : 'battle.alt');
-// the page's own faces for its language (scripts/i18n-fonts.py), as Base.astro declares them
-// each face covers what the battle's own subset lacks (battleRange: é, – and — among them)
-const faces = l.en ? [] : Object.values(FACES).filter((f) => f.battleRange && (f.locales.length > 1 || f.locales.includes(l.code)));
-// The page's one h1 and its rules, printed by the server from the battle's Markdown twin (the same words in every
-// language), outside #app so the boot never hides them. They are for screen readers and crawlers; the battle shows the
-// same rules by playing. Without scripts the battle cannot start, so they show instead (noscript, below)
-const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// a bare address as a link by linkify.mjs (a CJK sentence runs on with no space after it), not one already in a link
-const inline = (s: string) => linkify(escHtml(s)
-  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
-  .replace(/`([^`]+)`/g, '<code>$1</code>'));
-const rulesHtml = battleMd(code).trim().split(/\n\n+/)
-  .filter((b) => !b.startsWith('# ') && !b.includes('/battle.md>'))
-  .map((b) => (b.startsWith('- ') ? `<ul>${b.split('\n').filter(Boolean).map((x) => `<li>${inline(x.replace(/^- /, ''))}</li>`).join('')}</ul>` : `<p>${inline(b)}</p>`))
-  .join('');
-const twinSection = `<section class="kl-twin"><h1>${escHtml(title)}</h1>${rulesHtml}</section>`;
-const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Round";src:url(${versioned(f.file)}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${f.battleRange}}`).join('');
-const font = versioned('/fonts/katagami-round-battle.woff2');
-// Katagami's text samples also use three script-specific cuts. Only request a cut if its glyphs are shown.
-const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['hebrew','U+5D0,U+5E9-5EA']].map(([tag, range]) =>
-  `@font-face{font-family:"Katagami Round";src:url(${versioned('/fonts/katagami-round-'+tag+'.woff2')}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${range}}`).join('');
 const labels = (key: string) => t(`battle.${key}`);
 const kit = versioned('/battle/vendor/broadcast/kit.js');
 const strings = versioned('/battle/shared/strings.js');
 const engines = versioned('/battle/shared/engines.js');
 const sound = versioned('/sound/sound.js');
 ---
-<!doctype html>
-<html lang={l.lang} data-boot>
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ecf1f8" />
-  {/* Opt in before external styles arrive. A cold navigation can otherwise
-      miss the transition before the battle stylesheet is available. */}
-  <style is:inline>
-    @view-transition { navigation: auto; }
-    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-  </style>
-  <style is:inline set:html={neuTokens} />
-  <script is:inline define:vars={{prefs: KEY}}>
-    (function () {
-      const page = document.documentElement;
-      let theme = new URLSearchParams(location.search).get('theme');
-      try {
-        theme = theme || localStorage.getItem(prefs.theme);
-        if (localStorage.getItem(prefs.pause) === '1') page.dataset.paused = '';
-      } catch {}
-      page.dataset.theme = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    })();
-  </script>
-  <base href={`/battle/${mode}/`} />
-  <Seo title={title} description={description} path={path} share={share} imageAlt={alt} jsonld={jsonld} twin={`${path}.md`} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
-  {faces.filter((f) => f.locales.includes(l.code)).map((f) => <link rel="preload" href={versioned(f.file)} as="font" type="font/woff2" crossorigin />)}
-  <style is:inline set:html={`@font-face{font-family:"Katagami Round";src:url(${font}) format("woff2");font-weight:100 900;font-display:block}${scripts}${faceCss}`} />
-  {[kit, engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js'].map(href => <link rel="modulepreload" href={href} />)}
-  {!l.en && <script is:inline defer src={battleStringsSrc(l.code)}></script>}
-  <Release />
-  <Analytics />
-  <noscript><style is:inline>#app{display:none!important}.kl-twin.kl-twin{position:static;width:auto;height:auto;clip-path:none;padding:24px}body{overflow:auto!important}</style></noscript>
-</head>
-<body>
-  <Fragment set:html={twinSection} />
+<BattleFrame kind="classic" code={code} boot base={`/battle/${mode}/`} preload={[kit, engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
   <main id="app" data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
-    data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
-    <header class="rail" aria-label={labels('title')}>
-      <div class="brand"><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span><small>{labels('title')}</small></div>
-      <div class="modes" role="group" aria-label={labels('mode')}>
-        {(['mat','arena'] as const).map(m => <button id={`mode-${m}`} aria-pressed={mode === m} aria-keyshortcuts="M">
-          <Fragment set:html={icon(m)} />{labels(m)}
-        </button>)}
-      </div>
+    data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
+    <header class="rail" aria-label={labels('titleClassic')}>
+      <div class="brand"><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span></div>
+      <BattleModes code={code} current="classic" />
       <div class="tools">
+        {/* the floor this battle stands on; only the other one shows (arena.css) */}
+        {(['mat','arena'] as const).map(m => <button id={`mode-${m}`} title={labels(m)} aria-label={labels(m)} aria-pressed={mode === m} aria-keyshortcuts="M"><Fragment set:html={icon(m)} /></button>)}
         <button id="speed" title={labels('speed')} aria-keyshortcuts="X">1×</button>
         <button id="sound" title={labels('sound')} aria-label={labels('sound')} aria-keyshortcuts="N" aria-pressed="false"><Fragment set:html={icon('sound') + icon('mute')} /></button>
         <button id="motion" title={t('frame.pause')} aria-label={t('frame.pause')} aria-pressed="false">
@@ -173,5 +100,4 @@ const sound = versioned('/sound/sound.js');
     }, 12000);
   </script>
   <script>import '../battle/main.js';</script>
-</body>
-</html>
+</BattleFrame>

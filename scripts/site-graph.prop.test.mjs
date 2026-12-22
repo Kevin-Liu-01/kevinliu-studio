@@ -10,7 +10,7 @@ import { property, int, bool, pick, array, record } from './lib/prop.mjs';
 import { mutant, refuted } from './lib/mutant.mjs';
 
 const SITE = 'https://site.test';
-const ROUTES = ['/about', '/cards', '/cards/a', '/cards/b-c', '/battle', '/battle/arena'];
+const ROUTES = ['/about', '/cards', '/cards/a', '/cards/b-c', '/battle', '/battle/classic'];
 const LANGS = ['es', 'ja', 'pt', 'zh'];
 const hreflang = (code) => ({ '': 'en', pt: 'pt-BR', zh: 'zh-Hans' })[code] ?? code;
 

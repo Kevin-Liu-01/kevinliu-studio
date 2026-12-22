@@ -53,7 +53,7 @@ const BOOT = String.raw`(function(){var d=document.documentElement,q=new URLSear
 // for this navigation, so card links and back/forward restores stay independent.
 const battlePath = JSON.stringify(l.p('/battle'));
 const handoff = main === 'gallery' ? String.raw`
-if(to===${battlePath}||to===${battlePath}+'/arena'){
+if(to===${battlePath}||to===${battlePath}+'/classic'){
   var root=document.documentElement;
   if(root.hasAttribute('data-paused')||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)){vt.skipTransition();return}
   root.dataset.battleExit=scrollY<48?'header':'dock';

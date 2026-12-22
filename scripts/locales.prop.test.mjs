@@ -19,7 +19,7 @@ const IDS = fighters.map((f) => f.id);
 
 // every route the site builds in English (src/pages), card pages and share images expanded; each language has the same
 // paths under its code (robots.txt and the share images are English only, which split and lp do not need to know)
-const PAGES = ['/', '/about', '/launches', '/cards', '/battle', '/battle/arena', '/404', ...IDS.map((id) => `/cards/${id}`)];
+const PAGES = ['/', '/about', '/launches', '/cards', '/battle', '/battle/classic', '/404', ...IDS.map((id) => `/cards/${id}`)];
 const FILES = ['/llms.txt', '/llms-full.txt', '/robots.txt', '/gallery.js', '/records.js', '/battle-strings.js', '/index.md',
   ...PAGES.filter((p) => p !== '/' && p !== '/404').map((p) => `${p}.md`), ...['home', 'about', 'launches', 'cards', 'battle', 'arena', '404', ...IDS].map((n) => `/share/${n}.jpg`)];
 const ROUTES = [...PAGES, ...FILES];
@@ -91,8 +91,8 @@ test('mutation controls: every locale and negotiation property fails on its plan
   // split without its "a whole segment" lookahead: /esx reads as Spanish
   const loose = await mutant(LOCALES, ['(?=\\/|$)', '']);
   refuted('split(lp(c, p)) is {c, p} for generated paths (control: no segment end)', anyRoute, safe(roundTrips(loose.lp, loose.split)), { runs: 2000 });
-  // the Vary rule without the arena: /battle/arena is negotiated but its cache is not told
-  const noArena = routes.map((r) => (varyRoutes(routes).includes(r) ? { ...r, src: r.src.replace('battle|battle/arena|', 'battle|') } : r));
+  // the Vary rule without the arena: /battle/classic is negotiated but its cache is not told
+  const noArena = routes.map((r) => (varyRoutes(routes).includes(r) ? { ...r, src: r.src.replace('battle|battle/classic|', 'battle|') } : r));
   assert.notDeepEqual(noArena, routes);
   refuted('Vary: Accept is exactly where an Accept rewrite can answer (control: arena dropped)', anyRoute, varyExact(noArena), { runs: 2000 });
   // a language-list check that counts the languages: a swapped one keeps the count

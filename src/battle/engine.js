@@ -18,7 +18,7 @@ export async function loadBattle(urls) {
   );
   const { engine, Match } = globalThis.bcKit.showdown;
   const version = await engineFor(location.hash, { ...engine, Match });
-  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t };
+  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, frozen: Boolean(version.frozen), t };
 }
 
 export function settings(hash, defaultMode, seed) {

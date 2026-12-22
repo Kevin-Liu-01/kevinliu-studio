@@ -4,10 +4,10 @@ import * as FX from '../fx.js';
 import * as A from '../actors.js';
 import { wait } from '../clock.js';
 import { disc } from '../palette.js';
-import { context, register, prime, clear } from './kit.js';
+import { context, register, prime, clear, sweep } from './kit.js';
 
 const FILES = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('./cast/*.js')), MOVES = /** @type {Record<string, any>} */ ({});
-export { prime, clear };
+export { prime, clear, sweep };
 export async function loadMoves(/** @type {string[]} */ ids) { await Promise.all(ids.map(async (id) => { try { const m = await FILES[`./cast/${id}.js`]?.(); if (m) { MOVES[id] = m.default; register(id, m.shaders); } } catch (e) { console.error(`moves of ${id}`, e); } })); }
 /** For the bench: put a file's moves in by hand. */
 export function put(/** @type {string} */ id, /** @type {any} */ m) { MOVES[id] = m.default; register(id, m.shaders); }

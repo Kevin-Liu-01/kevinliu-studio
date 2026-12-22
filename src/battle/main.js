@@ -50,6 +50,13 @@ async function boot() {
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
+    // the 3D battle opens on the turn this one has reached; it has no towers, so a hand with one is dealt again there
+    const hand = match.forms
+      ? `#team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`
+      : address(rules, match, config).replace(/&(?:mode|map|leaders|mat|forms)=[^&]*/g, '');
+    for (const where of ['arena', 'mat'])
+      $(`.modes [data-where=${where}]`).href =
+        root.dataset.battle + (where === 'mat' ? '?mode=mat' : '') + hand + `&trainer=${config.leaders[0]}&mode=${where}`;
     $('#leave').href =
       root.dataset.home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
   }
@@ -80,7 +87,6 @@ async function boot() {
     scene.clear();
     config.mode = root.dataset.mode = mode;
     for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
-    document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
     setFloor();
     document.querySelectorAll('.trainer').forEach((el, i) => {
       const src = `/battle/media/trainers/${config.leaders[i]}.png`;

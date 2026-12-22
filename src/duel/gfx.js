@@ -139,13 +139,16 @@ export function compile(/** @type {any} */ o) {
 /** The part of the stage the HUD leaves free, in pixels from each edge; the view is centred in it. */
 export const free = { top: 0, right: 0, bottom: 0, left: 0 };
 export const view = { w: 1, h: 1, aspect: 1.6 };
+/** Narrower than this, the free part is an upright phone's: the shots there look along the line between the two sides, which takes
+ * less width, so the lens stays long and the fighters large (actors.js). */
+export const UPRIGHT = 1.1;
 /** Point the camera's view at the free part. Cheap: it touches no buffer, so the insets can move while a turn starts. */
 export function aimView() {
   const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
   const fw = Math.max(1, w - free.left - free.right), fh = Math.max(1, h - free.top - free.bottom);
   Object.assign(view, { w, h, aspect: fw / fh });
   // the shots are framed for the free part; the picture goes on under the HUD around it
-  const tan = Math.tan(THREE.MathUtils.degToRad(17)) * Math.max(1, 1.62 / (fw / fh));
+  const tan = Math.tan(THREE.MathUtils.degToRad(17)) * Math.max(1, (view.aspect < UPRIGHT ? 1.07 : 1.62) / view.aspect);
   camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tan * (h / fh)));
   camera.aspect = w / h;
   const dx = (free.right - free.left) / 2, dy = (free.bottom - free.top) / 2;

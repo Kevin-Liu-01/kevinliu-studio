@@ -1,0 +1,18 @@
+---
+// The three battles, in the rail of both pages: the 3D arena, the 3D card table, and the pixel battle. Links, so each opens
+// in a tab of its own; the scripts keep their addresses on the battle under way (src/duel/main.js, src/battle/main.js), and
+// the 3D page answers its own two in place.
+import { L } from '../i18n';
+import { icon } from '../battle/art.js';
+interface Props { code: string; current: 'arena' | 'classic' }
+const { code, current } = Astro.props;
+const l = L(code);
+const MODES = [
+  { id: 'arena', href: `${l.p('/battle')}#mode=arena`, label: l.t('battle.arena'), art: icon('arena') },
+  { id: 'mat', href: `${l.p('/battle')}?mode=mat#mode=mat`, label: l.t('battle.mat'), art: icon('mat') },
+  { id: 'classic', href: l.p('/battle/classic'), label: l.t('duel.classic'), art: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6v3h3v3h3v6h-3v3h-3v3H9v-3H6v-3H3V9h3V6h3zm0 6v6h6V9z"/></svg>' },
+];
+---
+<nav class="modes" aria-label={l.t('duel.where')}>
+  {MODES.map((m) => <a href={m.href} data-where={m.id} aria-current={m.id === current ? 'true' : undefined}><Fragment set:html={m.art} /><span>{m.label}</span></a>)}
+</nav>

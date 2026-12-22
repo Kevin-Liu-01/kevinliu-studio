@@ -32,8 +32,8 @@ button:disabled {cursor:default;opacity:.4}
   background:linear-gradient(100deg,#0f1929,#080f1c 50%,#0e1625);
   border-bottom:1px solid #ab90566b;z-index:3;
 }
-.brand,.modes,.rail button,.tools,.tools a,.actions,.actions button,.prompt,.command-row {display:flex;align-items:center}
-.modes button {justify-content:center;padding:0 14px;gap:10px}
+.brand,.modes,.modes a,.rail button,.tools,.tools a,.actions,.actions button,.prompt,.command-row {display:flex;align-items:center}
+.modes a {justify-content:center;padding:0 14px;gap:10px}
 .tools {justify-self:end}
 .tools button,.tools a {justify-content:center;gap:9px;font-weight:600}
 #sound[aria-pressed=false] .i-sound,#sound[aria-pressed=true] .i-mute {display:none}
@@ -178,7 +178,7 @@ button:active:enabled {filter:brightness(1.36)}
   #order {display:none}
   .actions button {padding-inline:10px}
   .brand {font-size:18px;gap:10px}
-  .modes button {min-width:80px;padding:0 10px;gap:6px}
+  .modes a {min-width:80px;padding:0 10px;gap:6px}
   .tools a span {display:none}
   .hearts {font-size:12px}
   .identity small {font-size:10px}
@@ -203,7 +203,7 @@ button:active:enabled {filter:brightness(1.36)}
   .brand span,.tools a span,.prompt>.ic,#turn::before,#turn::after {display:none}
   .rail {grid-template-columns:auto auto 1fr;height:58px;gap:10px}
   .modes {gap:1px;padding:3px}
-  .modes button {font-size:13px;gap:5px;min-width:60px;height:31px;padding:0 8px}
+  .modes a {font-size:13px;gap:5px;min-width:60px;height:31px;padding:0 8px}
   .tools {gap:2px}
   .tools button,.tools a {min-width:clamp(32px,8.8vw,42px);height:40px}
   .tools .ic {width:18px;height:18px}
@@ -249,7 +249,7 @@ button:active:enabled {filter:brightness(1.36)}
 }
 @media (max-width:370px) {
   .modes .ic {display:none}
-  .modes button {min-width:50px;padding-inline:4px}
+  .modes a {min-width:50px;padding-inline:4px}
   .cmove {padding-inline:6px;gap:6px}
   .numbers {font-size:10px;gap:3px}
   .numbers span:first-child .ic {display:none}
@@ -272,7 +272,7 @@ button:active:enabled {filter:brightness(1.36)}
   .rail {height:45px}
   .brand {display:flex;font-size:14px}
   .modes {padding:2px}
-  .modes button {height:28px;font-size:12px}
+  .modes a {height:28px;font-size:12px}
   .score {top:5px;width:95%;grid-template-columns:1fr 18% 1fr}
   .plate,.plate[data-side=rival] {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
   .plate[data-side=rival] {flex-direction:row-reverse}

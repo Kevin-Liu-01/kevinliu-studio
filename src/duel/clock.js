@@ -2,13 +2,13 @@
 // change of speed (the Speed key, or holding the stage to hurry) reaches what is already playing, and a hit-stop
 // freezes all of it at once.
 
-export const T = { speed: 1, hurry: 1, frozen: false };
+export const T = { speed: 1, hurry: 1, slow: 1, frozen: false };
 const anims = new Set();
 const waits = new Set();
 let last = 0, raf = 0;
 
 /** How fast scene time runs against the wall clock now. */
-export const rate = () => (T.frozen ? 0 : T.speed * T.hurry);
+export const rate = () => (T.frozen ? 0 : T.speed * T.hurry * T.slow);
 
 function tick(now) {
   const dt = last ? Math.min(64, now - last) : 16;
@@ -56,6 +56,14 @@ function retime() {
 }
 export function setSpeed(n) { T.speed = n; retime(); }
 export function setHurry(n) { T.hurry = n; retime(); }
+
+let easing = 0;
+/** Scene time runs at `k` of itself for `ms` of wall time, unless the visitor is hurrying: a card going down. */
+export function slow(/** @type {number} */ k, /** @type {number} */ ms) {
+  if (T.hurry > 1) return;
+  clearTimeout(easing); T.slow = k; retime();
+  easing = setTimeout(() => { T.slow = 1; retime(); }, ms);
+}
 
 /** A hit-stop: scene time stands still for `ms` of wall time. */
 export function freeze(ms) {

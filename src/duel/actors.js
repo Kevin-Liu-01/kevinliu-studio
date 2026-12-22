@@ -2,7 +2,7 @@
 // watches them. A model moves its own parts (`models/`); this file moves the whole of it. Everything runs on the scene
 // clock (`clock.js`), so speed, hurry and hit-stop reach it.
 import * as THREE from 'three';
-import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view, compile } from './gfx.js';
+import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view, UPRIGHT, compile } from './gfx.js';
 import { AT, ringColor } from './world.js';
 import { model, loadModel } from './models/index.js';
 import { tween, ease, wait } from './clock.js';
@@ -112,6 +112,8 @@ export function spot(side) { const a = toScreen(anchor(side, 0.62)), t = toScree
 const SHOT = {
   // both of them, yours nearer: where a command is given
   wide: () => [V(-2.6, 2.7, 12.6), V(-0.95, 1.3, -0.7)],
+  // the same on an upright screen: from behind your side, so the two stand one above the other
+  upright: () => [V(-7.5, 4.3, 10.4), V(-1.8, 1.0, 0.9)],
   // over your shoulder at theirs, and past theirs at yours
   player: () => [V(-5.0, 2.75, 8.7), V(0.7, 1.3, -0.9)],
   rival: () => [V(5.2, 2.2, 6.3), V(-0.55, 1.2, -0.1)],
@@ -130,10 +132,12 @@ export function frames(/** @type {Record<string, () => [any, any]> | undefined} 
 const cam = { pos: V(-2.6, 2.7, 12.6), at: V(-0.95, 1.3, -0.7), idle: 0, idleTo: 1, shake: 0, kick: V() };
 let job = 0;
 /** Move the camera to a named shot; 0 ms cuts. */
-export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide' ? 1 : 0.25, curve = ease.inOut } = {}) {
+export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide' ? (view.aspect < UPRIGHT ? 0.4 : 1) : 0.25, curve = ease.inOut } = {}) {
+  const up = view.aspect < UPRIGHT; if (up && name === 'wide') name = 'upright';
   const [p1, a1] = Array.isArray(name) ? [name[0].clone(), name[1].clone()] : (over[name] ?? SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
-  // a narrow view stands further back, so both stay whole in it
-  if (view.aspect < 1.25) { const back = 1.14; /* the lens widens too (gfx.js) */ p1.sub(a1).multiplyScalar(String(name).startsWith('hit') || String(name).startsWith('see') ? 1 + (back - 1) * 0.5 : back).add(a1); }
+  // a narrow view stands further back, so both stay whole in it: all the way where both are in the picture, a little where one is
+  const near = /^(hit|see)/.test(String(name)), back = up ? (name === 'upright' ? 1 : near ? 1.2 : name === 'won' ? 1.15 : 1.5) : view.aspect < 1.25 ? (near ? 1.07 : 1.14) : 1;
+  p1.sub(a1).multiplyScalar(back).add(a1);
   cam.idleTo = idle;
   if (calm.matches) ms = 0;
   return tween(ms, (t) => { if (me !== job) return; cam.pos.lerpVectors(p0, p1, t); cam.at.lerpVectors(a0, a1, t); }, curve);
@@ -180,6 +184,8 @@ export async function enter(side, { onOpen, from: hand = null } = {}) {
   await tween(ms(420), (t) => { const k = ease.back(t); s.pose.scale.set(Math.max(0.05, 2 - k - (1 - t) * 0.9), Math.max(0.05, k), Math.max(0.05, 2 - k - (1 - t) * 0.9)); s.pose.position.y = Math.sin(Math.min(1, t * 1.15) * Math.PI) * 0.5 * (1 - t); }, ease.linear);
   s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0);
 }
+/** On its place already, with no entrance: a battle taken up again, or shown again. */
+export function place(side) { const s = sides[side]; s.out = true; s.m.root.visible = true; ringColor(side, s.who.energy); }
 /** Back into its card, and away. */
 export async function recall(side, { to: hand = null } = {}) {
   const s = sides[side], c = s.card; if (!s.out) return;

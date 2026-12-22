@@ -1,6 +1,6 @@
 ---
 name: src-skill
-description: Pages, components, layouts and styles of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/arena wrap the round battle page, plus about, launches (Kevin's launch films from public/launches), 404, the .md twins, llms files and robots. Read before editing here.
+description: Pages, components, layouts and styles of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/classic wrap the round battle page, plus about, launches (Kevin's launch films from public/launches), 404, the .md twins, llms files and robots. Read before editing here.
 ---
 
 # kevinliu-studio / src
@@ -17,7 +17,7 @@ in `src/`, not `pages/`, because Astro publishes any `.md` file under `pages/` a
 - `views/Home.astro`: the wall, deck, pack, dock, lens and stage, printed by `markup.js`; loads the gallery scripts and the
   sound boot (and, translated, `/<code>/gallery.js` before gallery.js).
 - `pages/cards/[id].astro`: the card at full size on its own colour, numbers, trait, moves and receipts, prev and next.
-- `pages/battle.astro`, `battle/arena.astro`: `components/BattlePage.astro` with the mode.
+- `pages/battle.astro`, `battle/classic.astro`: `components/BattlePage.astro` with the mode.
 - `pages/[...twin].md.ts`: every page's Markdown twin in every language, one endpoint over `TWINS` (`lib/twins.ts`).
 - `llms*.txt.ts`, `robots.txt.ts`: the other text endpoints. `sw.js.ts`: the service worker (`src/lib/sw.mjs`).
 

@@ -4,9 +4,10 @@
 import * as THREE from 'three';
 import { scene, camera, onFrame, V, calm, toScreen, compile } from './gfx.js';
 import { tween, ease, wait } from './clock.js';
+import { ROSTER } from './cast.js';
 
 /** @type {any[]} */
-export const ROSTER = JSON.parse(document.querySelector('#duel-trainers')?.textContent ?? '[]');
+export { ROSTER };
 const KEY = 'kevin-liu-studio:duel-trainer', URL_OF = (/** @type {string} */ id) => `/battle/media/trainers/${id}.png`;
 const PX = 1 / 47, CELL = [96, 128];
 // the sheet, by row: what each pose is called, from the front and from behind

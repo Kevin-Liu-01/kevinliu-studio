@@ -8,8 +8,8 @@ const fails = [];
 // one request, redirects not followed; a protected preview's bypass headers come from the environment (lib/http.mjs)
 const get = async (path, headers = {}) => { const r = await request(base, base + path, headers); return { r, text: r.status === 200 ? await r.text() : '' }; };
 // English at the root and two of the other languages (src/i18n/locales.mjs), one Latin and one CJK
-const pages = ['/', '/cards', '/about', '/launches', '/battle', '/battle/arena', '/cards/claude-of-tanks', '/cards/katagami', '/cards/atlas',
-  '/es', '/es/cards', '/es/about', '/ja/launches', '/es/battle/arena', '/es/cards/katagami', '/ja', '/ja/about', '/ja/battle', '/ja/cards/atlas'];
+const pages = ['/', '/cards', '/about', '/launches', '/battle', '/battle/classic', '/cards/claude-of-tanks', '/cards/katagami', '/cards/atlas',
+  '/es', '/es/cards', '/es/about', '/ja/launches', '/es/battle/classic', '/es/cards/katagami', '/ja', '/ja/about', '/ja/battle', '/ja/cards/atlas'];
 for (const p of pages) {
   const { r, text } = await get(p);
   if (r.status !== 200) fails.push(`${p}: ${r.status}`);
@@ -17,8 +17,8 @@ for (const p of pages) {
   const md = await get(p, { Accept: 'text/markdown' });
   if (md.r.status !== 200 || !/^# /.test(md.text)) fails.push(`${p}: Accept text/markdown gave ${md.r.status}`);
 }
-for (const p of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap-index.xml', '/index.md', '/battle/arena.md', '/cards/elo.md', '/og/home.jpg', '/share/about.jpg', '/cards.md', '/favicon.ico', '/sound/manifest.gallery.json', '/cb6a3653b4728bdc971aba0603513583.txt',
-  '/es/llms.txt', '/ja/llms-full.txt', '/es/index.md', '/zh/cards/elo.md', '/ko/battle/arena.md']) {
+for (const p of ['/llms.txt', '/llms-full.txt', '/robots.txt', '/sitemap-index.xml', '/index.md', '/battle/classic.md', '/cards/elo.md', '/og/home.jpg', '/share/about.jpg', '/cards.md', '/favicon.ico', '/sound/manifest.gallery.json', '/cb6a3653b4728bdc971aba0603513583.txt',
+  '/es/llms.txt', '/ja/llms-full.txt', '/es/index.md', '/zh/cards/elo.md', '/ko/battle/classic.md']) {
   const { r } = await get(p);
   if (r.status !== 200) fails.push(`${p}: ${r.status}`);
 }

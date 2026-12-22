@@ -25,12 +25,12 @@ async function worth(/** @type {Buffer} */ png) {
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
 const p = await b.newPage({ viewport: { width: W, height: H + 56 }, deviceScaleFactor: 1 });
 await p.routeWebSocket(/.*/, () => {});
-await p.goto(`${base}/duel?seed=900719&mode=arena`); await p.waitForSelector('.duel[data-phase=command]', { timeout: 60000 });
+await p.goto(`${base}/battle?seed=900719&mode=arena`); await p.waitForSelector('.duel[data-phase=command]', { timeout: 60000 });
 await p.addStyleTag({ content: 'astro-dev-toolbar,header,.plate,.deck,.tools,.say,.callout,.bub,.pops,.title{display:none!important}.duel{height:100dvh!important}' });
 const ids = want === 'all' ? await p.evaluate(() => /** @type {any} */ (window).__duel.E.FIGHTERS.map((/** @type {any} */ f) => f.id)) : want.split(',');
 for (const id of ids) {
   const moves = await p.evaluate(async (/** @type {string} */ id) => {
-    const { A, H, W, M, T, G, E } = /** @type {any} */ (window).__duel, cast = JSON.parse(document.querySelector('#duel-cast')?.textContent ?? '{}'), def = E.fighterDef(id), foe = id === 'loop' ? 'mailroom' : 'loop';
+    const { A, H, W, M, T, G, E } = /** @type {any} */ (window).__duel, cast = (await import(/** @type {any} */ (document.querySelector('.duel')).dataset.cast)).CAST, def = E.fighterDef(id), foe = id === 'loop' ? 'mailroom' : 'loop';
     H.away(); H.hush(); Object.assign(G.free, { top: 0, bottom: 0, left: 0, right: 0 }); G.resize(); await W.travel(def.disciplines[0]); await M.loadMoves([id]); await M.prime();
     for (const [s, q] of [['player', id], ['rival', foe]]) { await A.recall(s); await A.cast(s, cast[q]); await A.enter(s); }
     T.two.player.root.visible = T.two.rival.root.visible = false; const el = document.querySelector('.duel'); if (el instanceof HTMLElement) el.dataset.phase = 'turn'; await A.shot('wide', 0); await G.compile(G.scene);

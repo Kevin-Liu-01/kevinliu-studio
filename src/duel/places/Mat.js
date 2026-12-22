@@ -10,7 +10,7 @@ import { DISC, RING } from '../palette.js';
 import { tween, ease } from '../clock.js';
 
 // the kl mark, as the site's header draws it
-const KL_PATH = document.querySelector('.kl path')?.getAttribute('d') ?? '';
+const KL_PATH = document.querySelector('.brand .kl path')?.getAttribute('d') ?? '';
 
 const W = 19, D = 13.6, TOP = 0, CW = 3.7, CH = CW * 1.397, BW = 1.86, BH = BW * 1.397;
 /** Where cards lie: the one in play under its fighter, the bench beside it, on the side away from the other team. */
@@ -23,9 +23,27 @@ const SPOT = {
 const canvas = (/** @type {number} */ w, /** @type {number} */ h, /** @type {(g: any, w: number, h: number) => void} */ draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const mark = (/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s, /** @type {string} */ c) => { g.save(); g.translate(x - s / 2, y - s / 2); g.scale(s / 80, s / 80); g.translate(-8, -5); g.fillStyle = c; g.fill(new Path2D(KL_PATH)); g.restore(); };
 const glyph = (/** @type {any} */ g, /** @type {string} */ d, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s, /** @type {string} */ c, w = 1.7) => { g.save(); g.translate(x - s / 2, y - s / 2); g.scale(s / 20, s / 20); g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(/** @type {any} */ (DISC)[d].mark)); g.restore(); };
-/** The mat's print: two halves, contour lines that swell round the two places in play, the card spots, and the mark on the line. */
-function matPrint(/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h) {
-  const px = w / W, X = (/** @type {number} */ x) => (x + W / 2) * px, Y = (/** @type {number} */ z) => (z + D / 2) * px;
+// the cloths: this table's own, and the pixel battle's three
+const CLOTH_KEY = 'kevin-liu-studio:duel-cloth', OTHERS = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('../../battle/mats/*.svg', { query: '?raw', import: 'default' }));
+const CLOTHS = [
+  { id: 'contour', art: 'linear-gradient(135deg, #b8455a 0 44%, #e9b08a 44% 56%, #273a8c 56%)' }, { id: 'astrarium', art: 'linear-gradient(135deg, #101a44 50%, #d9b566 50%)' },
+  { id: 'seigaiha', art: 'linear-gradient(135deg, #41a496 50%, #f0543f 50%)' }, { id: 'momiji', art: 'linear-gradient(135deg, #6b1f2c 50%, #f0a24a 50%)' },
+];
+let cloth = 'contour'; try { const c = localStorage.getItem(CLOTH_KEY); if (CLOTHS.some((x) => x.id === c)) cloth = c ?? cloth; } catch { /* private mode */ }
+/** @type {any} */ let printed = null;
+/** A cloth's picture, sized for the canvas (an SVG with no size of its own draws as nothing in some browsers). */
+async function picture(/** @type {string} */ id) {
+  const load = OTHERS[`../../battle/mats/${id}.svg`]; if (!load) return null;
+  const i = new Image(); i.src = `data:image/svg+xml,${encodeURIComponent(String(await load()).replace('<svg ', '<svg width="1600" height="900" '))}`; await i.decode(); return i;
+}
+/** Print the mat again in the cloth chosen. */
+async function lay(/** @type {string} */ id) {
+  cloth = id; try { localStorage.setItem(CLOTH_KEY, id); } catch { /* private mode */ }
+  const at = printed, pic = await picture(id).catch(() => null); if (!at || at !== printed || cloth !== id) return;
+  const c = at.image; matPrint(c.getContext('2d'), c.width, c.height, pic); at.needsUpdate = true;
+}
+/** This table's own ground: two halves, contour lines that swell round the two places in play, and the disciplines' marks. */
+function ground(/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ px) {
   const a = g.createLinearGradient(0, 0, w * 0.35, h); a.addColorStop(0, '#b8455a'); a.addColorStop(0.44, '#d9776a'); a.addColorStop(0.5, '#e9b08a'); a.addColorStop(0.56, '#4d78c4'); a.addColorStop(1, '#273a8c'); g.fillStyle = a; g.fillRect(0, 0, w, h);
   // contours, drawn as the level sets of two hills
   const R = rng(7), f = (/** @type {number} */ x, /** @type {number} */ z) => { const q = (/** @type {any} */ p, /** @type {number} */ k) => k * Math.exp(-((x - p.x) ** 2 + (z - p.z) ** 2) / 17); return q(AT.player, 1) + q(AT.rival, 1) + Math.sin(x * 0.55 + z * 0.3) * 0.16 + Math.sin(z * 0.8 - x * 0.25 + 2) * 0.12; };
@@ -34,6 +52,11 @@ function matPrint(/** @type {any} */ g, /** @type {number} */ w, /** @type {numb
   g.putImageData(im, 0, 0);
   // scattered marks of the seven disciplines, faint
   for (let i = 0; i < 46; i++) { const x = R() * w, y = R() * h; glyph(g, RING[i % 7] ?? 'Infra', x, y, 26 + R() * 34, 'rgba(255,255,255,.13)'); }
+}
+/** The mat's print: two halves, contour lines that swell round the two places in play, the card spots, and the mark on the line. */
+function matPrint(/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ pic = null) {
+  const px = w / W, X = (/** @type {number} */ x) => (x + W / 2) * px, Y = (/** @type {number} */ z) => (z + D / 2) * px;
+  if (pic) { const k = Math.max(w / pic.width, h / pic.height); g.drawImage(pic, (w - pic.width * k) / 2, (h - pic.height * k) / 2, pic.width * k, pic.height * k); g.fillStyle = 'rgba(12,16,40,.16)'; g.fillRect(0, 0, w, h); } else ground(g, w, h, px);
   // the line between the two halves, and the mark on it
   const dir = Math.atan2(AT.rival.z - AT.player.z, AT.rival.x - AT.player.x) + Math.PI / 2; g.save(); g.translate(w / 2, h / 2); g.rotate(dir); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = px * 0.07; g.beginPath(); g.moveTo(-px * 14, 0); g.lineTo(-px * 1.35, 0); g.moveTo(px * 1.35, 0); g.lineTo(px * 14, 0); g.stroke(); g.restore();
   g.beginPath(); g.arc(w / 2, h / 2, px * 1.2, 0, TAU); g.fillStyle = '#e6eaf8'; g.fill(); mark(g, w / 2, h / 2, px * 1.62, '#1c2550');
@@ -92,7 +115,8 @@ function build(/** @type {(...o: any[]) => void} */ add, /** @type {(f: (t: numb
   // the table, and the mat with its stitched edge
   const tw = canvas(touch ? 1024 : 2048, 1024, wood); tw.wrapS = tw.wrapT = THREE.RepeatWrapping; tw.repeat.set(1.6, 1.6);
   const table = new THREE.Mesh(new RoundedBoxGeometry(44, 1.4, 28, 4, 0.4), new THREE.MeshPhysicalMaterial({ map: tw, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 })); table.position.set(0, -0.82, -0.6); table.receiveShadow = true;
-  const print = canvas(touch ? 1026 : 1900, touch ? 734 : 1360, matPrint), weave = new THREE.MeshStandardMaterial({ map: print, roughness: 0.86 });
+  const print = canvas(touch ? 1026 : 1900, touch ? 734 : 1360, (g, w, h) => matPrint(g, w, h)), weave = new THREE.MeshStandardMaterial({ map: print, roughness: 0.86 });
+  printed = print; if (cloth !== 'contour') lay(cloth);
   weave.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM = position.xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vM; ${NOISE}`).replace('#include <map_fragment>', '#include <map_fragment>\n{ vec2 q = vM*34.; float f = clamp(1. - fwidth(q.x)*.8, 0., 1.); float t = sin(q.x*3.1416)*sin(q.y*3.1416); diffuseColor.rgb *= 1. + t*.1*f + (vn(vM*9.) - .5)*.07; }'); };
   const m = slab(1, 1), top = new THREE.Mesh(m.face, weave); top.scale.set(W, 1, D); top.position.y = TOP; top.receiveShadow = true; m.body.dispose();
   // the slab's corners are round for a square; the mat's own edge is a separate cord
@@ -131,12 +155,12 @@ function build(/** @type {(...o: any[]) => void} */ add, /** @type {(f: (t: numb
 
 /** @type {any} */
 export default {
-  name: 'The Card Table', floor: false, reach: 13, sync: (/** @type {any} */ t) => sync(t),
+  name: 'The Card Table', floor: false, reach: 13, sync: (/** @type {any} */ t) => sync(t), cloth: { list: CLOTHS, now: () => cloth, lay },
   sky: { top: '#2c1f2e', mid: '#6d4640', low: '#c98a63', cloud: 0 }, sun: { at: [-6, 13, 7], c: '#ffe9cb', k: 3.1, sky: [0, 0.3, 1] }, hemi: ['#ffe8d6', '#6a4a4a', 1.15], fog: ['#6d4640', 30, 90], exp: 1.02, env: 0.55, glow: [0.2, 1.6],
   ground: { a: '#5a3a2a', b: '#6a4632', c: '#5a3a2a', dirt: '#5a3a2a', line: '#ffffff' },
   stand: { player: V(-6.0, 0, 4.15), rival: V(5.75, 0, -3.95), cut: true, scale: 1.12 },
   shots: {
-    wide: () => [V(-0.75, 9.6, 13.3), V(-0.35, 0.35, -0.55)],
+    wide: () => [V(-0.75, 9.6, 13.3), V(-0.35, 0.35, -0.55)], upright: () => [V(-7.2, 10.2, 10.6), V(-1.0, 0.4, 0.5)],
     player: () => [V(-5.6, 5.4, 9.6), V(0.7, 0.9, -0.9)], rival: () => [V(5.6, 4.6, 7.6), V(-0.8, 0.8, 0.1)],
     hitrival: () => [V(-0.2, 3.3, 5.2), V(2.6, 0.95, -1.9)], hitplayer: () => [V(0.6, 3.3, 9.0), V(-2.6, 0.9, 2.0)],
     seerival: () => [V(1.2, 3.1, 4.4), V(3.4, 1.05, -2.3)], seeplayer: () => [V(-1.7, 3.1, 8.6), V(-3.6, 1.0, 1.7)],

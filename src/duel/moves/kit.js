@@ -87,7 +87,10 @@ function lend() {
 /** Compile what moves register, and the surfaces they share, before the first turn, and draw them for a frame or two under the ground: a driver may finish a program only when it is drawn. */
 export async function prime() { const g = new THREE.Group(), q = geo('prime', () => new THREE.PlaneGeometry(1, 1)); while (pool.length < N) pool.push(makeScreen()); for (const m of [...Object.values(shaders), mat('#ffffff'), mat('#ffffff', { transparent: true }), lit('#ffffff'), lit('#ffffff', 1.5, { transparent: true }), mat('#ffffff', { map: pic('prime', 4, 4, () => {}) })]) g.add(new THREE.Mesh(q, m)); g.add(new THREE.InstancedMesh(q, mat('#ffffff'), 1)); g.position.y = -60; scene.add(g); for (const p of pool) { p.root.visible = true; p.root.position.set(0, -60, 0); } const lent = lend(); await compile(scene); g.traverse((m) => { m.frustumCulled = false; }); await new Promise((ok) => setTimeout(ok, 60)); for (const u of lent) u.value = null; scene.remove(g); for (const p of pool) if (!p.live) p.root.visible = false; }
 /** Nothing of a move stays. */
-export function clear() { for (const p of pool) { p.live = null; p.root.visible = false; } for (const o of placed) scene.remove(o); placed.clear(); for (const q of geos.values()) q.dispose?.(); geos.clear(); for (const m of mats.values()) m.dispose(); mats.clear(); for (const k of Object.keys(shaders)) { shaders[k].dispose(); delete shaders[k]; } }
+/** Take what a move left standing off the field, and keep what the moves are made of. */
+export function sweep() { for (const p of pool) { p.live = null; p.root.visible = false; } for (const o of placed) scene.remove(o); placed.clear(); }
+/** The battle is over: let go of everything its moves were made of. */
+export function clear() { sweep(); for (const q of geos.values()) q.dispose?.(); geos.clear(); for (const m of mats.values()) m.dispose(); mats.clear(); for (const k of Object.keys(shaders)) { shaders[k].dispose(); delete shaders[k]; } }
 
 // ---------------------------------------------------------------- one move's hands
 /** @param {{ id: string, side: string, name: string, power: number, hits: number, miss: boolean, onHit: (i: number, n: number) => void }} o */
