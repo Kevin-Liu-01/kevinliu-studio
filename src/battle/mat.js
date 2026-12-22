@@ -262,7 +262,7 @@ function tableView(zone, { frames, duration }, animate, handoff) {
 }
 
 export function playMatAttack(zone, timing, animate, handoff) {
-  const done = tableView(zone, timing.framing, animate, handoff);
+  const done = timing.framing && tableView(zone, timing.framing, animate, handoff);
   playStock(zone.querySelector('.actor'), zone.dataset.side === 'player' ? 1 : -1, timing, animate);
   return done;
 }

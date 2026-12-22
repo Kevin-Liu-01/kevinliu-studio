@@ -245,10 +245,9 @@ function strikeAnimation({
   if (zone) {
     timing.accent = accentFor(hit, hits - 1);
     timing.framing = attackCamera(box, timing, rate, !mat, !!handoff);
-    if (handoff) handoff.view = timing.framing.frames.at(-1);
-    timing.camera = mat
-      ? playMatAttack(zone, timing, animate, handoff)
-      : moveCamera(zone.closest('.world'), timing.framing, animate, box, handoff);
+    if (handoff && timing.framing) handoff.view = timing.framing.frames.at(-1);
+    if (mat) timing.camera = playMatAttack(zone, timing, animate, handoff);
+    else if (timing.framing) timing.camera = moveCamera(zone.closest('.world'), timing.framing, animate, box, handoff);
   }
   timing.onImpact = (i) => {
     const last = i === hits - 1;

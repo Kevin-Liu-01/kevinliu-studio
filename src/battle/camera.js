@@ -111,9 +111,11 @@ function blendView(view, held, weight) {
   };
 }
 
-// Attack framing only knows the clock. Keep the centre fixed for both sides,
-// including every hit of a combo and the return to the starting position.
-export function attackCamera({ width, height }, { arrivals, duration }, rate, arena, hold = false) {
+// Ordinary hits and misses leave the board alone. Only critical hits and
+// knockouts get a centred zoom, driven by the clock rather than the actors.
+export function attackCamera({ width, height }, timing, rate, arena, hold = false) {
+  if (!timing.accent) return;
+  const { arrivals, duration } = timing;
   const first = arrivals[0];
   const last = arrivals.at(-1);
   const pull = last + 100;
