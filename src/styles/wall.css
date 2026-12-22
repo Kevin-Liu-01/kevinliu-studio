@@ -1,0 +1,68 @@
+/* the home wall, loaded by views/Home.astro alone: no other page prints one */
+/* on a touch screen no wall card paints a filter, near or far: FAR's rule for every card, so nothing on a card changes as
+   it crosses a screen's margin, and no card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
+   card's colour; the lens keeps them). With the posters-only wall (scripts/phone-memory.mjs) a phone's wall card is one
+   raster and no composited layer (docs/performance.md, Memory) */
+@media (pointer: coarse) {
+  .wall > .pocket :is(.card, .card *) { filter: none !important; }
+  /* a touch-lifted card is dragged flat to the dock (rituals.js aims a tilt for a mouse only), so the tilt's layers draw
+     nothing here: the glitter's and the rim's sliding streaks, the gloss (whose translate3d at opacity 0 outlived every
+     drop and kept the card's face composited, 25 layers and 24 MB a card), and the body's 3D context. The one live print
+     a lift makes (scripts/phone-memory.mjs) paints into the card's own layer instead of making its parts composite: held,
+     188 MB -> 77 MB, and after the drop the wall is as it was */
+  .wall > .pocket .card :is(.tw, .spec, .glare) { will-change: auto !important; transform: none !important; }
+  .wall > .pocket .card .body { transform-style: flat !important; will-change: auto !important; }
+  .wall > .pocket .card canvas { will-change: auto !important; }
+}
+/* a wall card more than a screen away paints no filters (Home.astro): WebKit keeps a buffer the size of each filtered
+   box once painted (the cracks' glow covers the whole card), so 26 cards held about 190 MB on an iPhone. Nothing on
+   screen changes: the card takes them back a screen before it shows (docs/performance.md, Memory). Every pocket is
+   printed far and the hold lets the ones on screen near before the first frame, so these rules hold only where scripts
+   run */
+@media (scripting: enabled) {
+  .wall > .pocket[data-far] :is(.card, .card *) { filter: none !important; }
+  /* a card skipped for the first frame (data-skip: every card but those on screen, then every card more than eight
+     screens away, Home.astro) is neither styled nor laid out: on a throttled phone the first frame waited on 1.6 s of
+     layout and 0.5 s of style for all 26 cards, two of them on screen. Eight screens is past the distance at which the
+     browser starts a lazy picture on a slow connection, because a skipped card's pictures never start: at one screen a
+     throttled phone scrolling the wall saw six subjects arrive 0.3 to 2 s after their card, at four screens two. A skipped card keeps
+     its box (the card is var(--card) wide at 63 / 88; the size is the pocket's content box, inside its 6 px padding),
+     so nothing moves when it is let in; and it is never seen skipped, so its subject and effects, which reach past the
+     pocket, are never clipped by the containment content-visibility brings. A card within eight screens (on screen,
+     dragged, lifted) has no containment at all. Only where the clip can be widened (Chromium, Firefox): a card that
+     jumps on screen (a keyboard focus far down) shows whole in the frame before the observer lets it in.
+     The Machine view prints records, not cards, so it keeps its own sizes */
+  @supports (overflow-clip-margin: 1px) {
+    [data-mode="human"] .wall > .pocket[data-skip]:not(.tile) { content-visibility: auto; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); overflow-clip-margin: 160px; }
+  }
+}
+/* a theme flip's cards well off screen (frame.js skipFar): skipped for the flip's own frame at the box they already
+   have, so their restyle waits until frame.js lets them back, two a frame, or all at once on a scroll */
+@media (scripting: enabled) {
+  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
+}
+/* the deck and the pack print every card's poster as a background (the pack's fan, twice over; the deck's previous-site
+   face), and a background is never lazy: on a phone those 1.5 MB came with the page, ahead of the first card. Both tiles
+   start far in the HTML, so their backgrounds wait until the same observer finds them a screen away, by which time the
+   wall's own posters (the same files) are usually in the cache. A page without scripts never clears data-far, so the
+   rule holds only where scripts run */
+@media (scripting: enabled) { .wall > .pocket[data-far] :is(.fan i, .prev) { background-image: none !important; } }
+/* the wall's plate is the keyboard's focus as the arrows walk it: an ink ring 2 px outside the focused pocket, sized
+   once (every pocket is the same size) and slid on transform. It stands over the wall rather than under it, since a
+   pocket is opaque clay, and replaces the card's own outline while it shows (a forced-colours ring is its border) */
+.wall[data-plates] { position: relative; }
+.wall[data-plates] > .plate {
+  inset: auto; left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
+}
+.wall[data-plates] > .plate.on { transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--plate-t, 160ms) var(--ease, ease-out); }
+.wall[data-plates] > .plate.on[data-fresh] { transition: opacity var(--t-in, 140ms) var(--ease, ease-out); }
+:root:not([data-mode='machine']) .wall[data-plated] > .pocket > :first-child:focus-visible { outline-color: transparent; }
+/* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
+   while focused, as a label at the foot of its pocket */
+.wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
+/* Swap In tints its rows on hover itself (ui.css); where the plate stands in its group, the plate is the hover */
+@media (hover: hover) and (pointer: fine) { :root .swapin:has(> .plate) > .swaprow:hover { background: none; } }
+/* the wall's foot keeps 96 px clear under the last row and the dock, so the last cards scroll clear of it */
+html:has(.dock) footer.foot { padding-bottom: calc(var(--dock) + 96px); }
+/* focus scrolling keeps a focused control clear of the fixed Pick Three dock */
+html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }

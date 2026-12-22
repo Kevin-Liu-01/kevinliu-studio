@@ -240,4 +240,4 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
 :root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
 /* each card is its row of the twin's table, so its hidden poster gives up its box (at one column wide it was 1.6k px) */
-:root[data-mode='machine'] .posters .mini { display: none; }
+:root[data-mode='machine'] .posters .win { display: none; }

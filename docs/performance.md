@@ -778,3 +778,9 @@ layer, so `scripts/memory/layers.mjs` (47.9 MB of backing in both builds) could 
   260). It fails 1de31a7 (first visit 83 to 91 repeats, 336 / 234 / 284) and passes fdbe84c (no repeats, 181 / 91 /
   137; 12-04, first and return legs). On the wall after a card page (12-08, the same path without the lifts) 1de31a7
   had 104 to 201 repeats and 3e080e3 224 to 238, both far over the caps; no worker had 1, pictures left alone 1.
+
+## Styles by page (2026-12-21)
+
+`site.css` is on every page, so it holds only what every page uses. The home wall's rules are in `wall.css` (Home alone)
+the repairs to the synced card faces in `faces.css` (Home and Card), and the mini poster in `mini.css` (Cards and Card). Moving them out made room under the 14 KB budget
+of the plain pages; a rule that names `.wall` or `.card` belongs in one of those two.

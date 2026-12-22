@@ -1934,3 +1934,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   logo's `ink` flag; rounds 847dfa930 already holds the new values. tools/test.mjs now pins all 31.
 - **Open**: the dock's Pack and Play and the header's brand mark are glyphs alone on a phone with no tooltip: the site's
   tooltips are for a mouse (site.css), and a phone shows none.
+
+## 2026-12-21 battle interface, cards index and card faces (branch battle/arena-redesign, not pushed)
+
+- **Decided**: Kevin asked for a better interface, a faint picture of each move behind its button, better cards and more
+  speed, and for Next.js. Next.js is planned on its own (`docs/next.md`), not mixed into this branch: its first step is one
+  measured page, then a decision.
+- **Duel**: records, what beats what, a team picker, results per card and keys (`docs/duel.md`). The 104 move stills in
+  `src/duel/previews/` come from `scripts/duel/previews.mjs`; take them again when a move or a stadium changes.
+- **Sync is blocked on this Mac**: the rounds folder is missing, so `pnpm sync` cannot run. Card repairs made without it
+  are in `src/styles/faces.css`; move them into the rounds when the folder is back.
+- **Styles**: `site.css` holds only what every page uses; the wall, faces and mini posters have their own sheets
+  (`docs/performance.md`, Styles by page).

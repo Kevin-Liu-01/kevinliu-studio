@@ -1,0 +1,5 @@
+/* a card's mini (cards.ts miniHtml): its poster ground with its subject standing on it, at the card's own ratio */
+.mini { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 8px; background: color-mix(in oklab, var(--ink-1) 10%, var(--clay)); box-shadow: var(--raise-s); }
+.mini .mp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.mini .ms { position: absolute; height: auto; max-width: none; pointer-events: none; }
+:active > .mini, :active > .hx > .mini { transform: scale(var(--press-s, .98)); }
