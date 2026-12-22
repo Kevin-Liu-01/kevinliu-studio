@@ -456,10 +456,13 @@
     measuring = true;
     M.idle(() => { measuring = false; measure(); });
   };
-  // the page's scroll as its scroll events leave it, so no frame reads it (window.scrollY lays the page out first)
-  let sy = 0;
-  addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
-  const cardRect = (id) => { const c = cards[id]; return measuredAt === innerWidth && c.at ? { x: c.at.x, y: c.at.y - sy, w: c.at.w, h: c.at.h } : rectOf(c.el); };
+  let sy = 0, moved = true;
+  addEventListener('scroll', () => { moved = true; }, { passive: true });
+  function pageTop() {
+    if (moved) { sy = scrollY; moved = false; }
+    return sy;
+  }
+  const cardRect = (id) => { const c = cards[id]; return measuredAt === innerWidth && c.at ? { x: c.at.x, y: c.at.y - pageTop(), w: c.at.w, h: c.at.h } : rectOf(c.el); };
   const lensRect = () => (measuredAt === innerWidth && lensAt ? { ...lensAt } : rectOf(insCard));
   // a card's place for a cue's pan: its box read only if a listener asks, and then from the idle measure (cardRect)
   const placeOf = (id) => ({ getBoundingClientRect() { const r = cardRect(id); return { x: r.x, y: r.y, left: r.x, top: r.y, width: r.w, height: r.h, right: r.x + r.w, bottom: r.y + r.h }; } });
@@ -474,7 +477,7 @@
     el.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') warmSoon(c.id);
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || G.ritual) return;
-      c.sy = sy;
+      c.sy = pageTop();
       c.box = measuredAt === innerWidth && c.home ? { x: c.home.x, y: c.home.y - c.sy, w: c.home.w, h: c.home.h } : rectOf(c.pocket);
       // the cue first, and with the card's place: nothing in this task reads layout after its writes
       cue('ui.hover', placeOf(c.id), { card: c.id });
@@ -484,8 +487,8 @@
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !fine.matches || RM() || c.drag) return;
-      if (!c.box) { c.box = rectOf(c.pocket); c.sy = sy; }
-      const r = c.box, top = r.y - (sy - c.sy);
+      if (!c.box) { c.box = rectOf(c.pocket); c.sy = pageTop(); }
+      const r = c.box, top = r.y - (pageTop() - c.sy);
       // a hand that turns back faster than 0.6 card widths a second sounds the tilt (the cue's own cooldown spaces them),
       // sent before the tilt's write and with the card's place, so it reads no layout
       const t = e.timeStamp;

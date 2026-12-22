@@ -117,5 +117,18 @@ export function viewportGallery(text) {
     }
   }
 `);
+  // Sampling scrollY while the wall is dirty can force an entire layout.
+  // Only the next request for a card position needs a fresh offset.
+  change('  // the page\'s scroll as its scroll events leave it', '  const cardRect =', `  let sy = 0, moved = true;
+  addEventListener('scroll', () => { moved = true; }, { passive: true });
+  function pageTop() {
+    if (moved) { sy = scrollY; moved = false; }
+    return sy;
+  }
+`);
+  change('c.at.y - sy,', '', 'c.at.y - pageTop(),');
+  change('      c.sy = sy;', '', '      c.sy = pageTop();');
+  change('c.box = rectOf(c.pocket); c.sy = sy;', '', 'c.box = rectOf(c.pocket); c.sy = pageTop();');
+  change('r.y - (sy - c.sy)', '', 'r.y - (pageTop() - c.sy)');
   return text;
 }
