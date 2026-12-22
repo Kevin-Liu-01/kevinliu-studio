@@ -1,6 +1,6 @@
 // Drawing for the screens moves put in the world: the site's faces, panels, windows, pointers and typing, on a plain 2D
 // context. Every function takes the context first. Sizes are canvas pixels.
-export const SANS = '"Katagami Sans", "Helvetica Neue", Arial, sans-serif', MONO = '"Katagami Mono", ui-monospace, Menlo, monospace';
+export const SANS = '"Katagami Round", "Helvetica Neue", Arial, sans-serif', MONO = '"Katagami Mono", ui-monospace, Menlo, monospace';
 export const INK = '#1b2338', DIM = '#66718a', LINE = '#dde4ee', PAPER = '#ffffff', NIGHT = '#10151f';
 /** Words. `size` 34 or more reads from the wide shot; under 26 does not. Returns the width. */
 export function text(g, s, x, y, { size = 34, weight = 600, color = INK, align = 'left', base = 'middle', mono = false, max = 0, alpha = 1 } = {}) {

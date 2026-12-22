@@ -2,9 +2,11 @@
    and the plain pages. The room's tokens (--ground the page, --clay a white panel, --ink-1..3, --raise-s a hairline and
    one soft shadow, --sink-s a tint) come from the tokens every page inlines (vendor/ex/neu-tokens.css), so a card page
    and the gallery stand in the same light. No skeuomorphism (Kevin, 12-15): flat panels, pills, slate ink. */
+/* The synced card stylesheet names a face directly. Keep the room and card backs on the site face. */
+body .card, body .back.info code { font-family: var(--sans); }
 /* the room names its face with no fallback (ui.css --sans); every page adds the Arial cut to the face's width and line
    (Base.astro), so text never lands on a default serif */
-:root { --sans: 'Katagami Sans', 'Katagami Sans Fallback', ui-sans-serif, system-ui, sans-serif; --site: var(--sans); --measure: 64ch; }
+:root { --sans: 'Katagami Round', 'Katagami Round Fallback', ui-sans-serif, system-ui, sans-serif; --site: var(--sans); --measure: 64ch; }
 /* a touch screen prints the frosted slips' 1x tile (Kevin, 2026-11-28): ui.css's 2x raster is 89 KB fetched at high
    priority beside the first screen's pictures, the 1x 23 KB, and the grain is noise at 180 px either way */
 @media (pointer: coarse) { :root { --frost: url("/ex/icons/frost.webp"); } }
@@ -17,7 +19,7 @@
    end state, never a delay. Ambient motion (the grounds, idle loops, the holo, the brand mark's hover loop) is
    animation, not transition, and keeps its speed. */
 @media (prefers-reduced-motion: reduce) {
-  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --t-roll: 0ms; --rise: 0px; }
+  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --rise: 0px; }
 }
 /* the frame's height: 56 px, 64 on a touch screen, on every page; the room's lens and wall caps read it as --hdr */
 :root { --frame: 56px; --hdr: var(--frame); --mono: 'Katagami Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
@@ -28,12 +30,11 @@
    the stand into the next stand on the pager, from the side it came from); the frame and the dock hold still under
    their own names. ::view-transition takes no input, so a click during one lands on the live page. Reduced motion
    (and ?reduced) has none (Base.astro VT skips them). */
-@view-transition { navigation: auto; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-/* a touch screen changes page with none: WebKit's capture of the travelling card held the new page's first frame about
-   60 ms (iPhone 15 Pro pager 138 ms against the speed pass's 63; redesign A fix 1, speed-1-7), so the page is there in
-   the frame it loads, as the speed pass had it */
-@media (pointer: coarse) { @view-transition { navigation: none; } }
+/* Card captures cost a frame on phone WebKit. Only Home and Battle
+   also opt into the shared header transition on a touch screen. */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
@@ -184,7 +185,7 @@ header.top .menu:not(:popover-open) { opacity: 0; transform: translateY(calc(-1 
 @starting-style { header.top .menu:popover-open { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-in, 0.96)); } }
 header.top .menu a {
   display: grid; grid-template-columns: 1fr auto 18px; align-items: center; gap: 12px; min-height: 36px; padding: 0 10px; border-radius: 10px;
-  color: var(--ink-2); text-decoration: none; font: 500 15px/20px ui-sans-serif, system-ui, sans-serif; outline-offset: -2px;
+  color: var(--ink-2); text-decoration: none; font: 500 15px/20px var(--sans); outline-offset: -2px;
   transition: background-color var(--t-tint, 100ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
 }
 header.top .menu a:focus { background: var(--clay-hi); color: var(--ink-1); }
@@ -221,14 +222,3 @@ footer.foot :is(a, button) {
 @media (hover: hover) and (pointer: fine) { footer.foot :is(a, button):hover { color: var(--ink-1); } }
 footer.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); transition: none; }
 footer.foot button { border: 0; background: none; cursor: pointer; }
-
-/* ---------- plain pages: about, the battle's notes, 404 ---------- */
-.prose { max-width: var(--measure); margin: 0 auto; padding: 40px var(--g) 0; font: 400 17px/1.6 var(--site); color: var(--ink-1); }
-.prose h1 { margin: 0 0 16px; font: 800 clamp(34px, 5vw, 48px)/1.05 var(--sans); }
-.prose h2 { margin: 36px 0 12px; font: 700 18px/24px var(--sans); }
-.prose a { color: inherit; text-underline-offset: 3px; }
-.prose ul { padding-left: 1.1em; }
-.prose li { margin: 6px 0; }
-.prose .lede { font-size: 20px; line-height: 1.45; }
-.prose dt { margin-top: 18px; font: 700 17px/24px var(--sans); }
-.prose dd { margin: 4px 0 0; }

@@ -183,7 +183,7 @@ async function play(/** @type {{ team?: string[], rival?: string[], seed?: numbe
   history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}${q.has('mode') ? `&mode=${where}` : ''}`);
   root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
   const lead = { player: match.state.teams.player[match.state.sides.player.active], rival: match.state.teams.rival[match.state.sides.rival.active] };
-  await Promise.all([document.fonts.load('800 20px "Katagami Sans"'), document.fonts.load('600 20px "Katagami Mono"')]).catch(() => {});
+  await Promise.all([document.fonts.load('800 20px "Katagami Round"'), document.fonts.load('600 20px "Katagami Mono"')]).catch(() => {});
   const place = await go(lead.rival); await T.meet(match.seed, q.get('trainer')); T.stand(W.here().stand); H.me(T.two.player.who);
   await Promise.all([A.cast('rival', who(lead.rival)), A.cast('player', who(lead.player))]);
   room(); A.shot('sky', 0, { idle: 0 }); await M.loadMoves([...match.team, ...match.rival]); await FX.prime(); await M.prime(); await T.prime(); 

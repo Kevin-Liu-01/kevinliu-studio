@@ -3,5 +3,6 @@
    every line's band covered the tails of the letters above it; here it is exactly one line tall */
 .card.dz[data-fam='B'] .ln { background: linear-gradient(var(--pp) 0 0) 50% 50% / 100% 4.4cqw no-repeat; box-shadow: none; }
 /* families S and T ran their printed ground straight through the words: each row stands on a panel of the card's own tint, as
-   the other families' rows do, and the grid shows between the rows */
-.card.dz:is([data-fam='S'], [data-fam='T']) :is(.trait, .move)::before { background: color-mix(in oklab, color-mix(in oklab, var(--p), white 45%) 78%, transparent); }
+   the other families' rows do, and the grid shows between the rows
+   (the two shares add up to 78%, which is the panel's opacity) */
+.card.dz:is([data-fam='S'], [data-fam='T']) :is(.trait, .move)::before { background: color-mix(in oklab, var(--p) 43%, white 35%); }

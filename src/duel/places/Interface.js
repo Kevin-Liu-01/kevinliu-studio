@@ -8,7 +8,7 @@ import { V, touch } from '../gfx.js';
 import { TAU, noise, sm, C, rng, paint, flat, scatter } from '../land.js';
 import { U, D, POLAR, clock, pol, patch, screen, parts, panels, band, wedge, ring, picture, people, flashes, flags, lights } from '../stadium.js';
 
-const NAVY = '#122447', DUSK = '#24407a', WHITE = '#f6fafd', CYAN = '#22c3da', CORAL = '#ff6b4a', SUN = '#ffc53d', VIOLET = '#7b6cf6', FACE = '"Katagami Sans", "Helvetica Neue", Arial, sans-serif';
+const NAVY = '#122447', DUSK = '#24407a', WHITE = '#f6fafd', CYAN = '#22c3da', CORAL = '#ff6b4a', SUN = '#ffc53d', VIOLET = '#7b6cf6', FACE = '"Katagami Round", "Helvetica Neue", Arial, sans-serif';
 const DECK = 23.5, SPANS = [[-114, 2], [46, 114]];
 /** @type {any} */
 export default {

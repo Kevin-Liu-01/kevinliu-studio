@@ -8,7 +8,7 @@ import { V } from '../gfx.js';
 import { TAU, noise, C, rng, paint, flat, heightAt, scatter, rock, around } from '../land.js';
 import { U, D, POLAR, clock, pol, patch, screen, parts, panels, band, wedge, ring, picture, people, flashes, flags } from '../stadium.js';
 
-const INK = '#1b2233', RED = '#d8432b', PAPER = '#fff3d9', BLUE = '#2c62e8', WOOD = '#4c3226', OAK = '#a07a58', FACE = '"Katagami Sans", "Helvetica Neue", Arial, sans-serif';
+const INK = '#1b2233', RED = '#d8432b', PAPER = '#fff3d9', BLUE = '#2c62e8', WOOD = '#4c3226', OAK = '#a07a58', FACE = '"Katagami Round", "Helvetica Neue", Arial, sans-serif';
 /** @type {any} */
 export default {
   name: 'The Letter Dunes',

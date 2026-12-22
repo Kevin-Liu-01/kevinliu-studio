@@ -44,7 +44,7 @@ export const PLANTED = [
   ['a share image that is not there', 'og:image https://www.kevinliu.studio/og/elo.jpg does not exist in dist', ['/og/elo.jpg'], remove('/og/elo.jpg')],
   ['a Markdown twin that is not there', 'Markdown twin /cards/elo.md missing', ['/cards/elo.md'], remove('/cards/elo.md')],
   ['a franchise name in a script', '/ex/markup.js: franchise name', ['/ex/markup.js'], append('/ex/markup.js', Buffer.from(`\n// ${'Pok'}e${'mon'}\n`))],
-  ['a face whose bytes moved under its ?v= token', '/fonts/katagami-sans-site.woff2?v=', ['/fonts/katagami-sans-site.woff2'], flip('/fonts/katagami-sans-site.woff2', 4097)],
+  ['a face whose bytes moved under its ?v= token', '/fonts/katagami-round-site.woff2?v=', ['/fonts/katagami-round-site.woff2'], flip('/fonts/katagami-round-site.woff2', 4097)],
   ['a poster a page shows that is not there', 'broken reference posters/elo.webp', ['/ex/posters/elo.webp'], remove('/ex/posters/elo.webp')],
   ['GPS in a share image', '/og/home.jpg: GPS in EXIF', ['/og/home.jpg'], append('/og/home.jpg', gps)],
   ['JSON-LD that claims a rating', '/cards/katagami.html: JSON-LD: ItemPage has aggregateRating', ['/cards/katagami.html'], edit('/cards/katagami.html', '"@type":"ItemPage"', '"@type":"ItemPage","aggregateRating":{"@type":"AggregateRating","ratingValue":5}')],

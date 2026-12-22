@@ -109,7 +109,7 @@ export function own(fragment, { uniforms = {}, vertex = '', head = '', attrs = '
   return m;
 }
 export const paper = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = /** @type {any} */ (c.getContext('2d')); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; return t; };
-export const FONT = '"Katagami Sans", "Helvetica Neue", Arial, sans-serif';
+export const FONT = '"Katagami Round", "Helvetica Neue", Arial, sans-serif';
 
 // ---------------------------------------------------------------- the people
 /** A crowd, one small person to a seat [x, y, z, turn, tone]. They sway by themselves and jump, arms up, when it is loud. */

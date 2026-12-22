@@ -1944,5 +1944,5 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   `src/duel/previews/` come from `scripts/duel/previews.mjs`; take them again when a move or a stadium changes.
 - **Sync is blocked on this Mac**: the rounds folder is missing, so `pnpm sync` cannot run. Card repairs made without it
   are in `src/styles/faces.css`; move them into the rounds when the folder is back.
-- **Styles**: `site.css` holds only what every page uses; the wall, faces and mini posters have their own sheets
+- **Styles**: `site.css` holds only what every page uses; the wall (`home.css`), faces and mini posters have their own sheets
   (`docs/performance.md`, Styles by page).

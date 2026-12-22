@@ -7,7 +7,7 @@ import { NOISE } from '../gfx.js';
 
 export { THREE, mergeGeometries };
 export const TAU = Math.PI * 2;
-export const FACE = '"Katagami Sans", "Helvetica Neue", Arial, sans-serif';
+export const FACE = '"Katagami Round", "Helvetica Neue", Arial, sans-serif';
 export function rng(/** @type {number} */ seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 

@@ -2,8 +2,6 @@
 import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
-import '../styles/wall.css';
-import '../styles/faces.css';
 import '../styles/home.css';
 import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
@@ -33,7 +31,13 @@ const ART_RATIO = 88 / 63;
 const FIRST_SCREEN = 14;
 const TOUCH_FIRST = 2;
 const EAGER = `if(!matchMedia("(pointer: coarse)").matches)document.querySelectorAll('.wall > .pocket:nth-child(-n+${FIRST_SCREEN}) img[loading="lazy"]').forEach(function(i){i.loading="eager"})`;
-const lazy = (html: string) => swap(html, /<img (?!loading=)/, '<img loading="lazy" ', 'Home lazy pictures', 'some');
+// Let lazy art pick its source at layout. Otherwise WebKit requests the whole
+// wall again on return from a card, then repeats each download as it scrolls in.
+// Keep the explicit sizes for eager loads and browsers without auto sizing.
+const lazy = (html: string) => {
+  const images = swap(html, /<img (?!loading=)/, '<img loading="lazy" ', 'Home lazy pictures', 'some');
+  return swap(images, /(<img loading="lazy" [^>]*? sizes=")(?!auto,)/, '$1auto, ', 'Home lazy sizes', 'some');
+};
 // the Machine view's art: each card's subject as text, 40 characters wide (lib/ascii.ts)
 const arts = await Promise.all(fighters.map((f) => asciiArt(f.id, 40)));
 const wall = fighters.map((f, i) => {
@@ -41,7 +45,7 @@ const wall = fighters.map((f, i) => {
   const html = i === 0 ? swap(c, '<img class="poster" ', '<img class="poster" fetchpriority="high" ', 'Home first poster') : i < TOUCH_FIRST ? c : lazy(c);
   // the card is the lens's button once gallery.js has booted; until then (no scripts, or a round script that failed to
   // load) its page is a plain link beside it, which the script under the wall takes out of the tab order afterwards
-  return `<li class="pocket" data-far data-skip style="--n:${i}">${roomIn(html, code)}<a class="sr golink" href="${cardPath(f, code)}">${f.title}</a>${recordHtml(f.title, cardRecord(f, { code }), { label: cardLabel(f), art: arts[i], color: hueOf(f).energy })}</li>`;
+  return `<li class="pocket" data-skip style="--n:${i}">${roomIn(html, code)}<a class="sr golink" href="${cardPath(f, code)}">${f.title}</a>${recordHtml(f.title, cardRecord(f, { code }), { label: cardLabel(f), art: arts[i], color: hueOf(f).energy })}</li>`;
 }).join('\n');
 // The Machine view's forms of the deck, the pack and the dock, nested in the real controls: where the deck goes, what
 // the pack fills, and the team, rival and seed the dock holds (filled from gallery.js's __table by the script below)
@@ -87,12 +91,12 @@ const SOUND_BOOT = String.raw`(function(src){var done=0,K=${JSON.stringify(KEY.s
 // The wall paints at once (Kevin, 12-10: "make every single operation ... 100x faster"; BRIEF section 3, mechanism 4,
 // deletes the hold, redesign A fix 1): no hold on its pictures. Each
 // card shows its print preview (.pv, ARRIVE) until its pictures are decoded, then them, in the frame they land. Every
-// pocket is printed far and skipped (data-far, data-skip, site.css); this script, right under the wall and before the
+// pocket starts out skipped (data-skip, home.css); this script, right under the wall and before the
 // first frame, lets the first screen near (the first FIRST_SCREEN on a fine pointer, TOUCH_FIRST on a touch screen,
 // as EAGER counts them) without measuring anything (measuring here forced a layout of the whole wall in the middle of
 // the parse). From the first frame an observer lets the cards eight screens ahead be laid out (data-skip), farther
 // than the browser starts a lazy picture on a slow connection, so every card's pictures start loading where they did
-// before the skip, and the far observer below gives each card its filters a screen before it shows. Once the page has
+// before the skip. Once the page has
 // loaded, at idle, the cards below fetch (on a touch screen they stay lazy and load as they near the screen, so a phone
 // holds only the pictures it has shown); in the Machine view no picture shows, so none is fetched ahead. On a touch
 // screen that idle instead loads the wall's posters, each at its drawn width, into the page's image cache in wall
@@ -120,14 +124,16 @@ const NEAR = String.raw`(function(d){var mx=d.dataset.mode==="machine",ps=docume
     <script is:inline data-src={versioned('/sound/boot.gallery.js')} set:html={SOUND_BOOT} />
     <script is:inline defer src={versioned('/ex/gallery.js')}></script>
     <script type="application/json" id="stars" set:html={starsCfg} />
-    <script>import '../scripts/stars.js';</script>
+    <script>
+      import '../scripts/wall.js';
+      import '../scripts/stars.js';
+    </script>
   </Fragment>
   <main class="gallery" id="gallery">
     <ul class="wall" data-plates="ring" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : packTile}`} />
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
     <script is:inline set:html={NEAR} />
-    <script is:inline>/* a card more than a screen away drops its filters (the cracks' glow, the symbols' shadows, a cost 4 card's colour): WebKit keeps a device-size buffer for every filtered box it has painted, about 190 MB for the 26 cards on an iPhone. It takes them back a screen before it shows (site.css, docs/performance.md) */if("IntersectionObserver"in self){var far=new IntersectionObserver(function(es){es.forEach(function(e){e.target.toggleAttribute("data-far",!e.isIntersecting)})},{rootMargin:"100% 0px"});document.querySelectorAll(".wall > .pocket").forEach(function(p){far.observe(p)})}</script>
   </main>
   <Fragment set:html={dock} />
   <script is:inline>/* the Machine view's live parts: each well names the card it holds and the pack and Play the seed, as gallery.js's __table has them (the state the battle address carries, #team=a,b,c&rival=x,y,z&seed=N). They follow the dock's own changes */(function(){var d=document.querySelector('.dock');if(!d)return;function fill(){var t=self.__table;if(!t)return;var ws=d.querySelectorAll('.well');ws.forEach(function(w){var m=w.querySelector('[data-live="slot"]'),side=w.closest('.rival')?t.rival:t.you;if(m)m.textContent=side[+w.dataset.slot]||''});document.querySelectorAll('[data-live="seed"]').forEach(function(s){s.textContent=(s.closest('.play')?'seed=':'')+t.seed})}addEventListener('load',fill);if('MutationObserver'in self)new MutationObserver(fill).observe(d,{subtree:true,attributes:true,attributeFilter:['aria-label','data-state']})})()</script>

@@ -4,7 +4,7 @@
 //   - no zoom outside @media (pointer: fine) (the 2x face rastered every layer inside it at 4x a phone's pixels);
 //   - a will-change on a card or its face only in a state (lifted, turned, flipped, lit, the stage, the lens) or under a
 //     fine pointer, never on a resting wall card;
-//   - wall.css drops every filter on every wall card under (pointer: coarse), and no shipped sheet of the cards declares
+//   - home.css drops every filter on every wall card under (pointer: coarse), and no shipped sheet of the cards declares
 //     a transition (scripts/lib/still.mjs), so the pictures' arrival composites nothing;
 //   - gallery.js makes no wall surface on a touch screen (no canvas, so nothing above it is composited), and a
 //     touch-lifted card prints live from a pool of one that the drop releases whole.
@@ -54,8 +54,8 @@ test('a will-change on a card or its face only in a state or under a fine pointe
   }
 });
 
-test('wall.css drops every filter and the tilt\'s layers on a touch screen wall card', () => {
-  const coarse = rules(read('src/styles/wall.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
+test('home.css drops every filter and the tilt\'s layers on a touch screen wall card', () => {
+  const coarse = rules(read('src/styles/home.css')).filter((r) => r.media.some((m) => /\(pointer:\s*coarse\)/.test(m)));
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket :is(.card, .card *)' && /filter:\s*none\s*!important/.test(r.body)), 'no coarse-pointer filter: none for every wall card');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card :is(.tw, .spec, .glare)' && /will-change:\s*auto\s*!important/.test(r.body) && /transform:\s*none\s*!important/.test(r.body)), 'no coarse-pointer rule taking the tilt\'s streaks and gloss off the layer tree');
   assert.ok(coarse.some((r) => r.selector === '.wall > .pocket .card .body' && /transform-style:\s*flat\s*!important/.test(r.body)), 'no coarse-pointer flat body for a lifted wall card');

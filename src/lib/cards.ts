@@ -233,7 +233,7 @@ export const roundSheets = [...HEAD.matchAll(/<link rel="stylesheet" href="([^"]
 const UNUSED = new Set(['design/frames.gen.js', 'frames.js', 'design/frame-names.gen.js']);
 export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((m) => nth(m, 1)).filter((f) => !UNUSED.has(f));
 
-// The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-sans-site.woff2, Base.astro)
+// The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-round-site.woff2, Base.astro)
 export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'), 'utf8').replace(/^\/\*.*\*\/\n/, '');
 
 // The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols), less the battle

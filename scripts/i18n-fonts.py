@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The faces a translated page needs beyond the site's Latin subset (public/fonts/katagami-sans-site.woff2), cut from
+"""The faces a translated page needs beyond the site's Latin subset (public/fonts/katagami-round-site.woff2), cut from
 Kevin's own Katagami family (~/repos/Katagami, OFL) to exactly the characters the translations print:
 
-  public/fonts/katagami-sans-ext.woff2   accented Latin and punctuation for es, fr, de and pt (Katagami Sans)
+  public/fonts/katagami-round-ext.woff2   accented Latin and punctuation for es, fr, de and pt (Katagami Round)
   public/fonts/katagami-cjk-ja.woff2     Japanese (Katagami CJK JP)
   public/fonts/katagami-cjk-ko.woff2     Korean (Katagami CJK KR)
   public/fonts/katagami-cjk-zh.woff2     Simplified Chinese (Katagami CJK SC)
@@ -25,9 +25,10 @@ I18N = os.path.join(ROOT, 'src/i18n')
 FONTS = os.path.join(ROOT, 'public/fonts')
 
 # characters the battle page prints from its own scripts in every language (keys, scores) are Latin already
-BASE = set(chr(c) for c in TTFont(os.path.join(FONTS, 'katagami-sans-site.woff2')).getBestCmap())
-# the battle pages load the rounds' own subset instead (r4/play), which lacks a few of the site's (é, –, —)
-BATTLE = set(chr(c) for c in TTFont(os.path.join(ROOT, 'public/battle/vendor/fonts/katagami-sans-battle.woff2')).getBestCmap())
+BASE = set(chr(c) for c in TTFont(os.path.join(FONTS, 'katagami-round-site.woff2')).getBestCmap())
+# the battle pages load a dedicated Round subset, which lacks a few of the site's (é, –, —)
+BATTLE = {chr(c) for script in ['battle', 'arabic', 'hebrew', 'devanagari']
+          for c in TTFont(os.path.join(FONTS, f'katagami-round-{script}.woff2')).getBestCmap()}
 
 
 # each language's own name, as the language key and a translated twin's first line print it (src/i18n/locales.mjs)
@@ -89,15 +90,15 @@ def main():
     # counts their characters as held. Each face below holds what a page's own subset lacks: `range` is what it adds to
     # the site face, `battleRange` what it adds to the battle face
     faces = {
-        'site': {'file': '/fonts/katagami-sans-site.woff2', 'locales': [], 'base': 'site', 'range': '', 'battleRange': '', 'chars': ''.join(sorted(BASE))},
-        'battle': {'file': '/battle/vendor/fonts/katagami-sans-battle.woff2', 'locales': [], 'base': 'battle', 'range': '', 'battleRange': '', 'chars': ''.join(sorted(BATTLE))},
+        'site': {'file': '/fonts/katagami-round-site.woff2', 'locales': [], 'base': 'site', 'range': '', 'battleRange': '', 'chars': ''.join(sorted(BASE))},
+        'battle': {'file': '/fonts/katagami-round-battle.woff2', 'locales': [], 'base': 'battle', 'range': '', 'battleRange': '', 'chars': ''.join(sorted(BATTLE))},
     }
     # whitespace and controls never need a glyph of their own
     skip = {'\n', '\r', '\t'}
     lacks = lambda c: c not in BASE or c not in BATTLE
     latin = {c for c in text('es', 'fr', 'de', 'pt-BR') if lacks(c) and c not in skip and ord(c) < 0x2E80}
     jobs = [
-        ('ext', ['es', 'fr', 'de', 'pt'], 'sans/KatagamiSans[wght].ttf', 'katagami-sans-ext.woff2', latin),
+        ('ext', ['es', 'fr', 'de', 'pt'], 'round/KatagamiRound[wght].ttf', 'katagami-round-ext.woff2', latin),
     ]
     for code, gt, cjk in (('ja', 'ja', 'JP'), ('ko', 'ko', 'KR'), ('zh', 'zh-CN', 'SC')):
         chars = {c for c in text(gt) if lacks(c) and c not in skip and c not in latin}

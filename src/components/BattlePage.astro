@@ -2,7 +2,6 @@
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
-import { battleHead, battlePage, minifyInline, modulePreloads } from '../lib/battle';
 import { graph, page } from '../lib/schema';
 import { SITE, NAME, person } from '../lib/site';
 import { L } from '../i18n';
@@ -11,8 +10,13 @@ import { FACES } from '../i18n/faces';
 import { battleStringsSrc } from '../lib/i18n-battle';
 import { battleMd } from '../lib/twins';
 import { linkify } from '../lib/linkify.mjs';
-import { neuTokens, M } from '../lib/cards';
-import battleFlat from '../styles/battle-flat.css?raw';
+import { KL_PATH, neuTokens } from '../lib/cards';
+import { KEY } from '../lib/state.mjs';
+import '../battle/battle.css';
+import '../battle/arena.css';
+import '../battle/mat.css';
+import { playmats } from '../battle/engine.js';
+import { icon } from '../battle/art.js';
 interface Props { mode: 'mat' | 'arena'; code?: string }
 const { mode, code = 'en' } = Astro.props;
 const l = L(code), t = l.t;
@@ -23,82 +27,9 @@ const game = { '@type': 'VideoGame', '@id': `${SITE}${l.p('/battle')}#game`, nam
 const share = mode === 'arena' ? 'arena' : 'battle';
 const jsonld = graph(page({ path, type: 'WebPage', name: title, description, image: `${SITE}/share/${share}.jpg`, crumbs: mode === 'arena' ? [[t('battle.title'), l.p('/battle')], [t('battle.arena'), path]] : [[t('battle.title'), path]], mainEntity: { '@id': game['@id'] }, code }), game);
 const alt = t(mode === 'arena' ? 'battle.altArena' : 'battle.alt');
-// The battle in another language: the page's own frame (its rail, console keys, hints and log heading) speaks it; the
-// game inside (turn prompts, move panels, tooltips, narration, cutscenes) is the rounds' r4/play and writes English
-// until the rounds give it string tables. Each swap names markup that occurs once, so a changed round fails the build.
-function localize(body: string) {
-  if (l.en) return body;
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const pairs: [string, string][] = [
-    ['<header class="rail" aria-label="Battle">', `<header class="rail" aria-label="${esc(t('battle.title'))}">`],
-    ['<div class="team-rail" id="team" aria-label="Teams" hidden>', `<div class="team-rail" id="team" aria-label="${esc(t('battle.teams'))}" hidden>`],
-    ['role="group" aria-label="Mode">', `role="group" aria-label="${esc(t('battle.mode'))}">`],
-    ['aria-keyshortcuts="M">Mat</button>', `aria-keyshortcuts="M">${esc(t('battle.mat'))}</button>`],
-    ['aria-keyshortcuts="M">Arena</button>', `aria-keyshortcuts="M">${esc(t('battle.arena'))}</button>`],
-    ['aria-label="Battle speed"', `aria-label="${esc(t('battle.speed'))}"`],
-    ['aria-label="Sound" aria-keyshortcuts="N">', `aria-label="${esc(t('battle.sound'))}" aria-keyshortcuts="N">`],
-    ['aria-keyshortcuts="R">Replay</button>', `aria-keyshortcuts="R">${esc(t('battle.replay'))}</button>`],
-    ['aria-keyshortcuts="L">Log</button>', `aria-keyshortcuts="L">${esc(t('battle.log'))}</button>`],
-    ['<a class="key" id="leave" href="/">Leave</a>', `<a class="key" id="leave" href="${l.p('/')}">${esc(t('battle.leave'))}</a>`],
-    ['<section class="board" id="board" aria-label="Board">', `<section class="board" id="board" aria-label="${esc(t('battle.board'))}">`],
-    ['id="console" aria-label="Commands">', `id="console" aria-label="${esc(t('battle.commands'))}">`],
-    ['aria-keyshortcuts="G">Guard</button>', `aria-keyshortcuts="G">${esc(t('battle.guard'))}</button>`],
-    ['aria-keyshortcuts="S">Switch</button>', `aria-keyshortcuts="S">${esc(t('battle.switch'))}</button>`],
-    ['aria-keyshortcuts="K">Kit</button>', `aria-keyshortcuts="K">${esc(t('battle.kit'))}</button>`],
-    ['aria-keyshortcuts="A">Auto</button>', `aria-keyshortcuts="A">${esc(t('battle.auto'))}</button>`],
-    ['<dialog id="log" aria-label="Log"><div class="log-head"><b>Log</b><button type="button" class="key" id="log-close">Close</button>', `<dialog id="log" aria-label="${esc(t('battle.log'))}"><div class="log-head"><b>${esc(t('battle.log'))}</b><button type="button" class="key" id="log-close">${esc(t('battle.close'))}</button>`],
-  ];
-  for (const [from, to] of pairs) {
-    const n = body.split(from).length - 1;
-    if (n !== 1) throw new Error(`battle page (${code}): expected one ${from.slice(0, 80)}, found ${n}`);
-    body = body.replace(from, to);
-  }
-  return body;
-}
-// The battle's keys in the cards' one icon family (redesign A round 5, r4/ex/icons): each key's glyph goes in after its
-// start tag, found by its id (so the swaps above still meet their English words), and the sound key's two glyphs become
-// the family's. Their symbols come with the cards' sprite, which shared/excard.js fetches and adds to the page (icons.svg,
-// cached), so the page's html carries none.
-const KEY_ICONS: [string, string][] = [['mode-mat', 'mat'], ['mode-arena', 'arena'], ['replay', 'replay'], ['logb', 'log'], ['leave', 'leave'], ['guard', 'guard'], ['switch', 'swap'], ['kit', 'kit'], ['auto', 'auto'], ['log-close', 'close']];
-// The rail's keys are glyphs alone where the rail would run past the screen (src/styles/battle-flat.css), and the sound key
-// always: each carries its word as its tooltip (the site's [data-tip], under a mouse), shown only while its word is not
-const RAIL_TIPS = new Set(['mode-mat', 'mode-arena', 'replay', 'logb', 'leave']);
-function iconize(body: string) {
-  for (const [id, name] of KEY_ICONS) {
-    const re = new RegExp(`(<(?:button|a)\\b[^>]*\\bid="${id}"[^>]*)>([^<]*)`, 'g');
-    const n = (body.match(re) ?? []).length;
-    if (n !== 1) throw new Error(`battle page: expected one key #${id}, found ${n}`);
-    body = body.replace(re, (_, open: string, word: string) => `${open}${RAIL_TIPS.has(id) ? ` data-tip="${word.trim().replace(/"/g, '&quot;')}"` : ''}>${M.icon(name)}${word}`);
-  }
-  if (body.split(' id="sound" ').length !== 2) throw new Error('battle page: expected one sound key');
-  body = body.replace(' id="sound" ', ` id="sound" data-tip="${escHtml(t('battle.sound'))}" `);
-  for (const [from, to] of [['#bi-sound-on', '#i-sound'], ['#bi-sound-off', '#i-mute']]) {
-    if (body.split(`<use href="${from}"/>`).length !== 2) throw new Error(`battle page: expected one ${from}`);
-    body = body.replace(`<use href="${from}"/>`, `<use href="${to}"/>`);
-  }
-  return body;
-}
 // the page's own faces for its language (scripts/i18n-fonts.py), as Base.astro declares them
 // each face covers what the battle's own subset lacks (battleRange: é, – and — among them)
 const faces = l.en ? [] : Object.values(FACES).filter((f) => f.battleRange && (f.locales.length > 1 || f.locales.includes(l.code)));
-// translated words are longer, so the battle's boxes give way rather than spill: a plate's Kit shows its bag and count
-// (its name is the key's accessible name), and a phone's strip plate keeps 64 px for the HP and shortens the card's name;
-// the rival's strip then shows only the Seen chips that fit whole (one 17 px line; the rest wrap below it, hidden) instead
-// of cutting the last one; the result keeps its summary at least
-// 13em wide and lets its keys wrap beside it; the Mat's turn tab uses its short labels up to 1439 px (the rail holds the
-// long ones only in English); a plate's trait label gives way before the trait's name (and both before the Kit's count moves; the name's shrink weight is
-// 0.001, not 1, so a full label never takes a sub-pixel from the name, which ellipsized it);
-// a phone's result keys let a long label take two lines; a
-// move's tooltip lets its header and numbers wrap and its column shrink to the tip's
-// width (hud.css lays it out at its widest unwrapped row, which at 320 px ran past the 304 px tip); the rail fits at a
-// phone's width with the rounds' own narrow-phone spacing (hud.css, 389 px and under), applied below 720 px, and 12 px
-// labels under 360 px
-const railCss = l.en ? '' : '.pl-kit .pk-left.pk-left>i{display:none}.plate.plate[data-strip="true"]{grid-template-columns:minmax(0,auto) minmax(64px,1fr) auto}.plate.plate[data-strip="true"][data-side="rival"]{grid-template-columns:minmax(0,auto) minmax(64px,1fr) auto auto}.plate.plate[data-strip="true"] .pl-head{min-width:0}.plate.plate[data-strip="true"][data-side="rival"] .pl-seen{flex-wrap:wrap;height:17px;row-gap:20px;align-content:flex-start}.plate.plate[data-strip="true"] .pl-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (min-width:720px){.result.result{grid-template-columns:auto minmax(13em,1fr) minmax(0,auto)}.result.result .result-keys{min-width:0}}@media (min-width:1180px) and (max-width:1439px){.hud[data-mode="mat"] .tt-long,.hud[data-mode="mat"] .tt-first i{display:none}.hud[data-mode="mat"] .tt-short{display:inline}}.pl-trait.pl-trait{display:flex;min-width:0}.pt.pt{min-width:0;overflow:hidden}.pt.pt i{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1000 auto}.pt.pt b{flex:0 .001 auto;min-width:0}@media (max-width:719px){.result-keys.result-keys .key{white-space:normal;line-height:1.15;min-width:0;text-align:center}}.tp-move.tp-move{grid-template-columns:minmax(0,1fr)}.tp-body.tp-body{min-width:0}.tip.tip header{flex-wrap:wrap;row-gap:4px}.tp-nums.tp-nums{flex-wrap:wrap;row-gap:6px}@media (max-width:719px){#app#app .rail-keys{gap:3px}#app#app .rail-keys .tray{padding:3px;gap:3px}#app#app .rail-keys .key{padding:0 7px}#app#app .rail-keys .seg .key{min-width:0}#app#app .speed .key{min-width:38px;padding:0 6px}#app#app .key.snd{min-width:34px;padding:0 6px}}@media (max-width:359px){#app#app .rail-keys .key{padding:0 5px;font-size:12px}#app#app .rail-keys{gap:2px}#app#app .rail-keys .tray{padding:2px;gap:2px}}';
-// battle.js points Leave (the rail's and the result's) at the English wall (/#you=...) and titles the tab in English on
-// each mode switch, and sound.js names its key Sound; on a translated page Leave goes to this language's wall and the
-// title and the key's name stay in the language
-const titles = { 'Battle | Kevin Liu': `${t('battle.title')} | ${NAME}`, 'Battle, Arena | Kevin Liu': `${t('battle.titleArena')} | ${NAME}` };
-const fixScript = l.en ? '' : String.raw`(function(P,T,S){var d=Object.getOwnPropertyDescriptor(Document.prototype,'title');if(d&&d.set)Object.defineProperty(document,'title',{configurable:true,get:function(){return d.get.call(this)},set:function(v){d.set.call(this,T[v]||v)}});function f(a){if(!a.getAttribute)return;var h=a.getAttribute('href');if(a.tagName==='A'&&h&&/^\/(?:[#?]|$)/.test(h))a.setAttribute('href',P+h.slice(1));if(a.getAttribute('aria-label')==='Sound')a.setAttribute('aria-label',S)}new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes')f(m.target);else m.addedNodes.forEach(function(n){if(n.nodeType===1){f(n);n.querySelectorAll&&n.querySelectorAll('a[href]').forEach(f)}})})}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href','aria-label']})})(${JSON.stringify(l.p('/'))},${JSON.stringify(titles)},${JSON.stringify(t('battle.sound'))})`;
 // The page's one h1 and its rules, printed by the server from the battle's Markdown twin (the same words in every
 // language), outside #app so the boot never hides them. They are for screen readers and crawlers; the battle shows the
 // same rules by playing. Without scripts the battle cannot start, so they show instead (noscript, below)
@@ -112,45 +43,135 @@ const rulesHtml = battleMd(code).trim().split(/\n\n+/)
   .map((b) => (b.startsWith('- ') ? `<ul>${b.split('\n').filter(Boolean).map((x) => `<li>${inline(x.replace(/^- /, ''))}</li>`).join('')}</ul>` : `<p>${inline(b)}</p>`))
   .join('');
 const twinSection = `<section class="kl-twin"><h1>${escHtml(title)}</h1>${rulesHtml}</section>`;
-const APP = '<main id="app" data-phase="boot">';
-const withTwin = (body: string) => {
-  if (body.split(APP).length !== 2) throw new Error(`battle page (${code}): expected one ${APP}`);
-  return body.replace(APP, `${twinSection}${APP}`);
-};
-// The battle in the flat room (src/styles/battle-flat.css): the room's tokens under the battle's own --room-* names, so its
-// keys, trays, panels and log follow the wall without editing a vendored file; :root three times outranks shared/room.css
-const roomTokens = (() => {
-  const light = ':root, [data-theme="light"]', dark = '[data-theme="dark"]';
-  if (neuTokens.split(light).length !== 2 || neuTokens.split(dark).length !== 2) throw new Error('battle page: neu-tokens.css changed its selectors; re-check BattlePage.astro');
-  return neuTokens.replace(light, ':root:root:root').replace(`\n\n${dark}`, `\n\n:root:root:root${dark}`).replace(/--([\w-]+):/g, '--room-$1:').replace(/\n\s*color-scheme: \w+;/g, '');
-})();
-const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Sans";src:url(${versioned(f.file)}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${f.battleRange}}`).join('');
+const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Round";src:url(${versioned(f.file)}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${f.battleRange}}`).join('');
+const font = versioned('/fonts/katagami-round-battle.woff2');
+// Katagami's text samples also use three script-specific cuts. Only request a cut if its glyphs are shown.
+const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['hebrew','U+5D0,U+5E9-5EA']].map(([tag, range]) =>
+  `@font-face{font-family:"Katagami Round";src:url(${versioned('/fonts/katagami-round-'+tag+'.woff2')}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${range}}`).join('');
+const labels = (key: string) => t(`battle.${key}`);
+const kit = versioned('/battle/vendor/broadcast/kit.js');
+const strings = versioned('/battle/shared/strings.js');
+const engines = versioned('/battle/shared/engines.js');
+const sound = versioned('/sound/sound.js');
 ---
 <!doctype html>
 <html lang={l.lang} data-boot>
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<base href={`/battle/${mode}/`} />
-<Seo title={title} description={description} path={path} share={share} imageAlt={alt} jsonld={jsonld} twin={`${path}.md`} />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-{faces.filter((f) => f.locales.includes(l.code)).map((f) => <link rel="preload" href={versioned(f.file)} as="font" type="font/woff2" crossorigin />)}
-{faceCss && <style is:inline set:html={faceCss} />}
-{/* the battle's words in this language, read by its modules (deferred, so it runs before them) */}
-{!l.en && <script is:inline defer src={battleStringsSrc(l.code)}></script>}
-{railCss && <style is:inline set:html={railCss} />}
-{fixScript && <script is:inline set:html={fixScript} />}
-<script is:inline>/* the page writes its state as a bare "#..." address; under <base> that would move it into its folder, so a hash-only address stays on this page */(function(h){['replaceState','pushState'].forEach(function(k){var f=h[k];h[k]=function(s,t,u){if(typeof u==='string'&&u.charAt(0)==='#')u=location.pathname+location.search+'#'+u.replace(/^#+/,'');return f.call(h,s,t,u)}})})(history)</script>
-<script is:inline>/* a boot that never finishes (a script that will not load, an error before the first frame) un-hides the page after 8 s with a reason in the alert, so the alert and Leave can be reached; a boot that finishes first is left alone */(function(d,wait){var asked=false;function check(){asked=false;if(d.dataset.boot===undefined)return;delete d.dataset.boot;var e=document.getElementById('error');if(e&&!e.textContent)e.textContent='The battle could not start. Reload the page, or Leave.'}function later(ev){if(asked||d.dataset.boot===undefined)return;if(ev.type==='error'&&!(ev instanceof ErrorEvent)&&!(ev.target&&ev.target.tagName==='SCRIPT'))return;asked=true;wait(check,8000)}addEventListener('error',later,true);addEventListener('unhandledrejection',later)})(document.documentElement,setTimeout.bind(window))</script>
-<Release />
-<style is:inline>/* the frosted slips' tile: card.css no longer carries it inline (scripts/sync.mjs), so this page names the file, as ui.css does for the wall. It is the same 1x tile the sheet's fallback printed */:root{--frost:url("/ex/icons/frost.webp")}</style>
-{modulePreloads(mode).map((href) => <link rel="modulepreload" href={href} />)}
-<Fragment set:html={battleHead} />
-<Fragment set:html={minifyInline(`<style>${roomTokens + battleFlat}</style>`)} />
-<style is:inline>.kl-twin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
-<noscript><style is:inline>.kl-twin{position:relative;width:auto;height:auto;max-height:100dvh;overflow:auto;clip-path:none;white-space:normal;padding:24px;font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}.kl-twin a{color:LinkText}</style></noscript>
-<Analytics />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ecf1f8" />
+  {/* Opt in before external styles arrive. A cold navigation can otherwise
+      miss the transition before the battle stylesheet is available. */}
+  <style is:inline>
+    @view-transition { navigation: auto; }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  </style>
+  <style is:inline set:html={neuTokens} />
+  <script is:inline define:vars={{prefs: KEY}}>
+    (function () {
+      const page = document.documentElement;
+      let theme = new URLSearchParams(location.search).get('theme');
+      try {
+        theme = theme || localStorage.getItem(prefs.theme);
+        if (localStorage.getItem(prefs.pause) === '1') page.dataset.paused = '';
+      } catch {}
+      page.dataset.theme = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    })();
+  </script>
+  <base href={`/battle/${mode}/`} />
+  <Seo title={title} description={description} path={path} share={share} imageAlt={alt} jsonld={jsonld} twin={`${path}.md`} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+  {faces.filter((f) => f.locales.includes(l.code)).map((f) => <link rel="preload" href={versioned(f.file)} as="font" type="font/woff2" crossorigin />)}
+  <style is:inline set:html={`@font-face{font-family:"Katagami Round";src:url(${font}) format("woff2");font-weight:100 900;font-display:block}${scripts}${faceCss}`} />
+  {[kit, engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js'].map(href => <link rel="modulepreload" href={href} />)}
+  {!l.en && <script is:inline defer src={battleStringsSrc(l.code)}></script>}
+  <Release />
+  <Analytics />
+  <noscript><style is:inline>#app{display:none!important}.kl-twin.kl-twin{position:static;width:auto;height:auto;clip-path:none;padding:24px}body{overflow:auto!important}</style></noscript>
 </head>
-<body><Fragment set:html={withTwin(iconize(localize(battlePage.body)))} /></body>
+<body>
+  <Fragment set:html={twinSection} />
+  <main id="app" data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
+    data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
+    <header class="rail" aria-label={labels('title')}>
+      <div class="brand"><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span><small>{labels('title')}</small></div>
+      <div class="modes" role="group" aria-label={labels('mode')}>
+        {(['mat','arena'] as const).map(m => <button id={`mode-${m}`} aria-pressed={mode === m} aria-keyshortcuts="M">
+          <Fragment set:html={icon(m)} />{labels(m)}
+        </button>)}
+      </div>
+      <div class="tools">
+        <button id="speed" title={labels('speed')} aria-keyshortcuts="X">1×</button>
+        <button id="sound" title={labels('sound')} aria-label={labels('sound')} aria-keyshortcuts="N" aria-pressed="false"><Fragment set:html={icon('sound') + icon('mute')} /></button>
+        <button id="motion" title={t('frame.pause')} aria-label={t('frame.pause')} aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="resume" d="M6 4v16l14-8Z"/></svg>
+        </button>
+        <button id="replay" title={labels('replay')} aria-label={labels('replay')} aria-keyshortcuts="R" disabled><Fragment set:html={icon('replay')} /></button>
+        <button id="logb" title={labels('log')} aria-label={labels('log')} aria-keyshortcuts="L"><Fragment set:html={icon('log')} /></button>
+        <a id="leave" title={labels('leave')} aria-label={labels('leave')} href={l.p('/')}><Fragment set:html={icon('leave')} /><span>{labels('leave')}</span></a>
+      </div>
+    </header>
+    <section id="board" aria-label={labels('board')}>
+      <div class="world">
+        <div class="sky"></div>
+        <div class="weather" aria-hidden="true">{Array.from({length:12},(_,i)=><i style={`--x:${(i*43+2)%99}%;--y:${(i*67+21)%85}%;--time:${5+i%4}s;--delay:-${i*.82}s`}></i>)}</div>
+        <div class="plane">
+          <div class="cloth" aria-hidden="true"></div>
+          {['player','rival'].map(side => <div class="side" data-side={side}>
+            <div class="tray">
+              <div class="reserves"></div>
+              <div class="actor"><div class="pad"></div><button class="fighter"></button></div>
+            </div>
+            <div class="trainer" aria-hidden="true"><span><img alt="" /><img alt="" /></span><i></i></div>
+            <div class="summon" aria-hidden="true"><div class="stand"></div></div>
+          </div>)}
+        </div>
+        <div class="effects" aria-hidden="true"></div>
+      </div>
+      <div class="score">
+        <button class="plate" data-side="player"></button>
+        <div class="turns">
+          <button id="turn"></button>
+          <div class="swatches" role="group" aria-label={`${labels('mat')} · ${t('frame.theme')}`}>
+            {playmats.map(id => <button data-cloth={id} title={id.charAt(0).toUpperCase() + id.slice(1)}
+              aria-label={`${labels('mat')} · ${id.charAt(0).toUpperCase() + id.slice(1)}`} aria-pressed="false"></button>)}
+          </div>
+        </div>
+        <button class="plate" data-side="rival"></button>
+      </div>
+      <section id="result" hidden aria-live="polite"></section>
+    </section>
+    <nav id="console" aria-label={labels('commands')}>
+      <div class="command-row">
+        <div class="prompt"><Fragment set:html={icon('star')} /><strong id="prompt"></strong><span id="order"></span></div>
+        <div class="actions">
+          {['guard','switch','kit','auto'].map(k => <button id={k} aria-keyshortcuts={k[0]?.toUpperCase()}>
+            <Fragment set:html={icon(k)} />{labels(k)}
+          </button>)}
+          <button id="tower" hidden></button>
+        </div>
+      </div>
+      <div id="moves"></div>
+      <div id="forecast" hidden></div>
+      <button id="skip" aria-keyshortcuts="Space Enter Escape" hidden></button>
+    </nav>
+    <dialog id="sheet" aria-labelledby="sheet-title">
+      <header><h2 id="sheet-title"></h2><button id="close" aria-label={labels('close')}><Fragment set:html={icon('close')} /></button></header>
+      <div id="contents"></div>
+    </dialog>
+    <p id="error" role="alert"></p>
+    <p id="live" class="sr" aria-live="polite"></p>
+  </main>
+  <script is:inline>
+    // Even a failed module download leaves the way back to the wall accessible.
+    setTimeout(function () {
+      if (document.documentElement.hasAttribute('data-boot')) {
+        document.getElementById('error').textContent = 'The battle could not start. Reload the page, or Leave.';
+      }
+    }, 12000);
+  </script>
+  <script>import '../battle/main.js';</script>
+</body>
 </html>
