@@ -1,4 +1,4 @@
-import { cameraPath, moveCamera } from './camera.js';
+import { moveCamera } from './camera.js';
 import { repeatTime } from './melee.js';
 
 const smooth = 'cubic-bezier(.22,.76,.26,1)';
@@ -261,9 +261,8 @@ function tableView(zone, { frames, duration }, animate, handoff) {
   return done;
 }
 
-export function followAttack(zone, box, start, timing, rate, animate, handoff) {
-  const path = cameraPath(box, start, timing, rate, false, handoff?.view);
-  const done = tableView(zone, path, animate, handoff);
+export function playMatAttack(zone, timing, animate, handoff) {
+  const done = tableView(zone, timing.framing, animate, handoff);
   playStock(zone.querySelector('.actor'), zone.dataset.side === 'player' ? 1 : -1, timing, animate);
   return done;
 }

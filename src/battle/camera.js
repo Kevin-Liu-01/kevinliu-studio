@@ -12,37 +12,6 @@ function frame(offset, push, pan, tilt) {
   return { offset, zoom: 1 + push, x: bound(pan) * push, y: bound(tilt) * push };
 }
 
-function subject(start, timing, ms) {
-  const { back, sample, shots, arrivals } = timing;
-  if (!sample) {
-    // Ride the first projectile once, even if a salvo follows it.
-    const shot = shots[0];
-    const t = ease((ms - shot.launch + 80) / (shot.arrival - shot.launch + 110));
-    // Use the broad arc without inheriting the rapid weave or spin of a prop.
-    const middle = shot.at(0.5);
-    const axis = (key) => {
-      const from = shot.from[key],
-        to = timing.impact[key];
-      const bow = (middle[key] - (from + to) / 2) * t * (1 - t);
-      return mix(start[key], mix(from, to, t) + bow, 0.8);
-    };
-    return { x: axis('x'), y: axis('y') };
-  }
-  // Filter out footfalls, hold the contact composition through every hit,
-  // then pick up the return stride from its actual position.
-  let x = start.x,
-    y = start.y;
-  for (const delta of [-96, -48, 0, 48, 96]) {
-    const t = ms + delta;
-    const contact = sample(Math.min(t, arrivals[0]));
-    const pose = sample(Math.max(t, back));
-    const returning = ease((t - back + 165) / 165);
-    x += mix(contact.x, pose.x, returning) / 5;
-    y += mix(contact.y - contact.lift, pose.y - pose.lift, returning) / 5;
-  }
-  return { x, y };
-}
-
 // The arena opens wide, follows each hand to its floor mark, then widens
 // again. Compose in board coordinates so portrait gets a diagonal pan.
 export function openingPath({ width, height }, teams) {
@@ -131,12 +100,6 @@ export function victoryPath(box, trainer, actor, start = frame(0, 0, 0, 0)) {
   return { frames, duration: 850 };
 }
 
-// Keep the defeated lead in frame until its reserve can take over the shot.
-export function replacementView({ width, height }, point, rate) {
-  const push = (width < height ? 0.14 : 0.23) / Math.sqrt(rate);
-  return frame(1, push, (0.5 - point.x / width) * 1.55, (0.57 - point.y / height) * 1.35);
-}
-
 function blendView(view, held, weight) {
   if (!held || !weight) return view;
   if (weight === 1) return { ...held, offset: view.offset };
@@ -148,35 +111,23 @@ function blendView(view, held, weight) {
   };
 }
 
-export function cameraPath({ width, height }, start, timing, rate, arena = false, held) {
-  const { arrivals, impact, back, home } = timing;
-  const first = arrivals[0],
-    last = arrivals.at(-1);
-  const melee = back != null;
-  const pull = melee ? back - 115 : last + (held ? 155 : 84);
-  const duration = melee ? home + 62 : held ? last + 670 : timing.duration;
-  const depth = arena ? (melee ? 0.39 : 0.28) : melee ? 0.54 : 0.32;
-  const reach = (depth * (width < height ? 0.75 : 1)) / Math.sqrt(rate);
+// Attack framing only knows the clock. Keep the centre fixed for both sides,
+// including every hit of a combo and the return to the starting position.
+export function attackCamera({ width, height }, { arrivals, duration }, rate, arena, hold = false) {
+  const first = arrivals[0];
+  const last = arrivals.at(-1);
+  const pull = last + 100;
+  const depth = ((arena ? 0.12 : 0.2) * (width < height ? 0.55 : 1)) / Math.sqrt(rate);
   const frames = [];
-  const sample = (ms) => {
-    const out = ease((ms - pull) / (duration - pull));
-    const push = ease(ms / (first + 38)) * (held ? 1 : 1 - out) * reach;
-    if (arena) {
-      const focus = subject(start, timing, held ? Math.min(ms, first) : ms);
-      const px = mix(focus.x, impact.x, melee ? 0.33 : 0.22) / width;
-      const py = mix(focus.y, impact.y, 0.25) / height;
-      return blendView(frame(ms / duration, push, (0.5 - px) * 1.85, (0.56 - py) * 1.5), held, out);
-    }
-    const follow = ease((ms - first * 0.18) / (first * 0.85));
-    const blend = melee ? 0.1 + follow * 0.9 : 0.34 + follow * 0.32;
-    const px = mix(start.x, impact.x, blend) / width;
-    const py = mix(start.y, impact.y, blend) / height;
-    return blendView(frame(ms / duration, push, (0.5 - px) * 1.65, (0.5 - py) * 1.65 + 0.16), held, out);
-  };
-  for (let ms = 0; ms < first + 38; ms += 28) frames.push(sample(ms));
-  frames.push(sample(first + 38));
-  for (let ms = pull; ms < duration; ms += 28) frames.push(sample(ms));
-  frames.push(sample(duration));
+  const push = first + 38;
+  function add(ms, amount) {
+    frames.push({ offset: ms / duration, zoom: 1 + depth * amount, x: 0, y: 0 });
+  }
+  for (let i = 0; i <= 16; i++) add((push * i) / 16, ease(i / 16));
+  if (!hold) {
+    for (let i = 0; i < 16; i++) add(mix(pull, duration, i / 16), 1 - ease(i / 16));
+  }
+  add(duration, hold ? 1 : 0);
   return { duration, frames };
 }
 

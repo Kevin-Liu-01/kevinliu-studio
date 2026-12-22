@@ -1,7 +1,7 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
-import { dealCards, followAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
-import { cameraPath, knockoutLabelY, moveCamera, replacementView } from './camera.js';
+import { dealCards, playMatAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
+import { attackCamera, knockoutLabelY, moveCamera } from './camera.js';
 import { accentFor, impactClock, accentHit } from './impact.js';
 import { shotTime, fireAt } from './motion.js';
 import { exchange, cueTime, preloadReplacement } from './exchange.js';
@@ -242,11 +242,13 @@ function strikeAnimation({
   const flight = !plan && shoot(me, foe, side, box, recipe, hits, !hit, animate, scope);
   const timing = plan || flight;
   const zone = me.closest('.side');
-  if (zone) timing.accent = accentFor(hit, hits - 1);
-  if (mat) timing.camera = followAttack(zone, box, start, timing, rate, animate, handoff);
-  else if (zone) {
-    timing.framing = cameraPath(box, start, timing, rate, true, handoff?.view);
-    timing.camera = moveCamera(zone.closest('.world'), timing.framing, animate, box, handoff);
+  if (zone) {
+    timing.accent = accentFor(hit, hits - 1);
+    timing.framing = attackCamera(box, timing, rate, !mat, !!handoff);
+    if (handoff) handoff.view = timing.framing.frames.at(-1);
+    timing.camera = mat
+      ? playMatAttack(zone, timing, animate, handoff)
+      : moveCamera(zone.closest('.world'), timing.framing, animate, box, handoff);
   }
   timing.onImpact = (i) => {
     const last = i === hits - 1;
@@ -421,7 +423,7 @@ export function createScene(E, t, paint, play, speed, health) {
     let high =
       strike && Math.max(safe, origin.height * 0.29, end.y - actor(target).getBoundingClientRect().height * 0.39);
     const replace = hit?.ko && next?.kind === 'switch' && next.reason === 'replace' && next.side === target;
-    const handoff = replace || (final && hit?.ko) ? { view: replacementView(origin, end, rate), animations: [] } : null;
+    const handoff = replace || (final && hit?.ko) ? { animations: [] } : null;
     let swap,
       camera,
       accent,

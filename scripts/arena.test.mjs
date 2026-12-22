@@ -8,14 +8,7 @@ import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from
 import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
 import { approach, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
-import {
-  cameraPath,
-  knockoutLabelY,
-  openingPath,
-  replacementView,
-  switchPath,
-  victoryPath,
-} from '../src/battle/camera.js';
+import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { exchangePath } from '../src/battle/mat.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
@@ -435,7 +428,7 @@ test('both rows exchange cards in table coordinates and lift the incoming print 
   }
 });
 
-test('both cameras hold across contacts and pull back as the attacker returns', () => {
+test('attack zoom stays centred through melee, projectiles and combos regardless of the attacking side', () => {
   for (const box of [
     { width: 1360, height: 610 },
     { width: 378, height: 540 },
@@ -455,10 +448,14 @@ test('both cameras hold across contacts and pull back as the attacker returns', 
       );
       for (const timing of [melee, ranged])
         for (const arena of [false, true]) {
-          const { duration, frames } = cameraPath(box, a, timing, 1, arena);
+          const { duration, frames } = attackCamera(box, timing, 1, arena);
+          const { arrivals, duration: length } = timing;
+          // No actor coordinates, movement samples, impact point, or projectile path.
+          const clock = { arrivals, duration: length };
+          assert.deepEqual(attackCamera(box, clock, 1, arena).frames, frames);
           const peak = Math.max(...frames.map((f) => f.zoom));
-          assert.ok(peak > 1.2);
-          assert.ok(Math.max(...cameraPath(box, a, timing, 3, arena).frames.map((f) => f.zoom)) < peak);
+          assert.ok(peak > 1 && peak <= 1.2);
+          assert.ok(Math.max(...attackCamera(box, timing, 3, arena).frames.map((f) => f.zoom)) < peak);
           const lastHit = timing.arrivals.at(-1);
           assert.ok(lastHit != null && duration > lastHit && duration <= timing.duration);
           assert.equal(frames[0].offset, 0);
@@ -466,7 +463,8 @@ test('both cameras hold across contacts and pull back as the attacker returns', 
           assert.equal(frames[0].zoom, 1);
           assert.equal(frames.at(-1)?.zoom, 1);
           for (const [i, { x, y, offset, zoom }] of frames.entries()) {
-            assert.ok(Math.max(Math.abs(x), Math.abs(y)) <= (zoom - 1) / 2 + 1e-8, 'no empty board edge');
+            assert.equal(x, 0);
+            assert.equal(y, 0);
             if (i) assert.ok(offset > frames[i - 1].offset);
             const ms = offset * duration;
             if (ms >= timing.arrivals[0] + 39 && ms <= lastHit + 80) assert.equal(zoom, peak);
@@ -570,7 +568,8 @@ test('both attack cameras land on the exact starting transform of the replacemen
       const lead = { id: 'jarhead', x: width - a.x, y: height * 0.5, width: height * 0.39 };
       const bench = { x: width * (0.5 + dir * 0.38), y: height * 0.38, width: height * 0.2 };
       const plan = approach(a, lead, dir, box, signature('agent-pets', 'run-cycle'), 3);
-      const held = replacementView(box, lead, 1);
+      const held = attackCamera(box, plan, 1, true, true).frames.at(-1);
+      assert.ok(held);
       const lane = { lead, bench, height, side };
       const last = crossing({ ...lane, gait: 'down', other: 'fly', arriving: false });
       const next = crossing({ ...lane, gait: 'fly', other: 'down', arriving: true });
@@ -578,9 +577,10 @@ test('both attack cameras land on the exact starting transform of the replacemen
       assert.deepEqual(swap[0], { ...held, offset: 0 });
       assert.equal(swap.at(-1).zoom, 1);
       for (const arena of [false, true]) {
-        const { frames } = cameraPath(box, a, plan, 1, arena, held);
-        assert.deepEqual(frames.at(-1), held);
-        assert.ok(frames.slice(-5).every((f) => f.zoom > 1));
+        const { frames } = attackCamera(box, plan, 1, arena, true);
+        assert.ok(frames.every(({ x, y }) => x === 0 && y === 0));
+        assert.equal(frames.at(-1)?.zoom, Math.max(...frames.map((f) => f.zoom)));
+        assert.ok(frames.at(-1).zoom > 1);
       }
       const shake = kickFrames(box, dir, true, 1);
       for (const frame of shake) {
@@ -668,7 +668,9 @@ test('the last knockout leads into one pan that frames both winners on either si
       });
       const trainer = make(0.36, 0.78, phone ? width * 0.28 : height * 0.31, height * (phone ? 0.26 : 0.41));
       const actor = make(phone ? 0.04 : 0.15, 0.83, phone ? width * 0.62 : height * 0.78, height * (phone ? 0.35 : 0.62));
-      const held = replacementView(box, { x: width * (0.5 - dir * 0.15), y: height * 0.55 }, 1);
+      const clock = { arrivals: [450], duration: 980 };
+      const held = attackCamera(box, clock, 1, true, true).frames.at(-1);
+      assert.ok(held);
       const { frames } = victoryPath(box, trainer, actor, held);
       assert.deepEqual(frames[0], { ...held, offset: 0 });
       const end = frames[frames.length - 1];
