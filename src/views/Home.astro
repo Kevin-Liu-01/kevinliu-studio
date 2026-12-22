@@ -4,7 +4,7 @@ import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
-import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts, defaultTeam } from '../lib/cards';
+import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
 import { roomIn, galleryShim, recordsJs, shimHash, starsConfig } from '../lib/i18n-room';
 import { L } from '../i18n';
@@ -47,11 +47,9 @@ const wall = fighters.map((f, i) => {
 // The Machine view's forms of the deck, the pack and the dock, nested in the real controls: where the deck goes, what
 // the pack fills, and the team, rival and seed the dock holds (filled from gallery.js's __table by the script below)
 const deck = swap(roomIn(M.deck(), code), /<\/a>\s*$/, `${recordHtml(M.PREVIOUS_NAME, deckRecord(), { links: false })}</a>`, 'Home deck record');
-// The default team and rival, printed static (redesign A, 12-11; C's graft): the dock is full and Play is live from the
-// first visit, phone dock included, before any script runs. gallery.js adopts it from meta[name=team] unless the
-// visitor's own team (sessionStorage kl:team, or the address) says otherwise.
-const team = defaultTeam();
-let dock = roomIn(M.dock(team.you, team.rival, fighters, rules, env) as string, code);
+// The dock opens empty (Kevin, 2026-12-22): only a visitor's picks, a pack or Play fill it. gallery.js restores the team
+// this tab already holds (the address, then sessionStorage kl:team).
+let dock = roomIn(M.dock([], [], fighters, rules, env) as string, code);
 // the Pack key is the dock's from the redesign's rounds on (markup.js M.dock); until the synced rounds print it there,
 // the wall keeps its pack tile, so the pack is never missing. The Machine view keeps the pack's record where it always
 // printed it, the tile after the deck: a Machine-only tile once the key is the dock's, and the key itself names its
@@ -62,18 +60,15 @@ const packRec = recordHtml(l.t('home.openPack'), packRecord(code, packInDock), {
 const pack = packInDock ? '' : swap(roomIn(M.pack(fighters, ART_RATIO, env), code), /<\/button>\s*$/, `${packRec}</button>`, 'Home pack record');
 const packTile = packInDock ? `\n<li class="rectile mx">${packRec}</li>` : '';
 if (packInDock) dock = swap(dock, /(<button type="button" class="key pack"[^>]*>)/, '$1<span class="mx" aria-hidden="true"><span>pack</span><span>key=N</span></span>', 'Home Pack key record');
-// each well's Machine form names the card it holds (the default team's, then gallery.js's as the dock changes)
-const slots = [...team.you, ...team.rival];
-let slot = 0;
-dock = swap(dock, /<span class="hold">/g, () => `${BX}<span class="mx" data-live="slot">${slots[slot++] ?? ''}</span><span class="hold">`, 'Home dock wells', rules.team.size * 2);
+// each well's Machine form names the card it holds (scripts/wall.js, as the dock changes)
+dock = swap(dock, /<span class="hold">/g, `${BX}<span class="mx" data-live="slot"></span><span class="hold">`, 'Home dock wells', rules.team.size * 2);
 dock = swap(dock, /(<nav class="dock"[^>]*>)/, `$1${BX}`, 'Home dock frame');
-dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span><span class="br">[ </span>${l.p('/battle')}<span class="br"> ]</span></span><span data-live="seed">seed=${team.seed}</span></span>`, 'Home Play record');
+dock = swap(dock, /(<button type="button" class="play"[^>]*>)/, `$1<span class="mx" aria-hidden="true"><span><span class="br">[ </span>${l.p('/battle')}<span class="br"> ]</span></span><span data-live="seed"></span></span>`, 'Home Play record');
 // the lens's Source and Card Page keys are printed with href="#" until gallery.js names the card in hand; under <base>
 // that would be /ex/#, so until it does they point at this page (a press without scripts stays here)
 const lens = swap(roomIn(M.inspect(), code), / href="#"/g, ` href="${l.p('/')}"`, 'Home lens links', 'some');
 // Swap In's rows share the frame's plate (frame.js) as every quiet menu row does
 const lensPlated = swap(lens, /<div class="swapin" /, '<div class="swapin" data-plates ', 'Home Swap In plate');
-const teamMeta = `you=${team.you.join(',')};rival=${team.rival.join(',')};seed=${team.seed}`;
 const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c]) => `${id}:${c}`).join(' ')} budget:${battleRoster.budget}` : null;
 // The lens builds its rows only on inspection. Give it URLs, never preloaded images.
 const movePrints = Object.fromEntries(fighters.map(({ id, moves }) =>
@@ -91,6 +86,9 @@ const records = l.en ? null : `${l.p('/records.js')}?v=${shimHash(recordsJs(code
 // sound (gallery.js and rituals.js call it through globalThis.Sound) and the header's key saves the choice itself, which
 // the player reads when it starts (docs/sound.md)
 const SOUND_BOOT = String.raw`(function(src){var done=0,K=${JSON.stringify(KEY.sound)};function go(){if(done)return;done=1;removeEventListener("pointerdown",go,true);removeEventListener("keydown",go,true);var e=document.createElement("script");e.type="module";e.src=src;document.head.appendChild(e)}addEventListener("pointerdown",go,true);addEventListener("keydown",go,true);function idle(){(self.requestIdleCallback||setTimeout)(go)}if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true});addEventListener("click",function(e){var key=document.getElementById("sound");if(self.Sound||!key||!key.contains(e.target))return;var on=key.getAttribute("aria-pressed")!=="true";key.setAttribute("aria-pressed",String(on));try{localStorage.setItem(K,on?"on":"off")}catch(x){}},true)})(document.currentScript.dataset.src)`;
+// Until 2026-12-22 the wall printed a default team, and gallery.js saved it to the tab as if the visitor had picked it.
+// A tab that still holds that exact team (its three cards on its fixed seed) lets it go; any other team stays.
+const DROP_DEFAULT = `try{var t=JSON.parse(sessionStorage.getItem("kl:team"));if(t&&t.seed===30&&String(t.you)==="claude-of-tanks,sandbox-arena,agent-pets")sessionStorage.removeItem("kl:team")}catch(e){}`;
 // Establish the initial viewport without reading layout. Native lazy images
 // stay in charge of fetches. The observer also handles deep returns.
 const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .pocket"),touch=matchMedia("(pointer: coarse)").matches,n=touch?${TOUCH_FIRST}:${FIRST_SCREEN};for(var k=0;k<n&&k<ps.length;k++){ps[k].removeAttribute("data-far");ps[k].removeAttribute("data-skip")}if("IntersectionObserver"in self){var sk=new IntersectionObserver(function(es){es.forEach(function(e){e.target.toggleAttribute("data-skip",!e.isIntersecting)})},{rootMargin:touch?"800% 0px":"150% 0px"});ps.forEach(function(p){sk.observe(p)})}})(document.documentElement)`;
@@ -106,7 +104,7 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
     <style is:inline set:html={battleNav} />
     <script is:inline set:html={M.ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
-    <meta name="team" content={teamMeta} />
+    <script is:inline set:html={DROP_DEFAULT} />
     <script is:inline set:html={`self.__cardHref=function(id){return ${JSON.stringify(l.p('/cards/'))}+id}`} />
     {shim && <script is:inline defer src={shim}></script>}
     {records && <meta name="records" content={records} />}

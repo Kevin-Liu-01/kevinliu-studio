@@ -1934,3 +1934,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   logo's `ink` flag; rounds 847dfa930 already holds the new values. tools/test.mjs now pins all 31.
 - **Open**: the dock's Pack and Play and the header's brand mark are glyphs alone on a phone with no tooltip: the site's
   tooltips are for a mouse (site.css), and a phone shows none.
+
+## 2026-12-22 The wall opens with an empty dock (dock-empty-1222)
+
+- **Why**: Kevin: "when we enter cards are filled in the bottom bar when they shouldnt be". This reverses redesign A's
+  printed default team (12-11).
+- **Changed**: Home.astro prints an empty dock and no meta[name=team], so gallery.js has nothing to adopt; cards.ts loses
+  defaultTeam. Picks, a pack, Play (which deals the missing cards) and the battle's way back still fill it.
+  - gallery.js had saved the default to sessionStorage kl:team, so a head script drops that exact team (seed 30).
+  - An empty dock on a phone stands at the filled one's left edge (site.css); ui.css had it 8 px off.
+- **Decision**: never print a default team on the wall again. scripts/home-dock.test.mjs holds it.

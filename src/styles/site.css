@@ -231,6 +231,9 @@ footer.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); tran
 footer.foot button { border: 0; background: none; cursor: pointer; }
 /* the wall's foot keeps 96 px clear under the last row and the dock, so the last cards scroll clear of it */
 html:has(.dock) footer.foot { padding-bottom: calc(var(--dock) + 96px); }
+/* an empty dock stands where a filled one does on a phone: ui.css frees its left edge from when an empty dock was
+   narrower, which set it 8 px off centre and moved it at the first pick */
+@media (max-width: 639px) { nav.dock[data-size='compact'] { left: 8px; } }
 /* focus scrolling keeps a focused control clear of the fixed Pick Three dock */
 html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
