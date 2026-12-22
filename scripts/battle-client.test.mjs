@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, maps, playmats, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, logTurns, maps, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -56,6 +56,31 @@ test('an aim does not roll the dice and a turn is presented once, in order', () 
   assert.equal(range.lo, range.hi);
   assert.equal(range.hi, shots[0]?.find((e) => e.kind === 'hit').damage);
   assert.equal(range.floor, m.active('rival').hp);
+});
+
+test('the log puts recent turns first but keeps each action and its consequences together', () => {
+  const m = R.start(DEFAULT);
+  assert.deepEqual(logTurns(m.events), []);
+  const first = m.act({ kind: 'move', index: 0 });
+  const second = m.act({ kind: 'guard' });
+  const snapshot = structuredClone(m.events);
+  assert.deepEqual(logTurns(m.events), [
+    { turn: 2, actions: beats(second) },
+    { turn: 1, actions: beats(first) },
+  ]);
+  assert.deepEqual(m.events, snapshot);
+});
+
+test('the log pairs simultaneous end-of-turn knockouts with their own HP losses', () => {
+  const ticks = ['player:0', 'rival:2'].map((fighter) => ({
+    kind: 'status', change: 'tick', fighter, hp: [4, 0], turn: 7, act: 3,
+  }));
+  const outs = ticks.map(({ fighter }) => ({ kind: 'ko', fighter, turn: 7, act: 3 }));
+  const next = { kind: 'switch', reason: 'replace', turn: 8, act: 0 };
+  assert.deepEqual(logTurns([...ticks, ...outs, next]), [
+    { turn: 8, actions: [[next]] },
+    { turn: 7, actions: [[ticks[0], outs[0]], [ticks[1], outs[1]]] },
+  ]);
 });
 
 test('each selectable mat has art and old or unknown links open on the default cloth', () => {

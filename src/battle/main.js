@@ -6,6 +6,7 @@ import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
 import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
+import { battleJournal, turnPicker } from './journal.js';
 
 const root = $('#app'),
   sheet = $('#sheet'),
@@ -180,6 +181,7 @@ async function boot() {
 
   // One modal handles keyboard focus and touch targets for inspection and decisions.
   function panel(title, body, forced = false) {
+    $('.turn-picker', sheet)?.remove();
     cancelAim();
     if (!busy) scene.clear();
     hud.aim(null);
@@ -201,6 +203,7 @@ async function boot() {
   $('#close').onclick = () => sheet.close();
   let stopSample;
   sheet.onclose = () => {
+    $('.turn-picker', sheet)?.remove();
     stopSample?.();
     stopSample = undefined;
     content.replaceChildren();
@@ -208,18 +211,9 @@ async function boot() {
   };
 
   function log() {
-    let turn = 0,
-      lines = '';
-    for (const e of match.events.slice(0, shown)) {
-      if (turn !== e.turn) {
-        turn = e.turn;
-        lines += `<h3>${t('log.turn', { n: turn })}</h3>`;
-      }
-      const line = describe(e, E, t);
-      if (line) lines += `<p>${esc(line)}${e.receipt?.line ? `<small>${esc(e.receipt.line)}</small>` : ''}</p>`;
-    }
-    panel(t('log.title'), lines);
-    content.scrollTop = content.scrollHeight;
+    panel(t('log.title'), battleJournal(match.events.slice(0, shown), E, t, describe));
+    const picker = turnPicker(content, t);
+    if (picker) $('#close').before(picker);
   }
   const pick = (html, fn) => {
     const b = document.createElement('button');
@@ -427,7 +421,11 @@ async function boot() {
         last = { before, events };
         save();
       }
-      composition = await scene.present(events);
+      // The engine resolves both commands before playback. Expose only
+      // completed actions in the log, including when watching a shared replay.
+      composition = await scene.present(events, (event) => {
+        shown = match.events.indexOf(event, shown) + 1;
+      });
     } catch (error) {
       notify(error.message);
     } finally {
@@ -437,6 +435,7 @@ async function boot() {
   function replay(events, start = events[1]?.state) {
     if (busy) return;
     automate(false);
+    shown = Math.max(2, match.events.length - events.length);
     paint(start);
     run(() => events, true);
   }

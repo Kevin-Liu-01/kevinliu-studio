@@ -16,6 +16,7 @@ On a fresh match or rematch, each team deals from its own deck onto the tilted m
 - Select a fighter or health bar to see the original gallery print alongside the live battle stats. Printed values describe the gallery edition. Live HP, moves and upgrades come from the battle engine. Select a reserve on your side to open the switch choices. The turn label explains who goes first.
 - **G** guards, **S** switches, **K** opens the kit, and **A** toggles automatic play. Princeton TD also has a control for building and upgrading towers.
 - **X** cycles speed, **N** toggles sound, **L** opens the log and **R** replays the last turn. Tap the field or press **Space** to skip playback. At the end, watch the whole battle, rematch or draw another rival.
+- The log shows the latest turn first. Read down within a turn to see each action in play order. Expand an attack for individual hits, traits and the damage calculation. The Turn menu appears after four turns and jumps to a turn or the starting lineups. During a replay the log includes only completed actions.
 
 ## Links and rules
 

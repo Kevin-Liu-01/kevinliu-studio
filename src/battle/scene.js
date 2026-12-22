@@ -696,7 +696,7 @@ export function createScene(E, t, paint, play, speed, health) {
     clear();
     skipped = false;
   }
-  async function present(events) {
+  async function present(events, onAction) {
     try {
       const groups = beats(events);
       const outcome = events.findLast((e) => e.kind === 'result');
@@ -707,6 +707,7 @@ export function createScene(E, t, paint, play, speed, health) {
         if (skipped) break;
         const next = groups[i + 1]?.[0];
         await shot(group, next, !next && celebrate && arena());
+        onAction(group.at(-1));
       }
       if (celebrate && arena() && !skipped && !calm()) {
         const ending = finale(board, winner, releaseView(), animate, rate);

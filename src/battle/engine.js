@@ -129,6 +129,33 @@ export function beats(events) {
   return out;
 }
 
+// Newest turn first, but never reverse the actions within a turn. End-of-turn
+// ticks share act 3 even when both fighters lose HP. Attach their knockouts
+// to the right fighter, independently of the order the engine emits them.
+export function logTurns(events) {
+  const turns = [];
+  for (const group of beats(events)) {
+    const { turn, act } = group[0];
+    if (turns.at(-1)?.turn !== turn) turns.push({ turn, actions: [] });
+    const { actions } = turns.at(-1);
+    if (act !== 3) {
+      actions.push(group);
+      continue;
+    }
+    const ticks = new Map();
+    for (const event of group) {
+      const tick = ticks.get(event.fighter);
+      if (tick && (event.kind === 'ko' || event.change === 'cleared')) tick.push(event);
+      else {
+        const action = [event];
+        actions.push(action);
+        if (event.change === 'tick') ticks.set(event.fighter, action);
+      }
+    }
+  }
+  return turns.reverse();
+}
+
 // The engine settles guard, barriers, overkill and Relaunch once per move.
 // Divide the actual HP loss cumulatively so rounding cannot change the result.
 export function damageSteps(hit) {

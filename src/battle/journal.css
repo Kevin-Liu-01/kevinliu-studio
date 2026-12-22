@@ -1,0 +1,101 @@
+/* One chronological stack per turn. Scrolling back in time leaves the
+   current turn label in view, even with a damage calculation expanded. */
+#sheet:has(.journal) {width:min(554px,94vw)}
+.turn-picker {
+ margin-left:auto;margin-right:10px;max-width:33%;border:1px solid var(--fill);border-radius:12px;
+ padding:8px 6px 8px 10px;background:var(--ground);color:var(--ink-1);font:650 14px/1.2 var(--serif);cursor:pointer
+}
+.journal section:focus-visible {outline:2px solid var(--ally);outline-offset:3px;border-radius:12px}
+#contents:has(.journal) {padding:0 18px 20px;max-height:calc(88dvh - 72px);background:var(--ground)}
+.journal {
+ --ally:#007969;--foe:#bc344c;--gold-ink:#955308;--rule:color-mix(in srgb,var(--ink-1) 12%,transparent);
+ --tile:58px;--gap:12px;--inset:14px;
+ font-size:14px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+[data-theme=dark] .journal {--ally:#50e2c6;--foe:#ff8e98;--gold-ink:#ffcb73}
+.journal [data-team=player] {--team:var(--ally)}
+.journal [data-team=rival] {--team:var(--foe)}
+.journal .outcome {font-size:19px;font-weight:750;padding-top:16px}
+#contents .journal h3 {
+ position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0;
+ background:var(--ground);padding:14px 3px 10px;line-height:1.1;font-weight:780;font-size:16px
+}
+.journal h3::after {content:"";flex:1;height:1px;background:var(--rule)}
+.journal .entries,.journal .lineups {
+ background:var(--clay);box-shadow:0 2px 5px #182b4610,0 0 0 1px var(--rule);
+ border-radius:16px
+}
+.journal .entry+.entry {border-top:1px solid var(--rule)}
+.journal .entry-line {
+ position:relative;display:grid;align-items:center;column-gap:var(--gap);
+ grid-template-columns:var(--tile) minmax(0,1fr) auto;
+ padding:var(--inset);padding-right:32px
+}
+.journal summary {cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.journal summary::-webkit-details-marker {display:none}
+.journal summary:focus-visible {outline:2px solid var(--team);outline-offset:-2px;border-radius:10px}
+.journal summary::after {
+ content:'';position:absolute;right:14px;top:calc(50% - 6px);
+ width:6px;height:6px;border:solid var(--ink-2);border-width:0 2px 2px 0;rotate:45deg
+}
+.journal details[open] summary::after {rotate:-135deg;top:calc(50% - 2px)}
+@media (hover:hover) {
+ .journal summary:hover .entry-info strong {text-decoration:underline;text-underline-offset:.17em}
+}
+.journal .entry-art {
+ display:grid;place-items:center;width:var(--tile);aspect-ratio:1;
+ background:color-mix(in srgb,var(--team) 10%,var(--clay));color:var(--team);
+ border-radius:12px;overflow:hidden
+}
+#contents .journal .entry-art img {width:100%;height:100%;object-fit:cover}
+.journal .entry-art svg {width:52%;height:52%}
+.journal .entry-info {min-width:0;display:grid;gap:2px}
+.journal .byline,.journal .recipient,.journal .extras,.journal .change {font-size:13px;font-weight:560;color:var(--ink-2)}
+.journal .byline b,.journal .lineups b {
+ color:var(--team);text-transform:uppercase;font-weight:850;font-size:11px;letter-spacing:.045em;margin-right:7px
+}
+.journal .entry-line strong {font-size:18px;letter-spacing:-.024em;line-height:1.13;font-weight:740}
+.journal .extras {grid-column:2/-1;margin-top:6px}
+.journal .tags {display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.journal .tag {
+ font-size:12px;line-height:1.1;font-weight:720;padding:3px 6px;border-radius:6px;
+ color:var(--tone,var(--ink-1));background:color-mix(in srgb,currentColor 10%,transparent)
+}
+.journal .critical {--tone:var(--gold-ink)}
+.journal .out,.journal .loss {--tone:var(--foe)}
+.journal .buff,.journal .gain {--tone:var(--ally)}
+.journal .change {display:grid;text-align:right;gap:5px;min-width:75px}
+.journal .change strong {color:var(--tone)}
+.journal .meter {
+ height:5px;border-radius:4px;
+ background:linear-gradient(to right,#17bca2 var(--base),var(--tone) var(--base) var(--total),var(--fill) var(--total))
+}
+.journal details[open] {padding-bottom:var(--inset)}
+.journal .breakdown {
+ padding:10px var(--inset);margin:0 var(--inset);
+ border-radius:10px;color:var(--ink-1);background:var(--ground);
+ display:grid;gap:5px;font-size:14px;line-height:1.45
+}
+.journal .lineups {display:grid;grid-template-columns:1fr 1fr;padding:var(--inset);gap:var(--gap)}
+.journal .lineups>div {display:grid;gap:12px}
+.journal .lineups span {display:flex;align-items:center;gap:8px;font-weight:650}
+#contents .journal .lineups img {width:clamp(26px,8vw,41px);height:auto;aspect-ratio:63/88;border-radius:5px}
+@media (max-width:520px) {
+ #contents:has(.journal) {padding-inline:10px}
+ .journal {--tile:44px;--gap:9px;--inset:11px}
+ .journal .entry-line {padding-right:23px}
+ .journal summary::after {right:10px;width:5px;height:5px}
+ .journal .entry-line strong {font-size:16px}
+ .journal .change {min-width:63px}
+ .journal .byline,.journal .recipient,.journal .extras,.journal .change,.journal .lineups {font-size:12px}
+ .journal .byline b {font-size:10px;margin-right:5px}
+ .journal .tag {font-size:11px}
+}
+@media (max-width:360px) {
+ #sheet:has(.journal) header {padding-inline:12px 8px}
+ #sheet:has(.journal) h2 {font-size:20px}
+ .turn-picker {font-size:13px;margin-right:4px}
+ .journal {--tile:35px;--gap:6px;--inset:9px}
+ .journal .entry-line strong {font-size:15px}
+ .journal .lineups span {gap:5px}
+}
