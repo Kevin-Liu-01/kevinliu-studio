@@ -4,8 +4,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/about": {
-  "hash": "21eb9dddf89639e5",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "f2cb6be5df32f59c",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/battle": {
   "hash": "85d69633d8178f6b",
@@ -44,8 +44,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/cards/claude-of-tanks": {
-  "hash": "037fbcfd6fd64a6c",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "1a49cb72eeaa98d7",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/cards/cotfly": {
   "hash": "1b06aa98fc262519",
@@ -148,8 +148,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/de/about": {
-  "hash": "7ed4e53437b949f4",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "32686a3d3f14dad0",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/de/battle": {
   "hash": "81e9ee891ed40ab3",
@@ -188,8 +188,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/de/cards/claude-of-tanks": {
-  "hash": "ce8212fcf2eec5de",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "e87ebd7c1ad7b5de",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/de/cards/cotfly": {
   "hash": "f7a060f543738598",
@@ -296,8 +296,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/es/about": {
-  "hash": "b312a2009dcc9778",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "48ecf1d849466d96",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/es/battle": {
   "hash": "92a482cb7a016f8b",
@@ -336,8 +336,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/es/cards/claude-of-tanks": {
-  "hash": "c79d899c3bc8d0b6",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "a92c3df05f31df93",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/es/cards/cotfly": {
   "hash": "854a51e4fcb8521a",
@@ -444,8 +444,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/fr/about": {
-  "hash": "448e95e4a76c41fd",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "ed83eca9444544db",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/fr/battle": {
   "hash": "7d865fbc52269b05",
@@ -484,8 +484,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/fr/cards/claude-of-tanks": {
-  "hash": "14170c0e224f4663",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "4d3d5f6999b33756",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/fr/cards/cotfly": {
   "hash": "4d6d7d9f6a6fcdd5",
@@ -592,8 +592,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/ja/about": {
-  "hash": "611248ad50a935e6",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "1a8dbed9f9b0567b",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/ja/battle": {
   "hash": "258b47bf0e6ac35e",
@@ -632,8 +632,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/ja/cards/claude-of-tanks": {
-  "hash": "12d096fc9a3a2b6d",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "d4b36e4970981c99",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/ja/cards/cotfly": {
   "hash": "c7b1745db792bcd5",
@@ -740,8 +740,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/ko/about": {
-  "hash": "b8c1c2f70ae4f4b6",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "a2f600075e4c9e68",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/ko/battle": {
   "hash": "e1033b7d579f255c",
@@ -780,8 +780,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/ko/cards/claude-of-tanks": {
-  "hash": "701a1ae7a51fb4f1",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "4cdc1503bd5612bf",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/ko/cards/cotfly": {
   "hash": "2789a17570926248",
@@ -892,8 +892,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/pt/about": {
-  "hash": "e0d44a6ce521fc15",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "caa6266c22a08315",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/pt/battle": {
   "hash": "a555e3fb880cfbc1",
@@ -932,8 +932,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/pt/cards/claude-of-tanks": {
-  "hash": "bbc2dba89fc94135",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "347365f0cf6d4f97",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/pt/cards/cotfly": {
   "hash": "acf5b2e30b07a426",
@@ -1040,8 +1040,8 @@
   "date": "2026-12-22T21:31:50.367Z"
  },
  "/zh/about": {
-  "hash": "e5a612b494b85761",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "3fd28877ac9ef07f",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/zh/battle": {
   "hash": "10495cbe515279e4",
@@ -1080,8 +1080,8 @@
   "date": "2026-12-22T18:50:31.000Z"
  },
  "/zh/cards/claude-of-tanks": {
-  "hash": "8da6cb531c101db3",
-  "date": "2026-12-22T20:51:42.342Z"
+  "hash": "a84f4ce6c2e2660e",
+  "date": "2026-12-22T23:14:35.166Z"
  },
  "/zh/cards/cotfly": {
   "hash": "36a3e212ae0e7ef5",
