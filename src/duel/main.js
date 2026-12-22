@@ -42,8 +42,8 @@ function speak(/** @type {string} */ side, /** @type {string} */ what, ms = 1900
 G.onFrame(() => H.follow());
 
 // ---------------------------------------------------------------- one turn, shown
-async function present(/** @type {any[]} */ events) {
-  for (let i = 0; i < events.length; i++) {
+async function present(/** @type {any[]} */ events, id = run) {
+  for (let i = 0; i < events.length && id === run; i++) {
     const e = events[i], st = e.state ?? match.state;
     switch (e.kind) {
       case 'turn': H.log(`Turn ${e.turn}`, 'turn'); A.guard('player', false); A.guard('rival', false); break;
@@ -141,15 +141,18 @@ addEventListener('resize', room);
 // your plate stands on the deck on a small screen, whatever the deck holds
 new ResizeObserver(() => { if (root.dataset.phase === 'command') root.style.setProperty('--deckh', `${$('.deck').offsetHeight}px`); }).observe($('.deck'));
 const command = () => { root.dataset.phase = 'command'; A.shot('wide', 420); };
+/** Let go of a question nobody will answer, because another battle starts. */
+let leaveAsk = () => {};
 /** @returns {Promise<any>} */
 const ask = () => new Promise((resolve) => {
+  leaveAsk = () => resolve(null);
   const st = match.state, s = st.sides.player, f = s.team[s.active], def = E.fighterDef(f.id), foe = st.sides.rival.team[st.sides.rival.active]; command();
-  H.ask({ who: { ...who(f.id), slot: s.active, hp: f.hp, maxHp: f.maxHp, disciplines: def.disciplines }, moves: def.moves.map((/** @type {any} */ m, /** @type {number} */ i) => ({ ...m, pp: f.pp[i] })), foeDisc: E.fighterDef(foe.id).disciplines, foeHp: foe.hp, matchup: E.matchup, expect: (/** @type {any} */ m) => { try { return E.expectedDamage(f, foe, m); } catch { return null; } },
+  H.ask({ who: { ...who(f.id), slot: s.active, hp: f.hp, maxHp: f.maxHp, disciplines: def.disciplines }, moves: def.moves.map((/** @type {any} */ m, /** @type {number} */ i) => ({ ...m, pp: f.pp[i], of: m.pp })), foeDisc: E.fighterDef(foe.id).disciplines, foeHp: foe.hp, foeMax: foe.maxHp, pace: Math.sign(E.effectiveSpeed(f) - E.effectiveSpeed(foe)), matchup: E.matchup, expect: (/** @type {any} */ m) => { try { return E.expectedDamage(f, foe, m); } catch { return null; } },
     legal: match.legal(), kit: match.kit('player'), kitLeft: E.KIT_USES - st.stats.player.items, bench: benchOf('player', st), pick: (/** @type {any} */ a) => { sfx('bt.ui.confirm'); resolve(a); }, auto: () => { sfx('bt.ui.confirm'); resolve('auto'); } });
   room();
 });
-/** @returns {Promise<number>} */
-const askReplace = () => new Promise((resolve) => { command(); const foe = match.state.sides.rival.team[match.state.sides.rival.active]; H.askReplace({ bench: benchOf('player'), foeDisc: E.fighterDef(foe.id).disciplines, matchup: E.matchup, pick: (/** @type {number} */ slot) => { sfx('bt.ui.confirm'); resolve(slot); } }); room(); });
+/** @returns {Promise<number | null>} */
+const askReplace = () => new Promise((resolve) => { leaveAsk = () => resolve(null); command(); const foe = match.state.sides.rival.team[match.state.sides.rival.active]; H.askReplace({ bench: benchOf('player'), foeDisc: E.fighterDef(foe.id).disciplines, matchup: E.matchup, pick: (/** @type {number} */ slot) => { sfx('bt.ui.confirm'); resolve(slot); } }); room(); });
 
 // ---------------------------------------------------------------- where: the lead's own ground, or the card table
 const WHERE_KEY = 'kevin-liu-studio:duel-where'; let where = q.get('mode') ?? ''; try { where ||= localStorage.getItem(WHERE_KEY) ?? ''; } catch { /* private mode */ } if (where !== 'mat') where = 'arena';
@@ -168,14 +171,17 @@ const whoBtn = $('.tools .who'), picker = $('.pick'); const openPick = (/** @typ
 whoBtn.onclick = () => openPick(picker.hidden); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !picker.hidden) { openPick(false); whoBtn.focus({ preventScroll: true }); } }); addEventListener('pointerdown', (/** @type {any} */ e) => { if (!picker.hidden && !e.target.closest('.pick, .who')) openPick(false); });
 
 // ---------------------------------------------------------------- a battle
-async function start(/** @type {{ team?: string[], rival?: string[], seed?: number }} */ { team, rival, seed }) {
-  const id = ++run; stopParty(); await ready; if (id !== run) return;
+let current = Promise.resolve();
+/** Deal and play. A battle still going is let go of first, at the end of what it is showing. */
+function start(/** @type {{ team?: string[], rival?: string[], seed?: number }} */ o) { const id = ++run, before = current; leaveAsk(); setHurry(3); root.dataset.veil = ''; current = before.catch(() => {}).then(() => { setHurry(1); return play(o, id); }); return current; }
+async function play(/** @type {{ team?: string[], rival?: string[], seed?: number }} */ { team, rival, seed }, /** @type {number} */ id) {
+  stopParty(); await ready; if (id !== run) return;
   const teams = E.legalTeams(); seed = seed ?? ((Math.random() * 2 ** 31) >>> 0); team = team ?? teams[seed % teams.length];
   // an address can ask for a team over the budget, or a card that is not in the engine: deal one instead
   try { match = new E.Match({ team, rival, seed }); } catch { match = new E.Match({ team: teams[seed % teams.length], seed }); }
   seen = new Set([0]);
   history.replaceState(null, '', `?team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}${q.has('mode') ? `&mode=${where}` : ''}`);
-  root.dataset.phase = 'load'; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
+  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); soundCards([...match.team, ...match.rival]);
   const lead = { player: match.state.teams.player[match.state.sides.player.active], rival: match.state.teams.rival[match.state.sides.rival.active] };
   await Promise.all([document.fonts.load('800 20px "Katagami Sans"'), document.fonts.load('600 20px "Katagami Mono"')]).catch(() => {});
   const place = await go(lead.rival); await T.meet(match.seed, q.get('trainer')); T.stand(W.here().stand); H.me(T.two.player.who);
@@ -193,30 +199,49 @@ async function start(/** @type {{ team?: string[], rival?: string[], seed?: numb
   if (id !== run) return; speak('player', 'enter', 1500);
   while (id === run) {
     if (match.phase === 'over') return end(id);
-    let events; if (match.mustReplace) events = match.replace(await askReplace()); else { const a = await ask(); events = a === 'auto' ? match.step() : match.act(a); }
-    if (id !== run) return; root.dataset.phase = 'turn'; H.away(); room(); await present(events);
+    let events; if (match.mustReplace) { const to = await askReplace(); if (to === null) return; events = match.replace(to); } else { const a = await ask(); if (a === null) return; events = a === 'auto' ? match.step() : match.act(a); }
+    if (id !== run) return; root.dataset.phase = 'turn'; H.away(); room(); await present(events, id);
   }
 }
 
 async function end(/** @type {number} */ id) {
   const st = match.state, won = st.winner === 'player', side = won ? 'player' : 'rival'; root.dataset.phase = 'end'; stopMusic(); sfx(won ? 'bt.result.win' : 'bt.result.lose'); music(won ? 'mus.victory' : 'mus.defeat', { fade: 300 });
   H.plates(false); H.hush(); T.act(side, 'victory', 0); T.act(A.foe(side), 'defeat', 0); if (won) T.hop('player', G.V(-1.3, 0, -0.4)); speak(side, 'victory', 4200); A.shot(won ? 'won' : 'seerival', 900, { idle: 0.6 }); A.dance(side, () => id === run); const stop = FX.confetti(match[won ? 'team' : 'rival'].map((/** @type {string} */ x) => who(x).energy).concat(['#ffffff', '#ffd931']), side); stopParty = () => { stop(); stopParty = () => {}; };
-  H.log(won ? 'You win' : 'The rival wins', 'end'); const dealt = new Map(); for (const e of match.events) if (e.kind === 'hit' && e.side === side) dealt.set(e.actor, (dealt.get(e.actor) ?? 0) + e.damage); const best = [...dealt.entries()].sort((x, y) => y[1] - x[1])[0];
+  H.log(won ? 'You win' : 'The rival wins', 'end'); const dealt = new Map(), kos = new Map(); let last = ''; for (const e of match.events) { if (e.kind === 'hit') { dealt.set(e.actor, (dealt.get(e.actor) ?? 0) + e.damage); last = e.actor; } else if (e.kind === 'ko' && last && sideOf(last) !== e.side) kos.set(last, (kos.get(last) ?? 0) + 1); }
+  const cards = ['player', 'rival'].flatMap((s) => st.sides[s].team.map((/** @type {any} */ f, /** @type {number} */ i) => ({ side: s, title: who(f.id).title, card: who(f.id).card, down: f.hp <= 0, dealt: dealt.get(`${s}:${i}`) ?? 0, kos: kos.get(`${s}:${i}`) ?? 0 }))), best = cards.filter((c) => c.side === side).sort((x, y) => y.dealt - x.dealt)[0];
+  let streak = won ? 1 : 0; try { streak = won ? (Number(localStorage.getItem(STREAK_KEY)) || 0) + 1 : 0; localStorage.setItem(STREAK_KEY, String(streak)); } catch { /* private mode */ }
   await wait(700); if (id !== run) return;
-  H.result({ won, turns: st.turn, line: best ? `${titleOf(best[0])} dealt ${best[1]}` : 'No damage dealt', again: () => start({}), rematch: () => start({ team: match.team, rival: match.rival }) });
+  H.result({ won, turns: st.turn, streak, cards, line: best?.dealt ? `${best.title} dealt ${best.dealt}` : 'No damage dealt', again: () => start({}), rematch: () => start({ team: match.team, rival: match.rival }), team: pickTeam, share: () => navigator.clipboard.writeText(location.href).then(() => true, () => false) });
 }
+
+// ---------------------------------------------------------------- the sheets
+const STREAK_KEY = 'kevin-liu-studio:duel-streak';
+/** A fighter's record as it stands now. */
+function record(/** @type {string} */ side) {
+  if (!match || A.sides[side].who == null) return; const s = match.state.sides[side], f = s.team[s.active], def = E.fighterDef(f.id), c = who(f.id), at = (/** @type {string} */ k) => ({ now: def.stats[k] * E.stageMultiplier(f.stages[k] ?? 0), stage: f.stages[k] ?? 0 });
+  H.record({ side, id: f.id, title: c.title, card: c.card, cost: def.cost, disciplines: def.disciplines, trait: def.trait, moves: def.moves, stats: { hp: { now: f.hp }, atk: at('atk'), def: at('def'), spd: at('spd') }, beats: E.RING.filter((/** @type {string} */ d) => def.disciplines.some((/** @type {string} */ m) => E.matchup(m, [d]) > 1)), loses: E.RING.filter((/** @type {string} */ d) => E.matchup(d, def.disciplines) > 1) });
+}
+const ring = () => { if (match) { const on = (/** @type {string} */ side) => E.fighterDef(match.state.sides[side].team[match.state.sides[side].active].id).disciplines; H.ring({ mine: on('player'), theirs: on('rival') }); } };
+const pickTeam = () => { if (match) H.picker({ cards: E.FIGHTERS.map((/** @type {any} */ f) => ({ id: f.id, title: who(f.id).title, card: who(f.id).card, cost: f.cost, disciplines: f.disciplines })), budget: E.RULES.team.budget, size: E.RULES.team.size, team: match.team, deal: () => { const all = E.legalTeams(); return all[Math.floor(Math.random() * all.length)]; }, go: (/** @type {string[]} */ team) => start({ team }) }); };
+for (const side of ['player', 'rival']) $(`.plate.${side}`).onclick = () => record(side);
+$('.ringb').onclick = ring; $('.teamb').onclick = pickTeam;
+const fullBtn = $('.fullb'), full = () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); }; fullBtn.hidden = !document.fullscreenEnabled; fullBtn.onclick = full;
 
 // ---------------------------------------------------------------- what is always there: speed, hurry, sound, log, keys
 const speedBtn = $('.speed'), logBtn = $('.logb'); let speed = Number(localStorage.getItem(SPEED_KEY)) || 1; if (!SPEEDS.includes(speed)) speed = 1;
 const showSpeed = () => { setSpeed(speed); speedBtn.textContent = `${speed}×`; speedBtn.setAttribute('aria-label', `Speed ${speed} times`); }; showSpeed();
 speedBtn.onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1; try { localStorage.setItem(SPEED_KEY, String(speed)); } catch { /* private mode */ } showSpeed(); };
 logBtn.onclick = () => logBtn.setAttribute('aria-pressed', String(root.toggleAttribute('data-log')));
+// one key each, whatever is on screen
+const KEYS = /** @type {Record<string, () => void>} */ ({ i: () => record('player'), o: () => record('rival'), '?': ring, t: pickTeam, l: () => logBtn.click(), f: () => { if (!fullBtn.hidden) full(); }, m: () => segs.find((b) => b.dataset.where !== where)?.click() });
 const hurry = (/** @type {boolean} */ on) => setHurry(on ? 3 : 1), playing = () => !['command', 'end'].includes(root.dataset.phase);
-$('.arena').addEventListener('pointerdown', (/** @type {any} */ e) => { if (!e.target.closest('button') && playing()) hurry(true); });
+$('.arena').addEventListener('pointerdown', (/** @type {any} */ e) => { if (!e.target.closest('button, dialog') && playing()) hurry(true); });
 addEventListener('pointerup', () => hurry(false)); addEventListener('pointercancel', () => hurry(false)); addEventListener('blur', () => hurry(false));
 addEventListener('keydown', (/** @type {any} */ e) => {
+  if (H.sheetOpen() || e.target.closest?.('input, textarea')) return;
   if (e.key === ' ' && playing() && !e.target.closest?.('button:not([disabled])')) { e.preventDefault(); hurry(true); }
-  if (!playing() && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { const b = $(`.deck [data-key="${CSS.escape(e.key.length === 1 ? e.key.toLowerCase() : e.key)}"]`); if (b && !b.disabled && e.key !== 'Enter') { e.preventDefault(); b.click(); } }
+  if (!playing() && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { const b = $(`.deck [data-key="${CSS.escape(e.key.length === 1 ? e.key.toLowerCase() : e.key)}"]`); if (b && !b.disabled && e.key !== 'Enter') { e.preventDefault(); b.click(); return; } }
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat && KEYS[e.key.toLowerCase()]) { e.preventDefault(); KEYS[e.key.toLowerCase()]?.(); }
 });
 addEventListener('keyup', (e) => { if (e.key === ' ') hurry(false); });
 // the check scripts read the running battle through this; the dev server is the only thing that serves it

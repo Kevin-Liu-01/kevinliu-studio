@@ -77,9 +77,9 @@ export function clearCast() {
 
 const load = (/** @type {string} */ src) => new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 const faces = new Map();
-/** A card's whole face, cut out of its share image. */
+/** A card's whole face (face.webp.ts). */
 export async function faceOf(who) {
-  if (!faces.has(who.id)) { const i = /** @type {any} */ (await load(who.card)); if (!i) return null; const c = document.createElement('canvas'); c.width = 396; c.height = 553; c.getContext('2d')?.drawImage(i, 402, 42, 396, 553, 0, 0, 396, 553); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; faces.set(who.id, t); if (faces.size > 8) { const [k, old] = faces.entries().next().value ?? []; if (k !== who.id) { old?.dispose(); faces.delete(k); } } }
+  if (!faces.has(who.id)) { const i = /** @type {any} */ (await load(who.card)); if (!i) return null; const t = new THREE.Texture(i); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; faces.set(who.id, t); if (faces.size > 8) { const [k, old] = faces.entries().next().value ?? []; if (k !== who.id) { old?.dispose(); faces.delete(k); } } }
   return faces.get(who.id);
 }
 

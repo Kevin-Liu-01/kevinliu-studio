@@ -1,8 +1,9 @@
 // What stands over the field: two health plates, the line that says what happens, the callouts and numbers, the command
 // deck, the title card and the log. The field fills the page; these float on it in the site's own white panels. A move
-// is a solid key in its discipline's colour, and aiming one shows on the rival's bar what it should take.
+// is a key in its discipline's colour with a still of its effect behind it, and aiming one shows on the rival's bar what it
+// should take. Three sheets open over it all: a card's record, what beats what, and picking a team.
 import { play, wait } from './clock.js';
-import { disc, STATUS, STAT } from './palette.js';
+import { DISC, RING, disc, STATUS, STAT } from './palette.js';
 
 /** @returns {any} */
 const $ = (/** @type {string} */ s, /** @type {any} */ e = document) => e.querySelector(s);
@@ -10,7 +11,13 @@ const $ = (/** @type {string} */ s, /** @type {any} */ e = document) => e.queryS
 const first = (/** @type {any} */ e) => { if (!matchMedia('(pointer: coarse)').matches) e?.focus({ preventScroll: true }); };
 const el = (/** @type {string} */ tag, cls = '', html = '') => { const e = /** @type {any} */ (document.createElement(tag)); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 const esc = (/** @type {any} */ s) => String(s).replace(/[&<>"]/g, (c) => /** @type {any} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const mark = (/** @type {string} */ d) => `<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><path d="${disc(d).mark}"/></svg>`;
+const ic = (/** @type {string} */ n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const mark = (/** @type {string} */ d) => ic(d in DISC ? d.toLowerCase() : 'infra');
+const chips = (/** @type {string[]} */ l, words = false) => l.map((d) => `<i style="--d:${disc(d).hue}" title="${esc(d)}">${mark(d)}${words ? esc(d) : ''}</i>`).join('');
+// a still of every move's effect (scripts/duel/previews.mjs), fetched when its button is
+const STILLS = /** @type {Record<string, string>} */ (import.meta.glob('./previews/*.webp', { query: '?url', import: 'default', eager: true }));
+export const still = (/** @type {string} */ id, /** @type {string} */ move) => STILLS[`./previews/${id}.${move}.webp`] ?? '';
+const pic = (/** @type {string} */ id, /** @type {string} */ move) => { const u = still(id, move); return u ? `<span class="mv-p" style="background-image:url(${u})"></span>` : ''; };
 const band = (/** @type {number} */ p) => (p > 0.5 ? 'hi' : p > 0.2 ? 'mid' : 'lo');
 const pct = (/** @type {number} */ a, /** @type {number} */ b) => `${Math.max(0, Math.min(100, (100 * a) / b))}%`;
 const say = $('.say'), callout = $('.callout'), pops = $('.pops'), deck = $('.deck'), logList = $('.log ol'), title = $('.title');
@@ -18,13 +25,15 @@ const say = $('.say'), callout = $('.callout'), pops = $('.pops'), deck = $('.de
 // ---------------------------------------------------------------- the plates
 const bars = /** @type {Record<string, { hp: number, max: number }>} */ ({});
 const word = (/** @type {string} */ side, /** @type {number} */ v, /** @type {number} */ max) => (side === 'player' ? `${Math.round(v)}<small>/${max}</small>` : `${Math.ceil((100 * v) / max)}<small>%</small>`);
-export function plate(side, { title: name, disciplines, hp, maxHp, status, stages, team, seen }) {
+export function plate(side, { title: name, disciplines, hp, maxHp, status, stages, team }) {
   const p = $(`.plate.${side}`), first = p.hidden; p.hidden = false;
   const st = status ? `<b class="st" style="--s:${STATUS[status]?.hue ?? '#fff'}">${esc(STATUS[status]?.name ?? status)}</b>` : '';
   const up = Object.entries(stages ?? {}).filter(([, n]) => n).map(([k, n]) => `<b class="sg ${n > 0 ? 'up' : 'dn'}">${esc(STAT[k] ?? k)} ${n > 0 ? '+' : '−'}${Math.abs(n)}</b>`).join('');
-  p.innerHTML = `<div class="ph"><span class="pnm">${esc(name)}</span><span class="ds">${disciplines.map((d) => `<i style="--d:${disc(d).hue}" title="${esc(d)}">${mark(d)}</i>`).join('')}</span><span class="hpn">${word(side, hp, maxHp)}</span></div>
-    <div class="bar"><i class="ghost"></i><i class="fill"></i><i class="aim"></i></div>
-    <div class="pf"><span class="team">${team.map((t, i) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}">${side === 'rival' && !seen.has(i) ? '' : `<span class="cf" style="background-image:url(${t.card})"></span>`}</i>`).join('')}</span>${st}${up}</div>`;
+  const face = team.find((/** @type {any} */ t) => t.active)?.card ?? '';
+  p.innerHTML = `<span class="cf pface" style="background-image:url(${face})"></span><span class="ph"><span class="pnm">${esc(name)}</span><span class="hpn">${word(side, hp, maxHp)}</span></span>
+    <span class="bar"><i class="ghost"></i><i class="fill"></i><i class="aim"></i></span>
+    <span class="pf"><span class="ds">${chips(disciplines)}</span><span class="team">${team.map((t) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}"></i>`).join('')}</span>${st}${up}<span class="inf">${ic('info')}</span></span>`;
+  p.setAttribute('aria-label', `${side === 'rival' ? 'Rival ' : ''}${name}, ${side === 'player' ? `${hp} of ${maxHp}` : `${Math.ceil((100 * hp) / maxHp)} percent`} health${status ? `, ${STATUS[status]?.name ?? status}` : ''}. Details`);
   bars[side] = { hp, max: maxHp }; set(side, hp, hp);
   if (first) play(p, [{ opacity: 0, transform: `translateY(${side === 'player' ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], 320, { fill: 'none' });
 }
@@ -100,17 +109,18 @@ export function ask(o) {
   const top = el('div', 'dk-top'), grid = el('div', 'moves'), note = el('p', 'note');
   const items = kit.filter((/** @type {any} */ k) => k.left > 0 && k.targets.length), living = bench.filter((/** @type {any} */ b) => b.hp > 0);
   top.append(
-    btn('ac', 'Switch', () => switchSheet(o), { key: 's', off: !can((a) => a.kind === 'switch') || !living.length }),
-    btn('ac', 'Guard', () => pick({ kind: 'guard' }), { key: 'g', off: !can((a) => a.kind === 'guard') }),
-    btn('ac', `Kit <small>${kitLeft}</small>`, () => kitSheet(o, items), { key: 'k', off: !items.length }),
-    btn('ac', 'Auto', auto, { key: 'a' }),
+    btn('ac', `${ic('swap')}Switch`, () => switchSheet(o), { key: 's', off: !can((a) => a.kind === 'switch') || !living.length }),
+    btn('ac', `${ic('guard')}Guard`, () => pick({ kind: 'guard' }), { key: 'g', off: !can((a) => a.kind === 'guard') }),
+    btn('ac', `${ic('kit')}Kit <small>${kitLeft}</small>`, () => kitSheet(o, items), { key: 'k', off: !items.length }),
+    btn('ac', `${ic('auto')}Auto`, auto, { key: 'a' }),
   );
-  const usual = `What will <b>${esc(o.who.title)}</b> do?`; note.innerHTML = usual;
+  const pace = o.pace > 0 ? '<em class="up">You are faster</em>' : o.pace < 0 ? '<em>The rival is faster</em>' : '<em>Same speed</em>';
+  const usual = `What will <b>${esc(o.who.title)}</b> do?<span class="nt">${pace}</span>`; note.innerHTML = usual;
   moves.forEach((/** @type {any} */ m, /** @type {number} */ i) => {
-    const c = disc(m.discipline), x = m.power ? matchup(m.discipline, foeDisc) : 1, e = m.power ? expect(m) : null, ko = e && e.damage >= foeHp;
-    const b = btn('mv', `<span class="mv-i">${mark(m.discipline)}</span><span class="mv-n">${esc(m.name)}</span><span class="mv-s">${m.power ? `<b>${e?.power || m.power}</b>${(e?.accuracy ?? m.accuracy) < 1 ? ` <span>${Math.round((e?.accuracy ?? m.accuracy) * 100)}%</span>` : ''}` : 'Support'}${m.priority > 0 ? ' <span>Quick</span>' : ''}</span><span class="mv-u">${m.pp}</span>${ko ? '<em class="hi">Knocks out</em>' : x > 1 ? '<em class="hi">Strong</em>' : x < 1 ? '<em>Weak</em>' : ''}`, () => pick({ kind: 'move', index: i }), { key: String(i + 1), off: !can((a) => a.kind === 'move' && a.index === i) });
+    const c = disc(m.discipline), x = m.power ? matchup(m.discipline, foeDisc) : 1, e = m.power ? expect(m) : null, ko = e && e.damage >= foeHp, share = e ? Math.min(100, Math.round((100 * e.damage) / o.foeMax)) : 0, sure = e?.accuracy ?? m.accuracy;
+    const b = btn('mv', `${pic(o.who.id, m.id)}<span class="mv-i">${mark(m.discipline)}</span><span class="mv-n">${esc(m.name)}</span><span class="mv-s">${m.power ? `<b>${e?.power || m.power}</b> power${sure < 1 ? ` <span>${Math.round(sure * 100)}%</span>` : ''}` : 'Support'}${m.priority > 0 ? ' <span>Quick</span>' : ''}</span><span class="mv-u${m.pp <= 2 ? ' low' : ''}" title="Uses left">${m.pp}<small>/${m.of ?? m.pp}</small></span>${ko ? '<em class="hi">Knocks out</em>' : x > 1 ? '<em class="hi">Strong</em>' : x < 1 ? '<em>Weak</em>' : ''}`, () => pick({ kind: 'move', index: i }), { key: String(i + 1), off: !can((a) => a.kind === 'move' && a.index === i) });
     b.style.setProperty('--d', c.hue); b.style.setProperty('--dl', c.light); b.style.setProperty('--dd', c.deep);
-    const on = () => { aim(e?.damage); note.textContent = m.feature ?? m.name; }, offf = () => { aim(null); note.innerHTML = usual; };
+    const on = () => { aim(e?.damage); note.innerHTML = `${esc(m.feature ?? m.name)}<span class="nt">${share ? `<em>Takes about ${share}%</em>` : ''}${m.priority > 0 ? '<em class="up">Goes first</em>' : pace}</span>`; }, offf = () => { aim(null); note.innerHTML = usual; };
     b.onpointerenter = (/** @type {any} */ ev) => { if (ev.pointerType === 'mouse') on(); }; b.onpointerleave = offf; b.onfocus = () => { if (b.matches(':focus-visible')) on(); }; b.onblur = offf; grid.append(b);
   });
   if (!moves.some((/** @type {any} */ _, /** @type {number} */ i) => can((a) => a.kind === 'move' && a.index === i)) && can((a) => a.kind === 'move')) grid.append(btn('mv plain', '<span class="mv-n">Push through</span><span class="mv-s">Every move is spent</span>', () => pick(legal.find((/** @type {any} */ a) => a.kind === 'move')), { key: '1' }));
@@ -125,4 +135,54 @@ function kitSheet(o, items) {
 }
 /** Someone must go in after a knock-out. */
 export function askReplace({ bench, pick, foeDisc, matchup }) { open('sheet'); const g = el('div', 'cards'); bench.filter((/** @type {any} */ x) => x.hp > 0).forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => pick(f.slot), { key: String(i + 1), foeDisc, matchup }))); deck.append(el('p', 'note', 'Who goes in next?'), g); slide(); first($('.pk', g)); }
-export function result({ won, turns, line, again, rematch }) { open('end'); const h = el('div', 'fin', `<p class="res">${won ? 'You win' : 'The rival wins'}</p><p class="sub">${esc(line)} · ${turns} turns</p>`), r = el('p', 'btns'), a = btn('go', 'New battle', again, { key: 'Enter' }); r.append(a, btn('ac', 'Rematch', rematch, { key: 'r' })); h.append(r); deck.append(h); slide(); a.focus({ preventScroll: true }); }
+/** The end: who won, what each card did, and what next. */
+export function result({ won, turns, line, streak, cards, again, rematch, team, share }) {
+  open('end'); const most = Math.max(1, ...cards.map((/** @type {any} */ c) => c.dealt));
+  const h = el('div', 'fin', `<p class="res">${won ? 'You win' : 'The rival wins'}</p><p class="sub">${esc(line)} · ${turns} turns${streak > 1 ? ` · ${streak} wins in a row` : ''}</p>
+    <div class="tally">${['player', 'rival'].map((side) => `<ul aria-label="${side === 'player' ? 'Your cards' : 'The rival’s cards'}">${cards.filter((/** @type {any} */ c) => c.side === side).map((/** @type {any} */ c) => `<li class="${c.down ? 'out' : ''}"><span class="cf" style="background-image:url(${c.card})"></span><span><b>${esc(c.title)}</b><span class="tb" style="--w:${(c.dealt / most) * 100}%"></span><small>${c.dealt} dealt${c.kos ? `, ${c.kos} knocked out` : ''}</small></span></li>`).join('')}</ul>`).join('')}</div>`);
+  const r = el('p', 'btns'), a = btn('go', 'New battle', again, { key: 'Enter' }), s2 = btn('ac', 'Copy link', async () => { s2.textContent = (await share()) ? 'Copied' : 'Copy failed'; });
+  r.append(a, btn('ac', `${ic('replay')}Rematch`, rematch, { key: 'r' }), btn('ac', `${ic('pack')}Pick a team`, team, { key: 't' }), s2); h.append(r); deck.append(h); slide(); a.focus({ preventScroll: true });
+}
+
+// ---------------------------------------------------------------- the sheets: a card's record, what beats what, picking a team
+const sheet = $('.panel');
+export const sheetOpen = () => sheet.open;
+function show(/** @type {string} */ kind, /** @type {string} */ name, /** @type {string} */ html) {
+  sheet.dataset.kind = kind; sheet.setAttribute('aria-label', name); sheet.innerHTML = html; const x = btn('sx', ic('close'), () => sheet.close(), { label: 'Close' }); sheet.append(x);
+  if (!sheet.open) { sheet.showModal(); play(sheet, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 160, { fill: 'none' }); }
+}
+sheet.addEventListener('click', (/** @type {any} */ e) => { if (e.target === sheet) sheet.close(); });
+/** Everything about one fighter as it stands: its numbers, its trait and its four moves. */
+export function record({ side, id, title: name, card, cost, disciplines, trait, stats, moves, beats, loses }) {
+  const STATS = [['hp', 'HP', 340], ['atk', STAT.atk, 130], ['def', STAT.def, 130], ['spd', STAT.spd, 130]];
+  show('record', name, `<div class="rc-a"><span class="cf rc-f" style="background-image:url(${card})"></span></div><div class="rc-b">
+    <h2>${side === 'rival' ? '<small>Rival</small>' : ''}${esc(name)}</h2><p class="rc-d">${chips(disciplines, true)}<span>Costs ${cost}</span></p>
+    <dl class="rc-s">${STATS.map(([k, w, max]) => { const v = stats[/** @type {string} */ (k)], n = v.stage ?? 0; return `<div><dt>${ic(/** @type {string} */ (k))}${esc(w)}</dt><dd><i style="--w:${Math.min(100, (100 * v.now) / Number(max))}%"></i><b>${Math.round(v.now)}</b>${n ? `<em class="${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</em>` : ''}</dd></div>`; }).join('')}</dl>
+    <p class="rc-t"><b>${esc(trait.name)}</b> ${esc(trait.rule)}</p><p class="rc-m">${beats.length ? `Strong against ${chips(beats, true)}` : ''}${loses.length ? `<span>Weak against ${chips(loses, true)}</span>` : ''}</p></div>
+    <ul class="rc-v">${moves.map((/** @type {any} */ m) => `<li style="--d:${disc(m.discipline).hue}">${pic(id, m.id)}<b>${mark(m.discipline)}${esc(m.name)}</b><span class="rc-n">${m.power ? `${m.power} power, ${Math.round(m.accuracy * 100)}%` : 'Support'}</span><span class="rc-x">${esc(m.feature ?? '')}</span></li>`).join('')}</ul>`);
+}
+/** The ring: each discipline beats the next one round. */
+export function ring({ mine, theirs }) {
+  const P = RING.map((_, i) => { const a = (i / RING.length) * Math.PI * 2 - Math.PI / 2; return [210 + Math.cos(a) * 150, 190 + Math.sin(a) * 140, a]; });
+  const arrow = P.map((p, i) => { const n = P[(i + 1) % P.length] ?? p, [x0 = 0, y0 = 0] = p, [x1 = 0, y1 = 0] = n, d = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / d, uy = (y1 - y0) / d, a = [x0 + ux * 36, y0 + uy * 36], b = [x1 - ux * 42, y1 - uy * 42], on = mine.includes(RING[i]) && theirs.includes(RING[(i + 1) % RING.length]), bad = theirs.includes(RING[i]) && mine.includes(RING[(i + 1) % RING.length]); return `<path class="${on ? 'on' : bad ? 'bad' : ''}" d="M${a.map((v) => v.toFixed(1)).join(' ')}L${b.map((v) => v.toFixed(1)).join(' ')}" marker-end="url(#ah${on ? 'g' : bad ? 'r' : ''})"/>`; }).join('');
+  const heads = [['', 'currentColor'], ['g', 'var(--good)'], ['r', 'var(--bad)']].map(([k, c]) => `<marker id="ah${k}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:${c};stroke:none"/></marker>`).join('');
+  show('ring', 'What beats what', `<h2>What beats what</h2><p>Each one is strong against the one its arrow points at: half as much again. The other way round it is weak.</p><div class="rg"><svg viewBox="0 0 420 380" aria-hidden="true"><defs>${heads}</defs>${arrow}</svg>${RING.map((d, i) => { const [x = 0, y = 0] = P[i] ?? []; return `<span class="rg-d" style="--d:${disc(d).hue};left:${(x / 4.2).toFixed(2)}%;top:${(y / 3.8).toFixed(2)}%">${mark(d)}<b>${esc(d)}</b>${mine.includes(d) ? '<small>You</small>' : ''}${theirs.includes(d) ? '<small class="r">Rival</small>' : ''}</span>`; }).join('')}</div><p class="sr">${RING.map((d, i) => `${d} beats ${RING[(i + 1) % RING.length]}.`).join(' ')}</p>`);
+}
+/** Pick three cards within the budget and battle with them. */
+export function picker({ cards, budget, size, team, deal, go }) {
+  /** @type {string[]} */ let mine = [...team]; let only = '';
+  show('team', 'Pick a team', `<h2>Pick a team</h2><p class="tm-p"></p><div class="tm-s"></div><p class="tm-f" role="group" aria-label="Show one discipline"></p><ul class="tm-g"></ul><p class="btns"></p>`);
+  const slots = $('.tm-s', sheet), grid = $('.tm-g', sheet), filters = $('.tm-f', sheet), row = $('.btns', sheet), info = $('.tm-p', sheet), by = (/** @type {string} */ id) => cards.find((/** @type {any} */ c) => c.id === id), sum = () => mine.reduce((a, id) => a + by(id).cost, 0);
+  const start = btn('go', 'Battle', () => { sheet.close(); go(mine); });
+  row.append(start, btn('ac', `${ic('auto')}Surprise me`, () => { mine = deal(); draw(); }), btn('ac', 'Clear', () => { mine = []; draw(); }));
+  for (const d of ['', ...RING]) { const b = btn('tf', d ? `${mark(d)}${d}` : 'All', () => { only = d; draw(); }); b.dataset.d = d; if (d) b.style.setProperty('--d', disc(d).hue); filters.append(b); }
+  const tiles = cards.map((/** @type {any} */ c) => { const b = btn('tc', `<span class="cf" style="--f:url(${c.card})"></span><b>${esc(c.title)}</b><span class="tc-d">${chips(c.disciplines)}<small>${c.cost}</small></span>`, () => { mine = mine.includes(c.id) ? mine.filter((x) => x !== c.id) : [...mine, c.id]; draw(); }), li = el('li'); li.append(b); grid.append(li); return { c, b, li }; });
+  function draw() {
+    const left = budget - sum(), full = mine.length === size;
+    slots.innerHTML = Array.from({ length: size }, (_, i) => { const c = mine[i] ? by(/** @type {string} */ (mine[i])) : null; return c ? `<span class="cf" style="background-image:url(${c.card})"></span>` : '<i></i>'; }).join('') + `<span class="tm-c" aria-hidden="true">${Array.from({ length: budget }, (_, i) => `<i class="${i < sum() ? 'on' : ''}"></i>`).join('')}</span>`;
+    info.textContent = full ? `Ready. ${left} of ${budget} points left.` : `${size - mine.length} more to pick, ${left} of ${budget} points left. Your first card starts.`; start.disabled = !full;
+    for (const { c, b, li } of tiles) { const on = mine.includes(c.id); li.hidden = Boolean(only) && !c.disciplines.includes(only); b.setAttribute('aria-pressed', String(on)); b.disabled = !on && (full || c.cost > left - (size - mine.length - 1)); }
+    for (const b of filters.children) b.setAttribute('aria-pressed', String(/** @type {any} */ (b).dataset.d === only));
+  }
+  draw();
+}

@@ -16,7 +16,7 @@ It opens in the arena. The other way to play, on the card table, is one press aw
 | File | What |
 | --- | --- |
 | `main.js` | the flow: deal, intro, ask, play the engine's events, the end; arena or Mat, speed, hurry, keys |
-| `gfx.js` | the one WebGL context, light, bloom and finish, the frame loop, the view fitted to what the HUD leaves free |
+| `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
 | `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
 | `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 26 fighters |
@@ -24,8 +24,13 @@ It opens in the arena. The other way to play, on the card table, is one press aw
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
-| `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker |
+| `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
+| `previews/` | a still of each of the 104 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
+| `face.webp.ts` | each card's face, cut from its share image as the page is built or served |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
+
+Keys: 1 to 4 a move, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or
+Mat, L the log, F full screen, Space to hurry.
 
 A page can be asked for: `?mode=mat|arena&team=a,b,c&rival=a,b,c&seed=1&trainer=<id>`.
 

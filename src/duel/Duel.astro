@@ -5,15 +5,22 @@
 import Base from '../layouts/Base.astro';
 import { byId, hueOf } from '../lib/cards';
 import roster from '../../public/battle/media/trainers/roster.json';
+import fs from 'node:fs';
 import './duel.css';
 
-// The fighters are built in the browser (models/), so the page ships no picture of them, only each card's own share image, which has the whole card in
-// its middle (lib/share.ts); hud.js and actors.js crop it out.
+// The fighters are built in the browser (models/), so the page ships no picture of them, only each card's own face (face.webp.ts).
 const cast = Object.fromEntries(Object.values(byId).map((f: any) => {
   const h = hueOf(f);
-  return [f.id, { id: f.id, title: f.title, energy: h.energy ?? '#c9c2b8', deep: h.deep ?? '#3a332c', card: `/og/${f.id}.jpg` }];
+  return [f.id, { id: f.id, title: f.title, energy: h.energy ?? '#c9c2b8', deep: h.deep ?? '#3a332c', card: `/duel/face/${f.id}.webp` }];
 }));
 const trainers = roster.trainers.map(({ id, name, title, accent, quotes, breath, anchors }) => ({ id, name, title, accent, quotes, breath, anchors }));
+// the site's own icons, the ones this page draws, and three it adds in the same hand
+const DRAWN = ['infra', 'agent', 'data', 'game', 'shader', 'type', 'interface', 'hp', 'atk', 'def', 'spd', 'swap', 'guard', 'kit', 'auto', 'sound', 'mute', 'log', 'mat', 'arena', 'pack', 'close', 'check', 'replay', 'play', 'visit', 'star'];
+const symbols = fs.readFileSync('public/ex/icons/icons.svg', 'utf8').match(/<symbol id="i-[^"]+"[\s\S]*?<\/symbol>/g)?.filter((s) => DRAWN.includes(s.match(/id="i-([^"]+)"/)?.[1] ?? '')).join('') ?? '';
+const corner = 'M4.5 3H8a1.5 1.5 0 0 1 0 3H6v2a1.5 1.5 0 0 1-3 0V4.500A1.500 1.500 0 0 1 4.500 3Z';
+const added = `<symbol id="i-full" viewBox="0 0 24 24">${[0, 90, 180, 270].map((a) => `<path fill="currentColor" transform="rotate(${a} 12 12)" d="${corner}"/>`).join('')}</symbol>
+<symbol id="i-ring" viewBox="0 0 24 24">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = (i / 7) * Math.PI * 2 - Math.PI / 2; return `<circle fill="currentColor" cx="${(12 + Math.cos(a) * 7.6).toFixed(2)}" cy="${(12 + Math.sin(a) * 7.6).toFixed(2)}" r="${i ? 2 : 3}"/>`; }).join('')}</symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.250a9.750 9.750 0 1 1 0 19.500 9.750 9.750 0 0 1 0-19.500Zm0 4a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200Zm0 4.250a1.500 1.500 0 0 0-1.500 1.500v4a1.500 1.500 0 0 0 3 0v-4a1.500 1.500 0 0 0-1.500-1.500Z"/></symbol>`;
 ---
 <Base seo={{ title: 'Duel', description: 'The battle, rebuilt: a singles duel on a 3D stage.', path: '/battle', og: 'battle', imageAlt: 'Duel', jsonld: {} as any }} html={{ 'data-duel': '' }}>
   <main id="main" class="duel" data-phase="load">
@@ -25,15 +32,22 @@ const trainers = roster.trainers.map(({ id, name, title, accent, quotes, breath,
       <div class="title" hidden></div>
       <p class="bub player" aria-hidden="true"></p>
       <p class="bub rival" aria-hidden="true"></p>
-      <div class="plate rival" hidden></div>
-      <div class="plate player" hidden></div>
+      <button type="button" class="plate rival" hidden></button>
+      <button type="button" class="plate player" hidden></button>
       <p class="say" aria-live="polite"></p>
-      <div class="tools"><button type="button" class="speed">1×</button><button type="button" class="snd" aria-pressed="false">Sound</button><button type="button" class="logb" aria-pressed="false">Log</button><span class="whr" role="group" aria-label="Where to battle"><button type="button" data-where="arena" aria-pressed="true">Arena</button><button type="button" data-where="mat" aria-pressed="false">Mat</button></span><button type="button" class="who" aria-expanded="false"></button></div>
+      <div class="tools" role="toolbar" aria-label="Battle options">
+        <span class="grp"><button type="button" class="speed" title="Speed">1×</button><button type="button" class="snd" aria-pressed="false" aria-label="Sound" title="Sound"><svg class="ic on"><use href="#i-sound" /></svg><svg class="ic off"><use href="#i-mute" /></svg></button><button type="button" class="logb" aria-pressed="false" aria-label="Battle log" title="Log (L)"><svg class="ic"><use href="#i-log" /></svg></button><button type="button" class="ringb" aria-label="What beats what" title="What beats what (?)"><svg class="ic"><use href="#i-ring" /></svg></button><button type="button" class="fullb" aria-label="Full screen" title="Full screen (F)" hidden><svg class="ic"><use href="#i-full" /></svg></button></span>
+        <span class="grp whr" role="group" aria-label="Where to battle"><button type="button" data-where="arena" aria-pressed="true" title="Arena (M)"><svg class="ic"><use href="#i-arena" /></svg><span>Arena</span></button><button type="button" data-where="mat" aria-pressed="false" title="Mat (M)"><svg class="ic"><use href="#i-mat" /></svg><span>Mat</span></button></span>
+        <button type="button" class="teamb" title="Pick a team (T)" aria-label="Pick a team"><svg class="ic"><use href="#i-pack" /></svg><span>Team</span></button>
+        <button type="button" class="who" aria-expanded="false" title="Your trainer"></button>
+      </div>
       <div class="pick" role="group" aria-label="Choose your trainer" hidden></div>
       <section class="deck" aria-label="Your commands" data-mode="away"></section>
       <aside class="log" aria-label="Battle log"><h2>Log</h2><ol></ol></aside>
+      <dialog class="panel"></dialog>
     </section>
   </main>
+  <svg class="sprite" aria-hidden="true" focusable="false" set:html={symbols + added} />
   <script is:inline type="application/json" id="duel-cast" set:html={JSON.stringify(cast)} />
   <script is:inline type="application/json" id="duel-trainers" set:html={JSON.stringify(trainers)} />
   <script>import './main.js';</script>
