@@ -6,8 +6,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { attacks, signature } from '../../src/battle/attacks.js';
 
-// Tower tiers share a projectile. Frame different stages of its delivery.
+// When two moves share a trajectory, isolate different moments of the effect.
 const variants = {
+  'tail-latency': 'echo',
+  'block-of-five': 'five',
+  'agent-skills': 'branch',
+  'wave-schedule': 'wave',
   'improved-cannon': 'burst',
   'heavy-cannon': 'slam',
   'gatling-gun': 'track',
@@ -36,15 +40,39 @@ const variants = {
   'investment-bank': 'grid',
   'recruitment-center': 'rise',
 };
+// Distinguish the tower's basic attacks from the upgrade branches,
+// including the tower utilities that all raise the same shield.
+const accents = {
+  'boss-wave': '#fc4ea6',
+  'fluid-cover': '#0fecdf',
+  'gatling-gun': '#ffb447',
+  'centaur-stables': '#50e59a',
+  'eq-smasher': '#748dff',
+  'grand-mortar': '#ff4b7b',
+  forte: '#c069ff',
+  'shockwave-siren': '#4f93ff',
+  'symphony-hall': '#f961cb',
+  'ember-foundry': '#ff592c',
+  'enhanced-zapper': '#feea53',
+  'royal-cavalry': '#38b7ff',
+  'tesla-coil': '#a37cff',
+  'arcane-library': '#35eaff',
+  traverse: '#ffb434',
+  'dinky-guard': '#64e29a',
+  'quiet-hours': '#6087fe',
+  capacitor: '#faff42',
+  tuning: '#f66dda',
+  crescendo: '#ff809d',
+};
 const entries = Object.entries(attacks).flatMap(([id, [, moves]]) =>
   Object.keys(moves).map((key) => {
     const recipe = signature(id, key);
-    return { name: id + '.' + key, ...recipe, path: variants[key] || recipe.path };
+    return { name: id + '.' + key, ...recipe, path: variants[key] || recipe.path, accent: accents[key] };
   }),
 );
 entries.push({ name: 'reset', path: 'reset', icon: '', color: '#77eaff', n: 1 });
 
-function draw({ path, icon, color, n }) {
+function draw({ path, icon, color, n, accent }) {
   const c = document.createElement('canvas');
   c.width = 720;
   c.height = 528;
@@ -87,8 +115,12 @@ function draw({ path, icon, color, n }) {
     burst: '#ff5a30',
     guard: '#759cff',
     reset: '#61edff',
+    echo: '#25edff',
+    five: '#ffab2c',
+    branch: '#60ffa1',
+    wave: '#b283ff',
   };
-  const hue = hues[path];
+  const hue = accent || hues[path];
   if (!hue) throw Error(path);
   const { circle, line, stamp } = window.effectBrush(
     ctx,
@@ -156,6 +188,36 @@ function draw({ path, icon, color, n }) {
     spoke(a, r + 7 + (i % 4) * 5, i % 4 === 1 ? 2 : 1, r, i % 3 === 0 ? white + 'a0' : hue + '87');
   }
   switch (path) {
+    case 'echo':
+      // Delayed checkpoints trail the leading stopwatch.
+      for (let i = 3; i >= 0; i--) {
+        ctx.globalAlpha = 1 - 0.24 * i;
+        hit(17 - i * 31, -10 + i * 9, 3.1 - i * 0.46);
+      }
+      arc(69, -1.2, 1.3, 5, white);
+      arc(78, -0.8, 0.75, 3, hue);
+      break;
+    case 'five':
+      for (let i = 0; i < 4; i++) {
+        const a = PI * (i / 2 + 0.25);
+        spoke(a, 77, 4, 0, hue);
+        hit(cos(a) * 72, sin(a) * 72, 1.42);
+      }
+      hit(0, 0, 2.53, -0.2);
+      break;
+    case 'branch':
+      for (let i = -1; i <= 1; i++) {
+        line(white, 4, -43, 0, 8, 0, 8, 58 * i, 40, 58 * i);
+        hit(46, 58 * i, 1.38);
+      }
+      hit(-46, 0, 2.26, -0.12);
+      break;
+    case 'wave':
+      for (let i = -1; i <= 1; i++) {
+        line(white, 4, 57 * i - 17, 94, 57 * i - 17, -45 + 35 * i * i);
+        hit(57 * i, -31 + 35 * i * i, i ? 1.45 : 2.3);
+      }
+      break;
     case 'ballistic':
     case 'flame':
       if (n > 1 && icon !== 'shell') {
@@ -170,7 +232,7 @@ function draw({ path, icon, color, n }) {
       const rain = path === 'rain',
         angle = rain ? 2.04 : path === 'track' ? -0.11 : -0.68;
       rotate(rain ? 0.44 : angle, () => {
-        const count = path === 'track' ? 3 : Math.min(5, n);
+        const count = path === 'track' ? Math.min(3, n) : Math.min(5, n);
         for (let i = 0; i < count; i++) {
           const off = (i - (count - 1) / 2) * Math.min(42, 148 / count);
           const lead = 25 - Math.abs(off) * 0.59;
