@@ -10,7 +10,7 @@ import Analytics from '../components/Analytics.astro';
 import Signature from '../components/Signature.astro';
 import Footer from '../components/Footer.astro';
 import Release from '../components/Release.astro';
-import { neuTokens, masks, sprite, roundSheets } from '../lib/cards';
+import { neuTokens, masks, sprite, roundSheets, bakeRule } from '../lib/cards';
 import { versioned } from '../lib/assets';
 import { of } from '../i18n';
 import { FACES } from '../i18n/faces';
@@ -98,7 +98,7 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <script is:inline set:html={BOOT} />
 <script is:inline set:html={VT} />
 {heavy && <Release />}
-<style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}:root{--mask-win:${masks.win}}`}></style>
+<style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}:root{--mask-win:${masks.win}}${room ? bakeRule : ''}`}></style>
 <link rel="stylesheet" href={versioned('/ex/ui.css')} />
 {room && <link rel="stylesheet" href={versioned('/ex/card.css')} />}
 {/* only a page that runs the rituals takes their sheet: it opts the page into cross-document View Transitions, which on

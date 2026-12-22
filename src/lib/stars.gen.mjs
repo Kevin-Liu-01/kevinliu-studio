@@ -38,7 +38,7 @@ export default {
  },
  "stars": {
   "claude-of-tanks": [
-   587,
+   588,
    "2026-12-21"
   ],
   "katagami": [
