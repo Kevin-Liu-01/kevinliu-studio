@@ -24,6 +24,7 @@ Both starter teams fit the gallery's current budget. Older replays use their ori
 
 ## Rendering and checks
 
+- Both modes fade the active fighter’s gallery move stills into the buttons. A tower move without its own still or Hard Reset uses the fighter’s current figure. The buttons load no video.
 - `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. CSS steps the Arena's idle poses without a JavaScript frame loop.
 - `mat.css` projects the cloth and card trays through the same CSS perspective. `mats/*.svg` supplies the prints and thumbnails. `mat.js` measures switches in tray coordinates so the incoming card can lift over the outgoing card. The upright fighters align with the projected row centers in screen space. They use the same sprite sheets, melee paths, launch points and contact timing as Arena. Cards lift out of fixed wells during a deal or swap. Their bevels and highlights move with the print while shadows follow on the table.
 - Both modes use the printed faces from the gallery. To refresh them after card changes, serve a local build and run `PLAYWRIGHT_CORE=/path/to/playwright-core node scripts/arena/prints.js http://127.0.0.1:4891` with Chrome installed. Append project IDs for a partial refresh. The script renders the English card pages at rest and writes two WebP sizes to `src/battle/prints/`. The board and team picker request the 189 × 264 prints. Inspection alone requests 378 × 528.

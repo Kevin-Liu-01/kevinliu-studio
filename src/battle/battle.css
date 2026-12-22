@@ -107,7 +107,7 @@ button:disabled {cursor:default;opacity:.4}
   .cmove {gap:12px;padding-inline:18px}
   .jewel {width:63px}
 }
-.numbers span:first-child {color:var(--accent)}
+.numbers>span:first-child {color:var(--accent)}
 .numbers .ic {width:1em;height:1em}
 kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sans-serif;text-align:center;width:19px;border:1px solid #ffffff30;border-radius:4px;color:#c6d0e4}
 #forecast,#skip,.cast {position:absolute;left:50%;top:-14px;translate:-50% -100%;width:max-content;max-width:94%;display:flex;align-items:center;gap:10px;padding:11px 18px;

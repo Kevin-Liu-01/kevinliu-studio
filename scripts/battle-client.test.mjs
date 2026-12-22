@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { address, beats, deal, DEFAULT, figure, forecast, playmats, print, settings } from '../src/battle/engine.js';
+import { address, beats, deal, DEFAULT, figure, forecast, moveArt, playmats, print, settings } from '../src/battle/engine.js';
 
 const source = (name) => import(new URL('../' + name, import.meta.url).href);
 const engine = await source('vendor/battle/vendor/engine.js');
@@ -26,9 +26,13 @@ test('the gallery can restore both default teams when a player leaves', () => {
 test('every lead and every tower has art in both modes, including small reserves', () => {
   const check = (path) => assert.ok(existsSync(new URL('../public' + path, import.meta.url)), path);
   for (const f of engine.FIGHTERS) {
-    for (const move of f.moves) {
+    for (const [i, move] of f.moves.entries()) {
+      const art = moveArt(engine, f, move);
+      assert.equal(art, `/ex/design/move-thumbs/${f.id}.${i}.webp`);
+      check(art);
       for (const type of ['webm', 'webp']) check(`/battle/previews/${f.id}.${move.id}.${type}`);
     }
+    assert.equal(moveArt(engine, f, engine.STRUGGLE), figure(f));
     for (const small of [true, false]) {
       check(print(f.id, small));
       for (const side of ['front', 'rear']) check(figure(f, side, !small));
@@ -37,6 +41,7 @@ test('every lead and every tower has art in both modes, including small reserves
   for (const form of Object.keys(R.forms['princeton-td'].forms)) {
     for (const level of [1, 2, 3, '4a', '4b']) {
       const f = { id: 'princeton-td', form, level };
+      assert.equal(moveArt(engine, f, { id: 'tower-only' }), figure(f));
       check(figure(f));
       check(figure(f, 'rear', true));
     }

@@ -1,7 +1,7 @@
 import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
-import { forecast } from './engine.js';
+import { forecast, moveArt } from './engine.js';
 
 export const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -120,6 +120,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     .join(', ');
   return {
     action,
+    art: moveArt(E, me, m),
     color,
     n,
     m,
@@ -228,9 +229,10 @@ export function createHud(rules, t) {
       dock.innerHTML = moves
         .map((_, i) => `<button class="cmove" data-i="${i}" aria-keyshortcuts="${i + 1}"></button>`)
         .join('');
-    moves.forEach(({ action, color, label, html }, i) => {
+    moves.forEach(({ action, art, color, label, html }, i) => {
       const b = dock.children[i];
       b.style.setProperty('--accent', color);
+      b.style.setProperty('--move-art', `url("${art}")`);
       b.disabled = !legal.some((a) => a.kind === 'move' && a.index === action.index);
       b.setAttribute('aria-label', label);
       b.setAttribute('aria-keyshortcuts', `${i + 1} Shift+${i + 1}`);

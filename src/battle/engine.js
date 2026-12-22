@@ -80,6 +80,14 @@ export const figure = (f, view = 'front', large = false) => {
 };
 export const print = (id, small) => `/ex/media/${id}/pop${id === 'agent-pets' ? '' : small ? '@0.25x' : '@0.5x'}.webp`;
 
+// Gallery stills follow the printed move order. A tower upgrade or Hard Reset
+// can replace a move in the same slot, so look it up by ID before using its art.
+export function moveArt(engine, fighter, move) {
+  const base = engine.FIGHTERS.find((f) => f.id === fighter.id);
+  const index = base.moves.findIndex((m) => m.id === move.id);
+  return index < 0 ? figure(fighter) : `/ex/design/move-thumbs/${fighter.id}.${index}.webp`;
+}
+
 // Forecast a normal hit against the current opponent, without sampling the game's RNG.
 // Guard, a critical hit, or a switch can change the actual damage.
 export function forecast(engine, me, foe, move, weight) {
