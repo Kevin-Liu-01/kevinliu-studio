@@ -36,19 +36,14 @@ import { KEY } from '../lib/state.mjs';
   }, true);
 
   // ---------- the shared plate ----------
-  // One per group ([data-plates]: the header's links and track, the /cards filter, the lens's Swap In rows). The plate
-  // covers its whole group and shows the key under the hand or the keyboard through clip-path: inset(... round r), so a
-  // slide repaints the plate and lays out nothing; no width or height ever moves (review 2, speed-2-3). The wall's
-  // ([data-plates=ring]) is the keyboard's focus as the arrows walk the cards: a ring the size of a pocket, and every
-  // pocket is the same size, so it slides on transform alone and writes its size only when the columns change it.
-  // A first showing comes in where its key is, from .94 and .7 opacity 4 px back, on the spring (BRIEF section 4).
-  var SPRING = 'linear(0, 0.1143, 0.3206, 0.5162, 0.6709, 0.7829, 0.86, 0.9112, 0.9444, 0.9656, 0.9789, 0.9871, 0.9922, 0.9953, 0.9972, 0.9983, 1)';
+  // One highlight per menu and one focus ring for the wall. Size to
+  // the destination once, then move the painted layer with a transform.
   function plates(group) {
     var ring = group.getAttribute('data-plates') === 'ring';
     var plate = d.createElement('i');
     plate.className = 'plate';
     plate.setAttribute('aria-hidden', 'true');
-    var at = null, size = '';
+    var at = null, animation = null;
     var keys = ring ? '.pocket' : 'a, button:not(.seg > button), .seg';
     // the wall's order rules count its pockets by nth-child, so its ring goes last; a group that reprints its keys
     // (Swap In) drops the plate with them, and the next showing puts it back
@@ -56,30 +51,32 @@ import { KEY } from '../lib/state.mjs';
     seat();
     function go(el) {
       seat();
+      if (at === el) return;
+      // Read the current presentation before interrupting a previous slide.
       var g = group.getBoundingClientRect(), r = el.getBoundingClientRect();
-      var x = r.left - g.left, y = r.top - g.top;
-      var fresh = !at;
-      plate.style.setProperty('--plate-t', still() ? '0ms' : Math.min(180, 120 + (fresh ? 0 : Math.hypot(x - at.x, y - at.y)) * 0.2) + 'ms');
-      // no slide from the last place it left
-      plate.toggleAttribute('data-fresh', fresh);
-      if (ring) {
-        var s = r.width + 'x' + r.height;
-        if (s !== size) { size = s; plate.style.width = r.width + 'px'; plate.style.height = r.height + 'px'; plate.style.borderRadius = 'calc(' + getComputedStyle(el).borderTopLeftRadius + ' + 2px)'; }
-        plate.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-        group.toggleAttribute('data-plated', true);
-      } else {
-        plate.style.clipPath = 'inset(' + y + 'px ' + (g.width - x - r.width) + 'px ' + (g.height - y - r.height) + 'px ' + x + 'px round ' + getComputedStyle(el).borderTopLeftRadius + ')';
-      }
+      var radius = getComputedStyle(el).borderTopLeftRadius;
+      var x = r.left - g.left - group.clientLeft, y = r.top - g.top - group.clientTop;
+      var old = at && plate.getBoundingClientRect();
+      if (animation) animation.cancel();
+      plate.style.width = r.width + 'px';
+      plate.style.height = r.height + 'px';
+      plate.style.borderRadius = ring ? 'calc(' + radius + ' + 2px)' : radius;
+      plate.style.left = x + 'px';
+      plate.style.top = y + 'px';
       plate.classList.add('on');
-      if (fresh && !still() && plate.animate) {
-        // individual scale and translate compose before the transform, so the origin is the key's centre in the
-        // plate's own box: the group's for a clip, the pocket's translated one for the ring
-        plate.style.transformOrigin = (x + r.width / 2) + 'px ' + (y + r.height / 2) + 'px';
-        try { plate.animate([{ scale: '.94', translate: '0 4px', opacity: 0.7 }, { scale: '1', translate: '0 0', opacity: 1 }], { duration: 180, easing: SPRING }); } catch { /* an engine without linear(): it shows settled */ }
-      }
-      at = { x: x, y: y };
+      if (ring) group.toggleAttribute('data-plated', true);
+      at = el;
+      if (still() || !plate.animate || !r.width || !r.height) return;
+      var from = old ? {
+        translate: (old.left + old.width / 2 - r.left - r.width / 2) + 'px ' +
+          (old.top + old.height / 2 - r.top - r.height / 2) + 'px',
+        scale: (old.width / (r.width + (ring ? 4 : 0))) + ' ' + (old.height / (r.height + (ring ? 4 : 0)))
+      } : { translate: '0 2px', scale: '.96' };
+      animation = plate.animate([from, { translate: '0 0', scale: '1' }],
+        { duration: old ? 145 : 105, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     function off() {
+      if (!at) return;
       plate.classList.remove('on'); at = null;
       if (ring) group.toggleAttribute('data-plated', false);
     }
@@ -99,7 +96,7 @@ import { KEY } from '../lib/state.mjs';
     });
     group.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) off(); });
     // a resize moves every pocket, so the ring leaves rather than stand where its card was
-    if (ring) addEventListener('resize', off, { passive: true });
+    addEventListener('resize', off, { passive: true });
   }
   $$('[data-plates]').forEach(plates);
 
@@ -127,6 +124,9 @@ import { KEY } from '../lib/state.mjs';
     removeEventListener('scroll', letAll, true);
   }
   function skipFar() {
+    // A skipped subtree already waits for its next paint. On engines with
+    // native containment a theme change needs no wall measurements.
+    if (CSS.supports('content-visibility: auto') && CSS.supports('overflow-clip-margin: 1px')) return;
     letAll();
     // where each card is now: the layout is clean in a click's task, so these reads cost no layout
     var vh = innerHeight, M = 200;
