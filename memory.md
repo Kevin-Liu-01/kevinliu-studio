@@ -1996,3 +1996,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - On results, keep the winning trainer and fighter on the final cheer between hops. The trainer's shadow and
   base stay planted. Stop outgoing CSS loops at both result boundaries, including replay and rematch, because
   WebKit can otherwise retain the old stance or a hidden reserve portrait.
+
+## 2026-12-23 Complete battle roster
+
+- New battles use showdown-v4. Keep the v3 broadcast kit available to stamped links. Build the current roster
+  with `scripts/lib/field-engine.mjs` so the gallery, card pages, rival draws, offline art and battle agree.
+  Reconcile the five additions when the upstream pin changes. Never extend the synced files by hand.
+- Regenerate a changed rig with `node scripts/arena/bake.js --sprites-only <id>` to keep both sides, reserve
+  strips, travel, contacts and launch points aligned. The same ID filter works for `capture-moves.js`.
+  Keep projectile shapes in `marks.js` so the hand and gallery preview the effects used on the field.
