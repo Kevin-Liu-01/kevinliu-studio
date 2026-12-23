@@ -2,6 +2,7 @@
 // The document both battles stand in (src/duel/Duel.astro, the 3D one, and BattlePage.astro, the pixel one): one head, one
 // theme, one set of faces, the page's h1 and rules for readers without the canvas, and the header handoff from the wall.
 // Each page prints its own rail and field into it.
+import BattleNav from './BattleNav.astro';
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
@@ -45,7 +46,16 @@ const rulesHtml = battleMd(code).trim().split(/\n\n+/)
 // the 3D battle is flat: it takes the site's inks and grounds, and none of its raises, sinks and edges
 const tokens = kind === 'duel' ? neuTokens.replace(/\n  --(?:raise-[ml]|sink|cast|edge|fill)[^;]*;/g, '') : neuTokens;
 const twinSection = `<section class="kl-twin"><h1>${escHtml(title)}</h1>${rulesHtml}</section>`;
-const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Round";src:url(${versioned(f.file)}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${f.battleRange}}`).join('');
+// A face of this page's language is preloaded, so its range only has to say which scripts it is for: one span a block, from its
+// first character there to its last. A character in a span that the file lacks falls to the next face, as it did unlisted. Listed
+// one by one, about a thousand, they were 2.5 KB of the 12 KB a battle page may weigh (scripts/budgets.json)
+const BLOCKS = [[0x3000, 0x9fff], [0xac00, 0xd7a3], [0xff00, 0xffef]] as const;
+const spans = (range: string) => {
+  const marks = range.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16))).map(([from = 0, to = from]) => ({ from, to, block: BLOCKS.findIndex(([a, b]) => from >= a && to <= b) }));
+  const joined = BLOCKS.flatMap((_, i) => { const own = marks.filter((m) => m.block === i); return own.length ? [{ from: Math.min(...own.map((m) => m.from)), to: Math.max(...own.map((m) => m.to)) }] : []; });
+  return [...marks.filter((m) => m.block < 0), ...joined].map(({ from, to }) => `U+${from.toString(16).toUpperCase()}${to > from ? `-${to.toString(16).toUpperCase()}` : ''}`).join(',');
+};
+const faceCss = faces.map((f) => `@font-face{font-family:"Katagami Round";src:url(${versioned(f.file)}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${f.locales.includes(l.code) ? spans(f.battleRange) : f.battleRange}}`).join('');
 const font = versioned('/fonts/katagami-round-battle.woff2');
 // Katagami's text samples also use three script-specific cuts. Only request a cut if its glyphs are shown.
 const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['hebrew','U+5D0,U+5E9-5EA']].map(([tag, range]) =>
@@ -63,6 +73,7 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
     @view-transition { navigation: auto; }
     @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
+  <BattleNav sheet />
   <style is:inline set:html={tokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {

@@ -31,8 +31,9 @@
 .actions button {border-radius:30px;color:var(--ink-1);padding-inline:14px;gap:7px;min-height:38px}
 .actions .ic {color:inherit}
 #moves {gap:clamp(9px,1.15vw,22px)}
-.cmove {--key:color-mix(in srgb,var(--accent) 55%,#15203a);color:var(--ink-1);border:1px solid transparent;border-radius:20px;
-  background:var(--clay);box-shadow:var(--raise-m);height:clamp(76px,10.8vh,118px);gap:clamp(7px,.77vw,14px)}
+.cmove {--key:color-mix(in srgb,var(--accent) 42%,#15203a);color:var(--ink-1);border:1px solid transparent;border-radius:20px;
+  --tint:color-mix(in srgb,var(--accent) 14%,var(--clay));background:linear-gradient(125deg,var(--clay) 24%,var(--tint) 70%);
+  box-shadow:var(--raise-m);height:clamp(76px,10.8vh,118px);gap:clamp(7px,.77vw,14px)}
 [data-theme=dark] .cmove {--key:var(--accent)}
 .cmove::before,.move-film {content:"";position:absolute;inset:0 0 0 auto;width:auto;aspect-ratio:15/11;max-width:53%;z-index:-1;pointer-events:none;border-radius:inherit;
   mask-image:linear-gradient(95deg,transparent,#0008 23%,#000 48%)}
@@ -60,14 +61,14 @@
 .cmove .move-film .sprite-pair {left:22%;width:44%}
 .cmove .move-film .sprite-pair[data-side=rival] {left:auto;right:0;width:33%}
 [data-mode=mat] #contents #sample {background-color:#182844;background-image:var(--art)}
-.jewel {border-radius:32%;background:color-mix(in srgb,var(--accent) 22%,var(--clay));color:var(--key);width:clamp(34px,3.1vw,54px)}
+.jewel {border-radius:32%;background:linear-gradient(145deg,var(--tint),color-mix(in srgb,var(--accent) 48%,var(--clay)));
+ color:var(--key);width:clamp(34px,3.1vw,54px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
 .jewel:hover {box-shadow:inset 0 0 0 1.5px currentColor}
 .jewel svg {width:64%;height:64%;filter:none}
-.move-copy {text-shadow:0 0 2px var(--clay),0 0 5px var(--clay),0 0 9px var(--clay)}
-.move-copy b {max-width:81%;width:fit-content;paint-order:stroke fill;-webkit-text-stroke:.14em var(--clay)}
-.numbers {position:relative;width:fit-content;color:color-mix(in srgb,var(--ink-1) 75%,var(--ink-2));font-weight:600}
-.numbers::before {content:"";position:absolute;z-index:-1;inset:0 -.18em;background:var(--clay);
-  box-shadow:0 0 6px 3px var(--clay);border-radius:8px;opacity:.88}
+.move-copy b {max-width:78%;width:fit-content;paint-order:stroke fill;-webkit-text-stroke:.14em var(--clay);text-shadow:0 0 3px var(--clay)}
+.numbers {position:relative;width:fit-content;color:var(--ink-2);font-weight:650}
+.numbers::before {content:"";position:absolute;z-index:-1;inset:-.27em -.46em;background:var(--clay);
+  box-shadow:0 1px 2px #0e22401f,inset 0 0 0 1px var(--fill);border-radius:.65em;opacity:.96}
 .numbers>span:first-child {color:var(--key)}
 kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font-weight:500;right:auto;left:7px;top:7px;font-size:10px;width:16px;line-height:14px}
 .cmove:enabled:hover,.cmove:focus-visible {border-color:var(--accent);box-shadow:var(--cast-lift);transform:translateY(-2px)}
@@ -151,8 +152,9 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 /* Each trainer stands behind their own fighter on the line between the two. */
 [data-side=rival] .trainer {width:min(14.5cqw,26cqh);bottom:36%;right:calc(12% - min(7.25cqw,13cqh));left:auto}
 .trainer span {position:absolute;inset:0;overflow:hidden;contain:paint}
-.trainer img {position:absolute;width:800%;height:400%;max-width:none;left:0;top:-300%;image-rendering:pixelated}
-[data-side=rival] .trainer img {top:-200%}
+.trainer img {position:absolute;width:800%;height:400%;max-width:none;left:0;top:0;image-rendering:pixelated;
+ --stance:-75%;translate:0 var(--stance)}
+[data-side=rival] .trainer img {--stance:-50%}
 .trainer img+img {opacity:0}
 .trainer .tracking,.trainer .tracking b {position:absolute;inset:0;pointer-events:none}
 .trainer .tracking b {image-rendering:pixelated;background-repeat:no-repeat;contain:paint}
@@ -185,7 +187,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 :is([data-map=foundry],[data-map=runtime]) .weather i {background:#ff955b;box-shadow:0 0 8px #f97b3c}
 @keyframes rest {0%{background-position:0 0}49.99%{background-position:100% 0}50%{background-position:0 14.285714%}100%{background-position:100% 14.285714%}}
 @keyframes pant {50%{background-position:14.285714% 85.7142857%}}
-@keyframes stance {to{left:-700%}}
+@keyframes stance {to{translate:-87.5% var(--stance)}}
 /* A square crops 16px from each side of a native 160 × 128 idle cel. */
 @keyframes ready {from{background-position:1.388889% 0}to{background-position:98.611111% 0}}
 @keyframes drift {0%{transform:translate(0,55px) rotate(0);opacity:0}30%,65%{opacity:.84}100%{transform:translate(80px,-86px) rotate(135deg);opacity:0}}
@@ -195,7 +197,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
   & [data-side=rival] .figure {animation-duration:1.66s}
   & [data-rest=tired]:not([data-acting]) {animation:pant 1.2s steps(2,jump-none) infinite}
   & [data-unit=cotfly].figure {animation-duration:.81s}
-  & .trainer img {animation:stance 2.6s steps(8,jump-none) infinite}
+  & .trainer img:first-child {animation:stance 2.6s steps(8,jump-none) infinite}
   & [data-side=rival] .trainer img {animation-duration:2.15s}
   & .reserve[data-out=false] .portrait {animation:ready 1.75s steps(8,jump-none) infinite}
   & .reserve+.reserve .portrait {animation-duration:1.95s}
@@ -343,12 +345,12 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  & .world {position:relative;grid-row:1;visibility:visible;container-type:size;border-radius:clamp(16px,2vw,32px);overflow:hidden}
  &[data-mode=arena] .plane {height:100%}
  &[data-mode=arena] .reserves {display:none}
- & .trainer img {top:-100%;left:-100%}
- & [data-side=player] .trainer img {scale:-1 1;left:-600%}
- & .plane:not(:has([data-stance=won])) .trainer img {left:-300%}
- & .plane:not(:has([data-stance=won])) [data-side=player] .trainer img {left:-400%}
- & [data-stance=won] .trainer img {left:0}
- & [data-side=player][data-stance=won] .trainer img {left:-700%}
+ & .trainer img {translate:-12.5% -25%}
+ & [data-side=player] .trainer img {scale:-1 1;translate:-75% -25%}
+ & .plane:not(:has([data-stance=won])) .trainer img {translate:-37.5% -25%}
+ & .plane:not(:has([data-stance=won])) [data-side=player] .trainer img {translate:-50% -25%}
+ & [data-stance=won] .trainer img {translate:0 -25%}
+ & [data-side=player][data-stance=won] .trainer img {translate:-87.5% -25%}
  & #result {position:relative;grid-row:2;align-items:center;background:var(--ground);padding:clamp(10px,2dvh,24px) 2px}
  & #result>div {padding:18px;box-shadow:var(--raise-m)}
  & #result svg {display:none}

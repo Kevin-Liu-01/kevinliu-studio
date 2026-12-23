@@ -48,7 +48,9 @@ a.pl { text-decoration: none; }
 /* ---------- the record: the counts, and each card's run from its first commit to its last on the ruler, thicker the
    more commits it made on an active day ---------- */
 .cnt { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 20px 24px; }
-.cnt b { font: 800 clamp(34px, 4.4vw, 64px)/1 var(--sans); }
+.cnt b { font: 800 clamp(34px, 4.4vw, 64px)/1 var(--sans); font-variant-numeric: tabular-nums; }
+/* Keep the other columns still when the live star total replaces the snapshot. */
+.cnt b:has(data[data-sum]) { min-inline-size: 3.1em; }
 /* its mark (About.astro icons) at the cell's right, beside the figure and its label */
 .cnt div { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; column-gap: 12px; }
 .cnt .i { --icon: clamp(32px, 3.4vw, 48px); grid-area: 1 / 2 / 3; }
@@ -56,9 +58,15 @@ a.pl { text-decoration: none; }
 .runs { position: relative; }
 .runs > * { position: absolute; }
 .runs a { height: 8px; min-width: 8px; border-radius: 4px; background: var(--e); transform: scaleY(var(--a)); }
+@media (max-width: 740px) {
+  .cnt { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(12px, 4vw, 24px); }
+  .cnt div { grid-template-columns: minmax(0, 1fr) auto; column-gap: 5px; }
+  .cnt b { font-size: clamp(24px, 8.1vw, 34px); }
+  .cnt .i { --icon: clamp(22px, 7vw, 32px); grid-area: 1 / 2; }
+  .cnt p { grid-column: 1 / -1; }
+}
 @media (max-width: 639.98px) {
   .wd { width: calc(var(--w) / var(--w0) * 100%); }
-  .cnt { grid-template-columns: 1fr 1fr; }
   /* the ruler's years between the first and the last (About.astro marks) */
   .yr.sm { display: none; }
 }

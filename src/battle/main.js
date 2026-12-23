@@ -8,6 +8,7 @@ import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
 import { badge, outlook } from './matchup.js';
 import { battleJournal, turnPicker } from './journal.js';
+import { kitList, kitTargets } from './kit.js';
 import { projection } from './facing.js';
 
 const root = $('#app'),
@@ -242,44 +243,36 @@ async function boot() {
     content.append(b);
     return b;
   };
-  function choose(kind, chosen) {
+  function choose(chosen = undefined) {
     const forced = match.mustReplace;
-    const item = kind === 'item' && match.kit().find((x) => x.id === chosen);
-    panel(item ? t('panel.kitOn', { item: item.name }) : t(forced ? 'panel.sendIn' : 'panel.switch'), '', forced);
-    const choices = item
-      ? item.targets
-      : forced
-        ? match.reserves()
-        : match
-            .legal()
-            .filter((a) => a.kind === 'switch')
-            .map((a) => a.to);
+    panel(t(forced ? 'panel.sendIn' : 'panel.switch'), '', forced);
+    const choices = forced
+      ? match.reserves()
+      : match.legal().filter((a) => a.kind === 'switch').map((a) => a.to);
     for (const i of choices) {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${item ? '' : outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
-        () =>
-          run(() =>
-            item
-              ? match.act({ kind: 'item', item: item.id, target: i })
-              : forced
-                ? match.replace(i)
-                : match.act({ kind: 'switch', to: i }),
-          ),
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        () => run(() => forced ? match.replace(i) : match.act({ kind: 'switch', to: i })),
       );
-      if (i === (item ? choices[0] : (chosen ?? choices[0]))) b.focus();
+      if (i === (chosen ?? choices[0])) b.focus();
     }
   }
-  function kit() {
-    panel(t('panel.kit'), `<p>${t('panel.kitUses', {}, E.KIT_USES - match.state.stats.player.items)}</p>`);
-    for (const it of match.kit().sort((a, b) => b.targets.length - a.targets.length)) {
-      const b = pick(`${icon('kit')}<span>${esc(it.name)}<small>${esc(t('item.' + it.id))}</small></span>`, () =>
-        choose('item', it.id),
-      );
-      b.disabled = !it.targets.length;
+  function kit(previous = '') {
+    const items = match.kit();
+    panel(t('panel.kit'), kitList(items, E.KIT_USES, match.state.stats.player.items, sheet.dataset.health, t));
+    for (const button of content.querySelectorAll('[data-item]:enabled')) {
+      const item = items.find((it) => it.id === button.dataset.item);
+      if (item.id === previous) button.focus();
+      button.onclick = () => {
+        panel(t('panel.kitOn', { item: item.name }), kitTargets(item, match.state.sides.player.team, E, t));
+        $('.kit-back', content).onclick = () => kit(item.id);
+        for (const target of content.querySelectorAll('[data-target]')) {
+          target.onclick = () => run(() => match.act({ kind: 'item', item: item.id, target: Number(target.dataset.target) }));
+        }
+      };
     }
-    $('button:enabled', content)?.focus();
   }
   function tower() {
     panel(t('tower.panel'), `<p>${t('tower.left', { all: 3 }, match.active('player').upgrades)}</p>`);
@@ -358,7 +351,7 @@ async function boot() {
         $('.details', content).textContent = hud.move(i).about;
         $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
-    pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action))).id = 'cast';
+    pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
   }
 
   function showResult() {
@@ -399,7 +392,7 @@ async function boot() {
     pressed($('#auto'), auto);
     schedule();
   }
-  function finish(composition) {
+  function finish(composition, opening = false) {
     busy = false;
     root.dataset.busy = 'false';
     root.dataset.phase = end() ? 'result' : 'live';
@@ -407,20 +400,22 @@ async function boot() {
     $('#replay').disabled = !last;
     $('#auto').disabled = end();
     shown = match.events.length;
-    paint(match.state);
+    if (!opening) paint(match.state);
     save();
     weight = 600;
-    hud.commands(match);
+    if (!opening) hud.commands(match);
     if (end()) {
       automate(false);
       showResult();
       scene.result(match.state.winner, composition);
-    } else if (match.mustReplace && !auto) choose('replace');
+    } else if (match.mustReplace && !auto) choose();
     else schedule();
   }
-  async function run(act, replaying = false) {
+  async function run(act, replaying = false, slot = undefined) {
     if (busy) return;
     if ($('#error').textContent) notify('');
+    // Take the card from its actual hovered or dragged position.
+    scene.prepare(slot);
     cancelAim();
     busy = true;
     root.dataset.phase = 'playing';
@@ -430,7 +425,6 @@ async function boot() {
     $('#result').hidden = true;
     hud.aim(null);
     root.dataset.busy = 'true';
-    scene.prepare();
     $('#skip').hidden = false;
     $('#order').textContent = '';
     if (!replaying) play('bt.ui.confirm');
@@ -449,6 +443,7 @@ async function boot() {
         shown = match.events.indexOf(event, shown) + 1;
       });
     } catch (error) {
+      scene.clear();
       notify(error.message);
     } finally {
       finish(composition);
@@ -495,7 +490,7 @@ async function boot() {
     if (!busy) kit();
   };
   $('#switch').onclick = () => {
-    if (!busy) choose('switch');
+    if (!busy) choose();
   };
   $('#tower').onclick = () => {
     if (!busy) tower();
@@ -515,17 +510,18 @@ async function boot() {
     if (b.dataset.slot) {
       const side = b.closest('.side').dataset.side,
         i = Number(b.dataset.slot);
-      if (side === 'player' && !$('#switch').disabled && b.dataset.out !== 'true') choose('switch', i);
+      if (side === 'player' && !$('#switch').disabled && b.dataset.out !== 'true') choose(i);
       else inspect(side, i);
     }
   };
   const moves = $('#moves');
   const index = (e) => moveButton(e.target)?.dataset.i;
+  const cast = (i) => run(() => match.act(hud.move(i).action), false, i);
   const useMove = (i) => {
     if (hud.move(i).m.axis) detail(i);
-    else run(() => match.act(hud.move(i).action));
+    else cast(i);
   };
-  const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview);
+  const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview, scene.calm);
   for (const dock of [moves, $('.side[data-side=player] .hand')]) {
     dock.onclick = (e) => {
       const i = index(e);
@@ -600,7 +596,9 @@ async function boot() {
   if (lastTurn > 0) last = { before: match.events[lastTurn - 1].state, events: match.events.slice(lastTurn) };
   const watch = match.record().log && !config.resume;
   paint(watch ? match.events[1].state : match.state);
-  if (watch) hud.commands(match);
+  // Start fetching the command art while the first sprites decode. The live
+  // board uses this exact snapshot, so it needs no second construction.
+  hud.commands(match);
   const media = [...document.querySelectorAll('#board .print'), ...openingArt()];
   if (config.mode === 'arena') {
     const bg = new Image();
@@ -611,7 +609,7 @@ async function boot() {
   ready();
   if (watch) replay(match.events);
   else {
-    finish();
+    finish(undefined, true);
     if (!config.resume && !match.record().log) scene.enter();
   }
 }

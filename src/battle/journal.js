@@ -1,4 +1,5 @@
 import { icon } from './art.js';
+import { kitArt } from './kit-art.js';
 import { esc, effect } from './hud.js';
 import { damageSteps, logTurns } from './engine.js';
 import { movePrint } from './move-art.js';
@@ -56,7 +57,7 @@ export function battleJournal(events, E, t, describe) {
     } else if (kind === 'item') {
       name = action.name;
       if (!primary) tags.push(chip(action.detail));
-      art = icon('kit');
+      art = kitArt(action.item);
     } else if (kind === 'switch') {
       name = t('verb.switch');
       art = icon('switch');

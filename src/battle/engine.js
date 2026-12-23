@@ -156,6 +156,18 @@ export function logTurns(events) {
   return turns.reverse();
 }
 
+// Read-only preview. The match still decides legal recipients and resolves
+// the item. Only show the amount a particular card can actually receive.
+export function kitEffect(id, fighter) {
+  const stat = { overclock: 'atk', firewall: 'def', 'turbo-mode': 'spd' }[id];
+  if (stat) return { stat, gain: fighter ? Math.min(2, 3 - fighter.stages[stat]) : 2 };
+  if (id === 'debugger') return { cure: true };
+  if (id === 'rollback') return fighter ? { hp: Math.max(1, Math.round(fighter.maxHp / 2)) } : { revive: 50 };
+  const hp = { 'code-snippet': 20, 'api-key': 50, 'server-patch': 150 }[id];
+  if (!fighter) return hp ? { hp } : { full: true };
+  return { hp: Math.min(hp ?? fighter.maxHp, fighter.maxHp - fighter.hp) };
+}
+
 // The engine settles guard, barriers, overkill and Relaunch once per move.
 // Divide the actual HP loss cumulatively so rounding cannot change the result.
 export function damageSteps(hit) {

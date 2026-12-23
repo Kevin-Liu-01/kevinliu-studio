@@ -15,7 +15,8 @@ import { volley, progress, flightFrame } from '../src/battle/ranged.js';
 import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
-import { gesture, throwTime } from '../src/battle/trainers.js';
+import { playMark, playPath, revealPath } from '../src/battle/hand.js';
+import { coach, gesture, throwTime } from '../src/battle/trainers.js';
 import { bearings, looks, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
@@ -543,6 +544,23 @@ test('trainers hand off at the crossing and watch a forced replacement from the 
   assert.deepEqual(switchFocus(back, incoming, true), incoming);
 });
 
+test('trainer reactions sample the eight by four sheet without moving layout boxes', () => {
+  const images = [{}, {}];
+  const el = { firstElementChild: { children: images }, querySelector: () => null };
+  for (const rear of [false, true]) {
+    const cels = [];
+    coach(el, rear, 'throw', throwTime, (node, frames) => {
+      if (!images.includes(node)) return;
+      for (const frame of frames) {
+        assert.ok(!('left' in frame || 'top' in frame));
+        if (frame.opacity) cels.push(frame.translate);
+      }
+    });
+    assert.ok(cels.includes(rear ? '-87.5% -25%' : '-75% 0%'));
+    assert.ok(cels.includes(rear ? '-62.5% -25%' : '-50% 0%'));
+  }
+});
+
 test('trainer reactions recover to the right view and the final poses match their held cells', () => {
   for (const rear of [false, true]) {
     const idle = rear ? 12 : 0;
@@ -952,6 +970,60 @@ test('mat HP thresholds follow the current card, including the last hit of a vol
     ['full', 'full', 'half', 'half', 'low', 'low', 'out']);
   const volley = damageSteps({ hp: [75, 0], hits: 3 });
   assert.deepEqual(volley.map(({ hp }) => lifeTone(hp, 100)), ['half', 'low', 'out']);
+});
+
+test('a played move leaves the displayed pose, lands flat and returns to its exact slot', () => {
+  for (const width of [57, 82, 128]) {
+    const mark = playMark(width, -58, 72, width < 100);
+    for (const dir of [-1, 1]) {
+      const home = { x: dir * width * 1.4, y: 210, angle: dir * 8, scale: 1 };
+      const drag = { x: dir * 90, y: -40, angle: -dir * 6, scale: 1.05 };
+      const back = playPath(home, mark, width, true);
+      for (const start of [home, drag]) {
+        const out = playPath(start, mark, width, false);
+        assert.equal(out.card[0].transform,
+          `translate3d(${start.x}px,${start.y}px,0px) rotate(${start.angle}deg) scale(${start.scale}) rotateY(0deg)`);
+        assert.equal(out.card.at(-1)?.transform, back.card[0].transform);
+        assert.equal(out.shadow.at(-1)?.transform, back.shadow[0].transform);
+        assert.equal(out.tilt.at(-1)?.transform, 'var(--view)');
+        assert.equal(out.tilt[0].transform, back.tilt.at(-1)?.transform);
+        assert.notEqual(out.shadow[1].transform, out.card[1].transform);
+        assert.equal(out.shadow.at(-1)?.opacity, 1);
+        assert.equal(back.shadow.at(-1)?.opacity, 0);
+        if (start === home) assert.equal(back.card.at(-1)?.transform, out.card[0].transform);
+      }
+    }
+  }
+});
+
+test('rival backs slide clear, flip once and retrace the reveal into the same slot', () => {
+  for (const angle of [-9, -3, 3, 9]) {
+    const hand = { x: -angle * 5, y: -224, scale: .55, angle };
+    const mat = { x: 12, y: 14, scale: .66, angle: 5 };
+    const out = revealPath(hand, mat, 80, false);
+    const back = revealPath(hand, mat, 80, true);
+    for (const path of [out, back]) {
+      assert.equal(path.card[0].offset, 0);
+      assert.equal(path.card.at(-1)?.offset, 1);
+      assert.ok(path.card.every((frame, i) => !i || frame.offset > path.card[i - 1].offset));
+      assert.equal(path.card.filter((frame) => frame.transform.includes('rotateY(90deg)')).length, 1);
+    }
+    assert.match(out.card[0].transform, /rotateY\(180deg\)/);
+    assert.match(out.card.at(-1)?.transform, /rotateY\(0deg\)/);
+    assert.deepEqual(out.card.map(f => f.transform), back.card.reverse().map(f => f.transform));
+    assert.equal(out.shadow.at(-1)?.opacity, 1);
+    assert.equal(back.shadow.at(-1)?.opacity, 0);
+  }
+});
+
+test('landscape moves clear the health display and the rival card', () => {
+  for (const [width, left, right] of [[108, -45, 68], [128, -88, 117], [58, -35, 50]]) {
+    const mark = playMark(width, left, right, false);
+    const radians = Math.abs(mark.angle) * Math.PI / 180;
+    const radius = width * mark.scale * (Math.cos(radians) + 1.25 * Math.sin(radians)) / 2;
+    assert.ok(mark.x - radius > left);
+    assert.ok(mark.x + radius < right);
+  }
 });
 
 test('a deal lifts from each deck, turns once and settles at the exact fan angle or card well', () => {

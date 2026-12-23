@@ -1992,3 +1992,20 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   Follow both legs of a switch on the same clock as the fighters.
 - The rival's KL backs belong inside the Mat's projected tray. Deal them in the same local coordinates as
   the deck and reserves. Only the player's move cards lift into an upright hand in screen coordinates.
+
+## 2026-12-22 Playing move cards on the Mat
+
+- Keep the button in the fan for targeting and keyboard focus. Transfer its actual move face to a temporary
+  tray from the visible pickup pose before clearing aim. The tray shares the cloth projection during a hit.
+- A submitted card lasts through the player's action even when the rival goes first. Release the card after
+  the last impact and recovery. Skip, resize, reduced motion and mode changes must restore the original slot.
+
+## 2026-12-23 Rival reveals, Kit and navigation
+
+- On the Mat the rival takes the KL sleeve from the move's real slot. Use the event's fighter and PP for the
+  face, restore the same sleeve on interruption and keep the player's committed card clear of the reveal.
+- Kit effects share one calculation for the item list and individual targets. Keep the item illustrations
+  with the Kit and battle log. The fighter's project card stays on the target row.
+- Home and Battle share BattleNav. Keep the native endpoints and scroll restoration, and leave the morph
+  native when keyframes are unavailable. Size the command slots on first paint. Trainer sheet coordinates
+  are percentages of the image, eight columns by four rows, so animating them keeps the layout still.

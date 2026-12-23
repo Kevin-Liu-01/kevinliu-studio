@@ -85,6 +85,46 @@ function face(f, def, t, small) {
   </span>${small ? life(f) : ''}</span>`;
 }
 
+const powerLabel = (power, m, t) => power
+  ? `${power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
+  : effect(t, m.selfEffect || m.effect) || t('tip.support');
+
+// Keep unchanged move art, icons and labels mounted across turn updates.
+const printed = new WeakMap();
+function markup(node, html) {
+  if (printed.get(node) === html) return;
+  node.innerHTML = html;
+  printed.set(node, html);
+}
+function text(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+
+// The fan and the revealed rival card share the same print, including
+// multi-hit ranges, upgraded moves and the live charge counter.
+function printMove(card, { m, power, count, damaging }) {
+  const title = $('b', card);
+  text(title, m.name);
+  title.classList.toggle('long', m.name.length > 14);
+  markup($('span', card), icon(m.discipline) + (damaging ? esc(power) : icon('star')));
+  text($('small', card), count);
+}
+const paper = '<b></b><span></span><small></small>';
+
+export function rivalMove(E, t, event) {
+  const fighter = active(event.state, 'rival');
+  const def = E.fighterDef(event.card, fighter);
+  const move = def.moves.find((m) => m.id === event.move.id) || event.move;
+  const face = document.createElement('span');
+  face.className = 'move-card';
+  face.innerHTML = paper;
+  printMove(face, {
+    m: move, power: powerLabel(event.power, move, t), damaging: event.power,
+    count: move.pp && event.pp && !event.struggle ? `${event.pp[0]}/${move.pp}` : '',
+  });
+  return { face, art: movePrint(event.card, event.move.id), color: colors[glyph(move)] };
+}
+
 function moveView(E, t, me, foe, m, index, weight) {
   const action = { kind: 'move', index, ...(m.axis ? { wght: weight } : {}) };
   const n = forecast(E, me, foe, m, weight);
@@ -92,9 +132,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     color = colors[key],
     prio = E.priorityOf(me, action);
   const dmg = n.lo === n.hi ? n.lo : t('range.short', { lo: n.lo, hi: n.hi });
-  const power = n.power
-    ? `${n.power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
-    : effect(t, m.selfEffect || m.effect) || t('tip.support');
+  const power = powerLabel(n.power, m, t);
   const share =
     n.power &&
     t('tip.damage', {
@@ -152,6 +190,7 @@ export function createHud(rules, t) {
   const plate = (side) => $(`.plate[data-side="${side}"]`);
   const sideEl = (side) => $(`.side[data-side="${side}"]`);
   let moves = [];
+  let aimed;
   const stateKey = (f) => [f.id, f.form, f.level].join('/');
   function health(side, hp, max, ms) {
     const label = $('.summon .life', sideEl(side));
@@ -167,7 +206,7 @@ export function createHud(rules, t) {
     }
     const hud = plate(side);
     const bar = $('.meter i', hud);
-    $('.hearts strong', hud).textContent = hp;
+    text($('.hearts strong', hud), String(hp));
     bar.style.transitionDuration = ms == null ? '' : ms + 'ms';
     bar.style.transform = `scaleX(${hp / max})`;
   }
@@ -266,9 +305,9 @@ export function createHud(rules, t) {
         hud.title = name + ' · ' + score;
       } else hud.removeAttribute('title');
       health(side, f.hp, f.maxHp);
-      $('.conditions', hud).textContent = f.hp ? statuses(f, t).join(' · ') : '';
+      text($('.conditions', hud), f.hp ? statuses(f, t).join(' · ') : '');
     }
-    $('#turn').innerHTML = `<span>${esc(t('log.turn', { n: state.turn }))}</span>`;
+    markup($('#turn'), `<span>${esc(t('log.turn', { n: state.turn }))}</span>`);
   }
 
   function commands(match, weight = 600) {
@@ -282,7 +321,7 @@ export function createHud(rules, t) {
     for (const kind of ['guard', 'switch', 'kit'])
       $('#' + kind).disabled = !can(kind === 'kit' ? 'item' : kind) && !(kind === 'switch' && match.mustReplace);
     $('#tower').hidden = !me.form;
-    $('#tower').innerHTML = icon('tower') + t('tower.key');
+    markup($('#tower'), icon('tower') + t('tower.key'));
     $('#tower').disabled = !(can('build') || can('upgrade'));
     const struggle = legal.some((a) => a.kind === 'move' && a.index === -1);
     const list = struggle ? [E.STRUGGLE] : E.fighterDef(me.id, me).moves;
@@ -299,7 +338,7 @@ export function createHud(rules, t) {
       b.disabled = !legal.some((a) => a.kind === 'move' && a.index === action.index);
       b.setAttribute('aria-label', label);
       b.setAttribute('aria-keyshortcuts', `${i + 1} Shift+${i + 1}`);
-      b.innerHTML = html + `<kbd>${i + 1}</kbd>` + ring;
+      markup(b, html + `<kbd>${i + 1}</kbd>` + ring);
     });
     // Each hand card is a shortcut to its real command, including upgrades,
     // exhausted moves and the single Hard Reset fallback.
@@ -311,27 +350,28 @@ export function createHud(rules, t) {
       hand.innerHTML = moves
         .map(
           (_, i) =>
-            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card${changed ? ' dealt' : ''}" style="--order:${i}"><b></b><span></span><small></small></span></button>`,
+            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card${changed ? ' dealt' : ''}" style="--order:${i}">${paper}</span></button>`,
         )
         .join('');
     }
     moves.forEach(({ art, color, label, m, n, power, count }, i) => {
       const b = hand.children[i];
+      b.dataset.move = m.id;
       b.style.setProperty('--move-art', `url("${art}")`);
       b.style.setProperty('--accent', color);
       b.disabled = dock.children[i].disabled;
       b.dataset.ring = n.power ? tone(n.ring) : '';
       b.setAttribute('aria-label', label);
-      $('b', b).textContent = m.name;
-      $('b', b).classList.toggle('long', m.name.length > 14);
-      $('.move-card span', b).innerHTML = `${icon(m.discipline)}${n.power ? esc(power) : icon('star')}`;
-      $('.move-card small', b).textContent = count;
+      printMove($('.move-card', b), { m, damaging: n.power, power, count });
     });
   }
 
   function aim(i) {
-    const v = moves[i],
-      box = $('#forecast');
+    const v = moves[i];
+    // pointerover fires again as the pointer crosses each child of the card.
+    if (v === aimed) return;
+    aimed = v;
+    const box = $('#forecast');
     box.hidden = !v;
     for (const card of document.querySelectorAll('.in-hand[data-i]'))
       card.classList.toggle('chosen', !!v && card.dataset.i === String(i));

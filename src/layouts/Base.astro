@@ -60,17 +60,17 @@ function returning(){
   var url=from&&new URL(from);
   return url&&url.origin===location.origin&&isBattle(url.pathname)
 }
-// A streamed wall can reveal before the dock has even parsed. Only a return
-// needs the complete wall for the scroll offset and the Play destination.
+// A top-of-page return only needs the header. Wait for the whole wall
+// when restoring a scroll position or morphing back into Play.
 if(returning()){
   var link=document.createElement('link');
-  link.rel='expect';link.href=location.pathname+location.search+'#play';
+  link.rel='expect';link.href=location.pathname+location.search+(wallY>0?'#play':'#gallery');
   link.setAttribute('blocking','render');document.head.append(link)
 }
 function morph(vt){
   var root=document.documentElement;
   if(root.hasAttribute('data-paused')||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)){vt.skipTransition();return}
-  root.dataset.battleNav=scrollY<48?'header':'dock';
+  root.dataset.battleNav=wallY<48?'header':'dock';
   vt.finished.then(clean,clean);
   function clean(){delete root.dataset.battleNav}
 }

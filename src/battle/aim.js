@@ -1,7 +1,7 @@
 // Pull a move onto the board to cast. A short press still uses the button.
-// Geometry is read once at pickup. Only the reticle moves between pointer events.
+// Geometry is read once at pickup. Move the paper or reticle once per frame.
 export const moveButton = (el) => el.closest('button[data-i]:enabled');
-export function attachAim(dock, hud, use, available, preview) {
+export function attachAim(dock, hud, use, available, preview, calm) {
   let drag,
     frame,
     suppressClick = false;
@@ -17,9 +17,16 @@ export function attachAim(dock, hud, use, available, preview) {
     frame = undefined;
     const { x, y, start, inside } = drag;
     const left = start.left + start.width / 2;
+    aiming.classList.toggle('armed', inside);
+    if (drag.paper) {
+      const dx = x - left;
+      const dy = y - start.top - start.height / 2;
+      const bank = Math.max(-9, Math.min(9, dx / 14));
+      drag.button.style.transform = `translate3d(${dx}px,${dy}px,0) rotate(${bank}deg)`;
+      return;
+    }
     line.setAttribute('d', `M${left} ${start.top} Q${left} ${Math.min(y, start.top) - 65} ${x} ${y}`);
     reticle.style.transform = `translate(${x}px,${y}px)`;
-    aiming.classList.toggle('armed', inside);
   }
   // One muted preview shared by the fan and the command bar.
   let delay, release;
@@ -56,6 +63,16 @@ export function attachAim(dock, hud, use, available, preview) {
     aiming.remove();
     drag.actor.classList.remove('target');
     drag.button.removeAttribute('data-aim');
+    if (drag.paper && drag.button.style.transform) {
+      const button = drag.button;
+      const transform = button.style.transform;
+      button.style.removeProperty('transform');
+      if (!button.classList.contains('played') && !calm()) {
+        button.animate([{ transform, rotate: '0deg' }, { transform: 'none' }], {
+          duration: 235, easing: 'cubic-bezier(.2,.72,.27,1)',
+        });
+      }
+    }
     hud.aim(null);
     drag = null;
   }
@@ -79,6 +96,7 @@ export function attachAim(dock, hud, use, available, preview) {
     const actor = field.querySelector(`[data-side="${side}"] .actor`);
     drag = {
       id: e.pointerId,
+      paper: button.classList.contains('in-hand') && !calm(),
       i,
       x0: e.clientX,
       y0: e.clientY,
@@ -96,7 +114,8 @@ export function attachAim(dock, hud, use, available, preview) {
       if (Math.hypot(drag.x0 - e.clientX, drag.y0 - e.clientY) < 12) return;
       suppressClick = true;
       hide();
-      drag.button.dataset.aim = '';
+      drag.button.dataset.aim = drag.paper ? 'card' : '';
+      aiming.classList.toggle('pull', drag.paper);
       drag.actor.classList.add('target');
       aiming.style.color = drag.move.color;
       document.body.append(aiming);
@@ -116,8 +135,8 @@ export function attachAim(dock, hud, use, available, preview) {
     if (!drag || drag.id !== e.pointerId) return;
     const { i } = drag;
     const cast = aiming.isConnected && inside(e) && available();
-    stop();
     if (cast) use(i);
+    stop();
   });
   dock.addEventListener('pointercancel', stop);
   dock.addEventListener('lostpointercapture', stop);
