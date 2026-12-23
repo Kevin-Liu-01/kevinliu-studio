@@ -129,8 +129,7 @@ function cel(cell, rear) {
   const turn = rear && cell < 12;
   const column = cell % 8;
   return {
-    top: -100 * Math.floor(cell / 8) + '%',
-    left: -100 * (turn ? 7 - column : column) + '%',
+    translate: `${-12.5 * (turn ? 7 - column : column)}% ${-25 * Math.floor(cell / 8)}%`,
     scale: turn ? '-1 1' : '1 1',
   };
 }

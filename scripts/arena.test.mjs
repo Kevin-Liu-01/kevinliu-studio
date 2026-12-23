@@ -16,7 +16,7 @@ import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } fr
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
 import { playMark, playPath, revealPath } from '../src/battle/hand.js';
-import { gesture, throwTime } from '../src/battle/trainers.js';
+import { coach, gesture, throwTime } from '../src/battle/trainers.js';
 import { bearings, looks, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
@@ -542,6 +542,23 @@ test('trainers hand off at the crossing and watch a forced replacement from the 
   assert.ok(watch[10].x > 20 && watch[10].x < 90);
   assert.equal(watch[20].x, 90);
   assert.deepEqual(switchFocus(back, incoming, true), incoming);
+});
+
+test('trainer reactions sample the eight by four sheet without moving layout boxes', () => {
+  const images = [{}, {}];
+  const el = { firstElementChild: { children: images }, querySelector: () => null };
+  for (const rear of [false, true]) {
+    const cels = [];
+    coach(el, rear, 'throw', throwTime, (node, frames) => {
+      if (!images.includes(node)) return;
+      for (const frame of frames) {
+        assert.ok(!('left' in frame || 'top' in frame));
+        if (frame.opacity) cels.push(frame.translate);
+      }
+    });
+    assert.ok(cels.includes(rear ? '-87.5% -25%' : '-75% 0%'));
+    assert.ok(cels.includes(rear ? '-62.5% -25%' : '-50% 0%'));
+  }
 });
 
 test('trainer reactions recover to the right view and the final poses match their held cells', () => {
