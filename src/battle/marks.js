@@ -67,6 +67,138 @@ export function effectBrush(ctx, icon, color, unit, weight = 600) {
     ctx.rotate(rotation);
     ctx.scale(s * unit, s * unit);
     switch (icon) {
+      case 'finding':
+        poly(white, -16, -11, 16, -11, 16, 6, -4, 6, -10, 12, -10, 6, -16, 6);
+        rect(ink, -11, -7, 12, 3);
+        rect(c, 4, -7, 8, 3);
+        line(c, 2, -11, 2, -8, -1, -5, 2, -2, -1, 1, 2, 4, -1, 7, 2, 10, -1);
+        break;
+      case 'bulb':
+        circle(ink, 0, -4, 12);
+        circle('#ffbb21', 0, -4, 10);
+        line(white, 2, -5, -4, -1, 0, 5, -7);
+        line(ink, 5, -4, 8, 4, 8, 0, 13);
+        line(warm, 2, -4, 8, 4, 8);
+        for (const s of [-1, 1]) line(warm, 2, 12 * s, -10, 16 * s, -14);
+        break;
+      case 'tell':
+        poly('#732b88', -13, -13, 13, -13, 13, 9, 5, 9, 0, 15, -5, 9, -13, 9);
+        label(['…', '—', '!', '//', '?'][i % 5], 18);
+        break;
+      case 'prompt':
+        poly(ink, -16, -11, 16, -11, 16, 12, -16, 12);
+        rect(c, -15, -11, 30, 4);
+        line('#50ffd3', 3, -10, -3, -4, 2, -10, 7);
+        line(white, 3, 0, 7, 9, 7);
+        break;
+      case 'imprint':
+      case 'stamp': {
+        const red = '#cd271d';
+        const [base, stroke] = i % 2 ? [red, white] : [white, red];
+        poly(stroke, -14, -14, 14, -14, 14, 14, -14, 14);
+        rect(base, -12, -12, 24, 24);
+        const y = (i % 3) - 1;
+        line(stroke, 2.7, -3, -9, -9, -6, -9, 8, -3, 6);
+        line(stroke, 2.7, -9, y, -3, y);
+        line(stroke, 2.7, 1, 9, 1, -8, 9, -8, 9, 4 + y, 6, 4 + y);
+        if (i % 3 === 2) line(stroke, 2, 5, -4, 5, 0);
+        break;
+      }
+      case 'inkdrop':
+        poly('#ee3225', 0, -16, 10, 1, 7, 9, 0, 12, -7, 9, -10, 1);
+        line(white, 2, -6, 1, -3, -4);
+        circle('#aa1e1c', 12, -6, 3);
+        circle(c, -9, 12, 2);
+        break;
+      case 'seal':
+        poly('#4cb68c', -7, 3, -8, -8, -5, -14, 5, -14, 8, -8, 7, 3);
+        rect(warm, -7, -5, 14, 3);
+        poly('#e1332a', -13, 3, 13, 3, 13, 12, -13, 12);
+        rect(white, -11, 6, 22, 2);
+        break;
+      case 'ratio':
+        poly('#322624', -16, -10, 16, -10, 16, 10, -16, 10);
+        line(warm, 1.6, 4, -10, 4, 10, 4, 2, 16, 2, 9, 2, 9, 10);
+        ctx.beginPath();
+        ctx.moveTo(-16, 10);
+        ctx.bezierCurveTo(-16, -15, 16, -14, 16, 2);
+        ctx.bezierCurveTo(16, 13, 4, 11, 4, 4);
+        ctx.bezierCurveTo(4, 0, 10, -1, 10, 4);
+        ctx.strokeStyle = '#ffdb48';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        break;
+      case 'wordmark':
+        label('AUREMATICA'[i % 10], 26);
+        break;
+      case 'photo':
+        poly(white, -15, -12, 15, -12, 15, 12, -15, 12);
+        rect(i % 2 ? '#166579' : '#b04934', -12, -9, 24, 15);
+        circle(warm, 5, -5, 3);
+        poly(ink, -11, 5, -4, -3, 3, 3, 8, -1, 12, 5);
+        break;
+      case 'duotone':
+        circle(ink, 0, 0, 14);
+        circle(warm, 0, 0, 14, 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, PI / 2, PI * 1.5);
+        ctx.fillStyle = white;
+        ctx.fill();
+        circle(warm, 4, 0, 3);
+        break;
+      case 'shard': {
+        const gem = ['#8fe5fc', '#c56bff', '#77ff92', '#ff7ab4', '#409dff', '#ffbd35'][i % 6];
+        poly(gem, -14, -4, -7, -12, 7, -12, 14, -4, 0, 13);
+        line(white, 2, -12, -4, 12, -4, 5, -4, 0, 10, -5, -4, 0, -10);
+        break;
+      }
+      case 'gate':
+        circle(ink, 0, 0, 15);
+        circle(c, 0, 0, 12, 4);
+        for (let j = 0; j < 8; j++) circle(j % 2 ? warm : white, 12 * cos((j * PI) / 4), 12 * sin((j * PI) / 4), 1.7);
+        poly(warm, -4, -15, 4, -15, 0, -6);
+        poly(white, 0, -5, 5, 1, 0, 7, -5, 1);
+        break;
+      case 'rarity':
+        poly(ink, -13, -13, 13, -13, 13, 13, -13, 13);
+        for (let j = 0; j < 4; j++) rect(j === i % 4 ? white : c, -10 + 5 * j, 3 - j * 4, 4, 7 + j * 4);
+        break;
+      case 'coffer':
+        poly('#7826af', -14, -6, -10, -11, 10, -11, 14, -6, 14, 11, -14, 11);
+        rect(warm, -13, -3, 26, 4);
+        rect(warm, -10, -9, 3, 19);
+        rect(warm, 7, -9, 3, 19);
+        poly(white, 0, -6, 5, -1, 0, 5, -5, -1);
+        break;
+      case 'vault':
+        circle(ink, 0, 0, 15);
+        circle('#dd3527', 0, 0, 13);
+        circle(ink, 0, 0, 9, 2);
+        for (let j = 0; j < 3; j++) {
+          const a = ((j + i * 0.33) * tau) / 3;
+          line(white, 2, 0, 0, 10 * cos(a), 10 * sin(a));
+        }
+        circle(ink, 0, 0, 4);
+        circle(warm, 0, 0, 2);
+        break;
+      case 'poster':
+        poly(i % 2 ? '#ff559c' : '#68efce', -10, -14, 10, -14, 10, 14, -10, 14);
+        circle(warm, 0, -5, 6);
+        for (let j = 0; j < 6; j++) rect((j + i) % 2 ? ink : white, -9 + 6 * (j % 3), 1 + 6 * Math.floor(j / 3), 6, 6);
+        break;
+      case 'espresso':
+        circle(white, 10, 1, 5, 3);
+        poly(white, -13, -5, 9, -5, 6, 7, 1, 10, -6, 10, -11, 7);
+        rect('#874729', -11, -5, 19, 3);
+        line(warm, 3, -14, 12, 11, 12);
+        for (const x of [-6, 1]) line(white, 2, x, -9, x + 2, -12, x, -15);
+        break;
+      case 'browser':
+        poly(white, -16, -12, 16, -12, 16, 12, -16, 12);
+        rect(ink, -15, -11, 30, 5);
+        rect(c, -12, -3, 10, 12);
+        for (let j = 0; j < 3; j++) rect(ink, 1, -3 + j * 5, 11 - j * 2, 2);
+        break;
       case 'shell':
       case 'rocket':
         if (exposed < 32) {

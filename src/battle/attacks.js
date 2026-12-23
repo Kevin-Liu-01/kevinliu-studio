@@ -1,6 +1,51 @@
 // Direction, prop and number of strokes for every move. IDs follow the versioned
 // rules so a replay still gets its own effect when move order changes.
 export const attacks = {
+  redline: [
+    '#ff465b',
+    {
+      'inline-flags': 'scan finding 1',
+      'why-and-fix': 'click bulb 1',
+      'ai-tells': 'type tell 5',
+      'agent-prompt': 'rise prompt 4',
+    },
+  ],
+  shirushi: [
+    '#ff5639',
+    {
+      'seal-script': 'slam imprint 1',
+      'thirty-styles': 'grid stamp 9',
+      'seal-paste': 'salvo inkdrop 5',
+      'press-again': 'rewind seal 3',
+    },
+  ],
+  aurematica: [
+    '#ffca47',
+    {
+      'golden-grid': 'grid ratio 5',
+      'spiral-wordmark': 'vortex wordmark 10',
+      'collection-index': 'sort photo 6',
+      'paper-and-ink': 'shield duotone 6',
+    },
+  ],
+  'lootbox-simulator': [
+    '#bd83ff',
+    {
+      'crate-opening': 'rain shard 6',
+      'portal-summon': 'scope gate 1',
+      'drop-tables': 'rainbow rarity 6',
+      'add-boxes': 'rise coffer 5',
+    },
+  ],
+  hackprinceton: [
+    '#2ed9c9',
+    {
+      hackheist: 'track vault 3',
+      retrohacks: 'orbit poster 8',
+      coffeehacks: 'dash espresso 4',
+      'landing-page-template': 'page browser 3',
+    },
+  ],
   'claude-of-tanks': [
     '#ffab38',
     {
