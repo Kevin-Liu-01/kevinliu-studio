@@ -1970,3 +1970,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   Follow both legs of a switch on the same clock as the fighters.
 - The rival's KL backs belong inside the Mat's projected tray. Deal them in the same local coordinates as
   the deck and reserves. Only the player's move cards lift into an upright hand in screen coordinates.
+
+## 2026-12-22 Playing move cards on the Mat
+
+- Keep the button in the fan for targeting and keyboard focus. Transfer its actual move face to a temporary
+  tray from the visible pickup pose before clearing aim. The tray shares the cloth projection during a hit.
+- A submitted card lasts through the player's action even when the rival goes first. Release the card after
+  the last impact and recovery. Skip, resize, reduced motion and mode changes must restore the original slot.
