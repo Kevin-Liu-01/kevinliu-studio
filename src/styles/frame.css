@@ -14,6 +14,7 @@
 /* the frame's height: 56 px, 64 on a touch screen, on every page; the room's lens and wall caps read it as --hdr */
 :root { --frame: 56px; --hdr: var(--frame); --mono: 'Katagami Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
 @media (pointer: coarse) { :root { --frame: 64px; } }
+@media (max-height: 600px) and (orientation: landscape) and (pointer: coarse) { :root { --frame: 48px; } }
 
 /* Page changes. The root never animates: the old page is gone and the new one is there in the same frame. Only a card
    that travels is named (vt-card: the lens's card, a related card or a /cards poster into a card page's stand, and
@@ -140,7 +141,7 @@ header.top .swapi > .i { transition: none; }
 /* below 840 px the track keeps Sound and More (four places and the full track meet at 830 in Spanish); More's sheet
    holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
 @media (max-width: 439px) { #sound { display: none; } #more-sheet .row.snd { display: flex; } }
-@media (max-width: 839px) {
+@media (max-width: 839px), (max-width: 959px) and (pointer: coarse) {
   header.top.site { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
   header.top .brand { gap: 8px; margin-right: 4px; }
   header.top .brand .kl { width: 24px; height: 24px; }
@@ -159,7 +160,7 @@ header.top .swapi > .i { transition: none; }
 }
 /* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
    every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
-@media (max-width: 519px) { header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 519px) { header.top .brand .nm { display: contents; } header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
 /* Hover keys and the wall ring use a small layer sized to the active key. */
 :is(.filt, .swapin)[data-plates] { position: relative; isolation: isolate; }
@@ -233,7 +234,7 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
 #more-sheet .tk { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); font-size: 15px; letter-spacing: 0; }
 #more-sheet .tk.icon { width: 44px; padding: 0; }
 #more-sheet .seg { height: 44px; --segw: 92px; }
-@media (min-width: 840px) { #more-sheet { display: none !important; } }
+@media (min-width: 840px) and (not (pointer: coarse)), (min-width: 960px) { #more-sheet { display: none !important; } }
 
 /* ---------- the scrollbar ----------
    One pill of the page's own ink in a clear 12 px channel, on the page and in every sheet, menu and list that scrolls. A
