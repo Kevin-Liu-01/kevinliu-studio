@@ -8,6 +8,7 @@ import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
 import { badge, outlook } from './matchup.js';
 import { battleJournal, turnPicker } from './journal.js';
+import { kitList, kitTargets } from './kit.js';
 import { projection } from './facing.js';
 
 const root = $('#app'),
@@ -236,44 +237,36 @@ async function boot() {
     content.append(b);
     return b;
   };
-  function choose(kind, chosen) {
+  function choose(chosen = undefined) {
     const forced = match.mustReplace;
-    const item = kind === 'item' && match.kit().find((x) => x.id === chosen);
-    panel(item ? t('panel.kitOn', { item: item.name }) : t(forced ? 'panel.sendIn' : 'panel.switch'), '', forced);
-    const choices = item
-      ? item.targets
-      : forced
-        ? match.reserves()
-        : match
-            .legal()
-            .filter((a) => a.kind === 'switch')
-            .map((a) => a.to);
+    panel(t(forced ? 'panel.sendIn' : 'panel.switch'), '', forced);
+    const choices = forced
+      ? match.reserves()
+      : match.legal().filter((a) => a.kind === 'switch').map((a) => a.to);
     for (const i of choices) {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${item ? '' : outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
-        () =>
-          run(() =>
-            item
-              ? match.act({ kind: 'item', item: item.id, target: i })
-              : forced
-                ? match.replace(i)
-                : match.act({ kind: 'switch', to: i }),
-          ),
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        () => run(() => forced ? match.replace(i) : match.act({ kind: 'switch', to: i })),
       );
-      if (i === (item ? choices[0] : (chosen ?? choices[0]))) b.focus();
+      if (i === (chosen ?? choices[0])) b.focus();
     }
   }
-  function kit() {
-    panel(t('panel.kit'), `<p>${t('panel.kitUses', {}, E.KIT_USES - match.state.stats.player.items)}</p>`);
-    for (const it of match.kit().sort((a, b) => b.targets.length - a.targets.length)) {
-      const b = pick(`${icon('kit')}<span>${esc(it.name)}<small>${esc(t('item.' + it.id))}</small></span>`, () =>
-        choose('item', it.id),
-      );
-      b.disabled = !it.targets.length;
+  function kit(previous = '') {
+    const items = match.kit();
+    panel(t('panel.kit'), kitList(items, E.KIT_USES, match.state.stats.player.items, sheet.dataset.health, t));
+    for (const button of content.querySelectorAll('[data-item]:enabled')) {
+      const item = items.find((it) => it.id === button.dataset.item);
+      if (item.id === previous) button.focus();
+      button.onclick = () => {
+        panel(t('panel.kitOn', { item: item.name }), kitTargets(item, match.state.sides.player.team, E, t));
+        $('.kit-back', content).onclick = () => kit(item.id);
+        for (const target of content.querySelectorAll('[data-target]')) {
+          target.onclick = () => run(() => match.act({ kind: 'item', item: item.id, target: Number(target.dataset.target) }));
+        }
+      };
     }
-    $('button:enabled', content)?.focus();
   }
   function tower() {
     panel(t('tower.panel'), `<p>${t('tower.left', { all: 3 }, match.active('player').upgrades)}</p>`);
@@ -409,7 +402,7 @@ async function boot() {
       automate(false);
       showResult();
       scene.result(match.state.winner, composition);
-    } else if (match.mustReplace && !auto) choose('replace');
+    } else if (match.mustReplace && !auto) choose();
     else schedule();
   }
   async function run(act, replaying = false, slot = undefined) {
@@ -491,7 +484,7 @@ async function boot() {
     if (!busy) kit();
   };
   $('#switch').onclick = () => {
-    if (!busy) choose('switch');
+    if (!busy) choose();
   };
   $('#tower').onclick = () => {
     if (!busy) tower();
@@ -511,7 +504,7 @@ async function boot() {
     if (b.dataset.slot) {
       const side = b.closest('.side').dataset.side,
         i = Number(b.dataset.slot);
-      if (side === 'player' && !$('#switch').disabled && b.dataset.out !== 'true') choose('switch', i);
+      if (side === 'player' && !$('#switch').disabled && b.dataset.out !== 'true') choose(i);
       else inspect(side, i);
     }
   };

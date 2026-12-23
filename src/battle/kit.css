@@ -1,0 +1,79 @@
+#sheet:has(.kit-list,.kit-targets) {width:min(544px,94vw)}
+#contents:has(.kit-list,.kit-targets) {padding:14px clamp(11px,3.5vw,22px) 20px;background:var(--ground)}
+.kit-uses,.kit-summary {display:flex;align-items:center;gap:12px;font-weight:550;font-size:clamp(13px,3.4vw,15px)}
+.kit-uses {color:var(--ink-2);padding:0 4px}
+.kit-uses span {display:flex;gap:4px}
+.kit-uses i {width:18px;height:10px;border-radius:4px;transform:skew(-12deg);background:var(--fill);box-shadow:inset 0 1px 2px #18283338}
+.kit-uses .full {background:linear-gradient(135deg,#28dabb,#009c91)}
+#contents .kit-list h3 {display:flex;align-items:center;gap:12px;margin:16px 2px 9px;font-size:17px;letter-spacing:-.02em}
+.kit-list h3::after {content:'';height:1px;flex:1;background:color-mix(in srgb,var(--ink-2) 20%,transparent)}
+.kit-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.3vw,13px)}
+#contents .kit-grid button {
+ display:grid;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;gap:6px;
+ margin:0;padding:7px 3px 10px;min-width:0;border-radius:16px;
+ background:linear-gradient(165deg,color-mix(in srgb,var(--tone) 19%,var(--clay-hi)),var(--clay-hi) 64%);
+ box-shadow:var(--raise-s);opacity:1
+}
+.kit-piece {
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ width:clamp(48px,min(15vw,7.6dvh),72px);aspect-ratio:1;flex:none
+}
+.kit-piece::before {
+ content:'';position:absolute;z-index:-1;inset:8%;border-radius:50%;
+ background:color-mix(in srgb,var(--tone) 22%,transparent)
+}
+.kit-piece::after {
+ content:'';position:absolute;z-index:-1;bottom:1%;width:61%;height:9%;border-radius:50%;
+ background:color-mix(in srgb,var(--tone) 45%,#0e1936);opacity:.24
+}
+.kit-piece svg {width:85%;height:auto}
+.journal .entry-art svg[shape-rendering] {width:75%;height:75%}
+#contents .kit-grid button b {
+ margin:0;align-self:center;font-size:clamp(12px,3.36vw,16px);line-height:1.05;letter-spacing:-.025em;
+ overflow-wrap:anywhere;text-wrap:balance
+}
+#contents .kit-grid button small,#contents .kit-targets [data-target] b {
+ margin:0;max-width:100%;font-size:clamp(11px,3vw,14px);font-weight:730;
+ color:color-mix(in srgb,var(--ink-1) 74%,var(--tone));
+ background:color-mix(in srgb,var(--tone) 18%,var(--clay));padding:3px 8px;border-radius:8px;overflow-wrap:anywhere
+}
+#contents .kit-grid button:disabled {box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink-2) 12%,transparent);background:var(--fill)}
+#contents .kit-grid button:disabled :is(b,small) {color:var(--ink-2)}
+#contents .kit-grid button:disabled small {background:var(--ground)}
+#contents .kit-grid button[data-spent=true] b {text-decoration:line-through}
+.kit-grid button[data-spent=true] .kit-piece {opacity:.5}
+#contents :is(.kit-grid,.kit-targets) button:enabled:is(:hover,:focus-visible) {
+ outline:2px solid var(--tone,var(--ink-2));outline-offset:1px
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not([data-paused]) .kit-piece svg {transition:transform .15s ease-out}
+ .kit-grid button:enabled:is(:hover,:focus-visible) svg {transform:translateY(-5%) rotate(-5deg)}
+}
+.kit-summary {margin:0 2px 16px}
+#contents .kit-targets [data-target] {margin:10px 0;padding:12px clamp(9px,3vw,16px)}
+.kit-member {flex:1;font-size:clamp(14px,3.8vw,17px);letter-spacing:-.02em}
+#contents .kit-member small {font-size:.85em;margin-top:2px}
+.kit-hp {display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--fill);margin-top:5px}
+.kit-hp i {background:#00b39b}
+.kit-hp i+i {background:#82e4bc}
+#contents .kit-targets [data-target] b {max-width:36%;white-space:normal;text-align:center}
+#contents .kit-back {width:fit-content;margin:14px auto 0;gap:8px;padding:9px 22px;min-height:44px;border-radius:24px}
+@media(max-height:660px) {
+ #sheet:has(.kit-list,.kit-targets) header {min-height:52px;padding:5px 10px 5px 17px}
+ #contents:has(.kit-list,.kit-targets) {padding-block:8px 10px;max-height:calc(88dvh - 54px)}
+ #contents .kit-grid button {gap:3px;padding-block:4px 6px}
+ #contents .kit-grid button small {padding-inline:5px}
+ #contents .kit-list h3 {margin:9px 2px 5px;font-size:15px}
+ .kit-piece {width:42px}
+}
+@media(max-height:500px) and (min-width:560px) {
+ #sheet:has(.kit-list) {width:min(720px,94vw)}
+ #contents .kit-grid button {
+   grid-template:1fr 1fr / auto 1fr;align-items:center;justify-items:start;gap:0 6px;
+   text-align:left;padding:4px 8px;min-height:54px
+ }
+ .kit-grid {gap:6px}
+ .kit-grid .kit-piece {grid-row:1/3}
+ #contents .kit-grid button b {font-size:14px}
+ #contents .kit-grid button small {font-size:12px}
+}

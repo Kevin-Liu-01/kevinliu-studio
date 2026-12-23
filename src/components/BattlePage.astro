@@ -19,6 +19,7 @@ import '../battle/rings.css';
 import '../battle/mat.css';
 import '../battle/journal.css';
 import '../battle/matchup.css';
+import '../battle/kit.css';
 import { playmats } from '../battle/engine.js';
 import { icon } from '../battle/art.js';
 interface Props { mode: 'mat' | 'arena'; code?: string }
@@ -169,7 +170,7 @@ const sound = versioned('/sound/sound.js');
       <div id="forecast" hidden></div>
       <button id="skip" aria-keyshortcuts="Space Enter Escape" hidden></button>
     </nav>
-    <dialog id="sheet" aria-labelledby="sheet-title">
+    <dialog id="sheet" aria-labelledby="sheet-title" data-health={t('twin.colHealth')}>
       <header><h2 id="sheet-title"></h2><button id="close" aria-label={labels('close')}><Fragment set:html={icon('close')} /></button></header>
       <div id="contents"></div>
     </dialog>
