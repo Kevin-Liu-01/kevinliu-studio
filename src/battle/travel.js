@@ -2,6 +2,11 @@ import { bearing, elevation, facing } from './facing.js';
 
 // Body plan determines both the baked gait and the route over the floor.
 export const gaits = {
+  redline: 'scuttle',
+  shirushi: 'bound',
+  aurematica: 'fly',
+  'lootbox-simulator': 'float',
+  hackprinceton: 'run',
   'agent-pets': 'run',
   powerlifting: 'run',
   'sigil-ui': 'run',

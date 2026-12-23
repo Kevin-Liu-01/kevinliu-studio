@@ -20,9 +20,10 @@ import { coach, gesture, throwTime } from '../src/battle/trainers.js';
 import { bearings, homeBearing, looks, poses, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
+import { fieldEngine } from './lib/field-engine.mjs';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
-const { FIGHTERS } = await bundle('vendor/battle/vendor/engine.js');
+const { FIGHTERS } = await fieldEngine();
 const { FORMS } = await bundle('public/battle/shared/forms.js');
 const forms = FORMS['princeton-td'].forms;
 const assets = (file) => readFileSync(new URL('../src/battle/' + file, import.meta.url));
@@ -102,7 +103,7 @@ test('the board selects the direction for its formation', () => {
 });
 test('every Arena sprite has complete idle, command, reaction and result rows', async () => {
   const ids = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? Object.keys(forms).map((k) => 'td-' + k) : [f.id]));
-  assert.equal(ids.length, 32);
+  assert.equal(ids.length, 37);
   for (const id of ids) {
     const dirs = Object.fromEntries(angles.map(([side, layout]) => [view(side, layout), folder(layout, side)]));
     const views = Object.values(dirs).map((dir) => assets('sheets/' + dir + id + '.webp'));

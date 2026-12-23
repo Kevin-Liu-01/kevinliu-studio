@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { KEY } from '../../src/lib/state.mjs';
-import { FIGHTERS } from '../../vendor/battle/vendor/engine.js';
+import { fieldEngine } from '../lib/field-engine.mjs';
+const { FIGHTERS } = await fieldEngine();
 
 const [, , url, ...ids] = process.argv;
 const { origin } = new URL(url);
