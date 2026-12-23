@@ -89,13 +89,25 @@ const powerLabel = (power, m, t) => power
   ? `${power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
   : effect(t, m.selfEffect || m.effect) || t('tip.support');
 
+// Keep unchanged move art, icons and labels mounted across turn updates.
+const printed = new WeakMap();
+function markup(node, html) {
+  if (printed.get(node) === html) return;
+  node.innerHTML = html;
+  printed.set(node, html);
+}
+function text(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+
 // The fan and the revealed rival card share the same print, including
 // multi-hit ranges, upgraded moves and the live charge counter.
 function printMove(card, { m, power, count, damaging }) {
-  $('b', card).textContent = m.name;
-  $('b', card).classList.toggle('long', m.name.length > 14);
-  $('span', card).innerHTML = `${icon(m.discipline)}${damaging ? esc(power) : icon('star')}`;
-  $('small', card).textContent = count;
+  const title = $('b', card);
+  text(title, m.name);
+  title.classList.toggle('long', m.name.length > 14);
+  markup($('span', card), icon(m.discipline) + (damaging ? esc(power) : icon('star')));
+  text($('small', card), count);
 }
 const paper = '<b></b><span></span><small></small>';
 
@@ -178,6 +190,7 @@ export function createHud(rules, t) {
   const plate = (side) => $(`.plate[data-side="${side}"]`);
   const sideEl = (side) => $(`.side[data-side="${side}"]`);
   let moves = [];
+  let aimed;
   const stateKey = (f) => [f.id, f.form, f.level].join('/');
   function health(side, hp, max, ms) {
     const label = $('.summon .life', sideEl(side));
@@ -193,7 +206,7 @@ export function createHud(rules, t) {
     }
     const hud = plate(side);
     const bar = $('.meter i', hud);
-    $('.hearts strong', hud).textContent = hp;
+    text($('.hearts strong', hud), String(hp));
     bar.style.transitionDuration = ms == null ? '' : ms + 'ms';
     bar.style.transform = `scaleX(${hp / max})`;
   }
@@ -292,9 +305,9 @@ export function createHud(rules, t) {
         hud.title = name + ' · ' + score;
       } else hud.removeAttribute('title');
       health(side, f.hp, f.maxHp);
-      $('.conditions', hud).textContent = f.hp ? statuses(f, t).join(' · ') : '';
+      text($('.conditions', hud), f.hp ? statuses(f, t).join(' · ') : '');
     }
-    $('#turn').innerHTML = `<span>${esc(t('log.turn', { n: state.turn }))}</span>`;
+    markup($('#turn'), `<span>${esc(t('log.turn', { n: state.turn }))}</span>`);
   }
 
   function commands(match, weight = 600) {
@@ -308,7 +321,7 @@ export function createHud(rules, t) {
     for (const kind of ['guard', 'switch', 'kit'])
       $('#' + kind).disabled = !can(kind === 'kit' ? 'item' : kind) && !(kind === 'switch' && match.mustReplace);
     $('#tower').hidden = !me.form;
-    $('#tower').innerHTML = icon('tower') + t('tower.key');
+    markup($('#tower'), icon('tower') + t('tower.key'));
     $('#tower').disabled = !(can('build') || can('upgrade'));
     const struggle = legal.some((a) => a.kind === 'move' && a.index === -1);
     const list = struggle ? [E.STRUGGLE] : E.fighterDef(me.id, me).moves;
@@ -325,7 +338,7 @@ export function createHud(rules, t) {
       b.disabled = !legal.some((a) => a.kind === 'move' && a.index === action.index);
       b.setAttribute('aria-label', label);
       b.setAttribute('aria-keyshortcuts', `${i + 1} Shift+${i + 1}`);
-      b.innerHTML = html + `<kbd>${i + 1}</kbd>` + ring;
+      markup(b, html + `<kbd>${i + 1}</kbd>` + ring);
     });
     // Each hand card is a shortcut to its real command, including upgrades,
     // exhausted moves and the single Hard Reset fallback.
@@ -354,8 +367,11 @@ export function createHud(rules, t) {
   }
 
   function aim(i) {
-    const v = moves[i],
-      box = $('#forecast');
+    const v = moves[i];
+    // pointerover fires again as the pointer crosses each child of the card.
+    if (v === aimed) return;
+    aimed = v;
+    const box = $('#forecast');
     box.hidden = !v;
     for (const card of document.querySelectorAll('.in-hand[data-i]'))
       card.classList.toggle('chosen', !!v && card.dataset.i === String(i));
