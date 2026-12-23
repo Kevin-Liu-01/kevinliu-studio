@@ -129,8 +129,9 @@ const sound = versioned('/sound/sound.js');
               <div class="draw-stack" aria-hidden="true"><span class="sleeve"></span></div>
               <div class="reserves"></div>
               <div class="actor"><div class="pad"><i></i><b></b></div><button class="fighter"></button></div>
+              {side === 'rival' && <div class="hand" aria-hidden="true"></div>}
             </div>
-            <div class="hand" aria-hidden={side === 'rival' ? 'true' : undefined}></div>
+            {side === 'player' && <div class="hand"></div>}
             <div class="trainer" aria-hidden="true"><span><img alt="" /><img alt="" /></span><i></i></div>
             <div class="summon" aria-hidden="true"><div class="stand"></div></div>
           </div>)}

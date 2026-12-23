@@ -33,8 +33,8 @@ function summon(zone, ms, animate) {
   );
 }
 
-// The table is already projected by the tray. A hand is upright, so it
-// starts at the projected deck centre and sheds the tilt as it reaches us.
+// The rival deals on the tray. Only our own hand comes off the table
+// and sheds the tilt as the cards reach us.
 export function dealPath({ x, y, scale, angle, pitch, width, dir, flip, hand }) {
   const turn = flip ? dir * 180 : 0;
   const lift = width * (hand ? 0.66 : 0.42);
@@ -63,15 +63,16 @@ function deliveries(zone) {
   return [...zone.querySelectorAll('.reserve,.actor,.in-hand')].map((card, i) => {
     const hand = card.classList.contains('in-hand');
     const stock = hand ? card : card.querySelector('.stock');
-    const dest = hand && card.getBoundingClientRect();
+    const upright = hand && dir === 1;
+    const dest = upright && card.getBoundingClientRect();
     const width = card.offsetWidth;
     const flip = !hand || dir === 1;
     const frames = dealPath({
-      x: hand ? source.x + source.width / 2 - dest.x - dest.width / 2 : deck.offsetLeft - card.offsetLeft,
-      y: hand ? source.y + source.height / 2 - dest.y - dest.height / 2 : deck.offsetTop - card.offsetTop,
-      scale: (hand ? source.width : deck.offsetWidth) / width,
+      x: upright ? source.x + source.width / 2 - dest.x - dest.width / 2 : deck.offsetLeft - card.offsetLeft,
+      y: upright ? source.y + source.height / 2 - dest.y - dest.height / 2 : deck.offsetTop - card.offsetTop,
+      scale: (upright ? source.width : deck.offsetWidth) / width,
       angle: hand ? parseFloat(getComputedStyle(card).rotate) || 0 : 0,
-      pitch: hand ? tilt : 0,
+      pitch: upright ? tilt : 0,
       width,
       dir,
       flip,
