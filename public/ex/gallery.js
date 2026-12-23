@@ -320,7 +320,7 @@
     lensNear = now;
     for (const x of now) if (x !== id) warmSoon(x);
     const P = PR && PR.of(id);
-    if (P && P.length > 1) M.idle(() => {
+    if (fine.matches && P && P.length > 1) M.idle(() => {
       if (!lensNear.has(id)) return;
       for (const p of P.slice(1)) { const t = prints[id].cloneNode(true); PR.apply(t, id, p.label); warmCut(t, id); }
     });
@@ -1030,7 +1030,7 @@
   // ---------- inspection: the lens holds the lifted card and its record ----------
   const ins = $('#inspect'), insCard = $('.ins-card', ins), sheetHead = $('.sheet-head', ins), sheetBody = $('.sheet-body', ins);
   const addBtn = $('.addbtn', ins), visit = $('.visit', ins), closeBtn = $('.close', ins), room = $('.room', ins);
-  const srcKey = $('.src', ins), pageKey = $('a[data-page]', ins), recEl = $('.rec', ins), swapEl = $('.swapin', ins), sheetEl = $('.sheet', ins);
+  const srcKey = $('.src', ins), pageKey = $('a[data-page]', ins), recEl = $('.rec', ins), swapEl = $('.swapin', ins), swatches = $('.swatches', ins);
   const stepKeys = { prev: $('[data-step="prev"]', ins), next: $('[data-step="next"]', ins) };
   const lposRolls = $$('[data-lpos] [data-roll]', ins);
   const ORDER = FIGHTERS.map((f) => f.id).filter((id) => cards[id]);
@@ -1069,9 +1069,9 @@
     }));
     swapEl.hidden = false;
     addBtn.setAttribute('aria-expanded', 'true');
-    // the narrow lens's sheet rises to full in this task, so the rows show under the press on the next frame (at its peek
-    // they stood below the screen)
-    if (raise && G.sheetFull) G.sheetFull();
+    if (raise) requestAnimationFrame(() => {
+      if (!swapEl.hidden && I.id === id) swapEl.scrollIntoView({ block: 'nearest', behavior: RM() ? 'instant' : 'smooth' });
+    });
   }
   function closeSwap() { swapEl.hidden = true; swapEl.replaceChildren(); addBtn.setAttribute('aria-expanded', 'false'); }
   // swap(slot, id): the card takes that slot, the one there leaves (the toast says so, with Undo), the rival is dealt
@@ -1175,16 +1175,19 @@
     }
     return (prim[id] = { bg: INK, ink: '#ffffff' });
   }
-  const printsEl = document.createElement('div');
-  printsEl.className = 'prints';
   function writeSheet(id) {
     sheetMoved = top0(sheetBody, sheetMoved); // before the write, while the lens's layout is clean
     if (recEl.dataset.id === id) return;
-    const was = recEl.dataset.id ? [...$$('.figs .fig b', recEl)].map((b) => b.textContent) : null;
+    const was = fine.matches && recEl.dataset.id ? [...$$('.figs .fig b', recEl)].map((b) => b.textContent) : null;
     const frag = sheetOf(id).content.cloneNode(true);
     $('.rhead', sheetHead).replaceWith($('.rhead', frag));
-    const pin = $('.pin', frag) || $('.credit', frag);
-    if (pin) pin.before(printsEl); else frag.append(printsEl);
+    for (const [selector, label] of [['.figs', recEl.dataset.numbers], ['.moves', recEl.dataset.moves]]) {
+      const section = $(selector, frag);
+      if (!section || !label) continue;
+      const heading = document.createElement('h3');
+      heading.textContent = label;
+      section.before(heading);
+    }
     recEl.replaceChildren(frag);
     recEl.dataset.id = id;
     const f = F[id];
@@ -1219,19 +1222,6 @@
   const boxOfLens = () => lensBox || (lensBox = rectOf(insCard));
   ins.addEventListener('scroll', () => { lensBox = null; }, { passive: true });
   addEventListener('resize', () => { lensBox = null; });
-  // Without a GPU the room is the card's world as the live pour prints it around a lens card at rest, baked
-  // once (grounds/<id>.webp, ground.js bakeRoom) and placed where the pour would print it (Ground.roomAt),
-  // so the two rooms come from one source; ui.css shows it only then. A lens not yet measured, or a ground
-  // without roomAt, takes the card's poster as large as the room.
-  function placeRoom(id) {
-    const at = Ground.roomAt && I.at ? Ground.roomAt(I.at) : null;
-    room.style.setProperty('--room', `url(${at ? 'grounds' : 'posters'}/${id}.webp)`);
-    room.style.setProperty('--room-at', at ? `${at.x}px ${at.y}px / ${at.w}px ${at.h}px` : '50% 40% / cover');
-    room.classList.toggle('baked', !!at);
-    // device px per baked px: nearest sampling keeps every cell only where it is a whole number (ui.css .whole)
-    const k = at ? (I.at.w / Ground.ROOM.W) * (devicePixelRatio || 1) : 0;
-    room.classList.toggle('whole', k >= 1 && Math.abs(k - Math.round(k)) < 0.01);
-  }
   // Art printings (EX.md 24, k6 install 11-05): a card with alternate art (media.gen.js printings, printings.js) shows a
   // picker in the lens, one button per printing, each showing that printing's own subject at its smallest cut (round 5,
   // Kevin 12-18: no "Art / Alt art 2" text pills; the name is the button's accessible name and its tooltip). A press prints that art on the lens card, on its wall card and
@@ -1241,11 +1231,9 @@
   const arts = document.createElement('div');
   arts.className = 'arts lart';
   arts.setAttribute('role', 'group');
-  arts.setAttribute('aria-label', 'Art');
+  arts.setAttribute('aria-label', swatches.dataset.artLabel);
   arts.hidden = true;
-  // under the lens card, as the card page's stand holds them (round 6, Kevin 12-19), not in the record; after the card in
-  // the dialog's order, so Tab reaches them before the step keys and the record
-  insCard.after(arts);
+  swatches.append(arts);
   const artNow = {};
   // each card's picker is built once and kept (artBtns), and its pictures are asked for only after the step's next paint,
   // so stepping the lens paints the card first (round 5 A/B: a fresh lazy <img> per printing per step cost lens-step ~100 ms)
@@ -1341,9 +1329,9 @@
   const frs = document.createElement('div');
   frs.className = 'arts frs';
   frs.setAttribute('role', 'group');
-  frs.setAttribute('aria-label', 'Frame');
+  frs.setAttribute('aria-label', swatches.dataset.frameLabel);
   frs.hidden = true;
-  printsEl.append(frs);
+  swatches.append(frs);
   const frameNow = {};
   // each frame is a swatch, that frame printed on this card's top-left corner (tools/frame-thumbs.mjs bakes them,
   // design/frame-thumbs/<id>.<label>.webp, Kevin 12-20: "make the previews better instead of just buttons"), named by
@@ -1443,7 +1431,6 @@
     const warmed = hi && warm[id] && warm[id].done;
     if (warmed) unbake(el, lensRect().w);
     insCard.replaceChildren(el);
-    placeRoom(id);
     const p = printOf(el, 'lens');
     // a lens opened before its rim was in (a deep link, a press in the first idle seconds) takes the SVGs as they decode;
     // the print's streaks are read again
@@ -1457,7 +1444,7 @@
     const cv = $('canvas.ground', el);
     cv.style.opacity = 0;
     // the lens's width is known (lensRect), so its ground's first size reads no layout (engineer ex9)
-    if (Ground.available) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; }
+    if (Ground.available && (fine.matches || params.has('og'))) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; }
     // a mouse tilts the lens toward the hand
     lensBox = null;
     el.addEventListener('pointermove', (e) => {
@@ -1628,7 +1615,7 @@
   function step(dir) { if (!I.id) return null; const id = nextOf(I.id, dir); stepTo(id, dir); return id; }
   for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) stepKeys[k].addEventListener('click', () => step(dir));
   closeBtn.addEventListener('click', () => closeInspect(false));
-  ins.addEventListener('click', (e) => { if (e.target === ins || e.target === insCard || e.target === room) closeInspect(false); });
+  ins.addEventListener('click', (e) => { if (e.target === ins || e.target === insCard || e.target === room || e.target.matches('.lens-layout,.stand,.lens-bar')) closeInspect(false); });
   addEventListener('popstate', (e) => {
     retitle();
     const id = e.state && e.state.card;
@@ -1649,79 +1636,36 @@
       const page = sheetBody.clientHeight * 0.85;
       sheetBody.scrollBy({ top: { ArrowUp: -48, ArrowDown: 48, PageUp: -page, PageDown: page }[k], behavior: 'instant' });
     } else if (k === 'Tab') {
-      const f = $$('#lifted, .lart button, [data-step], .sheet a[href]:not([hidden]), .sheet button:not([disabled]), .sheet summary, #toast:not([hidden]) .toast-act', ins).filter((n) => n.offsetParent || n.id === 'lifted');
+      const f = $$('#lifted, button:not([disabled]), a[href], summary', ins).filter(n => n.offsetParent);
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
     }
   });
 
-  // ---------- the narrow lens's bottom sheet: a peek and full ----------
-  // It follows the finger 1:1 from its head (or from anywhere on it while it peeks); the release commits the detent the
-  // position plus 120 ms of the release velocity is nearer, in the release's own task, and the sheet lands there on the
-  // gesture spring carrying that velocity. A tap on the grab or the head toggles it. The sheet's height and its peek (the
-  // registered --peek, ui.css, so it reads in px with the safe area in it) are read once at the press. A phone on its side
-  // has no bottom sheet (ui.css). Reduced motion lands at once.
-  {
-    const narrowQ = matchMedia('(max-width: 1055px)'), sideQ = matchMedia('(orientation: landscape) and (max-height: 560px)');
-    const narrow = { get matches() { return narrowQ.matches && !sideQ.matches; } };
-    let g = null, stop = null, swallow = false;
-    const setY = (y) => { sheetEl.style.transform = `translateY(${y.toFixed(1)}px)`; };
-    const live = (t) => !t.closest('a, button, summary, .swapin');
-    function landAt(detent, y, v) {
-      if (stop) { stop(); stop = null; }
-      sheetEl.dataset.detent = detent;
-      const to = detent === 'full' ? 0 : g ? g.max : 0;
-      if (!K || !K.tokens().spring || y == null) { sheetEl.style.transform = ''; return; }
-      const s = { x: y, v: v * 1000 };
-      stop = M.add((dt) => { const more = K.spring(s, to, dt); setY(s.x); if (!more) { sheetEl.style.transform = ''; stop = null; } return more; });
-    }
-    // full, from a key (Swap In): the detent is committed in the press's task and the sheet rises from its peek on --spring
-    G.sheetFull = () => {
-      if (!narrow.matches || !I.id || sheetEl.dataset.detent === 'full') return;
-      if (stop) { stop(); stop = null; }
-      sheetEl.style.transform = '';
-      sheetEl.dataset.detent = 'full';
-      if (K) K.tail(sheetEl, 'translateY(calc(100% - var(--peek)))');
-    };
-    sheetEl.addEventListener('pointerdown', (e) => {
-      // a new press is never the drag's click: a touch drag makes none, so the flag would eat the next tap (phone review 2)
-      swallow = false;
-      if (!narrow.matches || !I.id || e.button) return;
-      const full = sheetEl.dataset.detent === 'full';
-      const onHead = !!e.target.closest('.grab, .sheet-head');
-      if (full ? !onHead : !live(e.target) && !onHead) return;
-      if (stop) { stop(); stop = null; }
-      const max = sheetEl.offsetHeight - (parseFloat(getComputedStyle(sheetEl).getPropertyValue('--peek')) || 0);
-      g = { id: e.pointerId, y0: e.clientY, at: full ? 0 : max, y: full ? 0 : max, max, t: e.timeStamp, v: 0, on: false, head: onHead && live(e.target) };
+  // kevinliu.studio phone memory: card inspector: native scrolling on small screens, permanent controls.
+  const finishes = $('.finishes', ins);
+  const tabs = $$('[data-show]', finishes);
+  const stand = $('.stand', ins);
+  let standMoved = false;
+  stand.addEventListener('scroll', () => { standMoved = stand.scrollTop !== 0; lensBox = null; }, { passive: true });
+  function choose(kind) {
+    finishes.dataset.picker = kind;
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.show === kind));
+    const row = kind === 'frame' ? frs : arts;
+    const selected = $('[aria-pressed=true]', row);
+    if (selected) requestAnimationFrame(() => {
+      if (I.id && selected.isConnected && row.clientWidth)
+        row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
     });
-    sheetEl.addEventListener('pointermove', (e) => {
-      if (!g || e.pointerId !== g.id) return;
-      const dy = e.clientY - g.y0;
-      if (!g.on) { if (Math.abs(dy) < 6) return; g.on = true; try { sheetEl.setPointerCapture(g.id); } catch (x) {} }
-      const y = clamp(g.at + dy, 0, g.max);
-      const dt = Math.max(1, e.timeStamp - g.t);
-      g.v = 0.6 * ((y - g.y) / dt) + 0.4 * g.v;
-      g.y = y; g.t = e.timeStamp;
-      setY(y);
-    });
-    const end = (e) => {
-      if (!g || e.pointerId !== g.id) return;
-      const was = g;
-      swallow = was.on;
-      if (!was.on) { g = null; if (was.head && e.type === 'pointerup') landAt(sheetEl.dataset.detent === 'full' ? 'peek' : 'full', null, 0); return; }
-      const v = e.type === 'pointercancel' ? 0 : was.v;
-      const fling = was.y + v * 120;
-      landAt(fling < was.max / 2 ? 'full' : 'peek', was.y, v);
-      g = null;
-    };
-    sheetEl.addEventListener('pointerup', end);
-    sheetEl.addEventListener('pointercancel', end);
-    // a drag that moved swallows the click its own release makes (a mouse's); the next pointerdown lets the flag go
-    sheetEl.addEventListener('click', (e) => { if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
-    // every lift starts at the peek
-    document.addEventListener('gallery:lens', (e) => { if (!e.detail.open) { if (stop) { stop(); stop = null; } sheetEl.style.transform = ''; delete sheetEl.dataset.detent; } });
   }
+  for (const tab of tabs) tab.addEventListener('click', () => choose(tab.dataset.show));
+  document.addEventListener('gallery:lens', ({ detail }) => {
+    lensMoved = top0(ins, lensMoved);
+    standMoved = top0(stand, standMoved);
+    if (!detail.open) return;
+    choose(arts.hidden ? 'frame' : 'art');
+  });
 
   // ---------- global keys: Esc closes the lens (a tear's Esc is rituals.js's); P plays ----------
   document.addEventListener('keydown', (e) => {
@@ -1772,7 +1716,7 @@
       Ground.paused = pauseBtn.getAttribute('aria-pressed') === 'true';
       if (I.id) {
         const cv = $('#lifted canvas.ground');
-        if (cv) { const s = Ground.surface('lens', cv, I.id, 'fit', optsOf(I.id)); if (s) s.active = true; }
+        if (cv && (fine.matches || params.has('og'))) { const s = Ground.surface('lens', cv, I.id, 'fit', optsOf(I.id)); if (s) s.active = true; }
         landInspect();
       }
       return true;
@@ -1831,7 +1775,7 @@
       return true;
     };
   }
-  addEventListener('resize', () => { if (I.id) { I.at = rectOf(insCard); placeRoom(I.id); landInspect(); } });
+  addEventListener('resize', () => { if (I.id) { I.at = rectOf(insCard); landInspect(); } });
 
   // ---------- the deck: its lead card turns to the previous site's own card ----------
   // The deck is a link to Kevin's previous site (markup.js deck()); its lead card's face is that site as a promo card of

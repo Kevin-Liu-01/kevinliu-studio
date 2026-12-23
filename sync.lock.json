@@ -10,17 +10,17 @@
  "stages": {
   "cards": {
    "files": 2163,
-   "bytes": 156007863,
+   "bytes": 155977659,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
-     "sha256": "fd883fd592ff876a6b63dfa793b510ebf3a1f1ac39ea64fbf82b95620b37b44c",
-     "bytes": 60984
+     "sha256": "0bc50f92431725a746d36fc00b91a2b9675c796e834918fd7089bd76014fa9b4",
+     "bytes": 45740
     },
     "public/ex/card.css": {
      "src": "r4/ex/card.css",
-     "sha256": "dbb6104824f380ebb4a1ec3ef34054115d3d0a24e812d7e20d23f7985d3e3662",
-     "bytes": 155274
+     "sha256": "496264d16dd877bfe122dfb0b0a00cdd854bb65bcffc9526333d18fba4e4d92d",
+     "bytes": 148843
     },
     "public/ex/rituals.css": {
      "src": "r4/ex/rituals.css",
@@ -59,13 +59,13 @@
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
-     "sha256": "88bf9f014b242f2954454fe16d2c4ff01da0973d517bbbe8ad7480d6c4cd3abc",
-     "bytes": 45208
+     "sha256": "e888671343f662dfbf58c467e5f52cd5512c25418d9c0b1d1119561e72b6d73b",
+     "bytes": 40746
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "5b801471efcd91ed411171541e9e1c5f711dbb70bbeb545be7d0ec0728369c45",
-     "bytes": 121471
+     "sha256": "f3578d3fda8795b67fe7095129c91984098985328e7d2bd984b3ba567294807e",
+     "bytes": 117404
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",

@@ -1,0 +1,48 @@
+---
+import { L } from '../i18n';
+import { fighters, M } from '../lib/cards';
+import { roomIn } from '../lib/i18n-room';
+import '../styles/lens.css';
+
+interface Props { code: string }
+const { code } = Astro.props;
+const l = L(code);
+---
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="inspect" id="inspect" role="dialog" aria-modal="true" aria-label={l.t('home.card')} tabindex="-1" data-keeps-toast hidden>
+  <p class="sr" role="status" id="ins-status"></p>
+  <i class="room" aria-hidden="true"></i>
+  <div class="lens-bar">
+    <div class="lens-pager">
+      <button type="button" class="press icon step" data-step="prev" aria-keyshortcuts="ArrowLeft" set:html={M.icon('prev')} />
+      <p class="lpos" data-lpos aria-hidden="true"><span class="roll" data-roll>1</span><span>/</span><span class="roll" data-roll>{fighters.length}</span></p>
+      <button type="button" class="press icon step" data-step="next" aria-keyshortcuts="ArrowRight" set:html={M.icon('next')} />
+    </div>
+    <button type="button" class="press icon close" aria-label={l.t('home.close')} aria-keyshortcuts="Escape" set:html={M.icon('close')} />
+  </div>
+  <div class="lens-layout">
+    <div class="stand">
+      <div class="ins-card"></div>
+      <div class="finishes" data-picker="art">
+        <div class="picker">
+          <button type="button" data-show="art" aria-pressed="true">{l.t('home.art')}</button>
+          <button type="button" data-show="frame" aria-pressed="false">{l.t('home.frame')}</button>
+        </div>
+        <div class="swatches" data-art-label={l.t('home.art')} data-frame-label={l.t('home.frame')}></div>
+      </div>
+    </div>
+    <aside class="sheet">
+      <div class="sheet-body">
+        <div class="sheet-head"><div class="rhead"></div></div>
+        <div class="acts">
+          <Fragment set:html={roomIn(M.addButton(), code)} />
+          <a class="press page" data-page href={l.p('/')}><Fragment set:html={M.icon('page')} /><span>{l.t('home.cardPage')}</span></a>
+          <a class="press visit" target="_blank" rel="noopener"><Fragment set:html={M.icon('visit')} /><span class="host"></span></a>
+          <a class="press src" target="_blank" rel="noopener" href={l.p('/')}><Fragment set:html={M.icon('source')} /><span>{l.t('card.source')}</span></a>
+        </div>
+        <div class="swapin" data-plates role="group" aria-label={l.t('home.swapIn')} hidden></div>
+        <div class="rec" data-numbers={l.t('card.numbers')} data-moves={l.t('card.moves')}></div>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,12 +1,11 @@
 /* The phone's one-column wall (round 5b). In its team state the dock is 100 px tall (the readout's two lines over the
    row), 8 px off the screen's foot. The wall card's height cap keeps that and 9 px more clear on Safari's small viewport
    (393 x 659: the card 321 px wide, its foot at 542 against the dock's 551, where it ran 20 px under it), and the wall
-   starts closer: 8 px under the frame, the first pocket 22 px inside the panel as at its sides. The lens lifts from a wall
-   card the same size (--wallw). Every card's what line still sets in two lines at 321 px. */
+   starts closer: 8 px under the frame, the first pocket 22 px inside the panel as at its sides. Each project
+   description still fits in two lines at 321 px. */
 @media (max-width: 563.98px) {
   main.gallery { padding-top: 8px; }
   .gallery .wall { padding-top: 16px; --hcap: calc((100svh - var(--hdr) - 147px) / 1.397); }
-  :root .inspect { --wallw: min(100vw - 2 * max(16px, 7.26vw - 6px) - 12px, max(var(--tw), (100svh - var(--hdr) - 147px) / 1.397)); }
 }
 
 /* When the gallery header is off screen, Play takes its place. */
