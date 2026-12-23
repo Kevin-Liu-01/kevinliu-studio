@@ -1987,3 +1987,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Home and Battle share BattleNav. Keep the native endpoints and scroll restoration, and leave the morph
   native when keyframes are unavailable. Size the command slots on first paint. Trainer sheet coordinates
   are percentages of the image, eight columns by four rows, so animating them keeps the layout still.
+
+## 2026-12-23 Trainer views and the results loop
+
+- Run `node scripts/arena/people.js` after changing pivots or silhouettes. The normal and tracking sheets share
+  `homeBearing` and the same pose renderer. The tracking frame at each home angle must match the normal pose
+  pixel for pixel on both sides. Keep the throw and foot positions registered to the original atlas.
+- On results, keep the winning trainer and fighter on the final cheer between hops. The trainer's shadow and
+  base stay planted. Stop outgoing CSS loops at both result boundaries, including replay and rematch, because
+  WebKit can otherwise retain the old stance or a hidden reserve portrait.
