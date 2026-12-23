@@ -208,6 +208,8 @@ async function boot() {
   // One modal handles keyboard focus and touch targets for inspection and decisions.
   function panel(title, body, forced = false) {
     $('.turn-picker', sheet)?.remove();
+    stopSample?.();
+    stopSample = undefined;
     cancelAim();
     if (!busy) scene.clear();
     hud.aim(null);
@@ -229,6 +231,8 @@ async function boot() {
   $('#close').onclick = () => sheet.close();
   let stopSample;
   sheet.onclose = () => {
+    // This event comes a task late. A sheet opened in between keeps its content.
+    if (sheet.open) return;
     $('.turn-picker', sheet)?.remove();
     stopSample?.();
     stopSample = undefined;
@@ -306,7 +310,7 @@ async function boot() {
         <div class="stats">${stats(def)}</div></div></div>
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
-        def.moves
+        [...def.moves, ...(f.form || !def.ability ? [] : [def.ability])]
           .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(m.feature)}</small></p>`)
           .join(''),
     );
@@ -328,7 +332,8 @@ async function boot() {
       layer.remove();
     };
   }
-  function detail(i) {
+  function detail(at) {
+    const i = Number(at);
     const { m, n, about, ring } = hud.move(i);
     const id = match.active('player').id;
     const axis = m.axis;
@@ -356,7 +361,7 @@ async function boot() {
         $('.details', content).textContent = hud.move(i).about;
         $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
-    pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
+    if (i !== E.ABILITY || special.ariaDisabled !== 'true') pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
   }
 
   function showResult() {
@@ -499,8 +504,12 @@ async function boot() {
   $('#switch').onclick = () => {
     if (!busy) choose();
   };
-  $('#tower').onclick = () => {
-    if (!busy) tower();
+  const special = $('#ability');
+  special.onclick = (e) => {
+    if (busy || end()) return;
+    if (special.dataset.kind === 'tower') tower();
+    else if (e.shiftKey || special.ariaDisabled === 'true') detail(E.ABILITY);
+    else cast(E.ABILITY);
   };
   $('#board').onclick = (e) => {
     if (e.target.closest('#result,.hand')) return;
@@ -529,15 +538,15 @@ async function boot() {
     else cast(i);
   };
   const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview, scene.calm);
-  for (const dock of [moves, $('.side[data-side=player] .hand')]) {
-    dock.onclick = (e) => {
+  for (const dock of [moves, $('.side[data-side=player] .hand'), special]) {
+    if (dock !== special) dock.onclick = (e) => {
       const i = index(e);
       if (busy || i == null) return;
       if (e.target.closest('.jewel') || e.shiftKey) detail(i);
       else useMove(i);
     };
     dock.onpointerover = dock.onfocusin = (e) => {
-      if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
+      if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(dock === special ? special.dataset.i : index(e));
     };
     dock.onpointerleave = dock.onfocusout = () => hud.aim(null);
     dock.oncontextmenu = (e) => {
@@ -571,6 +580,10 @@ async function boot() {
     if (k === 'm') setMode(config.mode === 'mat' ? 'arena' : 'mat');
     // Shift+1 reports "!" on a US layout. Use the physical number row for inspect.
     const digit = e.shiftKey && e.code.startsWith('Digit') ? e.code.slice(5) : k;
+    if (!busy && !end() && digit === '5') {
+      if (e.shiftKey && special.dataset.i) detail(E.ABILITY);
+      else if (!special.disabled && !special.hidden) special.click();
+    }
     if (!busy && !end() && /^[1-4]$/.test(digit)) {
       const b = moves.children[Number(digit) - 1];
       if (b && !b.disabled) {

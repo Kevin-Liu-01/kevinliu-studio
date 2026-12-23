@@ -305,7 +305,13 @@
     "skips": "{key} pour passer",
     "tapToSkip": "Appuyez pour passer",
     "close": "Fermer",
-    "sound": "Son"
+    "sound": "Son",
+    "ability": "Capacité",
+    "abilityCharging": "En charge",
+    "abilityUsed": "Utilisée",
+    "abilityBench": "Banc +{n} HP",
+    "abilityRefill": "+{n} usages par attaque",
+    "abilityWipe": "Bonus annulés"
   },
   "twin": {
     "and": " et ",
@@ -346,6 +352,7 @@
     "teams": "Équipes : {size} cartes dont le coût total en encres ne dépasse pas {budget}.",
     "ring": "Les disciplines forment un cycle : {ring}.",
     "modes": "Deux modes partagent le même moteur. Le mode Tapis met en scène le combat sur un tapis de jeu, avec une cinématique pour chaque capacité. Le mode Arène le met en scène sur un sol peint, avec huit figurines originales de dresseurs.",
+    "abilities": "Chaque carte sauf Princeton TD a une capacité, prête après son premier tour complet en jeu et utilisable une fois par combat. Princeton TD construit et améliore des tours à la place.",
     "roster": "Le combat propose aujourd'hui {n} cartes : {list}.",
     "playAt": "Pour jouer : {mat} (Tapis) ou {arena} (Arène). L'adresse accepte {hash}.",
     "aboutCards": "Ce site présente {n} projets sous forme de cartes à collectionner. Chaque chiffre figurant sur une carte est accompagné d'un justificatif issu du dépôt du projet.",

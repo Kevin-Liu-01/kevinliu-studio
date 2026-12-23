@@ -305,7 +305,13 @@
     "skips": "按 {key} 跳过",
     "tapToSkip": "点按跳过",
     "close": "关闭",
-    "sound": "声音"
+    "sound": "声音",
+    "ability": "能力",
+    "abilityCharging": "充能中",
+    "abilityUsed": "已使用",
+    "abilityBench": "后备 +{n} HP",
+    "abilityRefill": "每招 +{n} 次",
+    "abilityWipe": "清除强化"
   },
   "twin": {
     "and": " 和 ",
@@ -346,6 +352,7 @@
     "teams": "组队：{size} 张卡牌，墨水总消耗不超过 {budget}。",
     "ring": "各流派形成环状克制关系：{ring}。",
     "modes": "两种模式共用同一个引擎。卡垫模式在卡垫上展开对战，每个招式都配有过场动画。竞技场模式则在彩绘场地上展开对战，并配有八位原创训练师角色。",
+    "abilities": "除 Princeton TD 外，每张卡牌都有一项能力，上场满一回合后即可使用，每场对战限用一次。Princeton TD 则建造和升级塔。",
     "roster": "目前对战收录了 {n} 张卡牌：{list}。",
     "playAt": "开始游戏：{mat}（卡垫）或 {arena}（竞技场）。地址支持 {hash}。",
     "aboutCards": "本网站将其中 {n} 个项目制作成可收藏的卡牌。卡牌上的每个数字都能在项目代码仓库中找到依据。",

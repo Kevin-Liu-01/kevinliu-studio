@@ -4,7 +4,7 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { attacks, signature } from '../../src/battle/attacks.js';
+import { attacks, signature, specials } from '../../src/battle/attacks.js';
 
 // When two moves share a trajectory, isolate different moments of the effect.
 const variants = {
@@ -82,7 +82,7 @@ const accents = {
   crescendo: '#ff809d',
 };
 const entries = Object.entries(attacks).flatMap(([id, [, moves]]) =>
-  Object.keys(moves).map((key) => {
+  [...Object.keys(moves), ...(specials[id] ? [specials[id].split(' ')[0]] : [])].map((key) => {
     const recipe = signature(id, key);
     return { name: id + '.' + key, ...recipe, path: variants[key] || recipe.path, accent: accents[key] };
   }),

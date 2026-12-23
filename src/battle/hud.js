@@ -3,7 +3,8 @@ import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
 import { movePrint } from './move-art.js';
-import { forecast } from './engine.js';
+import { forecast, print } from './engine.js';
+import { signature } from './attacks.js';
 import { badge, reach, tone, word } from './matchup.js';
 
 export const esc = (s) =>
@@ -43,6 +44,10 @@ export function effect(t, fx) {
   if (type === 'heal') return t('short.heal', { n: amount });
   if (type === 'barrier') return t('short.barrier', { n: pct(amount) });
   if (type === 'critUp') return t('short.critUp');
+  if (type.endsWith('Down')) return `${t('stat.' + type.slice(0, 3))} −${amount}`;
+  if (type === 'cure') return t('engine.cure');
+  if (type === 'team') return t('ability.bench', { n: amount });
+  if (type === 'refill' || type === 'wipe') return t('ability.' + type, { n: amount });
   if (type === 'drain' || type === 'recoil') return t('short.' + type);
   return t('tip.effect', { status: t('status.' + type), n: pct(fx.chance) });
 }
@@ -87,7 +92,7 @@ function face(f, def, t, small) {
 
 const powerLabel = (power, m, t) => power
   ? `${power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
-  : effect(t, m.selfEffect || m.effect) || t('tip.support');
+  : effect(t, m.selfEffect || m.effect || m.also?.[0]) || t('tip.support');
 
 // Keep unchanged move art, icons and labels mounted across turn updates.
 const printed = new WeakMap();
@@ -125,6 +130,10 @@ export function rivalMove(E, t, event) {
   return { face, art: movePrint(event.card, event.move.id), color: colors[glyph(move)] };
 }
 
+// What an ability does to the other card is marked as the rival's.
+const onFoe = (type) => type === 'wipe' || type.endsWith('Down');
+const extras = (t, m) => (m.also || []).map((x) => (onFoe(x.type) ? t('side.rival') + ': ' : '') + effect(t, x));
+
 function moveView(E, t, me, foe, m, index, weight) {
   const action = { kind: 'move', index, ...(m.axis ? { wght: weight } : {}) };
   const n = forecast(E, me, foe, m, weight);
@@ -148,6 +157,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     n.relaunch && t('tip.relaunch'),
     n.power && effect(t, m.selfEffect),
     n.power && effect(t, m.effect),
+    ...extras(t, m).slice(n.power ? 0 : 1),
     prio && t('turn.priority', { n: prio }),
     m.executeThreshold && t('tip.execute', { n: pct(m.executeThreshold) }),
     m.piercing && t('flag.pierce'),
@@ -190,6 +200,8 @@ export function createHud(rules, t) {
   const plate = (side) => $(`.plate[data-side="${side}"]`);
   const sideEl = (side) => $(`.side[data-side="${side}"]`);
   let moves = [];
+  let ability;
+  const view = (i) => (Number(i) === E.ABILITY ? ability : moves[i]);
   let aimed;
   const stateKey = (f) => [f.id, f.form, f.level].join('/');
   function health(side, hp, max, ms) {
@@ -320,9 +332,7 @@ export function createHud(rules, t) {
     $('#order').textContent = t('turn.first.' + (diff > 0 ? 'you' : diff < 0 ? 'rival' : 'tie'));
     for (const kind of ['guard', 'switch', 'kit'])
       $('#' + kind).disabled = !can(kind === 'kit' ? 'item' : kind) && !(kind === 'switch' && match.mustReplace);
-    $('#tower').hidden = !me.form;
-    markup($('#tower'), icon('tower') + t('tower.key'));
-    $('#tower').disabled = !(can('build') || can('upgrade'));
+    feature(match, legal, me, foe);
     const struggle = legal.some((a) => a.kind === 'move' && a.index === -1);
     const list = struggle ? [E.STRUGGLE] : E.fighterDef(me.id, me).moves;
     moves = list.map((m, i) => moveView(E, t, me, foe, m, struggle ? -1 : i, weight));
@@ -366,8 +376,47 @@ export function createHud(rules, t) {
     });
   }
 
+  // The card's one special command: its signature ability, or Princeton TD's towers.
+  function feature(match, legal, me, foe) {
+    const b = $('#ability');
+    const special = !me.form && E.fighterDef(me.id).ability;
+    b.hidden = !special && !me.form; // an old replay's engine has no abilities
+    ability = undefined;
+    if (b.hidden) return;
+    let name, line, label, state;
+    if (special) {
+      ability = moveView(E, t, me, foe, special, E.ABILITY, 600);
+      ability.color = signature(me.id, special.id).color;
+      state = !me.pp[E.ABILITY] ? 'used' : E.abilityReady(me) ? 'ready' : 'charging';
+      name = special.name;
+      const extra = effect(t, special.effect) || extras(t, special)[ability.n.power ? 0 : 1];
+      line = state === 'ready'
+        ? `${icon(ability.n.power ? 'atk' : 'star')}<span>${esc(ability.power)}</span>${extra ? `<span class="extra">· ${esc(extra)}</span>` : ''}`
+        : `<span>${esc(t('ability.' + state))}</span>`;
+      label = [t('ability.name'), state !== 'ready' && t('ability.' + state), ability.label].filter(Boolean).join(', ');
+      b.dataset.i = E.ABILITY;
+      b.setAttribute('aria-disabled', String(!legal.some((a) => a.kind === 'move' && a.index === E.ABILITY)));
+      b.disabled = match.mustReplace || match.phase === 'over';
+    } else {
+      const left = me.upgrades;
+      state = left ? 'ready' : 'used';
+      name = t('tower.key');
+      line = `${icon('tower')}<span>${esc(t('tower.left', { all: 3 }, left))}</span>`;
+      label = name + ', ' + t('tower.left', { all: 3 }, left);
+      delete b.dataset.i;
+      b.removeAttribute('aria-disabled');
+      b.disabled = !legal.some((a) => a.kind === 'build' || a.kind === 'upgrade');
+    }
+    b.dataset.state = state;
+    b.dataset.kind = special ? 'ability' : 'tower';
+    b.style.setProperty('--accent', signature(me.id, '').color);
+    b.setAttribute('aria-label', label);
+    markup(b, `<span class="edge"><i></i></span><span class="glass"><i></i></span><img alt="" draggable="false" src="${print(me.id, true)}">
+      <span class="copy"><b>${esc(name)}</b><span class="line">${line}</span></span><kbd>5</kbd>${state === 'ready' && ability?.ring || ''}`);
+  }
+
   function aim(i) {
-    const v = moves[i];
+    const v = view(i);
     // pointerover fires again as the pointer crosses each child of the card.
     if (v === aimed) return;
     aimed = v;
@@ -386,5 +435,5 @@ export function createHud(rules, t) {
       bar.style.width = (100 * (current - v.n.floor)) / max + '%';
     }
   }
-  return { commands, field, health, aim, move: (i) => moves[i] };
+  return { commands, field, health, aim, move: view };
 }

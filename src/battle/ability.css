@@ -1,0 +1,96 @@
+/* The card's one special command, in the middle of the action row: a lit plate in the project's own colour, with its
+   pop-out art breaking the top edge. Only transforms and opacity move, and nothing moves while a turn plays. */
+.command-row {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr)}
+.actions {justify-self:end;grid-column:3}
+#console {min-width:0}
+#ability {--dark:#0b1230;position:relative;isolation:isolate;display:flex;align-items:center;text-align:left;color:#fff;
+  width:clamp(236px,25.5vw,392px);height:clamp(50px,6.4vh,60px);padding:0 38px 0 clamp(92px,8.6vw,126px);border-radius:20px;touch-action:none;transition:transform .115s}
+#ability .edge,#ability .glass {position:absolute;z-index:-1;border-radius:inherit;overflow:hidden}
+#ability .edge {inset:0;background:color-mix(in srgb,var(--accent) 55%,var(--dark));box-shadow:var(--raise-m)}
+#ability .edge i {position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;translate:-50% -50%;
+  background:conic-gradient(var(--accent) 8%,#fff 14%,var(--accent) 20%,transparent 34% 50%,var(--accent) 58%,#fff 64%,var(--accent) 70%,transparent 84%)}
+#ability .glass {inset:2px;border-radius:18px;
+  background:radial-gradient(circle at 17% 60%,color-mix(in srgb,var(--accent) 88%,#fff),transparent 34%),
+    repeating-linear-gradient(112deg,#ffffff12 0 2px,transparent 2px 13px),
+    linear-gradient(100deg,color-mix(in srgb,var(--accent) 64%,var(--dark)),color-mix(in srgb,var(--accent) 24%,var(--dark)) 58%,color-mix(in srgb,var(--accent) 48%,var(--dark)))}
+/* The same hue, deep enough for white words. A plain mix with navy turns orange and gold to brown. */
+@supports (color:oklch(from red l c h)) {
+  #ability,.cutin {--deep:oklch(from var(--accent) .5 max(c,.13) calc(h - 14));--night:oklch(from var(--accent) .31 max(c*.8,.1) calc(h - 26))}
+  #ability .glass {background:radial-gradient(circle at 17% 60%,color-mix(in srgb,var(--accent) 88%,#fff),transparent 36%),
+    repeating-linear-gradient(112deg,#ffffff14 0 2px,transparent 2px 13px),linear-gradient(100deg,var(--deep) 20%,var(--night) 62%,var(--deep))}
+}
+#ability .glass i {position:absolute;inset:-20% auto -20% 0;width:34%;background:linear-gradient(100deg,transparent,#fff9 48%,#fff3 60%,transparent);transform:translateX(-120%) skewX(-18deg)}
+/* the light the plate throws on the row, brighter when it is ready */
+#ability::before {content:"";position:absolute;z-index:-2;inset:6px 10px -5px;border-radius:24px;background:var(--accent);filter:blur(13px);opacity:0}
+#ability img {position:absolute;left:clamp(2px,.4vw,8px);bottom:3px;width:clamp(86px,7.8vw,114px);height:138%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 4px #0208);transition:transform .16s;transform-origin:50% 90%}
+#ability .copy {display:grid;gap:0;min-width:0}
+#ability b {font-size:clamp(16px,1.36vw,21px);line-height:1.22;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ability .line {display:flex;align-items:center;gap:5px;font-size:clamp(12px,.92vw,14px);line-height:1.15;font-weight:650;color:#fff;white-space:nowrap}
+#ability .line span {overflow:hidden;text-overflow:ellipsis}
+#ability .ic {width:1em;height:1em}
+#ability kbd {left:auto;right:11px;top:50%;translate:0 -50%;background:#0b1230a8;color:#fff;border-color:#ffffff52;box-shadow:none;width:20px;font-size:12px;line-height:18px}
+#ability>.ring {position:absolute;top:-9px;right:12px;font-size:12px}
+#ability[data-state=ready]::before {opacity:.62}
+#ability[data-state=charging] :is(.edge i,.glass i),#ability[data-state=used] :is(.edge i,.glass i) {display:none}
+#ability[data-state=charging] :is(.glass,img) {filter:saturate(.55) brightness(.78)}
+#ability[data-state=used] {opacity:.62}
+#ability[data-state=used] :is(.edge,.glass,img) {filter:grayscale(1) brightness(.8)}
+#ability:disabled {opacity:.55}
+#ability:is(:hover,:focus-visible):enabled {transform:translateY(-2px)}
+#ability[data-aim] {transform:translateY(-4px)}
+#app[data-busy=true] #ability {pointer-events:none;opacity:.55}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-paused]) #app:not([data-busy=true]) #ability[data-state=ready] {
+    & .edge i {animation:ability-edge 3.6s linear infinite}
+    & .glass i {animation:ability-foil 3.6s ease-in-out infinite}
+    & .copy,& img {animation:ability-ready .42s cubic-bezier(.2,1.5,.4,1) backwards}
+  }
+  html:not([data-paused]) #ability[data-state=ready]:hover img {transform:scale(1.09) rotate(-2deg)}
+}
+@keyframes ability-edge {to {transform:rotate(1turn)}}
+@keyframes ability-foil {0%,46% {transform:translateX(-120%) skewX(-18deg)} 80%,100% {transform:translateX(420%) skewX(-18deg)}}
+@keyframes ability-ready {from {transform:scale(.86)}}
+@media (max-width:1190px) {#ability {padding-right:14px} #ability[data-kind=ability] .extra {display:none}}
+
+/* The announcement (scene.js cutIn). */
+#board .cutin {position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;--lean:-7deg}
+.cutin .band {position:absolute;inset:27% -6%;rotate:var(--lean);overflow:hidden;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 74%,#0b1230),color-mix(in srgb,var(--accent) 36%,#0b1230) 60%,#0b1230);
+  box-shadow:0 0 0 5px #fff,0 0 0 12px var(--accent),0 0 70px #050a1c}
+@supports (color:oklch(from red l c h)) {.cutin .band {background:linear-gradient(90deg,oklch(from var(--accent) .68 max(c,.15) calc(h - 6)),var(--deep) 42%,var(--night) 82%)}}
+.cutin[data-side=rival] .band {scale:-1 1}
+.cutin .band i {position:absolute;inset:0 -30%;background:repeating-linear-gradient(90deg,transparent 0 5%,#ffffff2e 7%,transparent 9% 17%),repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 15px)}
+.cutin img {position:absolute;top:50%;left:27%;translate:-50% -52%;width:min(47cqw,96cqh);height:min(62cqh,58cqw);object-fit:contain;filter:drop-shadow(0 12px 14px #0408178f)}
+.cutin b {position:absolute;top:50%;left:49%;right:4%;translate:0 -50%;rotate:var(--lean);color:#fff;font-size:clamp(30px,min(6.6cqw,14cqh),96px);line-height:.96;font-weight:900;text-wrap:balance;
+  -webkit-text-stroke:.13em #0b1230;paint-order:stroke fill;filter:drop-shadow(0 .06em 0 var(--accent))}
+.cutin[data-side=rival] img {left:73%}
+.cutin[data-side=rival] b {left:4%;right:49%;text-align:right}
+
+@media (max-width:720px), (max-width:940px) and (orientation:portrait) {
+  .command-row {display:contents}
+  #ability {width:100%;height:46px;margin:0 0 9px;padding:0 14px 0 clamp(88px,26.5vw,104px);border-radius:16px;flex:none}
+  #ability .glass {border-radius:14px}
+  #ability img {width:clamp(74px,23.4vw,92px);left:6px;height:128%}
+  #ability .copy {display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1}
+  #ability b {font-size:clamp(15px,4.4vw,19px);flex:none}
+  #ability[data-kind=ability] .extra {display:none}
+  #ability>.ring {top:-10px;font-size:11px}
+  #ability>.ring i {display:none}
+  #ability .line {font-size:12.5px;min-width:0;flex:0 1 auto}
+  .cutin img {left:50%;top:39%;width:78cqw;height:44cqh}
+  .cutin[data-side=rival] img {left:50%}
+  .cutin b,.cutin[data-side=rival] b {left:5%;right:5%;top:64%;text-align:center;font-size:clamp(30px,11cqw,64px)}
+}
+@media (max-height:730px) and (max-width:720px) {#ability {height:40px;margin-bottom:6px} #ability>.ring {top:-6px}}
+@media (max-height:600px) and (orientation:landscape) {
+  .command-row {display:contents}
+  #moves {width:auto;flex:4.2}
+  .actions {flex:1.35}
+  #ability {order:1;flex:1.15;width:auto;min-width:0;height:64px;padding:0 6px 5px;border-radius:14px;align-items:flex-end;text-align:center}
+  #ability .glass {border-radius:12px}
+  #ability img {inset:-7px 4px auto;width:calc(100% - 8px);height:46px}
+  #ability .copy {display:block;width:100%}
+  #ability b {font-size:12px;display:block;-webkit-text-stroke:.2em #0b1230;paint-order:stroke fill}
+  #ability .line,#ability>.ring i {display:none}
+  #ability>.ring {top:3px;right:3px;font-size:10px}
+}

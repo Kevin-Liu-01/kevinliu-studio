@@ -16,6 +16,7 @@ Read `memory.md` before acting. Append to it only decisions that outlive the ses
 | `src/layouts/Base.astro`, `src/components/` | the frame, SEO head, header, footer, Machine view, analytics | yes |
 | `src/lib/machine.ts`, `src/styles/machine.css` | the Machine view: each region's machine form, nested in the element it describes (`docs/architecture.md`, Machine view) | yes |
 | `vercel.json` | one `routes` list: redirects, headers, Markdown negotiation, files, clean URLs, 404 | yes |
+| `src/styles/frame.css` | the header, menus, page changes and scrollbar on every page, the battle included | yes |
 | `src/styles/site.css` | the site's layer over the card room's `ui.css` | yes |
 | `scripts/sync.mjs` | pulls round material by allow-list, patches, scans; writes only when every check passes | yes, carefully |
 | `scripts/phone-memory.mjs` | the phone memory patches to round code, applied by the sync or on their own | yes, carefully |

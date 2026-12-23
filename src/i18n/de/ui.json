@@ -305,7 +305,13 @@
     "skips": "Mit {key} überspringen",
     "tapToSkip": "Zum Überspringen tippen",
     "close": "Schließen",
-    "sound": "Ton"
+    "sound": "Ton",
+    "ability": "Fähigkeit",
+    "abilityCharging": "Lädt",
+    "abilityUsed": "Verbraucht",
+    "abilityBench": "Bank +{n} HP",
+    "abilityRefill": "+{n} Einsätze je Zug",
+    "abilityWipe": "Boosts entfernt"
   },
   "twin": {
     "and": " und ",
@@ -346,6 +352,7 @@
     "teams": "Teams: {size} Karten mit Tintenkosten von insgesamt höchstens {budget}.",
     "ring": "Die Disziplinen bilden einen Ring: {ring}.",
     "modes": "Zwei Modi nutzen dieselbe Spiel-Engine. Im Modus Mat findet der Kampf auf einer Spielmatte statt, mit einer Zwischensequenz für jeden Spielzug. Im Modus Arena wird auf einem bemalten Boden gekämpft, mit acht eigens gestalteten Trainerfiguren.",
+    "abilities": "Jede Karte außer Princeton TD hat eine Fähigkeit, die nach ihrem ersten vollen Zug im Spiel bereit ist und einmal pro Kampf eingesetzt wird. Princeton TD baut und verbessert stattdessen Türme.",
     "roster": "Aktuell stehen im Kampf {n} Karten zur Verfügung: {list}.",
     "playAt": "Spielen: {mat} (Mat) oder {arena} (Arena). Die Adresse unterstützt {hash}.",
     "aboutCards": "Diese Website zeigt {n} der Projekte als Sammelkarten. Jede Zahl auf einer Karte ist durch einen Beleg aus dem Repository des Projekts nachgewiesen.",

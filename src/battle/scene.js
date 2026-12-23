@@ -1,5 +1,5 @@
 import { $, active, esc, effect, rivalMove } from './hud.js';
-import { beats, damageSteps } from './engine.js';
+import { beats, damageSteps, print } from './engine.js';
 import { dealCards, playMatAttack, bendCard, slideTime } from './mat.js';
 import { playCard } from './hand.js';
 import { attackCamera, knockoutLabelY, moveCamera } from './camera.js';
@@ -386,6 +386,7 @@ export function createScene(E, t, paint, play, speed, health) {
     }
     layer.replaceChildren();
     $('.cast', board)?.remove();
+    $('.cutin', board)?.remove();
   }
   function skip() {
     skipped = true;
@@ -401,6 +402,42 @@ export function createScene(E, t, paint, play, speed, health) {
     parent.append(el);
     return el;
   }
+  // An ability is announced: the project's own art crosses the board with its name before the strike.
+  async function cutIn({ side, card, move }) {
+    const dir = side === 'player' ? 1 : -1;
+    const el = document.createElement('div');
+    el.className = 'cutin';
+    el.dataset.side = side;
+    el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--accent', signature(card, move.id).color);
+    el.innerHTML = `<div class="band"><i></i></div><img alt="" src="${print(card)}"><b>${esc(move.name)}</b>`;
+    const [band, art, name] = el.children;
+    await Promise.race([art.decode().catch(() => {}), wait(260)]);
+    clearTimeout(timer);
+    if (skipped || calm()) return;
+    board.append(el);
+    play('bt.launch');
+    const ms = 860;
+    const slide = (x, y = 0) => `translate3d(${x * dir}cqw,${y}px,0)`;
+    animate(band, [
+      { transform: 'scaleY(0)', easing: 'cubic-bezier(.16,1,.3,1)' },
+      { transform: 'scaleY(1)', offset: 0.2 },
+      { transform: 'scaleY(1)', offset: 0.82, easing: 'ease-in' },
+      { transform: 'scaleY(0)' },
+    ], ms, 'linear', 'both');
+    animate(band.firstChild, [{ transform: slide(-22) }, { transform: slide(22) }], ms, 'linear', 'both');
+    // Both cross fast, hang for a moment in the middle, and leave the same way.
+    const cross = (from, to) => [
+      { transform: slide(from), easing: 'cubic-bezier(.12,.9,.3,1)' },
+      { transform: slide(from * -0.02), offset: 0.3, easing: 'linear' },
+      { transform: slide(to * 0.05), offset: 0.76, easing: 'cubic-bezier(.7,0,.9,.4)' },
+      { transform: slide(to) },
+    ];
+    animate(art, cross(-80, 95), ms, 'linear', 'both');
+    animate(name, cross(90, -100), ms, 'linear', 'both');
+    await wait(ms);
+    el.remove();
+  }
   async function shot(group, next, final) {
     // Apply speed changes at the next beat so they can't cut a return trip short.
     rate = speed();
@@ -413,6 +450,10 @@ export function createScene(E, t, paint, play, speed, health) {
     const e = move || group[0],
       side = e.side,
       dir = side === 'player' ? 1 : -1;
+    if (move?.move.index === E.ABILITY && !calm()) {
+      await cutIn(move);
+      if (skipped) return;
+    }
     const strike = !!(hit || miss);
     const target = strike ? rival(side) : side;
     const point = (el) => {
@@ -795,7 +836,7 @@ export function createScene(E, t, paint, play, speed, health) {
           if (skipped) break;
         }
         const rival = group.find((e) => e.kind === 'move' && e.side === 'rival');
-        if (rival && !arena() && !calm()) {
+        if (rival && rival.move.index !== E.ABILITY && !arena() && !calm()) {
           const hand = board.querySelectorAll('[data-side=rival] .hand .in-hand');
           layDown(hand[rival.move.index] || hand[0], rival);
           if (rivalCard) await rivalCard.landed;

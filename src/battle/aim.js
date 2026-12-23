@@ -1,6 +1,6 @@
 // Pull a move onto the board to cast. A short press still uses the button.
 // Geometry is read once at pickup. Move the paper or reticle once per frame.
-export const moveButton = (el) => el.closest('button[data-i]:enabled');
+export const moveButton = (el) => el.closest('button[data-i]:enabled:not([aria-disabled=true])');
 export function attachAim(dock, hud, use, available, preview, calm) {
   let drag,
     frame,
@@ -37,6 +37,7 @@ export function attachAim(dock, hud, use, available, preview, calm) {
   }
   function queue(button, touch) {
     hide();
+    if (button.id === 'ability') return; // its own light show is the preview
     delay = setTimeout(
       () => {
         if (!available() || button.disabled || !button.isConnected || document.hidden) return;

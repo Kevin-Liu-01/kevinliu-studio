@@ -21,6 +21,7 @@ import '../battle/mat.css';
 import '../battle/journal.css';
 import '../battle/matchup.css';
 import '../battle/kit.css';
+import '../battle/ability.css';
 import '../battle/header.css';
 import { playmats } from '../battle/engine.js';
 import { icon } from '../battle/art.js';
@@ -56,6 +57,7 @@ const font = versioned('/fonts/katagami-round-battle.woff2');
 const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['hebrew','U+5D0,U+5E9-5EA']].map(([tag, range]) =>
   `@font-face{font-family:"Katagami Round";src:url(${versioned('/fonts/katagami-round-'+tag+'.woff2')}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${range}}`).join('');
 const labels = (key: string) => t(`battle.${key}`);
+const words = JSON.stringify(Object.fromEntries(['', 'Charging', 'Used', 'Bench', 'Refill', 'Wipe'].map((k) => [`ability.${k.toLowerCase() || 'name'}`, labels('ability' + k)])));
 const kit = versioned('/battle/vendor/broadcast/kit.js');
 const strings = versioned('/battle/shared/strings.js');
 const engines = versioned('/battle/shared/engines.js');
@@ -113,7 +115,7 @@ const sound = versioned('/sound/sound.js');
   <Header path={path} battle={mode} />
   <Fragment set:html={twinSection} />
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
-    data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
+    data-words={words} data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
     <section id="board" aria-label={labels('board')}>
       <div class="world">
         <div class="sky"></div>
@@ -154,11 +156,11 @@ const sound = versioned('/sound/sound.js');
     <nav id="console" aria-label={labels('commands')}>
       <div class="command-row">
         <div class="prompt"><Fragment set:html={icon('star')} /><strong id="prompt"></strong><span id="order"></span></div>
+        <button id="ability" aria-keyshortcuts="5 Shift+5" disabled></button>
         <div class="actions">
           {['guard','switch','kit','auto'].map(k => <button id={k} aria-keyshortcuts={k[0]?.toUpperCase()}>
             <Fragment set:html={icon(k)} />{labels(k)}
           </button>)}
-          <button id="tower" hidden></button>
         </div>
       </div>
       {/* The live controls fill these same boxes. Size the field before

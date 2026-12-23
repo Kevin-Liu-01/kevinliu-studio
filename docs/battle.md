@@ -6,7 +6,7 @@
 
 On a fresh match or rematch, each team deals from its own deck onto the tilted mat. The face-up fan mirrors your available moves. Tap a card or drag it up onto the field to play it. The rival’s hand stays face down. Skip, a command, a resize or Pause immediately settles the deal. Reduced motion and resumed games start with the cards already in place. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Studio](/battle#mat=studio), [Seigaiha](/battle#mat=seigaiha) or [Momiji](/battle#mat=momiji). The choice stays with the match link and carries over to a rematch. Arena rotates through six painted locations on fresh visits and rematches. Use the location button along the lower edge to pick Terrace, Foundry, Archive, Atelier, Runtime or Observatory without restarting. The location travels with the match link. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
-- The logo at the top left and Leave take you back to the same spot on the gallery. On the smallest screens the logo doubles as Leave.
+- The logo at the top left and Leave take you back to the same spot on the gallery. Below 840 px the match's keys move into the More sheet.
 - Each mat card shows its live HP and its two discipline pins. The bar turns amber at half health and red at a quarter. The gold trail shows recent damage. Each numbered point beside a team lights up for one opposing card knocked out.
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
@@ -14,7 +14,8 @@ On a fresh match or rematch, each team deals from its own deck onto the tilted m
 - Tap the move emblem or use **Shift + 1–4** for details. Both modes show the move with the current fighters. Tap that preview to replay it. These previews never consume a turn. A move with an adjustable weight opens its control before casting.
 - Use the pause icon to stop ambient motion and shorten turns. The site shares this preference between the gallery and the battle. Reduced motion also suppresses automatic previews.
 - Select a fighter or health bar to see the original gallery print alongside the live battle stats. Printed values describe the gallery edition. Live HP, moves and upgrades come from the battle engine. Select a reserve on your side to open the switch choices. The turn label explains who goes first.
-- **G** guards, **S** switches, **K** opens the kit, and **A** toggles automatic play. Princeton TD also has a control for building and upgrading towers.
+- **G** guards, **S** switches, **K** opens the kit, and **A** toggles automatic play.
+- The lit button in the middle of that row is the active card's ability. It charges while the card plays one full turn, stays charged through a switch, and works once per battle. Click it, press **5** or drag it onto the field. While it charges, or with **Shift + 5**, it shows its details. Princeton TD builds and upgrades towers there instead.
 - **X** cycles speed, **N** toggles sound, **L** opens the log and **R** replays the last turn. Tap the field or press **Space** to skip playback. At the end, watch the whole battle, rematch or draw another rival.
 - The log shows the latest turn first. Read down within a turn to see each action in play order. Expand an attack for individual hits, traits and the damage calculation. The Turn menu appears after four turns and jumps to a turn or the starting lineups. During a replay the log includes only completed actions.
 
@@ -28,7 +29,17 @@ Both starter teams fit the gallery's current budget. Older replays use their ori
 
 `engine.js` selects the recorded rules for replays. Only v3 links load the broadcast kit. Earlier records still use their frozen engines and towers. Forecasts use the selected engine's damage calculation without advancing the random sequence. `main.js` submits actions and records the resulting commands. `scene.js` groups engine events for playback, so skipping or replaying has no effect on outcomes.
 
+`scripts/lib/abilities.mjs` holds the 30 abilities. Each one names an entry in the gallery record's `special` list as its evidence, and a test compares the two. `abilities()` in `field-engine.mjs` adds them as command `m5`. The added command changes nothing in a recorded battle, so older showdown-v4 links replay to the same state. v3 replays hide the button. The feature sentence prints in English in every language, like the moves.
+
+## Header and page changes
+
+The battle prints the site's own `Header.astro` with `src/styles/frame.css`. The Mat and Arena switch stands where Human and Machine does. Speed, Replay, Log and Leave are one more pill, and the More sheet repeats them on small screens. Both copies carry `data-key`, and `main.js` treats them as one control. `src/battle/header.css` holds only what the battle adds. The battle never scrolls, so it reserves `--bar`, the scrollbar's width, and its header lines up with the other pages.
+
+A press on Battle keeps the header still while the table rises over the old page. Leaving drops the table again. `BattlePage.astro` adds the view transition type `to-battle`, and `Base.astro` adds `from-battle`. Pause and reduced motion go straight to the next page. `scripts/page-change.test.mjs` checks both directions.
+
 ## Rendering and checks
+
+- `ability.css` draws the ability button, its three states and the short announcement when one is cast. Only transform and opacity move. Pause and reduced motion skip the announcement. After changing an ability's art, run `capture-moves.js` for that card.
 
 - The move buttons, hand, log and gallery share 240 × 176 transparent WebPs in `src/battle/moves`. Each composition follows the move’s trajectory and uses the same projectile drawing code as live combat (`marks.js`). To reprint them, run `PLAYWRIGHT_CORE=/path/to/playwright-core node scripts/arena/capture-moves.js` with Chrome installed. Printing is offline. Only the current moves load, and the hand and controls share one live attack preview at a time.
 - `hud.js` keeps existing fighter nodes while their identities stay the same. `aim.js` reads geometry at pickup and coalesces pointer movement into one draw per frame. CSS steps the Arena's idle poses without a JavaScript frame loop.

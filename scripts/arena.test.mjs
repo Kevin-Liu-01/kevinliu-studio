@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
-import { signature, attacks, sheetMoves } from '../src/battle/attacks.js';
+import { signature, attacks, sheetMoves, specials } from '../src/battle/attacks.js';
 import {
   size, cells, toNeutral, action, fireAt, shotTime, path, restCell,
   sheetRows, moveLength, moveCell, moveStart, loaded, impact,
@@ -47,7 +47,7 @@ test('each playable project has both a lightweight table print and an inspection
 
 test('each move has its own lightweight transparent effect print, including tower upgrades', async () => {
   const art = new Set();
-  const keys = Object.entries(attacks).flatMap(([id, [, moves]]) => Object.keys(moves).map((m) => id + '.' + m));
+  const keys = Object.entries(attacks).flatMap(([id, [, moves]]) => [...Object.keys(moves), ...(specials[id] ? [specials[id].split(' ')[0]] : [])].map((m) => id + '.' + m));
   for (const key of ['reset', ...keys]) {
     const bytes = assets('moves/' + key + '.webp');
     const image = await sharp(bytes).metadata();
@@ -64,7 +64,7 @@ test('moves on the same project remain visually distinct at thumbnail size', asy
   // fine detail and compare the large shapes and colors against a light UI.
   for (const [id, [, moves]] of Object.entries(attacks)) {
     const prints = new Map();
-    for (const key of Object.keys(moves)) {
+    for (const key of [...Object.keys(moves), ...(specials[id] ? [specials[id].split(' ')[0]] : [])]) {
       const pixels = await sharp(assets('moves/' + id + '.' + key + '.webp'))
         .resize(24, 18)
         .flatten({ background: '#fcfcfc' })
@@ -93,6 +93,19 @@ test('all fielded moves including tower variants have a project effect', () => {
   }
   for (const tower of Object.values(/** @type {Record<string,any>} */ (forms))) {
     for (const m of Object.values(tower.moves).flat()) assert.ok(attacks['princeton-td'][1][m.id], m.id);
+  }
+});
+test('each ability strikes with one of its card\'s own poses and a trail no move of that card uses', () => {
+  for (const { id, moves, ability } of FIGHTERS) {
+    if (!ability) continue;
+    const recipe = signature(id, ability.id);
+    assert.equal(specials[id].split(' ')[0], ability.id);
+    assert.ok(moves.some((m) => m.id === recipe.move), id);
+    assert.equal(recipe.melee, signature(id, recipe.move).melee, id + ' stands where its pose was drawn');
+    for (const m of moves) {
+      const other = signature(id, m.id);
+      assert.notDeepEqual([recipe.path, recipe.icon, recipe.n], [other.path, other.icon, other.n], id + '/' + m.id);
+    }
   }
 });
 const angles = Object.keys(bearing).flatMap((layout) => ['player', 'rival'].map((side) => [side, layout]));

@@ -2013,3 +2013,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   eight rows still hold shared reactions, celebration and the fallback attack.
 - Rebuild the projected firing and contact marks with every gesture change. Run the Arena tests to check
   the decoded frames in all eight views, including the outline margin and the loaded and extended joints.
+
+## 2026-12-23 One header, abilities and the scrollbar
+
+- Every page shares `Header.astro` and `src/styles/frame.css`, the battle included. Kevin found the morphing battle
+  navbar goofy and laggy. Keep the header still across a page change and move only the page under it.
+- Thirty cards have one ability each in `scripts/lib/abilities.mjs`. Princeton TD keeps its towers in the same
+  button. Kevin wants a special ability centred in the row above the moves with its own lit background.
+- Abilities stay on showdown-v4 because recorded battles replay to the same state. If a change alters an old
+  record, freeze the rules under a new version first.
+- An ability name never shrinks or truncates. On a phone the extra line hides first and the art gets narrower.

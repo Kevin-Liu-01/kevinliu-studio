@@ -305,7 +305,13 @@
     "skips": "{key} para omitir",
     "tapToSkip": "Toque para omitir",
     "close": "Cerrar",
-    "sound": "Sonido"
+    "sound": "Sonido",
+    "ability": "Habilidad",
+    "abilityCharging": "Cargando",
+    "abilityUsed": "Usada",
+    "abilityBench": "Banca +{n} HP",
+    "abilityRefill": "+{n} usos por movimiento",
+    "abilityWipe": "Mejoras anuladas"
   },
   "twin": {
     "and": " y ",
@@ -346,6 +352,7 @@
     "teams": "Equipos: {size} cartas cuyo coste total en tintas sea de {budget} o menos.",
     "ring": "Las disciplinas forman un anillo: {ring}.",
     "modes": "Dos modos comparten el mismo motor. Tapete presenta la batalla sobre un tapete de juego, con una cinemática para cada movimiento. Arena la sitúa sobre un suelo pintado, con ocho figuras originales de entrenadores.",
+    "abilities": "Todas las cartas menos Princeton TD tienen una habilidad, lista tras su primer turno completo en juego y de un solo uso por batalla. Princeton TD construye y mejora torres en su lugar.",
     "roster": "La batalla incluye hoy {n} cartas: {list}.",
     "playAt": "Juegue en {mat} (Tapete) o {arena} (Arena). La dirección admite {hash}.",
     "aboutCards": "Este sitio presenta {n} de los proyectos como cartas coleccionables. Cada cifra de las cartas está respaldada por un comprobante del repositorio del proyecto.",
