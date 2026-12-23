@@ -1,3 +1,5 @@
+import { bearing, elevation, facing } from './facing.js';
+
 // Body plan determines both the baked gait and the route over the floor.
 export const gaits = {
   'agent-pets': 'run',
@@ -29,7 +31,15 @@ export const gaits = {
 };
 export const gaitOf = (id) => gaits[id.startsWith('td-') ? 'princeton-td' : id];
 export const stride = 8;
-export const travelRows = 3;
+// Each heading shares the same stride phase. One extra row holds the
+// exact resting poses for a seamless handoff to each layout's idle sheet.
+export const directions = 24;
+export const travelRows = directions + 1;
+export const restingViews = Object.keys(bearing).flatMap((layout) =>
+  ['player', 'rival'].map((side) => ({ side, layout })),
+);
+export const readyCell = (side, layout = 'wide') =>
+  directions * stride + restingViews.findIndex((v) => v.side === side && v.layout === layout);
 
 // Preserve the teammate who stayed behind and fill only the vacated position.
 export function reserveOrder(count, active, previous) {
@@ -44,11 +54,60 @@ const mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 const air = (gait) => gait === 'fly' || gait === 'float';
 
+const tau = 2 * Math.PI;
+const turn = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+
+// Sample the ground track once when planning the action. Undo the camera's
+// foreshortening and the rival's mirror before choosing a rig heading.
+// Progress clocks the feet independently, so cornering never resets a stride.
+export function travelPoses(track, { id, side, layout = 'wide', cycles }) {
+  const home = facing(id, side, layout);
+  const rest = readyCell(side, layout);
+  const depth = Math.sin(elevation(layout));
+  const sign = side === 'player' ? 1 : -1;
+  const first = track.findIndex((p) => p.progress > 0) - 1;
+  const last = track.findIndex((p) => p.progress >= 1);
+  const poses = [];
+  let yaw = home;
+  const rowAt = (angle) => (Math.round((angle / tau) * directions) + directions) % directions;
+  const phase = (progress) => Math.round(progress * cycles * stride) % stride;
+  let previous = rowAt(home);
+  for (let i = 0; i < track.length; i++) {
+    const { offset, progress } = track[i];
+    // Look a little ahead through bends, including while pivoting in place.
+    const j = Math.min(last, Math.max(first, i));
+    const a = track[Math.max(first, j - 2)];
+    const b = track[Math.min(last, j + 2)];
+    if (a.x !== b.x || a.y !== b.y) {
+      yaw = Math.atan2((b.y - a.y) / depth, (b.x - a.x) * sign);
+    }
+    const enter = clamp(i / (first + 2));
+    const leave = clamp((track.length - 1 - i) / (track.length + 1 - last));
+    const angle = yaw + turn(home - yaw) * (1 - ease(Math.min(enter, leave)));
+    const row = rowAt(turn(angle));
+    // Fill any headings crossed between samples without increasing the
+    // number of transforms for the body, shadow or camera.
+    const half = directions / 2;
+    const delta = ((row - previous + directions + half) % directions) - half;
+    for (let k = 1; k < Math.abs(delta); k++) {
+      const prev = track[i - 1];
+      const via = (previous + Math.sign(delta) * k + directions) % directions;
+      poses.push({
+        offset: mix(prev.offset, offset, k / Math.abs(delta)),
+        cell: via * stride + phase(prev.progress),
+      });
+    }
+    previous = row;
+    const cell = i === 0 || i === track.length - 1 ? rest : row * stride + phase(progress);
+    if (poses.at(-1)?.cell !== cell) poses.push({ offset, cell });
+  }
+  return poses;
+}
+
 // Feet follow one of two bowed lanes. Wings, steps and jumps lift the body
 // above the moving ground shadow, keeping the two fighters apart as they pass.
-export function crossing({ lead, bench, height, arriving, gait, other, side }) {
+export function crossing({ lead, bench, height, arriving, gait, other, side, id = '', layout = 'wide' }) {
   const drive = gait === 'drive';
-  const turns = !arriving && !drive && gait !== 'down';
   const [a, b] = arriving ? [bench, lead] : [lead, bench];
   const high = air(gait) !== air(other) ? air(gait) : arriving === (side === 'player');
   const bend = Math.min(lead.width * 0.19, height * 0.125);
@@ -59,10 +118,10 @@ export function crossing({ lead, bench, height, arriving, gait, other, side }) {
   const body = [],
     ground = [],
     focus = [],
-    poses = [];
+    track = [];
   const cycles = gait === 'scuttle' || gait === 'run' ? 2 : 1;
-  const start = arriving ? 0.18 : turns ? 0.145 : 0.035;
-  const end = arriving ? 0.96 : turns ? 0.82 : 0.86;
+  const start = arriving ? 0.18 : gait === 'down' ? 0.035 : 0.15;
+  const end = arriving ? 0.88 : gait === 'down' ? 0.86 : 0.82;
   for (let tick = 0; tick <= 48; tick++) {
     const offset = tick / 48;
     const t = clamp((offset - start) / (end - start));
@@ -82,8 +141,7 @@ export function crossing({ lead, bench, height, arriving, gait, other, side }) {
           ? Math.abs(beat) * width * (gait === 'run' ? 0.049 : 0.022)
           : 0;
     const tilt =
-      (arriving ? 1 : -1) *
-      (side === 'player' ? 1 : -1) *
+      Math.sign(b.x - a.x) *
       (air(gait) ? 8 * Math.cos(Math.PI * u) : drive ? 0 : gait === 'down' ? 0 : 4) *
       arc;
     const translate = (h) =>
@@ -98,12 +156,8 @@ export function crossing({ lead, bench, height, arriving, gait, other, side }) {
       transform: `${translate(0)} scale(${scale * (1 - lift / width)})`,
       opacity: 1 - (lift / width) * 2,
     });
-    let cell = (arriving ? 0 : stride) + (Math.round(u * cycles * stride) % stride);
-    if (turns && (offset < start || offset > end)) {
-      const f = clamp(offset < start ? offset / start : (1 - offset) / (1 - end));
-      cell = stride * 2 + Math.round(ease(f) * (stride - 1));
-    }
-    if (poses.at(-1)?.cell !== cell) poses.push({ offset, cell });
+    track.push({ offset, x, y, progress: u });
   }
+  const poses = gait === 'down' ? [] : travelPoses(track, { id, layout, side, cycles });
   return { body, ground, poses, high, focus };
 }

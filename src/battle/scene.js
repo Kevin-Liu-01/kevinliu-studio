@@ -1,14 +1,14 @@
 import { $, active, esc, effect } from './hud.js';
 import { beats, damageSteps } from './engine.js';
-import { dealCards, playMatAttack, bendCard, slideCards, foldTime, slideTime } from './mat.js';
+import { dealCards, playMatAttack, bendCard, slideTime } from './mat.js';
 import { attackCamera, knockoutLabelY, moveCamera } from './camera.js';
 import { accentFor, impactClock, accentHit } from './impact.js';
 import { shotTime, fireAt } from './motion.js';
-import { exchange, cueTime, preloadReplacement } from './exchange.js';
+import { exchange, matExchange, cueTime, preloadReplacement } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
-import { pose, leadToRest, strikePoses, cancelMotion, source } from './sprites.js';
+import { pose, leadToRest, prepareTravel, strikePoses, cancelMotion } from './sprites.js';
 import { coach, respond } from './trainers.js';
 import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
@@ -529,17 +529,11 @@ export function createScene(E, t, paint, play, speed, health) {
         );
         dispose = perform(layer, origin, start, end, recipe, shotTime / rate, miss, move?.wght);
         await wait(shotTime / 2);
-      } else if (!arena && find('switch')) {
-        const slide = slideCards(actor(side).closest('.side'), find('switch'), paint, animate, source);
-        if (slide) {
-          await wait(foldTime);
-          if (!skipped && badge.isConnected) {
-            slide.start(releaseView());
-            await wait(slideTime);
-          }
-        }
       } else if (find('switch')) {
-        swap = exchange(actor(side).closest('.side'), find('switch'), animate, rate, held?.assets);
+        const zone = actor(side).closest('.side');
+        swap = arena
+          ? exchange(zone, find('switch'), animate, rate, held?.assets)
+          : matExchange(zone, find('switch'), paint, animate);
         if (swap) {
           dispose = swap.clear;
           // Give a cold connection a short head start, bounded even on a failed request.
@@ -549,6 +543,7 @@ export function createScene(E, t, paint, play, speed, health) {
           ]);
           if (!skipped && dispose === swap.clear) {
             await swap.start(releaseView());
+            if (!arena) await wait(slideTime);
           }
         }
       }
@@ -581,7 +576,7 @@ export function createScene(E, t, paint, play, speed, health) {
         }
     }
     if (swap) {
-      swap.landed();
+      swap.landed?.();
       swap.clear();
       dispose = undefined;
     }
@@ -698,6 +693,16 @@ export function createScene(E, t, paint, play, speed, health) {
   async function present(events, onAction) {
     try {
       const groups = beats(events);
+      // Give the second attacker the first action's duration to decode.
+      if (!calm()) {
+        for (const group of groups) {
+          const move = group.find((e) => e.kind === 'move');
+          if (!move || !signature(move.card, move.move.id).melee) continue;
+          if (!group.some((e) => e.kind === 'hit' || e.kind === 'miss')) continue;
+          const figure = actor(move.side).querySelector('.figure');
+          if (figure.dataset.unit === move.card) prepareTravel(figure, move.side);
+        }
+      }
       const outcome = events.findLast((e) => e.kind === 'result');
       const winner = outcome?.winner;
       const celebrate = ['player', 'rival'].includes(winner) && active(outcome.state, winner).hp > 0;

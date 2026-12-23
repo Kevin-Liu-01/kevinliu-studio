@@ -1,11 +1,11 @@
 import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
 import { coach } from './trainers.js';
-import { travelRows } from './travel.js';
+import { stride, travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
 import { folder as viewFolder } from './facing.js';
 // Vite emits hashed files. Reading the URL table doesn't fetch the roster.
 const files = import.meta.glob(
-  ['./sheets/**/*.webp', './portraits/**/*.webp', './travel/**/*.webp', './prints/**/*.webp', './people/**/*.webp'],
+  ['./sheets/**/*.webp', './portraits/**/*.webp', './travel/*.webp', './prints/**/*.webp', './people/**/*.webp'],
   {
     eager: true,
     query: '?url',
@@ -13,10 +13,10 @@ const files = import.meta.glob(
   },
 );
 const model = (f) => (f.id === 'princeton-td' ? 'td-' + (f.form || 'lab') : f.id);
-// Only the current projection is requested, including for the travel rows.
+// Both sides and all formations share one on-demand turn cycle per model.
 export function source(f, side, folder = 'sheets', layout = 'wide') {
   const id = model(f);
-  const dir = viewFolder(layout, side);
+  const dir = folder === 'travel' ? '' : viewFolder(layout, side);
   return files[`./${folder}/${dir}${id}.webp`];
 }
 // The gallery renders the full-size face once offline. Only inspection
@@ -107,34 +107,59 @@ export function cheer(el, duration, animate) {
   animate(el, spriteFrames(action('win', visibleCell(el))), duration, 'linear');
 }
 
+export function loadArt(src) {
+  const img = new Image();
+  img.src = src;
+  const asset = { img, decoded: false };
+  asset.ready = img.decode().then(
+    () => {
+      asset.decoded = true;
+    },
+    () => {},
+  );
+  return asset;
+}
+
+export function travelTile(cell) {
+  return {
+    backgroundSize: `${stride * 100}% ${travelRows * 100}%`,
+    backgroundPosition: position(cell, stride, travelRows),
+  };
+}
+
+// Only prepare confirmed melee attacks. A replacement or form change
+// creates a new figure, so it can't pick up the previous model's sheet.
+const prepared = new WeakMap();
+export function prepareTravel(el, side) {
+  if (!prepared.has(el)) prepared.set(el, loadArt(source({ id: el.dataset.model }, side, 'travel')));
+  return prepared.get(el);
+}
+
 export function strikePoses(el, side, plan, animate) {
-  const image = new Image();
-  image.src = source({ id: el.dataset.model }, side, 'travel', el.dataset.layout);
+  const art = prepareTravel(el, side);
+  prepared.delete(el);
   const from = visibleCell(el);
   const frames = (steps) =>
     steps.map(([offset, cell, travel]) => ({
       offset,
       easing: 'step-end',
-      backgroundImage: travel ? `url("${image.src}")` : el.style.backgroundImage,
-      backgroundSize: travel ? '800% 300%' : '800% 800%',
-      backgroundPosition: position(cell, size, travel ? travelRows : size),
+      backgroundImage: travel ? `url("${art.img.src}")` : el.style.backgroundImage,
+      ...(travel ? travelTile(cell) : { backgroundSize: '800% 800%', backgroundPosition: position(cell) }),
     }));
   // The action clock never waits on the network. Until decode, follow the
   // same trajectory with the already-loaded idle and combat rows.
   const animation = strip(
     el,
-    meleeSteps(plan, from, false),
+    meleeSteps(plan, from, art.decoded),
     plan.duration,
     animate,
     () => settle(el, 0, animate),
     frames,
   );
-  image
-    .decode()
-    .then(() => {
-      if (animation && playing.get(el) === animation) animation.effect.setKeyframes(frames(meleeSteps(plan, from, true)));
-    })
-    .catch(() => {});
+  if (art.decoded || !animation) return;
+  art.ready.then(() => {
+    if (art.decoded && playing.get(el) === animation) animation.effect.setKeyframes(frames(meleeSteps(plan, from, true)));
+  });
 }
 
 function settle(el, source, animate) {

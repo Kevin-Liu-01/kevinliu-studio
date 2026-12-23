@@ -124,9 +124,9 @@ async function sheet(file, cols, rows, cel) {
     .toFile(file);
 }
 const travelDir = target + '../travel/';
+fs.mkdirSync(travelDir, { recursive: true });
 for (const id of ids) {
-  for (const view of views)
-    await sheet(place(travelDir, id, view), stride, travelRows, (i) => travelFrame(id, i, view.side, view.layout));
+  await sheet(travelDir + id + '.webp', stride, travelRows, (i) => travelFrame(id, i));
   console.log('travel', id);
 }
 if (travelOnly) process.exit(0);

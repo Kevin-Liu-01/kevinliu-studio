@@ -177,52 +177,37 @@ export function exchangePath(lead, reserve, dir) {
     }),
   };
 }
-export const foldTime = 145;
-export const slideTime = 570;
+export const slideTime = 870;
 
-// Fold the outgoing projection onto its print while the incoming sheet decodes.
-export function slideCards(zone, event, paint, animate, source) {
+// Measure the two physical cards before the HUD replaces their faces.
+export function slideCards(zone, event, paint, animate) {
   const { team, active } = event.state.sides[event.side];
   const lead = zone.querySelector('.actor');
   const pick = zone.querySelector(`.reserve[data-slot="${active}"]`);
   if (!pick) return;
   const path = exchangePath(lead, pick, event.side === 'player' ? 1 : -1);
-  const incoming = team[active],
-    slot = team.findIndex((f) => f.uid === event.from);
-  const sheet = new Image();
-  sheet.src = source(incoming, event.side);
-  sheet.decode().catch(() => {});
-  const fold = animate(
-    zone.querySelector('.summon'),
-    [rest, { transform: 'scale(.5,.02)', opacity: 0 }],
-    foldTime,
-    'ease-in',
-    'forwards',
-  );
-  return {
-    start(held) {
-      fold?.cancel();
-      paint(event.state);
-      summon(zone, slideTime + 70, animate);
-      if (held) {
-        const frames = Array.from({ length: 21 }, (_, i) => {
-          const offset = i / 20;
-          const gain = 1 - offset * offset * (3 - 2 * offset);
-          return { offset, x: held.x * gain, y: held.y * gain, zoom: 1 + (held.zoom - 1) * gain };
-        });
-        tableView(zone, { frames, duration: slideTime }, animate);
-      }
-      const bench = zone.querySelector(`.reserve[data-slot="${slot}"]`);
-      if (!bench) return;
-      for (const [slot, track] of [
-        [lead, path.incoming],
-        [bench, path.outgoing],
-      ]) {
-        animate(slot.querySelector('.stock'), track.stock, slideTime, 'linear');
-        animate(slot.querySelector('.card-shadow'), track.shadow, slideTime, 'linear');
-        shine(slot, slideTime, animate);
-      }
-    },
+  const slot = team.findIndex((f) => f.uid === event.from);
+  return (held) => {
+    paint(event.state);
+    summon(zone, slideTime + 70, animate);
+    if (held) {
+      const frames = Array.from({ length: 21 }, (_, i) => {
+        const offset = i / 20;
+        const gain = 1 - offset * offset * (3 - 2 * offset);
+        return { offset, x: held.x * gain, y: held.y * gain, zoom: 1 + (held.zoom - 1) * gain };
+      });
+      tableView(zone, { frames, duration: slideTime }, animate);
+    }
+    const bench = zone.querySelector(`.reserve[data-slot="${slot}"]`);
+    if (!bench) return;
+    for (const [slot, track] of [
+      [lead, path.incoming],
+      [bench, path.outgoing],
+    ]) {
+      animate(slot.querySelector('.stock'), track.stock, slideTime, 'linear');
+      animate(slot.querySelector('.card-shadow'), track.shadow, slideTime, 'linear');
+      shine(slot, slideTime, animate);
+    }
   };
 }
 
