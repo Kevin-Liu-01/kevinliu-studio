@@ -209,11 +209,12 @@ export function primaryOf(hue: Record<string, string>): { bg: string; ink: strin
 export const hueOf = (f: Fighter): Record<string, string> => (FACE?.[f.id]?.hue ?? {}) as Record<string, string>;
 
 // The cards the battle holds, with its costs and budget, as gallery.js reads them from <meta name="battle-roster">: the
-// engine's roster (vendor/battle/vendor/engine.js, bundled from r3/battle with the kit, build-only)
+// same roster the battle client loads, including the gallery additions.
 export const battleRoster = await (async () => {
   const file = path.join(ROOT, 'vendor/battle/vendor/engine.js');
   if (!fs.existsSync(file)) return null;
-  const b = await import(/* @vite-ignore */ file) as { RULES: any; FIGHTERS: (Fighter & { moves: (Move & { id: string })[] })[] };
+  const { fieldEngine } = await import(/* @vite-ignore */ path.join(ROOT, 'scripts/lib/field-engine.mjs'));
+  const b = await fieldEngine() as { RULES: any; FIGHTERS: (Fighter & { moves: (Move & { id: string })[] })[] };
   return {
     budget: b.RULES.team.budget as number,
     cost: Object.fromEntries(b.FIGHTERS.map((f) => [f.id, f.cost])) as Record<string, number>,

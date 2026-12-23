@@ -91,7 +91,7 @@ const sound = versioned('/sound/sound.js');
   <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
   {faces.filter((f) => f.locales.includes(l.code)).map((f) => <link rel="preload" href={versioned(f.file)} as="font" type="font/woff2" crossorigin />)}
   <style is:inline set:html={`@font-face{font-family:"Katagami Round";src:url(${font}) format("woff2");font-weight:100 900;font-display:block}${scripts}${faceCss}`} />
-  {[kit, engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js'].map(href => <link rel="modulepreload" href={href} />)}
+  {[engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js'].map(href => <link rel="modulepreload" href={href} />)}
   {!l.en && <script is:inline defer src={battleStringsSrc(l.code)}></script>}
   <Release />
   <Analytics />

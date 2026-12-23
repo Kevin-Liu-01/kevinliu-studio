@@ -1,5 +1,5 @@
-// The synced rules own all outcomes, including older replay formats and tower upgrades.
-// Keep the engine in its published kit so the bundle doesn't contain a second roster.
+/// <reference path="./field.d.ts" />
+// Each replay runs on its recorded engine. Only v3 needs the old broadcast kit.
 // Keep both starter teams within the gallery budget so Leave restores either hand.
 export const DEFAULT = {
   team: ['claude-of-tanks', 'agent-pets', 'bday-land'],
@@ -11,13 +11,21 @@ export const playmats = ['studio', 'seigaiha', 'momiji'];
 const trainers = ['noor', 'bram', 'mae', 'sol', 'tavi', 'iona', 'oren', 'coda'];
 
 export async function loadBattle(urls) {
-  const [, { engineFor }, { createRules }, { t }] = await Promise.all(
-    [urls.kit, urls.engines, '/battle/shared/rules.js', urls.strings].map(
-      (url) => import(/* @vite-ignore */ new URL(url, location.origin).href),
-    ),
-  );
-  const { engine, Match } = globalThis.bcKit.showdown;
-  const version = await engineFor(location.hash, { ...engine, Match });
+  const load = (url) => import(/* @vite-ignore */ new URL(url, location.origin).href);
+  const hash = location.hash;
+  const legacy = /(?:^|[#?&])v=0*3(?:&|$)/.test(hash);
+  const [current, { engineFor }, { createRules }, { t }] = await Promise.all([
+    legacy
+      ? load(urls.kit).then(() => {
+          const { engine, Match } = globalThis.bcKit.showdown;
+          return { ...engine, Match };
+        })
+      : import('virtual:field-engine'),
+    load(urls.engines),
+    load('/battle/shared/rules.js'),
+    load(urls.strings),
+  ]);
+  const version = await engineFor(hash, current);
   return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t };
 }
 

@@ -3,6 +3,16 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { DEFAULT, LOCALES } from './src/i18n/locales.mjs';
 import { SITE } from './src/lib/site.ts';
+import { fieldSource } from './scripts/lib/field-engine.mjs';
+
+// Emit a normal content-addressed module. Only the battle imports it.
+const battle = {
+  name: 'studio-roster',
+  /** @param {string} id */
+  resolveId(id) { if (id === 'virtual:field-engine') return '\0' + id; },
+  /** @param {string} id */
+  load(id) { if (id === '\0virtual:field-engine') return fieldSource(); },
+};
 
 /** The duel, the battle's redesign under way (docs/duel.md): /duel on the dev server only, so no build ships it. */
 const duel = { name: 'duel-slice', hooks: { /** @param {any} o */ 'astro:config:setup': ({ command, injectRoute }) => { if (command === 'dev') injectRoute({ pattern: '/duel', entrypoint: './src/duel/Duel.astro' }); } } };
@@ -21,5 +31,5 @@ export default defineConfig({
     // each page lists itself in every language (xhtml:link hreflang)
     i18n: { defaultLocale: DEFAULT, locales: Object.fromEntries(LOCALES.map((l) => [l.code, l.lang])) },
   })],
-  vite: { build: { assetsInlineLimit: 0 } },
+  vite: { plugins: [battle], build: { assetsInlineLimit: 0 } },
 });
