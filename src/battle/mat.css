@@ -80,7 +80,7 @@
  translate:-50% -87.5%;transform-origin:50% 87.5%
 }
 [data-mode=mat] :is(.stand,.figure) {position:absolute;inset:0;transform-origin:50% 87.5%}
-[data-mode=mat] .figure {image-rendering:pixelated;background-size:800% 800%;background-repeat:no-repeat;contain:paint}
+[data-mode=mat] .figure {image-rendering:pixelated;background-repeat:no-repeat;contain:paint}
 [data-mode=mat] .stand::after {content:'';position:absolute;inset:15% 22% 13%;pointer-events:auto;cursor:pointer}
 [data-mode=mat] .stand::before {content:'';position:absolute;inset:79% 11% 3%;border-radius:50%;background:radial-gradient(ellipse,#121833cc 0%,transparent 68%)}
 [data-mode=mat] .trainer {

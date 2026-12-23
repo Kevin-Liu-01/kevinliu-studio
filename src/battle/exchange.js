@@ -4,7 +4,7 @@ import { recall } from './entrance.js';
 import { crossing, gaitOf } from './travel.js';
 import { coach } from './trainers.js';
 import { switchFocus } from './gaze.js';
-import { source, leadToRest, printSource, travelTile, loadArt as load } from './sprites.js';
+import { source, leadToRest, printSource, rowsOf, travelTile, loadArt as load } from './sprites.js';
 
 export const cueTime = 130;
 export const exchangeTime = 1040;
@@ -53,7 +53,7 @@ function travel(node, asset, route, width, animate, duration = exchangeTime, arr
   } else {
     const sourceEl = node.querySelector('.figure,.portrait');
     body.style.backgroundImage = sourceEl.style.backgroundImage;
-    body.style.backgroundSize = sourceEl.matches('.figure') ? '800% 800%' : '800% 100%';
+    body.style.backgroundSize = sourceEl.matches('.figure') ? sourceEl.style.backgroundSize : '800% 100%';
     if (asset) {
       // Join an in-flight switch at its current step even on a slow connection.
       const clock = animate(body, [{}, {}], duration, 'linear', 'both');
@@ -159,17 +159,18 @@ export function exchange(zone, event, animate, rate, prepared) {
     incoming = group.team[group.active];
   const card = zone.querySelector('.fighter');
   const replacement = zone.querySelector(`.reserve[data-slot="${group.active}"]`);
-  if (!outgoing || !replacement || !card.querySelector('.figure')) return;
+  const figure = card.querySelector('.figure');
+  if (!outgoing || !replacement || !figure) return;
   // The lead settles while both travel sheets decode. Start the trainer's
   // signal together with the crossing so a slow fetch can't split them.
   const { print, forward, leadArt } = prepared ?? preloadReplacement(event);
   const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
   const reserveArt = load(source(outgoing, side, 'portraits', layoutOf(side)));
-  const oldLead = card.querySelector('.figure').style.backgroundImage;
-  const oldBench = replacement.querySelector('.portrait').style.backgroundImage;
-  if (outgoing.hp) leadToRest(card.querySelector('.figure'), cueTime, animate);
-  // Walk the visible eight-cell portrait back to the same neutral pose.
   const portrait = replacement.querySelector('.portrait');
+  const oldLead = `${figure.style.backgroundImage} 1.388889% 0/1000% ${rowsOf(figure) * 100}%`;
+  const oldBench = `${portrait.style.backgroundImage} 0 0/800% 100%`;
+  if (outgoing.hp) leadToRest(figure, cueTime, animate);
+  // Walk the visible eight-cell portrait back to the same neutral pose.
   const x = parseFloat(getComputedStyle(portrait).backgroundPositionX);
   const cell = Math.round((x - 1.388889) * 0.072);
   if (cell > 0)

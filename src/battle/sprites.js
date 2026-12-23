@@ -1,4 +1,5 @@
-import { size, cells, path, toNeutral, restCell, span, action } from './motion.js';
+import { size, cells, path, toNeutral, restCell, span, action, moveCell, sheetRows } from './motion.js';
+import { sheetMoves } from './attacks.js';
 import { coach } from './trainers.js';
 import { stride, travelRows } from './travel.js';
 import { meleeSteps } from './melee.js';
@@ -33,7 +34,8 @@ export function portrait(f, side = 'rival', layout) {
 }
 export function sprite(f, side, layout = 'wide') {
   const src = source(f, side, 'sheets', layout);
-  return `<span class="figure" data-src="${src}" data-unit="${f.id}" data-model="${model(f)}" data-layout="${layout}" style="background-image:url('${src}')"></span>`;
+  const rows = sheetRows(sheetMoves(model(f)));
+  return `<span class="figure" data-src="${src}" data-unit="${f.id}" data-model="${model(f)}" data-layout="${layout}" style="--pose-row:${100 / (rows - 1)}%;background-size:${size * 100}% ${rows * 100}%;background-image:url('${src}')"></span>`;
 }
 export function leadToRest(el, ms, animate, hold = 0) {
   const steps = span(toNeutral(visibleCell(el)), 0, ms / (ms + hold));
@@ -52,10 +54,13 @@ export function openingArt() {
 const position = (cell, columns = size, rows = columns) =>
   `${((cell % columns) * 100) / (columns - 1)}% ${(Math.floor(cell / columns) * 100) / (rows - 1)}%`;
 
+export const rowsOf = (el) => sheetRows(sheetMoves(el.dataset.model));
+const atCell = (el, cell) => position(cell, size, rowsOf(el));
+
 function visibleCell(el) {
   const { backgroundPositionX: x, backgroundPositionY: y } = getComputedStyle(el);
-  const index = (v) => Math.round((parseFloat(v) * (size - 1)) / 100);
-  return index(y) * size + index(x);
+  const index = (v, count) => Math.round((parseFloat(v) * (count - 1)) / 100);
+  return index(y, rowsOf(el)) * size + index(x, size);
 }
 
 // Play the short arc from the *displayed* idle or held pose. The clock for
@@ -72,7 +77,7 @@ export function cancelMotion(animation) {
   animation.cancel();
 }
 
-function strip(el, steps, length, animate, onFinish, frames = spriteFrames) {
+function strip(el, steps, length, animate, onFinish, frames = (s) => spriteFrames(s, el)) {
   playing.get(el)?.cancel();
   const animation = animate(el, frames(steps), length, 'linear', 'both');
   if (!animation) return;
@@ -98,13 +103,17 @@ function strip(el, steps, length, animate, onFinish, frames = spriteFrames) {
   return animation;
 }
 
-function spriteFrames(steps) {
-  return steps.map(([offset, cell]) => ({ offset, backgroundPosition: position(cell), easing: 'step-end' }));
+function spriteFrames(steps, el, slot = -1) {
+  return steps.map(([offset, cell]) => ({
+    offset,
+    backgroundPosition: atCell(el, moveCell(cell, slot)),
+    easing: 'step-end',
+  }));
 }
 
 // Hold the final cel through the change to the result layout.
 export function cheer(el, duration, animate) {
-  animate(el, spriteFrames(action('win', visibleCell(el))), duration, 'linear');
+  animate(el, spriteFrames(action('win', visibleCell(el)), el), duration, 'linear');
 }
 
 export function loadArt(src) {
@@ -135,7 +144,8 @@ export function prepareTravel(el, side) {
   return prepared.get(el);
 }
 
-export function strikePoses(el, side, plan, animate) {
+export function strikePoses(el, side, plan, animate, move) {
+  const slot = sheetMoves(el.dataset.model).indexOf(move);
   const art = prepareTravel(el, side);
   prepared.delete(el);
   const from = visibleCell(el);
@@ -144,7 +154,12 @@ export function strikePoses(el, side, plan, animate) {
       offset,
       easing: 'step-end',
       backgroundImage: travel ? `url("${art.img.src}")` : el.style.backgroundImage,
-      ...(travel ? travelTile(cell) : { backgroundSize: '800% 800%', backgroundPosition: position(cell) }),
+      ...(travel
+        ? travelTile(cell)
+        : {
+            backgroundSize: el.style.backgroundSize,
+            backgroundPosition: atCell(el, moveCell(cell, slot)),
+          }),
     }));
   // The action clock never waits on the network. Until decode, follow the
   // same trajectory with the already-loaded idle and combat rows.
@@ -158,7 +173,8 @@ export function strikePoses(el, side, plan, animate) {
   );
   if (art.decoded || !animation) return;
   art.ready.then(() => {
-    if (art.decoded && playing.get(el) === animation) animation.effect.setKeyframes(frames(meleeSteps(plan, from, true)));
+    if (art.decoded && playing.get(el) === animation)
+      animation.effect.setKeyframes(frames(meleeSteps(plan, from, true)));
   });
 }
 
@@ -175,18 +191,19 @@ export function stance(el, name, animate) {
   const changing = el.dataset.rest && !playing.has(el) && animate;
   const source = changing ? visibleCell(el) : 0;
   el.dataset.rest = name;
-  el.style.backgroundPosition = position(restCell[name]);
+  el.style.backgroundPosition = atCell(el, restCell[name]);
   if (!changing) return;
   const route = toNeutral(source);
   if (source === 0) settle(el, source, animate);
   else strip(el, span(route, 0, 1), 120, animate, () => settle(el, 0, animate));
 }
 
-export function pose(side, name, length, animate, scope = document, hold = 0, tracking = undefined) {
+export function pose(side, name, length, animate, scope = document, hold = 0, tracking = undefined, move = undefined) {
   const zone = scope.querySelector(`[data-side="${side}"].sprite-pair, .side[data-side="${side}"]`);
   const el = zone.querySelector('.figure');
   if (!el) return;
-  const steps = action(name, visibleCell(el), hold);
+  const slot = sheetMoves(el.dataset.model).indexOf(move);
+  const steps = action(slot >= 0 && name !== 'cast' ? 'power' : name, visibleCell(el), hold);
   // Return control as soon as the last cel lands. This leaves time to settle
   // into a newly acquired stance before the next command starts.
   const [end, last] = steps.at(-1);
@@ -196,6 +213,7 @@ export function pose(side, name, length, animate, scope = document, hold = 0, tr
     length * end,
     animate,
     () => settle(el, last, animate),
+    (s) => spriteFrames(s, el, slot),
   );
   if (name !== 'hurt' && name !== 'out')
     coach(zone.querySelector('.trainer'), side === 'player', name, length, animate, 0, tracking);

@@ -5,8 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
-import { signature, attacks } from '../src/battle/attacks.js';
-import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from '../src/battle/motion.js';
+import { signature, attacks, sheetMoves } from '../src/battle/attacks.js';
+import {
+  size, cells, toNeutral, action, fireAt, shotTime, path, restCell,
+  sheetRows, moveLength, moveCell, moveStart, loaded, impact,
+} from '../src/battle/motion.js';
 import {
   crossing, directions, gaitOf, readyCell, reserveOrder, stride, travelPoses, travelRows,
 } from '../src/battle/travel.js';
@@ -83,7 +86,7 @@ test('all fielded moves including tower variants have a project effect', () => {
       assert.ok(attacks[id][1][move.id], id + '/' + move.id);
       const recipe = signature(id, move.id);
       assert.ok(recipe.n > 0 && recipe.n <= 16);
-      const code = JSON.stringify(recipe);
+      const code = JSON.stringify({ ...recipe, move: undefined });
       assert(!signatures.has(code), id + '/' + move.id);
       signatures.add(code);
     }
@@ -93,6 +96,26 @@ test('all fielded moves including tower variants have a project effect', () => {
   }
 });
 const angles = Object.keys(bearing).flatMap((layout) => ['player', 'rival'].map((side) => [side, layout]));
+test('move IDs select a full sequence for each project, tower form and upgrade', () => {
+  for (const { id, moves } of FIGHTERS) {
+    const keys = sheetMoves(id === 'princeton-td' ? 'td-lab' : id);
+    for (const move of moves) assert.ok(keys.includes(move.id), id + '/' + move.id);
+  }
+  for (const [form, tower] of Object.entries(/** @type {Record<string,any>} */ (forms))) {
+    const keys = sheetMoves('td-' + form);
+    for (const move of Object.values(tower.moves).flat()) assert.ok(keys.includes(move.id), form + '/' + move.id);
+    for (const move of ['wave-schedule', 'boss-wave']) assert.ok(keys.includes(move));
+  }
+  for (const role of ['cast', 'power']) {
+    const clock = action(role, 0);
+    const track = clock.map(([, cell]) => moveCell(cell, 3));
+    const expected = path(moveStart(3), moveStart(4) - 1);
+    assert.deepEqual([...new Set(track.filter(Boolean))], expected);
+    assert.equal(track.at(-1), 0);
+    assert.equal(moveCell(cells.draw[1], 3), moveStart(3) + loaded);
+    assert.equal(moveCell(cells.release[1], 3), moveStart(3) + impact);
+  }
+});
 test('the board selects the direction for its formation', () => {
   assert.equal(projection('arena', true, 0.85), 'tall');
   assert.equal(projection('arena', false, 1.18), 'diagonal');
@@ -113,23 +136,16 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
     assert.ok(gaitOf(id), id);
     const data = await checkFrames(travel, id, stride, travelRows);
     const resting = data.subarray(directions * stride * 160 * 128 * 4);
-    for (const [side, dir] of Object.entries(dirs)) {
+    for (const [i, [side, dir]] of Object.entries(dirs).entries()) {
+      const pixels = await checkFrames(views[i], id, size, sheetRows(sheetMoves(id)), side);
       const [x, y, u, v] = contacts[id][side];
       for (const [cell, col, row] of [
         [0, x, y],
         [cells.release[1], u, v],
       ]) {
-        const pixel = await sharp(assets('sheets/' + dir + id + '.webp'))
-          .extract({
-            top: Math.floor(cell / size) * 128 + row,
-            left: (cell % size) * 160 + col,
-            width: 1,
-            height: 1,
-          })
-          .ensureAlpha()
-          .raw()
-          .toBuffer();
-        assert.ok(pixel[3], id + ' ' + side + ' has a contact point over empty space');
+        const top = Math.floor(cell / size) * 128 + row;
+        const left = (cell % size) * 160 + col;
+        assert.ok(pixels[(top * size * 160 + left) * 4 + 3], id + ' ' + side + ' has a contact point over empty space');
       }
       // A lossless WebP may store different RGB values under transparent pixels.
       const start = async (image, column = 0) => {
@@ -141,7 +157,8 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
         for (let i = 0; i < data.length; i += 4) if (!data[i + 3]) data.writeUInt32LE(0, i);
         return data;
       };
-      const neutral = await start(sharp(assets('sheets/' + dir + id + '.webp')));
+      const row = pixels.subarray(0, size * 160 * 128 * 4);
+      const neutral = await start(sharp(row, { raw: { width: size * 160, height: 128, channels: 4 } }));
       if (!dir.startsWith('mat/')) {
         const strip = assets('portraits/' + dir + id + '.webp');
         const { width, height } = await sharp(strip).metadata();
@@ -154,10 +171,9 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
       const landing = sharp(resting, { raw: { width: stride * 160, height: 128, channels: 4 } });
       assert.ok(neutral.equals(await start(landing, cell % stride)), id + ' landing ' + side);
     }
-    for (const bytes of views) await checkFrames(bytes, id, size, size);
   }
 });
-async function checkFrames(bytes, id, columns, rows) {
+async function checkFrames(bytes, id, columns, rows, angle = '') {
   const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   assert.equal(info.width, columns * 160);
   assert.equal(info.height, rows * 128);
@@ -167,16 +183,48 @@ async function checkFrames(bytes, id, columns, rows) {
   for (let y = 0; y < info.height; y++)
     for (let x = 0; x < info.width; x++) {
       if (!data[(x + y * info.width) * 4 + 3]) continue;
-      if (x % 160 === 0 || x % 160 === 159 || y % 128 === 0 || y % 128 === 127) assert.fail('cropped frame ' + id);
       const i = Math.floor(x / 160) + Math.floor(y / 128) * columns;
+      // The renderer always clears one pixel. A second transparent pixel
+      // proves the outline itself stays inside the cell.
+      if (x % 160 < 2 || x % 160 > 157 || y % 128 < 2 || y % 128 > 125) {
+        assert.fail('cropped frame ' + id + ' ' + angle + ' ' + i);
+      }
       opaque[i] = (opaque[i] ?? 0) + 1;
-      colors[i] = (colors[i] ?? 0) + data.readUInt32LE((x + y * info.width) * 4);
+      const color = data.readUInt32LE((x + y * info.width) * 4);
+      colors[i] = Math.imul(colors[i] ^ color, 16777619) + (x % 160) + (y % 128) * 160;
     }
   assert.ok(
     opaque.every((count) => count > 400),
     id,
   );
   assert.ok(new Set(colors).size >= 6, id + ' should change pose');
+  if (angle) {
+    const sequences = new Set();
+    const solid = (cel, x, y) => {
+      const u = (cel % size) * 160 + Math.round(x);
+      const v = Math.floor(cel / size) * 128 + Math.round(y);
+      return data[(u + v * info.width) * 4 + 3];
+    };
+    for (const [slot, move] of sheetMoves(id).entries()) {
+      const tag = id + '/' + move + ' ' + angle;
+      const start = moveStart(slot);
+      const sequence = colors.slice(start, start + moveLength);
+      assert.ok(new Set(sequence).size >= 6, tag + ' needs a full gesture');
+      assert.ok(!sequences.has(sequence.join()), tag + ' duplicates another animation');
+      sequences.add(sequence.join());
+      const recipe = signature(id.startsWith('td-') ? 'princeton-td' : id, move);
+      if (recipe.melee) {
+        const [x, y] = contacts[id][angle][4][move];
+        assert.ok(solid(start + impact, x, y), tag + ' misses contact');
+      } else {
+        const ports = launches[id][angle].ports['move:' + move] || [];
+        for (const [x, y] of ports) {
+          const near = [-1, 0, 1];
+          assert.ok(near.some((j) => near.some((k) => solid(start + loaded, x + j, y + k))), tag + ' fires off body');
+        }
+      }
+    }
+  }
   return data;
 }
 test('each portrait floor is smaller than its landscape original', async () => {
@@ -220,8 +268,9 @@ test('all firing ports follow their joints and every approach angle hits a solid
       const { ports, edge } = views[view(side, layout)];
       const measured = {};
       const loaded = frame(id, cells.draw[1], side, measured, undefined, layout);
-      assert.deepEqual(ports, measured, id + ' ' + side);
-      for (const [x, y] of Object.values(ports).flat()) {
+      const common = Object.fromEntries(Object.entries(ports).filter(([key]) => !key.startsWith('move:')));
+      assert.deepEqual(common, measured, id + ' ' + side);
+      for (const [x, y] of Object.values(common).flat()) {
         const at = Math.round(x) + Math.round(y) * 160;
         assert.ok(
           [-1, 0, 1].some((j) => [-1, 0, 1].some((k) => loaded[(at + j * 160 + k) * 4 + 3])),
@@ -366,7 +415,7 @@ test('each melee swing connects on its release frame and runs back to the origin
           signature(id === 'td-station' ? 'princeton-td' : id, moves),
           Number(hits),
         );
-        const [, , x, y] = contacts[String(id)][view(dir === 1 ? 'player' : 'rival', layout)];
+        const [x, y] = contacts[String(id)][view(dir === 1 ? 'player' : 'rival', layout)][4][moves];
         const steps = meleeSteps(plan, 6, true);
         assert.deepEqual(plan.sample(0), plan.sample(plan.duration));
         assert.equal(steps[0][1], 6);
@@ -419,7 +468,8 @@ test('every ranged move leaves a loaded joint and reaches the visible defender o
             const hits = move.hits?.max || 1;
             const v = volley(a, b, side, recipe, hits);
             const ports = launches[a.id][view(side, layout)].ports;
-            const origins = ports[recipe.path] || ports.main;
+            const origins = ports['move:' + move.id];
+            assert.ok(origins?.length, f.model + '/' + move.id);
             const cast = action('cast', 5, v.hold);
             assert.equal(v.first, fireAt * shotTime);
             assert.equal(new Set(v.shots.map((s) => s.arrival)).size, hits);

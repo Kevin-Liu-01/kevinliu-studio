@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { fieldEngine } from '../lib/field-engine.mjs';
 import { FORMS } from '../../public/battle/shared/forms.js';
-import { cells, size } from '../../src/battle/motion.js';
+import { cells, size, moveStart, loaded, impact, sheetRows } from '../../src/battle/motion.js';
+import { sheetMoves, signature } from '../../src/battle/attacks.js';
 import { stride, travelRows } from '../../src/battle/travel.js';
 import { bearing, frame, travelFrame } from './actors.js';
 import { folder, view as viewKey } from '../../src/battle/facing.js';
@@ -78,6 +79,7 @@ function silhouette(bytes) {
   return { cy, edge };
 }
 const travelOnly = process.argv.includes('--travel');
+const combatOnly = process.argv.includes('--combat-only');
 const filter = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const forms = Object.keys(FORMS['princeton-td'].forms);
 const all = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? forms.map((k) => 'td-' + k) : [f.id]));
@@ -91,7 +93,7 @@ const place = (dir, id, { side, layout }) => {
   fs.mkdirSync(path, { recursive: true });
   return path + id + '.webp';
 };
-if (!travelOnly) {
+if (!travelOnly && !combatOnly) {
   const contacts = {},
     launches = {};
   for (const id of all) {
@@ -104,7 +106,19 @@ if (!travelOnly) {
       frame(id, cells.draw[1], side, ports, undefined, layout);
       const strike = frame(id, cells.release[1], side, undefined, undefined, layout);
       launches[id][key(view)] = { ...silhouette(rest), ports };
-      contacts[id][key(view)] = [...contactPoint(rest), ...contactPoint(strike)];
+      const reach = {};
+      for (const [slot, move] of sheetMoves(id).entries()) {
+        const recipe = signature(id.startsWith('td-') ? 'princeton-td' : id, move);
+        if (recipe.melee) {
+          reach[move] = contactPoint(frame(id, moveStart(slot) + impact, side, undefined, undefined, layout));
+        } else {
+          const emitters = {};
+          frame(id, moveStart(slot) + loaded, side, emitters, undefined, layout);
+          const origins = emitters[recipe.path] || emitters.main;
+          if (origins) ports['move:' + move] = origins;
+        }
+      }
+      contacts[id][key(view)] = [...contactPoint(rest), ...contactPoint(strike), reach];
     }
   }
   fs.writeFileSync(target + '../launches.json', JSON.stringify(launches) + '\n');
@@ -121,23 +135,25 @@ async function sheet(file, cols, rows, cel) {
     }
   }
   await sharp(tile, { raw: { width: W * cols, height: H * rows, channels: 4 } })
-    .webp({ lossless: true, effort: 5 })
+    .webp({ lossless: true, effort: rows > size && rows !== travelRows ? 4 : 5 })
     .toFile(file);
 }
 const travelDir = target + '../travel/';
 fs.mkdirSync(travelDir, { recursive: true });
-for (const id of ids) {
-  await sheet(travelDir + id + '.webp', stride, travelRows, (i) => travelFrame(id, i));
-  console.log('travel', id);
-}
+if (!combatOnly)
+  for (const id of ids) {
+    await sheet(travelDir + id + '.webp', stride, travelRows, (i) => travelFrame(id, i));
+    console.log('travel', id);
+  }
 if (travelOnly) process.exit(0);
 for (const id of ids) {
   for (const view of views)
-    await sheet(place(target, id, view), size, size, (i) =>
+    await sheet(place(target, id, view), size, sheetRows(sheetMoves(id)), (i) =>
       frame(id, i, view.side, undefined, undefined, view.layout),
     );
   console.log('sheets', id);
 }
+if (combatOnly) process.exit(0);
 // One compact, native-resolution idle strip per angle. Only the four reserves
 // are requested. Use every other idle cel and omit all of the combat poses.
 const small = target + '../portraits/';
@@ -145,8 +161,6 @@ const small = target + '../portraits/';
 const reserves = views.filter(({ layout }) => layout !== 'mat');
 for (const id of ids)
   for (const view of reserves)
-    await sheet(place(small, id, view), size, 1, (i) =>
-      frame(id, i * 2, view.side, undefined, undefined, view.layout),
-    );
+    await sheet(place(small, id, view), size, 1, (i) => frame(id, i * 2, view.side, undefined, undefined, view.layout));
 
 if (!process.argv.includes('--sprites-only')) await import('./locations.js');

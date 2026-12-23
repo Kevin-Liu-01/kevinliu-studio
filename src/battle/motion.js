@@ -12,6 +12,25 @@ export const cells = {
   celebrate: [58, 63],
 };
 export const size = 8;
+// Keep the common stance cells (including Hard Reset) at their old offsets.
+// Each named move occupies two rows after them, in sheetMoves order.
+export const moveLength = 16;
+export const loaded = 4;
+export const impact = 8;
+export const moveStart = (slot) => size * size + slot * moveLength;
+export const sheetRows = (moves) => moveStart(moves.length) / size;
+
+// Resample the three arcs separately. Both contact frames and the held
+// launch cel must stay exact through hit repeats, slow motion and previews.
+export function moveCell(cell, slot) {
+  if (slot < 0 || cell < cells.draw[0] || cell > cells.recover[1]) return cell;
+  const index = moveStart(slot);
+  const phase = (range, start, end) =>
+    index + start + Math.round(((cell - range[0]) * (end - start)) / (range[1] - range[0]));
+  if (cell <= cells.draw[1]) return phase(cells.draw, 0, loaded);
+  if (cell <= cells.release[1]) return phase(cells.release, loaded + 1, impact);
+  return phase(cells.recover, impact + 1, moveLength - 1);
+}
 export const fireAt = 0.245;
 export const shotTime = 980;
 
@@ -58,6 +77,10 @@ export function action(name, from, hold = 0) {
     // Additional groups fire from the same loaded cel. Stretch the hold
     // alone so anticipation and recoil keep their original speed.
     if (hold) return sequence.map(([t, c]) => [(t * shotTime + (t > fireAt ? hold : 0)) / (shotTime + hold), c]);
+  } else if (name === 'power') {
+    add(path(...cells.draw), 0.14, 0.31);
+    add(path(...cells.release), 0.35, 0.49);
+    add([...path(...cells.recover), 0], 0.56, 0.88);
   } else if (name === 'hurt' || name === 'out') {
     add(path(...cells.hit), 0.14, 0.32);
     if (name === 'out') add(path(...cells.fall), 0.4, 0.85);

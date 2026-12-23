@@ -295,6 +295,16 @@ for (const [style, prop, moves] of towers) {
     .split(' ')
     .forEach((key, i) => (attacks['princeton-td'][1][key] = `${i === 5 ? 'shield' : style} ${prop} ${i + 2}`));
 }
+// The bake and the player share the same move order, even when a replay
+// puts a move in a different command slot. Towers share two permanent moves.
+const sheets = Object.fromEntries(Object.entries(attacks).map(([id, [, moves]]) => [id, Object.keys(moves)]));
+for (const [i, form] of ['cannon', 'station', 'library', 'mortar', 'lab', 'arch', 'club'].entries()) {
+  const permanent = ['wave-schedule', 'boss-wave'];
+  // The original card uses the lab model when played without upgrades.
+  if (form === 'lab' || form === 'mortar') permanent.push('missile-battery', 'offscreen-layers');
+  sheets['td-' + form] = [...towers[i][2].split(' '), ...permanent];
+}
+export const sheetMoves = (model) => sheets[model];
 // These keep their project effects, but deliver them at arm's reach. Replay
 // data has no range field, so classification follows move IDs, never power.
 const closeMoves = new Set([
@@ -312,5 +322,5 @@ export function signature(id, move) {
   const entry = attacks[id];
   const [path, icon, n] = (entry?.[1][move] || 'ballistic star 1').split(' ');
   const melee = path === 'dash' || path === 'track' || path === 'slam' || closeMoves.has(move);
-  return { path, icon, melee, n: Number(n), color: entry?.[0] || '#cce8ff' };
+  return { move, path, icon, melee, n: Number(n), color: entry?.[0] || '#cce8ff' };
 }
