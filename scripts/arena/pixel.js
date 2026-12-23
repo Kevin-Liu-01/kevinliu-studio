@@ -21,7 +21,7 @@ const unit = ([x, y, z]) => {
 const at = ([x, y, z], [u, v, w], s = 1) => [x + s * u, y + s * v, z + s * w];
 let transform;
 export const project = (point) => transform(point);
-export function begin(yaw = 0.44, pitch = 0.235, zoom = 1) {
+export function begin(yaw = 0.44, pitch = 0.235, zoom = 1, clearance = 0) {
   z.fill(-1e6);
   const a = cos(yaw),
     b = sin(yaw),
@@ -29,7 +29,7 @@ export function begin(yaw = 0.44, pitch = 0.235, zoom = 1) {
     d = sin(pitch);
   transform = ([x, y, v]) => [
     W / 2 + zoom * (a * x - b * v),
-    H - 16 - zoom * (c * y - d * (a * v + b * x)),
+    H - 16 - clearance - zoom * (c * y - d * (a * v + b * x)),
     zoom * (d * y + c * (a * v + b * x)),
   ];
 }

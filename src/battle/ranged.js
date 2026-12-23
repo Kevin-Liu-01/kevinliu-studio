@@ -53,7 +53,7 @@ export function volley(a, b, side, recipe, hits = 1, miss = false) {
   const { path } = recipe;
   const dir = side === 'player' ? 1 : -1;
   const { ports } = launches[a.id][view(side, a.layout)];
-  const sources = (ports[path] || ports.main).map((port) => point(a, dir, port));
+  const sources = (ports['move:' + recipe.move] || ports[path] || ports.main).map((port) => point(a, dir, port));
   const impact = contact(b, -dir, sources, miss);
   const { nx, ny, gap } = impact;
   // Tall rigs can already overlap in portrait. Ease back into the wind-up,

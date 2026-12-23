@@ -19,7 +19,8 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
   const flying = gait === 'fly' || gait === 'float';
   const leap = gait === 'bound' || recipe.path === 'slam';
   const strides = gait === 'scuttle' || gait === 'run' ? 2 : 1;
-  const [, , ax, ay] = contacts[a.id][view(dir === 1 ? 'player' : 'rival', a.layout)];
+  const [, , x, y, strikes] = contacts[a.id][view(dir === 1 ? 'player' : 'rival', a.layout)];
+  const [ax, ay] = strikes[recipe.move] || [x, y];
   const [bx, by] = contacts[b.id][view(dir === 1 ? 'rival' : 'player', b.layout)];
   const impact = { x: b.x - (dir * (bx - 80) * b.width) / 160, y: b.y - ((112 - by) * b.width) / 160 };
   const narrow = Math.abs(b.x - a.x) < Math.abs(b.y - a.y);

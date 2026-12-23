@@ -2033,3 +2033,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - The 3D battle loads showdown-v4 through `loadBattle` too, so a battle under way still moves between the three. A
   fighter with no file in `src/duel/models/cast/` stands as its own card (`models/standee.js`) and plays its
   discipline's attacks. Give it a model and moves by adding its two `cast/` files, then retake its stills.
+
+## 2026-12-23 Move-specific sprite animation
+
+- All 31 projects and the seven tower forms use the move ID on the current model to select a 16-frame
+  sequence. Keep joint motion in `scripts/arena/gestures.js` and use `sheetMoves` for the order. The first
+  eight rows still hold shared reactions, celebration and the fallback attack.
+- Rebuild the projected firing and contact marks with every gesture change. Run the Arena tests to check
+  the decoded frames in all eight views, including the outline margin and the loaded and extended joints.

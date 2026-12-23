@@ -169,11 +169,10 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .trainer i:is(.win,.crit){color:#ffde65;width:36%;left:calc(32% + var(--dir)*12%);top:-12%}
 .trainer i:is(.win,.crit)::before,.trainer i:is(.win,.crit)::after {inset:0 23% 22% 0;clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%)}
 .trainer i:is(.win,.crit)::after {inset:63% 0 0 63%;color:#fffef0}
-[data-mode=arena] .figure {position:absolute;display:block;inset:0;image-rendering:pixelated;background-size:800% 800%;background-repeat:no-repeat;filter:none;contain:paint}
+[data-mode=arena] .figure {position:absolute;display:block;inset:0;image-rendering:pixelated;background-repeat:no-repeat;filter:none;contain:paint}
 [data-side=rival] .figure {scale:-1 1}
 [data-mode=arena] [data-moving],[data-mode=mat] .stand[data-moving] {visibility:hidden}
-.figure.awaiting,.portrait.awaiting {background:var(--fallback) 0 0/800% 100% no-repeat!important}
-.portrait.awaiting {background-size:1000% 800%!important;background-position:1.388889% 0!important}
+.figure.awaiting,.portrait.awaiting {background:var(--fallback) no-repeat!important}
 .exchange {position:absolute;top:0;left:0;aspect-ratio:5/4;z-index:4;pointer-events:none}
 .exchange[data-depth=back] {z-index:3}
 .exchange span {position:absolute;inset:0;transform-origin:50% 87.5%}
@@ -185,8 +184,8 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .weather i {position:absolute;top:var(--y);left:var(--x);width:4px;height:4px;background:#fff4ca;box-shadow:0 0 6px #ffdfa2;opacity:0}
 :is([data-map=terrace],[data-map=atelier]) .weather i {background:#ffcdab;width:8px;height:5px;border-radius:60% 0}
 :is([data-map=foundry],[data-map=runtime]) .weather i {background:#ff955b;box-shadow:0 0 8px #f97b3c}
-@keyframes rest {0%{background-position:0 0}49.99%{background-position:100% 0}50%{background-position:0 14.285714%}100%{background-position:100% 14.285714%}}
-@keyframes pant {50%{background-position:14.285714% 85.7142857%}}
+@keyframes rest {0%{background-position:0 0}49.99%{background-position:100% 0}50%{background-position:0 var(--pose-row)}100%{background-position:100% var(--pose-row)}}
+@keyframes pant {50%{background-position:14.285714% calc(6 * var(--pose-row))}}
 @keyframes stance {to{translate:-87.5% var(--stance)}}
 /* A square crops 16px from each side of a native 160 × 128 idle cel. */
 @keyframes ready {from{background-position:1.388889% 0}to{background-position:98.611111% 0}}
@@ -389,8 +388,8 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 }
 /* Last row, cells 63 through 59 and back. */
 @keyframes cheer-pose {
- 0%,19%,36%,53%,67%,100% {background-position:100% 100%}
- 27%,60% {background-position:42.857143% 100%}
+ 0%,19%,36%,53%,67%,100% {background-position:100% calc(7 * var(--pose-row))}
+ 27%,60% {background-position:42.857143% calc(7 * var(--pose-row))}
 }
 @media(max-width:940px) and (orientation:portrait){
  #app[data-mode=arena][data-phase=result] [data-side=player] .actor {left:41%;top:82%}

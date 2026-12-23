@@ -1,6 +1,8 @@
 import { stride, directions, restingViews } from '../../src/battle/travel.js';
 import { pitch, elevation, facing } from '../../src/battle/facing.js';
-import { cells } from '../../src/battle/motion.js';
+import { cells, moveLength, moveStart } from '../../src/battle/motion.js';
+import { sheetMoves } from '../../src/battle/attacks.js';
+import { gesture } from './gestures.js';
 import { project, begin, finish, joint as part, box, rod, orb, ring, drum, tau } from './pixel.js';
 export { bearing, pitch } from '../../src/battle/facing.js';
 const { sin, cos, max } = Math;
@@ -45,7 +47,23 @@ function lens(x, y, z, r, col = ice) {
     rod(c, [x, y, z + d], [x, y, z + d + 1.7], r * size);
   orb(light, x - r * 0.23, y + r * 0.24, z + 4.7, r * 0.16);
 }
-function tank({ roll, port, load, fire, sway, guard, hit, t, fall, tired }) {
+function tank({
+  roll,
+  port,
+  load,
+  fire,
+  sway,
+  guard,
+  hit,
+  t,
+  fall,
+  tired,
+  turret = 0,
+  scan = 0,
+  hatch = 0,
+  barrel = 0,
+  recoil = 0,
+}) {
   const olive = 0x79885d,
     armor = 0x9ca374,
     dark = 0x435144,
@@ -96,7 +114,7 @@ function tank({ roll, port, load, fire, sway, guard, hit, t, fall, tired }) {
       for (let i = 0; i < 3; i++) box(armor, 10 + i * 5, 9, s * 22, 4, 3, 6);
     }
     drum(dark, 0, 12, 0, 22, 5);
-    part(1, 13, 0, 0, 0.07 * sway + 0.17 * load, 0, () => {
+    part(1, 13 + hatch * 0.3, 0, 0, 0.07 * sway + 0.17 * load + turret, 0, () => {
       box(dark, -1, 7, 0, 57, 15, 43, 0.76);
       box(olive, 0, 10, 0, 54, 13, 42, 0.78);
       box(armor, -1, 17, 0, 40, 2, 31, 0.94);
@@ -109,15 +127,15 @@ function tank({ roll, port, load, fire, sway, guard, hit, t, fall, tired }) {
         for (let i = 0; i < 3; i++) rod(ink, [12 + i * 3, 9, s * 17], [14 + i * 3, 17, s * 21], 1.7);
       }
       drum(ink, -10, 18, 5, 10, 3);
-      drum(olive, -10, 20, 5, 9, 3, 8);
+      drum(olive, -10, 20, 5, 9, 3 + hatch, 8);
       box(ink, -8, 22, 8, 9, 4, 6);
-      box(ice, -8, 22, 11, 7, 2, 1);
-      port('scope', [-5, 22, 11]);
+      box(ice, -8, 22 + scan * 3, 11, 7 + scan * 7, 2 + scan * 6, 1);
+      port('scope', [-5, 22 + scan * 3, 11]);
       stripe(ink, [-20, 13, 12], [-23 + 2 * sway, 40, 12], 0.76);
       orb(fire ? light : flare, -23 + 2 * sway, 40, 12, 1.5);
       box(coal, 4, 21, -9, 17, 4, 6);
       rod(ink, [9, 21, -9], [30, 21, -9], 1.2);
-      part(18, 9, 0, 0, 0, 0.07 + 0.09 * load + 0.12 * fire + 0.012 * sway - 0.23 * tired - 0.4 * fall, () => {
+      part(18, 9, 0, 0, 0, 0.07 + barrel + 0.09 * load + 0.12 * fire + 0.012 * sway - 0.23 * tired - 0.4 * fall, () => {
         for (const [x, len, r, c] of [
           [-3, 17, 7, olive],
           [6, 42, 3, armor],
@@ -127,10 +145,10 @@ function tank({ roll, port, load, fire, sway, guard, hit, t, fall, tired }) {
           [46, 2, 4.6, gold],
           [52, 2, 3.1, ink],
         ]) {
-          const u = x - 8 * fire;
+          const u = x - 8 * fire - recoil;
           rod(c, [u, 0, 0], [u + len, 0, 0], r);
         }
-        port('main', [54 - 8 * fire, 0, 0], [8 - 8 * fire, 0, 0]);
+        port('main', [54 - 8 * fire - recoil, 0, 0], [8 - 8 * fire - recoil, 0, 0]);
       });
     });
   });
@@ -153,7 +171,8 @@ function jar({ port, rear, load, fire, guard, sway, bob, blink, hit, cheer, t })
         orb(0x9472ff, s * 6, -8, -0.7, 4, 1.5, 1.5, 10);
       });
     }
-    for (let i = -2; i <= 2; i++) box(ice, i * 3, -11, 28.6, 1.7, 1 + (0.7 + sin(t * tau + i) * 0.6) * (3 + fire * 7), 1);
+    for (let i = -2; i <= 2; i++)
+      box(ice, i * 3, -11, 28.6, 1.7, 1 + (0.7 + sin(t * tau + i) * 0.6) * (3 + fire * 7), 1);
     for (let i = 0; i < 11; i++) {
       const a = (i * Math.PI) / 11,
         b = ((i + 1) * Math.PI) / 11;
@@ -219,7 +238,7 @@ const models = {
   'dedalus-terminal': [walker, 0.95],
   relay: [walker, 0.95],
   turboslide: [walker, 0.95],
-  mailroom: [post],
+  mailroom: [post, 0.97],
   loop: [clock],
   'kevin-wiki': [book],
   sevenfold: [book],
@@ -249,6 +268,21 @@ export function travelFrame(id, cell) {
   }
   return frame(id, 0, 'rival', undefined, { phase: step / stride, yaw: (row * tau) / directions });
 }
+
+// Reserve room for the near tracks, feet and wing tips in the steepest
+// projection. Apply the same offset throughout the turn and idle cycles.
+const clearance = {
+  'agent-machines': 5,
+  'claude-of-tanks': 7,
+  cotfly: -4,
+  redline: 9,
+  'sandbox-arena': 6,
+  'dedalus-terminal': 3,
+  'local-search': 3,
+  relay: 3,
+  turboslide: 3,
+  shirushi: 2,
+};
 
 export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   const [draw, wide = 1, tall = wide] = models[id] || [];
@@ -285,6 +319,8 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
     (ports[path] ??= []).push(point);
   };
   const alongX = draw === tank || draw === fly || draw === racer;
+  const slot = Math.floor((i - moveStart(0)) / moveLength);
+  const pose = slot < 0 ? null : gesture(id, sheetMoves(id)[slot], i - moveStart(slot));
   // The rival is drawn facing right too, then mirrored on the field.
   const heading = (alongX ? 0 : -Math.PI / 2) + (travel?.yaw ?? facing(id, side, layout));
   // Open the nearer shoulder to absorb a blow, then turn back into the
@@ -296,9 +332,10 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   const zoom = layout === 'wide' ? wide : layout === 'diagonal' ? (wide + tall) / 2 : tall;
   const depth = travel ? sin(travel.yaw) ** 2 : 0;
   begin(
-    heading + twist,
+    heading + twist + (pose?.twist ?? 0),
     travel ? pitch + 0.05 * depth ** 2 : elevation(layout),
     travel ? wide + (tall - wide) * depth : zoom,
+    clearance[id],
   );
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
   part(
@@ -310,7 +347,15 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
     ground ? 0 : 0.04 * sway + 0.12 * hit - 0.06 * fire,
     () => {
       part(0, 0, 0, 0, 0, fall * squash, () => {
-        draw({ id, t, load, fire, guard, hit, tired, fall, cheer, blink, bob, sway, port, rear, step, roll });
+        const joints = { id, t, load, fire, guard, hit, tired, fall, cheer, blink, bob, sway, port, rear, step, roll };
+        if (!pose) return draw(joints);
+        // Rotate the airborne and wheeled rigs about their own centers.
+        // The local forward axis differs for vehicles and the insect.
+        const { lift = 0, bank = 0, pitch = 0 } = pose;
+        const pivot = ground ? 14 : 49;
+        part(0, pivot + lift, 0, alongX ? bank : pitch, 0, alongX ? -pitch : bank, () => {
+          part(0, -pivot, 0, 0, 0, 0, () => draw({ ...joints, ...pose }));
+        });
       });
     },
   );
@@ -589,7 +634,8 @@ function cat({ port, rear, step, load, fire, bob, sway, guard, blink, cheer, t, 
     const paw = 9 + reach * 15,
       lift = 7 + max(0, reach) * 7;
     orb(paper, s * 15, lift, paw, 9, 6, 12);
-    for (let j = -1; j <= 1; j++) stripe(fur, [s * 15 + j * 4, lift - 2, paw + 10], [s * 15 + j * 4, lift + 3, paw + 8]);
+    for (let j = -1; j <= 1; j++)
+      stripe(fur, [s * 15 + j * 4, lift - 2, paw + 10], [s * 15 + j * 4, lift + 3, paw + 8]);
     part(
       s * 14,
       34,
@@ -642,7 +688,8 @@ function cat({ port, rear, step, load, fire, bob, sway, guard, blink, cheer, t, 
 function fly({ port, rear, load, fire, t, bob, hit, sway }) {
   part(0, 48 + bob * 6 - fire * 3, 0, 0, 0.08 * sway, 0.18 * load - 0.11 * fire, () => {
     orb(0x8d583a, -7, 0, 0, 24, 14, 15);
-    for (let i = 0; i < 4; i++) rod(i % 2 ? gold : coal, [-39 + i * 6, 1, 0], [-33 + i * 6, 1, 0], 5 + i * 2, 7 + i * 2);
+    for (let i = 0; i < 4; i++)
+      rod(i % 2 ? gold : coal, [-39 + i * 6, 1, 0], [-33 + i * 6, 1, 0], 5 + i * 2, 7 + i * 2);
     for (const s of sides) {
       for (let j = -1; j <= 1; j++) {
         const knee = [j * 16, -10, 19 * s];
@@ -670,7 +717,7 @@ function fly({ port, rear, load, fire, t, bob, hit, sway }) {
     port('main', [46 + fire * 10, -12, 0], [31, -4, 0]);
   });
 }
-function racer({ roll, load, fire, t, hit }) {
+function racer({ roll, load, fire, t, hit, fin = 0 }) {
   const c = 0xeb3528;
   for (const s of sides) {
     for (const x of [-34, 32]) {
@@ -699,7 +746,7 @@ function racer({ roll, load, fire, t, hit }) {
   }
   box(ink, 0, 6, 0, 101, 5, 44);
   box(c, -8, 20, 0, 65, 23, 34, 0.55);
-  box(ink, -42, 41, 0, 16, 3, 49);
+  part(-42, 41, 0, 0, 0, fin, () => box(ink, 0, 0, 0, 16, 3, 49));
   part(15, 20, 0, 0, 0, -0.22, () => {
     box(c, 8, 0, 0, 60, 10, 16);
     box(paper, 9, 5, 0, 56, 1, 4);
@@ -736,19 +783,25 @@ function birthday({ port, rear, t, bob, sway, guard, load, fire, blink }) {
     orb(flare, 0, 30, 0, 3, 5 + sway, 3);
   });
 }
-function strength({ port, rear, step, load, bob, sway, fire, guard, blink, cheer }) {
+function strength({ port, rear, step, load, bob, sway, fire, guard, blink, cheer, bar = 0 }) {
   const y = 42 - fire * 8 + load * 32 + bob * 2 + cheer * 31;
   for (const s of sides) {
     box(coal, s * 13, 10, 1, 15, 18, 14);
     box(ink, s * 13, 5 + max(0, s * step) * 8, 6 + s * step * 16, 17, 8, 20);
     if (step) rod(coal, [s * 13, 15, 1], [s * 13, 6 + max(0, s * step) * 8, 6 + s * step * 14], 6);
-    rod(gold, [s * 13, 37, 0], [s * 23, y, 18], 8, 6);
-    orb(0xe88629, s * 22, y, 18, 7);
-    if (s === (rear ? -1 : 1)) port('main', [s * 50, y, 18]);
-    for (let j = 0; j < 3; j++) {
-      rod([gold, red, ink][j], [s * (32 + j * 6), y, 18], [s * (38 + j * 6), y, 18], 21 - j * 1.5, 21 - j * 1.5, 18);
-    }
+    rod(gold, [s * 13, 37, 0], [s * 23 * cos(bar), y + s * 23 * sin(bar), 18], 8, 6);
   }
+  part(0, y, 0, 0, 0, bar, () => {
+    const y = 0;
+    for (const s of sides) {
+      orb(0xe88629, s * 22, y, 18, 7);
+      if (s === (rear ? -1 : 1)) port('main', [s * 50, y, 18]);
+      for (let j = 0; j < 3; j++) {
+        rod([gold, red, ink][j], [s * (32 + j * 6), y, 18], [s * (38 + j * 6), y, 18], 21 - j * 1.5, 21 - j * 1.5, 18);
+      }
+    }
+    rod(foil, [-56, y, 18], [56, y, 18], 2.5);
+  });
   orb(ink, 0, 32, 0, 20, 21, 16);
   drum(red, 0, 23, 0, 18, 5);
   part(0, 61 - guard * 5 + bob, 0, 0, 0.06 * sway, 0, () => {
@@ -770,17 +823,16 @@ function strength({ port, rear, step, load, bob, sway, fire, guard, blink, cheer
     for (let j = -1; j <= 1; j++) rod(ink, [j * 7, 19, 7], [j * 6, 10, 17], 3, 0);
     orb(ink, 0, -3, 22, 4, 3, 2);
   });
-  rod(foil, [-56, y, 18], [56, y, 18], 2.5);
 }
 
-function walker({ port, step, rear, id, fire, guard, t, load, bob, blink, cheer }) {
+function walker({ port, step, rear, id, fire, guard, t, load, bob, blink, cheer, lid = 0, head = 0 }) {
   const server = id === 'agent-machines',
     search = id === 'local-search',
     crt = id === 'dedalus-terminal',
     slides = id === 'turboslide';
   const c = server ? steel : search ? teal : crt ? 0xc4b7a1 : slides ? 0x5d86ee : plum;
   const n = server ? 3 : 2;
-  const height = (crt ? 37 : 44) + bob * 2 - load * 6 + fire * 4;
+  const height = (crt ? 37 : 44) + bob * 2 - load * 6 + fire * 4 + lid;
   for (const s of sides) {
     for (let i = 0; i < n; i++) {
       const x = s * (server ? 37 : 21),
@@ -794,7 +846,7 @@ function walker({ port, step, rear, id, fire, guard, t, load, bob, blink, cheer 
       box(coal, foot[0], foot[1] - 1, foot[2], 10, 8, 14, 0.6);
     }
   }
-  part(0, height, 0, fire * 0.15, 0.13 * sin(t * tau), 0, () => {
+  part(0, height, 0, fire * 0.15, head + 0.13 * sin(t * tau), 0, () => {
     // Service panel on the reverse of the CRT, slide projector and server rack.
     if (rear && !search) {
       const d = slides ? -22 : -19;
@@ -992,14 +1044,14 @@ function book({ port, id, t, bob, sway, load, guard, fire }) {
       for (let j = 0; j < 7; j++) for (const s of sides) rod(foil, [0, j * 4 - 10, 0], [s * (10 - j), j * 4, 0], 3, 1);
     });
 }
-function pen({ port, rear, sway, t, bob, load, fire, guard }) {
+function pen({ port, rear, sway, t, bob, load, fire, guard, width = 0 }) {
   drum(ink, 0, 17, 0, 21, 25, 25, 8);
   drum(0x90304d, 0, 20, 0, 26, 12, 25, 8);
   drum(foil, 0, 32, 0, 21, 6, 16);
   drum(ink, 0, 36, 0, 16, 4);
   part(0, 64 + 4 * bob - guard * 12, 0, 0, 0.14 * sway, 0.3 - 0.36 * fire, () => {
-    rod(gold, [0, -29, 0], [0, 6, 0], 1, 20, 6);
-    rod(paper, [0, 6, 0], [0, 18, 0], 20, 12, 6);
+    rod(gold, [0, -29, 0], [0, 6, 0], 1, 20 * (1 + width), 6);
+    rod(paper, [0, 6, 0], [0, 18, 0], 20 * (1 + width), 12, 6);
     drum(0x892846, 0, 21, 0, 13, 9, 12);
     stripe(ink, [0, -23, -5], [0, 7, -19], 1);
     orb(gold, 0, 5, -18, 4);
@@ -1019,7 +1071,7 @@ function pen({ port, rear, sway, t, bob, load, fire, guard }) {
   }
 }
 
-function laurels({ port, id, sway, t, bob, load, fire, guard, cheer }) {
+function laurels({ port, id, sway, t, bob, load, fire, guard, cheer, head = 0 }) {
   const trophy = id === 'podium';
   for (const [r, y, h, c] of [
     [26, 6, 10, ink],
@@ -1028,36 +1080,41 @@ function laurels({ port, id, sway, t, bob, load, fire, guard, cheer }) {
     [10, 29, 24, gold],
   ])
     drum(c, 0, y, 0, r, h);
-  if (trophy) {
-    drum(0xcb7629, 0, 45, 0, 9, 16, 24);
-    drum(gold, 0, 61, 0, 24, 17, 28);
-    drum(paper, 0, 70, 0, 28, 3);
-    drum(0xb76c25, 0, 72, 0, 25, 2);
-    for (const s of sides) ring(gold, s * 24, 54, 0, 12, 3);
-    lens(0, 60, 24, 8, blue);
-    port('main', [0, 72, 24]);
-    arc(
-      5,
-      (a, b, i) => orb(i % 2 ? light : flare, a * (28 + fire * 18), 82 + 3 * sway + cheer * 6, b * 16, 3 + load * 2),
-      t * tau,
-    );
-  } else {
-    drum(foil, 0, 44, 0, 13, 29, 19, 8);
-    drum(ink, 0, 52, 0, 20, 12, 20, 8);
-    for (const s of sides) eye(7 * s, 51, 18, 3, ice);
-    arc(8, (a, b) => box(paper, 14 * a, 61, 14 * b, 8, 11, 8));
-    part(0, 76 + bob * 4, 0, 0, 0, 0.19 * sway + 0.37 * fire, () => {
-      stripe(gold, [-42, 0, 0], [42, 0, 0], 2);
-      orb(flare, 0, 0, 0, 7);
-      port('main', [0, 0, 0]);
-      for (const s of sides) {
-        for (const u of sides) stripe(foil, [40 * s, 0, 0], [40 * s + 12 * u, -22, 0], 1);
-        drum(gold, 40 * s, -24, 0, 8, 5, 15);
-        orb(s === 1 ? pink : blue, 40 * s, -16 + guard * 6, 0, 6);
-        port('split', [40 * s, -16 + guard * 6, 0]);
+  part(0, 42, 0, head, 0, 0, () =>
+    part(0, -42, 0, 0, 0, 0, () => {
+      if (trophy) {
+        drum(0xcb7629, 0, 45, 0, 9, 16, 24);
+        drum(gold, 0, 61, 0, 24, 17, 28);
+        drum(paper, 0, 70, 0, 28, 3);
+        drum(0xb76c25, 0, 72, 0, 25, 2);
+        for (const s of sides) ring(gold, s * 24, 54, 0, 12, 3);
+        lens(0, 60, 24, 8, blue);
+        port('main', [0, 72, 24]);
+        arc(
+          5,
+          (a, b, i) =>
+            orb(i % 2 ? light : flare, a * (28 + fire * 18), 82 + 3 * sway + cheer * 6, b * 16, 3 + load * 2),
+          t * tau,
+        );
+      } else {
+        drum(foil, 0, 44, 0, 13, 29, 19, 8);
+        drum(ink, 0, 52, 0, 20, 12, 20, 8);
+        for (const s of sides) eye(7 * s, 51, 18, 3, ice);
+        arc(8, (a, b) => box(paper, 14 * a, 61, 14 * b, 8, 11, 8));
+        part(0, 76 + bob * 4, 0, 0, 0, 0.19 * sway + 0.37 * fire, () => {
+          stripe(gold, [-42, 0, 0], [42, 0, 0], 2);
+          orb(flare, 0, 0, 0, 7);
+          port('main', [0, 0, 0]);
+          for (const s of sides) {
+            for (const u of sides) stripe(foil, [40 * s, 0, 0], [40 * s + 12 * u, -22, 0], 1);
+            drum(gold, 40 * s, -24, 0, 8, 5, 15);
+            orb(s === 1 ? pink : blue, 40 * s, -16 + guard * 6, 0, 6);
+            port('split', [40 * s, -16 + guard * 6, 0]);
+          }
+        });
       }
-    });
-  }
+    }),
+  );
 }
 function ariadne({ port, sway, bob, fire, load, blink, t }) {
   const y = 63 + 5 * bob;
@@ -1174,7 +1231,7 @@ function prism({ port, rear, step, id, sway, bob, t, guard, fire, load }) {
   }
 }
 const towers = ['cannon', 'station', 'library', 'mortar', 'lab', 'arch', 'club'];
-function tower({ port, id, sway, t, load, fire, bob }) {
+function tower({ port, id, sway, t, load, fire, bob, rails = 0, lid = 0, barrel = 0, turret = 0, head = 0 }) {
   const n = towers.indexOf(id.slice(3)),
     c = [gold, teal, blue, red, plum, pink, 0xeb7e22][n];
   for (let i = 0; i < 4; i++) {
@@ -1183,16 +1240,16 @@ function tower({ port, id, sway, t, load, fire, bob }) {
   }
   arc(8, (a, b, i, u) => {
     part(a * 24, 24, b * 24, 0, u, 0, () => {
-      box(coal, 0, 0, 0, 6, 34, 8);
-      box(c, 3, 0, 0, 2, 15 + load * 10, 4);
-      box(foil, 0, 24, 0, 8, 12, 9);
+      box(coal, 0, rails / 2, 0, 6, 34 + rails, 8);
+      box(c, 3, rails / 2, 0, 2, 15 + load * 10 + rails, 4);
+      box(foil, 0, 24 + rails, 0, 8, 12, 9);
     });
   });
   drum(ink, 0, 47, 0, 27, 4, 27, 8);
-  part(0, 54, 0, 0, 0.18 * sway, 0, () => {
+  part(0, 54 + lid, 0, head, 0.18 * sway + turret, 0, () => {
     if (n === 0 || n === 3) {
       orb(c, 0, 9, 0, 17, 17, 17);
-      part(0, 12, 0, -(n === 3 ? 0.74 : 0.21) - load * 0.18, 0, 0, () => {
+      part(0, 12, 0, -(n === 3 ? 0.74 : 0.21) - load * 0.18 - barrel, 0, 0, () => {
         for (const [z, r, l, color] of [
           [6, 9, 27, steel],
           [25, 11, 9, ink],
@@ -1207,7 +1264,11 @@ function tower({ port, id, sway, t, load, fire, bob }) {
       for (let j = 0; j < 4; j++) drum(c, 0, j * 6, 0, 14, 3);
       orb(ice, 0, 31 + 2 * bob, 0, 10 + load * 4);
       port('main', [0, 31 + 2 * bob, 0]);
-      arc(5, (a, b, i) => stripe(ice, [0, 30, 0], [a * (18 + fire * 9), 24 + sin(t * tau + i) * 8, b * 18], 1), t * tau);
+      arc(
+        5,
+        (a, b, i) => stripe(ice, [0, 30, 0], [a * (18 + fire * 9), 24 + sin(t * tau + i) * 8, b * 18], 1),
+        t * tau,
+      );
     } else {
       for (const s of sides) box(paper, s * 13, 12, 0, 8, 27, 25);
       box(c, 0, 24, 0, 39, 7, 33);

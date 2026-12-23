@@ -103,7 +103,7 @@ function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
   animate(layer, [{ zIndex: 5 }, { zIndex: 5 }], plan.duration, 'linear');
   plan.clock = animate(attacker, plan.ground, plan.duration, 'linear');
   animate(sprite, plan.body, plan.duration, 'linear');
-  strikePoses(sprite, side, plan, animate);
+  strikePoses(sprite, side, plan, animate, recipe.move);
   const trainer = attacker.closest('.side')?.querySelector('.trainer');
   if (trainer) {
     const count = Math.ceil(plan.duration / 20);
@@ -232,7 +232,7 @@ function shoot(me, foe, side, box, recipe, hits, miss, animate, scope) {
       'linear',
     );
   }
-  flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold, tracking);
+  flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold, tracking, recipe.move);
   if (miss) {
     const dir = side === 'player' ? 1 : -1;
     const home = mark(b);
@@ -571,7 +571,7 @@ export function createScene(E, t, paint, play, speed, health) {
           dispose = action.clear;
         });
       } else if (recipe) {
-        pose(side, role, shotTime, animate);
+        pose(side, role, shotTime, animate, document, 0, undefined, recipe.move);
         const figure = actor(side).querySelector('.fighter,.stand');
         const offset = dir * figure.getBoundingClientRect().width * 0.065;
         animate(
@@ -867,7 +867,7 @@ export function sample(stage, card, move, weight) {
     }).clear;
   } else {
     stopParticles = perform(stage, box, at(me), at(me), recipe, 1200, false, weight);
-    pose('player', 'support', 1200, playFrame, stage);
+    pose('player', 'support', 1200, playFrame, stage, 0, undefined, recipe.move);
   }
   return () => {
     stopParticles();
