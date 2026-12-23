@@ -85,6 +85,34 @@ function face(f, def, t, small) {
   </span>${small ? life(f) : ''}</span>`;
 }
 
+const powerLabel = (power, m, t) => power
+  ? `${power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
+  : effect(t, m.selfEffect || m.effect) || t('tip.support');
+
+// The fan and the revealed rival card share the same print, including
+// multi-hit ranges, upgraded moves and the live charge counter.
+function printMove(card, { m, power, count, damaging }) {
+  $('b', card).textContent = m.name;
+  $('b', card).classList.toggle('long', m.name.length > 14);
+  $('span', card).innerHTML = `${icon(m.discipline)}${damaging ? esc(power) : icon('star')}`;
+  $('small', card).textContent = count;
+}
+const paper = '<b></b><span></span><small></small>';
+
+export function rivalMove(E, t, event) {
+  const fighter = active(event.state, 'rival');
+  const def = E.fighterDef(event.card, fighter);
+  const move = def.moves.find((m) => m.id === event.move.id) || event.move;
+  const face = document.createElement('span');
+  face.className = 'move-card';
+  face.innerHTML = paper;
+  printMove(face, {
+    m: move, power: powerLabel(event.power, move, t), damaging: event.power,
+    count: move.pp && event.pp && !event.struggle ? `${event.pp[0]}/${move.pp}` : '',
+  });
+  return { face, art: movePrint(event.card, event.move.id), color: colors[glyph(move)] };
+}
+
 function moveView(E, t, me, foe, m, index, weight) {
   const action = { kind: 'move', index, ...(m.axis ? { wght: weight } : {}) };
   const n = forecast(E, me, foe, m, weight);
@@ -92,9 +120,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     color = colors[key],
     prio = E.priorityOf(me, action);
   const dmg = n.lo === n.hi ? n.lo : t('range.short', { lo: n.lo, hi: n.hi });
-  const power = n.power
-    ? `${n.power}${m.hits ? '×' + (m.hits.min === m.hits.max ? m.hits.min : t('range.short', { lo: m.hits.min, hi: m.hits.max })) : ''}`
-    : effect(t, m.selfEffect || m.effect) || t('tip.support');
+  const power = powerLabel(n.power, m, t);
   const share =
     n.power &&
     t('tip.damage', {
@@ -311,7 +337,7 @@ export function createHud(rules, t) {
       hand.innerHTML = moves
         .map(
           (_, i) =>
-            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card${changed ? ' dealt' : ''}" style="--order:${i}"><b></b><span></span><small></small></span></button>`,
+            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card${changed ? ' dealt' : ''}" style="--order:${i}">${paper}</span></button>`,
         )
         .join('');
     }
@@ -323,10 +349,7 @@ export function createHud(rules, t) {
       b.disabled = dock.children[i].disabled;
       b.dataset.ring = n.power ? tone(n.ring) : '';
       b.setAttribute('aria-label', label);
-      $('b', b).textContent = m.name;
-      $('b', b).classList.toggle('long', m.name.length > 14);
-      $('.move-card span', b).innerHTML = `${icon(m.discipline)}${n.power ? esc(power) : icon('star')}`;
-      $('.move-card small', b).textContent = count;
+      printMove($('.move-card', b), { m, damaging: n.power, power, count });
     });
   }
 

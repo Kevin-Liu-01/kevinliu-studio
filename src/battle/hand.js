@@ -61,6 +61,36 @@ export function playPath(hand, mat, width, returning) {
   };
 }
 
+// The far hand already lies on the cloth. Pull the back clear of its
+// neighbours before rolling it over, then lower the face into play.
+export function revealPath(hand, mat, width, returning) {
+  const between = (amount) => ({
+    x: hand.x + (mat.x - hand.x) * amount,
+    y: hand.y + (mat.y - hand.y) * amount,
+  });
+  const keys = [
+    [0, hand, 0, 180, 0, 0],
+    [.17, { ...between(.21), scale: hand.scale * 1.16, angle: hand.angle * .7 }, .09, 174, -4, .57],
+    [.39, { ...between(.65), scale: .89, angle: -5 }, .54, 90, -14, .18],
+    [.56, { ...between(.88), scale: 1.24, angle: -3 }, .43, 0, -29, .42],
+    [.69, { ...between(.92), scale: 1.21, angle: -1 }, .36, 0, -28, .49],
+    [.86, { ...mat, y: mat.y + width * .04, angle: mat.angle + 1 }, 0, -2, 0, 1],
+    [1, mat, 0, 0, 0, 1],
+  ];
+  if (returning) keys.reverse();
+  const card = [], shadow = [];
+  for (const [at, pose, lift, bank, pitch, opacity] of keys) {
+    const offset = returning ? 1 - at : at;
+    const easing = offset === 0 ? 'ease-in' : offset > .8 ? 'ease-in-out' : offset > .55 ? 'ease-out' : 'linear';
+    // KL backs use the project card aspect. Change stock while edge-on.
+    const stretch = bank > 90 ? 88 / 63 * .8 : 1;
+    card.push({ offset, easing, transform: transform(pose, lift * width, bank) + ` rotateX(${pitch}deg) scaleY(${stretch})` });
+    const contact = { ...pose, x: pose.x + lift * width * .16, y: pose.y + lift * width * .29 };
+    shadow.push({ offset, easing, opacity, transform: transform(contact) + ` scaleX(${bank === 90 ? .22 : 1})` });
+  }
+  return { card, shadow };
+}
+
 function pose(el, center) {
   const rect = el.getBoundingClientRect();
   const button = el.closest('button');
@@ -78,39 +108,68 @@ function pose(el, center) {
   };
 }
 
-export function playCard(button, animate) {
+/** @param {{ face: HTMLElement, art: string, color: string } | null} [reveal] */
+export function playCard(button, animate, reveal = null) {
   const plane = button.closest('.plane');
   const rect = plane.getBoundingClientRect();
   const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  const zone = button.closest('.side');
-  const face = button.querySelector('.move-card');
-  const from = pose(face, center);
-  const width = parseFloat(getComputedStyle(button).width);
+  const zone = plane.querySelector('[data-side=player]');
+  const face = reveal?.face || button.querySelector('.move-card');
+  const sleeve = reveal && button.querySelector('.sleeve');
+  const width = parseFloat(getComputedStyle(zone.querySelector('button.in-hand')).width);
+  const from = reveal ? {
+    x: button.offsetLeft - plane.offsetWidth / 2,
+    y: button.offsetTop - plane.offsetHeight / 2,
+    angle: parseFloat(getComputedStyle(button).rotate) || 0,
+    scale: parseFloat(getComputedStyle(button).width) / width,
+  } : pose(face, center);
   const portrait = zone.querySelector('.figure').dataset.layout === 'mat';
   const hp = zone.querySelector('.summon .life').getBoundingClientRect();
   const rival = plane.querySelector('[data-side=rival] .actor').getBoundingClientRect();
   const mark = playMark(width, hp.right - center.x, rival.left - center.x, portrait);
+  if (reveal) {
+    mark.angle = 5;
+    // Both moves can be committed when the rival has priority.
+    if (plane.querySelector('.play-tray')) {
+      if (portrait) {
+        const reserve = plane.querySelector('[data-side=rival] .reserve')?.getBoundingClientRect();
+        const edge = reserve?.bottom ?? center.y - width;
+        const tilt = parseFloat(getComputedStyle(plane).getPropertyValue('--tilt'));
+        mark.x = -rect.width * .17;
+        mark.y = ((hp.top + edge) / 2 - center.y) / Math.cos(tilt * Math.PI / 180);
+        mark.scale = Math.min(.7, Math.max(.4, (hp.top - edge - 4) / (width * 1.13)));
+      } else {
+        mark.y = -rect.height * .255;
+        mark.scale = Math.min(.88, mark.scale);
+      }
+    }
+  }
   const tray = document.createElement('div');
   tray.className = 'tray play-tray';
+  tray.dataset.owner = reveal ? 'rival' : 'player';
   tray.setAttribute('aria-hidden', 'true');
   tray.style.setProperty('--paper', width + 'px');
-  for (const prop of ['--move-art', '--accent']) tray.style.setProperty(prop, button.style.getPropertyValue(prop));
+  tray.style.setProperty('--move-art', reveal ? `url("${reveal.art}")` : button.style.getPropertyValue('--move-art'));
+  tray.style.setProperty('--accent', reveal?.color || button.style.getPropertyValue('--accent'));
   const shadow = document.createElement('div'), stock = document.createElement('div');
   shadow.className = 'paper-shadow';
   stock.className = 'paper';
   tray.append(shadow, stock);
   stock.style.transform = shadow.style.transform = transform(mark);
-  button.classList.add('played');
+  if (sleeve) {
+    sleeve.classList.add('reverse');
+    stock.append(sleeve);
+  } else button.classList.add('played');
   face.classList.remove('dealt');
   stock.append(face);
   plane.append(tray);
 
   function travel(hand, returning) {
-    const path = playPath(hand, mark, width, returning);
-    const ms = returning ? 325 : 355;
+    const path = (reveal ? revealPath : playPath)(hand, mark, width, returning);
+    const ms = reveal ? (returning ? 375 : 610) : (returning ? 325 : 355);
     tray.dataset.flight = returning ? 'back' : 'out';
     const fly = (node, frames) => animate(node, frames, ms, 'linear');
-    fly(tray, path.tilt);
+    if ('tilt' in path) fly(tray, path.tilt);
     fly(shadow, path.shadow);
     return fly(stock, path.card).finished.then(() => {
       if (!returning) tray.dataset.flight = 'down';
@@ -133,6 +192,7 @@ export function playCard(button, animate) {
       ], 290, 'linear');
     },
     returnToHand() {
+      if (reveal) return travel(from, true);
       // A knockout can hold a zoom until the next fighter steps in. Both
       // the hand and the play surface are already inside that camera.
       const box = plane.getBoundingClientRect();
@@ -143,8 +203,13 @@ export function playCard(button, animate) {
     clear() {
       for (const motion of tray.getAnimations({ subtree: true })) motion.cancel();
       face.querySelector('.paper-glint')?.remove();
-      button.append(face);
-      button.classList.remove('played');
+      if (sleeve) {
+        sleeve.classList.remove('reverse');
+        button.append(sleeve);
+      } else {
+        button.append(face);
+        button.classList.remove('played');
+      }
       tray.remove();
     },
   };

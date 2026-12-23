@@ -15,7 +15,7 @@ import { volley, progress, flightFrame } from '../src/battle/ranged.js';
 import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
-import { playMark, playPath } from '../src/battle/hand.js';
+import { playMark, playPath, revealPath } from '../src/battle/hand.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
 import { bearings, looks, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
@@ -976,6 +976,26 @@ test('a played move leaves the displayed pose, lands flat and returns to its exa
         if (start === home) assert.equal(back.card.at(-1)?.transform, out.card[0].transform);
       }
     }
+  }
+});
+
+test('rival backs slide clear, flip once and retrace the reveal into the same slot', () => {
+  for (const angle of [-9, -3, 3, 9]) {
+    const hand = { x: -angle * 5, y: -224, scale: .55, angle };
+    const mat = { x: 12, y: 14, scale: .66, angle: 5 };
+    const out = revealPath(hand, mat, 80, false);
+    const back = revealPath(hand, mat, 80, true);
+    for (const path of [out, back]) {
+      assert.equal(path.card[0].offset, 0);
+      assert.equal(path.card.at(-1)?.offset, 1);
+      assert.ok(path.card.every((frame, i) => !i || frame.offset > path.card[i - 1].offset));
+      assert.equal(path.card.filter((frame) => frame.transform.includes('rotateY(90deg)')).length, 1);
+    }
+    assert.match(out.card[0].transform, /rotateY\(180deg\)/);
+    assert.match(out.card.at(-1)?.transform, /rotateY\(0deg\)/);
+    assert.deepEqual(out.card.map(f => f.transform), back.card.reverse().map(f => f.transform));
+    assert.equal(out.shadow.at(-1)?.opacity, 1);
+    assert.equal(back.shadow.at(-1)?.opacity, 0);
   }
 });
 

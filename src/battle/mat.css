@@ -283,7 +283,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
    on the wood while the top sleeve lifts free. */
 [data-mode=arena] .draw-stack,#app[data-mode=arena] .hand,#app[data-phase=result] .hand {display:none}
 .side[data-side=player] {--ink-cover:#0c275b;--foil:#2370cd}
-.side[data-side=rival] {--ink-cover:#8c1738;--foil:#ef494f}
+.side[data-side=rival],.play-tray[data-owner=rival] {--ink-cover:#8c1738;--foil:#ef494f}
 .draw-stack {
  position:absolute;width:var(--pile);aspect-ratio:63/88;translate:-50% -50%;
  top:calc(50% + var(--dir)*4%);left:calc(50% + var(--dir)*46%);
@@ -339,7 +339,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
  left:calc(50% + var(--slot)*var(--back)*.61);top:calc(-3% - abs(var(--slot))*var(--back)*.085);
  translate:-50% -50%;rotate:calc(var(--slot)*-6deg)
 }
-[data-side=rival] .in-hand .sleeve {
+[data-side=rival] .in-hand .sleeve,.play-tray .sleeve {
  box-shadow:inset 0 0 0 1.5px #fff6dc,0 0 0 1px #571526,0 1px 2px #3b102960
 }
 /* The near hand stays upright. Leave a stable hit area when lifting a card. */
@@ -362,26 +362,31 @@ button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
 [data-phase=live][data-busy=false] button.in-hand {pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
 .move-card {
  container-type:inline-size;overflow:hidden;text-align:left;border-radius:9%/7.2%;
- background:linear-gradient(140deg,#fff,color-mix(in srgb,var(--accent) 32%,#fff) 85%);
- border:2px solid #fff;color:#142239;box-shadow:0 0 0 1px #172644b0,0 2px #8d98a8,0 5px 9px #0c162759
+ background:linear-gradient(132deg,#fff 5%,var(--accent) 25%,#fafbff 45%,#91a0bd 62%,var(--accent) 79%,#fff);
+ color:#fff;box-shadow:0 0 0 1px #172644c9,0 2px #94a2b6,0 5px 9px #0c162759
 }
 .move-card b {
- display:grid;align-items:center;padding:0 9% 0 7%;height:25%;font-size:max(8px,12.7cqw);line-height:1.01;font-weight:800;
- letter-spacing:-.025em;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere
+ position:relative;display:grid;align-items:center;margin-top:3%;padding:0 8%;height:24%;font-size:max(8px,12.4cqw);
+ line-height:1.01;font-weight:800;letter-spacing:-.025em;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere;
+ text-shadow:0 1px 2px #050818
 }
-.move-card b.long {font-size:max(7px,10.6cqw)}
+.move-card b.long {font-size:max(7px,10.3cqw)}
 .move-card::before {
- content:'';position:absolute;inset:25% 4% 20%;border-radius:6%/8%;
- background:var(--move-art) center/cover,#182a45;
- box-shadow:inset 0 0 0 1px #17243b4d,inset 0 -15px 14px -14px #0f182acc
+ content:'';position:absolute;inset:1.8% 2.25%;border-radius:7%/5.6%;
+ background:linear-gradient(#0c1729 1%,#0c1729ee 18%,transparent 35% 67%,#0a142ae8 82%,#081327 96%),
+ var(--move-art) center 46%/auto 76% no-repeat,#101a30;
+ box-shadow:inset 0 0 0 1px #14254366
+}
+.move-card::after {
+ content:'';position:absolute;inset:78% 8% auto;height:1px;
+ background:linear-gradient(90deg,var(--accent) 19%,#fff5 19% 100%)
 }
 .move-card span,.move-card small {
- position:absolute;bottom:0;left:6%;height:20%;display:flex;align-items:center;gap:2cqw;font-weight:800;
- font-size:max(9px,11cqw);color:inherit;line-height:1;opacity:0
+ position:absolute;bottom:2%;left:7%;height:20%;display:flex;align-items:center;gap:2cqw;font-weight:800;
+ font-size:max(8px,11.5cqw);line-height:1;font-variant-numeric:tabular-nums
 }
-.move-card .ic {width:1em;height:1em}
-.move-card small {left:auto;right:6%;font-weight:700;font-size:max(8px,10cqw)}
-.chosen .move-card :is(span,small),.play-tray .move-card :is(span,small) {opacity:1}
+.move-card .ic {width:1em;height:1em;color:var(--accent)}
+.move-card small {left:auto;right:7%;font-weight:700;font-size:max(7px,10cqw);color:#e4eafa}
 .in-hand.chosen {z-index:2}
 .in-hand.chosen .move-card {
  transform:translateY(-51%) rotate(calc(var(--bend,0)*-1deg)) scale(1.08);
@@ -405,6 +410,8 @@ button.in-hand[data-aim=card] {rotate:0deg;z-index:3}
  border-radius:9%/7.2%;pointer-events:none
 }
 .paper-shadow {background:#0e152657;box-shadow:0 5px 8px #14193182}
+.play-tray[data-owner=rival] .paper {transform-style:preserve-3d}
+.play-tray[data-owner=rival] .move-card {backface-visibility:hidden;transform:translateZ(.5px)}
 .paper .move-card {box-shadow:0 0 0 1px #182640b0,0 2px #97a6ba,0 3px #36435e}
 .paper-glint {
  position:absolute;inset:0;transform:translateX(-110%);
@@ -443,8 +450,7 @@ button.in-hand[data-aim=card] {rotate:0deg;z-index:3}
 }
 @container (height < 410px) {
  .swatches button {aspect-ratio:1.54}
- .move-card b {height:31%;padding-inline:5%;font-size:max(8px,13.5cqw)}
- .move-card::before {top:31%}
+ .move-card b {height:28%;padding-inline:6%;font-size:max(8px,13cqw)}
  [data-side=player] .hand {--fan:min(15cqw, max(58px,21cqh))}
 }
 

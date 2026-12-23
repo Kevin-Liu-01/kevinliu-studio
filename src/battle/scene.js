@@ -1,4 +1,4 @@
-import { $, active, esc, effect } from './hud.js';
+import { $, active, esc, effect, rivalMove } from './hud.js';
 import { beats, damageSteps } from './engine.js';
 import { dealCards, playMatAttack, bendCard, slideTime } from './mat.js';
 import { playCard } from './hand.js';
@@ -336,6 +336,7 @@ export function createScene(E, t, paint, play, speed, health) {
     release,
     held,
     card,
+    rivalCard,
     submitted,
     skipped = false;
   const calm = () => reduced.matches || short || document.documentElement.hasAttribute('data-paused');
@@ -364,6 +365,8 @@ export function createScene(E, t, paint, play, speed, health) {
   function clearCard() {
     card?.clear();
     card = undefined;
+    rivalCard?.clear();
+    rivalCard = undefined;
     window.removeEventListener('resize', clearCard);
     reduced.removeEventListener('change', clearCard);
   }
@@ -739,16 +742,17 @@ export function createScene(E, t, paint, play, speed, health) {
     reduced.addEventListener('change', finish);
     intro.finished.then(finish); // Taking a command cancels the sequence immediately.
   }
-  function layDown(button) {
+  function layDown(button, rival = undefined) {
     if (!button || calm() || $('#app').dataset.mode !== 'mat') return;
     rate = speed();
-    card = playCard(button, animate);
+    const pending = playCard(button, animate, rival && rivalMove(E, t, rival));
+    if (rival) rivalCard = pending;
+    else card = pending;
     $('#prompt').textContent = t('turn.playing');
     window.addEventListener('resize', clearCard);
     reduced.addEventListener('change', clearCard);
-    const pending = card;
     pending.landed.then(() => {
-      if (pending === card && !calm()) play('bt.deal');
+      if ((pending === card || pending === rivalCard) && !calm()) play('bt.deal');
     });
   }
   // Start immediately on input, even when the opponent has priority.
@@ -789,9 +793,22 @@ export function createScene(E, t, paint, play, speed, health) {
           if (card) await card.landed;
           if (skipped) break;
         }
+        const rival = group.find((e) => e.kind === 'move' && e.side === 'rival');
+        if (rival && !arena() && !calm()) {
+          const hand = board.querySelectorAll('[data-side=rival] .hand .in-hand');
+          layDown(hand[rival.move.index] || hand[0], rival);
+          if (rivalCard) await rivalCard.landed;
+          if (skipped) break;
+          if (!calm()) rivalCard?.activate(rival.pp);
+        }
         if (move && !calm()) card?.activate(move.pp);
         await shot(group, next, !next && celebrate && arena());
         onAction(group.at(-1));
+        if (rivalCard) {
+          if (!calm()) await rivalCard.returnToHand();
+          rivalCard?.clear();
+          rivalCard = undefined;
+        }
         if (card && (move || interrupted)) {
           if (!calm()) await card.returnToHand();
           clearCard();
