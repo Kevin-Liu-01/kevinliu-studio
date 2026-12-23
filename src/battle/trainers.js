@@ -1,3 +1,5 @@
+import { watch } from './gaze.js';
+
 // The launch cel contains the orb at the fingertips. Its crossfade ends
 // on release, and the empty-handed follow-through begins immediately.
 export const windup = 350;
@@ -133,7 +135,7 @@ function cel(cell, rear) {
   };
 }
 
-export function coach(el, rear, name, duration, animate, hold = 0) {
+export function coach(el, rear, name, duration, animate, hold = 0, tracking) {
   if (!el) return;
   // Crossfade the two clipped images only while a limb is moving. Change
   // the hidden image in a single step, never scrolling through adjacent cels.
@@ -144,7 +146,7 @@ export function coach(el, rear, name, duration, animate, hold = 0) {
     const end = start + (i ? Math.min(0.08, 45 / duration) : 0);
     const here = keys[i % 2],
       other = keys[1 - (i % 2)];
-    const frame = cel(cell, rear);
+    const frame = { ...cel(cell, rear), cell };
     if (i) {
       other.push(
         { ...previous, offset: start, opacity: 1 },
@@ -159,7 +161,13 @@ export function coach(el, rear, name, duration, animate, hold = 0) {
   }
   for (const [i, frames] of keys.entries()) {
     frames.push({ ...frames.at(-1), offset: 1 });
-    animate(el.firstElementChild.children[i], frames, duration, 'linear');
+    animate(el.firstElementChild.children[i], frames.map(({ cell: _cell, ...key }) => key), duration, 'linear');
+  }
+  if (tracking && el.dataset.gaze) watch(el, rear, duration, animate, keys, tracking);
+  else if (el.querySelector('.tracking')) {
+    // Let a crit interrupt the command, then resume following the return leg.
+    for (const [node, opacity] of [[el.firstElementChild, 1], [el.querySelector('.tracking'), 0]])
+      animate(node, [{ opacity }, { opacity }], duration, 'linear');
   }
   const dir = rear ? 1 : -1;
   const moves = motion[name] || motion.command;

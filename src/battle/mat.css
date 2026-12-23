@@ -14,7 +14,7 @@
 }
 [data-mode=mat] .plane {
  --tilt:38deg;--depth:2.52;--height:95cqh;--row:.185;--column:.171;--bench:.316;--spacing:1.19;
- --center:51cqh;--fan:min(8.4cqw,15.6cqh);--pile:min(7.8cqw,16cqh);
+ --center:51cqh;--pile:min(7.8cqw,16cqh);
  --size:min(17cqw,26cqh);--spare:min(11cqw,19cqh);--project:1.52;
  position:absolute;inset:auto;top:var(--center);left:50%;translate:-50% -50%;
  height:var(--height);width:min(84cqw,193cqh)
@@ -207,7 +207,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 @container (aspect-ratio < 1.13) {
  [data-mode=mat] .plane {--row:.222;--column:.18;--bench:.355;--spacing:1.16;
   --size:min(28cqw,20.6cqh);--spare:min(17cqw,13.3cqh);--project:1.5;--height:82cqh;
-  --center:54.3cqh;--fan:min(19cqw,13.8cqh);--pile:min(12.5cqw,9.6cqh)}
+  --center:54.3cqh;--pile:min(12.5cqw,9.6cqh)}
  [data-mode=mat] .trainer {width:min(14cqw,12.7cqh);left:calc(50% - var(--dir)*44%);top:calc(var(--line) + 4%)}
  [data-mode=mat] .reserve {top:calc(50% + var(--dir)*25.3%)}
  [data-side=player] .summon .life {left:52%;bottom:63%}
@@ -279,7 +279,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 
 /* Opposite short edges of the same tilted tray. The layers of paper stay
    on the wood while the top sleeve lifts free. */
-[data-mode=arena] :is(.draw-stack,.hand),[data-phase=result] .hand {display:none}
+[data-mode=arena] .draw-stack,#app[data-mode=arena] .hand,#app[data-phase=result] .hand {display:none}
 .side[data-side=player] {--ink-cover:#0c275b;--foil:#2370cd}
 .side[data-side=rival] {--ink-cover:#8c1738;--foil:#ef494f}
 .draw-stack {
@@ -312,11 +312,11 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 }
 [data-theme=dark] #app[data-mode=mat][data-mat=studio] .world {background:linear-gradient(150deg,#34476c,#202a44)}
 [data-mode=mat][data-mat=studio] .cloth {
- border-color:#ecf5ff;background:var(--art) center/100% 100% no-repeat;
+ border-color:#ecf5ff;background:var(--art) top/100% calc(100% + var(--lip)) no-repeat;
  box-shadow:0 3px #cddbee,0 7px #7c94b5,0 17px 18px #253d715c,inset 0 1px 4px #fff9
 }
 [data-mat=studio] .cloth span {
- position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(14cqw,23cqh);
+ position:absolute;top:calc(50% + var(--lip)*.5);left:50%;translate:-50% -50%;width:min(14cqw,23cqh);
  aspect-ratio:1;border-radius:50%;background:#f9fcff;box-shadow:0 0 0 1.1cqh #fff6
 }
 [data-mat=studio] .cloth span::before {background:#1f3658;inset:16%}
@@ -324,42 +324,77 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 [data-mode=mat][data-mat=studio] .actor::before {background:#fff3;border-color:#fff9;box-shadow:0 1px 7px #25427655}
 [data-mode=mat][data-mat=studio] .reserve::before {background:#fff2;border-color:#fffc;box-shadow:none}
 [data-mode=mat][data-mat=studio] .card-shadow {background:#12214364;box-shadow:0 5px 9px #111a4059}
-.hand {
- --fan-y:95.8cqh;--spread:-.32;
+/* The hidden hand shares the deck's perspective and follows the cloth
+   even as the table tilts on impact. Slots are centred in table space. */
+[data-mode=mat] .cloth {
+ --lip:calc(var(--height)*.14);
+ top:calc(-1*var(--lip));transform-origin:50% calc(50% + var(--lip)*.5)
+}
+[data-side=rival] .hand {display:contents}
+.in-hand {aspect-ratio:63/88;transform-style:preserve-3d}
+[data-side=rival] .in-hand {
+ position:absolute;--back:min(7.7cqw,9.8cqh);width:var(--back);
+ left:calc(50% + var(--slot)*var(--back)*.61);top:calc(-3% - abs(var(--slot))*var(--back)*.085);
+ translate:-50% -50%;rotate:calc(var(--slot)*-6deg)
+}
+[data-side=rival] .in-hand .sleeve {
+ box-shadow:inset 0 0 0 1.5px #fff6dc,0 0 0 1px #571526,0 1px 2px #3b102960
+}
+/* The near hand stays upright. Leave a stable hit area when lifting a card. */
+[data-side=player] .hand {
+ --fan-y:96cqh;--spread:-.11;--fan:min(15cqw,20cqh);
  position:absolute;left:50%;top:calc(50% - var(--center) + var(--fan-y));translate:-50% -50%;
  display:flex;align-items:center;justify-content:center;z-index:5
 }
-[data-side=rival] .hand {--fan-y:19cqh;--spread:-.55;--fan:min(6.2cqw,10.5cqh)}
-.in-hand {
- position:relative;flex:none;width:var(--fan);aspect-ratio:63/88;
- rotate:calc(var(--dir)*var(--bend,0)*1deg);translate:0 calc(var(--dir)*var(--dip,0%));
- transform-style:preserve-3d
+button.in-hand {
+ position:relative;flex:none;width:var(--fan);aspect-ratio:4/5;
+ rotate:calc(var(--bend,0)*1deg);translate:0 var(--dip,0%);
+ --mark:clamp(12px,18%,21px);--at:-5% auto auto -3%
 }
-.in-hand+.in-hand {margin-left:calc(var(--spread)*var(--fan))}
-.in-hand:first-child:not(:only-child) {--bend:-16;--dip:12%}
-.in-hand:nth-child(2):not(:last-child) {--bend:-5}
-.in-hand:nth-last-child(2):not(:first-child) {--bend:5}
-.in-hand:last-child:not(:only-child) {--bend:16;--dip:12%}
-.hand:has(> :nth-child(3):last-child) :nth-child(2) {--bend:0}
+button.in-hand+button {margin-left:calc(var(--spread)*var(--fan))}
+button.in-hand:first-child:not(:only-child) {--bend:-8;--dip:6%}
+button.in-hand:nth-child(2):not(:last-child) {--bend:-2.5}
+button.in-hand:nth-last-child(2):not(:first-child) {--bend:2.5}
+button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
+.hand:has(> :nth-child(3):last-child) button:nth-child(2) {--bend:0}
 [data-phase=live][data-busy=false] button.in-hand {pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
 .move-card {
- container-type:inline-size;overflow:hidden;text-align:left;
- background:linear-gradient(121deg,#fffef4,var(--accent) 55%,#fbf4cd);
- border:2px solid #ffedbc;color:#132039
+ container-type:inline-size;overflow:hidden;text-align:left;border-radius:9%/7.2%;
+ background:linear-gradient(140deg,#fff,color-mix(in srgb,var(--accent) 32%,#fff) 85%);
+ border:2px solid #fff;color:#142239;box-shadow:0 0 0 1px #172644b0,0 2px #8d98a8,0 5px 9px #0c162759
 }
 .move-card b {
- display:block;padding:4% 4% 3%;font-size:11.8cqw;line-height:1.1;font-weight:800;
- letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ display:grid;align-items:center;padding:0 9% 0 7%;height:25%;font-size:max(8px,12.7cqw);line-height:1.01;font-weight:800;
+ letter-spacing:-.025em;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere
 }
+.move-card b.long {font-size:max(7px,10.6cqw)}
 .move-card::before {
- content:'';position:absolute;inset:17% 3% 33%;border:1px solid #433351;border-radius:5%;
- background:var(--move-art) center/cover,#2e3963
+ content:'';position:absolute;inset:25% 4% 20%;border-radius:6%/8%;
+ background:var(--move-art) center/cover,#182a45;
+ box-shadow:inset 0 0 0 1px #17243b4d,inset 0 -15px 14px -14px #0f182acc
 }
-.move-card span {position:absolute;inset:72% 6% auto;display:flex;align-items:center;gap:10%;font-size:16cqw;font-weight:850}
-.in-hand.chosen {z-index:1}
-.in-hand.chosen .move-card {transform:translateY(-38%) scale(1.09);box-shadow:0 0 0 2px var(--accent),0 4px 12px #000a}
+.move-card span,.move-card small {
+ position:absolute;bottom:0;left:6%;height:20%;display:flex;align-items:center;gap:2cqw;font-weight:800;
+ font-size:max(9px,11cqw);color:inherit;line-height:1;opacity:0
+}
+.move-card .ic {width:1em;height:1em}
+.move-card small {left:auto;right:6%;font-weight:700;font-size:max(8px,10cqw)}
+.chosen .move-card :is(span,small) {opacity:1}
+.in-hand.chosen {z-index:2}
+.in-hand.chosen .move-card {
+ transform:translateY(-51%) rotate(calc(var(--bend,0)*-1deg)) scale(1.08);
+ box-shadow:0 0 0 2px var(--accent),0 7px 18px #0006
+}
+.in-hand:disabled .move-card {filter:grayscale(.85);opacity:.7}
+@keyframes deal-move {from{translate:0 72%;opacity:0}to{translate:0 0;opacity:1}}
+@media(hover:hover) {
+ [data-phase=live][data-busy=false] .in-hand.chosen .move-card {pointer-events:auto}
+}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-paused]) .move-card {transition:transform .14s cubic-bezier(.19,.8,.32,1)}
+ html:not([data-paused]) .move-card.dealt {animation:deal-move .17s calc(var(--order)*35ms) cubic-bezier(.2,.7,.24,1) backwards}
+ .hand .in-hand:has(+ .chosen) .move-card {transform:translateX(-5%) rotate(-2deg)}
+ .hand .chosen+.in-hand .move-card {transform:translateX(5%) rotate(2deg)}
 }
 @container (aspect-ratio >= 1.13) {
  [data-mode=mat] [data-side=rival] .reserve {top:22.5%}
@@ -372,8 +407,8 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
  .draw-stack {left:calc(50% + var(--dir)*47%);top:45.7%}
 }
 @container (aspect-ratio < 1.13) {
- [data-side=rival] .hand {--fan-y:18.6cqh;--fan:min(11.2cqw,7.8cqh);--spread:-.5}
- .hand {--fan-y:97cqh}
+ [data-side=rival] .in-hand {--back:min(11cqw,8.2cqh);top:calc(-4% - abs(var(--slot))*var(--back)*.08)}
+ [data-side=player] .hand {--fan:min(23.4cqw,15.3cqh);--fan-y:95.6cqh;--spread:-.075}
  .draw-stack::before {box-shadow:0 2px #ffeac4,0 3px #907564,0 5px #ffeec9,0 7px #201d33,0 9px 6px #1008199c}
 }
 
@@ -383,16 +418,17 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
  .swatches button {aspect-ratio:1.32}
 }
 @container (height < 410px) {
- [data-side=rival] .hand {--fan-y:20.2cqh;--fan:8cqh}
  .swatches button {aspect-ratio:1.54}
- .hand {--fan-y:97cqh}
+ .move-card b {height:31%;padding-inline:5%;font-size:max(8px,13.5cqw)}
+ .move-card::before {top:31%}
+ [data-side=player] .hand {--fan:min(15cqw, max(58px,21cqh))}
 }
 
 @container (height < 460px) and (aspect-ratio < 1.13) {
  [data-mode=mat] .turns {align-self:start}
- [data-mode=mat] .swatches {position:absolute;left:0;top:calc(95cqh - 24px);padding:3px;gap:3px}
- [data-mode=mat] .swatches button {width:min(7cqw,23px);aspect-ratio:1}
- [data-side=rival] .hand {--fan-y:15.7cqh;--fan:min(10cqw,8.6cqh)}
+ [data-mode=mat] .swatches {padding:3px;gap:3px}
+ [data-mode=mat] .swatches button {width:min(7cqw,5.8cqh);aspect-ratio:1.25}
+ [data-side=player] .hand {--fan:min(23cqw,18cqh);--fan-y:97.25cqh}
  .draw-stack {top:44%}
  [data-side=rival] .draw-stack {top:47.6%}
 }
@@ -410,7 +446,6 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 }
 @container (1.13 <= aspect-ratio < 1.54) {
  .draw-stack {left:calc(50% + var(--dir)*48%);top:41.5%}
- [data-side=rival] .hand {--fan-y:17cqh;--fan:min(5.5cqw,8cqh)}
  [data-mode=mat] [data-side=player] .reserve {top:73%}
 }
 @container (1.13 <= aspect-ratio < 1.38) {

@@ -1,8 +1,10 @@
 import { switchPath, moveCamera } from './camera.js';
+import { slideCards, slideTime } from './mat.js';
 import { recall } from './entrance.js';
-import { crossing, gaitOf, stride, travelRows } from './travel.js';
+import { crossing, gaitOf } from './travel.js';
 import { coach } from './trainers.js';
-import { source, leadToRest, printSource } from './sprites.js';
+import { switchFocus } from './gaze.js';
+import { source, leadToRest, printSource, travelTile, loadArt as load } from './sprites.js';
 
 export const cueTime = 130;
 export const exchangeTime = 1040;
@@ -14,13 +16,6 @@ function anchor(el, box, small = false) {
     y: rect.y - box.y + rect.height * 0.875,
     width: rect.width * (small ? 1.25 : 1),
   };
-}
-
-function load(src) {
-  const img = new Image();
-  img.src = src;
-  const ready = img.decode().catch(() => {});
-  return { img, ready };
 }
 
 // Keep the existing art on screen if the larger destination atlas is still
@@ -38,7 +33,7 @@ function holdUntilReady(node, asset, previous) {
   });
 }
 
-function travel(node, img, route, width, animate, fallen) {
+function travel(node, asset, route, width, animate, duration = exchangeTime, arriving) {
   const wrapper = document.createElement('span');
   wrapper.className = 'exchange';
   wrapper.setAttribute('aria-hidden', 'true');
@@ -48,29 +43,43 @@ function travel(node, img, route, width, animate, fallen) {
   const shadow = document.createElement('span');
   wrapper.append(shadow, body);
   node.closest('.side').append(wrapper);
-  if (!fallen && img.complete && img.naturalWidth) {
-    body.style.backgroundImage = `url("${img.src}")`;
-    body.style.backgroundSize = `${stride * 100}% ${travelRows * 100}%`;
-    const keys = route.poses.map(({ cell, offset }) => ({
-      offset,
-      easing: 'step-end',
-      backgroundPosition: `${((cell % stride) * 100) / (stride - 1)}% ${(Math.floor(cell / stride) * 100) / (travelRows - 1)}%`,
-    }));
-    body.style.backgroundPosition = keys.at(-1).backgroundPosition;
-    animate(body, keys, exchangeTime, 'linear', 'both');
+  const show = () => {
+    const keys = route.poses.map(({ cell, offset }) => ({ offset, easing: 'step-end', ...travelTile(cell) }));
+    body.style.backgroundImage = `url("${asset.img.src}")`;
+    return keys;
+  };
+  if (asset?.decoded) {
+    animate(body, show(), duration, 'linear', 'both');
   } else {
     const sourceEl = node.querySelector('.figure,.portrait');
     body.style.backgroundImage = sourceEl.style.backgroundImage;
     body.style.backgroundSize = sourceEl.matches('.figure') ? '800% 800%' : '800% 100%';
-    if (fallen) {
+    if (asset) {
+      // Join an in-flight switch at its current step even on a slow connection.
+      const clock = animate(body, [{}, {}], duration, 'linear', 'both');
+      asset.ready.then(() => {
+        if (asset.decoded && wrapper.isConnected) clock?.effect.setKeyframes(show());
+      });
+    } else {
       body.style.backgroundPosition = getComputedStyle(sourceEl).backgroundPosition;
       body.dataset.out = 'true';
-      recall(body, route, exchangeTime, animate);
+      recall(body, route, duration, animate);
     }
   }
+  if (arriving != null) {
+    // The mat has no standing reserves. Emerge from or fold into the print.
+    const fold = [
+      { opacity: 0, scale: '.35 .05', offset: 0 },
+      { opacity: 1, scale: '1 1', offset: 0.17 },
+      { opacity: 1, scale: '1 1', offset: 1 },
+    ];
+    wrapper.style.transformOrigin = '50% 87.5%';
+    if (!arriving) for (const k of fold.reverse()) k.offset = 1 - k.offset;
+    animate(wrapper, fold, duration, 'linear', 'both');
+  }
   node.dataset.moving = '';
-  animate(shadow, route.ground, exchangeTime, 'linear', 'both');
-  animate(body, route.body, exchangeTime, 'linear', 'both');
+  animate(shadow, route.ground, duration, 'linear', 'both');
+  animate(body, route.body, duration, 'linear', 'both');
   return () => {
     wrapper.remove();
     delete node.dataset.moving;
@@ -87,8 +96,58 @@ export function preloadReplacement({ side, state }) {
   const incoming = group.team[group.active];
   return {
     print: load(printSource(incoming)),
-    forward: load(source(incoming, side, 'travel', layout)),
+    forward: load(source(incoming, side, 'travel')),
     leadArt: load(source(incoming, side, 'sheets', layout)),
+  };
+}
+
+function lanes(params, outgoing, incoming) {
+  const a = outgoing.hp ? gaitOf(outgoing.id) : 'down';
+  const b = gaitOf(incoming.id);
+  return [
+    crossing({ ...params, id: outgoing.id, arriving: false, gait: a, other: b }),
+    crossing({ ...params, id: incoming.id, arriving: true, gait: b, other: a }),
+  ];
+}
+
+function watchSwitch(zone, box, side, retreat, advance, duration, animate, fallen) {
+  const route = switchFocus(retreat.focus, advance.focus, fallen);
+  coach(zone.querySelector('.trainer'), side === 'player', 'enter', duration, animate, 0, { box, route });
+}
+
+export function matExchange(zone, event, paint, animate) {
+  const slide = slideCards(zone, event, paint, animate);
+  if (!slide) return;
+  const { side, from, state } = event;
+  const { team, active } = state.sides[side];
+  const outgoing = team.find((f) => f.uid === from);
+  const incoming = team[active];
+  const stand = zone.querySelector('.stand');
+  const reserve = zone.querySelector(`.reserve[data-slot="${active}"]`);
+  const layout = layoutOf(side);
+  const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
+  const forward = load(source(incoming, side, 'travel'));
+  const leadArt = load(source(incoming, side, 'sheets', layout));
+  if (back) leadToRest(stand.querySelector('.figure'), cueTime, animate);
+  else animate(stand, [{ opacity: 1 }, { opacity: 0 }], cueTime, 'ease-in', 'forwards');
+  const remove = [];
+  return {
+    ready: Promise.all([back?.ready, forward.ready, leadArt.ready]),
+    start(held) {
+      // The stock is on a tilted tray, the projected fighters stand upright.
+      const box = zone.getBoundingClientRect();
+      const lead = anchor(stand, box);
+      const rect = reserve.getBoundingClientRect();
+      const bench = { x: rect.x - box.x + rect.width / 2, y: rect.y - box.y + rect.height / 2, width: rect.width };
+      const [retreat, advance] = lanes({ lead, bench, side, height: box.height, layout }, outgoing, incoming);
+      watchSwitch(zone, box, side, retreat, advance, slideTime, animate, !back);
+      if (back) remove.push(travel(stand, back, retreat, lead.width, animate, slideTime, false));
+      slide(held);
+      remove.push(travel(stand, forward, advance, lead.width, animate, slideTime, true));
+    },
+    clear() {
+      for (const fn of remove.splice(0)) fn();
+    },
   };
 }
 
@@ -101,14 +160,13 @@ export function exchange(zone, event, animate, rate, prepared) {
   const card = zone.querySelector('.fighter');
   const replacement = zone.querySelector(`.reserve[data-slot="${group.active}"]`);
   if (!outgoing || !replacement || !card.querySelector('.figure')) return;
-  // Only the two moving fighters fetch travel rows. The trainer signals
-  // while those decode and the lead settles from its current idle phase.
+  // The lead settles while both travel sheets decode. Start the trainer's
+  // signal together with the crossing so a slow fetch can't split them.
   const { print, forward, leadArt } = prepared ?? preloadReplacement(event);
-  const back = outgoing.hp ? load(source(outgoing, side, 'travel', layoutOf(side))) : null;
+  const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
   const reserveArt = load(source(outgoing, side, 'portraits', layoutOf(side)));
   const oldLead = card.querySelector('.figure').style.backgroundImage;
   const oldBench = replacement.querySelector('.portrait').style.backgroundImage;
-  coach(zone.querySelector('.trainer'), side === 'player', 'enter', exchangeTime, animate);
   if (outgoing.hp) leadToRest(card.querySelector('.figure'), cueTime, animate);
   // Walk the visible eight-cell portrait back to the same neutral pose.
   const portrait = replacement.querySelector('.portrait');
@@ -129,11 +187,9 @@ export function exchange(zone, event, animate, rate, prepared) {
       const box = zone.getBoundingClientRect();
       const lead = anchor(card, box),
         bench = anchor(replacement, box, true);
-      const params = { lead, bench, side, height: box.height };
-      const a = back ? gaitOf(outgoing.id) : 'down',
-        b = gaitOf(incoming.id);
-      const retreat = crossing({ ...params, arriving: false, gait: a, other: b });
-      const advance = crossing({ ...params, arriving: true, gait: b, other: a });
+      const params = { lead, bench, side, height: box.height, layout: layoutOf(side) };
+      const [retreat, advance] = lanes(params, outgoing, incoming);
+      watchSwitch(zone, box, side, retreat, advance, exchangeTime, animate, !back);
       const world = zone.closest('.world');
       const view = world.getBoundingClientRect();
       const frames = switchPath(view, box, retreat.focus, advance.focus, rate, held);
@@ -184,8 +240,8 @@ export function exchange(zone, event, animate, rate, prepared) {
           'both',
         );
       }
-      remove.push(travel(card, back?.img, retreat, lead.width, animate, !back));
-      remove.push(travel(replacement, forward.img, advance, lead.width, animate, false));
+      remove.push(travel(card, back, retreat, lead.width, animate));
+      remove.push(travel(replacement, forward, advance, lead.width, animate));
       return moveCamera(world, { frames, duration: exchangeTime }, animate, view);
     },
     landed() {

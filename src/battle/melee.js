@@ -1,6 +1,6 @@
 import contacts from './contacts.json' with { type: 'json' };
 import { cells, path, span, toNeutral } from './motion.js';
-import { stride, gaitOf } from './travel.js';
+import { stride, directions, gaitOf, travelPoses } from './travel.js';
 import { view } from './facing.js';
 export { view };
 
@@ -36,40 +36,45 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
   const duration = contactTime + extra + returnTime;
   const arrivals = Array.from({ length: hits }, (_, i) => contactTime + i * repeatTime);
   const last = contactTime + extra;
-  const approachEnd = 375;
-  const back = last + 320;
-  const home = duration - 120;
+  const start = 96;
+  const approachEnd = 330;
+  const back = last + 340;
+  const home = duration - 150;
   const reach = width * (narrow ? 0.095 : 0.1);
   const arcHeight = width * (flying ? 0.19 : leap ? 0.135 : 0);
   const poses = [];
-  // Travel frames use the same advancing, reversed and turning rows as a switch.
-  const gaitFrames = (from, to, row) => {
-    const count = stride * strides;
-    for (let step = 0; step <= count; step++)
-      poses.push([from + ((to - from) * step) / count, row * stride + (step % stride), true]);
+  // Keep release and recovery on the combat sheet. Each leg turns from
+  // and back to its neutral pose during the stationary ends of the track.
+  const gaitFrames = (from, to, depart, arrive) => {
+    const count = Math.ceil((to - from) / 12);
+    const track = Array.from({ length: count + 1 }, (_, i) => {
+      const offset = from + ((to - from) * i) / count;
+      const ms = Math.max(depart, Math.min(offset, arrive));
+      const { x, y } = sample(ms);
+      return { offset, x, y, progress: smooth((ms - depart) / (arrive - depart)) };
+    });
+    const options = { id: a.id, side: dir === 1 ? 'player' : 'rival', layout: a.layout, cycles: strides };
+    for (const { offset, cell } of travelPoses(track, options)) poses.push([offset, cell, true]);
   };
-  gaitFrames(80, approachEnd, 0);
-  poses.push(...span(path(...cells.draw), approachEnd + 8, contactTime - 92));
+  gaitFrames(48, 382, start, approachEnd);
+  poses.push(...span(path(...cells.draw), 383, contactTime - 92));
   for (let i = 0; i < hits; i++) {
     const at = contactTime + i * repeatTime;
     if (i) poses.push(...span(path(cells.release[1], cells.release[0]), at - 107, at - 77));
     poses.push(...span(path(...cells.release), at - 66, at));
   }
   poses.push(...span([...path(...cells.recover), 0], last + 55, last + 192));
-  const turn = path(2 * stride, 3 * stride - 1);
-  if (gait !== 'drive') poses.push(...span(turn, last + 195, back - 1).map((step) => [...step, true]));
-  gaitFrames(back, home, 1);
-  if (gait !== 'drive') poses.push(...span(turn.reverse(), home + 1, duration).map((step) => [...step, true]));
+  gaitFrames(last + 193, duration - 1, back, home);
   poses.push([duration, 0]);
   const ground = [],
     body = [];
   function sample(ms) {
     if (ms <= 0 || ms >= home) return { x: 0, y: 0, scale: 1, lift: 0, tilt: 0 };
-    const t = ms < back ? clamp((ms - 65) / (approachEnd - 65)) : 1 - clamp((ms - back) / (home - back));
-    const u = smooth(t);
-    const arc = t === 1 ? 0 : Math.sin(t * Math.PI);
     const returning = ms >= back;
-    const wind = returning ? 0 : smooth(clamp(ms / 65)) * (1 - u);
+    const t = returning ? 1 - clamp((ms - back) / (home - back)) : clamp((ms - start) / (approachEnd - start));
+    const u = smooth(t);
+    const arc = u === 1 ? 0 : Math.sin(u * Math.PI);
+    const wind = returning ? 0 : smooth(clamp(ms / start)) * (1 - u);
     const hit =
       ms < contactTime
         ? smooth(clamp((ms - contactTime + 110) / 110))
@@ -81,13 +86,13 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
     const y = dy * u;
     const scale = 1 + (width / a.width - 1) * u;
     const step =
-      t < 1 && (gait === 'scuttle' || gait === 'run') ? Math.abs(Math.sin(2 * Math.PI * strides * t)) * width * 0.032 : 0;
+      u < 1 && (gait === 'scuttle' || gait === 'run') ? Math.abs(Math.sin(2 * Math.PI * strides * u)) * width * 0.032 : 0;
     const lift = arc * arcHeight + step + (u - hit) * width * (leap ? 0.125 : flying ? 0.055 : 0);
     const tilt = (returning ? -1 : 1) * arc * (flying ? 10 : 5) - wind * 5 - (u - hit) * (leap ? 9 : 4);
     return { x, y, scale, lift, tilt };
   }
   // Preserve the precise contact frame even at 2× or for multi-hit attacks.
-  const instants = new Set([0, duration, approachEnd, back, home]);
+  const instants = new Set([0, duration, start, approachEnd, back, home]);
   for (let i = 0; i < duration; i += 20) instants.add(i);
   for (let i = 0; i < hits; i++) {
     instants.add(contactTime + i * repeatTime);
@@ -103,7 +108,8 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
 }
 
 export function meleeSteps(plan, from, loaded) {
-  return [...span(toNeutral(from), 0, 78), ...plan.poses].map(([ms, cell, travel]) =>
-    travel && !loaded ? [ms / plan.duration, (cell % stride) * 2] : [ms / plan.duration, cell, travel],
-  );
+  return [...span(toNeutral(from), 0, 47), ...plan.poses].map(([ms, cell, travel]) => {
+    if (travel && !loaded) return [ms / plan.duration, cell >= directions * stride ? 0 : (cell % stride) * 2];
+    return [ms / plan.duration, cell, travel];
+  });
 }

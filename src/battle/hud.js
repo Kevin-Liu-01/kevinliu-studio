@@ -132,6 +132,8 @@ function moveView(E, t, me, foe, m, index, weight) {
     action,
     art: movePrint(me.id, m.id),
     color,
+    power,
+    count,
     n,
     m,
     foe,
@@ -232,7 +234,9 @@ export function createHud(rules, t) {
       if (!me && mat) {
         const hand = $('.hand', zone);
         if (hand.childElementCount !== def.moves.length)
-          hand.innerHTML = def.moves.map(() => '<span class="in-hand"><span class="sleeve"></span></span>').join('');
+          hand.innerHTML = def.moves.map((_, i) =>
+            `<span class="in-hand" style="--slot:${i - (def.moves.length - 1) / 2}"><span class="sleeve"></span></span>`
+          ).join('');
       }
       const hud = plate(side);
       if (hud.dataset.card !== key) {
@@ -300,14 +304,18 @@ export function createHud(rules, t) {
     // Each hand card is a shortcut to its real command, including upgrades,
     // exhausted moves and the single Hard Reset fallback.
     const hand = $('.hand', sideEl('player'));
-    if (hand.childElementCount !== moves.length)
+    const deal = moves.map(({ m }) => m.id).join(',');
+    if (hand.dataset.deal !== deal) {
+      const changed = hand.dataset.deal && hand.closest('[data-mode=mat]');
+      hand.dataset.deal = deal;
       hand.innerHTML = moves
         .map(
           (_, i) =>
-            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card"><b></b><span></span></span></button>`,
+            `<button type="button" class="in-hand" data-i="${i}" tabindex="-1"><span class="move-card${changed ? ' dealt' : ''}" style="--order:${i}"><b></b><span></span><small></small></span></button>`,
         )
         .join('');
-    moves.forEach(({ art, color, label, m, n }, i) => {
+    }
+    moves.forEach(({ art, color, label, m, n, power, count }, i) => {
       const b = hand.children[i];
       b.style.setProperty('--move-art', `url("${art}")`);
       b.style.setProperty('--accent', color);
@@ -315,7 +323,9 @@ export function createHud(rules, t) {
       b.dataset.ring = n.power ? tone(n.ring) : '';
       b.setAttribute('aria-label', label);
       $('b', b).textContent = m.name;
-      $('.move-card span', b).innerHTML = `${icon(m.discipline)}${i + 1}`;
+      $('b', b).classList.toggle('long', m.name.length > 14);
+      $('.move-card span', b).innerHTML = `${icon(m.discipline)}${n.power ? esc(power) : icon('star')}`;
+      $('.move-card small', b).textContent = count;
     });
   }
 

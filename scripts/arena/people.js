@@ -1,11 +1,13 @@
 // Turns the trainers to face each other, from their own pixels.
 //   node scripts/arena/people.js
+//   node scripts/arena/people.js --gaze   (directional poses only)
 // The drawings in public/battle/media/trainers look out at the camera. Each
 // sheet written here holds the same sixteen poses with the head and shoulders
 // turned down the field, then an eight-frame stance for either side.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { bearings, poses, looks } from '../../src/battle/gaze.js';
 
 const W = 96,
   H = 128;
@@ -172,6 +174,82 @@ function breathe(cel, head, feet, [chest, crown]) {
   return out;
 }
 
+// Register the near eye on each original front portrait. Keep individual
+// skin and iris colours, including the trainers with one eye behind a fringe.
+const eyes = {
+  noor: [48, 29], bram: [46, 31], mae: [47, 31], sol: [47, 30],
+  tavi: [46, 32], iona: [47, 31], oren: [49, 31], coda: [47, 30],
+};
+
+function glance(cels, heads, id, yaw, nod, rear) {
+  const back = yaw < -22;
+  const i = back ? 12 : 0;
+  const face = heads[i];
+  const source = Buffer.from(cels[i]);
+  if (!back) {
+    const [x, y] = eyes[id];
+    const iris = yaw >= 88 ? 1 : yaw < 44 ? -1 : 0;
+    const ink = source.readUInt32LE(((y - 1) * W + x) * 4);
+    const white = source.readUInt32LE((y * W + x + 2) * 4);
+    for (let d = -1; d <= 1; d++) {
+      source.writeUInt32LE(d === iris ? ink : white, (y * W + x + d) * 4);
+    }
+  }
+  const rotation = back ? (yaw + 82) / 104 : clamp((72 - yaw) / 119, -0.22, 0.68);
+  const middle = face.x + (face.w - 1) / 2;
+  // A nod shifts the brow and cheek against the hairline, strongest at
+  // the eyes. Leave both the hair silhouette and the collar intact.
+  const pitched = Buffer.from(source);
+  for (let y = face.y; y < face.y + face.h; y++) {
+    const h = (y - face.y) / face.h;
+    const v = y - Math.round(nod * Math.sin(Math.PI * h) * 1.45);
+    const row = span(source, y, middle);
+    if (!row || row[1] - row[0] < 3) continue;
+    const axis = (row[0] + row[1]) / 2;
+    const radius = (row[1] - row[0]) / 2;
+    for (let x = row[0] + 1; x < row[1]; x++) {
+      // Rotate face detail across each section without stretching a
+      // single hair pixel into a stripe at the far edge.
+      const u = (x - axis) / radius;
+      const at = Math.round(axis + radius * ((u + rotation) / (1 + rotation * u)));
+      if (solid(source, at, v)) put(pitched, x, y, source, at, v);
+    }
+  }
+  return { head: pitched, face, mirror: rear !== back };
+}
+
+function looking(id, cels, heads, feet) {
+  return poses.flatMap((sequence, side) =>
+    looks.flatMap(([pose, nod]) => bearings.map((yaw) => {
+      const i = sequence[pose];
+      const rear = side === 1;
+      const { head, face, mirror } = glance(cels, heads, id, yaw, nod, rear);
+      const neck = heads[i];
+      const amount = Math.sin(((rear ? 1 : -1) * yaw * Math.PI) / 180);
+      const dir = rear ? 1 : -1;
+      const body = turn(cels[i], neck, feet(i), { torso: -dir * (0.12 + 0.27 * amount), head: 0 });
+      // Swing about the belt, preserving the feet and the hand on release.
+      const out = Buffer.alloc(body.length);
+      const lean = dir * (amount * 3 + nod);
+      const chin = neck.y + neck.h;
+      for (let y = 0; y < H; y++) {
+        const f = clamp(1 - (y - chin) / 38, 0, 1);
+        for (let x = 0; x < W; x++) {
+          const weight = clamp(1 - Math.max(0, Math.abs(x - neck.x - neck.w / 2) - 14) / 15, 0, 1);
+          if (pose === 2 && Math.abs(x - W / 2) > 24) {
+            put(out, x, y, cels[i], x, y);
+            continue;
+          }
+          const u = clamp(x - Math.round(f * lean * weight), 0, W - 1);
+          put(out, x, y, body, u, y);
+        }
+      }
+      const at = { ...neck, x: neck.x + Math.round(lean) };
+      return borrow(out, at, head, face, mirror);
+    })),
+  );
+}
+
 export async function people(id, cast, layout) {
   const sheet = file(`public/battle/media/trainers/${id}.png`);
   const cels = await Promise.all(
@@ -190,6 +268,7 @@ export async function people(id, cast, layout) {
   const idle = [0, 12].map((i) => idleHead(cels[i], box(i).top, box(i).height));
   const heads = cels.map((cel, i) => findHead(cels[i < 12 ? 0 : 12], idle[i < 12 ? 0 : 1], cel, i > 11));
   const feet = (i) => box(i).top + box(i).height;
+  if (layout === 'gaze') return looking(id, cels, heads, feet);
   const to = heading[layout];
   const poses = cels.map((cel, i) => {
     if (i > 11) {
@@ -212,19 +291,21 @@ export async function people(id, cast, layout) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { trainers } = JSON.parse(readFileSync(file('public/battle/media/trainers/roster.json'), 'utf8'));
-  for (const layout of Object.keys(heading)) {
+  const layouts = process.argv.includes('--gaze') ? ['gaze'] : [...Object.keys(heading), 'gaze'];
+  for (const layout of layouts) {
+    const cols = layout === 'gaze' ? bearings.length : columns;
     const folder = `src/battle/people/${layout === 'wide' ? '' : layout + '/'}`;
     mkdirSync(file(folder), { recursive: true });
     for (const cast of trainers) {
       const poses = await people(cast.id, cast, layout);
       const image = sharp({
-        create: { width: columns * W, height: rows * H, channels: 4, background: '#0000' },
+        create: { width: cols * W, height: (poses.length / cols) * H, channels: 4, background: '#0000' },
       }).composite(
         poses.map((input, i) => ({
           input,
           raw: { width: W, height: H, channels: 4 },
-          left: (i % columns) * W,
-          top: Math.floor(i / columns) * H,
+          left: (i % cols) * W,
+          top: Math.floor(i / cols) * H,
         })),
       );
       await image.webp({ lossless: true, effort: 6 }).toFile(file(folder + cast.id + '.webp'));

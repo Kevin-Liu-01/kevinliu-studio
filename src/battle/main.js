@@ -62,6 +62,7 @@ async function boot() {
       const src = personSource(config.leaders[i], layout === 'mat' ? 'diagonal' : layout);
       if (el.dataset.src === src) return;
       el.dataset.src = src;
+      el.dataset.gaze = personSource(config.leaders[i], 'gaze');
       for (const image of el.querySelectorAll('img')) image.src = src;
     });
   }

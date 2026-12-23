@@ -146,7 +146,15 @@ export function entrance(layer, animate, rate, play) {
       );
     }
     const height = Math.min(width * 0.36, box.height * 0.18, Math.min(fromY, y) - box.height * 0.2);
-    coach(trainer, player, 'throw', throwTime, (...args) => at(lead, ...args));
+    const route = Array.from({ length: 41 }, (_, i) => {
+      const t = Math.max(0, Math.min(1, ((i * throwTime) / 40 - windup) / flight));
+      return {
+        x: fromX + (x - fromX) * t,
+        floor: y,
+        y: fromY + (y - fromY) * t - 4 * t * (1 - t) * height,
+      };
+    });
+    coach(trainer, player, 'throw', throwTime, (...args) => at(lead, ...args), 0, { box, route });
     const device = add(layer, 'launch-orb');
     device.dataset.side = zone.dataset.side;
     device.innerHTML = orb;

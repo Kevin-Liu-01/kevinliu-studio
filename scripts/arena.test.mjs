@@ -1,5 +1,5 @@
 import { bearing, frame } from './arena/actors.js';
-import { folder, projection } from '../src/battle/facing.js';
+import { elevation, facing, folder, projection } from '../src/battle/facing.js';
 import * as people from './arena/people.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,13 +7,16 @@ import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { signature, attacks } from '../src/battle/attacks.js';
 import { size, cells, toNeutral, action, fireAt, shotTime, path, restCell } from '../src/battle/motion.js';
-import { crossing, gaitOf, reserveOrder, stride, travelRows } from '../src/battle/travel.js';
+import {
+  crossing, directions, gaitOf, readyCell, reserveOrder, stride, travelPoses, travelRows,
+} from '../src/battle/travel.js';
 import { approach, view, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
 import { volley, progress, flightFrame } from '../src/battle/ranged.js';
 import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
+import { bearings, looks, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
@@ -104,6 +107,10 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
     const views = Object.values(dirs).map((dir) => assets('sheets/' + dir + id + '.webp'));
     const distinct = new Set(views.map((bytes) => bytes.toString('base64')));
     assert.equal(distinct.size, angles.length, id + ' needs a drawing for each projection');
+    const travel = assets('travel/' + id + '.webp');
+    assert.ok(gaitOf(id), id);
+    const data = await checkFrames(travel, id, stride, travelRows);
+    const resting = data.subarray(directions * stride * 160 * 128 * 4);
     for (const [side, dir] of Object.entries(dirs)) {
       const [x, y, u, v] = contacts[id][side];
       for (const [cell, col, row] of [
@@ -122,28 +129,28 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
           .toBuffer();
         assert.ok(pixel[3], id + ' ' + side + ' has a contact point over empty space');
       }
-      const travel = assets('travel/' + dir + id + '.webp');
-      assert.ok(gaitOf(id), id);
-      await checkFrames(travel, id, stride, travelRows);
       // A lossless WebP may store different RGB values under transparent pixels.
-      const start = async (bytes, row) => {
-        const data = await sharp(bytes)
-          .extract({ top: 128 * row, left: 0, width: 160, height: 128 })
+      const start = async (image, column = 0) => {
+        const data = await image
+          .extract({ top: 0, left: 160 * column, width: 160, height: 128 })
           .ensureAlpha()
           .raw()
           .toBuffer();
         for (let i = 0; i < data.length; i += 4) if (!data[i + 3]) data.writeUInt32LE(0, i);
         return data;
       };
-      const neutral = await start(assets('sheets/' + dir + id + '.webp'), 0);
+      const neutral = await start(sharp(assets('sheets/' + dir + id + '.webp')));
       if (!dir.startsWith('mat/')) {
         const strip = assets('portraits/' + dir + id + '.webp');
         const { width, height } = await sharp(strip).metadata();
         assert.deepEqual([width, height], [8 * 160, 128]);
-        assert.ok(neutral.equals(await start(strip, 0)), id + ' reserve');
+        assert.ok(neutral.equals(await start(sharp(strip))), id + ' reserve');
       }
-      assert.ok(neutral.equals(await start(travel, 0)), id + ' advance');
-      assert.ok(neutral.equals(await start(travel, 2)), id + ' turn');
+      const [team, layout] = side.split('-');
+      const cell = readyCell(team, layout);
+      assert.equal(Math.floor(cell / stride), directions);
+      const landing = sharp(resting, { raw: { width: stride * 160, height: 128, channels: 4 } });
+      assert.ok(neutral.equals(await start(landing, cell % stride)), id + ' landing ' + side);
     }
     for (const bytes of views) await checkFrames(bytes, id, size, size);
   }
@@ -168,6 +175,7 @@ async function checkFrames(bytes, id, columns, rows) {
     id,
   );
   assert.ok(new Set(colors).size >= 6, id + ' should change pose');
+  return data;
 }
 test('each portrait floor is smaller than its landscape original', async () => {
   for (const key of maps) {
@@ -238,6 +246,54 @@ test('a switch fills only the departing reserve’s spot, including on the retur
   assert.deepEqual(reserveOrder(3, 1, first), [2, 0]);
 });
 
+function checkCourse(cell, dir, layout, a, b) {
+  const yaw = (Math.floor(cell / stride) * 2 * Math.PI) / directions;
+  const course = Math.atan2((b.y - a.y) / Math.sin(elevation(layout)), dir * (b.x - a.x));
+  assert.ok(Math.cos(yaw - course) > Math.cos(0.22), `facing ${yaw} on course ${course}`);
+}
+
+test('turns follow the floor across the angle seam without skipping a stride', () => {
+  for (const [side, layout] of angles) {
+    const dir = side === 'player' ? 1 : -1;
+    const track = Array.from({ length: 65 }, (_, i) => {
+      const t = Math.min(1, Math.max(0, (i - 16) / 32));
+      return { offset: i, x: -dir * t, y: 0.28 * t * (1 - t), progress: t };
+    });
+    const poses = travelPoses(track, { side, layout, id: 'loop', cycles: 2 });
+    const rest = readyCell(side, layout);
+    const angle = (cell) =>
+      cell === rest ? facing('loop', side, layout) : (Math.floor(cell / stride) * 2 * Math.PI) / directions;
+    let previous = rest;
+    for (const { offset, cell } of poses) {
+      assert.ok(Math.cos(angle(cell) - angle(previous)) > 0.85, 'turn takes a shortcut');
+      if (offset > 18 && offset < 46) {
+        checkCourse(cell, dir, layout, track[offset - 1], track[offset + 1]);
+        assert.equal(cell % stride, Math.round(track[offset].progress * 2 * stride) % stride);
+      }
+      previous = cell;
+    }
+    assert.equal(previous, rest);
+  }
+});
+
+test('a tight flying turn can cross zero twice without leaving the atlas or jumping a heading', () => {
+  const { poses } = crossing({
+    height: 700,
+    lead: { x: 500, y: 350, width: 205 },
+    bench: { x: 600, y: 390, width: 95 },
+    gait: 'fly', other: 'fly', side: 'player', arriving: true,
+  });
+  let previous = -1;
+  for (const { cell, offset } of poses.slice(1, -1)) {
+    assert.ok(cell >= 0 && cell < directions * stride);
+    assert.ok(offset > 0 && offset < 1);
+    const row = Math.floor(cell / stride);
+    const change = (row - previous + directions) % directions;
+    assert.ok(change <= 1 || change === directions - 1);
+    previous = row;
+  }
+});
+
 test('on both sides switching paths meet at the marks with separate lanes and neutral poses', () => {
   for (const side of ['player', 'rival']) {
     const player = side === 'player';
@@ -257,10 +313,18 @@ test('on both sides switching paths meet at the marks with separate lanes and ne
       const middle = (route) => parseFloat(route.body[24].transform.split('(')[1]);
       assert.ok(Math.abs(middle(back) - middle(next)) > 65, gait);
       for (const route of [back, next]) {
-        assert.equal(route.poses[0].cell % stride, 0);
-        assert.equal(route.poses.at(-1).cell % stride, 0);
+        assert.equal(route.poses[0].cell, readyCell(side));
+        assert.equal(route.poses.at(-1).cell, readyCell(side));
         assert.ok(route.poses.every(({ cell }) => cell >= 0 && cell < stride * travelRows));
         assert.ok(route.body.every((k) => k.transform.endsWith(player ? 'scaleX(1)' : 'scaleX(-1)')));
+        const foot = (i) => {
+          const [x, y] = route.ground[i].transform.slice(12).split(',').map(parseFloat);
+          return { x, y };
+        };
+        for (const i of [14, 24, 34]) {
+          const frame = route.poses.findLast((p) => p.offset <= i / 48);
+          checkCourse(frame.cell, player ? 1 : -1, 'wide', foot(i - 2), foot(i + 2));
+        }
       }
     }
   }
@@ -306,7 +370,11 @@ test('each melee swing connects on its release frame and runs back to the origin
         assert.equal(steps[0][1], 6);
         assert.equal(steps.at(-1)?.[1], 0);
         assert.ok(steps.every(([time], i) => time >= 0 && time <= 1 && (!i || time >= steps[i - 1][0])));
-        assert.ok(steps.some(([, cell, travel]) => travel && cell >= stride && cell < 2 * stride));
+        for (const ms of [215, (plan.back + plan.home) / 2]) {
+          const pose = steps.findLast(([t]) => t * plan.duration <= ms);
+          assert.ok(pose?.[2]);
+          checkCourse(pose[1], dir, layout, plan.sample(ms - 8), plan.sample(ms + 8));
+        }
         assert.ok(meleeSteps(plan, 6, false).every(([, cell, travel]) => !travel && cell < size * size));
         for (let i = 0; i < Number(hits); i++) {
           const time = contactTime + i * repeatTime;
@@ -434,6 +502,45 @@ test('melee contacts follow the same impact frame clock as ranged attacks', () =
     assert.deepEqual(flightFrame(plan, ms - 16, ms + 16), { ms, hit: i });
     assert.equal(flightFrame(plan, ms + 16, ms + 32).hit, undefined);
   }
+});
+
+test('each trainer follows the same charge out and back, with lift independent of the turn', () => {
+  for (const rear of [false, true]) {
+    const dir = rear ? 1 : -1;
+    const eye = { x: 0, y: 70, floor: 150, height: 120, home: -dir * 22 };
+    const near = { x: dir * 100, floor: 150, y: 110 };
+    const far = { x: dir * 160, floor: 150 - dir * 135, y: 110 - dir * 135 };
+    const air = sightline(eye, { ...near, y: 35 }, rear);
+    assert.equal(air.yaw, sightline(eye, near, rear).yaw);
+    assert.equal(air.pitch, -1);
+    assert.equal(sightline(eye, near, rear).pitch, 1);
+    const path = watchPath(eye, rear, [near, far, far, near, near], 1420);
+    assert.ok(path.some(({ column }) => bearings[column] * dir < -44));
+    assert.equal(path[0].column, path.at(-1)?.column);
+    for (const [i, key] of path.entries()) {
+      if (i) assert.ok(Math.abs(key.column - path[i - 1].column) <= 1);
+    }
+    for (const name of ['cast', 'enter', 'throw']) {
+      const poses = gesture(rear, name).map(([offset, cell]) => ({ offset, cell }));
+      const frames = watchFrames(poses, path, rear);
+      for (const { backgroundPosition, easing } of frames) {
+        const [x, y] = backgroundPosition.split(' ').map(parseFloat);
+        assert.equal(easing, 'step-end');
+        assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100);
+        assert.equal(y > 50, rear);
+      }
+    }
+  }
+});
+
+test('trainers hand off at the crossing and watch a forced replacement from the start', () => {
+  const lane = (x) => Array.from({ length: 21 }, (_, i) => ({ offset: i / 20, x, y: 120, floor: 170 }));
+  const back = lane(20), incoming = lane(90);
+  const watch = switchFocus(back, incoming, false);
+  assert.equal(watch[0].x, 20);
+  assert.ok(watch[10].x > 20 && watch[10].x < 90);
+  assert.equal(watch[20].x, 90);
+  assert.deepEqual(switchFocus(back, incoming, true), incoming);
 });
 
 test('trainer reactions recover to the right view and the final poses match their held cells', () => {
@@ -664,6 +771,32 @@ test('trainers have a view for each field and a stance that starts on the restin
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
+    const turns = assets('people/gaze/' + id + '.webp');
+    assert.ok(turns.length < 72 * 1024);
+    const { data, info } = await sharp(turns).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [96 * bearings.length, 128 * looks.length * 2]);
+    for (const rear of [0, 1]) {
+      // Head and shoulders turn independently above planted feet.
+      const idle = rear * looks.length + looks.findIndex(([p, n]) => p === 0 && n === 0);
+      const band = (column, top, height) => Buffer.concat(Array.from({ length: height }, (_, i) => {
+        const start = ((idle * 128 + top + i) * info.width + column * 96) * 4;
+        return data.subarray(start, start + 96 * 4);
+      }));
+      assert.notDeepEqual(band(2, 15, 20), band(8, 15, 20), id);
+      assert.notDeepEqual(band(2, 40, 18), band(8, 40, 18), id);
+      assert.deepEqual(band(2, 94, 34), band(8, 94, 34), id);
+      // The release object and fingers must stay on their original marks.
+      const cell = rear ? 15 : 6;
+      const row = rear * looks.length + looks.findIndex(([p]) => p === 2);
+      for (let y = 0; y < 128; y++) {
+        const x = rear ? 74 : 0;
+        const start = ((Math.floor(cell / 4) * 128 + y) * original.info.width + (cell % 4) * 96 + x) * 4;
+        for (let j = 0; j < bearings.length; j++) {
+          const at = ((row * 128 + y) * info.width + j * 96 + x) * 4;
+          for (let i = 3; i < 22 * 4; i += 4) assert.equal(data[at + i], original.data[start + i], id);
+        }
+      }
+    }
     for (const [index, sheet] of sheets.entries()) {
       assert.ok(sheet.length < 40 * 1024, id);
       const { width, height } = await sharp(sheet).metadata();

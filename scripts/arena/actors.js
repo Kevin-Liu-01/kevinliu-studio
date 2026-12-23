@@ -1,6 +1,8 @@
-import { stride, gaitOf } from '../../src/battle/travel.js';
+import { stride, directions, restingViews } from '../../src/battle/travel.js';
+import { pitch, elevation, facing } from '../../src/battle/facing.js';
 import { cells } from '../../src/battle/motion.js';
 import { project, begin, finish, joint as part, box, rod, orb, ring, drum, tau } from './pixel.js';
+export { bearing, pitch } from '../../src/battle/facing.js';
 const { sin, cos, max } = Math;
 const ink = 0x1a2131,
   steel = 0x697996,
@@ -233,38 +235,22 @@ function ramp(i, range) {
   const x = Math.max(0, Math.min(1, (i - a + 1) / (b - a + 1)));
   return x * x * (3 - 2 * x);
 }
-// The three travel rows are advancing, returning, and turning on the spot.
-// Cell zero of the first and last rows must coincide with the neutral pose.
-export function travelFrame(id, cell, side, layout = 'wide') {
+export function travelFrame(id, cell) {
   const row = Math.floor(cell / stride);
-  const gait = gaitOf(id);
-  const reversing = gait === 'drive';
-  const turn = reversing ? 0 : row === 2 ? (cell % stride) / (stride - 1) : row;
-  const phase = row === 2 ? 0 : (cell % stride) / stride;
-  return frame(id, 0, side, undefined, { phase, turn, reverse: reversing && row === 1 }, layout);
+  const step = cell % stride;
+  if (row === directions) {
+    const { side, layout } = restingViews[step];
+    return frame(id, 0, side, undefined, undefined, layout);
+  }
+  return frame(id, 0, 'rival', undefined, { phase: step / stride, yaw: (row * tau) / directions });
 }
-
-// Where a fighter looks, as degrees between the screen's horizontal and its
-// line to the opponent on the floor. On a wide board the pair stands almost
-// level. On a tall one the rival waits further up the same floor. Within the
-// few degrees the eye allows, both turn a little towards the viewer, so your
-// own fighter keeps the near side of its face in sight.
-export const bearing = {
-  wide: { player: 18, rival: 30 },
-  diagonal: { player: 39, rival: 44 },
-  tall: { player: 64, rival: 66 },
-  mat: { player: 76, rival: 76 },
-};
-// The painted floors look down about this far. The rings use its sine.
-export const pitch = 0.31;
 
 export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   const [draw, wide = 1, tall = wide] = models[id] || [];
   if (!draw) throw Error(id);
   const t = travel?.phase ?? (i <= cells.idle[1] ? i / (cells.idle[1] + 1) : 0);
-  const turn = travel?.turn || 0;
   const step = travel ? sin(t * tau) : 0;
-  const roll = travel ? (travel.reverse ? -t : t) : 0;
+  const roll = travel ? t : 0;
   const sway = sin(t * tau);
   const load = ramp(i, cells.draw) - ramp(i, cells.release);
   const fire = ramp(i, cells.release) - ramp(i, [cells.recover[0], cells.recover[1] + 1]);
@@ -295,11 +281,7 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   };
   const alongX = draw === tank || draw === fly || draw === racer;
   // The rival is drawn facing right too, then mirrored on the field.
-  // A gear seen edge on is only a bar, so it opens further.
-  const angle = (Math.max(bearing[layout][side], draw === clock ? 36 : 0) * Math.PI) / 180;
-  const view = (alongX ? 0 : -Math.PI / 2) + (rear ? -angle : angle);
-  // Rotate through the camera-facing quarter when heading back to the trainer.
-  const heading = view + turn * Math.PI * (rear ? 1 : -1);
+  const heading = (alongX ? 0 : -Math.PI / 2) + (travel?.yaw ?? facing(id, side, layout));
   // Open the nearer shoulder to absorb a blow, then turn back into the
   // strike. A win turns the player towards their trainer. Keep tracked
   // vehicles planted so that the hull stays aligned with the bore.
@@ -307,7 +289,12 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   const salute = (rear ? 0.62 : 0.22) * cheer;
   const twist = ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire + brace + salute;
   const zoom = layout === 'wide' ? wide : layout === 'diagonal' ? (wide + tall) / 2 : tall;
-  begin(heading + twist, layout === 'mat' ? 0.41 : pitch, zoom);
+  const depth = travel ? sin(travel.yaw) ** 2 : 0;
+  begin(
+    heading + twist,
+    travel ? pitch + 0.05 * depth ** 2 : elevation(layout),
+    travel ? wide + (tall - wide) * depth : zoom,
+  );
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
   part(
     ground ? 0 : fire * 4 - hit * 7,

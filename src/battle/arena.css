@@ -154,6 +154,8 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .trainer img {position:absolute;width:800%;height:400%;max-width:none;left:0;top:-300%;image-rendering:pixelated}
 [data-side=rival] .trainer img {top:-200%}
 .trainer img+img {opacity:0}
+.trainer .tracking,.trainer .tracking b {position:absolute;inset:0;pointer-events:none}
+.trainer .tracking b {image-rendering:pixelated;background-repeat:no-repeat;contain:paint}
 /* Pixel accents for surprise, a knockout and a well-placed strike. */
 .trainer i {position:absolute;opacity:0;left:calc(38% - var(--dir)*18%);top:1%;width:24%;aspect-ratio:1;color:#fff8cc;
  filter:drop-shadow(0 2px 0 #21233a) drop-shadow(1px 0 0 #21233a);transform-origin:50% 95%}
@@ -167,7 +169,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .trainer i:is(.win,.crit)::after {inset:63% 0 0 63%;color:#fffef0}
 [data-mode=arena] .figure {position:absolute;display:block;inset:0;image-rendering:pixelated;background-size:800% 800%;background-repeat:no-repeat;filter:none;contain:paint}
 [data-side=rival] .figure {scale:-1 1}
-[data-mode=arena] [data-moving] {visibility:hidden}
+[data-mode=arena] [data-moving],[data-mode=mat] .stand[data-moving] {visibility:hidden}
 .figure.awaiting,.portrait.awaiting {background:var(--fallback) 0 0/800% 100% no-repeat!important}
 .portrait.awaiting {background-size:1000% 800%!important;background-position:1.388889% 0!important}
 .exchange {position:absolute;top:0;left:0;aspect-ratio:5/4;z-index:4;pointer-events:none}

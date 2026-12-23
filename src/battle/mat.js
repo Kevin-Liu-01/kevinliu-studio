@@ -33,8 +33,8 @@ function summon(zone, ms, animate) {
   );
 }
 
-// The table is already projected by the tray. A hand is upright, so it
-// starts at the projected deck centre and sheds the tilt as it reaches us.
+// The rival deals on the tray. Only our own hand comes off the table
+// and sheds the tilt as the cards reach us.
 export function dealPath({ x, y, scale, angle, pitch, width, dir, flip, hand }) {
   const turn = flip ? dir * 180 : 0;
   const lift = width * (hand ? 0.66 : 0.42);
@@ -63,15 +63,16 @@ function deliveries(zone) {
   return [...zone.querySelectorAll('.reserve,.actor,.in-hand')].map((card, i) => {
     const hand = card.classList.contains('in-hand');
     const stock = hand ? card : card.querySelector('.stock');
-    const dest = hand && card.getBoundingClientRect();
+    const upright = hand && dir === 1;
+    const dest = upright && card.getBoundingClientRect();
     const width = card.offsetWidth;
     const flip = !hand || dir === 1;
     const frames = dealPath({
-      x: hand ? source.x + source.width / 2 - dest.x - dest.width / 2 : deck.offsetLeft - card.offsetLeft,
-      y: hand ? source.y + source.height / 2 - dest.y - dest.height / 2 : deck.offsetTop - card.offsetTop,
-      scale: (hand ? source.width : deck.offsetWidth) / width,
+      x: upright ? source.x + source.width / 2 - dest.x - dest.width / 2 : deck.offsetLeft - card.offsetLeft,
+      y: upright ? source.y + source.height / 2 - dest.y - dest.height / 2 : deck.offsetTop - card.offsetTop,
+      scale: (upright ? source.width : deck.offsetWidth) / width,
       angle: hand ? parseFloat(getComputedStyle(card).rotate) || 0 : 0,
-      pitch: hand ? tilt : 0,
+      pitch: upright ? tilt : 0,
       width,
       dir,
       flip,
@@ -177,52 +178,37 @@ export function exchangePath(lead, reserve, dir) {
     }),
   };
 }
-export const foldTime = 145;
-export const slideTime = 570;
+export const slideTime = 870;
 
-// Fold the outgoing projection onto its print while the incoming sheet decodes.
-export function slideCards(zone, event, paint, animate, source) {
+// Measure the two physical cards before the HUD replaces their faces.
+export function slideCards(zone, event, paint, animate) {
   const { team, active } = event.state.sides[event.side];
   const lead = zone.querySelector('.actor');
   const pick = zone.querySelector(`.reserve[data-slot="${active}"]`);
   if (!pick) return;
   const path = exchangePath(lead, pick, event.side === 'player' ? 1 : -1);
-  const incoming = team[active],
-    slot = team.findIndex((f) => f.uid === event.from);
-  const sheet = new Image();
-  sheet.src = source(incoming, event.side);
-  sheet.decode().catch(() => {});
-  const fold = animate(
-    zone.querySelector('.summon'),
-    [rest, { transform: 'scale(.5,.02)', opacity: 0 }],
-    foldTime,
-    'ease-in',
-    'forwards',
-  );
-  return {
-    start(held) {
-      fold?.cancel();
-      paint(event.state);
-      summon(zone, slideTime + 70, animate);
-      if (held) {
-        const frames = Array.from({ length: 21 }, (_, i) => {
-          const offset = i / 20;
-          const gain = 1 - offset * offset * (3 - 2 * offset);
-          return { offset, x: held.x * gain, y: held.y * gain, zoom: 1 + (held.zoom - 1) * gain };
-        });
-        tableView(zone, { frames, duration: slideTime }, animate);
-      }
-      const bench = zone.querySelector(`.reserve[data-slot="${slot}"]`);
-      if (!bench) return;
-      for (const [slot, track] of [
-        [lead, path.incoming],
-        [bench, path.outgoing],
-      ]) {
-        animate(slot.querySelector('.stock'), track.stock, slideTime, 'linear');
-        animate(slot.querySelector('.card-shadow'), track.shadow, slideTime, 'linear');
-        shine(slot, slideTime, animate);
-      }
-    },
+  const slot = team.findIndex((f) => f.uid === event.from);
+  return (held) => {
+    paint(event.state);
+    summon(zone, slideTime + 70, animate);
+    if (held) {
+      const frames = Array.from({ length: 21 }, (_, i) => {
+        const offset = i / 20;
+        const gain = 1 - offset * offset * (3 - 2 * offset);
+        return { offset, x: held.x * gain, y: held.y * gain, zoom: 1 + (held.zoom - 1) * gain };
+      });
+      tableView(zone, { frames, duration: slideTime }, animate);
+    }
+    const bench = zone.querySelector(`.reserve[data-slot="${slot}"]`);
+    if (!bench) return;
+    for (const [slot, track] of [
+      [lead, path.incoming],
+      [bench, path.outgoing],
+    ]) {
+      animate(slot.querySelector('.stock'), track.stock, slideTime, 'linear');
+      animate(slot.querySelector('.card-shadow'), track.shadow, slideTime, 'linear');
+      shine(slot, slideTime, animate);
+    }
   };
 }
 
