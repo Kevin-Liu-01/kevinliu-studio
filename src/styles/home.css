@@ -2,12 +2,11 @@
 /* The phone's one-column wall (round 5b). In its team state the dock is 100 px tall (the readout's two lines over the
    row), 8 px off the screen's foot. The wall card's height cap keeps that and 9 px more clear on Safari's small viewport
    (393 x 659: the card 321 px wide, its foot at 542 against the dock's 551, where it ran 20 px under it), and the wall
-   starts closer: 8 px under the frame, the first pocket 22 px inside the panel as at its sides. The lens lifts from a wall
-   card the same size (--wallw). Every card's what line still sets in two lines at 321 px. */
+   starts closer: 8 px under the frame, the first pocket 22 px inside the panel as at its sides. Each project
+   description still fits in two lines at 321 px. */
 @media (max-width: 563.98px) {
   main.gallery { padding-top: 8px; }
   .gallery .wall { padding-top: 16px; --hcap: calc((100svh - var(--hdr) - 147px) / 1.397); }
-  :root .inspect { --wallw: min(100vw - 2 * max(16px, 7.26vw - 6px) - 12px, max(var(--tw), (100svh - var(--hdr) - 147px) / 1.397)); }
 }
 
 /* When the gallery header is off screen, Play takes its place. */
@@ -43,33 +42,31 @@
   .wall > .pocket .card canvas { will-change: auto !important; }
 }
 @media (scripting: enabled) {
+  /* a skipped card keeps this box; the size does nothing until one is skipped */
+  [data-mode="human"] .wall > .pocket { contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
   /* Keep the grid's geometry while the engine skips offscreen cards.
      Lifted and focused cards must be free to overflow their pocket. */
   @supports (overflow-clip-margin: 1px) {
     [data-mode="human"] .wall > .pocket:not(.tile,.up,:focus-within) {
       content-visibility: auto;
-      contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63);
       overflow-clip-margin: 160px;
     }
   }
   @supports not (overflow-clip-margin: 1px) {
     [data-mode="human"] .wall > .pocket[data-skip]:not(.tile,.up,:focus-within) {
       content-visibility: auto;
-      contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63);
     }
   }
 }
 /* a theme flip's cards well off screen (frame.js skipFar): skipped for the flip's own frame at the box they already
    have, so their restyle waits until frame.js lets them back, two a frame, or all at once on a scroll */
 @media (scripting: enabled) {
-  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
+  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; }
 }
-/* the deck and the pack print every card's poster as a background (the pack's fan, twice over; the deck's previous-site
-   face), and a background is never lazy: on a phone those 1.5 MB came with the page, ahead of the first card. Both tiles
-   start far in the HTML, so their backgrounds wait until the tile observer finds them a screen away, by which time the
-   wall's own posters (the same files) are usually in the cache. A page without scripts never clears data-far, so the
-   rule holds only where scripts run */
-@media (scripting: enabled) { .wall > .pocket[data-far] :is(.fan i, .prev) { background-image: none !important; } }
+/* the deck prints the previous site's face as a background, and a background is never lazy: the tile starts far in the
+   HTML, so its picture waits until the tile observer finds it a screen away. A page without scripts never clears data-far,
+   so the rule holds only where scripts run (the pack's fan is the dock's now, always on screen) */
+@media (scripting: enabled) { .wall > .pocket[data-far] .prev { background-image: none !important; } }
 
 /* from site.css (12-21): only the home page has a wall, a dock and a Swap In list */
 /* the wall's plate is the keyboard's focus as the arrows walk it: an ink ring 2 px outside the focused pocket, sized
@@ -77,7 +74,7 @@
    pocket is opaque clay, and replaces the card's own outline while it shows (a forced-colours ring is its border) */
 .wall[data-plates] { position: relative; }
 .wall[data-plates] > .plate {
-  inset: auto; left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
+  left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
 }
 :root:not([data-mode='machine']) .wall[data-plated] > .pocket > :first-child:focus-visible { outline-color: transparent; }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows

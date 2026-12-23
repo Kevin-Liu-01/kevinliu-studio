@@ -1,4 +1,5 @@
-import { frame } from './arena/actors.js';
+import { bearing, frame } from './arena/actors.js';
+import { folder, projection } from '../src/battle/facing.js';
 import * as people from './arena/people.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,18 +87,24 @@ test('all fielded moves including tower variants have a project effect', () => {
     for (const m of Object.values(tower.moves).flat()) assert.ok(attacks['princeton-td'][1][m.id], m.id);
   }
 });
+const angles = Object.keys(bearing).flatMap((layout) => ['player', 'rival'].map((side) => [side, layout]));
+test('the board selects the direction for its formation', () => {
+  assert.equal(projection('arena', true, 0.85), 'tall');
+  assert.equal(projection('arena', false, 1.18), 'diagonal');
+  assert.equal(projection('arena', false, 1.7), 'wide');
+  assert.equal(projection('mat', true, 0.75), 'mat');
+  assert.equal(projection('mat', false, 1.21), 'tall');
+  assert.equal(projection('mat', false, 1.6), 'diagonal');
+});
 test('every Arena sprite has complete idle, command, reaction and result rows', async () => {
   const ids = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? Object.keys(forms).map((k) => 'td-' + k) : [f.id]));
   assert.equal(ids.length, 32);
   for (const id of ids) {
-    const dirs = { rival: '', player: 'rear/', 'rival-tall': 'tall/', 'player-tall': 'tall/rear/' };
+    const dirs = Object.fromEntries(angles.map(([side, layout]) => [view(side, layout), folder(layout, side)]));
     const views = Object.values(dirs).map((dir) => assets('sheets/' + dir + id + '.webp'));
     const distinct = new Set(views.map((bytes) => bytes.toString('base64')));
-    assert.equal(distinct.size, 4, id + ' needs a drawing for both sides of both fields');
+    assert.equal(distinct.size, angles.length, id + ' needs a drawing for each projection');
     for (const [side, dir] of Object.entries(dirs)) {
-      const strip = assets('portraits/' + dir + id + '.webp');
-      const { width, height } = await sharp(strip).metadata();
-      assert.deepEqual([width, height], [8 * 160, 128]);
       const [x, y, u, v] = contacts[id][side];
       for (const [cell, col, row] of [
         [0, x, y],
@@ -128,10 +135,15 @@ test('every Arena sprite has complete idle, command, reaction and result rows', 
         for (let i = 0; i < data.length; i += 4) if (!data[i + 3]) data.writeUInt32LE(0, i);
         return data;
       };
-      const neutral = await start(strip, 0);
+      const neutral = await start(assets('sheets/' + dir + id + '.webp'), 0);
+      if (!dir.startsWith('mat/')) {
+        const strip = assets('portraits/' + dir + id + '.webp');
+        const { width, height } = await sharp(strip).metadata();
+        assert.deepEqual([width, height], [8 * 160, 128]);
+        assert.ok(neutral.equals(await start(strip, 0)), id + ' reserve');
+      }
       assert.ok(neutral.equals(await start(travel, 0)), id + ' advance');
       assert.ok(neutral.equals(await start(travel, 2)), id + ' turn');
-      assert.ok(neutral.equals(await start(assets('sheets/' + dir + id + '.webp'), 0)), id + ' idle');
     }
     for (const bytes of views) await checkFrames(bytes, id, size, size);
   }
@@ -194,7 +206,7 @@ test('gesture handoffs start on the visible pose and end at rest or on the floor
 const launches = JSON.parse(assets('launches.json').toString());
 test('all firing ports follow their joints and every approach angle hits a solid sprite pixel', () => {
   for (const [id, views] of Object.entries(launches)) {
-    for (const [side, layout] of [['player'], ['rival'], ['player', 'tall'], ['rival', 'tall']]) {
+    for (const [side, layout] of angles) {
       const { ports, edge } = views[view(side, layout)];
       const measured = {};
       const loaded = frame(id, cells.draw[1], side, measured, undefined, layout);
@@ -265,10 +277,10 @@ test('dashes, slams and close attacks travel, while shells and support stay on t
 });
 
 test('each melee swing connects on its release frame and runs back to the original mark', () => {
-  for (const portrait of [true, false])
+  for (const layout of Object.keys(bearing))
     for (const dir of [1, -1]) {
+      const portrait = layout === 'tall' || layout === 'mat';
       const width = portrait ? 380 : 1300;
-      const layout = portrait ? 'tall' : 'wide';
       const player = { x: width * (portrait ? 0.46 : 0.35), y: portrait ? 420 : 490, width: portrait ? 235 : 460 };
       const rival = { x: width * (portrait ? 0.54 : 0.65), y: portrait ? 270 : 425, width: portrait ? 200 : 410 };
       for (const [id, target, moves, hits] of [
@@ -317,11 +329,11 @@ test('every ranged move leaves a loaded joint and reaches the visible defender o
   for (const side of ['player', 'rival']) {
     const player = side === 'player';
     const target = player ? 'rival' : 'player';
-    for (const portrait of [true, false]) {
+    for (const layout of Object.keys(bearing)) {
+      const portrait = layout === 'tall' || layout === 'mat';
       const near = portrait ? { x: 57, y: 252, width: 235, height: 188 } : { x: 225, y: 119, width: 450, height: 360 };
       const far = portrait ? { x: 103, y: 127, width: 205, height: 164 } : { x: 630, y: 108, width: 390, height: 312 };
       for (const id of ['jarhead', 'claude-of-tanks', 'sandbox-arena', 'agent-pets']) {
-        const layout = portrait ? 'tall' : 'wide';
         const b = { id, layout, ...(player ? far : near) };
         const bytes = frame(id, 0, target, undefined, undefined, layout);
         const touches = ({ x, y }) => {
@@ -646,13 +658,13 @@ test('trainers have a view for each field and a stance that starts on the restin
     readFileSync(new URL('../public/battle/media/trainers/roster.json', import.meta.url)).toString(),
   );
   for (const { id } of roster.trainers) {
-    const sheets = ['', 'tall/'].map((dir) => assets('people/' + dir + id + '.webp'));
-    assert.ok(!sheets[0].equals(sheets[1]), id);
+    const sheets = ['', 'tall/', 'diagonal/'].map((dir) => assets('people/' + dir + id + '.webp'));
+    assert.equal(new Set(sheets.map((sheet) => sheet.toString('base64'))).size, 3, id);
     const original = await sharp(readFileSync(new URL(`../public/battle/media/trainers/${id}.png`, import.meta.url)))
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
-    for (const [tall, sheet] of sheets.entries()) {
+    for (const [index, sheet] of sheets.entries()) {
       assert.ok(sheet.length < 40 * 1024, id);
       const { width, height } = await sharp(sheet).metadata();
       assert.deepEqual([width, height], [people.columns * 96, people.rows * 128]);
@@ -675,7 +687,7 @@ test('trainers have a view for each field and a stance that starts on the restin
           return cels[cell][(i & ~3) + 3] && value !== original.data[at];
         });
       assert.ok(facing(0), id + ' looks at the rival');
-      if (!tall) assert.ok(facing(12), id + ' looks across the wide field');
+      if (index !== 1) assert.ok(facing(12), id + ' looks across the field');
     }
   }
 });

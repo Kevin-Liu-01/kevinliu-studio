@@ -560,10 +560,7 @@
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     const ins = $('#inspect'), insCard = $('.ins-card', ins), room = $('.room', ins), sheetEl = $('.sheet', ins);
     const I = { id: null, print: null, at: null, key: '', n: 0, pushed: false, settled: false, src: null };
-    // the lens card at rest and its world poured past every corner of the room; without a GPU the room is its baked world.
-    // grow: the world spreads out of the card's box over about 240 ms (a Motion ticker on the pour's radius) as the card
-    // flies in, so the ground repaints behind it; reduced motion pours it whole at once
-    let growing = null;
+    // kevinliu.studio phone memory: card inspector
     // the screen's edge outside the world: where scrollbars are classic the page keeps its gutter (scrollbar-gutter, ui.css)
     // and the root's clay showed there as a stripe beside the world. The root takes the card's energy colour, the world's
     // own at its edges, while the lens is open; only the root restyles (background does not inherit). A root restyle
@@ -577,31 +574,10 @@
       const c = gutter && id && G.cards[id] ? G.cards[id].el.style.getPropertyValue('--e').trim() : '';
       if (c || root.style.backgroundColor) root.style.backgroundColor = c;
     };
-    function land(grow) {
-      if (!I.id || !I.print) return;
-      if (I.print.band) I.print.band.style.opacity = '';
-      if (!live()) { room.style.opacity = '1'; return; }
-      unpour(/^inspect-/);
-      if (growing) { growing(); growing = null; }
-      const key = I.key, id = I.id, at = I.at, z = I.n, o = optsOf(id), r1 = Ground.far(at) + 200;
-      const dur = grow ? K.tokens().spring * 1.33 : 0;
-      Ground.pour(key, { card: id, rect: at, r: dur ? 0 : r1, front: 180, z, ...o });
-      if (dur) {
-        let t = 0;
-        const tick = (dt) => {
-          if (I.key !== key) return false;
-          t += dt * 1000;
-          const k = M.smooth(t / dur);
-          Ground.pour(key, { card: id, rect: at, r: r1 * k, front: 180, z, ...o });
-          return k < 1;
-        };
-        growing = M.add(tick);
-      }
-      if (Ground.driver) Ground.driver();
+    function land() {
+      if (I.print?.band) I.print.band.style.opacity = '';
     }
-    // open: the card is committed to the lens in the press's own task (the address, the focus, html[data-lens]); the next
-    // frame shows it at the lens, drawn from its pocket (or from I.src, the element it was opened from) by one FLIP on
-    // --spring, while the world pours out behind it and the sheet fades in. Nothing waits on the tail; a press finishes it
+    // Commit on press, then animate the print from its pocket.
     function open(id, { push = true } = {}) {
       if (G.ritual) return;
       if (I.id) { if (id !== I.id) step(id); return; }
@@ -621,19 +597,12 @@
       root.classList.add('inspecting');
       root.dataset.lens = id; edge(id);
       G.opened(id, push);
-      // the world pours (and grows out of the card's box) on the frame after the lens's first, so the lens's first raster
-      // and the world's first draw never share a frame (speed review 2, 12-11: drawn together, a WebKit phone's tap showed
-      // nothing for 130 to 180 ms); the card's tail and the sheet's fade start from the press's frame
-      pourNext(true);
+      settle();
       K.tail(insCard, from, { to: I.at });
-      K.fade(sheetEl, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
-      // the art row under the card (gallery.js .lart, round 6) arrives with the record
-      const lart = ins.querySelector('.lart');
-      if (lart && !lart.hidden) K.fade(lart, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
+      K.fade(fine.matches ? sheetEl : $('.sheet-head', ins), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
-    // a step prints the next card and its sheet together, so the two never disagree; dir (-1 or 1) slides the new card
-    // in from that side as a settle, which the next step finishes before it starts its own. The last card's world goes
-    // with it and the new one pours on the next frame, as an open's does
+    // Only the title moves on touch. Moving a layered print while the new
+    // frame is decoding would re-rasterize its masks on WebKit.
     function step(id) {
       const { cards } = G;
       const dir = arguments.length > 1 ? arguments[1] : 0; // the side the card comes from (-1 or 1); kept off the signature, a site anchor
@@ -645,22 +614,17 @@
       cards[id].el.style.visibility = 'hidden';
       root.dataset.lens = id; edge(id);
       I.key = 'inspect-' + ++I.n;
-      unpour(/^inspect-/);
       G.stepped(id);
-      pourNext(false);
-      // transform only: an opacity on the lens card's masked layers makes WebKit render the whole stack offscreen each frame.
-      // On a fine pointer only: on a phone the slide re-rasters the large layered card mid-tail, a 50 to 100 ms frame in
-      // every step on WebKit (speed review 2); there the new card lands in place, its swipe the direction
-      if (dir && fine.matches) K.fade(insCard, [{ transform: `translateX(${dir * 24}px)` }, { transform: 'none' }], { token: 'in' });
+      settle();
+      if (dir && fine.matches) K.fade(insCard, [{ transform: 'translateX(' + dir * 16 + 'px)' }, { transform: 'none' }], { token: 'in' });
+      K.fade($('.sheet-head', ins), [{ opacity: 0.6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
-    // the world of the lens's card, on the frame after the lens's own (the first rAF runs in that frame, the second in the
-    // next); a close in between pours nothing, and a later step's own call pours its card. grow: an open's world spreads
-    // out of the card's box (land)
-    function pourNext(grow) {
+    function settle() {
       const key = I.key;
+      I.settled = false;
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (!I.id) return;
-        if (I.key === key) land(grow);
+        if (!I.id || I.key !== key) return;
+        land();
         I.settled = true;
         G.inert(true);
       }));
@@ -674,8 +638,6 @@
       cue('card.close');
       ins.classList.remove('open');
       G.leaving(fromPop);
-      if (growing) { growing(); growing = null; }
-      unpour(/^inspect-/);
       Ground.remove('lens');
       insCard.replaceChildren();
       ins.hidden = true;
@@ -696,36 +658,6 @@
       // (harness lens-close 169 ms to the next paint against 38 without it)
       if (at && home && fine.matches) K.tail(el, at, { to: home, ms: K.tokens().out });
     }
-    // The lens is printed once at idle after boot, unseen, so the first open pays for no first-time work (its style,
-    // layout, type shaping, code paths and canvas): the first card's copy and sheet are written into the closed lens and
-    // its print drawn on the next frame, then the copy and the print go. The sheet stays, as it does after a close.
-    let lensWarm = false;
-    function warmLens() {
-      if (lensWarm || I.id || G.ritual || !ins.hidden) return;
-      lensWarm = true;
-      const id = Object.keys(G.cards)[0];
-      G.fill(id, { hi: false }); // the rest cut: an unseen print fetches nothing new
-      G.sheet(id);
-      insCard.getBoundingClientRect();
-      // and shown once inside this task at opacity 0, so the style of a shown lens is computed once too; no
-      // frame paints it, and nothing in it can take focus between the two lines
-      ins.style.opacity = '0'; ins.hidden = false; getComputedStyle(insCard).visibility;
-      ins.hidden = true; ins.style.opacity = ''; getComputedStyle(insCard).visibility;
-      I.id = null; I.print = null;
-      if (live() && Ground.driver) Ground.driver();
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (I.id) return; Ground.remove('lens'); insCard.replaceChildren(); }));
-    }
-    // At idle after boot: the world canvas and the shared canvas take the viewport's size once, so no open allocates
-    // them; then the lens is printed once
-    {
-      let tries = 0;
-      const boot = () => {
-        if (live() && Ground.prewarm && Ground.prewarm([])) { if (Ground.driver) Ground.driver(); idle(warmLens); return; }
-        if (++tries < 40) setTimeout(boot, 250);
-      };
-      idle(boot);
-    }
-
     return { printOf, measure, size, write, aim, rest, openPack, ready, reveal, endReveal, I, lift: { open, step, close, land } };
   };
 })();

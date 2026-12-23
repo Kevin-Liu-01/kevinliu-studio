@@ -92,3 +92,20 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .move-stage .figure {position:absolute;inset:0;background-size:800% 800%;image-rendering:pixelated;transform-origin:50% 87.5%}
 .move-stage [data-side=rival] .figure {scale:-1 1}
 .move-stage .particles {position:absolute;inset:0;width:100%;height:100%;z-index:6;image-rendering:pixelated}
+
+/* ---------- a card's page: the stand holds the record, the info column its twin block by block, each tile framed ---------- */
+/* the stand's card is out of layout as on the wall: hidden, its glare and gloss layers still reached past the screen's
+   edge at 390 and scrolled the page sideways; the record takes its size from the same rules */
+:root[data-mode='machine'] .cardpage .stand > :is(.card, .cp-arts) { display: none; }
+:root[data-mode='machine'] .cardpage .stand > .rec { --card: min(440px, 100cqw - 8px); grid-area: 1 / 1; width: var(--card); aspect-ratio: 63 / 88; font-size: max(10px, calc(var(--card) * 0.034)); }
+/* the head's logo is the human form's picture: it keeps its box, hidden, under the heading's twin line */
+:root[data-mode='machine'] .cardpage .cp-logo { visibility: hidden; }
+:root[data-mode='machine'] .cardpage .info .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 14px/1.5 var(--mono); }
+/* an address inside a twin line is text, not the tile its human link is (.cp-related a is a padded grid that cannot wrap) */
+:root[data-mode='machine'] .cardpage .info .mx a { display: inline; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; }
+:root[data-mode='machine'] .cardpage .info .mx .mk { font: inherit; color: var(--t-dim); }
+:root[data-mode='machine'] .cardpage .cp-what > .mx { font-size: 17px; line-height: 1.45; color: var(--t-hi); }
+/* the discipline pills' rule (.cp-disc span) reaches the machine form too; it is text, not a pill */
+:root[data-mode='machine'] .cardpage .cp-disc > .mx { display: flex; align-items: center; min-height: 0; border-radius: 0; background: none; box-shadow: none; font-size: 14px; color: var(--t-dim); }
+:root[data-mode='machine'] .cardpage .cp-trait > .mx { margin: 0; }
+:root[data-mode='machine'] .cardpage .cp-pin > .mx { color: var(--t-dim); }

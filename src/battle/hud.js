@@ -182,7 +182,7 @@ export function createHud(rules, t) {
       if (card.dataset.key !== key) {
         card.dataset.key = key;
         card.innerHTML = mat ? face(f, def, t, false) : sprite(f, side, layout);
-        $('.stand', zone).innerHTML = mat ? sprite(f, side) : '';
+        $('.stand', zone).innerHTML = mat ? sprite(f, side, layout) : '';
         $('.summon .life', zone)?.remove();
         if (mat) $('.summon', zone).insertAdjacentHTML('beforeend', life(f));
       }

@@ -6,12 +6,14 @@ import { FIGHTERS } from '../../vendor/battle/vendor/engine.js';
 import { FORMS } from '../../public/battle/shared/forms.js';
 import { cells, size } from '../../src/battle/motion.js';
 import { stride, travelRows } from '../../src/battle/travel.js';
-import { frame, travelFrame } from './actors.js';
+import { bearing, frame, travelFrame } from './actors.js';
+import { folder, view as viewKey } from '../../src/battle/facing.js';
 import { W, H } from './pixel.js';
 const target = fileURLToPath(new URL('../../src/battle/sheets/', import.meta.url));
 fs.mkdirSync(target, { recursive: true });
 // Pick a solid leading edge near the torso, ignoring narrow aerials, tips
-// and stray particles. The two camera angles project different silhouettes.
+// and stray particles. Angled or hollow shapes may have gaps even in a
+// dense patch, so test the exact strike pixel as well.
 function contactPoint(bytes) {
   let best = -Infinity,
     point;
@@ -20,7 +22,7 @@ function contactPoint(bytes) {
       if (!bytes[(y * W + x) * 4 + 3]) continue;
       let solid = 0;
       for (let j = -4; j <= 4; j++) for (let i = -7; i <= 0; i++) if (bytes[((y + j) * W + x + i) * 4 + 3]) solid++;
-      if (solid < 60) continue;
+      if (solid < 60 || !bytes[(y * W + x - 2) * 4 + 3]) continue;
       const score = x - Math.abs(y - 66) * 0.42;
       if (score > best) {
         best = score;
@@ -75,19 +77,18 @@ function silhouette(bytes) {
   return { cy, edge };
 }
 const travelOnly = process.argv.includes('--travel');
-const filter = process.argv.slice(2).filter((arg) => arg !== '--travel');
+const filter = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const forms = Object.keys(FORMS['princeton-td'].forms);
 const all = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? forms.map((k) => 'td-' + k) : [f.id]));
 const ids = filter.length ? filter : all;
 const angles = ['rival', 'player'];
-// Every fighter has four views: both sides of a wide board and of a tall one.
-const layouts = ['wide', 'tall'];
+const layouts = Object.keys(bearing);
 const views = layouts.flatMap((layout) => angles.map((side) => ({ side, layout })));
-const key = ({ side, layout }) => (layout === 'tall' ? side + '-tall' : side);
+const key = ({ side, layout }) => viewKey(side, layout);
 const place = (dir, id, { side, layout }) => {
-  const folder = dir + (layout === 'tall' ? 'tall/' : '') + (side === 'player' ? 'rear/' : '');
-  fs.mkdirSync(folder, { recursive: true });
-  return folder + id + '.webp';
+  const path = dir + folder(layout, side);
+  fs.mkdirSync(path, { recursive: true });
+  return path + id + '.webp';
 };
 if (!travelOnly) {
   const contacts = {},
@@ -139,10 +140,12 @@ for (const id of ids) {
 // One compact, native-resolution idle strip per angle. Only the four reserves
 // are requested. Use every other idle cel and omit all of the combat poses.
 const small = target + '../portraits/';
+// Mat reserves are card faces.
+const reserves = views.filter(({ layout }) => layout !== 'mat');
 for (const id of ids)
-  for (const view of views)
+  for (const view of reserves)
     await sheet(place(small, id, view), size, 1, (i) =>
       frame(id, i * 2, view.side, undefined, undefined, view.layout),
     );
 
-await import('./locations.js');
+if (!process.argv.includes('--sprites-only')) await import('./locations.js');

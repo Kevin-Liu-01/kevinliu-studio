@@ -16,7 +16,11 @@ const file = (path) => fileURLToPath(new URL(path, root));
 
 // Shoulders shift by a share of their width, heads turn in radians. The tall
 // field runs away from the camera, which the drawings already look along.
-const heading = { wide: { torso: 0.17, head: 0.44 }, tall: { torso: 0.06, head: 0.16 } };
+const heading = {
+  wide: { torso: 0.17, head: 0.44 },
+  diagonal: { torso: 0.12, head: 0.31 },
+  tall: { torso: 0.06, head: 0.16 },
+};
 
 // Drawn looking over the other shoulder. These take the idle head instead.
 const away = { bram: [10, 11] };
@@ -188,7 +192,12 @@ export async function people(id, cast, layout) {
   const feet = (i) => box(i).top + box(i).height;
   const to = heading[layout];
   const poses = cels.map((cel, i) => {
-    if (i > 11) return cel;
+    if (i > 11) {
+      // On the diagonal the near trainer still shows the back of their
+      // head, with the shoulders and hair turning into the throw.
+      if (layout !== 'diagonal') return cel;
+      return turn(cel, heads[i], feet(i), { torso: -to.torso, head: -to.head - (i === 14 ? 0.14 : 0) });
+    }
     // A cheer is shared with the viewer, so the face turns only half as far.
     return turn(cel, heads[i], feet(i), { ...to, head: to.head * (i === 8 ? 0.5 : 1) });
   });
@@ -203,8 +212,8 @@ export async function people(id, cast, layout) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { trainers } = JSON.parse(readFileSync(file('public/battle/media/trainers/roster.json'), 'utf8'));
-  for (const layout of ['wide', 'tall']) {
-    const folder = `src/battle/people/${layout === 'tall' ? 'tall/' : ''}`;
+  for (const layout of Object.keys(heading)) {
+    const folder = `src/battle/people/${layout === 'wide' ? '' : layout + '/'}`;
     mkdirSync(file(folder), { recursive: true });
     for (const cast of trainers) {
       const poses = await people(cast.id, cast, layout);

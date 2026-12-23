@@ -1,6 +1,8 @@
 import contacts from './contacts.json' with { type: 'json' };
 import { cells, path, span, toNeutral } from './motion.js';
 import { stride, gaitOf } from './travel.js';
+import { view } from './facing.js';
+export { view };
 
 // All times are on the same clock as the step, contact flash and HP update.
 export const contactTime = 560;
@@ -8,8 +10,6 @@ export const repeatTime = 155;
 const returnTime = 785;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
-// The bake measures each of a fighter's four views.
-export const view = (side, layout) => (layout === 'tall' ? side + '-tall' : side);
 
 // Measure from the planted foot, not the transparent edge of a sprite cell.
 // Reach is the forward edge of the release pose. The other anchor is the

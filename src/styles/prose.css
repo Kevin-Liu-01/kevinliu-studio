@@ -8,3 +8,8 @@
 .prose .lede { font-size: 20px; line-height: 1.45; }
 .prose dt { margin-top: 18px; font: 700 17px/24px var(--sans); }
 .prose dd { margin: 4px 0 0; }
+
+/* ---------- plain pages: each paragraph, list item and index row holds its twin's source ---------- */
+:root[data-mode='machine'] .prose .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 var(--mono); }
+:root[data-mode='machine'] .prose .lede > .mx { font-size: 17px; color: var(--t-hi); }
+:root[data-mode='machine'] .prose li.sw::marker { color: transparent; }
