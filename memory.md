@@ -1953,3 +1953,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 
 - **Changed**: under 380 px the dock's wells are 32 px wide and the rival's stack steps by 6 px (sync.mjs, ui.css patch).
   At 320 the row had left the count no width, so it printed over the wells. Pack and Play keep their 44 px.
+
+## 2026-12-22 Turning through switches and melee attacks
+
+- Each model shares one travel sheet between the two sides, the Arena and the Mat. Run
+  `node scripts/arena/bake.js --travel` after changing a rig or its travel projections.
+- Rows follow the direction of the feet projected onto the floor. Keep height changes from jumps and wingbeats
+  out of that calculation. Columns share a stride across headings. The final row must match the eight idle
+  views pixel for pixel so the combat and reserve poses join cleanly.
