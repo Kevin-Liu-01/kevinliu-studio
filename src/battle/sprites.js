@@ -182,7 +182,7 @@ export function stance(el, name, animate) {
   else strip(el, span(route, 0, 1), 120, animate, () => settle(el, 0, animate));
 }
 
-export function pose(side, name, length, animate, scope = document, hold = 0) {
+export function pose(side, name, length, animate, scope = document, hold = 0, tracking = undefined) {
   const zone = scope.querySelector(`[data-side="${side}"].sprite-pair, .side[data-side="${side}"]`);
   const el = zone.querySelector('.figure');
   if (!el) return;
@@ -197,6 +197,7 @@ export function pose(side, name, length, animate, scope = document, hold = 0) {
     animate,
     () => settle(el, last, animate),
   );
-  if (name !== 'hurt' && name !== 'out') coach(zone.querySelector('.trainer'), side === 'player', name, length, animate);
+  if (name !== 'hurt' && name !== 'out')
+    coach(zone.querySelector('.trainer'), side === 'player', name, length, animate, 0, tracking);
   return clock;
 }

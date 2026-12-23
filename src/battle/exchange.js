@@ -3,6 +3,7 @@ import { slideCards, slideTime } from './mat.js';
 import { recall } from './entrance.js';
 import { crossing, gaitOf } from './travel.js';
 import { coach } from './trainers.js';
+import { switchFocus } from './gaze.js';
 import { source, leadToRest, printSource, travelTile, loadArt as load } from './sprites.js';
 
 export const cueTime = 130;
@@ -109,6 +110,11 @@ function lanes(params, outgoing, incoming) {
   ];
 }
 
+function watchSwitch(zone, box, side, retreat, advance, duration, animate, fallen) {
+  const route = switchFocus(retreat.focus, advance.focus, fallen);
+  coach(zone.querySelector('.trainer'), side === 'player', 'enter', duration, animate, 0, { box, route });
+}
+
 export function matExchange(zone, event, paint, animate) {
   const slide = slideCards(zone, event, paint, animate);
   if (!slide) return;
@@ -134,6 +140,7 @@ export function matExchange(zone, event, paint, animate) {
       const rect = reserve.getBoundingClientRect();
       const bench = { x: rect.x - box.x + rect.width / 2, y: rect.y - box.y + rect.height / 2, width: rect.width };
       const [retreat, advance] = lanes({ lead, bench, side, height: box.height, layout }, outgoing, incoming);
+      watchSwitch(zone, box, side, retreat, advance, slideTime, animate, !back);
       if (back) remove.push(travel(stand, back, retreat, lead.width, animate, slideTime, false));
       slide(held);
       remove.push(travel(stand, forward, advance, lead.width, animate, slideTime, true));
@@ -153,14 +160,13 @@ export function exchange(zone, event, animate, rate, prepared) {
   const card = zone.querySelector('.fighter');
   const replacement = zone.querySelector(`.reserve[data-slot="${group.active}"]`);
   if (!outgoing || !replacement || !card.querySelector('.figure')) return;
-  // Only the two moving fighters fetch travel rows. The trainer signals
-  // while those decode and the lead settles from its current idle phase.
+  // The lead settles while both travel sheets decode. Start the trainer's
+  // signal together with the crossing so a slow fetch can't split them.
   const { print, forward, leadArt } = prepared ?? preloadReplacement(event);
   const back = outgoing.hp ? load(source(outgoing, side, 'travel')) : null;
   const reserveArt = load(source(outgoing, side, 'portraits', layoutOf(side)));
   const oldLead = card.querySelector('.figure').style.backgroundImage;
   const oldBench = replacement.querySelector('.portrait').style.backgroundImage;
-  coach(zone.querySelector('.trainer'), side === 'player', 'enter', exchangeTime, animate);
   if (outgoing.hp) leadToRest(card.querySelector('.figure'), cueTime, animate);
   // Walk the visible eight-cell portrait back to the same neutral pose.
   const portrait = replacement.querySelector('.portrait');
@@ -183,6 +189,7 @@ export function exchange(zone, event, animate, rate, prepared) {
         bench = anchor(replacement, box, true);
       const params = { lead, bench, side, height: box.height, layout: layoutOf(side) };
       const [retreat, advance] = lanes(params, outgoing, incoming);
+      watchSwitch(zone, box, side, retreat, advance, exchangeTime, animate, !back);
       const world = zone.closest('.world');
       const view = world.getBoundingClientRect();
       const frames = switchPath(view, box, retreat.focus, advance.focus, rate, held);

@@ -10,6 +10,7 @@ import { gaitOf } from './travel.js';
 import { volley } from './ranged.js';
 import { pose, leadToRest, prepareTravel, strikePoses, cancelMotion } from './sprites.js';
 import { coach, respond } from './trainers.js';
+import { watch } from './gaze.js';
 import { signature } from './attacks.js';
 import { entrance } from './entrance.js';
 import { finale, revealResults } from './finale.js';
@@ -71,6 +72,14 @@ export function describe(e, E, t) {
   }
 }
 
+// A sidestep is a glance, without a second command gesture.
+function dodge(node, box, rear, duration, animate, route) {
+  const trainer = node.closest('.side')?.querySelector('.trainer');
+  if (!trainer) return;
+  const rest = [0, 1].map((offset) => ({ offset, cell: rear ? 12 : 0, opacity: 1 }));
+  watch(trainer, rear, duration, animate, [rest], { box, route });
+}
+
 // The full field and move preview share the exact same foot and strike marks.
 function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
   const dir = side === 'player' ? 1 : -1;
@@ -94,10 +103,25 @@ function closeIn(attacker, defender, side, box, recipe, hits, miss, animate) {
   plan.clock = animate(attacker, plan.ground, plan.duration, 'linear');
   animate(sprite, plan.body, plan.duration, 'linear');
   strikePoses(sprite, side, plan, animate);
-  coach(attacker.closest('.side')?.querySelector('.trainer'), dir === 1, 'cast', plan.duration, animate);
+  const trainer = attacker.closest('.side')?.querySelector('.trainer');
+  if (trainer) {
+    const count = Math.ceil(plan.duration / 20);
+    const route = Array.from({ length: count + 1 }, (_, i) => {
+      const p = plan.sample((i * plan.duration) / count);
+      const floor = a.y + p.y;
+      return { x: a.x + p.x, floor, y: floor - p.lift - a.width * p.scale * 0.3 };
+    });
+    coach(trainer, dir === 1, 'cast', plan.duration, animate, 0, { box, route });
+  }
   if (miss) {
     // Sidestep before contact, in front of the reserve health bars.
     const x = dir * b.width * 0.22;
+    const home = { x: b.x, y: b.y - b.width * 0.3, floor: b.y };
+    const step = { ...home, x: b.x + x };
+    dodge(defender, box, dir < 0, contactTime + 390, animate, [
+      { ...home, offset: 0 }, { ...home, offset: 0.32 }, { ...step, offset: 0.54, y: step.y - b.width * 0.064 },
+      { ...step, offset: 0.72 }, { ...home, offset: 1 },
+    ]);
     const mark = defender.closest('.actor,.summon');
     if (mark) animate(mark, [{ zIndex: 5 }, { zIndex: 5 }], contactTime + 390, 'linear');
     animate(
@@ -180,17 +204,26 @@ function shoot(me, foe, side, box, recipe, hits, miss, animate, scope) {
     const { left, top, width, height } = el.getBoundingClientRect();
     return { id: el.dataset.model, layout: el.dataset.layout, x: left - box.left, y: top - box.top, width, height };
   }
-  const flight = volley(bounds(me), bounds(foe), side, recipe, hits, miss);
-  flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold);
+  const a = bounds(me), b = bounds(foe);
+  const flight = volley(a, b, side, recipe, hits, miss);
   const { x, y } = flight.brace;
+  const mark = (r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, floor: r.y + r.height * 0.875 });
+  let tracking;
   if (x || y) {
+    const home = mark(a);
+    const held = { x: home.x + x, y: home.y + y, floor: home.floor + y };
+    const start = (flight.first - 35) / flight.duration, end = (flight.first + flight.hold + 45) / flight.duration;
+    tracking = { box, route: [
+      { ...home, offset: 0 }, { ...held, offset: start }, { ...held, offset: end },
+      { ...home, offset: 0.9 }, { ...home, offset: 1 },
+    ] };
     const braced = `translate(${x}px,${y}px)`;
     animate(
       me.parentElement,
       [
         { transform: 'none', easing: 'ease-in-out' },
-        { transform: braced, offset: (flight.first - 35) / flight.duration },
-        { transform: braced, offset: (flight.first + flight.hold + 45) / flight.duration, easing: 'ease-in-out' },
+        { transform: braced, offset: start },
+        { transform: braced, offset: end, easing: 'ease-in-out' },
         { transform: 'none', offset: 0.9 },
         { transform: 'none' },
       ],
@@ -198,8 +231,16 @@ function shoot(me, foe, side, box, recipe, hits, miss, animate, scope) {
       'linear',
     );
   }
+  flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold, tracking);
   if (miss) {
     const dir = side === 'player' ? 1 : -1;
+    const home = mark(b);
+    dodge(foe, box, dir < 0, flight.duration, animate, [
+      { ...home, offset: 0 }, { ...home, offset: 0.27 },
+      { ...home, offset: 0.51, x: home.x + dir * 0.19 * b.width, y: home.y + b.height * 0.04 },
+      { ...home, offset: 0.67, x: home.x + dir * 0.16 * b.width, y: home.y + b.height * 0.02 },
+      { ...home, offset: 1 },
+    ]);
     animate(
       foe.parentElement,
       [

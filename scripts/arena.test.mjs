@@ -16,6 +16,7 @@ import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } fr
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
 import { gesture, throwTime } from '../src/battle/trainers.js';
+import { bearings, looks, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
 
@@ -503,6 +504,45 @@ test('melee contacts follow the same impact frame clock as ranged attacks', () =
   }
 });
 
+test('each trainer follows the same charge out and back, with lift independent of the turn', () => {
+  for (const rear of [false, true]) {
+    const dir = rear ? 1 : -1;
+    const eye = { x: 0, y: 70, floor: 150, height: 120, home: -dir * 22 };
+    const near = { x: dir * 100, floor: 150, y: 110 };
+    const far = { x: dir * 160, floor: 150 - dir * 135, y: 110 - dir * 135 };
+    const air = sightline(eye, { ...near, y: 35 }, rear);
+    assert.equal(air.yaw, sightline(eye, near, rear).yaw);
+    assert.equal(air.pitch, -1);
+    assert.equal(sightline(eye, near, rear).pitch, 1);
+    const path = watchPath(eye, rear, [near, far, far, near, near], 1420);
+    assert.ok(path.some(({ column }) => bearings[column] * dir < -44));
+    assert.equal(path[0].column, path.at(-1)?.column);
+    for (const [i, key] of path.entries()) {
+      if (i) assert.ok(Math.abs(key.column - path[i - 1].column) <= 1);
+    }
+    for (const name of ['cast', 'enter', 'throw']) {
+      const poses = gesture(rear, name).map(([offset, cell]) => ({ offset, cell }));
+      const frames = watchFrames(poses, path, rear);
+      for (const { backgroundPosition, easing } of frames) {
+        const [x, y] = backgroundPosition.split(' ').map(parseFloat);
+        assert.equal(easing, 'step-end');
+        assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100);
+        assert.equal(y > 50, rear);
+      }
+    }
+  }
+});
+
+test('trainers hand off at the crossing and watch a forced replacement from the start', () => {
+  const lane = (x) => Array.from({ length: 21 }, (_, i) => ({ offset: i / 20, x, y: 120, floor: 170 }));
+  const back = lane(20), incoming = lane(90);
+  const watch = switchFocus(back, incoming, false);
+  assert.equal(watch[0].x, 20);
+  assert.ok(watch[10].x > 20 && watch[10].x < 90);
+  assert.equal(watch[20].x, 90);
+  assert.deepEqual(switchFocus(back, incoming, true), incoming);
+});
+
 test('trainer reactions recover to the right view and the final poses match their held cells', () => {
   for (const rear of [false, true]) {
     const idle = rear ? 12 : 0;
@@ -731,6 +771,32 @@ test('trainers have a view for each field and a stance that starts on the restin
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
+    const turns = assets('people/gaze/' + id + '.webp');
+    assert.ok(turns.length < 72 * 1024);
+    const { data, info } = await sharp(turns).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [96 * bearings.length, 128 * looks.length * 2]);
+    for (const rear of [0, 1]) {
+      // Head and shoulders turn independently above planted feet.
+      const idle = rear * looks.length + looks.findIndex(([p, n]) => p === 0 && n === 0);
+      const band = (column, top, height) => Buffer.concat(Array.from({ length: height }, (_, i) => {
+        const start = ((idle * 128 + top + i) * info.width + column * 96) * 4;
+        return data.subarray(start, start + 96 * 4);
+      }));
+      assert.notDeepEqual(band(2, 15, 20), band(8, 15, 20), id);
+      assert.notDeepEqual(band(2, 40, 18), band(8, 40, 18), id);
+      assert.deepEqual(band(2, 94, 34), band(8, 94, 34), id);
+      // The release object and fingers must stay on their original marks.
+      const cell = rear ? 15 : 6;
+      const row = rear * looks.length + looks.findIndex(([p]) => p === 2);
+      for (let y = 0; y < 128; y++) {
+        const x = rear ? 74 : 0;
+        const start = ((Math.floor(cell / 4) * 128 + y) * original.info.width + (cell % 4) * 96 + x) * 4;
+        for (let j = 0; j < bearings.length; j++) {
+          const at = ((row * 128 + y) * info.width + j * 96 + x) * 4;
+          for (let i = 3; i < 22 * 4; i += 4) assert.equal(data[at + i], original.data[start + i], id);
+        }
+      }
+    }
     for (const [index, sheet] of sheets.entries()) {
       assert.ok(sheet.length < 40 * 1024, id);
       const { width, height } = await sharp(sheet).metadata();

@@ -146,7 +146,7 @@ export function crossing({ lead, bench, height, arriving, gait, other, side, id 
       arc;
     const translate = (h) =>
       `translate3d(${(x - lead.width / 2).toFixed(2)}px,${(y - lead.width * 0.7 - h).toFixed(2)}px,0)`;
-    focus.push({ offset, x, y: y - width * 0.3 - (air(gait) ? lift : 0) });
+    focus.push({ offset, x, y: y - width * 0.3 - (air(gait) ? lift : 0), floor: y, gazeY: y - width * 0.3 - lift });
     body.push({
       offset,
       transform: `${translate(lift)} scale(${scale}) rotate(${tilt}deg) scaleX(${side === 'player' ? 1 : -1})`,

@@ -154,6 +154,8 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 .trainer img {position:absolute;width:800%;height:400%;max-width:none;left:0;top:-300%;image-rendering:pixelated}
 [data-side=rival] .trainer img {top:-200%}
 .trainer img+img {opacity:0}
+.trainer .tracking,.trainer .tracking b {position:absolute;inset:0;pointer-events:none}
+.trainer .tracking b {image-rendering:pixelated;background-repeat:no-repeat;contain:paint}
 /* Pixel accents for surprise, a knockout and a well-placed strike. */
 .trainer i {position:absolute;opacity:0;left:calc(38% - var(--dir)*18%);top:1%;width:24%;aspect-ratio:1;color:#fff8cc;
  filter:drop-shadow(0 2px 0 #21233a) drop-shadow(1px 0 0 #21233a);transform-origin:50% 95%}
