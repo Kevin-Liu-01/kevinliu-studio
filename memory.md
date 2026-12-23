@@ -2005,3 +2005,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Regenerate a changed rig with `node scripts/arena/bake.js --sprites-only <id>` to keep both sides, reserve
   strips, travel, contacts and launch points aligned. The same ID filter works for `capture-moves.js`.
   Keep projectile shapes in `marks.js` so the hand and gallery preview the effects used on the field.
+
+## 2026-12-23 Move-specific sprite animation
+
+- All 31 projects and the seven tower forms use the move ID on the current model to select a 16-frame
+  sequence. Keep joint motion in `scripts/arena/gestures.js` and use `sheetMoves` for the order. The first
+  eight rows still hold shared reactions, celebration and the fallback attack.
+- Rebuild the projected firing and contact marks with every gesture change. Run the Arena tests to check
+  the decoded frames in all eight views, including the outline margin and the loaded and extended joints.
