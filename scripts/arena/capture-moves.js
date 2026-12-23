@@ -43,6 +43,23 @@ const variants = {
 // Distinguish the tower's basic attacks from the upgrade branches,
 // including the tower utilities that all raise the same shield.
 const accents = {
+  'inline-flags': '#ff315d',
+  'why-and-fix': '#ffb721',
+  'ai-tells': '#c650ff',
+  'seal-script': '#ed3032',
+  'thirty-styles': '#ff7943',
+  'seal-paste': '#e82d4d',
+  'press-again': '#3cb995',
+  'golden-grid': '#ffae27',
+  'spiral-wordmark': '#df7e10',
+  'collection-index': '#40c7de',
+  'paper-and-ink': '#8f90ff',
+  'crate-opening': '#48cffe',
+  'portal-summon': '#a341fc',
+  'add-boxes': '#ffb543',
+  hackheist: '#fc392e',
+  retrohacks: '#ff63ca',
+  coffeehacks: '#ff9a42',
   'boss-wave': '#fc4ea6',
   'fluid-cover': '#0fecdf',
   'gatling-gun': '#ffb447',
@@ -438,13 +455,15 @@ try {
     window.effectBrush = (await import('/marks.js')).effectBrush;
     await document.fonts.load('900 22px "Katagami Round"');
   });
-  for (const entry of entries) {
+  const ids = process.argv.slice(2);
+  const selected = entries.filter(({ name }) => !ids.length || ids.includes(name.split('.')[0]));
+  for (const entry of selected) {
     const png = await page.evaluate(draw, entry);
     const bytes = Buffer.from(png.split(',')[1], 'base64');
     const tile = await sharp(bytes).resize(240, 176).webp({ quality: 78 }).toBuffer();
     await writeFile(new URL('../../src/battle/moves/' + entry.name + '.webp', import.meta.url), tile);
   }
-  console.log('Printed', entries.length, 'moves');
+  console.log('Printed', selected.length, 'moves');
 } finally {
   await browser.close();
 }

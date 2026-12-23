@@ -164,9 +164,9 @@ export function trajectory(width, dir, recipe, hits, miss, sources, impact) {
         case 'rainbow':
         case 'rewind': {
           const spin = phase + (path === 'rewind' ? -1 : 1) * t * tau;
-          const radius = path === 'vortex' ? 92 - 65 * t : 52;
+          const radius = recipe.icon === 'wordmark' ? 96 - i * 7 : path === 'vortex' ? 92 - 65 * t : 52;
           x = radius * cos(spin);
-          y = radius * sin(spin);
+          y = radius * sin(spin) * (recipe.icon === 'poster' ? 0.52 : 1);
           break;
         }
       }

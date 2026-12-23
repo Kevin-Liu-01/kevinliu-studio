@@ -2009,3 +2009,27 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Home and Battle share BattleNav. Keep the native endpoints and scroll restoration, and leave the morph
   native when keyframes are unavailable. Size the command slots on first paint. Trainer sheet coordinates
   are percentages of the image, eight columns by four rows, so animating them keeps the layout still.
+
+## 2026-12-23 Trainer views and the results loop
+
+- Run `node scripts/arena/people.js` after changing pivots or silhouettes. The normal and tracking sheets share
+  `homeBearing` and the same pose renderer. The tracking frame at each home angle must match the normal pose
+  pixel for pixel on both sides. Keep the throw and foot positions registered to the original atlas.
+- On results, keep the winning trainer and fighter on the final cheer between hops. The trainer's shadow and
+  base stay planted. Stop outgoing CSS loops at both result boundaries, including replay and rematch, because
+  WebKit can otherwise retain the old stance or a hidden reserve portrait.
+
+## 2026-12-23 Complete battle roster
+
+- New battles use showdown-v4. Keep the v3 broadcast kit available to stamped links. Build the current roster
+  with `scripts/lib/field-engine.mjs` so the gallery, card pages, rival draws, offline art and battle agree.
+  Reconcile the five additions when the upstream pin changes. Never extend the synced files by hand.
+- Regenerate a changed rig with `node scripts/arena/bake.js --sprites-only <id>` to keep both sides, reserve
+  strips, travel, contacts and launch points aligned. The same ID filter works for `capture-moves.js`.
+  Keep projectile shapes in `marks.js` so the hand and gallery preview the effects used on the field.
+
+## 2026-12-23 One engine for all three battles
+
+- The 3D battle loads showdown-v4 through `loadBattle` too, so a battle under way still moves between the three. A
+  fighter with no file in `src/duel/models/cast/` stands as its own card (`models/standee.js`) and plays its
+  discipline's attacks. Give it a model and moves by adding its two `cast/` files, then retake its stills.

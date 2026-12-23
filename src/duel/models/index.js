@@ -1,12 +1,13 @@
 // The cast as real models: after `loadModel(id)`, `model(id)` builds one fighter, sized and standing on the ground, facing +z.
 import { THREE, kit, rbox } from './kit.js';
+import { standee } from './standee.js';
 
 // one file a fighter (`cast/<id>.js`), fetched when a team that has it is dealt
 const FILES = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('./cast/*.js')), BUILD = /** @type {Record<string, any>} */ ({});
 export const IDS = Object.keys(FILES).map((f) => f.slice(7, -3));
-// a fighter whose file will not load still stands, as a plain block, and the battle goes on
+// a fighter with no file yet stands as its own card (standee.js); one whose file will not load, as a plain block, and the battle goes on
 const block = (/** @type {any} */ k) => { const g = k.group(); k.mesh(rbox(1.6, 2, 0.5, 0.2), k.mat('#dfe4ec', { rough: 0.4 }), 0, 1, 0, g); return { g }; };
-export async function loadModel(/** @type {string} */ id) { if (BUILD[id]) return; try { BUILD[id] = (await FILES[`./cast/${id}.js`]?.())?.default ?? block; } catch (e) { console.error(`model of ${id}`, e); BUILD[id] = block; } }
+export async function loadModel(/** @type {string} */ id) { if (BUILD[id]) return; try { const file = FILES[`./cast/${id}.js`]; BUILD[id] = file ? (await file()).default : await standee(id); } catch (e) { console.error(`model of ${id}`, e); BUILD[id] = block; } }
 // every fighter gets about the same presence: the same face area, within a box
 const FIT = { area: 5.6, w: 3.0, h: 2.6 };
 // a few whose outline is mostly air stand bigger

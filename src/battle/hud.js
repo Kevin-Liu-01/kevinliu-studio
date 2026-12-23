@@ -285,7 +285,7 @@ export function createHud(rules, t) {
           ? '<span class="tally" role="img"></span>'
           : `<span class="hearts"><strong></strong> / ${f.maxHp} HP</span><span class="meter"><i></i><em></em></span>`;
         hud.innerHTML = `${mat ? '' : cardFace(f)}<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
-          <b class="${def.title.length > 17 ? 'lengthy' : ''}">${esc(def.title)}</b></span>${readout}<span class="conditions"></span>`;
+          <b class="${def.title.length >= 16 ? 'lengthy' : ''}">${esc(def.title)}</b></span>${readout}<span class="conditions"></span>`;
       }
       if (mat) {
         const opponents = state.sides[me ? 'rival' : 'player'].team;

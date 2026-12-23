@@ -4,13 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fieldEngine } from './lib/field-engine.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 process.chdir(ROOT);
 const { fighters, battleRoster, previewOf } = await import('../src/lib/cards.ts');
-// The engine is synced round code outside the type check, so it loads by URL and is read as untyped data.
-const engine = await import(pathToFileURL(path.join(ROOT, 'vendor/battle/vendor/engine.js')).href);
+const engine = await fieldEngine();
 
 test('a move has a preview exactly when the battle fields a move of the same name on that card', () => {
   let shown = 0;

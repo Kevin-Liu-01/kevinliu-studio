@@ -90,7 +90,12 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
           py = y + sin(a) * r;
         line(j % 3 ? color : white, unit * 3, px, py, px - cos(a) * d * 0.29, py - sin(a) * d * 0.29);
       }
-      stamp(x, y, (heavy ? 1.6 : 1.1) * (1 - k * 0.5), dir * (0.35 + k * 0.6), i);
+      const spin = icon === 'vault' ? k * tau : icon === 'imprint' ? -0.12 : 0.35 + k * 0.6;
+      stamp(x, y, (heavy ? 1.6 : 1.1) * (1 - k * 0.5), dir * spin, i);
+      if (icon === 'espresso') {
+        for (let j = -1; j <= 1; j++)
+          circle(white, x + unit * (j * 10 + 7 * sin(k * 9 + j)), y - unit * (23 + k * 40), unit * (3 + 5 * k));
+      }
     }
   }
   function flash(x, y, radius, opacity) {
@@ -107,7 +112,15 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
 
   function target(u, x, y) {
     const d = unit * (68 - 31 * u);
-    if (path === 'scope') {
+    if (icon === 'gate') {
+      // The pointer stays fixed as the odds wheel brakes beneath it.
+      circle(ink, x, y, d, unit * 9);
+      for (let i = 0; i < 12; i++) {
+        const a = (i * tau) / 12 - PI / 2 - (1 - u) ** 2 * tau * 2;
+        circle(spectrum[i % 6], x + d * cos(a), y + d * sin(a), 4 * unit);
+      }
+      poly(white, x - 9 * unit, y - d - 14 * unit, x + 9 * unit, y - d - 14 * unit, x, y - d);
+    } else if (path === 'scope') {
       circle(color, x, y, d, 3 * unit);
       circle(white, x, y, d * 0.75, unit);
       for (let i = 0; i < 4; i++) {
@@ -182,7 +195,7 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       stamp(x - back * cos(heading), y - back * sin(heading), size, heading, i, tint, (32 * u) / shot.straight);
       return;
     }
-    const size = min(1, 0.32 + u * 5, 0.45 + (1 - u) * 5);
+    const size = min(1, 0.32 + u * 5, 0.45 + (1 - u) * 5) * (icon === 'wordmark' ? 1.35 - i * 0.09 : 1);
     if (path === 'type') {
       rect(ink, x - 14 * unit * size, y - 17 * unit * size, 28 * unit * size, 34 * unit * size);
       rect(color, x - 11 * unit * size, y + 11 * unit * size, 22 * unit * size, 3 * unit * size);
@@ -191,7 +204,17 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
     if (path === 'vortex' && !i) circle(ink, x, y, 16 * unit * size);
     if (path === 'rewind') circle(color, x, y, 17 * unit * size, 2 * unit);
     if (!miss) target(u, x1, y1);
-    const turn = shell ? heading : icon === 'fire' ? heading + PI / 2 : path === 'page' ? sin(PI * u) * m * 0.32 : 0;
+    const turn = shell
+      ? heading
+      : icon === 'fire'
+        ? heading + PI / 2
+        : icon === 'inkdrop'
+          ? heading - PI / 2
+          : icon === 'poster'
+            ? tau * u + (i * PI) / 4
+            : path === 'page'
+              ? sin(PI * u) * m * 0.32
+              : 0;
     // Draw a round by its nose, keeping its tip at the contact point.
     const back = shell ? 17 * unit * size * min(1, u * 6) : 0;
     stamp(x - back * cos(heading), y - back * sin(heading), size * (path === 'type' ? 0.72 : 1), turn, i, tint);
@@ -210,6 +233,21 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       flash(x0, y0, 26 * unit + k * 30, 0.6);
     }
     ctx.globalAlpha = clamp(p * 9) * clamp((0.78 - p) * 5);
+    if (icon === 'coffer') {
+      // Stack the inventory from the bottom, one box at a time.
+      for (let i = 0; i < n; i++) {
+        const t = clamp(p * 5 - i * 0.46);
+        if (t)
+          stamp(x0 + (i % 2 ? 16 : -16) * unit, y0 + (27 - 25 * Math.floor(i / 2) - 64 * (1 - t) ** 2) * unit, t, 0);
+      }
+      return;
+    }
+    if (icon === 'seal') {
+      const y = y0 - 83 * unit * (1 - u);
+      stamp(x0, y, 2.1, -0.22 * (1 - u));
+      if (u === 1) circle(color, x0, y0 + unit * 24, (p - 0.5) * 250 * unit, 4 * unit);
+      return;
+    }
     if (path === 'scan') {
       target(u, x0, y0);
       stamp(x0, y0, 1.3, 0);
@@ -239,12 +277,44 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
       stamp(x, y, 1, path === 'shield' ? a : 0, i, path === 'rainbow' ? spectrum[i % 6] : color);
     }
   }
-  function burst(q, quick = false) {
+  function burst(q, quick = false, hit = 0) {
     const spread = unit * (12 + Math.sqrt(q) * (quick ? 58 : 98));
     const heavy = icon === 'shell' || icon === 'fire' || icon === 'rocket';
     ctx.save();
     ctx.globalAlpha = 1 - q;
     if (q < 0.67) flash(x1, y1, unit * (quick ? 52 : heavy ? 100 : 76), 1 - q);
+    if (icon === 'ratio') {
+      // One further quarter-turn of the spiral per landed frame.
+      ctx.save();
+      ctx.translate(x1, y1);
+      ctx.scale(unit, unit);
+      let radius = 69;
+      for (let j = 0; j <= hit; j++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, -PI / 2, 0);
+        ctx.strokeStyle = j === hit ? white : color;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.translate(radius * 0.382, 0);
+        ctx.rotate(PI / 2);
+        radius *= 0.618;
+      }
+      ctx.restore();
+    }
+    if (icon === 'finding' || icon === 'tell') {
+      const y = y1 + 20 * unit;
+      for (let j = -3; j < 3; j++)
+        line(
+          color,
+          4 * unit,
+          x1 + j * 16 * unit,
+          y,
+          x1 + (j + 0.5) * 16 * unit,
+          y - unit * 7,
+          x1 + (j + 1) * 16 * unit,
+          y,
+        );
+    }
     if (heavy && !quick) {
       for (let i = 0; i < 12; i++) {
         const a = i * 2.4;
@@ -255,7 +325,12 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
           unit * (14 + 14 * sin(q * PI + i * 0.3)),
         );
         if (q < 0.63)
-          circle(i % 2 ? warm : '#ff7124', x1 + cos(a) * spread * 0.44, y1 + sin(a) * spread * 0.4, unit * (20 - 19 * q));
+          circle(
+            i % 2 ? warm : '#ff7124',
+            x1 + cos(a) * spread * 0.44,
+            y1 + sin(a) * spread * 0.4,
+            unit * (20 - 19 * q),
+          );
       }
     }
     for (let i = 0; i < 18; i++) {
@@ -263,7 +338,9 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
         b = spread * (0.7 + (i % 4) * 0.21);
       const px = x1 + cos(a) * b,
         py = y1 + sin(a) * b + q * q * unit * 48;
-      line(i % 3 ? color : white, unit * (3 + (i % 3)), px, py, px - cos(a) * 16 * unit, py - sin(a) * 16 * unit);
+      if (icon === 'inkdrop') circle(i % 2 ? '#b62b1d' : color, px, py, unit * (2 + (i % 7)));
+      else if (icon === 'shard' && i % 3 === 0) stamp(px, py, 0.5, a, hit + i / 3);
+      else line(i % 3 ? color : white, unit * (3 + (i % 3)), px, py, px - cos(a) * 16 * unit, py - sin(a) * 16 * unit);
     }
     if (!flight) circle(white, x1, y1, spread, 3);
     ctx.restore();
@@ -278,7 +355,7 @@ export function perform(layer, box, start, end, recipe, duration, miss, weight =
         for (const [i, at] of flight.arrivals.entries()) {
           const quick = i < flight.arrivals.length - 1;
           const q = (ms - at) / (quick ? repeatTime : 350);
-          if (q >= 0 && q < 1) burst(q, quick);
+          if (q >= 0 && q < 1) burst(q, quick, i);
         }
       }
     } else {

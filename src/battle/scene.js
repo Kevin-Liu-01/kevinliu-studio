@@ -329,6 +329,7 @@ export function createScene(E, t, paint, play, speed, health) {
     layer = $('.effects', board),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const short = new URLSearchParams(location.search).get('reduced') === '1';
+  board.toggleAttribute('data-reduced', short);
   const animations = new Set();
   let rate = 1,
     dispose,

@@ -357,6 +357,41 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  & #result h2 {font-size:32px;margin:0 0 5px}
  & #result>div>div {margin-top:12px}
 }
+/* Begin and end on the raised fist held by the finale. The second image
+   carries the windup. Keep the shadow and the Mat's base on the floor. */
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-paused]) #app[data-phase=result] #board:not([data-reduced]) [data-stance=won] {
+  --cheer:2.4s 1.2s infinite;
+  & .trainer span {transform-origin:50% 90%;animation:celebrate var(--cheer) ease-in-out}
+  & .trainer img:first-child {animation:fist-up var(--cheer) linear}
+  & .trainer img+img {translate:-25% -25%;animation:wind-up var(--cheer) linear}
+  &[data-side=player] .trainer img+img {translate:-62.5% -25%}
+  & .figure[data-rest=won] {animation:cheer-pose var(--cheer) steps(4,end)}
+ }
+}
+@keyframes celebrate {
+ 0%,16%,81%,100% {transform:none}
+ 27% {transform:rotate(calc(var(--dir)*4deg)) scaleY(.92)}
+ 36% {transform:translateY(-13%) rotate(calc(var(--dir)*-4deg)) scaleY(1.03)}
+ 46% {transform:scaleY(.93)}
+ 53% {transform:scaleY(1.01)}
+ 60% {transform:rotate(calc(var(--dir)*2deg)) scaleY(.95)}
+ 67% {transform:translateY(-7%) rotate(calc(var(--dir)*-3deg))}
+ 75% {transform:scaleY(.96)}
+}
+@keyframes fist-up {
+ 0%,19%,32%,53%,64%,100% {opacity:1}
+ 21%,30%,55%,62% {opacity:0}
+}
+@keyframes wind-up {
+ 0%,19%,32%,53%,64%,100% {opacity:0}
+ 21%,30%,55%,62% {opacity:1}
+}
+/* Last row, cells 63 through 59 and back. */
+@keyframes cheer-pose {
+ 0%,19%,36%,53%,67%,100% {background-position:100% 100%}
+ 27%,60% {background-position:42.857143% 100%}
+}
 @media(max-width:940px) and (orientation:portrait){
  #app[data-mode=arena][data-phase=result] [data-side=player] .actor {left:41%;top:82%}
  #app[data-mode=arena][data-phase=result] [data-side=rival] .actor {left:59%;top:46%}

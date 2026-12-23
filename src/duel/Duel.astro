@@ -20,7 +20,7 @@ const { classic: _1, where: _2, commands: _3, log: _4, cloth: _5, full: _6, trai
 const words = { ...lines, ...Object.fromEntries((['switch', 'guard', 'kit', 'auto', 'close', 'mat', 'arena', 'speed'] as const).map((k) => [`battle.${k}`, l.t(`battle.${k}`)])) };
 const icons = symbols(RAIL);
 ---
-<BattleFrame kind="duel" code={code} preload={[castUrl, url.kit, url.engines, url.strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
+<BattleFrame kind="duel" code={code} preload={[castUrl, url.engines, url.strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
   <main id="main" class="duel" data-phase="load" data-home={l.p('/')} data-classic={l.p('/battle/classic')} data-cast={castUrl} data-kit={url.kit} data-engines={url.engines} data-strings={url.strings}>
     <section class="arena" aria-label={l.t('battle.board')}>
       <div class="stage"><canvas class="gl" aria-hidden="true"></canvas></div>

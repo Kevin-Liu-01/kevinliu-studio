@@ -17,12 +17,13 @@ import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
 import { playMark, playPath, revealPath } from '../src/battle/hand.js';
 import { coach, gesture, throwTime } from '../src/battle/trainers.js';
-import { bearings, looks, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
+import { bearings, homeBearing, looks, poses, sightline, switchFocus, watchFrames, watchPath } from '../src/battle/gaze.js';
 import { openingCue } from '../src/battle/entrance.js';
 import { maps, damageSteps } from '../src/battle/engine.js';
+import { fieldEngine } from './lib/field-engine.mjs';
 
 const bundle = (file) => import(new URL('../' + file, import.meta.url).href);
-const { FIGHTERS } = await bundle('vendor/battle/vendor/engine.js');
+const { FIGHTERS } = await fieldEngine();
 const { FORMS } = await bundle('public/battle/shared/forms.js');
 const forms = FORMS['princeton-td'].forms;
 const assets = (file) => readFileSync(new URL('../src/battle/' + file, import.meta.url));
@@ -102,7 +103,7 @@ test('the board selects the direction for its formation', () => {
 });
 test('every Arena sprite has complete idle, command, reaction and result rows', async () => {
   const ids = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? Object.keys(forms).map((k) => 'td-' + k) : [f.id]));
-  assert.equal(ids.length, 32);
+  assert.equal(ids.length, 37);
   for (const id of ids) {
     const dirs = Object.fromEntries(angles.map(([side, layout]) => [view(side, layout), folder(layout, side)]));
     const views = Object.values(dirs).map((dir) => assets('sheets/' + dir + id + '.webp'));
@@ -517,7 +518,11 @@ test('each trainer follows the same charge out and back, with lift independent o
     assert.equal(sightline(eye, near, rear).pitch, 1);
     const path = watchPath(eye, rear, [near, far, far, near, near], 1420);
     assert.ok(path.some(({ column }) => bearings[column] * dir < -44));
+    assert.equal(bearings[path[0].column], eye.home);
     assert.equal(path[0].column, path.at(-1)?.column);
+    const short = watchPath(eye, rear, [far, far], 240);
+    assert.equal(bearings[short.at(-1)?.column], eye.home);
+    assert.equal(short.at(-1)?.pitch, 0);
     for (const [i, key] of path.entries()) {
       if (i) assert.ok(Math.abs(key.column - path[i - 1].column) <= 1);
     }
@@ -829,6 +834,20 @@ test('trainers have a view for each field and a stance that starts on the restin
         ),
       );
       assert.ok(cels[0].equals(cels[16]) && cels[12].equals(cels[24]), id + ' starts its stance at rest');
+      // Joining the tracking animation must not replace a head or move
+      // the release hand. Compare the actual atlases, including alpha.
+      for (const rear of [0, 1]) {
+        const home = homeBearing(['wide', 'tall', 'diagonal'][index]) * (rear ? -1 : 1);
+        const col = bearings.indexOf(home);
+        for (const [pose, cell] of poses[rear].entries()) {
+          const row = rear * looks.length + looks.findIndex(([p, n]) => p === pose && n === 0);
+          const same = Array.from({ length: 128 }, (_, y) => {
+            const start = ((row * 128 + y) * info.width + col * 96) * 4;
+            return data.subarray(start, start + 96 * 4);
+          });
+          assert.ok(Buffer.concat(same).equals(cels[cell]), `${id} at ${home} degrees, cell ${cell}`);
+        }
+      }
       for (const row of [16, 24]) assert.ok(new Set(cels.slice(row, row + 8).map((c) => c.toString('base64'))).size > 3, id);
       // The turned pose must differ from the one that looks at the camera.
       const facing = (cell) =>

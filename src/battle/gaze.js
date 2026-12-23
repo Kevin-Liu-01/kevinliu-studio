@@ -3,6 +3,7 @@ import { pitch } from './facing.js';
 // Angles on the floor relative to the trainer's own touchline. Negative
 // looks into the field, positive looks toward the near edge.
 export const bearings = [-110, -88, -66, -44, -22, 0, 22, 44, 66, 88, 110];
+export const homeBearing = (layout) => layout === 'wide' ? 22 : layout === 'tall' ? 66 : 44;
 // Rest, windup, release, point. Hold the throw itself at eye level so
 // the object leaves the original fingertip pixel.
 export const looks = [[0, -1], [0, 0], [0, 1], [1, 0], [2, 0], [3, -1], [3, 0], [3, 1]];
@@ -58,9 +59,11 @@ export function watchPath(eye, rear, route, duration) {
     // Anticipate with the eyes. A short, rate-limited pivot keeps the torso
     // from snapping when a fighter passes close to the trainer.
     const remaining = (1 - offset) * duration;
-    const weight = clamp((remaining - 38) / 125, 0, 1);
+    const weight = clamp(Math.min(offset * duration / 70, (remaining - 38) / 125), 0, 1);
     const target = mix(home, look.yaw, weight);
-    yaw += clamp((target - yaw) * 0.52, -15, 15);
+    // Leave enough steps to come home before the tracking layer fades.
+    const limit = (count - i) * 15;
+    yaw = clamp(yaw + clamp((target - yaw) * 0.52, -15, 15), home - limit, home + limit);
     const column = Math.round((yaw - bearings[0]) / (bearings[1] - bearings[0]));
     const tilt = i && remaining > 65 ? look.pitch : 0;
     if (keys.at(-1)?.column !== column || keys.at(-1)?.pitch !== tilt)
@@ -92,7 +95,7 @@ export function watch(el, rear, duration, animate, keys, { box, route }) {
   const layout = el.closest('.side').querySelector('.figure').dataset.layout;
   const eye = {
     height: rect.height,
-    home: (rear ? -1 : 1) * (layout === 'wide' ? 22 : layout === 'tall' ? 66 : 44),
+    home: (rear ? -1 : 1) * homeBearing(layout),
     x: rect.left - box.left + rect.width / 2,
     y: rect.top - box.top + rect.height * 0.24,
     floor: rect.top - box.top + rect.height * 0.91,

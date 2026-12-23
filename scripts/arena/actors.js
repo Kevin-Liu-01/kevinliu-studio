@@ -198,6 +198,11 @@ function jar({ port, rear, load, fire, guard, sway, bob, blink, hit, cheer, t })
 // Each rig's drawing and its size in the cell. A long vehicle seen end on
 // reaches further down its cell, so it may be a touch smaller there.
 const models = {
+  redline: [scanner, 0.97],
+  shirushi: [sealLion, 0.97],
+  aurematica: [camera, 0.94],
+  'lootbox-simulator': [mimic, 0.96],
+  hackprinceton: [hacker, 0.94],
   podium: [laurels],
   elo: [laurels],
   ariadne: [ariadne],
@@ -311,6 +316,260 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   );
   return finish();
 }
+// A review beetle. Its six legs move in opposing tripods, leaving the
+// marked-up wing cases free to open and the two highlighters free to fire.
+function scanner({ port, step, sway, bob, blink, load, fire, guard, hit, cheer }) {
+  const scarlet = 0xe93545,
+    led = 0x1ff4935;
+  const y = 36 + 2 * bob - 9 * load - 7 * guard + 7 * fire;
+  for (const s of sides) {
+    for (let j = -1; j <= 1; j++) {
+      const swing = s * (j ? 1 : -1) * step;
+      const knee = [s * (37 - 5 * j * j), y - 3 + 4 * swing, 22 * j + 6 * swing];
+      const foot = [s * (47 - 6 * j * j), 2 + 10 * max(0, swing), 31 * j + 9 * swing];
+      rod(ink, [s * 17, y - 9, j * 12], knee, 6, 4);
+      orb(scarlet, ...knee, 6);
+      rod(coal, knee, foot, 5, 1.5, 6);
+    }
+  }
+  part(0, y, 0, -0.14 + 0.27 * hit + 0.2 * load, 0.09 * sway, 0, () => {
+    orb(ink, 0, 0, -4, 30, 23, 34);
+    for (const s of sides) {
+      part(s * 3, 19, -13, 0, 0, s * (0.1 + 0.52 * fire + 0.85 * cheer), () => {
+        orb(scarlet, s * 13, -6, 0, 16, 15, 24);
+        box(paper, s * 12, 6, -4, 17, 3, 23);
+        for (let i = 0; i < 4; i++) box(i === 2 ? red : coal, s * 12, 8, -11 + 5 * i, i === 3 ? 7 : 12, 1, 2);
+        box(ink, s * 13, -4, -22, 15, 8, 4);
+        box(led, s * 13, -4, -25, 10, 3, 2);
+      });
+      const tip = [s * 19, 34 + 3 * s * sway + cheer * 7, 23 - 6 * load];
+      stripe(coal, [s * 11, 12, 15], tip, 2);
+      orb(load ? light : led, ...tip, 4);
+      part(s * (24 - guard * 9), -3 + guard * 10, 19 - 7 * load + fire * 10, -0.1, s * 0.16, 0, () => {
+        box(scarlet, 0, 0, 9, 12, 12, 25);
+        box(foil, 0, 0, 20, 12, 12, 5);
+        rod(ink, [0, 0, 22], [0, 0, 28], 6, 3, 6);
+        orb(led, 0, 0, 28, 3);
+        port('type', [0, 0, 30]);
+      });
+    }
+    orb(coal, 0, 5, 23, 23, 16, 14);
+    box(ink, 0, 5, 33, 32, 15, 7);
+    box(blink ? steel : led, 0, 6, 37, 30, blink ? 1 : 4, 2);
+    box(light, sway * 11, 6, 38, 4, 4, 1);
+    port('main', [0, 6, 38]);
+  });
+}
+
+// A stone guardian perched on its seal. Tension in the tassels and
+// the height of the entire carved block carry the stamping motion.
+function sealLion({ port, bob, step, sway, load, fire, cheer, guard, blink, hit }) {
+  const jade = 0x57aa8c,
+    dark = 0x286860,
+    pale = 0xcce0b5;
+  part(0, 5 + 2 * (1 - bob) + 10 * step ** 2 + 14 * load - 4 * fire, 0, 0.14 * fire, 0, 0, () => {
+    box(red, 0, 3, 0, 55, 7, 55);
+    box(gold, 0, 8, 0, 56, 3, 56);
+    box(dark, 0, 17, 0, 55, 17, 55, 0.89);
+    box(jade, 0, 26, 0, 51, 4, 51);
+    for (let j = 0; j < 4; j++)
+      part(0, 0, 0, 0, (j * tau) / 4, 0, () => {
+        for (let x = -18; x <= 18; x += 9) {
+          box(gold, x, 16, 27, 5, 2, 2);
+          box(gold, x - 2, 19, 27, 2, 6, 2);
+        }
+      });
+    orb(jade, 0, 43, -5, 21, 20, 20);
+    for (const s of sides) {
+      orb(pale, s * 13, 32, 14, 8, 7, 11);
+      const end = [s * (33 + 5 * fire), 25 + cheer * 10, -3 + s * sway * 9];
+      stripe(red, [s * 19, 57, -5], end, 2);
+      orb(gold, ...end, 4);
+      rod(red, end, [end[0] + s * 3, end[1] - 14, end[2] - 6 * load], 2, 6);
+    }
+    part(0, 61 + 2 * bob - 6 * guard - 5 * hit, 5 + 8 * fire, 0.17 * cheer - 0.26 * load, 0.12 * sway, 0, () => {
+      arc(11, (x, y, i) => {
+        orb(i % 2 ? dark : jade, 24 * x, 21 * y, -7, 11, 11, 15);
+        orb(pale, 24 * x, 21 * y, -19, 5);
+        orb(gold, 24 * x, 21 * y, -23, 2);
+      });
+      orb(jade, 0, 0, 4, 26, 22, 21);
+      for (const s of sides) {
+        orb(dark, s * 20, 17, 1, 9, 10, 6);
+        orb(gold, s * 21, 18, 5, 6, 6, 3);
+        orb(paper, s * 11, 2, 22, 8, blink ? 2 : 8, 5);
+        eye(s * 11, 2, 26, blink ? 1 : 5);
+        stripe(pale, [s * 4, 8, 24], [s * 20, 14, 16], 4);
+        orb(pale, s * 7, -8, 23, 10, 7, 8);
+      }
+      orb(ink, 0, -4, 30, 6, 4, 3);
+      orb(red, 0, -17, 21, 11, 8, 9);
+      orb(load ? light : gold, 0, -17, 29, 5);
+      port('main', [0, -17, 33]);
+    });
+  });
+}
+
+// A brass camera with a telescoping lens and a pair of folding contact sheets.
+function camera({ port, bob, sway, step, blink, load, fire, guard, cheer, hit }) {
+  const brass = 0xc28943,
+    leather = 0x48332c;
+  part(0, 53 + 4 * bob - 6 * load + 4 * fire, 0, 0.14 * hit, 0.07 * sway, 0, () => {
+    box(leather, 0, 0, 0, 60, 42, 26);
+    for (const s of sides) {
+      box(brass, 0, s * 20, 0, 62, 5, 28);
+      box(gold, s * 28, 0, 0, 3, 42, 27);
+      drum(ink, s * 21, 25, 0, 6, 5);
+      part(
+        s * 29,
+        6,
+        0,
+        guard * -1.2,
+        -s * (0.58 + 0.22 * sway),
+        s * (0.35 + 0.34 * sway + 0.5 * step + 0.45 * cheer - 0.7 * load),
+        () => {
+          for (let i = 0; i < 3; i++)
+            part(0, 0, -i * 4, 0, 0, s * (0.69 - i * 0.63), () => {
+              const l = 37 - i * 5;
+              box(paper, (s * l) / 2, 0, 0, l, 17, 3);
+              box(brass, s * (l - 4), 0, 0, 4, 17, 4);
+              for (const z of sides) box(leather, (s * l) / 2, 0, z * 2, l - 13, 2, 1);
+            });
+        },
+      );
+    }
+    box(ink, 0, 25, 0, 23, 11, 17, 0.7);
+    box(load ? light : paper, 0, 27, 9, 13, 6, 2);
+    box(ink, 0, 0, -14, 44, 29, 4);
+    // Wind the brass spiral on the viewfinder.
+    let last = [0, 0, -17];
+    for (let j = 1; j <= 27; j++) {
+      const a = j * 0.42 + sway * 0.23 + fire;
+      const p = [0.6 * j * cos(a), 0.45 * j * sin(a), -17];
+      stripe(gold, last, p, 1.25);
+      last = p;
+    }
+    for (let i = 0; i < 5; i++) {
+      const d = 12 + i * (3 + 2 * load - fire);
+      rod(i % 2 ? ink : brass, [0, 0, d], [0, 0, d + 5], 19 - i * 0.5);
+    }
+    const tip = 29 + 8 * load - 4 * fire;
+    lens(0, 0, tip, 16, load || fire ? light : 0x48c6cc);
+    if (blink || guard > 0.5) box(ink, 0, 0, tip + 5, 25, 22, 2);
+    port('main', [0, 0, tip + 4]);
+    port('sort', [0, 27, 10]);
+  });
+}
+
+// The chest opens about the back edge. Its jewels and teeth travel
+// with the lid while the selected prize rises out of the velvet tray.
+function mimic({ port, bob, sway, step, load, fire, cheer, guard, blink }) {
+  const violet = 0x7433b0,
+    velvet = 0x391962;
+  const rise = 21 * load + 34 * fire + 19 * cheer;
+  part(0, 31 + 4 * bob + step * 3, 0, 0.07 * sway, 0, 0, () => {
+    box(velvet, 0, 0, 0, 62, 29, 46, 1.12);
+    box(violet, 0, 0, 0, 63, 22, 47);
+    box(velvet, 0, 15, 0, 60, 2, 40);
+    for (const s of sides) {
+      box(gold, 0, s * 13, 0, 69, 4, 52);
+      box(gold, s * 24, 0, 0, 6, 27, 51);
+      orb(plum, s * 25, -16, 15, 9, 7, 10);
+      rod(paper, [s * 13, 14, 22], [s * 13, 22, 22], 4, 0.5, 5);
+      for (const z of sides) orb(light, s * 24, -4, z * 26, 2);
+    }
+    box(gold, 0, 6, 26, 14, 16, 4);
+    orb(ink, 0, 7, 29, 3);
+    box(ink, 0, 4, 29, 3, 6, 2);
+    part(0, 15, -23, -max(0, 0.27 + 0.09 * bob + 0.68 * load + 0.95 * fire + 0.6 * cheer - 0.32 * guard), 0, 0, () => {
+      box(violet, 0, 10, 23, 67, 22, 48, 0.87);
+      box(gold, 0, 1, 23, 69, 5, 51);
+      box(velvet, 0, -1, 23, 59, 3, 40);
+      box(velvet, 0, 10, 45, 41, 14, 5);
+      for (const s of sides) {
+        box(gold, s * 24, 11, 23, 6, 23, 48);
+        orb(ice, s * 10, 10, 48, 3, blink ? 1 : 5, 1.5);
+        rod(paper, [s * 7, 0, 44], [s * 7, -7, 44], 3, 0, 5);
+        orb(gold, s * 34, 9, 22, 3, 9, 9);
+        orb(ice, s * 36, 9, 22, 3, 6, 6);
+      }
+      box(gold, 0, 11, 0, 14, 14, 5);
+      orb(ice, 0, 11, -3, 5);
+    });
+    const h = 18 + rise;
+    part(0, h, 12, 0, sway * 0.7 + fire, 0, () => {
+      rod(0x21dfef, [0, -10, 0], [0, 2, 0], 0.1, 10, 5);
+      rod(light, [0, 2, 0], [0, 9, 0], 10, 5, 5);
+      port('main', [0, 2, 8]);
+    });
+  });
+}
+
+// A sprinting hackathon tiger with a combination wheel on its rucksack.
+function hacker({ port, sway, step, bob, load, fire, blink, cheer, guard, hit }) {
+  const fur = 0xeb7b23,
+    jacket = 0x128886;
+  let tail = [0, 24, -11];
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.24 - 0.42 + 0.24 * sway;
+    const next = [tail[0] + 2 + step, tail[1] + 5 * sin(a), tail[2] - 5 * cos(a)];
+    rod(i % 3 === 0 ? ink : fur, tail, next, 4, 4, 8);
+    tail = next;
+  }
+  for (const s of sides) {
+    const foot = [s * 11, 7 + max(0, s * step) * 9, 6 + 15 * s * step];
+    rod(coal, [s * 11, 26, 0], foot, 8, 6);
+    orb(ink, ...foot, 10, 7, 14);
+    orb(paper, foot[0], foot[1] - 3, foot[2], 10, 4, 14);
+  }
+  part(0, 38 + 2 * bob + 4 * fire - 7 * load, 0, 0.12 * hit - 0.1 * step, 0, 0, () => {
+    orb(jacket, 0, 0, 0, 20, 21, 16);
+    stripe(paper, [0, -13, 13], [0, 12, 14], 2);
+    box(coal, 0, 1, -14, 33, 32, 14);
+    rod(red, [0, 1, -21], [0, 1, -27], 15);
+    ring(ink, 0, 1, -27, 11, 1.5);
+    arc(3, (x, y) => stripe(foil, [0, 1, -28], [x * 10, 1 + y * 10, -28], 1.8), sway + load * 2 - fire);
+    for (const s of sides) {
+      part(
+        s * 16,
+        9,
+        4,
+        -0.48 + s * step * 0.95 - load * 0.39 - fire * 1.19 - cheer * 2.12 - guard * 1.7,
+        0,
+        s * (0.35 - 0.65 * cheer),
+        () => {
+          rod(jacket, [0, 0, 0], [0, -19, 2], 9, 7);
+          rod(paper, [0, -17, 2], [0, -20, 2], 8);
+          orb(fur, 0, -24, 3, 8, 8, 9);
+        },
+      );
+    }
+    part(0, 32 - guard * 7 + fire * 3, 4 + fire * 5, load * -0.2 + cheer * 0.2, 0.13 * sway, 0, () => {
+      orb(fur, 0, 0, 0, 26, 22, 23);
+      for (const s of sides) {
+        orb(ink, s * 18, 17, 0, 10, 10, 6);
+        orb(paper, s * 18, 17, 4, 6, 6, 4);
+        orb(paper, s * 8, -7, 18, 12, 8, 9);
+        eye(s * 10, 2, 21, blink ? 1 : 5);
+        for (let j = 0; j < 3; j++) {
+          const y = 10 - 8 * j;
+          rod(ink, [s * 22, y, -9], [s * 18, y - 2, 16], 4, 1, 6);
+          rod(ink, [s * 17, y, -16], [s * 6, y - 3, -22], 4, 1, 6);
+        }
+        orb(ink, s * 25, 1, 0, 6, 12, 10);
+        orb(teal, s * 29, 1, 0, 4, 9, 8);
+        orb(light, s * 32, 1, 0, 2, 4, 4);
+      }
+      stripe(ink, [0, 20, 5], [0, 11, 20], 3);
+      orb(ink, 0, -4, 26, 5, 3, 3);
+      stripe(ink, [-25, -3, 4], [-21, -13, 24], 2);
+      stripe(ink, [-21, -13, 24], [-9, -13, 27], 2);
+      orb(load ? light : ice, -9, -13, 27, 4);
+      port('main', [-9, -13, 30]);
+    });
+  });
+}
+
 // The cat, tiger and insect share a rigged spine but have separate silhouettes.
 function cat({ port, rear, step, load, fire, bob, sway, guard, blink, cheer, t, hit }) {
   const fur = 0xc6b2a4,

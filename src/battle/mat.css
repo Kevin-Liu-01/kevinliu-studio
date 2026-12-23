@@ -200,6 +200,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
  [data-mode=mat] .identity {width:100%;gap:6px}
  [data-mode=mat] .identity small {font-size:11px;display:block;max-width:calc(100% - clamp(34px,10.5cqw,49px));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  [data-mode=mat] .identity b {font-size:clamp(12px,3.55cqw,18px)}
+ [data-mode=mat] .identity b.lengthy {font-size:clamp(10px,3.04cqw,17px);letter-spacing:-.025em}
  [data-mode=mat] #turn {font-size:clamp(11px,3.25cqw,16px);white-space:nowrap}
  [data-mode=mat] .turns {align-self:center}
  .swatches {gap:4px;padding:4px;border-radius:7px}
@@ -212,7 +213,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
   --center:54.3cqh;--pile:min(12.5cqw,9.6cqh)}
  [data-mode=mat] .trainer {width:min(14cqw,12.7cqh);left:calc(50% - var(--dir)*44%);top:calc(var(--line) + 4%)}
  [data-mode=mat] .reserve {top:calc(50% + var(--dir)*25.3%)}
- [data-side=player] .summon .life {left:52%;bottom:63%}
+ [data-side=player] .summon .life {left:87%;bottom:63%}
  .reserve .card-title {font-size:10.8cqw;line-height:.99}
  .reserve .card-title.long {font-size:9.4cqw}
 }
@@ -351,7 +352,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 button.in-hand {
  position:relative;flex:none;width:var(--fan);aspect-ratio:4/5;
  rotate:calc(var(--bend,0)*1deg);translate:0 var(--dip,0%);
- --mark:clamp(12px,18%,21px);--at:-5% auto auto -3%
+ --mark:clamp(12px,18%,21px);--at:-13% auto auto -3%
 }
 button.in-hand+button {margin-left:calc(var(--spread)*var(--fan))}
 button.in-hand:first-child:not(:only-child) {--bend:-8;--dip:6%}

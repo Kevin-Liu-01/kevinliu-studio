@@ -6,7 +6,7 @@ The site's battle: a singles duel in a modelled 3D world, on the engine the batt
 ## What it is
 
 Two teams of three, one card out on each side, a trainer behind each. You give a command, both sides act, and the turn
-plays as one sequence. The engine (`engine.js`, the shipped kit, loaded at run time and never bundled) decides
+plays as one sequence. The engine (`engine.js`, the one Classic plays on, `docs/battle.md`) decides
 everything; the page shows it. The world is made in code. The only pictures are each card's own face, cut out of its
 share image, and the site's own eight trainers (`public/battle/media/trainers`). Nothing comes from the franchise.
 
@@ -22,13 +22,13 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
 | `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
-| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 26 fighters |
+| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of 26 fighters. redline, Shirushi, Aurematica, Lootbox Simulator and HackPrinceton have none yet: `models/standee.js` stands their card up, and their moves play their discipline's attack |
 | `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
 | `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
-| `previews/` | a still of each of the 104 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
+| `previews/` | a still of each of the 124 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
 | `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`) |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), and the shared battle table's |
 | `../pages/battle/face/[id].webp.ts` | each card's face, cut from its share image |
@@ -123,7 +123,7 @@ In headless Chrome on this Mac's GPU, against the dev server:
 
 - A real phone, `pnpm phone-gate`, paint capture and the perf harness. A stadium draws up to 380,000 triangles on a phone. Sound has not been judged by ear.
 - Team picking, translations, the Machine view and the Markdown twin.
-- The engine holds 26 of the 31 cards, and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
+- (Before showdown-v4, which holds all 31.) The engine holds 26 of the 31 cards, and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
   battle needs a release before the duel can show the rest.
 
 The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.

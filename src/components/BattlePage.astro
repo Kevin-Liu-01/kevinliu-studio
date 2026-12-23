@@ -25,7 +25,7 @@ const strings = versioned('/battle/shared/strings.js');
 const engines = versioned('/battle/shared/engines.js');
 const sound = versioned('/sound/sound.js');
 ---
-<BattleFrame kind="classic" code={code} boot base={`/battle/${mode}/`} preload={[kit, engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
+<BattleFrame kind="classic" code={code} boot base={`/battle/${mode}/`} preload={[engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
     <header class="rail" aria-label={labels('titleClassic')}>

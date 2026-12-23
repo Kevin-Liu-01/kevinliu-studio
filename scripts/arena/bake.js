@@ -2,13 +2,14 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { FIGHTERS } from '../../vendor/battle/vendor/engine.js';
+import { fieldEngine } from '../lib/field-engine.mjs';
 import { FORMS } from '../../public/battle/shared/forms.js';
 import { cells, size } from '../../src/battle/motion.js';
 import { stride, travelRows } from '../../src/battle/travel.js';
 import { bearing, frame, travelFrame } from './actors.js';
 import { folder, view as viewKey } from '../../src/battle/facing.js';
 import { W, H } from './pixel.js';
+const { FIGHTERS } = await fieldEngine();
 const target = fileURLToPath(new URL('../../src/battle/sheets/', import.meta.url));
 fs.mkdirSync(target, { recursive: true });
 // Pick a solid leading edge near the torso, ignoring narrow aerials, tips
