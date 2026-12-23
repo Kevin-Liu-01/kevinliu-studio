@@ -386,10 +386,19 @@ async function boot() {
     pressed($('#auto'), auto);
     schedule();
   }
+  function setPhase(next) {
+    // WebKit can retain the previous CSS loop when a gesture hands a
+    // sprite back to CSS. Retire it before changing the result layout.
+    if ((root.dataset.phase === 'result') !== (next === 'result')) {
+      for (const motion of board.getAnimations({ subtree: true }))
+        if ('animationName' in motion && motion.effect?.getTiming().iterations === Infinity) motion.cancel();
+    }
+    root.dataset.phase = next;
+  }
   function finish(composition, opening = false) {
     busy = false;
     root.dataset.busy = 'false';
-    root.dataset.phase = end() ? 'result' : 'live';
+    setPhase(end() ? 'result' : 'live');
     $('#skip').hidden = true;
     $('#replay').disabled = !last;
     $('#auto').disabled = end();
@@ -412,7 +421,7 @@ async function boot() {
     scene.prepare(slot);
     cancelAim();
     busy = true;
-    root.dataset.phase = 'playing';
+    setPhase('playing');
     $('#replay').disabled = true;
     clearTimeout(timer);
     sheet.close();
