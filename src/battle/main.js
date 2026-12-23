@@ -8,6 +8,7 @@ import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
 import { badge, outlook } from './matchup.js';
 import { battleJournal, turnPicker } from './journal.js';
+import { projection } from './facing.js';
 
 const root = $('#app'),
   sheet = $('#sheet'),
@@ -48,14 +49,17 @@ async function boot() {
   let shown = match.events.length,
     weight = 600;
   const vertical = matchMedia('(max-width: 940px) and (orientation: portrait)');
+  const board = $('#board');
+  let aspect, layout;
   const play = (cue) => sound?.play(cue);
   const modeMusic = () => sound?.music(`mus.${config.mode}`, { fade: 450 });
   function paint(state) {
     visible = state;
-    const layout = config.mode === 'arena' && vertical.matches ? 'tall' : 'wide';
+    layout = projection(config.mode, vertical.matches, aspect);
     hud.field(state, config.mode, busy ? scene.animate : null, layout);
     document.querySelectorAll('.trainer').forEach((el, i) => {
-      const src = personSource(config.leaders[i], layout);
+      // Trainers flank the cards, looking across a shallower diagonal.
+      const src = personSource(config.leaders[i], layout === 'mat' ? 'diagonal' : layout);
       if (el.dataset.src === src) return;
       el.dataset.src = src;
       for (const image of el.querySelectorAll('img')) image.src = src;
@@ -97,11 +101,14 @@ async function boot() {
       // The next rematch still rotates within this page.
     }
   }
-  vertical.addEventListener('change', () => {
-    setFloor();
-    // Turn the fighters with the board. A running turn repaints at its next beat.
-    if (visible && !busy) paint(visible);
-  });
+  vertical.addEventListener('change', setFloor);
+  new ResizeObserver(([{ contentRect }]) => {
+    if (!contentRect.height) return;
+    aspect = contentRect.width / contentRect.height;
+    // Don't replace a running strike or reset a victory pose. A running
+    // turn repaints with the current geometry at its next beat.
+    if (visible && !busy && !end() && projection(config.mode, vertical.matches, aspect) !== layout) paint(visible);
+  }).observe(board);
   locationButton.onclick = () => {
     if (busy || end()) return;
     panel(
@@ -571,6 +578,7 @@ async function boot() {
   }
   setSpeed(speed);
   setMode(config.mode);
+  aspect = board.clientWidth / board.clientHeight;
   $('#skip').innerHTML = icon('fast') + t('skip.label');
   notify(initial.warning);
   connect(root.dataset.sound, $('#sound'))

@@ -249,7 +249,12 @@ export function travelFrame(id, cell, side, layout = 'wide') {
 // level. On a tall one the rival waits further up the same floor. Within the
 // few degrees the eye allows, both turn a little towards the viewer, so your
 // own fighter keeps the near side of its face in sight.
-export const bearing = { wide: { player: 13, rival: 29 }, tall: { player: 64, rival: 66 } };
+export const bearing = {
+  wide: { player: 18, rival: 30 },
+  diagonal: { player: 39, rival: 44 },
+  tall: { player: 64, rival: 66 },
+  mat: { player: 76, rival: 76 },
+};
 // The painted floors look down about this far. The rings use its sine.
 export const pitch = 0.31;
 
@@ -295,7 +300,14 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   const view = (alongX ? 0 : -Math.PI / 2) + (rear ? -angle : angle);
   // Rotate through the camera-facing quarter when heading back to the trainer.
   const heading = view + turn * Math.PI * (rear ? 1 : -1);
-  begin(heading + (ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire), pitch, layout === 'tall' ? tall : wide);
+  // Open the nearer shoulder to absorb a blow, then turn back into the
+  // strike. A win turns the player towards their trainer. Keep tracked
+  // vehicles planted so that the hull stays aligned with the bore.
+  const brace = 0.18 * guard + 0.23 * hit + 0.09 * tired;
+  const salute = (rear ? 0.62 : 0.22) * cheer;
+  const twist = ground ? 0 : 0.04 * sway + 0.12 * load - 0.13 * fire + brace + salute;
+  const zoom = layout === 'wide' ? wide : layout === 'diagonal' ? (wide + tall) / 2 : tall;
+  begin(heading + twist, layout === 'mat' ? 0.41 : pitch, zoom);
   const squash = ground ? 0.045 : draw === walker ? 0.22 : 0.36;
   part(
     ground ? 0 : fire * 4 - hit * 7,
