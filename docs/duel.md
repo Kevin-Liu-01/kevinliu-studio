@@ -22,8 +22,8 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
 | `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
-| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of 26 fighters. redline, Shirushi, Aurematica, Lootbox Simulator and HackPrinceton have none yet: `models/standee.js` stands their card up, and their moves play their discipline's attack |
-| `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four |
+| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 31 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A fighter with no file stands as its card (`models/standee.js`) and plays its discipline's attacks |
+| `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four; `moves/parts.js` has the printed slabs, the foe's plane, the flight of a prop, and where a prop stands beside a fighter so the shot holds both |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
@@ -119,11 +119,21 @@ In headless Chrome on this Mac's GPU, against the dev server:
 - Changing between the arena and the Mat four times in a battle: the match goes on and graphics memory stays flat.
 - Every discipline's blow in every place, looking for a frame that goes black: none.
 
+## Checked, 2026-12-23
+
+redline, Shirushi, Aurematica, Lootbox Simulator and HackPrinceton have their own models and moves, against a build
+served on this Mac:
+
+- Their 20 moves from both sides at 1280x760 (the rival's as misses), then at phone size and with reduced motion: none
+  throws, hangs or leaves anything in the scene. Each was looked at frame by
+  frame from the player's side and at six moments from the rival's.
+- A big prop stands before the fighter in the opening shot and steps aside (`parts.js`, `aside`) when the shot closes on
+  the foe; left where it was it filled the picture and hid the blow.
+- Lights near a pale prop stay under 20: at 40 and over the vault, the portal and the café burnt out white.
+
 ## Not done
 
 - A real phone, `pnpm phone-gate`, paint capture and the perf harness. A stadium draws up to 380,000 triangles on a phone. Sound has not been judged by ear.
 - Team picking, translations, the Machine view and the Markdown twin.
-- (Before showdown-v4, which holds all 31.) The engine holds 26 of the 31 cards, and some numbers lag the printed cards (Sabot Round 80 against 94): the rounds'
-  battle needs a release before the duel can show the rest.
 
 The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.

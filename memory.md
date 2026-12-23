@@ -2030,6 +2030,6 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 
 ## 2026-12-23 One engine for all three battles
 
-- The 3D battle loads showdown-v4 through `loadBattle` too, so a battle under way still moves between the three. A
-  fighter with no file in `src/duel/models/cast/` stands as its own card (`models/standee.js`) and plays its
-  discipline's attacks. Give it a model and moves by adding its two `cast/` files, then retake its stills.
+- The 3D battle loads showdown-v4 through `loadBattle` too, so a battle under way still moves between the three. All 31
+  fighters have a model and four moves of their own. A new one stands as its card (`models/standee.js`) and plays its
+  discipline's attacks until its two `cast/` files are added; then retake its stills (`scripts/duel/previews.mjs`).

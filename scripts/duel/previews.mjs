@@ -9,7 +9,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 /** @type {Record<string, number>} */
-const PICK = {};
+const PICK = { 'redline.inline-flags': 9, 'aurematica.golden-grid': 14, 'aurematica.paper-and-ink': 13, 'aurematica.spiral-wordmark': 9, 'lootbox-simulator.crate-opening': 9, 'lootbox-simulator.portal-summon': 15 };
 const [base = 'http://localhost:4321', want = 'all', ...rest] = process.argv.slice(2), sheets = rest.find((a) => a.startsWith('--sheet='))?.slice(8) ?? '';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
 const OUT = new URL('../../src/duel/previews/', import.meta.url).pathname, W = 1120, H = 630, CROP = { left: 0, top: 120, width: W, height: 420 };
