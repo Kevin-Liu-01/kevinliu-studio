@@ -1961,3 +1961,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Rows follow the direction of the feet projected onto the floor. Keep height changes from jumps and wingbeats
   out of that calculation. Columns share a stride across headings. The final row must match the eight idle
   views pixel for pixel so the combat and reserve poses join cleanly.
+
+## 2026-12-22 Trainer tracking and the two hands
+
+- Run `node scripts/arena/people.js --gaze` after changing a trainer's original poses or eye marks. The two
+  trainers in a match load their own directional sheets on demand. Keep the feet and the releasing hand fixed.
+  In `gaze.js`, use floor positions for shoulder turns and include flight height for the direction of the eyes.
+  Follow both legs of a switch on the same clock as the fighters.
+- The rival's KL backs belong inside the Mat's projected tray. Deal them in the same local coordinates as
+  the deck and reserves. Only the player's move cards lift into an upright hand in screen coordinates.
