@@ -1,5 +1,5 @@
 ---
-import battleNav from '../styles/battle-nav.css?raw';
+import BattleNav from './BattleNav.astro';
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
@@ -71,7 +71,7 @@ const sound = versioned('/sound/sound.js');
     @view-transition { navigation: auto; }
     @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
-  <style is:inline set:html={battleNav} />
+  <BattleNav />
   <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {
@@ -99,7 +99,7 @@ const sound = versioned('/sound/sound.js');
 </head>
 <body>
   <Fragment set:html={twinSection} />
-  <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-home={l.p('/')} data-kit={kit} data-sound={sound}
+  <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
     <header class="rail" aria-label={labels('title')}>
       <a class="brand" href={l.p('/')} aria-label={t('frame.brand')}><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span><small>{labels('title')}</small></a>
@@ -166,7 +166,9 @@ const sound = versioned('/sound/sound.js');
           <button id="tower" hidden></button>
         </div>
       </div>
-      <div id="moves"></div>
+      {/* The live controls fill these same boxes. Size the field before
+          the first sprite layout, even on a cold module load. */}
+      <div id="moves">{[0,1,2,3].map(i => <button class="cmove" data-i={i} disabled></button>)}</div>
       <div id="forecast" hidden></div>
       <button id="skip" aria-keyshortcuts="Space Enter Escape" hidden></button>
     </nav>

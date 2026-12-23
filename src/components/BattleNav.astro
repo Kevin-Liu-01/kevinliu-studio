@@ -1,0 +1,44 @@
+---
+import styles from '../styles/battle-nav.css?raw';
+---
+<style is:inline set:html={styles} />
+<script is:inline>
+  // Native shared elements resize their box every frame. Use the browser's
+  // own endpoints, but move a single clipped surface over the two labels.
+  // In engines without pseudo-element keyframes the native morph still runs.
+  addEventListener('pagereveal', function (event) {
+    const vt = event.viewTransition;
+    if (!vt) return;
+    const root = document.documentElement;
+    if (root.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) {
+      vt.ready.catch(function () {});
+      vt.skipTransition();
+      return;
+    }
+    vt.ready.then(function () {
+      if (!root.hasAttribute('data-battle-nav') || !document.getAnimations) return;
+      for (const animation of document.getAnimations()) {
+        const effect = animation.effect;
+        const target = effect?.pseudoElement;
+        if (target !== '::view-transition-group(battle-nav)' && target !== '::view-transition-group(battle-tools)') continue;
+        if (!effect.getKeyframes || !effect.setKeyframes) continue;
+        const [from, to] = effect.getKeyframes();
+        if (!to || !from.transform || !to.transform) continue;
+        const dx = (parseFloat(from.width) - parseFloat(to.width)) / 2;
+        const dy = (parseFloat(from.height) - parseFloat(to.height)) / 2;
+        if (!Number.isFinite(dx + dy)) continue;
+        effect.setKeyframes([
+          { transform: from.transform + ' translate(' + dx + 'px,' + dy + 'px)',
+            clipPath: 'inset(' + -dy + 'px ' + -dx + 'px round 40px)', easing: from.easing },
+          { transform: to.transform, clipPath: 'inset(0px 0px round 40px)' },
+        ]);
+        root.setAttribute(target.includes('tools') ? 'data-tools-flow' : 'data-nav-flow', '');
+      }
+    }, function () {});
+    function clearFlow() {
+      root.removeAttribute('data-tools-flow');
+      root.removeAttribute('data-nav-flow');
+    }
+    vt.finished.then(clearFlow, clearFlow);
+  });
+</script>

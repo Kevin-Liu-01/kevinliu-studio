@@ -386,7 +386,7 @@ async function boot() {
     pressed($('#auto'), auto);
     schedule();
   }
-  function finish(composition) {
+  function finish(composition, opening = false) {
     busy = false;
     root.dataset.busy = 'false';
     root.dataset.phase = end() ? 'result' : 'live';
@@ -394,10 +394,10 @@ async function boot() {
     $('#replay').disabled = !last;
     $('#auto').disabled = end();
     shown = match.events.length;
-    paint(match.state);
+    if (!opening) paint(match.state);
     save();
     weight = 600;
-    hud.commands(match);
+    if (!opening) hud.commands(match);
     if (end()) {
       automate(false);
       showResult();
@@ -590,7 +590,9 @@ async function boot() {
   if (lastTurn > 0) last = { before: match.events[lastTurn - 1].state, events: match.events.slice(lastTurn) };
   const watch = match.record().log && !config.resume;
   paint(watch ? match.events[1].state : match.state);
-  if (watch) hud.commands(match);
+  // Start fetching the command art while the first sprites decode. The live
+  // board uses this exact snapshot, so it needs no second construction.
+  hud.commands(match);
   const media = [...document.querySelectorAll('#board .print'), ...openingArt()];
   if (config.mode === 'arena') {
     const bg = new Image();
@@ -601,7 +603,7 @@ async function boot() {
   ready();
   if (watch) replay(match.events);
   else {
-    finish();
+    finish(undefined, true);
     if (!config.resume && !match.record().log) scene.enter();
   }
 }
