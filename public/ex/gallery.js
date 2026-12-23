@@ -395,7 +395,10 @@
     // the posters and the front effects' posters take their rung the same way (the poster ladder, markup.js): each box's
     // first child is its picture; a card with a baked rim is watched for a draw wider than its bake
     const watch = (n) => {
-      for (const img of n.querySelectorAll('.pop > img[srcset], .en > img.poster[srcset], .fx > img[srcset]')) ro.observe(img.parentElement);
+      for (const img of n.querySelectorAll('.pop > img[srcset], .en > img.poster[srcset], .fx > img[srcset]')) {
+        if (img.matches('.wall .poster[loading="lazy"][sizes^="auto,"]')) continue;
+        ro.observe(img.parentElement);
+      }
       // the glow's half (markup.js glow()) is no box's first child: the glow is watched itself, at its own drawn width
       for (const img of n.querySelectorAll('.face > img.glw[srcset]')) ro.observe(img);
       for (const b of n.querySelectorAll('.card .rim[data-bake], .card .fx[data-fx]')) ro.observe(b.closest('.card'));

@@ -38,6 +38,17 @@ export function lensGallery(text) {
   const edit = (start, end, replacement = '') => {
     text = replaceOnce(text, start, end, replacement);
   };
+  // Home provides sizes="auto, …" for lazy posters. Replacing it on first
+  // layout makes WebKit reconsider every source when returning to the wall.
+  // Keep observing the live print and the eager rows at their actual size.
+  edit(
+    "      for (const img of n.querySelectorAll('.pop > img[srcset], .en > img.poster[srcset], .fx > img[srcset]')) ro.observe(img.parentElement);",
+    '',
+    `      for (const img of n.querySelectorAll('.pop > img[srcset], .en > img.poster[srcset], .fx > img[srcset]')) {
+        if (img.matches('.wall .poster[loading="lazy"][sizes^="auto,"]')) continue;
+        ro.observe(img.parentElement);
+      }`,
+  );
   edit(
     "swapEl = $('.swapin', ins), sheetEl = $('.sheet', ins);",
     '',
