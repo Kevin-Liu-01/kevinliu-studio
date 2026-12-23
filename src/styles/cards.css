@@ -36,3 +36,8 @@
 .posters .go a:hover { color: var(--ink-1); background: var(--clay-hi); }
 .posters .go .i { width: 16px; height: 16px; }
 @media (pointer: coarse) { .posters .go a { width: 44px; height: 44px; margin: -6px 0; } }
+
+:root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
+:root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
+/* each card is its row of the twin's table, so its hidden poster gives up its box (at one column wide it was 1.6k px) */
+:root[data-mode='machine'] .posters .mini { display: none; }

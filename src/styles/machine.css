@@ -215,29 +215,3 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .fm summary::after { content: ']'; color: var(--t-dim); }
 :root[data-mode='machine'] .fm pre { align-self: stretch; margin: 12px 0 0; font: inherit; color: var(--t-fg); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 :root[data-mode='machine'] .fm pre a { display: inline; min-height: 0; padding: 0; }
-
-/* ---------- a card's page: the stand holds the record, the info column its twin block by block, each tile framed ---------- */
-/* the stand's card is out of layout as on the wall: hidden, its glare and gloss layers still reached past the screen's
-   edge at 390 and scrolled the page sideways; the record takes its size from the same rules */
-:root[data-mode='machine'] .cardpage .stand > :is(.card, .cp-arts) { display: none; }
-:root[data-mode='machine'] .cardpage .stand > .rec { --card: min(440px, 100cqw - 8px); grid-area: 1 / 1; width: var(--card); aspect-ratio: 63 / 88; font-size: max(10px, calc(var(--card) * 0.034)); }
-/* the head's logo is the human form's picture: it keeps its box, hidden, under the heading's twin line */
-:root[data-mode='machine'] .cardpage .cp-logo { visibility: hidden; }
-:root[data-mode='machine'] .cardpage .info .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 14px/1.5 var(--mono); }
-/* an address inside a twin line is text, not the tile its human link is (.cp-related a is a padded grid that cannot wrap) */
-:root[data-mode='machine'] .cardpage .info .mx a { display: inline; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; }
-:root[data-mode='machine'] .cardpage .info .mx .mk { font: inherit; color: var(--t-dim); }
-:root[data-mode='machine'] .cardpage .cp-what > .mx { font-size: 17px; line-height: 1.45; color: var(--t-hi); }
-/* the discipline pills' rule (.cp-disc span) reaches the machine form too; it is text, not a pill */
-:root[data-mode='machine'] .cardpage .cp-disc > .mx { display: flex; align-items: center; min-height: 0; border-radius: 0; background: none; box-shadow: none; font-size: 14px; color: var(--t-dim); }
-:root[data-mode='machine'] .cardpage .cp-trait > .mx { margin: 0; }
-:root[data-mode='machine'] .cardpage .cp-pin > .mx { color: var(--t-dim); }
-
-/* ---------- plain pages: each paragraph, list item and index row holds its twin's source ---------- */
-:root[data-mode='machine'] .prose .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 var(--mono); }
-:root[data-mode='machine'] .prose .lede > .mx { font-size: 17px; color: var(--t-hi); }
-:root[data-mode='machine'] .prose li.sw::marker { color: transparent; }
-:root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
-:root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
-/* each card is its row of the twin's table, so its hidden poster gives up its box (at one column wide it was 1.6k px) */
-:root[data-mode='machine'] .posters .mini { display: none; }

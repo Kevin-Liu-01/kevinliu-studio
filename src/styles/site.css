@@ -236,20 +236,3 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
    while focused, as a label at the foot of its pocket */
 .wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
-
-/* a card's mini (cards.ts miniHtml): its poster ground with its subject standing on it, at the card's own ratio */
-.mini { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 8px; background: color-mix(in oklab, var(--ink-1) 10%, var(--clay)); box-shadow: var(--raise-s); }
-.mini .mp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.mini .ms { position: absolute; height: auto; max-width: none; pointer-events: none; }
-:active > .mini, :active > .hx > .mini { transform: scale(var(--press-s, .98)); }
-
-/* ---------- plain pages: about, the battle's notes, 404 ---------- */
-.prose { max-width: var(--measure); margin: 0 auto; padding: 40px var(--g) 0; font: 400 17px/1.6 var(--site); color: var(--ink-1); }
-.prose h1 { margin: 0 0 16px; font: 800 clamp(34px, 5vw, 48px)/1.05 var(--sans); }
-.prose h2 { margin: 36px 0 12px; font: 700 18px/24px var(--sans); }
-.prose a { color: inherit; text-underline-offset: 3px; }
-.prose ul { padding-left: 1.1em; }
-.prose li { margin: 6px 0; }
-.prose .lede { font-size: 20px; line-height: 1.45; }
-.prose dt { margin-top: 18px; font: 700 17px/24px var(--sans); }
-.prose dd { margin: 4px 0 0; }
