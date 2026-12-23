@@ -1,5 +1,4 @@
 ---
-import BattleNav from '../components/BattleNav.astro';
 import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
@@ -97,7 +96,6 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
   scripts={roundScripts.filter((s) => s !== 'gallery.js')}
 >
   <Fragment slot="head">
-    <BattleNav />
     <script is:inline set:html={M.ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
     <script is:inline set:html={DROP_DEFAULT} />

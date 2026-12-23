@@ -5,13 +5,16 @@
 // is a pill of ink (flat, 12-15). Right: one white pill for every setting: the language key, the Human and
 // Machine switch, Sound, Motion and Theme. Below 840 px the track keeps Sound and a More key, whose sheet holds
 // Language, the view, Motion and Theme as spaced rows (and Sound below 440 px). src/scripts/frame.js drives the plate, the menus and the keys.
+// The battle prints this same header (BattlePage.astro, battle=): its Mat and Arena switch stands where Human and Machine
+// does, and the match's own keys (speed, replay, log, leave) are one more pill beside the track, or a row of the sheet.
 import { SOUND_WANTED } from '../lib/state.mjs';
 import { KL_PATH, M } from '../lib/cards';
 import { of, split } from '../i18n';
 import Lang from './Lang.astro';
 import { PRERENDER_NEXT } from '../lib/device.mjs';
-interface Props { path: string }
-const { path } = Astro.props;
+import '../styles/frame.css';
+interface Props { path: string; battle?: 'mat' | 'arena' }
+const { path, battle } = Astro.props;
 const l = of(path);
 const { path: base } = split(path);
 const home = base === '/';
@@ -35,8 +38,16 @@ const pause = `${M.icon('pause', 'off')}${M.icon('play', 'on')}`;
 const seg = ([['human', 'text/html'], ['machine', 'text/markdown']] as const).map(([v, t], i) => `<button type="button" data-mode-set="${v}" aria-pressed="${i === 0}">${M.weights(l.t(`frame.${v}`))}<span class="mx">${t.replace('/', '/<wbr>')}</span></button>`).join('');
 // the track's keys start in the state the page's scripts give them after load (Base.astro's mode script, sound.js preference, the saved pause and theme), so no key flips on screen; a page prerendered on hover sets them again as it is shown
 const KEYS_AT_PARSE = String.raw`(function(d){function keys(){var m=d.dataset.mode==='machine';document.querySelectorAll('header.top [data-mode-set]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.modeSet==='machine')===m))});var g=document.querySelector('header.top .seg');if(g)g.style.setProperty('--i',m?1:0);document.querySelectorAll('#more-sheet .seg').forEach(function(x){x.style.setProperty('--i',m?1:0)});var s=document.getElementById('sound'),p=document.getElementById('pause'),t=document.getElementById('theme');if(s&&!self.Sound){s.setAttribute('aria-pressed',String(${SOUND_WANTED}))}if(p)p.setAttribute('aria-pressed',String('paused' in d.dataset));document.querySelectorAll('[data-proxy="pause"]').forEach(function(x){x.setAttribute('aria-pressed',String('paused' in d.dataset))});if(t)t.setAttribute('aria-pressed',String(d.dataset.theme==='dark'));document.querySelectorAll('#more-sheet [data-theme-toggle]').forEach(function(x){x.setAttribute('aria-pressed',String(d.dataset.theme==='dark'))})}keys();if(document.prerendering)document.addEventListener('prerenderingchange',keys,{once:true})})(document.documentElement)`;
+// the battle's switch and keys: one listener each in src/battle/main.js, whichever copy is pressed
+const modes = battle && (['mat', 'arena'] as const).map((m) => `<button type="button" data-view="${m}" aria-pressed="${battle === m}" aria-keyshortcuts="M">${M.weights(l.t(`battle.${m}`))}</button>`).join('');
+const viewLabel = l.t(battle ? 'battle.mode' : 'frame.view');
+const MATCH = [
+  { key: 'speed', shortcut: 'X' },
+  { key: 'replay', shortcut: 'R', icon: M.icon('replay') },
+  { key: 'log', shortcut: 'L', icon: M.icon('log') },
+] as const;
 ---
-<header class="top site">
+<header class="top site" data-battle={battle}>
   <a class="brand" href={l.p('/')} aria-label={l.t('frame.brand')} data-prefetch-later={home ? undefined : ''}>
     <svg class="kl" viewBox="8 5 80 80" aria-hidden="true"><path fill="currentColor" d={KL_PATH} /></svg>
     <span class="mx kl-mx" aria-hidden="true">{home ? '#' : '/'}</span>
@@ -46,9 +57,13 @@ const KEYS_AT_PARSE = String.raw`(function(d){function keys(){var m=d.dataset.mo
   <nav class="links" aria-label={l.t('frame.site')} data-plates>
     {NAV.map((n) => <a class="sw" href={n.href} aria-current={cur(n.href) ? 'page' : undefined} data-prefetch-later><span class="hx">{n.label}</span><span class="mx">{n.href}</span></a>)}
   </nav>
+  {battle && <div class="track match" data-plates>
+    {MATCH.map((k) => <button type="button" class:list={['tk', { icon: 'icon' in k }]} id={k.key} data-key={k.key} aria-label={l.t(`battle.${k.key}`)} aria-keyshortcuts={k.shortcut} data-tip={l.t(`battle.${k.key}`)} disabled={k.key === 'replay'}><Fragment set:html={'icon' in k ? k.icon : '1×'} /></button>)}
+    <a class="tk icon" data-home href={l.p('/')} aria-label={l.t('battle.leave')} data-tip={l.t('battle.leave')}><Fragment set:html={M.icon('leave')} /></a>
+  </div>}
   <div class="track" data-plates>
     <Lang path={path} where="key" />
-    <div class="seg wide" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} />
+    <div class="seg wide" role="group" aria-label={viewLabel} style="--i:0" set:html={modes || seg} />
     <button type="button" class="tk icon" id="sound" aria-pressed="false" aria-label={l.t('frame.sound')} data-tip={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /><span class="mx" aria-hidden="true">snd</span></button>
     <button type="button" class="tk icon wide" id="pause" aria-pressed="false" aria-label={l.t('frame.pause')} data-tip={l.t('frame.motion')}><span class="swapi" set:html={pause} /><span class="mx" aria-hidden="true"><span class="off">||</span><span class="on">&gt;</span></span></button>
     <button type="button" class="tk icon wide" id="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')} data-tip={l.t('frame.theme')}><Fragment set:html={ICON.theme} /><span class="mx" aria-hidden="true">thm</span></button>
@@ -57,8 +72,11 @@ const KEYS_AT_PARSE = String.raw`(function(d){function keys(){var m=d.dataset.mo
   <Lang path={path} where="menu" />
   <div class="sheet-m" id="more-sheet" popover role="dialog" aria-label={l.t('frame.more')}>
     <div class="row snd"><span>{l.t('frame.sound')}</span><button type="button" class="tk icon" data-proxy="sound" aria-pressed="false" aria-label={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /></button></div>
+    {battle && <div class="row"><span>{l.t('battle.title')}</span><div class="keys">
+      {MATCH.map((k) => <button type="button" class:list={['tk', { icon: 'icon' in k }]} data-key={k.key} aria-label={l.t(`battle.${k.key}`)} disabled={k.key === 'replay'}><Fragment set:html={'icon' in k ? k.icon : '1×'} /></button>)}
+    </div></div>}
+    <div class="row"><span>{l.t('frame.view')}</span><div class="seg" role="group" aria-label={viewLabel} style="--i:0" set:html={modes || seg} /></div>
     <div class="row"><span>{l.t('frame.language')}</span><Lang path={path} where="row" /></div>
-    <div class="row"><span>{l.t('frame.view')}</span><div class="seg" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} /></div>
     <div class="row"><span>{l.t('frame.motion')}</span><button type="button" class="tk icon" data-proxy="pause" aria-pressed="false" aria-label={l.t('frame.pause')}><span class="swapi" set:html={pause} /></button></div>
     <div class="row"><span>{l.t('frame.theme')}</span><button type="button" class="tk icon" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><Fragment set:html={ICON.theme} /></button></div>
   </div>

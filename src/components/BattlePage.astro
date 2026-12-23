@@ -1,5 +1,5 @@
 ---
-import BattleNav from './BattleNav.astro';
+import Header from './Header.astro';
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
@@ -11,8 +11,9 @@ import { FACES } from '../i18n/faces';
 import { battleStringsSrc } from '../lib/i18n-battle';
 import { battleMd } from '../lib/twins';
 import { linkify } from '../lib/linkify.mjs';
-import { KL_PATH, neuTokens } from '../lib/cards';
+import { neuTokens, battleSprite } from '../lib/cards';
 import { KEY } from '../lib/state.mjs';
+import '../styles/frame.css';
 import '../battle/battle.css';
 import '../battle/arena.css';
 import '../battle/rings.css';
@@ -20,6 +21,7 @@ import '../battle/mat.css';
 import '../battle/journal.css';
 import '../battle/matchup.css';
 import '../battle/kit.css';
+import '../battle/header.css';
 import { playmats } from '../battle/engine.js';
 import { icon } from '../battle/art.js';
 interface Props { mode: 'mat' | 'arena'; code?: string }
@@ -60,18 +62,28 @@ const engines = versioned('/battle/shared/engines.js');
 const sound = versioned('/sound/sound.js');
 ---
 <!doctype html>
-<html lang={l.lang} data-boot data-battle-nav="battle">
+<html lang={l.lang} data-boot>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ecf1f8" />
+  <meta name="theme-color" content="#ecf1f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
   {/* Opt in before external styles arrive. A cold navigation can otherwise
       miss the transition before the battle stylesheet is available. */}
   <style is:inline>
     @view-transition { navigation: auto; }
     @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
-  <BattleNav />
+  <script is:inline>
+    // The table rises over the page it was opened from (styles/frame.css). Pause and reduced motion go straight to it.
+    addEventListener('pagereveal', function (event) {
+      var vt = event.viewTransition;
+      if (!vt) return;
+      [vt.ready, vt.finished].forEach(function (p) { p.catch(function () {}); });
+      if (document.documentElement.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) vt.skipTransition();
+      else if (vt.types) vt.types.add('to-battle');
+    });
+  </script>
   <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {
@@ -98,27 +110,10 @@ const sound = versioned('/sound/sound.js');
   <noscript><style is:inline>#app{display:none!important}.kl-twin.kl-twin{position:static;width:auto;height:auto;clip-path:none;padding:24px}body{overflow:auto!important}</style></noscript>
 </head>
 <body>
+  <Header path={path} battle={mode} />
   <Fragment set:html={twinSection} />
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
-    <header class="rail" aria-label={labels('title')}>
-      <a class="brand" href={l.p('/')} aria-label={t('frame.brand')}><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span><small>{labels('title')}</small></a>
-      <div class="modes" role="group" aria-label={labels('mode')}>
-        {(['mat','arena'] as const).map(m => <button id={`mode-${m}`} aria-pressed={mode === m} aria-keyshortcuts="M">
-          <Fragment set:html={icon(m)} />{labels(m)}
-        </button>)}
-      </div>
-      <div class="tools">
-        <button id="speed" title={labels('speed')} aria-keyshortcuts="X">1×</button>
-        <button id="sound" title={labels('sound')} aria-label={labels('sound')} aria-keyshortcuts="N" aria-pressed="false"><Fragment set:html={icon('sound') + icon('mute')} /></button>
-        <button id="motion" title={t('frame.pause')} aria-label={t('frame.pause')} aria-pressed="false">
-          <svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="resume" d="M6 4v16l14-8Z"/></svg>
-        </button>
-        <button id="replay" title={labels('replay')} aria-label={labels('replay')} aria-keyshortcuts="R" disabled><Fragment set:html={icon('replay')} /></button>
-        <button id="logb" title={labels('log')} aria-label={labels('log')} aria-keyshortcuts="L"><Fragment set:html={icon('log')} /></button>
-        <a id="leave" title={labels('leave')} aria-label={labels('leave')} href={l.p('/')}><Fragment set:html={icon('leave')} /><span>{labels('leave')}</span></a>
-      </div>
-    </header>
     <section id="board" aria-label={labels('board')}>
       <div class="world">
         <div class="sky"></div>
@@ -187,6 +182,7 @@ const sound = versioned('/sound/sound.js');
       }
     }, 12000);
   </script>
+  <Fragment set:html={battleSprite} />
   <script>import '../battle/main.js';</script>
 </body>
 </html>

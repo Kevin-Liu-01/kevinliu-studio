@@ -1,0 +1,49 @@
+/* The battle wears the site's own header (Header.astro, styles/frame.css). It does not load the card room's sheet, so
+   the few parts of it the header stands on are restated here at the same values (public/ex/ui.css): the gutter, the
+   motion tokens, one icon, one two-way switch. */
+:root {
+  --sans:'Katagami Round',ui-sans-serif,system-ui,sans-serif;--g:16px;--r-chip:8px;--r-menu:20px;--r-sheet:28px;--r-ctl:20px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.1143,.3206,.5162,.6709,.7829,.86,.9112,.9444,.9656,.9789,.9871,.9922,.9953,.9972,.9983,1);
+  --t-spring:180ms;--t-in:140ms;--t-out:90ms;--t-tint:100ms;--t-view-in:180ms;--t-view-out:90ms;
+  --press-s:.98;--rise:4px;--from-in:.96;--from-out:.98
+}
+@media (min-width:640px) {:root {--g:24px}}
+/* The page never scrolls. Leave the channel every other page gives its scrollbar, so the header keeps its place. */
+header.top.site {flex:none;padding-right:calc(var(--bar) + max(var(--g),env(safe-area-inset-right)));line-height:normal;font-variant-numeric:normal}
+header.top .mx {display:none}
+header.top button:active:enabled {filter:none}
+header.top button:disabled {opacity:.36}
+header.top :focus-visible {outline:2px solid var(--ink-1);outline-offset:2px}
+header.top .i {width:18px;height:18px;fill:currentColor;flex:none;display:block}
+.sprite {position:absolute;width:0;height:0;overflow:hidden}
+header.top .swapi {display:grid}
+header.top .swapi>.i {grid-area:1/1}
+header.top .swapi>.on,header.top [aria-pressed=true]>.swapi>.off {opacity:0}
+header.top [aria-pressed=true]>.swapi>.on {opacity:1}
+.seg {position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:22px;background:var(--clay);box-shadow:var(--sink-s)}
+.seg::before {content:'';position:absolute;z-index:-1;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);border-radius:20px;background:var(--clay);box-shadow:var(--raise-s);transform:translateX(calc(var(--i)*100%))}
+/* the thumb follows the pressed half by itself, so it needs no script to stand right at the first paint */
+.seg:has(>button:last-child[aria-pressed=true]) {--i:1!important}
+.seg>button {display:grid;place-items:center;height:100%;width:var(--segw);font:15px/20px var(--sans);border-radius:20px;white-space:nowrap}
+.seg>button:active {scale:.97}
+.stack2 {display:inline-grid}
+.stack2>.lab {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px;opacity:0}
+.seg .l-off {opacity:1;font-weight:500;color:var(--ink-2)}
+.seg .l-on {font-weight:600;color:var(--ink-1)}
+.seg>button[aria-pressed=true] .l-off {opacity:0}
+.seg>button[aria-pressed=true] .l-on {opacity:1}
+
+/* The match's own keys are one more pill beside the settings. They join the More sheet before the places run short of room. */
+header.top .match .tk {letter-spacing:0;font-variant-numeric:tabular-nums}
+header.top .match #speed {min-width:40px}
+#more-sheet .keys {display:flex;gap:8px}
+@media (max-width:1079px) {
+  header.top .match,header.top .track .wide:not(.seg),header.top .track .lang-key {display:none}
+  header.top .track .narrow {display:inline-grid}
+}
+@media (max-width:759px) {header.top .track .seg {display:none}}
+@media (min-width:760px) and (max-width:839px) {header.top .track .seg.wide {display:inline-grid}}
+@media (min-width:840px) {#more-sheet:popover-open {display:grid!important;left:auto;width:380px;inset-block:calc(var(--frame) + 4px) auto}}
+@media (min-width:1080px) {#more-sheet {display:none!important}}
+@media (max-height:600px) and (orientation:landscape) {:root {--frame:48px}}

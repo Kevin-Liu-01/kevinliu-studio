@@ -20,12 +20,15 @@ import { KEY } from '../lib/state.mjs';
   var store = function (k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
   var read = function (k) { try { return localStorage.getItem(k); } catch { return null; } };
 
+  // the battle keeps its own clock under a press (a dealt card, a running strike) and its own sound player
+  var battle = d.querySelector('header.top[data-battle]');
+
   // a press finishes every finite animation on the element under it and its ancestors (the rounds' Kit does the same on
   // the pages that load it); ambient loops never end, so they keep their clock
   addEventListener('pointerdown', function (e) {
     if (globalThis.Kit && typeof globalThis.Kit.finish === 'function') return;
     var t = e.target;
-    if (!t || !t.getAnimations) return;
+    if (!t || !t.getAnimations || (battle && !battle.contains(t))) return;
     for (var el = t; el && el !== root; el = el.parentElement) {
       var as = el.getAnimations();
       for (var i = 0; i < as.length; i++) {
@@ -175,7 +178,7 @@ import { KEY } from '../lib/state.mjs';
     });
     new MutationObserver(mirrorPause).observe(pauseKey, { attributes: true, attributeFilter: ['aria-pressed'] });
   }
-  if (soundKey && !wall && !card) soundKey.addEventListener('click', function () {
+  if (soundKey && !wall && !card && !battle) soundKey.addEventListener('click', function () {
     var on = soundKey.getAttribute('aria-pressed') !== 'true';
     soundKey.setAttribute('aria-pressed', String(on));
     store(KEY.sound, on ? 'on' : 'off');

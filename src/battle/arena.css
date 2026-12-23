@@ -4,23 +4,13 @@
   --serif:"Katagami Round",system-ui,sans-serif;
   background:var(--ground); color:var(--ink-1);
 }
-#app {--frame:clamp(7px,1.15vw,22px)}
-.rail {background:var(--ground);border:0;height:clamp(60px,8.5vh,76px);padding:0 var(--gutter)}
-.brand {justify-self:start;min-height:40px;color:var(--ink-1);text-transform:none;letter-spacing:0;font:700 21px/1 var(--serif);gap:12px}
-.brand span {letter-spacing:-.035em;white-space:nowrap}
-.brand svg {width:29px;height:29px;color:inherit;stroke:none}
-.brand small {font:600 15px/1 var(--serif);border-left:1px solid var(--ink-3);padding-left:14px;margin-left:3px;color:var(--ink-2)}
-.tools,.modes {background:var(--clay);border:0;box-shadow:var(--raise-s);border-radius:32px;padding:5px;gap:1px}
-.modes button,.tools button,.tools a,#speed {color:var(--ink-2);border-radius:30px;font-weight:600;font-size:15px;min-height:36px;height:36px}
-.tools button,.tools a {min-width:40px}
-.tools a {padding:0 14px;margin:0;border:0}
-.tools .ic {width:19px;height:19px}
-.modes button {min-width:100px}
-.modes button[aria-pressed=true],.actions button[aria-pressed=true] {background:var(--ink-1);box-shadow:none;color:var(--clay)}
-.tools button:hover,.tools a:hover,.modes button[aria-pressed=false]:hover,.actions button[aria-pressed=false]:hover,.actions button:not([aria-pressed]):hover {
+#app {--rim:clamp(7px,1.15vw,22px)}
+
+.actions button[aria-pressed=true] {background:var(--ink-1);box-shadow:none;color:var(--clay)}
+.actions button[aria-pressed=false]:hover,.actions button:not([aria-pressed]):hover {
  background:var(--fill);color:var(--ink-1)
 }
-#board {margin-inline:var(--frame);border-radius:clamp(16px,2vw,32px);box-shadow:var(--raise-m);color:#fff}
+#board {margin-inline:var(--rim);border-radius:clamp(16px,2vw,32px);box-shadow:var(--raise-m);color:#fff}
 #console {background:none;border:none;box-shadow:none;padding:clamp(9px,1.6vh,22px) max(var(--gutter),calc((100% - 1440px)/2)) clamp(12px,2.6vh,30px)}
 .command-row {margin-bottom:clamp(8px,1.3vh,14px)}
 #prompt {color:var(--ink-1);font:750 clamp(19px,1.64vw,26px)/1 var(--serif);letter-spacing:-.03em}
@@ -205,12 +195,7 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  }
 }
 
-
 @media(max-width:1100px){
- .brand {font-size:18px;gap:9px}
- .brand small {display:none}
- .modes button {min-width:74px}
- .tools button,.tools a{min-width:35px}
  .actions button {padding-inline:10px}
  .cmove {gap:8px;padding-inline:10px}
  .jewel {width:36px}
@@ -218,7 +203,6 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  [data-mode=arena] .hearts {font-size:12px}
 }
 @media(max-width:935px){
- .tools a {padding:0}
  .jewel {width:28px}
  .cmove {border-radius:14px;padding-inline:7px;gap:7px}
  [data-mode=arena] .identity small {font-size:10px}
@@ -227,12 +211,6 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  [data-mode=arena] .identity b {font-size:14px}
 }
 @media(max-width:720px),(max-width:940px) and (orientation:portrait){
- .rail {height:58px;gap:6px}
- .tools,.modes {padding:3px}
- .tools button,.tools a,.modes button,#speed {min-height:32px;height:32px;font-size:13px}
- .tools button,.tools a {min-width:clamp(30px,8vw,42px)}
- .modes button {min-width:55px;padding-inline:7px}
- .tools .ic {width:17px;height:17px}
  #console {padding:10px 3.3vw 6px}
  #prompt {font-size:18px}
  #order {padding:0}
@@ -268,15 +246,11 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 
 }
 @media(max-width:385px){
- .modes .ic {display:none}
- .modes button {min-width:44px;font-size:12px}
- .tools button,.tools a {min-width:29px}
  .jewel {width:23px}
  .cmove {gap:6px;padding-inline:6px}
  [data-mode=arena] .plate {padding-inline:7px}
 }
 @media(max-height:730px) and (max-width:720px){
- .rail {height:49px}
  .cmove {height:60px}
  .actions button {min-height:35px}
  #console {padding:6px 9px 4px}
@@ -284,11 +258,6 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
  [data-mode=arena] .identity small {display:none}
 }
 @media(max-height:600px) and (orientation:landscape){
- .rail {height:44px}
- .modes,.tools {padding:2px}
- .tools button,.tools a,.modes button,#speed {min-height:29px;height:29px;font-size:13px}
- .tools a {padding-inline:3px}
- .brand span,.brand small {display:none}
  [data-mode=arena] .score {top:6px;grid-template-columns:1fr 17% 1fr}
  [data-mode=arena] .plate {padding:6px 10px;border-radius:12px}
  [data-mode=arena] .identity b {font-size:13px}
@@ -306,35 +275,12 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 [data-mode=arena] .impact-text small {color:white}
 [data-mode=arena] .side[data-level]:not([data-level=""]) .pad::before {content:attr(data-level);position:absolute;right:4%;bottom:0;font-size:13px;line-height:24px;min-width:24px;background:#131c33;color:white;border-radius:16px;font-weight:bold}
 
-#motion[aria-pressed=false] .resume,#motion[aria-pressed=true] .pause {display:none}
 #contents #sample {position:relative;display:block;overflow:hidden;background-size:cover;background-position:center bottom;width:100%;aspect-ratio:2.3;isolation:isolate}
 :where(#sample,.move-film) .sprite-pair {position:absolute;display:block;left:0;bottom:1%;width:47%;aspect-ratio:5/4}
 :where(#sample,.move-film) .sprite-pair[data-side=rival] {left:auto;right:0;bottom:21%;width:37%}
 #sample .ic {position:absolute;bottom:7px;right:8px;background:#142037bf;border-radius:50%;padding:6px;width:30px;height:30px;color:#fff}
 :where(#sample,.move-film) .particles {position:absolute;z-index:6;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 #sample:has(canvas) .ic {visibility:hidden}
-@media(max-width:850px){
- .tools {gap:0}
- .tools button,.tools a {min-width:32px}
- .modes button {min-width:57px}
-}
-@media(max-width:480px){
- .brand {display:flex;justify-content:center;width:36px}
- .brand svg {width:24px;height:24px}
- .rail {grid-template-columns:auto auto 1fr;gap:4px}
- .tools button,.tools a {min-width:clamp(27px,8.25vw,38px)}
- .tools .ic {width:16px;height:16px}
-}
-@media(max-width:445px){
- .modes .ic {display:none}
- .modes button {min-width:48px}
-}
-@media(max-width:374px){ .tools #leave {display:none} }
-@media(max-width:350px){
- .tools button,.tools a {min-width:27px}
- .modes button {font-size:11px;padding-inline:5px}
-}
-
 
 /* Keep the winning pair in view for the curtain call. */
 #app[data-phase=result] {
@@ -475,14 +421,6 @@ kbd {color:var(--ink-2);background:var(--clay-hi);box-shadow:var(--raise-s);font
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
  html:not([data-paused]) .plate .print {transition:scale .16s}
  html:not([data-paused]) .plate:is(:hover,:focus-visible) .print {scale:1.11}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rail {view-transition-name:frame}
-  .rail .brand svg {view-transition-name:kl-mark}
-  .rail .brand span {view-transition-name:kl-name}
-  .modes {view-transition-name:battle-nav}
-  .tools {view-transition-name:battle-tools}
 }
 
 @media(max-width:940px) and (orientation:portrait), (max-width:1090px) and (min-height:601px) {

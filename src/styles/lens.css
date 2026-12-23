@@ -99,7 +99,6 @@
 }
 #inspect .sheet-body {
   display:block;padding:clamp(22px,2.1vw,36px);overflow:auto;max-height:100%;box-sizing:border-box;
-  scrollbar-width:thin;scrollbar-color:var(--hairline) transparent;
 }
 #inspect .rname h2 {font:800 clamp(25px,2.15vw,34px)/1.1 var(--sans);letter-spacing:-.035em;overflow-wrap:anywhere}
 #inspect .rname h2 .rlogo {width:1.06em;height:1.06em;vertical-align:-.15em;margin-right:.32em;border-radius:.26em}
@@ -202,7 +201,7 @@
  #inspect .lens-bar {width:var(--sw);margin-right:2vw}
  #inspect .close {right:max(0px,env(safe-area-inset-right) - 2vw)}
  #inspect .lens-layout {height:100dvh;margin-top:calc(-1 * var(--cap));align-items:stretch}
- #inspect .stand {align-content:safe center;overflow:auto;scrollbar-width:thin;gap:8px;padding:6px 0 8px}
+ #inspect .stand {align-content:safe center;overflow:auto;gap:8px;padding:6px 0 8px}
  #inspect .stand::before {inset:0}
  #inspect .finishes {gap:2px;min-height:0}
  #inspect .swatches .pthumb {height:40px}
