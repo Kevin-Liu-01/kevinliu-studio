@@ -2,6 +2,8 @@
 :is([data-mat=studio],[data-cloth=studio]) {--art:url('./mats/studio.svg');--thread:#fff}
 :is([data-mat=seigaiha],[data-cloth=seigaiha]) {--art:url('./mats/seigaiha.svg');--thread:#fff0c3}
 :is([data-mat=momiji],[data-cloth=momiji]) {--art:url('./mats/momiji.svg');--thread:#ffbc72}
+/* Focus on a card extending below the rail must never scroll the field. */
+[data-mode=mat] #board {overflow:clip}
 [data-mode=mat] .world {
  isolation:isolate;
  background:
@@ -379,13 +381,35 @@ button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
 }
 .move-card .ic {width:1em;height:1em}
 .move-card small {left:auto;right:6%;font-weight:700;font-size:max(8px,10cqw)}
-.chosen .move-card :is(span,small) {opacity:1}
+.chosen .move-card :is(span,small),.play-tray .move-card :is(span,small) {opacity:1}
 .in-hand.chosen {z-index:2}
 .in-hand.chosen .move-card {
  transform:translateY(-51%) rotate(calc(var(--bend,0)*-1deg)) scale(1.08);
  box-shadow:0 0 0 2px var(--accent),0 7px 18px #0006
 }
 .in-hand:disabled .move-card {filter:grayscale(.85);opacity:.7}
+/* An open slot keeps the rest of the fan steady. The face moves intact
+   between the button and a tray at the same tilt as the two decks. */
+.in-hand.played::before {
+ content:'';position:absolute;inset:4%;border-radius:9%/7.2%;
+ background:#17274430;box-shadow:inset 0 2px 7px #07173257,inset 0 0 0 1px #fff5
+}
+.in-hand.played::after {opacity:0}
+.aiming.pull :is(svg,div) {display:none}
+button.in-hand[data-aim=card] {rotate:0deg;z-index:3}
+.in-hand.chosen[data-aim=card] .move-card {transform:translateY(-31%) scale(1.05)}
+.play-tray {z-index:6}
+.play-tray[data-flight=down] {z-index:1}
+.paper-shadow,.paper {
+ position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--paper);aspect-ratio:4/5;
+ border-radius:9%/7.2%;pointer-events:none
+}
+.paper-shadow {background:#0e152657;box-shadow:0 5px 8px #14193182}
+.paper .move-card {box-shadow:0 0 0 1px #182640b0,0 2px #97a6ba,0 3px #36435e}
+.paper-glint {
+ position:absolute;inset:0;transform:translateX(-110%);
+ background:linear-gradient(112deg,transparent 27%,#fff4 42%,#fffa 46%,#fff2 51%,transparent 68%)
+}
 @keyframes deal-move {from{translate:0 72%;opacity:0}to{translate:0 0;opacity:1}}
 @media(hover:hover) {
  [data-phase=live][data-busy=false] .in-hand.chosen .move-card {pointer-events:auto}
@@ -393,8 +417,8 @@ button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-paused]) .move-card {transition:transform .14s cubic-bezier(.19,.8,.32,1)}
  html:not([data-paused]) .move-card.dealt {animation:deal-move .17s calc(var(--order)*35ms) cubic-bezier(.2,.7,.24,1) backwards}
- .hand .in-hand:has(+ .chosen) .move-card {transform:translateX(-5%) rotate(-2deg)}
- .hand .chosen+.in-hand .move-card {transform:translateX(5%) rotate(2deg)}
+ .hand .in-hand:has(+ :is(.chosen,.played)) .move-card {transform:translateX(-5%) rotate(-2deg)}
+ .hand :is(.chosen,.played)+.in-hand .move-card {transform:translateX(5%) rotate(2deg)}
 }
 @container (aspect-ratio >= 1.13) {
  [data-mode=mat] [data-side=rival] .reserve {top:22.5%}
@@ -443,6 +467,13 @@ button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
 }
 @media(max-width:940px) and (orientation:portrait) {
  [data-mode=mat] #forecast {left:50%;top:0;translate:-50% -12%;max-width:96%;width:max-content;padding:5px 9px}
+ /* Leave the last card's path clear on its way back into the fan. */
+ [data-mode=mat][data-phase=playing] #skip {
+   top:22px;right:3.3vw;translate:0 -50%;padding:4px 11px;min-height:34px;font-size:13px
+ }
+}
+@media(max-width:720px) and (max-height:730px) and (orientation:portrait) {
+ [data-mode=mat][data-phase=playing] #skip {top:18px;min-height:30px;font-size:12px}
 }
 @container (1.13 <= aspect-ratio < 1.54) {
  .draw-stack {left:calc(50% + var(--dir)*48%);top:41.5%}

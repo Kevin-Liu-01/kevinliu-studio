@@ -317,6 +317,7 @@ export function createHud(rules, t) {
     }
     moves.forEach(({ art, color, label, m, n, power, count }, i) => {
       const b = hand.children[i];
+      b.dataset.move = m.id;
       b.style.setProperty('--move-art', `url("${art}")`);
       b.style.setProperty('--accent', color);
       b.disabled = dock.children[i].disabled;

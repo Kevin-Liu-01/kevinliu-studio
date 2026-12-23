@@ -352,7 +352,7 @@ async function boot() {
         $('.details', content).textContent = hud.move(i).about;
         $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
-    pick(icon('atk') + esc(m.name), () => run(() => match.act(hud.move(i).action))).id = 'cast';
+    pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
   }
 
   function showResult() {
@@ -412,9 +412,11 @@ async function boot() {
     } else if (match.mustReplace && !auto) choose('replace');
     else schedule();
   }
-  async function run(act, replaying = false) {
+  async function run(act, replaying = false, slot = undefined) {
     if (busy) return;
     if ($('#error').textContent) notify('');
+    // Take the card from its actual hovered or dragged position.
+    scene.prepare(slot);
     cancelAim();
     busy = true;
     root.dataset.phase = 'playing';
@@ -424,7 +426,6 @@ async function boot() {
     $('#result').hidden = true;
     hud.aim(null);
     root.dataset.busy = 'true';
-    scene.prepare();
     $('#skip').hidden = false;
     $('#order').textContent = '';
     if (!replaying) play('bt.ui.confirm');
@@ -443,6 +444,7 @@ async function boot() {
         shown = match.events.indexOf(event, shown) + 1;
       });
     } catch (error) {
+      scene.clear();
       notify(error.message);
     } finally {
       finish(composition);
@@ -515,11 +517,12 @@ async function boot() {
   };
   const moves = $('#moves');
   const index = (e) => moveButton(e.target)?.dataset.i;
+  const cast = (i) => run(() => match.act(hud.move(i).action), false, i);
   const useMove = (i) => {
     if (hud.move(i).m.axis) detail(i);
-    else run(() => match.act(hud.move(i).action));
+    else cast(i);
   };
-  const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview);
+  const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview, scene.calm);
   for (const dock of [moves, $('.side[data-side=player] .hand')]) {
     dock.onclick = (e) => {
       const i = index(e);
