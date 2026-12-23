@@ -1977,3 +1977,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   tray from the visible pickup pose before clearing aim. The tray shares the cloth projection during a hit.
 - A submitted card lasts through the player's action even when the rival goes first. Release the card after
   the last impact and recovery. Skip, resize, reduced motion and mode changes must restore the original slot.
+
+## 2026-12-23 Rival reveals, Kit and navigation
+
+- On the Mat the rival takes the KL sleeve from the move's real slot. Use the event's fighter and PP for the
+  face, restore the same sleeve on interruption and keep the player's committed card clear of the reveal.
+- Kit effects share one calculation for the item list and individual targets. Keep the item illustrations
+  with the Kit and battle log. The fighter's project card stays on the target row.
+- Home and Battle share BattleNav. Keep the native endpoints and scroll restoration, and leave the morph
+  native when keyframes are unavailable. Size the command slots on first paint. Trainer sheet coordinates
+  are percentages of the image, eight columns by four rows, so animating them keeps the layout still.
