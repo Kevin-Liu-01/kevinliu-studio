@@ -552,17 +552,29 @@
       freeLive(); return false;
     });
   }
+  // kevinliu.studio gallery drag
+  document.addEventListener('gallery:order', () => {
+    for (const c of Object.values(cards)) c.box = null;
+    measuredAt = -1; measureLater();
+  });
   function bindPress(c) {
     let st = null;
     c.el.addEventListener('pointerdown', (e) => {
       warmRim(c.id); // a press opens the lens: a touch, which never hovers, starts its rim's decode here (craft ex10)
-      if (e.button !== 0 || G.ritual) return;
+      if (e.button !== 0 || G.ritual || !e.isPrimary) return;
       cue('ui.press', placeOf(c.id));
       st = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, moved: false };
+      if (st.type === 'touch') {
+        const press = st;
+        setTimeout(() => {
+          if (st === press && !st.moved && !G.ritual && !I.id) { startDrag(); write(c); }
+        }, 300);
+      }
     });
     function startDrag() {
       st.drag = true;
       liftLive(c); // kevinliu.studio phone memory
+      st.sort = wallEl.startSwap?.(c, st, () => write(c), () => end({ pointerId: st.id }, true));
       try { c.el.setPointerCapture(st.id); } catch (err) {}
       c.drag = { x: 0, y: 0 };
       c.el.classList.add('lift'); c.pocket.classList.add('up', 'dragging');
@@ -577,6 +589,7 @@
       }
       if (st && st.drag) {
         c.drag.x = dx; c.drag.y = dy;
+        st.sort?.move(e);
         dockEl.classList.toggle('drop', overDock(e.clientX, e.clientY));
         write(c);
       }
@@ -588,6 +601,7 @@
       if (was.drag) {
         dockEl.classList.remove('drop');
         const into = !cancel && overDock(e.clientX, e.clientY);
+        was.sort?.end(e, cancel || into);
         c.drag = null;
         c.pocket.classList.remove('dragging');
         if (into) { if (!add(c.id)) refuse(c.id); }
@@ -600,6 +614,7 @@
     };
     c.el.addEventListener('pointerup', (e) => end(e, false));
     c.el.addEventListener('pointercancel', (e) => end(e, true));
+    c.el.addEventListener('lostpointercapture', (e) => end(e, true));
     c.el.addEventListener('click', (e) => { if (e.detail === 0) openInspect(c.id); });
   }
   function overDock(x, y) { const r = dockEl.getBoundingClientRect(); return x >= r.left - 16 && x <= r.right + 16 && y >= r.top - 24 && y <= r.bottom + 8; }

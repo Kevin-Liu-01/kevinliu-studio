@@ -2033,3 +2033,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - The lens's stat icons are 44 px, 36 px on a phone and 28 px under 360 px. Kevin found 18 px too small.
 - The rounds folder is past the pins. A sync needs an export of the three pins (docs/sync.md), without the untracked
   `design/fxcut/cotfly.svg`.
+
+## 2026-12-24 Wall order, printed art and combos
+
+- A drag onto a gallery card exchanges their positions. A phone hold picks up a card after 300 ms. A normal swipe still scrolls. The dock still accepts drops for team selection. Shift with an arrow swaps positions and Shift+Home resets the wall. The visitor's order lives in `kl:wall`. Keep project numbers, the roster and battle seeds independent of that order.
+- Kevin wants the art fixed to the card. Tilt the whole print, keep its sleeve behind the protruding art and leave the check seal visible. Touch packs share the Mat's WebP prints and use the packet clock for skips.
+- Each hit has its own sprite release and recovery. Keep the loaded joint still until the final projectile of that hit has cleared it. Melee contact, ranged arrivals, damage numbers and HP changes use the same hit times.

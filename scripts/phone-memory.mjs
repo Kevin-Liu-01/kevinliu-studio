@@ -22,6 +22,37 @@ function patch(file, text, pairs) {
   return text;
 }
 const MARK = 'kevinliu.studio phone memory';
+const DRAG_MARK = 'kevinliu.studio gallery drag';
+
+// Reuse the existing lifted print, capture and dock drop. The wall owns
+// the spatial order and edge scrolling. Don't arm a drag during a pan.
+function galleryDrag(text) {
+  if (!text.includes(LENS_MARK)) text = lensGallery(text);
+  return patch('gallery.js', text, [
+    ["  function bindPress(c) {", `  // ${DRAG_MARK}
+  document.addEventListener('gallery:order', () => {
+    for (const c of Object.values(cards)) c.box = null;
+    measuredAt = -1; measureLater();
+  });
+  function bindPress(c) {`],
+    ["      if (e.button !== 0 || G.ritual) return;", "      if (e.button !== 0 || G.ritual || !e.isPrimary) return;"],
+    ['    });\n    function startDrag() {', `      if (st.type === 'touch') {
+        const press = st;
+        setTimeout(() => {
+          if (st === press && !st.moved && !G.ritual && !I.id) { startDrag(); write(c); }
+        }, 300);
+      }
+    });
+    function startDrag() {`],
+    ["      try { c.el.setPointerCapture(st.id); }", `      st.sort = wallEl.startSwap?.(c, st, () => write(c), () => end({ pointerId: st.id }, true));
+      try { c.el.setPointerCapture(st.id); }`],
+    ['        c.drag.x = dx; c.drag.y = dy;', '        c.drag.x = dx; c.drag.y = dy;\n        st.sort?.move(e);'],
+    ['        const into = !cancel && overDock(e.clientX, e.clientY);', `        const into = !cancel && overDock(e.clientX, e.clientY);
+        was.sort?.end(e, cancel || into);`],
+    ["    c.el.addEventListener('pointercancel', (e) => end(e, true));", `    c.el.addEventListener('pointercancel', (e) => end(e, true));
+    c.el.addEventListener('lostpointercapture', (e) => end(e, true));`],
+  ]);
+}
 
 export const PHONE = {
   // The card energy (r4/ex ground.js): the rounds carry these patches themselves from cards pin 8c77bd35 (ported
@@ -38,7 +69,7 @@ export const PHONE = {
   'public/ex/card.css': lensCards,
   'public/ex/ui.css': lensUi,
   'public/ex/rituals.js': printMotion,
-  'public/ex/gallery.js': (t) => lensGallery(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
+  'public/ex/gallery.js': (t) => galleryDrag(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
@@ -138,7 +169,8 @@ if (isMain) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
     const applied = dest === 'public/ex/rituals.js' ? MOTION_MARK :
-      ['public/ex/card.css', 'public/ex/ui.css', 'public/ex/gallery.js'].includes(dest) ? LENS_MARK : MARK;
+      dest === 'public/ex/gallery.js' ? DRAG_MARK :
+      ['public/ex/card.css', 'public/ex/ui.css'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }
     const stage = Object.values(lock.stages).find((s) => s.list[dest]);

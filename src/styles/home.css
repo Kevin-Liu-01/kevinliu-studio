@@ -94,3 +94,12 @@
 }
 .pack-print :is(img,i) {position:absolute;inset:0;width:100%;height:100%;display:block}
 .pack-print i {z-index:1;background:linear-gradient(112deg,transparent 28%,#ffffff40 47%,#fff9 50%,#ffffff21 56%,transparent 69%)}
+
+.wall[data-sorted] > .pocket.tile { order: 999; }
+.wall .pocket > .card { cursor: grab; -webkit-touch-callout: none; }
+.wall[data-drag] .plate { visibility: hidden; }
+.wall .pocket.dragging { outline: 2px dashed var(--hairline); outline-offset: -4px; }
+.wall .pocket.dragging > .card { cursor: grabbing; }
+.wall .pocket.dragging > .card.mine::before, .wall .pocket.dragging > .card.mine::after { visibility: hidden; }
+.wall > .pocket[data-drop] { background: var(--ink-1); box-shadow: 0 0 0 2px var(--ink-1); }
+.wall > .pocket[data-drop] > .card { scale: .94; }

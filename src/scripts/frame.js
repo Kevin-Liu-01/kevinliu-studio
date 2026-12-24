@@ -98,6 +98,7 @@ import { KEY } from '../lib/state.mjs';
       if (el && group.contains(el) && e.target.matches(':focus-visible') && el.getAttribute('aria-current') !== 'page') go(el); else off();
     });
     group.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) off(); });
+    if (ring) group.addEventListener('gallery:order', off);
     // a resize moves every pocket, so the ring leaves rather than stand where its card was
     addEventListener('resize', off, { passive: true });
   }

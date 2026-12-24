@@ -30,3 +30,21 @@ test('a tab lets go of the old default team and keeps every other', () => {
   assert.equal(after(null), null);
   assert.equal(after('not json'), 'not json');
 });
+
+test('saved wall slots restore before paint and new projects follow them', () => {
+  const script = home.match(/<script is:inline data-key=\{KEY.wall\}>([\s\S]+?)<\/script>/)?.[1];
+  assert.ok(script);
+  const restore = (saved) => {
+    const cards = ['atlas', 'katagami', 'jarhead'].map(id => ({
+      dataset: { id }, parentElement: { style: { order: '' } },
+    }));
+    const wall = { dataset: {}, querySelectorAll: () => cards };
+    vm.runInNewContext(script, {
+      document: { currentScript: { dataset: { key: 'kl:wall' } }, querySelector: () => wall },
+      localStorage: { getItem: (k) => k === 'kl:wall' ? saved : null },
+    });
+    return cards.map(c => c.parentElement.style.order);
+  };
+  assert.deepEqual(restore('["katagami","retired","atlas"]'), [2, 0, 3]);
+  for (const saved of [null, 'not json', '{}', '[]']) assert.deepEqual(restore(saved), ['', '', '']);
+});
