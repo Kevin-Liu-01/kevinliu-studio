@@ -6,7 +6,9 @@ export { view };
 
 // All times are on the same clock as the step, contact flash and HP update.
 export const contactTime = 560;
-export const repeatTime = 155;
+// Leave room to recoil and wind up even at 2×. A seven-shot preview
+// still completes its final reaction before the next loop.
+export const repeatTime = 190;
 const returnTime = 785;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
@@ -61,7 +63,7 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
   poses.push(...span(path(...cells.draw), 383, contactTime - 92));
   for (let i = 0; i < hits; i++) {
     const at = contactTime + i * repeatTime;
-    if (i) poses.push(...span(path(cells.release[1], cells.release[0]), at - 107, at - 77));
+    if (i) poses.push(...span(path(cells.release[1] - 1, cells.draw[1]), at - repeatTime + 38, at - 88));
     poses.push(...span(path(...cells.release), at - 66, at));
   }
   poses.push(...span([...path(...cells.recover), 0], last + 55, last + 192));
@@ -80,7 +82,7 @@ export function approach(a, b, dir, box, recipe, hits = 1) {
       ms < contactTime
         ? smooth(clamp((ms - contactTime + 110) / 110))
         : ms < last
-          ? 1 - 0.55 * Math.sin(Math.PI * clamp((((ms - contactTime) % repeatTime) - 35) / (repeatTime - 35))) ** 2
+          ? 1 - 0.8 * Math.sin(Math.PI * clamp((((ms - contactTime) % repeatTime) - 20) / (repeatTime - 20))) ** 2
           : 1 - smooth(clamp((ms - last - 52) / 142));
     const x =
       (dx - dir * reach) * u + dir * (reach * hit - arc * width * (narrow ? 0.04 : 0.022) - wind * a.width * 0.044);

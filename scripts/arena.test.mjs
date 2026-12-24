@@ -14,7 +14,7 @@ import {
   crossing, directions, gaitOf, readyCell, reserveOrder, stride, travelPoses, travelRows,
 } from '../src/battle/travel.js';
 import { approach, view, contactTime, repeatTime, meleeSteps } from '../src/battle/melee.js';
-import { volley, progress, flightFrame } from '../src/battle/ranged.js';
+import { volley, progress, flightFrame, firingMotion } from '../src/battle/ranged.js';
 import { attackCamera, knockoutLabelY, openingPath, switchPath, victoryPath } from '../src/battle/camera.js';
 import { accentFor, impactClock, kickFrames } from '../src/battle/impact.js';
 import { dealPath, exchangePath, lifeTone } from '../src/battle/mat.js';
@@ -448,9 +448,74 @@ test('each melee swing connects on its release frame and runs back to the origin
           assert.ok(Math.abs(a.y + pose.y - (112 - y) * scale - plan.impact.y) < 0.001);
           assert.ok(Math.abs(pose.lift) + Math.abs(pose.tilt) < 0.001);
           assert.equal(steps.find(([p]) => p === time / plan.duration)?.[1], cells.release[1]);
+          if (i) {
+            const swing = steps.filter(([t]) => t * plan.duration > time - repeatTime + 1 && t * plan.duration <= time + 1);
+            assert.ok(swing.some(([, cell]) => cell === cells.draw[1]), moves + ' must draw back before striking again');
+            assert.ok(swing.every(([, cell, travel]) => !travel && cell >= cells.draw[1]));
+            const reload = plan.sample(time - 88);
+            assert.ok(dir * (pose.x - reload.x) > a.width * 0.01);
+          }
         }
       }
     }
+});
+
+test('each rolled hit fires, recoils and reloads on the move sheet without a jump to idle', () => {
+  const roster = FIGHTERS.map(({ id, moves, ability }) => ({
+    id,
+    model: id === 'princeton-td' ? 'td-mortar' : id,
+    moves: ability ? [...moves, ability] : moves,
+  }));
+  for (const [form, tower] of Object.entries(/** @type {Record<string,any>} */ (forms))) {
+    roster.push({ id: 'princeton-td', model: 'td-' + form, moves: Object.values(tower.moves).flat() });
+  }
+  for (const { id, model, moves } of roster) {
+    for (const move of moves) {
+      const recipe = signature(id, move.id);
+      if (recipe.melee || !move.hits) continue;
+      const slot = sheetMoves(model).indexOf(recipe.move);
+      assert.ok(slot >= 0, move.id);
+      for (let hits = move.hits.min; hits <= move.hits.max; hits++) {
+        const a = { id: model, layout: 'mat', x: 40, y: 250, width: 235, height: 188 };
+        const b = { ...a, id: 'jarhead', x: 90, y: 105 };
+        const flight = volley(a, b, 'player', recipe, hits);
+        const steps = action('cast', 6, flight);
+        const frames = steps.map(([p, cell]) => [p * flight.duration, moveCell(cell, slot)]);
+        const tag = move.id + ' × ' + hits;
+        const start = moveStart(slot);
+        assert.ok(frames.every(([t], i) => !i || t > frames[i - 1][0]), tag);
+        assert.equal(frames.at(-1)?.[1], 0, tag);
+        if (hits === 1) {
+          assert.deepEqual(steps, action('cast', 6));
+          continue;
+        }
+        const stroke = frames.filter(([, cel]) => cel >= start).map(([, cel]) => cel - start);
+        assert.equal(stroke.filter((cell) => cell === impact).length, hits, tag);
+        assert.equal(stroke.filter((cell) => cell === loaded).length, hits, tag);
+        assert.ok(stroke.every((c, i) => !i || Math.abs(c - stroke[i - 1]) <= 1), tag);
+        for (const dir of [-1, 1]) {
+          const keys = firingMotion(flight, a.width, dir, dir === -1);
+          const { x, y } = flight.brace;
+          assert.ok(keys.every(({ offset }, i) => !i || offset > keys[i - 1].offset), tag);
+          assert.equal(keys.filter((k) => k.tilt).length, hits, tag);
+          for (const shot of flight.shots) {
+            const still = keys.filter((k) => k.offset * flight.duration <= shot.launch + 0.001).at(-1);
+            assert.ok(still && still.x === x && still.y === y && !still.tilt, tag);
+            const pose = frames.findLast(([t]) => t <= shot.launch + 0.001);
+            assert.equal(pose?.[1], start + loaded, tag);
+          }
+          for (const [i, { launch, clear, peak }] of flight.bursts.entries()) {
+            const group = flight.shots.filter((s) => s.group === i);
+            assert.equal(group[0].launch, launch, tag);
+            assert.equal(group.at(-1)?.launch, clear, tag);
+            const recoil = keys.find((k) => k.offset === peak / flight.duration);
+            assert.ok(recoil && dir * (recoil.x - x) < 0, tag);
+            assert.ok(frames.some(([t, cell]) => t > clear && t < launch + repeatTime && cell === start + impact), tag);
+          }
+        }
+      }
+    }
+  }
 });
 
 test('every ranged move leaves a loaded joint and reaches the visible defender on its hit frame', () => {
@@ -483,7 +548,7 @@ test('every ranged move leaves a loaded joint and reaches the visible defender o
             const ports = launches[a.id][view(side, layout)].ports;
             const origins = ports['move:' + move.id];
             assert.ok(origins?.length, f.model + '/' + move.id);
-            const cast = action('cast', 5, v.hold);
+            const cast = action('cast', 5, v);
             assert.equal(v.first, fireAt * shotTime);
             assert.equal(new Set(v.shots.map((s) => s.arrival)).size, hits);
             if (recipe.icon === 'shell') assert.equal(v.shots.length, hits);
