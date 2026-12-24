@@ -55,6 +55,66 @@ function galleryDrag(text) {
 }
 
 export const PHONE = {
+  // Reuse one suspended context on the wall, card and battle pages. Keep
+  // offline rendering and browsers without sink selection on their own path.
+  'public/sound/sound.js': (t) => patch('sound.js', t, [
+    ['One AudioContext, created on the visitor\'s first gesture', 'One AudioContext, unlocked on the visitor\'s first gesture'],
+    ['// nothing created, nothing fetched', '// no audio files before input'],
+    ['Creates no context and fetches nothing: the manifest and the kit', 'The suspended output can prepare early. The manifest and kit'],
+    ['function makeContext() {', `// ${MARK}: the first default-output constructor can synchronously wait
+// hundreds of milliseconds for the audio service. Prepare the same context
+// with no device and connect the default asynchronously while suspended.
+// Never enumerate devices, request a permission, fetch a cue or start music here.
+let connecting = false, triedOutput = false;
+function prepareOutput() {
+  if (connecting) return true;
+  if (triedOutput || S.ctx || S.opts.resumeAtLoad || !hasWindow || !S.enabled || document.hidden) return false;
+  if (S.page !== 'gallery' && S.page !== 'battle') return false;
+  const C = window.AudioContext;
+  if (typeof C?.prototype?.setSinkId !== 'function') return false;
+  triedOutput = true;
+  connecting = true;
+  connectOutput(C).then(() => {
+    connecting = false;
+    const ids = S.pendingIds; S.pendingIds = [];
+    if (!S.gestured || !S.enabled || document.hidden) return;
+    unlock();
+    // A press during preparation can still use the boot's inline sound.
+    for (const q of ids) if (performance.now() - q.t < (q.o.waitMs ?? PENDING_MS)) play(q.id, { ...q.o, _t: q.t });
+  });
+  return true;
+}
+async function connectOutput(C) {
+  let ctx;
+  try {
+    ctx = new C({ latencyHint: 'interactive', sampleRate: 48000, sinkId: { type: 'none' } });
+    await ctx.suspend();
+    if (ctx.sinkId !== '') await ctx.setSinkId('');
+  } catch {
+    // A blocked or unsupported output selection falls back to makeContext.
+    ctx?.close().catch(() => {});
+    return;
+  }
+  S.ctx = ctx;
+  build(ctx);
+}
+function makeContext() {`],
+    ['  if (!makeContext()) return;', '  if (prepareOutput() || !makeContext()) return;'],
+    ['  if (!S.enabled) return null;\n  if (!S.m) {', `  if (!S.enabled) return null;
+  if (connecting && S.gestured) {
+    S.pendingIds.push({ id: id0, o, t: performance.now() });
+    return null;
+  }
+  if (!S.m) {`],
+    ['  if (!on) {\n    for (const v of S.voices)', '  if (!on) {\n    if (connecting) S.pendingIds = [];\n    for (const v of S.voices)'],
+    // A storage event from a different tab cannot start a parked context.
+    ["    if (S.ctx && S.ctx.state === 'suspended') S.ctx.resume()", "    if (S.unlocked && S.ctx && S.ctx.state === 'suspended') S.ctx.resume()"],
+    ['    S.opts.ready = true;\n    if (S.gestured)', `    S.opts.ready = true;
+    // The wall boots at idle, the card on demand and the battle at entry.
+    // Gesture listeners stay live while the output connects.
+    prepareOutput();
+    if (S.gestured)`],
+  ]),
   // The card energy (r4/ex ground.js): the rounds carry these patches themselves from cards pin 8c77bd35 (ported
   // 11-08: the 2048 shared canvas, the 1.5 density and the held prints' 0 x 0 canvases on a touch screen), so none here.
   // The wall (r4/ex gallery.js) asks the browser to prerender the whole battle the moment both teams exist

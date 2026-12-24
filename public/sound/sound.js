@@ -1,12 +1,12 @@
 // sound.js: the card portfolio's player. A dependency-free ES module.
 //
-// One AudioContext, created on the visitor's first gesture (pointerdown, pointerup, touchend, click or keydown) and
+// One AudioContext, unlocked on the visitor's first gesture (pointerdown, pointerup, touchend, click or keydown) and
 // resumed on each until it runs; not one audio byte is fetched before it. Cues come from the page's manifest (written by
 // tools/mix.mjs: manifest.gallery.json or manifest.battle.json): every file is an ElevenLabs take, mastered and
 // balanced offline; this module only plays them. It fetches files from its own origin and calls no other service.
 //
 //   import Sound from './sound.js';
-//   Sound.init({ manifest: 'manifest.json', groups: ['gallery'] });   // nothing created, nothing fetched
+//   Sound.init({ manifest: 'manifest.json', groups: ['gallery'] });   // no audio files before input
 //   Sound.bindToggle(document.querySelector('#sound'));
 //   Sound.play('ui.press', { pan: Sound.panOf(el) });
 //   Sound.play('lift', { card: 'jarhead' });                            // sig.jarhead.lift
@@ -160,6 +160,43 @@ function ensureManifest() {
   })().catch((e) => { S.mp = null; throw e; }); // a manifest that failed is asked for again (the site's request)
   return S.mp;
 }
+// kevinliu.studio phone memory: the first default-output constructor can synchronously wait
+// hundreds of milliseconds for the audio service. Prepare the same context
+// with no device and connect the default asynchronously while suspended.
+// Never enumerate devices, request a permission, fetch a cue or start music here.
+let connecting = false, triedOutput = false;
+function prepareOutput() {
+  if (connecting) return true;
+  if (triedOutput || S.ctx || S.opts.resumeAtLoad || !hasWindow || !S.enabled || document.hidden) return false;
+  if (S.page !== 'gallery' && S.page !== 'battle') return false;
+  const C = window.AudioContext;
+  if (typeof C?.prototype?.setSinkId !== 'function') return false;
+  triedOutput = true;
+  connecting = true;
+  connectOutput(C).then(() => {
+    connecting = false;
+    const ids = S.pendingIds; S.pendingIds = [];
+    if (!S.gestured || !S.enabled || document.hidden) return;
+    unlock();
+    // A press during preparation can still use the boot's inline sound.
+    for (const q of ids) if (performance.now() - q.t < (q.o.waitMs ?? PENDING_MS)) play(q.id, { ...q.o, _t: q.t });
+  });
+  return true;
+}
+async function connectOutput(C) {
+  let ctx;
+  try {
+    ctx = new C({ latencyHint: 'interactive', sampleRate: 48000, sinkId: { type: 'none' } });
+    await ctx.suspend();
+    if (ctx.sinkId !== '') await ctx.setSinkId('');
+  } catch {
+    // A blocked or unsupported output selection falls back to makeContext.
+    ctx?.close().catch(() => {});
+    return;
+  }
+  S.ctx = ctx;
+  build(ctx);
+}
 function makeContext() {
   if (S.ctx || !hasWindow) return S.ctx;
   const C = window.AudioContext || window.webkitAudioContext;
@@ -286,7 +323,7 @@ function unlock(e) {
   if (e) S.resumeAskedAt = performance.now();
   if (!S.enabled || !S.opts.ready) return;
   const first = !S.unlocked;
-  if (!makeContext()) return;
+  if (prepareOutput() || !makeContext()) return;
   // every gesture tries until the context runs ('suspended' on a touch's pointerdown, 'interrupted' in Safari after
   // a call or another app): a silent one-sample buffer started inside the gesture completes the unlock on iOS
   if (S.ctx.state !== 'running' && !S.offline) {
@@ -450,6 +487,10 @@ function flushPending(file) {
 /** Play one cue. Returns a voice ({ stop(fadeMs), when, id }) or null (off, cooling down, dropped, or not loaded). */
 function play(id0, o = {}) {
   if (!S.enabled) return null;
+  if (connecting && S.gestured) {
+    S.pendingIds.push({ id: id0, o, t: performance.now() });
+    return null;
+  }
   if (!S.m) {
     // the first press's own entry rides in the boot (init first[id].cue, beside its inline bytes), so it plays without
     // waiting a round trip for the manifest (the fix step after the judges' second pass: on fast 4G the press waited for
@@ -1270,6 +1311,7 @@ function setEnabled(on, { persist = true, feedback = false } = {}) {
   S.enabled = on;
   if (persist && !S.offline) try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* lasts this visit */ }
   if (!on) {
+    if (connecting) S.pendingIds = [];
     for (const v of S.voices) v.stop(30);
     if (S.ctx && S.ctx.state === 'running' && !S.offline) S.ctx.suspend().catch(() => {});
     if (S.music.theme && S.music.theme.v) S.music.wanted = { track: S.music.theme.id, o: { fadeMs: 1200 } };
@@ -1278,7 +1320,7 @@ function setEnabled(on, { persist = true, feedback = false } = {}) {
     // turning sound on is a gesture: the context starts here (a change from another tab is not)
     if (persist) S.resumeAskedAt = performance.now();
     unlock();
-    if (S.ctx && S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+    if (S.unlocked && S.ctx && S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
     // the theme that was playing when sound went off comes back
     if (S.unlocked && S.m && S.music.wanted) { const { track, o } = S.music.wanted; S.music.wanted = null; music(track, o); }
     if (feedback) { play(S.m && !S.m.cues['ui.sound.on'] && S.m.cues['bt.ui.toggle'] ? 'bt.ui.toggle' : 'ui.sound.on', { force: true, waitMs: 900 }); if (S.page !== 'battle') load('gallery'); } // the battle answers with its own toggle cue (the site's request)
@@ -1301,7 +1343,7 @@ function panOf(el) {
   return clamp(((r.left + r.width / 2) / innerWidth - 0.5) * 2 * PAN_LIMIT, -PAN_LIMIT, PAN_LIMIT);
 }
 let bound = false;
-/** Bind the first gesture and read the preference. Creates no context and fetches nothing: the manifest and the kit
+/** Bind the first gesture and read the preference. The suspended output can prepare early. The manifest and kit
  * come with the visitor's first gesture. Options: manifest (a URL, default manifest.json, or the
  * object), base (where the files are; default out/ beside the manifest), page ('gallery' or 'battle': the battle plays
  * over the room), groups (loaded after the first gesture), eager (fetch the manifest now: the audition board),
@@ -1336,6 +1378,9 @@ function init(o = {}) {
     }
     if (o.eager || o.resumeAtLoad || typeof o.manifest === 'object') await ensureManifest().catch(() => {});
     S.opts.ready = true;
+    // The wall boots at idle, the card on demand and the battle at entry.
+    // Gesture listeners stay live while the output connects.
+    prepareOutput();
     if (S.gestured) unlock();
     else if (o.resumeAtLoad && S.enabled && makeContext()) {
       S.ctx.resume().then(() => { if (S.ctx.state === 'running') unlock(); }).catch(() => {});

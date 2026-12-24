@@ -1,4 +1,4 @@
-// The player defers the manifest, audio context and decodes until the first gesture.
+// The player can prepare suspended output. Files and playback wait for input.
 export async function connect(url, button) {
   const { default: sound } = await import(/* @vite-ignore */ new URL(url, location.origin).href);
   const label = button.getAttribute('aria-label');
