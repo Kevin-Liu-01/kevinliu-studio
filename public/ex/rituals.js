@@ -52,10 +52,7 @@
     // caller sets it and write(p) prints it in the same task.
     function printOf(el, surfId) {
       return {
-        el, body: $('.body', el), art: $('.art', el), obj: !!$('.art.obj', el), band: $('.band', el), glare: $('.glare', el), surfId,
-        // the subject's additive glow is .pop's sibling (plus-lighter needs the print as its backdrop), so it moves with it
-        glw: $('.face > .glw', el),
-        fx: $$('.fx', el), pop: !!$('.pop.art', el),
+        el, body: $('.body', el), band: $('.band', el), glare: $('.glare', el), surfId,
         // the rim's specular streak, moved by transform on its own layer (a custom property written per write repaints
         // the whole card)
         spec: $$('.rim .spec, .gl > .tw', el),
@@ -92,20 +89,7 @@
       const still = Math.abs(rx) + Math.abs(ry) + Math.abs(flip) + Math.abs(lift) + Math.abs(tx) + Math.abs(ty) < 0.001;
       // perspective four card widths; the tilt never passes 8 degrees (aim clamps it)
       turn(p.el, p.body, still ? '' : `perspective(${Math.round(4 * w)}px) translate3d(${tx.toFixed(2)}px, ${(ty - lift).toFixed(2)}px, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${(ry + flip).toFixed(3)}deg)`);
-      // parallax (EX.md 13): the type is printed on the card and never moves; the subject stands 3cqw above the print
-      // and its front effects 4cqw, so each shifts by depth x sin(angle) and the subject moves more than its ground
-      const sx = Math.sin((ry * Math.PI) / 180), sy = Math.sin((rx * Math.PI) / 180);
-      // A standing subject also rises 3cqw off its ground by the tilt's or the lift's share, over the shade it
-      // leaves on the print (art.js HEADROOM keeps its top inside the trim). It never scales, so its layer
-      // keeps one raster and its edges stay crisp. A window is the scene itself and only shifts.
-      if (p.art) {
-        const up = p.obj ? clamp(Math.max(Math.hypot(rx, ry) / 8, p.to.rise / 4)) : 0;
-        p.art.style.transform = still ? '' : `translate3d(${(0.03 * w * sx).toFixed(2)}px, ${(-0.03 * w * (sy + up)).toFixed(2)}px, 0)`;
-        if (p.glw) p.glw.style.transform = p.art.style.transform;
-        // a pop-out subject carries its own cast (card.css), so the lift never re-filters its picture on a write
-        if (p.obj && !p.pop) p.art.style.filter = still || up < 0.01 ? '' : `drop-shadow(0 ${(0.024 * w * up).toFixed(2)}px ${(0.03 * w * up).toFixed(2)}px rgb(0 0 0 / ${(0.3 * up).toFixed(3)}))`;
-      }
-      for (const n of p.fx || []) n.style.transform = still ? '' : `translate3d(${(0.04 * w * sx).toFixed(2)}px, ${(-0.04 * w * sy).toFixed(2)}px, 0)`;
+      // kevinliu.studio phone memory: flat print
       if (p.glare) {
         // the gloss at 0.7: card.css draws it as a narrow streak in the card's own energy colour under overlay, which at
         // 0.35 barely read (face ex.5: best-spot panel S +3.0% at 0.35, +7.6% at 0.7, the window's within 0.3%)
@@ -341,6 +325,11 @@
       const tear = P.p >= 1 ? 0 : P.hand ? 220 : 360, p0 = P.p, dy0 = P.dy, dir = P.dir;
       // the room takes presses from here on: the opening holds none of its own
       stage.classList.remove('on');
+      if (stage.openTouchPack && matchMedia('(pointer: coarse)').matches) {
+        return stage.openTouchPack({ ids, top, packet: P, at, wells, wellTo, rivals, dim, timeline, tearTo,
+          finish() { dropGhost(P); closeReveal(S); },
+        });
+      }
       const els = ids.map((id, j) => {
         const el = G.copyOf(id);
         el.classList.add('turned');
@@ -530,7 +519,7 @@
       // a press, Enter or Space deals in its own task; the press that landed an opening is only that
       packEl.addEventListener('click', () => {
         if (eat) { eat = false; return; }
-        if (performance.now() - swallow < 800) { swallow = -1; return; }
+        if (swallow >= 0 && performance.now() - swallow < 800) { swallow = -1; return; }
         if (!G.ritual) openPack();
       });
     }
@@ -538,7 +527,7 @@
     function landOn(e) {
       if (!shown) return;
       if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta)$/.test(e.key)) return;
-      if (e.type !== 'wheel' && e.target && e.target.closest && packEl.contains(e.target)) swallow = performance.now();
+      if ((e.type === 'pointerdown' || e.key === 'Enter' || e.key === ' ') && packEl.contains(e.target)) swallow = performance.now();
       endReveal({ stay: e.key === 'Escape' });
     }
     for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, landOn, { capture: true, passive: true });
@@ -598,7 +587,7 @@
       root.dataset.lens = id; edge(id);
       G.opened(id, push);
       settle();
-      K.tail(insCard, from, { to: I.at });
+      if (fine.matches) K.tail(insCard, from, { to: I.at });
       K.fade(fine.matches ? sheetEl : $('.sheet-head', ins), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { token: 'in' });
     }
     // Only the title moves on touch. Moving a layered print while the new

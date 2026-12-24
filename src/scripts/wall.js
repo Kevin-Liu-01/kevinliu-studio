@@ -1,4 +1,7 @@
 import { plain } from '../lib/receipt.mjs';
+import { openTouchPack } from './pack.js';
+
+document.getElementById('stage').openTouchPack = openTouchPack;
 
 // The room and translated records both go through MARKUP.sheet. Replace
 // the round's thumbnails before the lens parses or requests any image.

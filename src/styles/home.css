@@ -24,6 +24,9 @@
    raster and no composited layer (docs/performance.md, Memory) */
 @media (pointer: coarse) {
   .wall > .pocket :is(.card, .card *) { filter: none !important; }
+  /* WebKit can keep a hidden 3D back composited when a dropped card
+     leaves the viewport. Remove its box until a real turn needs it. */
+  .wall .card:not(.turned,.flipped) .body > .back { display: none; }
   /* a touch-lifted card is dragged flat to the dock (rituals.js aims a tilt for a mouse only), so the tilt's layers draw
      nothing here: the glitter's and the rim's sliding streaks, the gloss (whose translate3d at opacity 0 outlived every
      drop and kept the card's face composited, 25 layers and 24 MB a card), and the body's 3D context. The one live print
@@ -61,3 +64,33 @@
    wall's own posters (the same files) are usually in the cache. A page without scripts never clears data-far, so the
    rule holds only where scripts run */
 @media (scripting: enabled) { .wall > .pocket[data-far] :is(.fan i, .prev) { background-image: none !important; } }
+
+/* The sleeve is behind the silhouette, including the part that breaks
+   the frame on a tilt. The check seal still sits on the card itself. */
+:is(.wall, #inspect) .card .body { z-index: 0; }
+:is(.wall, #inspect) .card .body > .sleeve { z-index: -1; }
+:is(.wall, #inspect) .card.turned:not(.flipped) .body > .sleeve { transform: translateZ(-1px); }
+:is(.wall, #inspect) .card.turned .body .pop.art,
+:is(.wall, #inspect) .card[data-layered] .face > :is(.pop, .fx, .glw) { will-change: auto; }
+
+/* A touch deal uses two flat faces. Only their transforms and the
+   specular pass move while the packet opens. */
+.pack-print {
+  position:absolute;aspect-ratio:63/88;z-index:10;container-type:inline-size;
+}
+.pack-print > div {
+  position:absolute;inset:0;overflow:hidden;border-radius:5% / 3.6%;
+  box-shadow:0 3px 12px #08122542,0 0 0 1px #08122555;
+  backface-visibility:hidden;
+}
+.pack-print > :first-child {
+  background:linear-gradient(145deg,#455578,#18233c 70%);
+  box-shadow:inset 0 0 0 1.5cqw #fffefa,inset 0 0 0 2cqw #273451,inset 0 0 0 2.3cqw #ffffff90;
+}
+.pack-print > :first-child::after {content:'';position:absolute;inset:13%;background:#fffefa;mask:var(--kl) center/contain no-repeat}
+.pack-print > :last-child {
+  background:#273451 center/cover;color:#fff;text-shadow:0 1px 5px #10141d;
+  font:800 6cqw/1.2 var(--sans);padding:6cqw 4cqw;text-align:center;
+}
+.pack-print :is(img,i) {position:absolute;inset:0;width:100%;height:100%;display:block}
+.pack-print i {z-index:1;background:linear-gradient(112deg,transparent 28%,#ffffff40 47%,#fff9 50%,#ffffff21 56%,transparent 69%)}

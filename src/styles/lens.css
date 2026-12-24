@@ -57,6 +57,15 @@
   border-radius:5% / 3.6%;box-shadow:0 16px 30px -12px #09132a38,0 4px 8px -4px #09132a1c;
 }
 #inspect .ins-card .card {touch-action:pan-y pinch-zoom}
+/* A finger can still turn the print. Don't keep the full 3D stack and
+   the foil layers composited while the user reads or scrolls the sheet. */
+@media (pointer: coarse) {
+  #inspect .ins-card .card:not(.turned,.flipped) .body {transform-style:flat;will-change:auto}
+  #inspect .ins-card .card:not(.turned,.flipped) .face {backface-visibility:visible}
+  #inspect .ins-card .card:not(.turned,.flipped) :is(.tw,.spec,.glare) {will-change:auto;transform:none}
+  #inspect .ins-card .card:not(.turned,.flipped) :is(.gl,.glare,.rim[data-bake] .bks) {display:none}
+  #inspect .ins-card .card :is(.top,.foot)::before {filter:none}
+}
 #inspect .finishes {
   display:grid;gap:8px;justify-items:center;width:min(100%, 480px);min-width:0;
   grid-template-columns:minmax(0,1fr);min-height:92px;align-content:start;

@@ -7,7 +7,7 @@
 //   node scripts/phone-memory.mjs --check   exits 1 when a synced file lacks them
 // The same anchored-patch contract as TRANSFORMS: each anchor must occur exactly once.
 import { viewportGallery, WALL_MARK } from './lib/gallery-memory.mjs';
-import { lensCards, lensGallery, lensRituals, lensUi, LENS_MARK } from './lib/lens-memory.mjs';
+import { lensCards, lensGallery, printMotion, lensUi, LENS_MARK, MOTION_MARK } from './lib/lens-memory.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,10 +34,10 @@ export const PHONE = {
   // 15 Pro's size the wall held 141 to 202 layers and 425 to 895 MB of layer backing while it scrolled, 17 layers and
   // 39 to 46 MB without them (Inspector LayerTree, 2026-11-30, docs/performance.md); on a phone those are IOSurfaces,
   // and the page was killed. On a touch screen a wall card is its poster: no surface, so no canvas is backed, layered,
-  // held or shown. The lens, the pack and the stage make their own surfaces and stay live.
+  // held or shown. On touch the pack uses the same flat prints as the Mat.
   'public/ex/card.css': lensCards,
   'public/ex/ui.css': lensUi,
-  'public/ex/rituals.js': lensRituals,
+  'public/ex/rituals.js': printMotion,
   'public/ex/gallery.js': (t) => lensGallery(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
@@ -97,8 +97,6 @@ export const PHONE = {
 @media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }`],
     ['.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }', '@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }'],
   ]),
-  // (rituals.js no longer keeps a next pack rastered: redesign A's Pack key commits both teams at once and its reveal
-  // is a flourish over the wall, so ready() holds nothing and the touch-screen cut of it is gone)
   // The battle's media preload (r4/play vendor/broadcast/kit.js, preload()) warms each move's clips with a detached
   // <video preload="auto"> it never lets go, so every cutscene left decoders and buffers behind until a collection. Once
   // its first frame has loaded (the cache is warm and its size is known) the element drops its source.
@@ -139,7 +137,8 @@ if (isMain) {
   for (const [dest, fn] of Object.entries(PHONE)) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
-    const applied = ['public/ex/card.css', 'public/ex/ui.css', 'public/ex/gallery.js', 'public/ex/rituals.js'].includes(dest) ? LENS_MARK : MARK;
+    const applied = dest === 'public/ex/rituals.js' ? MOTION_MARK :
+      ['public/ex/card.css', 'public/ex/ui.css', 'public/ex/gallery.js'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }
     const stage = Object.values(lock.stages).find((s) => s.list[dest]);

@@ -2,6 +2,31 @@
 // input, sound and record generation, but retire the second gesture loop
 // and full-screen WebGL render. Support locked upgrades as well as fresh syncs.
 export const LENS_MARK = 'kevinliu.studio phone memory: card inspector';
+export const MOTION_MARK = 'kevinliu.studio phone memory: flat print';
+
+// Upgrade already-synced inspectors as well as fresh rounds. The whole
+// print still tilts and catches the light, including its foil and rim.
+export function printMotion(text) {
+  if (!text.includes(LENS_MARK)) text = lensRituals(text);
+  text = replaceOnce(text, "art: $('.art', el), obj: !!$('.art.obj', el), ", '', '');
+  text = replaceOnce(text, "        // the subject's additive glow", '        // the rim\'s specular', '');
+  text = replaceOnce(text, '      // parallax (EX.md 13)', '      if (p.glare) {', '      // ' + MOTION_MARK + '\n');
+  text = replaceOnce(text, '      K.tail(insCard, from, { to: I.at });', '',
+    '      if (fine.matches) K.tail(insCard, from, { to: I.at });');
+  // The first 800ms of a fresh page and the press after Escape are
+  // both real deals. Suppress only a click that just skipped a deal.
+  text = replaceOnce(text, 'if (performance.now() - swallow < 800)', '',
+    'if (swallow >= 0 && performance.now() - swallow < 800)');
+  text = replaceOnce(text, "if (e.type !== 'wheel' && e.target && e.target.closest && packEl.contains(e.target))", '',
+    "if ((e.type === 'pointerdown' || e.key === 'Enter' || e.key === ' ') && packEl.contains(e.target))");
+  return replaceOnce(text, '      stage.classList.remove(\'on\');\n      const els = ids.map', '', `      stage.classList.remove('on');
+      if (stage.openTouchPack && matchMedia('(pointer: coarse)').matches) {
+        return stage.openTouchPack({ ids, top, packet: P, at, wells, wellTo, rivals, dim, timeline, tearTo,
+          finish() { dropGhost(P); closeReveal(S); },
+        });
+      }
+      const els = ids.map`);
+}
 
 function replaceOnce(text, start, end, replacement) {
   const a = text.indexOf(start);
