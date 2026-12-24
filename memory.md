@@ -2050,3 +2050,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 ## 2026-12-24 Live wall reordering
 
 - Dragging a card now inserts it at the numbered slot. The cards in between slide over one position in order. Shift with an arrow uses the same insertion rule. Keep the preview temporary until release so Escape and drops into the team dock leave the wall order alone.
+
+## 2026-12-24 First interaction audio
+
+- On supported browsers the player prepares a suspended context with no sink, then connects the default output asynchronously. Keep that same context for the first press. Muted visits skip preparation. The wall, card and battle keep the gesture requirement for playback. The short press cue expires after 250 ms.
