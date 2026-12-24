@@ -58,8 +58,18 @@ export function openTouchPack({ ids, top, packet, at, wells, wellTo, rivals, dim
       { transform: 'none', offset: (fly - start) / duration, opacity: 1, easing: 'cubic-bezier(.45,0,.5,1)' },
       { transform: from(well), opacity: 1 },
     ], start, duration, 'linear');
-    play(back, { transform: ['perspective(720px) rotateY(0deg)', 'perspective(720px) rotateY(90deg)'] }, start + 54, 100, 'ease-in');
-    play(face, { transform: ['perspective(720px) rotateY(-90deg)', 'perspective(720px) rotateY(0deg)'] }, start + 154, 148);
+    // WebKit can draw a triangle from a masked back held at exactly
+    // 90 degrees. Fade the last sliver before it reaches that angle.
+    play(back, [
+      { transform: 'perspective(720px) rotateY(0deg)', opacity: 1 },
+      { offset: 0.94, opacity: 1 },
+      { transform: 'perspective(720px) rotateY(88deg)', opacity: 0 },
+    ], start + 54, 100, 'ease-in');
+    play(face, [
+      { transform: 'perspective(720px) rotateY(-88deg)', opacity: 0 },
+      { offset: 0.06, opacity: 1 },
+      { transform: 'perspective(720px) rotateY(0deg)', opacity: 1 },
+    ], start + 154, 148);
     if (i === last) play(foil, { transform: ['translateX(-110%)', 'translateX(110%)'] }, start + 258, 305);
     play(wells[i].querySelector('.pic'), { opacity: [0, 1], transform: ['scale(1.12)', 'scale(1)'] }, fly + 205, 110);
     play(card, { opacity: [1, 0] }, fly + 226, 34, 'linear', 'forwards');

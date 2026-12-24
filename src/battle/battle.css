@@ -115,7 +115,7 @@ kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sa
   html:not([data-paused]) #app:not([data-phase=boot]) #console {--from:14px}
 }
 @keyframes come-in {from {opacity:0;transform:translateY(var(--from,-8px))}}
-#error:not(:empty) {position:absolute;top:15%;left:50%;translate:-50%;width:min(90%,600px);padding:14px 20px;background:#541d26;color:#fff;border:1px solid #ffb2a7;border-radius:6px;z-index:8;overflow-wrap:anywhere}
+#error:not(:empty) {position:absolute;top:15%;left:50%;translate:-50%;width:min(90%,600px);padding:14px 20px;background:#541d26;border:1px solid #ffb2a7;border-radius:6px;color:#fff7e5;z-index:8;overflow-wrap:anywhere}
 @media (hover:hover) {
   .reserve:hover,.fighter:hover {filter:brightness(1.12);z-index:5}
   .cmove:enabled:hover,.cmove:focus-visible {transform:translateY(-4px);border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 13%,transparent)}
