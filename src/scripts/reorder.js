@@ -1,99 +1,181 @@
 import { KEY } from '../lib/state.mjs';
+import { destination, landing } from '../lib/wall-order.mjs';
 
-// Read the grid once per pickup. Its responsive CSS order can differ
-// from the card numbers. Only the two exchanged pockets need to move.
+const motion = () => !globalThis.Kit?.RM && !document.documentElement.hasAttribute('data-paused') &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const px = (x, y) => `${x}px ${y}px`;
+const slides = new WeakMap();
+let settling = [];
+
+// The responsive wall can differ from the project numbers. Measure the
+// stationary slots just once, before any card starts to move.
 function grid(wall) {
-  return Array.from(wall.querySelectorAll(':scope > .pocket > .card'), el => {
-    const pocket = el.parentElement;
-    return { id: el.dataset.id, pocket, rect: pocket.getBoundingClientRect() };
-  }).sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+  for (const animation of settling) animation.finish();
+  settling = [];
+  const cards = [...wall.querySelectorAll(':scope > .pocket > .card')];
+  for (const el of cards) slides.get(el.parentElement)?.animation.finish();
+  return cards.map(el => ({
+    id: el.dataset.id, pocket: el.parentElement, rect: el.parentElement.getBoundingClientRect(),
+  })).sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
 }
 
-function settle({ pocket }, x, y) {
-  if (!pocket.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  pocket.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }],
-    { duration: 185, easing: 'cubic-bezier(.16,.84,.3,1)' });
+// The individual translate holds the preview offset. A separate transform
+// eases the difference away. On a quick reversal start at the current visual
+// position without rereading layout or restarting the other cards.
+function slide(pocket, before, after, animate) {
+  const prior = slides.get(pocket);
+  const remaining = 1 - (prior?.animation.effect.getComputedTiming().progress ?? 1);
+  const dx = before.left - after.left + (prior?.dx ?? 0) * remaining;
+  const dy = before.top - after.top + (prior?.dy ?? 0) * remaining;
+  prior?.animation.cancel();
+  slides.delete(pocket);
+  if (!animate || !pocket.animate || !(dx || dy)) return;
+  const animation = pocket.animate([
+    { transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' },
+  ], { duration: dy && dx ? 245 : 190, easing: 'cubic-bezier(.19,.82,.24,1)' });
+  slides.set(pocket, { animation, dx, dy });
+  animation.onfinish = () => {
+    if (slides.get(pocket)?.animation === animation) slides.delete(pocket);
+  };
 }
 
-function swap(wall, slots, from, to, dx = 0, dy = 0) {
-  const a = slots[from], b = slots[to];
-  if (!a || !b || a === b) return;
-  const order = slots.slice();
-  order[from] = b;
-  order[to] = a;
+function commit(wall, slots, from, to) {
+  if (!slots[from] || !slots[to] || from === to) return;
+  const ids = [];
   wall.dataset.sorted = '';
-  order.forEach(({ pocket }, i) => { pocket.style.order = i; });
-  try { localStorage.setItem(KEY.wall, JSON.stringify(order.map(s => s.id))); } catch { /* session only */ }
+  slots.forEach(({ id, pocket }, i) => {
+    const index = destination(i, from, to);
+    ids[index] = id;
+    pocket.style.order = index;
+    pocket.style.translate = '';
+  });
+  try { localStorage.setItem(KEY.wall, JSON.stringify(ids)); } catch { /* session only */ }
   wall.dispatchEvent(new Event('gallery:order', { bubbles: true }));
-  const x = b.rect.x - a.rect.x, y = b.rect.y - a.rect.y;
-  settle(a, dx - x, dy - y);
-  settle(b, x, y);
+}
+
+function keyboard(wall, e) {
+  if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !e.target.matches('.card')) return;
+  const cols = Number(getComputedStyle(wall).getPropertyValue('--cols')) || 1;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+  if (!step && e.key !== 'Home') return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (wall.hasAttribute('data-drag')) return;
+  const slots = grid(wall);
+  if (step) {
+    const from = slots.findIndex(s => s.pocket === e.target.parentElement), to = from + step;
+    if (!slots[to]) return;
+    commit(wall, slots, from, to);
+    const animate = motion();
+    slots.forEach(({ pocket, rect }, i) => {
+      const next = destination(i, from, to);
+      if (next !== i) slide(pocket, rect, slots[next].rect, animate);
+    });
+  } else {
+    for (const { pocket } of slots) pocket.style.order = '';
+    delete wall.dataset.sorted;
+    try { localStorage.removeItem(KEY.wall); } catch { /* session only */ }
+    wall.dispatchEvent(new Event('gallery:order', { bubbles: true }));
+  }
+  e.target.scrollIntoView({ block: 'nearest' });
 }
 
 export function installOrder(wall) {
-  wall.addEventListener('keydown', e => {
-    if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !e.target.matches('.card')) return;
-    const cols = Number(getComputedStyle(wall).getPropertyValue('--cols')) || 1;
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
-    if (!step && e.key !== 'Home') return;
-    e.preventDefault();
-    e.stopPropagation();
-    const slots = grid(wall);
-    if (step) {
-      const i = slots.findIndex(s => s.pocket === e.target.parentElement);
-      swap(wall, slots, i, i + step);
-    } else {
-      for (const { pocket } of slots) pocket.style.order = '';
-      delete wall.dataset.sorted;
-      try { localStorage.removeItem(KEY.wall); } catch { /* session only */ }
-      wall.dispatchEvent(new Event('gallery:order', { bubbles: true }));
+  wall.addEventListener('keydown', e => keyboard(wall, e), true);
+  // A fast first mouse move can already be outside the print. Give the
+  // gallery its full press stream, including the release of a plain click.
+  wall.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button === 0 && e.isPrimary) {
+      e.target.closest('.pocket > .card')?.setPointerCapture(e.pointerId);
     }
-    e.target.scrollIntoView({ block: 'nearest' });
-  }, true);
-
+  });
   wall.startSwap = (card, press, paint, cancel) => {
     const slots = grid(wall), start = scrollY;
     const from = slots.findIndex(s => s.pocket === card.pocket);
+    const home = slots[from].rect, bounds = wall.getBoundingClientRect();
     const dock = document.querySelector('.dock').getBoundingClientRect();
-    const scale = press.type === 'touch' ? 0.62 : 0.88;
-    const { left, top } = card.el.getBoundingClientRect();
-    card.el.style.transformOrigin = `${press.x - left}px ${press.y - top}px`;
-    card.el.style.scale = scale;
+    const { el } = card, box = el.getBoundingClientRect();
+    const animate = motion() && !!el.animate;
+    const scale = press.type === 'touch' ? 0.62 : 0.82;
+    const origin = px(press.x - box.left, press.y - box.top);
+    const angle = animate ? (press.x < box.left + box.width / 2 ? '2deg' : '-2deg') : '0deg';
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    let target = -1, frame, x = press.x, y = press.y;
+    let target = from, frame, x = press.x, y = press.y, offset = 0;
+    const guide = document.createElement('li'), label = document.createElement('b');
+    guide.className = 'landing';
+    guide.setAttribute('aria-hidden', 'true');
+    // Use the trim of the actual print, including the phone's height cap.
+    Object.assign(guide.style, {
+      left: (box.left - home.left) + 'px', top: (box.top - home.top) + 'px',
+      width: box.width + 'px', height: box.height + 'px', borderRadius: getComputedStyle(el).borderRadius,
+    });
+    guide.append(label);
+    wall.append(guide);
     wall.dataset.drag = '';
+    el.style.transformOrigin = origin;
+    el.style.scale = scale;
+    el.style.rotate = angle;
+    const lift = animate && el.animate({ scale: [1, scale], rotate: ['0deg', angle] },
+      { duration: 145, easing: 'cubic-bezier(.16,.82,.22,1)' });
+
+    // Show the destination beneath the lifted card. Keep the layout and
+    // saved order untouched until the pointer is released.
+    function preview(next) {
+      const slot = slots[next]?.rect;
+      guide.hidden = !slot;
+      if (slot) {
+        label.textContent = guide.dataset.drop = String(next + 1).padStart(2, '0');
+        guide.style.transform = `translate(${slot.left - bounds.left}px,${slot.top - bounds.top}px)`;
+      }
+      const previous = target < 0 ? from : target;
+      const end = next < 0 ? from : next;
+      target = next;
+      for (let i = Math.min(previous, end); i <= Math.max(previous, end); i++) {
+        if (i === from) continue;
+        const before = destination(i, from, previous), after = destination(i, from, end);
+        if (before === after) continue;
+        const { pocket, rect } = slots[i], dest = slots[after].rect;
+        pocket.style.translate = after === i ? '' : px(dest.left - rect.left, dest.top - rect.top);
+        slide(pocket, slots[before].rect, dest, animate);
+      }
+    }
+    preview(from);
+
     // A normal swipe keeps native pan-y. Only a lifted card takes the
     // touch stream, including vertical movement in a single column.
     if (press.type === 'touch') {
-      card.el.addEventListener('touchmove', e => {
+      el.addEventListener('touchmove', e => {
         if (e.cancelable) e.preventDefault();
       }, { ...options, passive: false });
     }
     window.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); }, options);
     window.addEventListener('blur', cancel, options);
     window.addEventListener('pagehide', cancel, options);
-    const pick = next => {
-      if (target === next) return;
-      slots[target]?.pocket.removeAttribute('data-drop');
-      target = next;
-      slots[target]?.pocket.setAttribute('data-drop', '');
-    };
-    const aim = () => {
-      const offset = scrollY - start;
-      card.drag.x = (x - press.x) / scale;
-      card.drag.y = (y - press.y + offset) / scale;
-      const nearDock = x >= dock.left - 16 && x <= dock.right + 16 && y >= dock.top - 24;
-      pick(nearDock ? -1 : slots.findIndex(({ rect }, i) =>
-        i !== from && x >= rect.left && x <= rect.right && y + offset >= rect.top && y + offset <= rect.bottom));
-    };
-    const scroll = () => {
+    const width = innerWidth;
+    window.addEventListener('resize', () => { if (innerWidth !== width) cancel(); }, options);
+    const aboveDock = () => x >= dock.left - 16 && x <= dock.right + 16;
+    function aim() {
+      offset = scrollY - start;
+      // Translate the whole print outside the pickup scale, so the same
+      // point on the card stays under the finger during lift and scroll.
+      card.drag.x = card.drag.y = 0;
+      el.style.translate = px(x - press.x, y - press.y + offset);
+      const next = aboveDock() && y >= dock.top - 24 ? -1 : landing(slots, x, y + offset, target);
+      if (target !== next) preview(next);
+    }
+    window.addEventListener('scroll', () => {
+      if (scrollY - start !== offset) aim();
+    }, { ...options, passive: true });
+    let last = 0;
+    const scroll = now => {
       frame = null;
-      const bottom = (x >= dock.left - 16 && x <= dock.right + 16) ? dock.top - 24 : innerHeight;
+      const bottom = aboveDock() ? dock.top - 24 : innerHeight;
       const speed = y < 70 ? y - 70 : y < bottom ? Math.max(0, y - bottom + 70) : 0;
       if (!speed) return;
-      const before = scrollY;
-      window.scrollBy({ top: Math.sign(speed) * Math.ceil(Math.abs(speed) / 4), behavior: 'instant' });
+      const before = scrollY, dt = Math.min(32, now - last);
+      last = now;
+      window.scrollBy({ top: Math.sign(speed) * Math.ceil(Math.abs(speed) * dt * .015), behavior: 'instant' });
       if (before === scrollY) return;
       aim();
       paint();
@@ -109,20 +191,35 @@ export function installOrder(wall) {
       end(e, abort) {
         controller.abort();
         cancelAnimationFrame(frame);
+        if (abort) preview(-1);
+        else { x = e.clientX; y = e.clientY; aim(); }
+        const dest = slots[target]?.rect ?? home;
+        guide.remove();
         delete wall.dataset.drag;
-        if (!abort && target >= 0 && card.el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          card.el.animate({ scale: [scale, 1], transformOrigin: [card.el.style.transformOrigin, card.el.style.transformOrigin] },
-            { duration: 170, easing: 'ease-out' });
+        // The layout takes over the exact offsets the preview was holding.
+        // The moving neighbours can finish their existing animations.
+        commit(wall, slots, from, target);
+        const dx = x - press.x + home.left - dest.left;
+        const dy = y - press.y + offset + home.top - dest.top - 8;
+        const current = lift && lift.playState === 'running' ? getComputedStyle(el) : null;
+        const initial = { scale: current?.scale || scale, rotate: current?.rotate || angle };
+        if (lift) lift.cancel();
+        el.style.translate = el.style.rotate = el.style.scale = el.style.transformOrigin = '';
+        if (animate) {
+          // Move the pocket too, so a long return on Escape stays above
+          // its neighbours and clear of the pocket's paint containment.
+          const easing = 'cubic-bezier(.18,.77,.21,1)';
+          const travel = card.pocket.animate({
+            translate: [px(dx, dy), '0 0'], zIndex: [50, 50], backgroundColor: ['transparent', 'transparent'],
+          }, { duration: 220, easing });
+          const settle = el.animate([
+            { ...initial, transformOrigin: origin, easing },
+            { scale: 1.012, rotate: '0deg', transformOrigin: origin, offset: .77 },
+            { scale: 1, rotate: '0deg', transformOrigin: origin },
+          ], { duration: 220 });
+          settling = [travel, settle];
+          settle.onfinish = () => { if (settling.includes(settle)) settling = []; };
         }
-        card.el.style.scale = '';
-        card.el.style.transformOrigin = '';
-        if (!abort) {
-          x = e.clientX;
-          y = e.clientY;
-          aim();
-          swap(wall, slots, from, target, card.drag.x * scale, card.drag.y * scale);
-        }
-        pick(-1);
       },
     };
   };

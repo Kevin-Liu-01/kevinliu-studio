@@ -2046,3 +2046,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - /launches is titled Films and groups them in reels (`REELS` in `src/lib/launches.ts`). The C cut leads the Series A reel. Kevin asked for the films on prototemplate.com/motion; its knowledge base films stay there. Translation films ship their credits file because their picture licences ask for it.
 - A dock slot keeps its plus until the arriving card has landed in it (`src/scripts/wells.js`).
 - An effect mark that crosses the card's side clip is moved inside it whole (`scripts/lib/fx-fit.mjs`). Lootbox Simulator's picture is drawn in this repo (`scripts/art/`). Run `node scripts/card-art.mjs` after every sync, then `scripts/arena/prints.js` for the cards it names.
+
+## 2026-12-24 Live wall reordering
+
+- Dragging a card now inserts it at the numbered slot. The cards in between slide over one position in order. Shift with an arrow uses the same insertion rule. Keep the preview temporary until release so Escape and drops into the team dock leave the wall order alone.
