@@ -62,7 +62,8 @@ export function span(sequence, from, to) {
   return sequence.map((cell, i) => [from + ((to - from) * i) / Math.max(1, sequence.length - 1), cell]);
 }
 
-export function action(name, from, hold = 0) {
+/** @param {ReturnType<typeof import('./ranged.js').trajectory>} [flight] */
+export function action(name, from, flight) {
   const sequence = span(toNeutral(from), 0, 0.12);
   const add = (steps, a, b) => sequence.push(...span(steps, a, b));
   if (name === 'win') {
@@ -71,12 +72,20 @@ export function action(name, from, hold = 0) {
     add(path(cells.celebrate[0] + 1, restCell.won), 0.56, 0.67);
     sequence.push([1, restCell.won]);
   } else if (name === 'cast') {
+    // Work in units of the original shot, then normalize to the whole
+    // volley once. Only the last shot follows through all the way to idle.
     add(path(...cells.draw), 0.14, fireAt - 0.035);
-    add(path(...cells.release), fireAt + 0.045, 0.41);
-    add([...path(...cells.recover), 0], 0.445, 0.82);
-    // Additional groups fire from the same loaded cel. Stretch the hold
-    // alone so anticipation and recoil keep their original speed.
-    if (hold) return sequence.map(([t, c]) => [(t * shotTime + (t > fireAt ? hold : 0)) / (shotTime + hold), c]);
+    const { bursts = [], duration = shotTime } = flight ?? {};
+    for (let i = 0; i + 1 < bursts.length; i++) {
+      const { clear, peak } = bursts[i];
+      const ready = bursts[i + 1].launch - 18;
+      add(path(...cells.release), (clear + 14) / shotTime, peak / shotTime);
+      add(path(cells.release[1] - 1, cells.draw[1]), (peak + 27) / shotTime, ready / shotTime);
+    }
+    const extra = (duration - shotTime) / shotTime;
+    add(path(...cells.release), extra + fireAt + 0.045, extra + 0.41);
+    add([...path(...cells.recover), 0], extra + 0.445, extra + 0.82);
+    if (extra) return sequence.map(([t, c]) => [t / (1 + extra), c]);
   } else if (name === 'power') {
     add(path(...cells.draw), 0.14, 0.31);
     add(path(...cells.release), 0.35, 0.49);

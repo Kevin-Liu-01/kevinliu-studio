@@ -213,11 +213,11 @@ export function slideCards(zone, event, paint, animate) {
 }
 
 // Tip the launch edge into the cloth, then set the card down as its fighter
-// lands. A volley stays braced until the last projectile has left the joint.
+// lands. The card underneath the fighter flexes with each discharge.
 function playStock(card, dir, timing, animate) {
-  const { back, home, first, hold, duration } = timing;
+  const { back, home, first, bursts, duration } = timing;
   const wind = back ? 112 : first - 65;
-  const lift = back ? 285 : first + hold + 65;
+  const lift = back ? 285 : bursts.at(-1).launch + 65;
   const land = home ?? duration - 130;
   const w = card.offsetWidth;
   const pose = (at, height, pitch, roll) => ({
@@ -230,6 +230,10 @@ function playStock(card, dir, timing, animate) {
     [
       { ...rest, offset: 0, easing: 'ease-out' },
       pose(wind, 0.07, -6, -5),
+      ...(bursts ?? []).slice(0, -1).flatMap(({ peak }, i) => [
+        pose(peak, 0.09, 4, 3),
+        pose(bursts[i + 1].launch - 18, 0.065, -4, -3),
+      ]),
       pose(lift, 0.1, 7, 5),
       pose(land - 100, 0.045, -2, -2),
       pose(land, 0, 1, 0),

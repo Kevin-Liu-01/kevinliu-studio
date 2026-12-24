@@ -198,12 +198,12 @@ export function stance(el, name, animate) {
   else strip(el, span(route, 0, 1), 120, animate, () => settle(el, 0, animate));
 }
 
-export function pose(side, name, length, animate, scope = document, hold = 0, tracking = undefined, move = undefined) {
+export function pose(side, name, length, animate, scope = document, { flight, tracking, move } = {}) {
   const zone = scope.querySelector(`[data-side="${side}"].sprite-pair, .side[data-side="${side}"]`);
   const el = zone.querySelector('.figure');
   if (!el) return;
   const slot = sheetMoves(el.dataset.model).indexOf(move);
-  const steps = action(slot >= 0 && name !== 'cast' ? 'power' : name, visibleCell(el), hold);
+  const steps = action(slot >= 0 && name !== 'cast' ? 'power' : name, visibleCell(el), flight);
   // Return control as soon as the last cel lands. This leaves time to settle
   // into a newly acquired stance before the next command starts.
   const [end, last] = steps.at(-1);

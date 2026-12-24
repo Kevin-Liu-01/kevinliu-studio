@@ -115,6 +115,20 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
   </Fragment>
   <main class="gallery" id="gallery">
     <ul class="wall" data-plates="ring" aria-label={l.t('home.wall')} set:html={`${wall}\n<li class="pocket tile" data-far>${deck}</li>${pack ? `\n<li class="pocket tile" data-far>${pack}</li>` : packTile}`} />
+    <script is:inline data-key={KEY.wall}>
+      // Restore before layout so returning visitors never see cards change places.
+      try {
+        const saved = JSON.parse(localStorage.getItem(document.currentScript.dataset.key));
+        if (Array.isArray(saved) && saved.length) {
+          const wall = document.querySelector('.wall');
+          wall.dataset.sorted = '';
+          for (const card of wall.querySelectorAll(':scope > .pocket > .card')) {
+            const i = saved.indexOf(card.dataset.id);
+            card.parentElement.style.order = i < 0 ? saved.length : i;
+          }
+        }
+      } catch {}
+    </script>
     <script is:inline set:html={EAGER} />
     <script is:inline>/* each card's plain link to its page stays a real link until the gallery's scripts have booted; once the card is the lens's button the link leaves the tab order and the accessibility tree, so no card is announced twice */addEventListener("DOMContentLoaded",function(){if(self.Gallery)document.querySelectorAll(".wall a.golink").forEach(function(a){a.tabIndex=-1;a.setAttribute("aria-hidden","true")})})</script>
     <script is:inline set:html={NEAR} />
@@ -122,7 +136,7 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
   <Fragment set:html={dock} />
   <Fragment slot="overlay">
     <canvas id="world" aria-hidden="true"></canvas>
-    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="stage" id="stage" aria-hidden="true" style={`--kl:url(${versioned('/favicon.svg')})`}></div>
     <CardLens code={code} />
     <p class="sr" role="status" id="status"></p>
   </Fragment>

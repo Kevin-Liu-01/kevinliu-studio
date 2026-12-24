@@ -88,3 +88,24 @@ test('the wall makes a surface only for an engaged card, never for a row at boot
   assert.match(js, /if \(sheets.size > 4\) sheets.delete/);
   assert.doesNotMatch(js, /queue\.shift\(\); sheetOf/);
 });
+
+test('the printed subject stays with the face and the sleeve sits behind it through tilt', () => {
+  const js = read('public/ex/rituals.js');
+  const write = js.slice(js.indexOf('function write(p)'), js.indexOf('function aim(p,'));
+  assert.match(write, /turn\(p.el, p.body,/);
+  assert.doesNotMatch(write, /p\.(art|fx|glw)\b/);
+  const css = read('src/styles/home.css');
+  assert.match(css, /\.body > \.sleeve \{ z-index: -1;/);
+  assert.match(css, /\.turned[^{}]*\.sleeve \{ transform: translateZ\(-1px\)/);
+});
+
+test('touch deals use the flat print path before any live card is copied', () => {
+  const js = read('public/ex/rituals.js');
+  const deal = js.slice(js.indexOf('function opening('), js.indexOf('const el = G.copyOf(id)'));
+  assert.match(deal, /matchMedia\('\(pointer: coarse\)'\)\.matches\) \{\s*return stage\.openTouchPack/);
+  assert.match(js, /swallow >= 0 && performance\.now\(\) - swallow < 800/);
+  const pack = read('src/scripts/pack.js');
+  assert.doesNotMatch(pack, /Ground\.|copyOf\(|getBoundingClientRect/);
+  assert.match(pack, /anim\.cancel\(\)/);
+  assert.match(pack, /well\.classList\.remove\('due'\)/);
+});

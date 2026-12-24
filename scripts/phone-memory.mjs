@@ -7,7 +7,7 @@
 //   node scripts/phone-memory.mjs --check   exits 1 when a synced file lacks them
 // The same anchored-patch contract as TRANSFORMS: each anchor must occur exactly once.
 import { viewportGallery, WALL_MARK } from './lib/gallery-memory.mjs';
-import { lensCards, lensGallery, lensRituals, lensUi, LENS_MARK } from './lib/lens-memory.mjs';
+import { lensCards, lensGallery, printMotion, lensUi, LENS_MARK, MOTION_MARK } from './lib/lens-memory.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +22,37 @@ function patch(file, text, pairs) {
   return text;
 }
 const MARK = 'kevinliu.studio phone memory';
+const DRAG_MARK = 'kevinliu.studio gallery drag';
+
+// Reuse the existing lifted print, capture and dock drop. The wall owns
+// the spatial order and edge scrolling. Don't arm a drag during a pan.
+function galleryDrag(text) {
+  if (!text.includes(LENS_MARK)) text = lensGallery(text);
+  return patch('gallery.js', text, [
+    ["  function bindPress(c) {", `  // ${DRAG_MARK}
+  document.addEventListener('gallery:order', () => {
+    for (const c of Object.values(cards)) c.box = null;
+    measuredAt = -1; measureLater();
+  });
+  function bindPress(c) {`],
+    ["      if (e.button !== 0 || G.ritual) return;", "      if (e.button !== 0 || G.ritual || !e.isPrimary) return;"],
+    ['    });\n    function startDrag() {', `      if (st.type === 'touch') {
+        const press = st;
+        setTimeout(() => {
+          if (st === press && !st.moved && !G.ritual && !I.id) { startDrag(); write(c); }
+        }, 300);
+      }
+    });
+    function startDrag() {`],
+    ["      try { c.el.setPointerCapture(st.id); }", `      st.sort = wallEl.startSwap?.(c, st, () => write(c), () => end({ pointerId: st.id }, true));
+      try { c.el.setPointerCapture(st.id); }`],
+    ['        c.drag.x = dx; c.drag.y = dy;', '        c.drag.x = dx; c.drag.y = dy;\n        st.sort?.move(e);'],
+    ['        const into = !cancel && overDock(e.clientX, e.clientY);', `        const into = !cancel && overDock(e.clientX, e.clientY);
+        was.sort?.end(e, cancel || into);`],
+    ["    c.el.addEventListener('pointercancel', (e) => end(e, true));", `    c.el.addEventListener('pointercancel', (e) => end(e, true));
+    c.el.addEventListener('lostpointercapture', (e) => end(e, true));`],
+  ]);
+}
 
 export const PHONE = {
   // The card energy (r4/ex ground.js): the rounds carry these patches themselves from cards pin 8c77bd35 (ported
@@ -34,11 +65,11 @@ export const PHONE = {
   // 15 Pro's size the wall held 141 to 202 layers and 425 to 895 MB of layer backing while it scrolled, 17 layers and
   // 39 to 46 MB without them (Inspector LayerTree, 2026-11-30, docs/performance.md); on a phone those are IOSurfaces,
   // and the page was killed. On a touch screen a wall card is its poster: no surface, so no canvas is backed, layered,
-  // held or shown. The lens, the pack and the stage make their own surfaces and stay live.
+  // held or shown. On touch the pack uses the same flat prints as the Mat.
   'public/ex/card.css': lensCards,
   'public/ex/ui.css': lensUi,
-  'public/ex/rituals.js': lensRituals,
-  'public/ex/gallery.js': (t) => lensGallery(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
+  'public/ex/rituals.js': printMotion,
+  'public/ex/gallery.js': (t) => galleryDrag(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
@@ -97,8 +128,6 @@ export const PHONE = {
 @media (pointer: fine) { .wall .card .body > .face { zoom: 2; transform: scale(0.5); transform-origin: 0 0; } }`],
     ['.wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; }', '@media (pointer: fine) { .wall .card.turned .body .pop img, .wall .card.turned .en > canvas.ground, .wall .card.turned .fx > canvas { image-rendering: pixelated; } }'],
   ]),
-  // (rituals.js no longer keeps a next pack rastered: redesign A's Pack key commits both teams at once and its reveal
-  // is a flourish over the wall, so ready() holds nothing and the touch-screen cut of it is gone)
   // The battle's media preload (r4/play vendor/broadcast/kit.js, preload()) warms each move's clips with a detached
   // <video preload="auto"> it never lets go, so every cutscene left decoders and buffers behind until a collection. Once
   // its first frame has loaded (the cache is warm and its size is known) the element drops its source.
@@ -139,7 +168,9 @@ if (isMain) {
   for (const [dest, fn] of Object.entries(PHONE)) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
-    const applied = ['public/ex/card.css', 'public/ex/ui.css', 'public/ex/gallery.js', 'public/ex/rituals.js'].includes(dest) ? LENS_MARK : MARK;
+    const applied = dest === 'public/ex/rituals.js' ? MOTION_MARK :
+      dest === 'public/ex/gallery.js' ? DRAG_MARK :
+      ['public/ex/card.css', 'public/ex/ui.css'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }
     const stage = Object.values(lock.stages).find((s) => s.list[dest]);

@@ -8,7 +8,7 @@ import { shotTime, fireAt } from './motion.js';
 import { exchange, matExchange, cueTime, preloadReplacement } from './exchange.js';
 import { approach, contactTime, repeatTime } from './melee.js';
 import { gaitOf } from './travel.js';
-import { volley } from './ranged.js';
+import { firingMotion, volley } from './ranged.js';
 import { pose, leadToRest, prepareTravel, strikePoses, cancelMotion } from './sprites.js';
 import { coach, respond } from './trainers.js';
 import { watch } from './gaze.js';
@@ -210,29 +210,24 @@ function shoot(me, foe, side, box, recipe, hits, miss, animate, scope) {
   const { x, y } = flight.brace;
   const mark = (r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, floor: r.y + r.height * 0.875 });
   let tracking;
-  if (x || y) {
+  if (x || y || hits > 1) {
     const home = mark(a);
-    const held = { x: home.x + x, y: home.y + y, floor: home.floor + y };
-    const start = (flight.first - 35) / flight.duration, end = (flight.first + flight.hold + 45) / flight.duration;
-    tracking = { box, route: [
-      { ...home, offset: 0 }, { ...held, offset: start }, { ...held, offset: end },
-      { ...home, offset: 0.9 }, { ...home, offset: 1 },
-    ] };
-    const braced = `translate(${x}px,${y}px)`;
+    const gait = gaitOf(a.id);
+    const keys = firingMotion(flight, a.width, side === 'player' ? 1 : -1, gait === 'fly' || gait === 'float');
+    tracking = {
+      box,
+      route: keys.map(({ offset, x, y }) => ({ offset, x: home.x + x, y: home.y + y, floor: home.floor + y })),
+    };
     animate(
       me.parentElement,
-      [
-        { transform: 'none', easing: 'ease-in-out' },
-        { transform: braced, offset: start },
-        { transform: braced, offset: end, easing: 'ease-in-out' },
-        { transform: 'none', offset: 0.9 },
-        { transform: 'none' },
-      ],
+      keys.map(({ offset, x, y, tilt, easing }) => ({
+        offset, easing, transform: `translate(${x}px,${y}px) rotate(${tilt}deg)`,
+      })),
       flight.duration,
       'linear',
     );
   }
-  flight.clock = pose(side, 'cast', flight.duration, animate, scope, flight.hold, tracking, recipe.move);
+  flight.clock = pose(side, 'cast', flight.duration, animate, scope, { flight, tracking, move: recipe.move });
   if (miss) {
     const dir = side === 'player' ? 1 : -1;
     const home = mark(b);
@@ -612,7 +607,7 @@ export function createScene(E, t, paint, play, speed, health) {
           dispose = action.clear;
         });
       } else if (recipe) {
-        pose(side, role, shotTime, animate, document, 0, undefined, recipe.move);
+        pose(side, role, shotTime, animate, document, { move: recipe.move });
         const figure = actor(side).querySelector('.fighter,.stand');
         const offset = dir * figure.getBoundingClientRect().width * 0.065;
         animate(
@@ -901,14 +896,14 @@ export function sample(stage, card, move, weight) {
       foe,
       side: 'player',
       recipe,
-      hit: { damage: move.power, hits: move.hits?.min || 1 },
+      hit: { damage: move.power, hits: move.hits?.max || 1 },
       weight,
       animate: playFrame,
       scope: stage,
     }).clear;
   } else {
     stopParticles = perform(stage, box, at(me), at(me), recipe, 1200, false, weight);
-    pose('player', 'support', 1200, playFrame, stage, 0, undefined, recipe.move);
+    pose('player', 'support', 1200, playFrame, stage, { move: recipe.move });
   }
   return () => {
     stopParticles();

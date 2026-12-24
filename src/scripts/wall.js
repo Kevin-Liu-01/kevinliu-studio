@@ -1,4 +1,8 @@
 import { plain } from '../lib/receipt.mjs';
+import { openTouchPack } from './pack.js';
+import { installOrder } from './reorder.js';
+
+document.getElementById('stage').openTouchPack = openTouchPack;
 
 // The room and translated records both go through MARKUP.sheet. Replace
 // the round's thumbnails before the lens parses or requests any image.
@@ -27,6 +31,7 @@ if (globalThis.MARKUP) installMovePrints();
 else document.addEventListener('DOMContentLoaded', installMovePrints, { once: true });
 
 const wall = document.querySelector('.wall');
+installOrder(wall);
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
 // Gallery transactions carry a complete snapshot. Updating the machine

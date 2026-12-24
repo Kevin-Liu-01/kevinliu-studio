@@ -48,7 +48,7 @@ function contact(box, dir, sources, miss) {
 }
 
 // All times in action milliseconds. A seven-heart effect delivering two hits
-// fires in two groups. The loaded joint holds until the last group is clear.
+// fires in two groups. Each gets a separate release and recoil.
 export function volley(a, b, side, recipe, hits = 1, miss = false) {
   const { path } = recipe;
   const dir = side === 'player' ? 1 : -1;
@@ -71,7 +71,6 @@ export function volley(a, b, side, recipe, hits = 1, miss = false) {
 export function trajectory(width, dir, recipe, hits, miss, sources, impact) {
   const { path, n } = recipe;
   const { nx, ny } = impact;
-  const hold = repeatTime * (hits - 1);
   const first = fireAt * shotTime;
   const shell = recipe.icon === 'shell';
   const flight = shell
@@ -81,14 +80,23 @@ export function trajectory(width, dir, recipe, hits, miss, sources, impact) {
       : path === 'ballistic' || path === 'network'
         ? 248
         : 302;
-  const arrivals = Array.from({ length: hits }, (_, i) => first + flight + i * repeatTime);
   const count = shell || ['pulse', 'network', 'click', 'scan', 'scope'].includes(path) ? hits : max(hits, n);
+  // Several marks can represent one hit. Keep the joint on its measured
+  // launch cel through the entire fan, then let it kick and re-arm.
+  const bursts = Array.from({ length: hits }, (_, i) => {
+    const launch = first + i * repeatTime;
+    const start = Math.ceil((i * count) / hits);
+    const size = Math.ceil(((i + 1) * count) / hits) - start;
+    const clear = launch + (size > 1 ? 36 : 0);
+    const peak = clear + (launch + repeatTime - clear) * 0.43;
+    return { launch, clear, peak, start, size };
+  });
+  const arrivals = bursts.map(({ launch }) => launch + flight);
   const shots = Array.from({ length: count }, (_, i) => {
     const from = sources[i % sources.length];
     const group = Math.floor((i * hits) / count);
-    const start = Math.ceil((group * count) / hits);
-    const size = Math.ceil(((group + 1) * count) / hits) - start;
-    const launch = first + group * repeatTime + ((i - start) * 36) / max(1, size - 1);
+    const { start, size, launch: atGroup, clear } = bursts[group];
+    const launch = atGroup + ((i - start) * (clear - atGroup)) / max(1, size - 1);
     const dx = impact.x - from.x,
       dy = impact.y - from.y;
     const distance = hypot(dx, dy);
@@ -184,7 +192,31 @@ export function trajectory(width, dir, recipe, hits, miss, sources, impact) {
     }
     return { i, group, launch, arrival: arrivals[group], from, at, m, straight, reach };
   });
-  return { shots, arrivals, first, sources, impact, hold, duration: shotTime + hold };
+  const duration = shotTime + repeatTime * (hits - 1);
+  return { shots, bursts, arrivals, first, sources, impact, duration };
+}
+
+// Translation is relative to the sprite's rest position. Both the trainer
+// and the fighter use these marks, with no layout reads between shots.
+export function firingMotion({ first, bursts, brace, duration }, width, dir, airborne) {
+  const at = (ms, x = 0, y = 0, tilt = 0, easing = 'ease-in-out') => ({
+    offset: ms / duration, x, y, tilt, easing,
+  });
+  const { x, y } = brace;
+  const keys = [at(0), at(first - 35, x, y)];
+  if (bursts.length > 1) {
+    for (const [i, { clear, peak }] of bursts.entries()) {
+      const next = bursts[i + 1];
+      const kick = width * (next ? (i % 2 ? 0.042 : 0.05) : 0.064);
+      keys.push(at(clear, x, y, 0, 'cubic-bezier(.16,.73,.32,1)'));
+      keys.push(at(peak, x - dir * kick, y - kick * (airborne ? 0.58 : 0.1), -dir * (airborne ? 6 : 3)));
+      if (next) keys.push(at(next.launch - 18, x, y));
+    }
+  } else {
+    keys.push(at(first + 45, x, y));
+  }
+  keys.push(at(duration * 0.9), at(duration));
+  return keys;
 }
 
 // Clamp crossings to the event frame, including under dropped frames and at
