@@ -219,8 +219,6 @@
     "moves": "Capacités",
     "playPreview": "Lire l’aperçu de {move} en combat",
     "related": "À découvrir aussi",
-    "pinned": "Chiffres arrêtés à la révision {sha}.",
-    "pinnedOn": "Chiffres arrêtés à la révision {sha}, en date du {date}.",
     "pager": "Cartes"
   },
   "disciplines": {

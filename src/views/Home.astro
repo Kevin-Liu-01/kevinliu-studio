@@ -69,7 +69,7 @@ const roster = battleRoster ? `${Object.entries(battleRoster.cost).map(([id, c])
 const movePrints = Object.fromEntries(fighters.map(({ id, moves }) =>
   [id, moves.map((move) => {
     const key = battleRoster?.moves[id]?.[move.name.toLowerCase()];
-    return key ? movePrint(id, key) : null;
+    return key ? [movePrint(id, key), key] : null;
   })]));
 const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, description: DESCRIPTION, image: `${SITE}/og/home.jpg`, mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // a translated wall's lens and labels (src/lib/i18n-room.ts), one cached file between markup.js and gallery.js
@@ -109,6 +109,7 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
     <script type="application/json" id="stars" set:html={starsCfg} />
     <script>
       import '../scripts/wall.js';
+      import '../scripts/lens-moves.js';
       import '../scripts/stars.js';
     </script>
   </Fragment>

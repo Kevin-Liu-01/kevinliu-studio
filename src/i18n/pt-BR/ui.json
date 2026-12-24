@@ -219,8 +219,6 @@
     "moves": "Golpes",
     "playPreview": "Reproduzir a prévia de {move} em batalha",
     "related": "Relacionados",
-    "pinned": "Números referentes ao commit {sha}.",
-    "pinnedOn": "Números referentes ao commit {sha}, de {date}.",
     "pager": "Cartas"
   },
   "disciplines": {

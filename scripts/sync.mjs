@@ -349,6 +349,11 @@ const TRANSFORMS = {
     // aria-label on a div without a role is ignored: the rival's side is a group
     ['<div class="side rival" aria-label="Rival">', '<div class="side rival" role="group" aria-label="Rival">'],
     nolink(t),
+    // no commit line at the foot of a card's record (Kevin 12-23); the card's face and its Markdown twin keep the hash
+    ['${pin ? `<p class="pin">${pin}</p>` : \'\'}${[f.credit', '${[f.credit'],
+    ["    const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';\n", ''],
+    ["    const pin = !pn ? '' : sourceOf(f) ? `<a href=\"${esc(sourceOf(f))}/commit/${esc(pn.sha)}\" target=\"_blank\" rel=\"noopener\">${t(sha)}</a>` : `<span>${t(sha)}</span>`;\n", ''],
+    ['const pn = pinOf(f, face), what = whatOf(f, face);\n    // the card\'s own mark, the one', 'const what = whatOf(f, face);\n    // the card\'s own mark, the one'],
   ]),
   // (the phone tray's wrap, 8ea1bfb, is in the rounds' own ui.css from cards pin 8c77bd35: no patch here)
   // family K's rule under each power's name is set 4.9cqw down its row, and WebKit sets the row's first text line higher

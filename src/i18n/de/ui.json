@@ -219,8 +219,6 @@
     "moves": "Spielzüge",
     "playPreview": "Kampfvorschau für {move} abspielen",
     "related": "Ähnliche Projekte",
-    "pinned": "Zahlen zum Stand {sha}.",
-    "pinnedOn": "Zahlen zum Stand {sha}, {date}.",
     "pager": "Karten"
   },
   "disciplines": {

@@ -2023,3 +2023,13 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Abilities stay on showdown-v4 because recorded battles replay to the same state. If a change alters an old
   record, freeze the rules under a new version first.
 - An ability name never shrinks or truncates. On a phone the extra line hides first and the art gets narrower.
+
+## 2026-12-23 Moves play in the lens, no commit hashes
+
+- A move row in the wall's lens plays its battle animation: in its own picture under the mouse, and large when the row
+  is open. Card pages and the lens share `src/scripts/move-stage.js`. Kevin asked for the animations there.
+- Kevin does not want commit hashes linked everywhere. The lens and card pages print none in their references or foot
+  (`src/lib/receipt.mjs`, a transform in `scripts/sync.mjs`). Markdown twins and the printed card face keep them.
+- The lens's stat icons are 44 px, 36 px on a phone and 28 px under 360 px. Kevin found 18 px too small.
+- The rounds folder is past the pins. A sync needs an export of the three pins (docs/sync.md), without the untracked
+  `design/fxcut/cotfly.svg`.

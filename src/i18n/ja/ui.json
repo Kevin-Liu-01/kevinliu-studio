@@ -219,8 +219,6 @@
     "moves": "技",
     "playPreview": "{move}のバトルプレビューを再生",
     "related": "関連項目",
-    "pinned": "数値はコミット{sha}時点のものです。",
-    "pinnedOn": "数値はコミット{sha}（{date}）時点のものです。",
     "pager": "カード"
   },
   "disciplines": {
