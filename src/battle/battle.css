@@ -134,7 +134,7 @@ button:active:enabled {filter:brightness(1.36)}
 #sheet::backdrop,#result {background:#030811b8}
 #sheet header {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffdc9a3d;padding:12px 16px 12px 24px;min-height:65px}
 #sheet h2,#result h2 {font:bold 24px/1.05 var(--serif);color:var(--bright)}
-#close {width:42px;height:42px}
+#close {width:42px;height:42px;border-radius:12px}
 #contents {max-height:calc(88dvh - 82px);overflow:auto;overscroll-behavior:contain;padding:15px 22px 24px}
 #contents p {padding:6px 0;color:#deebf5}
 #contents small {display:block;margin-top:4px;color:#bbcadc;font-size:14px;font-weight:500}
@@ -145,7 +145,6 @@ button:active:enabled {filter:brightness(1.36)}
 #contents button b {margin-left:auto;color:#70e5d8;font-size:14px}
 #contents img {width:54px;height:54px;object-fit:contain;flex:none}
 #contents label {display:block;padding:14px 0}
-#contents input {width:100%;accent-color:var(--gold)}
 #contents .stats {position:static;font-size:16px;gap:13px;color:var(--gold);margin-top:5px}
 #result {position:absolute;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;padding:12px}
 #result>div {width:min(550px,100%);text-align:center;padding:clamp(18px,5vw,46px)}

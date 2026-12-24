@@ -47,7 +47,8 @@ export const sitePath = (p) => '/' + p.replace(/^\/+/, '').replace(/^public\//, 
 // every page names Kevin's employer in its Person node (worksFor, Kevin 2026-11-13); its Markdown twin, the battle's and
 // the cards' synced code and every other card's twin still may not
 const PAGE = new RegExp(`^/(?:(?:${OTHER.join('|')})(?:\\.html$|/))?(?:(?:index|cards|about|launches|404|battle|battle/classic|cards/[\\w-]+)\\.html)?$`);
-export const gtAllowed = (p) => GT_ALLOWED.has(sitePath(p)) || /\/atlas[./]/.test(sitePath(p)) || (sitePath(p).endsWith('.html') && PAGE.test(sitePath(p)));
+// a film's credits name the film they travel with (src/lib/launches.ts)
+export const gtAllowed = (p) => GT_ALLOWED.has(sitePath(p)) || /^\/launches\/gt-[\w-]+\.txt$/.test(sitePath(p)) || /\/atlas[./]/.test(sitePath(p)) || (sitePath(p).endsWith('.html') && PAGE.test(sitePath(p)));
 
 // every reason a shipped file may not ship: [] when it may
 export function scanBuffer(p, buf) {

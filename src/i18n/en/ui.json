@@ -249,11 +249,21 @@
     "questions": "Questions"
   },
   "launches": {
-    "title": "Launch films",
-    "description": "{name}'s launch films for Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines and General Translation.",
+    "title": "Films",
+    "description": "{name}'s films for Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines and General Translation.",
     "imageAlt": "Stills from {name}'s launch films",
     "post": "Post",
     "card": "Card",
+    "credits": "Credits",
+    "play": "Play",
+    "pause": "Pause",
+    "position": "Position",
+    "fullscreen": "Full Screen",
+    "series": {
+      "product": "Product",
+      "blog": "Blog",
+      "translation": "Translation series"
+    },
     "films": {
       "hello": "Hello",
       "globe": "Globe",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Built with Claude",
       "productFilms": "Video translation for product films",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "Designing docs for humans"
+      "designingDocs": "Designing docs for humans",
+      "seriesAB": "Series A, cut B",
+      "seriesAA": "Series A, cut A",
+      "seriesAShort": "Series A, 10 seconds",
+      "rewritingDocs": "Rewriting docs for humans and agents",
+      "fumaNama": "Fuma Nama, the philosophy of an open-sourcerer",
+      "releaseBoard": "Release board",
+      "slash": "Slash",
+      "howItWorks": "How it works",
+      "euclid": "The Chinese vocabulary of Euclid",
+      "journeyWest": "The English names of Journey to the West",
+      "modernHebrew": "The vocabulary of Modern Hebrew",
+      "nishiAmane": "The Japanese vocabulary of philosophy",
+      "tyndale": "The English vocabulary of the Bible",
+      "hunayn": "The Arabic vocabulary of Galen"
     }
   },
   "notFound": {
@@ -462,7 +486,7 @@
     "pages": "Pages",
     "pageCards": "all {n} cards in one table, with live sites and sources",
     "pageAbout": "{name}'s bio, projects and contact links",
-    "pageLaunches": "{n} launch films, each with its date, length and post",
+    "pageLaunches": "{n} films, each with its date and length",
     "pageBattle": "the rules of the card battle",
     "everyCardInFull": "Every card in full",
     "projects": "Projects",

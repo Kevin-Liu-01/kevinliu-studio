@@ -7,6 +7,7 @@ import { attachAim, moveButton } from './aim.js';
 import { icon } from './art.js';
 import { badge, outlook } from './matchup.js';
 import { battleJournal, turnPicker } from './journal.js';
+import { installTips } from '../scripts/tip.js';
 import { kitList, kitTargets } from './kit.js';
 import { projection } from './facing.js';
 
@@ -34,6 +35,7 @@ const ready = () => {
   delete document.documentElement.dataset.boot;
 };
 
+installTips();
 async function boot() {
   const { rules, refused, t } = await loadBattle(root.dataset);
   const E = rules.engine,
@@ -349,7 +351,7 @@ async function boot() {
         ${pair()}${icon('replay')}</button>` +
         `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
         (axis
-          ? `<label>${m.name} <output>${weight}</output><input type="range" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
+          ? `<label>${m.name} <output>${weight}</output><input type="range" class="slider" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
     );
     const stage = $('#sample');
@@ -359,14 +361,19 @@ async function boot() {
       stopSample = scene.sample(stage, id, m, weight);
     };
     if (!scene.calm()) stage.click();
-    if (axis)
-      $('input', content).oninput = (e) => {
+    if (axis) {
+      const slider = $('input', content);
+      const fill = () => slider.style.setProperty('--at', (weight - axis.min) / (axis.max - axis.min));
+      fill();
+      slider.oninput = (e) => {
         weight = Number(e.target.value);
+        fill();
         $('output', content).textContent = weight;
         hud.commands(match, weight);
         $('.details', content).textContent = hud.move(i).about;
         $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
+    }
     if (i !== E.ABILITY || special.ariaDisabled !== 'true') pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
   }
 

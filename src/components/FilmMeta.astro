@@ -1,0 +1,11 @@
+---
+// a film's date, length, post and credits, under its screen
+import { L } from '../i18n';
+import { M } from '../lib/cards';
+import { clock, launchCredits, type Launch } from '../lib/launches';
+import { launchDate } from '../lib/twins';
+interface Props { x: Launch; code: string }
+const { x, code } = Astro.props;
+const t = L(code).t;
+---
+<span class="fmeta"><time datetime={x.date}>{launchDate(x, code)}</time><span>{clock(x.duration)}</span>{x.post && <a class="post" href={x.post} rel="noopener"><Fragment set:html={M.icon('post')} />{t('launches.post')}</a>}{x.credits && <a href={launchCredits(x)}>{t('launches.credits')}</a>}</span>

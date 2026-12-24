@@ -249,11 +249,21 @@
     "questions": "Perguntas"
   },
   "launches": {
-    "title": "Vídeos de lançamento",
-    "description": "Os vídeos de lançamento de {name} para Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines e General Translation.",
+    "title": "Vídeos",
+    "description": "Os vídeos de {name} para Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines e General Translation.",
     "imageAlt": "Quadros dos vídeos de lançamento de {name}",
     "post": "Publicação",
     "card": "Carta",
+    "credits": "Créditos",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "position": "Posição",
+    "fullscreen": "Tela cheia",
+    "series": {
+      "product": "Produto",
+      "blog": "Blog",
+      "translation": "Série sobre tradução"
+    },
     "films": {
       "hello": "Hello",
       "globe": "Globo",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Feito com Claude",
       "productFilms": "Tradução de vídeo para vídeos de produto",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "Projetar documentação para pessoas"
+      "designingDocs": "Projetar documentação para pessoas",
+      "seriesAB": "Série A, corte B",
+      "seriesAA": "Série A, corte A",
+      "seriesAShort": "Série A, 10 segundos",
+      "rewritingDocs": "Reescrever a documentação para pessoas e agentes",
+      "fumaNama": "Fuma Nama, a filosofia de um criador de código aberto",
+      "releaseBoard": "Painel de versões",
+      "slash": "Slash",
+      "howItWorks": "Como funciona",
+      "euclid": "O vocabulário chinês de Euclides",
+      "journeyWest": "Os nomes em inglês de Jornada ao Oeste",
+      "modernHebrew": "O vocabulário do hebraico moderno",
+      "nishiAmane": "O vocabulário japonês da filosofia",
+      "tyndale": "O vocabulário inglês da Bíblia",
+      "hunayn": "O vocabulário árabe de Galeno"
     }
   },
   "notFound": {
@@ -462,7 +486,7 @@
     "pages": "Páginas",
     "pageCards": "todas as {n} cartas em uma tabela, com links para os sites e códigos-fonte",
     "pageAbout": "biografia, projetos e links de contato de {name}",
-    "pageLaunches": "{n} vídeos de lançamento, cada um com data, duração e publicação",
+    "pageLaunches": "{n} vídeos, cada um com data e duração",
     "pageBattle": "as regras da batalha de cartas",
     "everyCardInFull": "Todas as cartas na íntegra",
     "projects": "Projetos",

@@ -249,11 +249,21 @@
     "questions": "質問"
   },
   "launches": {
-    "title": "ローンチ映像",
-    "description": "{name}がByeonhwa、redline、Katagami、Glyphfield、Claude of Tanks、CoTFly、Jarhead、Local Search、Agent Machines、General Translationのために制作したローンチ映像。",
+    "title": "映像",
+    "description": "{name}がByeonhwa、redline、Katagami、Glyphfield、Claude of Tanks、CoTFly、Jarhead、Local Search、Agent Machines、General Translationのために制作した映像。",
     "imageAlt": "{name}のローンチ映像の静止画",
     "post": "投稿",
     "card": "カード",
+    "credits": "クレジット",
+    "play": "再生",
+    "pause": "一時停止",
+    "position": "再生位置",
+    "fullscreen": "全画面表示",
+    "series": {
+      "product": "プロダクト",
+      "blog": "ブログ",
+      "translation": "翻訳シリーズ"
+    },
     "films": {
       "hello": "Hello",
       "globe": "地球儀",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Claudeで制作",
       "productFilms": "プロダクト映像のための動画翻訳",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "人間のためのドキュメント設計"
+      "designingDocs": "人間のためのドキュメント設計",
+      "seriesAB": "シリーズA、カットB",
+      "seriesAA": "シリーズA、カットA",
+      "seriesAShort": "シリーズA、10秒版",
+      "rewritingDocs": "人間とエージェントのためのドキュメント改稿",
+      "fumaNama": "Fuma Nama、オープンソース開発者の哲学",
+      "releaseBoard": "リリースボード",
+      "slash": "Slash",
+      "howItWorks": "仕組み",
+      "euclid": "ユークリッドの中国語の語彙",
+      "journeyWest": "西遊記の英語の名前",
+      "modernHebrew": "現代ヘブライ語の語彙",
+      "nishiAmane": "哲学の日本語の語彙",
+      "tyndale": "聖書の英語の語彙",
+      "hunayn": "ガレノスのアラビア語の語彙"
     }
   },
   "notFound": {
@@ -462,7 +486,7 @@
     "pages": "ページ",
     "pageCards": "公開サイトとソースコードへのリンクをまとめた全{n}枚のカード一覧表",
     "pageAbout": "{name}の略歴、プロジェクト、連絡先リンク",
-    "pageLaunches": "ローンチ映像{n}本。それぞれに日付、長さ、投稿があります",
+    "pageLaunches": "映像{n}本。それぞれに日付と長さがあります",
     "pageBattle": "カード対戦のルール",
     "everyCardInFull": "全カードの詳細",
     "projects": "プロジェクト",

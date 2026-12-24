@@ -1,6 +1,8 @@
 import { plain } from '../lib/receipt.mjs';
 import { openTouchPack } from './pack.js';
 import { installOrder } from './reorder.js';
+import { installTips } from './tip.js';
+import { installWells } from './wells.js';
 
 document.getElementById('stage').openTouchPack = openTouchPack;
 
@@ -32,6 +34,8 @@ else document.addEventListener('DOMContentLoaded', installMovePrints, { once: tr
 
 const wall = document.querySelector('.wall');
 installOrder(wall);
+installWells(wall);
+installTips();
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
 // Gallery transactions carry a complete snapshot. Updating the machine

@@ -16,6 +16,9 @@ import { disc, STATUS } from './palette.js';
 import * as N from './words.js';
 import { CAST } from './cast.js';
 import { initSound, cards as soundCards, sfx, sig, music, stopMusic } from './audio.js';
+import { installTips } from '../scripts/tip.js';
+
+installTips();
 
 /** @returns {any} */
 const $ = (/** @type {string} */ s, /** @type {any} */ e = document) => e.querySelector(s);

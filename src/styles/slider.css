@@ -1,0 +1,12 @@
+/* The house slider (Kevin, 2026-12-24: no default UI). Its script writes --at, its value from 0 to 1. */
+.slider {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; padding: 0; background: none; color: inherit; cursor: pointer; touch-action: pan-y;
+  --line: linear-gradient(to right, currentColor calc(var(--at, 0) * (100% - 18px) + 9px), color-mix(in srgb, currentColor 24%, transparent) 0);
+}
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+.slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border: 0; border-radius: 50%; background: currentColor; box-shadow: 0 1px 4px #0006; }
+.slider::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: currentColor; box-shadow: 0 1px 4px #0006; }
+.slider:focus-visible { outline: none; }
+.slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 34%, transparent); }
+.slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 34%, transparent); }

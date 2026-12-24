@@ -1,11 +1,27 @@
 /* One chronological stack per turn. Scrolling back in time leaves the
    current turn label in view, even with a damage calculation expanded. */
 #sheet:has(.journal) {width:min(554px,94vw)}
-.turn-picker {
- margin-left:auto;margin-right:10px;max-width:33%;border:1px solid var(--fill);border-radius:12px;
- padding:8px 6px 8px 10px;background:var(--ground);color:var(--ink-1);font:650 14px/1.2 var(--serif);cursor:pointer
+.turn-picker {margin-left:auto;margin-right:10px;font:650 14px/1.2 var(--serif)}
+.turn-key {
+ display:flex;align-items:center;gap:9px;min-height:36px;padding:0 12px;border-radius:12px;font:inherit;
+ background:var(--fill);color:var(--ink-1)
 }
-.journal section:focus-visible {outline:2px solid var(--ally);outline-offset:3px;border-radius:12px}
+.turn-key::after {content:"";width:6px;height:6px;border:solid;border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px}
+.turn-key[aria-expanded=true]::after {rotate:-135deg;translate:0 2px}
+.turn-menu {
+ position:fixed;inset:auto;margin:0;padding:6px;box-sizing:border-box;min-width:132px;overflow:auto;overscroll-behavior:contain;
+ border:0;border-radius:16px;background:var(--clay);color:var(--ink-1);box-shadow:0 0 0 1px var(--fill),0 14px 40px #0007;font:inherit
+}
+.turn-menu:popover-open {display:grid;gap:2px}
+.turn-menu button {
+ display:flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;font:inherit;color:var(--ink-2);text-align:left;
+ white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.turn-menu button[aria-current] {background:var(--fill);color:var(--ink-1)}
+.turn-menu button:focus-visible,.turn-key:focus-visible {outline:2px solid var(--ink-1);outline-offset:-2px}
+@media (hover:hover) {.turn-menu button:hover {background:var(--fill);color:var(--ink-1)}}
+@media (pointer:coarse) {.turn-key,.turn-menu button {min-height:44px}}
+.journal section:focus {outline:none}
 #contents:has(.journal) {padding:0 18px 20px;max-height:calc(88dvh - 72px);background:var(--ground)}
 .journal {
  --ally:#007969;--foe:#bc344c;--gold-ink:#955308;--rule:color-mix(in srgb,var(--ink-1) 12%,transparent);

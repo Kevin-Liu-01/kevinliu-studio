@@ -249,11 +249,21 @@
     "questions": "问题"
   },
   "launches": {
-    "title": "发布影片",
-    "description": "{name}为Byeonhwa、redline、Katagami、Glyphfield、Claude of Tanks、CoTFly、Jarhead、Local Search、Agent Machines和General Translation制作的发布影片。",
+    "title": "影片",
+    "description": "{name}为Byeonhwa、redline、Katagami、Glyphfield、Claude of Tanks、CoTFly、Jarhead、Local Search、Agent Machines和General Translation制作的影片。",
     "imageAlt": "{name}发布影片的静帧",
     "post": "帖子",
     "card": "卡牌",
+    "credits": "致谢",
+    "play": "播放",
+    "pause": "暂停",
+    "position": "播放位置",
+    "fullscreen": "全屏",
+    "series": {
+      "product": "产品",
+      "blog": "博客",
+      "translation": "翻译系列"
+    },
     "films": {
       "hello": "Hello",
       "globe": "地球仪",
@@ -268,7 +278,21 @@
       "builtWithClaude": "用 Claude 打造",
       "productFilms": "产品影片的视频翻译",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "为人而写的文档设计"
+      "designingDocs": "为人而写的文档设计",
+      "seriesAB": "A 轮融资，剪辑 B",
+      "seriesAA": "A 轮融资，剪辑 A",
+      "seriesAShort": "A 轮融资，10 秒版",
+      "rewritingDocs": "为人和智能体重写文档",
+      "fumaNama": "Fuma Nama，一位开源开发者的哲学",
+      "releaseBoard": "发布看板",
+      "slash": "Slash",
+      "howItWorks": "工作原理",
+      "euclid": "欧几里得的中文词汇",
+      "journeyWest": "《西游记》的英文名称",
+      "modernHebrew": "现代希伯来语的词汇",
+      "nishiAmane": "哲学的日语词汇",
+      "tyndale": "圣经的英语词汇",
+      "hunayn": "盖伦的阿拉伯语词汇"
     }
   },
   "notFound": {
@@ -462,7 +486,7 @@
     "pages": "页面",
     "pageCards": "一张表汇总全部 {n} 张卡牌，附在线体验和源码链接",
     "pageAbout": "{name} 的简介、项目和联系链接",
-    "pageLaunches": "{n}部发布影片，各附日期、时长和帖子",
+    "pageLaunches": "{n}部影片，各附日期和时长",
     "pageBattle": "卡牌对战规则",
     "everyCardInFull": "所有卡牌的完整信息",
     "projects": "项目",

@@ -7,7 +7,7 @@ import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOM
 import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
-import { LAUNCHES, launchSrc, clock, type Launch } from './launches';
+import { LAUNCHES, REELS, launchSrc, launchCredits, clock, type Launch, type Reel } from './launches';
 
 const ring = rules.ring as string[];
 export const cardPath = (f: Fighter, code = DEFAULT) => lp(code, `/cards/${f.id}`);
@@ -224,17 +224,23 @@ ${[...Object.values(p.social), p.email, p.previous].join('\n')}
 // the language writes it, and its twin line. Launches.astro prints the same parts
 export const launchName = (x: Launch, code = DEFAULT) => (x.film ? L(code).t(`launches.films.${x.film}`) : x.project);
 export const launchDate = (x: Launch, code = DEFAULT) => new Intl.DateTimeFormat(L(code).lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${x.date}T12:00:00Z`));
+export const launchTitle = (x: Launch, code = DEFAULT) => (x.film ? `${x.project}, ${launchName(x, code)}` : x.project);
+export const reelName = (r: Reel, code = DEFAULT) => (r.title ? L(code).t(`launches.${r.title}`) : '');
 export function launchesParts(code = DEFAULT) {
   const t = L(code).t;
+  const line = (x: Launch) => {
+    const card = x.card ? ` ${t('launches.card')}: ${SITE}${lp(code, `/cards/${x.card}`)}` : '';
+    const credits = x.credits ? ` ${t('launches.credits')}: ${SITE}${launchCredits(x)}` : '';
+    return `- [${launchTitle(x, code)}](${SITE}${launchSrc(x)}), ${launchDate(x, code)}, ${clock(x.duration)}.${x.post ? ` ${t('launches.post')}: ${x.post}` : ''}${card}${credits}`;
+  };
   return {
     heading: t('launches.title'),
     edition: edition(code, '/launches.md'),
     lead: t('launches.description', { name: NAME }),
-    films: LAUNCHES.map((x) => {
-      const name = x.film ? `${x.project}, ${launchName(x, code)}` : x.project;
-      const card = x.card ? ` ${t('launches.card')}: ${SITE}${lp(code, `/cards/${x.card}`)}` : '';
-      return `- [${name}](${SITE}${launchSrc(x)}), ${launchDate(x, code)}, ${clock(x.duration)}.${x.post ? ` ${t('launches.post')}: ${x.post}` : ''}${card}`;
-    }),
+    reels: REELS.map((r) => ({
+      name: r.project ? [r.project, reelName(r, code)].filter(Boolean).join(', ') : t('about.projects'),
+      films: r.films.map(line),
+    })),
   };
 }
 export function launchesMd(code = DEFAULT) {
@@ -243,7 +249,7 @@ export function launchesMd(code = DEFAULT) {
 
 ${p.edition}${p.lead}
 
-${p.films.join('\n')}
+${p.reels.map((r) => `## ${r.name}\n\n${r.films.join('\n')}`).join('\n\n')}
 `;
 }
 

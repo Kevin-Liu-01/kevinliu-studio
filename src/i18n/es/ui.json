@@ -249,11 +249,21 @@
     "questions": "Preguntas"
   },
   "launches": {
-    "title": "Vídeos de lanzamiento",
-    "description": "Los vídeos de lanzamiento de {name} para Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines y General Translation.",
+    "title": "Vídeos",
+    "description": "Los vídeos de {name} para Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines y General Translation.",
     "imageAlt": "Fotogramas de los vídeos de lanzamiento de {name}",
     "post": "Publicación",
     "card": "Carta",
+    "credits": "Créditos",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "position": "Posición",
+    "fullscreen": "Pantalla completa",
+    "series": {
+      "product": "Producto",
+      "blog": "Blog",
+      "translation": "Serie sobre la traducción"
+    },
     "films": {
       "hello": "Hello",
       "globe": "Globo",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Hecho con Claude",
       "productFilms": "Traducción de vídeo para vídeos de producto",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "Diseñar documentación para personas"
+      "designingDocs": "Diseñar documentación para personas",
+      "seriesAB": "Serie A, montaje B",
+      "seriesAA": "Serie A, montaje A",
+      "seriesAShort": "Serie A, 10 segundos",
+      "rewritingDocs": "Reescribir la documentación para personas y agentes",
+      "fumaNama": "Fuma Nama, la filosofía de un creador de código abierto",
+      "releaseBoard": "Panel de versiones",
+      "slash": "Slash",
+      "howItWorks": "Cómo funciona",
+      "euclid": "El vocabulario chino de Euclides",
+      "journeyWest": "Los nombres en inglés de Viaje al Oeste",
+      "modernHebrew": "El vocabulario del hebreo moderno",
+      "nishiAmane": "El vocabulario japonés de la filosofía",
+      "tyndale": "El vocabulario inglés de la Biblia",
+      "hunayn": "El vocabulario árabe de Galeno"
     }
   },
   "notFound": {
@@ -462,7 +486,7 @@
     "pages": "Páginas",
     "pageCards": "las {n} cartas en una sola tabla, con enlaces a los sitios en línea y al código fuente",
     "pageAbout": "biografía, proyectos y enlaces de contacto de {name}",
-    "pageLaunches": "{n} vídeos de lanzamiento, cada uno con su fecha, duración y publicación",
+    "pageLaunches": "{n} vídeos, cada uno con su fecha y duración",
     "pageBattle": "las reglas de la batalla de cartas",
     "everyCardInFull": "Todas las cartas al completo",
     "projects": "Proyectos",

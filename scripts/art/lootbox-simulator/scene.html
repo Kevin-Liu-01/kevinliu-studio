@@ -1,0 +1,863 @@
+<!doctype html>
+<!--
+lootbox-simulator art lane, 12-14: three roughs of the main printing (c-rune, the rune reveal) after Kevin's note of
+12-14 ("make the starlight prism into something far cooler. make the lootbox simular rewards much cooler. and the
+bottom left should hav a card too"). Same idea as scene.html: a reward revealed over a box's real odds ring. Drawn from
+Lootbox-Simulator@0c02be9 (MIT), read only from `git archive 0c02be9`:
+  - the odds ring (src/components/OddsRing.tsx: bezel r 496 with 100 ticks, ring one's six rarity bands r 452..468,
+    ring two's one segment per drop r 352..436 sized by odds, ring three's 16 runes on the dotted r 318 circle, the
+    needle), with each variant's box's real drop table (src/game/catalog.ts) in draw.ts ringDrops order;
+  - every card is src/components/ItemCard.tsx with globals.css .card (ground, 1 px rarity edge, the glow from below,
+    the Mythical/Legendary sheen, the card's shadow in its rarity) and .pull-aura (the bloom behind tiers 2 and up);
+    the face-down card is .pull-back (the rarity radial and its inset rings, the box picture's place holding v2's mark);
+  - the reveal light is Ceremony.tsx RevealLight (globals.css .rays at 0.4 + tier x 0.12, .reveal-bloom) and, for
+    tiers 4 and 5, its two sparks; each box's own burst is Ceremony.tsx blowOut (fx.tsx burst kinds .bit-spark,
+    .bit-pixel, .bit-ember, .bit-star) and its opening's light (openings.ts: the Quantum Cache's "glitch", a beam that
+    deals the pull, .fx-beam, and the core's .ghost-r/.ghost-b split; the Aether Gate's "portal", .fx-portal and
+    .fx-streaks);
+  - the rarity colours --r-0..--r-5 (#b5bece #4cabfd #b27dff #f767c1 #ff534b #ffc83a), ground #0b0a18, v2's mark
+    (src/app/icon.svg, the logo layer) and Katagami Round (OFL 1.1).
+Items are real drops with their real names, rarities and odds, modelled here in Three.js from their catalog names and
+descriptions (v2's item pictures in public/art are stock and franchise images, gated). No capture, no people, no names,
+no third-party marks, no image models.
+
+  ?v=1   THE FINISH (12-14, the c-rune main printing): the Dyson Sphere (Quantum Cache, Legendary 0.25%, the box's
+         rarest drop at half the Starlight Prism's 0.5%; only three character drops in v2 are rarer, two at 0.189% in the
+         Mega Crystal and one at 0.2% in the Christmas Case) bursting out of its card: a white-hot star in fewer, larger dark panels
+         with bright gold frames, the top break cut through shell; one gold collector ring behind the Eclipse Saber's card
+         (near left) and in front of the Stellar Forge Core's (far right); the Quantum Cache's glitch: .ghost-r/.ghost-b split and a faint
+         .fx-beam; four flankers, each its own look: Timekeeper Artifact (Epic 2%, lit hourglass), Stellar Forge Core
+         (Mythical 1.5%, molten core in a steel gimbal), Eternal Nexus Core (Mythical 1.5%, orb in three gold dials on a
+         gold axis), Eclipse Saber (Epic 2.25%, corner to corner); the hero's card face redrawn over its foot (the
+         plate); v2's mark on a face-down .pull-back card under it. ?ul=tesseract puts the Infinity Tesseract back in the
+         upper left (the roster's drop-name gate rules the Tesseract out, so the finish prints the Timekeeper). A 4 s
+         loop clock: ?t=<s> sets the frame (window.__frame), loop.cjs renders it with SCENE=scene-r1214.html
+  ?v=2   the Nether Crystal (Aether Gate, Legendary 0.5%) in the gate's portal, the Starlight Prism beside it with
+         Void Essence, Abyssal Drive and Runestone Rift; v2's mark on a face-down card (.pull-back) still to turn
+  ?v=3   the Infinity Tesseract (Quantum Cache, Legendary 0.5%) dealt by the glitch beam, split by the ghost layers;
+         the Dyson Sphere, Eternal Nexus Core, Stellar Forge Core and Timekeeper Artifact round it; v2's mark as the
+         needle's hub on the near rim
+  ?only=logo   the logo alone in the same frame (the logo layer)
+  ?u0=&uw=     the frame's left edge and width in card widths (default the Panorama box u -0.066..1.066 from v 0.086)
+-->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "KR"; src: url(http://lb.local/v2/src/fonts/KatagamiRound-latin.woff2) format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+canvas { position: absolute; left: 0; top: 0; }
+</style>
+<script type="importmap">{ "imports": { "three": "http://lb.local/three/build/three.module.js", "three/addons/": "http://lb.local/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+THREE.ColorManagement.enabled = false;
+const Q = new URLSearchParams(location.search);
+const num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+const ONLY = Q.get('only') || '';
+const VN = num('v', 1);
+const W = innerWidth, H = innerHeight;
+const U0 = num('u0', -0.066), BW = num('uw', 1 - 2 * U0), V0 = 0.086, BH = BW * H / W;
+const log = (...a) => console.log('[scene]', ...a);
+await Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px "KR"`)));
+const D2R = Math.PI / 180;
+
+// ---------- v2's tokens (src/styles/globals.css) ----------
+function oklch(L, C, h, a = 1) {
+  const hr = h * D2R, A = C * Math.cos(hr), B = C * Math.sin(hr);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const f = (x) => { x = Math.min(1, Math.max(0, x)); return Math.round((x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255); };
+  return `rgba(${f(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)},${f(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)},${f(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)},${a})`;
+}
+const RC = ['#b5bece', '#4cabfd', '#b27dff', '#f767c1', '#ff534b', '#ffc83a'];     // --r-0 .. --r-5
+const RN = ['Common', 'Rare', 'Super Rare', 'Epic', 'Mythical', 'Legendary'];     // RARITY_LABEL
+const GROUND = '#0b0a18', INK = '#f4f4fc', INK2 = oklch(0.8, 0.025, 285), INK3 = oklch(0.62, 0.03, 285);
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const mix = (hex, a) => rgba(hex, a);
+const hexOf = (css) => { const m = css.match(/[\d.]+/g).map(Number); return '#' + m.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, '0')).join(''); };
+
+// ---------- the boxes (catalog.ts), ring order (draw.ts ringDrops: by rarity, then weight, stable): [name, tier, weight]
+const BOXES = {
+  qc: { name: 'Quantum Cache', hue: 225, opening: 'glitch', drops: [['Temporal Fragment', 0, 15], ['Quantum Drive', 0, 13], ['Dilation Helmet', 0, 12],
+    ['Redshift Scope', 1, 10], ['Singularity Stabilizer', 1, 10], ['Chrono Gear', 1, 6], ['Rare Circuitry', 1, 6], ['Warp Drive', 2, 6],
+    ['Void Energy Capsule', 2, 6], ['Celestial Compass', 2, 6], ['Eclipse Saber', 3, 2.25], ['Timekeeper Artifact', 3, 2], ['Nova Reactor', 3, 2],
+    ['Eternal Nexus Core', 4, 1.5], ['Stellar Forge Core', 4, 1.5], ['Infinity Tesseract', 5, 0.5], ['Dyson Sphere', 5, 0.25]] },
+  ag: { name: 'Aether Gate', hue: 290, opening: 'portal', drops: [['Spirit Shard', 0, 14], ['Gleaming Pearl', 0, 14], ['Galaxy Essence', 0, 13],
+    ['Inactive Runestone', 0, 13], ['Mystic Charm', 1, 8], ['Crystalline Mirror', 1, 8], ['Active Runestone', 1, 8], ['Ethereal Fragment', 2, 5],
+    ['Twilight Orb', 2, 5], ['Arcane Relic', 3, 3], ['Celestial Talisman', 3, 3], ['Runestone Rift', 3, 3], ['Void Essence', 4, 1],
+    ['Abyssal Drive', 4, 1], ['Nether Crystal', 5, 0.5], ['Starlight Prism', 5, 0.5]] },
+};
+// each variant: the box, the hero and the four dealt cards [name, model, u, v, z, print height, rz, rx, ry, model scale, model lift]
+const VARS = {
+  // 1 is the finish (12-14): a real five-card Quantum Cache pull, the best one the card's gates allow (roster/new/
+  // lootbox-simulator.json: drop names from the Quantum Cache "minus Infinity Tesseract"), so the upper left is the
+  // Timekeeper Artifact (Epic 2%, tied with Nova Reactor as the next drop after the Eclipse Saber); ?ul=tesseract
+  // restores the judged rough's Infinity Tesseract
+  // 12-24 (Kevin: "fix the presentation of items and the janky appearnce of logo"): two even columns of two cards, every
+  // item whole inside its own card, the sphere whole under the top bar, its card whole, and v2's mark as one app-icon token
+  1: { box: 'qc', hero: 'Dyson Sphere', logo: 'hub',
+    deal: [['Timekeeper Artifact', 'hourglass', 0.096, 0.281, 0.2, 0.237, 6, 0, 14, 0.33, 0, { x: 0, y: 0.135, rz: 10, lit: 1 }],
+      ['Stellar Forge Core', 'forgeCore', 0.904, 0.281, 0.2, 0.237, -6, 0, -14, 0.265, 0.03],
+      ['Eternal Nexus Core', 'nexusCore', 0.904, 0.541, 0.5, 0.237, -6, 0, -14, 0.265, 0.03],
+      ['Eclipse Saber', 'saber', 0.096, 0.541, 0.5, 0.237, 6, 0, 14, 0.27, 0, { len: 2.1, guard: 0.46, x: -0.1, y: 0.05, rz: -50 }]] },
+  2: { box: 'ag', hero: 'Nether Crystal', logo: 'back',
+    deal: [['Starlight Prism', 'prism', 0.1, 0.285, -0.02, 0.25, 14, 6, 24, 0.317, 0.06],
+      ['Void Essence', 'voidEssence', 0.9, 0.28, -0.02, 0.25, -14, 6, -24, 0.244, 0.05],
+      ['Abyssal Drive', 'abyssalDrive', 0.885, 0.525, 0.42, 0.255, -9, -6, -18, 0.293, 0.05],
+      ['Runestone Rift', 'runestoneRift', 0.115, 0.53, 0.42, 0.255, 9, -6, 18, 0.305, 0.05]] },
+  3: { box: 'qc', hero: 'Infinity Tesseract', logo: 'needle',
+    deal: [['Dyson Sphere', 'dyson', 0.085, 0.285, -0.02, 0.25, 14, 6, 24, 0.268, 0.05],
+      ['Eternal Nexus Core', 'nexusCore', 0.9, 0.28, -0.02, 0.25, -14, 6, -24, 0.293, 0.05],
+      ['Stellar Forge Core', 'forgeCore', 0.885, 0.525, 0.42, 0.255, -9, -6, -18, 0.293, 0.05],
+      ['Timekeeper Artifact', 'hourglass', 0.115, 0.53, 0.42, 0.255, 9, -6, 18, 0.329, 0.05]] },
+};
+const VAR = VARS[VN];
+const BOX = BOXES[VAR.box], HUE = BOX.hue, DROPS = BOX.drops;
+const TOTAL = DROPS.reduce((a, d) => a + d[2], 0);
+const formatOdds = (p) => { const pct = p * 100; return (pct >= 10 ? Math.round(pct * 10) / 10 : pct >= 1 ? Math.round(pct * 100) / 100 : Math.round(pct * 1000) / 1000) + '%'; };
+const dropOf = (n) => { const d = DROPS.find((x) => x[0] === n); if (!d) throw new Error('not in ' + BOX.name + ': ' + n); return d; };
+const SEGS = []; { let a = 0; for (const [n, t, w] of DROPS) { const s = w / TOTAL * 360; SEGS.push({ n, t, a0: a, a1: a + s }); a += s; } }
+const BANDS = []; for (const s of SEGS) { const l = BANDS[BANDS.length - 1]; if (l && l.t === s.t) l.a1 = s.a1; else BANDS.push({ t: s.t, a0: s.a0, a1: s.a1 }); }
+const PULL = SEGS.find((s) => s.n === VAR.hero);
+const HOME = -(PULL.a0 + (PULL.a1 - PULL.a0) * 0.5);
+
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const tex = (c) => { const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return t; };
+const lin = (g, x0, y0, x1, y1, stops) => { const G = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => G.addColorStop(o, c)); return G; };
+const rad = (g, x, y, r, stops, r0 = 0) => { const G = g.createRadialGradient(x, y, r0, x, y, r); stops.forEach(([o, c]) => G.addColorStop(o, c)); return G; };
+let SEED = 7; const rnd = () => { SEED = (SEED * 16807) % 2147483647; return SEED / 2147483647; };
+
+// ---------- the odds ring (OddsRing.tsx) ----------
+const RING_PX = 2160, K = RING_PX / 1080;
+const GLYPH = [
+  [[[0, -1], [0, 1]], [[0, -0.5], [0.6, -1]], [[0, 0], [0.6, -0.5]]], [[[-0.4, 1], [-0.4, -1], [0.4, 0], [0.4, 1]]],
+  [[[0, -1], [0, 1]], [[0, -0.6], [0.55, -0.2], [0, 0.2]]], [[[0, -1], [0, 1]], [[0, -0.6], [0.6, -1]], [[0, -0.1], [0.6, -0.5]]],
+  [[[-0.4, 1], [-0.4, -1], [0.3, -0.6], [-0.4, -0.1], [0.4, 1]]], [[[0.5, -1], [-0.4, 0], [0.5, 1]]],
+  [[[-0.55, -1], [0.55, 1]], [[0.55, -1], [-0.55, 1]]], [[[-0.5, 1], [-0.5, -1], [0, -0.3], [0.5, -1], [0.5, 1]]],
+  [[[-0.4, -1], [-0.4, 1]], [[0.4, -1], [0.4, 1]], [[-0.4, -0.3], [0.4, 0.3]]], [[[0, -1], [0, 1]], [[-0.5, -0.2], [0.5, 0.2]]],
+  [[[0, -1], [0, 1]]], [[[0, -1], [0.5, -0.5], [0, 0], [-0.5, 0.5], [0, 1]]],
+  [[[0, 1], [0, -1]], [[-0.55, -0.4], [0, 0.1], [0.55, -0.4]]], [[[-0.5, -1], [0.5, -0.3], [-0.5, 0.4]], [[-0.5, -1], [-0.5, 1]]],
+  [[[0, -1], [0, 1]], [[-0.55, -1], [0, -0.45], [0.55, -1]], [[-0.55, 1], [0, 0.45], [0.55, 1]]],
+  [[[0, -1], [0.6, 0], [0, 1], [-0.6, 0], [0, -1]], [[0, -0.35], [0, 0.35]]],
+];
+const pt = (r, a) => [r * Math.sin(a * D2R), -r * Math.cos(a * D2R)];
+function arcPath(g, r0, r1, a0, a1) { const s = (a) => (a - 90) * D2R; g.beginPath(); g.arc(0, 0, r1, s(a0), s(a1)); g.arc(0, 0, r0, s(a1), s(a0), true); g.closePath(); }
+const ringC = mk(RING_PX, RING_PX), ringG = ringC.getContext('2d');
+function drawRing(st) {
+  const g = ringG; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, RING_PX, RING_PX);
+  g.setTransform(K, 0, 0, K, RING_PX / 2, RING_PX / 2);
+  g.fillStyle = rad(g, 0, 0, 500, [[0, oklch(0.2, 0.05, HUE)], [0.62, oklch(0.15, 0.035, 285)], [0.97, GROUND], [1, GROUND]]);
+  g.beginPath(); g.arc(0, 0, 500, 0, Math.PI * 2); g.fill();
+  const au = 330;
+  g.fillStyle = rad(g, 0, 0, au, [[0, oklch(0.7, 0.19, HUE, 0.85)], [0.6, oklch(0.5, 0.18, HUE, 0.25)], [1, oklch(0.5, 0.18, HUE, 0)]]);
+  g.beginPath(); g.arc(0, 0, au, 0, Math.PI * 2); g.fill();
+  g.save(); g.rotate(st.b * D2R);
+  g.fillStyle = oklch(0.12, 0.03, 285, 0.45); g.beginPath(); g.arc(0, 0, 392, 0, Math.PI * 2); g.arc(0, 0, 340, 0, Math.PI * 2, true); g.fill();
+  for (const s of SEGS) {
+    const on = s === PULL;
+    arcPath(g, 352, 436, s.a0 + 0.35, Math.max(s.a0 + 0.6, s.a1 - 0.35));
+    g.globalAlpha = on ? 1 : 0.34 + s.t * 0.1; g.fillStyle = RC[s.t]; g.fill();
+    if (on) { g.globalAlpha = 1; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = RC[s.t]; g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  g.restore();
+  g.save(); g.rotate(st.a * D2R);
+  for (const b of BANDS) { arcPath(g, 452, 468, b.a0 + 0.7, Math.max(b.a0 + 1, b.a1 - 0.7)); g.fillStyle = RC[b.t]; g.fill(); g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = RC[b.t]; g.stroke(); }
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 496, 0, Math.PI * 2); g.stroke();
+  g.lineCap = 'round';
+  for (let i = 0; i < 100; i++) { const [x0, y0] = pt(496, i * 3.6), [x1, y1] = pt(i % 10 ? 488 : 478, i * 3.6);
+    g.strokeStyle = i % 10 ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)'; g.lineWidth = i % 10 ? 2 : 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  g.save(); g.rotate(st.c * D2R);
+  g.strokeStyle = oklch(0.85, 0.12, HUE, 0.22); g.lineWidth = 2; g.setLineDash([2, 10]); g.beginPath(); g.arc(0, 0, 318, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  for (let i = 0; i < 16; i++) {
+    const [x, y] = pt(318, i * 22.5);
+    g.save(); g.translate(x, y); g.rotate(i * 22.5 * D2R);
+    const hr = 34 * 1.9 * 1.35;
+    g.fillStyle = rad(g, 0, 0, hr, [[0, oklch(0.98, 0.06, HUE)], [0.4, oklch(0.8, 0.2, HUE, 0.75)], [1, oklch(0.8, 0.2, HUE, 0)]]);
+    g.beginPath(); g.arc(0, 0, hr, 0, Math.PI * 2); g.fill();
+    const rr = 34 * 1.18;
+    g.fillStyle = GROUND; g.beginPath(); g.arc(0, 0, rr * 0.92, 0, Math.PI * 2); g.fill();
+    const col = RC[[5, 4, 1, 3, 2, 5, 1, 4][i % 8]];
+    g.strokeStyle = col; g.lineWidth = rr * 0.11; g.beginPath(); g.arc(0, 0, rr * 0.92, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = rr * 0.16; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#fff'; g.shadowColor = col; g.shadowBlur = 10;
+    g.beginPath(); for (const pl of GLYPH[i]) { pl.forEach(([px, py], k) => (k ? g.lineTo : g.moveTo).call(g, px * rr * 0.55, py * rr * 0.55)); } g.stroke();
+    g.shadowBlur = 0; g.restore();
+  }
+  g.restore();
+  if (VAR.logo !== 'hub' && st.needle !== false) { // the token stands where the needle did
+    const NB = 1000 / 0.94, nw = 0.066 * NB * (st.needleScale || 1), sc = nw / 40, ny0 = -NB / 2 + 0.016 * NB;
+    g.save(); g.translate(-nw / 2, ny0); g.scale(sc, sc);
+    const P = new Path2D('M8 4h24a4 4 0 0 1 3.3 6.3L23.3 42a4 4 0 0 1-6.6 0L4.7 10.3A4 4 0 0 1 8 4Z');
+    g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 6 * K * sc; g.shadowOffsetY = 2 * K * sc; g.fillStyle = RC[PULL.t]; g.fill(P);
+    g.shadowColor = 'transparent'; g.lineWidth = 3; g.strokeStyle = oklch(0.15, 0.03, 285); g.stroke(P);
+    g.restore();
+  }
+}
+
+// ---------- the pulled card (ItemCard.tsx big: 300 css px wide) ----------
+const CW = 300, CH = 372;
+function cardCanvas(name, tier, o = {}) {
+  const s = o.s || 6, c = mk(CW * s, CH * s), g = c.getContext('2d'); g.scale(s, s);
+  const col = RC[tier], R = 20;
+  g.save(); g.beginPath(); g.roundRect(0, 0, CW, CH, R); g.clip();
+  g.fillStyle = lin(g, 0, 0, 0, CH, [[0, oklch(0.24, 0.03, 285)], [1, oklch(0.17, 0.03, 285)]]); g.fillRect(0, 0, CW, CH);
+  g.save(); g.translate(CW / 2, CH); g.scale(0.9 * CW, 0.7 * CH);
+  g.fillStyle = rad(g, 0, 0, 1, [[0, mix(col, 0.42 * (o.glow ?? 1))], [0.7, mix(col, 0)]]); g.fillRect(-1, -1.5, 2, 1.5); g.restore();
+  if (o.plate) { g.fillStyle = rad(g, CW / 2, 18 + 132, 150, [[0, mix(col, o.plate)], [1, mix(col, 0)]]); g.fillRect(0, 0, CW, CH); }
+  if (tier >= 4 && o.sheen != null) {
+    const p = 1.6 - 2.2 * o.sheen;
+    g.save(); g.translate(CW * p - CW * 0.3, CH / 2); g.rotate(15 * D2R);
+    g.fillStyle = lin(g, -CW * 0.3, 0, CW * 0.3, 0, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.24)'], [1, 'rgba(255,255,255,0)']]);
+    g.fillRect(-CW * 0.3, -CH, CW * 0.6, CH * 2); g.restore();
+  }
+  g.restore();
+  g.lineWidth = o.edgeW || 1.2; g.strokeStyle = mix(col, 0.55 + 0.45 * (o.edge || 0)); g.beginPath(); g.roundRect(0.6, 0.6, CW - 1.2, CH - 1.2, R - 0.6); g.stroke();
+  g.save(); g.beginPath(); g.roundRect(0, 0, CW, CH, R); g.clip(); g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(R, 1.5); g.lineTo(CW - R, 1.5); g.stroke(); g.restore();
+  const ny = 18 + 264 + 8 + 15, fs = o.nameSize || 26;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `750 ${fs}px KR`; g.fillStyle = INK;
+  g.fillText(name, CW / 2, ny + (fs - 24) * 0.3, CW - 24);
+  const ry = ny + 15 + 4 + 13 + (fs - 24) * 0.8, rs = o.raritySize || 17;
+  g.font = `${o.rarityWeight || 650} ${rs}px KR`; const odds = formatOdds(dropOf(name)[2] / TOTAL);
+  const w1 = g.measureText(RN[tier]).width, w2 = g.measureText(odds).width, x0 = CW / 2 - (w1 + 8 + w2) / 2;
+  g.textAlign = 'left'; g.fillStyle = col; g.fillText(RN[tier], x0, ry); g.fillStyle = o.oddsInk || INK3; g.fillText(odds, x0 + w1 + 8, ry);
+  return c;
+}
+// .pull-back: radial-gradient(closest-side, c 85% + white, c 45% + oklch(0.18 0.04 285)); inset 2 px c, inset 7 px black 0.22
+function backCanvas(tier) {
+  const s = 5, c = mk(CW * s, CH * s), g = c.getContext('2d'); g.scale(s, s);
+  const col = RC[tier], R = 18;
+  g.save(); g.beginPath(); g.roundRect(0, 0, CW, CH, R); g.clip();
+  const n = parseInt(col.slice(1), 16), cr = [n >> 16, (n >> 8) & 255, n & 255];
+  const m = (a, b, t) => `rgb(${a.map((x, i) => Math.round(x * t + b[i] * (1 - t))).join(',')})`;
+  g.save(); g.translate(CW / 2, CH / 2); g.scale(CW / 2, CH / 2);
+  g.fillStyle = rad(g, 0, 0, 1, [[0, m(cr, [255, 255, 255], 0.85)], [1, m(cr, [26, 22, 44], 0.45)]]); g.fillRect(-1, -1, 2, 2); g.restore();
+  g.lineWidth = 14; g.strokeStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.roundRect(0, 0, CW, CH, R); g.stroke();
+  g.lineWidth = 4; g.strokeStyle = col; g.beginPath(); g.roundRect(0, 0, CW, CH, R); g.stroke();
+  g.restore();
+  return c;
+}
+
+// ---------- the scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+const ENV = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const D = num('D', 1.8);
+const cam = new THREE.PerspectiveCamera(2 * Math.atan(BH / 2 / D) / D2R, W / H, 0.01, 50);
+const CX = U0 + BW / 2, CY = -(V0 + BH / 2);
+cam.position.set(CX, CY, D); cam.lookAt(CX, CY, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a1d4a, num('hemi', 0.6)));
+const key = new THREE.DirectionalLight(0xffffff, num('keyI', 1.7)); key.position.set(-1, 1.6, 2.2); scene.add(key);
+const rimL = new THREE.DirectionalLight(0xffffff, 0.9); rimL.color.setStyle(oklch(0.8, 0.15, HUE).replace(/,1\)$/, ')').replace('rgba', 'rgb')); rimL.position.set(1.5, 0.5, -1); scene.add(rimL);
+const at = (u, v, z) => { const k = (D - z) / D; return new THREE.Vector3(CX + (u - CX) * k, CY + (-v - CY) * k, z); };
+const ALL = [], LOGO = [];
+const add = (o, layer = ALL) => { scene.add(o); layer.push(o); return o; };
+const place = (obj, p, rz = 0, rx = 0, ry = 0) => { obj.position.copy(p); obj.rotation.set(rx * D2R, ry * D2R, rz * D2R, 'YXZ'); return obj; };
+const col3 = (css) => { const m = css.match(/[\d.]+/g).map(Number); return new THREE.Color(m[0] / 255, m[1] / 255, m[2] / 255); };
+const phys = (o) => new THREE.MeshPhysicalMaterial({ envMap: ENV, ...o });
+const basic = (o) => new THREE.MeshBasicMaterial(o);
+const addMat = (map, o = {}) => basic({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, ...o });
+function sprite(c, w, h = w, o = {}) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), o.additive === false ? basic({ map: tex(c), transparent: true, depthWrite: false }) : addMat(tex(c), o)); }
+function glowC(stops, n = 256) { const c = mk(n, n), g = c.getContext('2d'); g.fillStyle = rad(g, n / 2, n / 2, n / 2, stops); g.fillRect(0, 0, n, n); return c; }
+
+// the reveal light (Ceremony RevealLight): conic rays at 0.4 + tier x 0.12 in the pull's colour, the bloom behind
+function raysCanvas(colr, a, n = 16) {
+  const c = mk(2048, 2048), g = c.getContext('2d');
+  for (let i = 0; i < n; i++) { const a0 = i * 360 / n;
+    g.fillStyle = mix(colr, a); g.beginPath(); g.moveTo(1024, 1024); g.arc(1024, 1024, 1024, (a0 - 90) * D2R, (a0 - 90 + 7 * 22.5 / 22.5 * (360 / n) * 7 / 22.5) * D2R); g.closePath(); g.fill(); }
+  g.globalCompositeOperation = 'destination-in'; g.fillStyle = rad(g, 1024, 1024, 1024, [[0, '#000'], [0.2, '#000'], [0.75, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, 2048, 2048);
+  return c;
+}
+// four-point spark (RevealLight's two sparks for tiers 4 and 5; fx.tsx bit-spark)
+function sparkC(colr) { const c = mk(256, 256), g = c.getContext('2d'); g.translate(128, 128);
+  g.fillStyle = rad(g, 0, 0, 128, [[0, mix(colr, 0.55)], [0.5, mix(colr, 0.12)], [1, mix(colr, 0)]]); g.fillRect(-128, -128, 256, 256);
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -126); g.quadraticCurveTo(7, -7, 126, 0); g.quadraticCurveTo(7, 7, 0, 126); g.quadraticCurveTo(-7, 7, -126, 0); g.quadraticCurveTo(-7, -7, 0, -126); g.fill();
+  g.fillStyle = rad(g, 0, 0, 34, [[0, 'rgba(255,255,255,1)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(-40, -40, 80, 80); return c; }
+// fx.tsx bursts: .bit-spark (white dot, 12 px glow in c), .bit-pixel (11 px square in c, its glow), .bit-ember, .bit-star
+function bitC(kind, colr) {
+  const c = mk(128, 128), g = c.getContext('2d'); g.translate(64, 64);
+  g.fillStyle = rad(g, 0, 0, 64, [[0, mix(colr, 0.9)], [0.45, mix(colr, 0.35)], [1, mix(colr, 0)]]); g.fillRect(-64, -64, 128, 128);
+  if (kind === 'pixel') { g.fillStyle = colr; g.beginPath(); g.roundRect(-22, -22, 44, 44, 8); g.fill(); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(-14, -14, 14, 14); }
+  else if (kind === 'star') { g.fillStyle = lin(g, 0, -30, 0, 30, [[0, '#fff'], [1, colr]]); g.beginPath();
+    [[50, 0], [61, 35], [98, 35], [68, 57], [79, 91], [50, 70], [21, 91], [32, 57], [2, 35], [39, 35]].forEach(([x, y], i) => (i ? g.lineTo : g.moveTo).call(g, (x - 50) * 0.6, (y - 50) * 0.6)); g.fill(); }
+  else if (kind === 'ember') { g.fillStyle = oklch(0.92, 0.14, 70); g.beginPath(); g.arc(0, 0, 14, 0, Math.PI * 2); g.fill(); }
+  else { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 17, 0, Math.PI * 2); g.fill(); }
+  return c;
+}
+function burst(u, v, z, kind, colr, n, reach, size, seed, spread = [0, 360]) {
+  SEED = seed; const t = tex(bitC(kind, colr)), out = [];
+  for (let i = 0; i < n; i++) {
+    const a = (spread[0] + (spread[1] - spread[0]) * (i + rnd() * 0.8) / n) * D2R, d = reach * (0.35 + rnd() * 0.65), s = size * (0.6 + rnd() * 0.9);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), addMat(t)); m.rotation.z = rnd() * 6.28;
+    m.position.copy(at(u + Math.cos(a) * d, v - Math.sin(a) * d * 0.8, z + (rnd() - 0.5) * 0.1)); add(m); out.push(m);
+  }
+  return out;
+}
+
+// ---------- the ring: a plate seen at a slant ----------
+const RR = num('R', 0.57), TILT = num('tilt', 68), AZ = num('az', 180);
+const ringT = tex(ringC);
+const plateO = new THREE.Group(), plateI = new THREE.Group(); plateO.add(plateI);
+plateI.add(new THREE.Mesh(new THREE.CircleGeometry(RR * 540 / 500, 160), basic({ map: ringT, transparent: true, alphaTest: 0.02 })));
+const rimC = mk(64, 64); { const g = rimC.getContext('2d'); g.fillStyle = lin(g, 0, 0, 0, 64, [[0, oklch(0.62, 0.17, HUE)], [0.08, oklch(0.4, 0.12, HUE)], [0.3, oklch(0.22, 0.05, 285)], [1, GROUND]]); g.fillRect(0, 0, 64, 64); }
+const TH = num('th', 0.075);
+const rim = new THREE.Mesh(new THREE.CylinderGeometry(RR, RR, TH, 160, 1, true), basic({ map: tex(rimC), side: THREE.DoubleSide }));
+rim.rotation.x = Math.PI / 2; rim.position.z = -TH / 2; plateI.add(rim);
+plateI.rotation.z = -AZ * D2R; plateO.rotation.x = -TILT * D2R;
+const PU = num('pu', 0.5), PV = num('pv', 0.42), PZ = num('pz', -0.05);
+plateO.position.copy(at(PU, PV, PZ)); add(plateO);
+const ringPt = (r, ang) => { const p = new THREE.Vector3(r * Math.sin(ang * D2R), r * Math.cos(ang * D2R), 0); plateI.localToWorld(p); return p; };
+plateO.updateMatrixWorld(true);
+
+// ---------- cards ----------
+function slab(w, h, r, th, color) {
+  const sh = new THREE.Shape(), x = w / 2, y = h / 2;
+  sh.moveTo(-x + r, -y); sh.lineTo(x - r, -y); sh.quadraticCurveTo(x, -y, x, -y + r); sh.lineTo(x, y - r); sh.quadraticCurveTo(x, y, x - r, y);
+  sh.lineTo(-x + r, y); sh.quadraticCurveTo(-x, y, -x, y - r); sh.lineTo(-x, -y + r); sh.quadraticCurveTo(-x, -y, -x + r, -y);
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 8 }), new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.3, envMap: ENV, envMapIntensity: 0.8 }));
+  m.position.z = -th - 0.0006; return m;
+}
+function cardMesh(name, tier, h, o = {}) {
+  const c = cardCanvas(name, tier, o), w = h * CW / CH, grp = new THREE.Group();
+  grp.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic({ map: tex(c), alphaTest: 0.5 })));
+  grp.add(slab(w, h, h * 20 / CH, o.th ?? h * 0.035, new THREE.Color(RC[tier]).multiplyScalar(tier >= 4 ? 0.75 : 0.45)));
+  // .pull-aura (tiers 2 and up): a bloom 18% past the card in its colour, and the card's own shadow glow below it
+  if (tier >= 2 && o.aura !== 0) {
+    const a = sprite(glowC([[0, mix(RC[tier], 0.55 * (o.aura ?? 1))], [0.5, mix(RC[tier], 0.22 * (o.aura ?? 1))], [1, mix(RC[tier], 0)]]), w * 1.9, h * 1.55, { additive: false });
+    a.position.set(0, -h * 0.04, -h * 0.08); grp.add(a);
+  }
+  grp.userData = { w, h };
+  return grp;
+}
+const plateY = (h) => h * (0.5 - (18 + 132) / CH);
+
+// ---------- the items, modelled from their catalog names and descriptions ----------
+const MODELS = {};
+// a facet shader: flat facets lit by the key, a body ramp, a fresnel rim and an inner glow (crystals, prism)
+function facetMat(o) {
+  return new THREE.ShaderMaterial({
+    uniforms: { L: { value: new THREE.Vector3(-1, 1.6, 2.2).normalize() }, A: { value: new THREE.Color(o.a) }, B: { value: new THREE.Color(o.b) }, C: { value: new THREE.Color(o.c) }, G: { value: new THREE.Color(o.g || o.c) }, Hh: { value: o.h || 1 }, rain: { value: o.rain || 0 } },
+    vertexShader: `varying vec3 vP; varying vec3 vW; varying float vY; uniform float Hh;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 p = viewMatrix * w; vP = p.xyz; vY = position.y / Hh; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `varying vec3 vP; varying vec3 vW; varying float vY; uniform vec3 L, A, B, C, G; uniform float rain;
+      vec3 hue(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
+      void main() {
+        vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
+        float d = dot(n, L) * 0.5 + 0.5;
+        float fr = pow(1.0 - abs(n.z), 2.0);
+        vec3 body = mix(A, B, clamp(vY, 0.0, 1.0));
+        vec3 c = mix(body * 0.55, body * 1.25, pow(d, 1.3));
+        c += C * pow(d, 6.0) * 1.1 + G * fr * 0.85;
+        c = mix(c, hue(fract(vY * 0.8 + n.x * 0.4 + 0.5)) * (0.6 + 0.5 * d), rain * (0.3 + (1.0 - d)));
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  });
+}
+// a glowing star surface: white core, its limb in the given colours, granulation
+function starMat(core, limb) {
+  return new THREE.ShaderMaterial({
+    uniforms: { A: { value: new THREE.Color(core) }, B: { value: new THREE.Color(limb) } },
+    vertexShader: `varying vec3 vN; varying vec3 vO; void main() { vN = normalize(normalMatrix * normal); vO = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vO; uniform vec3 A, B;
+      float h(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      float nz(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      void main() { float mu = max(dot(normalize(vN), vec3(0.0, 0.0, 1.0)), 0.0);
+        vec3 p = normalize(vO) * 7.0; float g = nz(p) * 0.6 + nz(p * 2.3) * 0.4;
+        vec3 c = mix(B, A, pow(mu, 0.9)); c *= 0.7 + 0.6 * g; c = mix(c, vec3(1.0), smoothstep(0.75, 1.0, mu) * 0.6); gl_FragColor = vec4(c, 1.0); }`,
+  });
+}
+// a white-hot star (the finish): a white core falling off lightly to yellow-white and gold at the limb, faint granulation
+function hotStarMat() {
+  return new THREE.ShaderMaterial({
+    vertexShader: `varying vec3 vN; varying vec3 vO; void main() { vN = normalize(normalMatrix * normal); vO = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vO;
+      float h(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      float nz(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      void main() { float mu = max(dot(normalize(vN), vec3(0.0, 0.0, 1.0)), 0.0);
+        vec3 p = normalize(vO) * 9.0; float g = nz(p) * 0.6 + nz(p * 2.3) * 0.4;
+        vec3 limb = vec3(1.0, 0.72, 0.22), mid = vec3(1.0, 0.95, 0.72);
+        vec3 c = mix(limb, mid, smoothstep(0.0, 0.45, mu)); c = mix(c, vec3(1.0), smoothstep(0.35, 0.95, mu));
+        c *= 0.94 + 0.1 * g; gl_FragColor = vec4(min(c, vec3(1.0)), 1.0); }`,
+  });
+}
+// the Dyson Sphere: "a monumental structure that encompasses an entire star": a geodesic shell of collector panels on a
+// gold frame round a white-hot star, a sector open on the star, and two collector rings
+MODELS.dyson = (s, o = {}) => {
+  const grp = new THREE.Group();
+  const star = new THREE.Mesh(new THREE.SphereGeometry(s * 0.62, 64, 48), o.hot ? hotStarMat() : starMat(0xfffbe8, 0xff6a00)); grp.add(star);
+  if (o.streak !== 0) { const st = sprite(glowC([[0, 'rgba(255,255,240,1)'], [0.3, 'rgba(255,220,140,0.5)'], [1, 'rgba(255,160,40,0)']]), s * 5.5, s * 0.22); st.position.copy(new THREE.Vector3(...(o.open || [-0.25, 0.35, 1])).normalize().multiplyScalar(s * 1.05)); st.rotation.z = -0.12; grp.add(st); }
+  const cor = sprite(glowC(o.hot ? [[0, 'rgba(255,255,250,1)'], [0.2, 'rgba(255,250,215,0.98)'], [0.42, 'rgba(255,226,120,0.6)'], [0.7, 'rgba(255,190,60,0.2)'], [1, 'rgba(255,150,30,0)']]
+    : [[0, 'rgba(255,250,220,1)'], [0.22, 'rgba(255,226,140,0.9)'], [0.45, 'rgba(255,170,40,0.4)'], [1, 'rgba(255,120,20,0)']]), s * (o.hot ? 3.3 : 3.2)); cor.position.z = -s * 0.3; grp.add(cor);
+  if (o.hot) {
+    // the yellow-white bloom on the star itself, inside the shell (the panels in front still cover it)
+    const b = sprite(glowC([[0, 'rgba(255,255,255,0.9)'], [0.3, 'rgba(255,252,225,0.6)'], [0.6, 'rgba(255,230,140,0.2)'], [1, 'rgba(255,200,80,0)']]), s * 1.35); b.position.z = s * 0.66; grp.add(b); grp.userData.bloom = b;
+  }
+  const ico = new THREE.IcosahedronGeometry(s, o.detail ?? 3).toNonIndexed(), P = ico.attributes.position, open = new THREE.Vector3(...(o.open || [-0.25, 0.35, 1])).normalize();
+  const panels = [], frames = [], lit = [];
+  SEED = 11;
+  for (let f = 0; f < P.count; f += 3) {
+    const a = new THREE.Vector3().fromBufferAttribute(P, f), b = new THREE.Vector3().fromBufferAttribute(P, f + 1), c = new THREE.Vector3().fromBufferAttribute(P, f + 2);
+    const m = a.clone().add(b).add(c).multiplyScalar(1 / 3), dir = m.clone().normalize(), dd = dir.dot(open), r = rnd();
+    const inOpen = dd > (o.openK ?? 0.62), edge = dd > (o.openK ?? 0.62) - 0.22;
+    if (inOpen) continue;
+    const sh = (k) => [a, b, c].map((p) => m.clone().lerp(p, k)), K0 = o.inset ?? 0.9;
+    if (!(edge && r < 0.55) && r > (o.gap ?? 0.06)) (r > (o.litK ?? 0.93) ? lit : panels).push(sh(K0));
+    // frame: the full triangle's three struts as thin quads (outer minus inner)
+    const outer = sh(1.0), inner = sh(K0);
+    for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; frames.push([outer[i], outer[j], inner[j]], [outer[i], inner[j], inner[i]]); }
+  }
+  const tri = (list, lift) => { const g = new THREE.BufferGeometry(), arr = [];
+    for (const t of list) for (const p of t) { const q = p.clone().multiplyScalar(lift); arr.push(q.x, q.y, q.z); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); g.computeVertexNormals(); return g; };
+  grp.add(new THREE.Mesh(tri(panels, 1.0), o.hot
+    // the finish: dark collector panels (deep blue-black glass that keeps its dark at phone size), a faint cool sheen
+    ? phys({ color: 0x060a20, metalness: 0.55, roughness: 0.32, emissive: 0x02040f, emissiveIntensity: 1, envMapIntensity: 0.38, side: THREE.DoubleSide, flatShading: true, clearcoat: 0.5, clearcoatRoughness: 0.25 })
+    : phys({ color: 0x101a4a, metalness: 0.5, roughness: 0.3, emissive: 0x050a26, emissiveIntensity: 1, envMapIntensity: 0.7, side: THREE.DoubleSide, flatShading: true, clearcoat: 0.6 })));
+  grp.add(new THREE.Mesh(tri(lit, 1.0), basic({ color: 0x7fd8ff, side: THREE.DoubleSide })));
+  grp.add(new THREE.Mesh(tri(frames, 1.01), o.hot
+    ? phys({ color: 0xffd877, metalness: 1, roughness: 0.2, emissive: 0xffa514, emissiveIntensity: 0.95, envMapIntensity: 1.9, side: THREE.DoubleSide, flatShading: true })
+    : phys({ color: 0xffcf5a, metalness: 1, roughness: 0.25, emissive: 0x7a4a00, emissiveIntensity: 0.5, envMapIntensity: 1.8, side: THREE.DoubleSide, flatShading: true })));
+  // the star's light through the open sector and the gaps
+  grp.userData.rings = [];
+  for (const [k, rx, ry, w] of (o.rings || [[1.42, 1.2, 0.35, 0.03], [1.62, 1.45, -0.55, 0.022]])) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(s * k, s * w, 12, 160), phys({ color: 0xffe08a, metalness: 1, roughness: 0.2, emissive: 0xffb020, emissiveIntensity: 0.65, envMapIntensity: 1.5 }));
+    t.rotation.set(rx, ry, 0); grp.add(t); grp.userData.rings.push(t);
+    // collectors riding the ring
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, bx = new THREE.Mesh(new THREE.BoxGeometry(s * 0.12, s * 0.06, s * 0.012), phys({ color: 0x2a3c8a, metalness: 0.7, roughness: 0.2, emissive: 0x18306a, emissiveIntensity: 0.6 }));
+      bx.position.set(Math.cos(a) * s * k, Math.sin(a) * s * k, 0); bx.rotation.z = a; t.add(bx); }
+  }
+  const front = sprite(glowC([[0, 'rgba(255,245,210,0.55)'], [0.35, 'rgba(255,200,90,0.18)'], [1, 'rgba(255,160,40,0)']]), s * 1.6); front.position.copy(open.clone().multiplyScalar(s * 0.9)); grp.add(front);
+  return grp;
+};
+// the Infinity Tesseract: "can hold infinite dimensions": a hypercube's sixteen corners turned in four dimensions and
+// projected, its 32 edges as lit rods, its cells as glass, a smaller tesseract inside it and a star at its heart
+MODELS.tesseract = (s, o = {}) => {
+  const grp = new THREE.Group();
+  const V4 = []; for (let i = 0; i < 16; i++) V4.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
+  const E = []; for (let i = 0; i < 16; i++) for (let b = 0; b < 4; b++) { const j = i ^ (1 << b); if (j > i) E.push([i, j]); }
+  const proj = (ang1, ang2, sc) => V4.map(([x, y, z, w]) => {
+    let c = Math.cos(ang1), s1 = Math.sin(ang1); [x, w] = [x * c - w * s1, x * s1 + w * c];
+    c = Math.cos(ang2); s1 = Math.sin(ang2); [y, w] = [y * c - w * s1, y * s1 + w * c];
+    const k = 1 / (2.4 - w); return new THREE.Vector3(x * k * sc, y * k * sc, z * k * sc);
+  });
+  const rod = (a, b, r, mat) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10, 1), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
+  const edgeC = new THREE.Color(o.edge || 0x8ff6ff), goldM = phys({ color: 0xffd36b, metalness: 1, roughness: 0.2, emissive: 0xc48a10, emissiveIntensity: 0.6, envMapIntensity: 1.8 });
+  const level = (ang1, ang2, sc, r, glow, parent) => {
+    const P = proj(ang1, ang2, sc), g = new THREE.Group();
+    const em = phys({ color: edgeC.clone().multiplyScalar(0.5), emissive: edgeC, emissiveIntensity: glow * 0.55, metalness: 0.3, roughness: 0.25, envMapIntensity: 0.8 });
+    const sleeve = basic({ color: edgeC.clone().multiplyScalar(o.sleeveA ?? 0.16), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (const [i, j] of E) { g.add(rod(P[i], P[j], r, em)); if (o.sleeve !== 0) g.add(rod(P[i], P[j], r * 2.6, sleeve)); }
+    for (const p of P) { const b = new THREE.Mesh(new THREE.SphereGeometry(r * 2.1, 16, 12), goldM); b.position.copy(p); g.add(b); }
+    // the 24 square faces as faint glass
+    const F = []; for (let i = 0; i < 16; i++) for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { if ((i >> a) & 1 || (i >> b) & 1) continue; F.push([i, i | (1 << a), i | (1 << a) | (1 << b), i | (1 << b)]); }
+    const arr = []; for (const [p0, p1, p2, p3] of F) for (const k of [p0, p1, p2, p0, p2, p3]) arr.push(P[k].x, P[k].y, P[k].z);
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    g.add(new THREE.Mesh(fg, basic({ color: edgeC.clone().multiplyScalar(o.glass ?? 0.035), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
+    parent.add(g); return g;
+  };
+  level(o.a1 ?? 0.38, o.a2 ?? 0.22, s * 1.7, s * (o.r ?? 0.045), 1.1, grp);
+  level((o.a1 ?? 0.38) + 0.9, (o.a2 ?? 0.22) - 0.6, s * 0.78, s * (o.r ?? 0.045) * 0.6, 1.4, grp);
+  const core = sprite(glowC([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(200,250,255,0.85)'], [0.5, 'rgba(80,200,255,0.25)'], [1, 'rgba(60,160,255,0)']]), s * 0.9); grp.add(core);
+  const halo = sprite(glowC([[0, 'rgba(120,230,255,0.3)'], [0.5, 'rgba(90,170,255,0.1)'], [1, 'rgba(90,170,255,0)']]), s * 3.0); halo.position.z = -s * 0.4; grp.add(halo);
+  return grp;
+};
+// the Nether Crystal: "a radiant crystal said to be forged in the Nether's fiery depths": a cluster of six-sided
+// spires, ember-hot at the root and violet to the tips, on a cracked basalt root glowing from inside
+MODELS.netherCrystal = (s) => {
+  const grp = new THREE.Group();
+  const spire = (r, h) => { const body = new THREE.CylinderGeometry(r, r * 1.08, h * 0.72, 6, 1); body.translate(0, h * 0.36, 0);
+    const tip = new THREE.ConeGeometry(r, h * 0.28, 6, 1); tip.translate(0, h * 0.72 + h * 0.14, 0); return mergeGeometries([body.toNonIndexed(), tip.toNonIndexed()]); };
+  const SP = [[0, 0, 1.0, 0.2, 0], [-0.32, 0.05, 0.72, 0.15, 26], [0.3, 0.02, 0.8, 0.15, -22], [-0.55, 0, 0.5, 0.11, 50], [0.58, 0, 0.55, 0.11, -48], [-0.14, -0.12, 0.6, 0.12, 12], [0.16, -0.14, 0.45, 0.1, -14], [-0.75, 0.05, 0.3, 0.08, 68], [0.78, 0.05, 0.32, 0.08, -66], [0.05, 0.15, 0.62, 0.13, -6]];
+  for (const [x, z, h, r, tilt] of SP) {
+    const g = spire(r * s, h * s * 1.6), m = new THREE.Mesh(g, facetMat({ a: 0xd0300a, b: 0x5a1cc8, c: 0xffb070, g: 0xff3fd0, h: h * s * 1.6 }));
+    m.position.set(x * s, -s * 0.55, z * s); m.rotation.set(z * 0.6, 0.4, -tilt * D2R); grp.add(m);
+  }
+  const root = new THREE.Mesh(new THREE.DodecahedronGeometry(s * 0.42, 0), phys({ color: 0x1b1020, roughness: 0.6, metalness: 0.2, emissive: 0xff3d00, emissiveIntensity: 0.18, flatShading: true }));
+  root.scale.set(1.3, 0.4, 0.8); root.position.set(0, -s * 0.6, -s * 0.2); grp.add(root);
+  const heat = sprite(glowC([[0, 'rgba(255,210,120,0.95)'], [0.3, 'rgba(255,90,30,0.55)'], [1, 'rgba(255,40,0,0)']]), s * 1.8, s * 1.0); heat.position.set(0, -s * 0.5, s * 0.3); grp.add(heat);
+  const halo = sprite(glowC([[0, 'rgba(200,90,255,0.6)'], [0.45, 'rgba(160,60,255,0.2)'], [1, 'rgba(120,40,255,0)']]), s * 3.2); halo.position.set(0, s * 0.3, -s * 0.4); grp.add(halo);
+  return grp;
+};
+// the Starlight Prism: "a dazzling prism that captures the brilliance of starlight": a cut glass pyramid with a star in it,
+// its spectrum thrown out of one face
+MODELS.prism = (s) => {
+  const grp = new THREE.Group();
+  const geo = new THREE.ConeGeometry(s * 0.66, s * 1.15, 4, 1); geo.rotateY(Math.PI / 4 * 0.3);
+  grp.add(new THREE.Mesh(geo.toNonIndexed(), facetMat({ a: 0x3a4ad0, b: 0xf4f6ff, c: 0xffffff, g: 0x9fe8ff, h: s * 1.15, rain: 0.45 })));
+  grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })));
+  const star = sprite(sparkC('#ffffff'), s * 0.9); star.position.set(0, -s * 0.1, s * 0.35); grp.add(star);
+  const c = mk(1024, 256), g = c.getContext('2d');
+  ['#ff3b3b', '#ff9a2e', '#ffe14d', '#4dff88', '#3bc8ff', '#5b6bff', '#b06bff'].forEach((cc, i) => { g.fillStyle = lin(g, 0, 0, 1024, 0, [[0, rgba(cc, 0)], [0.08, rgba(cc, 0.95)], [0.7, rgba(cc, 0.6)], [1, rgba(cc, 0)]]);
+    g.beginPath(); g.moveTo(0, 128 + (i - 3) * 6); g.lineTo(1024, 128 + (i - 3) * 36 - 18); g.lineTo(1024, 128 + (i - 3) * 36 + 18); g.lineTo(0, 128 + (i - 3) * 6 + 6); g.closePath(); g.fill(); });
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(s * 1.3, s * 0.45), addMat(tex(c))); sp.position.set(s * 0.62, -s * 0.15, s * 0.2); sp.rotation.z = -16 * D2R; grp.add(sp);
+  return grp;
+};
+// a molten core: a star-like surface in the given colours under dark armour
+function moltenSphere(r, a, b) { return new THREE.Mesh(new THREE.SphereGeometry(r, 48, 36), starMat(a, b)); }
+// molten matter: an orange-yellow melt whose dark crust breaks into plates along hot yellow-white seams
+function seamMat() {
+  return new THREE.ShaderMaterial({
+    vertexShader: `varying vec3 vN; varying vec3 vO; void main() { vN = normalize(normalMatrix * normal); vO = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vO;
+      float h(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      float nz(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      void main() { float mu = max(dot(normalize(vN), vec3(0.0, 0.0, 1.0)), 0.0);
+        vec3 p = normalize(vO) * 3.2; float n = nz(p) * 0.65 + nz(p * 2.1) * 0.35;
+        float seam = 1.0 - smoothstep(0.035, 0.13, abs(n - 0.5));
+        float cool = smoothstep(0.42, 0.75, n);
+        vec3 melt = mix(vec3(1.0, 0.5, 0.05), vec3(1.0, 0.8, 0.28), pow(mu, 1.4));
+        vec3 crust = mix(vec3(0.62, 0.16, 0.02), vec3(0.85, 0.3, 0.03), mu);
+        vec3 c = mix(melt, crust, cool * 0.85);
+        c = mix(c, vec3(1.0, 0.98, 0.8), seam);
+        c += vec3(1.0, 0.55, 0.1) * pow(1.0 - mu, 2.5) * 0.7;
+        gl_FragColor = vec4(min(c, vec3(1.0)), 1.0); }`,
+  });
+}
+// the Stellar Forge Core: "a core forged in the heart of a dying star, containing the immense power required to create
+// whole galaxies": a molten orange-yellow core split by hot seams, held in a heavy dark gimbal (three nested rings on
+// their pivots), its halo a forge's orange-yellow
+MODELS.forgeCore = (s) => {
+  const grp = new THREE.Group();
+  grp.add(sprite(glowC([[0, 'rgba(255,236,170,0.95)'], [0.3, 'rgba(255,170,40,0.6)'], [0.65, 'rgba(255,120,20,0.18)'], [1, 'rgba(255,90,10,0)']]), s * 3.1));
+  const core = new THREE.Mesh(new THREE.SphereGeometry(s * 0.6, 64, 48), seamMat()); core.rotation.set(0.4, 0.8, 0); grp.add(core);
+  const steel = phys({ color: 0x1c1418, metalness: 0.9, roughness: 0.32, envMapIntensity: 1.3 }), hot = phys({ color: 0xffb040, emissive: 0xff8a10, emissiveIntensity: 1.3 });
+  // the gimbal: outer ring nearly face-on, the middle turned on a vertical pivot, the inner on a horizontal one
+  [[0.12, 0.08, 0, 1.0, 0.1], [0.1, 1.05, 0, 0.86, 0.085], [1.2, 0.15, 0.3, 0.73, 0.07]].forEach(([rx, ry, rz, k, w], i) => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(s * k, s * w, 16, 120), steel));
+    const seam = new THREE.Mesh(new THREE.TorusGeometry(s * (k - w * 0.9), s * w * 0.32, 8, 120), hot); g.add(seam);
+    // the two pivot pins each ring turns on, lit at the bore
+    for (const sx of [-1, 1]) { const pin = new THREE.Mesh(new THREE.CylinderGeometry(s * w * 0.75, s * w * 0.75, s * w * 2.4, 16), steel);
+      pin.rotation.z = Math.PI / 2; pin.position.x = sx * s * (k + w * 0.6); g.add(pin);
+      const bore = new THREE.Mesh(new THREE.SphereGeometry(s * w * 0.42, 12, 10), hot); bore.position.set(sx * s * (k + w * 1.6), 0, 0); g.add(bore); }
+    g.rotation.set(rx, ry, rz); if (i === 1) g.rotation.z = Math.PI / 2; grp.add(g);
+  });
+  return grp;
+};
+// the Eternal Nexus Core: "a mythical core that serves as the heart of the eternal nexus, a place where time and space
+// converge": a small white-hot orb blushing red at its limb inside three bold gold dials of ticks (one face-on like a
+// clock, two crossing it), pierced by a gold axis; its halo a cooler crimson
+MODELS.nexusCore = (s) => {
+  const grp = new THREE.Group();
+  grp.add(sprite(glowC([[0, 'rgba(255,245,250,1)'], [0.2, 'rgba(255,120,150,0.75)'], [0.55, 'rgba(230,40,100,0.25)'], [1, 'rgba(200,20,90,0)']]), s * 3.0));
+  grp.add(moltenSphere(s * 0.42, 0xffffff, 0xff2a5a));
+  const gold = phys({ color: 0xffd98a, metalness: 1, roughness: 0.16, emissive: 0xe0a030, emissiveIntensity: 0.55, envMapIntensity: 1.9 });
+  [[0, 0, 1.08, 0.06], [1.25, 0.55, 0.94, 0.05], [1.05, -1.0, 0.8, 0.05]].forEach(([rx, ry, k, w]) => {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(s * k, s * w, 12, 140), gold));
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, big = i % 3 === 0, tk = new THREE.Mesh(new THREE.BoxGeometry(s * (big ? 0.09 : 0.06), s * (big ? 0.3 : 0.17), s * 0.05), gold);
+      tk.position.set(Math.cos(a) * s * (k - (big ? 0.12 : 0.07)), Math.sin(a) * s * (k - (big ? 0.12 : 0.07)), 0); tk.rotation.z = a - Math.PI / 2; g.add(tk); }
+    g.rotation.set(rx, ry, 0); grp.add(g);
+  });
+  const AX = -0.5, AL = 2.3; const axis = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.04, s * 0.04, s * AL, 12), gold); axis.rotation.z = AX; grp.add(axis);
+  for (const sy of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(s * 0.1, 16, 12), gold); b.position.set(-Math.sin(AX) * s * AL / 2 * sy, Math.cos(AX) * s * AL / 2 * sy, 0); grp.add(b); }
+  return grp;
+};
+// the Eclipse Saber: "a blade forged during an eclipse, with the ability to harness both light and dark": a white-hot
+// blade in pink light, its guard an eclipsed sun (a black disc in its corona)
+MODELS.saber = (s, o = {}) => (o.len ? saberLong(s, o) : saberShort(s));
+// the finish: the guard at the origin, a long white-hot blade up +y in a pink sheath of light, the eclipsed sun as a big
+// guard (a black disc, its bright corona and streamers), the hilt below
+function saberLong(s, o) {
+  const grp = new THREE.Group(), L = s * o.len;
+  grp.add(sprite(glowC([[0, 'rgba(255,170,225,0.8)'], [0.35, 'rgba(247,103,193,0.4)'], [1, 'rgba(247,103,193,0)']]), s * 1.15, L * 1.25, {}).translateY(L * 0.55).translateZ(-s * 0.05));
+  const core = sprite(glowC([[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,235,250,0.95)'], [0.6, 'rgba(255,150,215,0.45)'], [1, 'rgba(247,103,193,0)']]), s * 0.42, L * 1.06, {}); core.position.y = L * 0.52; grp.add(core);
+  const bladeGeo = new THREE.CylinderGeometry(s * 0.055, s * 0.085, L, 8, 1); bladeGeo.translate(0, L / 2, 0);
+  grp.add(new THREE.Mesh(bladeGeo, basic({ color: 0xffffff })));
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(s * 0.055, s * 0.26, 8), basic({ color: 0xffffff })); tip.position.y = L + s * 0.13; grp.add(tip);
+  const G = s * (o.guard || 0.44);
+  grp.add(sprite(glowC([[0, 'rgba(255,255,255,0)'], [0.4, 'rgba(255,255,255,0)'], [0.47, 'rgba(255,250,252,1)'], [0.55, 'rgba(255,200,235,0.9)'], [0.7, 'rgba(247,103,193,0.45)'], [1, 'rgba(247,103,193,0)']]), G * 4.2));
+  // the corona's streamers: long thin rays out of the eclipse
+  const sc = mk(512, 512), g = sc.getContext('2d'); g.translate(256, 256);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2, len = 150 + (i % 3) * 60; g.save(); g.rotate(a);
+    g.fillStyle = lin(g, 90, 0, 90 + len, 0, [[0, 'rgba(255,230,245,0.9)'], [1, 'rgba(247,103,193,0)']]); g.beginPath(); g.moveTo(90, -7); g.lineTo(90 + len, 0); g.lineTo(90, 7); g.fill(); g.restore(); }
+  const str = new THREE.Mesh(new THREE.PlaneGeometry(G * 4.4, G * 4.4), addMat(tex(sc))); str.position.z = -s * 0.01; grp.add(str);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(G, G, s * 0.08, 64), phys({ color: 0x050308, metalness: 0.6, roughness: 0.18, clearcoat: 1, envMapIntensity: 1.0 })); disc.rotation.x = Math.PI / 2; disc.position.z = s * 0.02; grp.add(disc);
+  const rimR = new THREE.Mesh(new THREE.TorusGeometry(G * 1.0, s * 0.022, 10, 96), basic({ color: 0xffeefa })); rimR.position.z = s * 0.03; grp.add(rimR);
+  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.085, s * 0.085, s * 0.75, 16), phys({ color: 0x2a1830, metalness: 0.8, roughness: 0.3 })); hilt.position.y = -s * 0.42; grp.add(hilt);
+  for (let i = 0; i < 4; i++) { const band = new THREE.Mesh(new THREE.TorusGeometry(s * 0.09, s * 0.022, 8, 24), phys({ color: 0xffd36b, metalness: 1, roughness: 0.2 })); band.rotation.x = Math.PI / 2; band.position.y = -s * (0.12 + i * 0.18); grp.add(band); }
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(s * 0.11, 16, 12), phys({ color: 0xf767c1, emissive: 0xf767c1, emissiveIntensity: 0.9 })); pom.position.y = -s * 0.84; grp.add(pom);
+  return grp;
+}
+function saberShort(s) {
+  const grp = new THREE.Group();
+  const bladeGeo = new THREE.CylinderGeometry(s * 0.04, s * 0.07, s * 1.6, 6, 1); bladeGeo.translate(0, s * 0.9, 0);
+  grp.add(new THREE.Mesh(bladeGeo, basic({ color: 0xfff4fb })));
+  const glow = sprite(glowC([[0, 'rgba(255,200,240,0.95)'], [0.4, 'rgba(247,103,193,0.6)'], [1, 'rgba(247,103,193,0)']]), s * 0.7, s * 2.2); glow.position.y = s * 0.9; glow.position.z = -s * 0.02; grp.add(glow);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(s * 0.035, s * 0.2, 6), basic({ color: 0xffffff })); tip.position.y = s * 1.8; grp.add(tip);
+  const cor = sprite(glowC([[0, 'rgba(255,255,255,0)'], [0.42, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,230,245,1)'], [0.62, 'rgba(247,103,193,0.7)'], [1, 'rgba(247,103,193,0)']]), s * 1.2); grp.add(cor);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.3, s * 0.3, s * 0.06, 48), phys({ color: 0x07050c, metalness: 0.6, roughness: 0.2, clearcoat: 1, envMapIntensity: 1.2 })); disc.rotation.x = Math.PI / 2; grp.add(disc);
+  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.07, s * 0.07, s * 0.6, 16), phys({ color: 0x2a1830, metalness: 0.8, roughness: 0.3 })); hilt.position.y = -s * 0.36; grp.add(hilt);
+  for (let i = 0; i < 3; i++) { const band = new THREE.Mesh(new THREE.TorusGeometry(s * 0.075, s * 0.018, 8, 24), phys({ color: 0xffd36b, metalness: 1, roughness: 0.2 })); band.rotation.x = Math.PI / 2; band.position.y = -s * (0.15 + i * 0.18); grp.add(band); }
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(s * 0.09, 16, 12), phys({ color: 0xf767c1, emissive: 0xf767c1, emissiveIntensity: 0.8 })); pom.position.y = -s * 0.7; grp.add(pom);
+  return grp;
+};
+// the Timekeeper Artifact: "from a timekeeper's vault, control over moments and time itself": an hourglass in a gold
+// frame, its sand lit and falling
+MODELS.hourglass = (s, o = {}) => {
+  const grp = new THREE.Group();
+  grp.add(sprite(glowC([[0, 'rgba(255,220,240,0.7)'], [0.4, 'rgba(247,103,193,0.3)'], [1, 'rgba(247,103,193,0)']]), s * 2.6));
+  // the finish: the glass lit from inside, a bright waist where the sand falls
+  if (o.lit) { const w = sprite(glowC([[0, 'rgba(255,250,235,0.85)'], [0.25, 'rgba(255,214,120,0.6)'], [0.6, 'rgba(247,103,193,0.22)'], [1, 'rgba(247,103,193,0)']]), s * 1.0, s * 1.8); w.position.z = s * 0.02; grp.add(w); }
+  const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, y = (t - 0.5) * 2; pts.push(new THREE.Vector2(s * (0.08 + 0.42 * Math.pow(Math.abs(y), 1.4)), y * s * 0.8)); }
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), o.lit ? phys({ color: 0xffe6f4, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.3, envMapIntensity: 2.8, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide })
+    : phys({ color: 0xffffff, metalness: 0, roughness: 0.05, transmission: 0.9, thickness: s * 0.1, ior: 1.4, transparent: true, opacity: 0.55, envMapIntensity: 2.2, clearcoat: 1 }));
+  grp.add(glass);
+  const sandPts = []; for (let i = 0; i <= 12; i++) { const t = i / 12, y = -0.8 + t * 0.5; sandPts.push(new THREE.Vector2(s * (0.08 + 0.4 * Math.pow(Math.abs(y), 1.4)) * 0.92 * (1 - t * t), y * s)); }
+  const sandM = o.lit ? phys({ color: 0xffc94a, emissive: 0xff9a10, emissiveIntensity: 0.75, roughness: 0.55 }) : phys({ color: 0xffd36b, emissive: 0xffa020, emissiveIntensity: 0.9, roughness: 0.6 });
+  grp.add(new THREE.Mesh(new THREE.LatheGeometry(sandPts, 32), sandM));
+  const top = []; for (let i = 0; i <= 10; i++) { const t = i / 10, y = 0.25 + t * 0.35; top.push(new THREE.Vector2(s * (0.08 + 0.4 * Math.pow(Math.abs(y), 1.4)) * 0.9, y * s)); }
+  top.push(new THREE.Vector2(0, s * 0.6)); grp.add(new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0, s * 0.25), ...top], 32), sandM));
+  const stream = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.012, s * 0.012, s * 0.55, 6), basic({ color: 0xffe9a8 })); grp.add(stream);
+  const gold = phys({ color: 0xffd36b, metalness: 1, roughness: 0.2, envMapIntensity: 1.8, emissive: 0x5a3a00, emissiveIntensity: 0.4 });
+  for (const y of [-0.86, 0.86]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.62, s * 0.62, s * 0.1, 48), gold); d.position.y = y * s; grp.add(d); }
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.5, p = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.035, s * 0.035, s * 1.72, 12), gold); p.position.set(Math.cos(a) * s * 0.55, 0, Math.sin(a) * s * 0.55); grp.add(p); }
+  return grp;
+};
+// Void Essence: "a dark and enigmatic essence from the depths of the void": a black glass sphere in two red rings
+MODELS.voidEssence = (s) => {
+  const grp = new THREE.Group();
+  grp.add(sprite(glowC([[0.3, 'rgba(255,83,75,0)'], [0.5, 'rgba(255,83,75,0.9)'], [0.62, 'rgba(255,60,80,0.35)'], [1, 'rgba(255,40,60,0)']]), s * 3.4));
+  grp.add(new THREE.Mesh(new THREE.SphereGeometry(s, 64, 48), phys({ color: 0x0a0612, roughness: 0.06, clearcoat: 1, envMapIntensity: 1.6 })));
+  const sw = sprite(glowC([[0, 'rgba(255,120,140,0.7)'], [0.5, 'rgba(160,30,80,0.25)'], [1, 'rgba(120,0,40,0)']]), s * 1.4); sw.position.set(s * 0.15, -s * 0.1, s * 1.01); grp.add(sw);
+  for (const [k, rx, ry] of [[1.3, 1.25, 0.12], [1.55, 1.42, -0.18]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(s * k, s * 0.05, 16, 120), basic({ color: 0xff6a5e })); t.rotation.set(rx, ry, 0); grp.add(t); }
+  return grp;
+};
+// Abyssal Drive: "a compact yet powerful core of abyssal energy": a dark drive housing round a red torus of energy
+MODELS.abyssalDrive = (s) => {
+  const grp = new THREE.Group();
+  grp.add(sprite(glowC([[0, 'rgba(255,170,150,0.9)'], [0.35, 'rgba(255,83,75,0.5)'], [1, 'rgba(255,40,40,0)']]), s * 2.8));
+  const house = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.85, s * 0.85, s * 0.42, 8, 1), phys({ color: 0x1a1220, metalness: 0.9, roughness: 0.3, envMapIntensity: 1.5, flatShading: true }));
+  house.rotation.x = Math.PI / 2 - 0.35; grp.add(house);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(s * 0.5, s * 0.13, 20, 80), moltenSphere(1, 0xffe0d0, 0xff2a20).material); ring.rotation.x = -0.35; ring.position.z = s * 0.24; grp.add(ring);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(s * 0.2, 32, 24), basic({ color: 0xffffff })); eye.position.z = s * 0.24; grp.add(eye);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, v = new THREE.Mesh(new THREE.BoxGeometry(s * 0.16, s * 0.05, s * 0.05), basic({ color: 0xff6a5e })); v.position.set(Math.cos(a) * s * 0.74, Math.sin(a) * s * 0.74 * Math.cos(0.35), s * 0.2); v.rotation.z = a; grp.add(v); }
+  return grp;
+};
+// Runestone Rift: "a fractured runestone, emanating chaotic magical energy": a rune slab split in two, pink light
+// pouring from the crack and its glyph lit
+MODELS.runestoneRift = (s) => {
+  const grp = new THREE.Group();
+  grp.add(sprite(glowC([[0, 'rgba(255,230,250,0.95)'], [0.3, 'rgba(247,103,193,0.6)'], [1, 'rgba(247,103,193,0)']]), s * 1.4, s * 3.0));
+  const stone = phys({ color: 0x4a4068, roughness: 0.75, metalness: 0.05, flatShading: true, envMapIntensity: 0.8 });
+  const half = (sx) => { const sh = new THREE.Shape(); const jag = [[0, 1], [0.12, 0.6], [-0.08, 0.25], [0.1, -0.1], [-0.06, -0.5], [0.08, -1]];
+    sh.moveTo(sx * 0.62, 1); sh.lineTo(jag[0][0], jag[0][1]); jag.forEach(([x, y]) => sh.lineTo(x, y)); sh.lineTo(sx * 0.62, -1); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 1 }); g.scale(s * 0.6, s * 0.95, s * 0.6); return new THREE.Mesh(g, stone); };
+  const L = half(-1), R = half(1); L.position.x = -s * 0.1; L.rotation.z = 0.08; R.position.x = s * 0.1; R.rotation.z = -0.08; grp.add(L, R);
+  const glyph = (x, gl) => { const c = mk(256, 256), g = c.getContext('2d'); g.translate(128, 128); g.strokeStyle = '#ffe6f6'; g.lineWidth = 18; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#f767c1'; g.shadowBlur = 24;
+    g.beginPath(); for (const pl of GLYPH[gl]) pl.forEach(([px, py], k) => (k ? g.lineTo : g.moveTo).call(g, px * 70, py * 90)); g.stroke();
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.5, s * 0.5), addMat(tex(c))); m.position.set(x, 0, s * 0.2); return m; };
+  grp.add(glyph(-s * 0.4, 14), glyph(s * 0.42, 6));
+  const crack = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.09, s * 1.9), basic({ color: 0xffeefa })); crack.position.z = s * 0.1; grp.add(crack);
+  return grp;
+};
+
+// ---------- the hero ----------
+const HZ = num('hz', 0.45), HH = num('hh', { 1: 0.325, 2: 0.345, 3: 0.345 }[VN]) * (D - HZ) / D, HU = num('hu', 0.5), HV = num('hv', { 1: 0.372, 2: 0.352, 3: 0.35 }[VN]);
+const heroTier = PULL.t;
+const HERO_O = { plate: num('hplate', 0.2), s: 7, nameSize: num('nfs', 32), raritySize: num('hrs', 27), rarityWeight: 760, oddsInk: INK2, glow: 1.3, edgeW: 2.4, edge: 0.6, aura: num('haura', 1.1) };
+const hero = cardMesh(VAR.hero, heroTier, HH, { ...HERO_O, sheen: num('sheen', 0.3) });
+place(hero, at(HU, HV, HZ), num('hr', 0), num('hrx', 0), num('hry', 0)); add(hero);
+// RevealLight: rays at 0.4 + 5 x 0.12 in the pull's colour, the bloom, behind the card
+const raysM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), basic({ map: tex(raysCanvas(RC[heroTier], num('raysA', 0.7))), transparent: true, depthWrite: false }));
+const RZ = -num('raysZ', 0.5); raysM.position.copy(at(num('raysU', 0.5), num('raysV', 0.36), RZ)); raysM.scale.setScalar(num('raysS', 1.7) * (D - RZ) / D); add(raysM);
+const bloom = sprite(glowC([[0, 'rgba(255,240,200,0.95)'], [0.25, mix(RC[heroTier], 0.75)], [0.6, oklch(0.6, 0.2, HUE, 0.35)], [1, oklch(0.5, 0.2, HUE, 0)]], 1024), num('bloomW', 0.8), num('bloomH', 0.56), { additive: false });
+bloom.position.copy(at(0.5, num('bloomV', 0.36), RZ + 0.05)); add(bloom);
+
+const ITEM_Z = HH * 0.2;
+const itemAt = (u, v) => { const p = at(u, v, HZ + 0.02); hero.worldToLocal(p); return p; };
+
+let DS = null, DRING = null, GHOSTS = [], PLATE = null;
+if (VN === 1) {
+  // the finish (12-14): the Dyson Sphere sits a little lower, so its shell breaks the top bar while the white-hot star
+  // stays under it, and its foot passes behind the card's own name plate (below); fewer, larger dark collector panels on
+  // a brighter gold frame; the open sector looks into the star
+  const S = HH * num('ds', 0.468);
+  const ds = MODELS.dyson(S, { open: [num('ox', -0.4), num('oy', 0.32), 1], openK: num('openK', 0.76), hot: 1, detail: num('detail', 2), inset: num('inset', 0.87), gap: 0.04, litK: 0.97 });
+  ds.position.copy(itemAt(0.5, num('dsv', 0.313))); ds.position.z = ITEM_Z * 1.6; ds.rotation.set(num('dsx', 10) * D2R, num('dsy', -12) * D2R, 0); hero.add(ds); DS = ds;
+  // the glitch opening (openings.ts "glitch", Ceremony.tsx): .ghost-r and .ghost-b, the pull split red and blue and
+  // screened, here only on the shell's silhouette (an annulus behind the shell, so the star's centre stays clean)
+  const ringDisc = (colr) => { const c = mk(512, 512), g = c.getContext('2d');
+    g.fillStyle = rad(g, 256, 256, 256, [[0, rgba(colr, 0)], [0.86, rgba(colr, 0)], [0.93, rgba(colr, 1)], [0.975, rgba(colr, 0.85)], [1, rgba(colr, 0)]]); g.fillRect(0, 0, 512, 512); return c; };
+  for (const [dx, dy, colr] of [[-1, 0.3, '#ff3a6a'], [1, -0.3, '#3aa0ff']]) {
+    const gh = new THREE.Mesh(new THREE.PlaneGeometry(S * 2.16, S * 2.16), addMat(tex(ringDisc(colr)), { opacity: num('ghostA', 0.95) }));
+    gh.position.set(dx * S * num('ghostD', 0.09), dy * S * 0.07, -S * 0.12); gh.userData.d = [dx, dy]; ds.add(gh); GHOSTS.push(gh);
+  }
+  // .fx-beam: the glitch opening's beam that deals the pull (hue 70% .. white .. hue 70%), faint, from above behind the sphere
+  const bc = mk(512, 512), bg = bc.getContext('2d'); bg.fillStyle = lin(bg, 0, 0, 512, 0, [[0, oklch(0.85, 0.14, HUE, 0)], [0.3, oklch(0.85, 0.14, HUE, 0.7)], [0.5, '#fff'], [0.7, oklch(0.85, 0.14, HUE, 0.7)], [1, oklch(0.85, 0.14, HUE, 0)]]); bg.fillRect(0, 0, 512, 512);
+  bg.globalCompositeOperation = 'destination-in'; bg.fillStyle = lin(bg, 0, 0, 0, 512, [[0, '#000'], [0.55, 'rgba(0,0,0,0.6)'], [1, 'rgba(0,0,0,0)']]); bg.fillRect(0, 0, 512, 512);
+  const BZ = num('beamZ', 0.3), beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(tex(bc), { opacity: num('beamA', 0.42) }));
+  beam.position.copy(at(0.5, num('beamV', 0.2), BZ)); beam.scale.set(num('beamW', 0.5) * (D - BZ) / D, 0.42 * (D - BZ) / D, 1); add(beam);
+  // one gold collector ring in the scene's depth: behind the Eclipse Saber's card at the near left, in front of the
+  // Stellar Forge Core's at the far right, riding with its collectors
+  // a ring's ends always sit at its centre's depth, so its centre sits between the near-left card (z 0.5) and the far
+  // right one (z -0.02); its two ends are set where they land on screen; the far arc runs behind the card and the sphere
+  const PL = at(num('rlu', 0.27), num('rlv', 0.43), num('rlz', 0.25)), PR = at(num('rru', 0.75), num('rrv', 0.23), num('rrz', 0.25));
+  const C0 = PL.clone().add(PR).multiplyScalar(0.5), e1 = PR.clone().sub(PL).multiplyScalar(0.5), RW = e1.length(); e1.normalize();
+  const hh = new THREE.Vector3(0, num('rhy', -0.2), 1), e2 = hh.sub(e1.clone().multiplyScalar(hh.dot(e1))).normalize(), nn = new THREE.Vector3().crossVectors(e1, e2);
+  const dr = new THREE.Group(); dr.position.copy(C0); dr.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(e1, e2, nn));
+  const goldR = phys({ color: 0xffe08a, metalness: 1, roughness: 0.18, emissive: 0xffb020, emissiveIntensity: 0.75, envMapIntensity: 1.6 });
+  dr.add(new THREE.Mesh(new THREE.TorusGeometry(RW, num('rtube', 0.0062), 14, 360), goldR));
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, bx = new THREE.Mesh(new THREE.BoxGeometry(RW * 0.05, RW * 0.024, RW * 0.006), phys({ color: 0x2a3c8a, metalness: 0.7, roughness: 0.2, emissive: 0x18306a, emissiveIntensity: 0.7 }));
+    bx.position.set(Math.cos(a) * RW, Math.sin(a) * RW, 0); bx.rotation.z = a; dr.add(bx); }
+  add(dr); DRING = dr;
+  // the card's own name plate, cut from its face and laid over the sphere's foot: solid, with a gold keyline at its top
+  PLATE = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), basic({ transparent: true, depthTest: false, depthWrite: false }));
+  PLATE.renderOrder = 10; hero.add(PLATE);
+  // the glitch opening's own burst (Ceremony blowOut "glitch": pixel in the box's hue and in the pull's colour)
+  burst(0.5, 0.3, 0.2, 'pixel', oklch(0.82, 0.16, HUE), 20, 0.5, 0.03, 3);
+  burst(0.5, 0.3, 0.25, 'pixel', RC[5], 14, 0.42, 0.026, 5);
+}
+// the plate: the hero card's face from y PY0 (css px of 372) to its foot, its shadow and keyline above it
+const PY0 = num('py0', 276), PY1 = CH - num('pyb', 0), PSH = 10;   // the plate stops above the card's foot, which the face-down card covers
+function heroFace(sheen) { return cardCanvas(VAR.hero, heroTier, { ...HERO_O, sheen }); }
+function setHero(sheen) {
+  const c = heroFace(sheen), face = hero.children[0];
+  face.material.map.image = c; face.material.map.needsUpdate = true;
+  if (!PLATE) return;
+  const k = c.width / CW, ph = PY1 - PY0 + PSH, pc = PLATE.userData.c || (PLATE.userData.c = mk(c.width, Math.round(ph * k))), g = pc.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pc.width, pc.height); g.scale(k, k);
+  g.fillStyle = lin(g, 0, 0, 0, PSH, [[0, 'rgba(6,5,16,0)'], [1, 'rgba(6,5,16,0.5)']]); g.fillRect(6, 0, CW - 12, PSH);
+  g.drawImage(c, 0, PY0 * k, c.width, (PY1 - PY0) * k, 0, PSH, CW, PY1 - PY0);
+  g.fillStyle = lin(g, 0, 0, CW, 0, [[0, mix(RC[heroTier], 0)], [0.12, mix(RC[heroTier], 0.85)], [0.88, mix(RC[heroTier], 0.85)], [1, mix(RC[heroTier], 0)]]); g.fillRect(2, PSH - 0.6, CW - 4, 1.8);
+  if (!PLATE.material.map) { PLATE.material.map = tex(pc); const w = hero.userData.w, h = HH * ph / CH; PLATE.scale.set(w, h, 1); PLATE.position.set(0, -HH / 2 + HH * (CH - PY1) / CH + h / 2, 0.0008); }
+  PLATE.material.map.needsUpdate = true;
+}
+setHero(num('sheen', 0.3));
+if (VN === 2) {
+  // the Aether Gate's portal (openings.ts "portal": .fx-portal's light and .fx-streaks) standing behind the pull
+  const pc = mk(1024, 1024), g = pc.getContext('2d');
+  for (const [r, w, a] of [[0.47, 0.05, 0.9], [0.4, 0.025, 0.7], [0.33, 0.015, 0.55]]) { g.strokeStyle = oklch(0.85, 0.16, HUE, a); g.lineWidth = w * 1024; g.shadowColor = oklch(0.8, 0.2, HUE); g.shadowBlur = 40; g.beginPath(); g.arc(512, 512, r * 1024, 0, Math.PI * 2); g.stroke(); }
+  g.shadowBlur = 0; g.fillStyle = rad(g, 512, 512, 512, [[0, oklch(0.95, 0.08, HUE, 0.85)], [0.3, oklch(0.78, 0.17, HUE, 0.55)], [0.7, oklch(0.6, 0.2, HUE, 0.15)], [1, oklch(0.5, 0.2, HUE, 0)]]); g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 80; i++) { const a = i / 80 * Math.PI * 2; g.strokeStyle = oklch(0.92, 0.1, HUE, 0.35); g.lineWidth = 3; g.beginPath(); g.moveTo(512 + Math.cos(a) * 230, 512 + Math.sin(a) * 230); g.lineTo(512 + Math.cos(a) * 500, 512 + Math.sin(a) * 500); g.stroke(); }
+  const portal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(tex(pc))); portal.position.copy(at(0.5, num('portV', 0.34), -0.1)); portal.scale.set(num('portW', 0.78), num('portH', 0.78), 1); portal.material.opacity = num('portA', 0.75); add(portal);
+  const nc = MODELS.netherCrystal(HH * num('ncs', 0.52));
+  nc.position.copy(itemAt(0.5, num('ncv', 0.3))); nc.position.z = ITEM_Z * 1.4; nc.rotation.set(8 * D2R, -10 * D2R, 0); hero.add(nc);
+  burst(0.5, 0.32, 0.25, 'ember', RC[4], 22, 0.48, 0.024, 9);
+  burst(0.5, 0.3, 0.2, 'spark', oklch(0.82, 0.16, HUE), 16, 0.5, 0.026, 13);
+}
+if (VN === 3) {
+  // the glitch beam that deals the pull (.fx-beam: hue 70% .. white .. hue 70%), full height, and the core's ghosts
+  const bc = mk(512, 512), g = bc.getContext('2d'); g.fillStyle = lin(g, 0, 0, 512, 0, [[0, oklch(0.85, 0.14, HUE, 0)], [0.3, oklch(0.85, 0.14, HUE, 0.7)], [0.5, '#fff'], [0.7, oklch(0.85, 0.14, HUE, 0.7)], [1, oklch(0.85, 0.14, HUE, 0)]]); g.fillRect(0, 0, 512, 512);
+  g.globalCompositeOperation = 'destination-in'; g.fillStyle = lin(g, 0, 0, 0, 512, [[0, '#000'], [0.7, '#000'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, 512, 512);
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(tex(bc), { opacity: num('beamA', 0.85) })); beam.position.copy(at(0.5, 0.2, -0.2)); beam.scale.set(num('beamW', 0.26), 0.7, 1); add(beam);
+  const ts = HH * num('ts', 0.24), tpos = itemAt(0.5, num('tsv', 0.26));
+  // .ghost-r and .ghost-b: the same object split to red and blue, offset, screened
+  for (const [dx, colr] of [[-1, 0xff3a6a], [1, 0x3aa0ff]]) {
+    const gh = MODELS.tesseract(ts, { edge: colr, sleeve: 0 }); gh.position.copy(tpos); gh.position.x += dx * HH * 0.03; gh.position.z = ITEM_Z * 1.2;
+    const drop = []; gh.traverse((m) => { if (!m.material) return; if (m.geometry.type === 'PlaneGeometry' || m.geometry.type === 'BufferGeometry') drop.push(m); else m.material = basic({ color: colr, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending }); }); drop.forEach((m) => m.parent.remove(m));
+    gh.rotation.set(-6 * D2R, 18 * D2R, 0); hero.add(gh);
+  }
+  const ts0 = MODELS.tesseract(ts); ts0.position.copy(tpos); ts0.position.z = ITEM_Z * 1.6; ts0.rotation.set(-6 * D2R, 18 * D2R, 0); hero.add(ts0);
+  burst(0.5, 0.3, 0.2, 'pixel', oklch(0.82, 0.16, HUE), 22, 0.5, 0.03, 21);
+  burst(0.5, 0.3, 0.25, 'pixel', RC[5], 14, 0.42, 0.026, 23);
+}
+// RevealLight's two sparks (tier 4 and up)
+const SPK = tex(sparkC(RC[heroTier]));
+const SPARKS = (VN === 1 ? [[0.692, 0.196, 0.042], [0.3, 0.465, 0.03], [0.735, 0.47, 0.024]] : [[0.66, 0.17, 0.05], [0.33, 0.5, 0.035], [0.79, 0.43, 0.026]])
+  .map(([u, v, r], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), addMat(SPK)); m.position.copy(at(u, v, 0.32)); m.userData.i = i; add(m); return m; });
+
+// ---------- the dealt cards ----------
+const ITEM_RZ = { saber: -58, hourglass: -8, prism: 0 };
+const dealt = VAR.deal.map(([n, model, u, v, z, ph, rz, rx, ry, s, lift, mo = {}], i) => {
+  const t = dropOf(n)[1], h = num(`d${i}h`, ph) * (D - z) / D;
+  const c = cardMesh(n, t, h, { plate: 0.32, s: 5, nameSize: num('dfs', 31), raritySize: num('drs', 34), rarityWeight: 760, oddsInk: INK2, sheen: t >= 4 ? 0.3 : null, glow: 1.25, edgeW: t >= 4 ? 2.4 : 1.6, edge: 0.5 });
+  place(c, at(num(`d${i}u`, u), num(`d${i}v`, v), z), rz, rx, ry); add(c);
+  // mo: the finish's per-item placement (x, y in card heights from the centre, rz) and model options
+  const it = MODELS[model](h * num(`d${i}s`, s), mo); it.position.set(h * (mo.x || 0), mo.y != null ? h * mo.y : plateY(h) + h * num(`d${i}l`, lift), h * 0.14); it.rotation.z = (mo.rz ?? ITEM_RZ[model] ?? 0) * D2R; c.add(it);
+  c.userData.base = { p: c.position.clone(), rz, it };
+  // items break the card's plate: the item drawn larger than the plate and in front of it
+  if (t >= 4) { const sp = new THREE.Mesh(new THREE.PlaneGeometry(h * 0.18, h * 0.18), addMat(tex(sparkC(RC[t])))); sp.position.set(c.userData.w * 0.36, h * 0.34, h * 0.2); c.add(sp); }
+  return c;
+});
+
+// ---------- the logo: v2's own mark (src/app/icon.svg) ----------
+const iconImg = new Image(); iconImg.src = 'http://lb.local/v2/src/app/icon.svg'; await iconImg.decode();
+const iconC = mk(1024, 1024); iconC.getContext('2d').drawImage(iconImg, 0, 0, 1024, 1024);
+const iconFace = (sz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), basic({ map: tex(iconC), transparent: true, alphaTest: 0.5 })); return m; };
+if (VAR.logo === 'hub') {
+  // the box's place at the ring's core: the mark stood upright on a disc of its ground, in front of the pull's foot
+  const LZ = num('lz', 0.55), LS = num('ls', 0.096) * (D - LZ) / D;
+  const token = new THREE.Group(), LB = LS * 1.13;
+  const tile = slab(LB, LB, LB * 0.3, LS * 0.1, 0xffffff); tile.material = [basic({ color: 0xffffff }), basic({ color: 0xb9a5e6 })]; token.add(tile);
+  const f = iconFace(LS); f.position.z = 0.0006; token.add(f);
+  place(token, at(num('lu', 0.5), num('lv', 0.618), LZ), 0, num('lrx', 0), 0); add(token, LOGO);
+}
+if (VAR.logo === 'back') {
+  // a face-down card (.pull-back) still to turn over: the rarity radial, and v2's mark where the box picture sits (50%)
+  const bz = num('bz', 0.55), bh = num('bh', 0.205) * (D - bz) / D, bw = bh * CW / CH;
+  const back = new THREE.Group();
+  back.add(new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), basic({ map: tex(backCanvas(num('btier', 5))), alphaTest: 0.5 })));
+  back.add(slab(bw, bh, bh * 18 / CH, bh * 0.035, new THREE.Color(RC[num('btier', 5)]).multiplyScalar(0.6)));
+  place(back, at(num('bu', 0.5), num('bv', VN === 1 ? 0.6 : 0.598), bz), num('brz', 90), num('brx', -22), num('bry', 0)); add(back);
+  const f = iconFace(bw * num('bls', 0.7)); f.position.z = 0.002; back.add(f); LOGO.push(f);
+}
+if (VAR.logo === 'needle') {
+  // the needle's hub on the near rim: the mark as the pin the needle turns on
+  const LZ = num('lz', 0.55), LS = num('ls', 0.096) * (D - LZ) / D;
+  const token = new THREE.Group();
+  token.add(new THREE.Mesh(new RoundedBoxGeometry(LS, LS, LS * 0.16, 6, LS * 0.25), new THREE.MeshStandardMaterial({ color: new THREE.Color(GROUND), roughness: 0.35, metalness: 0.2, envMap: ENV, envMapIntensity: 0.6 })));
+  const f = iconFace(LS); f.position.z = LS * 0.081; token.add(f);
+  place(token, at(num('lu', 0.5), num('lv', 0.618), LZ), num('lrz', 0), num('lrx', -6), 0); add(token, LOGO);
+}
+
+// ---------- the clock (the finish's loop): frame 0 is the still; one 4 s seamless loop ----------
+// 0..0.5 s the still holds; 0.5..3.3 s the odds ring spins one turn and lands the Dyson Sphere under the needle again
+// (OddsRing spin: rings one and two at their own rates, the runes ring counter-turning); 3.3..4 s the landing: the sheen
+// sweeps the pulled card. Throughout: the rays turn one ray's width, the collector rings ride one collector's step, the
+// ghosts jump on v2's ghost keyframes (steps, 0.4 s here so ten fit the loop), the dealt cards bob, the sparks breathe.
+const T = 4;
+const ease = (() => { const [x1, y1, x2, y2] = [0.1, 0.66, 0.06, 1]; const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  return (x) => { let t = x; for (let i = 0; i < 8; i++) { const e = ((ax * t + bx) * t + cx) * t - x, d = (3 * ax * t + 2 * bx) * t + cx; if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; } t = Math.min(1, Math.max(0, t)); return ((ay * t + by) * t + cy) * t; }; })();
+const GHOST_K = [[0, 0], [-0.04, 0.01], [0.03, -0.01], [-0.02, 0]];   // globals.css @keyframes ghost (translate %)
+const S0 = num('sheen', 0.3);
+function frame(t) {
+  t = ((t % T) + T) % T;
+  const ph = t / T, s0 = 0.5, s1 = 3.3, spinning = t > s0 && t < s1, p = spinning ? ease((t - s0) / (s1 - s0)) : 1;
+  const b = HOME + (spinning ? -360 * (1 - p) : 0), a = HOME + (spinning ? -360 * (1 - ease(Math.min(1, (t - s0) / ((s1 - s0) * 0.86)))) : 0);
+  drawRing({ a, b, c: -22.5 * ph + (spinning ? 360 * (1 - p) : 0) }); ringT.needsUpdate = true;
+  raysM.rotation.z = -(360 / 16) * D2R * ph;
+  if (t > 0) setHero(t <= s0 ? S0 + (1 - S0) * (t / s0) : t < s1 ? 1 : S0 * (t - s1) / (T - s1));
+  if (DS) {
+    DS.userData.rings.forEach((r, i) => { r.rotation.z = (i ? -1 : 1) * (2 * Math.PI / 14) * ph; });
+    if (DS.userData.bloom) DS.userData.bloom.scale.setScalar(1 + 0.05 * Math.sin(2 * Math.PI * ph * 2));
+    const k = Math.floor(t / 0.1) % 4;
+    GHOSTS.forEach((g, i) => { const [dx, dy] = g.userData.d, o = GHOST_K[(k + i * 2) % 4], S = DS.userData.S;
+      g.position.x = dx * S * num('ghostD', 0.09) + o[0] * S * 2; g.position.y = dy * S * 0.07 + o[1] * S * 2; });
+  }
+  if (DRING) DRING.children.forEach((m, i) => { if (i) { const a0 = (i - 1) / 24 * Math.PI * 2 + (2 * Math.PI / 24) * ph, R = DRING.userData.R; m.position.set(Math.cos(a0) * R, Math.sin(a0) * R, 0); m.rotation.z = a0; } });
+  dealt.forEach((d, i) => { const bb = d.userData.base, w = Math.sin(2 * Math.PI * (ph + i / 4));
+    d.position.set(bb.p.x, bb.p.y + 0.004 * w, bb.p.z); d.rotation.z = (bb.rz + 0.8 * w) * D2R; });
+  SPARKS.forEach((m) => { const k = 0.6 + 0.4 * Math.abs(Math.cos(Math.PI * (ph * 2 + m.userData.i / 5))); m.scale.setScalar(k); });
+  renderer.render(scene, cam);
+}
+if (DS) DS.userData.S = HH * num('ds', 0.468);
+if (DRING) DRING.userData.R = DRING.children[0].geometry.parameters.radius;
+if (Q.get('bg') === 'ground') {
+  const c = mk(1024, 576), g = c.getContext('2d'); g.fillStyle = GROUND; g.fillRect(0, 0, 1024, 576);
+  g.fillStyle = rad(g, 512, 300, 600, [[0, oklch(0.32, 0.1, HUE, 0.9)], [0.6, oklch(0.2, 0.06, HUE, 0.5)], [1, oklch(0.155, 0.03, 285, 0)]]); g.fillRect(0, 0, 1024, 576);
+  scene.background = tex(c);
+}
+if (ONLY === 'logo') {
+  for (const o of ALL) o.visible = false;
+  for (const L of LOGO) { let p = L; while (p) { p.visible = true; p = p.parent; } }
+  if (VAR.logo === 'back') { const f = LOGO[0]; f.parent.children.forEach((ch) => { if (ch !== f) ch.visible = false; }); }
+}
+window.__frame = frame;
+frame(num('t', 0));
+log('done', VN, ONLY || 'all', BOX.name, VAR.hero, formatOdds(dropOf(VAR.hero)[2] / TOTAL));
+window.__done = true;
+</script>
+</body></html>

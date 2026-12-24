@@ -801,23 +801,23 @@
   "x0": -39.6,
   "cards": {
    "turboslide": {
-    "src": "design/fxcut/turboslide.svg?v=5bdb0d36",
-    "file": "ae323b7849e5",
+    "src": "design/fxcut/turboslide.svg?v=32f88319",
+    "file": "4e723ad65c6a",
     "box": [
-     550,
-     242,
-     642,
-     422
+     549,
+     240,
+     641,
+     418
     ],
     "at": [
      0,
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-turboslide.webp?v=206fc62c38e1",
+     "src": "design/bake/fx-turboslide.webp?v=42cdacd8fe12",
      "size": [
       92,
-      180
+      178
      ]
     }
    },
@@ -948,26 +948,33 @@
     }
    },
    "agent-pets": {
-    "src": "design/fxcut/agent-pets.svg?v=af75e8ff",
-    "file": "503f27e66714",
+    "src": "design/fxcut/agent-pets.svg?v=34a38ea5",
+    "file": "889fe22f5aa8",
     "box": [
      -33,
      89,
-     642,
+     640,
      421
     ],
     "at": [
      0,
-     1296
-    ]
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-agent-pets.webp?v=26d860e07b55",
+     "size": [
+      673,
+      332
+     ]
+    }
    },
    "loop": {
-    "src": "design/fxcut/loop.svg?v=084acede",
-    "file": "4fc1f22f57d7",
+    "src": "design/fxcut/loop.svg?v=2660d6dd",
+    "file": "3d2873246f5b",
     "box": [
      448,
      91,
-     642,
+     640,
      186
     ],
     "at": [
@@ -975,18 +982,18 @@
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-loop.webp?v=458d38da3e18",
+     "src": "design/bake/fx-loop.webp?v=627ccdefd0f5",
      "size": [
-      194,
+      192,
       95
      ]
     }
    },
    "agent-machines": {
-    "src": "design/fxcut/agent-machines.svg?v=e652e176",
-    "file": "c48998448a5d",
+    "src": "design/fxcut/agent-machines.svg?v=56641fff",
+    "file": "020ffad301c9",
     "box": [
-     -42,
+     -41,
      332,
      219,
      416
@@ -996,9 +1003,9 @@
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-agent-machines.webp?v=b15ab05fbbd9",
+     "src": "design/bake/fx-agent-machines.webp?v=e1b159280c65",
      "size": [
-      261,
+      260,
       84
      ]
     }
@@ -1008,11 +1015,11 @@
     "file": "f8c097f24be4"
    },
    "bday-land": {
-    "src": "design/fxcut/bday-land.svg?v=22fd0459",
-    "file": "15a62885525c",
+    "src": "design/fxcut/bday-land.svg?v=15e0c54c",
+    "file": "80c29fe18122",
     "box": [
-     -42,
-     176,
+     -41,
+     179,
      45,
      278
     ],
@@ -1021,10 +1028,10 @@
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-bday-land.webp?v=76f25ab2041c",
+     "src": "design/bake/fx-bday-land.webp?v=5d1ed60b5a61",
      "size": [
-      87,
-      102
+      86,
+      99
      ]
     }
    },
@@ -1104,10 +1111,10 @@
     "file": "493626322e90"
    },
    "ariadne": {
-    "src": "design/fxcut/ariadne.svg?v=d2bf4e7d",
-    "file": "36eed4c136c9",
+    "src": "design/fxcut/ariadne.svg?v=7a372313",
+    "file": "ec9f84ddb15a",
     "box": [
-     -42,
+     -41,
      86,
      37,
      209
@@ -1117,9 +1124,9 @@
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-ariadne.webp?v=e5665762cbde",
+     "src": "design/bake/fx-ariadne.webp?v=f626eec5caff",
      "size": [
-      79,
+      78,
       123
      ]
     }
@@ -1272,23 +1279,23 @@
     }
    },
    "shirushi": {
-    "src": "design/fxcut/shirushi.svg?v=70a09ea0",
-    "file": "0fc8fd3d1a00",
+    "src": "design/fxcut/shirushi.svg?v=4bc09339",
+    "file": "ca742b7307fa",
     "box": [
      -29,
      90,
-     642,
-     422
+     641,
+     421
     ],
     "at": [
      0,
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-shirushi.webp?v=661a088b9b8a",
+     "src": "design/bake/fx-shirushi.webp?v=2aaab183be9b",
      "size": [
-      671,
-      332
+      670,
+      331
      ]
     }
    },
@@ -1315,11 +1322,11 @@
    },
    "lootbox-simulator": {
     "src": "design/fxcut/lootbox-simulator.svg?v=5479e746",
-    "file": "ad54680c1d20",
+    "file": "0ee516305ce4",
     "box": [
      -41,
      86,
-     642,
+     641,
      422
     ],
     "at": [
@@ -1327,20 +1334,20 @@
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-lootbox-simulator.webp?v=31cf0f7d7d47",
+     "src": "design/bake/fx-lootbox-simulator.webp?v=a91754ab0d7d",
      "size": [
-      683,
+      682,
       336
      ]
     }
    },
    "hackprinceton": {
-    "src": "design/fxcut/hackprinceton.svg?v=b4676321",
-    "file": "4155e64ac1d1",
+    "src": "design/fxcut/hackprinceton.svg?v=1095f80f",
+    "file": "b3118ef9bcbf",
     "box": [
      546,
      132,
-     642,
+     641,
      422
     ],
     "at": [
@@ -1348,9 +1355,9 @@
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-hackprinceton.webp?v=6fcf60886b9b",
+     "src": "design/bake/fx-hackprinceton.webp?v=7a23b67bbdd1",
      "size": [
-      96,
+      95,
       290
      ]
     }

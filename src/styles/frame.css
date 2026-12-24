@@ -1,3 +1,4 @@
+@import './tip.css'; /* with the header's own tooltip, so the two pack together (a file of its own cost the wall 0.1 KB) */
 /* The frame every page shares, the battle included: the motion tokens, the page changes, the header (Header.astro), its
    menus and the scrollbar. Base.astro and BattleFrame.astro both load it, so the header is one component in one style and
    holds still from any page to any other. The rules here name no other part of a page. */

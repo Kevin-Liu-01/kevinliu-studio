@@ -1,0 +1,61 @@
+// A slot keeps its plus until the card's picture covers it. gallery.js fills a well in the press's own task, but the
+// picture may still be downloading, flying in from the lens, or waiting for its turn out of a pack (rituals.js .due).
+const dock = document.querySelector('.dock');
+const wells = [...dock.querySelectorAll('.well')];
+const shown = new WeakMap();
+const landed = new WeakMap();
+
+async function cover(well, pic) {
+  well.dataset.loading = well.dataset.waiting = '';
+  await pic.querySelector('.pp').decode().catch(() => {});
+  if (shown.get(well) !== pic) return;
+  delete well.dataset.loading;
+  const flights = pic.getAnimations().filter((a) => !(a instanceof CSSTransition));
+  await Promise.allSettled(flights.map((a) => a.finished));
+  if (shown.get(well) === pic) delete well.dataset.waiting;
+}
+
+function sync() {
+  for (const well of wells) {
+    const pic = well.querySelector('.pic');
+    if (shown.get(well) === pic) continue;
+    shown.set(well, pic);
+    if (pic) cover(well, pic);
+    else {
+      delete well.dataset.loading;
+      delete well.dataset.waiting;
+    }
+  }
+}
+
+// Any press lands an opening pack before its click arrives. A press on a slot that still showed its plus must not
+// then remove the card that just landed there.
+let held = null;
+const coming = (well) => well.matches('.due, [data-waiting]') || performance.now() - (landed.get(well) ?? -Infinity) < 250;
+function hold(e) {
+  const well = e.target.closest?.('.you .well');
+  held = well?.matches('.full') && coming(well) ? well : null;
+}
+
+export function installWells(wall) {
+  new MutationObserver((changes) => {
+    for (const { target, oldValue } of changes)
+      if (/\bdue\b/.test(oldValue ?? '') && !target.classList.contains('due')) landed.set(target, performance.now());
+  }).observe(dock, { subtree: true, attributeFilter: ['class'], attributeOldValue: true });
+  document.addEventListener('gallery:team', sync);
+  document.addEventListener('pointerdown', hold, true);
+  document.addEventListener('keydown', hold, true);
+  dock.addEventListener('click', (e) => {
+    if (held?.contains(e.target)) e.stopPropagation();
+    held = null;
+  }, true);
+  // The small picture starts loading as a card is pressed or focused, before it can be added.
+  const warm = (id) => {
+    if (id) new Image().src = `posters/${id}@0.5x.avif`;
+  };
+  const near = (e) => warm(e.target.closest?.('.card')?.dataset.id);
+  wall.addEventListener('pointerdown', near, true);
+  wall.addEventListener('focusin', near);
+  document.querySelector('#inspect .addbtn')?.addEventListener('pointerenter', () => warm(document.documentElement.dataset.lens));
+  sync();
+}
