@@ -31,6 +31,12 @@ header.top [aria-pressed=true]>.swapi>.on {opacity:1}
 .seg:has(>button:last-child[aria-pressed=true]) {--i:1!important}
 .seg>button {display:grid;place-items:center;height:100%;width:var(--segw);font:15px/20px var(--sans);border-radius:20px;white-space:nowrap}
 .seg>button:active {scale:.97}
+/* Mat and Arena carry their own signs, as the match's other keys do; the half is as wide as a sign and the longest word. */
+header.top [data-view] {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+header.top [data-view]>.i {width:16px;height:16px;color:var(--ink-2)}
+header.top [data-view][aria-pressed=true]>.i {color:var(--ink-1)}
+header.top .track .seg:has([data-view]) {--segw:98px}
+#more-sheet .seg:has([data-view]) {--segw:112px}
 .stack2 {display:inline-grid}
 .stack2>.lab {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px;opacity:0}
 .seg .l-off {opacity:1;font-weight:500;color:var(--ink-2)}

@@ -33,7 +33,7 @@ Both starter teams fit the gallery's current budget. Older replays use their ori
 
 ## Header and page changes
 
-The battle prints the site's own `Header.astro` with `src/styles/frame.css`. The Mat and Arena switch stands where Human and Machine does. Speed, Replay, Log and Leave are one more pill, and the More sheet repeats them on small screens. Both copies carry `data-key`, and `main.js` treats them as one control. `src/battle/header.css` holds only what the battle adds. The battle never scrolls, so it reserves `--bar`, the scrollbar's width, and its header lines up with the other pages.
+The battle prints the site's own `Header.astro` with `src/styles/frame.css`. The Mat and Arena switch stands where Human and Machine does. Each half keeps its own icon. Speed, Replay, Log and Leave are one more pill, and the More sheet repeats them on small screens. Both copies carry `data-key`, and `main.js` treats them as one control. `src/battle/header.css` holds only what the battle adds. The battle never scrolls, so it reserves `--bar`, the scrollbar's width, and its header lines up with the other pages.
 
 A press on Battle keeps the header still while the table rises over the old page. Leaving drops the table again. `BattlePage.astro` adds the view transition type `to-battle`, and `Base.astro` adds `from-battle`. Pause and reduced motion go straight to the next page. `scripts/page-change.test.mjs` checks both directions.
 

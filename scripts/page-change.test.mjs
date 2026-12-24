@@ -11,6 +11,7 @@ test('the battle and every other page print the same header in the same styles',
   for (const page of [battle, base]) assert.match(page, /<Header\s/);
   assert.ok(header.includes("import '../styles/frame.css'"));
   assert.ok(!/<header[^>]*class="[^"]*\btop\b/.test(battle), 'the battle draws no header of its own');
+  assert.ok(header.includes('data-view="${m}"') && header.includes('${M.icon(m)}'), 'Mat and Arena keep their signs');
   assert.match(frame, /header\.top\.site \{ view-transition-name: frame; \}/);
   assert.match(frame, /::view-transition-group\(frame\)[^{]*\{ animation: none; \}/);
 });
