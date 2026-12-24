@@ -50,7 +50,8 @@
 @keyframes ability-edge {to {transform:rotate(1turn)}}
 @keyframes ability-foil {0%,46% {transform:translateX(-120%) skewX(-18deg)} 80%,100% {transform:translateX(420%) skewX(-18deg)}}
 @keyframes ability-ready {from {transform:scale(.86)}}
-@media (max-width:1190px) {#ability {padding-right:14px} #ability[data-kind=ability] .extra {display:none}}
+@media (max-width:1190px) {#ability {padding-right:14px}}
+@media (max-width:1270px) {#ability[data-kind=ability] .extra {display:none}}
 
 /* The announcement (scene.js cutIn). */
 #board .cutin {position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;--lean:-7deg}
