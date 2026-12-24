@@ -9,8 +9,8 @@
  "synced": "2026-12-24T02:15:38.626Z",
  "stages": {
   "cards": {
-   "files": 2163,
-   "bytes": 155976767,
+   "files": 2164,
+   "bytes": 156130879,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,7 +39,7 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "de8e137c0e7ed633fc42ff241a1d4ef260eab2edadafb00a61ff492310ed9e2d",
+     "sha256": "285079dc79c463f80129114f22f79faad447a61c11bd2133f3abcf534e337ffd",
      "bytes": 160999
     },
     "public/ex/art.js": {
@@ -1589,8 +1589,8 @@
     },
     "public/ex/media/lootbox-simulator/cast.webp": {
      "src": "r4/ex/media/lootbox-simulator/cast.webp",
-     "sha256": "aef712b60ba0c2a6a0a65cb4bd7bd42f556ed8b062956af12bf94991a00069d7",
-     "bytes": 7642
+     "sha256": "bedc7ef9dadb763b3448392b9f26b2722c6d5cb6eb935d5fe2e9ca7c6953bffd",
+     "bytes": 7518
     },
     "public/ex/media/lootbox-simulator/logo.svg": {
      "src": "r4/ex/media/lootbox-simulator/logo.svg",
@@ -1599,23 +1599,23 @@
     },
     "public/ex/media/lootbox-simulator/pop.webp": {
      "src": "r4/ex/media/lootbox-simulator/pop.webp",
-     "sha256": "8281b65d0cb223a29ea6231a44f270e9e267e2c4e003d08ed45c30df2bc23803",
-     "bytes": 183610
+     "sha256": "bffd24d7f0c17074a7d6e6072e99cad28bb0772330cf0c9f98a4079701565b9e",
+     "bytes": 176922
     },
     "public/ex/media/lootbox-simulator/pop@0.25x.webp": {
      "src": "r4/ex/media/lootbox-simulator/pop@0.25x.webp",
-     "sha256": "f03e9da11082d6b5425a21c75b6bea2c801c7b414d7bcca8ba53e93bb211a00e",
-     "bytes": 25608
+     "sha256": "52675dd9a42aa76b0ac14ce0a9a8102391044d9c0681a6369437974b965613e0",
+     "bytes": 25256
     },
     "public/ex/media/lootbox-simulator/pop@0.5x.webp": {
      "src": "r4/ex/media/lootbox-simulator/pop@0.5x.webp",
-     "sha256": "4424e3d0d2f0dd67fab6666dc3ef37ac21e5dc17c6365905ae472e54d7484e50",
-     "bytes": 70610
+     "sha256": "c39c38ebfc6adad8e77f68c08a214870da49c2b630dc56823fd1e46dd5a85a1a",
+     "bytes": 69330
     },
     "public/ex/media/lootbox-simulator/pop@2x.webp": {
      "src": "r4/ex/media/lootbox-simulator/pop@2x.webp",
-     "sha256": "4102ca8453e13a34c82281ff678c87fa9b22ae284390660b4bc08fed966ab91f",
-     "bytes": 441420
+     "sha256": "51e8e96c08cf1af2c516084c00788a60a5fa13637b48b9a168677513a70f0624",
+     "bytes": 422604
     },
     "public/ex/media/mailroom/cast.webp": {
      "src": "r4/ex/media/mailroom/cast.webp",
@@ -2659,18 +2659,18 @@
     },
     "public/ex/design/fxcut/agent-machines.svg": {
      "src": "r4/ex/design/fxcut/agent-machines.svg",
-     "sha256": "a2cc1a1584a234affd7031270b8894bd312b4c61662c631417fd5122c0ce3d9a",
-     "bytes": 5702
+     "sha256": "31ee0bb3d2ce9b5d84de1587a324d697fe24b61055d354700e5e2b9ff324871e",
+     "bytes": 5737
     },
     "public/ex/design/fxcut/agent-pets.svg": {
      "src": "r4/ex/design/fxcut/agent-pets.svg",
-     "sha256": "870c5c0c114b2778c78c3877d2dcf45927971a13f7a2f8a1c2bb6f65c9199766",
-     "bytes": 33569
+     "sha256": "8fef2801548f3a8ff120e8ef79ea902d2c48c03d2d37eb15b27654739e55e0ba",
+     "bytes": 33565
     },
     "public/ex/design/fxcut/ariadne.svg": {
      "src": "r4/ex/design/fxcut/ariadne.svg",
-     "sha256": "dbc9c7861f22f6cb2340aa786001923c223ddca05c0641f3a9962280fae53796",
-     "bytes": 6712
+     "sha256": "737317d09015a03dcd7ec48dba6b8e6bbe66803c9862a7f36d134c8b9c81a2b0",
+     "bytes": 6735
     },
     "public/ex/design/fxcut/atlas.svg": {
      "src": "r4/ex/design/fxcut/atlas.svg",
@@ -2684,7 +2684,7 @@
     },
     "public/ex/design/fxcut/bday-land.svg": {
      "src": "r4/ex/design/fxcut/bday-land.svg",
-     "sha256": "a527502e26391a75b9c3946db725bb217a3c4d9f7404088bbc0d1ecf937c3d5d",
+     "sha256": "e4333746c91136f2eee77f9127a1b2964bada4da2c57497d0e8d1d10d55cab02",
      "bytes": 6183
     },
     "public/ex/design/fxcut/claude-of-tanks.svg": {
@@ -2709,8 +2709,8 @@
     },
     "public/ex/design/fxcut/hackprinceton.svg": {
      "src": "r4/ex/design/fxcut/hackprinceton.svg",
-     "sha256": "477de8a84bfcd4ba7d985d9dd3fce81cabba465fc2a1800efa5b662950b755c9",
-     "bytes": 6773
+     "sha256": "87ed4991729620a0a410d737d738c778680699e45e6ed6cbd1560018c4a5ed4b",
+     "bytes": 6875
     },
     "public/ex/design/fxcut/jarhead.svg": {
      "src": "r4/ex/design/fxcut/jarhead.svg",
@@ -2734,13 +2734,13 @@
     },
     "public/ex/design/fxcut/loop.svg": {
      "src": "r4/ex/design/fxcut/loop.svg",
-     "sha256": "dfbebb021885912d84ddf9a755e460acd552922fdb184b0d719e32bb348550d8",
+     "sha256": "5ea126fb05a8e11c0f9d115a305b6a8740d3fc5fdd149b80fe621ebde065f9e8",
      "bytes": 6644
     },
     "public/ex/design/fxcut/lootbox-simulator.svg": {
      "src": "r4/ex/design/fxcut/lootbox-simulator.svg",
-     "sha256": "3ebc759ccc27f7bbe71f07532ae79f10cf40afa3e041632c0d78dac90d7f4a59",
-     "bytes": 9357
+     "sha256": "5a322f37f58a6869e580bb4b6c854dc111f62cffa7361eae260195cca1d8bd42",
+     "bytes": 9385
     },
     "public/ex/design/fxcut/mailroom.svg": {
      "src": "r4/ex/design/fxcut/mailroom.svg",
@@ -2794,8 +2794,8 @@
     },
     "public/ex/design/fxcut/shirushi.svg": {
      "src": "r4/ex/design/fxcut/shirushi.svg",
-     "sha256": "540df54f5c68e52a48c3476324b4f6c4d8ecf596a6687c328699f6f8e66b5e2d",
-     "bytes": 7018
+     "sha256": "e6119224a326228496801c9b3ea5cf452513daeeb974556da36a7a37bfc8e914",
+     "bytes": 7091
     },
     "public/ex/design/fxcut/sigil-ui.svg": {
      "src": "r4/ex/design/fxcut/sigil-ui.svg",
@@ -2804,7 +2804,7 @@
     },
     "public/ex/design/fxcut/turboslide.svg": {
      "src": "r4/ex/design/fxcut/turboslide.svg",
-     "sha256": "401c67d7caf142ca0c2c688814bf256cbe68d6bfa84025b9946ec8ced58bb030",
+     "sha256": "becc3c3c2ca80e2a8efad73786aab10d79c12ed5e1c2dcb4090117106b2e0aad",
      "bytes": 2934
     },
     "public/ex/design/lit/agent-machines-over.svg": {
@@ -2954,18 +2954,18 @@
     },
     "public/ex/fx/agent-machines/fx.svg": {
      "src": "r4/ex/fx/agent-machines/fx.svg",
-     "sha256": "e652e1761592f465b61409430ad5c2c780d3c6ebe02638b96a566b06b8a65f64",
-     "bytes": 2051
+     "sha256": "56641fffb50903b76bd2df6fc7709b1fa07677293e5a216c511c0b98fc6f12e4",
+     "bytes": 2086
     },
     "public/ex/fx/agent-pets/fx.svg": {
      "src": "r4/ex/fx/agent-pets/fx.svg",
-     "sha256": "af75e8ff1271dfd475d6d718df5602e70916b5c6d35071f632d54b842c9ad5a0",
-     "bytes": 29914
+     "sha256": "34a38ea5383c4d53d11ed5e63475515552ea79a0965eb124ee2a020e7134dff7",
+     "bytes": 29910
     },
     "public/ex/fx/ariadne/fx.svg": {
      "src": "r4/ex/fx/ariadne/fx.svg",
-     "sha256": "d2bf4e7d0dd8ac02ab7fb208c422021c819ce4225128fa66404869c74d7052b9",
-     "bytes": 4513
+     "sha256": "7a372313b3a9a3a65126f2edb1f85cb6c4aa1d4b6a9f2248fa8057f8336c8071",
+     "bytes": 4536
     },
     "public/ex/fx/atlas/fx.svg": {
      "src": "r4/ex/fx/atlas/fx.svg",
@@ -2979,7 +2979,7 @@
     },
     "public/ex/fx/bday-land/fx.svg": {
      "src": "r4/ex/fx/bday-land/fx.svg",
-     "sha256": "22fd04591497c2b1291467f4322c70275772c0dad56ec52722d829d83d6ffae4",
+     "sha256": "15e0c54cf43eac9e751269e991e13fedbf6400aaad72b4e754a0ab2e448bacfc",
      "bytes": 1892
     },
     "public/ex/fx/claude-of-tanks/fx.svg": {
@@ -3004,8 +3004,8 @@
     },
     "public/ex/fx/hackprinceton/fx.svg": {
      "src": "r4/ex/fx/hackprinceton/fx.svg",
-     "sha256": "b46763218e1217597aa8401819230f6b07f92e67d78551b42748ccad7d83c28b",
-     "bytes": 4694
+     "sha256": "1095f80fbbe802046fef5e425a798ee3ef280f314bfd4ddfb29b5dda5049d20e",
+     "bytes": 4796
     },
     "public/ex/fx/jarhead/fx.svg": {
      "src": "r4/ex/fx/jarhead/fx.svg",
@@ -3029,7 +3029,7 @@
     },
     "public/ex/fx/loop/fx.svg": {
      "src": "r4/ex/fx/loop/fx.svg",
-     "sha256": "084acede82868b8b3550e6fcd68fa5ecffb6fa9b3ae7b5e85e87975376c78748",
+     "sha256": "2660d6dd818820724b7a6cf83605a525c66112077e9d7cdbb3fbf9ca0a600680",
      "bytes": 2049
     },
     "public/ex/fx/lootbox-simulator/fx.svg": {
@@ -3089,8 +3089,8 @@
     },
     "public/ex/fx/shirushi/fx.svg": {
      "src": "r4/ex/fx/shirushi/fx.svg",
-     "sha256": "70a09ea0cd6864ddfefedfc2e76a989e817d722cde0eaea97437aeaac4f8bdc6",
-     "bytes": 4163
+     "sha256": "4bc093395f8ae43b43565e4e70523c9dc0079413f6db19e55f6144134d278666",
+     "bytes": 4236
     },
     "public/ex/fx/sigil-ui/fx.svg": {
      "src": "r4/ex/fx/sigil-ui/fx.svg",
@@ -3099,7 +3099,7 @@
     },
     "public/ex/fx/turboslide/fx.svg": {
      "src": "r4/ex/fx/turboslide/fx.svg",
-     "sha256": "5bdb0d36ec90d9eb3a6e84e964738cadf89d6a2a80ebf1e9da83e9a36393b3b3",
+     "sha256": "32f8831905f311588fddcd0ca093d14272bde1d7c0518a3330aa8e3a8853866f",
      "bytes": 1839
     },
     "public/ex/icons/frost.webp": {
@@ -3204,8 +3204,8 @@
     },
     "public/og/lootbox-simulator.jpg": {
      "src": "r4/ex/og/lootbox-simulator.jpg",
-     "sha256": "83d48af7bee13600c7e6605c54bed2a8f2704106ab766e2fc35918dd978bc8d6",
-     "bytes": 264528
+     "sha256": "6f6063c048b7169ac7857714f6e32d40e0c93d394bf91407278e5dc9a97d05b8",
+     "bytes": 261603
     },
     "public/og/mailroom.jpg": {
      "src": "r4/ex/og/mailroom.jpg",
@@ -4034,13 +4034,18 @@
     },
     "public/ex/design/bake/fx-agent-machines.webp": {
      "src": "r4/ex/design/bake/fx-agent-machines.webp",
-     "sha256": "67e1c724a3f1019d3ac3ba86996e968d8a98a0c6143dcab18b55ecc43a773ef5",
-     "bytes": 3098
+     "sha256": "1bcd031a4f41468a8565d439c84f12b10485d1d49c4c14996e3d387ccd94467d",
+     "bytes": 3156
+    },
+    "public/ex/design/bake/fx-agent-pets.webp": {
+     "src": "scripts/fx-bake.mjs",
+     "sha256": "e17937806935315b54369a2261a292b2b18842683955c2768312193e794972d7",
+     "bytes": 5562
     },
     "public/ex/design/bake/fx-ariadne.webp": {
      "src": "r4/ex/design/bake/fx-ariadne.webp",
-     "sha256": "e0fc939f10fdb33ab1788c5e733b448116c13ee8699bb090788ae85a5a8221d9",
-     "bytes": 3740
+     "sha256": "398e1dc9d0260deee6218d46f33d2b7e01b0161df53d67ceb70219de36a3fae6",
+     "bytes": 4048
     },
     "public/ex/design/bake/fx-atlas.webp": {
      "src": "r4/ex/design/bake/fx-atlas.webp",
@@ -4054,8 +4059,8 @@
     },
     "public/ex/design/bake/fx-bday-land.webp": {
      "src": "r4/ex/design/bake/fx-bday-land.webp",
-     "sha256": "67136c1f819e27812d65e2d16fcc51ba27892fb26fceb8a38c734981ff6fef48",
-     "bytes": 3576
+     "sha256": "934b7a89a66943c687fe23b9f176549f751fe210847a1d4e57ff08802e182e2c",
+     "bytes": 3640
     },
     "public/ex/design/bake/fx-claude-of-tanks.webp": {
      "src": "r4/ex/design/bake/fx-claude-of-tanks.webp",
@@ -4074,8 +4079,8 @@
     },
     "public/ex/design/bake/fx-hackprinceton.webp": {
      "src": "r4/ex/design/bake/fx-hackprinceton.webp",
-     "sha256": "9a42c8d29915ec1b85a8ca6d8019781b3e66dcf3d76a1e11b12231d0b612b391",
-     "bytes": 5860
+     "sha256": "f54aadee256b2ecd7b0207df3fb01bc9a917522188b8bb0c43b8b7f91d79d13e",
+     "bytes": 5938
     },
     "public/ex/design/bake/fx-jarhead.webp": {
      "src": "r4/ex/design/bake/fx-jarhead.webp",
@@ -4099,13 +4104,13 @@
     },
     "public/ex/design/bake/fx-loop.webp": {
      "src": "r4/ex/design/bake/fx-loop.webp",
-     "sha256": "a9247e7ead62538f20604d0408c9418c492f453fa0b26ace179ab83d9ec9d02b",
-     "bytes": 2062
+     "sha256": "1ce1aaba6cf826d58025faa336e5c6dcad0b49fbded5fc9762186a69c7e50ecc",
+     "bytes": 2184
     },
     "public/ex/design/bake/fx-lootbox-simulator.webp": {
      "src": "r4/ex/design/bake/fx-lootbox-simulator.webp",
-     "sha256": "5633719a7222918474d3dae7b0f8c8c3fdf66699aa45c9b3cfadf7b95a1f30fa",
-     "bytes": 5982
+     "sha256": "d8906dbe5ea4c613bfc2575ee6412478510346015f421ba6d3c2373fd8dce771",
+     "bytes": 6052
     },
     "public/ex/design/bake/fx-mailroom.webp": {
      "src": "r4/ex/design/bake/fx-mailroom.webp",
@@ -4144,8 +4149,8 @@
     },
     "public/ex/design/bake/fx-shirushi.webp": {
      "src": "r4/ex/design/bake/fx-shirushi.webp",
-     "sha256": "ef3bfadacd1aa44644722408dc9bd2eb74e0e5c645ca02c6176d31a33c5428a7",
-     "bytes": 10480
+     "sha256": "9f19275b924bd2e6c804b2978ae681ca2777c33f5a9150a243069a44ed8ed854",
+     "bytes": 10280
     },
     "public/ex/design/bake/fx-sigil-ui.webp": {
      "src": "r4/ex/design/bake/fx-sigil-ui.webp",
@@ -4154,8 +4159,8 @@
     },
     "public/ex/design/bake/fx-turboslide.webp": {
      "src": "r4/ex/design/bake/fx-turboslide.webp",
-     "sha256": "ad3c130e8f551c959a02c741f75d4260ae6e7826aa0d27c3b5ac5951c62b6ad1",
-     "bytes": 3950
+     "sha256": "2fb49dc5bf9af96afcc564a57d7eb4eee0c161a5f7869b5e4d24ed32bbe33299",
+     "bytes": 3610
     },
     "public/ex/design/bake/fx.webp": {
      "src": "r4/ex/design/bake/fx.webp",
@@ -4199,8 +4204,8 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "cbf9844b809292761a28c1fcee216a41a91e5a89158be0b1ff796f8736a0b77b",
-     "bytes": 24783
+     "sha256": "a44543f206af1341270d1c81d36621d9ab6ed7fe6523c62d200422f913876d7b",
+     "bytes": 24905
     },
     "public/ex/design/bake/rims.webp": {
      "src": "r4/ex/design/bake/rims.webp",
@@ -4799,23 +4804,23 @@
     },
     "public/ex/design/frame-thumbs/lootbox-simulator.bezel.webp": {
      "src": "r4/ex/design/frame-thumbs/lootbox-simulator.bezel.webp",
-     "sha256": "4fc335b550c002280baa2debd5266fcde6f557ee396cd52ef39f93861f617097",
-     "bytes": 4924
+     "sha256": "3b43f16e521982147073a0ae807d3be2cdc89d25d0e9abbbf73b21f17a7ed8b2",
+     "bytes": 4990
     },
     "public/ex/design/frame-thumbs/lootbox-simulator.ex.webp": {
      "src": "r4/ex/design/frame-thumbs/lootbox-simulator.ex.webp",
-     "sha256": "c4565c9f853ef29727849cb9bbf38dc1224cbcc984f5509df8654f812731db18",
-     "bytes": 5172
+     "sha256": "df3d9957276370a1f5003143f77b5e609c88e91c7884aa720b13c1e25469007d",
+     "bytes": 5160
     },
     "public/ex/design/frame-thumbs/lootbox-simulator.solid.webp": {
      "src": "r4/ex/design/frame-thumbs/lootbox-simulator.solid.webp",
-     "sha256": "e6394d33f6daa8839074b87072d2df161c29373d3d3efdb7e04fef826fd76e6d",
-     "bytes": 4662
+     "sha256": "371b06cf6297b82d5994586a741546fa38396118e7fde2985b0cb58ff833b718",
+     "bytes": 4610
     },
     "public/ex/design/frame-thumbs/lootbox-simulator.struck.webp": {
      "src": "r4/ex/design/frame-thumbs/lootbox-simulator.struck.webp",
-     "sha256": "6c49d1c9addff6a0752aeaf568969549c095a0b7c7b436bc341e2ff36c4c43ce",
-     "bytes": 5090
+     "sha256": "c1368e51472428c5ef6f3b6611750d144e572f4f4297b9eb834fed54497cc4f7",
+     "bytes": 5106
     },
     "public/ex/design/frame-thumbs/mailroom.bezel.webp": {
      "src": "r4/ex/design/frame-thumbs/mailroom.bezel.webp",
@@ -5244,28 +5249,28 @@
     },
     "public/ex/design/fxcut/agent-machines@aisle.svg": {
      "src": "r4/ex/design/fxcut/agent-machines@aisle.svg",
-     "sha256": "9a319892267fe8eaee88fc6c9af72bc9a51407f9ea0a57236202c70df98a9843",
-     "bytes": 2508
+     "sha256": "1b8150c0734d12f983705d718a5102203d2bbafc96ad8466dda9428f3d0b8e05",
+     "bytes": 2543
     },
     "public/ex/design/fxcut/agent-machines@engine.svg": {
      "src": "r4/ex/design/fxcut/agent-machines@engine.svg",
-     "sha256": "61c32a6f90ed0b9e8b228978c816dfcd0a09e819e4e086f48620165737871ea6",
-     "bytes": 3854
+     "sha256": "7ade9aa91c05bb2f9f92c3f0689060139b049e05fef26475d1c4d876d7dd292d",
+     "bytes": 3889
     },
     "public/ex/design/fxcut/agent-machines@november.svg": {
      "src": "r4/ex/design/fxcut/agent-machines@november.svg",
-     "sha256": "2262809c8d7d52550c222fdfe97642e65abc868ce9b945a7694776171b7d4e61",
-     "bytes": 3246
+     "sha256": "b1c047dc09adac69c8f484e5fe2fac787d09ef756751bba65aaba655c6365f55",
+     "bytes": 3281
     },
     "public/ex/design/fxcut/agent-pets@sheet.svg": {
      "src": "r4/ex/design/fxcut/agent-pets@sheet.svg",
-     "sha256": "781a414bd06867e5aca48229b5d4d609714a10420d955256bebf9f16bd9a12d9",
-     "bytes": 31731
+     "sha256": "a60837e8ee6cabfad366f2db36d4d2aeaf21a9692404b58bc5239763f63f4fae",
+     "bytes": 31727
     },
     "public/ex/design/fxcut/agent-pets@world.svg": {
      "src": "r4/ex/design/fxcut/agent-pets@world.svg",
-     "sha256": "9fa9beeee2907f04b4564de753ad574b8cd81663754b8a09ece33d090887db4d",
-     "bytes": 31655
+     "sha256": "6f2f266a5a1235fcb50a9884ff4025012f50ee4d37a874fc13a2004317ba4573",
+     "bytes": 31651
     },
     "public/ex/design/fxcut/ariadne@board.svg": {
      "src": "r4/ex/design/fxcut/ariadne@board.svg",
@@ -5274,8 +5279,8 @@
     },
     "public/ex/design/fxcut/ariadne@rim.svg": {
      "src": "r4/ex/design/fxcut/ariadne@rim.svg",
-     "sha256": "e0d59c01f8465876b7feb623d5d5ca5561fa92a5687cd13224d4bb8c54dd4ea9",
-     "bytes": 7238
+     "sha256": "5f42537b63d9560275909fc9ff729341213a9c4d5437b45a4d35e73a103d7170",
+     "bytes": 7261
     },
     "public/ex/design/fxcut/ariadne@rough-a.svg": {
      "src": "r4/ex/design/fxcut/ariadne@rough-a.svg",
@@ -5284,13 +5289,13 @@
     },
     "public/ex/design/fxcut/ariadne@rough-c.svg": {
      "src": "r4/ex/design/fxcut/ariadne@rough-c.svg",
-     "sha256": "6857d36d6accfc875a48e5215f0c987e4e6f473097429224e72852ba2508e842",
-     "bytes": 7320
+     "sha256": "50ca88da80472e33ce4d28ba69108f71a7b6e1c353a934886ac8cc451d45abcd",
+     "bytes": 7343
     },
     "public/ex/design/fxcut/ariadne@studio.svg": {
      "src": "r4/ex/design/fxcut/ariadne@studio.svg",
-     "sha256": "3a2053efb770d31e5721374c71d7dfe8773397273ba15ca669388b36378fb611",
-     "bytes": 8044
+     "sha256": "cbb48b08447d652d7f7b2dc565b51ca7f0fb42219be9840df6231b634143b1a3",
+     "bytes": 8067
     },
     "public/ex/design/fxcut/atlas@11-02-pm.svg": {
      "src": "r4/ex/design/fxcut/atlas@11-02-pm.svg",
@@ -5314,17 +5319,17 @@
     },
     "public/ex/design/fxcut/bday-land@cake.svg": {
      "src": "r4/ex/design/fxcut/bday-land@cake.svg",
-     "sha256": "41f9a5744b6522b33bc1bb9f277ce21440a71920077844b10f4c532531cf56a4",
+     "sha256": "7eee74ed603e6b0d8ef0664fd1161bd9262e7362726860f57b5ce9e9d04c3e4d",
      "bytes": 4815
     },
     "public/ex/design/fxcut/bday-land@leave-a-card.svg": {
      "src": "r4/ex/design/fxcut/bday-land@leave-a-card.svg",
-     "sha256": "27af12ff0a92fd53246da71ce2894cc148ab0aa8b8aff7b00dc72c79288b313f",
+     "sha256": "b8c38ec0f4558e883637769a6a781e7c508c8a1a8b19b01d17391fbbebe2d369",
      "bytes": 3691
     },
     "public/ex/design/fxcut/bday-land@toss.svg": {
      "src": "r4/ex/design/fxcut/bday-land@toss.svg",
-     "sha256": "b9d3707211a8a40a86bacc09716518205c5e2397267ff35ce0bbca6d37b92125",
+     "sha256": "c3b0216e555eb8c3a091e8dccb77f85474952790bef6e81de0b56c84896b98f4",
      "bytes": 6071
     },
     "public/ex/design/fxcut/claude-of-tanks@a-firing.svg": {
@@ -5409,8 +5414,8 @@
     },
     "public/ex/design/fxcut/hackprinceton@a-fan.svg": {
      "src": "r4/ex/design/fxcut/hackprinceton@a-fan.svg",
-     "sha256": "022278564b75512dff464e4c1ab2c0b937a30d0bbb7f7a8977c471b9a682f83c",
-     "bytes": 7153
+     "sha256": "0d388eea88af1b29851818a1c0b506bc3ed5bc7ee909d3ee3e6c3eecef96ecca",
+     "bytes": 7255
     },
     "public/ex/design/fxcut/jarhead@flight.svg": {
      "src": "r4/ex/design/fxcut/jarhead@flight.svg",
@@ -5459,7 +5464,7 @@
     },
     "public/ex/design/fxcut/loop@chips.svg": {
      "src": "r4/ex/design/fxcut/loop@chips.svg",
-     "sha256": "2cd9665e2b298f2fb6f337657df8f982e42626e6c7002ddb5353ea0eddbe4199",
+     "sha256": "39c0190fc498e8142778c452d354b1e9ba88d05f72e146b11c71def20d7f1a0a",
      "bytes": 6690
     },
     "public/ex/design/fxcut/lootbox-simulator@a-pull.svg": {
@@ -5679,8 +5684,8 @@
     },
     "public/ex/design/fxcut/shirushi@b-lift.svg": {
      "src": "r4/ex/design/fxcut/shirushi@b-lift.svg",
-     "sha256": "875054ddc0be6e911a424bf59deb37a61e3f851e42c6a29122f81aef7134bbfa",
-     "bytes": 7352
+     "sha256": "d45265f54eea2cb6939d623b43379789ded1b654c6677c9dac6fdabdcb7c9475",
+     "bytes": 7425
     },
     "public/ex/design/fxcut/sigil-ui@burst.svg": {
      "src": "r4/ex/design/fxcut/sigil-ui@burst.svg",
@@ -5724,17 +5729,17 @@
     },
     "public/ex/design/fxcut/turboslide@fan.svg": {
      "src": "r4/ex/design/fxcut/turboslide@fan.svg",
-     "sha256": "d8dfbf231d2122e77c2fb8c5d5e521cd9f90ac4e1e29c1e4729e48a2c9600610",
+     "sha256": "2574f1110530bef4a094ce9ea495e7129b965d05f427edc625c7b5de429f6e58",
      "bytes": 5124
     },
     "public/ex/design/fxcut/turboslide@final.svg": {
      "src": "r4/ex/design/fxcut/turboslide@final.svg",
-     "sha256": "6d79b4e42a78d23b214d86993a2b10bc046c03c5640696f1b697a8d484741251",
+     "sha256": "356e9662acd14b4c23f08559368926309427c31b654c9c3fbf9cac5b7083a841",
      "bytes": 4120
     },
     "public/ex/design/fxcut/turboslide@stream.svg": {
      "src": "r4/ex/design/fxcut/turboslide@stream.svg",
-     "sha256": "8c3aceb482ab7631d0acf314e7a7b8b32b0c26e7e3d517b5e4d6662515c386a4",
+     "sha256": "41e7a1df845bc11f0d93a8335e6386739f6941173f27f86c282a4c5964f1cee0",
      "bytes": 5286
     },
     "public/ex/design/lit/agent-machines@bezel.svg": {
@@ -6749,7 +6754,7 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "eb206a47d56415920d25a0cdeb03083be49a07587879df4de4aad91f2ea28771",
+     "sha256": "c0cce144b4a97294753e77a323aadca9d35d51e0c1026382b972b20171f1098d",
      "bytes": 73983
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
@@ -8524,13 +8529,13 @@
     },
     "public/ex/media/lootbox-simulator/loop.jpg": {
      "src": "r4/ex/media/lootbox-simulator/loop.jpg",
-     "sha256": "89b222bdc7886689ac1314a30ef3043caf055cad1179f69ec63ef84b394d4775",
-     "bytes": 162931
+     "sha256": "bec5fb25350877a4362da1fadbe667cc64ab743b926bf33143b52587cefdf428",
+     "bytes": 171642
     },
     "public/ex/media/lootbox-simulator/loop.mp4": {
      "src": "r4/ex/media/lootbox-simulator/loop.mp4",
-     "sha256": "3a8a5c744c123bf96454d3443874bf4796ebb0dbdca6ea1678c274206bfcee37",
-     "bytes": 576470
+     "sha256": "27bc47a8d959fc109d0d582d437d624304353aacb9a30b64c6bc0cad5043df08",
+     "bytes": 745367
     },
     "public/ex/media/mailroom/alt/belt/cast.webp": {
      "src": "r4/ex/media/mailroom/alt/belt/cast.webp",

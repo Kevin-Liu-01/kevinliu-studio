@@ -249,11 +249,21 @@
     "questions": "질문"
   },
   "launches": {
-    "title": "런칭 영상",
-    "description": "{name}의 런칭 영상: Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines, General Translation.",
+    "title": "영상",
+    "description": "{name}의 영상: Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines, General Translation.",
     "imageAlt": "{name}의 런칭 영상 스틸",
     "post": "게시물",
     "card": "카드",
+    "credits": "크레딧",
+    "play": "재생",
+    "pause": "일시정지",
+    "position": "재생 위치",
+    "fullscreen": "전체 화면",
+    "series": {
+      "product": "제품",
+      "blog": "블로그",
+      "translation": "번역 시리즈"
+    },
     "films": {
       "hello": "Hello",
       "globe": "지구본",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Claude로 제작",
       "productFilms": "제품 영상을 위한 영상 번역",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "사람을 위한 문서 설계"
+      "designingDocs": "사람을 위한 문서 설계",
+      "seriesAB": "시리즈 A, 컷 B",
+      "seriesAA": "시리즈 A, 컷 A",
+      "seriesAShort": "시리즈 A, 10초",
+      "rewritingDocs": "사람과 에이전트를 위한 문서 다시 쓰기",
+      "fumaNama": "Fuma Nama, 오픈 소스 개발자의 철학",
+      "releaseBoard": "릴리스 보드",
+      "slash": "Slash",
+      "howItWorks": "작동 방식",
+      "euclid": "유클리드의 중국어 어휘",
+      "journeyWest": "서유기의 영어 이름",
+      "modernHebrew": "현대 히브리어의 어휘",
+      "nishiAmane": "철학의 일본어 어휘",
+      "tyndale": "성경의 영어 어휘",
+      "hunayn": "갈레노스의 아랍어 어휘"
     }
   },
   "notFound": {
@@ -361,7 +385,7 @@
     "pages": "페이지",
     "pageCards": "카드 {n}장 전체와 각 사이트 및 소스를 한눈에 볼 수 있는 표",
     "pageAbout": "{name}의 약력, 프로젝트 및 연락처 링크",
-    "pageLaunches": "런칭 영상 {n}편, 각각 날짜, 길이, 게시물 포함",
+    "pageLaunches": "영상 {n}편, 각각 날짜와 길이 포함",
     "pageBattle": "카드 대전 규칙",
     "everyCardInFull": "모든 카드의 전체 내용",
     "projects": "프로젝트",

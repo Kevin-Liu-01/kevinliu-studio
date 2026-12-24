@@ -1,0 +1,15 @@
+---
+// one film on /launches: its poster under a play key, and its caption (its name in the slot, then FilmMeta)
+import { L } from '../i18n';
+import { M } from '../lib/cards';
+import { launchSrc, launchPoster, type Launch } from '../lib/launches';
+import { launchTitle } from '../lib/twins';
+import Meta from './FilmMeta.astro';
+interface Props { x: Launch; code: string }
+const { x, code } = Astro.props;
+const name = launchTitle(x, code);
+---
+<figure>
+  <div class="fv"><video src={launchSrc(x)} poster={launchPoster(x)} width={x.width} height={x.height} playsinline preload="none" data-seconds={x.duration} aria-label={name}></video><button type="button" class="fplay" aria-label={`${L(code).t('launches.play')}, ${name}`}><Fragment set:html={M.icon('play')} /></button></div>
+  <figcaption><slot /><Meta x={x} code={code} /></figcaption>
+</figure>

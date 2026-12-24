@@ -1,13 +1,44 @@
-/* ---------- /launches: the films as one grid of white tiles on the room's ground (Kevin, 12-17: the flat room), wider
-   than the reading measure. Every frame is 16:9 so the rows line up; a square film sits in it whole. A film loads
-   nothing until played (preload="none"; the poster is the first frame) ---------- */
+/* ---------- /launches: white tiles on the room's ground (Kevin, 12-17: the flat room), wider than the reading measure.
+   A reel is one tile across the page, its screen beside the list of its films; the films of Kevin's own projects are a
+   grid. Every screen is 16:9; a square film sits in it whole ---------- */
 .prose.launches { max-width: 1440px; }
-.films { list-style: none; padding: 0; margin: 8px 0 64px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; }
-/* the tile is the list item: in the human view the figure is .hx, display: contents (machine.css) */
-.prose .films li { margin: 0; display: grid; align-content: start; gap: 12px; padding: 8px 8px 16px; border-radius: 24px; background: var(--clay); box-shadow: var(--raise-s); }
-.films figure { margin: 0; display: grid; gap: 12px; }
-.films .fv { position: relative; }
-.films video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 16px; }
+.reel, .prose .films li { border-radius: 24px; background: var(--clay); box-shadow: var(--raise-s); }
+.prose .reel { margin: 0 0 20px; padding: 8px 8px 16px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 16px; }
+.reel h2 { grid-column: 2; margin: 12px 8px 12px; font: 700 24px/30px var(--sans); text-wrap: balance; }
+.reel h2 .ft { display: block; margin: 0; }
+.reel figure { grid-column: 1; grid-row: 1 / 3; align-content: start; }
+.reel .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; gap: 4px; }
+.prose .reel .list li { margin: 0; }
+.list a { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px; border-radius: 14px; color: var(--ink-1); font: 600 14px/18px var(--sans); text-decoration: none; }
+.list a[aria-current] { background: color-mix(in srgb, var(--ink-1) 9%, transparent); }
+.list a:active { scale: 0.98; }
+.list a:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
+.list img { display: block; width: 96px; height: 54px; border-radius: 9px; }
+.list small { display: block; color: var(--ink-2); font: 500 13px/18px var(--sans); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .list a:not([aria-current]):hover { background: color-mix(in srgb, var(--ink-1) 5%, transparent); } }
+@media (min-width: 901px) {
+  /* five films or fewer: one column of larger stills beside the screen */
+  .list:not(:has(li:nth-child(6))) { grid-template-columns: 1fr; }
+  .list:not(:has(li:nth-child(6))) a { grid-template-columns: 120px minmax(0, 1fr); font-size: 16px; line-height: 21px; }
+  .list:not(:has(li:nth-child(6))) img { width: 120px; height: auto; }
+}
+@media (max-width: 900px) {
+  .prose .reel { grid-template-columns: minmax(0, 1fr); }
+  .prose .reel > .hx > *, .prose .reel > .mx { grid-column: 1; grid-row: auto; }
+  .reel .list { margin-top: 12px; }
+}
+@media (max-width: 560px) {
+  /* the list runs sideways under the screen */
+  .reel .list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 132px; gap: 4px; margin-inline: -8px; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .list a { grid-template-columns: 1fr; align-content: start; gap: 6px; height: 100%; box-sizing: border-box; }
+  .list img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+}
+.films { list-style: none; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+/* the tile is the list item: in the human view .hx is display: contents (machine.css) */
+.prose .films li { margin: 0; display: grid; align-content: start; gap: 12px; padding: 8px 8px 16px; }
+.prose.launches figure { margin: 0; display: grid; gap: 12px; }
+.fv { position: relative; }
+.fv video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 16px; }
 /* the play key: the cards' glyph on a white disc over the poster's middle, until the film plays (round 5) */
 .fplay { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; border-radius: 16px; background: none; color: var(--ink-1); cursor: pointer; }
 .fplay::before { content: ''; grid-area: 1 / 1; width: 64px; height: 64px; border-radius: 50%; background: var(--clay); box-shadow: var(--raise-m); transition: scale var(--t-out, 90ms) var(--ease, ease-out); }
@@ -16,9 +47,25 @@
 .fplay:active::before { scale: 0.96; }
 .fplay:focus-visible { outline: 2px solid var(--clay); outline-offset: -6px; }
 .fplay[hidden] { display: none; }
-.films figcaption { display: grid; gap: 2px; padding: 0 8px; }
-.films .fn { font: 700 17px/24px var(--sans); }
-.films .ft { margin-left: 0.4em; font-weight: 500; color: var(--ink-2); }
-.films .post { display: inline-flex; align-items: center; gap: 5px; }
-.films .post .i { width: 15px; height: 15px; }
-.films .fmeta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; }
+/* the player's keys over the foot of the film (films.js); they leave while it plays and nothing moves */
+.fbar { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 4px; padding: 28px 8px 6px; border-radius: 0 0 16px 16px; color: #fff; background: linear-gradient(transparent, #000b); transition: opacity 160ms; }
+.fbar button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer; }
+.fbar button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.fbar .i { width: 20px; height: 20px; }
+.fbar .slider { flex: 1; min-width: 40px; margin: 0 4px; }
+.ftime { flex: none; font: 600 13px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.fv:not([data-playing]) [data-icon='pause'], .fv[data-playing] [data-icon='play'], .fv:not([data-muted]) [data-icon='mute'], .fv[data-muted] [data-icon='sound'] { display: none; }
+.fv[data-idle] { cursor: none; }
+.fv[data-idle] .fbar:not(:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+.fv:fullscreen { display: grid; background: #000; }
+.fv:fullscreen video { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.fv:fullscreen .fbar { padding: 40px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); border-radius: 0; }
+@media (hover: hover) { .fbar button:hover { background: #fff3; } }
+@media (pointer: coarse) { .fbar button { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .fbar { transition: none; } }
+.launches figcaption { display: grid; gap: 2px; padding: 0 8px; }
+.launches .fn { font: 700 17px/24px var(--sans); }
+.launches .ft { margin-left: 0.4em; font-weight: 500; color: var(--ink-2); }
+.launches .post { display: inline-flex; align-items: center; gap: 5px; }
+.launches .post .i { width: 15px; height: 15px; }
+.launches .fmeta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; }

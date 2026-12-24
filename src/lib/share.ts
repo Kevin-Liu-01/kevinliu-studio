@@ -91,7 +91,7 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
       const row = async (xs: string[]) => h('div', { gap: 14 }, ...(await Promise.all(xs.map(still))));
       return h('div', { width: W, height: H, background: NIGHT, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34 },
         h('div', { flexDirection: 'column', gap: 14 }, await row(ids.slice(0, 3)), await row(ids.slice(3))),
-        h('div', { alignItems: 'center', gap: 22 }, signed(CLAY), word(`${LAUNCHES.length} launch films`, 34, '#b8afa4', 500)));
+        h('div', { alignItems: 'center', gap: 22 }, signed(CLAY), word(`${LAUNCHES.length} films`, 34, '#b8afa4', 500)));
     },
   },
   '404': {

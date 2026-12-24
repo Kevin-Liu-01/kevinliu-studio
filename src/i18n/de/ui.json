@@ -249,11 +249,21 @@
     "questions": "Fragen"
   },
   "launches": {
-    "title": "Launch-Filme",
-    "description": "Die Launch-Filme von {name} für Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines und General Translation.",
+    "title": "Filme",
+    "description": "Die Filme von {name} für Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines und General Translation.",
     "imageAlt": "Standbilder aus den Launch-Filmen von {name}",
     "post": "Beitrag",
     "card": "Karte",
+    "credits": "Quellen",
+    "play": "Abspielen",
+    "pause": "Pausieren",
+    "position": "Position",
+    "fullscreen": "Vollbild",
+    "series": {
+      "product": "Produkt",
+      "blog": "Blog",
+      "translation": "Reihe zur Übersetzung"
+    },
     "films": {
       "hello": "Hello",
       "globe": "Globus",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Mit Claude gebaut",
       "productFilms": "Videoübersetzung für Produktfilme",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "Dokumentation für Menschen gestalten"
+      "designingDocs": "Dokumentation für Menschen gestalten",
+      "seriesAB": "Series A, Schnitt B",
+      "seriesAA": "Series A, Schnitt A",
+      "seriesAShort": "Series A, 10 Sekunden",
+      "rewritingDocs": "Dokumentation für Menschen und Agenten neu schreiben",
+      "fumaNama": "Fuma Nama, die Philosophie eines Open-Source-Entwicklers",
+      "releaseBoard": "Release-Tafel",
+      "slash": "Slash",
+      "howItWorks": "So funktioniert es",
+      "euclid": "Das chinesische Vokabular Euklids",
+      "journeyWest": "Die englischen Namen der Reise nach Westen",
+      "modernHebrew": "Das Vokabular des modernen Hebräisch",
+      "nishiAmane": "Das japanische Vokabular der Philosophie",
+      "tyndale": "Das englische Vokabular der Bibel",
+      "hunayn": "Das arabische Vokabular Galens"
     }
   },
   "notFound": {
@@ -361,7 +385,7 @@
     "pages": "Seiten",
     "pageCards": "alle {n} Karten in einer Tabelle, mit Links zu den Websites und zum Quellcode",
     "pageAbout": "Biografie, Projekte und Kontaktlinks von {name}",
-    "pageLaunches": "{n} Launch-Filme, jeweils mit Datum, Länge und Beitrag",
+    "pageLaunches": "{n} Filme, jeweils mit Datum und Länge",
     "pageBattle": "die Regeln des Kartenkampfs",
     "everyCardInFull": "Alle Karten im Detail",
     "projects": "Projekte",

@@ -103,3 +103,9 @@
 .wall .pocket.dragging > .card.mine::before, .wall .pocket.dragging > .card.mine::after { visibility: hidden; }
 .wall > .pocket[data-drop] { background: var(--ink-1); box-shadow: 0 0 0 2px var(--ink-1); }
 .wall > .pocket[data-drop] > .card { scale: .94; }
+
+/* A slot keeps its plus until its card covers it (src/scripts/wells.js), so it never stands empty while a card is
+   downloading, flying in or still in its pack. Remove waits for the card too. */
+.dock .well.full:is(.due, [data-waiting]) .plus { opacity: 1; }
+.dock .well.full:is(.due, [data-waiting]) .rm { opacity: 0; }
+.dock .well[data-loading] .pic { opacity: 0; }

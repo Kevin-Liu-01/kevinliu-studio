@@ -128,6 +128,9 @@ and each file's source path, sha-256 and size. It is rewritten only when a file 
 nothing new leaves no diff. `pnpm sync --check` exits 1 when any synced file differs from the rounds and names each one,
 so CI or a person can see the repo is behind and why.
 
+After a sync run `node scripts/card-art.mjs`: it puts in the card pictures this repo draws (`scripts/art/`), moves the
+sliced effect marks inside their cards and strikes those cards' effect atlases again (`scripts/card-art.test.mjs`).
+
 `node scripts/lock-check.mjs` needs no rounds folder: it fails when a synced file differs from the lock, is
 missing, or is not in the lock at all (a hand edit, a stray file, a `.tmp` a stopped sync left). `pnpm build` runs
 it first, so the host and CI enforce that the synced folders change only through `pnpm sync`.

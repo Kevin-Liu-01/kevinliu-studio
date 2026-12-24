@@ -2039,3 +2039,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - A drag onto a gallery card exchanges their positions. A phone hold picks up a card after 300 ms. A normal swipe still scrolls. The dock still accepts drops for team selection. Shift with an arrow swaps positions and Shift+Home resets the wall. The visitor's order lives in `kl:wall`. Keep project numbers, the roster and battle seeds independent of that order.
 - Kevin wants the art fixed to the card. Tilt the whole print, keep its sleeve behind the protruding art and leave the check seal visible. Touch packs share the Mat's WebP prints and use the packet clock for skips.
 - Each hit has its own sprite release and recovery. Keep the loaded joint still until the final projectile of that hit has cleared it. Melee contact, ranged arrivals, damage numbers and HP changes use the same hit times.
+
+## 2026-12-24 No default UI, films in reels, whole marks
+
+- Kevin wants no browser default UI anywhere ("NO DEFAULT UI!"). Pickers, sliders, film keys and tooltips are the site's own: `journal.js` `turnPicker`, `src/styles/slider.css`, `src/scripts/films.js`, `src/scripts/tip.js`. `scripts/house-ui.test.mjs` fails a native one.
+- /launches is titled Films and groups them in reels (`REELS` in `src/lib/launches.ts`). The C cut leads the Series A reel. Kevin asked for the films on prototemplate.com/motion; its knowledge base films stay there. Translation films ship their credits file because their picture licences ask for it.
+- A dock slot keeps its plus until the arriving card has landed in it (`src/scripts/wells.js`).
+- An effect mark that crosses the card's side clip is moved inside it whole (`scripts/lib/fx-fit.mjs`). Lootbox Simulator's picture is drawn in this repo (`scripts/art/`). Run `node scripts/card-art.mjs` after every sync, then `scripts/arena/prints.js` for the cards it names.

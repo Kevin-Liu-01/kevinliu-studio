@@ -23,6 +23,8 @@ import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
 import { why } from './lib/why.mjs';
 import { still } from './lib/still.mjs';
+import { fitMarks } from './lib/fx-fit.mjs';
+import { OWN, OWN_EDGES, ownArt } from './lib/own-art.mjs';
 import { battleCode, battleVendor } from './lib/battle-files.mjs';
 import { isShippedScript, unshippedImports } from './lib/imports.mjs';
 
@@ -241,6 +243,8 @@ const nolink = (t) => [/  const NOLINK = new Set\(\[[^\]]*\]\);/.exec(t)?.[0] ??
 const FROST = '.card { --frost-tile: var(--frost, url("data:image/webp;base64,';
 const frost = (t) => { const a = t.indexOf(FROST), e = a < 0 ? -1 : t.indexOf('"))', a); return [e < 0 ? '<none>' : t.slice(a, e + 3), '.card { --frost-tile: var(--frost, none)']; };
 const TRANSFORMS = {
+  // where a redrawn card's picture crosses its frame (scripts/lib/own-art.mjs)
+  'public/ex/media.gen.js': (t) => patch('media.gen.js', t, OWN_EDGES),
   // the round page's head only, for src/lib/cards.ts: its body prints every card, which the site prints itself
   'vendor/ex/index.html': (t) => pageHead(t).map((f) => (/\.css$/.test(f) ? `<link rel="stylesheet" href="${f}"${/data-card-style-sheet/.test(t.slice(t.indexOf(`href="${f}"`), t.indexOf('>', t.indexOf(`href="${f}"`)))) ? ' data-card-style-sheet' : ''}>` : `<script defer src="${f}"></script>`)).join('\n') + '\n',
   // the battle page lives at /battle and /battle/arena here, and returns to the cards at /
@@ -462,6 +466,8 @@ const paintOut = (top, bottom) => async (buf) => {
 const BINARY = {
   'public/battle/r3/media/elo/llms-txt.png': paintOut(760, 830),
   'public/battle/r3/media-moves/elo/mcp-server.webp': paintOut(760, 830),
+  // a card's picture drawn again for this site (scripts/art)
+  ...Object.fromEntries(Object.keys(OWN).map((dest) => [dest, async () => ownArt(dest)])),
 };
 
 // ---------- the scan: scripts/rules.mjs, the same rules the release guard reads dist with ----------
@@ -505,6 +511,7 @@ for (const [stage, rules] of Object.entries(STAGES)) {
       else if (at !== blobSha(buf)) { problems.push(`${dest}: ${rel(ROUNDS, src)} differs from the ${stage} pin ${PIN[stage]}`); continue; }
       try {
         if (TRANSFORMS[dest]) buf = Buffer.from(TRANSFORMS[dest](buf.toString('utf8')));
+        if (dest.endsWith('.svg')) buf = Buffer.from(fitMarks(dest, buf.toString('utf8')));
         if (PHONE[dest]) buf = Buffer.from(PHONE[dest](buf.toString('utf8')));
         if (BINARY[dest]) buf = await BINARY[dest](buf);
         // no transition in any sheet of the cards (scripts/lib/still.mjs), after the anchored patches read the rounds' text

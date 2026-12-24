@@ -249,11 +249,21 @@
     "questions": "Questions"
   },
   "launches": {
-    "title": "Films de lancement",
-    "description": "Les films de lancement de {name} pour Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines et General Translation.",
+    "title": "Films",
+    "description": "Les films de {name} pour Byeonhwa, redline, Katagami, Glyphfield, Claude of Tanks, CoTFly, Jarhead, Local Search, Agent Machines et General Translation.",
     "imageAlt": "Images des films de lancement de {name}",
     "post": "Publication",
     "card": "Carte",
+    "credits": "Crédits",
+    "play": "Lire",
+    "pause": "Pause",
+    "position": "Position",
+    "fullscreen": "Plein écran",
+    "series": {
+      "product": "Produit",
+      "blog": "Blog",
+      "translation": "Série sur la traduction"
+    },
     "films": {
       "hello": "Hello",
       "globe": "Globe",
@@ -268,7 +278,21 @@
       "builtWithClaude": "Conçu avec Claude",
       "productFilms": "Traduction vidéo pour les films produit",
       "shopifyHydrogen": "Shopify Hydrogen",
-      "designingDocs": "Concevoir une documentation pour les humains"
+      "designingDocs": "Concevoir une documentation pour les humains",
+      "seriesAB": "Série A, montage B",
+      "seriesAA": "Série A, montage A",
+      "seriesAShort": "Série A, 10 secondes",
+      "rewritingDocs": "Réécrire la documentation pour les humains et les agents",
+      "fumaNama": "Fuma Nama, la philosophie d’un créateur open source",
+      "releaseBoard": "Tableau des versions",
+      "slash": "Slash",
+      "howItWorks": "Comment ça marche",
+      "euclid": "Le vocabulaire chinois d’Euclide",
+      "journeyWest": "Les noms anglais de La Pérégrination vers l’Ouest",
+      "modernHebrew": "Le vocabulaire de l’hébreu moderne",
+      "nishiAmane": "Le vocabulaire japonais de la philosophie",
+      "tyndale": "Le vocabulaire anglais de la Bible",
+      "hunayn": "Le vocabulaire arabe de Galien"
     }
   },
   "notFound": {
@@ -361,7 +385,7 @@
     "pages": "Pages",
     "pageCards": "les {n} cartes réunies dans un tableau, avec les sites en ligne et les sources",
     "pageAbout": "la biographie, les projets et les liens de contact de {name}",
-    "pageLaunches": "{n} films de lancement, chacun avec sa date, sa durée et sa publication",
+    "pageLaunches": "{n} films, chacun avec sa date et sa durée",
     "pageBattle": "les règles du combat de cartes",
     "everyCardInFull": "Toutes les cartes en détail",
     "projects": "Projets",

@@ -152,21 +152,45 @@ export function battleJournal(events, E, t, describe) {
     .join('')}${leads}</div>`;
 }
 
-// Only mount a turn picker for longer matches. Its options reuse the
-// localized headings, including Lineups, and work with a phone's own picker.
+// Only mount a turn menu for longer matches. Its rows reuse the localized
+// headings, including Lineups, and mark the section now at the top.
 export function turnPicker(content, t) {
-  const headings = content.querySelectorAll('.journal h3');
+  const headings = [...content.querySelectorAll('.journal h3')];
   if (headings.length < 5) return;
-  const picker = document.createElement('select');
+  const picker = document.createElement('div');
   picker.className = 'turn-picker';
-  const prompt = t('turn.word').trim();
-  picker.setAttribute('aria-label', prompt);
-  picker.add(new Option(prompt, ''));
-  picker.options[0].disabled = true;
-  headings.forEach((heading, i) => picker.add(new Option(heading.textContent, String(i))));
-  picker.onchange = () => {
-    const section = headings[Number(picker.value)].parentElement;
-    picker.selectedIndex = 0;
+  picker.innerHTML = `<button type="button" class="turn-key" popovertarget="turn-menu" aria-expanded="false">${esc(t('turn.word').trim())}</button>
+    <div class="turn-menu" id="turn-menu" popover>${headings.map((h) => `<button type="button">${esc(h.textContent)}</button>`).join('')}</div>`;
+  const [key, menu] = picker.children;
+  const rows = [...menu.children];
+  menu.onbeforetoggle = (e) => {
+    const open = e.newState === 'open';
+    key.setAttribute('aria-expanded', open);
+    if (!open) return;
+    const top = content.getBoundingClientRect().top + 48;
+    const now = headings.findLastIndex((h) => h.parentElement.getBoundingClientRect().top < top);
+    for (const row of rows) row.removeAttribute('aria-current');
+    rows[Math.max(0, now)].setAttribute('aria-current', 'true');
+    const at = key.getBoundingClientRect();
+    menu.style.right = document.documentElement.clientWidth - at.right + 'px';
+    menu.style.top = at.bottom + 6 + 'px';
+    menu.style.maxHeight = innerHeight - at.bottom - 18 + 'px';
+  };
+  menu.ontoggle = (e) => {
+    if (e.newState === 'open') menu.querySelector('[aria-current]').focus();
+  };
+  menu.onkeydown = (e) => {
+    const i = rows.indexOf(document.activeElement);
+    const to = { ArrowDown: Math.min(rows.length - 1, i + 1), ArrowUp: Math.max(0, i - 1), Home: 0, End: rows.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    rows[to].focus();
+  };
+  menu.onclick = (e) => {
+    const i = rows.indexOf(e.target.closest('button'));
+    if (i < 0) return;
+    menu.hidePopover();
+    const section = headings[i].parentElement;
     section.tabIndex = -1;
     section.focus({ preventScroll: true });
     section.scrollIntoView({ block: 'start' });
