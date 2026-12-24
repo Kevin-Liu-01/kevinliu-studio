@@ -258,3 +258,15 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
     * { scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
   }
 }
+
+/* Keep the shared header in place. Only the table crosses the stationary
+   gallery on touch devices, with no viewport-sized zoom on either side. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(to-battle)::view-transition-old(root),
+  html:active-view-transition-type(from-battle)::view-transition-new(root) { animation: none; }
+  html:active-view-transition-type(to-battle)::view-transition-new(root),
+  html:active-view-transition-type(from-battle)::view-transition-new(dock) { animation: kl-arrive 165ms ease-out both; }
+  html:active-view-transition-type(from-battle)::view-transition-old(root),
+  html:active-view-transition-type(to-battle)::view-transition-old(dock) { animation: kl-arrive 130ms ease-in reverse both; }
+}
+@keyframes kl-arrive { from { opacity: 0; transform: translateY(14px); } }
