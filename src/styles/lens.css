@@ -98,7 +98,6 @@
 }
 #inspect .sheet-body {
   padding:clamp(22px,2.1vw,36px);overflow:auto;max-height:100%;box-sizing:border-box;
-  scrollbar-width:thin;scrollbar-color:var(--hairline) transparent;
 }
 #inspect .rname h2 {font:800 clamp(25px,2.15vw,34px)/1.1 var(--sans);letter-spacing:-.035em;overflow-wrap:anywhere}
 #inspect .rname h2 .rlogo {width:1.06em;height:1.06em;vertical-align:-.15em;margin-right:.32em;border-radius:.26em}
@@ -117,20 +116,22 @@
 #inspect .rec h3 {margin:19px 0 12px;font:740 19px/1.15 var(--sans);letter-spacing:-.02em}
 #inspect .figs {gap:7px;margin:0;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
 #inspect .fig {padding:0;border-radius:14px;background:var(--soft);min-width:0}
-#inspect .fig summary {padding:10px 12px;display:grid;gap:2px;align-content:start;box-sizing:border-box;min-height:68px}
+#inspect .fig summary {padding:10px 64px 10px 14px;display:grid;gap:2px;align-content:center;box-sizing:border-box;min-height:72px}
 #inspect .fig b {font:720 clamp(19px,1.65vw,26px)/1.12 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 #inspect .fig .unit {display:block;line-height:1.15;color:var(--ink-2);text-wrap:balance;overflow-wrap:anywhere}
-#inspect .fig .i {--icon:18px;color:var(--ink-2);top:13px;right:11px;translate:none}
+#inspect .fig .i {--icon:44px;color:var(--ink-2);right:12px;width:44px;height:44px}
 #inspect .fig code {overflow-wrap:anywhere;white-space:pre-wrap}
 #inspect .span {font:500 11px/1.3 var(--mono);margin:12px 0 24px}
 #inspect .span .bar {height:3px}
 #inspect .moves {gap:0;margin:0}
 #inspect .mv {padding:0;border-top:1px solid var(--hairline);min-width:0}
 #inspect .mv summary {
-  position:relative;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;
+  position:relative;grid-template-columns:90px minmax(0,1fr);grid-template-rows:auto auto;
   padding:11px 20px 11px 0;gap:4px 13px;align-items:center;
 }
-#inspect .mvt {width:62px;height:46px;border-radius:10px;grid-row:1/3;grid-column:1}
+#inspect .mvt {position:relative;width:90px;height:66px;border-radius:10px;grid-row:1/3;grid-column:1}
+#inspect .mvp {position:relative;display:block;aspect-ratio:15/9;margin:0 0 12px;border-radius:14px;overflow:hidden}
+#inspect .mvp img {width:100%;height:100%;object-fit:cover;display:block}
 #inspect .mvh {height:auto;align-self:end;font:670 16px/1.15 var(--sans);overflow-wrap:anywhere}
 #inspect .mvh b {font-weight:inherit}
 #inspect .mvh .mp {font-weight:760;white-space:nowrap}
@@ -142,8 +143,6 @@
 #inspect .mv[open] summary::after {transform:rotate(-135deg)}
 #inspect .mvf {margin:0 0 10px;font-size:15px}
 #inspect .rec code {margin:0 0 10px;padding:10px 12px;background:var(--soft);border-radius:10px;font:500 11px/1.5 var(--mono)}
-#inspect .rec .pin {margin:16px 0 0;overflow-wrap:anywhere}
-#inspect .pin a {color:var(--ink-2)}
 @media(hover:hover) {
  #inspect :is(.step,.close,.picker button,.swatches button,.acts a):hover {background:var(--soft);color:var(--ink-1)}
  #inspect .mv summary:hover .mvh b {text-decoration:underline;text-underline-offset:3px}
@@ -184,13 +183,16 @@
  #inspect .sheet .swhat {font-size:15px;margin-top:7px}
  #inspect .acts {margin-top:14px}
  #inspect .fig b {font-size:21px}
+ #inspect .fig summary {padding-right:52px}
+ #inspect .fig .i {--icon:36px;right:10px;width:36px;height:36px}
 }
 @media(max-width:359px) {
  #inspect .acts :is(.press,.addbtn) {font-size:13px}
- #inspect .fig .i {display:none}
+ #inspect .fig summary {padding:9px 40px 9px 10px}
+ #inspect .fig .i {--icon:28px;right:8px;width:28px;height:28px}
  #inspect .mvh {font-size:14px}
- #inspect .mv summary {grid-template-columns:48px minmax(0,1fr);gap:3px 9px}
- #inspect .mvt {width:48px;height:39px}
+ #inspect .mv summary {grid-template-columns:60px minmax(0,1fr);gap:3px 9px}
+ #inspect .mvt {width:60px;height:44px}
 }
 @media(orientation:landscape) and (min-width:681px) and (max-height:560px) {
  #inspect {
@@ -200,7 +202,7 @@
  #inspect .lens-bar {width:var(--sw);margin-right:2vw}
  #inspect .close {right:max(0px,env(safe-area-inset-right) - 2vw)}
  #inspect .lens-layout {height:100dvh;margin-top:calc(-1 * var(--cap));align-items:stretch}
- #inspect .stand {align-content:safe center;overflow:auto;scrollbar-width:thin;gap:8px;padding:6px 0 8px}
+ #inspect .stand {align-content:safe center;overflow:auto;gap:8px;padding:6px 0 8px}
  #inspect .stand::before {inset:0}
  #inspect .finishes {gap:2px;min-height:0}
  #inspect .swatches .pthumb {height:40px}

@@ -1,12 +1,10 @@
 ---
-// Main's pixel battle (src/battle/), at /battle/classic: the same engine as the 3D battle (src/duel/), drawn with sprites on a
-// card mat or a painted floor. The switch in its rail carries the battle under way between the two.
+// The pixel battle (src/battle/), at /battle/classic: the same engine as the 3D battle (src/duel/), drawn with sprites on a
+// card mat or a painted floor. The switch in the header carries the battle under way between the two.
 import BattleFrame from './BattleFrame.astro';
-import BattleModes from './BattleModes.astro';
-import { NAME } from '../lib/site';
 import { L } from '../i18n';
 import { versioned } from '../lib/assets';
-import { KL_PATH } from '../lib/cards';
+import { abilityWords } from '../lib/i18n-battle';
 import '../battle/battle.css';
 import '../battle/arena.css';
 import '../battle/rings.css';
@@ -14,6 +12,7 @@ import '../battle/mat.css';
 import '../battle/journal.css';
 import '../battle/matchup.css';
 import '../battle/kit.css';
+import '../battle/ability.css';
 import { playmats } from '../battle/engine.js';
 import { icon } from '../battle/art.js';
 interface Props { mode?: 'mat' | 'arena'; code?: string }
@@ -27,23 +26,7 @@ const sound = versioned('/sound/sound.js');
 ---
 <BattleFrame kind="classic" code={code} boot base={`/battle/${mode}/`} preload={[engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
-    data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
-    <header class="rail" aria-label={labels('titleClassic')}>
-      <a class="brand" href={l.p('/')} aria-label={t('frame.brand')}><svg aria-hidden="true" viewBox="8 5 80 80"><path fill="currentColor" d={KL_PATH}/></svg><span>{NAME}</span></a>
-      <BattleModes code={code} current="classic" />
-      <div class="tools">
-        {/* the floor this battle stands on; only the other one shows (arena.css) */}
-        {(['mat','arena'] as const).map(m => <button id={`mode-${m}`} title={labels(m)} aria-label={labels(m)} aria-pressed={mode === m} aria-keyshortcuts="M"><Fragment set:html={icon(m)} /></button>)}
-        <button id="speed" title={labels('speed')} aria-keyshortcuts="X">1×</button>
-        <button id="sound" title={labels('sound')} aria-label={labels('sound')} aria-keyshortcuts="N" aria-pressed="false"><Fragment set:html={icon('sound') + icon('mute')} /></button>
-        <button id="motion" title={t('frame.pause')} aria-label={t('frame.pause')} aria-pressed="false">
-          <svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="resume" d="M6 4v16l14-8Z"/></svg>
-        </button>
-        <button id="replay" title={labels('replay')} aria-label={labels('replay')} aria-keyshortcuts="R" disabled><Fragment set:html={icon('replay')} /></button>
-        <button id="logb" title={labels('log')} aria-label={labels('log')} aria-keyshortcuts="L"><Fragment set:html={icon('log')} /></button>
-        <a id="leave" title={labels('leave')} aria-label={labels('leave')} href={l.p('/')}><Fragment set:html={icon('leave')} /><span>{labels('leave')}</span></a>
-      </div>
-    </header>
+    data-words={abilityWords(code)} data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
     <section id="board" aria-label={labels('board')}>
       <div class="world">
         <div class="sky"></div>
@@ -84,11 +67,11 @@ const sound = versioned('/sound/sound.js');
     <nav id="console" aria-label={labels('commands')}>
       <div class="command-row">
         <div class="prompt"><Fragment set:html={icon('star')} /><strong id="prompt"></strong><span id="order"></span></div>
+        <button id="ability" aria-keyshortcuts="5 Shift+5" disabled></button>
         <div class="actions">
           {['guard','switch','kit','auto'].map(k => <button id={k} aria-keyshortcuts={k[0]?.toUpperCase()}>
             <Fragment set:html={icon(k)} />{labels(k)}
           </button>)}
-          <button id="tower" hidden></button>
         </div>
       </div>
       {/* The live controls fill these same boxes. Size the field before

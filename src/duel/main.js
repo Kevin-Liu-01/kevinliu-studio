@@ -94,6 +94,8 @@ async function bring(/** @type {string} */ side, /** @type {any} */ c, /** @type
 }
 
 async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
+  // a card's ability comes once a battle, so it is announced: the card's own face crosses the field with its name
+  if (e.move.index === E.ABILITY) { sfx('bt.launch'); await H.cutin({ side: e.side, name: e.move.name, card: who(e.card).card, color: who(e.card).energy, still: G.calm.matches }); }
   const side = e.side, to = A.foe(side), d = e.move.discipline === 'Neutral' ? 'Infra' : e.move.discipline, hue = disc(d), hit = group.find((x) => x.kind === 'hit'), miss = group.find((x) => x.kind === 'miss'), crit = group.some((x) => x.kind === 'crit'), n0 = named(side, who(e.card).title);
   H.log(say('used', { card: B(n0), move: B(e.move.name) }), side); H.caption(say('used', { card: B(n0), move: `<b style="color:${hue.light}">${esc(e.move.name)}</b>` }));
   for (const t of group.filter((x) => x.kind === 'trait')) { sfx('bt.trait'); H.shout(t.trait, 'trait', hue.light); }
@@ -122,7 +124,9 @@ async function doEffect(/** @type {any} */ e, /** @type {any} */ st) {
   if (/Up$/.test(t) && t !== 'critUp') {
     const key = t.replace('Up', ''), up = (e.amount ?? 1) > 0, w = N.stat(key); sfx('bt.fx.statup'); if (on) { A.bob(side, up); FX.rise(side, up); H.pop(A.spot(side), `${w} ${up ? '+' : '−'}${Math.abs(e.amount)}`, up ? 'stat' : 'down'); }
     plate(side, st); tell(say(up ? (Math.abs(e.amount) > 1 ? 'wayUp' : 'up') : 'dn', { card: B(nm), stat: w })); await wait(480);
-  } else if (t === 'critUp') { sfx('bt.fx.critup'); if (on) { A.bob(side); FX.rise(side, true, '#ffd931'); } tell(say('critUp', { card: B(nm) })); await wait(480); }
+  } else if (/^(atk|def|spd)Down$/.test(t)) { const w = N.stat(t.slice(0, 3)); sfx('bt.fx.recoil'); if (on) { A.bob(side, false); FX.rise(side, false); H.pop(A.spot(side), `${w} −${e.amount}`, 'down'); } plate(side, st); tell(say('dn', { card: B(nm), stat: w })); await wait(480); }
+  else if (t === 'refill' || t === 'wipe') { const line = N.battle(`ability.${t}`, { n: e.amount }); sfx(t === 'wipe' ? 'bt.fx.recoil' : 'bt.fx.statup'); if (on) { if (t === 'wipe') A.guard(side, false); A.bob(side, t !== 'wipe'); FX.rise(side, t !== 'wipe', t === 'wipe' ? undefined : '#8fd0ff'); } plate(side, st); tell(`${B(nm)}: ${esc(line)}`); await wait(480); }
+  else if (t === 'critUp') { sfx('bt.fx.critup'); if (on) { A.bob(side); FX.rise(side, true, '#ffd931'); } tell(say('critUp', { card: B(nm) })); await wait(480); }
   else if (t === 'barrier') { sfx('bt.fx.barrier'); if (on) { A.guard(side, true); FX.ring(A.AT[side], '#8fd0ff', { r: 2.8 }); } tell(say('barrier', { card: B(nm) })); await wait(460); }
   else if (t === 'heal' || t === 'drain') { sfx('bt.fx.heal'); tell(say('restores', { card: B(nm), n: e.amount })); if (on && e.hp && e.hp[1] > e.hp[0]) { FX.heal(side); H.pop(A.spot(side), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 380); } else await wait(300); plate(side, st); }
   else if (t === 'recoil') { sfx('bt.fx.recoil'); tell(say('recoil', { card: B(nm), n: e.amount })); if (on && e.hp) { A.struck(side, 0.12); H.pop(A.spot(side), `${e.amount}`, 'weak'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); } plate(side, st); }
@@ -137,12 +141,12 @@ async function doStatus(/** @type {any} */ e, /** @type {any} */ st) {
 }
 
 // ---------------------------------------------------------------- asking
-/** Leave the interface its room: the view is centred in what the rail, the plates and the deck leave free. On an upright phone
+/** Leave the interface its room: the view is centred in what the plates and the deck leave free. On an upright phone
  * the field gets the deck's place back while a turn plays; on its side the deck stands in the two corners the thumbs reach. */
 let first = true;
 function room() {
-  const small = H.small.matches, tall = innerHeight > innerWidth, rail = $('.rail').offsetHeight, plate = $('.plate.rival').offsetHeight || 58, asking = root.dataset.phase === 'command';
-  const deck = $('.deck').offsetHeight, to = root.dataset.phase === 'end' ? { top: rail * (small ? 1 : 0.6), bottom: small && !tall ? 10 : deck * (tall ? 1 : 0.8) } : small && tall ? { top: rail + plate, bottom: asking ? deck + plate + 24 : plate + 92 } : small ? { top: rail + 14, bottom: asking ? 26 : 10 } : { top: rail * 0.6, bottom: where === 'mat' ? 190 : 96 }, from = { top: G.free.top, bottom: G.free.bottom };
+  const small = H.small.matches, tall = innerHeight > innerWidth, plate = $('.plate.rival').offsetHeight || 58, asking = root.dataset.phase === 'command';
+  const deck = $('.deck').offsetHeight, to = root.dataset.phase === 'end' ? { top: 0, bottom: small && !tall ? 10 : deck * (tall ? 1 : 0.8) } : small && tall ? { top: plate + 8, bottom: asking ? deck + plate + 24 : plate + 92 } : small ? { top: 14, bottom: asking ? 26 : 10 } : { top: 0, bottom: where === 'mat' ? 210 : 140 }, from = { top: G.free.top, bottom: G.free.bottom };
   if (from.top === to.top && from.bottom === to.bottom) return;
   tween(first ? 0 : 320, (t) => { G.free.top = from.top + (to.top - from.top) * t; G.free.bottom = from.bottom + (to.bottom - from.bottom) * t; G.aimView(); }, ease.inOut); first = false;
 }
@@ -158,7 +162,8 @@ const command = () => { root.dataset.phase = 'command'; A.shot('wide', 420); sho
 const ask = () => new Promise((resolve) => {
   leaveAsk = (v = null) => resolve(v);
   const st = match.state, s = st.sides.player, f = s.team[s.active], def = E.fighterDef(f.id), foe = st.sides.rival.team[st.sides.rival.active]; command();
-  H.ask({ who: { ...who(f.id), slot: s.active, hp: f.hp, maxHp: f.maxHp, disciplines: def.disciplines }, moves: def.moves.map((/** @type {any} */ m, /** @type {number} */ i) => ({ ...m, pp: f.pp[i], of: m.pp })), foeDisc: E.fighterDef(foe.id).disciplines, foeHp: foe.hp, foeMax: foe.maxHp, pace: Math.sign(E.effectiveSpeed(f) - E.effectiveSpeed(foe)), matchup: E.matchup, expect: (/** @type {any} */ m) => { try { return E.expectedDamage(f, foe, m); } catch { return null; } },
+  H.ask({ who: { ...who(f.id), slot: s.active, hp: f.hp, maxHp: f.maxHp, disciplines: def.disciplines }, moves: def.moves.map((/** @type {any} */ m, /** @type {number} */ i) => ({ ...m, pp: f.pp[i], of: m.pp })),
+    ability: def.ability && { ...def.ability, index: E.ABILITY, state: !f.pp[E.ABILITY] ? 'used' : E.abilityReady(f) ? 'ready' : 'charging' }, foeDisc: E.fighterDef(foe.id).disciplines, foeHp: foe.hp, foeMax: foe.maxHp, pace: Math.sign(E.effectiveSpeed(f) - E.effectiveSpeed(foe)), matchup: E.matchup, expect: (/** @type {any} */ m) => { try { return E.expectedDamage(f, foe, m); } catch { return null; } },
     legal: match.legal(), kit: match.kit('player'), kitLeft: E.KIT_USES - st.stats.player.items, bench: benchOf('player', st), pick: (/** @type {any} */ a) => { sfx('bt.ui.confirm'); buzz(8); resolve(a); }, auto: () => { sfx('bt.ui.confirm'); buzz(8); resolve('auto'); } });
   room();
 });
@@ -170,7 +175,7 @@ const WHERE_KEY = 'kevin-liu-studio:duel-where'; let where = asked('mode') ?? ''
 const segs = /** @type {any[]} */ ([...document.querySelectorAll('.modes [data-where]')]), showWhere = () => { root.dataset.where = where; for (const b of segs) if (b.dataset.where === where) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); };
 showWhere();
 /** The address holds the battle: its teams, its seed and every command so far, so a reload or a shared link opens on the same
- * turn, and the rail's links carry it to the other two (../battle/main.js reads and writes the same). Leave gives the wall its team back. */
+ * turn, and the header's links carry it to the other two (../battle/main.js reads and writes the same). Leave gives the wall its team back. */
 function save() {
   const at = new URLSearchParams(location.search); for (const k of ['team', 'rival', 'seed', 'trainer', 'mode']) at.delete(k);
   const rec = match.record(), over = match.phase === 'over', hash = rules.toHash({ ...rec, forms: false, stamp: true }) + (rules.needsForms(match.team, match.rival) ? '&forms=0' : ''), go = hash + (!over && hash.includes('&log=') ? '&resume=1' : '');
@@ -178,7 +183,9 @@ function save() {
   history.replaceState(history.state, '', to(where) + go);
   const [mine, theirs] = [T.two.player.who?.id, T.two.rival.who?.id];
   for (const a of segs) a.href = a.dataset.where === 'classic' ? root.dataset.classic + go + (mine && theirs ? `&leaders=${mine},${theirs}` : '') : `${to(a.dataset.where)}${go}&mode=${a.dataset.where}`;
-  for (const a of root.querySelectorAll('.brand, .leave')) a.href = `${root.dataset.home}#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+  for (const a of /** @type {any} */ (document.querySelectorAll('header.top .brand, header.top [data-home]'))) a.href = `${root.dataset.home}#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+  // the current place and another language both keep the match in hand
+  for (const a of /** @type {any} */ (document.querySelectorAll('header.top .links [aria-current=page], #lang-menu a'))) a.hash = location.hash;
 }
 addEventListener('hashchange', () => location.reload());
 /** Go to where this battle stands. Returns the place's name. */
@@ -186,26 +193,29 @@ async function go(/** @type {string} */ lead) { const name = await W.travel(wher
 /** The card table shows both teams' cards as they stand. */
 function table(st = match.state) { W.here().sync?.(Object.fromEntries(['player', 'rival'].map((side) => [side, st.sides[side].team.map((/** @type {any} */ f, /** @type {number} */ i) => ({ id: f.id, face: () => A.faceOf(who(f.id)), hp: f.hp / f.maxHp, active: i === st.sides[side].active, seen: side === 'player' || seen.has(i) }))]))); }
 const pause = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+// The header prints the battle's keys twice, in its pill and in the More sheet (../components/Header.astro). Both copies are one key.
+const keys = (/** @type {string} */ name) => /** @type {any[]} */ ([...document.querySelectorAll(`header.top [data-key="${name}"]`)]);
+const closeMore = () => $('#more-sheet:popover-open')?.hidePopover();
+/** Speed changes in place, so its sheet stays open; the others show something under it. */
+const onKey = (/** @type {string} */ name, /** @type {() => void} */ fn, stay = false) => { for (const b of keys(name)) b.onclick = () => { if (!stay) closeMore(); fn(); }; };
 let moving = false;
 async function switchTo(/** @type {string} */ to) {
   if (moving || to === where || !match || root.dataset.phase === 'load') return; moving = true; where = to; try { localStorage.setItem(WHERE_KEY, where); } catch { /* private mode */ } showWhere(); save();
   root.dataset.veil = ''; H.quiet(); await pause(200); await go(match.state.teams.rival[0]); T.stand(W.here().stand); room(); A.shot(root.dataset.phase === 'end' ? 'won' : 'wide', 0); await G.compile(G.scene); delete root.dataset.veil; moving = false;
 }
 // the arena and the mat change in place; the third is a page of its own, and any of them opens in a tab
-for (const a of segs) if (a.dataset.where !== 'classic') a.onclick = (/** @type {any} */ e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); switchTo(a.dataset.where); };
-const whoBtn = $('.tools .who'), picker = $('.pick'); const openPick = (/** @type {boolean} */ on) => { picker.hidden = !on; whoBtn.setAttribute('aria-expanded', String(on)); if (on) { openMenu(false); H.trainers(T.ROSTER, T.two.player.who?.id, async (/** @type {string} */ id) => { await T.choose(id); H.me(T.two.player.who); save(); openPick(false); whoBtn.focus({ preventScroll: true }); speak('player', 'enter', 1500); }); } };
-// on a small screen the rail's keys are a sheet: the ones that change something in place leave it open
-const moreBtn = $('.tools .more'), openMenu = (/** @type {boolean} */ on) => { root.toggleAttribute('data-menu', on); moreBtn.setAttribute('aria-expanded', String(on)); };
-moreBtn.onclick = () => { openPick(false); openMenu(!root.hasAttribute('data-menu')); }; $('.keys').addEventListener('click', (/** @type {any} */ e) => { if (!e.target.closest('.speed, .snd, .cloths')) openMenu(false); });
-whoBtn.onclick = () => openPick(picker.hidden);
-addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!picker.hidden) { openPick(false); whoBtn.focus({ preventScroll: true }); } if (root.hasAttribute('data-menu')) { openMenu(false); moreBtn.focus({ preventScroll: true }); } });
-addEventListener('pointerdown', (/** @type {any} */ e) => { if (!picker.hidden && !e.target.closest('.pick, .who')) openPick(false); if (root.hasAttribute('data-menu') && !e.target.closest('.keys, .more')) openMenu(false); if (H.small.matches && root.hasAttribute('data-log') && !e.target.closest('.log, .logb')) logBtn.click(); });
+for (const a of segs) if (a.dataset.where !== 'classic') a.onclick = (/** @type {any} */ e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); closeMore(); switchTo(a.dataset.where); };
+const picker = $('.pick'), backToTrainer = () => keys('trainer').find((b) => b.offsetParent)?.focus({ preventScroll: true });
+const openPick = (/** @type {boolean} */ on) => { picker.hidden = !on; for (const b of keys('trainer')) b.setAttribute('aria-expanded', String(on)); if (on) H.trainers(T.ROSTER, T.two.player.who?.id, async (/** @type {string} */ id) => { await T.choose(id); H.me(T.two.player.who); save(); openPick(false); backToTrainer(); speak('player', 'enter', 1500); }); };
+onKey('trainer', () => openPick(picker.hidden));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !picker.hidden) { openPick(false); backToTrainer(); } });
+addEventListener('pointerdown', (/** @type {any} */ e) => { if (!picker.hidden && !e.target.closest('.pick, [data-key=trainer]')) openPick(false); if (H.small.matches && root.hasAttribute('data-log') && !e.target.closest('.log, [data-key=log]')) showLog(); });
 
 // ---------------------------------------------------------------- showing it again
-const replayBtn = $('.replayb'), first1 = () => match.events[1]?.state ?? match.state;
+const first1 = () => match.events[1]?.state ?? match.state;
 /** The turn just played: what stood before it, and its events. */
 const lastTurn = () => { const k = match?.events.findLastIndex((/** @type {any} */ e) => e.kind === 'turn') ?? -1; return k > 0 ? { from: match.events[k - 1].state, events: match.events.slice(k) } : null; };
-const showReplay = () => { replayBtn.disabled = root.dataset.phase !== 'command' || !lastTurn(); };
+const showReplay = () => { for (const b of keys('replay')) b.disabled = root.dataset.phase !== 'command' || !lastTurn(); };
 /** Stand both sides as they were at a moment, with nobody walking on. */
 async function stageAs(/** @type {any} */ st) {
   root.dataset.veil = ''; await pause(200); FX.clear(); M.sweep(); H.quiet();
@@ -216,7 +226,7 @@ async function rewatch(/** @type {any[]} */ events, /** @type {any} */ from, /**
   root.dataset.phase = 'turn'; root.dataset.replay = ''; H.away(); stopParty(); showReplay();
   await stageAs(from); await wait(260); await present(events, id); if (id === run) { await wait(300); await stageAs(match.state); } delete root.dataset.replay;
 }
-replayBtn.onclick = () => { if (!replayBtn.disabled) leaveAsk('replay'); };
+onKey('replay', () => leaveAsk('replay'));
 
 // ---------------------------------------------------------------- a battle
 let current = Promise.resolve();
@@ -280,26 +290,27 @@ const STREAK_KEY = 'kevin-liu-studio:duel-streak';
 /** A fighter's record as it stands now. */
 function record(/** @type {string} */ side) {
   if (!match || A.sides[side].who == null) return; const s = match.state.sides[side], f = s.team[s.active], def = E.fighterDef(f.id), c = who(f.id), at = (/** @type {string} */ k) => ({ now: def.stats[k] * E.stageMultiplier(f.stages[k] ?? 0), stage: f.stages[k] ?? 0 });
-  H.record({ side, id: f.id, title: c.title, card: c.card, cost: def.cost, disciplines: def.disciplines, trait: def.trait, moves: def.moves, stats: { hp: { now: f.hp }, atk: at('atk'), def: at('def'), spd: at('spd') }, beats: E.RING.filter((/** @type {string} */ d) => def.disciplines.some((/** @type {string} */ m) => E.matchup(m, [d]) > 1)), loses: E.RING.filter((/** @type {string} */ d) => E.matchup(d, def.disciplines) > 1) });
+  H.record({ side, id: f.id, title: c.title, card: c.card, cost: def.cost, disciplines: def.disciplines, trait: def.trait, moves: def.ability ? [...def.moves, { ...def.ability, own: true }] : def.moves, stats: { hp: { now: f.hp }, atk: at('atk'), def: at('def'), spd: at('spd') }, beats: E.RING.filter((/** @type {string} */ d) => def.disciplines.some((/** @type {string} */ m) => E.matchup(m, [d]) > 1)), loses: E.RING.filter((/** @type {string} */ d) => E.matchup(d, def.disciplines) > 1) });
 }
 const ring = () => { if (match) { const on = (/** @type {string} */ side) => E.fighterDef(match.state.sides[side].team[match.state.sides[side].active].id).disciplines; H.ring({ mine: on('player'), theirs: on('rival') }); } };
 const pickTeam = () => { if (match) H.picker({ cards: E.FIGHTERS.map((/** @type {any} */ f) => ({ id: f.id, title: who(f.id).title, card: who(f.id).card, cost: f.cost, disciplines: f.disciplines })), budget: E.RULES.team.budget, size: E.RULES.team.size, team: match.team, deal: () => { const all = E.legalTeams(); return all[Math.floor(Math.random() * all.length)]; }, go: (/** @type {string[]} */ team) => start({ team }) }); };
 for (const side of ['player', 'rival']) $(`.plate.${side}`).onclick = () => record(side);
-$('.ringb').onclick = ring; $('.teamb').onclick = pickTeam;
-const fullBtn = $('.fullb'), full = () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); }; fullBtn.hidden = !document.fullscreenEnabled; fullBtn.onclick = full;
+onKey('beats', ring); onKey('team', pickTeam);
+// the whole page, so the header and its keys come along
+const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }; for (const b of keys('full')) b.hidden = !document.fullscreenEnabled; onKey('full', full);
 
 // ---------------------------------------------------------------- what is always there: speed, hurry, sound, log, keys
-const speedBtn = $('.speed'), logBtn = $('.logb'); let speed = Number(localStorage.getItem(SPEED_KEY)) || 1; if (!SPEEDS.includes(speed)) speed = 1;
-const showSpeed = () => { setSpeed(speed); $('b', speedBtn).textContent = `${speed}×`; speedBtn.setAttribute('aria-label', `${N.verb('speed')}, ${speed}×`); }; showSpeed();
-speedBtn.onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1; try { localStorage.setItem(SPEED_KEY, String(speed)); } catch { /* private mode */ } showSpeed(); };
-logBtn.onclick = () => logBtn.setAttribute('aria-pressed', String(root.toggleAttribute('data-log')));
+let speed = Number(localStorage.getItem(SPEED_KEY)) || 1; if (!SPEEDS.includes(speed)) speed = 1;
+const showSpeed = () => { setSpeed(speed); for (const b of keys('speed')) { $('b', b).textContent = `${speed}×`; b.setAttribute('aria-label', `${N.verb('speed')}, ${speed}×`); } }; showSpeed();
+onKey('speed', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1; try { localStorage.setItem(SPEED_KEY, String(speed)); } catch { /* private mode */ } showSpeed(); }, true);
+const showLog = () => { const on = String(root.toggleAttribute('data-log')); for (const b of keys('log')) b.setAttribute('aria-pressed', on); }; onKey('log', showLog);
 // one key each, whatever is on screen
-const KEYS = /** @type {Record<string, () => void>} */ ({ i: () => record('player'), o: () => record('rival'), '?': ring, t: pickTeam, l: () => logBtn.click(), f: () => { if (!fullBtn.hidden) full(); }, r: () => replayBtn.click(), m: () => switchTo(where === 'mat' ? 'arena' : 'mat') });
+const KEYS = /** @type {Record<string, () => void>} */ ({ i: () => record('player'), o: () => record('rival'), '?': ring, t: pickTeam, l: showLog, f: () => { if (document.fullscreenEnabled) full(); }, r: () => keys('replay')[0]?.click(), x: () => keys('speed')[0]?.click(), n: () => $('#sound').click(), m: () => switchTo(where === 'mat' ? 'arena' : 'mat') });
 const hurry = (/** @type {boolean} */ on) => setHurry(on ? 3 : 1), playing = () => !['command', 'end'].includes(root.dataset.phase);
 $('.arena').addEventListener('pointerdown', (/** @type {any} */ e) => { if (!e.target.closest('button, dialog') && playing()) hurry(true); });
 addEventListener('pointerup', () => hurry(false)); addEventListener('pointercancel', () => hurry(false)); addEventListener('blur', () => hurry(false));
 addEventListener('keydown', (/** @type {any} */ e) => {
-  if (H.sheetOpen() || e.target.closest?.('input, textarea')) return;
+  if (H.sheetOpen() || e.target.closest?.('input, textarea') || $('header.top [popover]:popover-open')) return;
   if (e.key === ' ' && playing() && !e.target.closest?.('button:not([disabled])')) { e.preventDefault(); hurry(true); }
   if (!playing() && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { const b = $(`.deck [data-key="${CSS.escape(e.key.length === 1 ? e.key.toLowerCase() : e.key)}"]`); if (b && !b.disabled && e.key !== 'Enter') { e.preventDefault(); b.click(); return; } }
   if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat && KEYS[e.key.toLowerCase()]) { e.preventDefault(); KEYS[e.key.toLowerCase()]?.(); }
@@ -307,7 +318,7 @@ addEventListener('keydown', (/** @type {any} */ e) => {
 addEventListener('keyup', (e) => { if (e.key === ' ') hurry(false); });
 // the check scripts read the running battle through this; the dev server is the only thing that serves it
 if (import.meta.env.DEV || import.meta.env.PUBLIC_DUEL_BENCH) /** @type {any} */ (window).__duel = { E, G, W, A, FX, H, M, T, setSpeed, model, loadModel, match: () => match };
-initSound($('.snd')); G.begin();
+initSound($('#sound')); G.begin();
 ready.then(() => {
   const saved = rules.parseHash(location.hash), list = (/** @type {string} */ k) => q.get(k)?.split(',').filter(Boolean);
   return start({ team: saved.team ?? list('team'), rival: saved.rival ?? list('rival'), seed: saved.seed ?? (q.get('seed') ? Number(q.get('seed')) >>> 0 : undefined), log: saved.log });

@@ -25,8 +25,11 @@ export async function loadBattle(urls) {
     load('/battle/shared/rules.js'),
     load(urls.strings),
   ]);
+  // The abilities are the site's own, so their few words come with the page (BattlePage.astro) and not the synced table.
+  const own = JSON.parse(urls.words);
+  const words = (key, values, count) => (own[key] ? own[key].replace('{n}', values?.n) : t(key, values, count));
   const version = await engineFor(hash, current);
-  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, frozen: Boolean(version.frozen), t };
+  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, frozen: Boolean(version.frozen), t: words };
 }
 
 // The gallery can send the same seed on successive visits. Rotate the

@@ -305,6 +305,40 @@ for (const [i, form] of ['cannon', 'station', 'library', 'mortar', 'lab', 'arch'
   sheets['td-' + form] = [...towers[i][2].split(' '), ...permanent];
 }
 export const sheetMoves = (model) => sheets[model];
+// The signature abilities (scripts/lib/abilities.mjs). The sprite sheets hold rows for the four moves only, so each
+// ability strikes with one of its card's own moves: id, trajectory, prop, count, borrowed move.
+export const specials = {
+  'claude-of-tanks': 'five-shells rain shell 5 column-fire',
+  katagami: '14913-glyphs vortex Aa 10 weight-axis',
+  glyphfield: 'four-formats salvo slide 4 editable-layers',
+  jarhead: 'self-rewrite rewind prompt 4 wake-word',
+  turboslide: 'one-action-table network pointer 6 live-pointers',
+  'sandbox-arena': 'photo-finish track flag 3 side-by-side',
+  loop: 'version-bump rise gear 6 source-scan',
+  'agent-pets': 'mood-swing vortex paw 8 needs-attention',
+  'agent-machines': 'files-survive shield rack 4 provision',
+  prototemplate: '27-directions grid slide 9 studio-field',
+  redline: 'full-rulebook rain finding 9 inline-flags',
+  shirushi: 'carved-by-sound pulse imprint 3 seal-paste',
+  mailroom: 'clean-sweep vortex letter 8 rules',
+  'local-search': 'cache-hit pulse {} 3 browser-query',
+  'bday-land': 'festival-night orbit candle 8 plus999-love',
+  powerlifting: 'kilos-and-pounds split weight 2 84-icons',
+  cotfly: 'full-throttle dash fire 4 inhibition',
+  'kevin-wiki': '7794-links grid node 9 knowledge-graph',
+  atlas: 'survey-sheet grid pin 6 magazine-pages',
+  'sigil-ui': 'contrast-check rainbow tile 6 one-design-file',
+  ariadne: 'peak-hour rain bubble 5 check-in-by-text',
+  'dedalus-terminal': 'birthday-synth pulse note 5 four-candles',
+  sevenfold: 'exact-title ballistic page 1 hybrid-search',
+  ommc: 'final-round ballistic pi 3 test-portal',
+  aurematica: 'all-93-frames rain photo 9 collection-index',
+  'lootbox-simulator': 'legendary-pull pulse coffer 3 portal-summon',
+  hackprinceton: '36-hours vortex timer 6 retrohacks',
+  elo: 'new-alias type **** 6 blind-pair',
+  relay: '306-replays grid bubble 9 jev-choice',
+  podium: 'opposite-ends split rank 2 block-of-five',
+};
 // These keep their project effects, but deliver them at arm's reach. Replay
 // data has no range field, so classification follows move IDs, never power.
 const closeMoves = new Set([
@@ -320,7 +354,10 @@ const closeMoves = new Set([
 ]);
 export function signature(id, move) {
   const entry = attacks[id];
-  const [path, icon, n] = (entry?.[1][move] || 'ballistic star 1').split(' ');
-  const melee = path === 'dash' || path === 'track' || path === 'slam' || closeMoves.has(move);
+  const [ability, ...special] = (specials[id] || '').split(' ');
+  if (ability === move) move = special.pop();
+  else special.length = 0;
+  const [path, icon, n] = special.length ? special : (entry?.[1][move] || 'ballistic star 1').split(' ');
+  const melee = path === 'dash' || path === 'track' || path === 'slam' || (!special.length && closeMoves.has(move));
   return { move, path, icon, melee, n: Number(n), color: entry?.[0] || '#cce8ff' };
 }

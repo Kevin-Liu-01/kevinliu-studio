@@ -1,8 +1,8 @@
 ---
 // The document both battles stand in (src/duel/Duel.astro, the 3D one, and BattlePage.astro, the pixel one): one head, one
-// theme, one set of faces, the page's h1 and rules for readers without the canvas, and the header handoff from the wall.
-// Each page prints its own rail and field into it.
-import BattleNav from './BattleNav.astro';
+// theme, one set of faces, the site's own header (Header.astro), the page's h1 and rules for readers without the canvas, and the
+// table's rise over the page it was opened from. Each page prints its own field into it.
+import Header from './Header.astro';
 import Seo from './Seo.astro';
 import Analytics from './Analytics.astro';
 import Release from './Release.astro';
@@ -14,10 +14,11 @@ import { FACES } from '../i18n/faces';
 import { battleStringsSrc } from '../lib/i18n-battle';
 import { battleMd } from '../lib/twins';
 import { linkify } from '../lib/linkify.mjs';
-import { neuTokens } from '../lib/cards';
+import { neuTokens, battleSprite } from '../lib/cards';
+import { headerSprite } from '../lib/duel';
 import { KEY } from '../lib/state.mjs';
-import '../battle/handoff.css';
-import '../styles/battle-nav.css';
+import '../styles/frame.css';
+import '../battle/header.css';
 interface Props { kind: 'duel' | 'classic'; code: string; boot?: boolean; base?: string; preload?: string[] }
 const { kind, code, boot = false, base, preload = [] } = Astro.props;
 const l = L(code), t = l.t, classic = kind === 'classic';
@@ -43,8 +44,6 @@ const rulesHtml = battleMd(code).trim().split(/\n\n+/)
   .filter((b) => !b.startsWith('# ') && !b.includes('/battle.md>'))
   .map((b) => (b.startsWith('- ') ? `<ul>${b.split('\n').filter(Boolean).map((x) => `<li>${inline(x.replace(/^- /, ''))}</li>`).join('')}</ul>` : `<p>${inline(b)}</p>`))
   .join('');
-// the 3D battle is flat: it takes the site's inks and grounds, and none of its raises, sinks and edges
-const tokens = kind === 'duel' ? neuTokens.replace(/\n  --(?:raise-[ml]|sink|cast|edge|fill)[^;]*;/g, '') : neuTokens;
 const twinSection = `<section class="kl-twin"><h1>${escHtml(title)}</h1>${rulesHtml}</section>`;
 // A face of this page's language is preloaded, so its range only has to say which scripts it is for: one span a block, from its
 // first character there to its last. A character in a span that the file lacks falls to the next face, as it did unlisted. Listed
@@ -62,19 +61,29 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
   `@font-face{font-family:"Katagami Round";src:url(${versioned('/fonts/katagami-round-'+tag+'.woff2')}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${range}}`).join('');
 ---
 <!doctype html>
-<html lang={l.lang} data-boot={boot ? '' : undefined} data-battle-nav="battle">
+<html lang={l.lang} data-boot={boot ? '' : undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ecf1f8" />
+  <meta name="theme-color" content="#ecf1f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
   {/* Opt in before external styles arrive. A cold navigation can otherwise
       miss the transition before the battle stylesheet is available. */}
   <style is:inline>
     @view-transition { navigation: auto; }
     @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
-  <BattleNav sheet />
-  <style is:inline set:html={tokens} />
+  <script is:inline>
+    // The table rises over the page it was opened from (styles/frame.css). Pause and reduced motion go straight to it.
+    addEventListener('pagereveal', function (event) {
+      var vt = event.viewTransition;
+      if (!vt) return;
+      [vt.ready, vt.finished].forEach(function (p) { p.catch(function () {}); });
+      if (document.documentElement.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) vt.skipTransition();
+      else if (vt.types) vt.types.add('to-battle');
+    });
+  </script>
+  <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {
       const page = document.documentElement;
@@ -100,7 +109,9 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
   <noscript><style is:inline>main{display:none!important}.kl-twin.kl-twin{position:static;width:auto;height:auto;clip-path:none;padding:24px}body{overflow:auto!important}</style></noscript>
 </head>
 <body>
+  <Header path={path} battle={kind} />
   <Fragment set:html={twinSection} />
   <slot />
+  <Fragment set:html={classic ? battleSprite : headerSprite} />
 </body>
 </html>

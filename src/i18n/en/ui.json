@@ -219,8 +219,6 @@
     "moves": "Moves",
     "playPreview": "Play the battle preview of {move}",
     "related": "Related",
-    "pinned": "Numbers pinned at {sha}.",
-    "pinnedOn": "Numbers pinned at {sha}, {date}.",
     "pager": "Cards"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "{key} skips",
     "tapToSkip": "Tap to skip",
     "close": "Close",
-    "sound": "Sound"
+    "sound": "Sound",
+    "ability": "Ability",
+    "abilityCharging": "Charging",
+    "abilityUsed": "Used",
+    "abilityBench": "Bench +{n} HP",
+    "abilityRefill": "+{n} uses per move",
+    "abilityWipe": "Boosts cleared"
   },
   "duel": {
     "classic": "Classic",
@@ -466,6 +470,7 @@
     "previousLine": "Portfoliomon Showdown, the portfolio before this one",
     "translated": "This is the {language} edition. The English original is {url}.",
     "teamCards": "{n} cards",
-    "budgetInks": "{n} inks"
+    "budgetInks": "{n} inks",
+    "abilities": "Every card but Princeton TD has one ability, ready after its first full turn in play and used once a battle. Princeton TD builds and upgrades towers instead."
   }
 }

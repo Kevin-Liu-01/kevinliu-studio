@@ -1,12 +1,11 @@
 ---
 // The battle: three cards a side, fought in a modelled 3D world or on a 3D card table (docs/duel.md). The engine and the saved
 // battles are the ones the pixel battle uses (/battle/classic), so a battle under way moves between the two; this page carries
-// only each card's title, colours and face, and the words of its language. The rail is what the site's header turns into.
+// only each card's title, colours and face, and the words of its language. The site's header stands over the field and holds the
+// battle's keys (../components/Header.astro).
 import BattleFrame from '../components/BattleFrame.astro';
-import BattleModes from '../components/BattleModes.astro';
-import { KL_PATH } from '../lib/cards';
-import { castUrl, RAIL, symbols } from '../lib/duel';
-import { NAME } from '../lib/site';
+import { castUrl } from '../lib/duel';
+import { abilityWords } from '../lib/i18n-battle';
 import { L } from '../i18n';
 import { versioned } from '../lib/assets';
 import './duel.css';
@@ -18,10 +17,9 @@ const url = { kit: versioned('/battle/vendor/broadcast/kit.js'), engines: versio
 // the lines the scripts write; the ones only this page prints stay out of it
 const { classic: _1, where: _2, commands: _3, log: _4, cloth: _5, full: _6, trainer: _7, teamShort: _8, ...lines } = l.ui.duel;
 const words = { ...lines, ...Object.fromEntries((['switch', 'guard', 'kit', 'auto', 'close', 'mat', 'arena', 'speed'] as const).map((k) => [`battle.${k}`, l.t(`battle.${k}`)])) };
-const icons = symbols(RAIL);
 ---
 <BattleFrame kind="duel" code={code} preload={[castUrl, url.engines, url.strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
-  <main id="main" class="duel" data-phase="load" data-home={l.p('/')} data-classic={l.p('/battle/classic')} data-cast={castUrl} data-kit={url.kit} data-engines={url.engines} data-strings={url.strings}>
+  <main id="main" class="duel" data-phase="load" data-home={l.p('/')} data-classic={l.p('/battle/classic')} data-cast={castUrl} data-kit={url.kit} data-engines={url.engines} data-strings={url.strings} data-words={abilityWords(code)}>
     <section class="arena" aria-label={l.t('battle.board')}>
       <div class="stage"><canvas class="gl" aria-hidden="true"></canvas></div>
       <div class="pops" aria-hidden="true"></div>
@@ -34,31 +32,11 @@ const icons = symbols(RAIL);
       <p class="say" aria-live="polite"></p>
       <section class="deck" aria-label={t('commands')} data-mode="away"></section>
     </section>
-    <header class="rail" aria-label={l.t('battle.title')}>
-      <a class="brand" href={l.p('/')} title={l.t('battle.leave')} aria-label={l.t('battle.leave')}><svg class="kl" viewBox="8 5 80 80" aria-hidden="true"><path fill="currentColor" d={KL_PATH} /></svg><span>{NAME}</span></a>
-      <BattleModes code={code} current="arena" />
-      <div class="tools" role="toolbar" aria-label={l.t('frame.more')}>
-        {/* one row of keys on a wide screen; on a small one the same keys, with their names, are the sheet `more` opens */}
-        <div class="keys" id="duel-keys">
-          <button type="button" class="speed" title={l.t('battle.speed')}><b>1×</b><span>{l.t('battle.speed')}</span></button>
-          <button type="button" class="snd" aria-pressed="false" aria-label={l.t('battle.sound')} title={l.t('battle.sound')}><svg class="ic on"><use href="#i-sound" /></svg><svg class="ic off"><use href="#i-mute" /></svg><span>{l.t('battle.sound')}</span></button>
-          <button type="button" class="logb" aria-pressed="false" aria-label={t('log')} title={`${t('log')} (L)`}><svg class="ic"><use href="#i-log" /></svg><span>{t('log')}</span></button>
-          <button type="button" class="replayb" aria-label={t('replay')} title={`${t('replay')} (R)`} disabled><svg class="ic"><use href="#i-replay" /></svg><span>{t('replay')}</span></button>
-          <button type="button" class="ringb" aria-label={t('beats')} title={`${t('beats')} (?)`}><svg class="ic"><use href="#i-ring" /></svg><span>{t('beats')}</span></button>
-          <button type="button" class="teamb" aria-label={t('team')} title={`${t('team')} (T)`}><svg class="ic"><use href="#i-pack" /></svg><span>{t('team')}</span></button>
-          <button type="button" class="fullb" aria-label={t('full')} title={`${t('full')} (F)`} hidden><svg class="ic"><use href="#i-full" /></svg><span>{t('full')}</span></button>
-          <a class="leave" href={l.p('/')} title={l.t('battle.leave')} aria-label={l.t('battle.leave')}><svg class="ic"><use href="#i-leave" /></svg><span>{l.t('battle.leave')}</span></a>
-          <div class="cloths" role="group" aria-label={t('cloth')} hidden></div>
-        </div>
-        <button type="button" class="who" aria-expanded="false" title={t('trainer')} aria-label={t('trainer')}></button>
-        <button type="button" class="more" aria-expanded="false" aria-controls="duel-keys" aria-label={l.t('frame.more')}><svg class="ic"><use href="#i-more" /></svg></button>
-      </div>
-    </header>
+    <div class="cloths" role="group" aria-label={t('cloth')} hidden></div>
     <div class="pick" role="group" aria-label={t('trainer')} hidden></div>
     <aside class="log" aria-label={t('log')}><h2>{t('log')}</h2><ol></ol></aside>
     <dialog class="panel"></dialog>
   </main>
-  <svg class="sprite" aria-hidden="true" focusable="false" set:html={icons} />
   <script is:inline type="application/json" id="duel-words" set:html={JSON.stringify(words)} />
   <script>import './main.js';</script>
 </BattleFrame>

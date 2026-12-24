@@ -219,8 +219,6 @@
     "moves": "技",
     "playPreview": "{move}のバトルプレビューを再生",
     "related": "関連項目",
-    "pinned": "数値はコミット{sha}時点のものです。",
-    "pinnedOn": "数値はコミット{sha}（{date}）時点のものです。",
     "pager": "カード"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "{key}でスキップ",
     "tapToSkip": "タップでスキップ",
     "close": "閉じる",
-    "sound": "サウンド"
+    "sound": "サウンド",
+    "ability": "アビリティ",
+    "abilityCharging": "チャージ中",
+    "abilityUsed": "使用済み",
+    "abilityBench": "ベンチ +{n} HP",
+    "abilityRefill": "各ワザ +{n} 回",
+    "abilityWipe": "強化を解除"
   },
   "duel": {
     "classic": "クラシック",
@@ -466,6 +470,7 @@
     "previousLine": "このサイトの前身となるポートフォリオ、Portfoliomon Showdown",
     "translated": "こちらは{language}版です。英語の原文は{url}でご覧いただけます。",
     "teamCards": "{n}枚のカード",
-    "budgetInks": "{n}インク"
+    "budgetInks": "{n}インク",
+    "abilities": "Princeton TD 以外のカードはアビリティを 1 つ持ち、場に出て最初の 1 ターンが終わると使え、バトルで 1 回だけ使えます。Princeton TD は代わりにタワーを建てて強化します。"
   }
 }

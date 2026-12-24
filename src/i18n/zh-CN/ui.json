@@ -219,8 +219,6 @@
     "moves": "招式",
     "playPreview": "播放{move}的战斗预览",
     "related": "相关内容",
-    "pinned": "数据以 {sha} 版本为准。",
-    "pinnedOn": "数据以 {sha} 版本为准，日期为 {date}。",
     "pager": "卡牌"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "按 {key} 跳过",
     "tapToSkip": "点按跳过",
     "close": "关闭",
-    "sound": "声音"
+    "sound": "声音",
+    "ability": "能力",
+    "abilityCharging": "充能中",
+    "abilityUsed": "已使用",
+    "abilityBench": "后备 +{n} HP",
+    "abilityRefill": "每招 +{n} 次",
+    "abilityWipe": "清除强化"
   },
   "duel": {
     "classic": "原版",
@@ -320,7 +324,7 @@
     "full": "全屏",
     "team": "选择队伍",
     "teamShort": "队伍",
-    "trainer": "你的训练师",
+    "trainer": "训练师",
     "trainerIs": "你的训练师：{name}。更换",
     "replay": "重播上一回合",
     "rivalCard": "对手的{card}",
@@ -466,6 +470,7 @@
     "previousLine": "Portfoliomon Showdown，此前的作品集网站",
     "translated": "这是{language}版。英文原版见 {url}。",
     "teamCards": "{n} 张卡牌",
-    "budgetInks": "{n} 墨水"
+    "budgetInks": "{n} 墨水",
+    "abilities": "除 Princeton TD 外，每张卡牌都有一项能力，上场满一回合后即可使用，每场对战限用一次。Princeton TD 则建造和升级塔。"
   }
 }

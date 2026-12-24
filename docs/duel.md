@@ -10,7 +10,7 @@ plays as one sequence. The engine (`engine.js`, the one Classic plays on, `docs/
 everything; the page shows it. The world is made in code. The only pictures are each card's own face, cut out of its
 share image, and the site's own eight trainers (`public/battle/media/trainers`). Nothing comes from the franchise.
 
-It opens in the arena. The switch in the rail goes to the card table in place, and to the pixel battle on its own page. The
+It opens in the arena. The switch in the header goes to the card table in place, and to the pixel battle on its own page. The
 address holds the battle (`#team, rival, seed, log`, and `resume=1` while it is not over), written after every command, and
 both pages read the same one (`src/battle/engine.js` `address`, `rules.parseHash`). So a battle under way carries over
 between the three, a reload resumes it, and a link to a finished one plays it back. The 3D battle has no towers: a hand
@@ -32,17 +32,25 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`) |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), and the shared battle table's |
 | `../pages/battle/face/[id].webp.ts` | each card's face, cut from its share image |
-| `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/handoff.css`, `../styles/battle-nav.css` | what the two battle pages share: the document, the switch, the header turning into the rail and back into the header |
+| `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/header.css` | what the two battle pages share: the document, the site's own header over it (`Header.astro`, `battle="duel"` or `"classic"`), the switch between the three battles, and the battle's part of the header's styles |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
 
-Keys: 1 to 4 a move, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or
+Keys: 1 to 4 a move, 5 the ability, X speed, N sound, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or
 Mat, R the last turn again (at the end, the whole battle), L the log, F full screen, Space to hurry.
+
+## Abilities
+
+Each card but Princeton TD has one ability (`scripts/lib/abilities.mjs`, [how they work](battle.md)). It is the engine's fifth
+move, `E.ABILITY`. The deck shows it as a dark plate in the card's own colour across the top of the moves: charging for one
+turn, then ready, then used. A press while it charges reads it. When it is used, a band with the card's face and the
+ability's name crosses the field (`hud.js` `cutin`), and the strike is its discipline's attack from `fx.js`. A card can have
+its own by adding the ability's id to its file in `moves/cast/`. The header's Pause and reduced motion show the name alone.
 
 ## Small screens
 
 Under 900 px wide or 520 px high the page behaves differently, not only smaller:
 
-- The rail keeps the mark, the switch, the trainer and one key. That key opens the rest as a sheet, with their names.
+- The header keeps the site's places and one key. That key opens the switch, the trainer and the battle's other keys as a sheet, with their names.
 - A plate is a name and a bar. A move's note is off screen until a finger holds the move (300 ms); lifting then plays nothing.
 - Upright, the camera stands behind your side (`actors.js` `upright`, `gfx.js` `UPRIGHT`), so the fighters stand one above the
   other and stay large. The deck gives its place back to the field while a turn plays (`main.js` `room`).

@@ -49,38 +49,17 @@ const preloads = faces.filter((f) => f.locales.includes(l.code)).map((f) => vers
 // the visitor's saved choices, read before the first paint; a page prerendered on hover (lib/device.mjs) reads them
 // again as it is shown, and takes the view chosen since (show and fit are MODE_SWITCH's)
 const BOOT = String.raw`(function(){var d=document.documentElement,q=new URLSearchParams(location.search);try{if(localStorage.getItem(${JSON.stringify(KEY.mode)})==='machine'){d.dataset.mode='machine';var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='';l.href=d.dataset.mono;document.head.append(l)}}catch(e){}function th(){var t=q.get('theme'),s=null;try{s=localStorage.getItem(${JSON.stringify(KEY.theme)})}catch(e){}if(!t&&(s==='dark'||s==='light'))t=s;d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}th();function pause(){var p=matchMedia('(prefers-reduced-motion: reduce)').matches;try{p=p||localStorage.getItem(${JSON.stringify(KEY.pause)})==='1'}catch(e){}if(p)d.dataset.paused='';else delete d.dataset.paused}pause();if(document.prerendering)document.addEventListener('prerenderingchange',function(){pause();th();var m='human';try{if(localStorage.getItem(${JSON.stringify(KEY.mode)})==='machine')m='machine'}catch(e){}if(d.dataset.mode!==m&&self.show){show(m);fit()}},{once:true})})()`;
-// Name the visible end of a transition to or from either battle (the 3D one and the classic). The gallery
-// also consumes kl:wally when it adopts a team. Read it before its deferred
-// scripts run so a cold return can scroll before the transition takes its shot.
-const bridge = main === 'gallery' ? String.raw`
-var battle=${JSON.stringify(l.p('/battle'))},wallY=Number(ss('kl:wally'))||0;
-function isBattle(path){return path===battle||path===battle+'/classic'}
-function returning(){
-  var from=window.navigation?.activation?.from?.url||document.referrer;
-  var url=from&&new URL(from);
-  return url&&url.origin===location.origin&&isBattle(url.pathname)
-}
-// A top-of-page return only needs the header. Wait for the whole wall
-// when restoring a scroll position or morphing back into Play.
-if(returning()){
-  var link=document.createElement('link');
-  link.rel='expect';link.href=location.pathname+location.search+(wallY>0?'#play':'#gallery');
-  link.setAttribute('blocking','render');document.head.append(link)
-}
-function morph(vt){
-  var root=document.documentElement;
-  if(root.hasAttribute('data-paused')||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)){vt.skipTransition();return}
-  root.dataset.battleNav=wallY<48?'header':'dock';
-  vt.finished.then(clean,clean);
-  function clean(){delete root.dataset.battleNav}
-}
-` : '';
-const handoff = bridge && "if(isBattle(to)){wallY=scrollY;ss('kl:wally',String(wallY));morph(vt);return}";
-const arrival = bridge && `
-if(returning()){
-  if(wallY>0)scrollTo({top:wallY,behavior:'instant'});
-  morph(vt);return
-}`;
+// Battle rises over the page it is opened from and drops back to it (styles/frame.css), so every page names the two
+// journeys. The wall also remembers its scroll across one (kl:wally, which the gallery consumes when it adopts a team),
+// and restores it before its deferred scripts run, so a cold return scrolls before the transition takes its shot.
+const bridge = String.raw`
+var B=/\/battle(\/classic)?\/?$/,still=function(){return 'paused' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)};
+function back(){var u=window.navigation&&navigation.activation&&navigation.activation.from;u=u?u.url:document.referrer;try{u=new URL(u);return u.origin===location.origin&&B.test(u.pathname)}catch(e){}}
+${main === 'gallery' ? `var wallY=Number(ss('kl:wally'))||0;
+// A top-of-page return only needs the header; a restored scroll waits for the whole wall
+if(back()){var x=document.createElement('link');x.rel='expect';x.href=location.pathname+location.search+(wallY>0?'#play':'#gallery');x.setAttribute('blocking','render');document.head.append(x)}` : ''}`;
+const handoff = `if(B.test(to)){${main === 'gallery' ? "ss('kl:wally',String(scrollY));" : ''}if(still())vt.skipTransition();return}`;
+const arrival = `if(back()){${main === 'gallery' ? "if(wallY>0)scrollTo({top:wallY,behavior:'instant'});" : ''}if(still()||!vt.types)vt.skipTransition();else vt.types.add('from-battle');return}`;
 // Cross-document card transitions (site.css). A press on a
 // link to a card page names the picture it came from (a related card, a /cards poster; the lens's card is the rounds'
 // .ins-card) as vt-card, so the card moves from there into the stand; the pager names nothing new, and the next card
@@ -119,8 +98,8 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 {room && <base href="/ex/" />}
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#e9e4dc" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#1d1a17" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#ecf1f8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
 <Seo {...seo} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />

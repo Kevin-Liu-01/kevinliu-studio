@@ -219,8 +219,6 @@
     "moves": "Movimientos",
     "playPreview": "Reproducir la vista previa de {move} en combate",
     "related": "Relacionados",
-    "pinned": "Cifras correspondientes al commit {sha}.",
-    "pinnedOn": "Cifras correspondientes al commit {sha}, {date}.",
     "pager": "Cartas"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "{key} para omitir",
     "tapToSkip": "Toque para omitir",
     "close": "Cerrar",
-    "sound": "Sonido"
+    "sound": "Sonido",
+    "ability": "Habilidad",
+    "abilityCharging": "Cargando",
+    "abilityUsed": "Usada",
+    "abilityBench": "Banca +{n} HP",
+    "abilityRefill": "+{n} usos por movimiento",
+    "abilityWipe": "Mejoras anuladas"
   },
   "duel": {
     "classic": "Clásica",
@@ -466,6 +470,7 @@
     "previousLine": "Portfoliomon Showdown, el portafolio anterior a este",
     "translated": "Esta es la edición en {language}. El original en inglés está en {url}.",
     "teamCards": "{n} cartas",
-    "budgetInks": "{n} tintas"
+    "budgetInks": "{n} tintas",
+    "abilities": "Todas las cartas menos Princeton TD tienen una habilidad, lista tras su primer turno completo en juego y de un solo uso por batalla. Princeton TD construye y mejora torres en su lugar."
   }
 }

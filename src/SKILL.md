@@ -17,7 +17,7 @@ in `src/`, not `pages/`, because Astro publishes any `.md` file under `pages/` a
 - `views/Home.astro`: the wall, deck, pack, dock, lens and stage, printed by `markup.js`; loads the gallery scripts and the
   sound boot (and, translated, `/<code>/gallery.js` before gallery.js).
 - `pages/cards/[id].astro`: the card at full size on its own colour, numbers, trait, moves and receipts, prev and next.
-- `pages/battle.astro`, `battle/classic.astro`: `components/BattlePage.astro` with the mode.
+- `pages/battle.astro`, `battle/classic.astro`: `duel/Duel.astro` and `components/BattlePage.astro`, both in `components/BattleFrame.astro`.
 - `pages/[...twin].md.ts`: every page's Markdown twin in every language, one endpoint over `TWINS` (`lib/twins.ts`).
 - `llms*.txt.ts`, `robots.txt.ts`: the other text endpoints. `sw.js.ts`: the service worker (`src/lib/sw.mjs`).
 

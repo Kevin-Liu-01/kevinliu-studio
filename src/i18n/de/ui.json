@@ -219,8 +219,6 @@
     "moves": "Spielzüge",
     "playPreview": "Kampfvorschau für {move} abspielen",
     "related": "Ähnliche Projekte",
-    "pinned": "Zahlen zum Stand {sha}.",
-    "pinnedOn": "Zahlen zum Stand {sha}, {date}.",
     "pager": "Karten"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "Mit {key} überspringen",
     "tapToSkip": "Zum Überspringen tippen",
     "close": "Schließen",
-    "sound": "Ton"
+    "sound": "Ton",
+    "ability": "Fähigkeit",
+    "abilityCharging": "Lädt",
+    "abilityUsed": "Verbraucht",
+    "abilityBench": "Bank +{n} HP",
+    "abilityRefill": "+{n} Einsätze je Zug",
+    "abilityWipe": "Boosts entfernt"
   },
   "duel": {
     "classic": "Klassik",
@@ -466,6 +470,7 @@
     "previousLine": "Portfoliomon Showdown, das frühere Portfolio",
     "translated": "Dies ist die Ausgabe auf {language}. Das englische Original finden Sie unter {url}.",
     "teamCards": "{n} Karten",
-    "budgetInks": "{n} Tinten"
+    "budgetInks": "{n} Tinten",
+    "abilities": "Jede Karte außer Princeton TD hat eine Fähigkeit, die nach ihrem ersten vollen Zug im Spiel bereit ist und einmal pro Kampf eingesetzt wird. Princeton TD baut und verbessert stattdessen Türme."
   }
 }

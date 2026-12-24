@@ -66,8 +66,6 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
   .cardpage .cp-moves li.pv > .mv { grid-row: auto; margin-bottom: 10px; }
 }
 .cardpage code { display: block; margin-top: 8px; font: 500 12px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
-.cardpage .cp-pin { margin-top: 20px; font-size: 14px; color: var(--ink-2); }
-.cardpage .cp-pin a { color: inherit; }
 .cardpage .cp-related { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
 .cardpage .cp-related a { display: grid; gap: 8px; color: var(--ink-1); text-decoration: none; }
 .cardpage .cp-related b { font: 700 15px/20px var(--sans); }
@@ -84,15 +82,6 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
   .cardpage { grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); gap: 56px; padding-top: 32px; }
   .cardpage .stand { position: sticky; top: 24px; }
 }
-
-
-.cp-moves .move-stage {position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 75% 60%,#415888,#131930);pointer-events:none}
-.move-stage .sprite-pair {position:absolute;left:1%;bottom:8%;width:53%;aspect-ratio:5/4;transform-origin:50% 87.5%}
-.move-stage .sprite-pair[data-side=rival] {left:auto;right:0;bottom:31%;width:39%}
-.move-stage .figure {position:absolute;inset:0;image-rendering:pixelated;transform-origin:50% 87.5%}
-.move-stage [data-side=rival] .figure {scale:-1 1}
-.move-stage .particles {position:absolute;inset:0;width:100%;height:100%;z-index:6;image-rendering:pixelated}
-
 /* ---------- a card's page: the stand holds the record, the info column its twin block by block, each tile framed ---------- */
 /* the stand's card is out of layout as on the wall: hidden, its glare and gloss layers still reached past the screen's
    edge at 390 and scrolled the page sideways; the record takes its size from the same rules */
@@ -108,4 +97,4 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 /* the discipline pills' rule (.cp-disc span) reaches the machine form too; it is text, not a pill */
 :root[data-mode='machine'] .cardpage .cp-disc > .mx { display: flex; align-items: center; min-height: 0; border-radius: 0; background: none; box-shadow: none; font-size: 14px; color: var(--t-dim); }
 :root[data-mode='machine'] .cardpage .cp-trait > .mx { margin: 0; }
-:root[data-mode='machine'] .cardpage .cp-pin > .mx { color: var(--t-dim); }
+:root[data-mode='machine'] .cardpage .cp-pin { color: var(--t-dim); }

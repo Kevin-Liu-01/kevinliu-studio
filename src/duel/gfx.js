@@ -12,7 +12,9 @@ export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const $ = (s) => document.querySelector(s);
 export const stage = $('.stage');
 export const touch = matchMedia('(pointer: coarse)').matches;
-export const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+/** Motion is held back when the system asks for less of it, and while the header's Pause is pressed. */
+export const calm = { get matches() { return still.matches || document.documentElement.hasAttribute('data-paused'); } };
 /** The end every shader of ours needs, so it is graded the same with and without the finish. */
 export const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 export const NOISE = `

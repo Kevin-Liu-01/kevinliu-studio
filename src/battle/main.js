@@ -1,4 +1,3 @@
-import { KEY } from '../lib/state.mjs';
 import { openingArt, personSource, portrait, sprite, cardFace } from './sprites.js';
 import { loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
@@ -17,6 +16,15 @@ const root = $('#app'),
 const speeds = [1, 1.5, 2, 3],
   speedKey = 'kevin-liu-studio:battle-speed';
 const pressed = (el, value) => el.setAttribute('aria-pressed', String(value));
+// The header prints the match's keys twice, in its pill and in the More sheet (Header.astro). Both copies are one control.
+const keys = (name) => [...document.querySelectorAll(`header.top [data-key="${name}"]`)];
+const onKey = (name, fn) => {
+  for (const key of keys(name))
+    key.onclick = () => {
+      $('#more-sheet:popover-open')?.hidePopover();
+      fn();
+    };
+};
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 const notify = (text) => {
@@ -83,11 +91,12 @@ async function boot() {
       ? `#team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`
       : address(rules, match, config).replace(/&(?:mode|map|leaders|mat|forms)=[^&]*/g, '');
     for (const where of ['arena', 'mat'])
-      $(`.modes [data-where=${where}]`).href =
-        root.dataset.battle + (where === 'mat' ? '?mode=mat' : '') + hand + `&trainer=${config.leaders[0]}&mode=${where}`;
+      for (const a of document.querySelectorAll(`.modes [data-where=${where}]`))
+        a.href = root.dataset.battle + (where === 'mat' ? '?mode=mat' : '') + hand + `&trainer=${config.leaders[0]}&mode=${where}`;
     const back = home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
-    $('.rail .brand').href = back;
-    $('#leave').href = back;
+    for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
+    // The current place and another language both keep the match in hand.
+    for (const a of document.querySelectorAll('header.top .links [aria-current=page], #lang-menu a')) a.hash = location.hash;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -180,7 +189,7 @@ async function boot() {
     cancelAim();
     scene.clear();
     config.mode = root.dataset.mode = mode;
-    for (const m of ['arena', 'mat']) pressed($('#mode-' + m), mode === m);
+    for (const button of document.querySelectorAll('[data-view]')) pressed(button, button.dataset.view === mode);
     setFloor();
     if (visible) {
       paint(visible);
@@ -191,8 +200,10 @@ async function boot() {
   }
   function setSpeed(n) {
     speed = speeds.includes(n) ? n : 1;
-    $('#speed').textContent = t('speed.key', { n: speed });
-    $('#speed').setAttribute('aria-label', t('speed.aria', { n: speed }));
+    for (const key of keys('speed')) {
+      $('b', key).textContent = t('speed.key', { n: speed });
+      key.setAttribute('aria-label', t('speed.aria', { n: speed }));
+    }
     try {
       localStorage.setItem(speedKey, String(speed));
     } catch {
@@ -203,6 +214,8 @@ async function boot() {
   // One modal handles keyboard focus and touch targets for inspection and decisions.
   function panel(title, body, forced = false) {
     $('.turn-picker', sheet)?.remove();
+    stopSample?.();
+    stopSample = undefined;
     cancelAim();
     if (!busy) scene.clear();
     hud.aim(null);
@@ -224,6 +237,8 @@ async function boot() {
   $('#close').onclick = () => sheet.close();
   let stopSample;
   sheet.onclose = () => {
+    // This event comes a task late. A sheet opened in between keeps its content.
+    if (sheet.open) return;
     $('.turn-picker', sheet)?.remove();
     stopSample?.();
     stopSample = undefined;
@@ -301,7 +316,7 @@ async function boot() {
         <div class="stats">${stats(def)}</div></div></div>
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
-        def.moves
+        [...def.moves, ...(f.form || !def.ability ? [] : [def.ability])]
           .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(m.feature)}</small></p>`)
           .join(''),
     );
@@ -323,13 +338,14 @@ async function boot() {
       layer.remove();
     };
   }
-  function detail(i) {
+  function detail(at) {
+    const i = Number(at);
     const { m, n, about, ring } = hud.move(i);
     const id = match.active('player').id;
     const axis = m.axis;
     panel(
       m.name,
-      `<button id="sample" aria-label="${esc($('#replay').getAttribute('aria-label'))}">
+      `<button id="sample" aria-label="${esc(keys('replay')[0].getAttribute('aria-label'))}">
         ${pair()}${icon('replay')}</button>` +
         `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
         (axis
@@ -351,7 +367,7 @@ async function boot() {
         $('.details', content).textContent = hud.move(i).about;
         $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
-    pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
+    if (i !== E.ABILITY || special.ariaDisabled !== 'true') pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
   }
 
   function showResult() {
@@ -406,7 +422,7 @@ async function boot() {
     root.dataset.busy = 'false';
     setPhase(end() ? 'result' : 'live');
     $('#skip').hidden = true;
-    $('#replay').disabled = !last;
+    for (const key of keys('replay')) key.disabled = !last;
     $('#auto').disabled = end();
     shown = match.events.length;
     if (!opening) paint(match.state);
@@ -428,7 +444,7 @@ async function boot() {
     cancelAim();
     busy = true;
     setPhase('playing');
-    $('#replay').disabled = true;
+    for (const key of keys('replay')) key.disabled = true;
     clearTimeout(timer);
     sheet.close();
     $('#result').hidden = true;
@@ -465,29 +481,23 @@ async function boot() {
     paint(start);
     run(() => events, true);
   }
-  $('#speed').onclick = () => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length]);
+  for (const key of keys('speed')) key.onclick = () => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length]);
   $('#skip').onclick = scene.skip;
-  const pause = $('#motion');
-  function syncMotion() {
-    pressed(pause, document.documentElement.hasAttribute('data-paused'));
-  }
-  syncMotion();
-  pause.onclick = () => {
+  // The header's own script saves the choice (scripts/frame.js). Settle whatever is moving when it pauses.
+  new MutationObserver(() => {
     cancelAim();
-    const paused = document.documentElement.toggleAttribute('data-paused');
-    if (paused) scene.clear();
-    try {
-      localStorage.setItem(KEY.pause, paused ? '1' : '0');
-    } catch {}
-    syncMotion();
-  };
-  $('#logb').onclick = log;
-  $('#replay').onclick = () => {
+    if (document.documentElement.hasAttribute('data-paused')) scene.clear();
+  }).observe(document.documentElement, { attributeFilter: ['data-paused'] });
+  onKey('log', log);
+  onKey('replay', () => {
     if (last) replay(last.events, last.before);
-  };
+  });
   $('#auto').onclick = () => automate(!auto);
-  $('#mode-arena').onclick = () => setMode('arena');
-  $('#mode-mat').onclick = () => setMode('mat');
+  for (const button of document.querySelectorAll('[data-view]'))
+    button.onclick = () => {
+      $('#more-sheet:popover-open')?.hidePopover();
+      if (button.dataset.view !== config.mode) setMode(button.dataset.view);
+    };
   $('#turn').onclick = () =>
     !busy &&
     panel(
@@ -501,8 +511,12 @@ async function boot() {
   $('#switch').onclick = () => {
     if (!busy) choose();
   };
-  $('#tower').onclick = () => {
-    if (!busy) tower();
+  const special = $('#ability');
+  special.onclick = (e) => {
+    if (busy || end()) return;
+    if (special.dataset.kind === 'tower') tower();
+    else if (e.shiftKey || special.ariaDisabled === 'true') detail(E.ABILITY);
+    else cast(E.ABILITY);
   };
   $('#board').onclick = (e) => {
     if (e.target.closest('#result,.hand')) return;
@@ -531,15 +545,15 @@ async function boot() {
     else cast(i);
   };
   const cancelAim = attachAim(root, hud, useMove, () => !busy && !sheet.open && !end(), preview, scene.calm);
-  for (const dock of [moves, $('.side[data-side=player] .hand')]) {
-    dock.onclick = (e) => {
+  for (const dock of [moves, $('.side[data-side=player] .hand'), special]) {
+    if (dock !== special) dock.onclick = (e) => {
       const i = index(e);
       if (busy || i == null) return;
       if (e.target.closest('.jewel') || e.shiftKey) detail(i);
       else useMove(i);
     };
     dock.onpointerover = dock.onfocusin = (e) => {
-      if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(index(e));
+      if (!busy && e.pointerType !== 'touch' && !sheet.open) hud.aim(dock === special ? special.dataset.i : index(e));
     };
     dock.onpointerleave = dock.onfocusout = () => hud.aim(null);
     dock.oncontextmenu = (e) => {
@@ -548,7 +562,7 @@ async function boot() {
     };
   }
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || sheet.open || $('header.top [popover]:popover-open')) return;
     if (root.dataset.phase === 'boot') return;
     const k = e.key.toLowerCase();
     const opening = !busy && !$('#skip').hidden;
@@ -561,9 +575,8 @@ async function boot() {
     const btn = {
       n: 'sound',
       x: 'speed',
-      l: 'logb',
+      l: 'log',
       r: 'replay',
-      m: config.mode === 'mat' ? 'mode-arena' : 'mode-mat',
       a: 'auto',
       ...(!busy && !end() ? { g: 'guard', s: 'switch', k: 'kit' } : {}),
     }[k];
@@ -571,8 +584,13 @@ async function boot() {
       e.preventDefault();
       $('#' + btn).click();
     }
+    if (k === 'm') setMode(config.mode === 'mat' ? 'arena' : 'mat');
     // Shift+1 reports "!" on a US layout. Use the physical number row for inspect.
     const digit = e.shiftKey && e.code.startsWith('Digit') ? e.code.slice(5) : k;
+    if (!busy && !end() && digit === '5') {
+      if (e.shiftKey && special.dataset.i) detail(E.ABILITY);
+      else if (!special.disabled && !special.hidden) special.click();
+    }
     if (!busy && !end() && /^[1-4]$/.test(digit)) {
       const b = moves.children[Number(digit) - 1];
       if (b && !b.disabled) {

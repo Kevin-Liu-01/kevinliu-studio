@@ -219,8 +219,6 @@
     "moves": "Capacités",
     "playPreview": "Lire l’aperçu de {move} en combat",
     "related": "À découvrir aussi",
-    "pinned": "Chiffres arrêtés à la révision {sha}.",
-    "pinnedOn": "Chiffres arrêtés à la révision {sha}, en date du {date}.",
     "pager": "Cartes"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "{key} pour passer",
     "tapToSkip": "Appuyez pour passer",
     "close": "Fermer",
-    "sound": "Son"
+    "sound": "Son",
+    "ability": "Capacité",
+    "abilityCharging": "En charge",
+    "abilityUsed": "Utilisée",
+    "abilityBench": "Banc +{n} HP",
+    "abilityRefill": "+{n} usages par attaque",
+    "abilityWipe": "Bonus annulés"
   },
   "duel": {
     "classic": "Classique",
@@ -466,6 +470,7 @@
     "previousLine": "Portfoliomon Showdown, le portfolio qui précédait celui-ci",
     "translated": "Vous consultez la version en {language}. La version originale en anglais se trouve à l'adresse {url}.",
     "teamCards": "{n} cartes",
-    "budgetInks": "{n} encres"
+    "budgetInks": "{n} encres",
+    "abilities": "Chaque carte sauf Princeton TD a une capacité, prête après son premier tour complet en jeu et utilisable une fois par combat. Princeton TD construit et améliore des tours à la place."
   }
 }

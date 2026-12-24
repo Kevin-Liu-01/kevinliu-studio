@@ -1,5 +1,7 @@
+import { plain } from '../lib/receipt.mjs';
+
 // The room and translated records both go through MARKUP.sheet. Replace
-// the round's thumbnail URLs before the lens parses or requests any image.
+// the round's thumbnails before the lens parses or requests any image.
 function installMovePrints() {
   const markup = globalThis.MARKUP;
   if (!markup) return;
@@ -7,11 +9,16 @@ function installMovePrints() {
   let prints;
   markup.sheet = function (fighter, ...args) {
     prints ??= JSON.parse(document.getElementById('move-prints').textContent);
-    return sheet.call(this, fighter, ...args).replace(
-      /<img src="(design\/move-thumbs\/[\w-]+\.(\d+)\.webp)"[^>]*>/g,
-      (img, old, i) => {
-        const src = prints[fighter.id]?.[i];
-        return src ? img.replace(old, src) : markup.icon(fighter.moves[i].discipline.toLowerCase());
+    return plain(sheet.call(this, fighter, ...args)).replace(
+      /<details class="mv"([^>]*><summary><span class="mvt">)<img src="design\/move-thumbs\/[\w-]+\.(\d+)\.webp"[^>]*>(.*?<\/summary>)/gs,
+      (row, open, i, rest) => {
+        const { discipline, power, hits } = fighter.moves[i];
+        const [src, id] = prints[fighter.id]?.[i] ?? [];
+        if (!src) return `<details class="mv"${open}${markup.icon(discipline.toLowerCase())}${rest}`;
+        const img = `<img src="${src}" alt="" width="240" height="176" loading="lazy" decoding="async" draggable="false">`;
+        // the row knows its move, and holds the large stage it plays on while open (lens-moves.js)
+        const move = markup.esc(JSON.stringify({ id, power, hits }));
+        return `<details class="mv" data-project="${fighter.id}" data-move="${move}"${open}${img}${rest}<span class="mvp">${img}</span>`;
       },
     );
   };

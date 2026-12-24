@@ -242,15 +242,17 @@ export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'),
 // load the wall's markup.js keeps only the symbols it names (scripts/minify-dist.mjs pruneSprite)
 const ICONS_SVG = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8');
 const BATTLE_ONLY = ['mat', 'arena', 'log', 'leave', 'guard', 'kit', 'auto', 'replay'];
-export const sprite = (() => {
-  const s0 = ICONS_SVG.replace(new RegExp(`\\s*<symbol id="i-(?:${BATTLE_ONLY.join('|')})"[^>]*>.*?</symbol>`, 'g'), '')
+const spriteLess = (drop: string[]) => {
+  const s0 = (drop.length ? ICONS_SVG.replace(new RegExp(`\\s*<symbol id="i-(?:${drop.join('|')})"[^>]*>.*?</symbol>`, 'g'), '') : ICONS_SVG)
     .replace(/<\?xml[^>]*>\s*/, '')
     .replace('<svg xmlns="http://www.w3.org/2000/svg">', '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">')
     .trim();
   const kl = s0.match(/<symbol id="i-kl" viewBox="0 0 24 24"><path fill="currentColor" d="([^"]+)"/)?.[1] ?? '';
   const cs = fs.readFileSync(path.join(EX, 'icons/card-symbols.svg'), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').trim().replace('{{KL}}', kl);
   return s0.replace(/<\/svg>\s*$/, cs + '</svg>');
-})();
+};
+export const sprite = spriteLess(BATTLE_ONLY);
+export const battleSprite = spriteLess([]);
 
 export const KL_PATH: string = M.KL;
 

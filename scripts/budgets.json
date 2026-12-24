@@ -1,8 +1,8 @@
 {
-  "about": "KB on the wire per page (brotli 5), about 10% over the largest page of each kind on 2026-11-26. scripts/budgets.mjs reads it; the release guard enforces it. Raise a number only with the measurement that justifies it (docs/performance.md). 2026-12-12: the wall's js 116 -> 130 for 31 cards (de 108.0 -> 118.2 KB: fighters.js +5.9 and the translated gallery words +3.9 grow with each card).",
+  "about": "KB on the wire per page (brotli 5), about 10% over the largest page of each kind on 2026-11-26. scripts/budgets.mjs reads it; the release guard enforces it. Raise a number only with the measurement that justifies it (docs/performance.md). 2026-12-12: the wall's js 116 -> 130 for 31 cards (de 108.0 -> 118.2 KB: fighters.js +5.9 and the translated gallery words +3.9 grow with each card). 2026-12-23: the battle's html 12 -> 14 (zh 13.2 KB: the battle prints the site's own header and More sheet) and the wall's css 35 -> 37 (35.8 KB: the frame's battle transition and scrollbar).",
   "pages": [
-    { "kind": "battle", "match": "^/([a-z]{2}(-[A-Za-z]+)?/)?battle(/classic)?\\.html$", "html": 12, "css": 36, "js": 540 },
-    { "kind": "wall", "match": "^/(index|[a-z]{2}(-[A-Za-z]+)?)\\.html$", "html": 62, "css": 35, "js": 130 },
+    { "kind": "battle", "match": "^/([a-z]{2}(-[A-Za-z]+)?/)?battle(/classic)?\\.html$", "html": 14, "css": 36, "js": 540 },
+    { "kind": "wall", "match": "^/(index|[a-z]{2}(-[A-Za-z]+)?)\\.html$", "html": 62, "css": 37, "js": 130 },
     { "kind": "card", "match": "^/([a-z]{2}(-[A-Za-z]+)?/)?cards/[\\w-]+\\.html$", "html": 24, "css": 35, "js": 8 },
     { "kind": "page", "match": "\\.html$", "html": 28, "css": 14, "js": 8 }
   ]

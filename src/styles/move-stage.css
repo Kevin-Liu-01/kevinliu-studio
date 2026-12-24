@@ -1,0 +1,7 @@
+/* The battle preview drawn over a move's still (src/scripts/move-stage.js), on a card's page and in the wall's lens. */
+.move-stage {position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 75% 60%,#415888,#131930);pointer-events:none}
+.move-stage .sprite-pair {position:absolute;left:1%;bottom:8%;width:53%;aspect-ratio:5/4;transform-origin:50% 87.5%}
+.move-stage .sprite-pair[data-side=rival] {left:auto;right:0;bottom:31%;width:39%}
+.move-stage .figure {position:absolute;inset:0;image-rendering:pixelated;transform-origin:50% 87.5%}
+.move-stage [data-side=rival] .figure {scale:-1 1}
+.move-stage .particles {position:absolute;inset:0;width:100%;height:100%;z-index:6;image-rendering:pixelated}

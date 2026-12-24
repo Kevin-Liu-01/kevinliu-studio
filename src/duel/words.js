@@ -7,9 +7,11 @@ import { STATUS, STAT } from './palette.js';
 const OWN = JSON.parse(document.querySelector('#duel-words')?.textContent ?? '{}');
 /** One of the duel's own lines, its {placeholders} filled in as they are (markup the caller built). */
 export const t = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars = {}) => (OWN[key] ?? key).replace(/\{(\w+)\}/g, (all, k) => (k in vars ? String(vars[k]) : all));
-/** @type {(key: string) => string} */ let shared = () => '';
+/** @type {(key: string, vars?: Record<string, any>) => string} */ let shared = () => '';
 /** Take the battle's table once it has loaded. */
-export function learn(/** @type {(key: string) => string} */ table) { shared = table; }
+export function learn(/** @type {(key: string, vars?: Record<string, any>) => string} */ table) { shared = table; }
+/** One of the battle's own lines, the ones both battles say. */
+export const battle = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars) => shared(key, vars);
 const or = (/** @type {string} */ key, /** @type {string} */ english) => shared(key) || english;
 export const status = (/** @type {string} */ id) => or(`status.${id}`, /** @type {any} */ (STATUS)[id]?.name ?? id);
 /** A status inside a sentence. */

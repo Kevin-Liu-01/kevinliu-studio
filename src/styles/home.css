@@ -9,14 +9,6 @@
   .gallery .wall { padding-top: 16px; --hcap: calc((100svh - var(--hdr) - 147px) / 1.397); }
 }
 
-/* When the gallery header is off screen, Play takes its place. */
-[data-battle-nav=header] header.top .kl { view-transition-name: kl-mark; }
-[data-battle-nav=header] header.top .nm { view-transition-name: kl-name; }
-[data-battle-nav=header] header.top .links,
-[data-battle-nav=dock] #play { view-transition-name: battle-nav; }
-[data-battle-nav=header] header.top .track { view-transition-name: battle-tools; }
-[data-battle-nav=dock] header.top.site { view-transition-name: none; }
-
 /* Keep a resting wall card cheap to raster. The two oversize masked foil
    fields, moving rim reflections and drop shadows are for tilted cards.
    The face, printed rim, subject and live ground stay visible at rest.

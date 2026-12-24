@@ -684,7 +684,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     const face = givenFace(f, {});
     const m = mediaOf(f, { media });
     const l = m.logo;
-    const pn = pinOf(f, face), what = whatOf(f, face);
+    const what = whatOf(f, face);
     // the card's own mark, the one its face prints, opens the name's line (Kevin 12-20: "use the logo to left of the card
     // name"); a mark in dark ink alone (media.gen.js logo.ink) takes the text's colour on the dark theme (ui.css)
     const logoHtml = l ? `<span class="rlogo${l.ground ? ' on' : ''}${l.fill ? ' fill' : ''}${l.ink ? ' ink' : ''}"${l.ground ? ` style="--lg:${esc(l.ground)}"` : ''}><img src="${esc(l.src)}" alt="" width="40" height="40" draggable="false"></span>` : '';
@@ -700,13 +700,11 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     // represented", after round 6 had kept only the two the face does not print). o.stills: the battle holds the card, so
     // each move has its still (gallery.js passes inBattle); a card in OWN_STILLS has its own product's picture of each move
     const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false || OWN_STILLS.includes(f.id))).join('');
-    const sha = pn ? `${f.id}@${pn.sha}${pn.date ? ', ' + pn.date : ''}` : '';
-    const pin = !pn ? '' : sourceOf(f) ? `<a href="${esc(sourceOf(f))}/commit/${esc(pn.sha)}" target="_blank" rel="noopener">${t(sha)}</a>` : `<span>${t(sha)}</span>`;
     return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
 <div class="figs">${figs}</div>
 <p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
 ${moves ? `<div class="moves">${moves}</div>` : ''}
-${pin ? `<p class="pin">${pin}</p>` : ''}${[f.credit, ((media || {})[f.id] || {}).credit].filter(Boolean).map((c) => `<p class="credit">${t(c)}</p>`).join('')}`;
+${[f.credit, ((media || {})[f.id] || {}).credit].filter(Boolean).map((c) => `<p class="credit">${t(c)}</p>`).join('')}`;
   }
 
   // ---------- the header, the pack, the deck, the dock, the inspection ----------

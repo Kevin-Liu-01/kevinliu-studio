@@ -219,8 +219,6 @@
     "moves": "기술",
     "playPreview": "{move} 배틀 미리보기 재생",
     "related": "관련 항목",
-    "pinned": "수치는 {sha} 기준입니다.",
-    "pinnedOn": "수치는 {sha}, {date} 기준입니다.",
     "pager": "카드"
   },
   "disciplines": {
@@ -305,7 +303,13 @@
     "skips": "{key} 키로 건너뛰기",
     "tapToSkip": "눌러서 건너뛰기",
     "close": "닫기",
-    "sound": "소리"
+    "sound": "소리",
+    "ability": "능력",
+    "abilityCharging": "충전 중",
+    "abilityUsed": "사용함",
+    "abilityBench": "벤치 +{n} HP",
+    "abilityRefill": "기술마다 +{n}회",
+    "abilityWipe": "강화 해제"
   },
   "duel": {
     "classic": "클래식",
@@ -466,6 +470,7 @@
     "previousLine": "이 포트폴리오의 이전 버전인 Portfoliomon Showdown",
     "translated": "이 사이트는 {language} 버전입니다. 영어 원문은 {url}에서 볼 수 있습니다.",
     "teamCards": "카드 {n}장",
-    "budgetInks": "잉크 {n}"
+    "budgetInks": "잉크 {n}",
+    "abilities": "Princeton TD를 제외한 모든 카드에는 능력이 하나 있으며, 나온 뒤 첫 턴이 끝나면 준비되고 배틀마다 한 번 쓸 수 있습니다. Princeton TD는 대신 타워를 건설하고 강화합니다."
   }
 }

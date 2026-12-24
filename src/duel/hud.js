@@ -69,6 +69,15 @@ export function pop(at, text, tone = '') {
   const n = el('p', `num ${tone}`, esc(text)), x = (Math.random() - 0.5) * 46; n.style.left = `${at.x + x}px`; n.style.top = `${at.y}px`; pops.append(n);
   play(n, [{ opacity: 0, transform: 'translate(-50%,-20%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-96%) scale(1.28)', offset: 0.13 }, { opacity: 1, transform: 'translate(-50%,-82%) scale(1)', offset: 0.24 }, { opacity: 1, transform: 'translate(-50%,-92%) scale(1)', offset: 0.72 }, { opacity: 0, transform: 'translate(-50%,-150%) scale(.92)' }], 1000, { easing: 'linear' }).then(() => n.remove());
 }
+/** An ability is announced: a band in the card's colour, with its face and the ability's name crossing it. */
+export async function cutin({ side, name, card: face, color, still: calm }) {
+  if (calm) { shout(name, 'trait', color); return wait(420); }
+  const dir = side === 'player' ? 1 : -1, b = el('div', `cut ${side}`, `<i></i><span class="cf" style="background-image:url(${face})"></span><b>${esc(name)}</b>`), ms = 900; b.style.setProperty('--c', color); pops.append(b);
+  const cross = (/** @type {number} */ from, /** @type {number} */ to) => [{ transform: `translateX(${from * dir}vw)`, easing: 'cubic-bezier(.12,.9,.3,1)' }, { transform: `translateX(${-from * dir * 0.02}vw)`, offset: 0.28, easing: 'linear' }, { transform: `translateX(${to * dir * 0.04}vw)`, offset: 0.78, easing: 'cubic-bezier(.7,0,.9,.4)' }, { transform: `translateX(${to * dir}vw)` }];
+  play(b, [{ clipPath: 'inset(50% 0)' }, { clipPath: 'inset(-30% 0)', offset: 0.16 }, { clipPath: 'inset(-30% 0)', offset: 0.86 }, { clipPath: 'inset(50% 0)' }], ms, { easing: 'linear' });
+  play($('.cf', b), cross(-70, 90), ms, { easing: 'linear' }); play($('b', b), cross(90, -110), ms, { easing: 'linear' });
+  await wait(ms - 60); b.remove(); return undefined;
+}
 /** Before a battle: the two trainers, their teams, and where they meet. Returns how to put it away. */
 export function card({ place, player, rival }) {
   const half = (/** @type {string} */ side, /** @type {any} */ o) => `<div class="hf ${side}" style="--t:${o.who.accent}"><i class="art" style="background-image:url(/battle/media/trainers/${o.who.id}.png)"></i><div class="hwd"><b>${esc(o.who.name)}</b><span>${esc(N.role(o.who.id, o.who.title))}</span><span class="hc">${o.team.map((/** @type {any} */ c) => (c ? `<span class="cf" style="background-image:url(${c})"></span>` : '<i></i>')).join('')}</span></div></div>`;
@@ -87,7 +96,7 @@ export function bubble(side, { name, accent, text, at, ms = 1900 }) {
 /** Keep every bubble over its speaker, inside the field and off the rival's plate; one whose speaker is out of the picture is put away. The page calls it on each frame. */
 export function follow() {
   for (const [side, s] of Object.entries(says)) {
-    const b = $(`.bub.${side}`), p = s.at(), w = b.offsetWidth, h = b.offsetHeight, W = b.offsetParent?.clientWidth ?? innerWidth, x = Math.min(W - w - 12, Math.max(12, p.x - w * (side === 'rival' ? 0.8 : 0.2))); let y = Math.max(74, p.y - h - 14);
+    const b = $(`.bub.${side}`), p = s.at(), w = b.offsetWidth, h = b.offsetHeight, W = b.offsetParent?.clientWidth ?? innerWidth, x = Math.min(W - w - 12, Math.max(12, p.x - w * (side === 'rival' ? 0.8 : 0.2))); let y = Math.max(12, p.y - h - 14);
     const q = $('.plate.rival'), l = q.offsetLeft, t = q.offsetTop, low = t + q.offsetHeight; if (x < l + q.offsetWidth && x + w > l && y < low && y + h > t) y = low + 12;
     b.style.opacity = p.x < -20 || p.x > W + 20 ? '0' : ''; b.style.transform = `translate(${x}px, ${y}px)`; b.style.setProperty('--tip', `${Math.min(w - 26, Math.max(26, p.x - x))}px`);
   }
@@ -97,14 +106,15 @@ export function quiet() { for (const s of Object.keys(says)) { delete says[s]; d
 export function trainers(list, mine, pick) {
   const p = $('.pick'); p.innerHTML = ''; for (const r of list) { const b = btn('tr', `<i class="art" style="background-image:url(/battle/media/trainers/${r.id}.png)"></i><b>${esc(r.name)}</b><span>${esc(N.role(r.id, r.title))}</span>`, () => pick(r.id)); b.style.setProperty('--t', r.accent); b.setAttribute('aria-pressed', String(r.id === mine)); p.append(b); }
 }
-export function me(r) { const b = $('.tools .who'); b.innerHTML = `<i class="art" style="background-image:url(/battle/media/trainers/${r.id}.png)"></i>`; b.style.setProperty('--t', r.accent); b.setAttribute('aria-label', t('trainerIs', { name: r.name })); }
+export function me(r) { for (const b of /** @type {any} */ (document.querySelectorAll('header.top [data-key=trainer]'))) { b.style.setProperty('--face', `url(/battle/media/trainers/${r.id}.png)`); b.style.setProperty('--t', r.accent); b.setAttribute('aria-label', t('trainerIs', { name: r.name })); } }
 export function log(html, kind = '') { if (root.dataset.replay !== undefined) return; logList.append(el('li', kind, html)); logList.parentElement.scrollTop = logList.parentElement.scrollHeight; }
 export function clearLog() { logList.innerHTML = ''; }
 
-/** The card table's cloths, to choose from; the grounds have none. */
+/** The card table's cloths, to choose from, over the field and in the More sheet; the grounds have none. */
 export function cloths(/** @type {{ list: { id: string, art: string }[], now: () => string, lay: (id: string) => void } | undefined} */ c) {
-  const p = $('.cloths'); p.hidden = !c; p.innerHTML = ''; if (!c) return;
-  for (const { id, art } of c.list) { const b = btn('cl', '', () => { c.lay(id); for (const x of p.children) x.setAttribute('aria-pressed', String(x === b)); }, { label: id[0]?.toUpperCase() + id.slice(1) }); b.title = b.getAttribute('aria-label'); b.style.background = art; b.setAttribute('aria-pressed', String(id === c.now())); p.append(b); }
+  const all = /** @type {any[]} */ ([...document.querySelectorAll('.cloths')]);
+  for (const p of all) { p.hidden = !c; p.innerHTML = ''; }
+  for (const p of c ? all : []) for (const { id, art } of c?.list ?? []) { const b = btn('cl', '', () => { c?.lay(id); for (const x of document.querySelectorAll('.cl')) x.setAttribute('aria-pressed', String(/** @type {any} */ (x).dataset.id === id)); }, { label: id[0]?.toUpperCase() + id.slice(1) }); b.title = b.getAttribute('aria-label'); b.dataset.id = id; b.style.background = art; b.setAttribute('aria-pressed', String(id === c?.now())); p.append(b); }
 }
 
 // ---------------------------------------------------------------- the deck
@@ -114,6 +124,15 @@ export function away() { deck.inert = true; deck.dataset.mode = 'away'; aim(null
 const btn = (cls, html, on, { key = '', off = false, label = '' } = {}) => { const b = el('button', cls, html); b.type = 'button'; b.disabled = off; if (key) b.dataset.key = key; if (label) b.setAttribute('aria-label', label); b.onclick = on; return b; };
 const cardKey = (f, on, { off = false, key = '', foeDisc = /** @type {string[]} */ ([]), matchup = /** @type {any} */ (null) } = {}) => { const best = matchup ? Math.max(...f.disciplines.map((/** @type {string} */ d) => matchup(d, foeDisc))) : 1; return btn('pk', `<span class="cf" style="background-image:url(${f.card})"></span><span class="pk-n">${esc(f.title)}</span><span class="pk-d">${f.disciplines.map((d) => `<i style="--d:${disc(d).hue}">${mark(d)}</i>`).join('')}${best > 1 ? `<em>${t('strong')}</em>` : ''}</span><span class="pk-b"><i style="width:${pct(f.hp, f.maxHp)}" data-b="${band(f.hp / f.maxHp)}"></i></span>`, on, { off, key, label: t('health', { card: f.title, n: f.hp, max: f.maxHp }) }); };
 
+/** What a move does beside its damage, in a few words; what it does to the other card is marked as the rival's. */
+const extras = (/** @type {any} */ m) => [m.effect && `${N.status(m.effect.type)}${m.effect.chance < 1 ? ` ${Math.round(100 * m.effect.chance)}%` : ''}`, ...(m.also ?? []).map((/** @type {{ type: string, amount: number }} */ { type, amount }) => {
+  if (/^(atk|def|spd)Up$/.test(type)) return `${N.stat(type.slice(0, 3))} +${amount}`;
+  if (/^(atk|def|spd)Down$/.test(type)) return `${t('rival')}: ${N.stat(type.slice(0, 3))} −${amount}`;
+  if (type === 'wipe') return `${t('rival')}: ${N.battle('ability.wipe', {})}`;
+  if (type === 'cure') return N.battle('engine.cure', {});
+  if (type === 'team' || type === 'refill') return N.battle(type === 'team' ? 'ability.bench' : 'ability.refill', { n: amount });
+  return N.battle(`short.${type}`, { n: type === 'barrier' ? Math.round(100 * amount) : amount });
+})].filter(Boolean);
 /** Ask for a command and hand back the engine's action. */
 export function ask(o) {
   const { moves, foeDisc, matchup, legal, kit, kitLeft, bench, pick, auto, expect, foeHp } = o, can = (/** @type {(a: any) => boolean} */ f) => legal.some(f);
@@ -128,19 +147,27 @@ export function ask(o) {
   );
   const pace = o.pace > 0 ? `<em class="up">${t('faster')}</em>` : o.pace < 0 ? `<em>${t('slower')}</em>` : `<em>${t('same')}</em>`;
   const usual = `${t('what', { card: `<b>${esc(o.who.title)}</b>` })}<span class="nt">${pace}</span>`; note.innerHTML = usual;
-  moves.forEach((/** @type {any} */ m, /** @type {number} */ i) => {
+  const lay = (/** @type {any} */ m, /** @type {number} */ i) => {
+    const own = m.state, ready = !own || own === 'ready', extra = own ? extras(m) : [];
     const c = disc(m.discipline), x = m.power ? matchup(m.discipline, foeDisc) : 1, e = m.power ? expect(m) : null, ko = e && e.damage >= foeHp, share = e ? Math.min(100, Math.round((100 * e.damage) / o.foeMax)) : 0, sure = e?.accuracy ?? m.accuracy;
-    const b = btn('mv', `${pic(o.who.id, m.id)}<span class="mv-i">${mark(m.discipline)}</span><span class="mv-n">${esc(m.name)}</span><span class="mv-s">${m.power ? `<b>${e?.power || m.power}</b> ${t('power')}${sure < 1 ? ` <span>${Math.round(sure * 100)}%</span>` : ''}` : t('support')}${m.priority > 0 ? ` <span>${t('quick')}</span>` : ''}</span><span class="mv-u${m.pp <= 2 ? ' low' : ''}" title="${t('uses')}">${m.pp}<small>/${m.of ?? m.pp}</small></span>${ko ? `<em class="hi">${t('ko')}</em>` : x > 1 ? `<em class="hi">${t('strong')}</em>` : x < 1 ? `<em>${t('weak')}</em>` : ''}`, () => pick({ kind: 'move', index: i }), { key: String(i + 1), off: !can((a) => a.kind === 'move' && a.index === i) });
+    const doing = m.power ? `<b>${e?.power || m.power}${own && m.hits ? `×${m.hits.max}` : ''}</b> ${t('power')}${sure < 1 ? ` <span>${Math.round(sure * 100)}%</span>` : ''}` : extra.length ? esc(extra[0]) : t('support'), more = m.power && extra.length ? ` <span>${esc(extra[0])}</span>` : '';
+    const tag = ko ? `<em class="hi">${t('ko')}</em>` : x > 1 ? `<em class="hi">${t('strong')}</em>` : x < 1 ? `<em>${t('weak')}</em>` : '';
+    const b = own
+      ? btn(`mv ab ${own}`, `<span class="cf ab-f" style="background-image:url(${o.who.card})"></span><span class="mv-n">${esc(m.name)}</span><span class="mv-s">${ready ? doing + more : esc(N.battle(`ability.${own}`, {}))}</span>${ready ? tag : ''}`, null, { key: '5' })
+      : btn('mv', `${pic(o.who.id, m.id)}<span class="mv-i">${mark(m.discipline)}</span><span class="mv-n">${esc(m.name)}</span><span class="mv-s">${doing}${m.priority > 0 ? ` <span>${t('quick')}</span>` : ''}</span><span class="mv-u${m.pp <= 2 ? ' low' : ''}" title="${t('uses')}">${m.pp}<small>/${m.of ?? m.pp}</small></span>${tag}`, null, { key: String(i + 1), off: !can((a) => a.kind === 'move' && a.index === i) });
+    if (own) { b.setAttribute('aria-disabled', String(!ready)); b.setAttribute('aria-label', [N.battle('ability.name', {}), ready ? '' : N.battle(`ability.${own}`, {}), m.name, ...extra].filter(Boolean).join(', ')); b.style.setProperty('--c', o.who.energy); }
     b.style.setProperty('--d', c.hue); b.style.setProperty('--dl', c.light); b.style.setProperty('--dd', c.deep);
-    const on = () => { aim(e?.damage); note.innerHTML = `<b>${esc(m.name)}</b> ${esc(N.feature(o.who.id, m.name, m.feature ?? ''))}<span class="nt">${share ? `<em>${t('takes', { n: share })}</em>` : ''}${m.priority > 0 ? `<em class="up">${t('first')}</em>` : pace}</span>`; }, offf = () => { aim(null); note.innerHTML = usual; };
+    const on = () => { aim(e?.damage); note.innerHTML = `<b>${esc(m.name)}</b> ${esc(N.feature(o.who.id, m.name, m.feature ?? ''))}<span class="nt">${extra.map((/** @type {string} */ w) => `<em>${esc(w)}</em>`).join('')}${share ? `<em>${t('takes', { n: share })}</em>` : ''}${m.priority > 0 ? `<em class="up">${t('first')}</em>` : pace}</span>`; }, offf = () => { aim(null); note.innerHTML = usual; };
     // a finger held on a key reads it, and lifting then plays nothing
     let hold = 0, held = false; const drop = () => { clearTimeout(hold); if (held) { offf(); delete note.dataset.up; } };
     b.onpointerdown = (/** @type {any} */ ev) => { held = false; if (ev.pointerType === 'mouse') return; hold = setTimeout(() => { held = true; on(); note.dataset.up = ''; try { localStorage.setItem(HELD, '1'); } catch { /* private mode */ } }, 300); }; b.onpointerup = b.onpointercancel = drop; b.oncontextmenu = (/** @type {any} */ ev) => ev.preventDefault();
-    b.onclick = () => { if (held) { held = false; return; } pick({ kind: 'move', index: i }); };
+    b.onclick = () => { if (held) { held = false; return; } if (!ready) { on(); note.dataset.up = ''; return; } pick({ kind: 'move', index: i }); };
     b.onpointerenter = (/** @type {any} */ ev) => { if (ev.pointerType === 'mouse') { on(); note.dataset.up = ''; } }; b.onpointerleave = () => { drop(); offf(); delete note.dataset.up; }; b.onfocus = () => { if (b.matches(':focus-visible')) { on(); note.dataset.up = ''; } }; b.onblur = () => { offf(); delete note.dataset.up; }; grid.append(b);
-  });
+  };
+  if (o.ability) lay(o.ability, o.ability.index);
+  moves.forEach(lay);
   if (!moves.some((/** @type {any} */ _, /** @type {number} */ i) => can((a) => a.kind === 'move' && a.index === i)) && can((a) => a.kind === 'move')) grid.append(btn('mv plain', `<span class="mv-n">${t('push')}</span><span class="mv-s">${t('spent')}</span>`, () => pick(legal.find((/** @type {any} */ a) => a.kind === 'move')), { key: '1' }));
-  deck.append(top, note, grid); slide(); first($('.mv:not(:disabled)', grid));
+  deck.append(top, note, grid); slide(); first($('.mv:not(:disabled, .ab)', grid));
   // said once, until a key has been held
   let told = true; try { told = Boolean(localStorage.getItem(HELD)); } catch { /* private mode */ }
   if (!told && !hinted && small.matches && fingers.matches) { hinted = true; note.textContent = t('hold'); note.dataset.up = 'hint'; setTimeout(() => { if (note.textContent === t('hold')) { delete note.dataset.up; note.innerHTML = usual; } }, 3600); }
@@ -179,7 +206,7 @@ export function record({ side, id, title: name, card, cost, disciplines, trait, 
     <h2>${side === 'rival' ? `<small>${t('rival')}</small>` : ''}${esc(name)}</h2><p class="rc-d">${chips(disciplines, true)}<span>${t('costs', { n: cost })}</span></p>
     <dl class="rc-s">${STATS.map(([k, w, max]) => { const v = stats[/** @type {string} */ (k)], n = v.stage ?? 0; return `<div><dt>${ic(/** @type {string} */ (k))}${esc(w)}</dt><dd><i style="--w:${Math.min(100, (100 * v.now) / Number(max))}%"></i><b>${Math.round(v.now)}</b>${n ? `<em class="${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</em>` : ''}</dd></div>`; }).join('')}</dl>
     <p class="rc-t"><b>${esc(trait.name)}</b> ${esc(N.rule(id, trait.rule))}</p><p class="rc-m">${beats.length ? `${t('strongVs')} ${chips(beats, true)}` : ''}${loses.length ? `<span>${t('weakVs')} ${chips(loses, true)}</span>` : ''}</p></div>
-    <ul class="rc-v">${moves.map((/** @type {any} */ m) => `<li style="--d:${disc(m.discipline).hue}">${pic(id, m.id)}<b>${mark(m.discipline)}${esc(m.name)}</b><span class="rc-n">${m.power ? t('stats', { n: m.power, m: Math.round(m.accuracy * 100) }) : t('support')}</span><span class="rc-x">${esc(N.feature(id, m.name, m.feature ?? ''))}</span></li>`).join('')}</ul>`);
+    <ul class="rc-v">${moves.map((/** @type {any} */ m) => `<li class="${m.own ? 'own' : ''}" style="--d:${disc(m.discipline).hue}">${pic(id, m.id)}<b>${mark(m.discipline)}${esc(m.name)}</b><span class="rc-n">${m.power ? t('stats', { n: m.power, m: Math.round(m.accuracy * 100) }) : m.own ? '' : t('support')}${m.own ? ` · ${N.battle('ability.name', {})}` : ''}</span><span class="rc-x">${esc(N.feature(id, m.name, m.feature ?? ''))}</span></li>`).join('')}</ul>`);
 }
 /** The ring: each discipline beats the next one round. */
 export function ring({ mine, theirs }) {
