@@ -256,21 +256,20 @@ ${p.reels.map((r) => `## ${r.name}\n\n${r.films.join('\n')}`).join('\n\n')}
 }
 
 // /photography: a photograph's caption in the language (who, where), its alt (the English sentence in English, its caption
-// and number elsewhere, so no two share one), its twin line, and each room's name and words. Photography.astro prints
+// and number elsewhere, so no two share one), its twin line, and each collection's name and count. The page prints the place alone (placeIn). Photography.astro prints
 // the same parts
 export const captionIn = (p: Photo, code = DEFAULT) => { const t = L(code).t; return t('photography.caption', { who: t(`photography.who.${p.who}`), where: t(`photography.where.${p.where}`) }); };
+export const placeIn = (p: Photo, code = DEFAULT) => L(code).t(`photography.where.${p.where}`);
 export const altIn = (p: Photo & { n: number }, code = DEFAULT) => (code === DEFAULT ? p.alt : `${captionIn(p, code)} (${p.n})`);
 export function photographyParts(code = DEFAULT) {
   const t = L(code).t;
-  const n = PHOTOS.length;
   return {
     heading: GALLERY,
     edition: edition(code, '/photography.md'),
     by: t('photography.by', { name: NAME }),
-    lead: t('photography.lead', { n }),
     facts: [t('photography.taken', { place: PLACE, year: YEAR }), CAMERA],
     rooms: ROOMS.map((r: Room) => ({
-      no: t('photography.room', { n: r.no }), name: r.name, kind: t(`photography.kind.${r.id}`), note: t(`photography.note.${r.id}`), count: t('photography.count', { n: r.photos.length }),
+      name: t(`photography.kind.${r.id}`), count: t('photography.count', { n: r.photos.length }),
       lines: r.photos.map((p) => `- [${p.n}](${SITE}${photoSrc(p)}): ${code === DEFAULT ? p.alt : captionIn(p, code)}`),
     })),
     book: t('photography.book'),
@@ -282,13 +281,13 @@ export function photographyMd(code = DEFAULT) {
   const p = photographyParts(code);
   return `# ${p.heading}
 
-${p.edition}${p.by}. ${p.lead} ${p.facts.join('. ')}.
+${p.edition}${p.by}. ${p.facts.join('. ')}.
 
 ## ${p.book}
 
 ${p.contact.map((x) => `- ${x}`).join('\n')}
 
-${p.rooms.map((r) => `## ${r.no}, ${r.name}\n\n${r.kind}. ${r.note}\n\n${r.lines.join('\n')}`).join('\n\n')}
+${p.rooms.map((r) => `## ${r.name}\n\n${r.lines.join('\n')}`).join('\n\n')}
 `;
 }
 

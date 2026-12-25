@@ -298,29 +298,19 @@
   },
   "photography": {
     "title": "{gallery}: {name}의 졸업 사진과 인물 사진",
-    "description": "{name}의 졸업, 인물, 커플, 패밀리, 단체 사진. 프린스턴에서 찍은 사진 {n}점을 여섯 전시실에서 보고 이메일로 예약하세요.",
+    "description": "{name}의 졸업, 인물, 커플, 가족, 단체 사진. 프린스턴에서 찍은 사진 {n}장을 보고 이메일로 촬영을 예약하세요.",
     "imageAlt": "{gallery}, {name}의 사진",
     "by": "{name}의 사진",
-    "lead": "졸업생과 그 친구, 패밀리의 사진 {n}점을 여섯 전시실에 걸었습니다.",
     "taken": "{place}, {year}",
-    "rooms": "전시실",
-    "room": "제{n}실",
-    "count": "{n}점",
+    "rooms": "모음",
+    "count": "사진 {n}장",
     "kind": {
-      "signature": "인물",
-      "stonework": "건축",
-      "ritual": "졸업장과 어깨띠",
-      "witness": "패밀리",
-      "together": "커플과 친구",
-      "release": "움직임"
-    },
-    "note": {
-      "signature": "알아볼 수 있는 거리의 한 사람.",
-      "stonework": "사람과 그를 받치는 돌.",
-      "ritual": "단 하루만 입고 드는 것.",
-      "witness": "보러 온 사람들.",
-      "together": "2명, 4명, 6명을 한 장에.",
-      "release": "모자를 올리고, 포즈는 끝."
+      "portraits": "인물",
+      "campus": "캠퍼스",
+      "graduation": "졸업",
+      "families": "가족",
+      "friends": "친구",
+      "candids": "스냅"
     },
     "caption": "{who}, {where}",
     "who": {
@@ -329,21 +319,21 @@
       "three": "졸업생 세 명",
       "four": "졸업생 네 명",
       "six": "졸업생 여섯 명",
-      "family": "패밀리",
+      "family": "가족",
       "guest": "게스트"
     },
     "where": {
       "wall": "주황색 벽",
       "cloister": "회랑",
-      "window": "회랑의 창",
+      "window": "돌 창",
       "arch": "돌 아치",
       "nassau": "나소 홀",
       "tigers": "청동 호랑이",
       "moore": "청동 조각",
       "fountain": "분수",
-      "lawn": "잔디",
+      "lawn": "잔디밭",
       "tower": "시계탑",
-      "courtyard": "광장"
+      "courtyard": "안뜰"
     },
     "close": "닫기",
     "previous": "이전 사진",
@@ -469,7 +459,7 @@
     "pageCards": "카드 {n}장 전체와 각 사이트 및 소스를 한눈에 볼 수 있는 표",
     "pageAbout": "{name}의 약력, 프로젝트 및 연락처 링크",
     "pageLaunches": "영상 {n}편, 각각 날짜와 길이 포함",
-    "pagePhotography": "여섯 전시실의 사진 {n}점과 예약 방법",
+    "pagePhotography": "사진 {n}장과 촬영 예약 방법",
     "pageBattle": "카드 대전 규칙",
     "everyCardInFull": "모든 카드의 전체 내용",
     "projects": "프로젝트",

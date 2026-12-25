@@ -2075,6 +2075,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - 2026-12-25: "this /photography forces a navbar in. this should be its own project still". It has its own frame
   (`src/layouts/Aurematica.astro`), and the site's header names no place for it: its card is the way in, as for every
   project. Do not give it Base.astro or add it to the header.
+- 2026-12-25: he had the first frame's sentence removed, and asked for "collection titles and captions much better and more
+  humble than this claude speak" ("A figure, and the stone that holds it."). Name the thing and stop: no poetic line, no
+  museum word (room, hung), no caption that says what the picture shows.
 - `public/photography` is 51 MB of frames named by number, never by person. The Aurematica card still records the old
   site at aurematica.vercel.app, which redirects to /photography (308, `vercel.json` in Kevin-Liu-01/Aurematica).
 

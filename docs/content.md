@@ -37,8 +37,9 @@ the llms files and the questions on `/about`; `ALSO_KNOWN_AS`; Devpost among the
 
 Added on 2026-12-24: `/photography`, Kevin's gallery Aurematica, moved from aurematica.vercel.app. 93 photographs of
 Princeton graduates, Canon EOS Rebel T2i (read from the camera files). `src/lib/photography.ts` holds every photograph,
-its alt and its place on the walls; `HUNG` is the rows. To add one, put its 2560 px WebP master in, run
-`scripts/photo-encode.mjs`, then list it and hang it. The page gives no price, package or reply time: Kevin has set none.
+its alt and its place on the page; `HUNG` is the rows. To add one, put its 2560 px WebP master in, run
+`scripts/photo-encode.mjs`, then list it and hang it. The collections are named for what they hold (Portraits, On Campus,
+Graduation, Families, Friends, Candids) with a count, and a caption is the place: no line describes a photograph. The page gives no price, package or reply time: Kevin has set none.
 
 ## Rules the content keeps
 
