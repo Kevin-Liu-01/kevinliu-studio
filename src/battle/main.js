@@ -1,5 +1,5 @@
 import { openingArt, personSource, portrait, sprite, cardFace } from './sprites.js';
-import { loadBattle, address, deal, maps, settings } from './engine.js';
+import { cardName, loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe, loopSample } from './scene.js';
 import { connect } from './audio.js';
@@ -38,7 +38,7 @@ const ready = () => {
 installTips();
 async function boot() {
   const { rules, refused, t, cardText } = await loadBattle(root.dataset);
-  const moveFeature = (id, m) => cardText(id, `move.${m.name}.feature`, m.feature);
+  const moveFeature = (id, m) => cardText(m.id === 'hard-reset' ? 'shared' : id, `move.${m.name}.feature`, m.feature);
   const E = rules.engine,
     hud = createHud(rules, t, moveFeature);
   const initial = deal(rules, location.hash, refused, t);
@@ -265,7 +265,7 @@ async function boot() {
       const f = match.state.sides.player.team[i],
         d = E.fighterDef(f.id, f);
       const b = pick(
-        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(d.trait.name)}</small>${outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
+        `${cardFace(f)}<span>${esc(d.title)}<small>${d.disciplines.map((k) => t('discipline.' + k)).join(' · ')} · ${esc(cardName(d.trait.name))}</small>${outlook(E, t, f, match.active('rival'))}</span><b>${t('hp.short', { hp: f.hp, max: f.maxHp })}</b>`,
         () => run(() => forced ? match.replace(i) : match.act({ kind: 'switch', to: i })),
       );
       if (i === (chosen ?? choices[0])) b.focus();
@@ -295,7 +295,7 @@ async function boot() {
       const v = rules.towerPreview(match.state, 'player', a);
       const face = portrait({ id: 'princeton-td', form: v.form });
       pick(
-        `${face}<span>${t('verb.' + a.kind)} · ${esc(v.name)} · ${t('level', { n: v.level })}<small>${esc(v.moves[0].name)} · ${t('tower.power', { n: v.numbers[0].power })} · ${pct(v.numbers[0].accuracy)}%</small></span>`,
+        `${face}<span>${t('verb.' + a.kind)} · ${esc(cardName(v.name))} · ${t('level', { n: v.level })}<small>${esc(cardName(v.moves[0].name))} · ${t('tower.power', { n: v.numbers[0].power })} · ${pct(v.numbers[0].accuracy)}%</small></span>`,
         () => run(() => match.act(a)),
       );
     }
@@ -312,9 +312,9 @@ async function boot() {
       `<div class="sheet-face">${cardFace(f, true)}<div class="readout"><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
         <div class="stats">${stats(def)}</div></div></div>
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
-        <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(cardText(f.id, 'trait.rule', def.trait.rule))}</p>` +
+        <h3>${t('plate.trait')} · ${esc(cardName(def.trait.name))}</h3><p>${esc(cardText(f.id, 'trait.rule', def.trait.rule))}</p>` +
         [...def.moves, ...(f.form || !def.ability ? [] : [def.ability])]
-          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
+          .map((m, i) => `<p><b>${esc(cardName(m.name))} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
           .join(''),
     );
   }
@@ -341,12 +341,12 @@ async function boot() {
     const id = match.active('player').id;
     const axis = m.axis;
     panel(
-      m.name,
+      cardName(m.name),
       `<button id="sample" aria-label="${esc(keys('replay')[0].getAttribute('aria-label'))}">
         ${pair()}${icon('replay')}</button>` +
         `<p>${esc(moveFeature(id, m))}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
         (axis
-          ? `<label>${m.name} <output>${weight}</output><input type="range" class="slider" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
+          ? `<label>${esc(cardName(m.name))} <output>${weight}</output><input type="range" class="slider" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
     );
     const stage = $('#sample');
@@ -369,7 +369,7 @@ async function boot() {
         $('h3', content).firstChild.data = t('discipline.' + m.discipline) + ' · ' + pct(hud.move(i).n.accuracy) + '% ';
       };
     }
-    if (i !== E.ABILITY || special.ariaDisabled !== 'true') pick(icon('atk') + esc(m.name), () => cast(i)).id = 'cast';
+    if (i !== E.ABILITY || special.ariaDisabled !== 'true') pick(icon('atk') + esc(cardName(m.name)), () => cast(i)).id = 'cast';
   }
 
   function showResult() {

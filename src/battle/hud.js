@@ -3,7 +3,7 @@ import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
 import { movePrint } from './move-art.js';
-import { forecast, print } from './engine.js';
+import { cardName, forecast, print } from './engine.js';
 import { signature } from './attacks.js';
 import { badge, reach, tone, word } from './matchup.js';
 
@@ -80,7 +80,7 @@ function life(f) {
 }
 
 function face(f, def, t, small) {
-  const title = f.form ? def.moves[0].name : def.title;
+  const title = f.form ? cardName(def.moves[0].name) : def.title;
   const level = f.form ? icon('tower') + esc(t('level', { n: f.level })) : '';
   return `<span class="card-shadow"></span><span class="stock"><span class="card">
     ${cardFace(f)}
@@ -109,8 +109,9 @@ function text(node, value) {
 // multi-hit ranges, upgraded moves and the live charge counter.
 function printMove(card, { m, power, count, damaging }) {
   const title = $('b', card);
-  text(title, m.name);
-  title.classList.toggle('long', m.name.length > 14);
+  const name = cardName(m.name);
+  text(title, name);
+  title.classList.toggle('long', name.length > 14);
   markup($('span', card), icon(m.discipline) + (damaging ? esc(power) : icon('star')));
   text($('small', card), count);
 }
@@ -166,7 +167,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     .join(' · ');
   const count = index < 0 ? '' : `${me.pp[index]}/${m.pp}`;
   const label = [
-    m.name,
+    cardName(m.name),
     t('discipline.' + m.discipline),
     n.power && t('move.aria.power', { n: n.power }),
     pct(n.accuracy) + '%',
@@ -189,7 +190,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     about,
     label,
     ring: n.power ? badge(t, n.ring) : '',
-    html: `<span class="jewel">${sigil(key)}</span><span class="move-copy"><b>${esc(m.name)}</b>
+    html: `<span class="jewel">${sigil(key)}</span><span class="move-copy"><b>${esc(cardName(m.name))}</b>
     <span class="numbers"><span>${icon(n.power ? 'atk' : 'star')}${esc(power.length > 15 && !n.power ? t('tip.support') : power)}</span>
     ${n.power || n.accuracy < 1 ? `<span>${icon('aim')}${pct(n.accuracy)}%</span>` : ''}
     ${count ? `<span class="points">${icon('pp')}<span>${me.pp[index]}<span class="limit">/${m.pp}</span></span></span>` : ''}</span></span>`,
@@ -389,7 +390,7 @@ export function createHud(rules, t, moveFeature) {
       ability = moveView(E, t, me, foe, special, E.ABILITY, 600);
       ability.color = signature(me.id, special.id).color;
       state = !me.pp[E.ABILITY] ? 'used' : E.abilityReady(me) ? 'ready' : 'charging';
-      name = special.name;
+      name = cardName(special.name);
       const extra = effect(t, special.effect) || extras(t, special)[ability.n.power ? 0 : 1];
       line = state === 'ready'
         ? `${icon(ability.n.power ? 'atk' : 'star')}<span>${esc(ability.power)}</span>${extra ? `<span class="extra">· ${esc(extra)}</span>` : ''}`
@@ -429,7 +430,7 @@ export function createHud(rules, t, moveFeature) {
     if (bar) bar.style.width = '0';
     if (!v) return;
     box.style.setProperty('--accent', v.color);
-    box.innerHTML = `<b>${esc(v.m.name)}</b>${v.ring}<span>${esc(v.about || moveFeature(v.id, v.m))}</span>`;
+    box.innerHTML = `<b>${esc(cardName(v.m.name))}</b>${v.ring}<span>${esc(v.about || moveFeature(v.id, v.m))}</span>`;
     if (bar && v.n.power) {
       const { hp: current, maxHp: max } = v.foe;
       bar.style.left = (100 * v.n.floor) / max + '%';

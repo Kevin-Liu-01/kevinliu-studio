@@ -1,7 +1,7 @@
 import { icon } from './art.js';
 import { kitArt } from './kit-art.js';
 import { esc, effect } from './hud.js';
-import { damageSteps, logTurns } from './engine.js';
+import { cardName, damageSteps, logTurns } from './engine.js';
 import { movePrint } from './move-art.js';
 import { printSource } from './sprites.js';
 
@@ -48,7 +48,7 @@ export function battleJournal(events, E, t, describe) {
     const extra = [];
     let name, art;
     if (kind === 'move') {
-      name = action.move.name;
+      name = cardName(action.move.name);
       art = image(movePrint(action.card, action.move.id));
     } else if (kind === 'guard') {
       name = t('scene.guard');
@@ -62,11 +62,11 @@ export function battleJournal(events, E, t, describe) {
       name = t('verb.switch');
       art = icon('switch');
     } else if (kind === 'transform') {
-      name = action.name;
+      name = cardName(action.name);
       tags.push(chip(t('level', { n: action.to.level })));
       art = icon('tower');
     } else if (kind === 'trait') {
-      name = action.trait;
+      name = cardName(action.trait);
       if (action.detail) tags.push(chip(action.detail));
     } else if (action.change === 'tick') {
       name = t('status.' + action.status);
@@ -98,7 +98,7 @@ export function battleJournal(events, E, t, describe) {
               hp(e.hp[1] - e.hp[0]),
           );
       } else if (e.kind === 'trait') {
-        const line = [who(e.state, e.fighter), e.trait, e.detail].filter(Boolean).join(' · ');
+        const line = [who(e.state, e.fighter), cardName(e.trait), e.detail].filter(Boolean).join(' · ');
         // Survival and prevention explain a surprising health change.
         if (e.side !== action.side) extra.push(line);
         else details.push(line);
