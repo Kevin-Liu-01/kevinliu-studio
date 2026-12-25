@@ -104,10 +104,11 @@ stage.addEventListener('pointercancel', drop);
 /* ---------- the rooms' bar: the room you stand in ---------- */
 const bar = $('.rooms');
 const places = new Map([...document.querySelectorAll('.rooms ol a')].map((a) => [/** @type {HTMLAnchorElement} */ (a).hash.slice(1), /** @type {HTMLElement} */ (a)]));
+const [firstPlace] = places.keys();
 const seen = new IntersectionObserver((es) => {
   for (const e of es) {
     const a = places.get(e.target.id), list = $('ol', bar);
-    if (!e.isIntersecting) { a?.removeAttribute('aria-current'); if (e.target.id === 'signature') list.scrollTo({ left: 0 }); continue; }
+    if (!e.isIntersecting) { a?.removeAttribute('aria-current'); if (e.target.id === firstPlace) list.scrollTo({ left: 0 }); continue; }
     if (!a) continue;
     a.setAttribute('aria-current', 'true');
     list.scrollTo({ left: a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2 });

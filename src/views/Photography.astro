@@ -12,7 +12,7 @@ import { nth } from '../lib/checked.ts';
 import { page, graph } from '../lib/schema';
 import { SITE, NAME, EMAIL, SOCIAL, person, abs } from '../lib/site';
 import { GALLERY, CAMERA, YEAR, ROOMS, PHOTOS, OPENING, photoSrc, photoSize, photoSet, type Hung } from '../lib/photography';
-import { photographyParts, captionIn, altIn } from '../lib/twins';
+import { photographyParts, placeIn, altIn } from '../lib/twins';
 import { OUTLINE, FACE, CLOTH, SQUARES, SPIRAL, MARK } from '../lib/etching';
 interface Props { code: string }
 const { code } = Astro.props;
@@ -63,7 +63,6 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
         <i class="rail x a"></i><i class="rail x b"></i><i class="rail y a"></i><i class="rail y b"></i>
         <div class="cell by"><p>{tw.by}</p></div>
         <div class="cell do"><button type="button" class="press theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i></button><a class="press ink" href={`${path}#book`}>{tw.book}</a></div>
-        <div class="cell lead"><p>{tw.lead}</p></div>
         <div class="cell facts"><p>{tw.facts.map((x) => <span>{x}</span>)}</p></div>
         <div class="mast"><h1 aria-label={GALLERY}>{[...GALLERY.toLowerCase()].map((c) => <span aria-hidden="true">{c}</span>)}</h1></div>
       </div>
@@ -71,7 +70,7 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
 
     <nav class="rooms" aria-label={t('rooms')}>
       <a class="mark" href={`${path}#main`} aria-label={GALLERY}><svg viewBox="0 0 96 36" aria-hidden="true"><path d={MARK} /></svg></a>
-      <ol>{ROOMS.map((r) => <li><a href={`${path}#${r.id}`}>{r.name}</a></li>)}</ol>
+      <ol>{ROOMS.map((r, k) => <li><a href={`${path}#${r.id}`}>{nth(tw.rooms, k, 'room').name}</a></li>)}</ol>
       <a class="press ink" href={`${path}#book`}>{tw.book}</a>
     </nav>
 
@@ -79,18 +78,18 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
       {ROOMS.map((r, k) => { const w = nth(tw.rooms, k, 'room'); const p = nth(r.photos, 0, 'cover'); return (
         <li><a href={`${path}#${r.id}`}>
           <span class="no">{r.no}</span>
-          <b>{r.name}</b>
-          <span class="what"><span>{w.kind}</span><span>{w.count}</span></span>
+          <b>{w.name}</b>
+          <span class="what">{w.count}</span>
           <img src={photoSrc(p, 900)} width="900" height="600" alt="" loading="lazy" decoding="async" />
         </a></li>
       ); })}
     </ol>
 
     {ROOMS.map((r, k) => { const w = nth(tw.rooms, k, 'room'); return (
-      <section class="room" id={r.id} data-in={`${w.no}, ${r.name}`} aria-labelledby={`${r.id}-name`}>
+      <section class="room" id={r.id} data-in={w.name} aria-labelledby={`${r.id}-name`}>
         <div class="label">
-          <h2 id={`${r.id}-name`}>{r.name}</h2>
-          <p class="words"><span>{w.note}</span><span class="count">{w.no}</span><span class="count">{w.count}</span></p>
+          <h2 id={`${r.id}-name`}>{w.name}</h2>
+          <p class="count">{w.count}</p>
         </div>
         <div class="hang">
           {r.rows.map((row) => (
@@ -98,7 +97,7 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
               {row.map((p) => { const [pw, ph] = photoSize(p, 1600); return (
                 <figure class:list={{ tall: p.tall, solo: p.solo }} id={`photo-${p.frame}`}>
                   <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
-                  <figcaption><b>{p.n}</b><span>{captionIn(p, code)}</span></figcaption>
+                  <figcaption><b>{p.n}</b><span>{placeIn(p, code)}</span></figcaption>
                 </figure>
               ); })}
             </div>

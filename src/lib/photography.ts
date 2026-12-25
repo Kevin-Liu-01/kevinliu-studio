@@ -10,12 +10,12 @@ export const CAMERA = 'Canon EOS Rebel T2i';
 export const PLACE = 'Princeton';
 export const YEAR = 2026;
 
-// a caption is who and where, two short phrases every language has (ui.json photography.who, .where); the alt is the
-// English sentence of what the picture shows
+// a caption is the place (ui.json photography.where); the alt is the English sentence of what the picture shows, and in
+// the other languages who and where
 export type Who = 'one' | 'two' | 'three' | 'four' | 'six' | 'family' | 'guest';
 export type Where = 'wall' | 'cloister' | 'window' | 'arch' | 'nassau' | 'tigers' | 'moore' | 'fountain' | 'lawn' | 'tower' | 'courtyard';
 export interface Photo { frame: string; tall: boolean; who: Who; where: Where; alt: string }
-export type RoomId = 'signature' | 'stonework' | 'ritual' | 'witness' | 'together' | 'release';
+export type RoomId = 'portraits' | 'campus' | 'graduation' | 'families' | 'friends' | 'candids';
 
 // frame, L (3:2) or P (2:3), who, where, alt
 const LIST: [string, 'L' | 'P', Who, Where, string][] = [
@@ -115,19 +115,20 @@ const LIST: [string, 'L' | 'P', Who, Where, string][] = [
 ];
 const byFrame: Record<string, Photo> = Object.fromEntries(LIST.map(([frame, o, who, where, alt]) => [frame, { frame, tall: o === 'P', who, where, alt }]));
 
-// Each room opens on one wide photograph beside its name, then hangs in rows. A row's pictures share one height and keep
+// The six collections, by what they are (Kevin, 2026-12-25: "much better and more humble"): a plain name, a count, no line
+// about them. Each opens on one wide photograph beside its name, then hangs in rows. A row's pictures share one height and keep
 // their own proportions, so nothing is cropped and every row ends on the same edge (photography.css .row)
 const HUNG: Record<RoomId, string[][]> = {
-  signature: [['5941'], ['5599', '5911'], ['5999', '5890', '5945'], ['5863', '5700'], ['5994', '5947', '6000', '5960'], ['5942', '5961']],
-  stonework: [['5950'], ['5865', '6005', '5927'], ['5963', '5951', '6008'], ['5948', '5906', '5932', '5916'], ['5935', '5856', '5914']],
-  ritual: [['5862'], ['5976', '5913', '6021'], ['5910', '5958', '6017', '5929'], ['5923', '6019', '5971'], ['5905', '5956', '6001']],
-  witness: [['5735'], ['5648', '5689', '5661'], ['5712', '5711', '5703'], ['5741', '5818', '5817'], ['5847', '5850'], ['5783', '5852']],
-  together: [['6029'], ['5885', '5888', '5886'], ['5882', '5884'], ['5901', '5903', '5899'], ['6091', '6094', '6096', '6124'], ['6105', '6062'], ['5895', '5896'], ['6045', '6113', '6120']],
-  release: [['6068'], ['5918', '6102', '6053'], ['6038', '6044', '5922', '5921'], ['6097', '6095', '6103'], ['6073', '6076', '5943'], ['6006', '6007', '6125']],
+  portraits: [['5941'], ['5599', '5911'], ['5999', '5890', '5945'], ['5863', '5700'], ['5994', '5947', '6000', '5960'], ['5942', '5961']],
+  campus: [['5950'], ['5865', '6005', '5927'], ['5963', '5951', '6008'], ['5948', '5906', '5932', '5916'], ['5935', '5856', '5914']],
+  graduation: [['5862'], ['5976', '5913', '6021'], ['5910', '5958', '6017', '5929'], ['5923', '6019', '5971'], ['5905', '5956', '6001']],
+  families: [['5735'], ['5648', '5689', '5661'], ['5712', '5711', '5703'], ['5741', '5818', '5817'], ['5847', '5850'], ['5783', '5852']],
+  friends: [['6029'], ['5885', '5888', '5886'], ['5882', '5884'], ['5901', '5903', '5899'], ['6091', '6094', '6096', '6124'], ['6105', '6062'], ['5895', '5896'], ['6045', '6113', '6120']],
+  candids: [['6068'], ['5918', '6102', '6053'], ['6038', '6044', '5922', '5921'], ['6097', '6095', '6103'], ['6073', '6076', '5943'], ['6006', '6007', '6125']],
 };
 
 export interface Hung extends Photo { n: number; solo: boolean }
-export interface Room { id: RoomId; no: number; name: string; rows: Hung[][]; photos: Hung[] }
+export interface Room { id: RoomId; no: number; rows: Hung[][]; photos: Hung[] }
 let count = 0;
 export const ROOMS: Room[] = (Object.keys(HUNG) as RoomId[]).map((id, r) => {
   const flat = HUNG[id].flat().map((f) => entry(byFrame, f, 'photography.ts frame'));
@@ -137,7 +138,7 @@ export const ROOMS: Room[] = (Object.keys(HUNG) as RoomId[]).map((id, r) => {
   for (const p of [...flat, null]) { if (p?.tall) { run.push(p); continue; } if (run.length % 2) solo.add(nth(run, run.length - 1, 'run')); run = []; }
   const photos = flat.map((p) => ({ ...p, n: ++count, solo: solo.has(p) }));
   let i = 0;
-  return { id, no: r + 1, name: id.charAt(0).toUpperCase() + id.slice(1), photos, rows: HUNG[id].map((row) => row.map(() => nth(photos, i++, 'hung'))) };
+  return { id, no: r + 1, photos, rows: HUNG[id].map((row) => row.map(() => nth(photos, i++, 'hung'))) };
 });
 export const PHOTOS: Hung[] = ROOMS.flatMap((r) => r.photos);
 if (new Set(PHOTOS.map((p) => p.frame)).size !== LIST.length || PHOTOS.length !== LIST.length) throw new Error('photography.ts: a photograph hangs twice or not at all');
