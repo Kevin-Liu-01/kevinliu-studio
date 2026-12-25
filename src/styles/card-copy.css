@@ -10,3 +10,14 @@ body .card :is(.tr, .md, .what p) {
   overflow-wrap: normal;
 }
 html:lang(ko) .card :is(.tr, .md, .what p) { word-break: keep-all; }
+
+/* In a narrow record the icon, move name and damage share a full row
+   above the preview, leaving the second row for accuracy and uses. */
+#inspect .moves { container-type: inline-size; }
+#inspect .mvh b { text-wrap: balance; overflow-wrap: normal; }
+@container (width < 360px) {
+  #inspect .moves .mv summary { grid-template-columns: 64px minmax(0, 1fr); gap: 6px 10px; }
+  #inspect .moves .mvh { grid-column: 1 / -1; grid-row: 1; font-size: 16px; }
+  #inspect .moves .mvt { grid-row: 2; width: 64px; height: 47px; }
+  #inspect .moves .mvn { align-self: center; }
+}

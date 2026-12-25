@@ -49,6 +49,9 @@ function printSize(id: string, rule: string, moves: { feature: string; face?: un
   return 2.5;
 }
 
+// The synced power marker spells the range in English. Reuse Battle's compact numeric notation.
+const hitRanges = (html: string) => html.replace(/<small>×(\d+) to (\d+)<\/small>/g, '<small>×$1-$2</small>');
+
 export function cardIn(f: Fighter, code: string, opts: Record<string, unknown> = {}) {
   const l = L(code);
   if (l.en) return card(f, opts);
@@ -66,7 +69,7 @@ export function cardIn(f: Fighter, code: string, opts: Record<string, unknown> =
   const size = printSize(f.id, rule, moves);
   const caption = [3.75, 3.5, 3.25, 3, 2.8].find((s) => lines(copy.what, 68.7 / s) <= 2) ?? 2.55;
   // The English typesetter keeps the last few words on one line using Latin advance widths.
-  return card(local, opts)
+  return hitRanges(card(local, opts))
     .replace('<div class="band">', `<div class="band" style="--copy:${size}cqw">`)
     .replace('<div class="what">', `<div class="what" style="--copy:${caption}cqw">`)
     .replace(/<span class="kw">([^<]*)<\/span>/g, '$1');
@@ -106,7 +109,7 @@ export function sheetIn(f: Fighter, code: string) {
     const tr = tc?.features?.[i];
     if (tr && tr !== mv.feature) h = swap(h, `<p class="mvf">${M.t(mv.feature)}</p>`, `<p class="mvf">${esc(tr)}</p>`, `i18n room: ${where} move ${i}`);
   });
-  return swap(h, MOVEWORD, (_m, k: string, a = '') => {
+  return swap(hitRanges(h), MOVEWORD, (_m, k: string, a = '') => {
     const args = Object.fromEntries(a.split(';').filter(Boolean).map((kv) => { const [x = '', v = ''] = kv.split('='); return [x, v]; }));
     const say = (w: Record<string, string>) => (key: string) => { const s = w[key]; if (typeof s !== 'string') throw new Error(`i18n room: ${where}: the battle has no ${key}`); return s; };
     const fillIn = (word: (key: string) => string) => l.fill(word(k), Object.fromEntries(Object.entries(args).map(([x, v]) => [x, v.startsWith('@') ? word(v.slice(1)) : v])));

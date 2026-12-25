@@ -34,6 +34,7 @@ test('translated prints and battle panels cover the full roster', { skip }, asyn
   for (const { code, gt } of LOCALES) {
     if (code === 'en') continue;
     const wall = read(`dist/${code}.html`);
+    assert.doesNotMatch(wall, /<small>×\d+ to /);
     const { cards } = JSON.parse(read(`src/i18n/${gt}/content.json`));
     const table = /** @type {any} */ ({});
     runInNewContext(read(`dist/${code}/battle-strings.js`), table);
@@ -61,6 +62,8 @@ test('translated prints and battle panels cover the full roster', { skip }, asyn
         const file = `/editions/${code}/${folder}${id}.webp`;
         assert.ok(url.startsWith(file + '?v=') && existsSync('dist' + file), url);
       }
+      assert.doesNotMatch(record, /<small>×\d+ to /);
+      assert.doesNotMatch(sheets[id] ?? '', /<small>×\d+ to /);
       const rows = room.FACE[id].idx.flatMap((/** @type {number} */ i) =>
         [label(f.moves[i].name), id === 'hackprinceton' ? short[code].sites[i][1] : copy.features[i]]);
       const markdown = read(`dist/${code}/cards/${id}.md`);
