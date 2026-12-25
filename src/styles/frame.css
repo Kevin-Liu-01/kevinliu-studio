@@ -147,8 +147,7 @@ header.top .swapi > .i { transition: none; }
 @media (max-width: 579px) {
   header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
   header.top .links { gap: 0; }
-  header.top .links a { padding: 0 4px; font-size: min(3.6vw, 14px); }
-  [lang]:not([lang=en]) .links a { padding: 0 2px; }
+  header.top .links a { padding: 0 1.5vw; font-size: min(3.6vw, 14px); }
 }
 /* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
    every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
