@@ -2074,3 +2074,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - The booking form writes an email in the visitor's own app. Kevin approved no form service, price list or calendar.
 - `public/photography` is 51 MB of frames named by number, never by person. The Aurematica card still records the old
   site at aurematica.vercel.app.
+
+## 2026-12-24 Header and cursors
+
+- Keep the icon sprite before the shared header on every route. The settings and mode switch line up across pages. Let the browser reserve the scrollbar space so overlay scrollbars take no extra width.
+- Use native CSS cursors for the arrow, pointer, open hand and closed hand. Touch and forced colours keep the browser defaults.
