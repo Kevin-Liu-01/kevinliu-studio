@@ -2058,3 +2058,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 ## 2026-12-24 Reorder sounds
 
 - Play a short shuffle when the cards make room and a soft snap only when the wall order changes. Reuse the gallery player and keep the team dock's feedback separate.
+
+## 2026-12-24 Touch reordering
+
+- Keep touch feedback in time with the shuffle and snap, even with audio muted. Skip it when motion is paused or reduced. A drop bump confirms a change of order only.

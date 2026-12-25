@@ -32,6 +32,9 @@ ledger and the generation receipts stay in the rounds and never come here; the s
   A 100 ms cooldown keeps rapid changes of slot quiet. Both layers pan slightly toward the destination.
   When a drag or Shift+Arrow changes the order, the peaks of `card.flip` and `ui.tap` line up as the card lands.
   The snap plays after 115 ms or immediately with motion off. Cancelling or returning to the same slot skips it.
+  Touch drags use the same timing for a 7 ms vibration per slot and an 18 ms bump at landing. These work with
+  sound muted. Pausing motion or requesting reduced motion disables both. On a first drag the browser may only
+  allow vibration on release, so missed ticks are discarded.
 - A card page (`/cards/<id>`, in every language): the header's speaker key is there too, and a press on the card
   plays `card.lift` and that card's `sig.<id>.lift`. Nothing under `/sound/` is fetched before the visitor's first
   press of the card (or of the key, turning sound on): the page's inline script (`src/views/Card.astro`) then
