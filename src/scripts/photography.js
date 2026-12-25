@@ -181,7 +181,7 @@ new MutationObserver(measure).observe(root, { attributeFilter: ['data-paused'] }
 document.fonts.ready.then(measure);
 
 /* ---------- the form ---------- */
-const form = /** @type {HTMLFormElement} */ ($('#book-form')), like = $('.like', form), copy = $('[data-copy]', form);
+const form = /** @type {HTMLFormElement} */ ($('#book-form')), like = $('.like', form), copy = $('[data-copy]', form), want = $('.look .wanted');
 let wanted = '';
 const letter = () => {
   const v = new FormData(form), line = (/** @type {string} */ k) => String(v.get(k) ?? '').trim();
@@ -207,7 +207,11 @@ $('[data-like]', viewer).addEventListener('click', (/** @type {MouseEvent} */ e)
   e.preventDefault();
   const f = figures[now], t = thumb(f);
   wanted = `${location.origin}${location.pathname}#${f.id}`;
-  $('img', like).src = t.currentSrc || t.src;
+  // the photograph asked for takes the place of the kind's own, whole
+  want.className = t.width > t.height ? 'wanted wide' : 'wanted';
+  want.alt = t.alt;
+  want.src = t.currentSrc || t.src;
+  want.hidden = false;
   $('.cap', like).textContent = `${now + 1}. ${$('figcaption span', f).textContent}`;
   like.hidden = false;
   pushed = false;
@@ -216,7 +220,7 @@ $('[data-like]', viewer).addEventListener('click', (/** @type {MouseEvent} */ e)
   $('#book').scrollIntoView();
   $('input:checked', form).focus({ preventScroll: true });
 });
-$('button', like).addEventListener('click', () => { wanted = ''; like.hidden = true; $('input:checked', form).focus({ preventScroll: true }); });
+$('button', like).addEventListener('click', () => { wanted = ''; like.hidden = want.hidden = true; $('input:checked', form).focus({ preventScroll: true }); });
 
 // a link to one picture opens on it
 if (hash() >= 0) show(hash());

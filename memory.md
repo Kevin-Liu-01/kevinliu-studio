@@ -2078,7 +2078,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - 2026-12-25: shown both first frames side by side he picked the old site's ("i like left more, the camera is the only thing
   better than right"): the thin top line, a black plate at 22% with no photograph until the scroll, the wordmark at 14.2vw,
   "Enter the work". From the new one only the place and camera line stays. Then: "change index / 06 in top right to Book a shoot", a plain
-  link in the top line, not a black button.
+  link in the top line, not a black button; then "just Book".
+- 2026-12-25: of the first booking form, "make this page look much better". It is a spread one screen tall now: a photograph
+  that changes with the kind of shoot chosen (`LOOK` in `src/lib/photography.ts`), and the form ruled beside it. Only a picture
+  whose own alt says a couple stands for Couple.
 - 2026-12-25: he had the first frame's sentence removed, and asked for "collection titles and captions much better and more
   humble than this claude speak" ("A figure, and the stone that holds it."). Name the thing and stop: no poetic line, no
   museum word (room, hung), no caption that says what the picture shows.

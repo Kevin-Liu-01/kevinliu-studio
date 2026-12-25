@@ -148,6 +148,12 @@ const hungBy: Record<string, Hung> = Object.fromEntries(PHOTOS.map((p) => [p.fra
 // first is the page's opening photograph, under the etching (lib/etching.ts)
 export const OPENING: Hung[] = ['5599', '5947', '5865', '5888'].map((f) => entry(hungBy, f, 'photography.ts OPENING'));
 
+// what a kind of shoot looks like, beside the booking form: the photograph changes with the visitor's choice. The couple is
+// the one its own alt calls a couple; no two graduates are called one
+export const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] as const;
+const LOOKS: Record<(typeof KINDS)[number], string> = { graduation: '6073', portrait: '5961', couple: '5852', family: '5661', group: '6053', other: '5703' };
+export const LOOK = KINDS.map((kind) => ({ kind, photo: entry(hungBy, LOOKS[kind], 'photography.ts LOOKS') }));
+
 export const EDGES = [900, 1600, 2560] as const;
 export const photoSrc = (p: Photo, edge: (typeof EDGES)[number] = 2560) => `/photography/${p.frame}-${edge}.${edge === 2560 ? 'webp' : 'avif'}`;
 /** width and height of the file whose long edge is `edge` (the masters are 2560 x 1706) */
