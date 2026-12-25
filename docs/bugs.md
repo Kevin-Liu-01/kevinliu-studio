@@ -85,6 +85,7 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| f4f402e7 | 2026-12-25 | yes | C13 | scripts/language-switch.mjs, scripts/arena/language-switch.js | hand | Keep scroll, open cards, selected frames and battles mounted through a language change |
 | 45861674 | 2026-12-25 | yes | C13 | scripts/arena/language-switch.js | hand | Keep the battle state and positions stable when changing language |
 | c01b5a46 | 2026-12-25 | yes | C13 | scripts/card-copy.test.mjs, scripts/arena/text-fit.js | hand | Translate battle details and fit item labels in the kit |
 | 12f8da5a | 2026-12-25 | yes | C13 | scripts/arena/text-fit.js, card-copy.test.mjs | hand | Keep multi-hit damage beside the full translated name in the gallery |
