@@ -13,6 +13,6 @@ test('every film ships its encode, poster and still, and no file is left over', 
   assert.deepEqual(fs.readdirSync(new URL('public/launches/', root)).filter((f) => !f.startsWith('.')).sort(), want.sort());
 });
 
-test('the C cut leads the Series A reel (Kevin, 2026-12-24)', () => {
-  assert.match(text, /title: 'films\.seriesA', films: \[\s*(?:\/\/.*\s*)*\{ id: 'gt-series-a',/);
+test('cut B leads the Series A reel (Kevin, 2026-12-24)', () => {
+  assert.match(text, /title: 'films\.seriesA', films: \[\s*(?:\/\/.*\s*)*\{ id: 'gt-series-a-b',/);
 });

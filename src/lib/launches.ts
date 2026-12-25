@@ -16,7 +16,7 @@ export interface Launch {
   card?: string;
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
     | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
-    | 'seriesAB' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
+    | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -42,10 +42,10 @@ const GT = 'General Translation';
 
 export const REELS: Reel[] = [
   { project: GT, title: 'films.seriesA', films: [
-    // the C cut, the one General Translation shipped (send/5-video-linkedin/launch-c.mp4, Kevin 12-15 and 12-24), then the
-    // two cuts beside it, the ten seconds X carried and the translation demo of the same week
-    { id: 'gt-series-a', project: GT, film: 'seriesA', date: '2026-11-10', width: 1280, height: 720, duration: 26 },
-    { id: 'gt-series-a-b', project: GT, film: 'seriesAB', date: '2026-11-10', width: 1280, height: 720, duration: 19 },
+    // cut B is the main one (send/5-video-linkedin/launch-b.mp4; Kevin 12-24, after he had first named C), then the two
+    // cuts beside it, the ten seconds X carried and the translation demo of the same week. The address gt-series-a is cut C's
+    { id: 'gt-series-a-b', project: GT, film: 'seriesA', date: '2026-11-10', width: 1280, height: 720, duration: 19 },
+    { id: 'gt-series-a', project: GT, film: 'seriesAC', date: '2026-11-10', width: 1280, height: 720, duration: 26 },
     { id: 'gt-series-a-a', project: GT, film: 'seriesAA', date: '2026-11-10', width: 1280, height: 720, duration: 21 },
     { id: 'gt-series-a-x', project: GT, film: 'seriesAShort', date: '2026-11-10', width: 1280, height: 720, duration: 10 },
     { id: 'gt-video-translation', project: GT, film: 'videoTranslation', date: '2026-11-10', width: 1280, height: 720, duration: 19, post: `${X}2120209082045108371` },

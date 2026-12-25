@@ -2043,7 +2043,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 ## 2026-12-24 No default UI, films in reels, whole marks
 
 - Kevin wants no browser default UI anywhere ("NO DEFAULT UI!"). Pickers, sliders, film keys and tooltips are the site's own: `journal.js` `turnPicker`, `src/styles/slider.css`, `src/scripts/films.js`, `src/scripts/tip.js`. `scripts/house-ui.test.mjs` fails a native one.
-- /launches is titled Films and groups them in reels (`REELS` in `src/lib/launches.ts`). The C cut leads the Series A reel. Kevin asked for the films on prototemplate.com/motion; its knowledge base films stay there. Translation films ship their credits file because their picture licences ask for it.
+- /launches is titled Films and groups them in reels (`REELS` in `src/lib/launches.ts`). Cut B leads the Series A reel: Kevin first named C, then on 12-24 said "series a cut b is actually the main series a video". Kevin asked for the films on prototemplate.com/motion; its knowledge base films stay there. Translation films ship their credits file because their picture licences ask for it.
 - A dock slot keeps its plus until the arriving card has landed in it (`src/scripts/wells.js`).
 - An effect mark that crosses the card's side clip is moved inside it whole (`scripts/lib/fx-fit.mjs`). Lootbox Simulator's picture is drawn in this repo (`scripts/art/`). Run `node scripts/card-art.mjs` after every sync, then `scripts/arena/prints.js` for the cards it names.
 
