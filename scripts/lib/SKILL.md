@@ -17,4 +17,5 @@ description: Shared helpers for kevinliu-studio's scripts: shared checks, build 
   `battle-files.mjs` holds the battle stage's code rules, shared by `sync.mjs` and the tests. `rounds-at.mjs` reads the
   rounds' files at a commit from git objects (no export), so a test can check a later pin before it moves and skips
   where the rounds are not at hand.
+- `woff2-chars.mjs` reads the characters a woff2 holds; the guard asks it what PP Mori prints on `/photography`.
 - Each module with logic has a `*.test.mjs` beside it; `pnpm test` runs them.

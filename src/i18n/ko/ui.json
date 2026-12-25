@@ -302,6 +302,11 @@
     "imageAlt": "{gallery}, {name}의 사진",
     "by": "{name}의 사진",
     "taken": "{place}, {year}",
+    "enter": "작품 보기",
+    "grad": "졸업 {year}",
+    "index": "색인",
+    "paper": "종이",
+    "ink": "잉크",
     "rooms": "모음",
     "count": "사진 {n}장",
     "kind": {

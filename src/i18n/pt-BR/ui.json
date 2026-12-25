@@ -302,6 +302,11 @@
     "imageAlt": "{gallery}, fotografias de {name}",
     "by": "Fotografia de {name}",
     "taken": "{place}, {year}",
+    "enter": "Ver o trabalho",
+    "grad": "Formatura {year}",
+    "index": "Índice",
+    "paper": "Papel",
+    "ink": "Tinta",
     "rooms": "Coleções",
     "count": "{n} fotos",
     "kind": {

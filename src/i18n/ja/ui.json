@@ -302,6 +302,11 @@
     "imageAlt": "{gallery}、{name}の写真",
     "by": "写真：{name}",
     "taken": "{place}、{year}",
+    "enter": "作品を見る",
+    "grad": "卒業 {year}",
+    "index": "索引",
+    "paper": "紙",
+    "ink": "インク",
     "rooms": "コレクション",
     "count": "{n}枚",
     "kind": {

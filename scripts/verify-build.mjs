@@ -13,6 +13,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { charsOf } from './lib/woff2-chars.mjs';
 import { scanBuffer } from './rules.mjs';
 import { PHONE } from './phone-memory.mjs';
 import { check as budgets, br } from './budgets.mjs';
@@ -81,6 +82,7 @@ const is404 = (page) => page === '/404.html' || new RegExp(`^/(${OTHER.join('|')
 const langOf = (page) => OTHER.find((c) => page === `/${c}.html` || page.startsWith(`/${c}/`)) ?? 'en';
 // the characters each face holds (scripts/i18n-fonts.py): a translated page prints only what its faces hold
 const FACES = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/fonts.json'), 'utf8'));
+const MORI = charsOf(path.join(ROOT, 'public/fonts/mori-regular-site.woff2')).intersection(charsOf(path.join(ROOT, 'public/fonts/mori-semibold-site.woff2')));
 const heldSets = new Map();
 const held = (code, base) => heldSets.get(`${code} ${base}`) ?? heldSets.set(`${code} ${base}`, heldOf(code, base)).get(`${code} ${base}`);
 const heldOf = (code, base) => new Set(Object.values(FACES).filter((f) => f.base === base || (f.locales.length && (f.locales.length > 1 || f.locales.includes(code)))).flatMap((f) => [...f.chars]));
@@ -140,9 +142,9 @@ for (const f of htmls) {
   // the system face (Lang.astro's menu, Aurematica's last line) and is left out, as is /about's 𝕏, a span.sym in the system's symbol face)
   if (code !== 'en') {
     const shown = html.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/g, '').replace(/<div class="menu" id="lang-menu"[\s\S]*?<\/div>/g, '').replace(/<nav class="langs"[\s\S]*?<\/nav>/g, '').replace(/<span class="sym">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/&[#\w]+;/g, ' ');
-    // Aurematica has its own frame, and sets Japanese, Korean and Chinese in the system's face (layouts/Aurematica.astro)
+    // Aurematica has its own frame: PP Mori, and Japanese, Korean and Chinese in the system's face (layouts/Aurematica.astro)
     const own = /<meta property="og:site_name" content="Aurematica"/.test(html);
-    const have = held(code, /<base href="\/battle\//.test(html) ? 'battle' : 'site'), missing = new Set([...shown].filter((ch) => ch > '~' && !have.has(ch) && !(own && /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch))));
+    const have = own ? MORI : held(code, /<base href="\/battle\//.test(html) ? 'battle' : 'site'), missing = new Set([...shown].filter((ch) => ch > '~' && !have.has(ch) && !(own && /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch))));
     if (missing.size) fail(page, `prints ${[...missing].slice(0, 12).join('')} that no face holds (python3 scripts/i18n-fonts.py)`);
   }
   if (is404(page)) { if (canon || !/<meta name="robots" content="noindex/.test(html)) fail(page, 'the 404 page must be noindex without a canonical'); }
