@@ -304,7 +304,6 @@
     "taken": "{place}, {year}",
     "enter": "Zu den Arbeiten",
     "grad": "Abschluss {year}",
-    "index": "Index",
     "paper": "Papier",
     "ink": "Tinte",
     "rooms": "Sammlungen",
@@ -346,6 +345,7 @@
     "of": "{i} von {n}",
     "like": "So eins buchen",
     "book": "Shooting buchen",
+    "bookShort": "Buchen",
     "ask": "Sag mir, wer, wann und wo. Diese Seite schreibt die E-Mail; du schickst sie von deiner Adresse, und dort antworte ich.",
     "based": "San Francisco",
     "form": {

@@ -304,7 +304,6 @@
     "taken": "{place}, {year}",
     "enter": "Ver el trabajo",
     "grad": "Graduación {year}",
-    "index": "Índice",
     "paper": "Papel",
     "ink": "Tinta",
     "rooms": "Colecciones",
@@ -346,6 +345,7 @@
     "of": "{i} de {n}",
     "like": "Reservar una así",
     "book": "Reservar una sesión",
+    "bookShort": "Reservar",
     "ask": "Dime quién, cuándo y dónde. Esta página escribe el correo; tú lo envías desde tu dirección y ahí te respondo.",
     "based": "San Francisco",
     "form": {
