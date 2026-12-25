@@ -37,6 +37,8 @@ test('translated prints and battle panels cover the full roster', { skip }, asyn
     const { cards } = JSON.parse(read(`src/i18n/${gt}/content.json`));
     const table = /** @type {any} */ ({});
     runInNewContext(read(`dist/${code}/battle-strings.js`), table);
+    const pack = /** @type {any} */ ({});
+    runInNewContext(read(`dist/${code}/gallery.js`), pack);
     const label = (/** @type {string} */ name) => {
       const value = names[name]?.[code];
       assert.ok(value && value !== name, `${code} missing label for ${name}`);
@@ -53,6 +55,12 @@ test('translated prints and battle panels cover the full roster', { skip }, asyn
     for (const f of FIGHTERS) {
       const id = f.id, copy = cards[id], key = `card.${id}.`;
       const record = read(`dist/${code}/cards/${id}.html`);
+      const prints = table.CARD_PRINTS[id];
+      assert.equal(pack.CARD_PRINTS[id].full, prints.full);
+      for (const [url, folder] of [[prints.full, ''], [prints.small, 'small/']]) {
+        const file = `/editions/${code}/${folder}${id}.webp`;
+        assert.ok(url.startsWith(file + '?v=') && existsSync('dist' + file), url);
+      }
       const rows = room.FACE[id].idx.flatMap((/** @type {number} */ i) =>
         [label(f.moves[i].name), id === 'hackprinceton' ? short[code].sites[i][1] : copy.features[i]]);
       const markdown = read(`dist/${code}/cards/${id}.md`);

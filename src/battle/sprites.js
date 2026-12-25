@@ -22,7 +22,8 @@ export function source(f, side, folder = 'sheets', layout = 'wide') {
 }
 // The gallery renders the full-size face once offline. Only inspection
 // needs the larger print. Swapping teams can reuse the small one in cache.
-export const printSource = (f, large = false) => files[`./prints/${large ? '' : 'small/'}${f.id}.webp`];
+export const printSource = (f, large = false) =>
+  globalThis.CARD_PRINTS?.[f.id]?.[large ? 'full' : 'small'] ?? files[`./prints/${large ? '' : 'small/'}${f.id}.webp`];
 export function cardFace(f, large = false) {
   const src = printSource(f, large);
   return `<img class="print" src="${src}" width="189" height="264" alt="" draggable="false">`;

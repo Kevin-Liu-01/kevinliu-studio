@@ -29,6 +29,7 @@
     { "src": "^/(?:(?:es|fr|de|pt|ja|ko|zh)/)?(?:llms|llms-full)\\.txt$", "continue": true, "headers": { "Content-Type": "text/plain; charset=utf-8" } },
     { "src": "^/_astro/.*$", "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/fonts/.*$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
+    { "src": "^/editions/.*\\.webp$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/(?:ex|sound|battle)/.*\\.(?:css|js)$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/(?:es|fr|de|pt|ja|ko|zh)/(?:gallery|records|battle-strings|frame-names)\\.js$", "has": [{ "type": "query", "key": "v" }], "continue": true, "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "src": "^/(?!ex/(?:borders|fx)/.*\\.svg$)(?:ex|battle|sound|og|share|photography)/.*\\.(?:webp|avif|png|jpg|svg|mp4|webm|m4a|woff2)$", "continue": true, "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" } },

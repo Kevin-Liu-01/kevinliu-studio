@@ -14,6 +14,7 @@ import EN_UI from '../i18n/en/ui.json';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { cardPrints } from './card-prints';
 import { contentHash } from './assets';
 
 // Estimate line breaks in the card's own units at build time. Katagami's Latin advances come from
@@ -217,7 +218,7 @@ export function galleryShim(code: string) {
   const l = L(code);
   const add = { add: l.t('home.addToTeam'), remove: l.t('home.remove'), full: l.t('home.addFull'), over: l.t('home.addOver') };
   return `/* kevinliu.studio, ${l.name}: the lens's sheets and the room's labels in this language (src/lib/i18n-room.ts) */
-(function(){var M=globalThis.MARKUP;if(!M)return;
+${cardPrints(code, 'pack')}(function(){var M=globalThis.MARKUP;if(!M)return;
 /* src/lib/relabel.mjs, as written (bound to local names, so a bundler's renaming cannot reach the calls): a list splits on this language's joins too, so a rule that meets its own output (es and pt keep "Rival") gives it back unchanged */
 var splitter=${splitter.toString()},tr=${tr.toString()};
 var S=null,R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
