@@ -70,7 +70,7 @@ button, a { color: inherit; }
 .top .mark { font-weight: 600; }
 .top .mark svg { width: 64px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
 .top > span { color: var(--ink-2); }
-.top .end { margin-left: auto; }
+.top .end { margin-left: auto; font-weight: 600; }
 .aure .top .theme { width: auto; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .top .theme i { width: 12px; height: 12px; border-width: 1px; }
 :root:not([data-theme='dark']) .on-ink, :root[data-theme='dark'] .on-paper { display: none; }
@@ -87,7 +87,7 @@ button, a { color: inherit; }
 @media (max-width: 699px) {
   .scene { --turn: 0.6; --k: 0.78; --frame: 48px; }
   .top .more, .top .mark span, .top .theme span { display: none; }
-  .aure .top .theme { justify-content: flex-end; width: 44px; margin-left: auto; }
+  .aure .top .theme { justify-content: flex-end; width: 44px; margin-left: -6px; }
   .top .theme i { width: 16px; height: 16px; border-width: 1.4px; }
   .facts { padding-left: 8px; font-size: 14px; line-height: 19px; }
 }

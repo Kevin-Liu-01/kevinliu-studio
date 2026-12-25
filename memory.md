@@ -2077,7 +2077,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   project. Do not give it Base.astro or add it to the header.
 - 2026-12-25: shown both first frames side by side he picked the old site's ("i like left more, the camera is the only thing
   better than right"): the thin top line, a black plate at 22% with no photograph until the scroll, the wordmark at 14.2vw,
-  "Enter the work". From the new one only the place and camera line stays. No Book a Shoot button in that frame.
+  "Enter the work". From the new one only the place and camera line stays. Then: "change index / 06 in top right to Book a shoot", a plain
+  link in the top line, not a black button.
 - 2026-12-25: he had the first frame's sentence removed, and asked for "collection titles and captions much better and more
   humble than this claude speak" ("A figure, and the stone that holds it."). Name the thing and stop: no poetic line, no
   museum word (room, hung), no caption that says what the picture shows.
