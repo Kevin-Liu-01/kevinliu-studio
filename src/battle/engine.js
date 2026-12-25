@@ -30,10 +30,11 @@ export async function loadBattle(urls) {
   ]);
   // Abilities and the English defaults for site-only labels come with the page.
   // Other languages supply their labels in the translated battle dictionary.
-  const own = JSON.parse(urls.words);
+  let own = JSON.parse(urls.words);
+  const relabel = () => { own = JSON.parse(urls.words); };
   const words = (key, values, count) => (own[key] ? own[key].replace('{n}', values?.n) : t(key, values, count));
   const version = await engineFor(hash, current);
-  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t: words, cardText };
+  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t: words, cardText, relabel };
 }
 
 // The gallery can send the same seed on successive visits. Rotate the

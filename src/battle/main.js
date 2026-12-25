@@ -1,4 +1,4 @@
-import { openingArt, personSource, portrait, sprite, cardFace } from './sprites.js';
+import { openingArt, printSource, personSource, portrait, sprite, cardFace } from './sprites.js';
 import { cardName, loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe, loopSample } from './scene.js';
@@ -37,7 +37,7 @@ const ready = () => {
 
 installTips();
 async function boot() {
-  const { rules, refused, t, cardText } = await loadBattle(root.dataset);
+  const { rules, refused, t, cardText, relabel } = await loadBattle(root.dataset);
   const moveFeature = (id, m) => cardText(m.id === 'hard-reset' ? 'shared' : id, `move.${m.name}.feature`, m.feature);
   const E = rules.engine,
     hud = createHud(rules, t, moveFeature);
@@ -82,14 +82,14 @@ async function boot() {
   const end = () => match.phase === 'over';
   const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
   const referrer = document.referrer && new URL(document.referrer);
-  const home =
+  const homeSearch =
     referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
-      ? referrer.pathname + referrer.search
-      : root.dataset.home;
+      ? referrer.search
+      : '';
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
-    const back = home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+    const back = root.dataset.home + homeSearch + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
     for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
     // The current place and another language both keep the match in hand.
     for (const a of document.querySelectorAll('header.top .links [aria-current=page]')) a.hash = location.hash;
@@ -381,6 +381,12 @@ async function boot() {
     const out = (side) => sides[side].team.filter((f) => !f.hp).length;
     const win = winner === 'player';
     const r = $('#result');
+    if (!r.hidden) {
+      $('h2', r).textContent = t(win ? 'result.victory' : winner === 'rival' ? 'result.defeat' : 'result.draw');
+      $('p', r).textContent = t('result.summary', { turns: turn, rivalOut: out('rival'), yoursOut: out('player') }, turn);
+      for (const key of ['rematch', 'newRival', 'watchReplay']) $('#' + key).textContent = t('result.' + key);
+      return;
+    }
     r.hidden = false;
     r.innerHTML = `<div>${icon('crest')}<h2>${t(win ? 'result.victory' : winner === 'rival' ? 'result.defeat' : 'result.draw')}</h2>
       <p>${t('result.summary', { turns: turn, rivalOut: out('rival'), yoursOut: out('player') }, turn)}</p>
@@ -604,6 +610,32 @@ async function boot() {
         else b.click();
       }
     }
+  });
+  const prints = () => root.querySelectorAll('#board img[data-print]');
+  document.addEventListener('site:prints', ({ detail }) => {
+    const ids = new Set(Array.from(prints(), img => img.dataset.print));
+    for (const id of ids) {
+      const image = new Image();
+      image.src = printSource({ id }, false, detail.prints);
+      detail.waits.push(image.decode());
+    }
+  });
+  document.addEventListener('site:language', () => {
+    relabel();
+    document.title = config.mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
+    for (const img of prints()) img.src = printSource({ id: img.dataset.print });
+    setSpeed(speed);
+    $('b', locationButton).textContent = mapTitle(config.map);
+    $('#skip').innerHTML = icon('fast') + t('skip.label');
+    if (visible) {
+      hud.relabel(visible);
+      if (!busy) {
+        paint(visible);
+        hud.commands(match, weight);
+        if (root.dataset.phase === 'result') showResult();
+      }
+    }
+    save();
   });
   document.addEventListener('visibilitychange', schedule);
   addEventListener('hashchange', () => location.reload());
