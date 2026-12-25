@@ -37,11 +37,18 @@ try {
       // Always load a new document, even when the previous check used the same route.
       await page.goto(new URL('/es/battle' + start, base).href);
       await page.waitForSelector('#app[data-phase=' + phase + ']');
+      // The live phase includes the cinematic opening. Let that finish
+      // before checking that an idle turn stays idle across a switch.
+      await page.locator('#skip').waitFor({ state: 'hidden' });
       const before = await bounds();
+      const active = await page.locator('.side[data-side=player] .fighter').elementHandle();
+      const previous = await page.locator('#kit').textContent();
       if (mobile) await page.locator('[popovertarget=more-sheet]:visible').click();
       await page.locator('.lang-key:visible').first().click();
       await page.locator('#lang-menu a[lang=ja]').click();
       await page.waitForSelector('html[lang=ja] #app[data-phase=' + phase + ']');
+      assert.ok(await active.evaluate(el => el.isConnected), 'same document and active fighter');
+      assert.notEqual(await page.locator('#kit').textContent(), previous, 'live controls translated');
       assert.equal(new URL(page.url()).hash, hash, 'same field, teams, turn and actions');
       assert.ok(await page.locator('#skip').isHidden(), 'language change must not restart the deal or replay');
       assert.deepEqual(await bounds(), before, 'header, board and controls stay in place');
