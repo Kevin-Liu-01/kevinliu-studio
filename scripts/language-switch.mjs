@@ -77,7 +77,9 @@ try {
       const main = await page.locator('main').elementHandle();
       if (path === '/photography') await page.fill('input[name=when]', 'Friday');
       if (path === '/cards') await page.locator('.filt button').nth(1).click();
-      await page.evaluate(() => window.scrollTo(0, 265));
+      // The photo links live in the footer. Exercise the lower boundary
+      // where a late image decode or shorter page could clamp the offset.
+      await page.evaluate(() => window.scrollTo(0, document.querySelector('.langs') ? document.body.scrollHeight : 265));
       const top = await page.evaluate(() => scrollY);
       await switchTo('ko');
       await switchTo('ja');
