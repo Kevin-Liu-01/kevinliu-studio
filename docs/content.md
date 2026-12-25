@@ -28,18 +28,24 @@ Changed by Kevin on 2026-11-13 (the SEO and answer-engine audit he pasted): the 
 his General Translation author page in `sameAs`. The same day he named his role "design engineer" everywhere: `BIO`,
 his /about sentence, the first fact and `jobTitle`. Translated homes and twins keep their translated lines until
 `pnpm i18n:translate` carries these.
-- The email is `hello@kevinliu.studio`. kevinliu.studio has no MX record yet, so the address receives nothing until
-  Kevin sets up mail or forwarding for the domain.
+- The email is `hello@kevinliu.studio`. The domain's mail server (ImprovMX, checked 2026-12-24) accepts it;
+  where it forwards is Kevin's setting and was not tested with a real message.
 - Analytics stay Vercel Web Analytics and Speed Insights only. No PostHog.
 
 Added on 2026-11-07 (`docs/seo.md`): `FACTS`, public facts about Kevin with their sources, for the About section of
 the llms files and the questions on `/about`; `ALSO_KNOWN_AS`; Devpost among the profiles. Kevin may strike any line.
 
+Added on 2026-12-24: `/photography`, Kevin's gallery Aurematica, moved from aurematica.vercel.app. 93 photographs of
+Princeton graduates, Canon EOS Rebel T2i (read from the camera files). `src/lib/photography.ts` holds every photograph,
+its alt and its place on the walls; `HUNG` is the rows. To add one, put its 2560 px WebP master in, run
+`scripts/photo-encode.mjs`, then list it and hang it. The page gives no price, package or reply time: Kevin has set none.
+
 ## Rules the content keeps
 
 - Nothing from the franchise the cards are inspired by: no names, marks, fonts, energy icons or trainer sprites.
   The scan in `scripts/sync.mjs` and `scripts/verify-build.mjs` fails on the names.
-- No real people's names or photos. Agent Pets' figures carry no names in any text. The Turboslide hero capture with
+- No real people's names or photos, except the photographs on `/photography`, which Kevin took and asked for on
+  2026-12-24. No file name, caption or alt there names a person: a file is the camera's frame number. Agent Pets' figures carry no names in any text. The Turboslide hero capture with
   a photographer's credit stays out (docs/sync.md).
 - General Translation appears on the Atlas card and its records, the wall and the cards index (which print Atlas's
   line), in Kevin's own bio and facts on `/about` (with GT's logo, the refined globe, beside his role, inlined

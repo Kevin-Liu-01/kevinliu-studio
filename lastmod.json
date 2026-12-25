@@ -1,1186 +1,1218 @@
 {
  "/": {
-  "hash": "c296704fc4e595b3",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "99871c6d2ecde9a8",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/about": {
-  "hash": "4009dc59b8ca3042",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4cec9981be37d0a9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/battle": {
-  "hash": "e721606e3f6a517a",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "71f16859f19cdae0",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/battle/arena": {
-  "hash": "85022f531c08a2c7",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "038cb83687b41d18",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards": {
-  "hash": "c83bfa01bee2aa97",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "51ac4e7594ae6aa8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/agent-machines": {
-  "hash": "14d78c60a1b5461e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d238121f5780586f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/agent-pets": {
-  "hash": "c9cd6b836869ad04",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "5b04c0ce5dbf7896",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/ariadne": {
-  "hash": "266c800a95a0e44e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "c62f0c976926ab3a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/atlas": {
-  "hash": "083f131fac56352a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "708b54a2bbd4f6cf",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/aurematica": {
-  "hash": "ced23f1e4d350cd2",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "4acc7f0f942e297e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/bday-land": {
-  "hash": "1cd6a7d0ecf370a7",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "80680fecf87a4440",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/claude-of-tanks": {
-  "hash": "3f12e07496a6e6ae",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b2e89976ebe9115b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/cotfly": {
-  "hash": "83f1be8e7de0a279",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "2773ef4c08468b31",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/dedalus-terminal": {
-  "hash": "47b13d27cd995fc6",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "04572a9ed7a72e68",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/elo": {
-  "hash": "0454027ca637bab5",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "4b5813d2ff1715c7",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/glyphfield": {
-  "hash": "6ef11c31d0dc8d21",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "da2805147e511cb8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/hackprinceton": {
-  "hash": "36551c83c7b4d3b4",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4c207bf39157eeb7",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/jarhead": {
-  "hash": "5d746a9d125737c3",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "8d6ab25994bc4ba1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/katagami": {
-  "hash": "bccaea9693b68c31",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a995b819b09d9e18",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/kevin-wiki": {
-  "hash": "e15fc4de146178f9",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "622505ede7af616e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/local-search": {
-  "hash": "ccce89ca6f00c272",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "bd5593cf4d0eef0c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/loop": {
-  "hash": "a472b4f0b3a99127",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "16a69711af9ff3da",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/lootbox-simulator": {
-  "hash": "32b2dc8f2c6f37db",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "763c02550769ce18",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/mailroom": {
-  "hash": "6df3f444d1b8841e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b9403a7286d81c63",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/ommc": {
-  "hash": "b0823c4c5793da07",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "32cc20aff69b94b8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/podium": {
-  "hash": "b2c29069f2454924",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "287d15dcc2bd537b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/powerlifting": {
-  "hash": "b6e6074f86277989",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "f09cd647d3853ccf",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/princeton-td": {
-  "hash": "78a26269e5a864d6",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "2e844eedee19aa0c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/prototemplate": {
-  "hash": "8b8e627e120877ee",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e5465b7a6efbdbe2",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/redline": {
-  "hash": "43a6a0440db729f5",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "773c18cf433fac88",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/relay": {
-  "hash": "f984e483a100d9aa",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "1c577d853f6b3d24",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/sandbox-arena": {
-  "hash": "ada5bcfd78786f11",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "91701f5e647fb247",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/sevenfold": {
-  "hash": "c1f9ba701d7c6a97",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "c07b11d63c774bff",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/shirushi": {
-  "hash": "bd4f3bdccf10c22d",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a2903c7377c9da8a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/sigil-ui": {
-  "hash": "586a22f97de2f599",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "83a4e07704107c95",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/cards/turboslide": {
-  "hash": "af0cc000c3f23269",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "fa3317699e9e82f6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de": {
-  "hash": "a6937a5b19a2fa4d",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "b7b5f27e50ab6ad8",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/de/about": {
-  "hash": "40aa2ef4f92248ff",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "151862d3d9e6c2dc",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/battle": {
-  "hash": "4d8555193268ae42",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "084ccc4a926b2bb1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/battle/arena": {
-  "hash": "5c70ae33b42cd2d5",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "d1c9597a2c4fd7d3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards": {
-  "hash": "ef8fc8d9911b3ad9",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "39a1fd1a6be8e11c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/agent-machines": {
-  "hash": "5ef01cfd25e97635",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6a42f78845e6f9c9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/agent-pets": {
-  "hash": "9b8e1f0896560d31",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "d68c711bdffabf4a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/ariadne": {
-  "hash": "364b753381a41f04",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "22f6301a8eacf5b8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/atlas": {
-  "hash": "4195e2fc704c9f2a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e5a35380e512c8be",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/aurematica": {
-  "hash": "663c875179f08e81",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "315433a22fda6c83",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/bday-land": {
-  "hash": "8153a07a83191d55",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "36c8448823268db1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/claude-of-tanks": {
-  "hash": "ea55ce5881e1411a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "cae21c52c6297339",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/cotfly": {
-  "hash": "e1b4df9d7d78ef4f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "f7992ab16f4dda88",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/dedalus-terminal": {
-  "hash": "ff65b33918586f3d",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "6a14b2a2f2e2487a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/elo": {
-  "hash": "fe904bbadcda78f0",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "254057af5e87cef2",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/glyphfield": {
-  "hash": "7c72117ce6430965",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "055f139a7c15a18b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/hackprinceton": {
-  "hash": "1344ecd58ccec3f2",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a271948f0133ef94",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/jarhead": {
-  "hash": "f07fb8be0b873f1f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "208caa6d5cd87509",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/katagami": {
-  "hash": "bb71678e366b5046",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "8fd4080d6f30b7b8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/kevin-wiki": {
-  "hash": "236c8859992f29b5",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "4243e660a86acf44",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/local-search": {
-  "hash": "80e97dc830b5a7a6",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "75d90e2f2080e038",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/loop": {
-  "hash": "ebca952f4c7dbbaa",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9686a668a5f6ff5c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/lootbox-simulator": {
-  "hash": "2d9e65cb60cf9823",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a5626e2ee33bfe89",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/mailroom": {
-  "hash": "2cd9d94c8ef8a945",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d4f0358850c5b150",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/ommc": {
-  "hash": "2929895d8b805195",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ad422f813c7daae6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/podium": {
-  "hash": "2c54b5b6bab039ca",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4c80cc1b76ea8fde",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/powerlifting": {
-  "hash": "7d0e85e3232075b0",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "97a547e964c22d19",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/princeton-td": {
-  "hash": "cd58db53785938d9",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "af48f13999479330",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/prototemplate": {
-  "hash": "bfdf24b634bba545",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "38d1453ab29701ba",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/redline": {
-  "hash": "1660c2ac1882a92d",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ff6a86345a928ad9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/relay": {
-  "hash": "30a75b9f4ee25a7e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6ac358f39199a87a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/sandbox-arena": {
-  "hash": "6e6190f04e799688",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "e51da0f9c4c17920",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/sevenfold": {
-  "hash": "238e6bb1bf49d57a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "af5fd0717ed03e56",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/shirushi": {
-  "hash": "67b95c64d9cb0cc0",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "21689fb82fec3ff4",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/sigil-ui": {
-  "hash": "6c51d0e46fc14282",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9e1a8f1b937812bf",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/cards/turboslide": {
-  "hash": "7685fdd859b9dc66",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "bcd455aef93021e1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/de/launches": {
-  "hash": "dc9bd68f28b33285",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "1f9c22c28337cd7c",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/de/photography": {
+  "hash": "20b74c61ef9de8a6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es": {
-  "hash": "5b608fd0ab7926f6",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "1bdb030573ed7cf2",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/es/about": {
-  "hash": "74712ac9e8ed8b4b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ef6b323845a0a2b1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/battle": {
-  "hash": "e29908fccd1b78a8",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "2a604bbeb575307f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/battle/arena": {
-  "hash": "62976de2f63732bb",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "2481a7de73819e6a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards": {
-  "hash": "6798d7843f2716c1",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "4dcc2b2f304188bc",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/agent-machines": {
-  "hash": "27763dbb4df522e2",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "620d3a95ecbc9983",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/agent-pets": {
-  "hash": "cde51b50a6f517f4",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "5b2618c223cf1441",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/ariadne": {
-  "hash": "b39caf670d997252",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "c849dfc7a6de91f1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/atlas": {
-  "hash": "827516b6f72edb1f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6142e97838535f52",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/aurematica": {
-  "hash": "5992cd05a4a6ab47",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "70e8fea4fa505191",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/bday-land": {
-  "hash": "e6d9d6d14f44e4a2",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "ef48ea8927fa28a8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/claude-of-tanks": {
-  "hash": "5d7cd7437ae7f766",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a684db0e6e726b4f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/cotfly": {
-  "hash": "f9c6981160f7774f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e7446ce5b5bb408a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/dedalus-terminal": {
-  "hash": "d6c93dad2cb989f0",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "8620431d8ca8fb4c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/elo": {
-  "hash": "b288ed84ca7bf9d2",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "97c61665a83aceb0",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/glyphfield": {
-  "hash": "c29cdba15c8e9ba4",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "242dc10e838f735c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/hackprinceton": {
-  "hash": "17c833fad274b5e2",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9f9f8f079f8dd070",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/jarhead": {
-  "hash": "07566dd67e98845b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "053028bea0bde8d3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/katagami": {
-  "hash": "c3e9bedc28ee6404",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "679d42469e7adbd9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/kevin-wiki": {
-  "hash": "4ae861e91193d351",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "f0bf9fdb80bf26e4",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/local-search": {
-  "hash": "7242bd6dd7e7f848",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "c4e00d5f99d6618f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/loop": {
-  "hash": "3b487aa3fe8f1096",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9b56d1f58ce09807",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/lootbox-simulator": {
-  "hash": "bb6166c8d79f4d3e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "64e405d80737ca19",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/mailroom": {
-  "hash": "660adf42172b0607",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "323eadbe232d0529",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/ommc": {
-  "hash": "149e1e2cf2b7a5a9",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a29b53cbf0f4bed3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/podium": {
-  "hash": "f353c0ee297bb849",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b1b7fe85cfb40c67",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/powerlifting": {
-  "hash": "bb2cf7d6d783d74a",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "d42ca29e482bed2b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/princeton-td": {
-  "hash": "238ae75d6e9491b1",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b72e870fcd276c34",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/prototemplate": {
-  "hash": "b20bc9575d3503c8",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "041406f560f3b819",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/redline": {
-  "hash": "d72d3441f95e6aef",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "92902d44fb38d50b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/relay": {
-  "hash": "285104ff61f03c14",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d67e44cbc4d484d2",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/sandbox-arena": {
-  "hash": "92c51cd566eb1ab1",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "e6086e51ec67d013",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/sevenfold": {
-  "hash": "4889b1a004869294",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d6f25e736c5ae17b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/shirushi": {
-  "hash": "0f80d1c7514e6fa9",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "1952113fa8b3c060",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/sigil-ui": {
-  "hash": "3eff762d7ffdfcc4",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "011f574faaa0d430",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/cards/turboslide": {
-  "hash": "3f2fd8c69a26fe35",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "c11426a104d03c90",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/es/launches": {
-  "hash": "16e7276a86413032",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "6f5dc22e06a84ced",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/es/photography": {
+  "hash": "8710aa877cea8541",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr": {
-  "hash": "4105eec52d5a32f3",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "c918ececf3fd1de2",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/fr/about": {
-  "hash": "f162acd121bf3587",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "63ca87fc72e8012c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/battle": {
-  "hash": "d4b705c19f604639",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "c6dbb0ac46adfad0",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/battle/arena": {
-  "hash": "36361d33a6fe1223",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "f9b0accfd92db16e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards": {
-  "hash": "84173928b1f2aafa",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "57e4fcf259d976ea",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/agent-machines": {
-  "hash": "6ed8947d2acfa54b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "fc9ec2c04c399f67",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/agent-pets": {
-  "hash": "3552584481207996",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "afd40f9321d24382",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/ariadne": {
-  "hash": "7e9731388aa2748e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "de77d51b900d9ed6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/atlas": {
-  "hash": "493049823dc4f659",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "63b2e5e1aca7ce32",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/aurematica": {
-  "hash": "158beb76cb0ef895",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "adef6006b5c19cf8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/bday-land": {
-  "hash": "b7d9c469ef065ddc",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "0a05de090eb5c00f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/claude-of-tanks": {
-  "hash": "97e9defe9c7e316a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "3f3112db048a4062",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/cotfly": {
-  "hash": "335fcd85225497e7",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "dac6ff506536b34e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/dedalus-terminal": {
-  "hash": "7b5ff9dc8b2bd65d",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "4a3cb1156b0fea08",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/elo": {
-  "hash": "cc0592ab0443471d",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "584f66e9527d8cc0",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/glyphfield": {
-  "hash": "f7014f47f0b41a76",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "56bad43bd3f1dfbd",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/hackprinceton": {
-  "hash": "f6f5ea827440ad23",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b3bf1f2adcaf6485",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/jarhead": {
-  "hash": "5a2f95267b30e5d3",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "0119fb1a6e7b61fc",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/katagami": {
-  "hash": "ffa18a95725eef7b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "71e5939a7d4307d8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/kevin-wiki": {
-  "hash": "ad54e4ad8012fcf5",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "cc19f1518180f4d1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/local-search": {
-  "hash": "bcc7bb6b241ae6f0",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "7227c66631136c40",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/loop": {
-  "hash": "2e33bbe0a0be5736",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "596fb201833e2670",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/lootbox-simulator": {
-  "hash": "68106d46da530884",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "f65e8e9a0ab6ffb9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/mailroom": {
-  "hash": "5c8f9b244fcd0c39",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d5f60dc96e9bd77f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/ommc": {
-  "hash": "796dc1284d182e99",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "11234fdf059608d6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/podium": {
-  "hash": "afa31f03457f1934",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9fbaf33e1c9c7671",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/powerlifting": {
-  "hash": "e7f39f6deea594cf",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "0ffb04d6fa9ebcde",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/princeton-td": {
-  "hash": "68a7b328183e57b6",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6097770f7b0b155d",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/prototemplate": {
-  "hash": "b736bdc6771df594",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6fe017ed6e352fcb",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/redline": {
-  "hash": "59636603f95f33da",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "021fd9e248897e82",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/relay": {
-  "hash": "e616694839bc501b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "fe84c30a20c0f228",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/sandbox-arena": {
-  "hash": "6039edc050a3c2d5",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "cc38afedf242be32",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/sevenfold": {
-  "hash": "3c1da7f8c3e237fa",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "259ee899a9253694",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/shirushi": {
-  "hash": "3257bfcb4cba4cd2",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "46ef499242a37b99",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/sigil-ui": {
-  "hash": "6550ea2ec743b278",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9104772283b857a5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/cards/turboslide": {
-  "hash": "b2429ef24daf4be2",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6105ac97d70a8b14",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/fr/launches": {
-  "hash": "5558d87a19567078",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "fc3a52b77b33fdeb",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/fr/photography": {
+  "hash": "4021eb2605c2b513",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja": {
-  "hash": "7acf1b18343d2d02",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "69d075f5bdffe6d2",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/ja/about": {
-  "hash": "6ce0879cadaa69b6",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4f64d4437705e194",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/battle": {
-  "hash": "939cbaf593006a7e",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "759953f27281aec5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/battle/arena": {
-  "hash": "808b5e3a7646f35e",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "58d11d21c36a72bd",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards": {
-  "hash": "6b28dfb7ae62caed",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "86bbd644a6f31a70",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/agent-machines": {
-  "hash": "2e2dd6d692c77891",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e64e0f3378334963",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/agent-pets": {
-  "hash": "9dc3a693300b6127",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "9a2e35f835371efd",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/ariadne": {
-  "hash": "11c84757b34c5f25",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d923cfe021b91c5b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/atlas": {
-  "hash": "52f3a7e30096ae3b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ddcd340863dd0cc3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/aurematica": {
-  "hash": "386430a519e4a6f6",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "e95d9f3bf421a66f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/bday-land": {
-  "hash": "2c3f110f21833928",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "a6092d7165749ae7",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/claude-of-tanks": {
-  "hash": "016c9f63b0b22a51",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "f044c1cf360ddf1b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/cotfly": {
-  "hash": "efdb5da96f2d23db",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "76ae9e3c5a55de9f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/dedalus-terminal": {
-  "hash": "c4f81b224e7502e4",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "ecdd28b3b29a9e9a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/elo": {
-  "hash": "d2fab1352a37c02c",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "85ee09b5adeb3d03",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/glyphfield": {
-  "hash": "7bde2f003de4dd44",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "f98eac6d31aac0f4",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/hackprinceton": {
-  "hash": "ecc3a22788efe4a1",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4bc4aa6a2e435e00",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/jarhead": {
-  "hash": "e70a35d24ac6c702",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "3e07f6877d502d05",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/katagami": {
-  "hash": "c4834793f4d252d9",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "133d5be0d7519bb7",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/kevin-wiki": {
-  "hash": "b189a2853e143f06",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "0e0aedf9e5f7bdbb",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/local-search": {
-  "hash": "8bc9f91130206e3c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "395a01903d88ced7",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/loop": {
-  "hash": "ab77552dfad530ce",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4d614c9698643507",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/lootbox-simulator": {
-  "hash": "67642a52d85ef1f1",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e08d464e5aa3ddaa",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/mailroom": {
-  "hash": "8457dc187c466eda",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "8d377b4ba4334b98",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/ommc": {
-  "hash": "1aaf97f33736d472",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "466705399f66aac9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/podium": {
-  "hash": "d330c9aaba6ab8e2",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "fdf6b2aab6cc57a5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/powerlifting": {
-  "hash": "8465cc208eae2239",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "3c81f9f70de1d0f6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/princeton-td": {
-  "hash": "5ae4f035fe91d12a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "1233e49b4b18967f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/prototemplate": {
-  "hash": "b5df61fed509764c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e9cc19133f827e5b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/redline": {
-  "hash": "cdcb2db717749adc",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "980730f0e4925ea3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/relay": {
-  "hash": "d6d71dbf18685813",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e1881f46ca3ca46c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/sandbox-arena": {
-  "hash": "a38c20c259726aee",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "c19167e3d72efe94",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/sevenfold": {
-  "hash": "f72dd9ec0cae25bf",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "5adf256842a3b7bb",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/shirushi": {
-  "hash": "2c048ec060a10d1c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "cf743a2aeaa9e74a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/sigil-ui": {
-  "hash": "d75ef9830af8fdfe",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "19c15cb616e65274",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/cards/turboslide": {
-  "hash": "8a64f6eb0096091a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9cb1bdd4c6924e5f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ja/launches": {
-  "hash": "e6c86d3c7e3a6d9d",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "7bb967bd04242d8a",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/ja/photography": {
+  "hash": "742f23c98d067fa1",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko": {
-  "hash": "cc48a95844cbc212",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "61fc91d64b7df0e4",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/ko/about": {
-  "hash": "cccd284c42f63918",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b387fdc44127b55a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/battle": {
-  "hash": "a32d025b9f3c4add",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "18c9a164866a1291",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/battle/arena": {
-  "hash": "e12181b79ee53e49",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "82e299cd738a106b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards": {
-  "hash": "f3e89dcf7be724e4",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "005504c370552018",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/agent-machines": {
-  "hash": "53851591cf4deccf",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e9b07b405d9c5936",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/agent-pets": {
-  "hash": "6c9dc9ab9778c2f7",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "c44873861408e0da",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/ariadne": {
-  "hash": "7781a71fc21b533d",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e6b3c272db80ff21",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/atlas": {
-  "hash": "974926a47925be94",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "5b5c77cadc8f7449",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/aurematica": {
-  "hash": "0eccd4401b544aff",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "84d29d704b5ec98a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/bday-land": {
-  "hash": "c9ef29aaa71fad98",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "82a2bad7d68eb0d6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/claude-of-tanks": {
-  "hash": "9bc641c590ab423f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "5423fea0191669f0",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/cotfly": {
-  "hash": "7eb7f76cb97c797c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "13a86c8a6489ea1c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/dedalus-terminal": {
-  "hash": "df71f3fa89873487",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "d9fc3a6f651fd382",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/elo": {
-  "hash": "0b531c9db9a795eb",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "ca97c3b094ae8e9b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/glyphfield": {
-  "hash": "cc0cc57716c16a45",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ec132f701f94dd1e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/hackprinceton": {
-  "hash": "cdb426258fb4f4c7",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a4208a41b447214e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/jarhead": {
-  "hash": "600b0731b08a6ef6",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "0f6a2bfc8a3e4606",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/katagami": {
-  "hash": "75b9389bfabfd9e1",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "aabd847f30b81653",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/kevin-wiki": {
-  "hash": "9edce563cb2284c8",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "c33184a75c10f98c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/local-search": {
-  "hash": "5213a86c2ff5461f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4d55a2880815771b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/loop": {
-  "hash": "5c701f49d9f6bfa4",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9aa9fe2d3ffa50b8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/lootbox-simulator": {
-  "hash": "11dd6925b560e98c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "5cc5e153e3091f00",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/mailroom": {
-  "hash": "bd93cb7b1b2968da",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d60c8dc6552dee45",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/ommc": {
-  "hash": "8168ad3fd8101667",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "82004ee85df9d059",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/podium": {
-  "hash": "bbb8c6c9f3467359",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "69dcbedb2d3cdf40",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/powerlifting": {
-  "hash": "a844ed97f0fb04f7",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "54275e580df527a4",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/princeton-td": {
-  "hash": "b4ab4b044402c9ad",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a28ed20a37be19cd",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/prototemplate": {
-  "hash": "27600cb9cffcfb37",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ea91cc3a682ea0d8",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/redline": {
-  "hash": "91fb5841406aa842",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "2c5ba4f2b0edc656",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/relay": {
-  "hash": "9d712fc5d6735afe",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "126d3fa240ec3843",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/sandbox-arena": {
-  "hash": "18c14f39a4232243",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "242ec33f21295bcc",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/sevenfold": {
-  "hash": "6807b6709fbac625",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "27d650730650b2db",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/shirushi": {
-  "hash": "793669e7d87eedce",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "f379f2cfd281a576",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/sigil-ui": {
-  "hash": "3c625ce17742722d",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "36e2c1319083942f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/cards/turboslide": {
-  "hash": "3c393019e1f26a8e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "33621b9d4d3c46b0",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/ko/launches": {
-  "hash": "6479913ffab11b78",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "6dd718f625843018",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/ko/photography": {
+  "hash": "684bf088dea6befc",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/launches": {
-  "hash": "8a6f840c910ce176",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "b7e8094f99b05562",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/photography": {
+  "hash": "b9b1473e15b84175",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt": {
-  "hash": "a0dc510b7f1562f3",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "c3afbe3ef7e6f7e4",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/pt/about": {
-  "hash": "8c3363d32f7d1586",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "3abbd7c27b3f2f34",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/battle": {
-  "hash": "4a9ac060f9b58856",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "604efa41b6e7c789",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/battle/arena": {
-  "hash": "63fdd60995a4bd31",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "c03849fa8d9af760",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards": {
-  "hash": "095dac198afc7764",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "7ae1687a49a16677",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/agent-machines": {
-  "hash": "cbc8ec877bdf6c30",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "abfdbd1956e37170",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/agent-pets": {
-  "hash": "7a944eb516ad60c6",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "4148d9d241fb0692",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/ariadne": {
-  "hash": "bf33da1b45a3d444",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "09a2508bdc2b0e76",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/atlas": {
-  "hash": "6db0701e0680a9a1",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "580e50bb1a1653aa",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/aurematica": {
-  "hash": "aeedd65b2ad784fa",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "2d215a1f81a95ea7",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/bday-land": {
-  "hash": "a333c1a21947cb23",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "a7c2aa1b2850db82",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/claude-of-tanks": {
-  "hash": "b7c240222df61d4b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "92d55356c9790706",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/cotfly": {
-  "hash": "ee9ecc7c829654c6",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "fd2a92e303374d2a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/dedalus-terminal": {
-  "hash": "2f60df32c2250871",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "89e2a3c27aabafdc",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/elo": {
-  "hash": "043832badfa86f4e",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "d61d866b7dd89dd5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/glyphfield": {
-  "hash": "c7b5fe2cb2802bfd",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "352b0538d61caff3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/hackprinceton": {
-  "hash": "33e1115fc9700755",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "9df496442340dd4b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/jarhead": {
-  "hash": "8c5c82130e731a76",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "8a392ceb6ab72cd9",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/katagami": {
-  "hash": "060106dd2dd8450d",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "fcb8fe4213d61ab6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/kevin-wiki": {
-  "hash": "7164da25cadf3d45",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "53b0ea7aa292bf02",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/local-search": {
-  "hash": "56a79c3df88ba3cc",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "41a8cf8cb03da312",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/loop": {
-  "hash": "318fba3b83ea481a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "503f825b1a8dadef",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/lootbox-simulator": {
-  "hash": "2894d5e26c07612f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "c2a8b0e3ae19a0a5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/mailroom": {
-  "hash": "9518cdcd805ce6ae",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "dc9873ad7068c0ce",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/ommc": {
-  "hash": "2b2ff92b74b88efe",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b080cc5d9046a827",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/podium": {
-  "hash": "c6f2aee62275beac",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b19070e6b437e9c6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/powerlifting": {
-  "hash": "ff7ad526a25146f6",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "6bb20cf2b226216a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/princeton-td": {
-  "hash": "4616e7f6c571ae5c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "7c29e20563420b30",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/prototemplate": {
-  "hash": "30881b4fdde5aae0",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "58279ceaccb4cdfe",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/redline": {
-  "hash": "80a4978a83762447",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "858005c0ae8e8252",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/relay": {
-  "hash": "d57ecd6511aa9b77",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "7456cf65062ad3bf",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/sandbox-arena": {
-  "hash": "6d67251bdb1eefc6",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "072e0e2bebfff8ef",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/sevenfold": {
-  "hash": "4aaa90be74c96775",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ae35b4eda1183c69",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/shirushi": {
-  "hash": "0d817ac841b910e9",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "28b2c0236f69126f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/sigil-ui": {
-  "hash": "8b6090da0d28fc28",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "4b6a3946491a8a6b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/cards/turboslide": {
-  "hash": "74eb0ccc3f32a488",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "75259d93324e1425",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/pt/launches": {
-  "hash": "821cb482600b024d",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "5ef0bb60b6a9a36a",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/pt/photography": {
+  "hash": "c4c13b78f5f21a6d",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh": {
-  "hash": "be474d2aa2c2b716",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "6beebbc96499587d",
+  "date": "2026-12-25T06:59:39.932Z"
  },
  "/zh/about": {
-  "hash": "446517e6ba8aff92",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a20f5ffa4fe081e2",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/battle": {
-  "hash": "0929d1b97e4141f2",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "b3fce17dd99e113c",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/battle/arena": {
-  "hash": "bb4046c4f9decc60",
-  "date": "2026-12-24T02:12:49.636Z"
+  "hash": "d625ef6b169eaa6e",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards": {
-  "hash": "53c468f574f91634",
-  "date": "2026-12-24T19:03:14.330Z"
+  "hash": "549a8bf17f588947",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/agent-machines": {
-  "hash": "e5f24c3af8d69a5c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ddd310c1d4b62ecd",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/agent-pets": {
-  "hash": "1ad3b96679542022",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "ec5eab048c377619",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/ariadne": {
-  "hash": "9e173516c32d140e",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "aa4dcf7491cf189a",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/atlas": {
-  "hash": "5541645f4183ca1a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "77ee15f8363706b5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/aurematica": {
-  "hash": "a2a827936c8088a2",
-  "date": "2026-12-24T18:56:04.042Z"
+  "hash": "b6ababb51d47e921",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/bday-land": {
-  "hash": "fefadf7186767512",
-  "date": "2026-12-24T18:42:49.884Z"
+  "hash": "c32f6586dae1244b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/claude-of-tanks": {
-  "hash": "fb762c036bdf4c4c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "f1c391871f8f7666",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/cotfly": {
-  "hash": "06f20657658aedd7",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "5158a802ff2d52e3",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/dedalus-terminal": {
-  "hash": "7fc01b31526417eb",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "bf7cc64c4357c488",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/elo": {
-  "hash": "1f35f5e606fee72f",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "d4f75b9cba11f259",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/glyphfield": {
-  "hash": "65484c52517b6623",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "af83e568bffebbe4",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/hackprinceton": {
-  "hash": "e09e320895c890d5",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "7819b1e32e2519bd",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/jarhead": {
-  "hash": "d69a852bc5e2cc70",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "8faa04e5e6cbb008",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/katagami": {
-  "hash": "374bc4508103b9b4",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "2433f4eb53bd16d6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/kevin-wiki": {
-  "hash": "56fbea36df542adf",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "c113f3a1a2029450",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/local-search": {
-  "hash": "9d2adb85010e82d5",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6fcb4852b60b536f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/loop": {
-  "hash": "5386e92eb121bb8a",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "080d4634b2b0fddf",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/lootbox-simulator": {
-  "hash": "c3bdcf17662ced64",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "12a1ac1839bb5877",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/mailroom": {
-  "hash": "fb6c60dfd3dd3a9c",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "e7be706de2a72558",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/ommc": {
-  "hash": "76ef14bb5c41d55b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "d9635ab725e9fee6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/podium": {
-  "hash": "e56828f31724350f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "5a90694fd2aa2990",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/powerlifting": {
-  "hash": "ce17e5d5fb2216c6",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "3a711e2cb395585b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/princeton-td": {
-  "hash": "af748f45807ee3a0",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "6ae1c0aa4f1a2be6",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/prototemplate": {
-  "hash": "11574fbe8129c3cb",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "ba2935a5500e54a5",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/redline": {
-  "hash": "68b9757b71e0c4e7",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "19869d88c926085b",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/relay": {
-  "hash": "520610f182d45cc3",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "b7ef3875cbc3467f",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/sandbox-arena": {
-  "hash": "b0aeeee443f9bf0c",
-  "date": "2026-12-24T02:19:53.474Z"
+  "hash": "5beb570b2482b242",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/sevenfold": {
-  "hash": "f04a4a13f76c80f5",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "782229e2d1284a47",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/shirushi": {
-  "hash": "122a093bf61f3b5b",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "12a49524870a920d",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/sigil-ui": {
-  "hash": "a3aae6a2026176fa",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "a32a918ac28ff65d",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/cards/turboslide": {
-  "hash": "087c68a9ee0b723f",
-  "date": "2026-12-25T05:44:20.175Z"
+  "hash": "7cc4eabded458449",
+  "date": "2026-12-25T07:03:47.230Z"
  },
  "/zh/launches": {
-  "hash": "27e5cf580efbe4a8",
-  "date": "2026-12-25T05:57:23.998Z"
+  "hash": "75f98218a29dd392",
+  "date": "2026-12-25T07:03:47.230Z"
+ },
+ "/zh/photography": {
+  "hash": "c3c78fd75c2c82e4",
+  "date": "2026-12-25T07:03:47.230Z"
  }
 }

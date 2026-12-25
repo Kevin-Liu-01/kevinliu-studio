@@ -11,13 +11,17 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { fighters, KL_PATH, cardIds } from './cards';
 import { NAME } from './site';
-import { entry } from './checked.ts';
+import { entry, nth } from './checked.ts';
 import { LAUNCHES } from './launches';
+import { GALLERY, PHOTOS, OPENING, photoSrc } from './photography';
+import { OUTLINE, CLOTH, FACE } from './etching';
 
 const ROOT = process.cwd();
 const W = 1200;
 const H = 630;
 const fonts = [500, 800].map((weight) => ({ name: 'Katagami Round', weight: weight as 500 | 800, style: 'normal' as const, data: fs.readFileSync(path.join(ROOT, `src/share/katagami-round-${weight}.ttf`)) }));
+// /photography is set in Aurematica's face, PP Mori (ASCII, cut with pyftsubset from the old site's two files)
+const mori = ([400, 600] as const).map((weight) => ({ name: 'PP Mori', weight, style: 'normal' as const, data: fs.readFileSync(path.join(ROOT, `src/share/mori-${weight}.otf`)) }));
 
 // the card's face inside its own share image (the rounds center it at the same place in every one)
 const CARD = { left: 402, top: 42, width: 396, height: 553 };
@@ -94,6 +98,24 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
         h('div', { alignItems: 'center', gap: 22 }, signed(CLAY), word(`${LAUNCHES.length} films`, 34, '#b8afa4', 500)));
     },
   },
+  photography: {
+    alt: `${GALLERY}, photographs by ${NAME}`,
+    draw: async () => {
+      // the page's own opening: the plate with the drawn sitter between hairline rules, over the wordmark
+      const w = 560, k = w / 1920, ph = Math.round(1080 * k), x = 320, y = 58;
+      const shot = await sharp(path.join(ROOT, 'public', photoSrc(nth(OPENING, 0, 'opening')))).resize(1920).extract({ left: 0, top: 100, width: 1920, height: 1080 }).jpeg({ quality: 90 }).toBuffer();
+      const lines = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none" stroke="#f2efe7" stroke-width="5">${[...OUTLINE, ...CLOTH, ...FACE].map((d) => `<path d="${d}"/>`).join('')}</svg>`;
+      const at = { position: 'absolute' };
+      const rule = (style: Record<string, unknown>) => h('div', { ...at, background: '#cbc7bd', ...style });
+      const say = (text: string, style: Record<string, unknown>) => h('div', { ...at, fontSize: 26, lineHeight: 1.2, color: '#12110f', ...style }, text);
+      return h('div', { width: W, height: H, background: '#f2efe7', fontFamily: 'PP Mori', position: 'relative' },
+        rule({ left: 0, top: y - 1, width: W, height: 1 }), rule({ left: 0, top: y + ph, width: W, height: 1 }), rule({ left: x - 1, top: 0, width: 1, height: H }), rule({ left: x + w, top: 0, width: 1, height: H }),
+        h('div', { ...at, left: x, top: y, width: w, height: ph, background: '#0b0b0a' }, img(`data:image/jpeg;base64,${shot.toString('base64')}`, { ...at, left: 0, top: 0, width: w, height: ph, opacity: 0.62 }), img(`data:image/svg+xml;base64,${Buffer.from(lines).toString('base64')}`, { ...at, left: 0, top: 0, width: w, height: ph })),
+        say('Photography', { left: 32, top: y + 12, fontWeight: 600 }), say(`by ${NAME}`, { left: 32, top: y + 43, fontWeight: 600 }),
+        say(`${PHOTOS.length} photographs`, { right: 32, top: y + 12, color: '#5b5851' }),
+        h('div', { ...at, left: 24, bottom: 10, fontSize: 239, fontWeight: 600, lineHeight: 1, letterSpacing: -14.4, color: '#12110f' }, GALLERY.toLowerCase()));
+    },
+  },
   '404': {
     alt: 'Not found',
     draw: async () => h('div', { width: W, height: H, background: NIGHT, alignItems: 'center', justifyContent: 'center', gap: 70 },
@@ -104,6 +126,6 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
 
 export async function renderShare(name: string) {
   const s = entry(SHARES, name, 'share');
-  const svg = await satori((await s.draw()) as any, { width: W, height: H, fonts });
+  const svg = await satori((await s.draw()) as any, { width: W, height: H, fonts: name === 'photography' ? mori : fonts });
   return sharp(Buffer.from(svg)).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 }

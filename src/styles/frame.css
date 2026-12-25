@@ -138,7 +138,7 @@ header.top .swapi > .i { transition: none; }
 /* a touch screen's keys take 44 px to the finger whatever their drawn size */
 @media (pointer: coarse) { .tk::before { content: ''; position: absolute; inset: -4px; } }
 .track .narrow { display: none; }
-/* below 840 px the track keeps Sound and More (four places and the full track meet at 830 in Spanish); More's sheet
+/* below 840 px the track keeps Sound and More (five places and the full track share the bar from there); More's sheet
    holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
 @media (max-width: 439px) { #sound { display: none; } #more-sheet .row.snd { display: flex; } }
 @media (max-width: 839px), (max-width: 959px) and (pointer: coarse) {
@@ -151,17 +151,17 @@ header.top .swapi > .i { transition: none; }
   header.top .track .narrow { display: inline-grid; }
   header.top .track { padding: 2px; }
 }
-/* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten */
+/* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten, with
+   the screen's width down to 320 px, where five places and More share the bar */
 @media (max-width: 419px) {
   header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
   header.top .links { gap: 0; }
-  header.top .links a { padding: 0 6px; font-size: 14px; }
-  [lang]:not([lang=en]) .links a { padding: 0 3px; font-size: 13px; }
+  header.top .links a { padding: 0 4px; font-size: 3.6vw; }
+  [lang]:not([lang=en]) .links a { padding: 0 2px; }
 }
-/* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
+/* five places (Cards, Battle, Films, Photos, About) and the track leave the name no room on a phone: below 520 px it gives way in
    every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
 @media (max-width: 519px) { header.top .brand .nm { display: contents; } header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-
 /* Hover keys and the wall ring use a small layer sized to the active key. */
 :is(.filt, .swapin)[data-plates] { position: relative; isolation: isolate; }
 [data-plates] > .plate {

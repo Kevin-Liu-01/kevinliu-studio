@@ -19,9 +19,9 @@ const IDS = fighters.map((f) => f.id);
 
 // every route the site builds in English (src/pages), card pages and share images expanded; each language has the same
 // paths under its code (robots.txt and the share images are English only, which split and lp do not need to know)
-const PAGES = ['/', '/about', '/launches', '/cards', '/battle', '/battle/arena', '/404', ...IDS.map((id) => `/cards/${id}`)];
+const PAGES = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/arena', '/404', ...IDS.map((id) => `/cards/${id}`)];
 const FILES = ['/llms.txt', '/llms-full.txt', '/robots.txt', '/gallery.js', '/records.js', '/battle-strings.js', '/index.md',
-  ...PAGES.filter((p) => p !== '/' && p !== '/404').map((p) => `${p}.md`), ...['home', 'about', 'launches', 'cards', 'battle', 'arena', '404', ...IDS].map((n) => `/share/${n}.jpg`)];
+  ...PAGES.filter((p) => p !== '/' && p !== '/404').map((p) => `${p}.md`), ...['home', 'about', 'launches', 'photography', 'cards', 'battle', 'arena', '404', ...IDS].map((n) => `/share/${n}.jpg`)];
 const ROUTES = [...PAGES, ...FILES];
 
 const roundTrips = (lpf, splitf) => ({ c, p }) => {
