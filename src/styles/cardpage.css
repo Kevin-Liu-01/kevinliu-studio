@@ -98,3 +98,14 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 :root[data-mode='machine'] .cardpage .cp-disc > .mx { display: flex; align-items: center; min-height: 0; border-radius: 0; background: none; box-shadow: none; font-size: 14px; color: var(--t-dim); }
 :root[data-mode='machine'] .cardpage .cp-trait > .mx { margin: 0; }
 :root[data-mode='machine'] .cardpage .cp-pin { color: var(--t-dim); }
+
+/* the pager: the next card arrives 24 px from the side it came from, the old leaves the other way */
+html:active-view-transition-type(next, prev) ::view-transition-group(vt-card) { animation: none; }
+html:active-view-transition-type(next) ::view-transition-old(vt-card) { animation: kl-out-l var(--t-view-out, 90ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(next) ::view-transition-new(vt-card) { animation: kl-in-r var(--t-view-in, 180ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(prev) ::view-transition-old(vt-card) { animation: kl-out-r var(--t-view-out, 90ms) var(--ease, ease-out) both; }
+html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animation: kl-in-l var(--t-view-in, 180ms) var(--ease, ease-out) both; }
+@keyframes kl-in-r { from { opacity: 0; transform: translateX(24px); } }
+@keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }

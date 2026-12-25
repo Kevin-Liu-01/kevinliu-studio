@@ -108,7 +108,7 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <script is:inline set:html={BOOT} />
 <script is:inline set:html={VT} />
 {heavy && <Release />}
-<style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}:root{--mask-win:${masks.win}}${room ? bakeRule : ''}`}></style>
+<style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}${room ? `:root{--mask-win:${masks.win}}${bakeRule}` : ''}`}></style>
 <link rel="stylesheet" href={versioned('/ex/ui.css')} />
 {room && <link rel="stylesheet" href={versioned('/ex/card.css')} />}
 {/* only a page that runs the rituals takes their sheet: it opts the page into cross-document View Transitions, which on
@@ -123,6 +123,8 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <Signature />
 </head>
 <body>
+{/* Resolve every SVG use before the header can be captured for a page change. */}
+<Fragment set:html={sprite} />
 <a class="skip" href={`${seo.path}#${main}`} data-to={main}>{l.t('frame.skip')}</a>
 <script is:inline>/* the skip link keeps the address as typed (query, unknown paths), so it never reloads */(function(a){a.href=location.pathname+location.search+"#"+a.dataset.to})(document.currentScript.previousElementSibling)</script>
 {/* on a phone the header has no room for the Human and Machine switch, so the footer holds it; these give a keyboard the
@@ -137,7 +139,6 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 </div>
 <slot name="overlay" />
 </div>
-<Fragment set:html={sprite} />
 <slot name="foot" />
 <script is:inline set:html={MODE_SWITCH} />
 <script is:inline set:html={register(swOn(process.env))} />

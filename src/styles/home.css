@@ -112,11 +112,11 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); footer.foot {
 .pack-print i {z-index:1;background:linear-gradient(112deg,transparent 28%,#ffffff40 47%,#fff9 50%,#ffffff21 56%,transparent 69%)}
 
 .wall[data-sorted] > .pocket.tile { order: 999; }
-.wall .pocket > .card { cursor: grab; }
+:root .wall .pocket > .card { cursor: var(--grab, grab); }
 .wall[data-drag] .plate, .dragging .mine::before, .dragging .mine::after { visibility: hidden; }
 .wall .pocket.dragging { background: none; }
 [data-drag] .pocket:not(.dragging) { z-index: 1; }
-.wall .dragging > .card { cursor: grabbing; }
+:root .wall .dragging > .card { cursor: var(--grabbing, grabbing); }
 .dragging .card .body { scale: 1; }
 
 /* A recessed slot under the moving prints. Its edges mirror the trim

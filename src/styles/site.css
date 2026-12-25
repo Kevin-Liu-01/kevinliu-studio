@@ -4,6 +4,9 @@
    and the gallery stand in the same light. No skeuomorphism (Kevin, 12-15): flat panels, pills, slate ink. */
 /* The synced card stylesheet names a face directly. Keep the room and card backs on the site face. */
 body .card, body .back.info code { font-family: var(--sans); }
+/* The root clips horizontal overflow on desktop. Don't put a second
+   scroll container between it and the sticky card stand. */
+@media (pointer: fine) { :root body { overflow-x: clip; } }
 /* the room names its face with no fallback (ui.css --sans); every page adds the Arial cut to the face's width and line
    (Base.astro), so text never lands on a default serif */
 :root { --sans: 'Katagami Round', 'Katagami Round Fallback', ui-sans-serif, system-ui, sans-serif; --site: var(--sans); --measure: 64ch; }
