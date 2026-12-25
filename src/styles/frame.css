@@ -263,3 +263,18 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
   html:active-view-transition-type(to-battle)::view-transition-old(dock) { animation: kl-arrive 130ms ease-in reverse both; }
 }
 @keyframes kl-arrive { from { opacity: 0; transform: translateY(14px); } }
+
+/* The browser moves the pointer. Keep text editing, native touch and
+   high-contrast cursors, with no element or mousemove handler on the page. */
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --arrow: url('../assets/cursors/arrow.svg') 3 3, default;
+    --point: url('../assets/cursors/point.svg') 11 3, pointer;
+    --grab: url('../assets/cursors/grab.svg') 15 14, grab;
+    --grabbing: url('../assets/cursors/grabbing.svg') 15 14, grabbing;
+    cursor: var(--arrow);
+  }
+  :root :is(a[href], button, summary, [role='button'], [role='option'], input[type='range']):not(:disabled, [aria-disabled='true'], [aria-busy='true']) { cursor: var(--point); }
+  :root :is(button:disabled, [aria-disabled='true']) { cursor: var(--arrow); }
+  :where(input, textarea, [contenteditable='true'], pre, code) { cursor: text; }
+}
