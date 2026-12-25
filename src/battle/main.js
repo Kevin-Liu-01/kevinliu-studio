@@ -92,7 +92,11 @@ async function boot() {
     const back = home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
     for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
     // The current place and another language both keep the match in hand.
-    for (const a of document.querySelectorAll('header.top .links [aria-current=page], #lang-menu a')) a.hash = location.hash;
+    for (const a of document.querySelectorAll('header.top .links [aria-current=page]')) a.hash = location.hash;
+    // Language links resume turn one and finished games too. The public
+    // address of a finished game remains a shareable replay.
+    const resume = location.hash.includes('&resume=1') ? location.hash : location.hash + '&resume=1';
+    for (const a of document.querySelectorAll('#lang-menu a')) a.hash = resume;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -634,7 +638,9 @@ async function boot() {
     bg.src = floor();
     media.push(bg);
   }
-  await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
+  const decoded = media.map((i) => i.decode());
+  if (config.resume) decoded.push(document.fonts.ready);
+  await Promise.race([Promise.allSettled(decoded), new Promise((r) => setTimeout(r, 1800))]);
   ready();
   if (watch) replay(match.events);
   else {

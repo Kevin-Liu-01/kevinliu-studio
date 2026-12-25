@@ -115,9 +115,16 @@ kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sa
 #app[data-busy=true] #moves,#app[data-busy=true] .actions button:not(#auto) {pointer-events:none;opacity:.48}
 #app[data-phase=result] #console {visibility:hidden}
 /* The table is laid before the match is ready, so it is there as the page rises. Then the plates and the keys come in. */
+/* The previous table covers the loading frame until ready() removes
+   data-boot. Bound the hold even if a module cannot load. */
+html[data-boot]:active-view-transition-type(resume-battle)::view-transition-old(root) {
+  display:block;z-index:1;mix-blend-mode:normal;animation:hold-table 2s linear
+}
+@keyframes hold-table {from,to {opacity:1}}
+html[data-boot][data-resume] header.top .seg::before {transition:none}
 #app[data-phase=boot] :is(.score,.side,#console) {visibility:hidden}
 @media (prefers-reduced-motion:no-preference) {
-  html:not([data-paused]) #app:not([data-phase=boot]) :is(.score,#console) {animation:come-in 200ms cubic-bezier(.22,1,.36,1) backwards}
+  html:not([data-paused],[data-resume]) #app:not([data-phase=boot]) :is(.score,#console) {animation:come-in 200ms cubic-bezier(.22,1,.36,1) backwards}
   html:not([data-paused]) #app:not([data-phase=boot]) #console {--from:14px}
 }
 @keyframes come-in {from {opacity:0;transform:translateY(var(--from,-8px))}}

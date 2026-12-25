@@ -87,13 +87,18 @@ const sound = versioned('/sound/sound.js');
       if (!vt) return;
       [vt.ready, vt.finished].forEach(function (p) { p.catch(function () {}); });
       if (document.documentElement.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) vt.skipTransition();
-      else if (vt.types) vt.types.add('to-battle');
+      else if (document.documentElement.hasAttribute('data-resume')) {
+        // Keep the outgoing table still while the translated prints decode.
+        if (!vt.types) vt.skipTransition();
+        else vt.types.add('resume-battle');
+      } else if (vt.types) vt.types.add('to-battle');
     });
   </script>
   <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {
       const page = document.documentElement;
+      if (new URLSearchParams(location.hash.slice(1)).get('resume') === '1') page.dataset.resume = '';
       let theme = new URLSearchParams(location.search).get('theme');
       try {
         theme = theme || localStorage.getItem(prefs.theme);
@@ -121,6 +126,19 @@ const sound = versioned('/sound/sound.js');
   <Fragment set:html={twinSection} />
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-words={words} data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
+    <script is:inline define:vars={{playmats}}>
+      // A view change does not rewrite the route. Use the saved surface
+      // before drawing the board or starting the header's sliding switch.
+      const query = new URLSearchParams(location.hash.slice(1));
+      const app = document.getElementById('app');
+      const view = query.get('mode');
+      if (view === 'mat' || view === 'arena') {
+        app.dataset.mode = view;
+        for (const key of document.querySelectorAll('header.top [data-view]'))
+          key.setAttribute('aria-pressed', String(key.dataset.view === view));
+      }
+      if (playmats.includes(query.get('mat'))) app.dataset.mat = query.get('mat');
+    </script>
     <section id="board" aria-label={labels('board')}>
       <div class="world">
         <div class="sky"></div>
