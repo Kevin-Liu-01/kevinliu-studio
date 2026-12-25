@@ -1,6 +1,6 @@
 ---
 name: src-skill
-description: Pages, components, layouts and styles of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/arena wrap the round battle page, plus about, launches (Kevin's launch films from public/launches), photography (his photographs and booking form), 404, the .md twins, llms files and robots. Read before editing here.
+description: Pages, components, layouts and styles of kevinliu-studio. Home prints the 26-card wall, cards/[id] one card page each, battle and battle/arena wrap the round battle page, plus about, launches (Kevin's launch films from public/launches), photography (Aurematica, his photographs and booking form, a project with its own frame in layouts/Aurematica.astro and no site header), 404, the .md twins, llms files and robots. Read before editing here.
 ---
 
 # kevinliu-studio / src

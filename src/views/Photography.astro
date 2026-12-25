@@ -4,20 +4,16 @@
 // that cross the page, one large grotesque. The opening is the old one: the wordmark under a small dark plate; scrolling
 // opens the plate, draws the sitter and the golden spiral, carries the letters onto it and brings the colour in. Then an
 // index of six rooms, each opening on one photograph beside its name; then the form that writes the visitor's email. A
-// picture opens at the size of the screen (src/scripts/photography.js); without script it is a link to its file.
-import '../styles/prose.css';
-import Base from '../layouts/Base.astro';
-import { L } from '../i18n';
-import { mdHtml } from '../lib/machine';
+// picture opens at the size of the screen (src/scripts/photography.js); without script it is a link to its file. The page
+// is a project of its own: its frame is src/layouts/Aurematica.astro, and its languages and theme are in its last line.
+import Aurematica from '../layouts/Aurematica.astro';
+import { L, LOCALES, lp } from '../i18n';
 import { nth } from '../lib/checked.ts';
 import { page, graph } from '../lib/schema';
 import { SITE, NAME, EMAIL, SOCIAL, person, abs } from '../lib/site';
-import { M } from '../lib/cards';
 import { GALLERY, CAMERA, YEAR, ROOMS, PHOTOS, OPENING, photoSrc, photoSize, photoSet, type Hung } from '../lib/photography';
 import { photographyParts, captionIn, altIn } from '../lib/twins';
-import { versioned } from '../lib/assets';
 import { OUTLINE, FACE, CLOTH, SQUARES, SPIRAL, MARK } from '../lib/etching';
-import '../styles/photography.css';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
@@ -49,16 +45,11 @@ const sizes = (p: Hung, row: Hung[]) => {
   return `(min-width: 1760px) ${Math.round(share * 1720)}px, (min-width: 1000px) ${px(share)}, (min-width: 700px) ${px(row.length > 3 ? 0.5 : share)}, ${p.tall && !p.solo ? '50vw' : '100vw'}`;
 };
 const sitter = nth(OPENING, 0, 'sitter');
-// Aurematica's own face, PP Mori, two Latin subsets; a character it lacks falls to the site's
-const faces = ([[400, 'regular'], [600, 'semibold']] as const).map(([w, f]) => ({ w, href: versioned(`/fonts/mori-${f}-site.woff2`) }));
-const faceCss = faces.map((f) => `@font-face{font-family:"PP Mori";src:url(${f.href}) format("woff2");font-weight:${f.w};font-display:block}`).join('');
 const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] as const;
+// its own keys, drawn with the mark's line
+const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', next: 'M4 12h16M13 5l7 7-7 7' };
 ---
-<Base seo={{ title, fullTitle: title, description, path, share: 'photography', imageAlt, jsonld }}>
-  <Fragment slot="head">
-    {faces.map((f) => <link rel="preload" href={f.href} as="font" type="font/woff2" crossorigin />)}
-    <style is:inline set:html={faceCss}></style>
-  </Fragment>
+<Aurematica seo={{ title, fullTitle: title, description, path, share: 'photography', imageAlt, jsonld }}>
   <main class="aure" id="main">
     <header class="hero">
       <div class="scene">
@@ -70,11 +61,11 @@ const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] a
           </div>
         </div>
         <i class="rail x a"></i><i class="rail x b"></i><i class="rail y a"></i><i class="rail y b"></i>
-        <div class="cell by"><p class="sw"><span class="hx">{tw.by}</span><span class="mx">{tw.by}</span></p></div>
-        <div class="cell do"><a class="press ink" href={`${path}#book`}>{tw.book}</a></div>
-        <div class="cell lead"><p class="sw"><span class="hx">{tw.lead}</span><span class="mx">{tw.lead}</span></p></div>
-        <div class="cell facts"><p class="sw"><span class="hx">{tw.facts.map((x) => <span>{x}</span>)}</span><span class="mx">{tw.facts.join('\n')}</span></p></div>
-        <div class="sw hw mast"><h1 aria-label={GALLERY}>{[...GALLERY.toLowerCase()].map((c) => <span aria-hidden="true">{c}</span>)}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${tw.heading}`)} /></div>
+        <div class="cell by"><p>{tw.by}</p></div>
+        <div class="cell do"><button type="button" class="press theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i></button><a class="press ink" href={`${path}#book`}>{tw.book}</a></div>
+        <div class="cell lead"><p>{tw.lead}</p></div>
+        <div class="cell facts"><p>{tw.facts.map((x) => <span>{x}</span>)}</p></div>
+        <div class="mast"><h1 aria-label={GALLERY}>{[...GALLERY.toLowerCase()].map((c) => <span aria-hidden="true">{c}</span>)}</h1></div>
       </div>
     </header>
 
@@ -88,8 +79,8 @@ const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] a
       {ROOMS.map((r, k) => { const w = nth(tw.rooms, k, 'room'); const p = nth(r.photos, 0, 'cover'); return (
         <li><a href={`${path}#${r.id}`}>
           <span class="no">{r.no}</span>
-          <b class="sw"><span class="hx">{r.name}</span><span class="mx">{`[${r.name}]`}</span></b>
-          <span class="sw what"><span class="hx"><span>{w.kind}</span><span>{w.count}</span></span><span class="mx">{`${w.kind}\n${w.count}`}</span></span>
+          <b>{r.name}</b>
+          <span class="what"><span>{w.kind}</span><span>{w.count}</span></span>
           <img src={photoSrc(p, 900)} width="900" height="600" alt="" loading="lazy" decoding="async" />
         </a></li>
       ); })}
@@ -98,19 +89,16 @@ const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] a
     {ROOMS.map((r, k) => { const w = nth(tw.rooms, k, 'room'); return (
       <section class="room" id={r.id} data-in={`${w.no}, ${r.name}`} aria-labelledby={`${r.id}-name`}>
         <div class="label">
-          <div class="sw hw"><h2 id={`${r.id}-name`}>{r.name}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(`## ${w.no}, ${r.name}`)} /></div>
-          <div class="sw words"><p class="hx"><span>{w.note}</span><span class="count">{w.no}</span><span class="count">{w.count}</span></p><p class="mx">{`${w.kind}. ${w.note}`}</p></div>
+          <h2 id={`${r.id}-name`}>{r.name}</h2>
+          <p class="words"><span>{w.note}</span><span class="count">{w.no}</span><span class="count">{w.count}</span></p>
         </div>
         <div class="hang">
           {r.rows.map((row) => (
             <div class="row" data-n={row.length}>
               {row.map((p) => { const [pw, ph] = photoSize(p, 1600); return (
-                <figure class:list={['sw', { tall: p.tall, solo: p.solo }]} id={`photo-${p.frame}`}>
-                  <span class="hx">
-                    <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
-                    <figcaption><b>{p.n}</b><span>{captionIn(p, code)}</span></figcaption>
-                  </span>
-                  <span class="mx" set:html={mdHtml(nth(w.lines, r.photos.indexOf(p), 'photo line'))} />
+                <figure class:list={{ tall: p.tall, solo: p.solo }} id={`photo-${p.frame}`}>
+                  <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
+                  <figcaption><b>{p.n}</b><span>{captionIn(p, code)}</span></figcaption>
                 </figure>
               ); })}
             </div>
@@ -121,15 +109,15 @@ const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] a
 
     <section class="booking" id="book" aria-labelledby="book-name">
       <div class="who">
-        <div class="sw hw"><h2 id="book-name">{tw.book}</h2><p class="mx" aria-hidden="true" set:html={mdHtml(`## ${tw.book}`)} /></div>
-        <p class="sw ask"><span class="hx">{tw.ask}</span><span class="mx" set:html={mdHtml(tw.contact.map((x) => `- ${x}`).join('\n'))} /></p>
+        <h2 id="book-name">{tw.book}</h2>
+        <p class="ask">{tw.ask}</p>
         <figure class="me">
           <img src="/photography/me-640.avif" srcset="/photography/me-640.avif 640w, /photography/me-1280.avif 1280w" sizes="(min-width: 900px) 240px, 120px" width="640" height="800" alt={NAME} loading="lazy" decoding="async" />
           <figcaption><b>{NAME}</b><span>{t('based')}</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a>{SOCIAL.slice(1, 3).map((s) => <a href={s.url} rel="me noopener">{s.name}</a>)}</figcaption>
         </figure>
       </div>
       <form class="slip" id="book-form" action={`mailto:${EMAIL}`} method="post" enctype="text/plain" data-email={EMAIL} data-subject={t('form.subject')}>
-        <div class="like" hidden><img alt="" width="64" height="64" /><span><b>{t('form.photo')}</b><span class="cap"></span></span><button type="button" class="press icon" aria-label={t('form.remove')}><Fragment set:html={M.icon('close')} /></button></div>
+        <div class="like" hidden><img alt="" width="64" height="64" /><span><b>{t('form.photo')}</b><span class="cap"></span></span><button type="button" class="press icon" aria-label={t('form.remove')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg></button></div>
         <fieldset><legend>{t('form.what')}</legend><div class="kinds">{KINDS.map((k, i) => <label><input type="radio" name="kind" value={t(`form.${k}`)} checked={i === 0} /><span>{t(`form.${k}`)}</span></label>)}</div></fieldset>
         <div class="pair">
           <label>{t('form.when')}<input name="when" autocomplete="off" placeholder={t('form.whenHint')} data-line /></label>
@@ -145,6 +133,12 @@ const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] a
       </form>
     </section>
 
+    <footer class="colophon">
+      <p><a href={l.p('/')}>© {YEAR} {NAME}</a></p>
+      <nav class="langs" aria-label={l.t('frame.language')}>{LOCALES.map((x) => <a href={lp(x.code, '/photography')} hreflang={x.lang} lang={x.lang} aria-current={x.code === l.code ? 'true' : undefined}>{x.name}</a>)}</nav>
+      <button type="button" class="press theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i></button>
+    </footer>
+
     <dialog class="viewer" id="viewer" autofocus aria-label={GALLERY}>
       <div class="stage"><img alt="" draggable="false" /></div>
       <div class="tag">
@@ -154,10 +148,10 @@ const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] a
         <p class="cam">{CAMERA}</p>
         <a class="press ink" href={`${path}#book`} data-like>{t('like')}</a>
       </div>
-      <button type="button" class="press icon close" aria-label={t('close')}><Fragment set:html={M.icon('close')} /></button>
-      <button type="button" class="press icon prev" aria-label={t('previous')} aria-keyshortcuts="ArrowLeft"><Fragment set:html={M.icon('prev')} /></button>
-      <button type="button" class="press icon next" aria-label={t('next')} aria-keyshortcuts="ArrowRight"><Fragment set:html={M.icon('next')} /></button>
+      <button type="button" class="press icon close" aria-label={t('close')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg></button>
+      <button type="button" class="press icon prev" aria-label={t('previous')} aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.prev} /></svg></button>
+      <button type="button" class="press icon next" aria-label={t('next')} aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.next} /></svg></button>
     </dialog>
   </main>
   <script>import '../scripts/photography.js';</script>
-</Base>
+</Aurematica>

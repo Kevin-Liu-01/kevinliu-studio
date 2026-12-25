@@ -16,9 +16,10 @@ interface Props {
   type?: 'website' | 'profile' | 'article';
   jsonld?: object[]; // nodes of one @graph
   twin?: string | null; // the Markdown twin's path
+  siteName?: string; // og:site_name, where the page is a project of its own (Aurematica)
   noindex?: boolean; // the 404 page: no canonical, kept out of the index
 }
-const { title, description, path, share, og = share ? undefined : 'home', imageAlt, type = 'website', jsonld = [], noindex = false, twin = twinOf(path) } = Astro.props;
+const { title, description, path, share, og = share ? undefined : 'home', imageAlt, type = 'website', jsonld = [], siteName = NAME, noindex = false, twin = twinOf(path) } = Astro.props;
 // the page's language from its path, and the same page in every language (hreflang, og:locale:alternate)
 const { code, path: base } = split(path);
 const here = localeOf(code);
@@ -54,7 +55,7 @@ const ld = jsonld.length ? JSON.stringify({ '@context': 'https://schema.org', '@
 {!noindex && <link rel="alternate" hreflang="x-default" href={abs(base)} />}
 <link rel="author" href={lp(code, '/about')} />
 <meta property="og:type" content={type} />
-<meta property="og:site_name" content={NAME} />
+<meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content={here.og} />
 {!noindex && LOCALES.filter((l) => l !== here).map((l) => <meta property="og:locale:alternate" content={l.og} />)}
 <meta property="og:title" content={fullTitle} />

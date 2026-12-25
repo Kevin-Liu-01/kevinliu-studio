@@ -1,8 +1,23 @@
 // /photography: the viewer, the rooms' bar and the form that writes an email. Every picture has an address
 // (/photography#photo-5599): opening one is a step in the history, so Back closes it and a sent link opens it.
+import { KEY } from '../lib/state.mjs';
 const $ = (/** @type {string} */ s, /** @type {ParentNode} */ r = document) => /** @type {any} */ (r.querySelector(s));
 const root = document.documentElement;
 const still = () => 'paused' in root.dataset || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- paper or ink ----------
+   The system's until the key is pressed, then the visitor's, kept under the same name as the rest of the site. */
+const metas = /** @type {HTMLMetaElement[]} */ ([...document.querySelectorAll('meta[name="theme-color"]')]), paint = metas.map((m) => m.content);
+const keys = [...document.querySelectorAll('[data-theme-toggle]')];
+const theme = (/** @type {string | undefined} */ t) => {
+  root.dataset.theme = t;
+  for (const b of keys) b.setAttribute('aria-pressed', String(t === 'dark'));
+  for (const m of metas) m.content = paint[t === 'dark' ? 1 : 0] ?? m.content;
+};
+const kept = () => { try { return localStorage.getItem(KEY.theme); } catch { return null; } };
+theme(root.dataset.theme);
+for (const b of keys) b.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); try { localStorage.setItem(KEY.theme, t); } catch { /* private mode */ } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!kept()) theme(e.matches ? 'dark' : 'light'); });
 
 /* ---------- the viewer ---------- */
 const viewer = /** @type {HTMLDialogElement} */ ($('#viewer'));
@@ -22,9 +37,9 @@ function show(/** @type {number} */ i, /** @type {HTMLImageElement | null} */ fr
   now = (i + figures.length) % figures.length;
   const f = figures[now], t = thumb(f), room = f.closest('.room');
   const box = from?.getBoundingClientRect();
-  const kept = from ?? t;
+  const held = from ?? t;
   // the picture already on the wall holds the place until the larger file lands
-  big.style.backgroundImage = kept.currentSrc ? `url("${kept.currentSrc}")` : '';
+  big.style.backgroundImage = held.currentSrc ? `url("${held.currentSrc}")` : '';
   big.removeAttribute('srcset');
   big.width = t.width; big.height = t.height;
   big.setAttribute('width', t.getAttribute('width')); big.setAttribute('height', t.getAttribute('height'));
@@ -113,7 +128,7 @@ const mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number
 /** @type {{ x: number, y: number, k: number, end: number }[]} */
 let from = [];
 let k = 1, left = 0, r = 1, em = 1, track = 1, p = 0, frame = 0;
-const goal = () => (still() || root.dataset.mode === 'machine' ? 0 : clamp((scrollY - hero.offsetTop) / Math.max(1, hero.offsetHeight - scene.clientHeight)));
+const goal = () => (still() ? 0 : clamp((scrollY - hero.offsetTop) / Math.max(1, hero.offsetHeight - scene.clientHeight)));
 /** a point of the spiral on the scene, and its slope */
 const on = (/** @type {number} */ t) => {
   const a = spiral.getPointAtLength(track * t), b = spiral.getPointAtLength(track * Math.min(1, t + 0.004));
@@ -160,7 +175,7 @@ function measure() {
 const run = () => { const g = goal(); p += (g - p) * 0.22; if (Math.abs(g - p) < 0.0008) p = g; draw(); frame = p === g ? 0 : requestAnimationFrame(run); };
 addEventListener('scroll', () => { if (!frame && goal() !== p) frame = requestAnimationFrame(run); }, { passive: true });
 new ResizeObserver(measure).observe(scene);
-new MutationObserver(measure).observe(root, { attributeFilter: ['data-paused', 'data-mode'] });
+new MutationObserver(measure).observe(root, { attributeFilter: ['data-paused'] });
 document.fonts.ready.then(measure);
 
 /* ---------- the form ---------- */
