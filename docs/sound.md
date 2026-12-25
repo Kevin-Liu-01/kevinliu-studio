@@ -28,6 +28,10 @@ ledger and the generation receipts stay in the rounds and never come here; the s
   trusted input and allows the press cue to play within its original 250 ms window.
   `gallery.js` and `rituals.js` carry the hooks from r4/sound `INTEGRATION.md` section 2, applied by the sync as
   anchored patches. Each call goes through `globalThis.Sound?.`, so a page whose sound fails behaves as before.
+- Reordering on the wall (`src/scripts/reorder.js`) mixes `card.tilt` and `pack.fly` as neighbours move aside.
+  A 100 ms cooldown keeps rapid changes of slot quiet. Both layers pan slightly toward the destination.
+  When a drag or Shift+Arrow changes the order, the peaks of `card.flip` and `ui.tap` line up as the card lands.
+  The snap plays after 115 ms or immediately with motion off. Cancelling or returning to the same slot skips it.
 - A card page (`/cards/<id>`, in every language): the header's speaker key is there too, and a press on the card
   plays `card.lift` and that card's `sig.<id>.lift`. Nothing under `/sound/` is fetched before the visitor's first
   press of the card (or of the key, turning sound on): the page's inline script (`src/views/Card.astro`) then

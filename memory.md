@@ -2054,3 +2054,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 ## 2026-12-24 First interaction audio
 
 - On supported browsers the player prepares a suspended context with no sink, then connects the default output asynchronously. Keep that same context for the first press. Muted visits skip preparation. The wall, card and battle keep the gesture requirement for playback. The short press cue expires after 250 ms.
+
+## 2026-12-24 Reorder sounds
+
+- Play a short shuffle when the cards make room and a soft snap only when the wall order changes. Reuse the gallery player and keep the team dock's feedback separate.
