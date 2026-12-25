@@ -40,10 +40,11 @@ test('the table rises on the way in, unless motion is paused or reduced', async 
 test('the page change moves only transform and opacity, and both directions are styled', () => {
   for (const type of ['to-battle', 'from-battle']) assert.ok(frame.includes(`html:active-view-transition-type(${type}) {`), type);
   assert.ok(base.includes("vt.types.add('from-battle')"));
-  const names = new Set([...frame.matchAll(/animation: (kl-[^;]+);/g)].flatMap((m) => m[1].match(/kl-[\w-]+/g) ?? []));
+  const styles = frame + src('styles/cardpage.css');
+  const names = new Set([...styles.matchAll(/animation: (kl-[^;]+);/g)].flatMap((m) => m[1].match(/kl-[\w-]+/g) ?? []));
   assert.ok(names.size >= 6);
   for (const name of names) {
-    const body = frame.match(new RegExp(`@keyframes ${name} \\{(.*)\\}`))?.[1];
+    const body = styles.match(new RegExp(`@keyframes ${name} \\{(.*)\\}`))?.[1];
     assert.ok(body, name);
     for (const [, property] of body.matchAll(/([\w-]+):/g)) assert.ok(['transform', 'opacity', 'translate'].includes(property), `${name} moves ${property}`);
   }

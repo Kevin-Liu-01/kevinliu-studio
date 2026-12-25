@@ -39,12 +39,6 @@ nav.dock { view-transition-name: dock; }
 /* a card with no partner on the other page simply is there */
 ::view-transition-old(*):only-child { display: none; }
 ::view-transition-new(*):only-child { animation: none; }
-/* the pager: the next card arrives 24 px from the side it came from, the old leaves the other way */
-html:active-view-transition-type(next, prev) ::view-transition-group(vt-card) { animation: none; }
-html:active-view-transition-type(next) ::view-transition-old(vt-card) { animation: kl-out-l var(--t-view-out, 90ms) var(--ease, ease-out) both; }
-html:active-view-transition-type(next) ::view-transition-new(vt-card) { animation: kl-in-r var(--t-view-in, 180ms) var(--ease, ease-out) both; }
-html:active-view-transition-type(prev) ::view-transition-old(vt-card) { animation: kl-out-r var(--t-view-out, 90ms) var(--ease, ease-out) both; }
-html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animation: kl-in-l var(--t-view-in, 180ms) var(--ease, ease-out) both; }
 /* Battle is a table set down over the page: it rises over the page you press Battle on, and drops away again when you
    leave. The header is the same element on both sides, so it never moves. Transform and opacity on two snapshots. */
 @media (prefers-reduced-motion: no-preference) {
@@ -75,10 +69,6 @@ html:active-view-transition-type(prev) ::view-transition-new(vt-card) { animatio
 @keyframes kl-wall-on { from { transform: scale(0.97); } }
 @keyframes kl-dock-down { to { opacity: 0; transform: translateY(40px); } }
 @keyframes kl-dock-up { from { opacity: 0; transform: translateY(40px); } }
-@keyframes kl-in-r { from { opacity: 0; transform: translateX(24px); } }
-@keyframes kl-in-l { from { opacity: 0; transform: translateX(-24px); } }
-@keyframes kl-out-l { to { opacity: 0; transform: translateX(-24px); } }
-@keyframes kl-out-r { to { opacity: 0; transform: translateX(24px); } }
 
 /* ---------- the frame (Header.astro) ----------
    One bar the full width of the window on the page's own ground, the same on every page: the name, the four places as
