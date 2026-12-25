@@ -13,6 +13,7 @@ const l = L(code);
   <p class="sr" role="status" id="ins-status"></p>
   <i class="room" aria-hidden="true"></i>
   <div class="lens-bar">
+    <button type="button" class="lens-language press icon" popovertarget="lang-menu" aria-haspopup="listbox" aria-expanded="false" aria-label={l.t('frame.language')} set:html={M.icon('language')} />
     <div class="lens-pager">
       <button type="button" class="press icon step" data-step="prev" aria-keyshortcuts="ArrowLeft" set:html={M.icon('prev')} />
       <p class="lpos" data-lpos aria-hidden="true"><span class="roll" data-roll>1</span><span>/</span><span class="roll" data-roll>{fighters.length}</span></p>

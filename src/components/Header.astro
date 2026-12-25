@@ -18,6 +18,9 @@ const { path, battle } = Astro.props;
 const l = of(path);
 const { path: base } = split(path);
 const home = base === '/';
+// Reserve the widest translation of each label in ems. The active pill,
+// header controls and neighboring links keep their positions across locales.
+const widths = [3.3, 3.85, 3.45, 5];
 const NAV = [
   { href: l.p('/cards'), label: l.t('frame.cards') },
   { href: l.p('/battle'), label: l.t('frame.battle') },
@@ -55,7 +58,7 @@ const MATCH = [
     <div class="sw hw nm">{home ? <h1>Kevin Liu</h1> : <span class="name">Kevin Liu</span>}<span class="mx" aria-hidden="true">Kevin Liu</span></div>
   </a>
   <nav class="links" aria-label={l.t('frame.site')} data-plates>
-    {NAV.map((n) => <a class="sw" href={n.href} aria-current={cur(n.href) ? 'page' : undefined} data-prefetch-later><span class="hx">{n.label}</span><span class="mx">{n.href}</span></a>)}
+    {NAV.map((n, i) => <a class="sw" style={`min-width:${widths[i]}em;box-sizing:content-box`} href={n.href} aria-current={cur(n.href) ? 'page' : undefined} data-prefetch-later><span class="hx">{n.label}</span><span class="mx">{n.href}</span></a>)}
   </nav>
   {battle && <div class="track match" data-plates>
     {MATCH.map((k) => <button type="button" class:list={['tk', { icon: 'icon' in k }]} id={k.key} data-key={k.key} aria-label={l.t(`battle.${k.key}`)} aria-keyshortcuts={k.shortcut} data-tip={l.t(`battle.${k.key}`)} disabled={k.key === 'replay'}><Fragment set:html={'icon' in k ? k.icon : '1×'} /></button>)}
