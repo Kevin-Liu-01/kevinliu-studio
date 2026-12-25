@@ -3,7 +3,8 @@ import { reserveOrder } from './travel.js';
 import { icon, sigil } from './art.js';
 import { sprite, portrait, stance, cardFace } from './sprites.js';
 import { movePrint } from './move-art.js';
-import { forecast, print } from './engine.js';
+import { cardName, forecast, print } from './engine.js';
+import { advance, moveLabel } from './labels.js';
 import { signature } from './attacks.js';
 import { badge, reach, tone, word } from './matchup.js';
 
@@ -80,11 +81,14 @@ function life(f) {
 }
 
 function face(f, def, t, small) {
-  const title = f.form ? def.moves[0].name : def.title;
+  const title = f.form ? cardName(def.moves[0].name) : def.title;
+  const tower = f.form && moveLabel(title);
   const level = f.form ? icon('tower') + esc(t('level', { n: f.level })) : '';
   return `<span class="card-shadow"></span><span class="stock"><span class="card">
     ${cardFace(f)}
-    <strong class="card-title ${title.length > 16 ? 'long' : ''}">${level}${esc(title)}</strong>
+    <strong class="card-title ${title.length > 16 ? 'long' : ''}">${level}${tower
+      ? `<span style="--fit:${tower.fit}">${esc(tower.caption)}</span>`
+      : esc(title)}</strong>
     <span class="discs" aria-hidden="true">${def.disciplines.map((d) => icon(d)).join('')}</span>
     <span class="laminate"><i></i></span>
   </span>${small ? life(f) : ''}</span>`;
@@ -105,12 +109,18 @@ function text(node, value) {
   if (node.textContent !== value) node.textContent = value;
 }
 
+function titleBox(name) {
+  const { caption, fit } = moveLabel(name);
+  return `<span class="title-box"><b style="--fit:${fit}">${esc(caption)}</b></span>`;
+}
+
 // The fan and the revealed rival card share the same print, including
 // multi-hit ranges, upgraded moves and the live charge counter.
 function printMove(card, { m, power, count, damaging }) {
   const title = $('b', card);
-  text(title, m.name);
-  title.classList.toggle('long', m.name.length > 14);
+  const { caption, fit } = moveLabel(cardName(m.name));
+  text(title, caption);
+  title.style.setProperty('--fit', fit);
   markup($('span', card), icon(m.discipline) + (damaging ? esc(power) : icon('star')));
   text($('small', card), count);
 }
@@ -166,7 +176,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     .join(' · ');
   const count = index < 0 ? '' : `${me.pp[index]}/${m.pp}`;
   const label = [
-    m.name,
+    cardName(m.name),
     t('discipline.' + m.discipline),
     n.power && t('move.aria.power', { n: n.power }),
     pct(n.accuracy) + '%',
@@ -189,8 +199,8 @@ function moveView(E, t, me, foe, m, index, weight) {
     about,
     label,
     ring: n.power ? badge(t, n.ring) : '',
-    html: `<span class="jewel">${sigil(key)}</span><span class="move-copy"><b>${esc(m.name)}</b>
-    <span class="numbers"><span>${icon(n.power ? 'atk' : 'star')}${esc(power.length > 15 && !n.power ? t('tip.support') : power)}</span>
+    html: `<span class="jewel">${sigil(key)}</span><span class="move-copy">${titleBox(cardName(m.name))}
+    <span class="numbers"><span>${icon(n.power ? 'atk' : 'star')}${esc(!n.power && advance(power) > 7.5 ? t('tip.support') : power)}</span>
     ${n.power || n.accuracy < 1 ? `<span>${icon('aim')}${pct(n.accuracy)}%</span>` : ''}
     ${count ? `<span class="points">${icon('pp')}<span>${me.pp[index]}<span class="limit">/${m.pp}</span></span></span>` : ''}</span></span>`,
   };
@@ -389,10 +399,10 @@ export function createHud(rules, t, moveFeature) {
       ability = moveView(E, t, me, foe, special, E.ABILITY, 600);
       ability.color = signature(me.id, special.id).color;
       state = !me.pp[E.ABILITY] ? 'used' : E.abilityReady(me) ? 'ready' : 'charging';
-      name = special.name;
+      name = cardName(special.name);
       const extra = effect(t, special.effect) || extras(t, special)[ability.n.power ? 0 : 1];
       line = state === 'ready'
-        ? `${icon(ability.n.power ? 'atk' : 'star')}<span>${esc(ability.power)}</span>${extra ? `<span class="extra">· ${esc(extra)}</span>` : ''}`
+        ? `${icon(ability.n.power ? 'atk' : 'star')}<span>${esc(ability.power)}</span>${extra ? `<span class="extra">·&nbsp;${esc(extra)}</span>` : ''}`
         : `<span>${esc(t('ability.' + state))}</span>`;
       label = [t('ability.name'), state !== 'ready' && t('ability.' + state), ability.label].filter(Boolean).join(', ');
       b.dataset.i = E.ABILITY;
@@ -402,7 +412,7 @@ export function createHud(rules, t, moveFeature) {
       const left = me.upgrades;
       state = left ? 'ready' : 'used';
       name = t('tower.key');
-      line = `${icon('tower')}<span>${esc(t('tower.left', { all: 3 }, left))}</span>`;
+      line = `${icon('tower')}<span>${left}/3</span>`;
       label = name + ', ' + t('tower.left', { all: 3 }, left);
       delete b.dataset.i;
       b.removeAttribute('aria-disabled');
@@ -413,7 +423,7 @@ export function createHud(rules, t, moveFeature) {
     b.style.setProperty('--accent', signature(me.id, '').color);
     b.setAttribute('aria-label', label);
     markup(b, `<span class="edge"><i></i></span><span class="glass"><i></i></span><img alt="" draggable="false" src="${print(me.id, true)}">
-      <span class="copy"><b>${esc(name)}</b><span class="line">${line}</span></span><kbd>5</kbd>${state === 'ready' && ability?.ring || ''}`);
+      <span class="copy">${titleBox(name)}<span class="line">${line}</span></span><kbd>5</kbd>${state === 'ready' && ability?.ring || ''}`);
   }
 
   function aim(i) {
@@ -429,7 +439,7 @@ export function createHud(rules, t, moveFeature) {
     if (bar) bar.style.width = '0';
     if (!v) return;
     box.style.setProperty('--accent', v.color);
-    box.innerHTML = `<b>${esc(v.m.name)}</b>${v.ring}<span>${esc(v.about || moveFeature(v.id, v.m))}</span>`;
+    box.innerHTML = `<b>${esc(cardName(v.m.name))}</b>${v.ring}<span>${esc(v.about || moveFeature(v.id, v.m))}</span>`;
     if (bar && v.n.power) {
       const { hp: current, maxHp: max } = v.foe;
       bar.style.left = (100 * v.n.floor) / max + '%';

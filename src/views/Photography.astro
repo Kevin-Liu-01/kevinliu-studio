@@ -11,7 +11,7 @@ import { L, LOCALES, lp } from '../i18n';
 import { nth } from '../lib/checked.ts';
 import { page, graph } from '../lib/schema';
 import { SITE, NAME, EMAIL, SOCIAL, person, abs } from '../lib/site';
-import { GALLERY, CAMERA, YEAR, ROOMS, PHOTOS, OPENING, photoSrc, photoSize, photoSet, type Hung } from '../lib/photography';
+import { GALLERY, CAMERA, YEAR, ROOMS, PHOTOS, OPENING, KINDS, LOOK, photoSrc, photoSize, photoSet, type Hung } from '../lib/photography';
 import { photographyParts, placeIn, altIn } from '../lib/twins';
 import { OUTLINE, FACE, CLOTH, SQUARES, SPIRAL, MARK } from '../lib/etching';
 interface Props { code: string }
@@ -45,9 +45,10 @@ const sizes = (p: Hung, row: Hung[]) => {
   return `(min-width: 1760px) ${Math.round(share * 1720)}px, (min-width: 1000px) ${px(share)}, (min-width: 700px) ${px(row.length > 3 ? 0.5 : share)}, ${p.tall && !p.solo ? '50vw' : '100vw'}`;
 };
 const sitter = nth(OPENING, 0, 'sitter');
-const KINDS = ['graduation', 'portrait', 'couple', 'family', 'group', 'other'] as const;
+// about how many ems wide the form's heading runs, so the style sheet can set it on one line in every language
+const ems = [...tw.book].reduce((a, c) => a + (c > '\u2e7f' ? 1 : 0.53), 0).toFixed(2);
 // its own keys, drawn with the mark's line
-const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', next: 'M4 12h16M13 5l7 7-7 7' };
+const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', next: 'M4 12h16M13 5l7 7-7 7', out: 'M6 18L18 6M8 6h10v10' };
 ---
 <Aurematica seo={{ title, fullTitle: title, description, path, share: 'photography', imageAlt, jsonld }}>
   <main class="aure" id="main">
@@ -113,35 +114,43 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
     ); })}
 
     <section class="booking" id="book" aria-labelledby="book-name">
-      <div class="who">
-        <h2 id="book-name">{tw.book}</h2>
-        <p class="ask">{tw.ask}</p>
-        <figure class="me">
-          <img src="/photography/me-640.avif" srcset="/photography/me-640.avif 640w, /photography/me-1280.avif 1280w" sizes="(min-width: 900px) 240px, 120px" width="640" height="800" alt={NAME} loading="lazy" decoding="async" />
-          <figcaption><b>{NAME}</b><span>{t('based')}</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a>{SOCIAL.slice(1, 3).map((s) => <a href={s.url} rel="me noopener">{s.name}</a>)}</figcaption>
-        </figure>
+      <div class="head">
+        <h2 id="book-name" style={`--ems: ${ems}`}>{tw.book}</h2>
+        <p class="ask">{tw.ask} <span>{t('form.note', { email: EMAIL })}</span></p>
+      </div>
+      <div class="look">
+        {LOOK.map(({ kind, photo }) => { const [w, h] = photoSize(photo, 1600); return <img data-look={kind} src={photoSrc(photo, 900)} srcset={photoSet(photo)} sizes={photo.tall ? '(min-width: 900px) 39vw, 45vw' : '(min-width: 900px) 87vw, 100vw'} width={w} height={h} alt={altIn(photo, code)} loading="lazy" decoding="async" />; })}
+        <img class="wanted" alt="" hidden />
       </div>
       <form class="slip" id="book-form" action={`mailto:${EMAIL}`} method="post" enctype="text/plain" data-email={EMAIL} data-subject={t('form.subject')}>
-        <div class="like" hidden><img alt="" width="64" height="64" /><span><b>{t('form.photo')}</b><span class="cap"></span></span><button type="button" class="press icon" aria-label={t('form.remove')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg></button></div>
-        <fieldset><legend>{t('form.what')}</legend><div class="kinds">{KINDS.map((k, i) => <label><input type="radio" name="kind" value={t(`form.${k}`)} checked={i === 0} /><span>{t(`form.${k}`)}</span></label>)}</div></fieldset>
-        <div class="pair">
+        <fieldset><legend>{t('form.what')}</legend><div class="kinds">{KINDS.map((k, i) => <label><input type="radio" name="kind" id={`kind-${k}`} value={t(`form.${k}`)} checked={i === 0} /><span>{t(`form.${k}`)}</span></label>)}</div></fieldset>
+        <div class="like" hidden><span><b>{t('form.photo')}</b> <span class="cap"></span></span><button type="button" class="press icon" aria-label={t('form.remove')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg></button></div>
+        <div class="cells">
           <label>{t('form.when')}<input name="when" autocomplete="off" placeholder={t('form.whenHint')} data-line /></label>
           <label>{t('form.where')}<input name="where" autocomplete="off" placeholder={t('form.whereHint')} data-line /></label>
+          <label>{t('form.more')}<textarea name="more" rows="2" maxlength="1200" placeholder={t('form.moreHint')}></textarea></label>
+          <label>{t('form.name')}<input name="name" autocomplete="name" placeholder={t('form.nameHint')} /></label>
         </div>
-        <label>{t('form.more')}<textarea name="more" rows="4" maxlength="1200" placeholder={t('form.moreHint')}></textarea></label>
-        <label>{t('form.name')}<input name="name" autocomplete="name" /></label>
         <div class="send">
-          <button type="submit" class="press ink">{t('form.send')}</button>
+          <button type="submit" class="press ink"><span>{t('form.send')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.next} /></svg></button>
           <button type="button" class="press" data-copy data-done={t('form.copied')}><span>{t('form.copy')}</span></button>
         </div>
-        <p class="note">{t('form.note', { email: EMAIL })}</p>
       </form>
+      <div class="me">
+        <img src="/photography/me-640.avif" width="640" height="800" alt={NAME} loading="lazy" decoding="async" />
+        <p><b>{NAME}</b><span>{t('based')}</span></p>
+      </div>
+      <div class="reach">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        {SOCIAL.slice(1, 3).map((s) => <a href={s.url} rel="me noopener">{s.name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.out} /></svg></a>)}
+      </div>
     </section>
 
     <footer class="colophon">
-      <p><a href={l.p('/')}>© {YEAR} {NAME}</a></p>
+      <a class="mark" href={`${path}#main`}><svg viewBox="0 0 96 36" aria-hidden="true"><path d={MARK} /></svg><span>{GALLERY}</span></a>
+      <a class="whose" href={l.p('/')}>© {YEAR} {NAME}</a>
       <nav class="langs" aria-label={l.t('frame.language')}>{LOCALES.map((x) => <a href={lp(x.code, '/photography')} hreflang={x.lang} lang={x.lang} aria-current={x.code === l.code ? 'true' : undefined}>{x.name}</a>)}</nav>
-      <button type="button" class="press theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i></button>
+      <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i><span class="on-paper">{t('paper')}</span><span class="on-ink">{t('ink')}</span></button>
     </footer>
 
     <dialog class="viewer" id="viewer" autofocus aria-label={GALLERY}>

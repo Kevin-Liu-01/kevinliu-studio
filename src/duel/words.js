@@ -1,7 +1,9 @@
 // The duel's words in the page's language: its own (src/i18n/<locale>/ui.json `duel`, printed into the page by Duel.astro) and
 // the ones the battle already had (public/battle/shared/strings.js: statuses, stats, traits, items, what trainers say).
-// Move, trait, item and card names are printed as they are, in every language.
+// Move and trait names are translated here, where they are printed: the engine, the moves' films and the replays keep the originals.
+// Card and item names are printed as they are, in every language.
 import { STATUS, STAT } from './palette.js';
+import { moveLabel } from '../battle/labels.js';
 
 /** @type {Record<string, string>} */
 const OWN = JSON.parse(document.querySelector('#duel-words')?.textContent ?? '{}');
@@ -20,6 +22,11 @@ export const stat = (/** @type {string} */ id) => or(`stat.${id}`, /** @type {an
 export const discipline = (/** @type {string} */ id) => or(`discipline.${id}`, id);
 export const rule = (/** @type {string} */ id, /** @type {string} */ english) => or(`card.${id}.trait.rule`, english);
 export const feature = (/** @type {string} */ id, /** @type {string} */ move, /** @type {string} */ english) => or(`card.${id}.move.${move}.feature`, english);
+const NAMES = /** @type {{ BATTLE_STRINGS?: Record<string, string> }} */ (globalThis).BATTLE_STRINGS;
+/** A move's or a trait's name in the page's language. */
+export const name = (/** @type {string} */ english) => NAMES?.[`name.${english}`] ?? english;
+/** The same name for a key or a band: where a long word may break, and how many ems its widest line takes (battle/labels.js). */
+export const fitted = (/** @type {string} */ english) => { const { caption, fit } = moveLabel(name(english)); return `<span class="fit" style="--fit:${fit}">${caption.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`; };
 export const item = (/** @type {string} */ id, /** @type {string} */ english) => (document.documentElement.lang === 'en' ? english : or(`item.${id}`, english));
 export const quote = (/** @type {string} */ id, /** @type {string} */ what, /** @type {string} */ english) => or(`leader.${id}.quote.${what}`, english);
 export const role = (/** @type {string} */ id, /** @type {string} */ english) => or(`leader.${id}.title`, english);

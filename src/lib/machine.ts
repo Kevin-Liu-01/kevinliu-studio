@@ -38,7 +38,7 @@ export function cardRecord(f: Fighter, { full = false, code = DEFAULT } = {}): F
     { k: 'inks', v: String(f.cost) },
     { k: 'health', v: String(f.stats.hp) },
     ...(full ? [{ k: 'attack', v: String(f.stats.atk) }, { k: 'defence', v: String(f.stats.def) }, { k: 'speed', v: String(f.stats.spd) }] : []),
-    ...(f.trait ? [{ k: 'trait', v: f.trait.name }] : []),
+    ...(f.trait ? [{ k: 'trait', v: L(code).cardName(f.trait.name) }] : []),
     ...(live ? [{ k: 'live', v: host(live), href: live }] : []),
     ...(full && repo ? [{ k: 'source', v: host(repo), href: repo }] : []),
   ];

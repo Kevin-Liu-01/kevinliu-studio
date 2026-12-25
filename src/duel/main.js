@@ -73,7 +73,7 @@ async function present(/** @type {any[]} */ events, id = run) {
       }
       case 'status': await doStatus(e, st); break;
       case 'effect': await doEffect(e, st); break;
-      case 'trait': { const d = disc(E.fighterDef(idOf(e.fighter)).disciplines[0]); sfx('bt.trait'); H.shout(e.trait, 'trait', d.light); H.log(`${esc(nameOf(e.side, e.fighter))}: ${esc(e.trait)}${e.detail ? ` (${esc(e.detail)})` : ''}`); if (e.trait === 'Relaunch') await H.caption(say('relaunched', { card: B(nameOf(e.side, e.fighter)) }), { hold: 0.4 }); else await wait(240); break; }
+      case 'trait': { const d = disc(E.fighterDef(idOf(e.fighter)).disciplines[0]); sfx('bt.trait'); H.shout(N.name(e.trait), 'trait', d.light); H.log(`${esc(nameOf(e.side, e.fighter))}: ${esc(N.name(e.trait))}${e.detail ? ` (${esc(e.detail)})` : ''}`); if (e.trait === 'Relaunch') await H.caption(say('relaunched', { card: B(nameOf(e.side, e.fighter)) }), { hold: 0.4 }); else await wait(240); break; }
       case 'ko': {
         const id = idOf(e.fighter), n = nameOf(e.side, e.fighter); FX.status(e.side, null); A.shot(`hit${e.side}`, 260); sig(id, 'ko', 'bt.ko'); tell(say('down', { card: B(n) }), 'ko'); buzz(60); if (!G.calm.matches) slow(0.4, 420);
         T.wince(e.side); if (match.phase !== 'over') speak(e.side, 'hit', 1700); FX.ko(e.side, who(id).energy); await A.faint(e.side); plate(e.side, st); await wait(160); break;
@@ -100,8 +100,8 @@ async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
   // a card's ability comes once a battle, so it is announced: the card's own face crosses the field with its name
   if (e.move.index === E.ABILITY) { sfx('bt.launch'); await H.cutin({ side: e.side, name: e.move.name, card: who(e.card).card, color: who(e.card).energy, still: G.calm.matches }); }
   const side = e.side, to = A.foe(side), d = e.move.discipline === 'Neutral' ? 'Infra' : e.move.discipline, hue = disc(d), hit = group.find((x) => x.kind === 'hit'), miss = group.find((x) => x.kind === 'miss'), crit = group.some((x) => x.kind === 'crit'), n0 = named(side, who(e.card).title);
-  H.log(say('used', { card: B(n0), move: B(e.move.name) }), side); H.caption(say('used', { card: B(n0), move: `<b style="color:${hue.light}">${esc(e.move.name)}</b>` }));
-  for (const t of group.filter((x) => x.kind === 'trait')) { sfx('bt.trait'); H.shout(t.trait, 'trait', hue.light); }
+  H.log(say('used', { card: B(n0), move: B(N.name(e.move.name)) }), side); H.caption(say('used', { card: B(n0), move: `<b style="color:${hue.light}">${esc(N.name(e.move.name))}</b>` }));
+  for (const t of group.filter((x) => x.kind === 'trait')) { sfx('bt.trait'); H.shout(N.name(t.trait), 'trait', hue.light); }
   T.act(side, (e.power ?? 0) >= 90 ? 'special' : 'command', 900); if ((e.power ?? 0) >= 90) speak(side, 'special', 1500);
   sig(e.card, e.move.id, e.power ? `bt.disc.${d.toLowerCase()}.charge` : 'bt.support');
   if (!hit && !miss) { A.shot(`see${side}`, 360, { idle: 0 }); await M.play({ id: e.card, move: e.move.id, side, name: d, support: true }); return; }

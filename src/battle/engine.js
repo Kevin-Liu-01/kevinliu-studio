@@ -10,6 +10,9 @@ export const maps = ['observatory', 'terrace', 'foundry', 'archive', 'atelier', 
 export const playmats = ['studio', 'seigaiha', 'momiji'];
 const trainers = ['noor', 'bram', 'mae', 'sol', 'tavi', 'iona', 'oren', 'coda'];
 
+// Translate at the point of display. Combat, replay events and animation lookups keep their original keys.
+export const cardName = (name) => globalThis.BATTLE_STRINGS?.[`name.${name}`] ?? name;
+
 export async function loadBattle(urls) {
   const load = (url) => import(/* @vite-ignore */ new URL(url, location.origin).href);
   const hash = location.hash;
