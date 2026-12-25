@@ -9,11 +9,10 @@ document.getElementById('stage').openTouchPack = openTouchPack;
 // The lens and pack read the round's shared records. Reuse the printed summary without shipping
 // another text table. Internal projects also carry their localized destination on the pocket.
 function installProjects() {
-  const translated = document.documentElement.lang !== 'en';
   for (const fighter of globalThis.FIGHTERS ?? []) {
     const card = document.getElementById(`card-${fighter.id}`);
     if (!card) continue;
-    if (translated) fighter.what = card.querySelector('.what p')?.textContent || fighter.what;
+    fighter.what = card.querySelector('.what p')?.textContent || fighter.what;
     const visit = card.closest('.pocket')?.dataset.visit;
     if (visit) {
       fighter.url = new URL(visit, location.origin).href;
@@ -31,7 +30,7 @@ function installMovePrints() {
   let prints;
   markup.sheet = function (fighter, ...args) {
     prints ??= JSON.parse(document.getElementById('move-prints').textContent);
-    return plain(sheet.call(this, fighter, ...args)).replace(
+    return plain(globalThis.__klSheet?.(fighter) ?? sheet.call(this, fighter, ...args)).replace(
       /<details class="mv"([^>]*><summary><span class="mvt">)<img src="design\/move-thumbs\/[\w-]+\.(\d+)\.webp"[^>]*>(.*?<\/summary>)/gs,
       (row, open, i, rest) => {
         const { discipline, power, hits } = fighter.moves[i];
@@ -51,6 +50,20 @@ function installRecords() {
 }
 if (globalThis.MARKUP) installRecords();
 else document.addEventListener('DOMContentLoaded', installRecords, { once: true });
+
+document.addEventListener('site:language', () => {
+  installProjects();
+  globalThis.__cardHref = id => document.querySelector(`#card-${id} + .golink`).getAttribute('href');
+});
+
+// The wall, including the header, is inert inside the lens. Lend the
+// same menu to its toolbar so keyboard navigation and focus stay inside.
+const languages = document.getElementById('lang-menu');
+languages.addEventListener('keydown', event => event.stopPropagation());
+document.addEventListener('gallery:lens', ({ detail }) => {
+  if (detail.open) document.getElementById('inspect').append(languages);
+  else document.getElementById('more-sheet').before(languages);
+});
 
 const wall = document.querySelector('.wall');
 installOrder(wall);
