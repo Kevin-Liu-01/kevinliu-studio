@@ -85,6 +85,9 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| 12f8da5a | 2026-12-25 | yes | C13 | scripts/arena/text-fit.js, card-copy.test.mjs | hand | Keep multi-hit damage beside the full translated name in the gallery |
+| 8fe54d44 | 2026-12-25 | yes | C13 | scripts/arena/text-fit.js | hand | Fit translated attacks in the hand and command buttons |
+| 4aae99b7 | 2026-12-25 | yes | C13 | scripts/arena/text-fit.js | hand | Keep translated descriptions inside their cards and clear of the footer |
 | bb6e4d0 | 2026-12-03 | no | C14 | sw.worker.prop.test.mjs (a sha-256 and a sha-1 token are kept, a version token is not) | hand | S6: a ?v= token may name its bytes by sha-1 too (the rim bake's atlases are kept again) |
 | b5c652c | 2026-12-03 | no | C14 | sw.worker.prop.test.mjs (cache model over generated visits, faults and deploys; 6 controls) | hand | S6 fix: the worker fails soft, forgets gone pages, rotates and leaves on its own |
 | cdd4f5f | 2026-12-03 | no | C14 | lastmod.test.mjs (share tags date no page) | hand | O1 fix: share tags date no page; the 216 pages keep their dates |
