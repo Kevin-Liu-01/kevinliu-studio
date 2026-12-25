@@ -86,8 +86,12 @@ button:disabled {cursor:default;opacity:.4}
   padding:0 clamp(12px,1.25vw,23px);transition:transform .115s}
 .cmove:only-child {grid-column:1/-1;justify-content:center}
 .jewel {display:grid;place-items:center;position:relative;flex:none;aspect-ratio:1}
-.move-copy {display:grid;gap:8px;min-width:0;flex:1}
-.move-copy b {font-size:clamp(16px,1.44vw,24px);letter-spacing:-.03em;line-height:1.08;font-weight:760;overflow-wrap:anywhere;text-wrap:balance}
+.move-copy {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;flex:1}
+/* Each title gets the column left after the icon and status. --fit is its two-line width in em. */
+.title-box {display:block;min-width:0;container-type:inline-size}
+.title-box b {display:block;text-wrap:balance;hyphens:manual;line-break:strict;font-size:min(var(--title),calc(99cqw / var(--fit)))}
+:lang(ko) .title-box b {word-break:keep-all}
+.move-copy b {--title:clamp(16px,1.44vw,24px);letter-spacing:-.03em;line-height:1.08;font-weight:760}
 .numbers {display:flex;gap:clamp(7px,.77vw,14px);align-items:center;font-size:clamp(11px,.94vw,16px);font-weight:600;color:#d4ddea}
 .numbers span {white-space:nowrap}
 .numbers .points>span {gap:0}
@@ -104,7 +108,9 @@ kbd {position:absolute;top:9px;right:10px;font:600 12px/18px "Katagami Round",sa
 #forecast,#skip,.cast {position:absolute;left:50%;top:-14px;translate:-50% -100%;width:max-content;max-width:94%;display:flex;align-items:center;gap:10px;padding:11px 18px;
   background:#080f1bf7;border:1px solid var(--accent,var(--gold));border-radius:7px;color:#fff7e5;box-shadow:0 8px 26px #02051055}
 #forecast {pointer-events:none;font-size:14px}
-#forecast b {color:var(--accent);white-space:nowrap}
+#forecast b {color:var(--accent);text-wrap:balance}
+#forecast {flex-wrap:wrap;justify-content:center;gap:5px 10px}
+#forecast>span:last-child {min-width:0;overflow-wrap:break-word;text-wrap:pretty}
 #skip {left:auto;right:3%;translate:0 -100%}
 #app[data-busy=true] #moves,#app[data-busy=true] .actions button:not(#auto) {pointer-events:none;opacity:.48}
 #app[data-phase=result] #console {visibility:hidden}
@@ -178,7 +184,7 @@ button:active:enabled {filter:brightness(1.36)}
   #turn::before,#turn::after {width:1.8cqw}
   .numbers {font-size:11px;gap:6px}
   .numbers span {gap:2px}
-  .move-copy b {font-size:15px}
+  .move-copy b {--title:15px}
 }
 @media (max-width:935px) and (min-width:721px) {
   .jewel {width:25px}
@@ -186,7 +192,7 @@ button:active:enabled {filter:brightness(1.36)}
   .numbers span:first-child .ic {display:none}
   .points .limit {display:none}
   .cmove {padding-inline:7px}
-  .move-copy b {font-size:14px}
+  .move-copy b {--title:14px}
 }
 @media (max-width:720px), (max-width:940px) and (orientation:portrait) {
   :root {--gutter:3.5vw}
@@ -219,7 +225,7 @@ button:active:enabled {filter:brightness(1.36)}
   .numbers {font-size:clamp(10px,2.65vw,14px);gap:1.1vw}
   .points .limit {display:none}
   .move-copy {gap:6px}
-  .move-copy b {font-size:clamp(13px,3.8vw,18px)}
+  .move-copy b {--title:clamp(13px,3.8vw,18px)}
   #forecast {font-size:12px;width:92%;padding:8px 10px}
   #skip {font-size:13px;padding:6px 9px}
   .cast span {font-size:11px}
@@ -255,10 +261,10 @@ button:active:enabled {filter:brightness(1.36)}
   #console {display:flex;flex-direction:row;gap:10px;padding:5px 10px}
   .command-row {display:contents}
   .prompt {display:none}
-  #moves {display:grid;grid-template-columns:repeat(4,1fr);width:76%;gap:5px}
+  #moves {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;width:76%;gap:5px}
   .cmove {height:67px;padding:3px 6px}
   .move-copy {gap:5px}
-  .move-copy b {font-size:13px}
+  .move-copy b {--title:13px}
   .numbers {gap:4px;font-size:10px}
   .numbers span:last-child .ic,.jewel {display:none}
   .actions {order:2;display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;margin:0}

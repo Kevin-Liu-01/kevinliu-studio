@@ -23,13 +23,13 @@
 /* the light the plate throws on the row, brighter when it is ready */
 #ability::before {content:"";position:absolute;z-index:-2;inset:6px 10px -5px;border-radius:24px;background:var(--accent);filter:blur(13px);opacity:0}
 #ability img {position:absolute;left:clamp(2px,.4vw,8px);bottom:3px;width:clamp(86px,7.8vw,114px);height:138%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 4px #0208);transition:transform .16s;transform-origin:50% 90%}
-#ability .copy {display:grid;gap:0;min-width:0}
-#ability b {font-size:clamp(16px,1.36vw,21px);line-height:1.22;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ability .line {display:flex;align-items:center;gap:5px;font-size:clamp(12px,.92vw,14px);line-height:1.15;font-weight:650;color:#fff;white-space:nowrap}
-#ability .line span {overflow:hidden;text-overflow:ellipsis}
+#ability .copy {display:grid;grid-template-columns:minmax(0,1fr);gap:1px;min-width:0;width:100%}
+#ability b {--title:clamp(15px,min(1.36vw,2.6vh),20px);line-height:1.04;font-weight:800;letter-spacing:-.02em}
+#ability .line {min-width:0;letter-spacing:-.01em;display:flex;align-items:center;gap:5px;font-size:clamp(12px,.92vw,14px);line-height:1.15;font-weight:650;color:#fff;white-space:nowrap}
+#ability .line .extra {white-space:normal;text-wrap:balance;font-size:clamp(11px,.82vw,13px);line-height:1.06}
 #ability .ic {width:1em;height:1em}
 #ability kbd {left:auto;right:11px;top:50%;translate:0 -50%;background:#0b1230a8;color:#fff;border-color:#ffffff52;box-shadow:none;width:20px;font-size:12px;line-height:18px}
-#ability>.ring {position:absolute;top:-9px;right:12px;font-size:12px}
+#ability>.ring {position:absolute;top:-13px;right:12px;font-size:12px}
 #ability[data-state=ready]::before {opacity:.62}
 #ability[data-state=charging] :is(.edge i,.glass i),#ability[data-state=used] :is(.edge i,.glass i) {display:none}
 #ability[data-state=charging] :is(.glass,img) {filter:saturate(.55) brightness(.78)}
@@ -73,25 +73,26 @@
   #ability .glass {border-radius:14px}
   #ability img {width:clamp(74px,23.4vw,92px);left:6px;height:128%}
   #ability .copy {display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1}
-  #ability b {font-size:clamp(15px,4.4vw,19px);flex:none}
+  #ability .title-box {flex:1}
+  #ability b {--title:clamp(15px,4.4vw,17px)}
   #ability[data-kind=ability] .extra {display:none}
   #ability>.ring {top:-10px;font-size:11px}
   #ability>.ring i {display:none}
-  #ability .line {font-size:12.5px;min-width:0;flex:0 1 auto}
+  #ability .line {font-size:12.5px;flex:none}
   .cutin img {left:50%;top:39%;width:78cqw;height:44cqh}
   .cutin[data-side=rival] img {left:50%}
   .cutin b,.cutin[data-side=rival] b {left:5%;right:5%;top:64%;text-align:center;font-size:clamp(30px,11cqw,64px)}
 }
-@media (max-height:730px) and (max-width:720px) {#ability {height:40px;margin-bottom:6px} #ability>.ring {top:-6px}}
+@media (max-height:730px) and (max-width:720px) {#ability {height:40px;margin-bottom:8px} #ability>.ring {top:-6px}}
 @media (max-height:600px) and (orientation:landscape) {
   .command-row {display:contents}
-  #moves {width:auto;flex:4.2}
+  #moves {width:auto;flex:5}
   .actions {flex:1.35}
-  #ability {order:1;flex:1.15;width:auto;min-width:0;height:64px;padding:0 6px 5px;border-radius:14px;align-items:flex-end;text-align:center}
+  #ability {order:1;flex:1.1;width:auto;min-width:0;height:64px;padding:0 6px 5px;border-radius:14px;align-items:flex-end;text-align:center}
   #ability .glass {border-radius:12px}
   #ability img {inset:-7px 4px auto;width:calc(100% - 8px);height:46px}
   #ability .copy {display:block;width:100%}
-  #ability b {font-size:12px;display:block;-webkit-text-stroke:.2em #0b1230;paint-order:stroke fill}
+  #ability b {--title:12px;-webkit-text-stroke:.2em #0b1230;paint-order:stroke fill}
   #ability .line,#ability>.ring i {display:none}
   #ability>.ring {top:3px;right:3px;font-size:10px}
 }

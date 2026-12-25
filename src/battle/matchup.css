@@ -12,7 +12,7 @@
 
 /* On a move, the badge sits over the art so the numbers never reflow. */
 .cmove>.ring {
- position:absolute;top:8px;right:8px;box-shadow:0 0 0 1.5px #ffffffd9,0 2px 6px #0a163847;
+ position:absolute;top:-11px;right:8px;box-shadow:0 0 0 1.5px #ffffffd9,0 2px 6px #0a163847;
  font-size:clamp(11px,.86vw,14px)
 }
 #forecast .ring {font-size:12px;flex:none}
@@ -47,7 +47,7 @@
  .cmove>.ring {top:-8px;right:9px;font-size:11px}
  .cmove>.ring i {display:none}
 }
-@media(max-width:935px) and (orientation:landscape) {
- .cmove>.ring {top:3px;right:3px;font-size:10px}
+@media(max-height:600px) and (orientation:landscape) {
+ .cmove>.ring {top:-7px;right:3px;font-size:10px}
  .cmove>.ring i {display:none}
 }
