@@ -41,11 +41,15 @@ def text(*locales):
     out = set()
     with open(os.path.join(I18N, 'card-copy.json'), encoding='utf-8') as f:
         copy = json.load(f)
+    with open(os.path.join(I18N, 'card-names.json'), encoding='utf-8') as f:
+        names = json.load(f)
     for code, gt in GT.items():
         if gt in locales:
             out |= set(NAMES[code])
             if code in copy:
                 out |= set(json.dumps(copy[code], ensure_ascii=False))
+                for row in names.values():
+                    out.update(row[code])
     for loc in locales:
         d = os.path.join(I18N, loc)
         for name in sorted(os.listdir(d)):
