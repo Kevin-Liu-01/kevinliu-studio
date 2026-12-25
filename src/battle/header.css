@@ -38,7 +38,9 @@ header.top [aria-pressed=true]>.swapi>.on {opacity:1}
 /* Each battle carries its own sign, as the match's other keys do; a third is as wide as a sign and the longest word. */
 .modes>a>.i {width:16px;height:16px;color:var(--ink-2)}
 .modes>a[aria-current]>.i {color:var(--ink-1)}
-header.top .track .modes {--segw:90px}
+/* room for the longest word for Classic in any language (French, Japanese), the same in all of them, so a change of language moves nothing */
+header.top .track .modes {--segw:98px}
+header.top .track .modes>a {gap:5px}
 #more-sheet .modes {--segw:clamp(66px,22vw,96px)}
 .stack2 {display:inline-grid}
 .stack2>.lab {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px;opacity:0}

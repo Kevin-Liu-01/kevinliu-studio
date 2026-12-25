@@ -82,6 +82,10 @@ export async function faceOf(who) {
   if (!faces.has(who.id)) { const i = /** @type {any} */ (await load(who.card)); if (!i) return null; const t = new THREE.Texture(i); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; faces.set(who.id, t); if (faces.size > 8) { const [k, old] = faces.entries().next().value ?? []; if (k !== who.id) { old?.dispose(); faces.delete(k); } } }
   return faces.get(who.id);
 }
+/** The page has changed language: put its prints on the faces already in hand, so whatever shows one shows the new print. */
+export async function reface(/** @type {(id: string) => any} */ who) {
+  for (const [id, t] of faces) { const src = who(id).card, i = /** @type {any} */ (await load(src)); if (i && who(id).card === src && faces.get(id) === t) { t.dispose(); t.image = i; t.needsUpdate = true; } }
+}
 
 /** Put a fighter on a side, unseen until it enters. */
 export async function cast(side, who) {

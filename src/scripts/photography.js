@@ -1,5 +1,6 @@
 // /photography: the viewer, the rooms' bar and the form that writes an email. Every picture has an address
 // (/photography#photo-5599): opening one is a step in the history, so Back closes it and a sent link opens it.
+import './language.js';
 import { KEY } from '../lib/state.mjs';
 const $ = (/** @type {string} */ s, /** @type {ParentNode} */ r = document) => /** @type {any} */ (r.querySelector(s));
 const root = document.documentElement;
@@ -194,8 +195,12 @@ form.addEventListener('submit', (e) => {
   const m = letter();
   location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body.replace(/\n/g, '\r\n'))}`;
 });
-const word = $('span', copy), rest = word.textContent;
-let timer = 0;
+const word = $('span', copy);
+let timer = 0, rest = word.textContent;
+document.addEventListener('site:language', () => {
+  clearTimeout(timer);
+  rest = word.textContent;
+});
 copy.addEventListener('click', async () => {
   const m = letter();
   try { await navigator.clipboard.writeText(`${m.subject}\n\n${m.body}`); } catch { return; }

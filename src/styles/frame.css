@@ -179,34 +179,34 @@ header.top .swapi > .i { transition: none; }
 
 /* the menus: the language Select and the More sheet, popovers in the top layer (frame.js anchors the Select). Opens over
    --t-in from scale(.96) and 4 px off its key, its origin at the key; closes over --t-out */
-header.top .menu {
-  position: fixed; inset: auto; margin: 0; padding: 6px; border: 0; border-radius: var(--r-menu, 16px); min-width: 220px; box-sizing: border-box;
-  background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s); overflow: visible;
+#lang-menu {
+  position: fixed; inset: auto; margin: 0; padding: 6px; gap: 2px; border: 0; border-radius: var(--r-menu, 16px); min-width: 220px; max-height: calc(100dvh - 16px); box-sizing: border-box;
+  background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s); overflow: auto;
   transform-origin: var(--ox, 100%) var(--oy, 0%);
   transition: opacity var(--t-in, 140ms) var(--ease, ease-out), transform var(--t-in, 140ms) var(--ease, ease-out), overlay var(--t-in, 140ms) allow-discrete, display var(--t-in, 140ms) allow-discrete;
 }
-header.top .menu:popover-open { display: grid; gap: 2px; }
-header.top .menu:not(:popover-open) { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-out, 0.98)); transition-duration: var(--t-out, 90ms); }
-@starting-style { header.top .menu:popover-open { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-in, 0.96)); } }
-header.top .menu a {
+#lang-menu:popover-open { display: grid; }
+#lang-menu:not(:popover-open) { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-out, 0.98)); transition-duration: var(--t-out, 90ms); }
+@starting-style { #lang-menu:popover-open { opacity: 0; transform: translateY(calc(-1 * var(--rise, 4px))) scale(var(--from-in, 0.96)); } }
+#lang-menu a {
   display: grid; grid-template-columns: 1fr auto 18px; align-items: center; gap: 12px; min-height: 36px; padding: 0 10px; border-radius: 10px;
   color: var(--ink-2); text-decoration: none; font: 500 15px/20px var(--sans); outline-offset: -2px;
   transition: background-color var(--t-tint, 100ms) var(--ease, ease-out), color var(--t-tint, 100ms) var(--ease, ease-out);
 }
-header.top .menu a:focus { background: var(--clay-hi); color: var(--ink-1); }
-header.top .menu a .code { font: 500 12px/1 var(--mono); color: var(--ink-3); }
-header.top .menu a .ck { width: 16px; height: 16px; opacity: 0; }
-header.top .menu a[aria-selected='true'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
-header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
-@media (pointer: coarse) { header.top .menu a { min-height: 44px; } }
+#lang-menu a:focus { background: var(--clay-hi); color: var(--ink-1); }
+#lang-menu a .code { font: 500 12px/1 var(--mono); color: var(--ink-3); }
+#lang-menu a .ck { width: 16px; height: 16px; opacity: 0; }
+#lang-menu a[aria-selected='true'] { color: var(--ink-1); font-weight: 600; box-shadow: var(--sink-s); }
+#lang-menu a[aria-selected='true'] .ck { opacity: 1; }
+@media (pointer: coarse) { #lang-menu a { min-height: 44px; } }
 /* the More sheet: a bottom sheet of spaced rows, over the thumb */
 #more-sheet {
   position: fixed; inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  width: auto; margin: 0; padding: 8px 16px; border: 0; box-sizing: border-box; border-radius: var(--r-sheet, 24px);
+  width: auto; margin: 0; padding: 8px 16px; gap: 4px; border: 0; box-sizing: border-box; border-radius: var(--r-sheet, 24px);
   background: var(--clay); color: var(--ink-1); box-shadow: var(--cast-lift, 0 8px 24px rgb(0 0 0 / 0.18)), var(--raise-s);
   transition: transform var(--t-spring, 180ms) var(--spring, ease-out), opacity var(--t-in, 140ms) var(--ease, ease-out), overlay var(--t-spring, 180ms) allow-discrete, display var(--t-spring, 180ms) allow-discrete;
 }
-#more-sheet:popover-open { display: grid; gap: 4px; }
+#more-sheet:popover-open { display: grid; }
 #more-sheet:not(:popover-open) { transform: translateY(24px); opacity: 0; transition-duration: var(--t-out, 90ms); }
 @starting-style { #more-sheet:popover-open { transform: translateY(24px); opacity: 0; } }
 #more-sheet::backdrop { background: oklch(25% 0.04 262 / 0.2); }

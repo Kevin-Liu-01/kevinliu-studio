@@ -234,6 +234,30 @@ export function createHud(rules, t, moveFeature) {
     bar.style.transitionDuration = ms == null ? '' : ms + 'ms';
     bar.style.transform = `scaleX(${hp / max})`;
   }
+  // A locale change keeps the existing card, sprite and health animations.
+  function relabel(state) {
+    for (const side of ['player', 'rival']) {
+      const zone = sideEl(side), hud = plate(side), group = state.sides[side];
+      const me = side === 'player', f = active(state, side);
+      text($('.identity small', hud), t(me ? 'side.you' : 'side.rival'));
+      const hearts = $('.hearts', hud);
+      if (hearts) hearts.lastChild.data = ' / ' + f.maxHp + ' ' + t('health.unit');
+      for (const node of zone.querySelectorAll('.fighter,.reserve')) {
+        const x = node.matches('.reserve') ? group.team[node.dataset.slot] : f;
+        const d = E.fighterDef(x.id, x);
+        if (node.matches('.reserve')) {
+          node.title = me && x.hp ? t('mat.switchTo', { card: d.title }) : d.title;
+          node.ariaLabel = node.title + ', ' + t('hp.short', { hp: x.hp, max: x.maxHp });
+        }
+        const title = $('.card-title', node);
+        if (title && x.form) {
+          const copy = document.createElement('template');
+          copy.innerHTML = face(x, d, t, false);
+          title.replaceWith($('.card-title', copy.content));
+        }
+      }
+    }
+  }
   function field(state, mode, animate, layout = 'wide') {
     for (const side of ['player', 'rival']) {
       const me = side === 'player',
@@ -447,5 +471,5 @@ export function createHud(rules, t, moveFeature) {
       bar.style.width = (100 * (current - v.n.floor)) / max + '%';
     }
   }
-  return { commands, field, health, aim, move: view };
+  return { commands, field, health, relabel, aim, move: view };
 }

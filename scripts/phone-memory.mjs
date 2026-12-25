@@ -23,6 +23,67 @@ function patch(file, text, pairs) {
 }
 const MARK = 'kevinliu.studio phone memory';
 const DRAG_MARK = 'kevinliu.studio gallery drag';
+const LANGUAGE_MARK = 'kevinliu.studio live language';
+
+// Update the gallery's own inert copies too. Reopening a lens or drawing
+// a pack must keep the current words, frame and printing on the same card.
+function galleryLanguage(text) {
+  if (!text.includes(DRAG_MARK)) text = galleryDrag(text);
+  return patch('gallery.js', text, [
+    ['  const BATTLE = ', '  let BATTLE = '],
+    ['  const TITLE0 = document.title;', '  let TITLE0 = document.title;'],
+    ['history.pushState({ card: id }, \'\', `/cards/${id}`)', "history.pushState({ card: id }, '', pageOf(id))"],
+    ['history.replaceState({ card: id }, \'\', `/cards/${id}`)', "history.replaceState({ card: id }, '', pageOf(id))"],
+    ["location.pathname.replace(/\\/cards\\/[^/]+$/, '/')", 'homePath()'],
+    ["history.replaceState(null, '', '/' + location.search", "history.replaceState(null, '', homePath() + location.search"],
+    ["  addEventListener('popstate', (e) => {\n    retitle();", `  const homePath = () => $('.brand').getAttribute('href');
+  addEventListener('popstate', (e) => {
+    // Back out of a translated lens to the same wall, including its original query.
+    const path = e.state?.card ? pageOf(e.state.card) : homePath();
+    if (path !== location.pathname) history.replaceState(e.state, '', path + location.search + location.hash);
+    retitle();`],
+    ["    return fs ? fs.map((f) => ({ ...f, name: nameOf(id, f.label) || f.name })) : ((NAMES || {})[id] || []).map(([label, name]) => ({ label, name }));",
+     `    const local = (name) => globalThis.__klFrames?.[name] || name;
+    return fs ? fs.map((f) => ({ ...f, name: local(nameOf(id, f.label) || f.name) })) : ((NAMES || {})[id] || []).map(([label, name]) => ({ label, name: local(name) }));`],
+    ["  function writeSheet(id) {\n    sheetMoved =", "  function writeSheet(id, translate) {\n    if (!translate) sheetMoved ="],
+    ["    if (recEl.dataset.id === id) return;", "    if (!translate && recEl.dataset.id === id) return;"],
+    ["    $('.rhead', sheetHead).replaceWith($('.rhead', frag));", `    const head = $('.rhead', sheetHead), next = $('.rhead', frag);
+    if (translate) { translate(head, next); next.remove(); } else head.replaceWith(next);`],
+    ['    recEl.replaceChildren(frag);', '    if (translate) translate(recEl, frag); else recEl.replaceChildren(frag);'],
+    ['    closeSwap();\n    const at = ORDER.indexOf(id)', '    if (translate) return;\n    closeSwap();\n    const at = ORDER.indexOf(id)'],
+    ['  globalThis.Gallery = {', `  globalThis.Gallery = {
+    // ${LANGUAGE_MARK}
+    relabel(translate) {
+      TITLE0 = document.title;
+      retitle();
+      BATTLE = new URL($('meta[name="battle"]').content, document.baseURI).href;
+      for (const [id, el] of Object.entries(prints)) {
+        translate(el, cards[id].el);
+        delete was[id];
+      }
+      for (const [buttons, group, label, list] of [
+        [frameBtns, frs, swatches.dataset.frameLabel, frameList],
+        [artBtns, arts, swatches.dataset.artLabel, id => PR.of(id)]
+      ]) {
+        group.setAttribute('aria-label', label);
+        for (const [id, keys] of Object.entries(buttons)) {
+          const items = list(id);
+          keys.forEach((key, i) => key.setAttribute('aria-label', key.title = items[i].name));
+        }
+      }
+      sheets.clear();
+      if (I.id) {
+        const lifted = $('#lifted', insCard);
+        if (lifted) {
+          translate(lifted, cards[I.id].el);
+          lifted.setAttribute('aria-label', labelOf(I.id));
+        }
+        writeSheet(I.id, translate);
+      }
+      teamChanged();
+    },`],
+  ]);
+}
 
 // Reuse the existing lifted print, capture and dock drop. The wall owns
 // the spatial order and edge scrolling. Don't arm a drag during a pan.
@@ -129,7 +190,7 @@ function makeContext() {`],
   'public/ex/card.css': lensCards,
   'public/ex/ui.css': lensUi,
   'public/ex/rituals.js': printMotion,
-  'public/ex/gallery.js': (t) => galleryDrag(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
+  'public/ex/gallery.js': (t) => galleryLanguage(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
@@ -229,7 +290,7 @@ if (isMain) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
     const applied = dest === 'public/ex/rituals.js' ? MOTION_MARK :
-      dest === 'public/ex/gallery.js' ? DRAG_MARK :
+      dest === 'public/ex/gallery.js' ? LANGUAGE_MARK :
       ['public/ex/card.css', 'public/ex/ui.css'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }

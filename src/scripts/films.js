@@ -8,6 +8,12 @@ function player(/** @type {HTMLElement} */ box) {
   const slider = box.querySelector('input'), time = box.querySelector('.ftime');
   const [play, sound] = box.querySelectorAll('.fbar button');
   const words = { play: play.ariaLabel, pause: play.dataset.pause };
+  document.addEventListener('site:language', ({ detail }) => {
+    detail.translate(box.querySelector('.fbar'), bar.content.querySelector('.fbar'));
+    words.play = play.ariaLabel;
+    words.pause = play.dataset.pause;
+    if (!video.paused) play.ariaLabel = words.pause;
+  });
   const length = () => video.duration || Number(video.dataset.seconds);
   let frame = 0, rest = 0;
 
@@ -90,6 +96,12 @@ for (const first of document.querySelectorAll('.fplay')) first.addEventListener(
 // a reel: a film picked from the list plays on the reel's screen, under its own caption
 for (const reel of document.querySelectorAll('.reel')) {
   const rows = [...reel.querySelectorAll('.list a')], video = reel.querySelector('video');
+  document.addEventListener('site:language', () => {
+    const row = rows.find(link => link.hasAttribute('aria-current'));
+    if (!row) return;
+    video.ariaLabel = row.dataset.name;
+    reel.querySelector('figcaption').replaceChildren(row.parentElement.querySelector('template').content.cloneNode(true));
+  });
   reel.querySelector('.list').addEventListener('click', (/** @type {MouseEvent} */ e) => {
     const row = /** @type {HTMLAnchorElement} */ (/** @type {HTMLElement} */ (e.target).closest('a'));
     if (!row || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

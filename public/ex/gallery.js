@@ -20,7 +20,7 @@
   const SIZE = RULES.team.size, BUDGET = RULES.team.budget;
   const KS = ART.places(FIGHTERS);
   const params = new URLSearchParams(location.search);
-  const BATTLE = new URL($('meta[name="battle"]').content, document.baseURI).href;
+  let BATTLE = new URL($('meta[name="battle"]').content, document.baseURI).href;
   const SND = () => globalThis.Sound || null;
   const snd = (id, o) => SND()?.play(id, o) ?? null;
   const pan = (el) => SND()?.panOf(el) ?? 0;
@@ -108,7 +108,7 @@
   const spent = (ids = S.you) => ids.reduce((a, id) => a + cost(id), 0);
   const fits = (id) => S.you.length < SIZE && spent() + cost(id) + (SIZE - S.you.length - 1) <= BUDGET;
   const titleOf = (id) => F[id].title;
-  const TITLE0 = document.title;
+  let TITLE0 = document.title;
   const retitle = () => { const c = history.state && history.state.card; document.title = c && F[c] ? `${F[c].title} | ${TITLE0}` : TITLE0; };
   // G is what rituals.js reads: the state, the cards and the team functions. G.ritual is a pack's tear while the hand
   // drives it ({ finish(), reverse() }), or null.
@@ -854,7 +854,7 @@
     cue('entry', $('#play')); // the entry's glints and riser (r4/sound entryCues), from the press
     // the battle's way back is the wall's own entry with the team in its address and no card in its state
     // and the wall's scroll, so Leave lands where Play was pressed (Back restores it by itself)
-    const away = () => { try { sessionStorage.setItem('kl:wally', String(Math.round(root.scrollTop || scrollY))); } catch (e) {} history.replaceState(null, '', location.pathname.replace(/\/cards\/[^/]+$/, '/') + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
+    const away = () => { try { sessionStorage.setItem('kl:wally', String(Math.round(root.scrollTop || scrollY))); } catch (e) {} history.replaceState(null, '', homePath() + location.search + `#you=${S.you.join(',')}&rival=${S.rival.join(',')}&seed=${S.seed}`); location.assign(url); };
     // Play pressed over an open lens (a wide screen's dock stays live): the lens closes first and its own history entry
     // goes (a step back), so Back from the battle lands on the wall, closed, with no dead step behind it
     if (I.id && history.state && history.state.card) {
@@ -1193,12 +1193,13 @@
     }
     return (prim[id] = { bg: INK, ink: '#ffffff' });
   }
-  function writeSheet(id) {
-    sheetMoved = top0(sheetBody, sheetMoved); // before the write, while the lens's layout is clean
-    if (recEl.dataset.id === id) return;
+  function writeSheet(id, translate) {
+    if (!translate) sheetMoved = top0(sheetBody, sheetMoved); // before the write, while the lens's layout is clean
+    if (!translate && recEl.dataset.id === id) return;
     const was = fine.matches && recEl.dataset.id ? [...$$('.figs .fig b', recEl)].map((b) => b.textContent) : null;
     const frag = sheetOf(id).content.cloneNode(true);
-    $('.rhead', sheetHead).replaceWith($('.rhead', frag));
+    const head = $('.rhead', sheetHead), next = $('.rhead', frag);
+    if (translate) { translate(head, next); next.remove(); } else head.replaceWith(next);
     for (const [selector, label] of [['.figs', recEl.dataset.numbers], ['.moves', recEl.dataset.moves]]) {
       const section = $(selector, frag);
       if (!section || !label) continue;
@@ -1206,7 +1207,7 @@
       heading.textContent = label;
       section.before(heading);
     }
-    recEl.replaceChildren(frag);
+    if (translate) translate(recEl, frag); else recEl.replaceChildren(frag);
     recEl.dataset.id = id;
     const f = F[id];
     visit.href = f.url || '#';
@@ -1221,6 +1222,7 @@
     ins.style.setProperty('--hue', cards[id].el.dataset.hue || '250');
     const pr = primaryOf(id);
     ins.style.setProperty('--hc', pr.bg); ins.style.setProperty('--hc-ink', pr.ink); ins.style.setProperty('--hc-away', pr.ink === '#ffffff' ? '#000000' : '#ffffff');
+    if (translate) return;
     closeSwap();
     const at = ORDER.indexOf(id) + 1;
     if (K && lposRolls.length === 2) { K.roll(lposRolls[0], at); K.roll(lposRolls[1], ORDER.length); }
@@ -1342,7 +1344,8 @@
   const nameOf = (id, label) => (((NAMES || {})[id] || []).find((x) => x[0] === label) || [])[1];
   const frameList = (id) => {
     const fs = FRS() && FRS().of(id);
-    return fs ? fs.map((f) => ({ ...f, name: nameOf(id, f.label) || f.name })) : ((NAMES || {})[id] || []).map(([label, name]) => ({ label, name }));
+    const local = (name) => globalThis.__klFrames?.[name] || name;
+    return fs ? fs.map((f) => ({ ...f, name: local(nameOf(id, f.label) || f.name) })) : ((NAMES || {})[id] || []).map(([label, name]) => ({ label, name: local(name) }));
   };
   const frs = document.createElement('div');
   frs.className = 'arts frs';
@@ -1573,7 +1576,7 @@
   // task as the press; it makes the page behind inert as it opens and lets it go as it closes
   let pushing = null;
   const pushAddress = (id, push) => {
-    if (push) { history.pushState({ card: id }, '', `/cards/${id}`); I.pushed = true; } retitle();
+    if (push) { history.pushState({ card: id }, '', pageOf(id)); I.pushed = true; } retitle();
   };
   Object.assign(G, {
     fill,
@@ -1597,7 +1600,7 @@
     },
     // a step replaces the address (history.replaceState): the lens is one entry however far it walks
     stepped(id) {
-      if (pushing) pushing = id; else history.replaceState({ card: id }, '', `/cards/${id}`); retitle();
+      if (pushing) pushing = id; else history.replaceState({ card: id }, '', pageOf(id)); retitle();
       if (!ins.contains(document.activeElement)) (viaKeys ? $('#lifted') : ins).focus({ preventScroll: true });
       warmLens(id);
       document.dispatchEvent(new CustomEvent('gallery:lens', { detail: { id, open: true } }));
@@ -1606,7 +1609,7 @@
       pushing = null;
       if (!fromPop) {
         if (history.state && history.state.card) history.back();
-        else { history.replaceState(null, '', '/' + location.search + location.hash); retitle(); }
+        else { history.replaceState(null, '', homePath() + location.search + location.hash); retitle(); }
       }
       I.pushed = false;
     },
@@ -1634,7 +1637,11 @@
   for (const [k, dir] of [['prev', -1], ['next', 1]]) if (stepKeys[k]) stepKeys[k].addEventListener('click', () => step(dir));
   closeBtn.addEventListener('click', () => closeInspect(false));
   ins.addEventListener('click', (e) => { if (e.target === ins || e.target === insCard || e.target === room || e.target.matches('.lens-layout,.stand,.lens-bar')) closeInspect(false); });
+  const homePath = () => $('.brand').getAttribute('href');
   addEventListener('popstate', (e) => {
+    // Back out of a translated lens to the same wall, including its original query.
+    const path = e.state?.card ? pageOf(e.state.card) : homePath();
+    if (path !== location.pathname) history.replaceState(e.state, '', path + location.search + location.hash);
     retitle();
     const id = e.state && e.state.card;
     if (id && cards[id] && root.dataset.mode !== 'machine') openInspect(id, { push: false });
@@ -1876,6 +1883,36 @@
   addEventListener('cardstyle', (e) => { stylePick = e.detail === 'breakout' ? 'breakout' : 'ex'; takeStyle(document); });
   new MutationObserver((rs) => { if (stylePick) for (const r of rs) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.matches('.card[data-style-default]')) n.dataset.cardStyle = stylePick; takeStyle(n); } }).observe(document.body, { childList: true, subtree: true });
   globalThis.Gallery = {
+    // kevinliu.studio live language
+    relabel(translate) {
+      TITLE0 = document.title;
+      retitle();
+      BATTLE = new URL($('meta[name="battle"]').content, document.baseURI).href;
+      for (const [id, el] of Object.entries(prints)) {
+        translate(el, cards[id].el);
+        delete was[id];
+      }
+      for (const [buttons, group, label, list] of [
+        [frameBtns, frs, swatches.dataset.frameLabel, frameList],
+        [artBtns, arts, swatches.dataset.artLabel, id => PR.of(id)]
+      ]) {
+        group.setAttribute('aria-label', label);
+        for (const [id, keys] of Object.entries(buttons)) {
+          const items = list(id);
+          keys.forEach((key, i) => key.setAttribute('aria-label', key.title = items[i].name));
+        }
+      }
+      sheets.clear();
+      if (I.id) {
+        const lifted = $('#lifted', insCard);
+        if (lifted) {
+          translate(lifted, cards[I.id].el);
+          lifted.setAttribute('aria-label', labelOf(I.id));
+        }
+        writeSheet(I.id, translate);
+      }
+      teamChanged();
+    },
     get state() { return { you: S.you.slice(), rival: S.rival.slice(), seed: S.seed, inspected: I.id, ritual: !!G.ritual, battle: battleUrl() }; },
     openPack, openInspect, closeInspect, play, toggle, completions, finish() { if (G.ritual) G.ritual.finish(); if (R.endReveal) R.endReveal(); if (K) K.finish(document); },
     deal, adopt, swap, step,

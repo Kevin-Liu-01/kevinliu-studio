@@ -101,9 +101,10 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
         <div class="hang">
           {r.rows.map((row) => (
             <div class="row" data-n={row.length}>
+              {/* Keep the reserved proportions when a smaller, rounded srcset candidate decodes. */}
               {row.map((p) => { const [pw, ph] = photoSize(p, 1600); return (
                 <figure class:list={{ tall: p.tall, solo: p.solo }} id={`photo-${p.frame}`}>
-                  <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
+                  <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} style={`aspect-ratio:${pw}/${ph}`} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
                   <figcaption><b>{p.n}</b><span>{placeIn(p, code)}</span></figcaption>
                 </figure>
               ); })}

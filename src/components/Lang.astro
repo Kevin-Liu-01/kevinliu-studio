@@ -2,7 +2,7 @@
 // The language Select (redesign A, 12-11): one key whose face is the family's language glyph (round 5b: the glyph
 // alone, no code beside it; the menu checks the page's language), and one menu in the top layer (the
 // Popover API) that names each language in its own script beside its code. The same page in every language, as plain
-// links, so a choice is a navigation the speculation rules can have drawn already. The header's track holds the key
+// links. language.js handles a normal press in place. The header's track holds the key
 // from 760 px; below that the More sheet's Language row opens the same menu (Header.astro). src/scripts/frame.js
 // anchors the menu to the key that opened it and gives it the select-only combobox keys (arrows, Home, End, typeahead,
 // Enter, Space, Escape). No native select: its list cannot take the room's clay or open from its key.

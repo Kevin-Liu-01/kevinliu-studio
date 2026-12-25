@@ -2,7 +2,11 @@
 const at = document.querySelector('.duel')?.getAttribute('data-cast') ?? '';
 /** @type {{ CAST: Record<string, any>, ROSTER: any[], ICONS: string }} */
 export const { CAST, ROSTER, ICONS } = await import(/* @vite-ignore */ at);
-// a translated page has its own prints of the cards, named in its language's table (../lib/card-prints.ts)
-const PRINTS = /** @type {{ CARD_PRINTS?: Record<string, { full: string }> }} */ (globalThis).CARD_PRINTS;
-if (PRINTS) for (const c of Object.values(CAST)) c.card = PRINTS[c.id]?.full ?? c.card;
+/** A card's face in a language, from its table of prints (../lib/card-prints.ts); English uses the one in this file.
+ * @typedef {Record<string, { full: string }> | null | undefined} Prints */
+const faces = Object.fromEntries(Object.values(CAST).map((c) => [c.id, c.card])), printed = () => /** @type {{ CARD_PRINTS?: Prints }} */ (globalThis).CARD_PRINTS;
+export const faceIn = (/** @type {string} */ id, /** @type {Prints} */ prints) => prints?.[id]?.full ?? faces[id];
+/** Take the faces of the page's language: at the start, and when the page changes language in place. */
+export function reprint() { for (const c of Object.values(CAST)) c.card = faceIn(c.id, printed()); }
+reprint();
 document.querySelector('.sprite')?.insertAdjacentHTML('beforeend', ICONS);

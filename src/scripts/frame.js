@@ -9,6 +9,7 @@
      select-only combobox keys;
    - Theme: follows the system until pressed, then keeps the choice (Base.astro stamps it before paint);
    - Sound and Motion on a page with no player of its own keep the visitor's choice only. */
+import './language.js';
 import { KEY } from '../lib/state.mjs';
 
 (function () {

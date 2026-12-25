@@ -14,7 +14,7 @@ import { model, loadModel } from './models/index.js';
 import { wait, freeze, slow, tween, ease, setSpeed, setHurry } from './clock.js';
 import { disc, STATUS } from './palette.js';
 import * as N from './words.js';
-import { CAST } from './cast.js';
+import { CAST, faceIn, reprint } from './cast.js';
 import { initSound, cards as soundCards, sfx, sig, music, stopMusic } from './audio.js';
 import { installTips } from '../scripts/tip.js';
 
@@ -37,18 +37,21 @@ const nameOf = (/** @type {string} */ side, /** @type {string} */ uid) => named(
 const B = (/** @type {any} */ s) => `<b>${esc(s)}</b>`;
 /** A finger feels a blow land, on a phone that can. */
 const buzz = (/** @type {number} */ ms) => { if (H.fingers.matches && !G.calm.matches) navigator.vibrate?.(ms); };
-/** The line over the field and the same line in the log. */
-const tell = (/** @type {string} */ html, kind = '', opts = {}) => { H.log(html, kind); return H.caption(html, opts); };
+/** The line over the field and the same line in the log, given as how to write it: the log is written again in another language. */
+const tell = (/** @type {() => string} */ line, kind = '', opts = {}) => { H.log(line, kind); return H.caption(line(), opts); };
 
+const plateOf = (/** @type {string} */ side, /** @type {any} */ st) => { const s = st.sides[side], f = s.team[s.active]; return { title: who(f.id).title, disciplines: E.fighterDef(f.id).disciplines, hp: f.hp, maxHp: f.maxHp, status: f.status, stages: f.stages, team: s.team.map((/** @type {any} */ t, /** @type {number} */ i) => ({ hp: t.hp, active: i === s.active, card: who(t.id).card })) }; };
+/** What each plate shows, which is behind the engine while a turn plays. */
+const shown = /** @type {Record<string, any>} */ ({});
 function plate(/** @type {string} */ side, st = match.state) {
-  const s = st.sides[side], f = s.team[s.active];
+  const s = st.sides[side], f = s.team[s.active]; shown[side] = st;
   FX.status(side, f.hp > 0 && A.sides[side].out ? f.status : null);
-  H.plate(side, { title: who(f.id).title, disciplines: E.fighterDef(f.id).disciplines, hp: f.hp, maxHp: f.maxHp, status: f.status, stages: f.stages, team: s.team.map((/** @type {any} */ t, /** @type {number} */ i) => ({ hp: t.hp, active: i === s.active, card: who(t.id).card })), seen }); table(st);
+  H.plate(side, plateOf(side, st)); table(st);
 }
 const benchOf = (/** @type {string} */ side, st = match.state) => { const s = st.sides[side]; return s.team.map((/** @type {any} */ f, /** @type {number} */ i) => ({ slot: i, title: who(f.id).title, card: who(f.id).card, disciplines: E.fighterDef(f.id).disciplines, hp: f.hp, maxHp: f.maxHp })).filter((/** @type {any} */ f) => f.slot !== s.active); };
 
 /** A trainer says one of its own lines. */
-function speak(/** @type {string} */ side, /** @type {string} */ what, ms = 1900) { const r = T.two[side].who; if (!r?.quotes[what]) return; const text = N.quote(r.id, what, r.quotes[what]); T.talk(side, ms * 0.7); H.bubble(side, { name: r.name, accent: r.accent, text, ms, at: () => T.head(side) }); }
+function speak(/** @type {string} */ side, /** @type {string} */ what, ms = 1900) { const r = T.two[side].who; if (!r?.quotes[what]) return; T.talk(side, ms * 0.7); H.bubble(side, { name: r.name, accent: r.accent, text: () => N.quote(r.id, what, r.quotes[what]), ms, at: () => T.head(side) }); }
 G.onFrame(() => H.follow());
 
 // ---------------------------------------------------------------- one turn, shown
@@ -56,7 +59,7 @@ async function present(/** @type {any[]} */ events, id = run) {
   for (let i = 0; i < events.length && id === run; i++) {
     const e = events[i], st = e.state ?? match.state;
     switch (e.kind) {
-      case 'turn': H.log(say('turn', { n: e.turn }), 'turn'); A.guard('player', false); A.guard('rival', false); break;
+      case 'turn': H.log(() => say('turn', { n: e.turn }), 'turn'); A.guard('player', false); A.guard('rival', false); break;
       case 'switch': await doSwitch(e, st); break;
       case 'move': {
         let j = i + 1;
@@ -64,18 +67,18 @@ async function present(/** @type {any[]} */ events, id = run) {
         while (j < events.length && events[j].kind === 'trait' && ['hit', 'crit'].includes(events[j - 1]?.kind)) j++;
         await doMove(e, events.slice(i + 1, j)); i = j - 1; break;
       }
-      case 'guard': { const n = nameOf(e.side, e.fighter); sfx('bt.guard'); tell(say('braces', { card: B(n) })); A.guard(e.side, true); FX.ring(A.AT[e.side], '#8fd0ff', { r: 2.6 }); await wait(420); break; }
+      case 'guard': { sfx('bt.guard'); tell(() => say('braces', { card: B(nameOf(e.side, e.fighter)) })); A.guard(e.side, true); FX.ring(A.AT[e.side], '#8fd0ff', { r: 2.6 }); await wait(420); break; }
       case 'item': {
         const t = sideOf(e.target), on = st.sides[t].active === slotOf(e.target), f = st.sides[t].team[slotOf(e.target)]; sfx(`bt.item.${e.item}`);
-        tell(say(e.side === 'player' ? 'youUse' : 'rivalUses', { item: B(N.itemName(e.item, e.name)), card: B(titleOf(e.target)) }));
+        tell(() => say(e.side === 'player' ? 'youUse' : 'rivalUses', { item: B(N.itemName(e.item, e.name)), card: B(titleOf(e.target)) }));
         if (on) { FX.heal(t); A.bob(t, true); if (e.hp && e.hp[1] !== e.hp[0]) { H.pop(A.spot(t), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(t, e.hp[0], e.hp[1], f.maxHp); } else await wait(420); } else await wait(620);
         plate(t, st); break;
       }
       case 'status': await doStatus(e, st); break;
       case 'effect': await doEffect(e, st); break;
-      case 'trait': { const more = N.detail(e), d = disc(E.fighterDef(idOf(e.fighter)).disciplines[0]); sfx('bt.trait'); H.shout(N.name(e.trait), 'trait', d.light); H.log(`${esc(nameOf(e.side, e.fighter))}: ${esc(N.name(e.trait))}${more ? ` (${esc(more)})` : ''}`); if (e.trait === 'Relaunch') await H.caption(say('relaunched', { card: B(nameOf(e.side, e.fighter)) }), { hold: 0.4 }); else await wait(240); break; }
+      case 'trait': { const d = disc(E.fighterDef(idOf(e.fighter)).disciplines[0]); sfx('bt.trait'); H.shout(N.name(e.trait), 'trait', d.light); H.log(() => { const more = N.detail(e); return `${esc(nameOf(e.side, e.fighter))}: ${esc(N.name(e.trait))}${more ? ` (${esc(more)})` : ''}`; }); if (e.trait === 'Relaunch') await H.caption(say('relaunched', { card: B(nameOf(e.side, e.fighter)) }), { hold: 0.4 }); else await wait(240); break; }
       case 'ko': {
-        const id = idOf(e.fighter), n = nameOf(e.side, e.fighter); FX.status(e.side, null); A.shot(`hit${e.side}`, 260); sig(id, 'ko', 'bt.ko'); tell(say('down', { card: B(n) }), 'ko'); buzz(60); if (!G.calm.matches) slow(0.4, 420);
+        const id = idOf(e.fighter); FX.status(e.side, null); A.shot(`hit${e.side}`, 260); sig(id, 'ko', 'bt.ko'); tell(() => say('down', { card: B(nameOf(e.side, e.fighter)) }), 'ko'); buzz(60); if (!G.calm.matches) slow(0.4, 420);
         T.wince(e.side); if (match.phase !== 'over') speak(e.side, 'hit', 1700); FX.ko(e.side, who(id).energy); await A.faint(e.side); plate(e.side, st); await wait(160); break;
       }
       default: break;
@@ -88,19 +91,19 @@ async function doSwitch(/** @type {any} */ e, /** @type {any} */ st) {
   const side = e.side, slot = slotOf(e.to), c = who(e.card);
   if (e.from && st.sides[side].team[slotOf(e.from)]?.hp > 0) { H.caption(say(side === 'player' ? 'back' : 'rivalBack', { card: B(titleOf(e.from)) })); sfx('bt.switch.fly'); FX.status(side, null); T.act(side, 'command', 520); await A.recall(side, { to: T.hand(side) }); }
   if (side === 'rival') seen.add(slot);
-  await bring(side, c, say(side === 'player' ? 'go' : 'rivalGo', { card: B(c.title) }), st);
+  await bring(side, c, () => say(side === 'player' ? 'go' : 'rivalGo', { card: B(c.title) }), st);
 }
 /** A card comes in: thrown, opened, seen. */
-async function bring(/** @type {string} */ side, /** @type {any} */ c, /** @type {string} */ line, st = match.state) {
-  await A.cast(side, c); H.caption(line); H.log(line, 'switch'); A.shot(`see${side}`, 460, { idle: 0 }); await T.toss(side); sfx('bt.launch');
+async function bring(/** @type {string} */ side, /** @type {any} */ c, /** @type {() => string} */ line, st = match.state) {
+  await A.cast(side, c); H.caption(line()); H.log(line, 'switch'); A.shot(`see${side}`, 460, { idle: 0 }); await T.toss(side); sfx('bt.launch');
   await A.enter(side, { from: T.hand(side), onOpen: () => { FX.arrive(side, c.energy); plate(side, st); A.shake(0.45); sig(c.id, 'entrance', 'bt.switch.fly'); } });
 }
 
 async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
   // a card's ability comes once a battle, so it is announced: the card's own face crosses the field with its name
   if (e.move.index === E.ABILITY) { sfx('bt.launch'); await H.cutin({ side: e.side, name: e.move.name, card: who(e.card).card, color: who(e.card).energy, still: G.calm.matches }); }
-  const side = e.side, to = A.foe(side), d = e.move.discipline === 'Neutral' ? 'Infra' : e.move.discipline, hue = disc(d), hit = group.find((x) => x.kind === 'hit'), miss = group.find((x) => x.kind === 'miss'), crit = group.some((x) => x.kind === 'crit'), n0 = named(side, who(e.card).title);
-  H.log(say('used', { card: B(n0), move: B(N.name(e.move.name)) }), side); H.caption(say('used', { card: B(n0), move: `<b style="color:${hue.light}">${esc(N.name(e.move.name))}</b>` }));
+  const side = e.side, to = A.foe(side), d = e.move.discipline === 'Neutral' ? 'Infra' : e.move.discipline, hue = disc(d), hit = group.find((x) => x.kind === 'hit'), miss = group.find((x) => x.kind === 'miss'), crit = group.some((x) => x.kind === 'crit'), n0 = () => named(side, who(e.card).title);
+  H.log(() => say('used', { card: B(n0()), move: B(N.name(e.move.name)) }), side); H.caption(say('used', { card: B(n0()), move: `<b style="color:${hue.light}">${esc(N.name(e.move.name))}</b>` }));
   for (const t of group.filter((x) => x.kind === 'trait')) { sfx('bt.trait'); H.shout(N.name(t.trait), 'trait', hue.light); }
   T.act(side, (e.power ?? 0) >= 90 ? 'special' : 'command', 900); if ((e.power ?? 0) >= 90) speak(side, 'special', 1500);
   sig(e.card, e.move.id, e.power ? `bt.disc.${d.toLowerCase()}.charge` : 'bt.support');
@@ -118,29 +121,29 @@ async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
     bar = H.health(tgt, hit.hp[0], hit.hp[1], tf.maxHp, 300 + share * 420); await freeze(crit ? 130 : share > 0.3 ? 95 : 55);
   };
   await M.play({ id: e.card, move: e.move.id, side, name: d, power, hits, miss: missed, onHit: (i, n) => { if (i < n - 1) { const s = steps[i]; FX.tap(d, to); A.shake(0.28); A.flash(to, '#ffffff', 0.7, 80); sfx(`bt.disc.${d.toLowerCase()}.hit`); if (s) { H.pop(A.spot(to), `${s.damage}`, 'tap'); H.step(tgt, s.hp); } } else landed(); } });
-  if (missed) { sfx('bt.miss'); H.shout(say('missed'), 'weak'); H.log(say('dodged', { card: B(named(tgt, who(tf.id).title)) })); await wait(420); }
-  else { H.log([say('lost', { card: B(named(tgt, who(tf.id).title)), n: Math.round((100 * hit.damage) / tf.maxHp) }), hits > 1 && say('inHits', { n: hits }), crit && say('crit'), strong ? say('strong') : weak && say('weak')].filter(Boolean).join(' · ')); await bar; plate(tgt, hit.state ?? match.state); await wait(130); }
+  if (missed) { sfx('bt.miss'); H.shout(say('missed'), 'weak'); H.log(() => say('dodged', { card: B(named(tgt, who(tf.id).title)) })); await wait(420); }
+  else { H.log(() => [say('lost', { card: B(named(tgt, who(tf.id).title)), n: Math.round((100 * hit.damage) / tf.maxHp) }), hits > 1 && say('inHits', { n: hits }), crit && say('crit'), strong ? say('strong') : weak && say('weak')].filter(Boolean).join(' · ')); await bar; plate(tgt, hit.state ?? match.state); await wait(130); }
 }
 
 async function doEffect(/** @type {any} */ e, /** @type {any} */ st) {
-  const side = e.side, f = st.sides[side].team[slotOf(e.fighter)], on = st.sides[side].active === slotOf(e.fighter) && A.sides[side].out, nm = nameOf(side, e.fighter), t = e.effect;
+  const side = e.side, f = st.sides[side].team[slotOf(e.fighter)], on = st.sides[side].active === slotOf(e.fighter) && A.sides[side].out, nm = () => nameOf(side, e.fighter), t = e.effect;
   if (/Up$/.test(t) && t !== 'critUp') {
-    const key = t.replace('Up', ''), up = (e.amount ?? 1) > 0, w = N.stat(key); sfx('bt.fx.statup'); if (on) { A.bob(side, up); FX.rise(side, up); H.pop(A.spot(side), `${w} ${up ? '+' : '−'}${Math.abs(e.amount)}`, up ? 'stat' : 'down'); }
-    plate(side, st); tell(say(up ? (Math.abs(e.amount) > 1 ? 'wayUp' : 'up') : 'dn', { card: B(nm), stat: w })); await wait(480);
-  } else if (/^(atk|def|spd)Down$/.test(t)) { const w = N.stat(t.slice(0, 3)); sfx('bt.fx.recoil'); if (on) { A.bob(side, false); FX.rise(side, false); H.pop(A.spot(side), `${w} −${e.amount}`, 'down'); } plate(side, st); tell(say('dn', { card: B(nm), stat: w })); await wait(480); }
-  else if (t === 'refill' || t === 'wipe') { const line = N.battle(`ability.${t}`, { n: e.amount }); sfx(t === 'wipe' ? 'bt.fx.recoil' : 'bt.fx.statup'); if (on) { if (t === 'wipe') A.guard(side, false); A.bob(side, t !== 'wipe'); FX.rise(side, t !== 'wipe', t === 'wipe' ? undefined : '#8fd0ff'); } plate(side, st); tell(`${B(nm)}: ${esc(line)}`); await wait(480); }
-  else if (t === 'critUp') { sfx('bt.fx.critup'); if (on) { A.bob(side); FX.rise(side, true, '#ffd931'); } tell(say('critUp', { card: B(nm) })); await wait(480); }
-  else if (t === 'barrier') { sfx('bt.fx.barrier'); if (on) { A.guard(side, true); FX.ring(A.AT[side], '#8fd0ff', { r: 2.8 }); } tell(say('barrier', { card: B(nm) })); await wait(460); }
-  else if (t === 'heal' || t === 'drain') { sfx('bt.fx.heal'); tell(say('restores', { card: B(nm), n: e.amount })); if (on && e.hp && e.hp[1] > e.hp[0]) { FX.heal(side); H.pop(A.spot(side), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 380); } else await wait(300); plate(side, st); }
-  else if (t === 'recoil') { sfx('bt.fx.recoil'); tell(say('recoil', { card: B(nm), n: e.amount })); if (on && e.hp) { A.struck(side, 0.12); H.pop(A.spot(side), `${e.amount}`, 'weak'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); } plate(side, st); }
+    const key = t.replace('Up', ''), up = (e.amount ?? 1) > 0, w = () => N.stat(key); sfx('bt.fx.statup'); if (on) { A.bob(side, up); FX.rise(side, up); H.pop(A.spot(side), `${w()} ${up ? '+' : '−'}${Math.abs(e.amount)}`, up ? 'stat' : 'down'); }
+    plate(side, st); tell(() => say(up ? (Math.abs(e.amount) > 1 ? 'wayUp' : 'up') : 'dn', { card: B(nm()), stat: w() })); await wait(480);
+  } else if (/^(atk|def|spd)Down$/.test(t)) { const w = () => N.stat(t.slice(0, 3)); sfx('bt.fx.recoil'); if (on) { A.bob(side, false); FX.rise(side, false); H.pop(A.spot(side), `${w()} −${e.amount}`, 'down'); } plate(side, st); tell(() => say('dn', { card: B(nm()), stat: w() })); await wait(480); }
+  else if (t === 'refill' || t === 'wipe') { const line = () => N.battle(`ability.${t}`, { n: e.amount }); sfx(t === 'wipe' ? 'bt.fx.recoil' : 'bt.fx.statup'); if (on) { if (t === 'wipe') A.guard(side, false); A.bob(side, t !== 'wipe'); FX.rise(side, t !== 'wipe', t === 'wipe' ? undefined : '#8fd0ff'); } plate(side, st); tell(() => `${B(nm())}: ${esc(line())}`); await wait(480); }
+  else if (t === 'critUp') { sfx('bt.fx.critup'); if (on) { A.bob(side); FX.rise(side, true, '#ffd931'); } tell(() => say('critUp', { card: B(nm()) })); await wait(480); }
+  else if (t === 'barrier') { sfx('bt.fx.barrier'); if (on) { A.guard(side, true); FX.ring(A.AT[side], '#8fd0ff', { r: 2.8 }); } tell(() => say('barrier', { card: B(nm()) })); await wait(460); }
+  else if (t === 'heal' || t === 'drain') { sfx('bt.fx.heal'); tell(() => say('restores', { card: B(nm()), n: e.amount })); if (on && e.hp && e.hp[1] > e.hp[0]) { FX.heal(side); H.pop(A.spot(side), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 380); } else await wait(300); plate(side, st); }
+  else if (t === 'recoil') { sfx('bt.fx.recoil'); tell(() => say('recoil', { card: B(nm()), n: e.amount })); if (on && e.hp) { A.struck(side, 0.12); H.pop(A.spot(side), `${e.amount}`, 'weak'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); } plate(side, st); }
 }
 
 async function doStatus(/** @type {any} */ e, /** @type {any} */ st) {
-  const side = e.side, f = st.sides[side].team[slotOf(e.fighter)], s = STATUS[e.status] ?? { name: e.status, hue: '#ffffff' }, nm = nameOf(side, e.fighter);
-  if (e.change === 'applied') { sfx(`bt.status.${e.status}`); FX.ring(A.AT[side], s.hue, { r: 2.8 }); FX.pillar(A.AT[side], s.hue); A.flash(side, s.hue, 0.9, 320); plate(side, st); tell(say(/** @type {any} */ ({ burn: 'burning', poison: 'poisoned', sleep: 'slept', stun: 'stunned' })[e.status], { card: B(nm) })); await wait(520); }
-  else if (e.change === 'tick') { sfx(`bt.status.${e.status}.tick`); A.flash(side, s.hue, 0.8, 240); A.struck(side, 0.08); H.caption(say('hurt', { card: B(nm), status: N.condition(e.status) })); if (e.damage) H.pop(A.spot(side), `${e.damage}`, 'weak'); if (e.hp) await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); plate(side, st); }
-  else if (e.change === 'skip') { sfx('bt.status.skip'); A.bob(side, false); tell(say(e.status === 'sleep' ? 'asleep' : 'stuck', { card: B(nm) })); await wait(620); }
-  else if (e.change === 'cleared') { sfx('bt.status.clear'); plate(side, st); tell(say('shook', { card: B(nm), status: N.condition(e.status) })); await wait(420); }
+  const side = e.side, f = st.sides[side].team[slotOf(e.fighter)], s = STATUS[e.status] ?? { name: e.status, hue: '#ffffff' }, nm = () => nameOf(side, e.fighter);
+  if (e.change === 'applied') { sfx(`bt.status.${e.status}`); FX.ring(A.AT[side], s.hue, { r: 2.8 }); FX.pillar(A.AT[side], s.hue); A.flash(side, s.hue, 0.9, 320); plate(side, st); tell(() => say(/** @type {any} */ ({ burn: 'burning', poison: 'poisoned', sleep: 'slept', stun: 'stunned' })[e.status], { card: B(nm()) })); await wait(520); }
+  else if (e.change === 'tick') { sfx(`bt.status.${e.status}.tick`); A.flash(side, s.hue, 0.8, 240); A.struck(side, 0.08); H.caption(say('hurt', { card: B(nm()), status: N.condition(e.status) })); if (e.damage) H.pop(A.spot(side), `${e.damage}`, 'weak'); if (e.hp) await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); plate(side, st); }
+  else if (e.change === 'skip') { sfx('bt.status.skip'); A.bob(side, false); tell(() => say(e.status === 'sleep' ? 'asleep' : 'stuck', { card: B(nm()) })); await wait(620); }
+  else if (e.change === 'cleared') { sfx('bt.status.clear'); plate(side, st); tell(() => say('shook', { card: B(nm()), status: N.condition(e.status) })); await wait(420); }
 }
 
 // ---------------------------------------------------------------- asking
@@ -161,17 +164,23 @@ new ResizeObserver(() => { if (root.dataset.phase === 'command') { root.style.se
 const command = () => { root.dataset.phase = 'command'; A.shot('wide', 420); showReplay(); };
 /** Let go of a question nobody will answer, because another battle starts or the last turn is shown again. */
 /** @type {(v?: any) => void} */ let leaveAsk = () => {};
+/** How to draw what the deck holds again, while it holds something. */
+/** @type {(() => any) | null} */ let redraw = null;
+const away = () => { redraw = null; H.away(); };
 /** @returns {Promise<any>} */
 const ask = () => new Promise((resolve) => {
-  leaveAsk = (v = null) => resolve(v);
-  const st = match.state, s = st.sides.player, f = s.team[s.active], def = E.fighterDef(f.id), foe = st.sides.rival.team[st.sides.rival.active]; command();
-  H.ask({ who: { ...who(f.id), slot: s.active, hp: f.hp, maxHp: f.maxHp, disciplines: def.disciplines }, moves: def.moves.map((/** @type {any} */ m, /** @type {number} */ i) => ({ ...m, pp: f.pp[i], of: m.pp })),
-    ability: def.ability && { ...def.ability, index: E.ABILITY, state: !f.pp[E.ABILITY] ? 'used' : E.abilityReady(f) ? 'ready' : 'charging' }, foeDisc: E.fighterDef(foe.id).disciplines, foeHp: foe.hp, foeMax: foe.maxHp, pace: Math.sign(E.effectiveSpeed(f) - E.effectiveSpeed(foe)), matchup: E.matchup, expect: (/** @type {any} */ m) => { try { return E.expectedDamage(f, foe, m); } catch { return null; } },
-    legal: match.legal(), kit: match.kit('player'), kitLeft: E.KIT_USES - st.stats.player.items, bench: benchOf('player', st), pick: (/** @type {any} */ a) => { sfx('bt.ui.confirm'); buzz(8); resolve(a); }, auto: () => { sfx('bt.ui.confirm'); buzz(8); resolve('auto'); } });
-  room();
+  leaveAsk = (v = null) => resolve(v); command();
+  redraw = () => {
+    const st = match.state, s = st.sides.player, f = s.team[s.active], def = E.fighterDef(f.id), foe = st.sides.rival.team[st.sides.rival.active];
+    const o = { who: { ...who(f.id), slot: s.active, hp: f.hp, maxHp: f.maxHp, disciplines: def.disciplines }, moves: def.moves.map((/** @type {any} */ m, /** @type {number} */ i) => ({ ...m, pp: f.pp[i], of: m.pp })),
+      ability: def.ability && { ...def.ability, index: E.ABILITY, state: !f.pp[E.ABILITY] ? 'used' : E.abilityReady(f) ? 'ready' : 'charging' }, foeDisc: E.fighterDef(foe.id).disciplines, foeHp: foe.hp, foeMax: foe.maxHp, pace: Math.sign(E.effectiveSpeed(f) - E.effectiveSpeed(foe)), matchup: E.matchup, expect: (/** @type {any} */ m) => { try { return E.expectedDamage(f, foe, m); } catch { return null; } },
+      legal: match.legal(), kit: match.kit('player'), kitLeft: E.KIT_USES - st.stats.player.items, bench: benchOf('player', st), pick: (/** @type {any} */ a) => { sfx('bt.ui.confirm'); buzz(8); resolve(a); }, auto: () => { sfx('bt.ui.confirm'); buzz(8); resolve('auto'); } };
+    H.ask(o); return o;
+  };
+  redraw(); room();
 });
 /** @returns {Promise<number | string | null>} */
-const askReplace = () => new Promise((resolve) => { leaveAsk = (v = null) => resolve(v); command(); const foe = match.state.sides.rival.team[match.state.sides.rival.active]; H.askReplace({ bench: benchOf('player'), foeDisc: E.fighterDef(foe.id).disciplines, matchup: E.matchup, pick: (/** @type {number} */ slot) => { sfx('bt.ui.confirm'); buzz(8); resolve(slot); } }); room(); });
+const askReplace = () => new Promise((resolve) => { leaveAsk = (v = null) => resolve(v); command(); redraw = () => { const foe = match.state.sides.rival.team[match.state.sides.rival.active]; H.askReplace({ bench: benchOf('player'), foeDisc: E.fighterDef(foe.id).disciplines, matchup: E.matchup, pick: (/** @type {number} */ slot) => { sfx('bt.ui.confirm'); buzz(8); resolve(slot); } }); }; redraw(); room(); });
 
 // ---------------------------------------------------------------- where: the lead's own ground, or the card table
 const WHERE_KEY = 'kevin-liu-studio:duel-where'; let where = asked('mode') ?? ''; try { if (hash.get('mode')) localStorage.setItem(WHERE_KEY, where); where ||= localStorage.getItem(WHERE_KEY) ?? ''; } catch { /* private mode */ } if (where !== 'mat') where = 'arena';
@@ -228,7 +237,7 @@ async function stageAs(/** @type {any} */ st) {
   T.stand(W.here().stand); A.shot('wide', 0); room(); delete root.dataset.veil;
 }
 async function rewatch(/** @type {any[]} */ events, /** @type {any} */ from, /** @type {number} */ id) {
-  root.dataset.phase = 'turn'; root.dataset.replay = ''; H.away(); stopParty(); showReplay();
+  root.dataset.phase = 'turn'; root.dataset.replay = ''; away(); stopParty(); showReplay();
   await stageAs(from); await wait(260); await present(events, id); if (id === run) { await wait(300); await stageAs(match.state); } delete root.dataset.replay;
 }
 onKey('replay', () => leaveAsk('replay'));
@@ -246,7 +255,7 @@ async function play(/** @type {Hand} */ { team, rival, seed, log }, /** @type {n
   // a battle taken up again stands at its last turn; one that is over is shown from its start
   const past = Boolean(match.record().log?.length), kept = id === 1 && asked('resume') === '1', settled = match.phase === 'over', watch = past && settled && !kept, open = watch ? first1() : match.state;
   seen = new Set([0]); if (!watch) for (const e of match.events) if (e.kind === 'switch' && e.side === 'rival') seen.add(slotOf(e.to));
-  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); H.away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); for (const x of [...match.team, ...match.rival]) new Image().src = who(x).card; // all six at once; they are drawn one by one below
+  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); for (const x of [...match.team, ...match.rival]) new Image().src = who(x).card; // all six at once; they are drawn one by one below
   const on = (/** @type {string} */ side) => open.sides[side].team[open.sides[side].active], lead = { player: on('player').id, rival: on('rival').id };
   await document.fonts.load('800 20px "Katagami Round"').catch(() => {});
   const place = await go(match.state.teams.rival[0]); await T.meet(match.seed, asked('trainer')); T.stand(W.here().stand); H.me(T.two.player.who); save();
@@ -257,14 +266,14 @@ async function play(/** @type {Hand} */ { team, rival, seed, log }, /** @type {n
   if (id !== run) return;
   // what is heard comes after what is seen: the sounds of six cards are most of the page's files
   soundCards([...match.team, ...match.rival]); music('mus.arena');
-  if (kept || (past && !watch)) { root.dataset.phase = 'intro'; await stageAs(open); if (id !== run) return; if (past && match.phase !== 'over') await tell(say('resumed'), '', { hold: 0.7 }); }
+  if (kept || (past && !watch)) { root.dataset.phase = 'intro'; await stageAs(open); if (id !== run) return; if (past && match.phase !== 'over') await tell(() => say('resumed'), '', { hold: 0.7 }); }
   else {
     // the place first, from the air, then each lead thrown onto the court
     root.dataset.phase = 'intro';
     const drop = H.card({ place: placeName(place), player: { who: T.two.player.who, team: match.team.map((/** @type {string} */ x) => who(x).card) }, rival: { who: T.two.rival.who, team: match.rival.map((/** @type {string} */ x, /** @type {number} */ i) => (i ? null : who(x).card)) } });
     await Promise.all([A.shot('wide', 1700, { idle: 0 }), wait(1500)]); drop(); if (id !== run) return; speak('rival', 'enter', 1700);
-    await bring('rival', who(lead.rival), say('rivalGo', { card: B(who(lead.rival).title) }), open);
-    await bring('player', who(lead.player), say('go', { card: B(who(lead.player).title) }), open);
+    await bring('rival', who(lead.rival), () => say('rivalGo', { card: B(who(lead.rival).title) }), open);
+    await bring('player', who(lead.player), () => say('go', { card: B(who(lead.player).title) }), open);
     if (id !== run) return; speak('player', 'enter', 1500);
     if (watch) { root.dataset.phase = 'turn'; await present(match.events, id); }
   }
@@ -273,7 +282,7 @@ async function play(/** @type {Hand} */ { team, rival, seed, log }, /** @type {n
     let events; const a = match.mustReplace ? await askReplace() : await ask(); if (a === null || id !== run) return;
     if (a === 'replay') { const l = lastTurn(); if (l) await rewatch(l.events, l.from, id); continue; }
     if (match.mustReplace) events = match.replace(a); else events = a === 'auto' ? match.step() : match.act(a);
-    save(); root.dataset.phase = 'turn'; showReplay(); H.away(); room(); await present(events, id);
+    save(); root.dataset.phase = 'turn'; showReplay(); away(); room(); await present(events, id);
   }
 }
 /** The arena's grounds have names of their own; the card table goes by its mode's. */
@@ -282,12 +291,12 @@ const placeName = (/** @type {string} */ name) => (where === 'mat' ? N.verb('mat
 async function end(/** @type {number} */ id, again = false, told = !again) {
   const st = match.state, won = st.winner === 'player', side = won ? 'player' : 'rival'; root.dataset.phase = 'end'; showReplay(); stopMusic(); sfx(won ? 'bt.result.win' : 'bt.result.lose'); music(won ? 'mus.victory' : 'mus.defeat', { fade: 300 });
   H.plates(false); H.hush(); T.act(side, 'victory', 0); T.act(A.foe(side), 'defeat', 0); if (won) T.hop('player', G.V(-1.3, 0, -0.4)); speak(side, 'victory', 4200); A.shot(won ? 'won' : 'seerival', 900, { idle: 0.6 }); A.dance(side, () => id === run); const stop = FX.confetti(match[won ? 'team' : 'rival'].map((/** @type {string} */ x) => who(x).energy).concat(['#ffffff', '#ffd931']), side); stopParty = () => { stop(); stopParty = () => {}; };
-  if (told) H.log(say(won ? 'win' : 'lose'), 'end'); const dealt = new Map(), kos = new Map(); let last = ''; for (const e of match.events) { if (e.kind === 'hit') { dealt.set(e.actor, (dealt.get(e.actor) ?? 0) + e.damage); last = e.actor; } else if (e.kind === 'ko' && last && sideOf(last) !== e.side) kos.set(last, (kos.get(last) ?? 0) + 1); }
-  const cards = ['player', 'rival'].flatMap((s) => st.sides[s].team.map((/** @type {any} */ f, /** @type {number} */ i) => ({ side: s, title: who(f.id).title, card: who(f.id).card, down: f.hp <= 0, dealt: dealt.get(`${s}:${i}`) ?? 0, kos: kos.get(`${s}:${i}`) ?? 0 }))), best = cards.filter((c) => c.side === side).sort((x, y) => y.dealt - x.dealt)[0];
+  if (told) H.log(() => say(won ? 'win' : 'lose'), 'end'); const dealt = new Map(), kos = new Map(); let last = ''; for (const e of match.events) { if (e.kind === 'hit') { dealt.set(e.actor, (dealt.get(e.actor) ?? 0) + e.damage); last = e.actor; } else if (e.kind === 'ko' && last && sideOf(last) !== e.side) kos.set(last, (kos.get(last) ?? 0) + 1); }
+  const tally = () => ['player', 'rival'].flatMap((s) => st.sides[s].team.map((/** @type {any} */ f, /** @type {number} */ i) => ({ side: s, title: who(f.id).title, card: who(f.id).card, down: f.hp <= 0, dealt: dealt.get(`${s}:${i}`) ?? 0, kos: kos.get(`${s}:${i}`) ?? 0 })));
   let streak = won ? 1 : 0; try { streak = again ? Number(localStorage.getItem(STREAK_KEY)) || 0 : won ? (Number(localStorage.getItem(STREAK_KEY)) || 0) + 1 : 0; localStorage.setItem(STREAK_KEY, String(streak)); } catch { /* private mode */ }
   await wait(700); if (id !== run) return;
-  H.result({ won, turns: st.turn, streak, cards, line: best?.dealt ? say('best', { card: best.title, n: best.dealt }) : say('none'), again: () => start({}), rematch: () => start({ team: match.team, rival: match.rival }), watch: () => { const from = ++run; current = current.catch(() => {}).then(async () => { await rewatch(match.events, first1(), from); if (from === run) await end(from, true); }); }, team: pickTeam, share: () => navigator.clipboard.writeText(location.href).then(() => true, () => false) });
-  room();
+  redraw = () => { const cards = tally(), best = cards.filter((c) => c.side === side).sort((x, y) => y.dealt - x.dealt)[0]; H.result({ won, turns: st.turn, streak, cards, line: best?.dealt ? say('best', { card: best.title, n: best.dealt }) : say('none'), again: () => start({}), rematch: () => start({ team: match.team, rival: match.rival }), watch: () => { const from = ++run; current = current.catch(() => {}).then(async () => { await rewatch(match.events, first1(), from); if (from === run) await end(from, true); }); }, team: pickTeam, share: () => navigator.clipboard.writeText(location.href).then(() => true, () => false) }); };
+  redraw(); room();
 }
 
 // ---------------------------------------------------------------- the sheets
@@ -321,6 +330,16 @@ addEventListener('keydown', (/** @type {any} */ e) => {
   if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat && KEYS[e.key.toLowerCase()]) { e.preventDefault(); KEYS[e.key.toLowerCase()]?.(); }
 });
 addEventListener('keyup', (e) => { if (e.key === ' ') hurry(false); });
+// another language, in place (../scripts/switch-language.js): it fetches and checks everything first, then changes the page's own
+// words and asks each part to draw its lines again. The field, the turn and whatever is moving carry on
+document.addEventListener('site:prints', (/** @type {any} */ { detail }) => { for (const id of new Set(match ? [...match.team, ...match.rival] : [])) { const i = new Image(); i.src = faceIn(id, detail.prints); detail.waits.push(i.decode().catch(() => {})); } });
+document.addEventListener('site:language', () => {
+  N.relearn(); reprint(); A.reface(who); showSpeed(); if (T.two.player.who) H.me(T.two.player.who);
+  if (root.dataset.phase === 'error') H.caption(say('failed'));
+  if (!match) return;
+  H.relog(); H.resay(); for (const side of ['player', 'rival']) if (shown[side]) H.replate(side, plateOf(side, shown[side]));
+  if (redraw) { H.again(redraw); room(); } save();
+});
 // the check scripts read the running battle through this; the dev server is the only thing that serves it
 if (import.meta.env.DEV || import.meta.env.PUBLIC_DUEL_BENCH) /** @type {any} */ (window).__duel = { E, G, W, A, FX, H, M, T, setSpeed, model, loadModel, match: () => match };
 initSound($('#sound')); G.begin();

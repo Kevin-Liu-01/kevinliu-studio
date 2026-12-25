@@ -10,7 +10,7 @@ import { learn } from './words.js';
 const data = /** @type {any} */ (document.querySelector('main.duel')).dataset;
 
 export const ready = loadBattle(data).then((b) => {
-  rules = b.rules; learn(b.t);
+  rules = b.rules; learn(b.t, b.relabel);
   Object.assign(E, rules.engine);
   // a battle played on an engine that has since been frozen, or with towers, plays where those still stand
   if (/(?:^|[#&])log=[^&]/.test(location.hash) && (b.frozen || /[#&]forms=1(?:&|$)/.test(location.hash))) { location.replace(data.classic + location.hash); return new Promise(() => {}); }

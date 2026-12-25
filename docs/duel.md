@@ -29,8 +29,9 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
 | `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
 | `previews/` | a still of each of the 124 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
-| `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`); a translated page swaps in its own card prints |
+| `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`); a page swaps in its language's card prints, again when the language changes |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), the shared battle table's, and move and trait names translated as they are printed |
+| the `site:language` listener in `main.js` | another language in place (`docs/i18n.md`): the plates, the deck, the log, the result and the card faces are written again; the field and the turn carry on. A log line is given to `tell` or `H.log` as a function, so it can be |
 | `../pages/battle/face/[id].webp.ts` | each card's face, cut from its share image |
 | `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/header.css` | what the two battle pages share: the document, the site's own header over it (`Header.astro`, `battle="duel"` or `"classic"`), the switch between the three battles, and the battle's part of the header's styles |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |

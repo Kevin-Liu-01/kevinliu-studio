@@ -14,8 +14,7 @@ import EN_UI from '../i18n/en/ui.json';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { cardPrints } from './card-prints';
-import { contentHash } from './assets';
+import { cardPrints, languageData } from './card-prints';
 
 // Estimate line breaks in the card's own units at build time. Katagami's Latin advances come from
 // the print renderer. Allow full ems for CJK glyphs and reserve space for punctuation and rounding.
@@ -211,32 +210,29 @@ export function frameNamesJs(code: string) {
  * shim runs it once the page has loaded, or at the visitor's first press or key if that comes sooner */
 export function recordsJs(code: string, fighters: Fighter[]) {
   const sheets = Object.fromEntries(fighters.map((f) => [f.id, packSheet(f, sheetIn(f, code))]));
-  return `/* kevinliu.studio, ${L(code).name}: the lens's records in this language (src/lib/i18n-room.ts recordsJs) */
-(globalThis.__klRecords||function(){})(${JSON.stringify(sheets)});
-`;
+  return languageData(JSON.stringify(sheets), `globalThis.__klRecords?.(value,"${code}")`);
 }
 
 /** The file a translated home page runs between markup.js and gallery.js (/<code>/gallery.js) */
 export function galleryShim(code: string) {
   const l = L(code);
   const add = { add: l.t('home.addToTeam'), remove: l.t('home.remove'), full: l.t('home.addFull'), over: l.t('home.addOver') };
-  return `/* kevinliu.studio, ${l.name}: the lens's sheets and the room's labels in this language (src/lib/i18n-room.ts) */
-${cardPrints(code, 'pack')}(function(){var M=globalThis.MARKUP;if(!M)return;
+  return languageData(`function(records){
+globalThis.CARD_PRINTS=${cardPrints(code, 'pack')};
+var M=globalThis.MARKUP;if(!M)return;
+var original=Object.assign({},M.ADD_LABEL);
 /* src/lib/relabel.mjs, as written (bound to local names, so a bundler's renaming cannot reach the calls): a list splits on this language's joins too, so a rule that meets its own output (es and pt keep "Rival") gives it back unchanged */
 var splitter=${splitter.toString()},tr=${tr.toString()};
-var S=null,R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
-/* the frames' names in this language (frameNamesJs), which gallery.js fetches at idle and with the first lens */
-globalThis.FRAMENAMES_SRC=${JSON.stringify(`${l.p('/frame-names.js')}?v=${contentHash(frameNamesJs(code))}`)};
-/* the records (recordsJs) come after the page has loaded; a record written in English before them (the lens's idle warm-up, or a lens
-   opened first) is dropped and the open one written again (__sheetDrop, scripts/sync.mjs's patch to gallery.js) */
-globalThis.__klRecords=function(x){S=x;var d=globalThis.__sheetDrop;if(d)d()};
+var S=records,R=${JSON.stringify(labelRules(code))}.map(function(r){return[new RegExp(r[0]),r[1]]}),F=self.Intl&&Intl.ListFormat?new Intl.ListFormat(${JSON.stringify(l.lang)},{type:"conjunction"}):null,SEP=splitter(F);
+globalThis.__klFrames=${JSON.stringify(frameNames(code))};
+/* An earlier cold load can finish after a subsequent choice. */
+globalThis.__klRecords=function(x,code){if(code!=="${code}"||S)return;S=x;globalThis.__sheetDrop?.()};
 var RQ=0;function rec(){if(RQ)return;RQ=1;removeEventListener("pointerdown",rec,true);removeEventListener("keydown",rec,true);var u=document.querySelector('meta[name="records"]');if(!u)return;var e=document.createElement("script");e.src=u.content;e.async=true;document.head.append(e)}
-addEventListener("pointerdown",rec,true);addEventListener("keydown",rec,true);if(document.readyState==="complete")rec();else addEventListener("load",rec,{once:true});
-var o=M.sheet;M.sheet=function(f,m,x){var h=S&&S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):o(f,m,x)};
+if(!records){addEventListener("pointerdown",rec,true);addEventListener("keydown",rec,true);if(document.readyState==="complete")rec();else addEventListener("load",rec,{once:true})}
+globalThis.__klSheet=function(f){var h=S&&S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):null};
 /* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) */
 var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}
-/* gallery.js writes the lens's address as /cards/<id> and the wall's as /: in this language they are ${l.p('/cards/<id>')} and ${l.p('/')} */
-var P=${JSON.stringify(l.p('/'))};["pushState","replaceState"].forEach(function(k){var f=history[k];history[k]=function(s,t,u){if(typeof u==="string"){if(/^\\/cards\\//.test(u))u=P+u;else if(/^\\/(?=[?#]|$)/.test(u))u=P+u.slice(1);else if(u.indexOf(P+"/")===0&&/^(?:[?#]|$)/.test(u.slice(P.length+1)))u=P+u.slice(P.length+1)}return f.call(history,s,t,u)}});Object.assign(M.ADD_LABEL,${JSON.stringify(add)});
+Object.assign(M.ADD_LABEL,${JSON.stringify(add)});
 /* and each node remembers what this script wrote and skips it, so even a rewrite that were not a fixed point could not loop */
 var WA=new WeakMap(),WT=new WeakMap();
 function fix(n){if(n.nodeType!==1)return;var a=n.getAttribute("aria-label");if(a&&WA.get(n)!==a){var r=tr(a,R,F,SEP);if(r!==null&&r!==a){WA.set(n,r);n.setAttribute("aria-label",r)}}}
@@ -245,9 +241,17 @@ function said(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var ps=s.split(
 /* Kit.toast (motion.js) writes its line and its action key as text: each is translated where it is written. A line's
    number (.n, the budget spent) stays its own span inside the translated words */
 function toast(t){t.querySelectorAll(".toast-line,.toast-act>span").forEach(function(e){var s=e.textContent;if(!s||WT.get(e)===s)return;var r=tr(s,R,F,SEP);if(r===null||r===s)return;var n=e.querySelector(".n"),v=n&&n.textContent,i=-1;if(v)for(var j=r.indexOf(v);j>=0;j=r.indexOf(v,j+1)){var a=r.charAt(j-1),z=r.charAt(j+v.length);if(!(a>="0"&&a<="9")&&!(z>="0"&&z<="9")){i=j;break}}if(i<0){e.textContent=r}else{var k=document.createElement("span");k.className="n";k.textContent=v;e.replaceChildren(r.slice(0,i),k,r.slice(i+v.length))}WT.set(e,e.textContent)})}
-function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement,tt=e&&e.closest&&e.closest("#toast");if(tt){toast(tt);m.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})}else if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
-if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
-`;
+var observer;function go(){observer=new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);else{var e=m.target.nodeType===1?m.target:m.target.parentElement,tt=e&&e.closest&&e.closest("#toast");if(tt){toast(tt);m.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})}else if(e&&(e.id==="status"||e.id==="ins-status"))said(e);else m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);n.querySelectorAll&&n.querySelectorAll("[aria-label]").forEach(fix)}})}})});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label"]})}
+if(document.body)go();else document.addEventListener("DOMContentLoaded",go);
+globalThis.__klDispose=function(){
+  observer?.disconnect();
+  removeEventListener("pointerdown",rec,true);removeEventListener("keydown",rec,true);removeEventListener("load",rec);
+  if(po)PR.of=po;
+  Object.assign(M.ADD_LABEL,original);
+  delete globalThis.__klFrames;delete globalThis.__klSheet;delete globalThis.__klRecords;
+  delete globalThis.CARD_PRINTS;delete globalThis.__klDispose;
+};
+}`, 'value()');
 }
 export { contentHash as shimHash } from './assets';
 

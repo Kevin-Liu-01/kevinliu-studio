@@ -11,8 +11,10 @@ export const small = matchMedia('(max-width: 900px), (max-height: 520px)'), fing
 
 /** @returns {any} */
 const $ = (/** @type {string} */ s, /** @type {any} */ e = document) => e.querySelector(s);
+// set while the deck is drawn again in another language: nothing slides in and the focus stays where it was
+let quietly = false;
 // a keyboard starts on the first key; a finger needs no focus, and one would open that move's note unasked
-const first = (/** @type {any} */ e) => { if (!matchMedia('(pointer: coarse)').matches) e?.focus({ preventScroll: true }); };
+const first = (/** @type {any} */ e) => { if (!quietly && !matchMedia('(pointer: coarse)').matches) e?.focus({ preventScroll: true }); };
 const el = (/** @type {string} */ tag, cls = '', html = '') => { const e = /** @type {any} */ (document.createElement(tag)); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 const esc = (/** @type {any} */ s) => String(s).replace(/[&<>"]/g, (c) => /** @type {any} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const ic = (/** @type {string} */ n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -29,18 +31,23 @@ const root = $('.duel'), say = $('.say'), callout = $('.callout'), pops = $('.po
 // ---------------------------------------------------------------- the plates
 const bars = /** @type {Record<string, { hp: number, max: number }>} */ ({});
 const word = (/** @type {string} */ side, /** @type {number} */ v, /** @type {number} */ max) => (side === 'player' ? `${Math.round(v)}<small>/${max}</small>` : `${Math.ceil((100 * v) / max)}<small>%</small>`);
-export function plate(side, { title: name, disciplines, hp, maxHp, status, stages, team }) {
-  const p = $(`.plate.${side}`), first = p.hidden; p.hidden = false;
+const foot = (/** @type {any} */ { disciplines, status, stages, team }) => {
   const st = status ? `<b class="st" style="--s:${STATUS[status]?.hue ?? '#fff'}">${esc(N.status(status))}</b>` : '';
   const up = Object.entries(stages ?? {}).filter(([, n]) => n).map(([k, n]) => `<b class="sg ${n > 0 ? 'up' : 'dn'}">${esc(N.stat(k))} ${n > 0 ? '+' : '−'}${Math.abs(n)}</b>`).join('');
-  const face = team.find((/** @type {any} */ t) => t.active)?.card ?? '';
-  p.innerHTML = `<span class="cf pface" style="background-image:url(${face})"></span><span class="ph"><span class="pnm">${esc(name)}</span><span class="hpn">${word(side, hp, maxHp)}</span></span>
+  return `<span class="ds">${chips(disciplines)}</span><span class="team">${team.map((/** @type {any} */ t) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}"></i>`).join('')}</span>${st}${up}<span class="inf">${ic('info')}</span>`;
+};
+const spoken = (/** @type {string} */ side, /** @type {any} */ { title: name, status }) => { const { hp, max } = bars[side] ?? { hp: 0, max: 1 }; return `${side === 'player' ? t('health', { card: name, n: hp, max }) : t('healthPct', { card: t('rivalCard', { card: name }), n: Math.ceil((100 * hp) / max) })}${status ? `, ${N.status(status)}` : ''}`; };
+const faceUrl = (/** @type {any[]} */ team) => `url(${team.find((t) => t.active)?.card ?? ''})`;
+export function plate(side, o) {
+  const p = $(`.plate.${side}`), first = p.hidden, { title: name, hp, maxHp, team } = o; p.hidden = false; bars[side] = { hp, max: maxHp };
+  p.innerHTML = `<span class="cf pface" style="background-image:${faceUrl(team)}"></span><span class="ph"><span class="pnm">${esc(name)}</span><span class="hpn">${word(side, hp, maxHp)}</span></span>
     <span class="bar"><i class="ghost"></i><i class="fill"></i><i class="aim"></i></span>
-    <span class="pf"><span class="ds">${chips(disciplines)}</span><span class="team">${team.map((t) => `<i class="${t.hp <= 0 ? 'out' : t.active ? 'on' : ''}"></i>`).join('')}</span>${st}${up}<span class="inf">${ic('info')}</span></span>`;
-  p.setAttribute('aria-label', `${side === 'player' ? t('health', { card: name, n: hp, max: maxHp }) : t('healthPct', { card: t('rivalCard', { card: name }), n: Math.ceil((100 * hp) / maxHp) })}${status ? `, ${N.status(status)}` : ''}`);
-  bars[side] = { hp, max: maxHp }; set(side, hp, hp);
+    <span class="pf">${foot(o)}</span>`;
+  p.setAttribute('aria-label', spoken(side, o)); set(side, hp, hp);
   if (first) play(p, [{ opacity: 0, transform: `translateY(${side === 'player' ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], 320, { fill: 'none' });
 }
+/** The same plate in another language. Its bar and its number are left to whatever is moving them. */
+export function replate(/** @type {string} */ side, /** @type {any} */ o) { const p = $(`.plate.${side}`); $('.pface', p).style.backgroundImage = faceUrl(o.team); $('.pf', p).innerHTML = foot(o); p.setAttribute('aria-label', spoken(side, o)); }
 function set(side, hp, ghost) { const p = $(`.plate.${side}`), { max } = bars[side] ?? { max: 1 }, f = $('.fill', p); f.style.width = pct(hp, max); f.dataset.b = band(hp / max); $('.ghost', p).style.width = pct(ghost, max); $('.hpn', p).innerHTML = word(side, hp, max); if (bars[side]) bars[side].hp = hp; }
 /** Drain or fill a side's health: the bar goes at once, the ghost and the number follow. */
 export async function health(side, a, b, max, ms = 460) {
@@ -89,10 +96,12 @@ export function card({ place, player, rival }) {
 /** A trainer speaks. `at()` gives the top of the head in pixels, followed while it is up. */
 const says = /** @type {Record<string, any>} */ ({});
 export function bubble(side, { name, accent, text, at, ms = 1900 }) {
-  const b = $(`.bub.${side}`), me = (says[side] = { at }); b.innerHTML = `<b style="--t:${accent}">${esc(name)}</b>${esc(text)}`; b.dataset.on = ''; follow();
+  const b = $(`.bub.${side}`), me = (says[side] = { at, write: () => { b.innerHTML = `<b style="--t:${accent}">${esc(name)}</b>${esc(text())}`; } }); me.write(); b.dataset.on = ''; follow();
   play(b, [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], 180, { fill: 'none' });
   wait(ms).then(() => { if (says[side] !== me) return; delete b.dataset.on; delete says[side]; });
 }
+/** What a trainer is saying, in another language. */
+export function resay() { for (const s of Object.values(says)) s.write(); }
 /** Keep every bubble over its speaker, inside the field and off the rival's plate; one whose speaker is out of the picture is put away. The page calls it on each frame. */
 export function follow() {
   for (const [side, s] of Object.entries(says)) {
@@ -107,7 +116,10 @@ export function trainers(list, mine, pick) {
   const p = $('.pick'); p.innerHTML = ''; for (const r of list) { const b = btn('tr', `<i class="art" style="background-image:url(/battle/media/trainers/${r.id}.png)"></i><b>${esc(r.name)}</b><span>${esc(N.role(r.id, r.title))}</span>`, () => pick(r.id)); b.style.setProperty('--t', r.accent); b.setAttribute('aria-pressed', String(r.id === mine)); p.append(b); }
 }
 export function me(r) { for (const b of /** @type {any} */ (document.querySelectorAll('header.top [data-key=trainer]'))) { b.style.setProperty('--face', `url(/battle/media/trainers/${r.id}.png)`); b.style.setProperty('--t', r.accent); b.setAttribute('aria-label', t('trainerIs', { name: r.name })); } }
-export function log(html, kind = '') { if (root.dataset.replay !== undefined) return; logList.append(el('li', kind, html)); logList.parentElement.scrollTop = logList.parentElement.scrollHeight; }
+const lines = /** @type {WeakMap<Element, () => string>} */ (new WeakMap());
+/** A line in the log, given as how to write it, so another language writes it again. */
+export function log(/** @type {() => string} */ line, kind = '') { if (root.dataset.replay !== undefined) return; const li = el('li', kind, line()); lines.set(li, line); logList.append(li); logList.parentElement.scrollTop = logList.parentElement.scrollHeight; }
+export function relog() { for (const li of logList.children) li.innerHTML = lines.get(li)?.() ?? li.innerHTML; }
 export function clearLog() { logList.innerHTML = ''; }
 
 /** The card table's cloths, to choose from, over the field and in the More sheet; the grounds have none. */
@@ -118,11 +130,17 @@ export function cloths(/** @type {{ list: { id: string, art: string }[], now: ()
 }
 
 // ---------------------------------------------------------------- the deck
-const slide = () => play(deck, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 200, { fill: 'none' });
+const slide = () => quietly || play(deck, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 200, { fill: 'none' });
 function open(mode) { deck.innerHTML = ''; deck.inert = false; deck.hidden = false; deck.dataset.mode = mode; hush(); }
 export function away() { deck.inert = true; deck.dataset.mode = 'away'; aim(null); }
 const btn = (cls, html, on, { key = '', off = false, label = '' } = {}) => { const b = el('button', cls, html); b.type = 'button'; b.disabled = off; if (key) b.dataset.key = key; if (label) b.setAttribute('aria-label', label); b.onclick = on; return b; };
 const cardKey = (f, on, { off = false, key = '', foeDisc = /** @type {string[]} */ ([]), matchup = /** @type {any} */ (null) } = {}) => { const best = matchup ? Math.max(...f.disciplines.map((/** @type {string} */ d) => matchup(d, foeDisc))) : 1; return btn('pk', `<span class="cf" style="background-image:url(${f.card})"></span><span class="pk-n">${esc(f.title)}</span><span class="pk-d">${f.disciplines.map((d) => `<i style="--d:${disc(d).hue}">${mark(d)}</i>`).join('')}${best > 1 ? `<em>${t('strong')}</em>` : ''}</span><span class="pk-b"><i style="width:${pct(f.hp, f.maxHp)}" data-b="${band(f.hp / f.maxHp)}"></i></span>`, on, { off, key, label: t('health', { card: f.title, n: f.hp, max: f.maxHp }) }); };
+
+/** The sheet open over the moves, if one is: how to open it again from a fresh question. */
+/** @type {((o: any) => void) | null} */ let sub = null;
+/** Draw what the deck holds again, in another language, with the sheet that was open over it. */
+export function again(/** @type {() => any} */ draw) { const sheet = sub; quietly = true; try { const o = draw(); sheet?.(o); } finally { quietly = false; } }
+const stock = (/** @type {any} */ o) => o.kit.filter((/** @type {any} */ k) => k.left > 0 && k.targets.length);
 
 /** What a move does beside its damage, in a few words; what it does to the other card is marked as the rival's. */
 const extras = (/** @type {any} */ m) => [m.effect && `${N.status(m.effect.type)}${m.effect.chance < 1 ? ` ${Math.round(100 * m.effect.chance)}%` : ''}`, ...(m.also ?? []).map((/** @type {{ type: string, amount: number }} */ { type, amount }) => {
@@ -135,14 +153,14 @@ const extras = (/** @type {any} */ m) => [m.effect && `${N.status(m.effect.type)
 })].filter(Boolean);
 /** Ask for a command and hand back the engine's action. */
 export function ask(o) {
-  const { moves, foeDisc, matchup, legal, kit, kitLeft, bench, pick, auto, expect, foeHp } = o, can = (/** @type {(a: any) => boolean} */ f) => legal.some(f);
-  open('moves');
+  const { moves, foeDisc, matchup, legal, kitLeft, bench, pick, auto, expect, foeHp } = o, can = (/** @type {(a: any) => boolean} */ f) => legal.some(f);
+  open('moves'); sub = null;
   const top = el('div', 'dk-top'), grid = el('div', 'moves'), note = el('p', 'note');
-  const items = kit.filter((/** @type {any} */ k) => k.left > 0 && k.targets.length), living = bench.filter((/** @type {any} */ b) => b.hp > 0);
+  const items = stock(o), living = bench.filter((/** @type {any} */ b) => b.hp > 0);
   top.append(
     btn('ac', `${ic('swap')}<span>${N.verb('switch')}</span>`, () => switchSheet(o), { key: 's', off: !can((a) => a.kind === 'switch') || !living.length }),
     btn('ac', `${ic('guard')}<span>${N.verb('guard')}</span>`, () => pick({ kind: 'guard' }), { key: 'g', off: !can((a) => a.kind === 'guard') }),
-    btn('ac', `${ic('kit')}<span>${N.verb('kit')} <small>${kitLeft}</small></span>`, () => kitSheet(o, items), { key: 'k', off: !items.length }),
+    btn('ac', `${ic('kit')}<span>${N.verb('kit')} <small>${kitLeft}</small></span>`, () => kitSheet(o), { key: 'k', off: !items.length }),
     btn('ac', `${ic('auto')}<span>${N.verb('auto')}</span>`, auto, { key: 'a' }),
   );
   const pace = o.pace > 0 ? `<em class="up">${t('faster')}</em>` : o.pace < 0 ? `<em>${t('slower')}</em>` : `<em>${t('same')}</em>`;
@@ -174,21 +192,22 @@ export function ask(o) {
 }
 const HELD = 'kevin-liu-studio:duel-held'; let hinted = false;
 const back = (o) => btn('ac', t('goBack'), () => ask(o), { key: 'Escape' });
-function switchSheet(o) { open('sheet'); const top = el('div', 'dk-top'), g = el('div', 'cards'); top.append(back(o)); o.bench.forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => o.pick({ kind: 'switch', to: f.slot }), { off: !o.legal.some((/** @type {any} */ a) => a.kind === 'switch' && a.to === f.slot), key: String(i + 1), foeDisc: o.foeDisc, matchup: o.matchup }))); deck.append(top, el('p', 'note', t('switchNote')), g); slide(); first($('.pk:not(:disabled)', g)); }
-function kitSheet(o, items) {
-  open('sheet'); const top = el('div', 'dk-top'), g = el('div', 'items'), note = el('p', 'note', t('kitNote')); top.append(back(o));
-  items.forEach((/** @type {any} */ it, /** @type {number} */ i) => g.append(btn('it', `<b>${esc(N.itemName(it.id, it.name))}</b><span>${esc(N.item(it.id, it.short))}</span>`, () => { if (it.targets.length === 1) return o.pick({ kind: 'item', item: it.id, target: it.targets[0] }); note.textContent = t('whom', { item: N.itemName(it.id, it.name) }); g.className = 'cards'; g.innerHTML = ''; it.targets.forEach((/** @type {number} */ t, /** @type {number} */ n) => { const f = [o.who, ...o.bench].find((x) => x.slot === t); if (f) g.append(cardKey(f, () => o.pick({ kind: 'item', item: it.id, target: t }), { key: String(n + 1) })); }); first($('.pk', g)); return null; }, { key: String(i + 1) })));
-  deck.append(top, note, g); slide(); first($('.it', g));
+function switchSheet(o) { open('sheet'); sub = switchSheet; const top = el('div', 'dk-top'), g = el('div', 'cards'); top.append(back(o)); o.bench.forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => o.pick({ kind: 'switch', to: f.slot }), { off: !o.legal.some((/** @type {any} */ a) => a.kind === 'switch' && a.to === f.slot), key: String(i + 1), foeDisc: o.foeDisc, matchup: o.matchup }))); deck.append(top, el('p', 'note', t('switchNote')), g); slide(); first($('.pk:not(:disabled)', g)); }
+function kitSheet(o, chosen = '') {
+  open('sheet'); sub = kitSheet; const items = stock(o), top = el('div', 'dk-top'), g = el('div', 'items'), note = el('p', 'note', t('kitNote')); top.append(back(o));
+  const whom = (/** @type {any} */ it) => { sub = (/** @type {any} */ now) => kitSheet(now, it.id); note.textContent = t('whom', { item: N.itemName(it.id, it.name) }); g.className = 'cards'; g.innerHTML = ''; it.targets.forEach((/** @type {number} */ t, /** @type {number} */ n) => { const f = [o.who, ...o.bench].find((x) => x.slot === t); if (f) g.append(cardKey(f, () => o.pick({ kind: 'item', item: it.id, target: t }), { key: String(n + 1) })); }); first($('.pk', g)); };
+  items.forEach((/** @type {any} */ it, /** @type {number} */ i) => g.append(btn('it', `<b>${esc(N.itemName(it.id, it.name))}</b><span>${esc(N.item(it.id, it.short))}</span>`, () => (it.targets.length === 1 ? o.pick({ kind: 'item', item: it.id, target: it.targets[0] }) : whom(it)), { key: String(i + 1) })));
+  deck.append(top, note, g); slide(); const it = items.find((/** @type {any} */ x) => x.id === chosen); if (it) whom(it); else first($('.it', g));
 }
 /** Someone must go in after a knock-out. */
-export function askReplace({ bench, pick, foeDisc, matchup }) { open('sheet'); const g = el('div', 'cards'); bench.filter((/** @type {any} */ x) => x.hp > 0).forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => pick(f.slot), { key: String(i + 1), foeDisc, matchup }))); deck.append(el('p', 'note', t('next')), g); slide(); first($('.pk', g)); }
+export function askReplace({ bench, pick, foeDisc, matchup }) { open('sheet'); sub = null; const g = el('div', 'cards'); bench.filter((/** @type {any} */ x) => x.hp > 0).forEach((/** @type {any} */ f, /** @type {number} */ i) => g.append(cardKey(f, () => pick(f.slot), { key: String(i + 1), foeDisc, matchup }))); deck.append(el('p', 'note', t('next')), g); slide(); first($('.pk', g)); }
 /** The end: who won, what each card did, and what next. */
 export function result({ won, turns, line, streak, cards, again, rematch, watch, team, share }) {
-  open('end'); const most = Math.max(1, ...cards.map((/** @type {any} */ c) => c.dealt));
+  open('end'); sub = null; const most = Math.max(1, ...cards.map((/** @type {any} */ c) => c.dealt));
   const h = el('div', 'fin', `<p class="res">${t(won ? 'win' : 'lose')}</p><p class="sub">${esc(line)} · ${t('turns', { n: turns })}${streak > 1 ? ` · ${t('streak', { n: streak })}` : ''}</p>
     <div class="tally">${['player', 'rival'].map((side) => `<ul aria-label="${t(side === 'player' ? 'yours' : 'theirs')}">${cards.filter((/** @type {any} */ c) => c.side === side).map((/** @type {any} */ c) => `<li class="${c.down ? 'out' : ''}"><span class="cf" style="background-image:url(${c.card})"></span><span><b>${esc(c.title)}</b><span class="tb" style="--w:${(c.dealt / most) * 100}%"></span><small>${t('dealt', { n: c.dealt })}${c.kos ? ` · ${t('kos', { n: c.kos })}` : ''}</small></span></li>`).join('')}</ul>`).join('')}</div>`);
   const r = el('p', 'btns'), a = btn('go', t('again'), again, { key: 'Enter' }), s2 = btn('ac', t('share'), async () => { s2.textContent = (await share()) ? t('copied') : t('copyFailed'); });
-  r.append(a, btn('ac', `${ic('swap')}${t('rematch')}`, rematch, { key: 'm' }), btn('ac', `${ic('replay')}${t('watch')}`, watch, { key: 'r' }), btn('ac', `${ic('pack')}${t('team')}`, team, { key: 't' }), s2); h.append(r); deck.append(h); slide(); a.focus({ preventScroll: true });
+  r.append(a, btn('ac', `${ic('swap')}${t('rematch')}`, rematch, { key: 'm' }), btn('ac', `${ic('replay')}${t('watch')}`, watch, { key: 'r' }), btn('ac', `${ic('pack')}${t('team')}`, team, { key: 't' }), s2); h.append(r); deck.append(h); slide(); if (!quietly) a.focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- the sheets: a card's record, what beats what, picking a team
