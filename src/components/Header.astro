@@ -1,10 +1,10 @@
 ---
 // The frame (redesign A, 12-11; BRIEF.md section 4 Frame): 56 px of the page's ground (64 on a touch screen), the same on every page
 // and never moving between them. Left: the kl mark and "Kevin Liu", shown at every width (the h1 on home; elsewhere
-// the way home, each page's own h1 in its content). Then the three places, Cards, Battle and About; the current one
+// the way home, each page's own h1 in its content). Then the four places, Cards, Battle, Films and About; the current one
 // is a pill of ink (flat, 12-15). Right: one white pill for every setting: the language key, the Human and
-// Machine switch, Sound, Motion and Theme. Below 840 px the track keeps Sound and a More key, whose sheet holds
-// Language, the view, Motion and Theme as spaced rows (and Sound below 440 px). src/scripts/frame.js drives the plate, the menus and the keys.
+// Machine switch, Sound, Motion and Theme. The compact track keeps More, with Sound from 440 px and the switch
+// from 760 px. src/scripts/frame.js drives the plate, the menus and the keys.
 // The battle prints this same header (BattlePage.astro, battle=): its Mat and Arena switch stands where Human and Machine
 // does, and the match's own keys (speed, replay, log, leave) are one more pill beside the track, or a row of the sheet.
 import { SOUND_WANTED } from '../lib/state.mjs';
@@ -62,12 +62,12 @@ const MATCH = [
     <a class="tk icon" data-home href={l.p('/')} aria-label={l.t('battle.leave')} data-tip={l.t('battle.leave')}><Fragment set:html={M.icon('leave')} /></a>
   </div>}
   <div class="track" data-plates>
+    <button type="button" class="tk icon narrow" id="more" popovertarget="more-sheet" aria-haspopup="dialog" aria-expanded="false" aria-label={l.t('frame.more')} data-tip={l.t('frame.more')}><Fragment set:html={ICON.more} /><span class="mx" aria-hidden="true">...</span></button>
     <Lang path={path} where="key" />
     <div class="seg wide" role="group" aria-label={viewLabel} style="--i:0" set:html={modes || seg} />
     <button type="button" class="tk icon" id="sound" aria-pressed="false" aria-label={l.t('frame.sound')} data-tip={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /><span class="mx" aria-hidden="true">snd</span></button>
     <button type="button" class="tk icon wide" id="pause" aria-pressed="false" aria-label={l.t('frame.pause')} data-tip={l.t('frame.motion')}><span class="swapi" set:html={pause} /><span class="mx" aria-hidden="true"><span class="off">||</span><span class="on">&gt;</span></span></button>
     <button type="button" class="tk icon wide" id="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')} data-tip={l.t('frame.theme')}><Fragment set:html={ICON.theme} /><span class="mx" aria-hidden="true">thm</span></button>
-    <button type="button" class="tk icon narrow" id="more" popovertarget="more-sheet" aria-haspopup="dialog" aria-expanded="false" aria-label={l.t('frame.more')} data-tip={l.t('frame.more')}><Fragment set:html={ICON.more} /><span class="mx" aria-hidden="true">...</span></button>
   </div>
   <Lang path={path} where="menu" />
   <div class="sheet-m" id="more-sheet" popover role="dialog" aria-label={l.t('frame.more')}>

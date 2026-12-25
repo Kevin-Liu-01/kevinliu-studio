@@ -13,8 +13,10 @@
 @media (min-width:640px) and (max-width:1139.98px) {:root {--g:max(24px,calc(3.69vw - 6.3px))}}
 @media (min-width:1140px) and (max-width:2257.98px) {:root {--g:max(24px,calc(1.86vw - 6.45px))}}
 @media (min-width:2258px) {:root {--g:max(24px,calc(.93vw - 6.52px))}}
-/* The page never scrolls. Leave the channel every other page gives its scrollbar, so the header keeps its place. */
-header.top.site {flex:none;margin-right:var(--bar);line-height:normal;font-variant-numeric:normal}
+header.top.site {
+  flex:none;line-height:normal;font-variant-numeric:normal;font-kerning:normal;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale
+}
 header.top .mx {display:none}
 header.top button:active:enabled {filter:none}
 header.top button:disabled {opacity:.36}
@@ -32,10 +34,9 @@ header.top [aria-pressed=true]>.swapi>.on {opacity:1}
 .seg>button {display:grid;place-items:center;height:100%;width:var(--segw);font:15px/20px var(--sans);border-radius:20px;white-space:nowrap}
 .seg>button:active {scale:.97}
 /* Mat and Arena carry their own signs, as the match's other keys do; the half is as wide as a sign and the longest word. */
-header.top [data-view] {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+header.top [data-view] {display:inline-flex;align-items:center;justify-content:center;gap:4px}
 header.top [data-view]>.i {width:16px;height:16px;color:var(--ink-2)}
 header.top [data-view][aria-pressed=true]>.i {color:var(--ink-1)}
-header.top .track .seg:has([data-view]) {--segw:98px}
 #more-sheet .seg:has([data-view]) {--segw:112px}
 .stack2 {display:inline-grid}
 .stack2>.lab {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px;opacity:0}
@@ -49,10 +50,8 @@ header.top .match .tk {letter-spacing:0;font-variant-numeric:tabular-nums}
 header.top .match #speed {min-width:40px}
 #more-sheet .keys {display:flex;gap:8px}
 @media (max-width:1079px) {
-  header.top .match,header.top .track .wide:not(.seg),header.top .track .lang-key {display:none}
+  header.top .match {display:none}
   header.top .track .narrow {display:inline-grid}
 }
-@media (max-width:759px) {header.top .track .seg {display:none}}
-@media (min-width:760px) and (max-width:959px) {header.top .track .seg.wide {display:inline-grid}}
 @media (min-width:840px) {#more-sheet:popover-open {display:grid!important;left:auto;width:380px;inset-block:calc(var(--frame) + 4px) auto}}
 @media (min-width:1080px) {#more-sheet {display:none!important}}

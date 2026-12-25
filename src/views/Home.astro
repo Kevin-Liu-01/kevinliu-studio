@@ -3,7 +3,8 @@ import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
 import CardLens from '../components/CardLens.astro';
-import '../styles/tip.css';
+import tipStyles from '../styles/tip.css?inline';
+import previewStyles from '../styles/move-stage.css?inline';
 import '../styles/home.css';
 import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
 import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
@@ -139,6 +140,8 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
   scripts={roundScripts.filter((s) => s !== 'gallery.js')}
 >
   <Fragment slot="head">
+    {/* Keep the two small interaction styles off the wall's blocking request list. */}
+    <style is:inline set:html={tipStyles + previewStyles} />
     <script is:inline set:html={M.ARRIVE} />
     <meta name="battle" content={l.p('/battle')} />
     <script is:inline set:html={DROP_DEFAULT} />
