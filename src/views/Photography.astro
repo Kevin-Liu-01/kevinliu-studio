@@ -65,7 +65,7 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
           <a class="mark" href={`${path}#main`}><svg viewBox="0 0 96 36" aria-hidden="true"><path d={MARK} /></svg><span>{GALLERY}</span></a>
           <a class="more" href={`${path}#collections`}>{t('rooms')}</a>
           <span class="more">{t('grad', { year: YEAR })}</span>
-          <a class="end" href={`${path}#book`}>{tw.book}</a>
+          <a class="end" href={`${path}#book`}>{t('bookShort')}</a>
           <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i><span class="on-paper">{t('paper')}</span><span class="on-ink">{t('ink')}</span></button>
         </nav>
         <a class="enter" href={`${path}#collections`}>{t('enter')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></a>

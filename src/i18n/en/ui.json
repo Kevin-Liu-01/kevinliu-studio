@@ -345,6 +345,7 @@
     "of": "{i} of {n}",
     "like": "Book One Like This",
     "book": "Book a Shoot",
+    "bookShort": "Book",
     "ask": "Tell me who, when and where. This page writes the email; you send it from your own address, and I reply there.",
     "based": "San Francisco",
     "form": {

@@ -345,6 +345,7 @@
     "of": "{i} sur {n}",
     "like": "Réserver la même",
     "book": "Réserver une séance",
+    "bookShort": "Réserver",
     "ask": "Dites-moi qui, quand et où. Cette page écrit le message ; vous l’envoyez depuis votre adresse et j’y réponds.",
     "based": "San Francisco",
     "form": {

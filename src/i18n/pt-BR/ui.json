@@ -345,6 +345,7 @@
     "of": "{i} de {n}",
     "like": "Marcar uma assim",
     "book": "Marcar um ensaio",
+    "bookShort": "Marcar",
     "ask": "Diga quem, quando e onde. Esta página escreve o e-mail; você envia do seu endereço, e eu respondo por lá.",
     "based": "San Francisco",
     "form": {
