@@ -6,13 +6,22 @@ const motion = () => !globalThis.Kit?.RM && !document.documentElement.hasAttribu
 const px = (x, y) => `${x}px ${y}px`;
 const slides = new WeakMap();
 let settling = [];
+const CONTACT_MS = 115;
+const SHUFFLE_MS = 100;
+
+// A phone may grant activation only on the first touch release. Never
+// queue missed ticks or let a blocked vibration interrupt a drag.
+function pulse(ms) {
+  if (document.hidden || navigator.userActivation?.hasBeenActive === false) return;
+  try { navigator.vibrate(ms); } catch { /* unavailable on this device */ }
+}
 
 // One rustle per change of slot, however many cards are moving. Both
 // layers use the player's same short cooldown, separate from regular tilt.
 function shuffle(pan, steps) {
   const sound = globalThis.Sound;
   if (!steps || !sound?.enabled || sound.context?.state !== 'running') return;
-  const paper = { key: 'reorder', pan, cooldownMs: 100, waitMs: 55 };
+  const paper = { key: 'reorder', pan, cooldownMs: SHUFFLE_MS, waitMs: 55 };
   sound.play('card.tilt', { ...paper, gainDb: -8, rate: steps > 0 ? .83 : .88 });
   sound.play('pack.fly', { ...paper, gainDb: -10, rate: 1.12, delayMs: 29 });
 }
@@ -22,7 +31,7 @@ function shuffle(pan, steps) {
 function snap(pan, animate) {
   const sound = globalThis.Sound;
   if (!sound?.enabled) return;
-  const contact = { key: 'reorder', pan, align: 'peak', offsetMs: 0, delayMs: animate ? 115 : 0, cooldownMs: 100, waitMs: 75 };
+  const contact = { key: 'reorder', pan, align: 'peak', offsetMs: 0, delayMs: animate ? CONTACT_MS : 0, cooldownMs: 100, waitMs: 75 };
   sound.play('card.flip', { ...contact, gainDb: -5, rate: .97 });
   sound.play('ui.tap', { ...contact, gainDb: -6, rate: .89 });
 }
@@ -63,7 +72,7 @@ function slide(pocket, before, after, animate) {
 }
 
 function commit(wall, slots, from, to, animate) {
-  if (!slots[from] || !slots[to] || from === to) return;
+  if (!slots[from] || !slots[to] || from === to) return false;
   const ids = [];
   wall.dataset.sorted = '';
   slots.forEach(({ id, pocket }, i) => {
@@ -75,6 +84,7 @@ function commit(wall, slots, from, to, animate) {
   try { localStorage.setItem(KEY.wall, JSON.stringify(ids)); } catch { /* session only */ }
   wall.dispatchEvent(new Event('gallery:order', { bubbles: true }));
   snap(slots[to].pan, animate);
+  return true;
 }
 
 function keyboard(wall, e) {
@@ -121,6 +131,8 @@ export function installOrder(wall) {
     const dock = document.querySelector('.dock').getBoundingClientRect();
     const { el } = card, box = el.getBoundingClientRect();
     const animate = motion() && !!el.animate;
+    const haptics = animate && press.type === 'touch' && typeof navigator.vibrate === 'function';
+    let lastTick = -Infinity;
     const scale = press.type === 'touch' ? 0.62 : 0.82;
     const origin = px(press.x - box.left, press.y - box.top);
     const angle = animate ? (press.x < box.left + box.width / 2 ? '2deg' : '-2deg') : '0deg';
@@ -157,6 +169,14 @@ export function installOrder(wall) {
       const end = next < 0 ? from : next;
       target = next;
       if (slot) shuffle(slots[next].pan, end - previous);
+      // The final pointer-up can move the target too. Leave that beat to the drop.
+      if (haptics && slot && end !== previous && !controller.signal.aborted) {
+        const now = performance.now();
+        if (now - lastTick >= SHUFFLE_MS) {
+          lastTick = now;
+          pulse(7);
+        }
+      }
       for (let i = Math.min(previous, end); i <= Math.max(previous, end); i++) {
         if (i === from) continue;
         const before = destination(i, from, previous), after = destination(i, from, end);
@@ -224,7 +244,7 @@ export function installOrder(wall) {
         delete wall.dataset.drag;
         // The layout takes over the exact offsets the preview was holding.
         // The moving neighbours can finish their existing animations.
-        commit(wall, slots, from, target, animate);
+        const changed = commit(wall, slots, from, target, animate);
         const dx = x - press.x + home.left - dest.left;
         const dy = y - press.y + offset + home.top - dest.top - 8;
         const current = lift && lift.playState === 'running' ? getComputedStyle(el) : null;
@@ -244,6 +264,9 @@ export function installOrder(wall) {
             { scale: 1, rotate: '0deg', transformOrigin: origin },
           ], { duration: 220 });
           settling = [travel, settle];
+          if (changed && haptics) setTimeout(() => {
+            if (settling.includes(settle)) pulse(18);
+          }, CONTACT_MS);
           settle.onfinish = () => { if (settling.includes(settle)) settling = []; };
         }
       },
