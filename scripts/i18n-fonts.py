@@ -39,9 +39,13 @@ GT = dict(re.findall(r"code: '(\w+)'.*?gt: '([^']+)'", open(os.path.join(I18N, '
 
 def text(*locales):
     out = set()
+    with open(os.path.join(I18N, 'card-copy.json'), encoding='utf-8') as f:
+        copy = json.load(f)
     for code, gt in GT.items():
         if gt in locales:
             out |= set(NAMES[code])
+            if code in copy:
+                out |= set(json.dumps(copy[code], ensure_ascii=False))
     for loc in locales:
         d = os.path.join(I18N, loc)
         for name in sorted(os.listdir(d)):
@@ -56,7 +60,9 @@ def ranges(chars):
     for cp in cps:
         if start is None:
             start = prev = cp
-        elif cp == prev + 1:
+        # A page loads only one CJK subset. Group its sparse ranges by Unicode page to keep the
+        # inline @font-face compact. The font cmap and the build guard still use the exact glyph set.
+        elif cp == prev + 1 or (prev >= 0x2E80 and cp // 256 == prev // 256):
             prev = cp
         else:
             out.append((start, prev))

@@ -178,6 +178,7 @@ function moveView(E, t, me, foe, m, index, weight) {
     .join(', ');
   return {
     action,
+    id: me.id,
     art: movePrint(me.id, m.id),
     color,
     power,
@@ -195,7 +196,7 @@ function moveView(E, t, me, foe, m, index, weight) {
   };
 }
 
-export function createHud(rules, t) {
+export function createHud(rules, t, moveFeature) {
   const E = rules.engine;
   const plate = (side) => $(`.plate[data-side="${side}"]`);
   const sideEl = (side) => $(`.side[data-side="${side}"]`);
@@ -428,7 +429,7 @@ export function createHud(rules, t) {
     if (bar) bar.style.width = '0';
     if (!v) return;
     box.style.setProperty('--accent', v.color);
-    box.innerHTML = `<b>${esc(v.m.name)}</b>${v.ring}<span>${esc(v.about || v.m.feature)}</span>`;
+    box.innerHTML = `<b>${esc(v.m.name)}</b>${v.ring}<span>${esc(v.about || moveFeature(v.id, v.m))}</span>`;
     if (bar && v.n.power) {
       const { hp: current, maxHp: max } = v.foe;
       bar.style.left = (100 * v.n.floor) / max + '%';

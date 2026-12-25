@@ -6,6 +6,22 @@ import { installWells } from './wells.js';
 
 document.getElementById('stage').openTouchPack = openTouchPack;
 
+// The lens and pack read the round's shared records. Reuse the printed summary without shipping
+// another text table. Internal projects also carry their localized destination on the pocket.
+function installProjects() {
+  const translated = document.documentElement.lang !== 'en';
+  for (const fighter of globalThis.FIGHTERS ?? []) {
+    const card = document.getElementById(`card-${fighter.id}`);
+    if (!card) continue;
+    if (translated) fighter.what = card.querySelector('.what p')?.textContent || fighter.what;
+    const visit = card.closest('.pocket')?.dataset.visit;
+    if (visit) {
+      fighter.url = new URL(visit, location.origin).href;
+      delete fighter.repo;
+    }
+  }
+}
+
 // The room and translated records both go through MARKUP.sheet. Replace
 // the round's thumbnails before the lens parses or requests any image.
 function installMovePrints() {
@@ -29,8 +45,12 @@ function installMovePrints() {
     );
   };
 }
-if (globalThis.MARKUP) installMovePrints();
-else document.addEventListener('DOMContentLoaded', installMovePrints, { once: true });
+function installRecords() {
+  installProjects();
+  installMovePrints();
+}
+if (globalThis.MARKUP) installRecords();
+else document.addEventListener('DOMContentLoaded', installRecords, { once: true });
 
 const wall = document.querySelector('.wall');
 installOrder(wall);

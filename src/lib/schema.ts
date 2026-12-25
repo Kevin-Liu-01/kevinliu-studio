@@ -3,7 +3,7 @@
 // reviews, offers or FAQ markup.
 import { fighters, repoOf, cardIds, byCard, type Fighter } from './cards';
 import { SITE, NAME, DESCRIPTION, person, abs } from './site';
-import { cardPath, whatIn, answerIn } from './twins';
+import { liveIn, cardPath, whatIn, answerIn } from './twins';
 import { L, DEFAULT, lp } from '../i18n';
 
 const ID = { site: `${SITE}/#site`, kevin: person['@id'], cards: `${SITE}/cards#list` };
@@ -58,7 +58,7 @@ export function work(f: Fighter, code = DEFAULT) {
   // another's repository (Atlas in Prototemplate's) does not
   const ownsRepo = !!repo && (fighters.filter((g) => repoOf(g) === repo).length === 1 || repo.toLowerCase().endsWith('/' + f.id));
   const node: Record<string, unknown> = {
-    '@type': type, '@id': id, name: f.title, description: answerIn(f, code), url: f.url ?? abs(cardPath(f, code)),
+    '@type': type, '@id': id, name: f.title, description: answerIn(f, code), url: liveIn(f, code) ?? abs(cardPath(f, code)),
     image: `${SITE}/og/${f.id}.jpg`, dateCreated: String(f.year), author: { '@id': ID.kevin }, creator: { '@id': ID.kevin },
     keywords: f.disciplines.map((d) => L(code).disc(d)).join(', '), subjectOf: { '@id': `${abs(cardPath(f, code))}#page` },
   };

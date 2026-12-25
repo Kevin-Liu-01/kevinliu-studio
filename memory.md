@@ -2118,3 +2118,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 
 - Keep the icon sprite before the shared header on every route. The settings and mode switch line up across pages. Let the browser reserve the scrollbar space so overlay scrollbars take no extra width.
 - Use native CSS cursors for the arrow, pointer, open hand and closed hand. Touch and forced colours keep the browser defaults.
+
+## 2026-12-25 Localized cards and Aurematica
+
+- Aurematica links directly to the visitor's language of `/photography` in the gallery, index, card pages and twins.
+  The synced project still carries its old address. Use `projectIn` for navigation and `liveIn` for canonical URLs.
+- Print card descriptions, trait rules and project summaries in the page language. Keep names and receipts stable.
+  The lens reuses the wall print. Battle reads translated descriptions by project and move name, including signature abilities.

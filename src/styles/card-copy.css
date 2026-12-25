@@ -1,0 +1,3 @@
+/* Only translated room pages load this. cardIn sets the two sizes before the first paint. */
+body .card .move.site .ms { font-size: 3cqw; }
+body .card :is(.tr, .md, .what p) { font-size: var(--copy); line-height: 1.08; overflow-wrap: anywhere; }

@@ -2,7 +2,7 @@
 // (twins.ts) so a region's machine form and the .md endpoint never disagree. Each form nests in the real element it
 // describes; machine.css swaps them in place, so they share its box at every width.
 import { fighters, rules, repoOf, type Fighter } from './cards';
-import { cardPath, cardParts, host } from './twins';
+import { projectIn, cardPath, cardParts, host } from './twins';
 import { workType } from './schema';
 import { PREVIOUS } from './site';
 import { L, DEFAULT } from '../i18n';
@@ -26,6 +26,7 @@ export const cardLabel = (f: Fighter) => `${String(fighters.indexOf(f) + 1).padS
 export function cardRecord(f: Fighter, { full = false, code = DEFAULT } = {}): Field[] {
   const p = cardPath(f, code);
   const t = workType(f);
+  const live = projectIn(f, code);
   const repo = repoOf(f); // a public repository only, as the twin prints it
   return [
     { k: 'page', v: p, href: p },
@@ -38,7 +39,7 @@ export function cardRecord(f: Fighter, { full = false, code = DEFAULT } = {}): F
     { k: 'health', v: String(f.stats.hp) },
     ...(full ? [{ k: 'attack', v: String(f.stats.atk) }, { k: 'defence', v: String(f.stats.def) }, { k: 'speed', v: String(f.stats.spd) }] : []),
     ...(f.trait ? [{ k: 'trait', v: f.trait.name }] : []),
-    ...(f.url ? [{ k: 'live', v: host(f.url), href: f.url }] : []),
+    ...(live ? [{ k: 'live', v: host(live), href: live }] : []),
     ...(full && repo ? [{ k: 'source', v: host(repo), href: repo }] : []),
   ];
 }

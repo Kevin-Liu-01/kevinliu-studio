@@ -1,23 +1,75 @@
-// The card room in another language. The cards themselves print as the rounds drew them, in English: their type is
-// fitted to Katagami Sans's Latin advances at build (markup.js ADV), and a card is a printed object, like a trading
-// card from abroad. Everything around them speaks the page's language: the lens's sheet, the dock, the pack and the
-// labels and status lines gallery.js and rituals.js write as the visitor plays. Those scripts are the rounds' and
-// write English, so a translated home page loads one small file (galleryShim) that gives them the sheet in its
-// language and rewrites their English labels as they are written, by the same rules the build applies to the HTML.
+// Print translated card copy at build time. The lens clones that print and loads its full record separately.
+// galleryShim relabels the controls and announcements that the synced scripts create as the visitor plays.
 import { swap } from './patch';
 import { esc } from './machine';
-import { M, sheet, factLines, fighters, type Fighter } from './cards';
+import { M, env, card, sheet, factLines, fighters, type Fighter } from './cards';
 import { dayOfReceipt } from './stars.mjs';
 import { L } from '../i18n';
-import { whatIn } from './twins';
+import { whatIn, ruleIn } from './twins';
 import { nth, entry } from './checked.ts';
 import { rulesOf, splitter, tr } from './relabel.mjs';
+import cardCopy from '../i18n/card-copy.json';
 import EN_BATTLE from '../i18n/en/battle.json';
 import EN_UI from '../i18n/en/ui.json';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { contentHash } from './assets';
+
+// Estimate line breaks in the card's own units at build time. Katagami's Latin advances come from
+// the print renderer. Allow full ems for CJK glyphs and reserve space for punctuation and rounding.
+function lines(text: string, column: number) {
+  let used = 0, count = 1;
+  for (const token of text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').match(/[\u2e80-\uffff]|[^\s\u2e80-\uffff]+|\s+/gu) ?? []) {
+    const width = token.charCodeAt(0) >= 0x2e80 ? 1.06 : M.adv5(token) as number;
+    if (used && used + width > column * 0.96 && token.trim()) {
+      count++;
+      used = 0;
+    }
+    used += width;
+  }
+  return count;
+}
+
+// Below the fixed headers the normal print holds seven lines. A site row's thumbnail narrows its
+// column and adds a header. Choose the largest size that fits without reading layout in the browser.
+function printSize(id: string, rule: string, moves: { feature: string; face?: unknown }[]) {
+  const indices: number[] = env.face[id].idx;
+  const rows = indices.map((i) => nth(moves, i));
+  const height = 51.2 - 2.3 - (rows.length + 1) * 5.5 - rows.length * 0.8;
+  for (const size of [4, 3.8, 3.6, 3.4, 3.2, 3, 2.8, 2.6]) {
+    let count = lines(rule, 86.4 / size);
+    for (const m of rows) {
+      const caption = (m.face as { line?: string } | undefined)?.line;
+      count += lines(caption ?? m.feature, (caption ? 71 : 86.4) / size);
+    }
+    if (count * size * 1.08 <= height) return size;
+  }
+  return 2.5;
+}
+
+export function cardIn(f: Fighter, code: string, opts: Record<string, unknown> = {}) {
+  const l = L(code);
+  if (l.en) return card(f, opts);
+  const copy = l.c.cards[f.id as keyof typeof l.c.cards];
+  const moves = f.moves.map((m, i) => {
+    const feature = nth(copy.features, i, `${f.id} move`);
+    if (!m.face || typeof m.face !== 'object') return { ...m, feature };
+    // HackPrinceton's three site rows have a season and a short caption instead of the full feature.
+    const site = nth(entry(cardCopy, code).sites, i, 'site caption');
+    const season = nth(site, 0), line = nth(site, 1);
+    return { ...m, feature, face: { ...m.face, season, line } };
+  });
+  const rule = ruleIn(f, code);
+  const local = { ...f, moves, what: copy.what, ...(f.trait && { trait: { ...f.trait, rule } }) };
+  const size = printSize(f.id, rule, moves);
+  const caption = [3.75, 3.5, 3.25, 3, 2.8].find((s) => lines(copy.what, 68.7 / s) <= 2) ?? 2.55;
+  // The English typesetter keeps the last few words on one line using Latin advance widths.
+  return card(local, opts)
+    .replace('<div class="band">', `<div class="band" style="--copy:${size}cqw">`)
+    .replace('<div class="what">', `<div class="what" style="--copy:${caption}cqw">`)
+    .replace(/<span class="kw">([^<]*)<\/span>/g, '$1');
+}
 
 // a move row's phrase in the battle's words: <span data-t="<key>" data-a="n=95;stat=@stat.def">…</span> (rounds markup.js)
 const MOVEWORD = /<span data-t="([\w.]+)"(?: data-a="([^"]*)")?>[^<]*<\/span>/g;
