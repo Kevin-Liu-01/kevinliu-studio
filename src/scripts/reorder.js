@@ -7,6 +7,26 @@ const px = (x, y) => `${x}px ${y}px`;
 const slides = new WeakMap();
 let settling = [];
 
+// One rustle per change of slot, however many cards are moving. Both
+// layers use the player's same short cooldown, separate from regular tilt.
+function shuffle(pan, steps) {
+  const sound = globalThis.Sound;
+  if (!steps || !sound?.enabled || sound.context?.state !== 'running') return;
+  const paper = { key: 'reorder', pan, cooldownMs: 100, waitMs: 55 };
+  sound.play('card.tilt', { ...paper, gainDb: -8, rate: steps > 0 ? .83 : .88 });
+  sound.play('pack.fly', { ...paper, gainDb: -10, rate: 1.12, delayMs: 29 });
+}
+
+// Line up the edge click and the softer tap on the audio clock as the
+// card reaches the wall. Override the flip's usual 170 ms offset.
+function snap(pan, animate) {
+  const sound = globalThis.Sound;
+  if (!sound?.enabled) return;
+  const contact = { key: 'reorder', pan, align: 'peak', offsetMs: 0, delayMs: animate ? 115 : 0, cooldownMs: 100, waitMs: 75 };
+  sound.play('card.flip', { ...contact, gainDb: -5, rate: .97 });
+  sound.play('ui.tap', { ...contact, gainDb: -6, rate: .89 });
+}
+
 // The responsive wall can differ from the project numbers. Measure the
 // stationary slots just once, before any card starts to move.
 function grid(wall) {
@@ -14,9 +34,12 @@ function grid(wall) {
   settling = [];
   const cards = [...wall.querySelectorAll(':scope > .pocket > .card')];
   for (const el of cards) slides.get(el.parentElement)?.animation.finish();
-  return cards.map(el => ({
-    id: el.dataset.id, pocket: el.parentElement, rect: el.parentElement.getBoundingClientRect(),
-  })).sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+  const width = innerWidth || 1;
+  return cards.map(el => {
+    const pocket = el.parentElement, rect = pocket.getBoundingClientRect();
+    const pan = ((rect.left + rect.width / 2) / width - .5) * .5;
+    return { id: el.dataset.id, pocket, rect, pan };
+  }).sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
 }
 
 // The individual translate holds the preview offset. A separate transform
@@ -39,7 +62,7 @@ function slide(pocket, before, after, animate) {
   };
 }
 
-function commit(wall, slots, from, to) {
+function commit(wall, slots, from, to, animate) {
   if (!slots[from] || !slots[to] || from === to) return;
   const ids = [];
   wall.dataset.sorted = '';
@@ -51,6 +74,7 @@ function commit(wall, slots, from, to) {
   });
   try { localStorage.setItem(KEY.wall, JSON.stringify(ids)); } catch { /* session only */ }
   wall.dispatchEvent(new Event('gallery:order', { bubbles: true }));
+  snap(slots[to].pan, animate);
 }
 
 function keyboard(wall, e) {
@@ -65,8 +89,9 @@ function keyboard(wall, e) {
   if (step) {
     const from = slots.findIndex(s => s.pocket === e.target.parentElement), to = from + step;
     if (!slots[to]) return;
-    commit(wall, slots, from, to);
     const animate = motion();
+    if (animate) shuffle(slots[to].pan, step);
+    commit(wall, slots, from, to, animate);
     slots.forEach(({ pocket, rect }, i) => {
       const next = destination(i, from, to);
       if (next !== i) slide(pocket, rect, slots[next].rect, animate);
@@ -131,6 +156,7 @@ export function installOrder(wall) {
       const previous = target < 0 ? from : target;
       const end = next < 0 ? from : next;
       target = next;
+      if (slot) shuffle(slots[next].pan, end - previous);
       for (let i = Math.min(previous, end); i <= Math.max(previous, end); i++) {
         if (i === from) continue;
         const before = destination(i, from, previous), after = destination(i, from, end);
@@ -198,7 +224,7 @@ export function installOrder(wall) {
         delete wall.dataset.drag;
         // The layout takes over the exact offsets the preview was holding.
         // The moving neighbours can finish their existing animations.
-        commit(wall, slots, from, target);
+        commit(wall, slots, from, target, animate);
         const dx = x - press.x + home.left - dest.left;
         const dy = y - press.y + offset + home.top - dest.top - 8;
         const current = lift && lift.playState === 'running' ? getComputedStyle(el) : null;
