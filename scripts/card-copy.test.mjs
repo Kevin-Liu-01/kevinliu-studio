@@ -1,0 +1,54 @@
+// Check the actual print, including the two moves selected by the round, and the table Battle loads.
+// The build reruns these tests after the final dist is ready.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { LOCALES, lp } from '../src/i18n/locales.mjs';
+import { fieldEngine } from './lib/field-engine.mjs';
+
+const skip = process.env.KL_DIST === 'building' || !existsSync('dist/index.html');
+const read = (/** @type {string} */ file) => readFileSync(file, 'utf8');
+
+test('Aurematica points at the photography page in the same language', { skip }, () => {
+  for (const { code } of LOCALES) {
+    const home = read(code === 'en' ? 'dist/index.html' : `dist/${code}.html`);
+    const href = lp(code, '/photography');
+    assert.ok(home.includes(`data-visit="${href}"`), code);
+    assert.ok(existsSync(`dist${href}.html`), href);
+    for (const path of ['/cards', '/cards/aurematica']) {
+      const page = read(`dist${lp(code, path)}.html`);
+      assert.ok(page.includes(`href="${href}"`), code + path);
+      assert.doesNotMatch(page, /aurematica\.vercel\.app|github\.com\/Kevin-Liu-01\/Aurematica/i);
+    }
+  }
+});
+
+test('translated prints and battle panels cover the full roster', { skip }, async () => {
+  const { FIGHTERS } = await fieldEngine();
+  const room = /** @type {any} */ ({});
+  for (const file of ['markup', 'face.gen']) runInNewContext(read(`public/ex/${file}.js`), room);
+  const short = JSON.parse(read('src/i18n/card-copy.json'));
+  for (const { code, gt } of LOCALES) {
+    if (code === 'en') continue;
+    const wall = read(`dist/${code}.html`);
+    const { cards } = JSON.parse(read(`src/i18n/${gt}/content.json`));
+    const table = /** @type {any} */ ({});
+    runInNewContext(read(`dist/${code}/battle-strings.js`), table);
+    for (const f of FIGHTERS) {
+      const id = f.id, copy = cards[id], key = `card.${id}.`;
+      const record = read(`dist/${code}/cards/${id}.html`);
+      const rows = room.FACE[id].idx.map((/** @type {number} */ i) =>
+        id === 'hackprinceton' ? short[code].sites[i][1] : copy.features[i]);
+      for (const page of [wall, record]) {
+        const band = page.split(`data-id="${id}"`)[1]?.split('class="band"')[1]?.split('class="foot"')[0];
+        for (const line of [copy.rule, ...rows]) assert.ok(band?.includes(room.MARKUP.t(line)), `${code} ${id}: ${line}`);
+      }
+      assert.ok(table.BATTLE_STRINGS[key + 'trait.rule'], code + key);
+      for (const m of [...f.moves, ...(f.ability ? [f.ability] : [])]) {
+        const feature = key + 'move.' + m.name + '.feature';
+        assert.ok(table.BATTLE_STRINGS[feature], code + feature);
+      }
+    }
+  }
+});

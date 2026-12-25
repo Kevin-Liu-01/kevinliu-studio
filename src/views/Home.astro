@@ -6,9 +6,9 @@ import CardLens from '../components/CardLens.astro';
 import tipStyles from '../styles/tip.css?inline';
 import previewStyles from '../styles/move-stage.css?inline';
 import '../styles/home.css';
-import { fighters, rules, card, M, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
-import { cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
-import { roomIn, galleryShim, recordsJs, shimHash, starsConfig } from '../lib/i18n-room';
+import { fighters, rules, M, env, battleRoster, hueOf, roundScripts } from '../lib/cards';
+import { projectIn, cardPath, descriptionIn, homeTitleIn, homeDescriptionIn } from '../lib/twins';
+import { cardIn, roomIn, galleryShim, recordsJs, shimHash, starsConfig } from '../lib/i18n-room';
 import { L } from '../i18n';
 import { cardRecord, cardLabel, recordHtml, deckRecord, packRecord, BX } from '../lib/machine';
 import { asciiArt } from '../lib/ascii';
@@ -40,11 +40,13 @@ const lazy = (html: string) => {
 // the Machine view's art: each card's subject as text, 40 characters wide (lib/ascii.ts)
 const arts = await Promise.all(fighters.map((f) => asciiArt(f.id, 40)));
 const wall = fighters.map((f, i) => {
-  const c = card(f);
+  const live = projectIn(f, code);
+  const visit = live?.startsWith('/') ? ` data-visit="${live}"` : '';
+  const c = cardIn(f, code);
   const html = i === 0 ? swap(c, '<img class="poster" ', '<img class="poster" fetchpriority="high" ', 'Home first poster') : i < TOUCH_FIRST ? c : lazy(c);
   // the card is the lens's button once gallery.js has booted; until then (no scripts, or a round script that failed to
   // load) its page is a plain link beside it, which the script under the wall takes out of the tab order afterwards
-  return `<li class="pocket" data-skip style="--n:${i}">${roomIn(html, code)}<a class="sr golink" href="${cardPath(f, code)}">${f.title}</a>${recordHtml(f.title, cardRecord(f, { code }), { label: cardLabel(f), art: arts[i], color: hueOf(f).energy })}</li>`;
+  return `<li class="pocket" data-skip${visit} style="--n:${i}">${roomIn(html, code)}<a class="sr golink" href="${cardPath(f, code)}">${f.title}</a>${recordHtml(f.title, cardRecord(f, { code }), { label: cardLabel(f), art: arts[i], color: hueOf(f).energy })}</li>`;
 }).join('\n');
 // The Machine view's forms of the deck, the pack and the dock, nested in the real controls: where the deck goes, what
 // the pack fills, and the team, rival and seed the dock holds (filled from gallery.js's __table by the script below)

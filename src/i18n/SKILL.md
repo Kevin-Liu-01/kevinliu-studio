@@ -13,4 +13,6 @@ description: Languages for kevinliu-studio: English sources, translated locales,
   print in English.
 - `locales.mjs` is the language table (html lang, og:locale, switcher name, GT locale, CJK typography). `index.ts` reads
   the words at build.
-- Move, trait and product names, receipts and the card faces are never translated.
+- Keep move, trait and product names and receipts unchanged. Use `cardIn` for localized card faces.
+- The site's signature abilities and short site captions live in `card-copy.json`. Include every translated
+  locale and rerun the font subset script when those descriptions change.

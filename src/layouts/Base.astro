@@ -15,6 +15,7 @@ import { versioned } from '../lib/assets';
 import { of } from '../i18n';
 import { FACES } from '../i18n/faces';
 import '../styles/site.css';
+import cardCopyCss from '../styles/card-copy.css?inline';
 import '../styles/machine.css';
 
 interface Props {
@@ -111,6 +112,7 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}${room ? `:root{--mask-win:${masks.win}}${bakeRule}` : ''}`}></style>
 <link rel="stylesheet" href={versioned('/ex/ui.css')} />
 {room && <link rel="stylesheet" href={versioned('/ex/card.css')} />}
+{room && !l.en && <style is:inline set:html={cardCopyCss} />}
 {/* only a page that runs the rituals takes their sheet: it opts the page into cross-document View Transitions, which on
    a card page crossfaded every return to the wall through a pale frame */}
 {scripts.includes('rituals.js') && <link rel="stylesheet" href={versioned('/ex/rituals.css')} />}
