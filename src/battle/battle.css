@@ -85,7 +85,7 @@ button:disabled {cursor:default;opacity:.4}
 .cmove {position:relative;isolation:isolate;display:flex;text-align:left;align-items:center;
   padding:0 clamp(12px,1.25vw,23px);transition:transform .115s}
 .cmove:only-child {grid-column:1/-1;justify-content:center}
-.jewel {display:grid;place-items:center;position:relative;flex:none;aspect-ratio:1;cursor:help}
+.jewel {display:grid;place-items:center;position:relative;flex:none;aspect-ratio:1}
 .move-copy {display:grid;gap:8px;min-width:0;flex:1}
 .move-copy b {font-size:clamp(16px,1.44vw,24px);letter-spacing:-.03em;line-height:1.08;font-weight:760;overflow-wrap:anywhere;text-wrap:balance}
 .numbers {display:flex;gap:clamp(7px,.77vw,14px);align-items:center;font-size:clamp(11px,.94vw,16px);font-weight:600;color:#d4ddea}
