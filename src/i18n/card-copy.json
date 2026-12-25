@@ -1,0 +1,338 @@
+{
+  "es": {
+    "sites": [
+      [
+        "Otoño 2024",
+        "Al deslizar, se abre la bóveda."
+      ],
+      [
+        "Prim. 2025",
+        "Al deslizar, giran cartas en 3D."
+      ],
+      [
+        "Otoño 2025",
+        "Abre el café y se llena la taza."
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "Dispara cinco proyectiles, cada uno con su trayectoria: AP, APCR, HEAT, HE y APFSDS.",
+      "katagami": "Solo Sans tiene 14.913 glifos para el alfabeto latino, el griego, el cirílico y 28 escrituras más.",
+      "glyphfield": "Exporta un mismo diseño en PNG, SVG, GIF y JSON.",
+      "jarhead": "Reescribe su código en una copia aparte, lo prueba y solo aplica los cambios si das permiso.",
+      "turboslide": "Una sola tabla de 203 acciones controla el editor, sus 179 herramientas para agentes y sus 187 direcciones web.",
+      "sandbox-arena": "Dos entornos aislados compiten en la misma tarea. La misma semilla siempre reproduce la misma carrera.",
+      "loop": "Loop reúne más de 100 habilidades verificadas, muchas de ellas en las versiones 16 a 21.",
+      "agent-pets": "Los eventos locales animan a la mascota cuando el agente trabaja, espera, termina o falla.",
+      "agent-machines": "Los archivos sobreviven al reinicio de la máquina en la nube y el agente retoma su trabajo.",
+      "prototemplate": "27 diseños web funcionan en vivo desde una misma base de código.",
+      "redline": "Ejecuta a la vez las 149 reglas de seguridad, diseño, rendimiento y pruebas.",
+      "shirushi": "Transcribe un nombre en alfabeto latino a caracteres chinos según su sonido, como se hace con los nombres extranjeros en chino.",
+      "mailroom": "En una pasada etiqueta los correos nuevos, archiva los pendientes y elimina los códigos caducados.",
+      "local-search": "Recupera una respuesta guardada en 6,5 ms.",
+      "bday-land": "En la isla abren doce puestos de feria, desde atrapar estrellas hasta cantar karaoke.",
+      "powerlifting": "Cada peso ya figura en kilos y en libras. Al cambiar de unidad, la página no parpadea.",
+      "cotfly": "Cuanto más se activan sus 49 neuronas motoras, más rápido conduce la mosca.",
+      "kevin-wiki": "El grafo público conecta 1.304 páginas con 7.794 enlaces.",
+      "atlas": "Cada número incluye un mapa de los lugares del relato con leyenda y escala gráfica.",
+      "sigil-ui": "Cada envío de código comprueba si los colores dificultan la lectura en los 44 estilos.",
+      "ariadne": "Durante la hora de mayor actividad del evento en vivo, procesó 494 mensajes.",
+      "dedalus-terminal": "Al escribir la primera contraseña suena una melodía que se genera en directo con ondas cuadradas, sin archivo de audio.",
+      "sevenfold": "Al escribir el título exacto de un artículo, aparece por encima de todos los resultados clasificados.",
+      "ommc": "Los mejores equipos pasan a una final de tres días con problemas de demostración.",
+      "aurematica": "Las flechas del teclado permiten recorrer las 93 fotos en el visor.",
+      "lootbox-simulator": "Nueve cajas contienen 189 premios de seis rarezas. Esta vez toca uno legendario.",
+      "hackprinceton": "Cada temporada tiene un hackatón de 36 horas con un tema propio.",
+      "elo": "Cada opción se oculta tras un código de 12 caracteres que cambia con cada decisión.",
+      "relay": "Las 306 ejecuciones grabadas se pueden reproducir y verificar.",
+      "podium": "Cuando dos jueces comparten un grupo de equipos, uno empieza por el primero y el otro por el último."
+    }
+  },
+  "fr": {
+    "sites": [
+      [
+        "Aut. 2024",
+        "Défiler ouvre le coffre."
+      ],
+      [
+        "Print. 2025",
+        "Défiler fait tourner les cartes 3D."
+      ],
+      [
+        "Aut. 2025",
+        "Le café ouvre, la tasse se remplit."
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "Les cinq obus AP, APCR, HEAT, HE et APFSDS sont tirés, chacun avec sa propre trajectoire.",
+      "katagami": "À elle seule, Sans compte 14 913 glyphes pour le latin, le grec, le cyrillique et 28 autres écritures.",
+      "glyphfield": "Le studio exporte une même création en PNG, SVG, GIF et JSON.",
+      "jarhead": "Il réécrit son code dans une copie distincte, le teste et attend votre accord pour appliquer les changements.",
+      "turboslide": "Une table de 203 actions pilote l’éditeur, ses 179 outils pour agents et ses 187 adresses web.",
+      "sandbox-arena": "Deux environnements isolés font la course sur la même tâche. La même graine reproduit la même course.",
+      "loop": "Loop regroupe plus de 100 compétences vérifiées, dont beaucoup en sont aux versions 16 à 21.",
+      "agent-pets": "Des événements locaux animent l’animal quand l’agent travaille, attend, termine ou échoue.",
+      "agent-machines": "Les fichiers restent sur la machine cloud après un redémarrage. L’agent reprend son travail.",
+      "prototemplate": "27 modèles de sites fonctionnent en direct à partir du même code.",
+      "redline": "Les 149 règles de sécurité, de conception, de performance et de test s’appliquent en même temps.",
+      "shirushi": "Un nom en alphabet latin est transcrit en caractères chinois selon sa prononciation, comme les noms étrangers en chinois.",
+      "mailroom": "En un passage, il étiquette les nouveaux messages, archive ceux qui restent et supprime les codes expirés.",
+      "local-search": "Une réponse déjà enregistrée revient en 6,5 ms.",
+      "bday-land": "Douze stands de fête ouvrent sur l’île, de la chasse aux étoiles au karaoké.",
+      "powerlifting": "Chaque poids figure en kilos et en livres pour changer d’unité sans clignotement.",
+      "cotfly": "Plus ses 49 neurones de commande s’activent, plus la mouche roule vite.",
+      "kevin-wiki": "Le graphe public relie 1 304 pages par 7 794 liens.",
+      "atlas": "Chaque numéro présente une carte des lieux du récit avec légende et échelle graphique.",
+      "sigil-ui": "Chaque envoi de code vérifie la lisibilité des couleurs dans les 44 styles.",
+      "ariadne": "Lors de son événement en direct, le système a traité 494 messages pendant l’heure de pointe.",
+      "dedalus-terminal": "Le premier mot de passe saisi lance une mélodie créée en direct avec des ondes carrées, sans fichier audio.",
+      "sevenfold": "Saisissez le titre exact d’un article pour le voir au-dessus de tous les résultats classés.",
+      "ommc": "Les meilleures équipes accèdent à une finale de trois jours consacrée aux démonstrations mathématiques.",
+      "aurematica": "Les flèches du clavier font défiler les 93 photos dans la visionneuse.",
+      "lootbox-simulator": "Neuf coffres contiennent 189 objets de six niveaux de rareté. Ce tirage donne un objet légendaire.",
+      "hackprinceton": "Chaque saison propose un hackathon de 36 heures sur un thème différent.",
+      "elo": "Chaque option se cache derrière un code de 12 caractères qui change à chaque décision.",
+      "relay": "Les 306 exécutions enregistrées peuvent être rejouées et vérifiées.",
+      "podium": "Quand deux juges se partagent un groupe d’équipes, l’un suit l’ordre de la liste et l’autre l’ordre inverse."
+    }
+  },
+  "de": {
+    "sites": [
+      [
+        "Herbst 2024",
+        "Scrollen öffnet den Tresor."
+      ],
+      [
+        "Frühj. 2025",
+        "Scrollen dreht den 3D-Kartenring."
+      ],
+      [
+        "Herbst 2025",
+        "Café auf, die Tasse füllt sich."
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "Feuert AP, APCR, HEAT, HE und APFSDS ab. Jedes Geschoss folgt seiner eigenen Flugbahn.",
+      "katagami": "Allein Sans enthält 14.913 Glyphen für Latein, Griechisch, Kyrillisch und 28 weitere Schriften.",
+      "glyphfield": "Das Studio exportiert denselben Entwurf als PNG, SVG, GIF und JSON.",
+      "jarhead": "Ändert und testet den eigenen Code in einer Kopie und übernimmt die Änderungen erst mit deiner Zustimmung.",
+      "turboslide": "Eine Tabelle mit 203 Aktionen steuert den Editor, seine 179 Agentenwerkzeuge und 187 Webadressen.",
+      "sandbox-arena": "Zwei Sandboxes lösen dieselbe Aufgabe um die Wette. Derselbe Startwert wiederholt das Rennen exakt.",
+      "loop": "Loop enthält über 100 geprüfte Skills, viele davon in Version 16 bis 21.",
+      "agent-pets": "Lokale Hooks animieren das Tier, wenn der Agent arbeitet, wartet, fertig wird oder scheitert.",
+      "agent-machines": "Die Dateien bleiben beim Neustart der Cloud-Maschine erhalten. Der Agent kann direkt weiterarbeiten.",
+      "prototemplate": "27 Website-Designs laufen live mit derselben Codebasis.",
+      "redline": "Alle 149 Regeln für Sicherheit, Design, Leistung und Tests laufen gleichzeitig.",
+      "shirushi": "Überträgt einen Namen in lateinischer Schrift nach seinem Klang in chinesische Zeichen, wie es bei fremden Namen im Chinesischen üblich ist.",
+      "mailroom": "Markiert neue Mails, archiviert liegen gebliebene Nachrichten und löscht abgelaufene Codes in einem Durchgang.",
+      "local-search": "Liefert eine gespeicherte Antwort in 6,5 ms.",
+      "bday-land": "Auf der Insel öffnen zwölf Feststände, vom Sternefangen bis zum Karaoke.",
+      "powerlifting": "Alle Gewichte stehen in Kilogramm und Pfund auf der Seite. So flackert beim Wechsel nichts.",
+      "cotfly": "Je stärker die 49 Steuerneuronen feuern, desto schneller fährt die Fliege.",
+      "kevin-wiki": "Der öffentliche Graph verbindet 1.304 Seiten mit 7.794 Links.",
+      "atlas": "Jede Ausgabe zeigt die Orte der Geschichte auf einer Karte mit Legende und Maßstabsleiste.",
+      "sigil-ui": "Bei jedem Push prüft das System alle 44 Stile auf schlecht lesbare Farbkombinationen.",
+      "ariadne": "Bei der Live-Veranstaltung verarbeitete das System in der Spitzenstunde 494 Nachrichten.",
+      "dedalus-terminal": "Beim ersten eingegebenen Passwort erklingt eine Melodie, die live aus Rechteckwellen entsteht, ganz ohne Audiodatei.",
+      "sevenfold": "Gib den genauen Titel einer Arbeit ein und sie erscheint noch vor allen sortierten Treffern.",
+      "ommc": "Die besten Teams lösen im Finale drei Tage lang Beweisaufgaben.",
+      "aurematica": "Mit den Pfeiltasten blätterst du in der Großansicht durch alle 93 Fotos.",
+      "lootbox-simulator": "Neun Kisten enthalten 189 Gegenstände in sechs Seltenheitsstufen. Diesmal gibt es einen legendären Gegenstand.",
+      "hackprinceton": "Jede Saison bietet einen 36-stündigen Hackathon mit eigenem Thema.",
+      "elo": "Jede Option verbirgt sich hinter einem zwölfstelligen Code, der sich bei jeder Entscheidung ändert.",
+      "relay": "Alle 306 aufgezeichneten Durchläufe lassen sich wiedergeben und überprüfen.",
+      "podium": "Bewerten zwei Juroren dieselbe Gruppe, geht einer die Teams von vorn durch und der andere von hinten."
+    }
+  },
+  "pt": {
+    "sites": [
+      [
+        "Outono 2024",
+        "A rolagem abre o cofre."
+      ],
+      [
+        "Prim. 2025",
+        "Rolar gira o anel de cartas 3D."
+      ],
+      [
+        "Outono 2025",
+        "O café abre e a xícara se enche."
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "Dispara cinco projéteis, cada um com sua trajetória: AP, APCR, HEAT, HE e APFSDS.",
+      "katagami": "Só a Sans tem 14.913 glifos para os alfabetos latino, grego e cirílico e mais 28 sistemas de escrita.",
+      "glyphfield": "Exporta um mesmo design em PNG, SVG, GIF e JSON.",
+      "jarhead": "Reescreve o próprio código em uma cópia, testa as alterações e só as aplica com sua aprovação.",
+      "turboslide": "Uma tabela de 203 ações controla o editor, suas 179 ferramentas para agentes e seus 187 endereços web.",
+      "sandbox-arena": "Dois ambientes isolados disputam a mesma tarefa. A mesma semente sempre reproduz a mesma corrida.",
+      "loop": "O Loop reúne mais de 100 habilidades verificadas, muitas nas versões 16 a 21.",
+      "agent-pets": "Eventos locais animam o bichinho quando o agente trabalha, espera, termina ou falha.",
+      "agent-machines": "Os arquivos continuam na máquina na nuvem após a reinicialização e o agente retoma o trabalho.",
+      "prototemplate": "27 designs de sites funcionam ao vivo a partir do mesmo código.",
+      "redline": "Aplica de uma vez as 149 regras de segurança, design, desempenho e testes.",
+      "shirushi": "Transcreve o som de um nome em alfabeto latino para caracteres chineses, como se faz com nomes estrangeiros em chinês.",
+      "mailroom": "De uma só vez, marca os novos e-mails, arquiva os pendentes e descarta os códigos expirados.",
+      "local-search": "Recupera uma resposta salva em 6,5 ms.",
+      "bday-land": "Doze barracas de festa abrem na ilha, da caça às estrelas ao karaokê.",
+      "powerlifting": "Todos os pesos já estão na página em quilos e libras, sem piscar ao trocar de unidade.",
+      "cotfly": "Quanto mais disparam os 49 neurônios de direção, mais rápido a mosca dirige.",
+      "kevin-wiki": "O grafo público conecta 1.304 páginas por meio de 7.794 links.",
+      "atlas": "Cada edição traz um mapa dos lugares da história com legenda e escala gráfica.",
+      "sigil-ui": "A cada envio de código, verifica se as cores prejudicam a leitura nos 44 estilos.",
+      "ariadne": "Na hora de pico do evento ao vivo, processou 494 mensagens.",
+      "dedalus-terminal": "A primeira senha digitada inicia uma melodia gerada ao vivo com ondas quadradas, sem arquivo de áudio.",
+      "sevenfold": "Digite o título exato de um artigo para vê-lo acima de todos os resultados classificados.",
+      "ommc": "As melhores equipes passam à final, com três dias de questões de demonstração matemática.",
+      "aurematica": "As setas do teclado percorrem as 93 fotos no visualizador.",
+      "lootbox-simulator": "Nove caixas guardam 189 itens de seis níveis de raridade. Desta vez sai um item lendário.",
+      "hackprinceton": "Cada temporada tem uma maratona de programação de 36 horas com tema próprio.",
+      "elo": "Cada opção se esconde atrás de um código de 12 caracteres que muda a cada decisão.",
+      "relay": "É possível reproduzir e conferir todas as 306 execuções gravadas.",
+      "podium": "Quando dois jurados avaliam o mesmo grupo de equipes, um segue a ordem da lista e o outro faz o caminho inverso."
+    }
+  },
+  "ja": {
+    "sites": [
+      [
+        "2024年秋",
+        "スクロールで金庫が開く。"
+      ],
+      [
+        "2025年春",
+        "スクロールでカードの輪が回る。"
+      ],
+      [
+        "2025年秋",
+        "カフェが開きカップが満ちる。"
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "AP、APCR、HEAT、HE、APFSDSの5種類の砲弾を、それぞれ異なる軌道で発射します。",
+      "katagami": "Sansだけで14,913字形を収録。ラテン文字、ギリシャ文字、キリル文字など31の文字体系に対応します。",
+      "glyphfield": "1つのデザインをPNG、SVG、GIF、JSONの4形式で書き出します。",
+      "jarhead": "自分のコードをコピー上で書き換えてテストし、承認を得てから変更を適用します。",
+      "turboslide": "203個の操作をまとめた表で、エディタ、179個のエージェント用ツール、187個のウェブアドレスを管理します。",
+      "sandbox-arena": "2つのサンドボックスが同じ課題で競います。同じシードでレースをそのまま再現できます。",
+      "loop": "Loopには検証済みのスキルが100以上あり、多くがバージョン16から21に達しています。",
+      "agent-pets": "エージェントの作業中、待機中、完了、失敗の各状態をローカルフックでペットの動きに変えます。",
+      "agent-machines": "クラウドマシンを停止して再起動してもファイルが残るので、エージェントは作業を再開できます。",
+      "prototemplate": "1つの共通コードで27種類のウェブデザインが実際に動きます。",
+      "redline": "セキュリティやデザインから性能やテストまで、149のルールを一度に実行します。",
+      "shirushi": "中国語で外国人の名前を書くように、ローマ字の名前を音に合わせて漢字に変換します。",
+      "mailroom": "新着メールへのラベル付け、残ったメールのアーカイブ、期限切れコードの削除を一度に行います。",
+      "local-search": "保存済みの回答を6.5ミリ秒で返します。",
+      "bday-land": "星集めからカラオケまで、島に12の祭りの屋台が並びます。",
+      "powerlifting": "重量はキログラムとポンドの両方を用意しているので、単位を切り替えても画面がちらつきません。",
+      "cotfly": "運転を制御する49個のニューロンが強く発火するほど、ハエは速く走ります。",
+      "kevin-wiki": "公開グラフは1,304ページを7,794本のリンクでつなぎます。",
+      "atlas": "毎号、物語の舞台を地図にして凡例と縮尺バーを添えます。",
+      "sigil-ui": "コードをプッシュするたびに44種類のスタイルすべてで読みにくい配色をチェックします。",
+      "ariadne": "ライブイベントで最も忙しい1時間に494件のメッセージを処理しました。",
+      "dedalus-terminal": "最初のパスワード入力で、音声ファイルを使わずに矩形波からリアルタイムでメロディーを作って流します。",
+      "sevenfold": "論文の正式なタイトルを入力すると、順位付きの検索結果よりも上に表示されます。",
+      "ommc": "上位チームは決勝に進み、3日間にわたって証明問題に挑みます。",
+      "aurematica": "矢印キーでビューアの全93枚の写真を順に見られます。",
+      "lootbox-simulator": "9個の箱には6段階のレア度で189種類のアイテムが入っています。今回は伝説級を引き当てます。",
+      "hackprinceton": "シーズンごとに独自のテーマで36時間のハッカソンを開催します。",
+      "elo": "選択肢はそれぞれ12文字のコードで隠され、選ぶたびにコードが変わります。",
+      "relay": "記録した306回の実行をすべて再生して検証できます。",
+      "podium": "2人の審査員が同じグループを担当するときは、1人が先頭から、もう1人が最後からチームを回ります。"
+    }
+  },
+  "ko": {
+    "sites": [
+      [
+        "2024년 가을",
+        "스크롤하면 금고가 열립니다."
+      ],
+      [
+        "2025년 봄",
+        "스크롤로 카드 고리가 회전합니다."
+      ],
+      [
+        "2025년 가을",
+        "카페 문이 열리고 잔이 찹니다."
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "AP, APCR, HEAT, HE, APFSDS 다섯 종류의 포탄이 각기 다른 궤도로 날아갑니다.",
+      "katagami": "Sans 하나에 라틴 문자, 그리스 문자, 키릴 문자 등 31개 문자 체계의 글리프 14,913개가 담겨 있습니다.",
+      "glyphfield": "하나의 디자인을 PNG, SVG, GIF, JSON 네 가지 형식으로 내보냅니다.",
+      "jarhead": "자기 코드의 복사본을 고쳐 테스트한 뒤, 사용자가 승인해야 변경 사항을 적용합니다.",
+      "turboslide": "동작 203개를 담은 표 하나로 편집기와 에이전트 도구 179개, 웹 주소 187개를 관리합니다.",
+      "sandbox-arena": "두 샌드박스가 같은 과제로 겨룹니다. 같은 시드를 쓰면 경주를 그대로 재현할 수 있습니다.",
+      "loop": "Loop에는 검증된 스킬이 100개 넘게 있으며, 상당수가 버전 16에서 21에 이르렀습니다.",
+      "agent-pets": "로컬 훅이 에이전트의 작업, 대기, 완료, 실패 상태를 펫의 동작으로 보여 줍니다.",
+      "agent-machines": "클라우드 머신을 껐다 켜도 파일이 남아 에이전트가 작업을 이어 갈 수 있습니다.",
+      "prototemplate": "하나의 공통 코드로 웹사이트 디자인 27개가 실시간으로 작동합니다.",
+      "redline": "보안과 디자인부터 성능과 테스트까지 규칙 149개를 한 번에 실행합니다.",
+      "shirushi": "중국어로 외국 이름을 표기하듯 라틴 문자로 쓴 이름을 소리에 맞춰 한자로 옮깁니다.",
+      "mailroom": "새 메일에 라벨을 붙이고 남은 메일을 보관하며 만료된 코드를 한 번에 지웁니다.",
+      "local-search": "저장한 답변을 6.5밀리초 만에 불러옵니다.",
+      "bday-land": "별 잡기부터 노래방까지 섬에 축제 부스 12개가 열립니다.",
+      "powerlifting": "페이지에 모든 무게를 킬로그램과 파운드로 미리 담아 단위를 바꿔도 깜빡이지 않습니다.",
+      "cotfly": "운전을 제어하는 뉴런 49개가 강하게 활성화될수록 파리가 더 빨리 운전합니다.",
+      "kevin-wiki": "공개 그래프가 링크 7,794개로 페이지 1,304개를 연결합니다.",
+      "atlas": "매 호마다 이야기의 배경이 되는 장소를 범례와 축척이 있는 지도로 보여 줍니다.",
+      "sigil-ui": "코드를 푸시할 때마다 스타일 44개에서 읽기 어려운 색 조합을 검사합니다.",
+      "ariadne": "실시간 행사에서 가장 바쁜 한 시간 동안 메시지 494개를 처리했습니다.",
+      "dedalus-terminal": "첫 비밀번호를 입력하면 오디오 파일 없이 사각파로 실시간 합성한 멜로디가 흐릅니다.",
+      "sevenfold": "논문의 정확한 제목을 입력하면 순위가 매겨진 모든 검색 결과보다 위에 표시됩니다.",
+      "ommc": "상위 팀은 결승에 진출해 사흘 동안 증명 문제를 풉니다.",
+      "aurematica": "방향키로 뷰어에서 사진 93장을 차례로 볼 수 있습니다.",
+      "lootbox-simulator": "상자 9개에 희귀도 6단계의 아이템 189개가 들어 있습니다. 이번에는 전설 등급이 나옵니다.",
+      "hackprinceton": "시즌마다 고유한 주제로 36시간 동안 해커톤이 열립니다.",
+      "elo": "각 선택지는 결정할 때마다 바뀌는 12자리 코드 뒤에 숨겨집니다.",
+      "relay": "기록된 실행 306건을 모두 재생하고 검증할 수 있습니다.",
+      "podium": "두 심사위원이 같은 팀 목록을 맡으면 한 명은 앞에서부터, 다른 한 명은 뒤에서부터 평가합니다."
+    }
+  },
+  "zh": {
+    "sites": [
+      [
+        "2024 年秋",
+        "滚动页面，金库门旋转打开。"
+      ],
+      [
+        "2025 年春",
+        "滚动页面让立体卡环旋转。"
+      ],
+      [
+        "2025 年秋",
+        "咖啡店开门，杯子渐渐注满。"
+      ]
+    ],
+    "abilities": {
+      "claude-of-tanks": "一次发射 AP、APCR、HEAT、HE 和 APFSDS 五种炮弹，各有不同的弹道。",
+      "katagami": "仅 Sans 就有 14,913 个字形，涵盖拉丁、希腊、西里尔等 31 种文字。",
+      "glyphfield": "同一份设计可以导出为 PNG、SVG、GIF 和 JSON 四种格式。",
+      "jarhead": "在独立副本中改写并测试自己的代码，经你同意后才应用更改。",
+      "turboslide": "一张包含 203 个操作的表驱动编辑器、179 个智能体工具和 187 个网址。",
+      "sandbox-arena": "两个沙盒竞速完成同一任务。使用相同的种子就能复现整场比赛。",
+      "loop": "Loop 收录了 100 多项经过验证的技能，其中许多已更新到第 16 至 21 版。",
+      "agent-pets": "本地钩子把智能体的工作、等待、完成和失败状态变成宠物动画。",
+      "agent-machines": "云主机停止再启动后文件仍在，智能体可以接着工作。",
+      "prototemplate": "27 种网站设计共用一套源码，均可实时运行。",
+      "redline": "从安全、设计到性能和测试，149 条规则同时运行。",
+      "shirushi": "按读音把拉丁字母拼写的姓名转写成汉字，沿用中文音译外国人名的方式。",
+      "mailroom": "一次运行就能给新邮件打标签、归档积压邮件，并清除过期验证码。",
+      "local-search": "只需 6.5 毫秒就能返回已保存的答案。",
+      "bday-land": "岛上开放了 12 个节日摊位，从摘星游戏到卡拉 OK 应有尽有。",
+      "powerlifting": "页面为每个重量备好公斤和磅两种数值，切换单位时不会闪烁。",
+      "cotfly": "控制驾驶的 49 个神经元放电越强，苍蝇就开得越快。",
+      "kevin-wiki": "公开图谱用 7,794 条链接连接 1,304 个页面。",
+      "atlas": "每期都刊出故事发生地的地图，并附上图例和比例尺。",
+      "sigil-ui": "每次推送代码都会检查全部 44 种样式中是否有影响阅读的配色。",
+      "ariadne": "在现场活动最繁忙的一小时内处理了 494 条消息。",
+      "dedalus-terminal": "输入第一个密码就会响起一段用方波实时合成的旋律，无需音频文件。",
+      "sevenfold": "输入论文的完整标题，它就会排在所有按分数排序的结果之前。",
+      "ommc": "排名靠前的队伍进入决赛，用三天时间解答证明题。",
+      "aurematica": "用方向键就能在大图视图中逐张浏览全部 93 张照片。",
+      "lootbox-simulator": "九个箱子共含 189 件物品，分为六种稀有度。这次抽中了传说物品。",
+      "hackprinceton": "每一季都是一场有独立主题、持续 36 小时的黑客松。",
+      "elo": "每个选项都隐藏在一个 12 位代码后，每次选择后代码都会改变。",
+      "relay": "全部 306 次运行记录都能回放和核验。",
+      "podium": "两名评委负责同一组队伍时，一人按正序评审，另一人按倒序评审。"
+    }
+  }
+}
