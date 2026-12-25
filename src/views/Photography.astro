@@ -61,9 +61,15 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
           </div>
         </div>
         <i class="rail x a"></i><i class="rail x b"></i><i class="rail y a"></i><i class="rail y b"></i>
-        <div class="cell by"><p>{tw.by}</p></div>
-        <div class="cell do"><button type="button" class="press theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i></button><a class="press ink" href={`${path}#book`}>{tw.book}</a></div>
-        <div class="cell facts"><p>{tw.facts.map((x) => <span>{x}</span>)}</p></div>
+        <nav class="top" aria-label={GALLERY}>
+          <a class="mark" href={`${path}#main`}><svg viewBox="0 0 96 36" aria-hidden="true"><path d={MARK} /></svg><span>{GALLERY}</span></a>
+          <a class="more" href={`${path}#collections`}>{t('rooms')}</a>
+          <span class="more">{t('grad', { year: YEAR })}</span>
+          <a class="more end" href={`${path}#collections`}>{t('index')} / {String(ROOMS.length).padStart(2, '0')}</a>
+          <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><i></i><span class="on-paper">{t('paper')}</span><span class="on-ink">{t('ink')}</span></button>
+        </nav>
+        <a class="enter" href={`${path}#collections`}>{t('enter')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></a>
+        <div class="facts"><p>{tw.facts.map((x) => <span>{x}</span>)}</p></div>
         <div class="mast"><h1 aria-label={GALLERY}>{[...GALLERY.toLowerCase()].map((c) => <span aria-hidden="true">{c}</span>)}</h1></div>
       </div>
     </header>
@@ -74,7 +80,7 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
       <a class="press ink" href={`${path}#book`}>{tw.book}</a>
     </nav>
 
-    <ol class="index">
+    <ol class="index" id="collections">
       {ROOMS.map((r, k) => { const w = nth(tw.rooms, k, 'room'); const p = nth(r.photos, 0, 'cover'); return (
         <li><a href={`${path}#${r.id}`}>
           <span class="no">{r.no}</span>

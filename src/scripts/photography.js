@@ -128,15 +128,15 @@ const ease = (/** @type {number} */ x) => x * x * (3 - 2 * x);
 const mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ t) => a + (b - a) * t;
 /** @type {{ x: number, y: number, k: number, end: number }[]} */
 let from = [];
-let k = 1, left = 0, r = 1, em = 1, track = 1, p = 0, frame = 0;
+let k = 1, left = 0, top = 0, r = 1, em = 1, track = 1, p = 0, frame = 0;
 const goal = () => (still() ? 0 : clamp((scrollY - hero.offsetTop) / Math.max(1, hero.offsetHeight - scene.clientHeight)));
 /** a point of the spiral on the scene, and its slope */
 const on = (/** @type {number} */ t) => {
   const a = spiral.getPointAtLength(track * t), b = spiral.getPointAtLength(track * Math.min(1, t + 0.004));
-  return [left + mix(/** @type {number} */ (EYE[0]), a.x, r) * k, mix(/** @type {number} */ (EYE[1]), a.y, r) * k, Math.atan2(b.y - a.y, b.x - a.x)];
+  return [left + mix(/** @type {number} */ (EYE[0]), a.x, r) * k, top + mix(/** @type {number} */ (EYE[1]), a.y, r) * k, Math.atan2(b.y - a.y, b.x - a.x)];
 };
 function draw() {
-  const s = mix(small, 1, ease(clamp(p / 0.6)));
+  const s = mix(small, 1, ease(clamp(p / 0.5)));
   scene.style.setProperty('--p', p.toFixed(4));
   scene.style.setProperty('--s', s.toFixed(4));
   letters.forEach((l, i) => {
@@ -156,6 +156,7 @@ function measure() {
   r = Number(st.getPropertyValue('--turn'));
   k = picture.offsetWidth / 1920;
   left = picture.offsetLeft;
+  top = $('.plate', hero).offsetTop;
   em = parseFloat(getComputedStyle($('h1', hero)).fontSize);
   track = spiral.getTotalLength();
   scene.style.setProperty('--k', String(k));
