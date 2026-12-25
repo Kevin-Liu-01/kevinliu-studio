@@ -1,3 +1,4 @@
+import { eventDetail } from './event-text.js';
 import { $, active, esc, effect, rivalMove } from './hud.js';
 import { beats, cardName, damageSteps, print } from './engine.js';
 import { dealCards, playMatAttack, bendCard, slideTime } from './mat.js';
@@ -45,13 +46,13 @@ export function describe(e, E, t) {
     case 'switch':
       return t(e.reason === 'lead' ? 'log.switch.lead' : 'log.switch.in', { side, card: E.fighterDef(e.card).title });
     case 'item':
-      return t('log.item', { side, item: e.name, target: who(e.target), detail: e.detail });
+      return t('log.item', { side, item: t('item.name.' + e.item), target: who(e.target), detail: eventDetail(e, t) });
     case 'guard':
       return t('log.guard', { who: who(e.fighter), chip: '−50%' });
     case 'ko':
       return t('log.ko', { who: who(e.fighter) });
     case 'trait':
-      return side + cardName(e.trait) + ' ' + (e.detail ?? '');
+      return side + cardName(e.trait) + ' ' + eventDetail(e, t);
     case 'transform':
       return side + cardName(e.name) + ' · ' + t('level', { n: e.to.level });
     case 'effect':
@@ -59,9 +60,10 @@ export function describe(e, E, t) {
         who(e.fighter) +
         ' · ' +
         effect(t, { type: e.effect, amount: e.amount }) +
-        (e.hp ? ' ' + (e.hp[1] - e.hp[0]) + ' HP' : '')
+        (e.hp ? ' ' + t('engine.hp', { n: e.hp[1] - e.hp[0] }) : '')
       );
     case 'status':
+      if (e.change === 'continue') return '';
       return t('log.status.' + (e.change === 'skip' ? (e.status === 'sleep' ? 'asleep' : 'stunned') : e.change), {
         who: who(e.fighter),
         name: t('status.' + e.status),
@@ -463,7 +465,7 @@ export function createScene(E, t, paint, play, speed, health) {
       end = point(actor(target));
     const title =
       (move && cardName(move.move.name)) ||
-      item?.name ||
+      (item && t('item.name.' + item.item)) ||
       (find('guard') && t('scene.guard')) ||
       (e.card && E.fighterDef(e.card).title) ||
       describe(e, E, t);

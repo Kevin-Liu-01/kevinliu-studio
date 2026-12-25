@@ -28,6 +28,19 @@ const sound = versioned('/sound/sound.js');
 <BattleFrame kind="classic" code={code} boot base={`/battle/${mode}/`} preload={[engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-words={abilityWords(code)} data-strings={strings} data-engines={engines} data-battle={l.p('/battle')}>
+    <script is:inline define:vars={{playmats}}>
+      // A view change does not rewrite the route. Use the saved surface
+      // before drawing the board or starting the header's sliding switch.
+      const query = new URLSearchParams(location.hash.slice(1));
+      const app = document.getElementById('app');
+      const view = query.get('mode');
+      if (view === 'mat' || view === 'arena') {
+        app.dataset.mode = view;
+        for (const key of document.querySelectorAll('header.top [data-view]'))
+          key.setAttribute('aria-pressed', String(key.dataset.view === view));
+      }
+      if (playmats.includes(query.get('mat'))) app.dataset.mat = query.get('mat');
+    </script>
     <section id="board" aria-label={labels('board')}>
       <div class="world">
         <div class="sky"></div>
@@ -53,8 +66,8 @@ const sound = versioned('/sound/sound.js');
         <div class="turns">
           <button id="turn"></button>
           <div class="swatches" role="group" aria-label={`${labels('mat')} · ${t('frame.theme')}`}>
-            {playmats.map(id => <button data-cloth={id} title={id.charAt(0).toUpperCase() + id.slice(1)}
-              aria-label={`${labels('mat')} · ${id.charAt(0).toUpperCase() + id.slice(1)}`} aria-pressed="false"></button>)}
+            {playmats.map(id => <button data-cloth={id} title={l.battle['mat.' + id]}
+              aria-label={`${labels('mat')} · ${l.battle['mat.' + id]}`} aria-pressed="false"></button>)}
           </div>
         </div>
         <button class="plate" data-side="rival"></button>
@@ -85,14 +98,15 @@ const sound = versioned('/sound/sound.js');
       <header><h2 id="sheet-title"></h2><button id="close" aria-label={labels('close')}><Fragment set:html={icon('close')} /></button></header>
       <div id="contents"></div>
     </dialog>
-    <p id="error" role="alert"></p>
+    <p id="error" role="alert" data-unavailable={l.battle['boot.unavailable']}></p>
     <p id="live" class="sr" aria-live="polite"></p>
   </main>
   <script is:inline>
     // Even a failed module download leaves the way back to the wall accessible.
     setTimeout(function () {
       if (document.documentElement.hasAttribute('data-boot')) {
-        document.getElementById('error').textContent = 'The battle could not start. Reload the page, or Leave.';
+        const error = document.getElementById('error');
+        error.textContent = error.dataset.unavailable;
       }
     }, 12000);
   </script>

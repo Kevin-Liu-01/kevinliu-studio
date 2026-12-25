@@ -99,11 +99,15 @@ async function boot() {
     const back = home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
     for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
     // The current place and another language both keep the match in hand.
-    for (const a of document.querySelectorAll('header.top .links [aria-current=page], #lang-menu a')) a.hash = location.hash;
+    for (const a of document.querySelectorAll('header.top .links [aria-current=page]')) a.hash = location.hash;
+    // Language links resume turn one and finished games too. The public
+    // address of a finished game remains a shareable replay.
+    const resume = location.hash.includes('&resume=1') ? location.hash : location.hash + '&resume=1';
+    for (const a of document.querySelectorAll('#lang-menu a')) a.hash = resume;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
-  const mapTitle = (id) => id.charAt(0).toUpperCase() + id.slice(1);
+  const mapTitle = (id) => t('map.' + id);
   const locationButton = $('#location');
   const sky = $('.sky');
   const floor = (id = config.map) =>
@@ -139,7 +143,7 @@ async function boot() {
           (id) =>
             `<button type="button" data-floor="${id}" aria-pressed="${id === config.map}">
         <img width="288" height="160" alt="" src="${previews[`./locations/${id}.webp`]}">
-        <b>${mapTitle(id)}</b></button>`,
+        <b>${esc(mapTitle(id))}</b></button>`,
         )
         .join('')}</div>`,
     );
@@ -284,7 +288,7 @@ async function boot() {
       const item = items.find((it) => it.id === button.dataset.item);
       if (item.id === previous) button.focus();
       button.onclick = () => {
-        panel(t('panel.kitOn', { item: item.name }), kitTargets(item, match.state.sides.player.team, E, t));
+        panel(t('panel.kitOn', { item: t('item.name.' + item.id) }), kitTargets(item, match.state.sides.player.team, E, t));
         $('.kit-back', content).onclick = () => kit(item.id);
         for (const target of content.querySelectorAll('[data-target]')) {
           target.onclick = () => run(() => match.act({ kind: 'item', item: item.id, target: Number(target.dataset.target) }));
@@ -320,7 +324,7 @@ async function boot() {
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(cardName(def.trait.name))}</h3><p>${esc(cardText(f.id, 'trait.rule', def.trait.rule))}</p>` +
         [...def.moves, ...(f.form || !def.ability ? [] : [def.ability])]
-          .map((m, i) => `<p><b>${esc(cardName(m.name))} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
+          .map((m, i) => `<p><b>${esc(cardName(m.name))} · ${f.pp[i]}/${m.pp} ${esc(t('tip.pp'))}</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
           .join(''),
     );
   }
@@ -477,7 +481,8 @@ async function boot() {
       });
     } catch (error) {
       scene.clear();
-      notify(error.message);
+      console.error(error);
+      notify(t('action.failed'));
     } finally {
       finish(composition);
     }
@@ -640,7 +645,9 @@ async function boot() {
     bg.src = floor();
     media.push(bg);
   }
-  await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
+  const decoded = media.map((i) => i.decode());
+  if (config.resume) decoded.push(document.fonts.ready);
+  await Promise.race([Promise.allSettled(decoded), new Promise((r) => setTimeout(r, 1800))]);
   ready();
   if (watch) replay(match.events);
   else {
@@ -651,6 +658,6 @@ async function boot() {
 
 boot().catch((error) => {
   ready();
-  notify(error.message);
+  notify($('#error').dataset.unavailable);
   console.error(error);
 });

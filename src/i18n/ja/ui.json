@@ -460,7 +460,7 @@
     "slept": "{card}は眠った",
     "stunned": "{card}はしびれた",
     "hurt": "{card}は{status}のダメージを受けた",
-    "asleep": "{card}はぐっすり眠っている",
+    "asleep": "{card}は眠っている",
     "stuck": "{card}はしびれて動けない",
     "shook": "{card}の{status}が治った",
     "win": "勝利",

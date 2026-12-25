@@ -12,6 +12,7 @@ import { entry, nth } from '../lib/checked.ts';
 import { ABILITIES } from '../../scripts/lib/abilities.mjs';
 import cardCopy from './card-copy.json';
 import cardNames from './card-names.json';
+import battleLabels from './battle-labels.json';
 import enUi from './en/ui.json';
 import enContent from './en/content.json';
 import enUiRaw from './en/ui.json?raw';
@@ -103,6 +104,30 @@ export function make(code: string) {
       if (tc?.rule && tc.rule !== f.trait?.rule) battle[`card.${f.id}.trait.rule`] ??= stop(tc.rule);
       f.moves.forEach((mv, i) => { const tr = tc?.features?.[i]; if (tr && tr !== mv.feature) battle[`card.${f.id}.move.${mv.name}.feature`] = stop(tr); });
     }
+  }
+  // Engine identifiers and names of projects remain unchanged. Include the site's
+  // short labels even when they match English, as the kit has no defaults for them.
+  for (const [key, row] of Object.entries(battleLabels)) {
+    if (!key.startsWith('ui.')) battle[key] = entry(row, code, key);
+  }
+  if (!en) {
+    const local = (row: Record<string, string>) => entry(row, code);
+    for (const key of ['mat', 'kit', 'log'] as const) ui.battle[key] = local(battleLabels[`ui.${key}`]);
+    for (const key of ['panel.kit', 'verb.kit', 'kit.word']) battle[key] = ui.battle.kit;
+    for (const key of ['description', 'gameDescription', 'alt'] as const)
+      ui.battle[key] = ui.battle[key].replace(/\bMat\b/g, ui.battle.mat);
+    for (const key of ['modes', 'playAt'] as const) ui.twin[key] = ui.twin[key].replace(/\bMat\b/g, ui.battle.mat);
+    // Some translated rules keep the source units, or use different units for
+    // the same meter. Read the full table so otherwise identical labels count too.
+    const units = (text: string) => text.replace(/\b(?:HP|PV|PS|LP|KP)(?=\b|\d)/g, local(battleLabels['health.unit']))
+      .replace(/\bPP\b/g, local(battleLabels['tip.pp'])).replace(/\bKit\b/g, ui.battle.kit);
+    for (const [key, value] of Object.entries({ ...freshBattle, ...battle })) {
+      if (key.startsWith('name.')) continue;
+      const translated = units(value);
+      if (translated !== value) battle[key] = translated;
+    }
+    ui.battle.abilityRefill = units(ui.battle.abilityRefill);
+    ui.battle.abilityBench = units(ui.battle.abilityBench);
   }
   const get = (key: string) => key.split('.').reduce((o: any, k) => o?.[k], ui) as string | undefined;
   const t = (key: string, vars?: Record<string, string | number>) => {

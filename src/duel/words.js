@@ -1,17 +1,18 @@
 // The duel's words in the page's language: its own (src/i18n/<locale>/ui.json `duel`, printed into the page by Duel.astro) and
 // the ones the battle already had (public/battle/shared/strings.js: statuses, stats, traits, items, what trainers say).
 // Move and trait names are translated here, where they are printed: the engine, the moves' films and the replays keep the originals.
-// Card and item names are printed as they are, in every language.
+// Card names are printed as they are, in every language.
 import { STATUS, STAT } from './palette.js';
 import { moveLabel } from '../battle/labels.js';
+import { eventDetail } from '../battle/event-text.js';
 
 /** @type {Record<string, string>} */
 const OWN = JSON.parse(document.querySelector('#duel-words')?.textContent ?? '{}');
 /** One of the duel's own lines, its {placeholders} filled in as they are (markup the caller built). */
 export const t = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars = {}) => (OWN[key] ?? key).replace(/\{(\w+)\}/g, (all, k) => (k in vars ? String(vars[k]) : all));
-/** @type {(key: string, vars?: Record<string, any>) => string} */ let shared = () => '';
+/** @type {(key: string, vars?: Record<string, any>, count?: number) => string} */ let shared = () => '';
 /** Take the battle's table once it has loaded. */
-export function learn(/** @type {(key: string, vars?: Record<string, any>) => string} */ table) { shared = table; }
+export function learn(/** @type {(key: string, vars?: Record<string, any>, count?: number) => string} */ table) { shared = table; }
 /** One of the battle's own lines, the ones both battles say. */
 export const battle = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars) => shared(key, vars);
 const or = (/** @type {string} */ key, /** @type {string} */ english) => shared(key) || english;
@@ -28,6 +29,9 @@ export const name = (/** @type {string} */ english) => NAMES?.[`name.${english}`
 /** The same name for a key or a band: where a long word may break, and how many ems its widest line takes (battle/labels.js). */
 export const fitted = (/** @type {string} */ english) => { const { caption, fit } = moveLabel(name(english)); return `<span class="fit" style="--fit:${fit}">${caption.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`; };
 export const item = (/** @type {string} */ id, /** @type {string} */ english) => (document.documentElement.lang === 'en' ? english : or(`item.${id}`, english));
+export const itemName = (/** @type {string} */ id, /** @type {string} */ english) => or(`item.name.${id}`, english);
+/** What a trait or an item did, from the words the engine wrote it down in. */
+export const detail = (/** @type {any} */ event) => eventDetail(event, shared);
 export const quote = (/** @type {string} */ id, /** @type {string} */ what, /** @type {string} */ english) => or(`leader.${id}.quote.${what}`, english);
 export const role = (/** @type {string} */ id, /** @type {string} */ english) => or(`leader.${id}.title`, english);
 export const verb = (/** @type {string} */ id) => OWN[`battle.${id}`] ?? id;

@@ -81,13 +81,18 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
       if (!vt) return;
       [vt.ready, vt.finished].forEach(function (p) { p.catch(function () {}); });
       if (document.documentElement.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) vt.skipTransition();
-      else if (vt.types) vt.types.add('to-battle');
+      else if (document.documentElement.hasAttribute('data-resume')) {
+        // Keep the outgoing table still while the translated prints decode.
+        if (!vt.types) vt.skipTransition();
+        else vt.types.add('resume-battle');
+      } else if (vt.types) vt.types.add('to-battle');
     });
   </script>
   <style is:inline set:html={neuTokens} />
-  <script is:inline define:vars={{prefs: KEY}}>
+  <script is:inline define:vars={{prefs: KEY, classic}}>
     (function () {
       const page = document.documentElement;
+      if (classic && new URLSearchParams(location.hash.slice(1)).get('resume') === '1') page.dataset.resume = '';
       let theme = new URLSearchParams(location.search).get('theme');
       try {
         theme = theme || localStorage.getItem(prefs.theme);

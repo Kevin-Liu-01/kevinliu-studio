@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { LOCALES, lp } from '../src/i18n/locales.mjs';
+import { maps, playmats } from '../src/battle/engine.js';
+import { damageLine, eventDetail } from '../src/battle/event-text.js';
 import { fieldEngine } from './lib/field-engine.mjs';
 
 const skip = process.env.KL_DIST === 'building' || !existsSync('dist/index.html');
@@ -86,5 +88,54 @@ test('translated prints and battle panels cover the full roster', { skip }, asyn
         assert.ok(table.BATTLE_STRINGS[feature], code + feature);
       }
     }
+  }
+});
+
+test('each battle translates the kit, conditions, log details and results in its shipped dictionary', { skip }, async () => {
+  const { ITEMS, FIGHTERS } = await fieldEngine();
+  const { t } = await import(new URL('../public/battle/shared/strings.js', import.meta.url).href);
+  const labels = JSON.parse(read('src/i18n/battle-labels.json'));
+  const page = /** @type {any} */ (globalThis);
+  const before = page.BATTLE_STRINGS;
+  try {
+    for (const { code } of LOCALES) {
+      if (code === 'en') continue;
+      const table = /** @type {any} */ ({});
+      runInNewContext(read(`dist/${code}/battle-strings.js`), table);
+      const strings = page.BATTLE_STRINGS = table.BATTLE_STRINGS;
+      for (const { id, name } of ITEMS) {
+        const key = 'item.name.' + id;
+        assert.equal(t(key), labels[key][code]);
+        assert.notEqual(t(key), name, code + key);
+        assert.ok(strings['item.' + id], code + id);
+      }
+      for (const id of maps) assert.equal(t('map.' + id), labels['map.' + id][code]);
+      for (const id of playmats) assert.equal(t('mat.' + id), labels['mat.' + id][code]);
+      for (const key of ['status.burn.text', 'status.poison.text', 'status.sleep.text', 'status.stun.text',
+        'result.victory', 'result.defeat', 'result.draw', 'result.summary.other', 'result.watchReplay',
+        'log.title', 'log.result.other', 'log.status.tick', 'log.status.applied', 'log.status.cleared'])
+        assert.ok(strings[key], code + key);
+      for (const f of FIGHTERS) assert.ok(!strings['name.' + f.title], 'keep project name ' + f.title);
+      for (const key of ['hp.short', 'chip.hpUp', 'chip.hpDown', 'engine.hp', 'engine.fullHp', 'log.trait.relaunch']) {
+        assert.ok(t(key).includes(t('health.unit')), code + ' inconsistent health unit in ' + key);
+      }
+
+      const detail = (trait, text, value = 1) => eventDetail({ kind: 'trait', trait, detail: text, value }, t);
+      assert.equal(detail('Variable', 'wght 700', 700), t('log.trait.variable', { d: 700 }));
+      assert.equal(detail('Whole File', ''), t('log.trait.hiddenGrader'));
+      assert.equal(detail('No Flash', ''), t('log.trait.immune'));
+      assert.equal(detail('Persistent', 'Stats Kept · Burn Cleared'),
+        [t('stat.kept'), t('status.burn'), t('engine.cured')].join(' · '));
+      assert.equal(detail('Three Repeats', '3 Hits', 3), t('chip.hits.n', {}, 3));
+      assert.equal(detail('Paused Offscreen', '+12 HP'), t('engine.hpUp', { n: 12 }));
+      assert.equal(eventDetail({ kind: 'item', detail: 'Proof +2' }, t),
+        t('engine.stat', { stat: t('stat.def'), n: 2 }));
+      const line = '1.2 home × 0.95 spread = 30 capped at half HP × 3 hits = 90, guard −45 → 45';
+      assert.equal(damageLine(line, t),
+        `1.2 ${t('receipt.home')} × 0.95 ${t('receipt.spread')} = 30 ${t('receipt.capped')} × 3 ${t('receipt.hits')} = 90, ${t('receipt.guard')} −45 → 45`);
+    }
+  } finally {
+    if (before === undefined) delete page.BATTLE_STRINGS;
+    else page.BATTLE_STRINGS = before;
   }
 });

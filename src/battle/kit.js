@@ -1,3 +1,4 @@
+import { moveLabel } from './labels.js';
 import { kitArt, kitTint } from './kit-art.js';
 import { kitEffect } from './engine.js';
 import { cardFace } from './sprites.js';
@@ -17,7 +18,9 @@ export function kitList(items, total, spent, health, t) {
   const left = total - spent;
   const pips = Array.from({ length: total }, (_, i) => `<i class="${i < left ? 'full' : ''}"></i>`).join('');
   const sections = [[], []];
-  for (const { id, name, targets, left } of items) {
+  for (const { id, targets, left } of items) {
+    const name = t('item.name.' + id);
+    const { caption, fit } = moveLabel(name);
     const effect = kitEffect(id);
     const available = left && targets.length;
     const description = t('item.' + id);
@@ -26,7 +29,7 @@ export function kitList(items, total, spent, health, t) {
     sections[effect.stat ? 0 : 1].push(
       `<button data-item="${id}" style="--tone:${kitTint(id)}" ${available ? '' : 'disabled'} data-spent="${!left}"
         title="${esc(description)}" aria-label="${esc(label + ', ' + value)}" aria-description="${esc(description)}">
-        ${piece(id)}<b>${esc(name)}</b><small>${esc(value)}</small></button>`,
+        ${piece(id)}<b style="--fit:${fit}">${esc(caption)}</b><small>${esc(value)}</small></button>`,
     );
   }
   return `<div class="kit-list">

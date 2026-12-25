@@ -43,9 +43,13 @@ def text(*locales):
         copy = json.load(f)
     with open(os.path.join(I18N, 'card-names.json'), encoding='utf-8') as f:
         names = json.load(f)
+    with open(os.path.join(I18N, 'battle-labels.json'), encoding='utf-8') as f:
+        labels = json.load(f)
     for code, gt in GT.items():
         if gt in locales:
             out |= set(NAMES[code])
+            for row in labels.values():
+                out.update(row[code])
             if code in copy:
                 out |= set(json.dumps(copy[code], ensure_ascii=False))
                 for row in names.values():

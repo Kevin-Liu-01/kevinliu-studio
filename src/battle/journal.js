@@ -1,3 +1,4 @@
+import { damageLine, eventDetail } from './event-text.js';
 import { icon } from './art.js';
 import { kitArt } from './kit-art.js';
 import { esc, effect } from './hud.js';
@@ -55,8 +56,8 @@ export function battleJournal(events, E, t, describe) {
       tags.push(chip('−50%'));
       art = icon('guard');
     } else if (kind === 'item') {
-      name = action.name;
-      if (!primary) tags.push(chip(action.detail));
+      name = t('item.name.' + action.item);
+      if (!primary) tags.push(chip(eventDetail(action, t)));
       art = kitArt(action.item);
     } else if (kind === 'switch') {
       name = t('verb.switch');
@@ -67,7 +68,8 @@ export function battleJournal(events, E, t, describe) {
       art = icon('tower');
     } else if (kind === 'trait') {
       name = cardName(action.trait);
-      if (action.detail) tags.push(chip(action.detail));
+      const detail = eventDetail(action, t);
+      if (detail) tags.push(chip(detail));
     } else if (action.change === 'tick') {
       name = t('status.' + action.status);
     } else name = note(action);
@@ -84,7 +86,7 @@ export function battleJournal(events, E, t, describe) {
     }
     if (miss) tags.push(chip(t('scene.miss')));
     if (hit?.ko || primary?.hp[1] === 0) tags.push(chip(t('scene.ko'), 'out'));
-    if (hit?.receipt?.line) details.push(hit.receipt.line);
+    if (hit?.receipt?.line) details.push(damageLine(hit.receipt.line, t));
     for (const e of group) {
       if (e === action) continue;
       if (e.kind === 'effect') {
@@ -98,7 +100,7 @@ export function battleJournal(events, E, t, describe) {
               hp(e.hp[1] - e.hp[0]),
           );
       } else if (e.kind === 'trait') {
-        const line = [who(e.state, e.fighter), cardName(e.trait), e.detail].filter(Boolean).join(' · ');
+        const line = [who(e.state, e.fighter), cardName(e.trait), eventDetail(e, t)].filter(Boolean).join(' · ');
         // Survival and prevention explain a surprising health change.
         if (e.side !== action.side) extra.push(line);
         else details.push(line);
