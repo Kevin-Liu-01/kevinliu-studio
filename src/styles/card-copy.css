@@ -1,3 +1,12 @@
-/* Only translated room pages load this. cardIn sets the two sizes before the first paint. */
+/* cardIn sizes each translated print before paint. Keep the season and power
+   columns clear on the narrower rows with site thumbnails. */
 body .card .move.site .ms { font-size: 3cqw; }
-body .card :is(.tr, .md, .what p) { font-size: var(--copy); line-height: 1.08; overflow-wrap: anywhere; }
+html:lang(de) .card .move.site .mn { font-size: 4.1cqw; }
+body .card :is(.tr, .md, .what p) {
+  font-size: var(--copy);
+  line-height: 1.08;
+  text-wrap: balance;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+html:lang(ko) .card :is(.tr, .md, .what p) { word-break: keep-all; }
