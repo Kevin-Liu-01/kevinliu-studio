@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="28" height="30" viewBox="0 0 28 30">
-  <defs><path id="hand" d="M10 25v-2l-6.6-8.5c-1.6-2.1 1-4.3 3.1-2.6L9 14V4a2 2 0 0 1 4 0v6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1.5c0-2.5 4-2.5 4 .4v3.6c0 3-3 5-3 7.5v1Z"/></defs>
-  <use href="#hand" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
-  <g fill="none" stroke="#1e2b44" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <use href="#hand"/>
-    <path d="M13 10v3m4-2v2.5m4-1v2"/>
-    <rect x="9" y="23" width="14" height="4" rx="1.8" fill="#41ddc4"/>
-  </g>
-</svg>

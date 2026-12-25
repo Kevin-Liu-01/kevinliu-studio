@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
-  <defs><path id="hand" d="M10 25v-2l-7.2-9.2c-1.7-2.2 1-4.4 3-2.7l3.5 3-2-8.3c-.6-2.5 3-3.4 3.8-.9l1.9 6.2V4a2 2 0 0 1 4 0v7l1.6-6c.7-2.6 4.5-1.7 3.9 1L21 13l2.9-4.7c1.5-2.3 4.8-.5 3.6 2l-3.4 8.6C23 21.4 22 22 22 25Z"/></defs>
-  <use href="#hand" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
-  <g fill="none" stroke="#1e2b44" stroke-width="1.8" stroke-linejoin="round">
-    <use href="#hand"/>
-    <rect x="9" y="23" width="14" height="4" rx="1.8" fill="#41ddc4"/>
-  </g>
-</svg>

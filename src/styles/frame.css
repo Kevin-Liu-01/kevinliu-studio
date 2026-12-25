@@ -143,14 +143,13 @@ header.top .swapi > .i { transition: none; }
 }
 @media (min-width: 760px) { header.top .track .seg.wide { display: inline-grid; } }
 /* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten, with
-   the screen's width down to 320 px, where five places and More share the bar */
+   the screen's width down to 320 px, where four places and More share the bar */
 @media (max-width: 579px) {
   header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
   header.top .links { gap: 0; }
-  header.top .links a { padding: 0 4px; font-size: min(3.6vw, 14px); }
-  [lang]:not([lang=en]) .links a { padding: 0 2px; }
+  header.top .links a { padding: 0 1.5vw; font-size: min(3.6vw, 14px); }
 }
-/* five places (Cards, Battle, Films, Photos, About) and the track leave the name no room on a phone: below 520 px it gives way in
+/* four places (Cards, Battle, Films, About) and the track leave the name no room on a phone: below 520 px it gives way in
    every language, as on main (12-15); the kl mark stays the way home and the name stays the h1 */
 @media (max-width: 519px) { header.top .brand .nm { display: contents; } header.top .brand :is(h1, .name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* Hover keys and the wall ring use a small layer sized to the active key. */
@@ -258,10 +257,10 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
    high-contrast cursors, with no element or mousemove handler on the page. */
 @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   :root {
-    --arrow: url('../assets/cursors/arrow.svg') 3 3, default;
-    --point: url('../assets/cursors/point.svg') 11 3, pointer;
-    --grab: url('../assets/cursors/grab.svg') 15 14, grab;
-    --grabbing: url('../assets/cursors/grabbing.svg') 15 14, grabbing;
+    --arrow: url('../assets/cursors/arrow.png') 2 2, default;
+    --point: url('../assets/cursors/point.png') 12 2, pointer;
+    --grab: url('../assets/cursors/grab.png') 15 14, grab;
+    --grabbing: url('../assets/cursors/grabbing.png') 15 14, grabbing;
     cursor: var(--arrow);
   }
   :root :is(a[href], button, summary, [role='button'], [role='option'], input[type='range']):not(:disabled, [aria-disabled='true'], [aria-busy='true']) { cursor: var(--point); }

@@ -19,3 +19,12 @@ test('no native picker, film bar or bare slider is printed', () => {
 test('the wall and both battles show titles in the house tooltip', () => {
   for (const f of ['scripts/wall.js', 'battle/main.js', 'duel/main.js']) assert.match(files.find((x) => x.f === f)?.text ?? '', /installTips\(\)/);
 });
+
+test('card faces and move icons keep the pointer when a tooltip is available', () => {
+  for (const dir of ['styles', 'battle']) {
+    for (const file of fs.readdirSync(path.join(src, dir)).filter((f) => f.endsWith('.css'))) {
+      const css = fs.readFileSync(path.join(src, dir, file), 'utf8');
+      assert.doesNotMatch(css, /cursor\s*:\s*help\b/i, file);
+    }
+  }
+});

@@ -2102,8 +2102,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - PP Mori is a proprietary face, copied from the old site. Its notice there allows portfolios and proofs and asks for a
   web license before commercial use. Kevin decides whether to license it.
 - The booking form writes an email in the visitor's own app. Kevin approved no form service, price list or calendar.
+- 2026-12-25: "this /photography forces a navbar in. this should be its own project still". It has its own frame
+  (`src/layouts/Aurematica.astro`), and the site's header names no place for it: its card is the way in, as for every
+  project. Do not give it Base.astro or add it to the header.
 - `public/photography` is 51 MB of frames named by number, never by person. The Aurematica card still records the old
-  site at aurematica.vercel.app.
+  site at aurematica.vercel.app, which redirects to /photography (308, `vercel.json` in Kevin-Liu-01/Aurematica).
 
 ## 2026-12-24 Header and cursors
 

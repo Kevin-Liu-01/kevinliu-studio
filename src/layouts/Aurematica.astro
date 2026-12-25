@@ -1,0 +1,45 @@
+---
+// Aurematica's own frame. It is a project at an address on this site, not a section of it (Kevin, 2026-12-25: "this
+// /photography forces a navbar in. this should be its own project still"), so it takes nothing of Base.astro's: no site
+// header or footer, no card room sheets, no Katagami, no Machine view. What it shares is what a visitor or a crawler
+// expects of one address: the head (Seo.astro), the saved theme and the saved pause, and the analytics.
+import { KEY } from '../lib/state.mjs';
+import { register, swOn } from '../lib/sw.mjs';
+import { versioned } from '../lib/assets';
+import { of } from '../i18n';
+import { GALLERY } from '../lib/photography';
+import Seo from '../components/Seo.astro';
+import Analytics from '../components/Analytics.astro';
+import '../styles/photography.css';
+interface Props { seo: Parameters<typeof Seo>[0] }
+const { seo } = Astro.props;
+const l = of(seo.path);
+// PP Mori, two Latin subsets; a character it lacks (Japanese, Korean, Chinese) prints in the system's face for the language
+const faces = ([[400, 'regular'], [600, 'semibold']] as const).map(([w, f]) => ({ w, href: versioned(`/fonts/mori-${f}-site.woff2`) }));
+const faceCss = faces.map((f) => `@font-face{font-family:"PP Mori";src:url(${f.href}) format("woff2");font-weight:${f.w};font-display:block}`).join('');
+// paper or ink and the saved pause, before the first paint, and again when a page drawn ahead on hover is shown
+const BOOT = String.raw`(function(){var d=document.documentElement,get=function(k){try{return localStorage.getItem(k)}catch(e){return null}};function set(){var t=new URLSearchParams(location.search).get('theme')||get(${JSON.stringify(KEY.theme)});d.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(get(${JSON.stringify(KEY.pause)})==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.dataset.paused='';else delete d.dataset.paused}set();if(document.prerendering)document.addEventListener('prerenderingchange',set,{once:true})})()`;
+---
+<!doctype html>
+<html lang={l.lang}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+{faces.map((f) => <link rel="preload" href={f.href} as="font" type="font/woff2" crossorigin />)}
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f2efe7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-title" content={GALLERY} />
+<Seo {...seo} siteName={GALLERY} />
+<link rel="icon" href="/aurematica.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/aurematica-180.png" />
+<script is:inline set:html={BOOT} />
+<style is:inline set:html={faceCss}></style>
+<Analytics />
+</head>
+<body>
+<a class="skip" href={`${seo.path}#main`}>{l.t('frame.skip')}</a>
+<slot />
+<script is:inline set:html={register(swOn(process.env))} />
+</body>
+</html>

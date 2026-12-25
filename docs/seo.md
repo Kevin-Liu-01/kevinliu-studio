@@ -39,6 +39,10 @@ page's entry (`astro.config.mjs`). Each photograph links to its full file and ha
 `/aurematica` and `/photos` redirect there (308). The booking form sends nothing itself: it writes an email in the
 visitor's own mail app, or copies the same words, so the site needs no server, key or stored message.
 
+It is a project of its own at an address on this site: `src/layouts/Aurematica.astro` is its whole frame (its icon, its
+face, `og:site_name` Aurematica), with no site header, footer, card sheet or Machine view. Its Markdown twin, languages,
+JSON-LD and share image work as every page's do.
+
 ## IndexNow
 
 Bing's index feeds ChatGPT search, Copilot and DuckDuckGo, and IndexNow tells it (and Yandex) which pages changed, so
