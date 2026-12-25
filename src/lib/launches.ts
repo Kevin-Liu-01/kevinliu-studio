@@ -15,8 +15,8 @@ export interface Launch {
   project: string;
   card?: string;
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
-    | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
-    | 'seriesAB' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
+    | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
+    | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -42,10 +42,10 @@ const GT = 'General Translation';
 
 export const REELS: Reel[] = [
   { project: GT, title: 'films.seriesA', films: [
-    // the C cut, the one General Translation shipped (send/5-video-linkedin/launch-c.mp4, Kevin 12-15 and 12-24), then the
-    // two cuts beside it, the ten seconds X carried and the translation demo of the same week
-    { id: 'gt-series-a', project: GT, film: 'seriesA', date: '2026-11-10', width: 1280, height: 720, duration: 26 },
-    { id: 'gt-series-a-b', project: GT, film: 'seriesAB', date: '2026-11-10', width: 1280, height: 720, duration: 19 },
+    // cut B is the main one (send/5-video-linkedin/launch-b.mp4; Kevin 12-24, after he had first named C), then the two
+    // cuts beside it, the ten seconds X carried and the translation demo of the same week. The address gt-series-a is cut C's
+    { id: 'gt-series-a-b', project: GT, film: 'seriesA', date: '2026-11-10', width: 1280, height: 720, duration: 19 },
+    { id: 'gt-series-a', project: GT, film: 'seriesAC', date: '2026-11-10', width: 1280, height: 720, duration: 26 },
     { id: 'gt-series-a-a', project: GT, film: 'seriesAA', date: '2026-11-10', width: 1280, height: 720, duration: 21 },
     { id: 'gt-series-a-x', project: GT, film: 'seriesAShort', date: '2026-11-10', width: 1280, height: 720, duration: 10 },
     { id: 'gt-video-translation', project: GT, film: 'videoTranslation', date: '2026-11-10', width: 1280, height: 720, duration: 19, post: `${X}2120209082045108371` },
@@ -67,6 +67,8 @@ export const REELS: Reel[] = [
     { id: 'agent-machines-launch', project: 'Agent Machines', card: 'agent-machines', date: '2026-09-09', width: 1280, height: 868, duration: 76, post: `${X}2097706595023282384` },
   ] },
   { project: GT, title: 'series.product', films: [
+    // ~/gt/hello-world-film round 8, 60 fps like its master; never posted, so dated by its file
+    { id: 'gt-hello-world', project: GT, film: 'helloWorld', date: '2026-12-24', width: 1280, height: 720, duration: 56 },
     // transcreate-film v12, its end card's title; prototemplate.com/transcreate plays a later 1:04 cut. Dated by its file
     { id: 'gt-product-films', project: GT, film: 'productFilms', date: '2026-12-01', width: 1280, height: 720, duration: 74 },
     { id: 'gt-atlas', project: GT, card: 'atlas', film: 'atlas', date: '2026-10-24', width: 1280, height: 856, duration: 47, post: `${X}2113812539566080296` },

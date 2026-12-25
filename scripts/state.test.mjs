@@ -43,3 +43,75 @@ test('sound defaults off under reduced motion and on otherwise, and a choice win
   const want = (/** @type {string | null} */ s, /** @type {boolean} */ r) => vm.runInNewContext(SOUND_WANTED, world(s, r).g);
   assert.deepEqual([want(null, false), want(null, true), want('on', true), want('off', false)], [true, false, true, false]);
 });
+
+// Exercise the shipped gesture and output code with the device connection
+// held open. The graph and the network are outside this test.
+const tick = () => new Promise(resolve => setImmediate(resolve));
+async function player({ muted = false, reduced = false, supported = true } = {}) {
+  const { g } = world(muted ? 'off' : null, reduced);
+  const device = Promise.withResolvers();
+  const calls = { made: 0, resumed: 0, closed: 0, frames: 0 };
+  class Context {
+    state = 'suspended';
+    sinkId;
+    constructor(options) { calls.made++; this.sinkId = options.sinkId ?? ''; }
+    async resume() { this.state = 'running'; calls.resumed++; }
+    async suspend() { this.state = 'suspended'; }
+    async close() { calls.closed++; }
+  }
+  class Selectable extends Context {
+    async setSinkId(id) { await device.promise; this.sinkId = id; }
+  }
+  Object.assign(g, {
+    window: g, AudioContext: supported ? Selectable : Context,
+    addEventListener() {}, removeEventListener() {}, document: { addEventListener() {} },
+    requestAnimationFrame() { calls.frames++; }, performance,
+  });
+  const source = SOUND.slice(0, SOUND.indexOf('export default Sound;'));
+  const sound = vm.runInNewContext(source + '\nbuild = () => {}; Sound', g);
+  await sound.init({ page: 'gallery' });
+  return { sound, device, calls };
+}
+
+test('audio prepares once without playing, including after a preference change in another tab', async () => {
+  const { sound, device, calls } = await player();
+  device.resolve('');
+  await tick();
+  sound.setEnabled(false, { persist: false });
+  sound.setEnabled(true, { persist: false });
+  sound.unlock({ isTrusted: false });
+  assert.deepEqual(calls, { made: 1, resumed: 0, closed: 0, frames: 0 });
+  sound.unlock({ isTrusted: true });
+  assert.deepEqual(calls, { made: 1, resumed: 1, closed: 0, frames: 1 });
+});
+
+test('a tap during connection unlocks once, and muting cancels it', async () => {
+  for (const mute of [false, true]) {
+    const { sound, device, calls } = await player();
+    sound.unlock({ isTrusted: true });
+    sound.unlock({ isTrusted: true });
+    if (mute) sound.setEnabled(false, { persist: false });
+    assert.equal(calls.resumed, 0);
+    device.resolve('');
+    await tick();
+    assert.equal(calls.resumed, mute ? 0 : 1);
+    assert.equal(calls.made, 1);
+  }
+});
+
+test('silent preferences skip preparation and unsupported or rejected selection keeps gesture unlock', async () => {
+  for (const opts of [{ muted: true }, { reduced: true }]) {
+    const { sound, calls } = await player(opts);
+    sound.unlock({ isTrusted: true });
+    assert.equal(calls.made, 0);
+  }
+  for (const supported of [true, false]) {
+    const { sound, device, calls } = await player({ supported });
+    if (supported) device.reject(new Error('unavailable'));
+    await tick();
+    assert.equal(calls.closed, supported ? 1 : 0);
+    sound.unlock({ isTrusted: true });
+    assert.equal(calls.resumed, 1);
+    assert.equal(sound.context.sinkId, '');
+  }
+});

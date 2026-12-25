@@ -3,8 +3,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { destination, landing } from '../src/lib/wall-order.mjs';
 
 const home = readFileSync(new URL('../src/views/Home.astro', import.meta.url), 'utf8');
+
+test('every wall insertion keeps the other 30 cards in their relative order', () => {
+  const cards = Array.from({ length: 31 }, (_, i) => i);
+  for (const from of cards) for (const to of cards) {
+    const expected = cards.slice(), preview = [];
+    expected.splice(to, 0, ...expected.splice(from, 1));
+    for (const i of cards) preview[destination(i, from, to)] = i;
+    assert.deepEqual(preview, expected);
+  }
+});
+
+test('the landing slot is stable in a gutter and clears outside the grid', () => {
+  const slots = [[0, 0], [220, 0], [0, 300]].map(([left, top]) => ({
+    rect: { left, top, width: 200, height: 280 },
+  }));
+  assert.equal(landing(slots, 212, 100, 0), 0);
+  assert.equal(landing(slots, 218, 100, 0), 1);
+  assert.equal(landing(slots, 208, 100, 1), 1);
+  assert.equal(landing(slots, 100, 290, 0), 0);
+  assert.equal(landing(slots, 100, 297, 0), 2);
+  assert.equal(landing(slots, 320, 450, 2), -1);
+});
 
 test('the page prints no team for gallery.js to adopt', () => {
   assert.ok(home.includes('M.dock([], [], fighters, rules, env)'));

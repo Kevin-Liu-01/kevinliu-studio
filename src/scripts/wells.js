@@ -53,7 +53,8 @@ export function installWells(wall) {
   const warm = (id) => {
     if (id) new Image().src = `posters/${id}@0.5x.avif`;
   };
-  const near = (e) => warm(e.target.closest?.('.card')?.dataset.id);
+  // The previous-site tile contains a nested promo card with no team portrait.
+  const near = (e) => warm(e.target.closest?.('.pocket > .card')?.dataset.id);
   wall.addEventListener('pointerdown', near, true);
   wall.addEventListener('focusin', near);
   document.querySelector('#inspect .addbtn')?.addEventListener('pointerenter', () => warm(document.documentElement.dataset.lens));

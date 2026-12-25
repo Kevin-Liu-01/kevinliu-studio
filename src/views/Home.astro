@@ -76,11 +76,53 @@ const jsonld = graph(page({ path: l.p('/'), type: 'CollectionPage', name: NAME, 
 const shim = l.en ? null : `${l.p('/gallery.js')}?v=${shimHash(galleryShim(code))}`;
 // and its records, which only the lens prints: named here, run by the shim after the page has loaded
 const records = l.en ? null : `${l.p('/records.js')}?v=${shimHash(recordsJs(code, fighters))}`;
-// the wall's sound player (boot.gallery.js and sound.js, 19 KB) loads after the first screen (Kevin, 2026-11-28): at idle
-// once the page has loaded, or at the visitor's first press or key if that comes sooner. Until it runs, the wall makes no
-// sound (gallery.js and rituals.js call it through globalThis.Sound) and the header's key saves the choice itself, which
-// the player reads when it starts (docs/sound.md)
-const SOUND_BOOT = String.raw`(function(src){var done=0,K=${JSON.stringify(KEY.sound)};function go(){if(done)return;done=1;removeEventListener("pointerdown",go,true);removeEventListener("keydown",go,true);var e=document.createElement("script");e.type="module";e.src=src;document.head.appendChild(e)}addEventListener("pointerdown",go,true);addEventListener("keydown",go,true);function idle(){(self.requestIdleCallback||setTimeout)(go)}if(document.readyState==="complete")idle();else addEventListener("load",idle,{once:true});addEventListener("click",function(e){var key=document.getElementById("sound");if(self.Sound||!key||!key.contains(e.target))return;var on=key.getAttribute("aria-pressed")!=="true";key.setAttribute("aria-pressed",String(on));try{localStorage.setItem(K,on?"on":"off")}catch(x){}},true)})(document.currentScript.dataset.src)`;
+// Load the player after the first screen or on demand. If the first press
+// beats the module, forward the trusted input and its still-fresh press cue
+// once. A failed request must leave the header's mute control usable.
+const SOUND_BOOT = String.raw`(function(src){
+  var K=${JSON.stringify(KEY.sound)}, loading=false, input, at, press, click;
+  var listeners=new AbortController(), options={capture:true,signal:listeners.signal};
+  function go(){
+    if(loading)return;
+    loading=true;
+    var script=document.createElement('script');
+    script.type='module';
+    script.src=src;
+    script.onload=function(){
+      listeners.abort();
+      var s=self.Sound;
+      if(!input||!s||document.hidden)return;
+      s.unlock(input);
+      var remaining=250-(performance.now()-at);
+      if(press&&remaining>0)s.play('ui.press',{waitMs:remaining});
+      if(click&&s.enabled)s.music('mus.gallery',{fade:4000});
+    };
+    script.onerror=function(){loading=false;input=null;script.remove()};
+    document.head.appendChild(script);
+  }
+  function start(e){
+    if(!e.isTrusted||self.Sound)return;
+    input=e;at=performance.now();press=click=false;
+    go();
+  }
+  addEventListener('pointerdown',start,options);
+  addEventListener('keydown',start,options);
+  document.addEventListener('cue',function(e){
+    if(input&&!self.Sound&&e.detail?.id==='ui.press')press=true;
+  },options);
+  addEventListener('click',function(e){
+    if(self.Sound)return;
+    if(e.isTrusted)click=true;
+    var key=document.getElementById('sound');
+    if(!key||!key.contains(e.target))return;
+    var on=key.getAttribute('aria-pressed')!=='true';
+    key.setAttribute('aria-pressed',String(on));
+    try{localStorage.setItem(K,on?'on':'off')}catch(x){}
+  },options);
+  function idle(){(self.requestIdleCallback||setTimeout)(go)}
+  if(document.readyState==='complete')idle();
+  else addEventListener('load',idle,{once:true});
+})(document.currentScript.dataset.src)`;
 // Until 2026-12-22 the wall printed a default team, and gallery.js saved it to the tab as if the visitor had picked it.
 // A tab that still holds that exact team (its three cards on its fixed seed) lets it go; any other team stays.
 const DROP_DEFAULT = `try{var t=JSON.parse(sessionStorage.getItem("kl:team"));if(t&&t.seed===30&&String(t.you)==="claude-of-tanks,sandbox-arena,agent-pets")sessionStorage.removeItem("kl:team")}catch(e){}`;

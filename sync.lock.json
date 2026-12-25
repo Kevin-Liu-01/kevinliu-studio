@@ -10836,12 +10836,12 @@
   },
   "sound": {
    "files": 1184,
-   "bytes": 23921283,
+   "bytes": 23923156,
    "list": {
     "public/sound/sound.js": {
      "src": "r4/sound/sound.js",
-     "sha256": "9dc8e75ea7f16eb459d4b3984034a23fc2c32fbc64665ed7c8256ad33e623c42",
-     "bytes": 91086
+     "sha256": "c6662f9627bcc57e1c57b1016deebe673ebe8ef05547e764428320e29b1abfa4",
+     "bytes": 92959
     },
     "public/sound/boot.gallery.js": {
      "src": "r4/sound/boot.gallery.js",

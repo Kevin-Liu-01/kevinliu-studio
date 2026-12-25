@@ -87,7 +87,7 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
     draw: async () => {
       // six films' posters (public/launches/<id>.jpg), cropped to one 16:9 tile each
       const still = async (id: string) => img(`data:image/jpeg;base64,${(await sharp(path.join(ROOT, `public/launches/${id}.jpg`)).resize(320, 180, { fit: 'cover' }).jpeg({ quality: 84 }).toBuffer()).toString('base64')}`, { width: 320, height: 180, borderRadius: 10 });
-      const ids = ['katagami-launch', 'glyphfield-launch', 'claude-of-tanks-trailer', 'gt-series-a', 'jarhead-launch', 'local-search-launch'].map((id) => entry(Object.fromEntries(LAUNCHES.map((x) => [x.id, x.id])), id, 'share.ts launches'));
+      const ids = ['katagami-launch', 'glyphfield-launch', 'claude-of-tanks-trailer', 'gt-series-a-b', 'jarhead-launch', 'local-search-launch'].map((id) => entry(Object.fromEntries(LAUNCHES.map((x) => [x.id, x.id])), id, 'share.ts launches'));
       const row = async (xs: string[]) => h('div', { gap: 14 }, ...(await Promise.all(xs.map(still))));
       return h('div', { width: W, height: H, background: NIGHT, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34 },
         h('div', { flexDirection: 'column', gap: 14 }, await row(ids.slice(0, 3)), await row(ids.slice(3))),
