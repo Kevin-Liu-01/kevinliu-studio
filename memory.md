@@ -2092,3 +2092,15 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 ## 2026-12-24 Touch reordering
 
 - Keep touch feedback in time with the shuffle and snap, even with audio muted. Skip it when motion is paused or reduced. A drop bump confirms a change of order only.
+
+## 2026-12-24 Aurematica moves to /photography
+
+- Kevin asked for his photo gallery here as a working photographer's contact, and stopped a new look for it: "keep the
+  old look that looked like a museum magazine, especially the hero", "elevate and build off of". So /photography alone
+  keeps Aurematica's own style: warm paper, ink, hairline rules, PP Mori, square corners. The opening plate, the etching
+  and the golden spiral come from the old site (`src/lib/etching.ts`).
+- PP Mori is a proprietary face, copied from the old site. Its notice there allows portfolios and proofs and asks for a
+  web license before commercial use. Kevin decides whether to license it.
+- The booking form writes an email in the visitor's own app. Kevin approved no form service, price list or calendar.
+- `public/photography` is 51 MB of frames named by number, never by person. The Aurematica card still records the old
+  site at aurematica.vercel.app.

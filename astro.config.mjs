@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { DEFAULT, LOCALES } from './src/i18n/locales.mjs';
 import { SITE } from './src/lib/site.ts';
+import { PHOTOS, photoSrc } from './src/lib/photography.ts';
 import { fieldSource } from './scripts/lib/field-engine.mjs';
 
 // Emit a normal content-addressed module. Only the battle imports it.
@@ -28,6 +29,8 @@ export default defineConfig({
   integrations: [columns, sitemap({
     // each page's lastmod is written after the build from what it prints (scripts/lastmod.mjs, lastmod.json)
     filter: (page) => !page.includes('/404'),
+    // the photography page names its photographs for image search
+    serialize: (item) => (item.url.endsWith('/photography') ? Object.assign(item, { img: PHOTOS.map((p) => ({ url: SITE + photoSrc(p) })) }) : item),
     // each page lists itself in every language (xhtml:link hreflang)
     i18n: { defaultLocale: DEFAULT, locales: Object.fromEntries(LOCALES.map((l) => [l.code, l.lang])) },
   })],

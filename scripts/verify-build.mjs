@@ -52,7 +52,7 @@ for (const dest of Object.keys(PHONE)) {
 // Astro publishes any .md under src/pages as a page (agent-docs scaffold writes a SKILL.md there; AGENTS.md)
 for (const f of walk(path.join(ROOT, 'src/pages')).filter((f) => f.endsWith('.md'))) fail(path.relative(ROOT, f), 'Astro publishes a .md under src/pages as a page; the routes skill is src/SKILL.md');
 
-for (const need of ['/index.html', '/cards.html', '/cards.md', '/share/about.jpg', '/share/cards.jpg', '/share/battle.jpg', '/share/arena.jpg', '/share/404.jpg', '/about.html', '/battle.html', '/battle/classic.html', '/404.html', '/robots.txt', '/llms.txt', '/llms-full.txt', '/index.md', '/sitemap-index.xml', '/favicon.ico', '/site.webmanifest']) {
+for (const need of ['/index.html', '/cards.html', '/cards.md', '/share/about.jpg', '/share/photography.jpg', '/photography.html', '/share/cards.jpg', '/share/battle.jpg', '/share/arena.jpg', '/share/404.jpg', '/about.html', '/battle.html', '/battle/classic.html', '/404.html', '/robots.txt', '/llms.txt', '/llms-full.txt', '/index.md', '/sitemap-index.xml', '/favicon.ico', '/site.webmanifest']) {
   if (!exists(need)) fail(need, 'missing');
 }
 // every page and text file in every language (src/i18n/locales.mjs)

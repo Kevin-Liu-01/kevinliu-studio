@@ -31,6 +31,14 @@ site, his GitHub profile and Kevin-Wiki pages `kb` does not mark private. Strike
 shorter and no other answer moves; a question left with no line stops the build and says so
 (`scripts/facts.test.mjs`, in `pnpm test`, checks both).
 
+## Photography
+
+`/photography` is the page for someone who wants to hire Kevin as a photographer. Its graph holds an `ImageGallery` of
+the photographs (creator, credit, copyright) and the page is about him. The sitemap lists every photograph on that
+page's entry (`astro.config.mjs`). Each photograph links to its full file and has its own address, `#photo-<frame>`.
+`/aurematica` and `/photos` redirect there (308). The booking form sends nothing itself: it writes an email in the
+visitor's own mail app, or copies the same words, so the site needs no server, key or stored message.
+
 ## IndexNow
 
 Bing's index feeds ChatGPT search, Copilot and DuckDuckGo, and IndexNow tells it (and Yandex) which pages changed, so

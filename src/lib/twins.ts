@@ -7,6 +7,7 @@ import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOM
 import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
+import { ROOMS, PHOTOS, GALLERY, CAMERA, PLACE, YEAR, photoSrc, type Photo, type Room } from './photography';
 import { LAUNCHES, REELS, launchSrc, launchCredits, clock, type Launch, type Reel } from './launches';
 
 const ring = rules.ring as string[];
@@ -55,6 +56,7 @@ const links = (code: string) => {
   return `- ${t('twin.linkCards')}: ${at(code, '/cards')}
 - ${t('twin.linkAbout')}: ${at(code, '/about')}
 - ${t('twin.linkLaunches')}: ${at(code, '/launches')}
+- ${t('twin.linkPhotography')}: ${at(code, '/photography')}
 - ${t('twin.linkBattle')}: ${at(code, '/battle')}
 - ${t('twin.linkEveryCard')}: ${at(code, '/llms-full.txt')}
 ${SOCIAL.map((s) => `- ${s.name}: ${s.url}`).join('\n')}
@@ -253,6 +255,43 @@ ${p.reels.map((r) => `## ${r.name}\n\n${r.films.join('\n')}`).join('\n\n')}
 `;
 }
 
+// /photography: a photograph's caption in the language (who, where), its alt (the English sentence in English, its caption
+// and number elsewhere, so no two share one), its twin line, and each room's name and words. Photography.astro prints
+// the same parts
+export const captionIn = (p: Photo, code = DEFAULT) => { const t = L(code).t; return t('photography.caption', { who: t(`photography.who.${p.who}`), where: t(`photography.where.${p.where}`) }); };
+export const altIn = (p: Photo & { n: number }, code = DEFAULT) => (code === DEFAULT ? p.alt : `${captionIn(p, code)} (${p.n})`);
+export function photographyParts(code = DEFAULT) {
+  const t = L(code).t;
+  const n = PHOTOS.length;
+  return {
+    heading: GALLERY,
+    edition: edition(code, '/photography.md'),
+    by: t('photography.by', { name: NAME }),
+    lead: t('photography.lead', { n }),
+    facts: [t('photography.taken', { place: PLACE, year: YEAR }), CAMERA],
+    rooms: ROOMS.map((r: Room) => ({
+      no: t('photography.room', { n: r.no }), name: r.name, kind: t(`photography.kind.${r.id}`), note: t(`photography.note.${r.id}`), count: t('photography.count', { n: r.photos.length }),
+      lines: r.photos.map((p) => `- [${p.n}](${SITE}${photoSrc(p)}): ${code === DEFAULT ? p.alt : captionIn(p, code)}`),
+    })),
+    book: t('photography.book'),
+    ask: t('photography.ask'),
+    contact: [`${t('twin.linkEmail')}: ${EMAIL}`, `${t('photography.book')}: ${at(code, '/photography')}#book`],
+  };
+}
+export function photographyMd(code = DEFAULT) {
+  const p = photographyParts(code);
+  return `# ${p.heading}
+
+${p.edition}${p.by}. ${p.lead} ${p.facts.join('. ')}.
+
+## ${p.book}
+
+${p.contact.map((x) => `- ${x}`).join('\n')}
+
+${p.rooms.map((r) => `## ${r.no}, ${r.name}\n\n${r.kind}. ${r.note}\n\n${r.lines.join('\n')}`).join('\n\n')}
+`;
+}
+
 // who he is and how to reach him: the top of llms.txt and llms-full.txt. The facts are free text above the first ##;
 // every ## section is a list of links, as the llms.txt convention asks (the guard checks it)
 const intro = (code: string) => {
@@ -282,6 +321,7 @@ export function llmsTxt(code = DEFAULT) {
 - [${t('cards.title')}](${at(code, '/cards')}.md): ${t('twin.pageCards', { n: fighters.length })}
 - [${t('frame.about')}](${at(code, '/about')}.md): ${t('twin.pageAbout', { name: NAME })}
 - [${t('launches.title')}](${at(code, '/launches')}.md): ${t('twin.pageLaunches', { n: LAUNCHES.length })}
+- [${t('twin.linkPhotography')}](${at(code, '/photography')}.md): ${t('twin.pagePhotography', { n: PHOTOS.length })}
 - [${t('battle.title')}](${at(code, '/battle')}.md): ${t('twin.pageBattle')}
 - [${t('battle.titleClassic')}](${at(code, '/battle/classic')}.md): ${t('battle.descriptionClassic', { name: NAME })}
 - [${t('twin.everyCardInFull')}](${at(code, '/llms-full.txt')})
@@ -297,7 +337,7 @@ ${fighters.map((f) => `- [${f.title}](${SITE}${cardPath(f, code)}.md): ${answerI
 }
 
 export function llmsFullTxt(code = DEFAULT) {
-  return [intro(code), aboutMd(code), launchesMd(code), battleMd(code), ...fighters.map((f) => cardMd(f, code))].join('\n---\n\n');
+  return [intro(code), aboutMd(code), launchesMd(code), photographyMd(code), battleMd(code), ...fighters.map((f) => cardMd(f, code))].join('\n---\n\n');
 }
 
 // path (without its language) to twin, per language
@@ -306,6 +346,7 @@ const twinsOf = (code: string): Record<string, () => string> => ({
   '/cards': () => cardsMd(code),
   '/about': () => aboutMd(code),
   '/launches': () => launchesMd(code),
+  '/photography': () => photographyMd(code),
   '/battle': () => battleMd(code),
   '/battle/classic': () => battleMd(code), // the same rules, drawn another way
   ...Object.fromEntries(fighters.map((f) => [`/cards/${f.id}`, () => cardMd(f, code)])),

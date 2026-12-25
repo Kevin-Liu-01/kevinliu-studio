@@ -45,7 +45,8 @@ header.top .track .modes {--segw:90px}
 .modes>a[aria-current] .l-off {opacity:0}
 .modes>a[aria-current] .l-on {opacity:1}
 
-/* The match's own keys are one more pill beside the settings. They join the More sheet before the places run short of room. */
+/* The match's own keys are one more pill beside the settings. They join the More sheet before the places run short of room:
+   five places and every key need 1280 px, and 1340 with a touch screen's larger keys. */
 header.top button:where(.tk) {cursor:pointer}
 header.top [hidden] {display:none!important}
 header.top .match .tk {letter-spacing:0;font-variant-numeric:tabular-nums}
@@ -63,13 +64,16 @@ header.top .face {display:block;width:26px;height:26px;border-radius:50%;backgro
 #more-sheet .keys span {min-width:0;hyphens:auto;overflow-wrap:break-word}
 #more-sheet .keys .tk>:first-child {flex:none;min-width:22px}
 #more-sheet .cloths {display:flex;gap:6px;padding:4px 0}
-@media (max-width:1259px) {
+@media (max-width:1279px),(max-width:1339px) and (pointer:coarse) {
   header.top .match,header.top .track .wide:not(.seg),header.top .track .lang-key {display:none}
   header.top .track .narrow {display:inline-grid}
 }
 @media (max-width:819px) {header.top .track .seg {display:none}}
 @media (min-width:820px) and (max-width:959px) {header.top .track .seg.wide {display:inline-grid}}
 @media (min-width:840px) {#more-sheet:popover-open {display:grid!important;left:auto;width:400px;inset-block:calc(var(--frame) + 4px) auto;max-height:calc(100dvh - var(--frame) - 12px)}}
-@media (min-width:1260px) {#more-sheet {display:none!important}}
+@media (min-width:1280px) and (not (pointer:coarse)),(min-width:1340px) {#more-sheet {display:none!important}}
+/* a translated header's longer words: the places tighten beside the keys, and the switch waits in the sheet a little longer */
+@media (min-width:920px) and (max-width:1379px) {[lang]:not([lang=en]) header.top .links a {padding:0 8px}}
+@media (max-width:859px) {[lang]:not([lang=en]) header.top .track .seg.wide {display:none}}
 /* on a phone held sideways the rows stand two abreast */
 @media (max-height:520px) and (max-width:959px) {#more-sheet .keys {grid-template-columns:repeat(4,minmax(0,1fr))} #more-sheet:popover-open {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;left:auto;width:min(680px,calc(100vw - 16px))} #more-sheet .modes {--segw:84px} #more-sheet :is(.keys,.cloths) {grid-column:1/-1}}

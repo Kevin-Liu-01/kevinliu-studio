@@ -1,10 +1,10 @@
 ---
 // The frame (redesign A, 12-11; BRIEF.md section 4 Frame): 56 px of the page's ground (64 on a touch screen), the same on every page
 // and never moving between them. Left: the kl mark and "Kevin Liu", shown at every width (the h1 on home; elsewhere
-// the way home, each page's own h1 in its content). Then the three places, Cards, Battle and About; the current one
+// the way home, each page's own h1 in its content). Then the five places, Cards, Battle, Films, Photos and About; the current one
 // is a pill of ink (flat, 12-15). Right: one white pill for every setting: the language key, the Human and
-// Machine switch, Sound, Motion and Theme. Below 840 px the track keeps Sound and a More key, whose sheet holds
-// Language, the view, Motion and Theme as spaced rows (and Sound below 440 px). src/scripts/frame.js drives the plate, the menus and the keys.
+// Machine switch, Sound, Motion and Theme. Below 920 px the track keeps Sound and a More key, whose sheet holds
+// Language, the view, Motion and Theme as spaced rows (and Sound below 500 px). src/scripts/frame.js drives the plate, the menus and the keys.
 // Both battles print this same header (BattleFrame.astro, battle=): the switch between the three of them stands where Human and
 // Machine does (BattleModes.astro), and the match's own keys are one more pill beside the track, or rows of the sheet.
 import { SOUND_WANTED } from '../lib/state.mjs';
@@ -23,6 +23,7 @@ const NAV = [
   { href: l.p('/cards'), label: l.t('frame.cards') },
   { href: l.p('/battle'), label: l.t('frame.battle') },
   { href: l.p('/launches'), label: l.t('frame.launches') },
+  { href: l.p('/photography'), label: l.t('frame.photography') },
   { href: l.p('/about'), label: l.t('frame.about') },
 ];
 const cur = (href: string) => path === href || (path.startsWith(href) && path[href.length] === '/');

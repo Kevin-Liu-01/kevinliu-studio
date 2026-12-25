@@ -1,0 +1,6 @@
+---
+import Photography from '../../views/Photography.astro';
+import { OTHER } from '../../i18n/locales.mjs';
+export const getStaticPaths = () => OTHER.map((lang) => ({ params: { lang } }));
+---
+<Photography code={Astro.params.lang!} />
