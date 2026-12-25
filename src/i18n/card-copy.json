@@ -1,5 +1,6 @@
 {
   "es": {
+    "reset": "No quedan PP para ningún movimiento.",
     "sites": [
       [
         "Otoño 2024",
@@ -48,6 +49,7 @@
     }
   },
   "fr": {
+    "reset": "Aucune attaque n’a de PP.",
     "sites": [
       [
         "Aut. 2024",
@@ -96,6 +98,7 @@
     }
   },
   "de": {
+    "reset": "Alle Attacken sind ohne PP.",
     "sites": [
       [
         "Herbst 2024",
@@ -144,6 +147,7 @@
     }
   },
   "pt": {
+    "reset": "Nenhum golpe tem PP.",
     "sites": [
       [
         "Outono 2024",
@@ -192,6 +196,7 @@
     }
   },
   "ja": {
+    "reset": "すべての技のPPが切れました。",
     "sites": [
       [
         "2024年秋",
@@ -240,6 +245,7 @@
     }
   },
   "ko": {
+    "reset": "모든 기술의 PP가 소진되었습니다.",
     "sites": [
       [
         "2024년 가을",
@@ -288,6 +294,7 @@
     }
   },
   "zh": {
+    "reset": "所有招式的 PP 均已耗尽。",
     "sites": [
       [
         "2024 年秋",

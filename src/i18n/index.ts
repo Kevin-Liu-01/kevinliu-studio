@@ -11,6 +11,7 @@ import * as site from '../lib/site';
 import { entry, nth } from '../lib/checked.ts';
 import { ABILITIES } from '../../scripts/lib/abilities.mjs';
 import cardCopy from './card-copy.json';
+import cardNames from './card-names.json';
 import enUi from './en/ui.json';
 import enContent from './en/content.json';
 import enUiRaw from './en/ui.json?raw';
@@ -71,14 +72,27 @@ export function make(code: string) {
   const en = code === DEFAULT;
   const ui = (en ? enUi : merge(enUi, enUi, fileOf(loc.gt, 'ui'), code, 'ui')) as Ui;
   const c = (en ? fresh : merge(fresh, enContent, fileOf(loc.gt, 'content'), code, 'content')) as Content;
+  // Localize labels, leaving the English identifiers used by the engine, preview art and receipts intact.
+  const cardName = (name: string) => en ? name : entry(entry(cardNames, name, 'card name'), code);
   // the battle's words: only what this language changes, so the battle falls back to its own English for the rest
   const battle = en ? {} : Object.fromEntries(Object.entries(merge(freshBattle, enBattle, fileOf(loc.gt, 'battle'), code, 'battle') as Record<string, string>).filter(([k, v]) => v !== freshBattle[k]));
   // and the features of the moves the battle shares with the cards by name (it prints the card's own feature for those),
   // from the translated card text, ending as the battle's English lines do; the battle's own card text (its trait rules,
   // its other moves, its forms') is in battle.json (source.mjs battleSource)
   if (!en) {
+    for (const name of Object.keys(cardNames)) battle[`name.${name}`] = cardName(name);
+    // A few descriptions mention another move or tower by its original name. Only rewrite these
+    // references in card copy. A word like "Traverse" can also be an ordinary French verb.
+    const reference = (s: string) => s.replace(/Weight Axis|Palmer Mortar|Doctor|Paw Points/g, cardName);
+    for (const copy of Object.values(c.cards)) {
+      copy.rule = reference(copy.rule);
+      copy.features = copy.features.map(reference);
+      copy.moves = copy.moves.map(reference);
+    }
+    for (const [key, text] of Object.entries(battle)) if (key.startsWith('card.')) battle[key] = reference(text);
     // Signature abilities are authored here on the site, outside the synced rounds.
-    const { abilities } = entry(cardCopy, code);
+    const { abilities, reset } = entry(cardCopy, code);
+    battle['card.shared.move.Hard Reset.feature'] = reset;
     for (const [id, { name }] of Object.entries(ABILITIES)) {
       battle[`card.${id}.move.${name}.feature`] = entry(abilities, id, 'ability');
     }
@@ -100,6 +114,7 @@ export function make(code: string) {
   const nf = en ? null : new Intl.NumberFormat(loc.lang, { maximumFractionDigits: 3 });
   return {
     battle,
+    cardName,
     code,
     en,
     lang: loc.lang,
@@ -120,7 +135,7 @@ export function make(code: string) {
       const english = String(cardLib.M.unitOf(value, unit));
       return en ? english : (ui.units as Record<string, string>)[english] ?? english;
     },
-    /** a card's move line with its name, untranslated, where {move} stands */
+    /** a card's move line with its display name where {move} stands */
     move: (id: string, i: number, name: string) => nth(c.cards[id as keyof Content['cards']].moves, i, `${id} move`).replace('{move}', () => name),
   };
 }

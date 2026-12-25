@@ -33,7 +33,7 @@ export const factIn = (f: Fighter, key: string, code = DEFAULT) => { const l = L
 export const whatIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).what;
 export const answerIn = (f: Fighter, code = DEFAULT) => wordsOf(f, code).answer;
 export const ruleIn = (f: Fighter, code = DEFAULT) => (f.trait ? (wordsOf(f, code) as { rule?: string }).rule ?? f.trait.rule : '');
-export const moveLineIn = (f: Fighter, i: number, code = DEFAULT) => L(code).move(f.id, i, nth(f.moves, i, `${f.id} move`).name);
+export const moveLineIn = (f: Fighter, i: number, code = DEFAULT) => L(code).move(f.id, i, L(code).cardName(nth(f.moves, i, `${f.id} move`).name));
 const discs = (f: Fighter, code: string) => f.disciplines.map((d) => L(code).disc(d));
 export const bioIn = (code = DEFAULT) => L(code).c.bio;
 // The home's title, its lead (who Kevin is and where he works) and its description, Kevin's lines of 2026-11-13 in
@@ -79,7 +79,7 @@ const edition = (code: string, p: string) => (code === DEFAULT ? '' : `${L(code)
 
 export function homeMd(code = DEFAULT) {
   const l = L(code), t = l.t;
-  const rows = fighters.map((f, i) => `| ${String(i + 1).padStart(2, '0')} | ${link(f, code)} | ${f.year} | ${discs(f, code).join(', ')} | ${f.cost} | ${f.stats.hp} | ${f.trait?.name ?? ''} | ${liveLink(liveIn(f, code))} |`);
+  const rows = fighters.map((f, i) => `| ${String(i + 1).padStart(2, '0')} | ${link(f, code)} | ${f.year} | ${discs(f, code).join(', ')} | ${f.cost} | ${f.stats.hp} | ${f.trait ? l.cardName(f.trait.name) : ''} | ${liveLink(liveIn(f, code))} |`);
   return `# ${NAME}
 
 ${edition(code, '/index.md')}${openingIn(code)}
@@ -135,7 +135,7 @@ export function cardParts(f: Fighter, code = DEFAULT) {
     links: [live && `- ${t('twin.live')}: ${live}`, repo && `- ${t('twin.source')}: ${repo}`, team && `- ${t('twin.battle')}: ${at(code, '/battle')}#team=${team.join(',')}`].filter((x): x is string => !!x),
     record: [`- ${t('twin.inks')}: ${f.cost}`, `- ${t('twin.stats', { hp: f.stats.hp, atk: f.stats.atk, def: f.stats.def, spd: f.stats.spd })}`],
     facts: factLines(f).map((x) => `- **${factIn(f, x.key, code)}**. ${t('twin.receipt')}: \`${x.receipt}\``),
-    trait: f.trait ? `**${f.trait.name}**. ${ruleIn(f, code)} ${t('twin.receipt')}: \`${f.trait.receipt}\`` : null,
+    trait: f.trait ? `**${l.cardName(f.trait.name)}**. ${ruleIn(f, code)} ${t('twin.receipt')}: \`${f.trait.receipt}\`` : null,
     moves: f.moves.map((m, j) => `- ${moveLineIn(f, j, code)} ${t('twin.receipt')}: \`${m.receipt}\``),
     related: relatedOf(f).map((g) => `- ${link(g, code)} (${discs(g, code).join(', ')})`),
     pinned: f.pinned ? t('twin.pinned', { sha: f.pinned.sha, date: f.pinned.date }) : null,

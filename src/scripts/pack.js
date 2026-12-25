@@ -20,7 +20,7 @@ function print(stage, id, box) {
   img.decoding = 'async';
   img.alt = '';
   img.onload = () => face.append(img);
-  img.src = prints[`../battle/prints/${id}.webp`];
+  img.src = globalThis.CARD_PRINTS?.[id]?.full ?? prints[`../battle/prints/${id}.webp`];
   const foil = document.createElement('i');
   face.append(foil);
   card.append(back, face);

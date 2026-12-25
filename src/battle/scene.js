@@ -1,5 +1,5 @@
 import { $, active, esc, effect, rivalMove } from './hud.js';
-import { beats, damageSteps, print } from './engine.js';
+import { beats, cardName, damageSteps, print } from './engine.js';
 import { dealCards, playMatAttack, bendCard, slideTime } from './mat.js';
 import { playCard } from './hand.js';
 import { attackCamera, knockoutLabelY, moveCamera } from './camera.js';
@@ -33,7 +33,7 @@ export function describe(e, E, t) {
   const side = t(e.side === 'player' ? 'side.you' : 'side.rival') + ' · ';
   switch (e.kind) {
     case 'move':
-      return t('log.move', { side, card: E.fighterDef(e.card).title, move: e.move.name });
+      return t('log.move', { side, card: E.fighterDef(e.card).title, move: cardName(e.move.name) });
     case 'hit':
       return t(e.ko ? 'log.hit.out' : 'log.hit', {
         target: who(e.target),
@@ -41,7 +41,7 @@ export function describe(e, E, t) {
         share: e.crit ? t('chip.critical') : '',
       });
     case 'miss':
-      return t('live.miss', { move: e.move.name });
+      return t('live.miss', { move: cardName(e.move.name) });
     case 'switch':
       return t(e.reason === 'lead' ? 'log.switch.lead' : 'log.switch.in', { side, card: E.fighterDef(e.card).title });
     case 'item':
@@ -51,9 +51,9 @@ export function describe(e, E, t) {
     case 'ko':
       return t('log.ko', { who: who(e.fighter) });
     case 'trait':
-      return side + e.trait + ' ' + (e.detail ?? '');
+      return side + cardName(e.trait) + ' ' + (e.detail ?? '');
     case 'transform':
-      return side + e.name + ' · ' + t('level', { n: e.to.level });
+      return side + cardName(e.name) + ' · ' + t('level', { n: e.to.level });
     case 'effect':
       return (
         who(e.fighter) +
@@ -405,7 +405,7 @@ export function createScene(E, t, paint, play, speed, health) {
     el.dataset.side = side;
     el.setAttribute('aria-hidden', 'true');
     el.style.setProperty('--accent', signature(card, move.id).color);
-    el.innerHTML = `<div class="band"><i></i></div><img alt="" src="${print(card)}"><b>${esc(move.name)}</b>`;
+    el.innerHTML = `<div class="band"><i></i></div><img alt="" src="${print(card)}"><b>${esc(cardName(move.name))}</b>`;
     const [band, art, name] = el.children;
     await Promise.race([art.decode().catch(() => {}), wait(260)]);
     clearTimeout(timer);
@@ -462,7 +462,7 @@ export function createScene(E, t, paint, play, speed, health) {
       start = point(actor(side)),
       end = point(actor(target));
     const title =
-      move?.move.name ||
+      (move && cardName(move.move.name)) ||
       item?.name ||
       (find('guard') && t('scene.guard')) ||
       (e.card && E.fighterDef(e.card).title) ||

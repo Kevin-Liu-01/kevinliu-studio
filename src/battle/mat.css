@@ -181,6 +181,8 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
  font:750 9.3cqw/1.05 var(--serif);letter-spacing:-.03em;text-wrap:balance
 }
 .card-title.long {font-size:8.4cqw}
+.card-title:has(>span) {flex-wrap:wrap;row-gap:0;text-align:center}
+.card-title>span {flex-basis:100%;font-size:min(1em,calc(80cqw / var(--fit)));hyphens:manual}
 .reserve .card-title {font-size:10.6cqw;min-height:16%}
 .reserve .card-title.long {font-size:9.4cqw}
 .fighter .card::before {
@@ -345,7 +347,7 @@ html:not([data-paused]) .life-track::before {transition:transform .32s .15s ease
 }
 /* The near hand stays upright. Leave a stable hit area when lifting a card. */
 [data-side=player] .hand {
- --fan-y:96cqh;--spread:-.11;--fan:min(15cqw,20cqh);
+ --fan-y:96cqh;--spread:-.075;--fan:max(70px,min(15cqw,20cqh));
  position:absolute;left:50%;top:calc(50% - var(--center) + var(--fan-y));translate:-50% -50%;
  display:flex;align-items:center;justify-content:center;z-index:5
 }
@@ -367,11 +369,11 @@ button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
  color:#fff;box-shadow:0 0 0 1px #172644c9,0 2px #94a2b6,0 5px 9px #0c162759
 }
 .move-card b {
- position:relative;display:grid;align-items:center;margin-top:3%;padding:0 8%;height:24%;font-size:max(8px,12.4cqw);
- line-height:1.01;font-weight:800;letter-spacing:-.025em;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere;
+ position:relative;display:grid;align-items:center;margin-top:3%;padding:0 8%;height:24%;font-size:min(12.4cqw,calc(83cqw / var(--fit)));
+ line-height:1.01;font-weight:800;letter-spacing:-.025em;text-wrap:balance;hyphens:manual;line-break:strict;
  text-shadow:0 1px 2px #050818
 }
-.move-card b.long {font-size:max(7px,10.3cqw)}
+:lang(ko) .move-card b {word-break:keep-all}
 .move-card::before {
  content:'';position:absolute;inset:1.8% 2.25%;border-radius:7%/5.6%;
  background:linear-gradient(#0c1729 1%,#0c1729ee 18%,transparent 35% 67%,#0a142ae8 82%,#081327 96%),
@@ -384,10 +386,10 @@ button.in-hand:last-child:not(:only-child) {--bend:8;--dip:6%}
 }
 .move-card span,.move-card small {
  position:absolute;bottom:2%;left:7%;height:20%;display:flex;align-items:center;gap:2cqw;font-weight:800;
- font-size:max(8px,11.5cqw);line-height:1;font-variant-numeric:tabular-nums
+ font-size:11.5cqw;line-height:1;font-variant-numeric:tabular-nums
 }
 .move-card .ic {width:1em;height:1em;color:var(--accent)}
-.move-card small {left:auto;right:7%;font-weight:700;font-size:max(7px,10cqw);color:#e4eafa}
+.move-card small {left:auto;right:7%;font-weight:700;font-size:10cqw;color:#e4eafa}
 .in-hand.chosen {z-index:2}
 .in-hand.chosen .move-card {
  transform:translateY(-51%) rotate(calc(var(--bend,0)*-1deg)) scale(1.08);
@@ -440,7 +442,7 @@ button.in-hand[data-aim=card] {rotate:0deg;z-index:3}
 }
 @container (aspect-ratio < 1.13) {
  [data-side=rival] .in-hand {--back:min(11cqw,8.2cqh);top:calc(-4% - abs(var(--slot))*var(--back)*.08)}
- [data-side=player] .hand {--fan:min(23.4cqw,15.3cqh);--fan-y:95.6cqh;--spread:-.075}
+ [data-side=player] .hand {--fan:min(23.4cqw,max(70px,15.3cqh));--fan-y:95.6cqh;--spread:-.075}
  .draw-stack::before {box-shadow:0 2px #ffeac4,0 3px #907564,0 5px #ffeec9,0 7px #201d33,0 9px 6px #1008199c}
 }
 
@@ -451,15 +453,15 @@ button.in-hand[data-aim=card] {rotate:0deg;z-index:3}
 }
 @container (height < 410px) {
  .swatches button {aspect-ratio:1.54}
- .move-card b {height:28%;padding-inline:6%;font-size:max(8px,13cqw)}
- [data-side=player] .hand {--fan:min(15cqw, max(58px,21cqh))}
+ .move-card b {height:28%;padding-inline:6%;font-size:min(13cqw,calc(87cqw / var(--fit)))}
+ [data-side=player] .hand {--fan:min(23cqw,max(70px,min(15cqw,21cqh)));--spread:-.07;--fan-y:98cqh}
 }
 
 @container (height < 460px) and (aspect-ratio < 1.13) {
  [data-mode=mat] .turns {align-self:start}
  [data-mode=mat] .swatches {padding:3px;gap:3px}
  [data-mode=mat] .swatches button {width:min(7cqw,5.8cqh);aspect-ratio:1.25}
- [data-side=player] .hand {--fan:min(23cqw,18cqh);--fan-y:97.25cqh}
+ [data-side=player] .hand {--fan:min(23cqw,max(70px,18cqh));--fan-y:98cqh}
  .draw-stack {top:44%}
  [data-side=rival] .draw-stack {top:47.6%}
 }
