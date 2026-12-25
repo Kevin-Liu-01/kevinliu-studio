@@ -53,15 +53,15 @@ export function cardIn(f: Fighter, code: string, opts: Record<string, unknown> =
   if (l.en) return card(f, opts);
   const copy = l.c.cards[f.id as keyof typeof l.c.cards];
   const moves = f.moves.map((m, i) => {
-    const feature = nth(copy.features, i, `${f.id} move`);
-    if (!m.face || typeof m.face !== 'object') return { ...m, feature };
+    const name = l.cardName(m.name), feature = nth(copy.features, i, `${f.id} move`);
+    if (!m.face || typeof m.face !== 'object') return { ...m, name, feature };
     // HackPrinceton's three site rows have a season and a short caption instead of the full feature.
     const site = nth(entry(cardCopy, code).sites, i, 'site caption');
     const season = nth(site, 0), line = nth(site, 1);
-    return { ...m, feature, face: { ...m.face, season, line } };
+    return { ...m, name, feature, face: { ...m.face, season, line } };
   });
   const rule = ruleIn(f, code);
-  const local = { ...f, moves, what: copy.what, ...(f.trait && { trait: { ...f.trait, rule } }) };
+  const local = { ...f, moves, what: copy.what, ...(f.trait && { trait: { ...f.trait, name: l.cardName(f.trait.name), rule } }) };
   const size = printSize(f.id, rule, moves);
   const caption = [3.75, 3.5, 3.25, 3, 2.8].find((s) => lines(copy.what, 68.7 / s) <= 2) ?? 2.55;
   // The English typesetter keeps the last few words on one line using Latin advance widths.
@@ -76,12 +76,13 @@ const MOVEWORD = /<span data-t="([\w.]+)"(?: data-a="([^"]*)")?>[^<]*<\/span>/g;
 
 // one exact piece of a round's markup swapped for its translation: it must be there, so a changed round fails the build
 
-/** A move's line as the card page and the sheet print it: its name, untranslated, in bold */
+/** A move's line as the card page and the sheet print it: its localized name in bold */
 export function moveHtml(f: Fighter, i: number, code: string) {
   const mv = nth(f.moves, i, `${f.id} move`);
   if (L(code).en) return M.moveText(mv) as string;
-  const parts = L(code).move(f.id, i, '\u0000').split('\u0000');
-  return `${esc(nth(parts, 0))}<b>${M.t(mv.name)}</b>${esc(nth(parts, 1, `${f.id} move ${i} {move}`))}`;
+  const l = L(code);
+  const parts = l.move(f.id, i, '\u0000').split('\u0000');
+  return `${esc(nth(parts, 0))}<b>${M.t(l.cardName(mv.name))}</b>${esc(nth(parts, 1, `${f.id} move ${i} {move}`))}`;
 }
 
 /** The lens's sheet for a card (markup.js sheet), its words in the language */
@@ -100,6 +101,7 @@ export function sheetIn(f: Fighter, code: string) {
   // row prints must be the battle's English, so a word either side renames stops the build here
   const tc = l.c.cards[f.id as keyof typeof l.c.cards] as { features?: string[] } | undefined;
   f.moves.forEach((mv, i) => {
+    h = swap(h, `<b>${M.t(mv.name)}</b>`, `<b>${M.t(l.cardName(mv.name))}</b>`, `i18n room: ${where} name ${i}`);
     const tr = tc?.features?.[i];
     if (tr && tr !== mv.feature) h = swap(h, `<p class="mvf">${M.t(mv.feature)}</p>`, `<p class="mvf">${esc(tr)}</p>`, `i18n room: ${where} move ${i}`);
   });
