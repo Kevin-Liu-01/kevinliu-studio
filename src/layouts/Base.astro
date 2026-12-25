@@ -108,7 +108,7 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <script is:inline set:html={BOOT} />
 <script is:inline set:html={VT} />
 {heavy && <Release />}
-<style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}:root{--mask-win:${masks.win}}${room ? bakeRule : ''}`}></style>
+<style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}${room ? `:root{--mask-win:${masks.win}}${bakeRule}` : ''}`}></style>
 <link rel="stylesheet" href={versioned('/ex/ui.css')} />
 {room && <link rel="stylesheet" href={versioned('/ex/card.css')} />}
 {/* only a page that runs the rituals takes their sheet: it opts the page into cross-document View Transitions, which on
