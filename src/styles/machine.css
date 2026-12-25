@@ -96,7 +96,7 @@ html:root[data-mode='machine'] {
 @media (max-width: 519px) { header.top .nm { display: contents; } :root[data-mode='machine'] header.top .nm > .mx { display: none; } }
 :root[data-mode='machine'] header.top .brand .kl { display: none; }
 :root[data-mode='machine'] header.top .kl-mx { display: grid; place-items: center; width: 28px; height: 28px; flex: none; font: 700 22px/1 var(--mono); color: var(--t-dim); }
-@media (max-width: 639px) { :root[data-mode='machine'] header.top .kl-mx { width: 24px; height: 24px; font-size: 18px; } }
+@media (max-width: 839px), (max-width: 959px) and (pointer: coarse) { :root[data-mode='machine'] header.top .kl-mx { width: 24px; height: 24px; font-size: 18px; } }
 /* a link's address is laid over its label's box, centred, on one line */
 :root[data-mode='machine'] :is(header.top .links, .pager) a.sw > .mx { display: grid; place-items: center; padding: 0; white-space: nowrap; }
 :root[data-mode='machine'] header.top .links a.sw[aria-current='page'] > .mx { color: var(--t-hi); text-decoration: underline; text-underline-offset: 4px; }

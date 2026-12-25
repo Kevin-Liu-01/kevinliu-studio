@@ -84,19 +84,20 @@ html[data-lens] header.top.site { z-index: 1; }
 header.top .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 8px; color: var(--ink-1); text-decoration: none; min-height: 40px; -webkit-tap-highlight-color: transparent; }
 header.top .brand .kl { width: 28px; height: 28px; flex: none; }
 header.top .brand :is(h1, .name) { margin: 0; font: 600 20px/24px var(--sans); white-space: nowrap; text-box: trim-both cap alphabetic; }
-/* the places; the current one is a pill of ink with the panel's white label at 600 */
+/* Keep the same text metrics when a different link becomes current.
+   Let the links give up some padding as the full settings track first appears. */
 header.top .links { position: relative; isolation: isolate; display: flex; gap: 2px; margin-right: auto; min-width: 0; }
 header.top .links a {
-  position: relative; display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: 22px;
-  font: 500 14px/20px var(--sans); color: var(--ink-2); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  position: relative; display: grid; place-items: center; height: 40px; padding: 0 clamp(4px, 4vw - 30px, 14px); border-radius: 22px;
+  font: 550 14px/20px var(--sans); color: var(--ink-2); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
   transition: color var(--t-tint, 100ms) var(--ease, ease-out), transform var(--t-out, 90ms) var(--ease, ease-out);
 }
-header.top .links a[aria-current='page'] { color: var(--clay); background: var(--ink-1); font-weight: 600; }
+header.top .links a[aria-current='page'] { color: var(--clay); background: var(--ink-1); }
 /* a hover lifts a place's label to ink; the current place keeps its panel-white label on its ink pill (round 6, Kevin
    12-19: the hover's ink on the ink pill left the current pill blank in every theme) */
 @media (hover: hover) and (pointer: fine) { header.top .links a:not([aria-current='page']):hover { color: var(--ink-1); } }
 header.top .links a:active { transform: scale(var(--press-s, 0.98)); transition: none; }
-@media (pointer: coarse) { header.top .links a { height: 44px; font-size: 16px; line-height: 22px; } }
+@media (pointer: coarse) { header.top .links a { height: 44px; font-size: clamp(14px, 2vw - 8px, 16px); line-height: 22px; } }
 /* the track: one white pill for every setting */
 header.top .track {
   position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 2px; padding: 4px;
@@ -128,8 +129,7 @@ header.top .swapi > .i { transition: none; }
 /* a touch screen's keys take 44 px to the finger whatever their drawn size */
 @media (pointer: coarse) { .tk::before { content: ''; position: absolute; inset: -4px; } }
 .track .narrow { display: none; }
-/* below 840 px the track keeps Sound and More (five places and the full track share the bar from there); More's sheet
-   holds the rest, and below 440 Sound too, so the places never squeeze. Labels clip, they are never removed */
+/* The compact track keeps More, Sound from 440 px and the mode switch from 760 px. */
 @media (max-width: 439px) { #sound { display: none; } #more-sheet .row.snd { display: flex; } }
 @media (max-width: 839px), (max-width: 959px) and (pointer: coarse) {
   header.top.site { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
@@ -141,12 +141,13 @@ header.top .swapi > .i { transition: none; }
   header.top .track .narrow { display: inline-grid; }
   header.top .track { padding: 2px; }
 }
+@media (min-width: 760px) { header.top .track .seg.wide { display: inline-grid; } }
 /* the narrowest phones, and a translated header's longer words (Acerca de, Über mich, À propos): the keys tighten, with
    the screen's width down to 320 px, where five places and More share the bar */
-@media (max-width: 419px) {
+@media (max-width: 579px) {
   header.top.site { gap: 2px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
   header.top .links { gap: 0; }
-  header.top .links a { padding: 0 4px; font-size: 3.6vw; }
+  header.top .links a { padding: 0 4px; font-size: min(3.6vw, 14px); }
   [lang]:not([lang=en]) .links a { padding: 0 2px; }
 }
 /* five places (Cards, Battle, Films, Photos, About) and the track leave the name no room on a phone: below 520 px it gives way in
@@ -228,12 +229,14 @@ header.top .menu a[aria-selected='true'] .ck { opacity: 1; }
 
 /* ---------- the scrollbar ----------
    One pill of the page's own ink in a clear 12 px channel, on the page and in every sheet, menu and list that scrolls. A
-   touch screen keeps its own. --bar is the channel's width, so a page that never scrolls (the battle) can leave the same
-   room and its header stands where every other page's does. */
-:root { --bar: 0px; }
+   touch screen keeps its own. Reserve the browser's actual gutter on every page, including the fixed battle.
+   Overlay scrollbars take no space. */
+:root { scrollbar-gutter: stable; }
 @media (pointer: fine) {
+  /* WebKit drops the gutter when Battle's body hides overflow. Keep the
+     viewport as the scroller even on a short page or a partial response. */
+  :root { overflow: hidden scroll; }
   @supports selector(::-webkit-scrollbar) {
-    :root { --bar: 12px; }
     ::-webkit-scrollbar { width: 12px; height: 12px; }
     ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
     ::-webkit-scrollbar-button { display: none; }

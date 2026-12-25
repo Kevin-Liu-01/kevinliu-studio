@@ -237,7 +237,7 @@ export const roundScripts = [...HEAD.matchAll(/<script defer src="([^"]+)"><\/sc
 // The page head's piece the card needs: the neumorphic tokens (the face is public/fonts/katagami-round-site.woff2, Base.astro)
 export const neuTokens = fs.readFileSync(path.join(VX, 'vendor/neu-tokens.css'), 'utf8').replace(/^\/\*.*\*\/\n/, '');
 
-// The icon sprite build.mjs inlines at the foot of each page (icons.svg plus the card's own symbols), less the battle
+// The icon sprite placed before the header on each page (icons.svg plus the card's own symbols), less the battle
 // keys' glyphs (round 5), which only the battle draws: it gets the whole set from shared/excard.js. A page that does not
 // load the wall's markup.js keeps only the symbols it names (scripts/minify-dist.mjs pruneSprite)
 const ICONS_SVG = fs.readFileSync(path.join(EX, 'icons/icons.svg'), 'utf8');

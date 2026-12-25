@@ -114,6 +114,7 @@ const sound = versioned('/sound/sound.js');
   <noscript><style is:inline>#app{display:none!important}.kl-twin.kl-twin{position:static;width:auto;height:auto;clip-path:none;padding:24px}body{overflow:auto!important}</style></noscript>
 </head>
 <body>
+  <Fragment set:html={battleSprite} />
   <Header path={path} battle={mode} />
   <Fragment set:html={twinSection} />
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
@@ -186,7 +187,6 @@ const sound = versioned('/sound/sound.js');
       }
     }, 12000);
   </script>
-  <Fragment set:html={battleSprite} />
   <script>import '../battle/main.js';</script>
 </body>
 </html>

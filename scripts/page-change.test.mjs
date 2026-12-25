@@ -16,6 +16,13 @@ test('the battle and every other page print the same header in the same styles',
   assert.match(frame, /::view-transition-group\(frame\)[^{]*\{ animation: none; \}/);
 });
 
+test('the header can paint its icons before the rest of either page arrives', () => {
+  for (const [page, sprite] of [[base, 'sprite'], [battle, 'battleSprite']]) {
+    const beforeHeader = page.slice(page.indexOf('<body>'), page.indexOf('<Header '));
+    assert.ok(beforeHeader.includes(`set:html={${sprite}}`), `${sprite} must be available at header paint`);
+  }
+});
+
 test('the table rises on the way in, unless motion is paused or reduced', async () => {
   const script = battle.match(/<script is:inline>([\s\S]*?pagereveal[\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
