@@ -49,8 +49,17 @@ export const homeDescriptionIn = (code = DEFAULT) => {
 const openingIn = homeLeadIn;
 export const descriptionIn = (code = DEFAULT) => L(code).c.description;
 
+// Use a site path for the live button and a canonical URL in text and metadata.
+export const projectIn = (f: Fighter, code = DEFAULT) => f.id === 'aurematica' ? lp(code, '/photography') : f.url;
+export function liveIn(f: Fighter, code = DEFAULT) {
+  const url = projectIn(f, code);
+  return url?.startsWith('/') ? SITE + url : url;
+}
+
+const liveLink = (url?: string) => url ? `[${host(url)}](${url})` : '';
+
 // /cards' twin table, one row per card (Cards.astro prints each row in its card's row)
-export const cardsRows = (code = DEFAULT) => fighters.map((f, i) => `| ${String(i + 1).padStart(2, '0')} | ${link(f, code)} | ${f.year} | ${whatIn(f, code)} | ${f.url ? `[${host(f.url)}](${f.url})` : ''} | ${repoOf(f) ? `[${L(code).t('twin.sourceLink')}](${repoOf(f)})` : ''} |`);
+export const cardsRows = (code = DEFAULT) => fighters.map((f, i) => `| ${String(i + 1).padStart(2, '0')} | ${link(f, code)} | ${f.year} | ${whatIn(f, code)} | ${liveLink(liveIn(f, code))} | ${repoOf(f) ? `[${L(code).t('twin.sourceLink')}](${repoOf(f)})` : ''} |`);
 const links = (code: string) => {
   const t = L(code).t;
   return `- ${t('twin.linkCards')}: ${at(code, '/cards')}
@@ -70,7 +79,7 @@ const edition = (code: string, p: string) => (code === DEFAULT ? '' : `${L(code)
 
 export function homeMd(code = DEFAULT) {
   const l = L(code), t = l.t;
-  const rows = fighters.map((f, i) => `| ${String(i + 1).padStart(2, '0')} | ${link(f, code)} | ${f.year} | ${discs(f, code).join(', ')} | ${f.cost} | ${f.stats.hp} | ${f.trait?.name ?? ''} | ${f.url ? `[${host(f.url)}](${f.url})` : ''} |`);
+  const rows = fighters.map((f, i) => `| ${String(i + 1).padStart(2, '0')} | ${link(f, code)} | ${f.year} | ${discs(f, code).join(', ')} | ${f.cost} | ${f.stats.hp} | ${f.trait?.name ?? ''} | ${liveLink(liveIn(f, code))} |`);
   return `# ${NAME}
 
 ${edition(code, '/index.md')}${openingIn(code)}
@@ -114,6 +123,7 @@ ${links(code)}
 export function cardParts(f: Fighter, code = DEFAULT) {
   const l = L(code), t = l.t;
   const i = fighters.indexOf(f);
+  const live = liveIn(f, code);
   const repo = repoOf(f);
   const team = teamFor(f.id);
   return {
@@ -122,7 +132,7 @@ export function cardParts(f: Fighter, code = DEFAULT) {
     answer: answerIn(f, code),
     line: t('twin.cardLine', { i: i + 1, n: fighters.length, name: NAME, year: f.year, disciplines: l.and(discs(f, code)) }),
     // the page's link row (Live, Source, Battle); the inks and stats are on the stand's record
-    links: [f.url && `- ${t('twin.live')}: ${f.url}`, repo && `- ${t('twin.source')}: ${repo}`, team && `- ${t('twin.battle')}: ${at(code, '/battle')}#team=${team.join(',')}`].filter((x): x is string => !!x),
+    links: [live && `- ${t('twin.live')}: ${live}`, repo && `- ${t('twin.source')}: ${repo}`, team && `- ${t('twin.battle')}: ${at(code, '/battle')}#team=${team.join(',')}`].filter((x): x is string => !!x),
     record: [`- ${t('twin.inks')}: ${f.cost}`, `- ${t('twin.stats', { hp: f.stats.hp, atk: f.stats.atk, def: f.stats.def, spd: f.stats.spd })}`],
     facts: factLines(f).map((x) => `- **${factIn(f, x.key, code)}**. ${t('twin.receipt')}: \`${x.receipt}\``),
     trait: f.trait ? `**${f.trait.name}**. ${ruleIn(f, code)} ${t('twin.receipt')}: \`${f.trait.receipt}\`` : null,
@@ -327,7 +337,10 @@ export function llmsTxt(code = DEFAULT) {
 
 ## ${t('twin.projects')}
 
-${fighters.map((f) => `- [${f.title}](${SITE}${cardPath(f, code)}.md): ${answerIn(f, code)}${f.url ? ` ${t('twin.live')}: ${f.url}` : ''}${repoOf(f) ? ` ${t('twin.source')}: ${repoOf(f)}` : ''}`).join('\n')}
+${fighters.map((f) => {
+  const live = liveIn(f, code), repo = repoOf(f);
+  return `- [${f.title}](${SITE}${cardPath(f, code)}.md): ${answerIn(f, code)}${live ? ` ${t('twin.live')}: ${live}` : ''}${repo ? ` ${t('twin.source')}: ${repo}` : ''}`;
+}).join('\n')}
 
 ## ${t('twin.optional')}
 

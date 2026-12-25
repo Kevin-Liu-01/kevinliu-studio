@@ -9,7 +9,7 @@ import { movePrint } from '../battle/move-art.js';
 import { fighters, card, M, factLines, hueOf, repoOf, relatedOf, teamFor, type Fighter, previewOf, logoOf, miniHtml, primaryOf, printingsOf } from '../lib/cards';
 import { spanOf, xOf, pct } from '../lib/timeline';
 import { plain } from '../lib/receipt.mjs';
-import { cardPath, answerIn, ruleIn, host } from '../lib/twins';
+import { projectIn, cardPath, answerIn, ruleIn, host } from '../lib/twins';
 import { moveHtml, roomIn } from '../lib/i18n-room';
 import { L } from '../i18n';
 import { graph, page, work } from '../lib/schema';
@@ -27,7 +27,7 @@ const prev = nth(fighters, (i + fighters.length - 1) % fighters.length, 'card');
 const next = nth(fighters, (i + 1) % fighters.length, 'card');
 const answer = answerIn(f, code);
 const hue = hueOf(f);
-const repo = repoOf(f);
+const repo = repoOf(f), live = projectIn(f, code);
 const related = relatedOf(f);
 const team = teamFor(f.id);
 const logo = logoOf(f);
@@ -83,7 +83,7 @@ const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (d
       <p class="cp-go sw">
         <span class="hx">
         {team && <a class="press cp-pri" href={`${l.p('/battle')}#team=${team.join(',')}`}><Fragment set:html={M.icon('play')} /><span>{l.t('card.battle')}</span></a>}
-        {f.url && <a class="press" href={f.url} rel="noopener" aria-label={l.t('card.open', { host: host(f.url) })}><Fragment set:html={M.icon('visit')} /><span class="dom">{host(f.url)}</span></a>}
+        {live && <a class="press" href={live} rel="noopener" aria-label={l.t('card.open', { host: host(live) })}><Fragment set:html={M.icon('visit')} /><span class="dom">{host(live)}</span></a>}
         {repo && <a class="press" href={repo} rel="noopener"><Fragment set:html={M.icon('source')} /><span>{l.t('card.source')}</span></a>}
         </span>
         <span class="mx" set:html={mdHtml(tw.links)} />

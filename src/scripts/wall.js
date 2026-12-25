@@ -6,6 +6,17 @@ import { installWells } from './wells.js';
 
 document.getElementById('stage').openTouchPack = openTouchPack;
 
+// The lens and pack read their live links from the round's shared records.
+function installProjects() {
+  for (const pocket of document.querySelectorAll('.wall [data-visit]')) {
+    const id = pocket.querySelector('.card').dataset.id;
+    const fighter = globalThis.FIGHTERS?.find((f) => f.id === id);
+    if (!fighter) continue;
+    fighter.url = new URL(pocket.dataset.visit, location.origin).href;
+    delete fighter.repo;
+  }
+}
+
 // The room and translated records both go through MARKUP.sheet. Replace
 // the round's thumbnails before the lens parses or requests any image.
 function installMovePrints() {
@@ -29,8 +40,12 @@ function installMovePrints() {
     );
   };
 }
-if (globalThis.MARKUP) installMovePrints();
-else document.addEventListener('DOMContentLoaded', installMovePrints, { once: true });
+function installRecords() {
+  installProjects();
+  installMovePrints();
+}
+if (globalThis.MARKUP && globalThis.FIGHTERS) installRecords();
+else document.addEventListener('DOMContentLoaded', installRecords, { once: true });
 
 const wall = document.querySelector('.wall');
 installOrder(wall);
