@@ -28,7 +28,8 @@ export async function loadBattle(urls) {
     load('/battle/shared/rules.js'),
     load(urls.strings),
   ]);
-  // The abilities are the site's own, so their few words come with the page (BattlePage.astro) and not the synced table.
+  // Abilities and the English defaults for site-only labels come with the page.
+  // Other languages supply their labels in the translated battle dictionary.
   const own = JSON.parse(urls.words);
   const words = (key, values, count) => (own[key] ? own[key].replace('{n}', values?.n) : t(key, values, count));
   const version = await engineFor(hash, current);
@@ -70,8 +71,8 @@ export function deal(rules, hash, refused, t) {
   }
   try {
     return { match: rules.start(hand), warning };
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+  } catch {
+    const reason = t('boot.invalid');
     if (hand.log) {
       try {
         return {

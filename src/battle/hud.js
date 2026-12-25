@@ -50,6 +50,7 @@ export function effect(t, fx) {
   if (type === 'team') return t('ability.bench', { n: amount });
   if (type === 'refill' || type === 'wipe') return t('ability.' + type, { n: amount });
   if (type === 'drain' || type === 'recoil') return t('short.' + type);
+  if (fx.chance == null) return t('status.' + type);
   return t('tip.effect', { status: t('status.' + type), n: pct(fx.chance) });
 }
 
@@ -306,7 +307,7 @@ export function createHud(rules, t, moveFeature) {
         hud.dataset.inspect = side;
         const readout = mat
           ? '<span class="tally" role="img"></span>'
-          : `<span class="hearts"><strong></strong> / ${f.maxHp} HP</span><span class="meter"><i></i><em></em></span>`;
+          : `<span class="hearts"><strong></strong> / ${f.maxHp} ${esc(t('health.unit'))}</span><span class="meter"><i></i><em></em></span>`;
         hud.innerHTML = `${mat ? '' : cardFace(f)}<span class="identity"><small>${t(me ? 'side.you' : 'side.rival')}</small>
           <b class="${def.title.length >= 16 ? 'lengthy' : ''}">${esc(def.title)}</b></span>${readout}<span class="conditions"></span>`;
       }
