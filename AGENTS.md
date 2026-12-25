@@ -48,8 +48,8 @@ Read `memory.md` before acting. Append to it only decisions that outlive the ses
 - Languages (docs/i18n.md): English at the root, unchanged; es, fr, de, pt, ja, ko and zh under their codes. A new
   interface string goes in `src/i18n/en/ui.json`, then `pnpm i18n:translate` and `python3 scripts/i18n-fonts.py`.
   After `pnpm sync` changes card words, run the same two; until then the changed strings print in English. Move,
-  trait and product names, receipts and the card faces are never translated. `GT_API_KEY` lives only in the
-  gitignored `.env.local`; the build needs no key and Vercel has none.
+  trait and product names and receipts stay unchanged. Print localized card descriptions via `cardIn`.
+  `GT_API_KEY` lives only in the gitignored `.env.local`. The build needs no key and Vercel has none.
 - Ask Kevin before creating the GitHub repo, pushing, deploying, touching Vercel domains or DNS, adding a paid service
   or entering a credential. The swap runbook is `docs/deploy.md`.
 - Commit as `66856750+Kevin-Liu-01@users.noreply.github.com`, by explicit path, at each milestone.
