@@ -2096,3 +2096,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   The synced project still carries its old address. Use `projectIn` for navigation and `liveIn` for canonical URLs.
 - Print card descriptions, trait rules and project summaries in the page language. Keep names and receipts stable.
   The lens reuses the wall print. Battle reads translated descriptions by project and move name, including signature abilities.
+
+## 2026-12-25 Move and trait labels
+
+- Localize move and trait names too, including signature abilities, tower moves and the battle log.
+  Keep project names as printed. `src/i18n/card-names.json` maps each engine name to its display labels.
+  The battle engine, artwork, receipts and replay records continue to use the original names and IDs.
