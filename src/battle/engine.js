@@ -14,7 +14,7 @@ export async function loadBattle(urls) {
   const load = (url) => import(/* @vite-ignore */ new URL(url, location.origin).href);
   const hash = location.hash;
   const legacy = /(?:^|[#?&])v=0*3(?:&|$)/.test(hash);
-  const [current, { engineFor }, { createRules }, { t }] = await Promise.all([
+  const [current, { engineFor }, { createRules }, { t, cardText }] = await Promise.all([
     legacy
       ? load(urls.kit).then(() => {
           const { engine, Match } = globalThis.bcKit.showdown;
@@ -29,7 +29,7 @@ export async function loadBattle(urls) {
   const own = JSON.parse(urls.words);
   const words = (key, values, count) => (own[key] ? own[key].replace('{n}', values?.n) : t(key, values, count));
   const version = await engineFor(hash, current);
-  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t: words };
+  return { rules: createRules(version.engine, { forms: version.forms }), refused: version.refused, t: words, cardText };
 }
 
 // The gallery can send the same seed on successive visits. Rotate the

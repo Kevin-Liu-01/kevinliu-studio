@@ -8,7 +8,9 @@ import { DEFAULT, LOCALES, CODES, localeOf, lp, split } from './locales.mjs';
 import { source, battleSource } from './source.mjs';
 import * as cardLib from '../lib/cards';
 import * as site from '../lib/site';
-import { nth } from '../lib/checked.ts';
+import { entry, nth } from '../lib/checked.ts';
+import { ABILITIES } from '../../scripts/lib/abilities.mjs';
+import cardCopy from './card-copy.json';
 import enUi from './en/ui.json';
 import enContent from './en/content.json';
 import enUiRaw from './en/ui.json?raw';
@@ -75,9 +77,16 @@ export function make(code: string) {
   // from the translated card text, ending as the battle's English lines do; the battle's own card text (its trait rules,
   // its other moves, its forms') is in battle.json (source.mjs battleSource)
   if (!en) {
+    // Signature abilities are authored here on the site, outside the synced rounds.
+    const { abilities } = entry(cardCopy, code);
+    for (const [id, { name }] of Object.entries(ABILITIES)) {
+      battle[`card.${id}.move.${name}.feature`] = entry(abilities, id, 'ability');
+    }
     const stop = (t: string) => (/[.!?…。！？]$/.test(t) ? t : `${t}${loc.stop}`);
     for (const f of cardLib.fighters) {
       const tc = c.cards[f.id as keyof Content['cards']] as { features?: string[]; rule?: string } | undefined;
+      // New roster entries may have a printed rule before the synced battle includes them.
+      if (tc?.rule && tc.rule !== f.trait?.rule) battle[`card.${f.id}.trait.rule`] ??= stop(tc.rule);
       f.moves.forEach((mv, i) => { const tr = tc?.features?.[i]; if (tr && tr !== mv.feature) battle[`card.${f.id}.move.${mv.name}.feature`] = stop(tr); });
     }
   }

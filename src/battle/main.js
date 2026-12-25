@@ -37,9 +37,10 @@ const ready = () => {
 
 installTips();
 async function boot() {
-  const { rules, refused, t } = await loadBattle(root.dataset);
+  const { rules, refused, t, cardText } = await loadBattle(root.dataset);
+  const moveFeature = (id, m) => cardText(id, `move.${m.name}.feature`, m.feature);
   const E = rules.engine,
-    hud = createHud(rules, t);
+    hud = createHud(rules, t, moveFeature);
   const initial = deal(rules, location.hash, refused, t);
   const lastMap = 'kevin-liu-studio:last-arena';
   let previous;
@@ -311,9 +312,9 @@ async function boot() {
       `<div class="sheet-face">${cardFace(f, true)}<div class="readout"><strong>${t('hp.short', { hp: f.hp, max: f.maxHp })}</strong>
         <div class="stats">${stats(def)}</div></div></div>
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
-        <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(def.trait.rule)}</p>` +
+        <h3>${t('plate.trait')} · ${esc(def.trait.name)}</h3><p>${esc(cardText(f.id, 'trait.rule', def.trait.rule))}</p>` +
         [...def.moves, ...(f.form || !def.ability ? [] : [def.ability])]
-          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(m.feature)}</small></p>`)
+          .map((m, i) => `<p><b>${esc(m.name)} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
           .join(''),
     );
   }
@@ -343,7 +344,7 @@ async function boot() {
       m.name,
       `<button id="sample" aria-label="${esc(keys('replay')[0].getAttribute('aria-label'))}">
         ${pair()}${icon('replay')}</button>` +
-        `<p>${esc(m.feature)}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
+        `<p>${esc(moveFeature(id, m))}</p><h3>${t('discipline.' + m.discipline)} · ${pct(n.accuracy)}% ${ring}</h3><p class="details">${esc(about)}</p>` +
         (axis
           ? `<label>${m.name} <output>${weight}</output><input type="range" class="slider" min="${axis.min}" max="${axis.max}" step="${axis.step}" value="${weight}"></label>`
           : ''),
