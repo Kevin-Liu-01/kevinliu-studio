@@ -52,6 +52,15 @@ keeps its place and its box and shows what an agent reads there, so flipping the
 | About, `/cards`, 404 | each paragraph, list item, question and index row holds its twin's source |
 | Footer | its links as addresses, `/llms.txt`, `/llms-full.txt`, the sitemap; one line (status, type, size) opens the curl commands and the page's whole twin |
 
+The header and More sheet use the same two buttons. `src/scripts/mode-switch.js` lets the visitor drag the thumb
+or choose a side with the arrow keys. The thumb clips an inverse copy of the labels that moves in the opposite
+direction, so the letters stay still. Only an explicit change plays the [Katagami](https://katagami.kevinliu.studio/)
+power effect. Pause and reduced motion skip the flash, sweep and ambient animation. Run `scripts/mode-switch.js`
+against a served build in Chromium and WebKit to check both controls.
+
+Machine styles shared by all pages live in `src/styles/machine.css`. The wall and card pages load the frames
+and records from `src/styles/machine-records.css`. The dock and pack rules live in `src/styles/home.css`.
+
 How it holds:
 
 - Each machine form (`.mx`) is built at build time from `twins.ts`, `cards.ts` and `site.ts` (`src/lib/machine.ts`) and
