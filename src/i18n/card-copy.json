@@ -45,7 +45,11 @@
       "hackprinceton": "Cada temporada tiene un hackatón de 36 horas con un tema propio.",
       "elo": "Cada opción se oculta tras un código de 12 caracteres que cambia con cada decisión.",
       "relay": "Las 306 ejecuciones grabadas se pueden reproducir y verificar.",
-      "podium": "Cuando dos jueces comparten un grupo de equipos, uno empieza por el primero y el otro por el último."
+      "podium": "Cuando dos jueces comparten un grupo de equipos, uno empieza por el primero y el otro por el último.",
+      "ashsong": "La campana sumergida responde con tres pulsos de sonido.",
+      "emberfold": "Una cortina de fuego recorre la pista doblada y quema al rival.",
+      "entropic": "Clausius 5.5 desordena el resultado y borra las barreras y las mejoras del rival.",
+      "fieldwork": "Envía el parche a un agente de programación y recupera vida para los suplentes."
     }
   },
   "fr": {
@@ -94,7 +98,11 @@
       "hackprinceton": "Chaque saison propose un hackathon de 36 heures sur un thème différent.",
       "elo": "Chaque option se cache derrière un code de 12 caractères qui change à chaque décision.",
       "relay": "Les 306 exécutions enregistrées peuvent être rejouées et vérifiées.",
-      "podium": "Quand deux juges se partagent un groupe d’équipes, l’un suit l’ordre de la liste et l’autre l’ordre inverse."
+      "podium": "Quand deux juges se partagent un groupe d’équipes, l’un suit l’ordre de la liste et l’autre l’ordre inverse.",
+      "ashsong": "La cloche engloutie répond par trois ondes sonores.",
+      "emberfold": "Un rideau de feu balaie la piste repliée et brûle la cible.",
+      "entropic": "Clausius 5.5 brouille le résultat et efface les barrières et les bonus adverses.",
+      "fieldwork": "Transmet le correctif à un agent de programmation et soigne les réservistes."
     }
   },
   "de": {
@@ -143,7 +151,11 @@
       "hackprinceton": "Jede Saison bietet einen 36-stündigen Hackathon mit eigenem Thema.",
       "elo": "Jede Option verbirgt sich hinter einem zwölfstelligen Code, der sich bei jeder Entscheidung ändert.",
       "relay": "Alle 306 aufgezeichneten Durchläufe lassen sich wiedergeben und überprüfen.",
-      "podium": "Bewerten zwei Juroren dieselbe Gruppe, geht einer die Teams von vorn durch und der andere von hinten."
+      "podium": "Bewerten zwei Juroren dieselbe Gruppe, geht einer die Teams von vorn durch und der andere von hinten.",
+      "ashsong": "Die versunkene Glocke antwortet mit drei Schallwellen.",
+      "emberfold": "Ein Feuervorhang fegt über die gefaltete Straße und verbrennt das Ziel.",
+      "entropic": "Clausius 5.5 bringt alles durcheinander und löscht Barrieren und Statusboni.",
+      "fieldwork": "Ein Codeagent erhält die Änderung und die Reserve gewinnt Lebenspunkte zurück."
     }
   },
   "pt": {
@@ -192,7 +204,11 @@
       "hackprinceton": "Cada temporada tem uma maratona de programação de 36 horas com tema próprio.",
       "elo": "Cada opção se esconde atrás de um código de 12 caracteres que muda a cada decisão.",
       "relay": "É possível reproduzir e conferir todas as 306 execuções gravadas.",
-      "podium": "Quando dois jurados avaliam o mesmo grupo de equipes, um segue a ordem da lista e o outro faz o caminho inverso."
+      "podium": "Quando dois jurados avaliam o mesmo grupo de equipes, um segue a ordem da lista e o outro faz o caminho inverso.",
+      "ashsong": "O sino submerso responde com três pulsos de som.",
+      "emberfold": "Uma cortina de fogo varre a pista dobrada e queima o alvo.",
+      "entropic": "Clausius 5.5 embaralha o resultado e apaga as barreiras e os bônus do rival.",
+      "fieldwork": "Envia a alteração a um agente de programação e recupera a vida dos reservas."
     }
   },
   "ja": {
@@ -241,7 +257,11 @@
       "hackprinceton": "シーズンごとに独自のテーマで36時間のハッカソンを開催します。",
       "elo": "選択肢はそれぞれ12文字のコードで隠され、選ぶたびにコードが変わります。",
       "relay": "記録した306回の実行をすべて再生して検証できます。",
-      "podium": "2人の審査員が同じグループを担当するときは、1人が先頭から、もう1人が最後からチームを回ります。"
+      "podium": "2人の審査員が同じグループを担当するときは、1人が先頭から、もう1人が最後からチームを回ります。",
+      "ashsong": "海中の鐘が三つの音波で応えます。",
+      "emberfold": "折れた路面を炎の幕が走り、相手にやけどを負わせます。",
+      "entropic": "Clausius 5.5が結果を乱し、相手のバリアと能力上昇を消します。",
+      "fieldwork": "修正を開発エージェントに送り、控えの体力を回復します。"
     }
   },
   "ko": {
@@ -290,7 +310,11 @@
       "hackprinceton": "시즌마다 고유한 주제로 36시간 동안 해커톤이 열립니다.",
       "elo": "각 선택지는 결정할 때마다 바뀌는 12자리 코드 뒤에 숨겨집니다.",
       "relay": "기록된 실행 306건을 모두 재생하고 검증할 수 있습니다.",
-      "podium": "두 심사위원이 같은 팀 목록을 맡으면 한 명은 앞에서부터, 다른 한 명은 뒤에서부터 평가합니다."
+      "podium": "두 심사위원이 같은 팀 목록을 맡으면 한 명은 앞에서부터, 다른 한 명은 뒤에서부터 평가합니다.",
+      "ashsong": "물에 잠긴 종이 세 번의 음파로 응답합니다.",
+      "emberfold": "접힌 도로에 화염 장막이 몰아쳐 상대에게 화상을 입힙니다.",
+      "entropic": "Clausius 5.5가 결과를 뒤섞어 상대의 보호막과 능력치 상승을 제거합니다.",
+      "fieldwork": "코딩 에이전트에게 수정 사항을 보내 대기 중인 동료의 체력을 회복합니다."
     }
   },
   "zh": {
@@ -339,7 +363,11 @@
       "hackprinceton": "每一季都是一场有独立主题、持续 36 小时的黑客松。",
       "elo": "每个选项都隐藏在一个 12 位代码后，每次选择后代码都会改变。",
       "relay": "全部 306 次运行记录都能回放和核验。",
-      "podium": "两名评委负责同一组队伍时，一人按正序评审，另一人按倒序评审。"
+      "podium": "两名评委负责同一组队伍时，一人按正序评审，另一人按倒序评审。",
+      "ashsong": "沉入海底的钟发出三道声波作为回应。",
+      "emberfold": "火幕扫过折起的赛道，灼伤对手。",
+      "entropic": "Clausius 5.5 扰乱结果，清除对手的屏障与能力加成。",
+      "fieldwork": "将补丁交给编程智能体，恢复后备队友的生命值。"
     }
   }
 }

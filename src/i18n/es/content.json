@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu es ingeniero de diseño en San Francisco, estudia en Princeton University y diseña interfaces que parecen tener vida.",
-  "description": "Los proyectos de Kevin Liu en 31 cartas coleccionables: tipografía, juegos, sombreadores, agentes e interfaces. Cada carta incluye un producto real, sus funciones convertidas en movimientos y una batalla en la que puede participar.",
+  "description": "Los proyectos de Kevin Liu en 35 cartas coleccionables: tipografía, juegos, sombreadores, agentes e interfaces. Cada carta incluye un producto real, sus funciones convertidas en movimientos y una batalla en la que puede participar.",
   "home": {
     "title": "{name} — Ingeniero de diseño en General Translation",
     "lead": "{name} es ingeniero de diseño en General Translation, en San Francisco, y estudia informática en Princeton.",
@@ -560,6 +560,74 @@
         "{move} inflige 90 de daño con un 90 % de probabilidad. Al desplazarse, gira un anillo 3D de ocho tarjetas curvas mientras la banda del logotipo que lo rodea ondula.",
         "{move} inflige 60 de daño y actúa primero. Las puertas de un café se abren ante una taza que se llena y se cierran seis segundos después sobre el logotipo y un letrero de OPEN.",
         "{move} inflige 75 de daño y adopta la disciplina que más daño causa. Una página que cualquier hackatón puede reutilizar: defina los colores una vez y luego rellene categorías, horario, preguntas frecuentes y niveles de patrocinio a partir de listas."
+      ]
+    },
+    "ashsong": {
+      "what": "Una aventura con una niña y una nutria gigante en un pueblo inundado.",
+      "answer": "Ashsong es una aventura con una niña y una nutria gigante en un pueblo inundado.",
+      "rule": "Al llegar a la mitad de vida o menos, la nutria refuerza su caparazón y sube un nivel de defensa.",
+      "features": [
+        "Nara llama a golpes. El agua le devuelve tres ecos.",
+        "Una ola recorre el pueblo al abrir la compuerta.",
+        "La nutria se sumerge entre las olas y ataca primero.",
+        "Nara se refugia bajo el casco para amortiguar el próximo golpe."
+      ],
+      "moves": [
+        "{move} golpea tres veces por 27. Nara llama a golpes. El agua le devuelve tres ecos.",
+        "{move} inflige 94 de daño. Una ola recorre el pueblo al abrir la compuerta.",
+        "{move} ataca primero e inflige 58 de daño. La nutria se sumerge entre las olas y ataca primero.",
+        "{move} crea una barrera del 40 %. Nara se refugia bajo el casco para amortiguar el próximo golpe."
+      ]
+    },
+    "emberfold": {
+      "what": "Un juego de acción en 3D donde el fuego pliega la pista.",
+      "answer": "Emberfold es un juego de acción en 3D donde el fuego pliega la pista.",
+      "rule": "Atravesar su propio fuego le da inmunidad a las quemaduras.",
+      "features": [
+        "Un anillo de fuego rodea al convoy y puede causar quemaduras.",
+        "Al cerrar el círculo, la pista se dobla bajo las ruedas.",
+        "Se convierte en vehículo para subir un nivel de velocidad.",
+        "Dos ruedas en llamas atraviesan el convoy una tras otra."
+      ],
+      "moves": [
+        "{move} inflige 73 de daño. Un anillo de fuego rodea al convoy y puede causar quemaduras.",
+        "{move} inflige 98 de daño. Al cerrar el círculo, la pista se dobla bajo las ruedas.",
+        "{move} sube la velocidad. Se convierte en vehículo para subir un nivel de velocidad.",
+        "{move} golpea dos veces por 39. Dos ruedas en llamas atraviesan el convoy una tras otra."
+      ]
+    },
+    "entropic": {
+      "what": "Una parodia de un laboratorio donde la IA crea el caos.",
+      "answer": "Entropic es una parodia de un laboratorio donde la IA crea el caos.",
+      "rule": "Incluso en el caos, dispara al menos dos canicas por ráfaga.",
+      "features": [
+        "Las canicas salen disparadas y rebotan por el laboratorio.",
+        "El calor se propaga hasta iluminar cada píxel.",
+        "El asistente del laboratorio da una respuesta confusa con total seguridad.",
+        "Calienta el laboratorio para subir un nivel de ataque."
+      ],
+      "moves": [
+        "{move} golpea de 1 a 4 veces por 25. Las canicas salen disparadas y rebotan por el laboratorio.",
+        "{move} inflige 91 de daño. El calor se propaga hasta iluminar cada píxel.",
+        "{move} inflige 71 de daño. El asistente del laboratorio da una respuesta confusa con total seguridad.",
+        "{move} sube el ataque. Calienta el laboratorio para subir un nivel de ataque."
+      ]
+    },
+    "fieldwork": {
+      "what": "Un editor visual de HTML y CSS para sitios en marcha.",
+      "answer": "Fieldwork es un editor visual de HTML y CSS para sitios en marcha.",
+      "rule": "La vista previa refleja cada cambio. El daño no varía al azar.",
+      "features": [
+        "Un clic en un elemento lo encierra en un marco de selección.",
+        "El HTML y el CSS cambian a la vez en el mismo borrador.",
+        "Examina los estilos bajo el cursor y ataca primero.",
+        "Revierte el último cambio y recupera 60 de vida."
+      ],
+      "moves": [
+        "{move} inflige 78 de daño. Un clic en un elemento lo encierra en un marco de selección.",
+        "{move} golpea dos veces por 42. El HTML y el CSS cambian a la vez en el mismo borrador.",
+        "{move} ataca primero e inflige 57 de daño. Examina los estilos bajo el cursor y ataca primero.",
+        "{move} recupera 60 de vida. Revierte el último cambio y recupera 60 de vida."
       ]
     }
   }
