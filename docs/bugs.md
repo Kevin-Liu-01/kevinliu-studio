@@ -85,6 +85,9 @@ their own commit rows.
 
 | Commit | Date | On main | Class | Test | By | Message |
 | --- | --- | --- | --- | --- | --- | --- |
+| 115fd28b | 2026-12-26 | yes | C17 | scripts/bake-rule.test.mjs, scripts/card-arrivals.js | hand | Paint borders on a cold load and on return from battle while detail images download |
+| 52707ed3 | 2026-12-26 | yes | C9 | scripts/card-arrivals.js | hand | Handle a canceled idle font download when leaving the wall |
+| f26992b9 | 2026-12-26 | yes | C13 | scripts/card-arrivals.js | hand | Keep cards opaque as they land and clear each occupied slot’s plus |
 | 07d8cb07 | 2026-12-25 | yes | C13 | scripts/language-switch.mjs | hand | Preserve the footer offset as responsive photographs decode |
 | f4f402e7 | 2026-12-25 | yes | C13 | scripts/language-switch.mjs, scripts/arena/language-switch.js | hand | Keep scroll, open cards, selected frames and battles mounted through a language change |
 | 45861674 | 2026-12-25 | yes | C13 | scripts/arena/language-switch.js | hand | Keep the battle state and positions stable when changing language |

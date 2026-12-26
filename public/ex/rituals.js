@@ -405,7 +405,7 @@
           const ts = to.w / c.w;
           x = lerp(x, to.x, fl); y = lerp(y, to.y + to.h / 2 - (c.h * ts) / 2, fl) - Math.sin(Math.PI * fl) * 50; s = lerp(s, ts, fl);
           c.el.style.transform = tf(x, y, s);
-          c.el.style.opacity = t < r0 ? '0' : String(1 - win(t, Fj(j) + FLY * 0.6, Fj(j) + FLY));
+          c.el.style.opacity = t < r0 ? '0' : '1'; // kevinliu.studio solid landing
           const turned = crit(win(t, Tj(j), Tj(j) + 300));
           // the hit rocks once under the light as its foil sweeps (cost 4)
           const sw = c.hit && hold ? win(t, swStart, swEnd) : 0;

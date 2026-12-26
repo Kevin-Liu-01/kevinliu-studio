@@ -1,4 +1,5 @@
 ---
+import { framed } from '../lib/rims';
 import { swap } from '../lib/patch';
 import { KEY, SOUND_WANTED } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
@@ -63,7 +64,7 @@ const prints = printingsOf(f);
 const artName = (n: string) => { const m = /^Alt art (\d+)$/.exec(n); return n === 'Art' ? l.t('home.art') : n === 'Alt art' ? l.t('home.altArt') : m ? l.t('home.altArtN', { n: m[1] ?? '' }) : n; };
 // the card style this card prints in (markup.js writes data-card-style on a styled card), so Base links that
 // style's sheet and no other
-const face = cardIn(f, code, { id: `c-${f.id}`, focusable: false, ladder: false });
+const face = await framed(cardIn(f, code, { id: `c-${f.id}`, focusable: false, ladder: false }), f.id);
 const cardStyle = (face.match(/\sdata-card-style="([\w-]+)"/) ?? [])[1] ?? null;
 const CARD_SOUND = String.raw`/* the card's own sound, on the visitor's press (docs/sound.md): the player, its manifest and this card's cues are fetched at the first press of the card while sound is wanted, or when the header's key turns sound on, never before; in the Machine view the card is not shown, so only the key works. The player is loaded and made after the press's own frame is painted (later), so the press, the key's icon and focus show in the next frame and the player's work never holds them; a loaded player plays at the press */(function(){var d=document.documentElement,id=d.dataset.card,key=document.getElementById('sound'),card=document.querySelector('.cardpage .stand .card'),src=document.currentScript.dataset.player,K=${JSON.stringify(KEY.sound)},S=null,loading=null;if(!key||!card||!id)return;function pref(){return ${SOUND_WANTED}}function show(on){key.setAttribute('aria-pressed',String(on))}function boot(ev){if(!loading)loading=import(src).then(function(m){return m.default.init({manifest:new URL('/sound/manifest.gallery.json',location.origin).href,page:'gallery',groups:['sig:'+id]})}).then(function(p){S=self.Sound=p;show(S.enabled);S.on('change',show);S.unlock(ev);return S}).catch(function(){loading=null;return null});return loading}function later(f){requestAnimationFrame(function(){setTimeout(f,0)})}function lift(){S.play('card.lift',{waitMs:900});S.play('lift',{card:id,waitMs:900})}card.addEventListener('pointerdown',function(e){if(e.button)return;if(S)lift();else if(pref())later(function(){boot(e).then(function(s){if(s)lift()})})});key.addEventListener('click',function(e){var on=!(S?S.enabled:pref());if(S)S.setEnabled(on);else{show(on);try{localStorage.setItem(K,on?'on':'off')}catch(x){}}if(on){var go=function(){boot(e).then(function(s){if(s)s.play('ui.sound.on',{force:true,waitMs:900})})};if(S)go();else later(go)}});function fresh(){if(!S)show(pref())}addEventListener('storage',function(e){if(e.key===K)fresh()});addEventListener('pageshow',function(e){if(e.persisted)fresh()})})()`;
 ---

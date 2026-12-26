@@ -132,8 +132,5 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); footer.foot {
   .dock #play { min-width: 114px; }
 }
 
-/* A slot keeps its plus until its card covers it (src/scripts/wells.js), so it never stands empty while a card is
-   downloading, flying in or still in its pack. Remove waits for the card too. */
-.dock .well.full:is(.due, [data-waiting]) .plus { opacity: 1; }
+/* Only empty wells show a plus. Remove appears after the handoff. */
 .dock .well.full:is(.due, [data-waiting]) .rm { opacity: 0; }
-.dock .well[data-loading] .pic { opacity: 0; }

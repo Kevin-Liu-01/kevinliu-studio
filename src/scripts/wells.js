@@ -1,15 +1,17 @@
-// A slot keeps its plus until the card's picture covers it. gallery.js fills a well in the press's own task, but the
-// picture may still be downloading, flying in from the lens, or waiting for its turn out of a pack (rituals.js .due).
+// A filled slot loses its plus immediately. Keep its remove action guarded
+// until the portrait lands, even if a press skips the rest of the deal.
 const dock = document.querySelector('.dock');
 const wells = [...dock.querySelectorAll('.well')];
 const shown = new WeakMap();
 const landed = new WeakMap();
 
 async function cover(well, pic) {
-  well.dataset.loading = well.dataset.waiting = '';
+  well.dataset.waiting = '';
+  // Use the print's own colours underneath a late or unavailable portrait.
+  const preview = document.getElementById('card-' + pic.dataset.id)?.querySelector('.pv');
+  pic.style.background = preview?.style.getPropertyValue('--pp') || 'var(--clay)';
   await pic.querySelector('.pp').decode().catch(() => {});
   if (shown.get(well) !== pic) return;
-  delete well.dataset.loading;
   const flights = pic.getAnimations().filter((a) => !(a instanceof CSSTransition));
   await Promise.allSettled(flights.map((a) => a.finished));
   if (shown.get(well) === pic) delete well.dataset.waiting;
@@ -21,14 +23,11 @@ function sync() {
     if (shown.get(well) === pic) continue;
     shown.set(well, pic);
     if (pic) cover(well, pic);
-    else {
-      delete well.dataset.loading;
-      delete well.dataset.waiting;
-    }
+    else delete well.dataset.waiting;
   }
 }
 
-// Any press lands an opening pack before its click arrives. A press on a slot that still showed its plus must not
+// Any press lands an opening pack before its click arrives. A press on a slot awaiting a card must not
 // then remove the card that just landed there.
 let held = null;
 const coming = (well) => well.matches('.due, [data-waiting]') || performance.now() - (landed.get(well) ?? -Infinity) < 250;
