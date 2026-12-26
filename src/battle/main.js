@@ -1,4 +1,4 @@
-import { openingArt, personSource, portrait, sprite, cardFace } from './sprites.js';
+import { openingArt, printSource, personSource, portrait, sprite, cardFace } from './sprites.js';
 import { cardName, loadBattle, address, deal, maps, settings } from './engine.js';
 import { $, createHud, esc, stats, statuses, active, pct } from './hud.js';
 import { createScene, describe, loopSample } from './scene.js';
@@ -37,7 +37,7 @@ const ready = () => {
 
 installTips();
 async function boot() {
-  const { rules, refused, t, cardText } = await loadBattle(root.dataset);
+  const { rules, refused, t, cardText, relabel } = await loadBattle(root.dataset);
   const moveFeature = (id, m) => cardText(m.id === 'hard-reset' ? 'shared' : id, `move.${m.name}.feature`, m.feature);
   const E = rules.engine,
     hud = createHud(rules, t, moveFeature);
@@ -82,21 +82,25 @@ async function boot() {
   const end = () => match.phase === 'over';
   const sideName = (side) => t(side === 'player' ? 'side.you' : 'side.rival');
   const referrer = document.referrer && new URL(document.referrer);
-  const home =
+  const homeSearch =
     referrer && referrer.origin === location.origin && referrer.pathname === root.dataset.home
-      ? referrer.pathname + referrer.search
-      : root.dataset.home;
+      ? referrer.search
+      : '';
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
-    const back = home + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
+    const back = root.dataset.home + homeSearch + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
     for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
     // The current place and another language both keep the match in hand.
-    for (const a of document.querySelectorAll('header.top .links [aria-current=page], #lang-menu a')) a.hash = location.hash;
+    for (const a of document.querySelectorAll('header.top .links [aria-current=page]')) a.hash = location.hash;
+    // Language links resume turn one and finished games too. The public
+    // address of a finished game remains a shareable replay.
+    const resume = location.hash.includes('&resume=1') ? location.hash : location.hash + '&resume=1';
+    for (const a of document.querySelectorAll('#lang-menu a')) a.hash = resume;
   }
   const floors = import.meta.glob('./mobile/*.webp', { eager: true, query: '?url', import: 'default' });
   const previews = import.meta.glob('./locations/*.webp', { eager: true, query: '?url', import: 'default' });
-  const mapTitle = (id) => id.charAt(0).toUpperCase() + id.slice(1);
+  const mapTitle = (id) => t('map.' + id);
   const locationButton = $('#location');
   const sky = $('.sky');
   const floor = (id = config.map) =>
@@ -132,7 +136,7 @@ async function boot() {
           (id) =>
             `<button type="button" data-floor="${id}" aria-pressed="${id === config.map}">
         <img width="288" height="160" alt="" src="${previews[`./locations/${id}.webp`]}">
-        <b>${mapTitle(id)}</b></button>`,
+        <b>${esc(mapTitle(id))}</b></button>`,
         )
         .join('')}</div>`,
     );
@@ -278,7 +282,7 @@ async function boot() {
       const item = items.find((it) => it.id === button.dataset.item);
       if (item.id === previous) button.focus();
       button.onclick = () => {
-        panel(t('panel.kitOn', { item: item.name }), kitTargets(item, match.state.sides.player.team, E, t));
+        panel(t('panel.kitOn', { item: t('item.name.' + item.id) }), kitTargets(item, match.state.sides.player.team, E, t));
         $('.kit-back', content).onclick = () => kit(item.id);
         for (const target of content.querySelectorAll('[data-target]')) {
           target.onclick = () => run(() => match.act({ kind: 'item', item: item.id, target: Number(target.dataset.target) }));
@@ -314,7 +318,7 @@ async function boot() {
         <p>${conditions.join(' · ')} ${f.status ? t('status.' + f.status + '.text') : ''}</p>
         <h3>${t('plate.trait')} · ${esc(cardName(def.trait.name))}</h3><p>${esc(cardText(f.id, 'trait.rule', def.trait.rule))}</p>` +
         [...def.moves, ...(f.form || !def.ability ? [] : [def.ability])]
-          .map((m, i) => `<p><b>${esc(cardName(m.name))} · ${f.pp[i]}/${m.pp} PP</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
+          .map((m, i) => `<p><b>${esc(cardName(m.name))} · ${f.pp[i]}/${m.pp} ${esc(t('tip.pp'))}</b>${m.power && facing.hp ? badge(t, E.matchup(m.discipline, against)) : ''}<small>${esc(moveFeature(f.id, m))}</small></p>`)
           .join(''),
     );
   }
@@ -377,6 +381,12 @@ async function boot() {
     const out = (side) => sides[side].team.filter((f) => !f.hp).length;
     const win = winner === 'player';
     const r = $('#result');
+    if (!r.hidden) {
+      $('h2', r).textContent = t(win ? 'result.victory' : winner === 'rival' ? 'result.defeat' : 'result.draw');
+      $('p', r).textContent = t('result.summary', { turns: turn, rivalOut: out('rival'), yoursOut: out('player') }, turn);
+      for (const key of ['rematch', 'newRival', 'watchReplay']) $('#' + key).textContent = t('result.' + key);
+      return;
+    }
     r.hidden = false;
     r.innerHTML = `<div>${icon('crest')}<h2>${t(win ? 'result.victory' : winner === 'rival' ? 'result.defeat' : 'result.draw')}</h2>
       <p>${t('result.summary', { turns: turn, rivalOut: out('rival'), yoursOut: out('player') }, turn)}</p>
@@ -471,7 +481,8 @@ async function boot() {
       });
     } catch (error) {
       scene.clear();
-      notify(error.message);
+      console.error(error);
+      notify(t('action.failed'));
     } finally {
       finish(composition);
     }
@@ -600,6 +611,32 @@ async function boot() {
       }
     }
   });
+  const prints = () => root.querySelectorAll('#board img[data-print]');
+  document.addEventListener('site:prints', ({ detail }) => {
+    const ids = new Set(Array.from(prints(), img => img.dataset.print));
+    for (const id of ids) {
+      const image = new Image();
+      image.src = printSource({ id }, false, detail.prints);
+      detail.waits.push(image.decode());
+    }
+  });
+  document.addEventListener('site:language', () => {
+    relabel();
+    document.title = config.mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
+    for (const img of prints()) img.src = printSource({ id: img.dataset.print });
+    setSpeed(speed);
+    $('b', locationButton).textContent = mapTitle(config.map);
+    $('#skip').innerHTML = icon('fast') + t('skip.label');
+    if (visible) {
+      hud.relabel(visible);
+      if (!busy) {
+        paint(visible);
+        hud.commands(match, weight);
+        if (root.dataset.phase === 'result') showResult();
+      }
+    }
+    save();
+  });
   document.addEventListener('visibilitychange', schedule);
   addEventListener('hashchange', () => location.reload());
   try {
@@ -633,7 +670,9 @@ async function boot() {
     bg.src = floor();
     media.push(bg);
   }
-  await Promise.race([Promise.allSettled(media.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1800))]);
+  const decoded = media.map((i) => i.decode());
+  if (config.resume) decoded.push(document.fonts.ready);
+  await Promise.race([Promise.allSettled(decoded), new Promise((r) => setTimeout(r, 1800))]);
   ready();
   if (watch) replay(match.events);
   else {
@@ -644,6 +683,6 @@ async function boot() {
 
 boot().catch((error) => {
   ready();
-  notify(error.message);
+  notify($('#error').dataset.unavailable);
   console.error(error);
 });

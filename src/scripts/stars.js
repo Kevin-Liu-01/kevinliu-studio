@@ -10,16 +10,20 @@
 import { LENS_FIG } from '../lib/stars.mjs';
 
 const lang = document.documentElement.lang || 'en';
-const fmt = new Intl.NumberFormat(lang);
+let fmt = new Intl.NumberFormat(lang);
 const DAY = /\((\d{4}-\d\d-\d\d)\)\s*$/;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const count = (s) => Number(String(s).replace(/\D/g, '')); // a printed count back to a number ("1,234", "1.234")
 
 const cfgEl = document.getElementById('stars');
 /** @type {{ one: string, many: string, bake: Record<string, [number, string]> } | null} */
-const cfg = cfgEl ? JSON.parse(cfgEl.textContent || 'null') : null;
+let cfg = cfgEl ? JSON.parse(cfgEl.textContent || 'null') : null;
 /** card id → [count, day]: the build's, then the live one */
 const cur = { ...(cfg?.bake ?? {}) };
+document.addEventListener('site:language', () => {
+  fmt = new Intl.NumberFormat(document.documentElement.lang);
+  cfg = JSON.parse(cfgEl.textContent);
+});
 
 // a lens record's reach, as the pinned markup.js writes it (src/lib/stars.mjs LENS_FIG)
 const FIG = LENS_FIG;

@@ -95,6 +95,8 @@ try {
     if (await page.locator('#skip').isVisible()) await page.locator('#skip').click();
     await page.waitForSelector('#app[data-busy=false]');
     await page.addStyleTag({ content: quiet + 'button.in-hand,.move-card,.cmove{rotate:none!important;transform:none!important}' });
+    await page.locator('#kit').click();
+    await page.waitForSelector('.kit-grid button');
     // Place every label in the same real slot, out of flow, to avoid replaying a new match per fighter.
     const labels = Object.entries(names).map(([key, table]) => ({ ...moveLabel(table[code]), special: specials.has(key) }));
     await page.evaluate((labels) => {
@@ -131,6 +133,14 @@ try {
             ? el.scrollHeight > el.clientHeight + 1
             : r.height > 2 * line + 1 || r.height + below > button.clientHeight;
           if (!r.width || el.scrollWidth > el.clientWidth + 1 || tooTall) errors.push(slot + ' ' + el.textContent);
+        }
+        for (const el of document.querySelectorAll('.kit-grid b')) {
+          const r = el.getBoundingClientRect();
+          const tile = el.closest('button').getBoundingClientRect();
+          const style = getComputedStyle(el);
+          if (r.left < tile.left || r.right > tile.right || r.height > 2 * parseFloat(style.lineHeight) + 1 ||
+              parseFloat(style.fontSize) < 10 || el.scrollWidth > el.clientWidth + 1)
+            errors.push('kit ' + el.textContent);
         }
         for (const el of document.querySelectorAll('.numbers,#ability .line,.actions button')) {
           if (el.getBoundingClientRect().right > el.closest('button').getBoundingClientRect().right + 1 ||

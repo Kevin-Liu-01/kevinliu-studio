@@ -108,6 +108,14 @@
 .landing { position: absolute; outline: 2px dashed var(--ink-1); background: var(--ground); text-align: center; line-height: 0; }
 .landing b { padding: 2px 10px; border-radius: 99px; color: var(--clay); background: var(--ink-1); }
 
+/* At desktop widths reserve the longest translated budget and actions.
+   Below 640px these keys are always icon-only. */
+@media (min-width: 710px) {
+  .dock .mid { min-width: 84px; }
+  .dock #pack { min-width: 180px; justify-content: center; }
+  .dock #play { min-width: 114px; }
+}
+
 /* A slot keeps its plus until its card covers it (src/scripts/wells.js), so it never stands empty while a card is
    downloading, flying in or still in its pack. Remove waits for the card too. */
 .dock .well.full:is(.due, [data-waiting]) .plus { opacity: 1; }

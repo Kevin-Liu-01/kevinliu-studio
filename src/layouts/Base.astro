@@ -57,8 +57,10 @@ const bridge = String.raw`
 var B=/\/battle(\/arena)?\/?$/,still=function(){return 'paused' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)};
 function back(){var u=window.navigation&&navigation.activation&&navigation.activation.from;u=u?u.url:document.referrer;try{u=new URL(u);return u.origin===location.origin&&B.test(u.pathname)}catch(e){}}
 ${main === 'gallery' ? `var wallY=Number(ss('kl:wally'))||0;
-// A top-of-page return only needs the header; a restored scroll waits for the whole wall
-if(back()){var x=document.createElement('link');x.rel='expect';x.href=location.pathname+location.search+(wallY>0?'#play':'#gallery');x.setAttribute('blocking','render');document.head.append(x)}` : ''}`;
+// Wait for the restored order, frame markup and dock on a language change.
+// Otherwise a streamed response can paint a partial first row before the sort.
+var translated=false;try{var from=new URL(document.referrer);translated=from.origin===location.origin&&from.pathname!==location.pathname&&/^\\/(?:[a-z]{2}\\/?)?$/.test(from.pathname)}catch(e){}
+if(translated||back()){var x=document.createElement('link');x.rel='expect';x.href=location.pathname+location.search+(translated||wallY>0?'#play':'#gallery');x.setAttribute('blocking','render');document.head.append(x)}` : ''}`;
 const handoff = `if(B.test(to)){${main === 'gallery' ? "ss('kl:wally',String(scrollY));" : ''}if(still())vt.skipTransition();return}`;
 const arrival = `if(back()){${main === 'gallery' ? "if(wallY>0)scrollTo({top:wallY,behavior:'instant'});" : ''}if(still()||!vt.types)vt.skipTransition();else vt.types.add('from-battle');return}`;
 // Cross-document card transitions (site.css). A press on a
@@ -112,7 +114,7 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 <style is:inline id="kface" set:html={`${fontFace}${extFaces}\n${neuTokens}${room ? `:root{--mask-win:${masks.win}}${bakeRule}` : ''}`}></style>
 <link rel="stylesheet" href={versioned('/ex/ui.css')} />
 {room && <link rel="stylesheet" href={versioned('/ex/card.css')} />}
-{room && !l.en && <style is:inline set:html={cardCopyCss} />}
+{room && !l.en && <style is:inline id="card-copy" set:html={cardCopyCss} />}
 {/* only a page that runs the rituals takes their sheet: it opts the page into cross-document View Transitions, which on
    a card page crossfaded every return to the wall through a pale frame */}
 {scripts.includes('rituals.js') && <link rel="stylesheet" href={versioned('/ex/rituals.css')} />}

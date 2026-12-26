@@ -59,7 +59,9 @@ const font = versioned('/fonts/katagami-round-battle.woff2');
 const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['hebrew','U+5D0,U+5E9-5EA']].map(([tag, range]) =>
   `@font-face{font-family:"Katagami Round";src:url(${versioned('/fonts/katagami-round-'+tag+'.woff2')}) format("woff2");font-weight:100 900;font-display:block;unicode-range:${range}}`).join('');
 const labels = (key: string) => t(`battle.${key}`);
-const words = JSON.stringify(Object.fromEntries(['', 'Charging', 'Used', 'Bench', 'Refill', 'Wipe'].map((k) => [`ability.${k.toLowerCase() || 'name'}`, labels('ability' + k)])));
+const abilities = ['', 'Charging', 'Used', 'Bench', 'Refill', 'Wipe'].map((k) =>
+  [`ability.${k.toLowerCase() || 'name'}`, labels('ability' + k)]);
+const words = JSON.stringify({ ...(l.en ? l.battle : {}), ...Object.fromEntries(abilities) });
 const kit = versioned('/battle/vendor/broadcast/kit.js');
 const strings = versioned('/battle/shared/strings.js');
 const engines = versioned('/battle/shared/engines.js');
@@ -85,13 +87,18 @@ const sound = versioned('/sound/sound.js');
       if (!vt) return;
       [vt.ready, vt.finished].forEach(function (p) { p.catch(function () {}); });
       if (document.documentElement.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) vt.skipTransition();
-      else if (vt.types) vt.types.add('to-battle');
+      else if (document.documentElement.hasAttribute('data-resume')) {
+        // Keep the outgoing table still while the translated prints decode.
+        if (!vt.types) vt.skipTransition();
+        else vt.types.add('resume-battle');
+      } else if (vt.types) vt.types.add('to-battle');
     });
   </script>
   <style is:inline set:html={neuTokens} />
   <script is:inline define:vars={{prefs: KEY}}>
     (function () {
       const page = document.documentElement;
+      if (new URLSearchParams(location.hash.slice(1)).get('resume') === '1') page.dataset.resume = '';
       let theme = new URLSearchParams(location.search).get('theme');
       try {
         theme = theme || localStorage.getItem(prefs.theme);
@@ -106,7 +113,7 @@ const sound = versioned('/sound/sound.js');
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
   {faces.filter((f) => f.locales.includes(l.code)).map((f) => <link rel="preload" href={versioned(f.file)} as="font" type="font/woff2" crossorigin />)}
-  <style is:inline set:html={`@font-face{font-family:"Katagami Round";src:url(${font}) format("woff2");font-weight:100 900;font-display:block}${scripts}${faceCss}`} />
+  <style is:inline id="kface" set:html={`@font-face{font-family:"Katagami Round";src:url(${font}) format("woff2");font-weight:100 900;font-display:block}${scripts}${faceCss}`} />
   {[engines, strings, '/battle/shared/rules.js', '/battle/shared/forms.js'].map(href => <link rel="modulepreload" href={href} />)}
   {!l.en && <script is:inline defer src={battleStringsSrc(l.code)}></script>}
   <Release />
@@ -119,6 +126,19 @@ const sound = versioned('/sound/sound.js');
   <Fragment set:html={twinSection} />
   <main id="app" style={`--kl:url(${versioned('/favicon.svg')})`} data-phase="boot" data-mode={mode} data-mat={playmats[0]} data-home={l.p('/')} data-kit={kit} data-sound={sound}
     data-words={words} data-strings={strings} data-engines={engines} data-title-mat={`${labels('title')} | ${NAME}`} data-title-arena={`${labels('titleArena')} | ${NAME}`}>
+    <script is:inline define:vars={{playmats}}>
+      // A view change does not rewrite the route. Use the saved surface
+      // before drawing the board or starting the header's sliding switch.
+      const query = new URLSearchParams(location.hash.slice(1));
+      const app = document.getElementById('app');
+      const view = query.get('mode');
+      if (view === 'mat' || view === 'arena') {
+        app.dataset.mode = view;
+        for (const key of document.querySelectorAll('header.top [data-view]'))
+          key.setAttribute('aria-pressed', String(key.dataset.view === view));
+      }
+      if (playmats.includes(query.get('mat'))) app.dataset.mat = query.get('mat');
+    </script>
     <section id="board" aria-label={labels('board')}>
       <div class="world">
         <div class="sky"></div>
@@ -144,8 +164,8 @@ const sound = versioned('/sound/sound.js');
         <div class="turns">
           <button id="turn"></button>
           <div class="swatches" role="group" aria-label={`${labels('mat')} · ${t('frame.theme')}`}>
-            {playmats.map(id => <button data-cloth={id} title={id.charAt(0).toUpperCase() + id.slice(1)}
-              aria-label={`${labels('mat')} · ${id.charAt(0).toUpperCase() + id.slice(1)}`} aria-pressed="false"></button>)}
+            {playmats.map(id => <button data-cloth={id} title={l.battle['mat.' + id]}
+              aria-label={`${labels('mat')} · ${l.battle['mat.' + id]}`} aria-pressed="false"></button>)}
           </div>
         </div>
         <button class="plate" data-side="rival"></button>
@@ -176,14 +196,15 @@ const sound = versioned('/sound/sound.js');
       <header><h2 id="sheet-title"></h2><button id="close" aria-label={labels('close')}><Fragment set:html={icon('close')} /></button></header>
       <div id="contents"></div>
     </dialog>
-    <p id="error" role="alert"></p>
+    <p id="error" role="alert" data-unavailable={l.battle['boot.unavailable']}></p>
     <p id="live" class="sr" aria-live="polite"></p>
   </main>
   <script is:inline>
     // Even a failed module download leaves the way back to the wall accessible.
     setTimeout(function () {
       if (document.documentElement.hasAttribute('data-boot')) {
-        document.getElementById('error').textContent = 'The battle could not start. Reload the page, or Leave.';
+        const error = document.getElementById('error');
+        error.textContent = error.dataset.unavailable;
       }
     }, 12000);
   </script>
