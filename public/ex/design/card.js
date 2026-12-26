@@ -122,7 +122,16 @@
     function card(f, opts = {}, env = {}) {
       const c = ((env && env.plan) || P)[f.id];
       // a card the plan does not hold prints as markup.js does
-      if (!c) return M.baseCard(f, opts, env);
+      if (!c) {
+        const ground = M.mediaOf(f, env).ground;
+        let h = M.baseCard(f, opts, env);
+        if (!ground || !ground.framed) return h;
+        // The window and its foil border are a single print. Keep the standard
+        // pane and window proportions, with the tilt glint on top of the foil.
+        h = once(h, /^<div class="card/, '<div class="card dz', 'printed frame', f.id);
+        h = once(h, ' data-id=', ' data-fam="W" data-finish="ink" data-id=', 'window family', f.id);
+        return once(h, '<i class="pane"></i>', '<i class="pane" style="left:4cqw;top:14.6cqw;width:92cqw;height:54.4cqw"></i>', 'window pane', f.id);
+      }
       const R = rootOf(env);
       const D = R + 'design/';
       // a picture this module owns (art/, borders/, fx/, design/) is stored relative to r4/ex and printed under R; the

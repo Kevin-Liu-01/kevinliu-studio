@@ -1,6 +1,6 @@
 // Every page's aliases reach it, read from vercel.json through the route emulator (lib/route-emulator.mjs) without a
-// deployment. The pages are the site's: 38 in each of the 8 languages (home, /cards, /about, /launches, /photography, the two battle pages and
-// the 31 cards from public/ex/fighters.js) with their Markdown twins and the 404s, as the build writes them. Each
+// deployment. The pages are the site's: 42 in each of the 8 languages (home, /cards, /about, /launches, /photography, the two battle pages and
+// the 35 cards from public/ex/fighters.js) with their Markdown twins and the 404s, as the build writes them. Each
 // page's clean address serves it, and its .html, trailing-slash, /index and /en spellings reach it in one redirect.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,10 +37,10 @@ const aliases = (u) => [
   ['/en', !ENGLISH.includes(u) ? null : u === '/' ? '/en' : `/en${u}`],
 ].filter(([, a]) => a !== null);
 
-test('the page set is 304 pages and 312 files that are pages, 31 cards in each language', () => {
-  assert.equal(IDS.length, 31);
-  assert.equal(PAGES.length, 304);
-  assert.equal([...FILES].filter((f) => f.endsWith('.html')).length, 312);
+test('the page set is 336 pages and 344 files that are pages, 35 cards in each language', () => {
+  assert.equal(IDS.length, 35);
+  assert.equal(PAGES.length, 336);
+  assert.equal([...FILES].filter((f) => f.endsWith('.html')).length, 344);
 });
 
 test('every clean address serves its own page with 200', () => {
@@ -56,7 +56,7 @@ test('every alias of every page reaches that page in one redirect at most', () =
     const r = land(routes, FILES, { path: String(a) });
     if (r.status !== 200 || r.file !== html(u) || r.hops > 1) bad.push(`${kind} ${a} -> ${r.status} ${r.file ?? r.location} in ${r.hops}`);
   }
-  assert.equal(n, 304 * 3 - 1 + 38); // the home has no trailing-slash spelling; /en spells the 38 English pages
+  assert.equal(n, 336 * 3 - 1 + 42); // the home has no trailing-slash spelling; /en spells the 42 English pages
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} of ${n} aliases miss`);
 });
 

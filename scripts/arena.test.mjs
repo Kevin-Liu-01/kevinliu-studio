@@ -45,6 +45,18 @@ test('each playable project has both a lightweight table print and an inspection
   }
 });
 
+test('ability command and banner have transparent subjects for every project', async () => {
+  const { print } = await import('../src/battle/engine.js');
+  for (const { id, ability } of FIGHTERS) {
+    if (!ability) continue;
+    for (const small of [true, false]) {
+      const path = 'public' + print(id, small);
+      const meta = await sharp(path).metadata();
+      assert.ok(meta.width && meta.height && meta.hasAlpha, path);
+    }
+  }
+});
+
 test('each move has its own lightweight transparent effect print, including tower upgrades', async () => {
   const art = new Set();
   const keys = Object.entries(attacks).flatMap(([id, [, moves]]) => [...Object.keys(moves), ...(specials[id] ? [specials[id].split(' ')[0]] : [])].map((m) => id + '.' + m));
@@ -139,7 +151,7 @@ test('the board selects the direction for its formation', () => {
 });
 test('every Arena sprite has complete idle, command, reaction and result rows', async () => {
   const ids = FIGHTERS.flatMap((f) => (f.id === 'princeton-td' ? Object.keys(forms).map((k) => 'td-' + k) : [f.id]));
-  assert.equal(ids.length, 37);
+  assert.equal(ids.length, 41);
   for (const id of ids) {
     const dirs = Object.fromEntries(angles.map(([side, layout]) => [view(side, layout), folder(layout, side)]));
     const views = Object.values(dirs).map((dir) => assets('sheets/' + dir + id + '.webp'));

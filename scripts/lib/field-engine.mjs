@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { abilityOf } from './abilities.mjs';
 
-export const additions = ['redline', 'shirushi', 'aurematica', 'lootbox-simulator', 'hackprinceton'];
+export const additions = ['redline', 'shirushi', 'aurematica', 'lootbox-simulator', 'hackprinceton', 'ashsong', 'emberfold', 'entropic', 'fieldwork'];
 const read = (file) => readFileSync(file, 'utf8');
 
 function fieldCards() {
@@ -56,6 +56,10 @@ function keepStages({ f }) {
   return f.stages.atk || f.stages.def || f.stages.spd ? 'Stats Kept' : null;
 }
 Object.assign(TRAITS, {
+  "Boat Shell": { endActive: ({ f }) => f.hp * 2 <= f.maxHp ? { stat: "def", cap: 1 } : null },
+  "Heat Shield": { immune: (status) => status === "burn" },
+  "Disorder": { hits: (_c, move, rolled) => move.hits ? Math.max(2, rolled) : 1 },
+  "Live Preview": { spread: () => 1 },
   "Whole File": { grader: true },
   "Kept Style": { switchOut: keepStages },
   "Saved Inventory": { switchOut: keepStages },

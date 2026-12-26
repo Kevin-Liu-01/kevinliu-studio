@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import sharp from 'sharp';
 import { contentHash } from './assets';
 import { entry, nth } from './checked';
+import { printedFrame } from './cards';
 import { swap } from './patch';
 
 type Strike = { key: string; slices: [number, number, number][] };
@@ -47,6 +48,7 @@ export function rimFor(id: string) {
 }
 
 export async function framed(html: string, id: string, wall = false) {
+  if (printedFrame(id)) return html;
   const { key, src, first, slices, top } = await rimFor(id);
   let i = 0;
   const local = swap(html, /--ay:[-\d.]+cqw/g, () => {

@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { scanBuffer } from './rules.mjs';
+import { editions, projectAssets } from './projects/publish.js';
 import { PHONE } from './phone-memory.mjs';
 import { safeKey } from './lock-check.mjs';
 import { CLOSED } from '../src/lib/closed-repos.mjs';
@@ -483,7 +484,7 @@ const writes = [];
 /** @type {string[]} */
 const removes = [];
 // every file a TRANSFORMS, PHONE or BINARY patch names must be one a rule ships (checked after the stages)
-const PATCHED = new Set([...Object.keys(TRANSFORMS), ...Object.keys(PHONE), ...Object.keys(BINARY)]);
+const PATCHED = new Set([...Object.keys(editions), ...Object.keys(TRANSFORMS), ...Object.keys(PHONE), ...Object.keys(BINARY)]);
 const shipped = new Set();
 // every shipped runtime script's text, read after the stages for imports of files no rule ships (scripts/lib/imports.mjs)
 /** @type {Map<string, string>} */
@@ -513,6 +514,7 @@ for (const [stage, rules] of Object.entries(STAGES)) {
         if (TRANSFORMS[dest]) buf = Buffer.from(TRANSFORMS[dest](buf.toString('utf8')));
         if (dest.endsWith('.svg')) buf = Buffer.from(fitMarks(dest, buf.toString('utf8')));
         if (PHONE[dest]) buf = Buffer.from(PHONE[dest](buf.toString('utf8')));
+        if (editions[dest]) buf = Buffer.from(editions[dest](buf.toString('utf8')));
         if (BINARY[dest]) buf = await BINARY[dest](buf);
         // no transition in any sheet of the cards (scripts/lib/still.mjs), after the anchored patches read the rounds' text
         if (stage === 'cards' && dest.endsWith('.css')) buf = Buffer.from(still(buf.toString('utf8')).css);
@@ -521,6 +523,14 @@ for (const [stage, rules] of Object.entries(STAGES)) {
       if (isShippedScript(dest)) scripts.set(dest, buf.toString('utf8'));
       if (at === undefined && !ADMIT && prev.stages[stage]?.list?.[dest]?.sha256 !== sha(buf)) problems.push(`${dest}: ${rel(ROUNDS, src)} is not in the ${stage} pin ${PIN[stage]} and is ${prev.stages[stage]?.list?.[dest] ? 'not the bytes the lock records' : 'new'} (look at it, then --admit-unpinned)`);
       files[dest] = { src: rel(ROUNDS, src), sha256: sha(buf), bytes: buf.length };
+      const abs = path.join(REPO, dest);
+      if (!(fs.existsSync(abs) && sha(fs.readFileSync(abs)) === files[dest].sha256)) writes.push([abs, buf]);
+    }
+  }
+  if (stage === 'cards') {
+    for (const [dest, buf] of await projectAssets()) {
+      if (files[dest]) throw Error('Site edition now in rounds: ' + dest);
+      files[dest] = { src: 'scripts/projects/publish.js', sha256: sha(buf), bytes: buf.length };
       const abs = path.join(REPO, dest);
       if (!(fs.existsSync(abs) && sha(fs.readFileSync(abs)) === files[dest].sha256)) writes.push([abs, buf]);
     }

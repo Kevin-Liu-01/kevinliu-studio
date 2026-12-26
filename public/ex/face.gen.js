@@ -1368,6 +1368,186 @@
   "what": "A hackathon judging tool that sends judges to teams in fair blocks of five."
  }
 };
+// Site editions start
+Object.assign(FACE, {
+ "ashsong": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Three Knocks",
+   "Floodgate"
+  ],
+  "weak": [
+   [
+    "Agent",
+    1.5
+   ],
+   [
+    "Data",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Game",
+    0.67
+   ],
+   [
+    "Shader",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 185,
+   "energy": "#20b9b2",
+   "deep": "#16434b",
+   "panel": "#b1e2d2",
+   "glint": "#ffedbe",
+   "ink": "#162f39",
+   "metalHi": "#ffe3ac",
+   "metalLo": "#995733"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "0ea872f",
+   "date": "2026-12-26"
+  },
+  "what": "An adventure with a girl and a giant otter in a drowned village."
+ },
+ "emberfold": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Burn Loop",
+   "Ground Fold"
+  ],
+  "weak": [
+   [
+    "Data",
+    1.5
+   ],
+   [
+    "Game",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Shader",
+    0.67
+   ],
+   [
+    "Type",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 30,
+   "energy": "#ff8736",
+   "deep": "#792505",
+   "panel": "#ffbf86",
+   "glint": "#ffeaa5",
+   "ink": "#3c190f",
+   "metalHi": "#ffd988",
+   "metalLo": "#86311b"
+  },
+  "nf": 0.0715,
+  "what": "A 3D action game where a trail of fire folds the road."
+ },
+ "entropic": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Marble Cloud",
+   "Heat Death"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ],
+   [
+    "Game",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Data",
+    0.67
+   ],
+   [
+    "Type",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 47,
+   "energy": "#efb131",
+   "deep": "#473222",
+   "panel": "#ffda88",
+   "glint": "#fff3cd",
+   "ink": "#21170c",
+   "metalHi": "#fff1d0",
+   "metalLo": "#5d4535"
+  },
+  "nf": 0.0715,
+  "what": "A parody lab where an AI turns order into chaos."
+ },
+ "fieldwork": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Box Select",
+   "Live Patch"
+  ],
+  "weak": [
+   [
+    "Shader",
+    1.5
+   ],
+   [
+    "Type",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Infra",
+    0.67
+   ],
+   [
+    "Interface",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 208,
+   "energy": "#4faeff",
+   "deep": "#113766",
+   "panel": "#b3dcff",
+   "glint": "#d4f7ff",
+   "ink": "#0d2840",
+   "metalHi": "#f0fcff",
+   "metalLo": "#375d83"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "41b13e2",
+   "date": "2026-12-22"
+  },
+  "what": "A visual HTML and CSS editor for running websites."
+ }
+});
+// Site editions end
   if (typeof module === 'object' && module.exports) module.exports = { FACE };
   else root.FACE = FACE;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -25,7 +25,7 @@ For example, open [a tower match](/battle/arena#team=princeton-td,katagami,bday-
 
 Both starter teams fit the gallery's current budget. Older replays use their original costs and tower stats. The gallery applies today's budget on Leave.
 
-`scripts/lib/field-engine.mjs` builds showdown-v4 from the pinned engine and the gallery records for redline, Shirushi, Aurematica, Lootbox Simulator and HackPrinceton. All 31 projects use their printed stats and move counts. The gallery, card links, sprite bakes and battle share that roster. The build stops if a new pin already includes one of the added cards.
+`scripts/lib/field-engine.mjs` builds showdown-v4 from the pinned engine and the gallery records for redline, Shirushi, Aurematica, Lootbox Simulator, HackPrinceton, Ashsong, Emberfold, Entropic and Fieldwork. All 35 projects use their printed stats and move counts. The gallery, card links, sprite bakes and battle share that roster. The build stops if a new pin already includes one of the added cards.
 
 `engine.js` selects the recorded rules for replays. Only v3 links load the broadcast kit. Earlier records still use their frozen engines and towers. Forecasts use the selected engine's damage calculation without advancing the random sequence. `main.js` submits actions and records the resulting commands. `scene.js` groups engine events for playback, so skipping or replaying has no effect on outcomes.
 

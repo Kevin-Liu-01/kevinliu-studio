@@ -6,6 +6,8 @@
   "sevenfold",
   "podium",
   "princeton-td",
+  "emberfold",
+  "entropic",
   "loop",
   "kevin-wiki",
   "sigil-ui",
@@ -13,6 +15,7 @@
   "dedalus-terminal",
   "ariadne",
   "sandbox-arena",
+  "fieldwork",
   "local-search",
   "agent-pets",
   "glyphfield",
@@ -30,11 +33,12 @@
   "atlas",
   "elo",
   "shirushi",
-  "redline"
+  "redline",
+  "ashsong"
  ],
  "split": [
-  20,
-  11
+  23,
+  12
  ],
  "heights": [
   240,

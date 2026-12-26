@@ -10,6 +10,26 @@
 /** @typedef {{ name: string, discipline: string, power: number, accuracy?: number, hits?: [number, number], priority?: number, piercing?: number, executeThreshold?: number, effect?: { type: string, chance: number }, also?: [string, number?][], feature: string, receipt: string }} Ability */
 /** @type {Record<string, Ability>} */
 export const ABILITIES = {
+  ashsong: {
+    name: 'Drowned Bell', discipline: 'Data', power: 38, hits: [3, 3],
+    feature: 'The submerged bell answers with three pulses of sound.',
+    receipt: 'A bell beneath the sea',
+  },
+  emberfold: {
+    name: 'Firestorm', discipline: 'Shader', power: 102, effect: { type: 'burn', chance: 1 },
+    feature: 'A curtain of fire sweeps across the folded track and burns the target.',
+    receipt: 'A closed trail of fire',
+  },
+  entropic: {
+    name: 'Clausius 5', discipline: 'Agent', power: 92, also: [['wipe']],
+    feature: 'Clausius 5.5 scrambles the result, erasing barriers and stat boosts.',
+    receipt: 'Clausius 5.5',
+  },
+  fieldwork: {
+    name: 'Handoff', discipline: 'Interface', power: 92, also: [['team', 45]],
+    feature: 'Send the patch to a coding agent and restore health to the bench.',
+    receipt: 'Copy a patch for an agent',
+  },
   'claude-of-tanks': {
     name: 'Five Shells', discipline: 'Game', power: 25, hits: [5, 5], piercing: 0.5,
     feature: 'AP, APCR, HEAT, HE and APFSDS rounds each fly their own way, and all five fire.',
