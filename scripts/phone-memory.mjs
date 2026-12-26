@@ -3,7 +3,7 @@
 // sync.mjs applies them after TRANSFORMS, so every sync writes them. When the rounds are not at hand,
 //   node scripts/phone-memory.mjs           applies them once to the synced files here and records the new bytes in
 //                                           sync.lock.json (only to a file whose bytes are still the lock's)
-//                                           Only the wall has a versioned upgrade for the original phone patch.
+//                                           The wall and its rituals also upgrade earlier versions of the patch.
 //   node scripts/phone-memory.mjs --check   exits 1 when a synced file lacks them
 // The same anchored-patch contract as TRANSFORMS: each anchor must occur exactly once.
 import { viewportGallery, WALL_MARK } from './lib/gallery-memory.mjs';
@@ -22,6 +22,7 @@ function patch(file, text, pairs) {
   return text;
 }
 const MARK = 'kevinliu.studio phone memory';
+const LAND_MARK = 'kevinliu.studio solid landing';
 const DRAG_MARK = 'kevinliu.studio gallery drag';
 const LANGUAGE_MARK = 'kevinliu.studio live language';
 
@@ -189,7 +190,12 @@ function makeContext() {`],
   // held or shown. On touch the pack uses the same flat prints as the Mat.
   'public/ex/card.css': lensCards,
   'public/ex/ui.css': lensUi,
-  'public/ex/rituals.js': printMotion,
+  // The desktop print is removed in land(), in the same paint that
+  // reveals its portrait. Fading it earlier exposed the empty well.
+  'public/ex/rituals.js': (t) => patch('rituals.js', t.includes(MOTION_MARK) ? t : printMotion(t), [
+    ["c.el.style.opacity = t < r0 ? '0' : String(1 - win(t, Fj(j) + FLY * 0.6, Fj(j) + FLY));",
+      `c.el.style.opacity = t < r0 ? '0' : '1'; // ${LAND_MARK}`],
+  ]),
   'public/ex/gallery.js': (t) => galleryLanguage(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
@@ -289,7 +295,7 @@ if (isMain) {
   for (const [dest, fn] of Object.entries(PHONE)) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
-    const applied = dest === 'public/ex/rituals.js' ? MOTION_MARK :
+    const applied = dest === 'public/ex/rituals.js' ? LAND_MARK :
       dest === 'public/ex/gallery.js' ? LANGUAGE_MARK :
       ['public/ex/card.css', 'public/ex/ui.css'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }

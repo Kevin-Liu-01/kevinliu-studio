@@ -31,7 +31,7 @@ function print(stage, id, box) {
 export function openTouchPack({ ids, top, packet, at, wells, wellTo, rivals, dim, timeline, tearTo, finish }) {
   const { p, hand, r, strip, halves, foot, dir, dy } = packet;
   const tear = p >= 1 ? 0 : hand ? 120 : 210;
-  const animations = [], cards = [];
+  const animations = [], cards = [], arrivals = [];
   const play = (node, frames, delay, duration, easing = ease, fill = 'both') => {
     if (node) animations.push(node.animate(frames, { delay: tear + delay, duration, easing, fill }));
   };
@@ -56,7 +56,7 @@ export function openTouchPack({ ids, top, packet, at, wells, wellTo, rivals, dim
       { transform: 'translateY(-6px) scale(1.015)', opacity: 1, offset: 245 / duration, easing: ease },
       { transform: 'none', offset: 340 / duration, opacity: 1 },
       { transform: 'none', offset: (fly - start) / duration, opacity: 1, easing: 'cubic-bezier(.45,0,.5,1)' },
-      { transform: from(well), opacity: 1 },
+      { transform: from(well) + ` scaleY(${(well.h / well.w) / (box.h / box.w)})`, opacity: 1 },
     ], start, duration, 'linear');
     // WebKit can draw a triangle from a masked back held at exactly
     // 90 degrees. Fade the last sliver before it reaches that angle.
@@ -71,23 +71,29 @@ export function openTouchPack({ ids, top, packet, at, wells, wellTo, rivals, dim
       { transform: 'perspective(720px) rotateY(0deg)', opacity: 1 },
     ], start + 154, 148);
     if (i === last) play(foil, { transform: ['translateX(-110%)', 'translateX(110%)'] }, start + 258, 305);
-    play(wells[i].querySelector('.pic'), { opacity: [0, 1], transform: ['scale(1.12)', 'scale(1)'] }, fly + 205, 110);
-    play(card, { opacity: [1, 0] }, fly + 226, 34, 'linear', 'forwards');
+    arrivals.push(tear + fly + 260);
+    play(wells[i].querySelector('.pic'), { transform: ['scale(1.06)', 'scale(1)'] }, fly + 260, 110);
   });
   rivals.forEach((well, i) => {
     play(well.querySelector('.pic'), { transform: ['scaleX(0)', 'scaleX(1)'], opacity: [0, 1] }, end - 115 + i * 64, 150);
   });
 
   // The original clock owns skip, Escape, reveal completion and auto-play.
-  // Only the perforated strip needs JavaScript-driven geometry.
-  return timeline(tear + end + (rivals.length ? 175 : 60), ms => {
+  // Remove the solid print and expose its portrait in the same paint.
+  // The timeline also lands every outstanding card on an interrupted deal.
+  let next = 0;
+  return timeline(tear + end + (rivals.length ? 175 : 110), ms => {
+    while (next < arrivals.length && ms >= arrivals[next]) {
+      cards[next].remove();
+      wells[next].classList.remove('due');
+      next++;
+    }
     if (packet.p < 1) {
       const t = tear ? Math.min(1, ms / tear) : 1;
       tearTo(packet, p + (1 - p) * (1 - (1 - t) ** 2), dir, dy * (1 - t));
     }
   }, () => {
     for (const anim of animations) anim.cancel();
-    for (const card of cards) card.remove();
     for (const well of [...wells, ...rivals]) well.classList.remove('due');
     finish();
   });
