@@ -34,9 +34,9 @@
     case 'team.add': case 'team.complete': snd(d.id, { offsetMs: 0 }); break;
     case 'card.lift': snd('card.lift'); snd('lift', { card: d.card }); break;
     case 'entry': { const S = SND(); if (S?.entryCues) S.schedule(S.entryCues()); else snd('ui.tap'); break; }
-    case 'ui.mode': case 'ui.toggle': case 'ui.tap': case 'card.flip': case 'card.step': case 'card.close': case 'team.remove': case 'team.refuse': case 'pack.rip': case 'pack.reseal': snd(d.id); break;
+    case 'ui.toggle': case 'ui.tap': case 'card.flip': case 'card.step': case 'card.close': case 'team.remove': case 'team.refuse': case 'pack.rip': case 'pack.reseal': snd(d.id); break;
   } });
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], #play, #pack, .addbtn, .close')) snd('ui.tap'); });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('a, button'); if (b && !b.closest('.card, #pause, #sound, [data-mode-set], [data-mode-go], #play, #pack, .addbtn, .close')) snd('ui.tap'); });
   // The cards that battle holds, with its own costs and budget (tools/agents.mjs reads its roster at build). A pack
   // and the rival's deal draw only those, and a team holding a card it does not hold yet keeps Play held, so Play
   // never opens a battle with other teams than the dock's. Without the tag every card plays.
@@ -121,7 +121,7 @@
     $$('[data-mode-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modeSet === mode)));
     $$('.seg').forEach((s) => s.style.setProperty('--i', mode === 'machine' ? 1 : 0));
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mode-set]'); if (b) { cue('ui.mode', b); setMode(b.dataset.modeSet); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mode-set]'); if (b) { setMode(b.dataset.modeSet); /* kevinliu.studio mode sound */ } });
   setMode(root.dataset.mode || 'human');
   const pauseBtn = $('#pause');
   function setPaused(on, save) {

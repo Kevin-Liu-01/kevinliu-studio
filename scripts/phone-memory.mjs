@@ -26,6 +26,18 @@ const LAND_MARK = 'kevinliu.studio solid landing';
 const DRAG_MARK = 'kevinliu.studio gallery drag';
 const LANGUAGE_MARK = 'kevinliu.studio live language';
 const UNDO_MARK = 'kevinliu.studio team undo';
+const SWITCH_MARK = 'kevinliu.studio mode sound';
+
+// The header owns the switch across pages. Leave the gallery's renderer
+// in charge of committing the mode, without a second, late sampled click.
+function modeSound(text) {
+  if (!text.includes(UNDO_MARK)) text = teamUndo(text);
+  return patch('gallery.js', text, [
+    ["cue('ui.mode', b); setMode(b.dataset.modeSet);", `setMode(b.dataset.modeSet); /* ${SWITCH_MARK} */`],
+    ["case 'ui.mode': case 'ui.toggle':", "case 'ui.toggle':"],
+    ['#sound, [data-mode-set], #play', '#sound, [data-mode-set], [data-mode-go], #play'],
+  ]);
+}
 
 // Undo used to build the last slot, rebuild the shifted slots, then redraw
 // the team again for the rival. Publish just the final order. The cue lets
@@ -216,7 +228,7 @@ function makeContext() {`],
     ["c.el.style.opacity = t < r0 ? '0' : String(1 - win(t, Fj(j) + FLY * 0.6, Fj(j) + FLY));",
       `c.el.style.opacity = t < r0 ? '0' : '1'; // ${LAND_MARK}`],
   ]),
-  'public/ex/gallery.js': (t) => teamUndo(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
+  'public/ex/gallery.js': (t) => modeSound(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
@@ -316,7 +328,7 @@ if (isMain) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
     const applied = dest === 'public/ex/rituals.js' ? LAND_MARK :
-      dest === 'public/ex/gallery.js' ? UNDO_MARK :
+      dest === 'public/ex/gallery.js' ? SWITCH_MARK :
       ['public/ex/card.css', 'public/ex/ui.css'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }
