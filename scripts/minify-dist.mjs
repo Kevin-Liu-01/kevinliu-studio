@@ -38,7 +38,7 @@ export function minify(src, kind) {
 
 // A stylesheet or script kept for a year (vercel.json): /ex, /sound and /battle css and js, and each language's
 // gallery.js, records.js and battle-strings.js. Its ?v= must name the bytes served, which are the minified ones.
-export const YEAR_CODE = new RegExp(`^/(?:(?:ex|sound|battle)/.*\\.(?:css|js)|(?:${OTHER.join('|')})/(?:gallery|records|battle-strings)\\.js)$`);
+export const YEAR_CODE = new RegExp(`^/(?:frames/preview\\.css|(?:ex|sound|battle)/.*\\.(?:css|js)|(?:${OTHER.join('|')})/(?:gallery|records|battle-strings)\\.js)$`);
 // a ?v= reference in a page's text: the address, after a quote, bracket, space or comma, and its token
 const REF = /(?<=["'(\s,])((?:\/|\.\.?\/|[\w-]+\/)?[\w@./-]*\.(?:css|m?js))\?v=([0-9a-f]{6,})/g;
 /** Every ?v= reference to year-kept code in a page, resolved against its <base> (or its folder) */

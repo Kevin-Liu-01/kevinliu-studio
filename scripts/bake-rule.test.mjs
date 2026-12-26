@@ -8,6 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { contentHash } from '../src/lib/assets.ts';
 import path from 'node:path';
 
 const DIST = path.resolve(import.meta.dirname, '../dist');
@@ -74,4 +75,24 @@ test('every built page that prints a baked rim names atlases dist/ has', { skip:
   }
   assert.ok(baked > 0, 'no built page prints a baked rim: the check would pass on nothing');
   assert.deepEqual(problems, []);
+});
+
+test('every wall frame has its own local first strip and a versioned image shared with its card page', { skip: !ready }, () => {
+  const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  assert.match(html, /href="\/frames\/preview\.css\?v=[0-9a-f]+"/);
+  assert.match(fs.readFileSync(path.join(DIST, 'frames/preview.css'), 'utf8'), /data:image\/avif;base64,/);
+  const frames = [...html.matchAll(/--bk:url\((\/frames\/([\w-]+)\.webp)\?v=([a-f0-9]+)\);--origin:[^"]+"><img ([^>]+)><i class="bk" [^>]*--ay:0(?:\.0+)?cqw/g)];
+  assert.equal(frames.length, 31);
+  let bytes = 0;
+  for (const [i, match] of frames.entries()) {
+    const [, file = '', id, hash, loader = ''] = match;
+    const image = fs.readFileSync(path.join(DIST, file));
+    assert.equal(contentHash(image), hash);
+    assert.ok(loader.includes(`src="${file}?v=${hash}"`));
+    assert.equal(loader.includes('loading="lazy"'), i >= 2);
+    const card = fs.readFileSync(path.join(DIST, `cards/${id}.html`), 'utf8');
+    assert.ok(card.includes(`--bk:url(${file}?v=${hash});--first:url(data:image/webp;base64,`));
+    if (i < 5) bytes += image.length;
+  }
+  assert.ok(bytes < 120 * 1024, `first five frames use ${bytes} bytes`);
 });

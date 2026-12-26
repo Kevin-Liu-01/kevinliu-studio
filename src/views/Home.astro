@@ -1,4 +1,5 @@
 ---
+import { framed, wallPreview } from '../lib/rims';
 import { swap } from '../lib/patch';
 import { KEY } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
@@ -12,7 +13,7 @@ import { cardIn, roomIn, galleryShim, recordsJs, shimHash, starsConfig } from '.
 import { L } from '../i18n';
 import { cardRecord, cardLabel, recordHtml, deckRecord, packRecord, BX } from '../lib/machine';
 import { asciiArt } from '../lib/ascii';
-import { versioned } from '../lib/assets';
+import { versioned, contentHash } from '../lib/assets';
 import { movePrint } from '../battle/move-art.js';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
@@ -39,15 +40,15 @@ const lazy = (html: string) => {
 };
 // the Machine view's art: each card's subject as text, 40 characters wide (lib/ascii.ts)
 const arts = await Promise.all(fighters.map((f) => asciiArt(f.id, 40)));
-const wall = fighters.map((f, i) => {
+const wall = (await Promise.all(fighters.map(async (f, i) => {
   const live = projectIn(f, code);
   const visit = live?.startsWith('/') ? ` data-visit="${live}"` : '';
-  const c = cardIn(f, code);
+  const c = await framed(cardIn(f, code), f.id, true);
   const html = i === 0 ? swap(c, '<img class="poster" ', '<img class="poster" fetchpriority="high" ', 'Home first poster') : i < TOUCH_FIRST ? c : lazy(c);
   // the card is the lens's button once gallery.js has booted; until then (no scripts, or a round script that failed to
   // load) its page is a plain link beside it, which the script under the wall takes out of the tab order afterwards
   return `<li class="pocket" data-skip${visit} style="--n:${i}">${roomIn(html, code)}<a class="sr golink" href="${cardPath(f, code)}">${f.title}</a>${recordHtml(f.title, cardRecord(f, { code }), { label: cardLabel(f), art: arts[i], color: hueOf(f).energy })}</li>`;
-}).join('\n');
+}))).join('\n');
 // The Machine view's forms of the deck, the pack and the dock, nested in the real controls: where the deck goes, what
 // the pack fills, and the team, rival and seed the dock holds (filled from gallery.js's __table by the script below)
 const deck = swap(roomIn(M.deck(), code), /<\/a>\s*$/, `${recordHtml(M.PREVIOUS_NAME, deckRecord(), { links: false })}</a>`, 'Home deck record');
@@ -142,6 +143,7 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
   scripts={roundScripts.filter((s) => s !== 'gallery.js')}
 >
   <Fragment slot="head">
+    <link rel="stylesheet" href={`/frames/preview.css?v=${contentHash(await wallPreview())}`} />
     {/* Keep the two small interaction styles off the wall's blocking request list. */}
     <style is:inline set:html={tipStyles + previewStyles} />
     <script is:inline set:html={M.ARRIVE} />
