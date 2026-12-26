@@ -207,7 +207,8 @@
     "source": "Source",
     "imageAlt": "Les {n} cartes de projets de {name}",
     "listName": "Les projets de {name}",
-    "pageName": "Les cartes de {name}"
+    "pageName": "Les cartes de {name}",
+    "names": "Afficher les noms"
   },
   "card": {
     "imageAlt": "La carte {title} : {answer}",

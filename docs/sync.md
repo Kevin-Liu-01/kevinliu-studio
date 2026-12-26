@@ -4,6 +4,19 @@
 (`~/Documents/ChatGPT/portfolio-design-rounds/2026-10-30`, or `ROUNDS=<dir>`) is read only. Nothing under the synced
 folders is edited by hand: change the rounds, or change a rule or transform in `scripts/sync.mjs`, and sync again.
 
+## Site editions
+
+Ashsong, Emberfold, Entropic and Fieldwork live in `scripts/projects/data.js`. These records extend the
+pinned roster after the round patches. Each project supplies a share image and a mark in
+`scripts/projects/art/`. The frame is part of the poster, so the site skips the rim atlas for those cards.
+The battle banner uses the front idle sprite with a transparent background.
+
+Run `node scripts/projects/publish.js` from the root to refresh just these editions without the rounds checkout.
+It checks the installed files against the lock before writing. The full sync uses the same transformations.
+Refresh the About lettering with `node scripts/about-name.mjs` when the posters or roster change. Update the
+translated copies, then render the battle prints as described in [battle.md](battle.md). Refresh the editions
+again after a sprite or print change to pick up the new banner artwork and sharing images.
+
 ## Stages
 
 | Stage | Source | Destination | What |

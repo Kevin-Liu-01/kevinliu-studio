@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu ist Designingenieur in San Francisco und Student an der Princeton University. Er gestaltet Benutzeroberflächen, die sich lebendig anfühlen.",
-  "description": "Kevin Lius Projekte als 31 Sammelkarten: Typografie, Spiele, Shader, Agenten und Benutzeroberflächen – jeweils mit dem echten Produkt dahinter, seinen Funktionen als Spielzügen und einem spielbaren Kampf.",
+  "description": "Kevin Lius Projekte als 35 Sammelkarten: Typografie, Spiele, Shader, Agenten und Benutzeroberflächen – jeweils mit dem echten Produkt dahinter, seinen Funktionen als Spielzügen und einem spielbaren Kampf.",
   "home": {
     "title": "{name} — Designingenieur bei General Translation",
     "lead": "{name} ist Designingenieur bei General Translation in San Francisco und Informatikstudent an der Princeton University.",
@@ -560,6 +560,74 @@
         "{move} verursacht mit 90 % Wahrscheinlichkeit 90 Schaden. Beim Scrollen dreht sich ein 3D-Ring aus acht gewölbten Karten, während das Logoband um ihn herum Wellen schlägt.",
         "{move} verursacht 60 Schaden und greift zuerst an. Café-Türen schwingen vor einer sich füllenden Tasse auf und schließen sich sechs Sekunden später vor dem Logo und einem OPEN-Schild.",
         "{move} verursacht 75 Schaden und übernimmt die Disziplin mit dem höchsten Schaden. Eine Seite, die jeder Hackathon wiederverwenden kann: Farben einmal festlegen, dann Tracks, Zeitplan, FAQ und Sponsorenstufen aus Listen füllen."
+      ]
+    },
+    "ashsong": {
+      "what": "Ein Abenteuer mit einem Mädchen und einem Riesenotter im versunkenen Dorf.",
+      "answer": "Ashsong ist ein Abenteuer mit einem Mädchen und einem Riesenotter im versunkenen Dorf.",
+      "rule": "Bei halben Lebenspunkten oder weniger erhöht der Otter seine Abwehr um eine Stufe.",
+      "features": [
+        "Nara klopft. Drei Schläge hallen über das Wasser zurück.",
+        "Das offene Tor lässt eine Flutwelle durchs Dorf rollen.",
+        "Der Otter taucht ab und greift zuerst an.",
+        "Nara dämpft den nächsten Schlag unter dem Bootsrumpf."
+      ],
+      "moves": [
+        "{move} trifft dreimal für je 27 Schaden. Nara klopft. Drei Schläge hallen über das Wasser zurück.",
+        "{move} verursacht 94 Schaden. Das offene Tor lässt eine Flutwelle durchs Dorf rollen.",
+        "{move} trifft zuerst für 58 Schaden. Der Otter taucht ab und greift zuerst an.",
+        "{move} erzeugt eine Barriere von 40 %. Nara dämpft den nächsten Schlag unter dem Bootsrumpf."
+      ]
+    },
+    "emberfold": {
+      "what": "Ein 3D-Actionspiel, in dem Feuer die Straße faltet.",
+      "answer": "Emberfold ist ein 3D-Actionspiel, in dem Feuer die Straße faltet.",
+      "rule": "Die Fahrt durchs eigene Feuer schützt vor Verbrennungen.",
+      "features": [
+        "Ein Feuerring um den Konvoi kann Verbrennungen auslösen.",
+        "Der geschlossene Ring faltet die Straße unter den Rädern.",
+        "Der Wechsel zum Fahrzeug erhöht das Tempo um eine Stufe.",
+        "Zwei glühende Räder rasen nacheinander durch den Konvoi."
+      ],
+      "moves": [
+        "{move} verursacht 73 Schaden. Ein Feuerring um den Konvoi kann Verbrennungen auslösen.",
+        "{move} verursacht 98 Schaden. Der geschlossene Ring faltet die Straße unter den Rädern.",
+        "{move} erhöht das Tempo. Der Wechsel zum Fahrzeug erhöht das Tempo um eine Stufe.",
+        "{move} trifft zweimal für je 39 Schaden. Zwei glühende Räder rasen nacheinander durch den Konvoi."
+      ]
+    },
+    "entropic": {
+      "what": "Eine Laborparodie, in der eine KI Chaos stiftet.",
+      "answer": "Entropic ist eine Laborparodie, in der eine KI Chaos stiftet.",
+      "rule": "Auch im Chaos fliegen pro Salve mindestens zwei Murmeln.",
+      "features": [
+        "Die Murmeln fliegen im Labor umher und prallen von den Wänden ab.",
+        "Die Hitze breitet sich aus, bis jeder Pixel glüht.",
+        "Der Laborassistent gibt selbstbewusst eine wirre Antwort.",
+        "Mehr Hitze im Labor erhöht den Angriff um eine Stufe."
+      ],
+      "moves": [
+        "{move} trifft 1- bis 4-mal für je 25 Schaden. Die Murmeln fliegen im Labor umher und prallen von den Wänden ab.",
+        "{move} verursacht 91 Schaden. Die Hitze breitet sich aus, bis jeder Pixel glüht.",
+        "{move} verursacht 71 Schaden. Der Laborassistent gibt selbstbewusst eine wirre Antwort.",
+        "{move} erhöht den Angriff. Mehr Hitze im Labor erhöht den Angriff um eine Stufe."
+      ]
+    },
+    "fieldwork": {
+      "what": "Ein visueller HTML- und CSS-Editor für laufende Websites.",
+      "answer": "Fieldwork ist ein visueller HTML- und CSS-Editor für laufende Websites.",
+      "rule": "Die Vorschau zeigt jede Änderung exakt. Der Schaden streut nicht.",
+      "features": [
+        "Ein Klick legt einen Rahmen um das gewählte Element.",
+        "HTML und CSS ändern sich im selben Entwurf gleichzeitig.",
+        "Lies die Stile unter dem Zeiger und greife zuerst an.",
+        "Die letzte Änderung rückgängig zu machen gibt 60 Lebenspunkte zurück."
+      ],
+      "moves": [
+        "{move} verursacht 78 Schaden. Ein Klick legt einen Rahmen um das gewählte Element.",
+        "{move} trifft zweimal für je 42 Schaden. HTML und CSS ändern sich im selben Entwurf gleichzeitig.",
+        "{move} trifft zuerst für 57 Schaden. Lies die Stile unter dem Zeiger und greife zuerst an.",
+        "{move} heilt 60 Lebenspunkte. Die letzte Änderung rückgängig zu machen gibt 60 Lebenspunkte zurück."
       ]
     }
   }

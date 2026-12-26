@@ -662,7 +662,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   // media: media.gen.js's entries (env.media in the build, MEDIA.media in the page); a frame's credit prints last
   // Facts with a value lead and a zero follows them (owner ex.4: Powerlifting's sheet opened on '0 GitHub stars'), in
   // STAT's order otherwise; the info back and the sheet list them alike.
-  const factOrder = (f) => STAT.map((s, i) => [s, i]).sort(([a, i], [b, j]) => (f.facts[FACT[a[0]]].value === 0) - (f.facts[FACT[b[0]]].value === 0) || i - j).map(([s]) => s);
+  const factOrder = (f) => STAT.filter(([k]) => f.facts[FACT[k]]).map((s, i) => [s, i]).sort(([a, i], [b, j]) => (f.facts[FACT[a[0]]].value === 0) - (f.facts[FACT[b[0]]].value === 0) || i - j).map(([s]) => s);
   // The commit range a card's work spans, from its pace receipt ("... over 17 distinct commit dates, 2026-10-07 to
   // 2026-10-29"), else its year (redesign A, the record's range bar; B graft spanOf)
   const RANGE = /(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)/;
@@ -701,8 +701,8 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     // each move has its still (gallery.js passes inBattle); a card in OWN_STILLS has its own product's picture of each move
     const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false || OWN_STILLS.includes(f.id))).join('');
     return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
-<div class="figs">${figs}</div>
-<p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
+${figs ? `<div class="figs">${figs}</div>` : ""}
+${sp.exact ? `<p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>` : ""}
 ${moves ? `<div class="moves">${moves}</div>` : ''}
 ${[f.credit, ((media || {})[f.id] || {}).credit].filter(Boolean).map((c) => `<p class="credit">${t(c)}</p>`).join('')}`;
   }

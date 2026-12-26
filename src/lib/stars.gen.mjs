@@ -32,6 +32,7 @@ export default {
   "aurematica": "Kevin-Liu-01/Aurematica",
   "lootbox-simulator": "Kevin-Liu-01/Lootbox-Simulator",
   "hackprinceton": "Kevin-Liu-01/HackPrinceton-Demo-Fall-2024",
+  "fieldwork": "Kevin-Liu-01/Fieldwork",
   "elo": "Kevin-Liu-01/Elo",
   "relay": "Kevin-Liu-01/Relay",
   "podium": "Kevin-Liu-01/Podium"
@@ -147,6 +148,10 @@ export default {
   ],
   "hackprinceton": [
    1,
+   "2026-12-26"
+  ],
+  "fieldwork": [
+   3,
    "2026-12-26"
   ],
   "elo": [

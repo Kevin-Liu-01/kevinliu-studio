@@ -1,6 +1,18 @@
 // Direction, prop and number of strokes for every move. IDs follow the versioned
 // rules so a replay still gets its own effect when move order changes.
 export const attacks = {
+  ashsong: ['#34dac8', {
+    'three-knocks': 'pulse echo 3', floodgate: 'rain wave 7', 'reef-dive': 'dash wave 3', 'take-shelter': 'shield bell 1',
+  }],
+  emberfold: ['#ff7729', {
+    'burn-loop': 'orbit fire 6', 'ground-fold': 'slam tarmac 3', 'gear-shift': 'rise gear 2', 'wheel-rush': 'track wheel 2',
+  }],
+  entropic: ['#ffc134', {
+    'marble-cloud': 'salvo marble 4', 'heat-death': 'beam fire 1', 'wrong-answer': 'type scramble 5', 'more-heat': 'vortex marble 6',
+  }],
+  fieldwork: ['#479fff', {
+    'box-select': 'click bounds 1', 'live-patch': 'split patch 2', inspect: 'scan search 1', undo: 'rewind revert 3',
+  }],
   redline: [
     '#ff465b',
     {
@@ -308,6 +320,10 @@ export const sheetMoves = (model) => sheets[model];
 // The signature abilities (scripts/lib/abilities.mjs). The sprite sheets hold rows for the four moves only, so each
 // ability strikes with one of its card's own moves: id, trajectory, prop, count, borrowed move.
 export const specials = {
+  ashsong: 'drowned-bell salvo bell 3 three-knocks',
+  emberfold: 'firestorm vortex fire 8 burn-loop',
+  entropic: 'clausius-5 grid scramble 9 wrong-answer',
+  fieldwork: 'handoff network patch 5 live-patch',
   'claude-of-tanks': 'five-shells rain shell 5 column-fire',
   katagami: '14913-glyphs vortex Aa 10 weight-axis',
   glyphfield: 'four-formats salvo slide 4 editable-layers',

@@ -41,10 +41,25 @@ export const clips: Clip[] = (() => {
     .map((f) => { const span = spanOf(f); return { f, span, x0: xOf(span.from), x1: Math.max(xOf(span.to), xOf(span.from) + 0.004) }; })
     .sort((a, b) => a.x0 - b.x0 || a.x1 - b.x1)
     .map((c) => {
-      const end = Math.max(c.x1, Math.min(1, c.x0 + 0.0062 * c.f.title.length + 0.012));
-      let lane = ends.findIndex((e) => e + 0.006 <= c.x0);
+      const w = 0.0066 * c.f.title.length + 0.014;
+      const late = c.x0 > .55;
+      const start = late ? Math.min(c.x0, c.x1 - w) : c.x0;
+      const end = late ? c.x1 : Math.max(c.x1, c.x0 + w);
+      let lane = ends.findIndex((e) => e + 0.006 <= start);
       if (lane < 0) { lane = ends.length; ends.push(end); } else ends[lane] = end;
       return { ...c, lane };
     });
 })();
+// In compact mode the bars can share a lane without reserving title space.
+// Leave room even for the shortest project on a phone.
+const compact: number[] = [];
+const pace = (f: Fighter) => Number(f.facts.pace?.value) || 0;
+const peak = Math.log1p(Math.max(1, ...fighters.map(pace)));
+export const bars = clips.map(c => {
+  let row = compact.findIndex(x => x + .012 <= c.x0);
+  if (row < 0) row = compact.length;
+  compact[row] = Math.max(c.x1, c.x0 + .025);
+  return { ...c, row, weight: (.4 + .6 * Math.log1p(pace(c.f)) / peak).toFixed(2) };
+});
+export const rows = compact.length;
 export const lanes = Math.max(1, ...clips.map((c) => c.lane + 1));

@@ -217,6 +217,10 @@ function jar({ port, rear, load, fire, guard, sway, bob, blink, hit, cheer, t })
 // Each rig's drawing and its size in the cell. A long vehicle seen end on
 // reaches further down its cell, so it may be a touch smaller there.
 const models = {
+  ashsong: [otter, .94, .88],
+  emberfold: [roadster, .96],
+  entropic: [entropy, .91],
+  fieldwork: [inspector, .94],
   redline: [scanner, 0.97],
   shirushi: [sealLion, 0.97],
   aurematica: [camera, 0.94],
@@ -272,6 +276,8 @@ export function travelFrame(id, cell) {
 // Reserve room for the near tracks, feet and wing tips in the steepest
 // projection. Apply the same offset throughout the turn and idle cycles.
 const clearance = {
+  ashsong: 6,
+  emberfold: 10,
   'agent-machines': 5,
   'claude-of-tanks': 7,
   cotfly: -4,
@@ -301,7 +307,7 @@ export function frame(id, i, side = 'rival', ports, travel, layout = 'wide') {
   const cheer = strength(cells.celebrate);
   const blink = i === 11 || tired > 0.97 || fall > 0.35;
   const bob = cos(t * tau) - tired * 2.55;
-  const ground = draw === tank || id.startsWith('td-') || id === 'sandbox-arena';
+  const ground = draw === tank || id.startsWith('td-') || id === 'sandbox-arena' || draw === roadster;
   // The vehicles and insect point along +X. Other rigs look down +Z.
   // Turn the camera through the rear quarter, keeping the opposing side
   // looking into the scene after its horizontal facing is applied.
@@ -1280,5 +1286,129 @@ function tower({ port, id, sway, t, load, fire, bob, rails = 0, lid = 0, barrel 
       orb(flare, 0, 41, 0, 3);
       port('main', [0, 41, 0]);
     }
+  });
+}
+
+// A sea otter under an upturned wooden boat. Forepaws lift the bell clear
+// of the hull, so every echo starts at its lip even during a dive.
+function otter({ port, step, bob, sway, guard, hit, cheer, load, fire, blink, tap = 0 }) {
+  const fur = 0xa85a34, sand = 0xffcf8b, oak = 0x6a3432;
+  part(0, 30 + 2 * bob - 6 * guard, 0, .12 * step, .08 * sway, .09 * hit, () => {
+    rod(fur, [0, -5, -20], [9 * sway, -15 + 7 * step, -54], 11, 3);
+    orb(fur, 0, 0, -3, 28, 23, 34);
+    orb(sand, 0, -5, 13, 23, 17, 17);
+    for (const s of sides) {
+      orb(oak, s * 19, -21 + max(0, step * s * 9), -9 + s * step * 12, 10, 9, 16);
+      orb(fur, s * 22, -11 + 14 * tap + 17 * cheer, 20 + 6 * fire, 9, 9, 15);
+    }
+    part(0, 18 + 5 * guard, -10, -.22 + .2 * load, 0, 0, () => {
+      for (let j = 0; j < 4; j++) box(j % 2 ? oak : 0x9d4532, 0, j * 7, 0, 61 - 6 * j, 7, 58 - j * 3, .91);
+      for (const x of [-18, 18]) box(0x342934, x, 13, 0, 4, 30, 57);
+      box(gold, 0, 0, 0, 64, 3, 61);
+    });
+    part(0, 20 + 6 * fire - 6 * load, 23 - 6 * guard, -.21 * fire, .12 * sway, .18 * tap, () => {
+      orb(fur, 0, 0, 0, 25, 21, 21);
+      for (const s of sides) {
+        orb(oak, s * 21, 10, -4, 6, 6, 5);
+        orb(sand, s * 7, -6, 18, 11, 8, 6);
+        eye(s * 13, 5, 16, blink ? 1 : 5);
+        for (const j of [-1, 1]) stripe(ink, [s * 12, -6, 22], [s * 26, -7 + j * 4, 18]);
+      }
+      orb(ink, 0, 0, 23, 5, 3, 3);
+      drum(red, 0, -15, -1, 21, 7);
+    });
+    part(0, -5 + tap * 10 + 6 * fire, 33, -.1 - tap * .4, 0, 0, () => {
+      drum(gold, 0, 1, 0, 10, 11, 5);
+      ring(flare, 0, -4, 0, 10, 2);
+      orb(light, 0, -6, 0, 3);
+      port('main', [0, -4, 9]);
+    });
+  });
+}
+
+// Twin wheels hinge apart as the chassis unfolds. Brake lights and the
+// illuminated wheel hubs keep the silhouette legible from behind.
+function roadster({ port, load, fire, guard, roll, bob, cheer, blink, fold = 0, spin = 0 }) {
+  const copper = 0xe4541f;
+  for (const s of sides) {
+    const x = s * (26 + 8 * fold);
+    part(x, 21, 6 * s * fold, tau * (roll + spin), 0, 0, () => {
+      rod(ink, [-8, 0, 0], [8, 0, 0], 21);
+      rod(copper, [-9, 0, 0], [9, 0, 0], 16);
+      rod(ink, [-10, 0, 0], [10, 0, 0], 12);
+      arc(5, (u, v) => stripe(flare, [10 * s, 0, 0], [10 * s, 12 * u, 12 * v], 1.6));
+      orb(gold, 11 * s, 0, 0, 4);
+    });
+  }
+  part(0, 32 + bob - 7 * guard - 4 * load, 0, .18 * fire, 0, 0, () => {
+    box(ink, 0, 0, 0, 40, 26, 64, .7);
+    for (const s of sides) {
+      box(red, s * 10, 4, -32, 13, 4, 3);
+      part(s * 15, 8, -8, -.48 + .54 * fold - .39 * cheer, .2 * s, s * (.2 + fold), () => {
+        box(copper, 0, 5, 0, 13, 17, 56, .69);
+        box(flare, 0, 14, 0, 4, 2, 50);
+        rod(coal, [0, 6, -19], [0, 6, -36], 6);
+        orb(flare, 0, 6, -36, 4, 4, 4 + 7 * fire);
+      });
+    }
+    part(0, 24 + 13 * fold + 8 * cheer, 10, .16 * load, 0, 0, () => {
+      box(copper, 0, 0, 0, 32, 24, 29, .76);
+      box(ink, 0, 0, 6, 33, 12, 22);
+      box(flare, 0, 1, 17, 27, blink ? 1 : 5, 2);
+      box(gold, 0, 12, -4, 6, 5, 27);
+    });
+    lens(0, 0, 31, 10, flare);
+    port('main', [0, 0, 36]);
+  });
+}
+
+// The top corner of the lab mark breaks loose around a hot glass core.
+function entropy({ port, bob, sway, t, load, fire, guard, cheer, blink, scatter = 0 }) {
+  part(0, 49 + 4 * bob + 5 * cheer, 0, .12 * sway, .24 * sway, -.08, () => {
+    orb(0xe54b19, 0, 0, 0, 24);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      if (!i && !j) continue;
+      const lift = (i + j + 2) * (2 + sway + scatter * 3 - guard);
+      part(i * (19 + lift), j * (19 + lift), 0, 0, .08 * lift, .03 * lift, () => {
+        box(j < 0 ? gold : paper, 0, 0, 0, 17, 17, 32);
+        box(ink, 0, 0, -16, 13, 13, 3);
+        box(i > j ? flare : gold, 0, 0, -18, 6, 6, 2);
+      });
+    }
+    arc(4, (u, v) => {
+      const r = 38 + 6 * fire - 8 * load;
+      orb(flare, r * u, 14 * v, r * v, 5);
+    }, tau * t);
+    orb(ink, 0, 1, 18, 19, 13, 8);
+    for (const s of sides) eye(s * 8, 1, 25, blink ? 1 : 5, flare);
+    orb(light, 0, -10, 24, 4);
+    port('main', [0, -10, 26]);
+  });
+}
+
+// A flying selection tool. The four resize handles stretch around the
+// cursor independently of the wing stroke.
+function inspector({ port, t, bob, load, fire, guard, blink, cheer, select = 0 }) {
+  part(0, 48 + 4 * bob, 0, 0, 0, 0, () => {
+    for (const s of sides) {
+      part(16 * s, 5, -6, 0, .36 * s, s * (.37 + .49 * sin(tau * t) + .63 * cheer - .52 * guard), () => {
+        for (let i = 0; i < 3; i++) {
+          box(i === 1 ? ice : blue, (17 - 3 * i) * s, 7 - 8 * i, 0, 34 - i * 6, 6, 13, .86);
+        }
+      });
+      const x = s * (24 + 10 * select), y = 23 + 9 * select;
+      stripe(ice, [x, -y, 0], [x, y, 0], 1.4);
+      stripe(ice, [-x, y * s, 0], [x, y * s, 0], 1.4);
+      for (const j of sides) box(light, x, y * j, 0, 7, 7, 7);
+    }
+    orb(coal, 0, 0, 0, 22, 21, 21);
+    orb(blue, 0, 0, -8, 20, 18, 16);
+    lens(0, 0, -23, 12);
+    for (const s of sides) eye(s * 8, 7, 17, blink ? 1 : 5, ice);
+    part(0, -7, 22 - 6 * load + 6 * fire, -.19, 0, 0, () => {
+      box(blue, 0, 0, 0, 13, 11, 19);
+      rod(light, [0, 0, 7], [0, 0, 26], 12, 1, 4);
+      port('main', [0, 0, 25]);
+    });
   });
 }

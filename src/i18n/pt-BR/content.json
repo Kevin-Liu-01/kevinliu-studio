@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu é engenheiro de design em São Francisco, estuda na Princeton University e cria interfaces que parecem vivas.",
-  "description": "Os projetos de Kevin Liu em 31 cartas colecionáveis: tipografia, jogos, shaders, agentes e interfaces, cada um com seu produto real, seus recursos como golpes e uma batalha para você jogar.",
+  "description": "Os projetos de Kevin Liu em 35 cartas colecionáveis: tipografia, jogos, shaders, agentes e interfaces, cada um com seu produto real, seus recursos como golpes e uma batalha para você jogar.",
   "home": {
     "title": "{name} — Engenheiro de design na General Translation",
     "lead": "{name} é engenheiro de design na General Translation, em São Francisco, e estuda ciência da computação em Princeton.",
@@ -560,6 +560,74 @@
         "{move} causa 90 de dano, com 90% de chance. Ao rolar a página, um anel 3D de oito cartões curvos gira enquanto a faixa do logotipo ao redor ondula.",
         "{move} causa 60 de dano e age primeiro. As portas de um café se abrem diante de uma xícara enchendo e se fecham seis segundos depois sobre o logotipo e uma placa de OPEN.",
         "{move} causa 75 de dano e assume a disciplina que causa mais dano. Uma página que qualquer hackathon pode reutilizar: defina as cores uma vez e depois preencha trilhas, programação, perguntas frequentes e cotas de patrocínio a partir de listas."
+      ]
+    },
+    "ashsong": {
+      "what": "Uma aventura com uma menina e uma lontra gigante numa vila submersa.",
+      "answer": "Ashsong é uma aventura com uma menina e uma lontra gigante numa vila submersa.",
+      "rule": "Com metade da vida ou menos, a lontra reforça o casco e ganha um nível de defesa.",
+      "features": [
+        "Nara bate para chamar. Três batidas ecoam sobre a água.",
+        "Abrir a comporta solta uma onda pela vila.",
+        "A lontra mergulha sob as ondas e ataca primeiro.",
+        "Nara se abriga sob o casco para amortecer o próximo golpe."
+      ],
+      "moves": [
+        "{move} acerta três vezes com 27 de dano. Nara bate para chamar. Três batidas ecoam sobre a água.",
+        "{move} causa 94 de dano. Abrir a comporta solta uma onda pela vila.",
+        "{move} ataca primeiro e causa 58 de dano. A lontra mergulha sob as ondas e ataca primeiro.",
+        "{move} cria uma barreira de 40%. Nara se abriga sob o casco para amortecer o próximo golpe."
+      ]
+    },
+    "emberfold": {
+      "what": "Um jogo de ação 3D em que um rastro de fogo dobra a pista.",
+      "answer": "Emberfold é um jogo de ação 3D em que um rastro de fogo dobra a pista.",
+      "rule": "Atravessar o próprio fogo dá imunidade a queimaduras.",
+      "features": [
+        "Um anel de fogo cerca o comboio e pode causar queimaduras.",
+        "Fechar o círculo dobra a pista sob as rodas.",
+        "Virar um veículo aumenta a velocidade em um nível.",
+        "Duas rodas em chamas atravessam o comboio em sequência."
+      ],
+      "moves": [
+        "{move} causa 73 de dano. Um anel de fogo cerca o comboio e pode causar queimaduras.",
+        "{move} causa 98 de dano. Fechar o círculo dobra a pista sob as rodas.",
+        "{move} aumenta a velocidade. Virar um veículo aumenta a velocidade em um nível.",
+        "{move} acerta duas vezes com 39 de dano. Duas rodas em chamas atravessam o comboio em sequência."
+      ]
+    },
+    "entropic": {
+      "what": "Uma paródia de laboratório onde uma IA espalha o caos.",
+      "answer": "Entropic é uma paródia de laboratório onde uma IA espalha o caos.",
+      "rule": "Mesmo no caos, cada rajada lança pelo menos duas bolas.",
+      "features": [
+        "Bolas de gude se espalham e quicam nas paredes do laboratório.",
+        "O calor se espalha até cada pixel brilhar.",
+        "O assistente do laboratório dá uma resposta confusa com confiança.",
+        "Aquecer o laboratório aumenta o ataque em um nível."
+      ],
+      "moves": [
+        "{move} acerta de 1 a 4 vezes com 25 de dano. Bolas de gude se espalham e quicam nas paredes do laboratório.",
+        "{move} causa 91 de dano. O calor se espalha até cada pixel brilhar.",
+        "{move} causa 71 de dano. O assistente do laboratório dá uma resposta confusa com confiança.",
+        "{move} aumenta o ataque. Aquecer o laboratório aumenta o ataque em um nível."
+      ]
+    },
+    "fieldwork": {
+      "what": "Um editor visual de HTML e CSS para sites em execução.",
+      "answer": "Fieldwork é um editor visual de HTML e CSS para sites em execução.",
+      "rule": "A prévia reflete cada edição. O dano não varia ao acaso.",
+      "features": [
+        "Um clique enquadra o elemento selecionado.",
+        "HTML e CSS mudam juntos no mesmo rascunho.",
+        "Leia os estilos sob o cursor e ataque primeiro.",
+        "Desfaça a última edição para recuperar 60 de vida."
+      ],
+      "moves": [
+        "{move} causa 78 de dano. Um clique enquadra o elemento selecionado.",
+        "{move} acerta duas vezes com 42 de dano. HTML e CSS mudam juntos no mesmo rascunho.",
+        "{move} ataca primeiro e causa 57 de dano. Leia os estilos sob o cursor e ataque primeiro.",
+        "{move} recupera 60 de vida. Desfaça a última edição para recuperar 60 de vida."
       ]
     }
   }

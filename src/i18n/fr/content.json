@@ -1,6 +1,6 @@
 {
   "bio": "Kevin Liu est ingénieur design à San Francisco et étudiant à Princeton University. Il conçoit des interfaces qui semblent vivantes.",
-  "description": "Les projets de Kevin Liu en 31 cartes à collectionner : typographie, jeux, shaders, agents et interfaces. Chaque carte présente un produit réel, ses fonctionnalités sous forme de capacités et un combat à jouer.",
+  "description": "Les projets de Kevin Liu en 35 cartes à collectionner : typographie, jeux, shaders, agents et interfaces. Chaque carte présente un produit réel, ses fonctionnalités sous forme de capacités et un combat à jouer.",
   "home": {
     "title": "{name} — Ingénieur design chez General Translation",
     "lead": "{name} est ingénieur design chez General Translation à San Francisco et étudiant en informatique à Princeton.",
@@ -560,6 +560,74 @@
         "{move} inflige 90 dégâts dans 90 % des cas. Au défilement, un anneau 3D de huit cartes incurvées tourne tandis que le bandeau du logo qui l’entoure ondule.",
         "{move} inflige 60 dégâts et agit en premier. Les portes d’un café s’ouvrent sur une tasse qui se remplit, puis se referment six secondes plus tard sur le logo et une pancarte OPEN.",
         "{move} inflige 75 dégâts et adopte la discipline qui frappe le plus fort. Une page que tout hackathon peut réutiliser : définissez les couleurs une fois, puis remplissez les parcours, le programme, la FAQ et les niveaux de sponsoring à partir de listes."
+      ]
+    },
+    "ashsong": {
+      "what": "Une aventure avec une fille et une loutre géante dans un village englouti.",
+      "answer": "Ashsong est une aventure avec une fille et une loutre géante dans un village englouti.",
+      "rule": "À mi-vie ou moins, la loutre renforce sa carapace et gagne un cran de défense.",
+      "features": [
+        "Nara frappe pour appeler. Trois coups résonnent sur l’eau.",
+        "La vanne ouverte, une vague traverse le village.",
+        "La loutre plonge sous les vagues et frappe en premier.",
+        "Nara se cache sous la coque pour amortir le prochain coup."
+      ],
+      "moves": [
+        "{move} frappe trois fois à 27. Nara frappe pour appeler. Trois coups résonnent sur l’eau.",
+        "{move} inflige 94 dégâts. La vanne ouverte, une vague traverse le village.",
+        "{move} frappe en premier et inflige 58 dégâts. La loutre plonge sous les vagues et frappe en premier.",
+        "{move} crée une barrière de 40 %. Nara se cache sous la coque pour amortir le prochain coup."
+      ]
+    },
+    "emberfold": {
+      "what": "Un jeu d’action en 3D où une traînée de feu plie la piste.",
+      "answer": "Emberfold est un jeu d’action en 3D où une traînée de feu plie la piste.",
+      "rule": "Traverser ses propres flammes la protège des brûlures.",
+      "features": [
+        "Un anneau de feu entoure le convoi et peut le brûler.",
+        "Boucler le cercle plie la route sous les roues.",
+        "Se transformer en véhicule donne un cran de vitesse.",
+        "Deux roues en feu fendent le convoi coup sur coup."
+      ],
+      "moves": [
+        "{move} inflige 73 dégâts. Un anneau de feu entoure le convoi et peut le brûler.",
+        "{move} inflige 98 dégâts. Boucler le cercle plie la route sous les roues.",
+        "{move} augmente la vitesse. Se transformer en véhicule donne un cran de vitesse.",
+        "{move} frappe deux fois à 39. Deux roues en feu fendent le convoi coup sur coup."
+      ]
+    },
+    "entropic": {
+      "what": "Une parodie de laboratoire où une IA sème le chaos.",
+      "answer": "Entropic est une parodie de laboratoire où une IA sème le chaos.",
+      "rule": "Même dans le chaos, chaque salve lance au moins deux billes.",
+      "features": [
+        "Les billes se dispersent et rebondissent dans le labo.",
+        "La chaleur se propage et fait briller chaque pixel.",
+        "L’assistant du labo donne une réponse confuse avec assurance.",
+        "Chauffer le labo donne un cran d’attaque."
+      ],
+      "moves": [
+        "{move} frappe 1 à 4 fois à 25. Les billes se dispersent et rebondissent dans le labo.",
+        "{move} inflige 91 dégâts. La chaleur se propage et fait briller chaque pixel.",
+        "{move} inflige 71 dégâts. L’assistant du labo donne une réponse confuse avec assurance.",
+        "{move} augmente l’attaque. Chauffer le labo donne un cran d’attaque."
+      ]
+    },
+    "fieldwork": {
+      "what": "Un éditeur visuel de HTML et de CSS pour sites actifs.",
+      "answer": "Fieldwork est un éditeur visuel de HTML et de CSS pour sites actifs.",
+      "rule": "L’aperçu suit chaque retouche. Les dégâts ne varient pas au hasard.",
+      "features": [
+        "Un clic encadre l’élément sélectionné.",
+        "Le HTML et le CSS changent ensemble dans le brouillon.",
+        "Examine les styles sous le curseur et frappe en premier.",
+        "Annule la dernière modification pour récupérer 60 points de vie."
+      ],
+      "moves": [
+        "{move} inflige 78 dégâts. Un clic encadre l’élément sélectionné.",
+        "{move} frappe deux fois à 42. Le HTML et le CSS changent ensemble dans le brouillon.",
+        "{move} frappe en premier et inflige 57 dégâts. Examine les styles sous le curseur et frappe en premier.",
+        "{move} rend 60 points de vie. Annule la dernière modification pour récupérer 60 points de vie."
       ]
     }
   }

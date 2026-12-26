@@ -89,10 +89,45 @@ test('five fixed frames have no damage spread and Next Season caps after two act
   }
 });
 
+test('site editions play their own traits and use whole health points', () => {
+  const shell = start('ashsong');
+  const otter = shell.sides.player.team[0];
+  otter.hp = otter.maxHp / 2;
+  const next = E.submitTurn(shell, move(0), guard);
+  assert.equal(next.state.sides.player.team[0].stages.def, 1);
+  assert.equal(next.events.find(e => e.kind === 'hit').hits, 3);
+
+  const trait = (/** @type {string} */ id) => E.traitOf(E.fighterDef(id));
+  assert.equal(trait('emberfold').immune('burn'), true);
+  assert.equal(trait('emberfold').immune('poison'), false);
+  assert.equal(trait('fieldwork').spread(.92), 1);
+  for (let seed = 1; seed <= 20; seed++) {
+    const turn = E.submitTurn(start('entropic', seed), move(0), guard);
+    assert.ok(turn.events.find(e => e.kind === 'hit').hits >= 2);
+  }
+
+  const draft = start('fieldwork');
+  draft.sides.player.team[0].hp = 100;
+  const undo = E.submitTurn(draft, move(3), guard).state;
+  assert.equal(undo.sides.player.team[0].hp, 160);
+  undo.sides.player.team[0].charge = E.ABILITY_CHARGE;
+  undo.sides.player.team[1].hp = 10;
+  const handoff = E.submitTurn(undo, move(E.ABILITY), guard).state;
+  assert.equal(handoff.sides.player.team[1].hp, 55);
+});
+
+test('a match with all four site editions survives a shared replay', () => {
+  const m = R.start({ team: ['ashsong', 'entropic', 'fieldwork'], rival: ['emberfold', 'cotfly', 'elo'], seed: 18 });
+  for (let i = 0; i < 150 && m.phase !== 'over'; i++) m.step();
+  assert.equal(m.phase, 'over');
+  const replay = R.start(R.parseHash(R.toHash({ ...m.record(), stamp: true })));
+  assert.deepEqual(replay.state, m.state);
+});
+
 test('complete mixed teams replay identically with and without tower upgrades', () => {
   for (const sixth of ['agent-pets', 'princeton-td']) {
     for (const seed of [1, 7, 30]) {
-      const m = R.start({ team: additions.slice(0, 3), rival: [...additions.slice(3), sixth], seed });
+      const m = R.start({ team: ['redline', 'shirushi', 'aurematica'], rival: ['lootbox-simulator', 'hackprinceton', sixth], seed });
       for (let i = 0; i < 150 && m.phase !== 'over'; i++) m.step();
       assert.equal(m.phase, 'over');
       const hash = R.toHash({ ...m.record(), forms: !!m.forms, stamp: true });

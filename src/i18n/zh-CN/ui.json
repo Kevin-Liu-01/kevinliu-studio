@@ -207,7 +207,8 @@
     "source": "源码",
     "imageAlt": "{name} 的全部 {n} 张项目卡牌",
     "listName": "{name} 的项目",
-    "pageName": "{name} 的卡牌"
+    "pageName": "{name} 的卡牌",
+    "names": "显示名称"
   },
   "card": {
     "imageAlt": "{title} 卡牌：{answer}",

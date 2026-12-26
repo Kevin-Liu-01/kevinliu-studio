@@ -9655,3 +9655,67 @@ globalThis.MEDIA = {
   }
  }
 };
+// Site editions start
+Object.assign(globalThis.MEDIA.media, {
+ "ashsong": {
+  "ground": {
+   "framed": true,
+   "src": "posters/ashsong.webp",
+   "half": "posters/ashsong@0.5x.avif",
+   "w": 756,
+   "h": 1056
+  },
+  "logo": {
+   "src": "media/ashsong/logo.svg",
+   "kind": "logo",
+   "fill": true,
+   "ground": "#142f49"
+  }
+ },
+ "emberfold": {
+  "ground": {
+   "framed": true,
+   "src": "posters/emberfold.webp",
+   "half": "posters/emberfold@0.5x.avif",
+   "w": 756,
+   "h": 1056
+  },
+  "logo": {
+   "src": "media/emberfold/logo.svg",
+   "kind": "logo",
+   "fill": true,
+   "ground": "#142f49"
+  }
+ },
+ "entropic": {
+  "ground": {
+   "framed": true,
+   "src": "posters/entropic.webp",
+   "half": "posters/entropic@0.5x.avif",
+   "w": 756,
+   "h": 1056
+  },
+  "logo": {
+   "src": "media/entropic/logo.svg",
+   "kind": "logo",
+   "fill": true,
+   "ground": "#142f49"
+  }
+ },
+ "fieldwork": {
+  "ground": {
+   "framed": true,
+   "src": "posters/fieldwork.webp",
+   "half": "posters/fieldwork@0.5x.avif",
+   "w": 756,
+   "h": 1056
+  },
+  "logo": {
+   "src": "media/fieldwork/logo.svg",
+   "kind": "logo",
+   "fill": false,
+   "ground": "#142f49"
+  }
+ }
+});
+// Site editions end

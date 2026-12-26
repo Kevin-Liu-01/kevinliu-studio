@@ -1468,9 +1468,9 @@
     R.size(p, at.w, at.h); // its size is the lens's, known: its first frame reads no layout
     p.keepActive = true;
     const cv = $('canvas.ground', el);
-    cv.style.opacity = 0;
+    if (cv) cv.style.opacity = 0;
     // the lens's width is known (lensRect), so its ground's first size reads no layout (engineer ex9)
-    if (Ground.available && (fine.matches || params.has('og'))) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; }
+    if (cv && Ground.available && (fine.matches || params.has('og'))) { const s = Ground.surface('lens', cv, id, 'fit', { ...optsOf(id), w: at.w }); if (s) s.active = true; }
     // a mouse tilts the lens toward the hand
     lensBox = null;
     el.addEventListener('pointermove', (e) => {

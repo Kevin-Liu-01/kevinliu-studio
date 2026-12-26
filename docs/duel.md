@@ -22,13 +22,13 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
 | `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
-| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 31 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A fighter with no file stands as its card (`models/standee.js`) and plays its discipline's attacks |
+| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of 31 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A fighter with no file stands as its card (`models/standee.js`) and plays its discipline's attacks: Ashsong, Emberfold, Entropic and Fieldwork, for now |
 | `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four; `moves/parts.js` has the printed slabs, the foe's plane, the flight of a prop, and where a prop stands beside a fighter so the shot holds both |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
 | `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
-| `previews/` | a still of each of the 124 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
+| `previews/` | a still of each of the 124 moves with their own effect, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
 | `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`); a page swaps in its language's card prints, again when the language changes |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), the shared battle table's, and move and trait names translated as they are printed |
 | the `site:language` listener in `main.js` | another language in place (`docs/i18n.md`): the plates, the deck, the log, the result and the card faces are written again; the field and the turn carry on. A log line is given to `tell` or `H.log` as a function, so it can be |

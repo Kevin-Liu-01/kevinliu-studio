@@ -152,11 +152,7 @@ ${p.line}
 
 ${[...p.links, ...p.record].join('\n')}
 
-## ${t('card.numbers')}
-
-${p.facts.join('\n')}
-
-${p.trait ? `## ${t('card.trait')}\n\n${p.trait}\n\n` : ''}## ${t('card.moves')}
+${p.facts.length ? `## ${t('card.numbers')}\n\n${p.facts.join('\n')}\n\n` : ''}${p.trait ? `## ${t('card.trait')}\n\n${p.trait}\n\n` : ''}## ${t('card.moves')}
 
 ${p.moves.join('\n')}
 

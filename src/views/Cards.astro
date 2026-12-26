@@ -13,7 +13,7 @@ import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
 import { L } from '../i18n';
 import { nth } from '../lib/checked.ts';
-import { clips, lanes, years, pct } from '../lib/timeline';
+import { bars, rows as compactRows, lanes, years, pct } from '../lib/timeline';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
@@ -24,9 +24,9 @@ const rows = cardsRows(code);
 const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l.t('cards.pageName', { name: NAME }), description: CARDS_LEAD, image: `${SITE}/share/cards.jpg`, crumbs: [[title, l.p('/cards')]], mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // the disciplines in the order the cards first use them
 const discs = [...new Set(fighters.flatMap((f) => f.disciplines))];
-// the ruler and the grid point at each other: a card under the pointer or the focus lights its span, and a span lights
-// and opens its card. The ruler is a picture for a pointer; the grid below holds the same links for everyone
-const PAIR = String.raw`(function(){var tl=document.querySelector('.tl'),list=document.querySelector('.posters');if(!tl||!list)return;var at=null;function find(r,id){return id&&r.querySelector('[data-id="'+id+'"]')}function on(id){if(id===at)return;[tl,list].forEach(function(r){var a=find(r,at),b=find(r,id);if(a)a.classList.remove('on');if(b)b.classList.add('on')});tl.classList.toggle('lit',!!id);at=id}function idOf(e){var x=e.target.closest&&e.target.closest('[data-id]');return x?x.dataset.id:null}[tl,list].forEach(function(r){r.addEventListener('pointerover',function(e){if(e.pointerType!=='touch')on(idOf(e))});r.addEventListener('pointerleave',function(){on(null)})});list.addEventListener('focusin',function(e){on(idOf(e))});list.addEventListener('focusout',function(){on(null)});tl.addEventListener('click',function(e){var li=find(list,idOf(e)),a=li&&li.querySelector('a.t');if(a)a.click()})})()`;
+// the timeline and the grid point at each other: a card under the pointer or the focus lights its bar, and a bar lights
+// its card
+const PAIR = String.raw`(function(){var tl=document.querySelector('.tl'),list=document.querySelector('.posters');if(!tl||!list)return;var at=null;function find(r,id){return id&&r.querySelector('[data-id="'+id+'"]')}function on(id){if(id===at)return;[tl,list].forEach(function(r){var a=find(r,at),b=find(r,id);if(a)a.classList.remove('on');if(b)b.classList.add('on')});tl.classList.toggle('lit',!!id);at=id}function idOf(e){var x=e.target.closest&&e.target.closest('[data-id]');return x?x.dataset.id:null}[tl,list].forEach(function(r){r.addEventListener('pointerover',function(e){if(e.pointerType!=='touch')on(idOf(e))});r.addEventListener('pointerleave',function(){on(null)});r.addEventListener('focusin',function(e){on(idOf(e))});r.addEventListener('focusout',function(){on(null)})})})()`;
 const words = (d: string) => d.replace(/\s+/g, '-');
 // a score (7 v 7) never breaks at its v; the site's key is always last in its row, so a card with no source keeps it in place
 const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
@@ -36,10 +36,19 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
     <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${title}`)} /></div>
     {/* the lead is the page description and the Machine view's line; the human view prints no lead (BRIEF section 5) */}
     <p class="lede mx">{CARDS_LEAD}</p>
-    <figure class="tl" aria-hidden="true" style={`--lanes:${lanes}`}>
-      <div class="yrs">{years.map((y) => <span style={`left:${pct(y.x)};width:${pct(y.w)}`}>{y.y}</span>)}</div>
-      <div class="clips">{clips.map((c) => <i data-id={c.f.id} data-d={c.f.disciplines.map(words).join(' ')} style={`left:${pct(c.x0)};width:max(4px,${pct(c.x1 - c.x0)});top:calc(${c.lane} * var(--lane));--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}><b>{c.f.title}</b></i>)}</div>
-    </figure>
+    <div class="tl" style={`--lanes:${lanes};--rows:${compactRows}`}>
+      <label class="tl-key"><input type="checkbox" />{l.t('cards.names')}</label>
+      <div class="chart">
+        <div class="yrs" aria-hidden="true">{years.map(y => <span style={`left:${pct(y.x)}`}>{y.y}</span>)}</div>
+        <div class="clips">{bars.map(c => (
+          <a href={cardPath(c.f, code)} aria-label={c.f.title} data-id={c.f.id} data-d={c.f.disciplines.map(words).join(' ')}
+            class:list={{ late: c.x0 > .55 }}
+            style={`--x:${pct(c.x0)};--w:${pct(c.x1 - c.x0)};--lane:${c.lane};--row:${c.row};--a:${c.weight};--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}>
+            <b>{c.f.title}</b>
+          </a>
+        ))}</div>
+      </div>
+    </div>
     <div class="filt" data-plates role="group" aria-label={title}>
       <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
       {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}

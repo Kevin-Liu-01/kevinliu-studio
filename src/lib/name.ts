@@ -2,14 +2,13 @@
 // below as like stats"):
 //   - the name: "Kevin" and "Liu" in the site's face (name.gen.mjs), each word cut from its strip of the cards' posters
 //     (scripts/about-name.mjs), one column a card in the order of their first commit;
-//   - the record: the cards' counts, and each card's run from its first commit to its last on the site's ruler
-//     (timeline.ts), in its card's colour, thicker the more commits it made on an active day.
+//   - the project totals under the name.
 import fs from 'node:fs';
 import path from 'node:path';
 import NAME from './name.gen.mjs';
 import STARS from './stars.gen.mjs';
-import { fighters, hueOf, type Fighter } from './cards';
-import { spanOf, xOf } from './timeline';
+import { fighters, type Fighter } from './cards';
+import { spanOf } from './timeline';
 import { versioned } from './assets';
 import { LAUNCHES } from './launches';
 
@@ -50,18 +49,3 @@ export const totals = {
   films: LAUNCHES.length,
 };
 export const starsBake = Object.fromEntries(Object.entries(STARS.stars).map(([id, [n]]) => [id, n]));
-
-/** each card's run on the ruler, packed into the fewest lanes that never touch, oldest first, and its thickness: its
- * commits per active day on a log scale, 0.4 to 1 */
-export const runs = (() => {
-  const ends: number[] = [];
-  const pace = (f: Fighter) => Number(f.facts?.pace?.value ?? 0) || 0;
-  const top = Math.log10(1 + Math.max(...fighters.map(pace)));
-  return order.map((f) => {
-    const s = spanOf(f), x0 = xOf(s.from), x1 = Math.max(xOf(s.to), x0 + 0.004);
-    let lane = ends.findIndex((e) => e + 0.004 <= x0);
-    if (lane < 0) { lane = ends.length; ends.push(x1); } else ends[lane] = x1;
-    return { f, x0, x1, lane, a: 0.4 + (0.6 * Math.log10(1 + pace(f))) / top, e: hueOf(f).energy ?? '#c9c2b8' };
-  });
-})();
-export const runLanes = Math.max(1, ...runs.map((r) => r.lane + 1));

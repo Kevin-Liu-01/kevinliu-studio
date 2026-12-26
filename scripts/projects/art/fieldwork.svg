@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -7 38 38" fill="#f6f7fb" role="img" aria-labelledby="title">
+  <title id="title">Fieldwork IDE</title>
+  <rect x="-3" y="-7" width="38" height="38" rx="8" fill="#202124"/>
+  <path d="M1 2.6 5.8 1v22L1 21.4z"/>
+  <path fill="#7fc5ff" d="M8.3 1H32l-3 4.8H12zM16 9.6H29l-3 4.8H16zM12 18.2H32L29 23H8.3z"/>
+  <path d="M8.3 1a11 11 0 0 1 0 22v-4.8a6.2 6.2 0 0 0 0-12.4z"/>
+</svg>
