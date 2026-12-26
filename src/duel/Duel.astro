@@ -1,35 +1,42 @@
 ---
-// The duel, one playable slice: six real cards, the new rules (rules.js), every move on its own film. Served at /duel by
-// the dev server only (astro.config.mjs).
-import Base from '../layouts/Base.astro';
-import { byId, card, hueOf, M } from '../lib/cards';
-import { RING } from './rules.js';
-import { YOU, FOE } from './slice.js';
+// The battle: three cards a side, fought in a modelled 3D world or on a 3D card table (docs/duel.md). The engine and the saved
+// battles are the ones the pixel battle uses (/battle/classic), so a battle under way moves between the two; this page carries
+// only each card's title, colours and face, and the words of its language. The site's header stands over the field and holds the
+// battle's keys (../components/Header.astro).
+import BattleFrame from '../components/BattleFrame.astro';
+import { castUrl } from '../lib/duel';
+import { abilityWords } from '../lib/i18n-battle';
+import { L } from '../i18n';
+import { versioned } from '../lib/assets';
 import './duel.css';
+interface Props { code?: string }
+const { code = 'en' } = Astro.props;
+const l = L(code), t = (k: string) => l.t(`duel.${k}`);
+const url = { kit: versioned('/battle/vendor/broadcast/kit.js'), engines: versioned('/battle/shared/engines.js'), strings: versioned('/battle/shared/strings.js') };
 
-const defs = Object.fromEntries([...YOU, ...FOE].map((id) => {
-  const f = byId[id] as any;
-  return [id, { id, title: f.title, disciplines: f.disciplines, stats: f.stats, total: f.total, hue: hueOf(f), moves: f.moves.map(({ receipt, ...m }: any) => m) }];
-}));
-const icons = Object.fromEntries(RING.map((d: string) => [d, M.icon(d.toLowerCase())]));
-const face = (id: string) => card(byId[id] as any, { id: `duel-${id}`, focusable: false, ladder: false });
+// the lines the scripts write; the ones only this page prints stay out of it
+const { classic: _1, where: _2, commands: _3, log: _4, cloth: _5, full: _6, trainer: _7, teamShort: _8, ...lines } = l.ui.duel;
+const words = { ...lines, ...Object.fromEntries((['switch', 'guard', 'kit', 'auto', 'close', 'mat', 'arena', 'speed'] as const).map((k) => [`battle.${k}`, l.t(`battle.${k}`)])) };
 ---
-<Base seo={{ title: 'Duel', description: 'The battle, redesigned: a playable slice.', path: '/battle', og: 'battle', imageAlt: 'Duel', jsonld: {} as any }} room html={{ 'data-duel': '' }}>
-  <Fragment slot="head"><script is:inline set:html={M.ARRIVE} /></Fragment>
-  <main id="main" class="duel" data-phase="deal">
-    <h1 class="sr">Duel</h1>
-    <div class="film" aria-hidden="true"></div>
-    <div class="board"></div>
-    <div class="leap" aria-hidden="true"></div>
-    <div class="title" aria-live="polite"></div>
-    <div class="bar">
-      <p class="say"></p>
-      <button type="button" class="b-alt" data-do="suggest">Suggest</button>
-      <button type="button" class="b-go" data-do="fight">Fight</button>
-    </div>
-    <div class="end" hidden></div>
+<BattleFrame kind="duel" code={code} preload={[castUrl, url.engines, url.strings, '/battle/shared/rules.js', '/battle/shared/forms.js']}>
+  <main id="main" class="duel" data-phase="load" data-home={l.p('/')} data-classic={l.p('/battle/classic')} data-cast={castUrl} data-kit={url.kit} data-engines={url.engines} data-strings={url.strings} data-words={abilityWords(code)}>
+    <section class="arena" aria-label={l.t('battle.board')}>
+      <div class="stage"><canvas class="gl" aria-hidden="true"></canvas></div>
+      <div class="pops" aria-hidden="true"></div>
+      <div class="callout" aria-hidden="true"></div>
+      <div class="title" hidden></div>
+      <p class="bub player" aria-hidden="true"></p>
+      <p class="bub rival" aria-hidden="true"></p>
+      <button type="button" class="plate rival" hidden></button>
+      <button type="button" class="plate player" hidden></button>
+      <p class="say" aria-live="polite"></p>
+      <section class="deck" aria-label={t('commands')} data-mode="away"></section>
+    </section>
+    <div class="cloths" role="group" aria-label={t('cloth')} hidden></div>
+    <div class="pick" role="group" aria-label={t('trainer')} hidden></div>
+    <aside class="log" aria-label={t('log')}><h2>{t('log')}</h2><ol></ol></aside>
+    <dialog class="panel"></dialog>
   </main>
-  <div hidden id="faces">{[...YOU, ...FOE].map((id) => <div data-face={id} set:html={face(id)} />)}</div>
-  <script is:inline type="application/json" id="duel-data" set:html={JSON.stringify({ defs, icons })} />
-  <script>import './duel.js';</script>
-</Base>
+  <script is:inline type="application/json" id="duel-words" set:html={JSON.stringify(words)} />
+  <script>import './main.js';</script>
+</BattleFrame>

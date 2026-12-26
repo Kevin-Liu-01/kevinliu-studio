@@ -1935,6 +1935,28 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - **Open**: the dock's Pack and Play and the header's brand mark are glyphs alone on a phone with no tooltip: the site's
   tooltips are for a mouse (site.css), and a phone shows none.
 
+## 2026-12-21 battle interface, cards index and card faces (branch battle/arena-redesign, not pushed)
+
+- **Decided**: Kevin asked for a better interface, a faint picture of each move behind its button, better cards and more
+  speed, and for Next.js. Next.js is planned on its own (`docs/next.md`), not mixed into this branch: its first step is one
+  measured page, then a decision.
+- **Duel**: records, what beats what, a team picker, results per card and keys (`docs/duel.md`). The 104 move stills in
+  `src/duel/previews/` come from `scripts/duel/previews.mjs`; take them again when a move or a stadium changes.
+- **Sync is blocked on this Mac**: the rounds folder is missing, so `pnpm sync` cannot run. Card repairs made without it
+  are in `src/styles/faces.css`; move them into the rounds when the folder is back.
+- **Styles**: `site.css` holds only what every page uses; the wall (`home.css`), faces and mini posters have their own sheets
+  (`docs/performance.md`, Styles by page).
+
+## 2026-12-21 one switch for three battles (branch battle/arena-redesign, not pushed)
+
+- **Decided** (Kevin): stay on Astro (`docs/next.md`). The 3D battle is the main one at `/battle`, its card table is second, and
+  main's pixel battle is third at `/battle/classic`; `/battle/arena` redirects there. The header turns into the battle's rail,
+  as on main.
+- **Both battles read one address**, so a battle carries over between them. Change its form in both (`src/duel/main.js` `save`,
+  `src/battle/engine.js` `address`), or the switch loses the battle.
+- **Small screens are their own design** (`docs/duel.md`, Small screens): do not shrink the wide page back into them.
+- **Not checked**: `pnpm phone-gate` needs Playwright's WebKit, which this Mac does not have, and no real phone has opened it.
+
 ## 2026-12-22 The wall opens with an empty dock (dock-empty-1222)
 
 - **Why**: Kevin: "when we enter cards are filled in the bottom bar when they shouldnt be". This reverses redesign A's
@@ -2006,6 +2028,12 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   strips, travel, contacts and launch points aligned. The same ID filter works for `capture-moves.js`.
   Keep projectile shapes in `marks.js` so the hand and gallery preview the effects used on the field.
 
+## 2026-12-23 One engine for all three battles
+
+- The 3D battle loads showdown-v4 through `loadBattle` too, so a battle under way still moves between the three. All 31
+  fighters have a model and four moves of their own. A new one stands as its card (`models/standee.js`) and plays its
+  discipline's attacks until its two `cast/` files are added; then retake its stills (`scripts/duel/previews.mjs`).
+
 ## 2026-12-23 Move-specific sprite animation
 
 - All 31 projects and the seven tower forms use the move ID on the current model to select a 16-frame
@@ -2020,6 +2048,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   navbar goofy and laggy. Keep the header still across a page change and move only the page under it.
 - Thirty cards have one ability each in `scripts/lib/abilities.mjs`. Princeton TD keeps its towers in the same
   button. Kevin wants a special ability centred in the row above the moves with its own lit background.
+- The 3D battle follows both: it prints the same header, whose switch holds the three battles, and shows the ability as a
+  lit plate over the moves. An ability with no function in `src/duel/moves/cast/` plays its discipline's attack.
 - Abilities stay on showdown-v4 because recorded battles replay to the same state. If a change alters an old
   record, freeze the rules under a new version first.
 - An ability name never shrinks or truncates. On a phone the extra line hides first and the art gets narrower.

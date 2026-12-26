@@ -1,47 +1,148 @@
 # The duel
 
-The battle designed from nothing but the cards, their moves, their art and its poses (Kevin, 12-19: "imagine we were
-designing this system from scratch"). One playable slice: six cards, served at `/duel` by the dev server only
-(`injectRoute` in `astro.config.mjs`), so no build ships it. If Kevin takes the direction it replaces `/battle`.
+The site's battle: a singles duel in a modelled 3D world, on the engine the battle already had. `/battle` is its arena,
+`/battle?mode=mat` its card table, and `/battle/classic` the pixel battle (`docs/battle.md`). Each language has all three.
 
-## Rules (`src/duel/rules.js`)
+## What it is
 
-- Three cards face three. **A card fights the one it faces**, so where you stand is who you hit and who hits you.
-- The rival lines up and shows its moves first. You then swap your cards and pick one move each, and see the exact result
-  of the round before you press Fight: the numbers come from the same `play()` that resolves it.
-- Columns resolve left to right. In a column, support goes first, then quick moves, then the higher Pace. A card that falls
-  or is stunned before its turn does not act, and the board says Stopped.
-- **Links**: a move whose discipline follows the one to its left in the ring hits for x1.3, then x1.6. A linked move's
-  chance effect is certain.
-- A move rests for a round after it is used. No misses, rolls, items, bench or energy.
-- The rival does not know your line. It weighs its plans against eight line-ups you might take and plays one of its better
-  ones; `nerve` sets how strict it is (0.85 in the slice).
+Two teams of three, one card out on each side, a trainer behind each. You give a command, both sides act, and the turn
+plays as one sequence. The engine (`engine.js`, the one Classic plays on, `docs/battle.md`) decides
+everything; the page shows it. The world is made in code. The only pictures are each card's own face, cut out of its
+share image, and the site's own eight trainers (`public/battle/media/trainers`). Nothing comes from the franchise.
 
-Simulated at 0.85, 80 seeded battles a policy, each team in turn: random play wins 19% and 8%, never moving a card 71%
-and 79%, always the hardest hit 49% and 36%, one of the better answers 89% and 93%, the search behind Suggest 100%. Median 3 to 6 rounds. So
-reading the board beats hitting hardest, but a careful player nearly always wins, and not moving at all wins too often:
-the full version needs harder rivals.
+It opens in the arena. The switch in the header goes to the card table in place, and to the pixel battle on its own page. The
+address holds the battle (`#team, rival, seed, log`, and `resume=1` while it is not over), written after every command, and
+both pages read the same one (`src/battle/engine.js` `address`, `rules.parseHash`). So a battle under way carries over
+between the three, a reload resumes it, and a link to a finished one plays it back. The 3D battle has no towers: a hand
+fought with them opens Classic, and one carried over from there is dealt again.
 
-## The take (`duel.js`, `duel.css`, `slice.js`)
+| File | What |
+| --- | --- |
+| `main.js` | the flow: deal, intro, ask, play the engine's events, the end; arena or Mat, speed, hurry, keys |
+| `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
+| `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
+| `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
+| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 31 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A fighter with no file stands as its card (`models/standee.js`) and plays its discipline's attacks |
+| `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four; `moves/parts.js` has the printed slabs, the foe's plane, the flight of a prop, and where a prop stands beside a fighter so the shot holds both |
+| `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
+| `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
+| `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
+| `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
+| `previews/` | a still of each of the 124 moves, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
+| `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`); a page swaps in its language's card prints, again when the language changes |
+| `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), the shared battle table's, and move and trait names translated as they are printed |
+| the `site:language` listener in `main.js` | another language in place (`docs/i18n.md`): the plates, the deck, the log, the result and the card faces are written again; the field and the turn carry on. A log line is given to `tell` or `H.log` as a function, so it can be |
+| `../pages/battle/face/[id].webp.ts` | each card's face, cut from its share image |
+| `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/header.css` | what the two battle pages share: the document, the site's own header over it (`Header.astro`, `battle="duel"` or `"classic"`), the switch between the three battles, and the battle's part of the header's styles |
+| `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
 
-The real printed cards lie in the site's own room. A round is one take: the move's film (the rounds' own footage of the
-feature) wipes across the room, the card's cut-out leaps from its frame in that move's pose, its name is set large with its
-feature line, it lands on the card it faces and the health drops. Six moves take about 8 seconds; hold to run three times faster.
-`slice.js` maps each move to its pose and film. Pale interface footage takes the card's colour (`wash`).
+Keys: 1 to 4 a move, 5 the ability, X speed, N sound, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or
+Mat, R the last turn again (at the end, the whole battle), L the log, F full screen, Space to hurry.
 
-Cards move by drag or by the arrow keys. Reduced motion drops the shake and the wipe. Class names must not collide with the
-card's own (`.hp`, `.ln`, `.mn`, `.tr` and others in `card.css`).
+## Abilities
+
+Each card but Princeton TD has one ability (`scripts/lib/abilities.mjs`, [how they work](battle.md)). It is the engine's fifth
+move, `E.ABILITY`. The deck shows it as a dark plate in the card's own colour across the top of the moves: charging for one
+turn, then ready, then used. A press while it charges reads it. When it is used, a band with the card's face and the
+ability's name crosses the field (`hud.js` `cutin`), and the strike is its discipline's attack from `fx.js`. A card can have
+its own by adding the ability's id to its file in `moves/cast/`. The header's Pause and reduced motion show the name alone.
+
+## Small screens
+
+Under 900 px wide or 520 px high the page behaves differently, not only smaller:
+
+- The header keeps the site's places and one key. That key opens the switch, the trainer and the battle's other keys as a sheet, with their names.
+- A plate is a name and a bar. A move's note is off screen until a finger holds the move (300 ms); lifting then plays nothing.
+- Upright, the camera stands behind your side (`actors.js` `upright`, `gfx.js` `UPRIGHT`), so the fighters stand one above the
+  other and stay large. The deck gives its place back to the field while a turn plays (`main.js` `room`).
+- On its side, commands sit in the left corner and moves in the right, one for each thumb.
+- On the narrowest screens the switch is three icons, sooner in the languages with longer words.
+
+A page can be asked for: `?mode=mat|arena&team=a,b,c&rival=a,b,c&seed=1&trainer=<id>`.
+
+## The fighters
+
+`model(id, energy)` gives `{ root, u, size, tick(t, a), dispose }`. A model faces +z with its feet on y 0 and moves its own
+parts from `a = { charge, strike, hurt, go }`, each 0 to 1 (`go` is travel). `actors.js` moves the whole of it. The
+uniforms `uFlash`, `uTint`, `uGone` whiten, tint and dissolve any model. Sizes are evened out in `models/index.js`
+(`PRESENCE`). Each looks straight at the other for the whole battle, and each trainer stands behind its fighter on the same
+line. Yours is seen from behind, so a back is made as carefully as a front; it turns to the camera only when it has won.
+
+## The places
+
+A stadium has stands with a crowd, one landmark behind the rival and something always moving. `mood.cheer` (0 to 1, set by
+a blow) drives the crowd, the boards and the flashes. Keep a place's bloom threshold above 1: under it a white screen
+washes out.
+
+`Mat.js` is a playmat under a lamp with both teams' real cards on it. The fighters stand on the cards in play, each
+card's edge is its health in light, and one that is out is turned over (`sync`). It frames its own shots, from above.
+
+## The moves
+
+`moves/cast/<fighter>.js` has one function for each of the fighter's moves, keyed by the engine's move id. Each shows
+the feature it is named for, working: a screen stands in the world and runs it, then what it made hits the foe. `x`
+gives a move its screens, props, camera and pools, and `x.hit(i, n)` lands blow `i` of `n` at the instant it is seen.
+
+- A move that is missing or throws plays its discipline's attack, and one that runs too long is cut, so a battle never
+  waits on a move.
+- Screens are pooled and props are taken away when a move ends, so graphics memory stays flat.
+- A shader is registered by the file (`export const shaders`) and compiled for the composer's buffer before the first
+  turn (`gfx.js`, `compile`). Compiled for the page's own buffer, its first use held the page 400 to 900 ms.
+- A texture in a material's options must not be written into the material's key: it was being encoded as a PNG.
+
+## The effects
+
+One attack for each discipline stands behind the moves. Every blow adds the same things in the discipline's colour
+(`land`): flare, shell, ring, dust, light, the camera's push, a tear in the picture and a hit-stop, all scaled by the
+share of health it took.
+
+- One sprite draw holds light and matter (`add` 0 to 1): light alone vanishes against a bright sky.
+- Clamp the base of every `pow()` in a shader. A base a hair under zero is NaN, and the bloom spreads one NaN pixel over
+  the whole frame: the stage went black at a blow.
+
+## The HUD
+
+Your plate bottom left, the rival's top right, four moves in their discipline's colour. Aiming a move with a mouse or the
+keyboard shows on the rival's bar what it should take (`E.expectedDamage`). Keys: 1 to 4, S switch, G guard, K kit,
+A auto, Escape back, Space or a held press to hurry. On a tall screen the field takes the deck's place while a turn plays.
+
+## Speed
+
+- A turn is about 5.5 seconds at 1x (median, two attacks), a move 1.5 to 2.5. The first action starts with the press.
+- All six fighters are built, compiled and drawn once under the ground while the page loads (`warm`), half a second for
+  the lot. Built during the first turn, the bench held frames up to 683 ms. What moves are made of is drawn the same way
+  (`moves/kit.js`, `prime`).
+- The browser takes about a quarter of a second to open its audio output, so `audio.js` opens it while the battle loads.
+- Measure with nothing else on the GPU: another browser, or a build, shows up as hitches of 100 to 600 ms.
+
+## Checked, 2026-12-21
+
+In headless Chrome on this Mac's GPU, against the dev server:
+
+- All 104 moves from both sides at 1280x760 (the rival's as misses), then at phone size and with reduced motion: none
+  throws, hangs or leaves anything in the scene.
+- Whole battles, one at a time, that between them field all 26 fighters: arena and Mat at 1440x900, both at 390x844 with
+  touch, one with reduced motion. 60 frames a second, 17 ms at the 99th percentile, 33 ms
+  at worst. Three of the eight first caught a few longer frames (up to 333 ms) while other programs ran, and were clean
+  when played again.
+- Changing between the arena and the Mat four times in a battle: the match goes on and graphics memory stays flat.
+- Every discipline's blow in every place, looking for a frame that goes black: none.
+
+## Checked, 2026-12-23
+
+redline, Shirushi, Aurematica, Lootbox Simulator and HackPrinceton have their own models and moves, against a build
+served on this Mac:
+
+- Their 20 moves from both sides at 1280x760 (the rival's as misses), then at phone size and with reduced motion: none
+  throws, hangs or leaves anything in the scene. Each was looked at frame by
+  frame from the player's side and at six moments from the rival's.
+- A big prop stands before the fighter in the opening shot and steps aside (`parts.js`, `aside`) when the shot closes on
+  the foe; left where it was it filled the picture and hid the blow.
+- Lights near a pale prop stay under 20: at 40 and over the vault, the portal and the café burnt out white.
 
 ## Not done
 
-The other 25 cards and their traits, poses and films (eight have nearly black previews, so check the footage first); sound;
-translations; harder rivals; picking a team; the address and replay links; phone memory and paint measurements.
+- A real phone, `pnpm phone-gate`, paint capture and the perf harness. A stadium draws up to 380,000 triangles on a phone. Sound has not been judged by ear.
+- Team picking, translations, the Machine view and the Markdown twin.
 
-## Sources read
-
-- Subset Games on Into the Breach: every attack is shown so a loss feels earned.
-  https://gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-
-- Kotaku's review of it: announced attacks and no chance to miss make the answer the game.
-  https://kotaku.com/into-the-breach-the-kotaku-review-1823365331
-- Game Developer on Marvel Snap: both sides act at once over three places, six rounds, three to four minutes.
-  https://www.gamedeveloper.com/game-platforms/designers-don-t-sleep-on-marvel-snap-s-simultaneous-turns
+The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.

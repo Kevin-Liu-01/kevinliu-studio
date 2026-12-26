@@ -21,7 +21,7 @@ generator for metadata.
 | Twins and agent files | `src/lib/twins.ts`, `src/lib/machine.ts` | every `.md` endpoint, `llms.txt`, `llms-full.txt` and the Machine view's forms |
 | Page frame and SEO | `src/layouts/Base.astro`, `src/components/Seo.astro`, `src/lib/schema.ts`, `src/lib/share.ts` | title, canonical, share image, one JSON-LD graph; `docs/seo.md` |
 | Service worker | `src/lib/sw.mjs`, `src/pages/sw.js.ts`, stamped by `scripts/minify-dist.mjs` | a page seen in the last ten minutes stale-while-revalidate, `?v=` files cache first when their bytes match the token, the battle network only, caches per build id (the hash of the pages), takes over the pages an older worker controls at once and never claims a page it did not load (WebKit would decode its pictures again, `docs/performance.md` "The worker's claim"); leaves when a page stops registering it; `SW=off` builds the kill switch; `docs/performance.md` "Round 2", `docs/deploy.md` Rollback |
-| Pages | `src/pages/` | home (the wall), `/cards/<id>`, `/battle`, `/battle/arena`, `/about`, `/404` |
+| Pages | `src/pages/` | home (the wall), `/cards/<id>`, `/battle`, `/battle/classic`, `/about`, `/404` |
 | Release guard | `scripts/verify-build.mjs` | runs after every build; see `docs/deploy.md` |
 
 ## Paths and `<base>`
@@ -94,7 +94,7 @@ every region's box between the modes; `ENGINE=chromium` adds layout shifts while
 | `/` | the 26-card wall, the pack, the dock (Pick Three), the face-down deck to the previous site | `/index.md` |
 | `/cards` | every card as a plain index with live sites and public sources | `/cards.md` |
 | `/cards/<id>` | one card at full size with its numbers, trait, moves and receipts | `/cards/<id>.md` |
-| `/battle`, `/battle/arena` | the Mat and Arena battle (r4/play) | `/battle.md`, `/battle/arena.md` (the same text) |
+| `/battle`, `/battle/classic` | the 3D battle (`src/duel/`) and the pixel battle (`src/battle/`) | `/battle.md`, `/battle/classic.md` (the same text) |
 | `/about` | the bio, every project and links | `/about.md` |
 | `/llms.txt`, `/llms-full.txt` | agent indexes | |
 

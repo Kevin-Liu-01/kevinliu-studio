@@ -34,15 +34,14 @@
 #inspect .close {position:absolute;right:0;width:44px;min-width:44px;height:44px;--icon:20px}
 #inspect .lens-language {position:absolute;left:max(12px,env(safe-area-inset-left));width:44px;height:44px;--icon:20px}
 #inspect .lpos {
-  position:static;display:flex;gap:7px;align-items:center;justify-content:center;min-width:72px;
-  background:none;box-shadow:none;padding:0;translate:none;font:650 15px/1 var(--sans);
+  display:flex;gap:7px;align-items:center;justify-content:center;min-width:72px;
+  font:650 15px/1 var(--sans);
 }
 #inspect .lpos > span:nth-child(2) {opacity:.48}
 #inspect .step {
-  position:relative;min-width:44px;width:44px;height:44px;background:none;box-shadow:none;
+  min-width:44px;width:44px;height:44px;background:none;--icon:19px;
 }
 #inspect :is(.step,.close,.acts .press)::before {box-shadow:none}
-#inspect .step .i {width:19px;height:19px}
 #inspect .lens-layout {
   width:var(--spread);margin:auto;height:calc(100dvh - var(--cap) - 18px);display:grid;
   grid-template-columns:minmax(0, 1fr) var(--sw);align-items:center;gap:var(--gap);
@@ -79,9 +78,9 @@
 #inspect .picker button[aria-pressed=true] {background:var(--paper);color:var(--ink-1);box-shadow:0 1px 3px #15234420}
 #inspect .swatches {min-width:0;max-width:100%;width:fit-content}
 #inspect .swatches .arts {
-  position:relative;max-width:100%;display:flex;gap:7px;padding:3px;
+  position:relative;max-width:100%;gap:7px;padding:3px;
   flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;
-  background:none;box-shadow:none;box-sizing:border-box;
+  box-sizing:border-box;
 }
 #inspect .swatches .arts::-webkit-scrollbar {display:none}
 #inspect .swatches .arts[hidden],
@@ -108,14 +107,14 @@
   box-shadow:0 1px 3px #1425480a,0 0 0 1px var(--hairline),0 16px 42px -32px #0b1b3830;
 }
 #inspect .sheet-body {
-  display:block;padding:clamp(22px,2.1vw,36px);overflow:auto;max-height:100%;box-sizing:border-box;
+  padding:clamp(22px,2.1vw,36px);overflow:auto;max-height:100%;box-sizing:border-box;
 }
 #inspect .rname h2 {font:800 clamp(25px,2.15vw,34px)/1.1 var(--sans);letter-spacing:-.035em;overflow-wrap:anywhere}
 #inspect .rname h2 .rlogo {width:1.06em;height:1.06em;vertical-align:-.15em;margin-right:.32em;border-radius:.26em}
 #inspect .sheet .swhat {margin:9px 0 0;font:500 16px/1.4 var(--sans)}
 #inspect .acts {margin:18px 0 0;gap:6px 10px;align-items:center;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 #inspect .acts :is(.press,.addbtn) {
-  border-radius:14px;min-height:44px;min-width:0;height:auto;padding:9px 8px;box-shadow:none;
+  border-radius:14px;min-height:44px;min-width:0;height:auto;padding:9px 8px;
   line-height:1.15;white-space:normal;font-weight:650;
 }
 #inspect .page {background:var(--soft)}
@@ -124,9 +123,8 @@
 #inspect .acts .stack2 {min-width:0}
 #inspect .acts .lab {white-space:normal}
 #inspect .swapin {margin:8px 0 0;background:var(--soft);box-shadow:none}
-#inspect .rec {display:block}
 #inspect .rec h3 {margin:19px 0 12px;font:740 19px/1.15 var(--sans);letter-spacing:-.02em}
-#inspect .figs {display:grid;gap:7px;margin:0;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+#inspect .figs {gap:7px;margin:0;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
 #inspect .fig {padding:0;border-radius:14px;background:var(--soft);min-width:0}
 #inspect .fig summary {padding:10px 64px 10px 14px;display:grid;gap:2px;align-content:center;box-sizing:border-box;min-height:72px}
 #inspect .fig b {font:720 clamp(19px,1.65vw,26px)/1.12 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
@@ -135,10 +133,10 @@
 #inspect .fig code {overflow-wrap:anywhere;white-space:pre-wrap}
 #inspect .span {font:500 11px/1.3 var(--mono);margin:12px 0 24px}
 #inspect .span .bar {height:3px}
-#inspect .moves {display:grid;gap:0;margin:0}
+#inspect .moves {gap:0;margin:0}
 #inspect .mv {padding:0;border-top:1px solid var(--hairline);min-width:0}
 #inspect .mv summary {
-  position:relative;display:grid;grid-template-columns:90px minmax(0,1fr);grid-template-rows:auto auto;
+  position:relative;grid-template-columns:90px minmax(0,1fr);grid-template-rows:auto auto;
   padding:11px 20px 11px 0;gap:4px 13px;align-items:center;
 }
 #inspect .mvt {position:relative;width:90px;height:66px;border-radius:10px;grid-row:1/3;grid-column:1}
@@ -189,7 +187,7 @@
  #inspect .finishes {width:100%;gap:5px;min-height:0}
  #inspect .picker {gap:2px;position:relative}
  #inspect .picker button {min-height:32px}
- #inspect .swatches {max-width:100%;padding:0 12px;box-sizing:border-box}
+ #inspect .swatches {padding:0 12px;box-sizing:border-box}
  #inspect .swatches .arts {touch-action:pan-x pan-y pinch-zoom}
  #inspect .sheet {height:auto;border-radius:26px 26px 0 0}
  #inspect .sheet-body {padding:22px max(18px,5vw) max(30px,env(safe-area-inset-bottom));overflow:visible;max-height:none}

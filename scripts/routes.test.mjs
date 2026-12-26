@@ -22,7 +22,7 @@ const IDS = (() => {
   const out = /** @type {any} */ (Object.keys(module.exports).length ? module.exports : g);
   return /** @type {string[]} */ (out.FIGHTERS.map((/** @type {{ id: string }} */ f) => f.id));
 })();
-const ENGLISH = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/arena', ...IDS.map((id) => `/cards/${id}`)];
+const ENGLISH = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/classic', ...IDS.map((id) => `/cards/${id}`)];
 const PAGES = CODES.flatMap((c) => ENGLISH.map((p) => lp(c, p)));
 // what the build writes for a page: its HTML and its twin (a language home's twin sits in the folder named like it)
 const html = (/** @type {string} */ u) => (u === '/' ? '/index.html' : `${u}.html`);

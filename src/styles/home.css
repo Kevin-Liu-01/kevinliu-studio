@@ -1,3 +1,4 @@
+@import './faces.css';
 /* The phone's one-column wall (round 5b). In its team state the dock is 100 px tall (the readout's two lines over the
    row), 8 px off the screen's foot. The wall card's height cap keeps that and 9 px more clear on Safari's small viewport
    (393 x 659: the card 321 px wide, its foot at 542 against the dock's 551, where it ran 20 px under it), and the wall
@@ -15,8 +16,7 @@
 .wall > .pocket .card:not(.lift,.turned,.flipped) :is(.gl,.glare,.rim[data-bake] .bks) { display: none; }
 .wall > .pocket .card:not(.lift,.turned,.flipped) :is(.top,.foot)::before { filter: none; }
 @media (pointer: fine) {
-  .wall > .pocket .card:not(.lift,.turned,.flipped),
-  .wall > .pocket .card:not(.lift,.turned,.flipped) * { filter: none !important; }
+  .wall > .pocket .card:not(.lift,.turned,.flipped) { &, * { filter: none !important; } }
 }
 
 /* On touch screens even a lifted wall card skips filters. No card holds a filter buffer (the cracks' glow, the symbols' shadows, a cost 4
@@ -37,33 +37,49 @@
   .wall > .pocket .card canvas { will-change: auto !important; }
 }
 @media (scripting: enabled) {
+  /* a skipped card keeps this box; the size does nothing until one is skipped */
+  [data-mode="human"] .wall > .pocket { contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
   /* Keep the grid's geometry while the engine skips offscreen cards.
      Lifted and focused cards must be free to overflow their pocket. */
   @supports (overflow-clip-margin: 1px) {
     [data-mode="human"] .wall > .pocket:not(.tile,.up,:focus-within) {
       content-visibility: auto;
-      contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63);
       overflow-clip-margin: 160px;
     }
   }
   @supports not (overflow-clip-margin: 1px) {
     [data-mode="human"] .wall > .pocket[data-skip]:not(.tile,.up,:focus-within) {
       content-visibility: auto;
-      contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63);
     }
   }
 }
 /* a theme flip's cards well off screen (frame.js skipFar): skipped for the flip's own frame at the box they already
    have, so their restyle waits until frame.js lets them back, two a frame, or all at once on a scroll */
 @media (scripting: enabled) {
-  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; contain-intrinsic-size: auto var(--card) auto calc(var(--card) * 88 / 63); }
+  [data-mode="human"] .wall > .pocket[data-flip]:not(.tile) { content-visibility: hidden; }
 }
-/* the deck and the pack print every card's poster as a background (the pack's fan, twice over; the deck's previous-site
-   face), and a background is never lazy: on a phone those 1.5 MB came with the page, ahead of the first card. Both tiles
-   start far in the HTML, so their backgrounds wait until the tile observer finds them a screen away, by which time the
-   wall's own posters (the same files) are usually in the cache. A page without scripts never clears data-far, so the
-   rule holds only where scripts run */
-@media (scripting: enabled) { .wall > .pocket[data-far] :is(.fan i, .prev) { background-image: none !important; } }
+/* the deck prints the previous site's face as a background, and a background is never lazy: the tile starts far in the
+   HTML, so its picture waits until the tile observer finds it a screen away. A page without scripts never clears data-far,
+   so the rule holds only where scripts run (the pack's fan is the dock's now, always on screen) */
+@media (scripting: enabled) { .wall > .pocket[data-far] .prev { background-image: none !important; } }
+
+/* from site.css (12-21): only the home page has a wall, a dock and a Swap In list */
+/* the wall's plate is the keyboard's focus as the arrows walk it: an ink ring 2 px outside the focused pocket, sized
+   once (every pocket is the same size) and slid on transform. It stands over the wall rather than under it, since a
+   pocket is opaque clay, and replaces the card's own outline while it shows (a forced-colours ring is its border) */
+.wall[data-plates] { position: relative; }
+.wall[data-plates] > .plate {
+  left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
+}
+:root:not([data-mode='machine']) .wall[data-plated] > .pocket > :first-child:focus-visible { outline-color: transparent; }
+/* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
+   while focused, as a label at the foot of its pocket */
+.wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px var(--sans); }
+/* Swap In tints its rows on hover itself (ui.css); where the plate stands in its group, the plate is the hover */
+@media (hover: hover) and (pointer: fine) { :root .swapin:has(> .plate) > .swaprow:hover { background: none; } }
+/* the wall's foot keeps 96 px clear under the last row and the dock, and focus scrolling keeps a focused control clear of
+   the fixed Pick Three dock */
+html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); footer.foot { padding-bottom: calc(var(--dock) + 96px); } }
 
 /* The sleeve is behind the silhouette, including the part that breaks
    the frame on a tilt. The check seal still sits on the card itself. */

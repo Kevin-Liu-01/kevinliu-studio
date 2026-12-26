@@ -54,7 +54,7 @@ const BOOT = String.raw`(function(){var d=document.documentElement,q=new URLSear
 // journeys. The wall also remembers its scroll across one (kl:wally, which the gallery consumes when it adopts a team),
 // and restores it before its deferred scripts run, so a cold return scrolls before the transition takes its shot.
 const bridge = String.raw`
-var B=/\/battle(\/arena)?\/?$/,still=function(){return 'paused' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)};
+var B=/\/battle(\/classic)?\/?$/,still=function(){return 'paused' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]reduced(?:[=&]|$)/.test(location.search)};
 function back(){var u=window.navigation&&navigation.activation&&navigation.activation.from;u=u?u.url:document.referrer;try{u=new URL(u);return u.origin===location.origin&&B.test(u.pathname)}catch(e){}}
 ${main === 'gallery' ? `var wallY=Number(ss('kl:wally'))||0;
 // Wait for the restored order, frame markup and dock on a language change.

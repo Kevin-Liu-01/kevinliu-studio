@@ -1,4 +1,4 @@
-// The share images (1200 x 630) for pages the rounds draw none for: /about, /cards, /launches, /battle, /battle/arena and
+// The share images (1200 x 630) for pages the rounds draw none for: /about, /cards, /launches, /battle, /battle/classic and
 // the 404.
 // Each is built at build time from the cards' own share images (public/og/<id>.jpg, the card cropped out of its
 // ground) and the site's face, laid out by satori and rastered by sharp. The face is Katagami Round at two static
@@ -34,7 +34,7 @@ async function cardArt(id: string) {
   return cardCache.get(id)!;
 }
 // The Arena share image’s ground: the battle’s archive map, blurred and darkened once and checked in, because sharp’s
-// blur rasters different bytes on Vercel (Linux) than on a Mac and would date /battle/arena on every deploy
+// blur rasters different bytes on Vercel (Linux) than on a Mac and would date /battle/classic on every deploy
 // (scripts/lastmod.mjs). Made again after that map changes with:
 //   node --input-type=module -e "import sharp from 'sharp'; await sharp('public/battle/assets/maps/archive.webp').resize(1200, 630, { fit: 'cover' }).blur(3).modulate({ brightness: 0.65 }).jpeg({ quality: 82 }).toFile('src/share/arena-ground.jpg')"
 const arenaGround = () => `data:image/jpeg;base64,${fs.readFileSync(path.join(ROOT, 'src/share/arena-ground.jpg')).toString('base64')}`;

@@ -1,5 +1,5 @@
 /* The frame every page shares, the battle included: the motion tokens, the page changes, the header (Header.astro), its
-   menus and the scrollbar. Base.astro and BattlePage.astro both load it, so the header is one component in one style and
+   menus and the scrollbar. Base.astro and BattleFrame.astro both load it, so the header is one component in one style and
    holds still from any page to any other. The rules here name no other part of a page. */
 /* ---------- motion (redesign A, 12-11; BRIEF.md section 3) ----------
    Every input commits its state in its own task and shows it in the next frame; what moves after that is a cosmetic
@@ -9,7 +9,7 @@
    end state, never a delay. Ambient motion (the grounds, idle loops, the holo, the brand mark's hover loop) is
    animation, not transition, and keeps its speed. */
 @media (prefers-reduced-motion: reduce) {
-  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --t-roll: 0ms; --rise: 0px; }
+  :root { --t-spring: 0ms; --t-in: 0ms; --t-out: 0ms; --t-tint: 0ms; --t-view-in: 0ms; --t-view-out: 0ms; --rise: 0px; }
 }
 /* the frame's height: 56 px, 64 on a touch screen, on every page; the room's lens and wall caps read it as --hdr */
 :root { --frame: 56px; --hdr: var(--frame); --mono: 'Katagami Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
@@ -22,7 +22,7 @@
    their own names. ::view-transition takes no input, so a click during one lands on the live page. Reduced motion
    (and ?reduced) has none (Base.astro VT skips them). */
 /* Card captures cost a frame on phone WebKit. Only Home and Battle
-   also opt in on a touch screen (Base.astro, BattlePage.astro). */
+   also opt in on a touch screen (Base.astro, BattleFrame.astro). */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
@@ -115,9 +115,9 @@ header.top .track {
 @media (hover: hover) and (pointer: fine) { .tk:hover { color: var(--ink-1); } }
 .tk:active { transform: scale(var(--press-s, 0.98)); transition: none; }
 header.top .track .seg { height: 32px; border-radius: 18px; margin: 0 2px; --segw: 76px; }
-header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: 15px; }
+header.top .track .seg::before { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 15px; }
 header.top .seg::before, #more-sheet .seg::before { transition: transform var(--t-spring, 180ms) var(--spring, ease-out); }
-header.top .track .seg > button { font-size: 13px; border-radius: 18px; }
+header.top .track .seg > :is(button, a) { font-size: 13px; border-radius: 18px; }
 @media (pointer: coarse) { .tk { height: 36px; min-width: 36px; } .tk.icon { width: 36px; } header.top .track .seg { height: 36px; } }
 /* Sound and Motion swap their glyph in the frame they are pressed; Theme turns its lit half over */
 header.top .swapi > .i { transition: none; }
@@ -161,16 +161,6 @@ header.top .swapi > .i { transition: none; }
 [data-plates] > .plate.on { opacity: 1; transition: opacity var(--t-in, 105ms) var(--ease, ease-out); }
 [data-theme='dark'] [data-plates] > .plate { background: oklch(from var(--clay) calc(l + 0.06) c h); }
 :root[data-mode='machine'] [data-plates] > .plate { display: none; }
-/* Swap In tints its rows on hover itself (ui.css); where the plate stands in its group, the plate is the hover */
-@media (hover: hover) and (pointer: fine) { :root .swapin:has(> .plate) > .swaprow:hover { background: none; } }
-/* the wall's plate is the keyboard's focus as the arrows walk it: an ink ring 2 px outside the focused pocket, sized
-   once (every pocket is the same size) and slid on transform. It stands over the wall rather than under it, since a
-   pocket is opaque clay, and replaces the card's own outline while it shows (a forced-colours ring is its border) */
-.wall[data-plates] { position: relative; }
-.wall[data-plates] > .plate {
-  inset: auto; left: 0; top: 0; z-index: 1; margin: -2px; box-sizing: content-box; border: 2px solid var(--ink-1); background: none;
-}
-:root:not([data-mode='machine']) .wall[data-plated] > .pocket > :first-child:focus-visible { outline-color: transparent; }
 
 /* the tooltip: icon-only keys under a mouse, the accessible name and nothing else, 8 px below, 200 ms after intent
    (an affordance, never a gate) and at once on keyboard focus; hidden while pressed or while its menu is open */

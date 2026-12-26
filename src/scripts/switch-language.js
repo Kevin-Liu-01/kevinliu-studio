@@ -44,7 +44,7 @@ async function fonts(page) {
 const attributes = [
   'aria-label', 'aria-description', 'aria-selected', 'title', 'alt', 'placeholder', 'data-tip',
   'data-pause', 'data-visit', 'data-frame-label', 'data-art-label', 'data-numbers', 'data-moves',
-  'data-home', 'data-words', 'data-title-mat', 'data-title-arena', 'data-unavailable', 'data-health',
+  'data-home', 'data-battle', 'data-classic', 'data-words', 'data-title-mat', 'data-title-arena', 'data-unavailable', 'data-health',
   'data-name', 'data-of', 'data-subject', 'data-in', 'data-done', 'data-n', 'data-d',
 ];
 function labels(el, source) {
@@ -117,6 +117,9 @@ function translate(el, source) {
   }
 }
 
+// Both battles keep their field and draw their own words again: the pixel one (#app) and the 3D one (.duel).
+const battleIn = page => page.querySelector('#app, main.duel');
+
 function content(page) {
   for (const s of ['.skip', 'header.top', '#behind > footer', 'nav.pager', '#main', '.kl-twin', '#film-bar']) {
     const nodes = document.querySelectorAll(s);
@@ -129,6 +132,9 @@ function content(page) {
     }
     for (const s of ['#close', '.actions']) translate(document.querySelector(s), page.querySelector(s));
   }
+  // the 3D battle's own lines, which its scripts read again (duel/words.js)
+  const lines = page.getElementById('duel-words');
+  if (lines) document.getElementById('duel-words').textContent = lines.textContent;
   if (page.getElementById('gallery')) {
     const wall = document.querySelector('.wall');
     labels(wall, page.querySelector('.wall'));
@@ -200,7 +206,7 @@ export async function change(path, lang, signal) {
     dictionary(src('battle-strings'), signal),
   ]);
   signal.throwIfAborted();
-  if (page.getElementById('app')) {
+  if (battleIn(page)) {
     const waits = [];
     document.dispatchEvent(new CustomEvent('site:prints', { detail: { prints: battle?.CARD_PRINTS ?? null, waits } }));
     await Promise.all(waits);
@@ -223,7 +229,7 @@ export async function change(path, lang, signal) {
   head(page);
   globalThis.__klDispose?.();
   gallery?.(records);
-  if (page.getElementById('app')) {
+  if (battleIn(page)) {
     globalThis.BATTLE_STRINGS = battle?.BATTLE_STRINGS;
     globalThis.CARD_PRINTS = battle?.CARD_PRINTS;
   }

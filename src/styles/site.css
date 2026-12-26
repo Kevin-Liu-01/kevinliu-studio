@@ -28,10 +28,3 @@ footer.foot :is(a, button) {
 @media (hover: hover) and (pointer: fine) { footer.foot :is(a, button):hover { color: var(--ink-1); } }
 footer.foot :is(a, button):active { transform: scale(var(--press-s, 0.98)); transition: none; }
 footer.foot button { border: 0; background: none; cursor: pointer; }
-/* the wall's foot keeps 96 px clear under the last row and the dock, so the last cards scroll clear of it */
-html:has(.dock) footer.foot { padding-bottom: calc(var(--dock) + 96px); }
-/* focus scrolling keeps a focused control clear of the fixed Pick Three dock */
-html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
-/* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
-   while focused, as a label at the foot of its pocket */
-.wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }

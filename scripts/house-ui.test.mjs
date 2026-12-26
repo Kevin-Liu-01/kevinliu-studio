@@ -16,8 +16,8 @@ test('no native picker, film bar or bare slider is printed', () => {
   }
 });
 
-test('the wall and the battle show titles in the house tooltip', () => {
-  for (const f of ['scripts/wall.js', 'battle/main.js']) assert.match(files.find((x) => x.f === f)?.text ?? '', /installTips\(\)/);
+test('the wall and both battles show titles in the house tooltip', () => {
+  for (const f of ['scripts/wall.js', 'battle/main.js', 'duel/main.js']) assert.match(files.find((x) => x.f === f)?.text ?? '', /installTips\(\)/);
 });
 
 test('card faces and move icons keep the pointer when a tooltip is available', () => {

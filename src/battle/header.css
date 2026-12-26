@@ -1,6 +1,6 @@
-/* The battle wears the site's own header (Header.astro, styles/frame.css). It does not load the card room's sheet, so
+/* Both battles wear the site's own header (Header.astro, styles/frame.css). They do not load the card room's sheet, so
    the few parts of it the header stands on are restated here at the same values (public/ex/ui.css): the gutter, the
-   motion tokens, one icon, one two-way switch. */
+   motion tokens, one icon, one switch, here of three. */
 :root {
   --sans:'Katagami Round',ui-sans-serif,system-ui,sans-serif;--g:16px;--r-chip:8px;--r-menu:20px;--r-sheet:28px;--r-ctl:20px;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -28,30 +28,56 @@ header.top .swapi>.i {grid-area:1/1}
 header.top .swapi>.on,header.top [aria-pressed=true]>.swapi>.off {opacity:0}
 header.top [aria-pressed=true]>.swapi>.on {opacity:1}
 .seg {position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:22px;background:var(--clay);box-shadow:var(--sink-s)}
-.seg::before {content:'';position:absolute;z-index:-1;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);border-radius:20px;background:var(--clay);box-shadow:var(--raise-s);transform:translateX(calc(var(--i)*100%))}
-/* the thumb follows the pressed half by itself, so it needs no script to stand right at the first paint */
-.seg:has(>button:last-child[aria-pressed=true]) {--i:1!important}
-.seg>button {display:grid;place-items:center;height:100%;width:var(--segw);font:15px/20px var(--sans);border-radius:20px;white-space:nowrap}
-.seg>button:active {scale:.97}
-/* Mat and Arena carry their own signs, as the match's other keys do; the half is as wide as a sign and the longest word. */
-header.top [data-view] {display:inline-flex;align-items:center;justify-content:center;gap:4px}
-header.top [data-view]>.i {width:16px;height:16px;color:var(--ink-2)}
-header.top [data-view][aria-pressed=true]>.i {color:var(--ink-1)}
-#more-sheet .seg:has([data-view]) {--segw:112px}
+.seg::before {content:'';position:absolute;z-index:-1;inset:4px auto 4px 4px;width:calc((100% - 8px)/var(--n,2));border-radius:20px;background:var(--clay);box-shadow:var(--raise-s);transform:translateX(calc(var(--i)*100%))}
+/* the thumb follows the battle you are in by itself, so it needs no script to stand right at the first paint */
+.modes {--n:3;--i:0!important}
+.modes:has(>:nth-child(2)[aria-current]) {--i:1!important}
+.modes:has(>:nth-child(3)[aria-current]) {--i:2!important}
+.modes>a {display:flex;align-items:center;justify-content:center;gap:6px;height:100%;width:var(--segw);font:15px/20px var(--sans);border-radius:20px;white-space:nowrap;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.modes>a:active {scale:.97}
+/* Each battle carries its own sign, as the match's other keys do; a third is as wide as a sign and the longest word. */
+.modes>a>.i {width:16px;height:16px;color:var(--ink-2)}
+.modes>a[aria-current]>.i {color:var(--ink-1)}
+/* room for the longest word for Classic in any language (French, Japanese), the same in all of them, so a change of language moves nothing */
+header.top .track .modes {--segw:98px}
+header.top .track .modes>a {gap:5px}
+#more-sheet .modes {--segw:clamp(66px,22vw,96px)}
 .stack2 {display:inline-grid}
 .stack2>.lab {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px;opacity:0}
 .seg .l-off {opacity:1;font-weight:500;color:var(--ink-2)}
 .seg .l-on {font-weight:600;color:var(--ink-1)}
-.seg>button[aria-pressed=true] .l-off {opacity:0}
-.seg>button[aria-pressed=true] .l-on {opacity:1}
+.modes>a[aria-current] .l-off {opacity:0}
+.modes>a[aria-current] .l-on {opacity:1}
 
-/* The match's own keys are one more pill beside the settings. They join the More sheet before the places run short of room. */
+/* The match's own keys are one more pill beside the settings. They join the More sheet before the places run short of room: every
+   key needs 1280 px, and 1340 with a touch screen's larger ones. From 1080 px the settings stand as on every other page. */
+header.top button:where(.tk) {cursor:pointer}
+header.top [hidden] {display:none!important}
 header.top .match .tk {letter-spacing:0;font-variant-numeric:tabular-nums}
 header.top .match #speed {min-width:40px}
-#more-sheet .keys {display:flex;gap:8px}
-@media (max-width:1079px) {
+.tk b {font-weight:inherit}
+header.top [data-key=log][aria-pressed=true] {background:var(--ink-1);color:var(--clay)}
+/* the pixel battle's floor: only the other one shows */
+header.top [data-view][aria-pressed=true] {display:none!important}
+/* your trainer's face, off the first pose of their sheet (duel/hud.js) */
+header.top .face {display:block;width:26px;height:26px;border-radius:50%;background:var(--t,var(--clay-hi)) var(--face,none) -23px -7.5px/286px auto no-repeat;image-rendering:pixelated}
+#more-sheet {max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+#more-sheet:popover-open {grid-template-columns:minmax(0,1fr)}
+#more-sheet .keys {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0 4px}
+#more-sheet .keys .tk {display:flex;align-items:center;gap:10px;height:auto;min-height:48px;padding:6px 14px;border-radius:18px;text-align:left;font:600 15px/1.15 var(--sans);background:var(--clay-hi);box-shadow:none}
+#more-sheet .keys span {min-width:0;hyphens:auto;overflow-wrap:break-word}
+#more-sheet .keys .tk>:first-child {flex:none;min-width:22px}
+#more-sheet .cloths {display:flex;gap:6px;padding:4px 0}
+@media (max-width:1279px),(max-width:1339px) and (pointer:coarse) {
   header.top .match {display:none}
   header.top .track .narrow {display:inline-grid}
 }
-@media (min-width:840px) {#more-sheet:popover-open {display:grid!important;left:auto;width:380px;inset-block:calc(var(--frame) + 4px) auto}}
-@media (min-width:1080px) {#more-sheet {display:none!important}}
+@media (max-width:1079px) {header.top .track .wide:not(.seg),header.top .track .lang-key {display:none}}
+/* three battles need more room than Human and Machine; a translated header's longer words, a little more again */
+@media (max-width:819px) {header.top .track .seg.wide {display:none}}
+@media (max-width:859px) {[lang]:not([lang=en]) header.top .track .seg.wide {display:none}}
+@media (min-width:1080px) and (max-width:1379px) {[lang]:not([lang=en]) header.top .links a {padding:0 8px}}
+@media (min-width:840px) {#more-sheet:popover-open {display:grid!important;left:auto;width:400px;inset-block:calc(var(--frame) + 4px) auto;max-height:calc(100dvh - var(--frame) - 12px)}}
+@media (min-width:1280px) and (not (pointer:coarse)),(min-width:1340px) {#more-sheet {display:none!important}}
+/* on a phone held sideways the rows stand two abreast */
+@media (max-height:520px) and (max-width:959px) {#more-sheet .keys {grid-template-columns:repeat(4,minmax(0,1fr))} #more-sheet:popover-open {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;left:auto;width:min(680px,calc(100vw - 16px))} #more-sheet .modes {--segw:84px} #more-sheet :is(.keys,.cloths) {grid-column:1/-1}}

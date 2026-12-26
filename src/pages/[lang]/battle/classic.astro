@@ -3,4 +3,4 @@ import BattlePage from '../../../components/BattlePage.astro';
 import { OTHER } from '../../../i18n/locales.mjs';
 export const getStaticPaths = () => OTHER.map((lang) => ({ params: { lang } }));
 ---
-<BattlePage mode="arena" code={Astro.params.lang!} />
+<BattlePage code={Astro.params.lang!} />

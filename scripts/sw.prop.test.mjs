@@ -62,7 +62,7 @@ const TOKEN = map(string('0123456789abcdef', { min: 6, max: 12 }), (h) => h);
 const LABELLED = oneOf(
   map(record({ o: pick(['https://cdn.example.com', 'http://www.kevinliu.studio', 'https://kevinliu.studio']), segs: array(PLAIN_SEG, { min: 0, max: 3 }), ext: EXT, nav: bool() }),
     (a) => ({ href: `${a.o}/${a.segs.join('/')}${a.segs.length ? a.ext : ''}`, navigate: a.nav, want: 'network', kind: 'away' })),
-  map(record({ lang: LANG, head: pick(['battle', 'battle.md', 'battle-strings.js', 'battle/arena', 'battle/arena.md', 'battle/shared/kit.js', 'battle/vendor/broadcast/x.css']), q: QUERY, nav: bool() }),
+  map(record({ lang: LANG, head: pick(['battle', 'battle.md', 'battle-strings.js', 'battle/classic', 'battle/classic.md', 'battle/shared/kit.js', 'battle/vendor/broadcast/x.css']), q: QUERY, nav: bool() }),
     (a) => ({ href: `${SITE}/${a.lang ? `${a.lang}/` : ''}${a.head}${a.q}`, navigate: a.nav, want: 'network', kind: 'battle' })),
   map(record({ lang: LANG, segs: array(PLAIN_SEG, { min: 0, max: 3 }), q: pick(['', '?utm_source=x', '?fbclid=abc', '?v=0123456789']), nav: bool() }),
     (a) => ({ href: `${SITE}/${[a.lang, ...a.segs].filter(Boolean).join('/')}${a.q}`, navigate: a.nav, want: a.nav ? 'page' : 'warm', kind: 'page' })),

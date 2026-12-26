@@ -89,6 +89,13 @@ async function boot() {
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
+    // the 3D battle opens on the turn this one has reached; it has no towers, so a hand with one is dealt again there
+    const hand = match.forms
+      ? `#team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`
+      : address(rules, match, config).replace(/&(?:mode|map|leaders|mat|forms)=[^&]*/g, '');
+    for (const where of ['arena', 'mat'])
+      for (const a of document.querySelectorAll(`.modes [data-where=${where}]`))
+        a.href = root.dataset.battle + (where === 'mat' ? '?mode=mat' : '') + hand + `&trainer=${config.leaders[0]}&mode=${where}`;
     const back = root.dataset.home + homeSearch + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
     for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
     // The current place and another language both keep the match in hand.
@@ -190,7 +197,6 @@ async function boot() {
     scene.clear();
     config.mode = root.dataset.mode = mode;
     for (const button of document.querySelectorAll('[data-view]')) pressed(button, button.dataset.view === mode);
-    document.title = mode === 'mat' ? root.dataset.titleMat : root.dataset.titleArena;
     setFloor();
     if (visible) {
       paint(visible);
@@ -202,7 +208,7 @@ async function boot() {
   function setSpeed(n) {
     speed = speeds.includes(n) ? n : 1;
     for (const key of keys('speed')) {
-      key.textContent = t('speed.key', { n: speed });
+      $('b', key).textContent = t('speed.key', { n: speed });
       key.setAttribute('aria-label', t('speed.aria', { n: speed }));
     }
     try {
@@ -508,6 +514,7 @@ async function boot() {
   $('#auto').onclick = () => automate(!auto);
   for (const button of document.querySelectorAll('[data-view]'))
     button.onclick = () => {
+      $('#more-sheet:popover-open')?.hidePopover();
       if (button.dataset.view !== config.mode) setMode(button.dataset.view);
     };
   $('#turn').onclick = () =>

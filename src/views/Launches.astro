@@ -1,5 +1,4 @@
 ---
-import '../styles/prose.css';
 // /launches: Kevin's films in reels. A reel is one screen and the list of its films: a film picked from the list plays on
 // the screen (src/scripts/films.js), and without script it is a link to the file. His own projects' films stand in a grid.
 // Nothing loads until it is played. The Machine view prints each film's twin line over its reel.
@@ -14,6 +13,7 @@ import { launchesParts, launchName, launchTitle, reelName } from '../lib/twins';
 import { M } from '../lib/cards';
 import Screen from '../components/FilmScreen.astro';
 import Meta from '../components/FilmMeta.astro';
+import '../styles/prose.css';
 import '../styles/slider.css';
 import '../styles/launches.css';
 interface Props { code: string }

@@ -5,15 +5,16 @@
 // is a pill of ink (flat, 12-15). Right: one white pill for every setting: the language key, the Human and
 // Machine switch, Sound, Motion and Theme. The compact track keeps More, with Sound from 440 px and the switch
 // from 760 px. src/scripts/frame.js drives the plate, the menus and the keys.
-// The battle prints this same header (BattlePage.astro, battle=): its Mat and Arena switch stands where Human and Machine
-// does, and the match's own keys (speed, replay, log, leave) are one more pill beside the track, or a row of the sheet.
+// Both battles print this same header (BattleFrame.astro, battle=): the switch between the three of them stands where Human and
+// Machine does (BattleModes.astro), and the match's own keys are one more pill beside the track, or rows of the sheet.
 import { SOUND_WANTED } from '../lib/state.mjs';
 import { KL_PATH, M } from '../lib/cards';
 import { of, split } from '../i18n';
 import Lang from './Lang.astro';
+import BattleModes from './BattleModes.astro';
 import { PRERENDER_NEXT } from '../lib/device.mjs';
 import '../styles/frame.css';
-interface Props { path: string; battle?: 'mat' | 'arena' }
+interface Props { path: string; battle?: 'duel' | 'classic' }
 const { path, battle } = Astro.props;
 const l = of(path);
 const { path: base } = split(path);
@@ -41,14 +42,21 @@ const pause = `${M.icon('pause', 'off')}${M.icon('play', 'on')}`;
 const seg = ([['human', 'text/html'], ['machine', 'text/markdown']] as const).map(([v, t], i) => `<button type="button" data-mode-set="${v}" aria-pressed="${i === 0}">${M.weights(l.t(`frame.${v}`))}<span class="mx">${t.replace('/', '/<wbr>')}</span></button>`).join('');
 // the track's keys start in the state the page's scripts give them after load (Base.astro's mode script, sound.js preference, the saved pause and theme), so no key flips on screen; a page prerendered on hover sets them again as it is shown
 const KEYS_AT_PARSE = String.raw`(function(d){function keys(){var m=d.dataset.mode==='machine';document.querySelectorAll('header.top [data-mode-set]').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.modeSet==='machine')===m))});var g=document.querySelector('header.top .seg');if(g)g.style.setProperty('--i',m?1:0);document.querySelectorAll('#more-sheet .seg').forEach(function(x){x.style.setProperty('--i',m?1:0)});var s=document.getElementById('sound'),p=document.getElementById('pause'),t=document.getElementById('theme');if(s&&!self.Sound){s.setAttribute('aria-pressed',String(${SOUND_WANTED}))}if(p)p.setAttribute('aria-pressed',String('paused' in d.dataset));document.querySelectorAll('[data-proxy="pause"]').forEach(function(x){x.setAttribute('aria-pressed',String('paused' in d.dataset))});if(t)t.setAttribute('aria-pressed',String(d.dataset.theme==='dark'));document.querySelectorAll('#more-sheet [data-theme-toggle]').forEach(function(x){x.setAttribute('aria-pressed',String(d.dataset.theme==='dark'))})}keys();if(document.prerendering)document.addEventListener('prerenderingchange',keys,{once:true})})(document.documentElement)`;
-// the battle's switch and keys: one listener each in src/battle/main.js, whichever copy is pressed
-const modes = battle && (['mat', 'arena'] as const).map((m) => `<button type="button" data-view="${m}" aria-pressed="${battle === m}" aria-keyshortcuts="M">${M.icon(m)}${M.weights(l.t(`battle.${m}`))}</button>`).join('');
-const viewLabel = l.t(battle ? 'battle.mode' : 'frame.view');
-const MATCH = [
-  { key: 'speed', shortcut: 'X' },
-  { key: 'replay', shortcut: 'R', icon: M.icon('replay') },
-  { key: 'log', shortcut: 'L', icon: M.icon('log') },
-] as const;
+// the match's keys: one listener each in src/duel/main.js or src/battle/main.js, whichever copy is pressed. The pixel battle's
+// floor is one key that shows the other floor, the one a press goes to (battle/header.css).
+const where = battle === 'classic' ? 'classic' : 'arena';
+const MATCH = !battle ? [] : [
+  { key: 'speed', shortcut: 'X', label: l.t('battle.speed') },
+  { key: 'replay', shortcut: 'R', label: l.t('battle.replay'), icon: M.icon('replay') },
+  { key: 'log', shortcut: 'L', label: l.t('battle.log'), icon: M.icon('log') },
+  ...(battle === 'duel' ? [
+    { key: 'beats', shortcut: '?', label: l.t('duel.beats'), icon: M.icon('ring') },
+    { key: 'team', shortcut: 'T', label: l.t('duel.team'), icon: M.icon('pack') },
+    { key: 'full', shortcut: 'F', label: l.t('duel.full'), icon: M.icon('full'), hidden: true },
+    { key: 'trainer', label: l.t('duel.trainer'), icon: '<i class="face"></i>' },
+  ] : []),
+];
+const FLOORS = battle === 'classic' ? (['mat', 'arena'] as const).map((m) => ({ m, label: l.t(`battle.${m}`), icon: M.icon(m) })) : [];
 ---
 <header class="top site" data-battle={battle}>
   <a class="brand" href={l.p('/')} aria-label={l.t('frame.brand')} data-prefetch-later={home ? undefined : ''}>
@@ -61,13 +69,14 @@ const MATCH = [
     {NAV.map((n, i) => <a class="sw" style={`min-width:${widths[i]}em;box-sizing:content-box`} href={n.href} aria-current={cur(n.href) ? 'page' : undefined} data-prefetch-later><span class="hx">{n.label}</span><span class="mx">{n.href}</span></a>)}
   </nav>
   {battle && <div class="track match" data-plates>
-    {MATCH.map((k) => <button type="button" class:list={['tk', { icon: 'icon' in k }]} id={k.key} data-key={k.key} aria-label={l.t(`battle.${k.key}`)} aria-keyshortcuts={k.shortcut} data-tip={l.t(`battle.${k.key}`)} disabled={k.key === 'replay'}><Fragment set:html={'icon' in k ? k.icon : '1×'} /></button>)}
+    {MATCH.map((k) => <button type="button" class:list={['tk', { icon: k.icon }]} id={k.key} data-key={k.key} aria-label={k.label} aria-keyshortcuts={k.shortcut} data-tip={k.label} disabled={k.key === 'replay'} hidden={k.hidden}><Fragment set:html={k.icon ?? '<b>1×</b>'} /></button>)}
+    {FLOORS.map((f) => <button type="button" class="tk icon" data-view={f.m} aria-label={f.label} aria-pressed={f.m === 'arena' ? 'true' : 'false'} aria-keyshortcuts="M" data-tip={f.label}><Fragment set:html={f.icon} /></button>)}
     <a class="tk icon" data-home href={l.p('/')} aria-label={l.t('battle.leave')} data-tip={l.t('battle.leave')}><Fragment set:html={M.icon('leave')} /></a>
   </div>}
   <div class="track" data-plates>
     <button type="button" class="tk icon narrow" id="more" popovertarget="more-sheet" aria-haspopup="dialog" aria-expanded="false" aria-label={l.t('frame.more')} data-tip={l.t('frame.more')}><Fragment set:html={ICON.more} /><span class="mx" aria-hidden="true">...</span></button>
     <Lang path={path} where="key" />
-    <div class="seg wide" role="group" aria-label={viewLabel} style="--i:0" set:html={modes || seg} />
+    {battle ? <BattleModes path={path} current={where} wide /> : <div class="seg wide" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} />}
     <button type="button" class="tk icon" id="sound" aria-pressed="false" aria-label={l.t('frame.sound')} data-tip={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /><span class="mx" aria-hidden="true">snd</span></button>
     <button type="button" class="tk icon wide" id="pause" aria-pressed="false" aria-label={l.t('frame.pause')} data-tip={l.t('frame.motion')}><span class="swapi" set:html={pause} /><span class="mx" aria-hidden="true"><span class="off">||</span><span class="on">&gt;</span></span></button>
     <button type="button" class="tk icon wide" id="theme" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')} data-tip={l.t('frame.theme')}><Fragment set:html={ICON.theme} /><span class="mx" aria-hidden="true">thm</span></button>
@@ -75,10 +84,13 @@ const MATCH = [
   <Lang path={path} where="menu" />
   <div class="sheet-m" id="more-sheet" popover role="dialog" aria-label={l.t('frame.more')}>
     <div class="row snd"><span>{l.t('frame.sound')}</span><button type="button" class="tk icon" data-proxy="sound" aria-pressed="false" aria-label={l.t('frame.sound')}><span class="swapi" set:html={ICON.soundOff + ICON.soundOn} /></button></div>
-    {battle && <div class="row"><span>{l.t('battle.title')}</span><div class="keys">
-      {MATCH.map((k) => <button type="button" class:list={['tk', { icon: 'icon' in k }]} data-key={k.key} aria-label={l.t(`battle.${k.key}`)} disabled={k.key === 'replay'}><Fragment set:html={'icon' in k ? k.icon : '1×'} /></button>)}
-    </div></div>}
-    <div class="row"><span>{l.t('frame.view')}</span><div class="seg" role="group" aria-label={viewLabel} style="--i:0" set:html={modes || seg} /></div>
+    {/* on a small screen the match's keys carry their names; the table's cloths follow them (duel/hud.js) */}
+    {battle && <div class="keys">
+      {MATCH.map((k) => <button type="button" class="tk" data-key={k.key} disabled={k.key === 'replay'} hidden={k.hidden}><Fragment set:html={k.icon ?? '<b>1×</b>'} /><span>{k.label}</span></button>)}
+      {FLOORS.map((f) => <button type="button" class="tk" data-view={f.m} aria-pressed={f.m === 'arena' ? 'true' : 'false'}><Fragment set:html={f.icon} /><span>{f.label}</span></button>)}
+    </div>}
+    {battle === 'duel' && <div class="cloths" role="group" aria-label={l.t('duel.cloth')} hidden></div>}
+    <div class="row"><span>{l.t('frame.view')}</span>{battle ? <BattleModes path={path} current={where} /> : <div class="seg" role="group" aria-label={l.t('frame.view')} style="--i:0" set:html={seg} />}</div>
     <div class="row"><span>{l.t('frame.language')}</span><Lang path={path} where="row" /></div>
     <div class="row"><span>{l.t('frame.motion')}</span><button type="button" class="tk icon" data-proxy="pause" aria-pressed="false" aria-label={l.t('frame.pause')}><span class="swapi" set:html={pause} /></button></div>
     <div class="row"><span>{l.t('frame.theme')}</span><button type="button" class="tk icon" data-theme-toggle aria-pressed="false" aria-label={l.t('frame.theme')}><Fragment set:html={ICON.theme} /></button></div>

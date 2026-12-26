@@ -1,12 +1,14 @@
-# Battle
+# The pixel battle (Classic)
 
-`/battle` opens Mat. `/battle/arena` opens Arena. Both routes use `src/components/BattlePage.astro` and the same browser client under `src/battle/`. The gallery can send a team of three to either route. Leave returns the two teams and seed to the gallery. The experimental `/duel` route has its own [notes](duel.md).
+The site's battle is the 3D one ([notes](duel.md)). This is the one before it, kept whole at `/battle/classic` and one press away in the header.
+
+`/battle/classic` opens Arena, and a key in the header changes the floor to Mat. `/battle/arena` redirects here. The page is `src/components/BattlePage.astro`, with the browser client under `src/battle/`. The gallery can send a team of three to either battle. Leave returns the two teams and seed to the gallery.
 
 ## Playing
 
-On a fresh match or rematch, each team deals from its own deck onto the tilted mat. The face-up fan mirrors your available moves. Tap a card or drag it up onto the field to play it. The rival’s hand stays face down. Skip, a command, a resize or Pause immediately settles the deal. Reduced motion and resumed games start with the cards already in place. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Studio](/battle#mat=studio), [Seigaiha](/battle#mat=seigaiha) or [Momiji](/battle#mat=momiji). The choice stays with the match link and carries over to a rematch. Arena rotates through six painted locations on fresh visits and rematches. Use the location button along the lower edge to pick Terrace, Foundry, Archive, Atelier, Runtime or Observatory without restarting. The location travels with the match link. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
+On a fresh match or rematch, each team deals from its own deck onto the tilted mat. The face-up fan mirrors your available moves. Tap a card or drag it up onto the field to play it. The rival’s hand stays face down. Skip, a command, a resize or Pause immediately settles the deal. Reduced motion and resumed games start with the cards already in place. The two active fighters rise above their cards, with the other four projects on the bench. Use the thumbnails beneath the turn number to change the playmat between actions. Try [Studio](/battle/classic#mode=mat&mat=studio), [Seigaiha](/battle/classic#mode=mat&mat=seigaiha) or [Momiji](/battle/classic#mode=mat&mat=momiji). The choice stays with the match link and carries over to a rematch. Arena rotates through six painted locations on fresh visits and rematches. Use the location button along the lower edge to pick Terrace, Foundry, Archive, Atelier, Runtime or Observatory without restarting. The location travels with the match link. Choose the other view at any time with the header buttons or **M**. Health, the turn, team order and match history stay with the match.
 
-- The logo at the top left and Leave take you back to the same spot on the gallery. Below 840 px the match's keys move into the More sheet.
+- The logo at the top left and Leave take you back to the same spot on the gallery. Below 1260 px the match's keys move into the More sheet.
 - Each mat card shows its live HP and its two discipline pins. The bar turns amber at half health and red at a quarter. The gold trail shows recent damage. Each numbered point beside a team lights up for one opposing card knocked out.
 - Hover or focus a move for its forecast. The striped portion of the opponent's health bar shows the upper end of damage from an ordinary hit against the current target. A guard, critical hit, switch or earlier action can change it.
 - Click the move name, press **1–4**, or drag the move onto the field to play. Drag back over the controls or press **Escape** during the drag to cancel.
@@ -21,7 +23,7 @@ On a fresh match or rematch, each team deals from its own deck onto the tilted m
 
 ## Links and rules
 
-For example, open [a tower match](/battle/arena#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `mat`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
+For example, open [a tower match](/battle/classic#team=princeton-td,katagami,bday-land&rival=jarhead,elo,cotfly&seed=30&map=observatory). The fragment can include `team`, `rival`, `seed`, `mode`, `map`, `mat`, `leaders`, `log`, `v`, `forms` and `resume`. A log with `resume=1` continues play. A completed match opens as a replay. Invalid hand or replay data produces a warning and a playable fallback.
 
 Both starter teams fit the gallery's current budget. Older replays use their original costs and tower stats. The gallery applies today's budget on Leave.
 
@@ -33,9 +35,9 @@ Both starter teams fit the gallery's current budget. Older replays use their ori
 
 ## Header and page changes
 
-The battle prints the site's own `Header.astro` with `src/styles/frame.css`. The Mat and Arena switch stands where Human and Machine does. Each half keeps its own icon. Speed, Replay, Log and Leave are one more pill, and the More sheet repeats them on small screens. Both copies carry `data-key`, and `main.js` treats them as one control. `src/battle/header.css` holds only what the battle adds. Both layouts print the icon sprite before the header so a transition can capture its icons even if the rest of the page is still loading. The viewport keeps its own scrollbar space on desktop, including on the fixed battle screen.
+Both battles print the site's own `Header.astro` with `src/styles/frame.css`, through `BattleFrame.astro`. The switch between the 3D Arena, the 3D Mat and Classic (`BattleModes.astro`) stands where Human and Machine does. Each keeps its own icon. Speed, Replay, Log, the pixel battle's floor and Leave are one more pill, and the More sheet repeats them on small screens. Both copies carry `data-key`, and `main.js` treats them as one control. `src/battle/header.css` holds only what the battle adds. `BattleFrame.astro` prints the icon sprite before the header, as `Base.astro` does, so a transition can capture its icons even if the rest of the page is still loading. The viewport keeps its own scrollbar space on desktop, including on the fixed battle screen.
 
-A press on Battle keeps the header still while the table rises over the old page. Leaving drops the table again. `BattlePage.astro` adds the view transition type `to-battle`, and `Base.astro` adds `from-battle`. Pause and reduced motion go straight to the next page. `scripts/page-change.test.mjs` checks both directions.
+A press on Battle keeps the header still while the table rises over the old page. Leaving drops the table again. `BattleFrame.astro` adds the view transition type `to-battle`, and `Base.astro` adds `from-battle`. Pause and reduced motion go straight to the next page. `scripts/page-change.test.mjs` checks both directions.
 
 ## Rendering and checks
 

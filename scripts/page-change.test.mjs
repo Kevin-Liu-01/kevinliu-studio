@@ -5,19 +5,21 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const src = (path) => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
-const battle = src('components/BattlePage.astro'), base = src('layouts/Base.astro'), header = src('components/Header.astro'), frame = src('styles/frame.css');
+// both battles, the 3D one and the pixel one, stand in BattleFrame.astro
+const battle = src('components/BattleFrame.astro'), modes = src('components/BattleModes.astro'), base = src('layouts/Base.astro'), header = src('components/Header.astro'), frame = src('styles/frame.css');
 
 test('the battle and every other page print the same header in the same styles', () => {
   for (const page of [battle, base]) assert.match(page, /<Header\s/);
   assert.ok(header.includes("import '../styles/frame.css'"));
-  assert.ok(!/<header[^>]*class="[^"]*\btop\b/.test(battle), 'the battle draws no header of its own');
-  assert.ok(header.includes('data-view="${m}"') && header.includes('${M.icon(m)}'), 'Mat and Arena keep their signs');
+  for (const file of ['components/BattleFrame.astro', 'components/BattlePage.astro', 'duel/Duel.astro']) assert.ok(!/<header[^>]*class="[^"]*\b(top|rail)\b/.test(src(file)), `${file} draws no header of its own`);
+  for (const file of ['components/BattlePage.astro', 'duel/Duel.astro']) assert.match(src(file), /<BattleFrame\s/);
+  for (const id of ['arena', 'mat', 'classic']) assert.match(modes, new RegExp(`id: '${id}'.*art: (M\\.icon|'<svg)`), `${id} keeps its sign`);
   assert.match(frame, /header\.top\.site \{ view-transition-name: frame; \}/);
   assert.match(frame, /::view-transition-group\(frame\)[^{]*\{ animation: none; \}/);
 });
 
 test('the header can paint its icons before the rest of either page arrives', () => {
-  for (const [page, sprite] of [[base, 'sprite'], [battle, 'battleSprite']]) {
+  for (const [page, sprite] of [[base, 'sprite'], [battle, 'classic ? battleSprite : headerSprite']]) {
     const beforeHeader = page.slice(page.indexOf('<body>'), page.indexOf('<Header '));
     assert.ok(beforeHeader.includes(`set:html={${sprite}}`), `${sprite} must be available at header paint`);
   }

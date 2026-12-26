@@ -1,0 +1,35 @@
+---
+// The duel, one playable slice: six real cards, the new rules (rules.js), every move on its own film. Served at /duel by
+// the dev server only (astro.config.mjs).
+import Base from '../../layouts/Base.astro';
+import { byId, card, hueOf, M } from '../../lib/cards';
+import { RING } from './rules.js';
+import { YOU, FOE } from './slice.js';
+import './duel.css';
+
+const defs = Object.fromEntries([...YOU, ...FOE].map((id) => {
+  const f = byId[id] as any;
+  return [id, { id, title: f.title, disciplines: f.disciplines, stats: f.stats, total: f.total, hue: hueOf(f), moves: f.moves.map(({ receipt, ...m }: any) => m) }];
+}));
+const icons = Object.fromEntries(RING.map((d: string) => [d, M.icon(d.toLowerCase())]));
+const face = (id: string) => card(byId[id] as any, { id: `duel-${id}`, focusable: false, ladder: false });
+---
+<Base seo={{ title: 'Duel', description: 'The battle, redesigned: a playable slice.', path: '/battle', og: 'battle', imageAlt: 'Duel', jsonld: {} as any }} room html={{ 'data-duel': '' }}>
+  <Fragment slot="head"><script is:inline set:html={M.ARRIVE} /></Fragment>
+  <main id="main" class="duel" data-phase="deal">
+    <h1 class="sr">Duel</h1>
+    <div class="film" aria-hidden="true"></div>
+    <div class="board"></div>
+    <div class="leap" aria-hidden="true"></div>
+    <div class="title" aria-live="polite"></div>
+    <div class="bar">
+      <p class="say"></p>
+      <button type="button" class="b-alt" data-do="suggest">Suggest</button>
+      <button type="button" class="b-go" data-do="fight">Fight</button>
+    </div>
+    <div class="end" hidden></div>
+  </main>
+  <div hidden id="faces">{[...YOU, ...FOE].map((id) => <div data-face={id} set:html={face(id)} />)}</div>
+  <script is:inline type="application/json" id="duel-data" set:html={JSON.stringify({ defs, icons })} />
+  <script>import './duel.js';</script>
+</Base>

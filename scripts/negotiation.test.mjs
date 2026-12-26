@@ -71,7 +71,7 @@ test('one route sends Vary: Accept, on every page and on nothing else', () => {
   const vary = routes.filter((r) => r.headers && Object.keys(r.headers).some((k) => k.toLowerCase() === 'vary'));
   assert.equal(vary.length, 1);
   const re = new RegExp(vary[0].src);
-  for (const p of ['/', '/about', '/cards', '/cards/atlas', '/battle', '/battle/arena', '/es', '/ja/about', '/zh/cards/atlas', '/pt/battle/arena']) assert.ok(re.test(p), p);
+  for (const p of ['/', '/about', '/cards', '/cards/atlas', '/battle', '/battle/classic', '/es', '/ja/about', '/zh/cards/atlas', '/pt/battle/classic']) assert.ok(re.test(p), p);
   for (const p of ['/fonts/katagami-round-site.woff2', '/ex/ui.css', '/cards.md', '/og/home.jpg', '/llms.txt', '/es/gallery.js', '/es/cards.md', '/es/', '/fr/llms.txt']) assert.ok(!re.test(p), p);
 });
 

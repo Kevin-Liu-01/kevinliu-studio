@@ -48,7 +48,7 @@ import { KEY } from '../lib/state.mjs';
     plate.className = 'plate';
     plate.setAttribute('aria-hidden', 'true');
     var at = null, animation = null;
-    var keys = ring ? '.pocket' : 'a, button:not(.seg > button), .seg';
+    var keys = ring ? '.pocket' : ':is(a, button):not(.seg > *), .seg';
     // the wall's order rules count its pockets by nth-child, so its ring goes last; a group that reprints its keys
     // (Swap In) drops the plate with them, and the next showing puts it back
     function seat() { if (plate.parentNode !== group) { at = null; if (ring) group.append(plate); else group.prepend(plate); } }
