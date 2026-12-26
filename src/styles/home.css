@@ -118,3 +118,14 @@
 
 /* Only empty wells show a plus. Remove appears after the handoff. */
 .dock .well.full:is(.due, [data-waiting]) .rm { opacity: 0; }
+
+/* Each slot can slide over the one to its right, even while a press
+   scales its button and creates a new stacking context. */
+.dock .you .well:first-child { z-index: 2; }
+.dock .you .well:nth-child(2) { z-index: 1; }
+
+/* The lifted portrait travels above both the dock and the Undo toast. */
+.stage .returning {
+  position: absolute; pointer-events: none; border-radius: 6px;
+  box-shadow: 0 1px 2px #10141d33, 0 6px 12px #10141d40;
+}
