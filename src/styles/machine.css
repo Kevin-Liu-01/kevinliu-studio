@@ -81,20 +81,53 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] :is(header.top .links, .pager) a.sw > .mx { display: grid; place-items: center; padding: 0; white-space: nowrap; }
 :root[data-mode='machine'] header.top .links a.sw[aria-current='page'] > .mx { color: var(--t-hi); text-decoration: underline; text-underline-offset: 4px; }
 :root[data-mode='machine'] header.top .links a.sw > .mx, :root[data-mode='machine'] .pager a.sw > .mx { color: var(--t-link); }
-/* the switch: [text/html][text/markdown], the view in force in inverse video */
-:root[data-mode='machine'] .seg::before { display: none; }
-:root[data-mode='machine'] .seg > button > .stack2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* each half keeps its human box (76 px in the header's track): a type too long for it breaks after its slash */
-:root[data-mode='machine'] .seg > button > .mx { display: block; max-width: 100%; padding: 1px 0.25ch; box-sizing: border-box; font: 500 11px/13px var(--mono); color: var(--t-dim); text-align: center; white-space: normal; overflow-wrap: normal; }
-:root[data-mode='machine'] .seg > button[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
-/* the language key: its code, as the address's own segment */
-:root[data-mode='machine'] .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
+/* Both sets of labels occupy the same two cells. The inverse transform
+   keeps the selected ink stationary under the sliding mask. */
+.seg.mode-switch {
+  --size: 13px;
+  grid-auto-columns: calc(var(--segw) - 3px);
+  padding-inline: 3px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#more-sheet .mode-switch { --size: 15px; }
+.mode-switch::before { display: none; }
+.seg.mode-switch > button, .mode-ink > span {
+  display: grid; place-items: center; min-width: 0; width: 100%; border: 0; padding: 0;
+  font: 500 var(--size)/1 var(--sans); white-space: nowrap; touch-action: pan-y;
+}
+.seg.mode-switch > button { color: var(--ink-2); }
+.seg.mode-switch > button:active { scale: none; }
+.mode-switch:hover > button { color: var(--ink-1); }
+.mode-thumb {
+  position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px);
+  overflow: hidden; pointer-events: none; border-radius: 24px;
+  background: var(--clay); box-shadow: var(--raise-s);
+}
+.mode-ink { display: grid; grid-template-columns: 1fr 1fr; width: 200%; height: 100%; color: var(--ink-1); }
+:root[data-mode='machine'] .mode-thumb { transform: translateX(100%); border-radius: 0; background: var(--t-fg); box-shadow: none; }
+:root[data-mode='machine'] .mode-ink { transform: translateX(-50%); }
+:root[data-mode='machine'] .mode-name { display: none; }
+:root[data-mode='machine'] .mode-switch .mx {
+  max-width: 100%; font: 500 11px/13px var(--mono); color: var(--t-dim);
+  text-align: center; white-space: normal; text-shadow: none;
+}
+:root[data-mode='machine'] .mode-ink .mx { color: var(--t-bg); }
+.mode-switch:focus-within:has(:focus-visible) { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .mode-thumb { display: none; }
+  .mode-switch [aria-pressed='true'] { text-decoration: underline; }
+}
+
+/* Only the track has terminal labels. The More sheet keeps its language
+   name and icons in both modes. */
+:root[data-mode='machine'] .track .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
 :root[data-mode='machine'] .tk.lang-key { position: relative; }
 :root[data-mode='machine'] .tk.lang-key > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
 :root[data-mode='machine'] header.top .track { background: none; box-shadow: none; }
 /* sound, pause and theme: snd, || or >, thm; on, paused or dark in inverse video */
 :root[data-mode='machine'] :is(.press, .tk).icon { position: relative; border-color: transparent; }
-:root[data-mode='machine'] :is(.press, .tk).icon > :is(.swapi, .i) { visibility: hidden; }
+:root[data-mode='machine'] :is(.press, .track .tk).icon > :is(.swapi, .i) { visibility: hidden; }
 :root[data-mode='machine'] :is(.press, .tk).icon > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
 :root[data-mode='machine'] :is(#sound, #theme)[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 :root[data-mode='machine'] #pause > .mx > .on, :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .off { display: none; }
@@ -122,3 +155,47 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .fm summary::after { content: ']'; color: var(--t-dim); }
 :root[data-mode='machine'] .fm pre { align-self: stretch; margin: 12px 0 0; font: inherit; color: var(--t-fg); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 :root[data-mode='machine'] .fm pre a { display: inline; min-height: 0; padding: 0; }
+
+/* Keep the tube treatment on fixed, noninteractive layers. The page and
+   all its hit targets stay in their normal places throughout the switch. */
+:root[data-mode='machine'] body::before {
+  content: ''; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: repeating-linear-gradient(#00000026 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 58%, #0007);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-paused],[data-reduced]) .mode-switch:not([data-scrubbing]) :is(.mode-thumb,.mode-ink) {
+    transition: transform 200ms cubic-bezier(.34,1.4,.64,1);
+  }
+  :root[data-mode='machine']:not([data-paused],[data-reduced]) body::before { animation: tube-flicker 7s steps(1) infinite; }
+  :root[data-mode='machine']:not([data-paused],[data-reduced]) body::after {
+    content: ''; position: fixed; inset: -30vh 0 auto; height: 30vh; z-index: 61; pointer-events: none;
+    background: linear-gradient(transparent, #a0ffbe0b, transparent);
+    animation: tube-roll 9s linear infinite;
+  }
+  :root[data-mode='machine']:not([data-paused],[data-reduced]) .nm > .mx::after {
+    content: ''; width: .35em; height: 1em; margin-left: .15em; flex: none;
+    background: currentColor; animation: tube-caret 1.1s steps(1) infinite;
+  }
+}
+@keyframes tube-caret { 50% { opacity: 0; } }
+@keyframes tube-flicker { 41% { opacity: .94; } 42%,78% { opacity: 1; } 77% { opacity: .97; } }
+@keyframes tube-roll { to { transform: translateY(160vh); } }
+.mode-fx { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.mode-fx.on::before {
+  content: ''; position: absolute; inset: 0; background: #e6fbe9;
+  animation: tube-open 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+.mode-fx.on::after {
+  content: ''; position: absolute; inset: -24% 0 auto; height: 24%;
+  background: linear-gradient(transparent, #aaffc380, transparent);
+  animation: tube-scan 260ms linear both;
+}
+.mode-fx.off { background: #060807; animation: tube-off 200ms ease-out both; }
+@keyframes tube-open {
+  0% { transform: scaleY(.006); opacity: .95; }
+  38% { transform: scaleY(1); opacity: .5; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes tube-scan { to { transform: translateY(520%); } }
+@keyframes tube-off { to { opacity: 0; } }

@@ -10,6 +10,7 @@
    - Theme: follows the system until pressed, then keeps the choice (Base.astro stamps it before paint);
    - Sound and Motion on a page with no player of its own keep the visitor's choice only. */
 import './language.js';
+import { installModeSwitch } from './mode-switch.js';
 import { KEY } from '../lib/state.mjs';
 
 (function () {
@@ -23,6 +24,7 @@ import { KEY } from '../lib/state.mjs';
 
   // the battle keeps its own clock under a press (a dealt card, a running strike) and its own sound player
   var battle = d.querySelector('header.top[data-battle]');
+  if (!battle) installModeSwitch(still);
 
   // a press finishes every finite animation on the element under it and its ancestors (the rounds' Kit does the same on
   // the pages that load it); ambient loops never end, so they keep their clock
@@ -130,7 +132,13 @@ import { KEY } from '../lib/state.mjs';
   // ---------- Motion and Sound where the page has no player of its own ----------
   var pauseKey = d.getElementById('pause'), soundKey = d.getElementById('sound');
   var wall = !!d.querySelector('.wall'), card = 'card' in root.dataset;
-  function mirrorPause() { $$('[data-proxy="pause"]').forEach(function (b) { b.setAttribute('aria-pressed', pauseKey.getAttribute('aria-pressed')); }); }
+  function mirrorPause() {
+    var pressed = pauseKey.getAttribute('aria-pressed');
+    // Gallery owns its renderer. The header and the terminal also need
+    // the same live preference on the document, including a mobile press.
+    root.toggleAttribute('data-paused', pressed === 'true');
+    $$('[data-proxy="pause"]').forEach(function (b) { b.setAttribute('aria-pressed', pressed); });
+  }
   // the More sheet's Sound row (phones under 440 px, where the track gives Sound up) shows the track key's state
   function mirrorSound() { $$('[data-proxy="sound"]').forEach(function (b) { b.setAttribute('aria-pressed', soundKey.getAttribute('aria-pressed')); }); }
   if (soundKey) { mirrorSound(); new MutationObserver(mirrorSound).observe(soundKey, { attributes: true, attributeFilter: ['aria-pressed'] }); }
@@ -139,7 +147,6 @@ import { KEY } from '../lib/state.mjs';
     if (!wall) pauseKey.addEventListener('click', function () {
       var on = pauseKey.getAttribute('aria-pressed') !== 'true';
       pauseKey.setAttribute('aria-pressed', String(on));
-      if (on) root.dataset.paused = ''; else delete root.dataset.paused;
       store(KEY.pause, on ? '1' : '0');
     });
     new MutationObserver(mirrorPause).observe(pauseKey, { attributes: true, attributeFilter: ['aria-pressed'] });
