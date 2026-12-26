@@ -66,26 +66,6 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] :is(.cardpage .info, .prose) .hw:has(> h1) > .mx { font: 700 48px/1.08 var(--mono); }
 :root[data-mode='machine'] :is(.cardpage .info, .prose) .hw:has(> h2) > .mx { font: 700 15px/1.35 var(--mono); }
 
-/* ---------- frames: drawn in box-drawing characters at the size of the box they sit in. The top and bottom edges are
-   long rows of ─ cut to the box; each side is a column of │ under its top corner, and its bottom corner covers the
-   column's last cell. Nothing is measured: the box sets the frame ---------- */
-:root[data-mode='machine'] .bx {
-  display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  font: 400 12px/1 var(--mono); font-style: normal; color: var(--t-line); text-shadow: none;
-}
-:root[data-mode='machine'] .bx::before, :root[data-mode='machine'] .bx::after { content: '────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────'; position: absolute; left: 1ch; right: 1ch; white-space: pre; overflow: hidden; }
-:root[data-mode='machine'] .bx::before { top: 0; }
-:root[data-mode='machine'] .bx::after { bottom: 0; }
-:root[data-mode='machine'] .bx > i { font-style: normal; position: absolute; top: 0; bottom: 0; width: 1ch; overflow: hidden; }
-:root[data-mode='machine'] .bx > i:first-child { left: 0; }
-:root[data-mode='machine'] .bx > i:last-child { right: 0; }
-:root[data-mode='machine'] .bx > i::before { position: absolute; top: 0; left: 0; white-space: pre; }
-:root[data-mode='machine'] .bx > i:first-child::before { content: '┌\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│'; }
-:root[data-mode='machine'] .bx > i:last-child::before { content: '┐\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│'; }
-:root[data-mode='machine'] .bx > i::after { position: absolute; bottom: 0; left: 0; background: var(--t-bg); }
-:root[data-mode='machine'] .bx > i:first-child::after { content: '└'; }
-:root[data-mode='machine'] .bx > i:last-child::after { content: '┘'; }
-
 /* ---------- header: # Kevin Liu, the addresses of the nav, the type each half asks for, the keys' states ---------- */
 :root[data-mode='machine'] header.top.site { background: var(--t-bg); } /* the frame's --ground is the human page's */
 :root[data-mode='machine'] header.top .brand { color: var(--t-hi); }
@@ -101,97 +81,57 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] :is(header.top .links, .pager) a.sw > .mx { display: grid; place-items: center; padding: 0; white-space: nowrap; }
 :root[data-mode='machine'] header.top .links a.sw[aria-current='page'] > .mx { color: var(--t-hi); text-decoration: underline; text-underline-offset: 4px; }
 :root[data-mode='machine'] header.top .links a.sw > .mx, :root[data-mode='machine'] .pager a.sw > .mx { color: var(--t-link); }
-/* the switch: [text/html][text/markdown], the view in force in inverse video */
-:root[data-mode='machine'] .seg::before { display: none; }
-:root[data-mode='machine'] .seg > button > .stack2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* each half keeps its human box (76 px in the header's track): a type too long for it breaks after its slash */
-:root[data-mode='machine'] .seg > button > .mx { display: block; max-width: 100%; padding: 1px 0.25ch; box-sizing: border-box; font: 500 11px/13px var(--mono); color: var(--t-dim); text-align: center; white-space: normal; overflow-wrap: normal; }
-:root[data-mode='machine'] .seg > button[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
-/* the language key: its code, as the address's own segment */
-:root[data-mode='machine'] .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
+/* Both sets of labels occupy the same two cells. The inverse transform
+   keeps the selected ink stationary under the sliding mask. */
+.seg.mode-switch {
+  --size: 13px;
+  grid-auto-columns: calc(var(--segw) - 3px);
+  padding-inline: 3px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#more-sheet .mode-switch { --size: 15px; }
+.mode-switch::before { display: none; }
+.seg.mode-switch > button, .mode-ink > span {
+  display: grid; place-items: center; min-width: 0; width: 100%; border: 0; padding: 0;
+  font: 500 var(--size)/1 var(--sans); white-space: nowrap; touch-action: pan-y;
+}
+.seg.mode-switch > button { color: var(--ink-2); }
+.seg.mode-switch > button:active { scale: none; }
+.mode-switch:hover > button { color: var(--ink-1); }
+.mode-thumb {
+  position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px);
+  overflow: hidden; pointer-events: none; border-radius: 24px;
+  background: var(--clay); box-shadow: var(--raise-s);
+}
+.mode-ink { display: grid; grid-template-columns: 1fr 1fr; width: 200%; height: 100%; color: var(--ink-1); }
+:root[data-mode='machine'] .mode-thumb { transform: translateX(100%); border-radius: 0; background: var(--t-fg); box-shadow: none; }
+:root[data-mode='machine'] .mode-ink { transform: translateX(-50%); }
+:root[data-mode='machine'] .mode-name { display: none; }
+:root[data-mode='machine'] .mode-switch .mx {
+  max-width: 100%; font: 500 11px/13px var(--mono); color: var(--t-dim);
+  text-align: center; white-space: normal; text-shadow: none;
+}
+:root[data-mode='machine'] .mode-ink .mx { color: var(--t-bg); }
+.mode-switch:focus-within:has(:focus-visible) { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .mode-thumb { display: none; }
+  .mode-switch [aria-pressed='true'] { text-decoration: underline; }
+}
+
+/* Only the track has terminal labels. The More sheet keeps its language
+   name and icons in both modes. */
+:root[data-mode='machine'] .track .tk.lang-key > [aria-hidden='true']:not(.mx) { visibility: hidden; }
 :root[data-mode='machine'] .tk.lang-key { position: relative; }
 :root[data-mode='machine'] .tk.lang-key > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
 :root[data-mode='machine'] header.top .track { background: none; box-shadow: none; }
 /* sound, pause and theme: snd, || or >, thm; on, paused or dark in inverse video */
 :root[data-mode='machine'] :is(.press, .tk).icon { position: relative; border-color: transparent; }
-:root[data-mode='machine'] :is(.press, .tk).icon > :is(.swapi, .i) { visibility: hidden; }
+:root[data-mode='machine'] :is(.press, .track .tk).icon > :is(.swapi, .i) { visibility: hidden; }
 :root[data-mode='machine'] :is(.press, .tk).icon > .mx { position: absolute; inset: 6px 2px; display: grid; place-items: center; font: 600 12px/1 var(--mono); color: var(--t-dim); }
 :root[data-mode='machine'] :is(#sound, #theme)[aria-pressed='true'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
 :root[data-mode='machine'] #pause > .mx > .on, :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .off { display: none; }
 :root[data-mode='machine'] #pause[aria-pressed='true'] > .mx > .on { display: inline; }
-
-/* ---------- records: a card, the deck and the pack, framed in the card's own box: the art as text in the card's
-   colour, the title, then key: value lines ---------- */
-:root[data-mode='machine'] .rec {
-  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; gap: 0 1ch;
-  position: relative; box-sizing: border-box; overflow: hidden; container-type: inline-size;
-  padding: max(18px, calc(var(--card) * 0.075)) max(14px, calc(var(--card) * 0.06)); background: var(--t-bg);
-  font: 500 max(10px, calc(var(--card) * 0.042))/1.4 var(--mono); text-align: left;
-}
-:root[data-mode='machine'] .rec > .lb { position: absolute; z-index: 1; top: 0; left: 24px; padding: 0 1ch; background: var(--t-bg); font: 500 12px/1 var(--mono); color: var(--t-fg); }
-:root[data-mode='machine'] .rec > .art {
-  grid-column: 1 / -1; display: block; margin: 0 0 0.9em; white-space: pre; overflow: hidden;
-  font: 700 calc(100cqw / var(--w, 25))/1 var(--mono); color: var(--c, var(--t-fg)); text-shadow: 0 0 6px color-mix(in srgb, var(--c, var(--t-fg)) 35%, transparent);
-}
-:root[data-mode='machine'] .rec > .t { grid-column: 1 / -1; margin-bottom: 0.5em; font: 700 calc(var(--card) * 0.068)/1.1 var(--mono); color: var(--t-hi); }
-:root[data-mode='machine'] .rec > .f { display: contents; }
-:root[data-mode='machine'] .rec .k { color: var(--t-dim); }
-/* values break at the <wbr> after a slash or hyphen and before a dot (lib/machine.ts), and mid-word only when nothing
-   else fits */
-:root[data-mode='machine'] .rec .v { overflow-wrap: break-word; }
-
-/* a wall card: the pocket keeps its well and the record takes the card's place at the card's own size (card.css: width
-   --card, 63 by 88). The card is display:none, not only hidden: a hidden card keeps its layout box, so its lazy pictures
-   still loaded as the wall scrolled (16 MB more on an iPhone 14); now nothing in it loads, paints, decodes or reports
-   itself on screen to the grounds */
-:root[data-mode='machine'] .wall > .pocket > .card { display: none; }
-:root[data-mode='machine'] .wall > :is(.pocket, .rectile) > .rec { width: var(--card); aspect-ratio: 63 / 88; }
-/* the pack's record, once the Pack key is the dock's: a Machine-only cell after the deck, padded as a pocket is and
-   ordered after it at every column count (ui.css wall-order puts the deck at 26), but no pocket, so the arrow walk
-   never takes it (views/Home.astro) */
-:root[data-mode='machine'] .wall > .rectile { position: relative; padding: 6px; order: 27; }
-/* the deck and the pack: the record sits inside the link and the button, which keep working. The pack's fan paints the
-   cards' posters as backgrounds; hidden, they still fetched, and the wall's lazy posters then completed from that cache
-   (12 pictures on an iPhone 14), so in the Machine view the fan paints none */
-:root[data-mode='machine'] :is(.deck > .pile, .deck > .lead, .pack > .pk) { visibility: hidden; }
-:root[data-mode='machine'] .pack > .pk * { background-image: none !important; }
-:root[data-mode='machine'] :is(.deck, .pack) > .rec { position: absolute; inset: 0; }
-
-/* ---------- the dock: framed; each well framed with the id the battle address will carry; the budget's words in mono;
-   Play's path and seed, in inverse video once both teams can play ---------- */
-:root[data-mode='machine'] .dock { background: var(--t-bg); box-shadow: none; border-radius: 0; }
-:root[data-mode='machine'] .dock .well { position: relative; border-radius: 0; }
-:root[data-mode='machine'] .dock .well > :not(.mx) { visibility: hidden; }
-/* a well's id wraps inside the well (the dock sets nowrap for its human row) and never leaves it, so no id reaches its
-   neighbour or the budget */
-:root[data-mode='machine'] .dock .well > .mx:not(.bx) {
-  position: absolute; inset: 0; display: grid; place-items: center; padding: 3px 2px; box-sizing: border-box; overflow: hidden;
-  font: 600 9px/1.15 var(--mono); color: var(--t-fg); text-align: center; white-space: normal; overflow-wrap: anywhere;
-}
-:root[data-mode='machine'] .dock .gauge { font: 600 12px/16px var(--mono); color: var(--t-dim); }
-:root[data-mode='machine'] .dock .gauge .n { color: var(--t-fg); }
-:root[data-mode='machine'] .dock .play { position: relative; color: var(--t-fg); }
-:root[data-mode='machine'] .dock .play > .stack2 { visibility: hidden; }
-:root[data-mode='machine'] .dock .play > .mx { position: absolute; z-index: 1; inset: 2px; display: grid; place-content: center; text-align: center; font: 600 13px/16px var(--mono); }
-:root[data-mode='machine'] .dock .play[data-state='go'] > .mx { background: var(--t-fg); color: var(--t-bg); text-shadow: none; }
-:root[data-mode='machine'] .dock .play > .mx > [data-live] { font-weight: 500; font-size: 11px; color: var(--t-dim); }
-:root[data-mode='machine'] .dock .play[data-state='go'] > .mx > [data-live] { color: var(--t-bg); }
-/* the Pack key: its form and its shortcut over the key's own box (its record is the tile after the deck) */
-:root[data-mode='machine'] .dock .pack > .stack2 { visibility: hidden; }
-:root[data-mode='machine'] .dock .pack > .mx { position: absolute; z-index: 1; inset: 2px; display: grid; place-content: center; text-align: center; font: 600 13px/16px var(--mono); color: var(--t-fg); }
-:root[data-mode='machine'] .dock .pack > .mx > :last-child { font-weight: 500; font-size: 11px; color: var(--t-dim); }
-@media (max-width: 639px) {
-  /* Play's path drops its brackets to fit the 44 px key; the Pack key's form at the same size */
-  :root[data-mode='machine'] .dock :is(.play, .pack) > .mx { font-size: 9px; line-height: 12px; white-space: nowrap; }
-  :root[data-mode='machine'] .dock :is(.play, .pack) > .mx > :last-child { font-size: 9px; }
-  :root[data-mode='machine'] .dock .play > .mx .br { display: none; }
-  :root[data-mode='machine'] .dock .play > .mx { inset: 2px 1px; letter-spacing: -0.04em; }
-  /* the rival's stack shows 14 px of its first two wells: each id runs down that strip, ended with an ellipsis */
-  :root[data-mode='machine'] .dock .rival .well > .mx:not(.bx) {
-    display: block; inset: 2px auto 2px 1px; width: 12px; padding: 0; writing-mode: vertical-rl;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; line-height: 12px;
-  }
-}
 
 /* ---------- footer: its links as addresses and the files an agent starts from, laid over the footer's own box (clear of
    the fixed dock); the last item, the twin's status, type and size, opens the curl commands and the whole twin, which
@@ -215,3 +155,47 @@ html:root[data-mode='machine'] {
 :root[data-mode='machine'] .fm summary::after { content: ']'; color: var(--t-dim); }
 :root[data-mode='machine'] .fm pre { align-self: stretch; margin: 12px 0 0; font: inherit; color: var(--t-fg); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 :root[data-mode='machine'] .fm pre a { display: inline; min-height: 0; padding: 0; }
+
+/* Keep the tube treatment on fixed, noninteractive layers. The page and
+   all its hit targets stay in their normal places throughout the switch. */
+:root[data-mode='machine'] body::before {
+  content: ''; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: repeating-linear-gradient(#00000026 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 58%, #0007);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-paused],[data-reduced]) .mode-switch:not([data-scrubbing]) :is(.mode-thumb,.mode-ink) {
+    transition: transform 200ms cubic-bezier(.34,1.4,.64,1);
+  }
+  :root[data-mode='machine']:not([data-paused],[data-reduced]) body::before { animation: tube-flicker 7s steps(1) infinite; }
+  :root[data-mode='machine']:not([data-paused],[data-reduced]) body::after {
+    content: ''; position: fixed; inset: -30vh 0 auto; height: 30vh; z-index: 61; pointer-events: none;
+    background: linear-gradient(transparent, #a0ffbe0b, transparent);
+    animation: tube-roll 9s linear infinite;
+  }
+  :root[data-mode='machine']:not([data-paused],[data-reduced]) .nm > .mx::after {
+    content: ''; width: .35em; height: 1em; margin-left: .15em; flex: none;
+    background: currentColor; animation: tube-caret 1.1s steps(1) infinite;
+  }
+}
+@keyframes tube-caret { 50% { opacity: 0; } }
+@keyframes tube-flicker { 41% { opacity: .94; } 42%,78% { opacity: 1; } 77% { opacity: .97; } }
+@keyframes tube-roll { to { transform: translateY(160vh); } }
+.mode-fx { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.mode-fx.on::before {
+  content: ''; position: absolute; inset: 0; background: #e6fbe9;
+  animation: tube-open 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+.mode-fx.on::after {
+  content: ''; position: absolute; inset: -24% 0 auto; height: 24%;
+  background: linear-gradient(transparent, #aaffc380, transparent);
+  animation: tube-scan 260ms linear both;
+}
+.mode-fx.off { background: #060807; animation: tube-off 200ms ease-out both; }
+@keyframes tube-open {
+  0% { transform: scaleY(.006); opacity: .95; }
+  38% { transform: scaleY(1); opacity: .5; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes tube-scan { to { transform: translateY(520%); } }
+@keyframes tube-off { to { opacity: 0; } }

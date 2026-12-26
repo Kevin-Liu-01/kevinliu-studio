@@ -1,0 +1,39 @@
+/* ---------- frames: drawn in box-drawing characters at the size of the box they sit in. The top and bottom edges are
+   long rows of ─ cut to the box; each side is a column of │ under its top corner, and its bottom corner covers the
+   column's last cell. Nothing is measured: the box sets the frame ---------- */
+:root[data-mode='machine'] .mx.bx {
+  display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  font: 400 12px/1 var(--mono); font-style: normal; color: var(--t-line); text-shadow: none;
+}
+:root[data-mode='machine'] .mx.bx::before, :root[data-mode='machine'] .mx.bx::after { content: '────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────'; position: absolute; left: 1ch; right: 1ch; white-space: pre; overflow: hidden; }
+:root[data-mode='machine'] .mx.bx::before { top: 0; }
+:root[data-mode='machine'] .mx.bx::after { bottom: 0; }
+:root[data-mode='machine'] .mx.bx > i { font-style: normal; position: absolute; top: 0; bottom: 0; width: 1ch; overflow: hidden; }
+:root[data-mode='machine'] .mx.bx > i:first-child { left: 0; }
+:root[data-mode='machine'] .mx.bx > i:last-child { right: 0; }
+:root[data-mode='machine'] .mx.bx > i::before { position: absolute; top: 0; left: 0; white-space: pre; }
+:root[data-mode='machine'] .mx.bx > i:first-child::before { content: '┌\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│'; }
+:root[data-mode='machine'] .mx.bx > i:last-child::before { content: '┐\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│\A│'; }
+:root[data-mode='machine'] .mx.bx > i::after { position: absolute; bottom: 0; left: 0; background: var(--t-bg); }
+:root[data-mode='machine'] .mx.bx > i:first-child::after { content: '└'; }
+:root[data-mode='machine'] .mx.bx > i:last-child::after { content: '┘'; }
+
+/* ---------- records: a card, the deck and the pack, framed in the card's own box: the art as text in the card's
+   colour, the title, then key: value lines ---------- */
+:root[data-mode='machine'] .rec {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; gap: 0 1ch;
+  position: relative; box-sizing: border-box; overflow: hidden; container-type: inline-size;
+  padding: max(18px, calc(var(--card) * 0.075)) max(14px, calc(var(--card) * 0.06)); background: var(--t-bg);
+  font: 500 max(10px, calc(var(--card) * 0.042))/1.4 var(--mono); text-align: left;
+}
+:root[data-mode='machine'] .rec > .lb { position: absolute; z-index: 1; top: 0; left: 24px; padding: 0 1ch; background: var(--t-bg); font: 500 12px/1 var(--mono); color: var(--t-fg); }
+:root[data-mode='machine'] .rec > .art {
+  grid-column: 1 / -1; display: block; margin: 0 0 0.9em; white-space: pre; overflow: hidden;
+  font: 700 calc(100cqw / var(--w, 25))/1 var(--mono); color: var(--c, var(--t-fg)); text-shadow: 0 0 6px color-mix(in srgb, var(--c, var(--t-fg)) 35%, transparent);
+}
+:root[data-mode='machine'] .rec > .t { grid-column: 1 / -1; margin-bottom: 0.5em; font: 700 calc(var(--card) * 0.068)/1.1 var(--mono); color: var(--t-hi); }
+:root[data-mode='machine'] .rec > .f { display: contents; }
+:root[data-mode='machine'] .rec .k { color: var(--t-dim); }
+/* values break at the <wbr> after a slash or hyphen and before a dot (lib/machine.ts), and mid-word only when nothing
+   else fits */
+:root[data-mode='machine'] .rec .v { overflow-wrap: break-word; }

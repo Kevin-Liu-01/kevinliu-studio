@@ -10,6 +10,7 @@
    - Theme: follows the system until pressed, then keeps the choice (Base.astro stamps it before paint);
    - Sound and Motion on a page with no player of its own keep the visitor's choice only. */
 import './language.js';
+import { installModeSwitch } from './mode-switch.js';
 import { KEY } from '../lib/state.mjs';
 
 (function () {
@@ -23,6 +24,7 @@ import { KEY } from '../lib/state.mjs';
 
   // the battle keeps its own clock under a press (a dealt card, a running strike) and its own sound player
   var battle = d.querySelector('header.top[data-battle]');
+  if (!battle) installModeSwitch(still);
 
   // a press finishes every finite animation on the element under it and its ancestors (the rounds' Kit does the same on
   // the pages that load it); ambient loops never end, so they keep their clock
@@ -108,44 +110,8 @@ import { KEY } from '../lib/state.mjs';
   // ---------- Theme ----------
   var metas = $$('meta[name="theme-color"]');
   var paint = { light: metas[0] && metas[0].content, dark: metas[1] && metas[1].content };
-  // A flip changes the room's tokens on the root, so every element restyles: about 4,400 on the wall, 3,900 of them in
-  // its cards, one 40 to 60 ms recalc in answer to the press. A card well off screen (past the 160 px its subject and
-  // effects may reach out of its pocket) takes content-visibility: hidden for the flip (data-flip, site.css): its
-  // subtree's restyle waits, and the press paints with the frame, the cards in view and the grounds only. The others
-  // are let back two a frame once the flip has painted, nearest first, and all at once on any scroll, so none is ever
-  // on screen skipped.
-  var flipQ = [], flipRaf = 0;
-  function letBack() {
-    flipRaf = 0;
-    for (var n = 0; n < 2 && flipQ.length; n++) flipQ.shift().removeAttribute('data-flip');
-    if (flipQ.length) flipRaf = requestAnimationFrame(letBack);
-    else removeEventListener('scroll', letAll, true);
-  }
-  function letAll() {
-    cancelAnimationFrame(flipRaf);
-    flipRaf = 0;
-    flipQ.forEach(function (p) { p.removeAttribute('data-flip'); });
-    flipQ = [];
-    removeEventListener('scroll', letAll, true);
-  }
-  function skipFar() {
-    // A skipped subtree already waits for its next paint. On engines with
-    // native containment a theme change needs no wall measurements.
-    if (CSS.supports('content-visibility: auto') && CSS.supports('overflow-clip-margin: 1px')) return;
-    letAll();
-    // where each card is now: the layout is clean in a click's task, so these reads cost no layout
-    var vh = innerHeight, M = 200;
-    var far = $$('.wall > .pocket:not(.tile)').map(function (p) { var r = p.getBoundingClientRect(); return { p: p, top: r.top, bottom: r.bottom }; })
-      .filter(function (x) { return x.bottom < -M || x.top > vh + M; });
-    if (!far.length) return;
-    far.sort(function (a, b) { return Math.min(Math.abs(a.top - vh), Math.abs(a.bottom)) - Math.min(Math.abs(b.top - vh), Math.abs(b.bottom)); });
-    flipQ = far.map(function (x) { x.p.setAttribute('data-flip', ''); return x.p; });
-    addEventListener('scroll', letAll, { capture: true, passive: true });
-    // the first frame paints the flip; the let-back starts in the frame after it
-    flipRaf = requestAnimationFrame(function () { flipRaf = requestAnimationFrame(letBack); });
-  }
   function setTheme(t, save) {
-    if (root.dataset.theme !== t) skipFar();
+    if (root.dataset.theme !== t) d.dispatchEvent(new Event('site:beforetheme'));
     root.dataset.theme = t;
     $$('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(t === 'dark')); });
     // the browser's own chrome takes the chosen clay, not the system's
@@ -166,7 +132,13 @@ import { KEY } from '../lib/state.mjs';
   // ---------- Motion and Sound where the page has no player of its own ----------
   var pauseKey = d.getElementById('pause'), soundKey = d.getElementById('sound');
   var wall = !!d.querySelector('.wall'), card = 'card' in root.dataset;
-  function mirrorPause() { $$('[data-proxy="pause"]').forEach(function (b) { b.setAttribute('aria-pressed', pauseKey.getAttribute('aria-pressed')); }); }
+  function mirrorPause() {
+    var pressed = pauseKey.getAttribute('aria-pressed');
+    // Gallery owns its renderer. The header and the terminal also need
+    // the same live preference on the document, including a mobile press.
+    root.toggleAttribute('data-paused', pressed === 'true');
+    $$('[data-proxy="pause"]').forEach(function (b) { b.setAttribute('aria-pressed', pressed); });
+  }
   // the More sheet's Sound row (phones under 440 px, where the track gives Sound up) shows the track key's state
   function mirrorSound() { $$('[data-proxy="sound"]').forEach(function (b) { b.setAttribute('aria-pressed', soundKey.getAttribute('aria-pressed')); }); }
   if (soundKey) { mirrorSound(); new MutationObserver(mirrorSound).observe(soundKey, { attributes: true, attributeFilter: ['aria-pressed'] }); }
@@ -175,7 +147,6 @@ import { KEY } from '../lib/state.mjs';
     if (!wall) pauseKey.addEventListener('click', function () {
       var on = pauseKey.getAttribute('aria-pressed') !== 'true';
       pauseKey.setAttribute('aria-pressed', String(on));
-      if (on) root.dataset.paused = ''; else delete root.dataset.paused;
       store(KEY.pause, on ? '1' : '0');
     });
     new MutationObserver(mirrorPause).observe(pauseKey, { attributes: true, attributeFilter: ['aria-pressed'] });

@@ -10,7 +10,7 @@
  "stages": {
   "cards": {
    "files": 2164,
-   "bytes": 156132505,
+   "bytes": 156132632,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -64,8 +64,8 @@
     },
     "public/ex/gallery.js": {
      "src": "r4/ex/gallery.js",
-     "sha256": "a2ca5fe590e0ea87e9f368f351332fbc0f29cf49ee8c16018b7eb9d525f1cd38",
-     "bytes": 119785
+     "sha256": "c79b77cbbefaed0d8fff7ba72a9d0ca035801df70db74c0150b2f92ec7456f9f",
+     "bytes": 119912
     },
     "public/ex/ground.js": {
      "src": "r4/ex/ground.js",

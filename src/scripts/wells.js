@@ -1,3 +1,5 @@
+import { installReturns } from './returns.js';
+
 // A filled slot loses its plus immediately. Keep its remove action guarded
 // until the portrait lands, even if a press skips the rest of the deal.
 const dock = document.querySelector('.dock');
@@ -12,7 +14,7 @@ async function cover(well, pic) {
   pic.style.background = preview?.style.getPropertyValue('--pp') || 'var(--clay)';
   await pic.querySelector('.pp').decode().catch(() => {});
   if (shown.get(well) !== pic) return;
-  const flights = pic.getAnimations().filter((a) => !(a instanceof CSSTransition));
+  const flights = pic.getAnimations().filter((a) => !(a instanceof CSSTransition) && a.id !== 'team-slide');
   await Promise.allSettled(flights.map((a) => a.finished));
   if (shown.get(well) === pic) delete well.dataset.waiting;
 }
@@ -41,6 +43,7 @@ export function installWells(wall) {
     for (const { target, oldValue } of changes)
       if (/\bdue\b/.test(oldValue ?? '') && !target.classList.contains('due')) landed.set(target, performance.now());
   }).observe(dock, { subtree: true, attributeFilter: ['class'], attributeOldValue: true });
+  installReturns(dock);
   document.addEventListener('gallery:team', sync);
   document.addEventListener('pointerdown', hold, true);
   document.addEventListener('keydown', hold, true);
