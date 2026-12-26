@@ -26,7 +26,7 @@ try {
       const state = await page.evaluate(() => ({
         team: Gallery.state.you, saved: JSON.parse(sessionStorage.getItem('kl:team')).you,
         dock: Array.from(document.querySelectorAll('.you .well .pic'), p => p.dataset.id),
-        trips: document.querySelectorAll('#stage .returning').length,
+        trips: document.querySelectorAll('#stage .returning, #stage .restoring').length,
       }));
       assert.deepEqual(state, { team: ids, saved: ids, dock: ids, trips: 0 });
     };
@@ -60,8 +60,42 @@ try {
     });
     await page.waitForSelector('.returning', { state: 'detached' });
     await check(you.slice(1));
-    await page.locator('.toast-act').click();
+    // Undo after landing must publish only the final order. Check that
+    // both neighbours cover the old slots while moving to the right.
+    await page.evaluate(() => {
+      const slots = [...document.querySelectorAll('.you .well')];
+      const portraits = slots.slice(0, 2).map(s => s.querySelector('.pic'));
+      const boxes = slots.map(s => s.getBoundingClientRect());
+      const target = document.querySelector('#card-claude-of-tanks').parentElement.getBoundingClientRect();
+      window.orders = [];
+      document.addEventListener('gallery:team', ({ detail }) => window.orders.push(detail.you));
+      document.addEventListener('gallery:team', () => {
+        const flight = document.querySelector('#stage .restoring');
+        const start = flight.getBoundingClientRect();
+        const hidden = s => getComputedStyle(s).opacity === '0';
+        window.restore = {
+          origin: start.top > target.top && start.bottom < target.bottom &&
+            Math.abs(start.left + start.width / 2 - target.left - target.width / 2) < 2,
+          moving: portraits.every((p, i) => {
+            const b = boxes[i];
+            return p.parentElement === slots[i + 1] && Math.abs(p.getBoundingClientRect().left - b.left) < 2 &&
+              p.getAnimations().some(a => a.id === 'team-slide') &&
+              document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.pic') === p;
+          }),
+          solid: hidden(slots[0].querySelector('.pic')) && !hidden(flight) &&
+            slots.every(s => hidden(s.querySelector('.plus'))),
+        };
+      }, { once: true });
+    });
+    const undo = page.locator('.toast-act');
+    if (mobile) await undo.tap();
+    else await undo.click();
+    assert.deepEqual(await page.evaluate(() => [window.orders, window.restore]),
+      [[you], { origin: true, moving: true, solid: true }]);
+    await page.waitForSelector('.restoring, .you [data-waiting]', { state: 'detached' });
     await check(you);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.you .well')].every(s =>
+      !s.style.zIndex && getComputedStyle(s.querySelector('.pic')).opacity === '1')));
 
     // Remove the middle, interrupt the slide, then Undo before landing.
     const interrupted = await page.evaluate(() => {
@@ -76,11 +110,26 @@ try {
       const trip = document.querySelector('#stage .returning [data-id="bday-land"]');
       const drift = Math.abs(trip.getBoundingClientRect().left - from);
       const team = Gallery.state.you;
+      const flight = trip.parentElement.getAnimations()[0];
+      flight.pause();
+      flight.currentTime = 135;
+      const before = trip.getBoundingClientRect();
       document.querySelector('.toast-act').click();
-      return { team, drift };
+      const restored = document.querySelector('.restoring .pic');
+      const start = restored.getBoundingClientRect();
+      const jump = Math.hypot(start.x - before.x, start.y - before.y);
+      const arrive = restored.parentElement.getAnimations()[0];
+      arrive.pause();
+      arrive.currentTime = arrive.effect.getTiming().duration - .01;
+      const end = restored.getBoundingClientRect(), slot = slots[1].getBoundingClientRect();
+      arrive.finish();
+      return { team, drift, jump, reused: restored === trip, offset: Math.hypot(end.x - slot.x, end.y - slot.y) };
     });
     assert.deepEqual(interrupted.team, you.slice(0, 1));
-    assert.ok(interrupted.drift < 2, JSON.stringify(interrupted));
+    assert.ok(interrupted.reused && interrupted.drift < 2 && interrupted.jump < 2 && interrupted.offset < 2,
+      JSON.stringify(interrupted));
+    // The earlier removal still travels home independently.
+    await page.waitForSelector('.restoring, .returning', { state: 'detached' });
     await check([you[0], you[2]]);
 
     await reset();
@@ -124,7 +173,14 @@ try {
     await slot.click();
     await page.waitForSelector('.returning', { state: 'detached' });
     await check(you.slice(1));
+    const above = await page.evaluate(() => {
+      document.querySelector('.toast-act').click();
+      return document.querySelector('.restoring').getBoundingClientRect().bottom < 0;
+    });
+    assert.ok(above);
+    await page.waitForSelector('.restoring', { state: 'detached' });
     assert.equal(await page.evaluate(() => scrollY), 1750);
+    await check(you);
 
     await reset();
     await page.evaluate(() => Gallery.openInspect('claude-of-tanks'));
@@ -136,6 +192,8 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await slot.click();
     await check(you.slice(1));
+    await undo.click();
+    await check(you);
     assert.equal(await page.evaluate(() => document.getAnimations().some(a => a.id === 'team-slide')), false);
     assert.deepEqual(errors, []);
     console.log(engine, width, 'team returns, slides, rapid removal, Undo, reordered wall, scroll, lens and reduced motion passed');
