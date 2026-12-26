@@ -11,6 +11,30 @@ const { sin, cos } = Math;
 // Only animate the channels a move uses. The joints (including the grip,
 // cover hinges, wing roots, lens and turret) belong to the individual rigs.
 const performances = {
+  ashsong: {
+    'three-knocks': (a, b, c) => ({ tap: a + .4 * c, fire: b, pitch: -.14 * a + .18 * b }),
+    floodgate: (a, b, c) => ({ guard: a, cheer: b, lift: 6 * b, tap: b, bank: .14 * c }),
+    'reef-dive': (a, b, c) => ({ pitch: -.28 * a + .24 * b, lift: 12 * a + 4 * b, step: b - c }),
+    'take-shelter': (a, b) => ({ guard: b, twist: -.7 * b, load: a + b, tap: a }),
+  },
+  emberfold: {
+    'burn-loop': (a, b, c, u) => ({ fold: a, spin: u, twist: tau * u, fire: b, bank: .18 * c }),
+    'ground-fold': (a, b) => ({ fold: a, lift: 11 * a, pitch: -.31 * a + .18 * b, guard: b }),
+    'gear-shift': (a, b, c) => ({ fold: b, load: a, spin: .35 * b, twist: -.37 * a + .25 * c }),
+    'wheel-rush': (a, b, c, u) => ({ spin: 2 * u, bank: .23 * a - .2 * c, fire: b, guard: a }),
+  },
+  entropic: {
+    'marble-cloud': (a, b, c, u) => ({ t: u, scatter: b, fire: b, load: a, bank: -.24 * a + .17 * c }),
+    'heat-death': (a, b) => ({ lift: 9 * a, bank: .42 * a, guard: a, scatter: b, pitch: .3 * b }),
+    'wrong-answer': (a, b, c) => ({ twist: .52 * a - .46 * b, bank: .32 * b - .28 * c, fire: b }),
+    'more-heat': (a, b, c, u) => ({ t: 2 * u, lift: 8 * b, scatter: a, guard: c, bank: tau * u }),
+  },
+  fieldwork: {
+    'box-select': (a, b, c) => ({ select: a - .6 * b, load: a, fire: b, bank: -.15 * c }),
+    'live-patch': (a, b, c, u) => ({ t: u, bank: .46 * a - .38 * b, select: c, lift: 7 * b }),
+    inspect: (a, b) => ({ twist: .4 * a, fire: b, pitch: .17 * b, select: -.5 * a }),
+    undo: (a, b, c, u) => ({ twist: -tau * u, select: b, guard: a, cheer: c }),
+  },
   'claude-of-tanks': {
     'sabot-round': (a, b, c) => ({
       load: a,

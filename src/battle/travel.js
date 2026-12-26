@@ -2,6 +2,10 @@ import { bearing, elevation, facing } from './facing.js';
 
 // Body plan determines both the baked gait and the route over the floor.
 export const gaits = {
+  ashsong: 'bound',
+  emberfold: 'drive',
+  entropic: 'float',
+  fieldwork: 'fly',
   redline: 'scuttle',
   shirushi: 'bound',
   aurematica: 'fly',

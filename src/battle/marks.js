@@ -67,6 +67,52 @@ export function effectBrush(ctx, icon, color, unit, weight = 600) {
     ctx.rotate(rotation);
     ctx.scale(s * unit, s * unit);
     switch (icon) {
+      case 'bell':
+        circle(warm, 0, -12, 4, 2);
+        circle(ink, 0, 9, 5);
+        poly('#ffb23b', -14, 9, -9, 1, -8, -8, 0, -12, 8, -8, 9, 1, 14, 9);
+        line(white, 2, -6, 1, -5, -6, -2, -7);
+        line(ink, 3, -14, 9, 14, 9);
+        break;
+      case 'echo':
+        for (const r of [5, 10, 15]) circle(r === 10 ? white : c, 0, 0, r, 2);
+        break;
+      case 'wave':
+        poly(c, -17, 11, -7, 1, -4, -10, 4, -14, 12, -11, 16, -4, 7, -6, 4, -1, 9, 6, 17, 11);
+        line(white, 3, -15, 9, -7, 3, -3, -9, 4, -12, 11, -10);
+        break;
+      case 'tarmac':
+        poly(ink, -18, 8, -8, -7, 3, 0, 10, -13, 18, -5, 7, 14, -5, 5);
+        line(warm, 3, -18, 8, -8, -7, 3, 0, 10, -13, 18, -5);
+        break;
+      case 'wheel':
+        circle(ink, 0, 0, 15);
+        circle(c, 0, 0, 11, 4);
+        for (let k = 0; k < 5; k++) line(white, 2, 0, 0, 10 * cos(k * tau / 5), 10 * sin(k * tau / 5));
+        break;
+      case 'marble':
+        circle(ink, 0, 0, 14);
+        circle(['#ff7732', c, '#fa4853'][i % 3], 0, 0, 12);
+        circle(white, -4, -5, 4);
+        break;
+      case 'scramble':
+        for (let k = 0; k < 9; k++) rect(k % 3 ? white : c, (k % 3 - 1) * 10 - 3, ((k / 3) | 0) * 10 - 12 - k % 4, 7, 7);
+        break;
+      case 'bounds':
+        line(c, 3, -13, -10, 13, -10, 13, 10, -13, 10, -13, -10);
+        for (const a of [-1, 1]) for (const b of [-1, 1]) rect(white, a * 13 - 3, b * 10 - 3, 6, 6);
+        break;
+      case 'patch':
+        rect(ink, -15, -13, 30, 26);
+        rect('#ff6c59', -11, -8, 8, 3);
+        line('#65ffbf', 3, -11, 6, -3, 6);
+        line('#65ffbf', 3, -7, 2, -7, 10);
+        for (const y of [-8, 5]) rect(white, 1, y, 10, 3);
+        break;
+      case 'revert':
+        line(c, 5, -9, -6, 6, -6, 12, 0, 12, 6, 6, 11, -4, 11);
+        poly(white, -16, -6, -4, -15, -4, 3);
+        break;
       case 'finding':
         poly(white, -16, -11, 16, -11, 16, 6, -4, 6, -10, 12, -10, 6, -16, 6);
         rect(ink, -11, -7, 12, 3);
