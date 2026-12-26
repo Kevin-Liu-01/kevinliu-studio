@@ -25,6 +25,26 @@ const MARK = 'kevinliu.studio phone memory';
 const LAND_MARK = 'kevinliu.studio solid landing';
 const DRAG_MARK = 'kevinliu.studio gallery drag';
 const LANGUAGE_MARK = 'kevinliu.studio live language';
+const UNDO_MARK = 'kevinliu.studio team undo';
+
+// Undo used to build the last slot, rebuild the shifted slots, then redraw
+// the team again for the rival. Publish just the final order. The cue lets
+// the dock measure the old pictures before teamChanged replaces them.
+function teamUndo(text) {
+  if (!text.includes(LANGUAGE_MARK)) text = galleryLanguage(text);
+  return patch('gallery.js', text, [
+    ['    S.you.push(id);', `    // ${UNDO_MARK}
+    if (at < 0) S.you.push(id);
+    else {
+      S.you.splice(at, 0, id);
+      cue('team.undo', null, { card: id });
+    }`],
+    [`    teamChanged();
+    if (at >= 0 && at < S.you.length - 1) { S.you.splice(S.you.indexOf(id), 1); S.you.splice(at, 0, id); teamChanged(); }`,
+    `    // For a full restored team, formRival publishes the change.
+    if (at < 0 || !rival || S.you.length !== SIZE) teamChanged();`],
+  ]);
+}
 
 // Update the gallery's own inert copies too. Reopening a lens or drawing
 // a pack must keep the current words, frame and printing on the same card.
@@ -196,7 +216,7 @@ function makeContext() {`],
     ["c.el.style.opacity = t < r0 ? '0' : String(1 - win(t, Fj(j) + FLY * 0.6, Fj(j) + FLY));",
       `c.el.style.opacity = t < r0 ? '0' : '1'; // ${LAND_MARK}`],
   ]),
-  'public/ex/gallery.js': (t) => galleryLanguage(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
+  'public/ex/gallery.js': (t) => teamUndo(t.includes(WALL_MARK) ? t : viewportGallery(t.includes(MARK) ? t : patch('gallery.js', t, [
     ["      for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));", `      // ${MARK}: on a touch screen a wall card is its poster, with no surface (scripts/phone-memory.mjs)
       if (!matchMedia('(pointer: coarse)').matches) for (const c of Object.values(cards)) Ground.surface(c.id, c.canvas, c.id, phoneQ.matches ? 'fit' : 1, optsOf(c.id));`],
     // and a card lifted by a touch (a plainly sideways move starts its drag) prints live while it is held: one surface at a time,
@@ -296,7 +316,7 @@ if (isMain) {
     const abs = path.join(REPO, dest);
     const text = fs.readFileSync(abs, 'utf8');
     const applied = dest === 'public/ex/rituals.js' ? LAND_MARK :
-      dest === 'public/ex/gallery.js' ? LANGUAGE_MARK :
+      dest === 'public/ex/gallery.js' ? UNDO_MARK :
       ['public/ex/card.css', 'public/ex/ui.css'].includes(dest) ? LENS_MARK : MARK;
     if (text.includes(applied)) { console.log(`${dest}: has the phone patches`); continue; }
     if (CHECK) { console.log(`${dest}: missing the phone patches`); missing++; continue; }

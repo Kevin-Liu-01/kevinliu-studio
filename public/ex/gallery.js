@@ -654,10 +654,15 @@
   function add(id, { silent = false, at = -1, rival = true } = {}) {
     if (S.you.includes(id) || !fits(id)) return false;
     if (S.rival.includes(id)) S.rival = [];
-    S.you.push(id);
+    // kevinliu.studio team undo
+    if (at < 0) S.you.push(id);
+    else {
+      S.you.splice(at, 0, id);
+      cue('team.undo', null, { card: id });
+    }
     if (!silent) cue(S.you.length === SIZE ? 'team.complete' : 'team.add');
-    teamChanged();
-    if (at >= 0 && at < S.you.length - 1) { S.you.splice(S.you.indexOf(id), 1); S.you.splice(at, 0, id); teamChanged(); }
+    // For a full restored team, formRival publishes the change.
+    if (at < 0 || !rival || S.you.length !== SIZE) teamChanged();
     if (!silent) say(`${titleOf(id)} joined your team, ${spent()} of ${BUDGET} inks`);
     if (rival && S.you.length === SIZE) formRival({ silent });
     return true;
