@@ -57,6 +57,14 @@ export const REELS: Reel[] = [
   ] },
   { films: [
     // Kevin's own projects, newest first
+    // ~/project-films, one 60 fps film a project; never posted, so dated by the day they went on the site
+    { id: 'sandbox-arena-film', project: 'Sandbox Arena', card: 'sandbox-arena', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
+    { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
+    { id: 'shirushi-film', project: 'Shirushi', card: 'shirushi', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
+    { id: 'bday-land-film', project: 'bday.land', card: 'bday-land', date: '2026-12-26', width: 1280, height: 720, duration: 66 },
+    { id: 'agent-pets-film', project: 'Agent Pets', card: 'agent-pets', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
+    { id: 'turboslide-film', project: 'Turboslide', card: 'turboslide', date: '2026-12-26', width: 1280, height: 720, duration: 65 },
+    { id: 'mailroom-film', project: 'Mailroom', card: 'mailroom', date: '2026-12-26', width: 1280, height: 720, duration: 65 },
     { id: 'byeonhwa-launch', project: 'Byeonhwa', date: '2026-12-16', width: 1280, height: 768, duration: 72, post: `${X}2133292302059921757` },
     { id: 'redline-launch', project: 'redline', card: 'redline', date: '2026-12-15', width: 1280, height: 720, duration: 32, post: `${X}2132928869590335814` },
     { id: 'glyphfield-launch', project: 'Glyphfield', card: 'glyphfield', date: '2026-10-26', width: 1280, height: 720, duration: 56, post: `${X}2114793028141662304` },
