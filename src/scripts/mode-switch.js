@@ -8,11 +8,30 @@ export function installModeSwitch(still) {
   let lastPower = -Infinity;
   let burst;
 
-  function power(mode) {
+  // Start loading on approach, including the phone's More button. The
+  // switch always commits immediately, even with sound blocked or offline.
+  let play, pending;
+  function sound(mode, at) {
+    if (!document.querySelector('#sound[aria-pressed=true]')) return;
+    if (play) return play(mode, at);
+    if (mode) pending = at;
+    import('./mode-audio.js').then(player => {
+      play = player.play;
+      if (at === pending) play(mode, at);
+    }).catch(() => {});
+  }
+  const prepare = () => sound();
+  for (const key of document.querySelectorAll('.mode-switch, #more, [data-mode-go]')) {
+    key.addEventListener('pointerenter', prepare);
+    key.addEventListener('focusin', prepare);
+  }
+
+  function power(mode, event) {
+    const now = performance.now();
+    if (event.isTrusted) sound(mode, now);
     burst?.remove();
     if (still() || root.hasAttribute('data-paused') || matchMedia('(forced-colors: active)').matches) return;
     // Rapid toggles still switch immediately, without repeated bright flashes.
-    const now = performance.now();
     if (mode === 'machine') {
       if (now - lastPower < 700) return;
       lastPower = now;
@@ -34,35 +53,38 @@ export function installModeSwitch(still) {
   // restoring history and changing languages never trigger the flash.
   document.addEventListener('click', e => {
     const key = e.target.closest?.('[data-mode-go]');
-    if (key && key.dataset.modeGo !== root.dataset.mode) power(key.dataset.modeGo);
+    if (key && key.dataset.modeGo !== root.dataset.mode) power(key.dataset.modeGo, e);
   }, true);
 
   for (const track of tracks) {
     const thumb = track.querySelector('.mode-thumb');
     const ink = track.querySelector('.mode-ink');
-    const choose = machine => {
+    const choose = (machine, e) => {
       const mode = machine ? 'machine' : 'human';
-      if (mode !== root.dataset.mode) track.querySelector(`[data-mode-set="${mode}"]`).click();
+      if (mode === root.dataset.mode) return;
+      power(mode, e);
+      track.querySelector(`[data-mode-set="${mode}"]`).click();
     };
     let drag, suppress = false;
     track.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
       e.preventDefault();
-      choose(e.key === 'ArrowRight' || e.key === 'ArrowDown');
+      choose(e.key === 'ArrowRight' || e.key === 'ArrowDown', e);
     });
     track.addEventListener('click', e => {
+      if (!e.isTrusted) return;
       const key = e.target.closest('[data-mode-set]');
       if (suppress && e.detail) {
         suppress = false;
         e.preventDefault();
         e.stopPropagation();
       } else if (key && key.dataset.modeSet !== root.dataset.mode) {
-        power(key.dataset.modeSet);
-      } else if (e.isTrusted) {
+        power(key.dataset.modeSet, e);
+      } else {
         // A press on the thumb itself also toggles the switch.
         e.stopPropagation();
-        choose(root.dataset.mode !== 'machine');
+        choose(root.dataset.mode !== 'machine', e);
       }
     });
     track.addEventListener('pointerdown', e => {
@@ -91,7 +113,7 @@ export function installModeSwitch(still) {
       thumb.style.transform = ink.style.transform = '';
       if (e.type === 'pointerup') {
         suppress = true;
-        choose(at > width / 2);
+        choose(at > width / 2, e);
       }
     };
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) track.addEventListener(event, end);

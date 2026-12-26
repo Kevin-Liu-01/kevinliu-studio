@@ -22,6 +22,17 @@ ledger and the generation receipts stay in the rounds and never come here; the s
 
 ## Where it is wired
 
+- Human and Machine use two short mono MP3s in `src/audio/`. The switch, degaussing and discharge sounds
+  were made with Sound, trimmed, layered with a quiet pitch sweep and mastered together. Both start with
+  the mechanical contact at 8 ms. The power-up lasts 310 ms and the power-down 240 ms, including decay.
+  `src/scripts/mode-switch.js` loads `mode-audio.js` with both samples on pointer entry or focus while
+  sound is enabled. Only an explicit change plays a cue. It uses the existing audio context when running
+  and an inline audio element otherwise, so the switch needs no second audio context or card kit.
+  Changing direction, muting, hiding the tab or leaving cuts the previous cue short. A sample arriving
+  more than 140 ms late is dropped. The gallery patch in `scripts/phone-memory.mjs` removes the old
+  `ui.mode` and excludes the shortcut buttons from generic taps. Test with `node scripts/mode-sound.js
+  <base-url> chromium` and repeat with `webkit`.
+
 - Home: `/sound/boot.gallery.js` sets `globalThis.Sound` and binds `#sound`. It loads after the first screen (Kevin,
   2026-11-28): `Home.astro` adds it at idle once the page has loaded, or at the visitor's first press or key if that
   comes sooner. During loading the header's speaker key still saves the preference. The boot forwards the latest
@@ -40,7 +51,7 @@ ledger and the generation receipts stay in the rounds and never come here; the s
   press of the card (or of the key, turning sound on): the page's inline script (`src/views/Card.astro`) then
   imports the player by its content address with `manifest.gallery.json` and the card's own `sig:<id>` group, and
   sets `globalThis.Sound` as the home page does. It does not use `bindToggle`, which would load the gallery's whole
-  kit. In the Machine view the card is not shown, so only the key works.
+  kit. In Machine view the card is hidden. The speaker key and view switch still work.
 - The current Mat and Arena use `src/battle/audio.js` to import the player at entry. The manifest, effects and
   selected music wait for input. The speaker key shares the gallery's saved preference.
 - The older round 5 (r4/play 42ff51c7, `SPEC.md` section 10) wires INTEGRATION.md section 3 in `shared/battle.js`: a

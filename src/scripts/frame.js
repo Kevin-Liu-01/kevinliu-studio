@@ -18,7 +18,7 @@ import { KEY } from '../lib/state.mjs';
   var fine = matchMedia('(hover: hover) and (pointer: fine)');
   var RMQ = matchMedia('(prefers-reduced-motion: reduce)');
   var still = function () { return RMQ.matches || /[?&]reduced(?:[=&]|$)/.test(location.search); };
-  var $$ = function (s, el) { return Array.prototype.slice.call((el || d).querySelectorAll(s)); };
+  var $$ = (s, el = d) => [...el.querySelectorAll(s)];
   var store = function (k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
   var read = function (k) { try { return localStorage.getItem(k); } catch { return null; } };
 
@@ -130,38 +130,33 @@ import { KEY } from '../lib/state.mjs';
   if (read(KEY.theme) === 'dark' || read(KEY.theme) === 'light') setTheme(root.dataset.theme, false);
 
   // ---------- Motion and Sound where the page has no player of its own ----------
-  var pauseKey = d.getElementById('pause'), soundKey = d.getElementById('sound');
-  var wall = !!d.querySelector('.wall'), card = 'card' in root.dataset;
-  function mirrorPause() {
-    var pressed = pauseKey.getAttribute('aria-pressed');
-    // Gallery owns its renderer. The header and the terminal also need
-    // the same live preference on the document, including a mobile press.
-    root.toggleAttribute('data-paused', pressed === 'true');
-    $$('[data-proxy="pause"]').forEach(function (b) { b.setAttribute('aria-pressed', pressed); });
+  // The track and More sheet share the same state, including while the
+  // gallery owns its renderer or the card page is loading its audio kit.
+  for (const id of ['pause', 'sound']) {
+    const key = d.getElementById(id);
+    if (!key) continue;
+    const pause = id === 'pause';
+    const mirror = () => {
+      const pressed = key.getAttribute('aria-pressed');
+      if (pause) root.toggleAttribute('data-paused', pressed === 'true');
+      for (const proxy of $$('[data-proxy="' + id + '"]')) proxy.setAttribute('aria-pressed', pressed);
+    };
+    if (!pause) mirror();
+    new MutationObserver(mirror).observe(key, { attributes: true, attributeFilter: ['aria-pressed'] });
+    if (!d.querySelector('.wall') && (pause || (!battle && !('card' in root.dataset)))) {
+      key.addEventListener('click', () => {
+        const on = key.getAttribute('aria-pressed') !== 'true';
+        key.setAttribute('aria-pressed', String(on));
+        store(KEY[id], pause ? (on ? '1' : '0') : (on ? 'on' : 'off'));
+      });
+    }
   }
-  // the More sheet's Sound row (phones under 440 px, where the track gives Sound up) shows the track key's state
-  function mirrorSound() { $$('[data-proxy="sound"]').forEach(function (b) { b.setAttribute('aria-pressed', soundKey.getAttribute('aria-pressed')); }); }
-  if (soundKey) { mirrorSound(); new MutationObserver(mirrorSound).observe(soundKey, { attributes: true, attributeFilter: ['aria-pressed'] }); }
-  if (pauseKey) {
-    // the wall's gallery.js owns its Pause; every other page keeps the choice and stills its ambient motion
-    if (!wall) pauseKey.addEventListener('click', function () {
-      var on = pauseKey.getAttribute('aria-pressed') !== 'true';
-      pauseKey.setAttribute('aria-pressed', String(on));
-      store(KEY.pause, on ? '1' : '0');
-    });
-    new MutationObserver(mirrorPause).observe(pauseKey, { attributes: true, attributeFilter: ['aria-pressed'] });
-  }
-  if (soundKey && !wall && !card && !battle) soundKey.addEventListener('click', function () {
-    var on = soundKey.getAttribute('aria-pressed') !== 'true';
-    soundKey.setAttribute('aria-pressed', String(on));
-    store(KEY.sound, on ? 'on' : 'off');
-  });
   // the More sheet's Motion row presses the track's own key, so the state has one writer
   d.addEventListener('click', function (e) {
     var p = e.target.closest && e.target.closest('[data-proxy]');
     if (!p) return;
     var k = d.getElementById(p.dataset.proxy);
-    if (k) { k.click(); p.setAttribute('aria-pressed', k.getAttribute('aria-pressed')); }
+    k?.click();
   });
 
   // ---------- menus: the language Select and the More sheet ----------
