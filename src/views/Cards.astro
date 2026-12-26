@@ -13,7 +13,7 @@ import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
 import { L } from '../i18n';
 import { nth } from '../lib/checked.ts';
-import { clips, lanes, years, pct } from '../lib/timeline';
+import { bars, rows as compactRows, lanes, years, pct } from '../lib/timeline';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
@@ -35,10 +35,19 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
     <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${title}`)} /></div>
     {/* the lead is the page description and the Machine view's line; the human view prints no lead (BRIEF section 5) */}
     <p class="lede mx">{CARDS_LEAD}</p>
-    <figure class="tl" aria-hidden="true" style={`--lanes:${lanes}`}>
-      <div class="yrs">{years.map((y) => <span style={`left:${pct(y.x)};width:${pct(y.w)}`}>{y.y}</span>)}</div>
-      <div class="clips">{clips.map((c) => <i data-d={c.f.disciplines.map(words).join(' ')} style={`left:${pct(c.x0)};width:max(4px,${pct(c.x1 - c.x0)});top:calc(${c.lane} * var(--lane));--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}><b>{c.f.title}</b></i>)}</div>
-    </figure>
+    <div class="tl" style={`--lanes:${lanes};--rows:${compactRows}`}>
+      <label class="tl-key"><input type="checkbox" />{l.t('cards.names')}</label>
+      <div class="chart">
+        <div class="yrs" aria-hidden="true">{years.map(y => <span style={`left:${pct(y.x)}`}>{y.y}</span>)}</div>
+        <div class="clips">{bars.map(c => (
+          <a href={cardPath(c.f, code)} aria-label={c.f.title} data-d={c.f.disciplines.map(words).join(' ')}
+            class:list={{ late: c.x0 > .55 }}
+            style={`--x:${pct(c.x0)};--w:${pct(c.x1 - c.x0)};--lane:${c.lane};--row:${c.row};--a:${c.weight};--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}>
+            <b>{c.f.title}</b>
+          </a>
+        ))}</div>
+      </div>
+    </div>
     <div class="filt" data-plates role="group" aria-label={title}>
       <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
       {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}

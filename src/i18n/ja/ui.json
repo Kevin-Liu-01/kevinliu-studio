@@ -207,7 +207,8 @@
     "source": "ソースコード",
     "imageAlt": "{name}のプロジェクトカード全{n}枚",
     "listName": "{name}のプロジェクト",
-    "pageName": "{name}のカード"
+    "pageName": "{name}のカード",
+    "names": "名前を表示"
   },
   "card": {
     "imageAlt": "{title}のカード：{answer}",

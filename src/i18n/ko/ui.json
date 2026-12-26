@@ -207,7 +207,8 @@
     "source": "소스",
     "imageAlt": "{name}의 프로젝트 카드 전체 {n}장",
     "listName": "{name}의 프로젝트",
-    "pageName": "{name}의 카드"
+    "pageName": "{name}의 카드",
+    "names": "이름 표시"
   },
   "card": {
     "imageAlt": "{title} 카드: {answer}",

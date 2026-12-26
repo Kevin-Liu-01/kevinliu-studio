@@ -31,7 +31,9 @@ const docUpTo = (/** @type {string} */ html) => {
       getAttribute(/** @type {string} */ k) { return attrs[k] ?? null; },
       addEventListener(/** @type {string} */ t, /** @type {Function} */ f) { on[t] = f; },
       closest() { return e; },
-      classList: { toggle() {} },
+      classList: { toggle(/** @type {string} */ key, /** @type {boolean} */ value) {
+        if (key === 'off') e.hidden = value;
+      } },
       on,
     };
     return e;
@@ -43,16 +45,24 @@ const docUpTo = (/** @type {string} */ html) => {
   if (g) Object.assign(g, { querySelectorAll: () => buttons });
   const ol = /<ol class="posters">([\s\S]*?)(<\/ol>|$)/.exec(html);
   const items = ol ? [...ol[1].matchAll(/<li\b[^>]*>/g)].map((m) => el(attrsOf(m[0]))) : [];
+  const clips = /<div class="clips">([\s\S]*?)<\/div>/.exec(html);
+  const bars = clips ? [...clips[1].matchAll(/<a\b[^>]*>/g)].map(m => el(attrsOf(m[0]))) : [];
   const list = ol ? { children: items } : null;
   return {
-    buttons, items, g,
-    document: { querySelector: (/** @type {string} */ s) => (s === '.filt' ? g : s === '.posters' ? list : null) },
+    buttons, items, bars, g,
+    document: { querySelector: (/** @type {string} */ s) => (s === '.filt' ? g : s === '.posters' ? list : s === '.tl' ? { querySelectorAll: () => bars } : null) },
   };
 };
 
 test('/cards: the discipline filter binds its list, and a press hides at least one poster', { skip: !ready && 'no dist/' }, () => {
   for (const f of PAGES) {
     const html = fs.readFileSync(path.join(DIST, f), 'utf8');
+    const links = docUpTo(html).bars.map(a => a.attrs.href);
+    const cards = [...html.matchAll(/<a class="t" href="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(links).size, 35);
+    assert.deepEqual(links.sort(), cards.sort(), 'each timeline bar opens its localized card');
+    const about = fs.readFileSync(path.join(DIST, f.replace('cards.html', 'about.html')), 'utf8');
+    assert.doesNotMatch(about, /class="(?:runs lz|tl)"/);
     const s = script(html);
     assert.ok(s, `${f}: the filter script is printed`);
     const close = html.indexOf('</ol>', html.indexOf('class="posters"'));
@@ -67,6 +77,7 @@ test('/cards: the discipline filter binds its list, and a press hides at least o
     for (let i = 1; i < d.buttons.length; i++) {
       g.on.click({ target: d.buttons[i] });
       const shown = d.items.filter((li) => !li.hidden).length;
+      assert.equal(d.bars.filter(a => !a.hidden).length, shown, 'timeline follows the poster filter');
       assert.ok(shown > 0 && shown < d.items.length, `${f}: ${d.buttons[i].dataset.d} shows ${shown} of ${d.items.length}`);
       assert.deepEqual(d.buttons.map((b) => b.attrs['aria-pressed']), d.buttons.map((_, j) => String(j === i)), `${f}: one key pressed`);
       assert.equal(store['kl:seg:cards'], String(i));

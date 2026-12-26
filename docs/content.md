@@ -14,6 +14,13 @@ its twin and its structured data.
 To change a card's words or numbers, change the rounds (r4/ex `copy/overrides.json` or the roster), rebuild there, and
 `pnpm sync` here.
 
+## Cards timeline
+
+The timeline belongs to `/cards`. Each bar opens its localized card and shares the poster grid’s discipline
+filter. It uses the first and last commit dates in the pace receipt. A project with only a year spans that
+year on the overview and has no exact date range on its detail page. The names view gives every project
+a separate row on small screens.
+
 ## Site facts
 
 `src/lib/site.ts` holds the name, the bio, the social links, the email and the previous site's address.

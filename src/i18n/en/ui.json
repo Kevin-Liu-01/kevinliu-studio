@@ -202,6 +202,7 @@
     "enamelBezel": "Enamel bezel"
   },
   "cards": {
+    "names": "Show names",
     "title": "Cards",
     "lead": "{name} made these {n} projects between {from} and {to}.",
     "source": "Source",
