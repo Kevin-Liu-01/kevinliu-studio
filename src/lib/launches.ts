@@ -67,7 +67,7 @@ export const REELS: Reel[] = [
     { id: 'agent-machines-launch', project: 'Agent Machines', card: 'agent-machines', date: '2026-09-09', width: 1280, height: 868, duration: 76, post: `${X}2097706595023282384` },
   ] },
   { project: GT, title: 'series.product', films: [
-    // ~/gt/hello-world-film round 8, 60 fps like its master; never posted, so dated by its file
+    // ~/gt/hello-world-film round 9, 60 fps like its master; never posted, so dated by the day it went on the site
     { id: 'gt-hello-world', project: GT, film: 'helloWorld', date: '2026-12-24', width: 1280, height: 720, duration: 56 },
     // transcreate-film v12, its end card's title; prototemplate.com/transcreate plays a later 1:04 cut. Dated by its file
     { id: 'gt-product-films', project: GT, film: 'productFilms', date: '2026-12-01', width: 1280, height: 720, duration: 74 },
