@@ -54,156 +54,278 @@ function ashsong(photo) {
   };
 }
 
-// Emberfold. Foreshortened wheel hubs, vanes and glowing brake rings carry
-// the twin-wheel silhouette of the battle sprite onto the road in the game.
+// Emberfold. Frame the squad around the circular skyline of the foundry.
+// Different head, shoulder and chest silhouettes distinguish each chassis.
 function emberfold(photo) {
-  const rim = repeat(28, i => `<path transform="rotate(${i*360/28})" d="M-6 -88H5L9 -77H-2Z" fill="${i%3?'#6a4c4b':'#ffa45b'}"/>`);
-  const wheel = (x,y,s) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(16) skewX(6) scale(.8 1)">
-    <circle cx="27" r="98" fill="#160f19" stroke="#ffeaa2" stroke-width="4"/><path d="M0 -97H31Q71 -93 88 -71V71Q61 97 31 97H0Z" fill="#281622"/>
-    <circle r="98" fill="url(#rubber)" stroke="#331e20" stroke-width="6"/>
-    ${rim}
-    <circle r="72" fill="#ff4911"/><circle r="68" fill="#310e24" stroke="#fff7b2" stroke-width="5"/>
-    <circle r="58" fill="#17131f" stroke="#ec4e18" stroke-width="4"/>
-    ${repeat(6,i=>`<g transform="rotate(${60*i})"><path d="M-9 0L-20 -61 1 -62 13 -6Z" fill="url(#chrome)"/>
-      <path d="M-5 0L-14 -56 -7 -56 6 0Z" fill="#ffcc45"/></g>`)}
-    <circle r="22" fill="url(#paint)" stroke="#130e18" stroke-width="4"/><circle r="11" fill="#ffec8a"/>
-    <path d="M-94 11A94 94 0 0 1 55 -76" fill="none" stroke="#fff1ad" stroke-width="6"/></g>`;
-  const streak = repeat(64,i=>`<path fill="${['#f12800','#fff3ab','#ff9324'][i%3]}" d="M${noise(i)*800} ${noise(i+23)*441}l${-6-noise(i+30)*150} ${6+noise(i+30)*19} 10 -6Z"/>`);
+  const enamel = [
+    ['ice', 'fff4ce dbe3ff 909dd1 56649c 19243f'],
+    ['ruby', 'fff8b0 ff9652 d7381e 842221 310e22'],
+    ['jade', 'f6ffb5 9eebac 289880 0d484b 121834'],
+    ['brass', 'fff2ba f5aa44 b4461d 522638 170e20'],
+    ['ink', 'b4dafa 6b7ba2 2a344c 131525 070817'],
+  ].map(([name, colors]) => linear(name, colors,.28)).join('');
+  const definitions = `<defs>${enamel}
+    ${linear('trim','fff6ab f79e37 b33a11 290a18',.9)}
+    <radialGradient id="ember"><stop stop-color="#fffabd"/><stop offset=".27" stop-color="#ffb342"/>
+      <stop offset=".55" stop-color="#ff5718" stop-opacity=".56"/><stop offset="1" stop-color="#ff4018" stop-opacity="0"/></radialGradient>
+    <radialGradient id="helmet" cx=".33" cy=".1" r=".93"><stop stop-color="#b2d1f2"/><stop offset=".25" stop-color="#404e72"/>
+      <stop offset=".44" stop-color="#1b2039"/><stop offset=".73" stop-color="#070d20"/><stop offset="1" stop-color="#4e4762"/></radialGradient>
+    </defs>`;
+  const core = `<g transform="translate(0 182)" stroke="none">
+    <circle r="47" fill="#0d1022"/><circle r="42" fill="url(#trim)"/>
+    <circle r="38" fill="#381221"/>${repeat(16,i=>`<path transform="rotate(${i*22.5})" fill="#c78859" d="M-3 -36H3L4 -31H-4Z"/>`)}
+    <circle r="79" fill="url(#ember)"/>
+    ${repeat(6,i=>`<circle transform="rotate(${i*60})" cy="-18" r="8" fill="#fff599"/>`)}
+    <circle r="10" fill="#fff"/>${glare(0,0,32)}
+    <path d="M-125 0L-12 -2 126 0 17 2Z" fill="#fff9b9"/></g>`;
+
+  const body = (color, head) => {
+    const armor = `url(#${color})`;
+    const lead = head === 'pilot', heavy = head === 'heavy' || head === 'guard';
+    const wing = `<g fill="${armor}">
+      <path fill="url(#ink)" d="M57 115L89 53 102 56 86 124 121 95 146 124 133 210 109 247 141 277 106 327 57 272 32 200Z"/>
+      <path fill="#ff9b2e" stroke="none" d="M89 59L97 61 75 121 69 121Z"/>
+      <path d="M74 121L115 90 162 112 174 154 136 188 98 177Z"/>
+      <path d="M92 119L117 104 151 119 157 145 134 164 107 157Z" fill="url(#ink)"/>
+      <path d="${heavy ? 'M82 141L91 84 155 83 197 115 196 172 151 183 125 157Z' : 'M71 128L108 85 145 90 177 127 183 154 141 168 116 146Z'}"/>
+      <path fill="#fff" opacity=".5" stroke="none" d="M102 102L137 94 168 122 148 109Z"/>
+      <path d="M122 135L166 128 174 146 144 156Z" fill="url(#ink)"/>
+      <path d="M133 140L165 135" stroke="#fff1b1" stroke-width="5"/>
+      <path d="M80 113L102 153 67 219 10 252 0 234 41 163Z"/>
+      <path d="M2 124L50 102 98 122 68 167 45 178 28 155Z"/>
+      <path d="M23 134L52 114 82 125 48 140Z" fill="#fff" stroke="none" opacity=".36"/>
+      <path d="M43 180L66 172 95 129 90 161 62 196 36 203" fill="#1b1c2f"/>
+      <path d="M0 235L68 197 58 226 13 264 0 267Z" fill="url(#trim)"/>
+      <path d="M10 254L51 225" stroke="#fff6a3" stroke-width="4"/>
+      <path fill="url(#ink)" d="M112 193L154 179 174 201 149 244 120 256 98 231Z"/>
+      <circle fill="#0c0e1c" cx="140" cy="217" r="24"/><circle fill="url(#trim)" cx="140" cy="217" r="14"/>
+      <path d="M81 252L124 226 157 250 149 311 100 344 61 306Z"/>
+      <path d="M81 258L116 239 97 308 68 291Z" fill="#fff" stroke="none" opacity=".28"/>
+      <path d="M131 247L153 256 143 295 118 316Z" fill="url(#ink)"/>
+      ${repeat(4,i=>`<path fill="#161931" stroke-width="1.5" d="M54 ${139+i*6}l20 -7 -3 4 -18 7Z"/>`)}
+      <path d="M41 241L71 230 93 255 65 288 14 294 0 268Z" fill="url(#ink)"/>
+      <path d="M0 288L67 265 90 298 84 360H0Z"/>
+      <path d="M13 306L78 282 70 303 11 329Z" fill="url(#ink)"/>
+      </g>`;
+    const mask = lead ? `<circle cx="0" cy="48" r="55" fill="none" stroke="#ff9222" stroke-width="7"/>
+        <circle cx="0" cy="48" r="55" fill="none" stroke="#fffdd0" stroke-width="3" stroke-dasharray="56 5 19 7"/>
+        <circle cx="0" cy="52" r="41" fill="url(#helmet)" stroke="#172039"/>
+        <path d="M-38 37Q-13 3 24 21Q-9 12 -28 40Z" fill="#e4f5ff" stroke="none"/>
+        <path d="M-42 47H42V62L0 73 -42 61Z" fill="#0b0e1f"/>
+        <path d="M-37 55L0 53 38 55 0 59Z" fill="#66faff" stroke="#aeffff" stroke-width="2"/>
+        <path fill="${armor}" d="M-50 39L-35 43 -31 74 -42 72ZM50 39L35 43 31 74 42 72Z"/>
+        <g stroke="none">${glare(-11,54,22,'#dcffff')}</g>` :
+      head === 'guard' ? `<path d="M-57 39L-26 6H28L55 33V83L16 108H-24L-54 80Z" fill="${armor}"/>
+        <path d="M-52 35H51V74L-51 68Z" fill="url(#helmet)"/>
+        ${repeat(3,i=>`<path d="M${i*23-30} 41l-6 21h12l8 -21Z" fill="#ffdf79"/>`)}
+        <path d="M-24 76H24L12 107H-9Z" fill="url(#ink)"/>` :
+      head === 'recon' ? `<path d="M-51 95L-58 4 -36 43 -10 0 34 24 47 -22 53 80 18 111Z" fill="${armor}"/>
+        <path d="M-44 50L-1 65 45 35V89L-5 103 -44 79Z" fill="url(#helmet)"/>
+        <path d="M-43 58L-16 70 -9 77 14 61 43 47 15 69 -8 90Z" fill="#ff727e" stroke="#ffb0e5"/>` :
+      heavy ? `<path d="M-58 77V29L-40 6H31L52 26 49 88 18 114H-33Z" fill="${armor}"/>
+        <path d="M-49 35L38 30 29 68 -42 72Z" fill="#0f1126"/>
+        <path d="M-53 36L-39 10 36 15 54 30Z" fill="url(#ink)"/>
+        <circle cx="-10" cy="52" r="28" fill="#151426"/><circle cx="-10" cy="52" r="38" fill="url(#ember)"/>
+        <circle cx="-10" cy="52" r="11" fill="#fff8b2"/>
+        <path d="M-28 80L16 78 9 102 -21 102Z" fill="url(#ink)"/>` :
+       `<path d="M-43 68L-55 10 -23 28 14 8 45 34 71 -4 53 71 12 117 -26 97Z" fill="${armor}"/>
+        <path d="M-44 46L6 58 45 38 32 85 1 100 -33 82Z" fill="#0b1722"/>
+        <path d="M-29 57L-4 68 -20 73ZM12 65L33 50 29 69Z" fill="#a8ffcb" stroke="#38ffa9"/>
+        <path d="M-16 83L5 75 21 81 10 106Z" fill="url(#ink)"/>`;
+    return `<g stroke="#100e1a" stroke-width="3.3" stroke-linejoin="round">
+      <path d="M-68 102L-27 72H26L65 111 43 217H-54Z" fill="url(#ink)"/>
+      ${wing}<g transform="scale(-1 1)">${wing}</g>
+      <g transform="translate(0 7)">${mask}</g>${core}
+      </g>`;
+  };
+  // Foreshortened blaster with a ring of recessed vents.
+  const blaster = `<g stroke="#0b1021" stroke-width="3.4" stroke-linejoin="round">
+    <path d="M-151 -22H-22V23H-155L-173 6Z" fill="#21283a"/>
+    <path d="M-206 -30L-169 -42H-111L-90 -26V36H-185L-201 18Z" fill="url(#ink)"/>
+    <path d="M-183 -30H-119L-110 -17H-169Z" fill="#fea73b"/>
+    ${repeat(6,i=>`<path fill="url(#ink)" d="M${-118+i*17} -28h12l5 54h-13Z"/>`)}
+    <path fill="url(#ice)" d="M-60 -42H7L22 -4 6 37H-53L-72 20Z"/>
+    <ellipse rx="36" ry="42" fill="url(#ink)"/><ellipse rx="23" ry="29" fill="#150d16"/>
+    <ellipse rx="14" ry="20" fill="url(#trim)"/><ellipse rx="8" ry="12" fill="#ffdda0"/>
+    <ellipse rx="42" ry="45" stroke="none" fill="url(#ember)" opacity=".6"/></g>`;
+  const sparks = repeat(64,i=>`<path fill="${i%3?'#ffda72':'#ff7723'}" d="M${noise(i)*772} ${noise(i+122)*195+221}l${3+noise(i+120)*17} -12 -10 13Z"/>`);
   return {
-    scene: `${photoTag(photo,0,-5,756)}
-      <path fill="#4b1018" opacity=".32" d="M0 0H756V420H0Z"/>
-      <path d="M-12 215L785 327V430H-12Z" fill="#362338"/>
-      ${repeat(21,i=>`<path d="M298 226L${-2000+220*i} 435" stroke="#bf5b43" stroke-width="3"/>`)}
-      <g transform="rotate(-14 530 160)" fill="none"><ellipse cx="458" cy="180" rx="342" ry="125" stroke="#de2816" stroke-width="41"/>
-      <ellipse cx="458" cy="180" rx="342" ry="125" stroke="#ff9724" stroke-width="28"/>
-      <ellipse cx="458" cy="180" rx="342" ry="125" stroke="#fff6a6" stroke-width="10"/></g>
-      <path d="M0 226L116 235 32 179 278 252 756 235 686 340 756 307V388L333 414 0 330Z" fill="#ff5400"/>
-      <path d="M0 259L161 269 76 221 370 301 756 272 692 361 756 348 492 402 0 309Z" fill="#fff078"/>${streak}`,
-    hero: `<defs>${linear('paint','fff894 ffa02e ef5110 a30d09 490f23',.36)}
-      ${linear('chrome','ffefae c58256 754642 291d2a 131328',.18)}${linear('rubber','664550 1f1c29 0a0910 402031',.45)}
-      ${linear('glass','fef7b3 8794ae 383351 1e1727 700f21',.25)}</defs>
-      <g transform="rotate(-9 380 240)" stroke="#260f1a" stroke-width="5" stroke-linejoin="round">
-      <path fill="url(#rubber)" d="M44 226L417 182 693 263 641 328 387 372 111 343Z"/>
-      ${wheel(171,280,.75)}${wheel(589,295,1.01)}
-      <path fill="url(#paint)" d="M278 196L200 91 383 135 425 181 644 58 617 112 739 81 611 190 564 271 297 289Z"/>
-      <path fill="url(#chrome)" d="M411 155L629 97 574 180 399 241Z"/>
-      <path fill="#ffbd3e" d="M280 177L406 133 370 55 611 115 542 133 551 210Z"/>
-      <path fill="url(#paint)" d="M195 161L274 96 418 88 493 119 552 199 312 233Z"/>
-      <path fill="url(#glass)" stroke="#ffd58c" d="M231 159L289 104 390 103 404 166Z"/>
-      <path fill="#180f20" d="M412 104L477 129 497 165 431 162Z"/>
-      <path fill="#fff9cf" stroke="none" opacity=".75" d="M293 106L344 105 268 138ZM351 105H364L274 144Z"/>
-      <path fill="url(#paint)" d="M63 184L238 147 403 170 450 201 585 154 585 239 417 300 334 335 58 306 31 264Z"/>
-      <path fill="#25121e" d="M51 221L319 256 374 234 319 309 64 288 27 266Z"/>
-      <path fill="url(#chrome)" d="M53 276L254 290 332 267 314 313 285 334 94 316 18 288Z"/>
-      <path fill="url(#paint)" d="M3 267L112 281 277 295 343 259 324 325 110 308 20 286Z"/>
-      <path fill="#ffdb72" stroke="none" d="M70 185L179 162 114 197 263 225ZM177 198L381 177 309 230Z"/>
-      <g fill="none" stroke="#a6260f" stroke-width="2">
-        <path d="M126 197L166 175 248 159 311 175 274 205 200 199 197 184 224 169"/>
-        <path d="M478 95L532 114 500 126M413 110L439 123 460 125"/>
-      </g>
-      <path d="M197 184L232 172 295 179 269 192Z" fill="#5c1a1e" stroke-width="2"/>
-      <path d="M212 183L234 177 265 180 239 185Z" fill="#ff9329" stroke="none"/>
-      <path fill="#301020" d="M86 205L171 225 320 237 402 199 353 277 131 255Z"/>
-      <path d="M133 237L209 249 224 271 145 265Z" fill="#100f1a" stroke="none"/>
-      <path d="M138 240L206 250M141 248L209 258M143 256L214 266" stroke="#92534d" stroke-width="3"/>
-      <path fill="#ff7116" stroke="none" d="M52 196L112 219 142 251 49 226ZM225 252L273 230 399 198 337 252Z"/>
-      <path fill="#ffffcf" stroke="none" d="M56 204L106 223 119 236 48 218ZM243 249L277 235 388 206 336 238Z"/>
-      <path fill="#201524" d="M475 206L662 118 611 222 477 283Z"/>
-      ${repeat(5,i=>`<path fill="#ffb744" stroke="none" d="M${503+i*26} ${208-i*12}l17 -8 -25 57 -19 10Z"/>`)}
-      ${wheel(433,287,1.13)}
-      <path fill="url(#paint)" d="M323 283L324 227Q394 80 516 184L563 217 527 226Q420 126 340 279Z"/>
-      <path d="M337 243Q400 127 502 189M24 279L266 310 308 288M608 150L704 101M578 93L628 71" stroke="#fff0a2" stroke-width="5" fill="none"/>
-      </g>
-      <path d="M-18 290L193 278 44 312 11 311 68 308ZM297 400L777 286 584 342 740 312 392 394Z" fill="#ffc428"/>
-      ${glare(301,253,73)}${glare(68,267,42)}${glare(499,313,34)}`,
+    scene: `${photoTag(photo,0,0,756)}
+      <path d="M0 0H756V420H0Z" fill="#8f220d" opacity=".26"/>
+      <path d="M40 294Q228 -64 627 38" stroke="#ffc15e" opacity=".74" stroke-width="6" fill="none"/>
+      ${repeat(34,i=>`<path d="M378 300L${i*48-440} -53l28 0Z" fill="#ffdb79" opacity=".16"/>`)}`,
+    hero: `${definitions}
+      <g transform="translate(222 16) rotate(-7) scale(.64)">${body('brass','guard')}</g>
+      <g transform="translate(538 23) rotate(6) scale(-.64 .64)">${body('ink','recon')}</g>
+      <g transform="translate(119 106) rotate(-8) scale(.82)">${body('ruby','heavy')}</g>
+      <g transform="translate(635 99) rotate(7) scale(-.85 .85)">${body('jade','scout')}</g>
+      <g transform="translate(53 387) scale(-.81 .81) rotate(24)">${blaster}</g>
+      <g transform="translate(716 377) rotate(19) scale(.82)">${blaster}</g>
+      <g transform="translate(380 20) scale(1.10)">${body('ice','pilot')}</g>
+      <g transform="translate(482 360) rotate(19) scale(1.21)">${blaster}</g>
+      <path fill="#ff620e" d="M-16 347L186 386 111 354 303 415 442 431 159 420 23 401ZM764 322L591 403 681 381 499 429 773 405Z"/>
+      <path fill="#ffef8f" d="M-13 371L268 412 77 401ZM766 353L583 415 683 398 753 395Z"/>
+      ${sparks}`,
     etch: repeat(24,i=>`<path d="M${-226+i*47} 435l253 264 -135 235 98 134m-178 -620l254 247 -130 232 92 128"/>`),
   };
 }
 
-// Entropic. The logo starts as a regular grid in the bottom-left corner.
-// Each step away from it frees another row of enamel blocks.
+// Entropic. Trace one Lorenz trajectory through the lab's iron palette.
+// The ivory mark is built in the same 64-unit grid as the project logo.
 function entropic() {
-  const attractor = repeat(20,i=>`<ellipse cx="378" cy="207" rx="${86+i*12}" ry="${45+i*4}" transform="rotate(${-29+i*.75} 378 207)"/>`);
-  function cube(x,y,s,a,dark=false) {
-    return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})" stroke-linejoin="round" stroke="#49102a" stroke-width="2">
-      <path d="M-33 -31L-14 -47H49L34 -31Z" fill="${dark?'#965437':'#fffad4'}"/>
-      <path d="M33 -31L49 -47V17L33 33Z" fill="${dark?'#000011':'url(#side)'}"/>
-      <rect x="-33" y="-31" width="66" height="64" rx="4" fill="url(#${dark?'onyx':'ivory'})"/>
-      <path d="M-30 30V-28H30" fill="none" stroke="${dark?'#ffb530':'white'}" stroke-width="4"/>
-      <path d="M-26 19V-24H21Z" fill="white" opacity=".26" stroke="none"/></g>`;
-  }
-  const glass = (x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/50})">
-    <circle r="50" fill="url(#ball)" stroke="#ffeca4" stroke-width="3"/>
-    <path d="M-35 1Q-26 -36 13 -36Q-29 -46 -35 1" fill="#fff5bc"/>
-    <ellipse cx="-14" cy="-27" rx="16" ry="7" fill="white" transform="rotate(-21)"/>${glare(21,26,18)}</g>`;
+  let x = .5, y = 1, z = 11;
+  const orbit = repeat(42, i => {
+    const path = repeat(151, n => {
+      const dt = .006;
+      [x, y, z] = [x + dt * 10 * (y - x), y + dt * (x * (28 - z) - y), z + dt * (x * y - 8 * z / 3)];
+      return (n ? 'L' : 'M') + (376 + 27 * x).toFixed(1) + ' ' + (466 - 9 * z - 3.5 * x).toFixed(1);
+    });
+    return `<path d="${path}" stroke="${['#ffd888','#ff490c','#ff9820','#ffeaa7'][i%4]}" stroke-width="${i%4?1.5:3}"/>`;
+  });
+  const glow = `<radialGradient id="flare"><stop stop-color="#fffa8a"/><stop offset=".27" stop-color="#ff9904"/>
+    <stop offset=".59" stop-color="#ee3212" stop-opacity=".76"/><stop offset="1" stop-color="#ff1133" stop-opacity="0"/></radialGradient>`;
+  const marble = (cx,cy,r,a) => `<g transform="translate(${cx} ${cy}) rotate(${a}) scale(${r/50})">
+    <circle r="69" fill="url(#flare)" opacity=".46"/>
+    <circle r="50" fill="url(#glass)" stroke="#ffe391" stroke-width="2"/>
+    <circle r="46" fill="none" stroke="#ffe792" stroke-opacity=".35"/>
+    <path d="M-45 -14Q-26 -53 22 -41Q-16 -42 0 1Q20 33 -18 42Q16 22 -23 -5Q-32 -18 -45 -14" fill="url(#ribbon)"/>
+    <path d="M31 -30Q49 -11 38 14Q20 41 -18 39Q37 33 31 -30" fill="#ffee82"/>
+    <path d="M-35 -9Q-24 -43 20 -36Q-18 -51 -35 -9" fill="#fff"/>
+    <ellipse cx="-21" cy="-25" rx="13" ry="6" fill="#fffdec" transform="rotate(-31 -21 -25)"/>
+    ${glare(25,28,24)}</g>`;
+  const tile = (px,py,w,h,a=0) =>
+    `<rect transform="rotate(${a} ${px+w/2} ${py+h/2})" x="${px}" y="${py}" width="${w}" height="${h}" rx=".45"/>`;
+  const mark = `<path d="M8 23H20V34H31V45H42V56H8Z"/>${tile(32,33,10,10)}${tile(21,23,9,9)}
+    ${tile(9,10,12,11,-10)}${tile(25,7,9,9,9)}${tile(44,37,10,10,9)}${tile(35,20,9,9,19)}${tile(51,8,6,6,19)}`;
+  const debris = repeat(22, i => {
+    const px = i < 16 ? 507 + noise(i) * 244 : 5 + noise(i) * 154;
+    const py = 21 + noise(i+48) * 352, r = 4 + 16 * noise(i+62);
+    return `<g transform="translate(${px} ${py}) rotate(${noise(i+30)*120}) scale(${r})" stroke="#ffda7a" stroke-width=".06">
+      <path d="M-1 -1H1L1.45 -.56V1.46H-.54L-1 1Z" fill="#86202d"/>
+      <path d="M1 -1L1.45 -.56V1.46L1 1Z" fill="#ffc552"/>
+      <rect x="-1" y="-1" width="2" height="2" fill="url(#${i%3?'obsidian':'porcelain'})"/></g>`;
+  });
   return {
-    scene: `<defs>${linear('heat','190f20 771439 f2570a ffd434 ffe998',.6)}</defs>
-      <rect width="756" height="420" fill="url(#heat)"/>
-      ${repeat(360,i=>`<rect x="${(i%30)*26}" y="${Math.floor(i/30)*35}" width="${5+i%17}" height="${5+i%17}" fill="${i%3?'#ffbf16':'#270519'}" opacity=".32" transform="rotate(${i%60} ${(i%30)*26} ${Math.floor(i/30)*35})"/>`)}
-      <g fill="none" stroke="#fff49c" stroke-width="2" opacity=".8">${attractor}</g>
-      <g fill="none" stroke="#320521" stroke-width="2" transform="translate(772 3) scale(-1 1)" opacity=".58">${attractor}</g>
-      ${repeat(94,i=>`<path d="M378 270L${i*29-977} ${i%2?-120:920}l17 -3Z" fill="#ffde75" opacity=".26"/>`)}`,
-    hero: `<defs>${linear('ivory','ffffff fffde9 fff4c7 fbd89a',.65)}
-      ${linear('side','f99c20 db481a 90274d',.4)}${linear('onyx','693541 210f21 0d1122',.3)}
-      <radialGradient id="ball" cx=".38" cy=".36" r=".65"><stop stop-color="#fcb43f"/><stop offset=".37" stop-color="#ed4913"/><stop offset=".79" stop-color="#561028"/><stop offset=".96" stop-color="#ffb60a"/><stop offset="1" stop-color="#ffe6ac"/></radialGradient>
-      </defs>
-      ${glass(676,110,65)}${glass(57,134,29)}${glass(600,275,23)}
-      <g transform="translate(174 68) rotate(10 165 150)">
-      ${repeat(25, i=>{
-        const x=4-i%5, y=Math.floor(i/5), drift=Math.max(0,x-y+1);
-        return cube(69*x+drift*drift*5,69*y-drift*8+19+drift*21*noise(i),1-drift*.095,drift*(noise(i)*45-22));
-      })}</g>
-      ${cube(54,239,.93,-24,true)}${cube(147,49,.65,22)}${cube(697,296,1.25,29,true)}
-      ${cube(754,178,.48,-36)}${cube(481,60,.43,-30,true)}${cube(541,193,.67,13,true)}
-      ${glass(70,352,70)}${glass(564,346,61)}${glass(605,75,13)}
-      ${glare(57,321,54)}${glare(443,169,33)}${glare(674,261,37)}${glare(274,58,40)}`,
-    etch: `<g transform="translate(0 520)">${attractor}<g transform="translate(756 20) scale(-1 1)">${attractor}</g></g>`,
+    scene: `<defs>${linear('furnace','100921 3b081c 9d1916 f85407 ffbc2b',.32)}${glow}</defs>
+      <rect width="756" height="420" fill="url(#furnace)"/>
+      <ellipse cx="388" cy="217" rx="412" ry="256" fill="url(#flare)"/>
+      <g stroke="#ffe58a" stroke-width="1.5" opacity=".56">
+        ${repeat(160,i=>`<path d="M${i%16*48+16} ${Math.floor(i/16)*44+11}h8m-4 -4v8"/>`)}
+      </g>
+      <g fill="none" opacity=".68">${orbit}</g>
+      ${repeat(158,i=>`<circle cx="${noise(i+19)*759}" cy="${noise(i+2)*422}" r="${.6+noise(i)*3}" fill="#ffedb0"/>`)}`,
+    hero: `<defs>${glow}
+      <radialGradient id="glass" cx=".36" cy=".28" r=".77"><stop stop-color="#ff9208"/>
+        <stop offset=".32" stop-color="#a42417"/><stop offset=".63" stop-color="#21091e"/>
+        <stop offset=".81" stop-color="#751129"/><stop offset=".93" stop-color="#ff7300"/><stop offset="1" stop-color="#fffa63"/></radialGradient>
+      ${linear('obsidian','703e52 251a28 171319 0c090f 482135',.54)}
+      ${linear('porcelain','ffffff fffffd fffae8 ffd19e',.46)}
+      ${linear('ribbon','fffb8b ff6822 ce0f17 ffaf19 ffffff',.46)}
+      ${linear('edge','fffdd5 ffb300 ff6321 621121 240c1b ff8613 ffd78e',.33)}</defs>
+      ${debris}
+      ${marble(113,98,50,22)}${marble(682,255,29,-9)}${marble(571,351,33,28)}
+      <g transform="translate(364 204) rotate(12) skewX(-4) scale(5.2 5.05) translate(-32 -32)" stroke-linejoin="round">
+        ${repeat(7,i=>`<rect x="${(6-i)*.59}" y="${(6-i)*.38}" width="64" height="64" rx="10.5"
+          stroke="${i===0?'#370a16':'#ffbb58'}" stroke-width="${i===0?1.1:.2}" fill="${i%3?'url(#obsidian)':'url(#edge)'}"/>`)}
+        <rect width="64" height="64" rx="10.5" stroke="#ffdf9c" stroke-width=".64" fill="url(#obsidian)"/>
+        <path d="M1 11Q1 1 11 1H53Q63 1 63 11V17L1 49Z" fill="#fffadc" opacity=".07"/>
+        <rect x="1.2" y="1.2" width="61.6" height="61.6" rx="9.5" stroke="#ffe9d2" stroke-width=".2" fill="none" opacity=".62"/>
+        <g transform="translate(1.7 2.4)" fill="#000">${mark}</g>
+        ${repeat(6,i=>`<g transform="translate(${(5-i)*.29} ${(5-i)*.23})" fill="${i===5?'url(#porcelain)':'url(#edge)'}"
+            stroke="${i===5?'#fffce2':'#f17f33'}" stroke-width=".18">${mark}</g>`)}
+      </g>
+      ${marble(66,340,82,7)}${marble(174,286,21,-39)}${marble(691,88,76,-16)}
+      ${marble(733,389,43,37)}${marble(563,157,18,23)}
+      ${glare(228,77,38)}${glare(463,377,28)}${glare(604,201,19)}`,
+    etch: `<g transform="translate(0 580)" stroke-width="1.8">${orbit}</g>`,
   };
 }
 
-// Fieldwork. A live element selection sitting above the mountain page, with
-// a layers tree, CSS inspector and translucent handles around the selected type.
+// Fieldwork. Inspect the trail button from the Altura example. Keep the
+// selected node, its CSS and the padding guides on the same element.
 function fieldwork(photo) {
-  const handles = (w,h) => `<g stroke="#1885f4" stroke-width="5"><rect width="${w}" height="${h}" fill="#1ebeff" fill-opacity=".09"/>
-    ${[0,w].flatMap(x=>[0,h].map(y=>`<rect x="${x-8}" y="${y-8}" width="16" height="16" fill="white"/>`)).join('')}</g>`;
-  const panel = (x,y,a,content) => `<g transform="translate(${x} ${y}) rotate(${a})">
-    <rect x="3" y="10" width="184" height="173" rx="13" fill="#10172f"/>
-    <rect width="184" height="173" rx="13" fill="url(#panel)" stroke="#e9f8ff" stroke-width="3"/>
-    <path d="M0 41H184" stroke="#717898" stroke-width="2"/>
-    <g font-family="Helvetica Neue, sans-serif" font-weight="bold" font-size="19" fill="white">${content}</g></g>`;
-  const tree = ['body','main','section','h1'].map((name,i)=>`<g transform="translate(${14+i*11} ${63+i*30})">
-    <path stroke="#97ccff" fill="none" stroke-width="2" d="M0 -9h12V3H0Z"/><text x="23" y="2">${name}</text></g>`).join('');
-  const cursor = 'M0 0L161 108 94 120 128 185 85 207 52 138 8 187Z';
+  const rules = [
+    ['background', '#ff9245'], ['color', '#1c291a'], ['height', '52px'],
+    ['border-radius', '28px'], ['padding', '0 23px'], ['gap', '20px'], ['font-weight', '550'],
+  ];
+  const code = rules.map(([name,value],i)=>`
+    <text x="65" y="${120+i*29}">${name}<tspan fill="#c6d2f4">:</tspan><tspan dx="8" fill="${i<2?'#ffc38e':'#9afad1'}">${value}</tspan><tspan fill="white">;</tspan></text>`).join('');
+  const handles = [0,338].flatMap(x=>[0,115].map(y=>`
+    <rect x="${x-8}" y="${y-8}" width="16" height="16" fill="white" stroke="#006cf0" stroke-width="5"/>`)).join('');
+  const cursor = 'M0 0L156 102 87 117 122 178 81 200 46 133 2 181Z';
+  const ticks = repeat(81,i=>`<path d="M${i*10} 0v${i%10?i%5?6:11:18}"/>`);
   return {
-    scene: `<defs>${linear('blue','061734 1453ce 25becb',.64)}</defs>
+    scene: `<defs>${linear('blue','071f50 0846b6 27d6dd',.64)}</defs>
       <rect width="756" height="420" fill="url(#blue)"/>
-      ${repeat(35,i=>`<path stroke="#9cffff" stroke-width="1.2" opacity=".56" d="M0 ${i*22}H756M${i*22} 0V418"/>`)}
-      ${repeat(12,i=>`<path stroke="white" stroke-width="2" fill="none" d="M${i*71} 0v12m-5 0h10m-10 350h10m-5 -5v10"/>`)}`,
-    hero: `<defs>${linear('panel','35435e 162135 0f1423',.54)}${linear('arrow','edfaff 48c7ff 1672f3 332de0',.48)}
-      ${linear('edge','ffffff 89caff 2b5ee4 13278d',.65)}
-      <clipPath id="mountain"><rect x="0" y="38" width="523" height="288" rx="8"/></clipPath></defs>
-      <g transform="translate(81 70) rotate(-6 245 165)">
-      <rect x="-3" y="8" width="535" height="333" rx="14" fill="#122646" stroke="#7dc5fd" stroke-width="4"/>
-      <rect width="523" height="326" rx="12" stroke="#f9fcff" stroke-width="4" fill="#deedff"/>
-      <g clip-path="url(#mountain)">${photoTag(photo,-843,28,1400)}</g>
-      ${repeat(3,i=>`<circle cx="${19+i*20}" cy="18" r="7" fill="${['#e46b57','#eda31a','#26be9a'][i]}"/>`)}
-      <rect x="113" y="7" width="304" height="23" fill="white" rx="9"/>
-      <g transform="translate(75 79)">${handles(360,176)}
-      <text x="70" y="138" font-family="Helvetica Neue, sans-serif" font-weight="900" font-size="143" fill="#0a2547">Aa</text>
-      <text x="67" y="131" font-family="Helvetica Neue, sans-serif" font-weight="900" font-size="143" fill="#fff">Aa</text>
-      <path fill="#fff9af" d="M264 22h5v123h-5Z"/>
-      <rect x="125" y="188" rx="8" width="112" height="35" fill="#1279f8"/><text x="137" y="213" font-size="22" font-family="Helvetica Neue, sans-serif" font-weight="bold" fill="white">360 × 176</text></g></g>
-      ${panel(-12,128,-13,`<text x="17" y="28">Layers</text><rect x="6" y="133" width="172" height="31" fill="#1079ee" rx="6"/>${tree}`)}
-      ${panel(598,22,12,`<text x="16" y="28">CSS</text><text x="126" y="28" fill="#80beff">&lt;/&gt;</text>
-        <rect x="14" y="55" width="157" height="36" rx="6" fill="#445570"/><text x="26" y="80">Katagami</text>
-        <rect x="14" y="99" width="31" height="31" rx="7" fill="white"/><text x="57" y="123">#FFFFFF</text>
-        <path stroke="#69bbff" stroke-width="5" d="M19 151h145"/><circle cx="117" cy="151" r="10"/>`)}
-      <g transform="translate(459 191) rotate(-9)">
-        <path d="${cursor}" transform="translate(9 18)" fill="#102570" stroke="#0a2249" stroke-linejoin="round" stroke-width="16"/>
-        <path d="${cursor}" fill="url(#arrow)" stroke="url(#edge)" stroke-linejoin="round" stroke-width="17"/>
-        <path d="M5 10L146 104 87 113 65 141Z" fill="#155cd5" opacity=".47"/>
-        <path d="${cursor}" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="8"/></g>
-      ${glare(447,182,33,'#edffff')}${glare(108,298,22,'#f0ffff')}`,
+      <g stroke="#8eeaff" stroke-width="1.2" opacity=".51">
+        ${repeat(35,i=>`<path d="M0 ${i*24}H756M${i*24} 0V418"/>`)}
+      </g>
+      <g stroke="white" stroke-width="2" fill="none" opacity=".83" transform="rotate(-7 360 210)">
+        <g transform="translate(-20 13)">${ticks}</g>
+        <g transform="translate(-20 357)">${ticks}</g>
+        ${repeat(9,i=>`<path d="M${i*96} 52h14m-7 -7v14m-7 339h14m-7 -7v14"/>`)}
+      </g>`,
+    hero: `<defs>${linear('panel','243651 121a30 080e21',.48)}${linear('arrow','e0ffff 3ebeef 1267f5 202db8',.43)}
+      ${linear('edge','ffffff 87e7ff 2c8bff 10237e',.71)}${linear('button','ffd285 ff9245 fd6818',.33)}
+      <clipPath id="mountain"><rect y="46" width="473" height="267" rx="8"/></clipPath>
+      <pattern id="padding" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(36)">
+        <rect width="4" height="10" fill="#fdfec8" opacity=".63"/>
+      </pattern></defs>
+      <g font-family="Helvetica Neue, sans-serif" font-weight="bold" fill="white">
+        <g transform="translate(9 80) rotate(-7)">
+          <rect x="-3" y="10" width="481" height="313" rx="15" fill="#0a1f39" stroke="#54d9ff" stroke-width="3"/>
+          <rect width="473" height="313" rx="12" stroke="#e8feff" stroke-width="4" fill="url(#panel)"/>
+          <g clip-path="url(#mountain)">${photoTag(photo,-804,42,1277)}</g>
+          <g fill="#adc2e6" font-size="19">
+            <path d="M19 14H40V33H19ZM19 21H40M26 22V33" fill="none" stroke="#a4c1f9" stroke-width="2"/>
+            <text x="54" y="30">body　›　main　›　.trail-actions</text>
+          </g>
+          <path d="M4 80H450M4 195H442M32 45V312M370 45V312" stroke="#45d8ff" stroke-dasharray="6 4" stroke-width="2" fill="none"/>
+          <g transform="translate(32 104)">
+            <path d="M-40 0H446M-40 115H412M0 -43V192M338 -56V211" stroke="#00c4fc" stroke-width="2" stroke-dasharray="5 3"/>
+            <rect y="9" width="338" height="115" rx="57.5" fill="#a5360d"/>
+            <rect width="338" height="115" rx="57.5" fill="url(#button)" stroke="#ffeab8" stroke-width="3"/>
+            <text x="50" y="70" font-size="34" fill="#1c291a">Explore trail</text>
+            <path d="M254 57H289M275 42L290 57 275 72" fill="none" stroke="#1c291a" stroke-linecap="round" stroke-width="5"/>
+            <path d="M0 0H51V115H0ZM287 0H338V115H287Z" fill="url(#padding)" stroke="#fffbb8" stroke-width="2"/>
+            <rect width="338" height="115" fill="none" stroke="#118dff" stroke-width="6"/>
+            <rect y="-40" width="162" height="39" rx="6" fill="#1269db"/>
+            <text x="12" y="-13" font-size="23">button#view</text>
+            ${handles}
+            <g transform="translate(0 148)" stroke="#d7fdfe" stroke-width="2">
+              <path d="M0 -8V8M0 0H51M51 -8V8M55 0H235" stroke-dasharray="40 4"/>
+              <path d="M9 -4L1 0 9 4M42 -4L50 0 42 4" fill="none"/>
+              <text x="14" y="24" font-size="18" stroke="none">23</text>
+              <rect x="92" y="-17" width="120" height="34" rx="7" fill="#106df5"/>
+              <text x="106" y="7" stroke="none" font-size="21">153 × 52</text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(432 9) rotate(6)">
+          <rect x="-2" y="10" width="345" height="350" rx="14" fill="#061631" stroke="#69bfff" stroke-width="4"/>
+          <rect width="341" height="350" rx="14" fill="url(#panel)" stroke="#e6f7ff" stroke-width="3"/>
+          <path d="M0 51H340M42 51V345" stroke="#364e74" fill="none" stroke-width="2"/>
+          <path d="M12 51H154" stroke="#32aaff" stroke-width="5"/>
+          <text x="18" y="34" fill="#82caff" font-size="23">#</text>
+          <text x="46" y="34" font-size="22">guide.css</text>
+          <path d="M274 16L264 26 274 36M300 16L310 26 300 36M293 14L282 38" stroke="#85ccff" stroke-width="3" fill="none"/>
+          <g font-family="Menlo,monospace" font-weight="normal" font-size="20.5">
+            <rect x="2" y="98" width="337" height="30" fill="#415999" opacity=".66"/>
+            <rect x="2" y="98" width="4" height="30" fill="#51c2ff"/>
+            <g font-size="16" fill="#8ea1c5">${repeat(9,i=>`<text x="10" y="${90+i*29}">${52+i}</text>`)}</g>
+            <text x="49" y="89" fill="#fedbad">.trail-actions <tspan fill="#ff88b9">#view</tspan> {</text>
+            <g fill="#a9dafe">${code}</g>
+            <text x="49" y="320" fill="#fedbad">}</text>
+            <path d="M313 99V123" stroke="#84e7ff" stroke-width="3"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(289 241) rotate(-14) scale(.91)" stroke-linejoin="round">
+        <path d="${cursor}" transform="translate(7 16)" fill="#1630a9" stroke="#061642" stroke-width="17"/>
+        <path d="${cursor}" fill="url(#arrow)" stroke="url(#edge)" stroke-width="18"/>
+        <path d="M5 10L146 98 81 112 61 138Z" fill="#1644c7" opacity=".55"/>
+        <path d="${cursor}" fill="none" stroke="#fff" stroke-width="8"/></g>
+      ${glare(287,239,29,'#ebffff')}${glare(67,290,21,'#ecffff')}`,
     etch: repeat(25,i=>`<path d="M${i*32} 460V1056M0 ${500+i*32}H756m-62 -6v12"/>`),
   };
 }
