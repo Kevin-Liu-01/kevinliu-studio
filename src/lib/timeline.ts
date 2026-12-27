@@ -61,5 +61,3 @@ export const bars = clips.map(c => {
   compact[row] = Math.max(c.x1, c.x0 + .025);
   return { ...c, row, weight: (.4 + .6 * Math.log1p(pace(c.f)) / peak).toFixed(2) };
 });
-export const rows = compact.length;
-export const lanes = Math.max(1, ...clips.map((c) => c.lane + 1));

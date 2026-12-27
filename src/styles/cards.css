@@ -32,17 +32,17 @@
 .tl .yrs { position: relative; height: 39px; color: var(--ink-2); }
 .tl .yrs span { position: absolute; }
 .tl .yrs :is(:nth-child(2),:nth-child(3)) { display: none; }
-.clips { position: relative; height: calc(var(--rows) * var(--step)); }
-.clips a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; position: absolute; left: var(--x); width: var(--w); min-width: 8px; top: calc(var(--row) * var(--step)); height: var(--step); display: grid; align-items: center; text-decoration: none; }
+/* Bars can share a track. Empty tracks collapse on their own when filtered. */
+.clips { display: grid; grid-template-columns: 100%; align-content: start; }
+.clips a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; position: relative; grid-column: 1; left: var(--x); width: var(--w); min-width: 8px; grid-row: calc(var(--row) + 1); height: var(--step); display: grid; align-items: center; text-decoration: none; }
 .clips a::before { content: ''; height: 10px; border-radius: 6px; background: var(--e); transform: scaleY(var(--a)); }
-.clips b { position: absolute; bottom: 100%; left: 0; padding: 3px 8px; font-size: 13px; border-radius: 8px; white-space: nowrap; color: var(--clay); background: var(--ink-1); visibility: hidden; }
+.clips b { pointer-events: none; position: absolute; bottom: 100%; left: 0; padding: 3px 8px; font-size: 13px; border-radius: 8px; white-space: nowrap; color: var(--clay); background: var(--ink-1); visibility: hidden; }
 .clips .late b { right: 0; left: auto; }
 .clips a:is(:hover,:focus-visible) { z-index: 1; }
-.clips a:is(:hover,:focus-visible) b { visibility: visible; }
+.clips:not(:has(+ .bar-preview img)) a:is(:hover,:focus-visible) b { visibility: visible; }
 .clips a:is(:hover,:focus-visible)::before { transform: none; }
 .tl .off { display: none; }
-.tl:has(:checked) .clips { height: calc(var(--lanes) * 31px); }
-.tl:has(:checked) .clips a { top: calc(var(--lane) * 31px); height: 31px; align-items: end; }
+.tl:has(:checked) .clips a { grid-row: calc(var(--lane) + 1); height: 31px; align-items: end; }
 .tl:has(:checked) .clips b { visibility: visible; padding: 0; bottom: 10px; color: var(--ink-1); background: none; font-weight: 500; font-size: 12px; }
 @media (max-width: 1090px) {
   .tl { --step: 17px; }
@@ -50,8 +50,7 @@
   .tl .yrs span:nth-child(4) { display: none; }
   .tl:has(:checked) .chart { --col: min(43%, 155px); }
   .tl:has(:checked) .yrs { margin-left: var(--col); font-size: 12px; }
-  .tl:has(:checked) .clips { height: auto; }
-  .tl:has(:checked) .clips a { position: relative; top: auto; left: auto; width: 100%; min-height: 44px; height: auto; align-items: center; grid-template-columns: var(--col) auto; }
+  .tl:has(:checked) .clips a { grid-row: auto; left: auto; width: 100%; min-height: 44px; height: auto; align-items: center; grid-template-columns: var(--col) auto; }
   .tl:has(:checked) .clips b { position: static; white-space: normal; grid-area: 1/1; line-height: 1.15; padding-right: 6px; }
   .tl:has(:checked) .clips a::before { grid-area: 1/2; margin-left: var(--x); width: max(7px, var(--w)); }
 }

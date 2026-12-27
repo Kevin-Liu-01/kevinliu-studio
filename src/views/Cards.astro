@@ -13,7 +13,7 @@ import { SITE, NAME } from '../lib/site';
 import { L } from '../i18n';
 import { versioned } from '../lib/assets';
 import { entry, nth } from '../lib/checked.ts';
-import { bars, rows as compactRows, lanes, years, pct } from '../lib/timeline';
+import { bars, years, pct } from '../lib/timeline';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
@@ -50,7 +50,7 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
       <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
       {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}
     </div>
-    <div class="tl" id="timeline" style={`--lanes:${lanes};--rows:${compactRows}`}>
+    <div class="tl" id="timeline">
       <label class="tl-key"><input type="checkbox" />{l.t('cards.names')}</label>
       <div class="chart">
         <div class="yrs" aria-hidden="true">{years.map(y => <span style={`left:${pct(y.x)}`}>{y.y}</span>)}</div>
