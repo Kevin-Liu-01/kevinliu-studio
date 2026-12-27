@@ -17,6 +17,7 @@ export interface Launch {
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
     | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
     | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
+    | 'modes' | 'jar' | 'laptop'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -57,7 +58,10 @@ export const REELS: Reel[] = [
   ] },
   { films: [
     // Kevin's own projects, newest first
-    // ~/project-films, one 60 fps film a project; never posted, so dated by the day they went on the site
+    // ~/project-films, 60 fps; never posted, so dated by the day they went on the site
+    { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
+    { id: 'jarhead-film', project: 'Jarhead', card: 'jarhead', film: 'jar', date: '2026-12-26', width: 1280, height: 720, duration: 62 },
+    { id: 'agent-machines-film', project: 'Agent Machines', card: 'agent-machines', film: 'laptop', date: '2026-12-26', width: 1280, height: 720, duration: 64 },
     { id: 'sandbox-arena-film', project: 'Sandbox Arena', card: 'sandbox-arena', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
     { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
     { id: 'shirushi-film', project: 'Shirushi', card: 'shirushi', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
