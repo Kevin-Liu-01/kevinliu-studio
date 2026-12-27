@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { illustrations } from './illustrations.js';
 import { projects, face } from './data.js';
 
 const json = x => JSON.stringify(x, null, 1);
@@ -62,6 +63,8 @@ export const editions = {
     return amend(safe, "if (Ground.available && (fine.matches || params.has('og')))", "if (cv && Ground.available && (fine.matches || params.has('og')))");
   },
   'public/ex/markup.js': text => {
+    const shadow = "    if (!p || !p.box) return '';";
+    text = amend(text, shadow + '\n    // round ex.2', shadow + '\n    if (mediaOf(f, env).ground?.framed) return ""; // shadow is printed\n    // round ex.2');
     const anchor = 'const factOrder = (f) => STAT';
     const applied = anchor + '.filter(([k]) => f.facts[FACT[k]])';
     const order = amend(text, anchor, applied);
@@ -79,49 +82,82 @@ export const editions = {
     'Object.assign(FACE, ' + map(face) + ');'),
   'public/ex/media.gen.js': text => insert(text, '',
     'Object.assign(globalThis.MEDIA.media, ' + map(({ id }) => ({
+      pop: subject(id),
       ground: { framed: true, src: 'posters/' + id + '.webp', half: 'posters/' + id + '@0.5x.avif', w: 756, h: 1056 },
       logo: { src: 'media/' + id + '/logo.svg', kind: 'logo', fill: id !== 'fieldwork', ground: '#142f49' },
     })) + ');'),
 };
 
 const art = name => fs.readFileSync(new URL('art/' + name, import.meta.url));
-const svg = body => Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="756" height="1056">' + body + '</svg>');
 const motifs = {
   ashsong: '<path d="M-12 10Q0 -4 12 10T36 10T60 10T84 10M-12 16Q0 2 12 16T36 16T60 16T84 16"/>',
   emberfold: '<path d="M0 23L18 1H35L17 23ZM36 23L54 1H71L53 23Z"/>',
   entropic: '<path d="M2 6h12v12H2zM24 4l11 3-3 11-11-3zM43 9l8-5 5 8-8 5zM63 13h4v4h-4z"/>',
   fieldwork: '<path d="M0 12H72M12 0V24M36 0V24M60 0V24"/><path fill="white" d="M7 7h10v10H7zM55 7h10v10H55z"/>',
 };
+// A separate transparent foreground uses the original cards' cut ladder.
+// All detail, including the metal, ruling and cast shadow, is baked offline.
+const svg = (w,h,body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}">${body}</svg>`);
+const width = 810, height = 450, x = -27, y = 90;
+const subject = id => {
+  const src = 'media/' + id + '/subject.webp';
+  return {
+    src, hi: src, w: width, lw: width, h: height,
+    box: [x, y, x + width, y + height].map(v => v / 756),
+    cuts: [[.5, 'media/' + id + '/subject-half.webp', width/2]],
+  };
+};
+
 async function poster(f, photo) {
   const { id } = f;
   const { ink, panel, energy, deep, metalHi, metalLo } = face(f).hue;
-  const window = await sharp(photo).resize(694, 408, { fit: 'contain', background: deep }).png().toBuffer();
-  const border = svg(`<defs>
-    <linearGradient id="foil" x2="1" y2="1">
-      <stop stop-color="${metalHi}"/><stop offset=".22" stop-color="${metalLo}"/><stop offset=".5" stop-color="${metalHi}"/>
-      <stop offset=".76" stop-color="${energy}"/><stop offset="1" stop-color="${metalLo}"/>
+  const { scene, hero, etch } = illustrations[id](photo);
+  const rays = Array.from({ length: 54 }, (_, i) =>
+    `<path d="M378 355l-23 950 84 -2Z" transform="rotate(${i * 360/54} 378 355)" fill="${i%2 ? '#fff' : deep}"/>`).join('');
+  const border = svg(756,1056,`<defs>
+    <linearGradient id="foil" x2="1" y2=".04">
+      <stop stop-color="${metalLo}"/><stop offset=".16" stop-color="${metalHi}"/><stop offset=".29" stop-color="${metalLo}"/>
+      <stop offset=".48" stop-color="${metalHi}"/><stop offset=".61" stop-color="white"/>
+      <stop offset=".7" stop-color="${metalLo}"/><stop offset=".93" stop-color="${metalHi}"/><stop offset="1" stop-color="${deep}"/>
     </linearGradient>
-    <linearGradient id="base" x2=".3" y2="1">
-      <stop stop-color="${deep}"/><stop offset=".48" stop-color="${energy}"/>
-      <stop offset=".72" stop-color="${panel}"/><stop offset="1" stop-color="${energy}"/>
+    <linearGradient id="base" x2=".12" y2="1">
+      <stop stop-color="${deep}"/><stop offset=".42" stop-color="${energy}"/>
+      <stop offset=".55" stop-color="${panel}"/><stop offset=".8" stop-color="${energy}"/>
+      <stop offset=".96" stop-color="${panel}"/><stop offset="1" stop-color="${deep}"/>
     </linearGradient>
     <pattern width="72" height="24" id="m" patternUnits="userSpaceOnUse">
-      <g stroke="${ink}" stroke-width="2" fill="none">${motifs[id]}</g>
+      <g stroke="${ink}" stroke-width="2.8" fill="none">${motifs[id]}</g>
     </pattern>
-    </defs><rect width="756" height="1056" fill="url(#base)"/>
-    <rect width="756" height="1056" fill="url(#m)" opacity=".1"/>
+    <clipPath id="picture"><rect x="13" y="110" width="730" height="409" rx="10"/></clipPath>
+    </defs>
+    <rect width="756" height="1056" fill="url(#base)"/>
+    <g opacity=".19">${rays}</g>
+    <g fill="none" stroke="${deep}" stroke-width="2.5" opacity=".26">${etch}</g>
+    <rect width="756" height="1056" fill="url(#m)" opacity=".13"/>
+    <path fill="${deep}" d="M0 0H25V1056H0ZM731 0H756V1056H731Z"/>
+    <path fill="url(#foil)" d="M6 0H22V1056H6ZM734 0H750V1056H734Z"/>
+    <path fill="url(#m)" d="M6 0H22V1056H6ZM734 0H750V1056H734Z"/>
     <path fill="url(#foil)" d="M0 0H756V24H0ZM0 1032H756V1056H0Z"/>
     <path fill="url(#m)" d="M0 0H756V24H0ZM0 1032H756V1056H0Z"/>
-    <rect x="3" y="107" width="750" height="416" fill="${deep}" stroke="url(#foil)" stroke-width="5"/>
+    <rect x="6" y="103" width="744" height="423" rx="12" stroke="${deep}" stroke-width="5" fill="url(#foil)"/>
+    <g clip-path="url(#picture)"><g transform="translate(0 105)">${scene}</g></g>
+    <rect x="14" y="110" width="728" height="409" rx="10" stroke="${ink}" stroke-width="4" fill="none"/>
     <rect x="2" y="2" width="752" height="1052" rx="34" fill="none" stroke="url(#foil)" stroke-width="5"/>`);
-  return sharp(border).composite([{ input: window, left: 31, top: 111 }]).png().toBuffer();
+  const cut = svg(width,height,`<g transform="translate(${-x} ${105-y})">${hero}</g>`);
+  const fg = await sharp(cut,{ density: 144 }).resize(width).png().toBuffer();
+  const shadow = await sharp(fg).extract({ left:-x-7, top:0, width:756, height }).blur(8)
+    .linear([0,0,0,.55],[23,11,26,0]).png().toBuffer();
+  const image = await sharp(border).composite([{ input: shadow, left:0, top:y+11 }]).png().toBuffer();
+  return { image, fg };
 }
 
 export async function projectAssets() {
   const assets = new Map();
   for (const f of projects) {
     const { id } = f, photo = art(id + (id === 'entropic' ? '.png' : '.jpg'));
-    const image = await poster(f, photo);
+    const { image, fg } = await poster(f, photo);
+    assets.set('public/ex/' + subject(id).src, await sharp(fg).webp({ quality: 92 }).toBuffer());
+    assets.set('public/ex/' + subject(id).cuts[0][1], await sharp(fg).resize(width/2).webp({ quality: 86 }).toBuffer());
     assets.set('public/ex/posters/' + id + '.webp', await sharp(image).webp({ quality: 86 }).toBuffer());
     assets.set('public/ex/posters/' + id + '@0.5x.avif', await sharp(image).resize(378).avif({ quality: 63 }).toBuffer());
     assets.set('public/ex/media/' + id + '/logo.svg', art(id + '.svg'));
