@@ -2088,6 +2088,7 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - 2026-12-26: "grad photos 2026 has all my photos and how they should be split". The folder splits by shoot, then by person,
   so the collections are the four shoots and each person or group is one set, never mixed. The page had 1 photograph of the
   solo shoot and none of the first; 86 were added from them. The themes (Portraits, On Campus, Candids) are gone.
+- 2026-12-26: "Swap the 12". No photograph shows a thesis cover: it prints its author's name, readable at full size.
 - `public/photography` holds frames named by number, never by person. The Aurematica card still records the old
   site at aurematica.vercel.app, which redirects to /photography (308, `vercel.json` in Kevin-Liu-01/Aurematica).
 
