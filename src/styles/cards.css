@@ -15,6 +15,11 @@
   .card-views svg { width: 14px; height: 14px; }
 }
 .cards-page:not([data-timeline]) .tl, :root[data-mode=human] .cards-page[data-timeline] .posters { display: none; }
+/* Only the moving pictures are mirrored. All links stay in the live view. */
+.card-flight { position: fixed; inset: 0; overflow: clip; pointer-events: none; z-index: 4; }
+.card-flight > * { position: absolute; }
+.card-flight i { border-radius: 6px; }
+.cards-page[data-flying] :is(.posters .win, .clips i) { opacity: 0; }
 .bar-preview { position: fixed; pointer-events: none; z-index: 100; }
 .bar-preview img { display: block; width: 100%; aspect-ratio: 63 / 88; border-radius: 5.5% / 4%; box-shadow: 0 12px 38px #07173538, 0 2px 6px #07173524; }
 @media (prefers-reduced-motion: no-preference) {
@@ -35,12 +40,12 @@
 /* Bars can share a track. Empty tracks collapse on their own when filtered. */
 .clips { display: grid; grid-template-columns: 100%; align-content: start; }
 .clips a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; position: relative; grid-column: 1; left: var(--x); width: var(--w); min-width: 8px; grid-row: calc(var(--row) + 1); height: var(--step); display: grid; align-items: center; text-decoration: none; }
-.clips a::before { content: ''; height: 10px; border-radius: 6px; background: var(--e); transform: scaleY(var(--a)); }
+.clips a i { height: 10px; border-radius: 6px; background: var(--e); transform: scaleY(var(--a)); }
 .clips b { pointer-events: none; position: absolute; bottom: 100%; left: 0; padding: 3px 8px; font-size: 13px; border-radius: 8px; white-space: nowrap; color: var(--clay); background: var(--ink-1); visibility: hidden; }
 .clips .late b { right: 0; left: auto; }
 .clips a:is(:hover,:focus-visible) { z-index: 1; }
 .clips:not(:has(+ .bar-preview img)) a:is(:hover,:focus-visible) b { visibility: visible; }
-.clips a:is(:hover,:focus-visible)::before { transform: none; }
+.clips a:is(:hover,:focus-visible) i { transform: none; }
 .tl .off { display: none; }
 .tl:has(:checked) .clips a { grid-row: calc(var(--lane) + 1); height: 31px; align-items: end; }
 .tl:has(:checked) .clips b { visibility: visible; padding: 0; bottom: 10px; color: var(--ink-1); background: none; font-weight: 500; font-size: 12px; }
@@ -52,7 +57,7 @@
   .tl:has(:checked) .yrs { margin-left: var(--col); font-size: 12px; }
   .tl:has(:checked) .clips a { grid-row: auto; left: auto; width: 100%; min-height: 44px; height: auto; align-items: center; grid-template-columns: var(--col) auto; }
   .tl:has(:checked) .clips b { position: static; white-space: normal; grid-area: 1/1; line-height: 1.15; padding-right: 6px; }
-  .tl:has(:checked) .clips a::before { grid-area: 1/2; margin-left: var(--x); width: max(7px, var(--w)); }
+  .tl:has(:checked) .clips a i { grid-area: 1/2; margin-left: var(--x); width: max(7px, var(--w)); }
 }
 @media (max-width: 740px) {
   .tl:has(:checked) .yrs { padding-top: 32px; }
@@ -77,12 +82,13 @@
 .posters li[hidden] { display: none; }
 .posters .t { display: grid; gap: 8px; min-width: 0; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
 /* the poster's upper half, where its picture is: the lower half is the ground the card's text stands on, empty here */
-.posters .win { position: relative; display: block; aspect-ratio: 63 / 45; overflow: hidden; border-radius: 14px; box-shadow: var(--raise-s); }
-.posters .win .mini { border-radius: 0; box-shadow: none; transition: transform 260ms var(--ease, ease-out); }
-.posters .st { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 13px; background: var(--clay-hi); color: var(--ink-1); font: 700 13px/1 var(--sans); font-variant-numeric: tabular-nums; }
-.posters .st .i { width: 14px; height: 14px; }
-.posters .ds { display: flex; gap: 4px; margin-left: 3px; color: var(--ink-2); }
-@media (max-width: 519.98px) { .posters .st { left: 6px; top: 6px; height: 22px; padding: 0 7px; font-size: 12px; } .posters .ds { display: none; } }
+:is(.posters, .card-flight) .win { position: relative; display: block; aspect-ratio: 63 / 45; overflow: hidden; border-radius: 14px; box-shadow: var(--raise-s); }
+:is(.posters, .card-flight) .win .mini { border-radius: 0; box-shadow: none; transition: transform 260ms var(--ease, ease-out); }
+.card-flight > .win { position: absolute; aspect-ratio: auto; }
+:is(.posters, .card-flight) .st { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 13px; background: var(--clay-hi); color: var(--ink-1); font: 700 13px/1 var(--sans); font-variant-numeric: tabular-nums; }
+:is(.posters, .card-flight) .st .i { width: 14px; height: 14px; }
+:is(.posters, .card-flight) .ds { display: flex; gap: 4px; margin-left: 3px; color: var(--ink-2); }
+@media (max-width: 519.98px) { :is(.posters, .card-flight) .st { left: 6px; top: 6px; height: 22px; padding: 0 7px; font-size: 12px; } :is(.posters, .card-flight) .ds { display: none; } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .posters .t:hover .mini { transform: scale(1.04); } }
 .posters .w { color: var(--ink-2); font: 400 13px/18px var(--sans); }
 @media (max-width: 540px) {

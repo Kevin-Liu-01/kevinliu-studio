@@ -58,7 +58,7 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
           <a href={cardPath(c.f, code)} aria-label={c.f.title} data-print-src={print(c.f.id)} data-d={c.f.disciplines.map(words).join(' ')}
             class:list={{ late: c.x0 > .55 }}
             style={`--x:${pct(c.x0)};--w:${pct(c.x1 - c.x0)};--lane:${c.lane};--row:${c.row};--a:${c.weight};--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}>
-            <b>{c.f.title}</b>
+            <i aria-hidden="true"></i><b>{c.f.title}</b>
           </a>
         ))}</div>
       </div>
