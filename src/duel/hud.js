@@ -168,8 +168,8 @@ export function ask(o) {
   const lay = (/** @type {any} */ m, /** @type {number} */ i) => {
     const own = m.state, ready = !own || own === 'ready', extra = own ? extras(m) : [];
     const c = disc(m.discipline), x = m.power ? matchup(m.discipline, foeDisc) : 1, e = m.power ? expect(m) : null, ko = e && e.damage >= foeHp, share = e ? Math.min(100, Math.round((100 * e.damage) / o.foeMax)) : 0, sure = e?.accuracy ?? m.accuracy;
-    const doing = m.power ? `<b>${e?.power || m.power}${own && m.hits ? `×${m.hits.max}` : ''}</b> ${t('power')}${sure < 1 ? ` <span>${Math.round(sure * 100)}%</span>` : ''}` : extra.length ? esc(extra[0]) : t('support'), more = m.power && extra.length ? ` <span>${esc(extra[0])}</span>` : '';
-    const tag = ko ? `<em class="hi">${t('ko')}</em>` : x > 1 ? `<em class="hi">${t('strong')}</em>` : x < 1 ? `<em>${t('weak')}</em>` : '';
+    const doing = m.power ? `<b>${e?.power || m.power}${own && m.hits ? `×${m.hits.max}` : ''}</b> <i class="mv-w">${t('power')}</i>${sure < 1 ? ` <span>${Math.round(sure * 100)}%</span>` : ''}` : extra.length ? esc(extra[0]) : t('support'), more = m.power && extra.length ? ` <span>${esc(extra[0])}</span>` : '';
+    const tag = ko ? `<em class="hi ko">${t('ko')}</em>` : x > 1 ? `<em class="hi">${t('strong')}</em>` : x < 1 ? `<em>${t('weak')}</em>` : '';
     const b = own
       ? btn(`mv ab ${own}`, `<span class="cf ab-f" style="background-image:url(${o.who.card})"></span><span class="mv-n">${N.fitted(m.name)}</span><span class="mv-s">${ready ? doing + more : esc(N.battle(`ability.${own}`, {}))}</span>${ready ? tag : ''}`, null, { key: '5' })
       : btn('mv', `${pic(o.who.id, m.id)}<span class="mv-i">${mark(m.discipline)}</span><span class="mv-n">${N.fitted(m.name)}</span><span class="mv-s">${doing}${m.priority > 0 ? ` <span>${t('quick')}</span>` : ''}</span><span class="mv-u${m.pp <= 2 ? ' low' : ''}" title="${t('uses')}">${m.pp}<small>/${m.of ?? m.pp}</small></span>${tag}`, null, { key: String(i + 1), off: !can((a) => a.kind === 'move' && a.index === i) });
