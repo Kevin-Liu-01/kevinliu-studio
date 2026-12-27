@@ -70,6 +70,9 @@ export const editions = {
     const facts = amend(order, start, '${figs ? `' + start + '` : ""}');
     return amend(amend(facts, '<p class="span" data-days=', '${sp.exact ? `<p class="span" data-days='), end, end + '` : ""}');
   },
+  // A new project may have no counts yet. It ranks last instead of throwing,
+  // which left Play and Pack dead on the gallery.
+  'public/ex/engine.js': text => amend(text, 'fighters.map((f) => f.facts[r.fact].value)', 'fighters.map((f) => f.facts[r.fact]?.value ?? 0)'),
   'public/ex/fighters.js': text => insert(text, "if (typeof module === 'object' && module.exports) module.exports = { RULES, FIGHTERS };",
     'FIGHTERS.splice(5, 0, ...' + json(projects.slice(0, 2)) + ');\nFIGHTERS.splice(FIGHTERS.length - 3, 0, ...' + json(projects.slice(2)) + ');'),
   'public/ex/face.gen.js': text => insert(text, "  if (typeof module === 'object' && module.exports) module.exports = { FACE };",
