@@ -290,6 +290,7 @@
   function cast(f, env, lz = '') {
     const p = popOf(f, env);
     if (!p || !p.box) return '';
+    if (mediaOf(f, env).ground?.framed) return ""; // shadow is printed
     // round ex.2 (energy): baked once beside the subject (tools/art/keepout-cut.py), the same shadow prints as a plain
     // picture, so no mask or blur joins any repaint; the live mask stays only for a subject with no baked cast
     if (p.cast) {

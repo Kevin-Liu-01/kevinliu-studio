@@ -9658,6 +9658,26 @@ globalThis.MEDIA = {
 // Site editions start
 Object.assign(globalThis.MEDIA.media, {
  "ashsong": {
+  "pop": {
+   "src": "media/ashsong/subject.webp",
+   "hi": "media/ashsong/subject.webp",
+   "w": 810,
+   "lw": 810,
+   "h": 450,
+   "box": [
+    -0.03571428571428571,
+    0.11904761904761904,
+    1.0357142857142858,
+    0.7142857142857143
+   ],
+   "cuts": [
+    [
+     0.5,
+     "media/ashsong/subject-half.webp",
+     405
+    ]
+   ]
+  },
   "ground": {
    "framed": true,
    "src": "posters/ashsong.webp",
@@ -9673,6 +9693,26 @@ Object.assign(globalThis.MEDIA.media, {
   }
  },
  "emberfold": {
+  "pop": {
+   "src": "media/emberfold/subject.webp",
+   "hi": "media/emberfold/subject.webp",
+   "w": 810,
+   "lw": 810,
+   "h": 450,
+   "box": [
+    -0.03571428571428571,
+    0.11904761904761904,
+    1.0357142857142858,
+    0.7142857142857143
+   ],
+   "cuts": [
+    [
+     0.5,
+     "media/emberfold/subject-half.webp",
+     405
+    ]
+   ]
+  },
   "ground": {
    "framed": true,
    "src": "posters/emberfold.webp",
@@ -9688,6 +9728,26 @@ Object.assign(globalThis.MEDIA.media, {
   }
  },
  "entropic": {
+  "pop": {
+   "src": "media/entropic/subject.webp",
+   "hi": "media/entropic/subject.webp",
+   "w": 810,
+   "lw": 810,
+   "h": 450,
+   "box": [
+    -0.03571428571428571,
+    0.11904761904761904,
+    1.0357142857142858,
+    0.7142857142857143
+   ],
+   "cuts": [
+    [
+     0.5,
+     "media/entropic/subject-half.webp",
+     405
+    ]
+   ]
+  },
   "ground": {
    "framed": true,
    "src": "posters/entropic.webp",
@@ -9703,6 +9763,26 @@ Object.assign(globalThis.MEDIA.media, {
   }
  },
  "fieldwork": {
+  "pop": {
+   "src": "media/fieldwork/subject.webp",
+   "hi": "media/fieldwork/subject.webp",
+   "w": 810,
+   "lw": 810,
+   "h": 450,
+   "box": [
+    -0.03571428571428571,
+    0.11904761904761904,
+    1.0357142857142858,
+    0.7142857142857143
+   ],
+   "cuts": [
+    [
+     0.5,
+     "media/fieldwork/subject-half.webp",
+     405
+    ]
+   ]
+  },
   "ground": {
    "framed": true,
    "src": "posters/fieldwork.webp",

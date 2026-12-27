@@ -202,6 +202,8 @@
     "enamelBezel": "법랑 베젤"
   },
   "cards": {
+    "grid": "그리드",
+    "timeline": "타임라인",
     "title": "카드",
     "lead": "{name}의 이 프로젝트 {n}개는 {from}부터 {to}까지 제작되었습니다.",
     "source": "소스",

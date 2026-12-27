@@ -202,6 +202,8 @@
     "enamelBezel": "珐琅表圈"
   },
   "cards": {
+    "grid": "网格",
+    "timeline": "时间轴",
     "title": "卡牌",
     "lead": "{name} 在 {from} 至 {to} 期间完成了这 {n} 个项目。",
     "source": "源码",

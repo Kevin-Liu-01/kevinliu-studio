@@ -202,6 +202,8 @@
     "enamelBezel": "Lunette émaillée"
   },
   "cards": {
+    "grid": "Grille",
+    "timeline": "Chronologie",
     "title": "Cartes",
     "lead": "{name} a réalisé ces {n} projets entre {from} et {to}.",
     "source": "Source",

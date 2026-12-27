@@ -9,8 +9,8 @@
  "synced": "2026-12-24T02:15:38.626Z",
  "stages": {
   "cards": {
-   "files": 2188,
-   "bytes": 157040363,
+   "files": 2196,
+   "bytes": 157621607,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -34,13 +34,13 @@
     },
     "public/ex/engine.js": {
      "src": "r4/ex/engine.js",
-     "sha256": "7a01132af72d450493763125c4acd41b9ac5dbc15661670c4b686e1e2d41c089",
-     "bytes": 4332
+     "sha256": "fd04b6ce40d3260df7b9e09161ceebda507c68d211349f593cca8e731ecdcd40",
+     "bytes": 4338
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "83e7f65b05bd731f79f3187347048ebc1ca1f323e50ad463aad3058268dff143",
-     "bytes": 162175
+     "sha256": "e74fb524e1ae96dc1a43262abd56f1c5e1cb0d341c1ea398c8f30e614e454ace",
+     "bytes": 163550
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -54,8 +54,8 @@
     },
     "public/ex/markup.js": {
      "src": "r4/ex/markup.js",
-     "sha256": "c56acb17a4619c6530a57158a09d98ad090a3f6c957fc92190528bbcf3bc0b57",
-     "bytes": 77957
+     "sha256": "c1c220a2bf486b9ce38df9fc1e1f5716a6dc9ff528c41238e24f14cbc367efad",
+     "bytes": 78029
     },
     "public/ex/rituals.js": {
      "src": "r4/ex/rituals.js",
@@ -10834,13 +10834,13 @@
     },
     "public/ex/posters/ashsong.webp": {
      "src": "scripts/projects/publish.js",
-     "sha256": "02eb5b90a33022a29eec4ed046fcbd9b560bf04a3ed714cb2e2cce80cc7451f2",
-     "bytes": 90096
+     "sha256": "54ea5c750c72c93ebb2a212976632d5e85cb8a0eb1bc5bb3f7f96b98b1ae3bb9",
+     "bytes": 118840
     },
     "public/ex/posters/ashsong@0.5x.avif": {
      "src": "scripts/projects/publish.js",
-     "sha256": "1371453f9bf7114d4409696202d8d28facc7edb7f72284c36b2e7dff1dd96e33",
-     "bytes": 21514
+     "sha256": "618e36243394445c132759df4b890964457b40394bafcde3050fb69ea7e7afe9",
+     "bytes": 30170
     },
     "public/ex/media/ashsong/logo.svg": {
      "src": "scripts/projects/publish.js",
@@ -10849,18 +10849,18 @@
     },
     "public/og/ashsong.jpg": {
      "src": "scripts/projects/publish.js",
-     "sha256": "f5087920280d8f6380ce02930ddf51273bbdef1e8cfa3b753ca7c6f1738ac865",
-     "bytes": 113236
+     "sha256": "96a6ee618cce02c8581f5b09e61928c149c3c0da2d0d25309d53d379ef0ab0c3",
+     "bytes": 124537
     },
     "public/ex/posters/emberfold.webp": {
      "src": "scripts/projects/publish.js",
-     "sha256": "e5024310a13f7472c15ab00221285f7bc6b46836a631f71c24fe40d1667d6c66",
-     "bytes": 97136
+     "sha256": "b6ab0980f96a71206638f5ccf940f9ee7461ef34bd425e67ce55228dd57fe70b",
+     "bytes": 113986
     },
     "public/ex/posters/emberfold@0.5x.avif": {
      "src": "scripts/projects/publish.js",
-     "sha256": "de054602dde70a0638077b86ec81f9eb29f7bd33cf6863e31ca7f3526bd31ab4",
-     "bytes": 25794
+     "sha256": "03443f1d17ff8df1589495a2ef5d7bd268d0175b1a3302612bff635afa695b25",
+     "bytes": 32907
     },
     "public/ex/media/emberfold/logo.svg": {
      "src": "scripts/projects/publish.js",
@@ -10869,18 +10869,18 @@
     },
     "public/og/emberfold.jpg": {
      "src": "scripts/projects/publish.js",
-     "sha256": "b35c6029d7f5c1f8adcac61d39caf24bb17dc12dac08d1983627448417f5030c",
-     "bytes": 111683
+     "sha256": "5d5cc6c3aa31236f8c94b2a61d8629926fd3d6446b637c8e628f02c5170c0ac2",
+     "bytes": 124591
     },
     "public/ex/posters/entropic.webp": {
      "src": "scripts/projects/publish.js",
-     "sha256": "5de4e85039bc0fbc6ae8422a29460205201bf76f71934a288ccb299b8c5ae584",
-     "bytes": 80246
+     "sha256": "b81aa481b19941d0d0ce8151eedfa341d60715a0309e05cb4c2bbfe72a4c0453",
+     "bytes": 157292
     },
     "public/ex/posters/entropic@0.5x.avif": {
      "src": "scripts/projects/publish.js",
-     "sha256": "50565c9789acaecfbfb130707db05b3d7729245aa8e38711aeb03c5ab9036bb4",
-     "bytes": 21774
+     "sha256": "c152dad07a249f0292cf186c9f5520eb5035766290abd606b7cfa4b89f775dff",
+     "bytes": 34817
     },
     "public/ex/media/entropic/logo.svg": {
      "src": "scripts/projects/publish.js",
@@ -10889,18 +10889,18 @@
     },
     "public/og/entropic.jpg": {
      "src": "scripts/projects/publish.js",
-     "sha256": "360f653397c03a9043c876276c091ff4593e7d9f6713182bdeadbac45214a1d7",
-     "bytes": 106011
+     "sha256": "9e81c60ef98084d7cb15d06cc09c976bf2671f16f9a9f3f97344f317baa97083",
+     "bytes": 124088
     },
     "public/ex/posters/fieldwork.webp": {
      "src": "scripts/projects/publish.js",
-     "sha256": "28d98f7a8cd4fc8353d01b9e9127f622c7eabebb2d6da3f8932fe7892ae61e27",
-     "bytes": 85570
+     "sha256": "0f37af1beb00e3c04620f2c122cdc9c905ce17fc4abd1ac6f9d3bb0b16fd5adf",
+     "bytes": 76648
     },
     "public/ex/posters/fieldwork@0.5x.avif": {
      "src": "scripts/projects/publish.js",
-     "sha256": "f55afd6230b336d6410489deac639960c4065efa1eda7c664dabf309fc7ff376",
-     "bytes": 23045
+     "sha256": "bc1dc9e1d5f4f9160699e3cbeb16a221697acc63326623e95f4d3d4c70aceb9d",
+     "bytes": 23844
     },
     "public/ex/media/fieldwork/logo.svg": {
      "src": "scripts/projects/publish.js",
@@ -10909,8 +10909,8 @@
     },
     "public/og/fieldwork.jpg": {
      "src": "scripts/projects/publish.js",
-     "sha256": "7141d6fa30f63745e1bccf0460ebba393001f04eda63e7078922d27338980e99",
-     "bytes": 106404
+     "sha256": "41dd2699bc45f0544317771a84888abcb634eb0c63e14109c0464ccb5c194f13",
+     "bytes": 118730
     },
     "public/ex/media/ashsong/pop@0.25x.webp": {
      "src": "scripts/projects/publish.js",
@@ -10951,6 +10951,46 @@
      "src": "scripts/projects/publish.js",
      "sha256": "daeb42c8b73996c391479eba8372a424cb5b969d5ab545147f98563b828b2cc4",
      "bytes": 1338
+    },
+    "public/ex/media/ashsong/subject.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "8e1adcd9c3c95918bbd09b07467a294736cafa62f1947a9ed8abca59e1920a63",
+     "bytes": 62222
+    },
+    "public/ex/media/ashsong/subject-half.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "f8aa3f6abdf18fd01f0471e624245f401ff5c981359a7a1dc9d1fbc3c55fbf81",
+     "bytes": 28466
+    },
+    "public/ex/media/emberfold/subject.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "da90e1e492d173737588bd057932d30812aa9efcb72883cb7f8ffdbb0cab05fc",
+     "bytes": 62628
+    },
+    "public/ex/media/emberfold/subject-half.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "375f1f79728c5386572056f2da43690ce7e10191fa78655845877c73b29290b8",
+     "bytes": 24808
+    },
+    "public/ex/media/entropic/subject.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "3d6762784c1aec5ce9253acabbbbc5d00a5439d926438003c1ad773e3d082dd8",
+     "bytes": 79852
+    },
+    "public/ex/media/entropic/subject-half.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "d4b782614a308a4558d21e94702fba2d478e200f741ea65ccdcb7f3711056766",
+     "bytes": 35784
+    },
+    "public/ex/media/fieldwork/subject.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "e4f87756ae95b54a84665efe5958a155dad8819e48fe68865d34ebdfcec298b5",
+     "bytes": 63542
+    },
+    "public/ex/media/fieldwork/subject-half.webp": {
+     "src": "scripts/projects/publish.js",
+     "sha256": "1fbf639f72e343d46bb319fb1bfb9a7aeca6d2bb8205d2a571ad67a5a373b35a",
+     "bytes": 24548
     }
    }
   },

@@ -51,7 +51,7 @@
   function derive(rules, fighters) {
     const byId = {};
     const ranks = {};
-    for (const r of Object.values(rules.stats)) ranks[r.fact] = percentile(fighters.map((f) => f.facts[r.fact].value));
+    for (const r of Object.values(rules.stats)) ranks[r.fact] = percentile(fighters.map((f) => f.facts[r.fact]?.value ?? 0));
     fighters.forEach((f, i) => {
       const rank = {};
       for (const fact of Object.keys(ranks)) rank[fact] = ranks[fact][i];
