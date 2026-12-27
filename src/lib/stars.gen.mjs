@@ -43,7 +43,7 @@ export default {
    "2026-12-27"
   ],
   "katagami": [
-   277,
+   278,
    "2026-12-27"
   ],
   "glyphfield": [
@@ -91,7 +91,7 @@ export default {
    "2026-12-27"
   ],
   "local-search": [
-   17,
+   18,
    "2026-12-27"
   ],
   "bday-land": [

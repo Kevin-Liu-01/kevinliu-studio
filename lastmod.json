@@ -4,8 +4,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/about": {
-  "hash": "ad38178b75ec348f",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "6a1f6c62e64dbd6f",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/battle": {
   "hash": "93bf5fb74f0cee4c",
@@ -88,16 +88,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/cards/katagami": {
-  "hash": "766782fb9aa4492a",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "aeae47bd4b72e015",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/cards/kevin-wiki": {
   "hash": "5ff845425c331778",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/cards/local-search": {
-  "hash": "fa464275df6becba",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "4a8c3fef4a545128",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/cards/loop": {
   "hash": "dc3203022e8da197",
@@ -164,8 +164,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/de/about": {
-  "hash": "2b75d4911772d1dc",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "161d7c23ba59e693",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/de/battle": {
   "hash": "1bfcaa894cedc3cb",
@@ -248,16 +248,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/de/cards/katagami": {
-  "hash": "0c06b180162aa82c",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "27023abaf4ec541d",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/de/cards/kevin-wiki": {
   "hash": "9ba90e2c6b5e4728",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/de/cards/local-search": {
-  "hash": "5360574d3855c477",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "48d53df2fc317e9c",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/de/cards/loop": {
   "hash": "8be3366be0835f18",
@@ -320,8 +320,8 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/de/launches": {
-  "hash": "a5acf5155cc13676",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "ae569f4d3fda9ef6",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/de/photography": {
   "hash": "21809291fbe5589d",
@@ -332,8 +332,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/es/about": {
-  "hash": "be7a5383cb8dbf47",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "dc08361fae1e9711",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/es/battle": {
   "hash": "49e3a93b5e4a50fe",
@@ -416,16 +416,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/es/cards/katagami": {
-  "hash": "4f503f2d5a4375a9",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "a6df645a9db06292",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/es/cards/kevin-wiki": {
   "hash": "239146d70a8e3962",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/es/cards/local-search": {
-  "hash": "334ab787b21f3d82",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "83b43ce6378e70b4",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/es/cards/loop": {
   "hash": "aad08dbcb642e73e",
@@ -488,8 +488,8 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/es/launches": {
-  "hash": "11370cb1ae239a6d",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "36f48dc77e965fae",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/es/photography": {
   "hash": "1822901a35c4034a",
@@ -500,8 +500,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/fr/about": {
-  "hash": "da6adb519e21d57e",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "ae03c4a98d5e9262",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/fr/battle": {
   "hash": "8e1579d1e6aa1a52",
@@ -584,16 +584,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/fr/cards/katagami": {
-  "hash": "ebad0fa88173538f",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "d1a1a7addb3aac86",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/fr/cards/kevin-wiki": {
   "hash": "b57a0d28045bdce7",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/fr/cards/local-search": {
-  "hash": "6b43cc56eb34affe",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "b2a9e780bd6f5224",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/fr/cards/loop": {
   "hash": "f96efc5ebab595fb",
@@ -656,8 +656,8 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/fr/launches": {
-  "hash": "edc674da99429549",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "8d2843185e420b3a",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/fr/photography": {
   "hash": "a0e5e714c2d6a9f2",
@@ -668,8 +668,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/ja/about": {
-  "hash": "79a998e0807a92e9",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "6c69fca2ed0462da",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ja/battle": {
   "hash": "8f23fb3ddb019a0c",
@@ -752,16 +752,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/ja/cards/katagami": {
-  "hash": "627abbf661872d43",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "0438979fd0b881b7",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ja/cards/kevin-wiki": {
   "hash": "9a9c628a3ca5efbb",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/ja/cards/local-search": {
-  "hash": "a046b5028f453209",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "dba334674ce2faf7",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ja/cards/loop": {
   "hash": "73c1ca516fd90731",
@@ -824,8 +824,8 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/ja/launches": {
-  "hash": "741fbcd2c9cd3c2f",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "aa0e21130a4be672",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ja/photography": {
   "hash": "a010615d79967270",
@@ -836,8 +836,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/ko/about": {
-  "hash": "9515a52965c81098",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "e0fc07d30da56028",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ko/battle": {
   "hash": "c6aea5ec9bc3581f",
@@ -920,16 +920,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/ko/cards/katagami": {
-  "hash": "4df3ac5aa592846d",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "669057dcdb3db93e",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ko/cards/kevin-wiki": {
   "hash": "2882d4985614364e",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/ko/cards/local-search": {
-  "hash": "ccd307a88c5e86e7",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "3e5413a53f79f693",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ko/cards/loop": {
   "hash": "7651fc9c74030186",
@@ -992,16 +992,16 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/ko/launches": {
-  "hash": "9aa45ce2b389077c",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "cd0700875f924904",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/ko/photography": {
   "hash": "c014f8517a4d0535",
   "date": "2026-12-27T06:02:43.090Z"
  },
  "/launches": {
-  "hash": "ff53f5f2b8d1ca9c",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "450533d9430b7714",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/photography": {
   "hash": "9336bbe0e45188a2",
@@ -1012,8 +1012,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/pt/about": {
-  "hash": "05857891c2b16e0a",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "2d963fcdfd45f898",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/pt/battle": {
   "hash": "1786fb207a757587",
@@ -1096,16 +1096,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/pt/cards/katagami": {
-  "hash": "322b3482481a83a1",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "8e9a9c6e0ae904c8",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/pt/cards/kevin-wiki": {
   "hash": "cfca405bf022de09",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/pt/cards/local-search": {
-  "hash": "21296f4252a4e55d",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "f166974bfec72507",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/pt/cards/loop": {
   "hash": "7df074cef62472ea",
@@ -1168,8 +1168,8 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/pt/launches": {
-  "hash": "c06a12b80917a863",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "f6d7552f856216bf",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/pt/photography": {
   "hash": "25997046cd0629d2",
@@ -1180,8 +1180,8 @@
   "date": "2026-12-27T03:51:06.359Z"
  },
  "/zh/about": {
-  "hash": "fbfba044b390ca26",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "afeac3d5b7457670",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/zh/battle": {
   "hash": "b3d605a8f2259a52",
@@ -1264,16 +1264,16 @@
   "date": "2026-12-27T01:23:15.851Z"
  },
  "/zh/cards/katagami": {
-  "hash": "fac3946804a0aced",
-  "date": "2026-12-27T03:51:06.359Z"
+  "hash": "d3877170374ccb6c",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/zh/cards/kevin-wiki": {
   "hash": "6b5f818aa2b4b3e0",
   "date": "2026-12-26T22:51:05.919Z"
  },
  "/zh/cards/local-search": {
-  "hash": "aab43c70c8ece568",
-  "date": "2026-12-27T01:23:15.851Z"
+  "hash": "bb922ec1571c9832",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/zh/cards/loop": {
   "hash": "fe9c4fb4f1ce481c",
@@ -1336,8 +1336,8 @@
   "date": "2026-12-27T03:04:58.278Z"
  },
  "/zh/launches": {
-  "hash": "c5349d4f144b6cd4",
-  "date": "2026-12-27T09:14:18.549Z"
+  "hash": "27ed14d6622982dd",
+  "date": "2026-12-27T22:03:38.686Z"
  },
  "/zh/photography": {
   "hash": "f1b8a422b52e4567",
