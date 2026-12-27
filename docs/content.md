@@ -42,11 +42,14 @@ his /about sentence, the first fact and `jobTitle`. Translated homes and twins k
 Added on 2026-11-07 (`docs/seo.md`): `FACTS`, public facts about Kevin with their sources, for the About section of
 the llms files and the questions on `/about`; `ALSO_KNOWN_AS`; Devpost among the profiles. Kevin may strike any line.
 
-Added on 2026-12-24: `/photography`, Kevin's gallery Aurematica, moved from aurematica.vercel.app. 93 photographs of
+Added on 2026-12-24: `/photography`, Kevin's gallery Aurematica, moved from aurematica.vercel.app. 179 photographs of
 Princeton graduates, Canon EOS Rebel T2i (read from the camera files). `src/lib/photography.ts` holds every photograph,
-its alt and its place on the page; `HUNG` is the rows. To add one, put its 2560 px WebP master in, run
-`scripts/photo-encode.mjs`, then list it and hang it. The collections are named for what they hold (Portraits, On Campus,
-Graduation, Families, Friends, Candids) with a count, and a caption is the place: no line describes a photograph. `LOOKS` picks the
+its alt and its place on the page; `HUNG` is the split. Since 2026-12-26 the split is Kevin's own, from his folder of the
+shoots (`~/Downloads/Grad Photos 2026`, about 800 JPEGs): one collection a shoot, in the order he took them (Friends, Solo,
+Family, More Friends), and inside it one set for each person or group. The folder is named for people; nothing here may be,
+and none of the 86 frames added that day shows a thesis cover, which prints its author's name. Twelve of the first 93 do
+(5923, 5929, 5935, 5956, 5958, 5971, 5994, 5999, 6000, 6001, 6017, 6019); whether they stay is Kevin's call. To add one, list it, hang it in its own
+person's set, then run `node scripts/photo-encode.mjs <that folder>`. A caption is the place: no line describes a photograph. `LOOKS` picks the
 photograph the booking form shows for each kind of shoot. The page gives no price, package or reply time: Kevin has set none.
 
 ## Rules the content keeps

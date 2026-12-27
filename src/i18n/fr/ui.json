@@ -315,12 +315,10 @@
     "rooms": "Collections",
     "count": "{n} photos",
     "kind": {
-      "portraits": "Portraits",
-      "campus": "Sur le campus",
-      "graduation": "Diplômes",
-      "families": "Familles",
       "friends": "Amis",
-      "candids": "Sur le vif"
+      "solo": "Solo",
+      "family": "Famille",
+      "more": "Autres amis"
     },
     "caption": "{who}. {where}.",
     "who": {
@@ -328,7 +326,9 @@
       "two": "Deux diplômés",
       "three": "Trois diplômées",
       "four": "Quatre diplômées",
+      "five": "Cinq diplômés",
       "six": "Six diplômées",
+      "pair": "Deux amis",
       "family": "Une famille",
       "guest": "Un invité"
     },
@@ -343,7 +343,16 @@
       "fountain": "Fontaine",
       "lawn": "Pelouse",
       "tower": "Tour de l’horloge",
-      "courtyard": "Cour"
+      "courtyard": "Cour",
+      "gym": "Salle de sport",
+      "library": "Bibliothèque",
+      "gate": "Grille en fer",
+      "path": "Allée",
+      "steps": "Escalier de pierre",
+      "doorway": "Entrée",
+      "colonnade": "Colonnade",
+      "marble": "Marches de marbre",
+      "white": "Mur blanc"
     },
     "close": "Fermer",
     "previous": "Photographie précédente",

@@ -315,12 +315,10 @@
     "rooms": "作品集",
     "count": "{n}张照片",
     "kind": {
-      "portraits": "人像",
-      "campus": "校园",
-      "graduation": "毕业",
-      "families": "家人",
       "friends": "朋友",
-      "candids": "抓拍"
+      "solo": "单人",
+      "family": "家人",
+      "more": "朋友 2"
     },
     "caption": "{who}，{where}",
     "who": {
@@ -328,7 +326,9 @@
       "two": "两名毕业生",
       "three": "三名毕业生",
       "four": "四名毕业生",
+      "five": "五名毕业生",
       "six": "六名毕业生",
+      "pair": "两位朋友",
       "family": "一家人",
       "guest": "来客"
     },
@@ -343,7 +343,16 @@
       "fountain": "喷泉",
       "lawn": "草坪",
       "tower": "钟楼",
-      "courtyard": "庭院"
+      "courtyard": "庭院",
+      "gym": "健身房",
+      "library": "图书馆",
+      "gate": "铁门",
+      "path": "小路",
+      "steps": "石阶",
+      "doorway": "门口",
+      "colonnade": "柱廊",
+      "marble": "大理石台阶",
+      "white": "白墙"
     },
     "close": "关闭",
     "previous": "上一张",

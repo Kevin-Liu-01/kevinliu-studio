@@ -315,12 +315,10 @@
     "rooms": "Colecciones",
     "count": "{n} fotos",
     "kind": {
-      "portraits": "Retratos",
-      "campus": "En el campus",
-      "graduation": "Graduación",
-      "families": "Familias",
       "friends": "Amigos",
-      "candids": "Al natural"
+      "solo": "En solitario",
+      "family": "Familia",
+      "more": "Más amigos"
     },
     "caption": "{who}. {where}.",
     "who": {
@@ -328,7 +326,9 @@
       "two": "Dos graduados",
       "three": "Tres graduadas",
       "four": "Cuatro graduadas",
+      "five": "Cinco graduados",
       "six": "Seis graduadas",
+      "pair": "Dos amigos",
       "family": "Una familia",
       "guest": "Un invitado"
     },
@@ -343,7 +343,16 @@
       "fountain": "Fuente",
       "lawn": "Césped",
       "tower": "Torre del reloj",
-      "courtyard": "Patio"
+      "courtyard": "Patio",
+      "gym": "Gimnasio",
+      "library": "Biblioteca",
+      "gate": "Puerta de hierro",
+      "path": "Camino",
+      "steps": "Escalera de piedra",
+      "doorway": "Entrada",
+      "colonnade": "Columnata",
+      "marble": "Escalinata de mármol",
+      "white": "Pared blanca"
     },
     "close": "Cerrar",
     "previous": "Fotografía anterior",

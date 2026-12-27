@@ -315,12 +315,10 @@
     "rooms": "コレクション",
     "count": "{n}枚",
     "kind": {
-      "portraits": "ポートレート",
-      "campus": "キャンパス",
-      "graduation": "卒業",
-      "families": "家族",
       "friends": "友人",
-      "candids": "スナップ"
+      "solo": "ソロ",
+      "family": "家族",
+      "more": "友人 2"
     },
     "caption": "{who}、{where}",
     "who": {
@@ -328,7 +326,9 @@
       "two": "2人の卒業生",
       "three": "3人の卒業生",
       "four": "4人の卒業生",
+      "five": "5人の卒業生",
       "six": "6人の卒業生",
+      "pair": "2人の友人",
       "family": "家族",
       "guest": "ゲスト"
     },
@@ -343,7 +343,16 @@
       "fountain": "噴水",
       "lawn": "芝生",
       "tower": "時計塔",
-      "courtyard": "中庭"
+      "courtyard": "中庭",
+      "gym": "ジム",
+      "library": "図書館",
+      "gate": "鉄の門",
+      "path": "小道",
+      "steps": "石の階段",
+      "doorway": "入口",
+      "colonnade": "列柱",
+      "marble": "大理石の階段",
+      "white": "白い壁"
     },
     "close": "閉じる",
     "previous": "前の写真",

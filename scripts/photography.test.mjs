@@ -17,7 +17,7 @@ test('a frame hangs once, is numbered in order and has its own alt', () => {
   assert.equal(new Set(PHOTOS.map((p) => p.frame)).size, PHOTOS.length);
   assert.deepEqual(PHOTOS.map((p) => p.n), PHOTOS.map((_, i) => i + 1));
   assert.equal(new Set(PHOTOS.map((p) => p.alt)).size, PHOTOS.length);
-  assert.equal(ROOMS.length, 6);
+  assert.equal(ROOMS.length, 4);
   assert.equal(OPENING.length, 4);
 });
 

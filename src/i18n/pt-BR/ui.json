@@ -315,12 +315,10 @@
     "rooms": "Coleções",
     "count": "{n} fotos",
     "kind": {
-      "portraits": "Retratos",
-      "campus": "No campus",
-      "graduation": "Formatura",
-      "families": "Famílias",
       "friends": "Amigos",
-      "candids": "Ao natural"
+      "solo": "Solo",
+      "family": "Família",
+      "more": "Mais amigos"
     },
     "caption": "{who}. {where}.",
     "who": {
@@ -328,7 +326,9 @@
       "two": "Dois formandos",
       "three": "Três formandas",
       "four": "Quatro formandas",
+      "five": "Cinco formandos",
       "six": "Seis formandas",
+      "pair": "Dois amigos",
       "family": "Uma família",
       "guest": "Um convidado"
     },
@@ -343,7 +343,16 @@
       "fountain": "Fonte",
       "lawn": "Gramado",
       "tower": "Torre do relógio",
-      "courtyard": "Pátio"
+      "courtyard": "Pátio",
+      "gym": "Academia",
+      "library": "Biblioteca",
+      "gate": "Portão de ferro",
+      "path": "Caminho",
+      "steps": "Escada de pedra",
+      "doorway": "Entrada",
+      "colonnade": "Colunata",
+      "marble": "Degraus de mármore",
+      "white": "Parede branca"
     },
     "close": "Fechar",
     "previous": "Fotografia anterior",
