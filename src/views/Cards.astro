@@ -1,9 +1,8 @@
 ---
 import '../styles/mini.css';
-// Every card as a poster, filtered by discipline, over the record of making: each card's span from its first to its last
-// commit date on one ruler (lib/timeline.ts). The posters are links to the card pages; the poster is what travels into
-// the card page's stand. In the Machine view each card is its row of the twin's table.
+// The grid and timeline share their discipline filter and localized card links.
 import Base from '../layouts/Base.astro';
+import VIEW from '../scripts/card-view.js?raw';
 import FILTER from '../scripts/filter.js?raw';
 import '../styles/cards.css';
 import { fighters, repoOf, miniHtml, hueOf, M } from '../lib/cards';
@@ -12,13 +11,19 @@ import { mdHtml } from '../lib/machine';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
 import { L } from '../i18n';
-import { nth } from '../lib/checked.ts';
+import { versioned } from '../lib/assets';
+import { entry, nth } from '../lib/checked.ts';
 import { bars, rows as compactRows, lanes, years, pct } from '../lib/timeline';
 interface Props { code: string }
 const { code } = Astro.props;
 const l = L(code);
 const CARDS_LEAD = cardsLead(code);
 const cardList = cardListIn(code);
+// Use the same flattened faces as the pack. The URL is inert until a bar is previewed.
+const faces = import.meta.glob<string>('../battle/prints/*.webp', { eager: true, query: '?url', import: 'default' });
+const print = (id: string) => code === 'en'
+  ? entry(faces, `../battle/prints/${id}.webp`, 'preview')
+  : versioned(`/editions/${code}/${id}.webp`);
 const title = l.t('cards.title');
 const rows = cardsRows(code);
 const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l.t('cards.pageName', { name: NAME }), description: CARDS_LEAD, image: `${SITE}/share/cards.jpg`, crumbs: [[title, l.p('/cards')]], mainEntity: { '@id': cardList['@id'] }, code }), cardList);
@@ -32,15 +37,25 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
 ---
 <Base seo={{ title, description: CARDS_LEAD, path: l.p('/cards'), share: 'cards', imageAlt: l.t('cards.imageAlt', { n: fighters.length, name: NAME }), jsonld }}>
   <main class="cards-page" id="main">
-    <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${title}`)} /></div>
+    <div class="cards-head">
+      <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${title}`)} /></div>
+      <div class="card-views" role="group" aria-label={l.t('frame.view')} hidden>
+        <button type="button" aria-pressed="true" aria-controls="grid"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>{l.t('cards.grid')}</button>
+        <button type="button" aria-pressed="false" aria-controls="timeline"><svg viewBox="0 0 16 16" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2 3h9M5 8h9M8 13h5"/></svg>{l.t('cards.timeline')}</button>
+      </div>
+    </div>
     {/* the lead is the page description and the Machine view's line; the human view prints no lead (BRIEF section 5) */}
     <p class="lede mx">{CARDS_LEAD}</p>
-    <div class="tl" style={`--lanes:${lanes};--rows:${compactRows}`}>
+    <div class="filt" data-plates role="group" aria-label={title}>
+      <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
+      {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}
+    </div>
+    <div class="tl" id="timeline" style={`--lanes:${lanes};--rows:${compactRows}`}>
       <label class="tl-key"><input type="checkbox" />{l.t('cards.names')}</label>
       <div class="chart">
         <div class="yrs" aria-hidden="true">{years.map(y => <span style={`left:${pct(y.x)}`}>{y.y}</span>)}</div>
         <div class="clips">{bars.map(c => (
-          <a href={cardPath(c.f, code)} aria-label={c.f.title} data-d={c.f.disciplines.map(words).join(' ')}
+          <a href={cardPath(c.f, code)} aria-label={c.f.title} data-print-src={print(c.f.id)} data-d={c.f.disciplines.map(words).join(' ')}
             class:list={{ late: c.x0 > .55 }}
             style={`--x:${pct(c.x0)};--w:${pct(c.x1 - c.x0)};--lane:${c.lane};--row:${c.row};--a:${c.weight};--e:${hueOf(c.f).energy ?? '#c9c2b8'}`}>
             <b>{c.f.title}</b>
@@ -48,11 +63,8 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
         ))}</div>
       </div>
     </div>
-    <div class="filt" data-plates role="group" aria-label={title}>
-      <button type="button" aria-pressed="true" data-d="">{l.t('twin.everyCard')}</button>
-      {discs.map((d) => <button type="button" aria-pressed="false" data-d={words(d)}><Fragment set:html={M.icon(d.toLowerCase())} />{l.disc(d)}</button>)}
-    </div>
-    <ol class="posters">
+    <script is:inline set:html={VIEW} />
+    <ol class="posters" id="grid">
       {fighters.map((f, i) => {
         const repo = repoOf(f), live = projectIn(f, code);
         return <li class="sw" data-d={f.disciplines.map(words).join(' ')}><span class="hx"><a class="t" href={cardPath(f, code)}><Fragment set:html={miniHtml(f)} /><b>{f.title}</b></a><span class="w">{score(whatIn(f, code))}</span>
@@ -61,5 +73,6 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
     </ol>
     {/* after the list it binds: a classic inline script runs as it is parsed, so printed above the list it found none */}
     <script is:inline set:html={FILTER} />
+    <script>import '../scripts/card-preview.js';</script>
   </main>
 </Base>

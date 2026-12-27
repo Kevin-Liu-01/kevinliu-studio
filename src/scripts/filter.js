@@ -29,7 +29,7 @@
     const animate = save && typeof matchMedia === 'function' &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches &&
       !document.documentElement.hasAttribute('data-paused') && list.animate;
-    const before = animate && visible();
+    const before = animate && list.getClientRects().length && visible();
     for (const animation of motion.values()) animation.cancel();
     motion.clear();
 

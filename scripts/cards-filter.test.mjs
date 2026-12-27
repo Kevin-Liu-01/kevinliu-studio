@@ -43,7 +43,7 @@ const docUpTo = (/** @type {string} */ html) => {
   const buttons = filt ? [...filt[1].matchAll(/<button[^>]*>/g)].map((m) => el(attrsOf(m[0]))) : [];
   const g = filt ? el({}) : null;
   if (g) Object.assign(g, { querySelectorAll: () => buttons });
-  const ol = /<ol class="posters">([\s\S]*?)(<\/ol>|$)/.exec(html);
+  const ol = /<ol class="posters"[^>]*>([\s\S]*?)(<\/ol>|$)/.exec(html);
   const items = ol ? [...ol[1].matchAll(/<li\b[^>]*>/g)].map((m) => el(attrsOf(m[0]))) : [];
   const clips = /<div class="clips">([\s\S]*?)<\/div>/.exec(html);
   const bars = clips ? [...clips[1].matchAll(/<a\b[^>]*>/g)].map(m => el(attrsOf(m[0]))) : [];
@@ -59,7 +59,16 @@ test('/cards: the discipline filter binds its list, and a press hides at least o
     const html = fs.readFileSync(path.join(DIST, f), 'utf8');
     const links = docUpTo(html).bars.map(a => a.attrs.href);
     const cards = [...html.matchAll(/<a class="t" href="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(new Set(links).size, 35);
+    assert.equal(new Set(links).size, cards.length);
+    assert.match(html, /aria-pressed="true" aria-controls="grid"/);
+    assert.match(html, /aria-pressed="false" aria-controls="timeline"/);
+    for (const bar of docUpTo(html).bars) {
+      const id = bar.attrs.href.split('/').pop();
+      const folder = path.dirname(f);
+      const src = bar.attrs['data-print-src'].split('?')[0];
+      assert.ok(src.startsWith(folder === '.' ? '/_astro/' + id + '.' : '/editions/' + folder + '/' + id + '.webp'), src);
+      assert.ok(fs.existsSync(path.join(DIST, src)), src);
+    }
     assert.deepEqual(links.sort(), cards.sort(), 'each timeline bar opens its localized card');
     const about = fs.readFileSync(path.join(DIST, f.replace('cards.html', 'about.html')), 'utf8');
     assert.doesNotMatch(about, /class="(?:runs lz|tl)"/);

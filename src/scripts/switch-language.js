@@ -44,7 +44,7 @@ async function fonts(page) {
 const attributes = [
   'aria-label', 'aria-description', 'aria-selected', 'title', 'alt', 'placeholder', 'data-tip',
   'data-pause', 'data-visit', 'data-frame-label', 'data-art-label', 'data-numbers', 'data-moves',
-  'data-home', 'data-words', 'data-title-mat', 'data-title-arena', 'data-unavailable', 'data-health',
+  'data-print-src', 'data-home', 'data-words', 'data-title-mat', 'data-title-arena', 'data-unavailable', 'data-health',
   'data-name', 'data-of', 'data-subject', 'data-in', 'data-done', 'data-n', 'data-d',
 ];
 function labels(el, source) {

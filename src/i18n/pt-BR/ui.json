@@ -202,6 +202,8 @@
     "enamelBezel": "Bisel esmaltado"
   },
   "cards": {
+    "grid": "Grade",
+    "timeline": "Linha do tempo",
     "title": "Cartas",
     "lead": "{name} criou estes {n} projetos entre {from} e {to}.",
     "source": "Código-fonte",

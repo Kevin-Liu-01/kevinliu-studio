@@ -202,6 +202,8 @@
     "enamelBezel": "琺瑯ベゼル"
   },
   "cards": {
+    "grid": "グリッド",
+    "timeline": "タイムライン",
     "title": "カード",
     "lead": "{name}が{from}から{to}にかけて手がけた{n}件のプロジェクトです。",
     "source": "ソースコード",
