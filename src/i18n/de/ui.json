@@ -315,12 +315,10 @@
     "rooms": "Sammlungen",
     "count": "{n} Fotos",
     "kind": {
-      "portraits": "Porträts",
-      "campus": "Auf dem Campus",
-      "graduation": "Abschluss",
-      "families": "Familien",
       "friends": "Freunde",
-      "candids": "Spontan"
+      "solo": "Solo",
+      "family": "Familie",
+      "more": "Mehr Freunde"
     },
     "caption": "{who}. {where}.",
     "who": {
@@ -328,7 +326,9 @@
       "two": "Abschluss zu zweit",
       "three": "Abschluss zu dritt",
       "four": "Abschluss zu viert",
+      "five": "Abschluss zu fünft",
       "six": "Abschluss zu sechst",
+      "pair": "Zwei Freunde",
       "family": "Familie",
       "guest": "Gast"
     },
@@ -343,7 +343,16 @@
       "fountain": "Brunnen",
       "lawn": "Rasen",
       "tower": "Uhrturm",
-      "courtyard": "Innenhof"
+      "courtyard": "Innenhof",
+      "gym": "Fitnessraum",
+      "library": "Bibliothek",
+      "gate": "Eisentor",
+      "path": "Weg",
+      "steps": "Steintreppe",
+      "doorway": "Eingang",
+      "colonnade": "Säulengang",
+      "marble": "Marmorstufen",
+      "white": "Weiße Wand"
     },
     "close": "Schließen",
     "previous": "Vorherige Fotografie",

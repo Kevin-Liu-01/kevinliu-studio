@@ -315,12 +315,10 @@
     "rooms": "Collections",
     "count": "{n} photos",
     "kind": {
-      "portraits": "Portraits",
-      "campus": "On Campus",
-      "graduation": "Graduation",
-      "families": "Families",
       "friends": "Friends",
-      "candids": "Candids"
+      "solo": "Solo",
+      "family": "Family",
+      "more": "More Friends"
     },
     "caption": "{who}. {where}.",
     "who": {
@@ -328,7 +326,9 @@
       "two": "Two graduates",
       "three": "Three graduates",
       "four": "Four graduates",
+      "five": "Five graduates",
       "six": "Six graduates",
+      "pair": "Two friends",
       "family": "A family",
       "guest": "A guest"
     },
@@ -343,7 +343,16 @@
       "fountain": "Fountain",
       "lawn": "Lawn",
       "tower": "Clock tower",
-      "courtyard": "Courtyard"
+      "courtyard": "Courtyard",
+      "gym": "Gym",
+      "library": "Library",
+      "gate": "Iron gate",
+      "path": "Path",
+      "steps": "Stone steps",
+      "doorway": "Doorway",
+      "colonnade": "Colonnade",
+      "marble": "Marble steps",
+      "white": "White wall"
     },
     "close": "Close",
     "previous": "Previous Photograph",

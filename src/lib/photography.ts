@@ -1,5 +1,5 @@
 // Aurematica, Kevin's photographs, at /photography (Kevin, 2026-12-24: "in the style of a museum magazine", "actually
-// work as a photographer's contact", moved here from aurematica.vercel.app). 93 photographs in six rooms. The files are
+// work as a photographer's contact", moved here from aurematica.vercel.app). The files are
 // public/photography/<frame>-{900,1600}.avif and -2560.webp, the number their long edge (scripts/photo-encode.mjs); a frame is the
 // camera's own number, and no file, caption or alt names a person. Every one was taken on a Canon EOS Rebel T2i (EXIF of
 // the camera files, read for Aurematica 2026-08-25).
@@ -12,26 +12,112 @@ export const YEAR = 2026;
 
 // a caption is the place (ui.json photography.where); the alt is the English sentence of what the picture shows, and in
 // the other languages who and where
-export type Who = 'one' | 'two' | 'three' | 'four' | 'six' | 'family' | 'guest';
-export type Where = 'wall' | 'cloister' | 'window' | 'arch' | 'nassau' | 'tigers' | 'moore' | 'fountain' | 'lawn' | 'tower' | 'courtyard';
+export type Who = 'one' | 'two' | 'three' | 'four' | 'five' | 'six' | 'pair' | 'family' | 'guest';
+export type Where = 'wall' | 'cloister' | 'window' | 'arch' | 'nassau' | 'tigers' | 'moore' | 'fountain' | 'lawn' | 'tower' | 'courtyard' | 'gym' | 'library' | 'gate' | 'path' | 'steps' | 'doorway' | 'colonnade' | 'marble' | 'white';
 export interface Photo { frame: string; tall: boolean; who: Who; where: Where; alt: string }
-export type RoomId = 'portraits' | 'campus' | 'graduation' | 'families' | 'friends' | 'candids';
+export type RoomId = 'friends' | 'solo' | 'family' | 'more';
 
 // frame, L (3:2) or P (2:3), who, where, alt
 const LIST: [string, 'L' | 'P', Who, Where, string][] = [
+  ['5145', 'P', 'one', 'nassau', 'A graduate in a gown holds a cap up high under the trees in front of Nassau Hall'],
+  ['5158', 'P', 'one', 'nassau', 'A graduate in a gown holds a cap with both hands before the steps of Nassau Hall'],
+  ['5165', 'P', 'one', 'nassau', 'A graduate in a gown stretches a cap out to one side on the path to Nassau Hall'],
+  ['5178', 'P', 'five', 'nassau', 'Five graduates in class jackets make shapes with their hands in front of Nassau Hall'],
+  ['5185', 'P', 'five', 'tigers', 'Five graduates in class jackets climb on and around a bronze tiger'],
+  ['5188', 'P', 'four', 'tigers', 'Two graduates sit on a bronze tiger and two lean on its base'],
+  ['5194', 'P', 'five', 'doorway', 'Five graduates look out from between two tall gray doors, one above another'],
+  ['5205', 'P', 'one', 'tigers', 'A graduate in a class jacket sits beside a bronze tiger, ivy behind them'],
+  ['5209', 'P', 'five', 'nassau', 'Five graduates in class jackets stand in the tall doorway of Nassau Hall'],
+  ['5211', 'L', 'five', 'nassau', 'Five graduates in class jackets stand at the top of the steps of Nassau Hall, a tiger on each side'],
+  ['5218', 'L', 'pair', 'nassau', 'Two friends in class jackets give a thumbs up in front of Nassau Hall'],
+  ['5220', 'L', 'pair', 'nassau', 'Two friends balance on their hands and heads on the path to Nassau Hall'],
+  ['5231', 'P', 'five', 'gate', 'Five graduates in class jackets stand in a tall iron gate'],
+  ['5242', 'P', 'three', 'path', 'Graduates walk away down a path, a tiger embroidered on one class jacket'],
+  ['5247', 'P', 'one', 'window', 'Close portrait of a graduate in a class jacket, laughing in front of a stone wall'],
+  ['5249', 'P', 'one', 'window', 'Close portrait of a graduate in a class jacket against a stone wall'],
+  ['5250', 'L', 'five', 'window', 'Five graduates in class jackets lean out of three stone windows'],
+  ['5255', 'L', 'one', 'window', 'A graduate in a class jacket and a white dress sits in a stone window'],
+  ['5258', 'P', 'one', 'window', 'A graduate in a class jacket leans on the sill of a stone window'],
+  ['5264', 'P', 'one', 'window', 'A graduate in a class jacket stands in a stone window, a hand on each column'],
+  ['5272', 'P', 'one', 'steps', 'A graduate in a class jacket leans on the rail of a stone staircase'],
+  ['5273', 'P', 'one', 'cloister', 'A graduate walks into a dark cloister, a tiger embroidered on the class jacket'],
+  ['5278', 'P', 'one', 'cloister', 'A graduate in a class jacket smiles in a sunlit cloister'],
+  ['5286', 'P', 'one', 'cloister', 'A graduate in a white shirt stands in profile, a class jacket over one shoulder'],
+  ['5290', 'P', 'one', 'arch', 'Close portrait of a graduate in white before a dark stone arch'],
+  ['5292', 'L', 'one', 'cloister', 'A graduate in a class jacket stands with hands folded in a long cloister'],
+  ['5293', 'P', 'one', 'cloister', 'Close portrait of a graduate in a class jacket in the dark cloister'],
+  ['5297', 'P', 'one', 'cloister', 'A graduate in a white shirt stands in the middle of a long cloister'],
+  ['5299', 'P', 'one', 'cloister', 'Close portrait of a graduate in a white dress, smiling in the dark cloister'],
+  ['5301', 'P', 'six', 'doorway', 'Six graduates in class jackets gather on the steps of an arched wooden door'],
+  ['5305', 'L', 'six', 'arch', 'Six graduates in class jackets stand in a row under a wide stone arch'],
+  ['5312', 'P', 'one', 'arch', 'A graduate stands in the shade of a stone arch with a class jacket over one shoulder'],
+  ['5320', 'P', 'one', 'arch', 'A graduate looks back over the tiger on a class jacket, a stone hall behind them'],
+  ['5326', 'P', 'one', 'arch', 'A graduate turns and smiles, a tiger across the back of the class jacket'],
+  ['5338', 'L', 'one', 'nassau', 'Close portrait of a graduate in a class jacket, Nassau Hall soft behind them'],
+  ['5364', 'L', 'two', 'arch', 'Two graduates walk through a dark red stone arch, a tiger on each class jacket'],
+  ['5367', 'P', 'one', 'arch', 'A graduate in a class jacket looks back in front of a red stone arch'],
+  ['5371', 'P', 'one', 'arch', 'A graduate throws a cap up in front of a red stone arch'],
+  ['5375', 'P', 'one', 'arch', 'A graduate in a class jacket reaches up after a cap thrown before a red stone arch'],
+  ['5377', 'P', 'two', 'arch', 'Two graduates in class jackets lean together before a red stone arch'],
+  ['5379', 'L', 'two', 'arch', 'Two graduates in class jackets look at each other before a red stone arch'],
+  ['5391', 'P', 'one', 'colonnade', 'A graduate in a class jacket leans on a white column with folded arms'],
+  ['5394', 'P', 'one', 'colonnade', 'A graduate in a class jacket reaches out to the columns on both sides'],
+  ['5399', 'P', 'one', 'colonnade', 'A graduate in a class jacket and a white dress stands between white columns'],
+  ['5403', 'P', 'one', 'colonnade', 'A graduate leans on a white column, one hand in a pocket'],
+  ['5434', 'P', 'one', 'gym', 'A graduate stands in profile at a squat rack, a tiger on the class jacket over one shoulder'],
+  ['5441', 'P', 'one', 'gym', 'A graduate in a class jacket sits in front of a wall of dumbbells'],
+  ['5445', 'P', 'one', 'gym', 'A graduate in a class jacket stands in a rack between coloured weight plates'],
+  ['5450', 'P', 'one', 'gym', 'A graduate in a class jacket smiles and holds a red weight plate'],
+  ['5451', 'L', 'one', 'gym', 'A graduate in a class jacket holds a red weight plate out in each hand'],
+  ['5462', 'P', 'one', 'gym', 'A graduate in a class jacket stands with both hands on a lifting belt'],
+  ['5480', 'P', 'one', 'gym', 'A graduate in a class jacket laughs while holding a loaded barbell'],
+  ['5490', 'P', 'one', 'gym', 'A graduate in cap, gown and stole lifts off the ground on the bars of a rack'],
+  ['5495', 'P', 'one', 'gym', 'A graduate in cap, gown and stole in the middle of a jump'],
+  ['5497', 'P', 'one', 'gym', 'A graduate in cap, gown and stole holds a loaded barbell overhead'],
+  ['5516', 'L', 'one', 'tigers', 'A graduate in a class jacket and glasses scratches a bronze tiger behind the ear'],
+  ['5520', 'P', 'one', 'tigers', 'A graduate in a class jacket rests an arm on a bronze tiger'],
+  ['5528', 'P', 'one', 'nassau', 'Close portrait of a graduate in a class jacket, smiling in front of Nassau Hall'],
+  ['5531', 'L', 'one', 'nassau', 'A graduate in a class jacket opens both arms wide in front of Nassau Hall'],
+  ['5535', 'P', 'one', 'nassau', 'A graduate in gown and stole throws a cap toward the 2026 sign on Nassau Hall'],
+  ['5549', 'P', 'one', 'tigers', 'A graduate in cap, gown and stole leans on the base of a bronze tiger'],
+  ['5554', 'P', 'one', 'tigers', 'A graduate in gown and stole lifts a cap beside a bronze tiger'],
+  ['5565', 'P', 'one', 'path', 'A graduate in gown and stole lifts a cap on a path under tall trees'],
+  ['5570', 'P', 'one', 'marble', 'A graduate in gown and stole leans on a marble column with a cap in one hand'],
+  ['5578', 'P', 'one', 'marble', 'A graduate in gown and stole sits on marble steps, chin on one hand'],
+  ['5582', 'P', 'one', 'arch', 'A graduate in cap, gown and stole stands before a red stone arch'],
+  ['5591', 'L', 'one', 'library', 'A graduate in a class jacket reads a book in front of full shelves'],
+  ['5594', 'P', 'one', 'white', 'Close portrait of a graduate in a kente stole, smiling'],
   ['5599', 'L', 'one', 'wall', 'A graduate in a class jacket and kente stole reclines on a ledge before an orange wall of black lettering'],
+  ['5601', 'P', 'one', 'library', 'A graduate seen from behind at a library desk, a tiger on the class jacket'],
+  ['5636', 'P', 'one', 'tower', 'A graduate in a class jacket stands below a Gothic clock tower and a blue sky'],
   ['5648', 'P', 'family', 'tower', 'A graduate and family on the path below a Gothic clock tower'],
+  ['5654', 'P', 'one', 'arch', 'A graduate in a class jacket stops on wide steps below a stone arch'],
   ['5661', 'P', 'family', 'arch', 'A graduate stands with three family members in a deep stone arch'],
+  ['5682', 'P', 'one', 'arch', 'A graduate seen from behind under a stone arch, a class jacket over one shoulder'],
   ['5689', 'L', 'family', 'arch', 'A graduate and three family members under a wide stone archway'],
   ['5700', 'L', 'guest', 'arch', 'A man in a navy suit smiles under a stone archway, the campus bright behind him'],
   ['5703', 'P', 'one', 'moore', 'A graduate sits inside the opening of a tall green bronze sculpture'],
   ['5711', 'L', 'family', 'moore', 'A family of four fits together inside the opening of a green bronze sculpture'],
   ['5712', 'P', 'family', 'moore', 'A family of four leans together inside a green bronze sculpture, seen close'],
+  ['5720', 'P', 'one', 'tigers', 'A graduate in a class jacket sits on the back of a bronze tiger'],
+  ['5727', 'L', 'one', 'nassau', 'A graduate in a class jacket stands on the steps of Nassau Hall between its tigers'],
   ['5735', 'L', 'family', 'tigers', 'A family sits in two pairs on the steps of Nassau Hall between its bronze tigers'],
   ['5741', 'P', 'family', 'tigers', 'A graduate and a man in a blue sweater stand below a bronze tiger'],
+  ['5763', 'L', 'one', 'marble', 'A graduate in a class jacket stands between two marble columns'],
+  ['5766', 'P', 'one', 'marble', 'A graduate in a navy suit rests one hand on a marble column'],
+  ['5772', 'P', 'one', 'marble', 'A graduate in a navy suit walks down marble steps'],
+  ['5778', 'P', 'one', 'moore', 'A graduate in a navy suit leans on a dark sculpture below a stone tower'],
   ['5783', 'L', 'family', 'courtyard', 'A graduate and three family members in the courtyard of an ivied brownstone hall'],
+  ['5801', 'P', 'one', 'arch', 'A graduate in a class jacket kicks one leg out under a tall open arch'],
+  ['5803', 'P', 'one', 'arch', 'A graduate in a class jacket comes down the steps of a tall open arch'],
+  ['5807', 'P', 'one', 'path', 'A graduate seen from behind with hands on hips, a tiger on the class jacket'],
   ['5817', 'P', 'family', 'lawn', 'Four family members stand close on a lawn under tall trees'],
   ['5818', 'L', 'family', 'lawn', 'A graduate and family smile together on a green lawn'],
+  ['5824', 'P', 'one', 'lawn', 'Close portrait of a graduate in a navy suit, a green lawn behind them'],
+  ['5828', 'L', 'one', 'lawn', 'A graduate in a navy suit leans on the trunk of an old tree'],
+  ['5832', 'P', 'one', 'colonnade', 'A graduate in a navy suit looks aside in a white colonnade'],
+  ['5841', 'P', 'one', 'fountain', 'A graduate looks toward a bronze fountain, a class jacket over one shoulder'],
+  ['5844', 'P', 'one', 'fountain', 'A graduate by a bronze fountain turns to show the tiger on a class jacket'],
   ['5847', 'P', 'family', 'fountain', 'A graduate and three family members in front of a bronze fountain'],
   ['5850', 'L', 'family', 'fountain', 'Four family members in a row beside a wide fountain pool'],
   ['5852', 'L', 'family', 'fountain', 'A couple in coral and blue stand together beside a fountain'],
@@ -115,30 +201,55 @@ const LIST: [string, 'L' | 'P', Who, Where, string][] = [
 ];
 const byFrame: Record<string, Photo> = Object.fromEntries(LIST.map(([frame, o, who, where, alt]) => [frame, { frame, tall: o === 'P', who, where, alt }]));
 
-// The six collections, by what they are (Kevin, 2026-12-25: "much better and more humble"): a plain name, a count, no line
-// about them. Each opens on one wide photograph beside its name, then hangs in rows. A row's pictures share one height and keep
-// their own proportions, so nothing is cropped and every row ends on the same edge (photography.css .row)
-const HUNG: Record<RoomId, string[][]> = {
-  portraits: [['5941'], ['5599', '5911'], ['5999', '5890', '5945'], ['5863', '5700'], ['5994', '5947', '6000', '5960'], ['5942', '5961']],
-  campus: [['5950'], ['5865', '6005', '5927'], ['5963', '5951', '6008'], ['5948', '5906', '5932', '5916'], ['5935', '5856', '5914']],
-  graduation: [['5862'], ['5976', '5913', '6021'], ['5910', '5958', '6017', '5929'], ['5923', '6019', '5971'], ['5905', '5956', '6001']],
-  families: [['5735'], ['5648', '5689', '5661'], ['5712', '5711', '5703'], ['5741', '5818', '5817'], ['5847', '5850'], ['5783', '5852']],
-  friends: [['6029'], ['5885', '5888', '5886'], ['5882', '5884'], ['5901', '5903', '5899'], ['6091', '6094', '6096', '6124'], ['6105', '6062'], ['5895', '5896'], ['6045', '6113', '6120']],
-  candids: [['6068'], ['5918', '6102', '6053'], ['6038', '6044', '5922', '5921'], ['6097', '6095', '6103'], ['6073', '6076', '5943'], ['6006', '6007', '6125']],
+// The collections are Kevin's own split (2026-12-26: his folder of the shoots "has all my photos and how they should be split"):
+// one shoot each, in the order he took them, and inside a shoot one set for each person or group, in that folder's sets. A
+// set is never mixed with another. The folder names people; nothing here does. Each collection opens on one wide photograph
+// beside its name, then hangs in rows. A row's pictures share one height and keep their own proportions, so nothing is cropped
+// and every row ends on the same edge (photography.css .row)
+const HUNG: Record<RoomId, string[][][]> = {
+  friends: [
+    [['5211'], ['5188', '5250', '5194'], ['5209', '5178', '5185'], ['5305', '5301'], ['5231', '5364', '5242']],
+    [['5379', '5377'], ['5145', '5205', '5326', '5371'], ['5299', '5255', '5399'], ['5403', '5338', '5375']],
+    [['5158', '5165', '5367'], ['5290', '5320', '5391']],
+    [['5258', '5273', '5249'], ['5278', '5286', '5312', '5394']],
+    [['5247', '5272', '5297']],
+    [['5264', '5292', '5293']],
+    [['5218', '5220']],
+  ],
+  solo: [
+    [['5599'], ['5434', '5451', '5441'], ['5445', '5450', '5462'], ['5480', '5490', '5495', '5497'], ['5516', '5520'], ['5528', '5531', '5535'], ['5549', '5565', '5554'], ['5582', '5570', '5578'], ['5594', '5591', '5601']],
+  ],
+  family: [
+    [['5735'], ['5648', '5689', '5661'], ['5712', '5711', '5703'], ['5741', '5818', '5817'], ['5847', '5850'], ['5783', '5852']],
+    [['5636', '5727', '5654'], ['5720', '5682', '5778'], ['5772', '5763', '5766'], ['5803', '5807', '5801'], ['5824', '5828'], ['5832', '5841', '5844']],
+    [['5700', '5856']],
+  ],
+  more: [
+    [['6068'], ['6053', '6029', '6062'], ['6044', '6045', '6038'], ['6105', '6103'], ['6113', '6120', '6125']],
+    [['5885', '5888', '5886'], ['5882', '5884'], ['5901', '5903', '5899'], ['5921', '5918', '5922'], ['5895', '5896'], ['6091', '6094', '6096', '6095'], ['6097', '6102', '6124']],
+    [['5862', '5863'], ['5865', '5906', '5963'], ['5905', '5961', '5960'], ['6017', '6019', '6021']],
+    [['5911', '5913', '5910'], ['5890', '5914', '5916']],
+    [['5941', '5943'], ['5923', '5927', '5929'], ['5932', '5942', '5935']],
+    [['5950', '5945'], ['5948', '5951', '6008'], ['5947', '5958', '5956'], ['6005', '6006', '6007']],
+    [['5971', '5976', '5999', '6000'], ['5994', '6001', '6073', '6076']],
+  ],
 };
 
 export interface Hung extends Photo { n: number; solo: boolean }
-export interface Room { id: RoomId; no: number; rows: Hung[][]; photos: Hung[] }
+export interface Room { id: RoomId; no: number; sets: Hung[][][]; photos: Hung[] }
 let count = 0;
 export const ROOMS: Room[] = (Object.keys(HUNG) as RoomId[]).map((id, r) => {
-  const flat = HUNG[id].flat().map((f) => entry(byFrame, f, 'photography.ts frame'));
-  // on a phone a wide picture takes the width and tall ones stand in pairs; the last of an odd run stands alone
-  const solo = new Set<Photo>();
-  let run: Photo[] = [];
-  for (const p of [...flat, null]) { if (p?.tall) { run.push(p); continue; } if (run.length % 2) solo.add(nth(run, run.length - 1, 'run')); run = []; }
-  const photos = flat.map((p) => ({ ...p, n: ++count, solo: solo.has(p) }));
-  let i = 0;
-  return { id, no: r + 1, photos, rows: HUNG[id].map((row) => row.map(() => nth(photos, i++, 'hung'))) };
+  const sets = HUNG[id].map((rows) => {
+    const flat = rows.flat().map((f) => entry(byFrame, f, 'photography.ts frame'));
+    // on a phone a wide picture takes the width and tall ones stand in pairs; the last of an odd run stands alone
+    const solo = new Set<Photo>();
+    let run: Photo[] = [];
+    for (const p of [...flat, null]) { if (p?.tall) { run.push(p); continue; } if (run.length % 2) solo.add(nth(run, run.length - 1, 'run')); run = []; }
+    const photos = flat.map((p) => ({ ...p, n: ++count, solo: solo.has(p) }));
+    let i = 0;
+    return rows.map((row) => row.map(() => nth(photos, i++, 'hung')));
+  });
+  return { id, no: r + 1, sets, photos: sets.flat(2) };
 });
 export const PHOTOS: Hung[] = ROOMS.flatMap((r) => r.photos);
 if (new Set(PHOTOS.map((p) => p.frame)).size !== LIST.length || PHOTOS.length !== LIST.length) throw new Error('photography.ts: a photograph hangs twice or not at all');

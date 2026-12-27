@@ -3,7 +3,7 @@
 // look that looked like a museum magazine, especially the hero", "elevate and build off of"): paper, ink, hairline rules
 // that cross the page, one large grotesque. The opening is the old one: the wordmark under a small dark plate; scrolling
 // opens the plate, draws the sitter and the golden spiral, carries the letters onto it and brings the colour in. Then an
-// index of six rooms, each opening on one photograph beside its name; then the form that writes the visitor's email. A
+// index of the collections, one a shoot, each opening on one photograph beside its name; then the form that writes the visitor's email. A
 // picture opens at the size of the screen (src/scripts/photography.js); without script it is a link to its file. The page
 // is a project of its own: its frame is src/layouts/Aurematica.astro, and its languages and theme are in its last line.
 import Aurematica from '../layouts/Aurematica.astro';
@@ -99,15 +99,19 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
           <p class="count">{w.count}</p>
         </div>
         <div class="hang">
-          {r.rows.map((row) => (
-            <div class="row" data-n={row.length}>
-              {/* Keep the reserved proportions when a smaller, rounded srcset candidate decodes. */}
-              {row.map((p) => { const [pw, ph] = photoSize(p, 1600); return (
-                <figure class:list={{ tall: p.tall, solo: p.solo }} id={`photo-${p.frame}`}>
-                  <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} style={`aspect-ratio:${pw}/${ph}`} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
-                  <figcaption><b>{p.n}</b><span>{placeIn(p, code)}</span></figcaption>
-                </figure>
-              ); })}
+          {r.sets.map((rows) => (
+            <div class="set">
+              {rows.map((row) => (
+                <div class="row" data-n={row.length}>
+                  {/* Keep the reserved proportions when a smaller, rounded srcset candidate decodes. */}
+                  {row.map((p) => { const [pw, ph] = photoSize(p, 1600); return (
+                    <figure class:list={{ tall: p.tall, solo: p.solo }} id={`photo-${p.frame}`}>
+                      <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} style={`aspect-ratio:${pw}/${ph}`} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
+                      <figcaption><b>{p.n}</b><span>{placeIn(p, code)}</span></figcaption>
+                    </figure>
+                  ); })}
+                </div>
+              ))}
             </div>
           ))}
         </div>

@@ -315,12 +315,10 @@
     "rooms": "모음",
     "count": "사진 {n}장",
     "kind": {
-      "portraits": "인물",
-      "campus": "캠퍼스",
-      "graduation": "졸업",
-      "families": "가족",
       "friends": "친구",
-      "candids": "스냅"
+      "solo": "솔로",
+      "family": "가족",
+      "more": "친구 2"
     },
     "caption": "{who}, {where}",
     "who": {
@@ -328,7 +326,9 @@
       "two": "졸업생 두 명",
       "three": "졸업생 세 명",
       "four": "졸업생 네 명",
+      "five": "졸업생 다섯 명",
       "six": "졸업생 여섯 명",
+      "pair": "친구 두 명",
       "family": "가족",
       "guest": "게스트"
     },
@@ -343,7 +343,16 @@
       "fountain": "분수",
       "lawn": "잔디밭",
       "tower": "시계탑",
-      "courtyard": "안뜰"
+      "courtyard": "안뜰",
+      "gym": "체육관",
+      "library": "도서관",
+      "gate": "철문",
+      "path": "길",
+      "steps": "돌계단",
+      "doorway": "입구",
+      "colonnade": "기둥 복도",
+      "marble": "대리석 계단",
+      "white": "흰 벽"
     },
     "close": "닫기",
     "previous": "이전 사진",
