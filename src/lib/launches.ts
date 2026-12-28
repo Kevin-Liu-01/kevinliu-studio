@@ -17,7 +17,7 @@ export interface Launch {
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
     | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
     | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
-    | 'modes' | 'city' | 'laptop' | 'storm' | 'nightMarket' | 'press' | 'lanterns'
+    | 'modes' | 'city' | 'laptop' | 'storm' | 'nightMarket' | 'press' | 'oneLetter'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -52,7 +52,7 @@ export const REELS: Reel[] = [
     { id: 'gt-video-translation', project: GT, film: 'videoTranslation', date: '2026-11-10', width: 1280, height: 720, duration: 19, post: `${X}2120209082045108371` },
   ] },
   { project: 'Katagami', card: 'katagami', films: [
-    { id: 'katagami-film', project: 'Katagami', card: 'katagami', film: 'lanterns', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
+    { id: 'katagami-film', project: 'Katagami', card: 'katagami', film: 'oneLetter', date: '2026-12-27', width: 1280, height: 720, duration: 50 },
     { id: 'katagami-launch', project: 'Katagami', card: 'katagami', date: '2026-11-16', width: 1080, height: 1080, duration: 47, post: `${X}2122405696742609245` },
     { id: 'katagami-hello', project: 'Katagami', card: 'katagami', film: 'hello', date: '2026-11-16', width: 1080, height: 1080, duration: 38, post: `${X}2122405696742609245` },
     { id: 'katagami-globe', project: 'Katagami', card: 'katagami', film: 'globe', date: '2026-11-16', width: 1080, height: 1080, duration: 40, post: `${X}2122405696742609245` },
