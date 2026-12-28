@@ -17,7 +17,7 @@ export interface Launch {
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
     | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
     | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
-    | 'modes' | 'city' | 'laptop' | 'lastFerry' | 'nightMarket' | 'magazine' | 'oneLetter'
+    | 'modes' | 'city' | 'laptop' | 'lastFerry' | 'storm' | 'nightMarket' | 'magazine' | 'oneLetter'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -63,6 +63,7 @@ export const REELS: Reel[] = [
     { id: 'turboslide-film', project: 'Turboslide', card: 'turboslide', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
     { id: 'glyphfield-film', project: 'Glyphfield', card: 'glyphfield', film: 'nightMarket', date: '2026-12-27', width: 1280, height: 720, duration: 44 },
     { id: 'local-search-film', project: 'Local Search', card: 'local-search', film: 'lastFerry', date: '2026-12-27', width: 1280, height: 720, duration: 43 },
+    { id: 'local-search-storm', project: 'Local Search', card: 'local-search', film: 'storm', date: '2026-12-27', width: 1280, height: 720, duration: 43 },
     { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-27', width: 1280, height: 720, duration: 60 },
     { id: 'jarhead-film', project: 'Jarhead', card: 'jarhead', film: 'city', date: '2026-12-27', width: 1280, height: 720, duration: 56 },
     { id: 'agent-machines-film', project: 'Agent Machines', card: 'agent-machines', film: 'laptop', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
