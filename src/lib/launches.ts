@@ -60,6 +60,7 @@ export const REELS: Reel[] = [
   { films: [
     // Kevin's own projects, newest first
     // ~/project-films, 60 fps; never posted, so dated by the day they went on the site
+    { id: 'glyphfield-film', project: 'Glyphfield', card: 'glyphfield', film: 'nightMarket', date: '2026-12-27', width: 1280, height: 720, duration: 44 },
     { id: 'local-search-film', project: 'Local Search', card: 'local-search', film: 'storm', date: '2026-12-27', width: 1280, height: 720, duration: 43 },
     { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-27', width: 1280, height: 720, duration: 60 },
     { id: 'jarhead-film', project: 'Jarhead', card: 'jarhead', film: 'city', date: '2026-12-27', width: 1280, height: 720, duration: 56 },
