@@ -60,12 +60,12 @@ export const REELS: Reel[] = [
   { films: [
     // Kevin's own projects, newest first
     // ~/project-films, 60 fps; never posted, so dated by the day they went on the site
+    { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-27', width: 1280, height: 720, duration: 46 },
     { id: 'local-search-film', project: 'Local Search', card: 'local-search', film: 'storm', date: '2026-12-27', width: 1280, height: 720, duration: 43 },
     { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-27', width: 1280, height: 720, duration: 60 },
     { id: 'jarhead-film', project: 'Jarhead', card: 'jarhead', film: 'city', date: '2026-12-27', width: 1280, height: 720, duration: 56 },
     { id: 'agent-machines-film', project: 'Agent Machines', card: 'agent-machines', film: 'laptop', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
     { id: 'sandbox-arena-film', project: 'Sandbox Arena', card: 'sandbox-arena', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
-    { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
     { id: 'shirushi-film', project: 'Shirushi', card: 'shirushi', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
     { id: 'bday-land-film', project: 'bday.land', card: 'bday-land', date: '2026-12-26', width: 1280, height: 720, duration: 66 },
     { id: 'agent-pets-film', project: 'Agent Pets', card: 'agent-pets', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
