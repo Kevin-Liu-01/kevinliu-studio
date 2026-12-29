@@ -17,7 +17,7 @@ export interface Launch {
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
     | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
     | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
-    | 'modes' | 'city' | 'laptop' | 'storm' | 'kite' | 'magazine' | 'oneLetter'
+    | 'modes' | 'city' | 'laptop' | 'storm' | 'kite' | 'magazine' | 'scroll'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -52,7 +52,7 @@ export const REELS: Reel[] = [
     { id: 'gt-video-translation', project: GT, film: 'videoTranslation', date: '2026-11-10', width: 1280, height: 720, duration: 19, post: `${X}2120209082045108371` },
   ] },
   { project: 'Katagami', card: 'katagami', films: [
-    { id: 'katagami-film', project: 'Katagami', card: 'katagami', film: 'oneLetter', date: '2026-12-27', width: 1280, height: 720, duration: 50 },
+    { id: 'katagami-film', project: 'Katagami', card: 'katagami', film: 'scroll', date: '2026-12-29', width: 1280, height: 720, duration: 60 },
     { id: 'katagami-launch', project: 'Katagami', card: 'katagami', date: '2026-11-16', width: 1080, height: 1080, duration: 47, post: `${X}2122405696742609245` },
     { id: 'katagami-hello', project: 'Katagami', card: 'katagami', film: 'hello', date: '2026-11-16', width: 1080, height: 1080, duration: 38, post: `${X}2122405696742609245` },
     { id: 'katagami-globe', project: 'Katagami', card: 'katagami', film: 'globe', date: '2026-11-16', width: 1080, height: 1080, duration: 40, post: `${X}2122405696742609245` },
@@ -84,7 +84,7 @@ export const REELS: Reel[] = [
   { project: GT, title: 'series.product', films: [
     // ~/gt/hello-world-film round 9, 60 fps like its master; never posted, so dated by the day it went on the site
     { id: 'gt-hello-world', project: GT, film: 'helloWorld', date: '2026-12-24', width: 1280, height: 720, duration: 56 },
-    { id: 'gt-atlas-film', project: GT, card: 'atlas', film: 'magazine', date: '2026-12-27', width: 1280, height: 720, duration: 46 },
+    { id: 'gt-atlas-film', project: GT, card: 'atlas', film: 'magazine', date: '2026-12-29', width: 1280, height: 720, duration: 46 },
     // transcreate-film v12, its end card's title; prototemplate.com/transcreate plays a later 1:04 cut. Dated by its file
     { id: 'gt-product-films', project: GT, film: 'productFilms', date: '2026-12-01', width: 1280, height: 720, duration: 74 },
     { id: 'gt-atlas', project: GT, card: 'atlas', film: 'atlas', date: '2026-10-24', width: 1280, height: 856, duration: 47, post: `${X}2113812539566080296` },
