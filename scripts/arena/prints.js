@@ -44,11 +44,20 @@ try {
           const st = getComputedStyle(n, pseudo);
           return [...`${st.backgroundImage} ${st.maskImage} ${st.borderImageSource}`.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
         }));
-        await Promise.all([...new Set(urls)].map((src) => Object.assign(new Image(), { src }).decode().catch(() => {})));
+        await Promise.all([...new Set(urls)].map((src) => Object.assign(new Image(), { src }).decode()));
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         await document.fonts.ready;
       });
-      const bytes = await face.screenshot({ omitBackground: true });
+      // a loaded frame can still paint a moment later on a busy computer: keep the shot once it stops changing
+      await page.waitForLoadState('networkidle');
+      let bytes, last;
+      for (let same = 0, i = 0; same < 3; i++) {
+        if (i === 40) throw new Error('The card never settled: ' + code + ' ' + id);
+        bytes = await face.screenshot({ omitBackground: true });
+        same = last?.equals(bytes) ? same + 1 : 0;
+        last = bytes;
+        await page.waitForTimeout(200);
+      }
       const { width, height } = await face.boundingBox();
       if (width !== 504 || height !== 704) throw new Error('Unexpected card dimensions for ' + id);
       for (const [folder, width, height, quality] of [
