@@ -322,7 +322,15 @@
       "friends": "Freunde",
       "solo": "Solo",
       "family": "Familie",
-      "more": "Mehr Freunde"
+      "more": "Mehr Freunde",
+      "vis210": "VIS 210"
+    },
+    "works": {
+      "line": "Fotografiekurs in Princeton, Herbst 2025",
+      "masks": "Masken",
+      "masksNote": "Abschlussprojekt",
+      "midterm": "Zwischenprojekt",
+      "masksWords": "Die Universität ist eine Bühne. Man sagt uns, dies sei ein Ort der Ordnung und Tradition: wahr, aber unvollständig."
     },
     "caption": "{who}. {where}.",
     "who": {

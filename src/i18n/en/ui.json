@@ -322,7 +322,15 @@
       "friends": "Friends",
       "solo": "Solo",
       "family": "Family",
-      "more": "More Friends"
+      "more": "More Friends",
+      "vis210": "VIS 210"
+    },
+    "works": {
+      "line": "Photography class at Princeton, fall 2025",
+      "masks": "Masks",
+      "masksNote": "Final project",
+      "midterm": "Midterm",
+      "masksWords": "The University is a stage. We are told this is a place of order and tradition: true, but incomplete."
     },
     "caption": "{who}. {where}.",
     "who": {
