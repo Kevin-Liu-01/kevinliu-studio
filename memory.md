@@ -2103,6 +2103,8 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 
 - Aurematica links directly to the visitor's language of `/photography` in the gallery, index, card pages and twins.
   The synced project still carries its old address. Use `projectIn` for navigation and `liveIn` for canonical URLs.
+- 2026-12-30: Ariadne's site no longer resolves, so its card links the source alone (`OFFLINE` in `src/lib/twins.ts`). The
+  rounds folder was not on this Mac that day, so no sync could run; the change is in the site's own layer.
 - Print card descriptions, trait rules and project summaries in the page language. Keep names and receipts stable.
   The lens reuses the wall print. Battle reads translated descriptions by project and move name, including signature abilities.
 

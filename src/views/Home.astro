@@ -43,7 +43,8 @@ const lazy = (html: string) => {
 const arts = await Promise.all(fighters.map((f) => asciiArt(f.id, 40)));
 const wall = (await Promise.all(fighters.map(async (f, i) => {
   const live = projectIn(f, code);
-  const visit = live?.startsWith('/') ? ` data-visit="${live}"` : '';
+  // the lens reads the round's address unless the pocket names another, or an empty one: no site to visit (wall.js)
+  const visit = !live || live.startsWith('/') ? ` data-visit="${live ?? ''}"` : '';
   const c = await framed(cardIn(f, code), f.id, true);
   const html = i === 0 ? swap(c, '<img class="poster" ', '<img class="poster" fetchpriority="high" ', 'Home first poster') : i < TOUCH_FIRST ? c : lazy(c);
   // the card is the lens's button once gallery.js has booted; until then (no scripts, or a round script that failed to
