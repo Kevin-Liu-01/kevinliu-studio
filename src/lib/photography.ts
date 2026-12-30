@@ -14,8 +14,10 @@ export const YEAR = 2026;
 // the other languages who and where
 export type Who = 'one' | 'two' | 'three' | 'four' | 'five' | 'six' | 'pair' | 'family' | 'guest';
 export type Where = 'wall' | 'cloister' | 'window' | 'arch' | 'nassau' | 'tigers' | 'moore' | 'fountain' | 'lawn' | 'tower' | 'courtyard' | 'gym' | 'library' | 'gate' | 'path' | 'steps' | 'doorway' | 'colonnade' | 'marble' | 'white';
-export interface Photo { frame: string; tall: boolean; who: Who; where: Where; alt: string }
-export type RoomId = 'friends' | 'solo' | 'family' | 'more';
+// a photograph of a shoot has its people and its place; a work from the class has its title instead
+export interface Photo { frame: string; tall: boolean; square: boolean; who: Who | null; where: Where | null; title: string | null; camera: string; alt: string }
+export type RoomId = 'friends' | 'solo' | 'family' | 'more' | 'vis210';
+export type Series = 'masks' | 'midterm';
 
 // frame, L (3:2) or P (2:3), who, where, alt
 const LIST: [string, 'L' | 'P', Who, Where, string][] = [
@@ -198,7 +200,38 @@ const LIST: [string, 'L' | 'P', Who, Where, string][] = [
   ['6124', 'P', 'two', 'nassau', 'Two graduates pose together at dusk, one heel lifted'],
   ['6125', 'P', 'three', 'lawn', 'Two graduates lift a third between them at dusk'],
 ];
-const byFrame: Record<string, Photo> = Object.fromEntries(LIST.map(([frame, o, who, where, alt]) => [frame, { frame, tall: o === 'P', who, where, alt }]));
+// The class work (Kevin, 2026-12-29: "add my vis 210 work into a special section in aurematica"): the final project and the
+// midterm of VIS 210, a photography class at Princeton, fall 2025. The file name, L, P or S (square), Kevin's own title,
+// never translated, and the alt. The weekly assignments and the course's papers stay out
+const WORKS: [string, 'L' | 'P' | 'S', string, string][] = [
+  ['party-time', 'L', 'Party Time', 'Two people in paper bag masks, one with a red cup, face a third seen from behind, in blue light'],
+  ['monster', 'L', 'Monster', 'A paper skull and a paper face in ski goggles bump fists over an energy drink'],
+  ['fit-of-rage', 'P', 'Fit of Rage', 'Hands hold back a mask made of a résumé with red eyes, over another marked with a C minus'],
+  ['pub', 'P', 'Pub', 'A mask printed with an invitation to a dance show hands over a flyer, in red light'],
+  ['accident', 'S', 'Accident', 'A figure in a paper skull presses down a barbell on someone lying on a bench'],
+  ['lets-shake-on-it', 'S', 'Let’s Shake on It', 'A mask of university crests shakes hands with a mask of a hundred-dollar bill, a flag between them'],
+  ['rejected', 'S', 'Rejected', 'A résumé mask holds up a job application as another mask stamps it rejected'],
+  ['looming-thoughts', 'P', 'Looming Thoughts', 'A figure in a wide smiling mask slumps in a leather chair, a skull in the dark window behind'],
+  ['puppeteer', 'P', 'Puppeteer', 'A figure in a paper skull holds two others in masks like puppets, in violet light'],
+  ['sell-your-soul', 'L', 'Sell Your Soul', 'A masked man in a suit presses every button in a steel elevator, a sheet with a code in one hand'],
+  ['brawl', 'P', 'Brawl', 'Two masked figures fight on a striped staircase while a third watches from above'],
+  ['redder-than-ever', 'L', 'Redder Than Ever', 'Two tall windows in a dark room: red flowers and a red car in one, a person in red in the other'],
+  ['leap-of-faith', 'S', 'Leap of Faith', 'A person leaps along a glass case that holds the skeleton of a sabre-toothed cat'],
+  ['for-sale', 'P', 'For Sale', 'A shopper reaches into a fridge behind glass hung with handwritten sale signs, all in yellow light'],
+  ['starry-day', 'P', 'Starry Day', 'The sun through a woven shade makes a four-pointed star'],
+  ['infinity-beam', 'L', 'Infinity Beam', 'Rows of round ceiling lamps repeat in dark glass'],
+  ['northern-lights', 'L', 'Northern Lights', 'Bands of warm light over a dark street, doubled in a window'],
+  ['reticle', 'L', 'Reticle', 'Yellow and green cells divided by red lines that cross at one bright point'],
+  ['synth-tree', 'P', 'Synth Tree', 'A small tree at night under violet lines of light'],
+  ['not-like-the-rest', 'L', 'Not Like the Rest', 'Two violet windows among the yellow ones of a building at night'],
+  ['vignette', 'L', 'Vignette', 'Trails of car and street light drawn by a moving camera over a crossing at night'],
+];
+const work = (name: string) => `vis210-${name}`;
+const byFrame: Record<string, Photo> = Object.fromEntries([
+  ...LIST.map(([frame, o, who, where, alt]): Photo => ({ frame, tall: o === 'P', square: false, who, where, title: null, camera: CAMERA, alt })),
+  // the camera is the one each file records
+  ...WORKS.map(([name, o, title, alt]): Photo => ({ frame: work(name), tall: o === 'P', square: o === 'S', who: null, where: null, title, camera: name === 'starry-day' ? 'iPhone 15 Pro Max' : CAMERA, alt })),
+].map((p) => [p.frame, p]));
 
 // The collections are Kevin's own split (2026-12-26: his folder of the shoots "has all my photos and how they should be split"):
 // one shoot each, in the order he took them, and inside a shoot one set for each person or group, in that folder's sets. A
@@ -232,7 +265,13 @@ const HUNG: Record<RoomId, string[][][]> = {
     [['5950', '5945'], ['5948', '5951', '6008'], ['5947', '6013', '5953'], ['6005', '6006', '6007']],
     [['5986', '5976'], ['5987', '5988', '5980'], ['6071', '6073', '6076']],
   ],
+  // the class: a set is a project, in SERIES' order
+  vis210: [
+    [['party-time'], ['monster', 'fit-of-rage', 'pub'], ['accident', 'lets-shake-on-it'], ['rejected', 'looming-thoughts', 'puppeteer'], ['sell-your-soul', 'brawl']],
+    [['redder-than-ever'], ['leap-of-faith', 'for-sale', 'starry-day'], ['infinity-beam', 'northern-lights'], ['reticle', 'synth-tree'], ['not-like-the-rest', 'vignette']],
+  ].map((rows) => rows.map((row) => row.map(work))),
 };
+export const SERIES: Partial<Record<RoomId, Series[]>> = { vis210: ['masks', 'midterm'] };
 
 export interface Hung extends Photo { n: number; solo: boolean }
 export interface Room { id: RoomId; no: number; sets: Hung[][][]; photos: Hung[] }
@@ -250,8 +289,9 @@ export const ROOMS: Room[] = (Object.keys(HUNG) as RoomId[]).map((id, r) => {
   });
   return { id, no: r + 1, sets, photos: sets.flat(2) };
 });
+const byFrameCount = LIST.length + WORKS.length;
 export const PHOTOS: Hung[] = ROOMS.flatMap((r) => r.photos);
-if (new Set(PHOTOS.map((p) => p.frame)).size !== LIST.length || PHOTOS.length !== LIST.length) throw new Error('photography.ts: a photograph hangs twice or not at all');
+if (new Set(PHOTOS.map((p) => p.frame)).size !== byFrameCount || PHOTOS.length !== byFrameCount) throw new Error('photography.ts: a photograph hangs twice or not at all');
 const hungBy: Record<string, Hung> = Object.fromEntries(PHOTOS.map((p) => [p.frame, p]));
 
 // the share image's four: one wide, one tall, one small tall, one square, a golden rectangle cut by its own squares; the
@@ -267,5 +307,5 @@ export const LOOK = KINDS.map((kind) => ({ kind, photo: entry(hungBy, LOOKS[kind
 export const EDGES = [900, 1600, 2560] as const;
 export const photoSrc = (p: Photo, edge: (typeof EDGES)[number] = 2560) => `/photography/${p.frame}-${edge}.${edge === 2560 ? 'webp' : 'avif'}`;
 /** width and height of the file whose long edge is `edge` (the masters are 2560 x 1706) */
-export const photoSize = (p: Photo, edge: number = 2560): [number, number] => { const short = Math.round((edge * 1706) / 2560); return p.tall ? [short, edge] : [edge, short]; };
+export const photoSize = (p: Photo, edge: number = 2560): [number, number] => { if (p.square) return [edge, edge]; const short = Math.round((edge * 1706) / 2560); return p.tall ? [short, edge] : [edge, short]; };
 export const photoSet = (p: Photo) => EDGES.map((e) => `${photoSrc(p, e)} ${photoSize(p, e)[0]}w`).join(', ');

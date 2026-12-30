@@ -322,7 +322,15 @@
       "friends": "朋友",
       "solo": "单人",
       "family": "家人",
-      "more": "朋友 2"
+      "more": "朋友 2",
+      "vis210": "VIS 210"
+    },
+    "works": {
+      "line": "普林斯顿摄影课，2025年秋",
+      "masks": "面具",
+      "masksNote": "期末作品",
+      "midterm": "期中作品",
+      "masksWords": "大学是一个舞台。人们说这里讲秩序和传统：没错，但不完整。"
     },
     "caption": "{who}，{where}",
     "who": {

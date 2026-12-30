@@ -22,6 +22,7 @@ button, a { color: inherit; }
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 44px; padding: 0 18px; border: 0; background: none; color: inherit;
   font: 600 16px/20px var(--mori); text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
+.aure .press[hidden] { display: none; }
 .aure .press:active { transform: scale(0.97); }
 .aure .press svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .aure .press.icon { flex: none; width: 44px; padding: 0; }
@@ -135,6 +136,7 @@ button, a { color: inherit; }
 .row[data-n='1'] { padding-left: 38.2%; }
 .row figure { flex: 1.5006 1 0; min-width: 0; scroll-margin: 80px 0 24px; position: relative; }
 .row figure.tall { flex-grow: 0.6664; }
+.row figure.square { flex-grow: 1; }
 .row img { width: 100%; height: auto; background: color-mix(in oklab, var(--ink-1) 8%, transparent); }
 .row figcaption { display: flex; gap: 10px; padding-top: 10px; font: 400 15px/20px var(--mori); }
 .row figcaption span { color: var(--ink-2); }
@@ -151,6 +153,21 @@ button, a { color: inherit; }
   }
 }
 @keyframes rule { from { transform: scaleX(0); } }
+
+/* ---------- the class: one black room in either theme ----------
+   Most of these were made at night, so their blacks run into the wall. The room's name is set across it, and each project
+   has its name and words beside its first picture, where a shoot has its own. */
+.studio { --ground: #0b0b0a; --ink-1: #f2efe7; --ink-2: #b3aea4; --rule: #34312c; margin-top: 128px; padding-top: 48px; padding-bottom: 96px; scroll-margin-top: 60px; color: var(--ink-1); border-image: conic-gradient(var(--ground) 0 0) fill 0 / 0 / 0 100vw; }
+.studio .label { position: static; width: auto; height: auto; padding: 0 0 64px; display: grid; grid-template: 1fr auto / 1fr auto; align-items: end; gap: 4px 32px; }
+.studio .label h2 { grid-row: 1 / 3; font-size: clamp(64px, 17vw, 300px); line-height: 1; letter-spacing: -0.035em; margin-left: -0.01em; white-space: nowrap; text-box: trim-both cap alphabetic; }
+.studio .label p { max-width: 15em; }
+.studio .label .note { align-self: end; }
+.studio .set { position: relative; }
+.series { position: absolute; left: 0; top: 0; width: 38.2%; height: calc((min(100vw, var(--max)) - 2 * var(--pad)) * 0.618 / 1.5006); box-sizing: border-box; padding: 20px 32px 0 0; display: flex; flex-direction: column; }
+.series h3 { margin: 0; font: 600 clamp(34px, 4.6vw, 84px)/0.95 var(--mori); letter-spacing: -0.05em; margin-left: -0.05em; }
+.series .count { margin-top: 12px; color: var(--ink-2); }
+.series .count span + span::before { content: ', '; }
+.series .words { margin-top: auto; max-width: 21em; font-size: clamp(16px, 1.45vw, 25px); line-height: 1.4; text-wrap: pretty; }
 
 /* ---------- a phone: wide pictures take the screen edge to edge, tall ones pair ---------- */
 @media (max-width: 699px) {
@@ -173,6 +190,13 @@ button, a { color: inherit; }
   .row { display: contents; }
   .row figure:is(:not(.tall), .solo) { grid-column: 1 / 3; }
   .row figcaption { padding: 6px 10px 0; gap: 7px; font-size: 14px; line-height: 18px; }
+  .studio { margin-top: 72px; padding: 32px 0 56px; scroll-margin-top: 60px; }
+  .studio .label { display: block; padding: 0 var(--pad) 48px; }
+  .studio .label h2 { font-size: 25vw; margin-bottom: 24px; }
+  .studio .label p { max-width: none; }
+  .series { position: static; grid-column: 1 / 3; width: auto; height: auto; padding: 12px var(--pad) 12px; border-top: 1px solid var(--rule); }
+  .series h3 { font-size: 11vw; }
+  .series .words { margin-top: 20px; font-size: 18px; }
 }
 
 /* ---------- booking: the back cover, in ink ----------

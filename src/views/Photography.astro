@@ -11,7 +11,7 @@ import { L, LOCALES, lp } from '../i18n';
 import { nth } from '../lib/checked.ts';
 import { page, graph } from '../lib/schema';
 import { SITE, NAME, EMAIL, SOCIAL, person, abs } from '../lib/site';
-import { GALLERY, CAMERA, YEAR, ROOMS, PHOTOS, OPENING, KINDS, LOOK, photoSrc, photoSize, photoSet, type Hung } from '../lib/photography';
+import { GALLERY, YEAR, ROOMS, PHOTOS, OPENING, KINDS, LOOK, photoSrc, photoSize, photoSet, type Hung } from '../lib/photography';
 import { photographyParts, placeIn, altIn } from '../lib/twins';
 import { OUTLINE, FACE, CLOTH, SQUARES, SPIRAL, MARK } from '../lib/etching';
 interface Props { code: string }
@@ -28,7 +28,7 @@ const imageAlt = t('imageAlt', { gallery: GALLERY, name: NAME });
 const kevin = { '@id': person['@id'] };
 const gallery = {
   '@type': 'ImageGallery', '@id': `${abs(path)}#gallery`, name: GALLERY, description, url: abs(path), creator: kevin, copyrightHolder: kevin, copyrightYear: YEAR, numberOfItems: n,
-  image: PHOTOS.map((p) => { const [width, height] = photoSize(p); return { '@type': 'ImageObject', contentUrl: `${SITE}${photoSrc(p)}`, thumbnailUrl: `${SITE}${photoSrc(p, 900)}`, caption: altIn(p, code), width, height, creator: kevin, creditText: NAME, copyrightNotice: `© ${NAME}` }; }),
+  image: PHOTOS.map((p) => { const [width, height] = photoSize(p); return { '@type': 'ImageObject', contentUrl: `${SITE}${photoSrc(p)}`, thumbnailUrl: `${SITE}${photoSrc(p, 900)}`, ...(p.title === null ? {} : { name: p.title }), caption: altIn(p, code), width, height, creator: kevin, creditText: NAME, copyrightNotice: `© ${NAME}` }; }),
 };
 const service = {
   '@type': 'Service', '@id': `${abs(path)}#service`, name: t('by', { name: NAME }), serviceType: (['graduation', 'portrait', 'couple', 'family', 'group'] as const).map((k) => t(`form.${k}`)), provider: kevin, url: `${abs(path)}#book`,
@@ -38,7 +38,7 @@ const jsonld = graph(page({ path, type: 'CollectionPage', name: title, descripti
 
 // how wide a picture prints, so the browser takes the right file: its share of a row's width on a desk (a room's opener
 // takes the wide column), its column or the whole width on a phone
-const ratio = (p: Hung) => (p.tall ? 1706 / 2560 : 2560 / 1706);
+const ratio = (p: Hung) => (p.square ? 1 : p.tall ? 1706 / 2560 : 2560 / 1706);
 const sizes = (p: Hung, row: Hung[]) => {
   const share = row.length === 1 ? 0.618 : ratio(p) / row.reduce((a, x) => a + ratio(x), 0);
   const px = (k: number) => `${Math.round(k * 100)}vw`;
@@ -93,27 +93,29 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
     </ol>
 
     {ROOMS.map((r, k) => { const w = nth(tw.rooms, k, 'room'); return (
-      <section class="room" id={r.id} data-in={w.name} aria-labelledby={`${r.id}-name`}>
+      <section class:list={['room', { studio: w.note }]} id={r.id} data-in={w.name} aria-labelledby={`${r.id}-name`}>
         <div class="label">
           <h2 id={`${r.id}-name`}>{w.name}</h2>
+          {w.note && <p class="note">{w.note}</p>}
           <p class="count">{w.count}</p>
         </div>
         <div class="hang">
-          {r.sets.map((rows) => (
-            <div class="set">
+          {r.sets.map((rows, i) => { const s = w.series[i]; return (
+            <div class="set" data-in={s && `${w.name}, ${s.name}`}>
+              {s && <div class="series"><h3>{s.name}</h3><p class="count">{s.note && <span>{s.note}</span>}<span>{s.count}</span></p>{s.words && <p class="words">{s.words}</p>}</div>}
               {rows.map((row) => (
                 <div class="row" data-n={row.length}>
                   {/* Keep the reserved proportions when a smaller, rounded srcset candidate decodes. */}
                   {row.map((p) => { const [pw, ph] = photoSize(p, 1600); return (
-                    <figure class:list={{ tall: p.tall, solo: p.solo }} id={`photo-${p.frame}`}>
+                    <figure class:list={{ tall: p.tall, square: p.square, solo: p.solo }} id={`photo-${p.frame}`} data-cam={p.camera} data-work={p.title === null ? undefined : ''}>
                       <a href={photoSrc(p)} data-photo={p.frame}><img src={photoSrc(p, 900)} srcset={photoSet(p)} sizes={sizes(p, row)} width={pw} height={ph} style={`aspect-ratio:${pw}/${ph}`} alt={altIn(p, code)} loading="lazy" decoding="async" /></a>
-                      <figcaption><b>{p.n}</b><span>{placeIn(p, code)}</span></figcaption>
+                      <figcaption><b>{p.n}</b><span lang={p.title === null ? undefined : 'en'}>{placeIn(p, code)}</span></figcaption>
                     </figure>
                   ); })}
                 </div>
               ))}
             </div>
-          ))}
+          ); })}
         </div>
       </section>
     ); })}
@@ -164,7 +166,7 @@ const ICON = { close: 'M5 5l14 14M19 5L5 19', prev: 'M20 12H4M11 5l-7 7 7 7', ne
         <p class="at" aria-live="polite" data-of={t('of', { n })}></p>
         <p class="cap"></p>
         <p class="in"></p>
-        <p class="cam">{CAMERA}</p>
+        <p class="cam"></p>
         <a class="press ink" href={`${path}#book`} data-like>{t('like')}</a>
       </div>
       <button type="button" class="press icon close" aria-label={t('close')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.close} /></svg></button>
