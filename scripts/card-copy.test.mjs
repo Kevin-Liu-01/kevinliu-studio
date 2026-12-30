@@ -26,6 +26,17 @@ test('Aurematica points at the photography page in the same language', { skip },
   }
 });
 
+test('Ariadne, whose site is gone, links its source alone', { skip }, () => {
+  for (const { code } of LOCALES) {
+    const home = code === 'en' ? '/index' : `/${code}`;
+    for (const path of [home, lp(code, '/cards'), lp(code, '/cards/ariadne')]) {
+      const page = read(`dist${path}.html`);
+      assert.doesNotMatch(page, /ariadne\.dedaluslabs/, path);
+      if (path !== home) assert.match(page, /href="https:\/\/github\.com\/Kevin-Liu-01\/Ariadne"/, path);
+    }
+  }
+});
+
 test('translated prints and battle panels cover the full roster', { skip }, async () => {
   const { FIGHTERS, STRUGGLE } = await fieldEngine();
   const { FORMS } = await import(new URL('../public/battle/shared/forms.js', import.meta.url).href);

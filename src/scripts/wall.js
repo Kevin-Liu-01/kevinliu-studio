@@ -14,7 +14,8 @@ function installProjects() {
     if (!card) continue;
     fighter.what = card.querySelector('.what p')?.textContent || fighter.what;
     const visit = card.closest('.pocket')?.dataset.visit;
-    if (visit) {
+    if (visit === '') delete fighter.url;
+    else if (visit) {
       fighter.url = new URL(visit, location.origin).href;
       delete fighter.repo;
     }
