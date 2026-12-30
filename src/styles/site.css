@@ -35,3 +35,5 @@ html:has(.dock) { scroll-padding-bottom: calc(var(--dock) + 24px); }
 /* a card's plain link to its page (index.astro) is hidden like .sr; where it can take focus (no scripts) it shows
    while focused, as a label at the foot of its pocket */
 .wall > .pocket > a.golink:focus-visible { left: 10px; bottom: 10px; width: auto; height: auto; overflow: visible; clip-path: none; z-index: 7; padding: 6px 10px; border-radius: 8px; background: var(--clay); color: var(--ink-1); font: 600 14px/20px var(--sans); }
+/* a project whose site is gone (OFFLINE, src/lib/twins.ts): Source takes the address's place in the lens, not a row of its own at the right */
+.acts .visit[hidden] + .src { grid-area: 2 / 1; }
