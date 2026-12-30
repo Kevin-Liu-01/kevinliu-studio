@@ -802,22 +802,22 @@
   "cards": {
    "turboslide": {
     "src": "design/fxcut/turboslide.svg?v=32f88319",
-    "file": "4e723ad65c6a",
+    "file": "0f0b6f5b257c",
     "box": [
-     549,
+     537,
      240,
      641,
-     418
+     422
     ],
     "at": [
      0,
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-turboslide.webp?v=42cdacd8fe12",
+     "src": "design/bake/fx-turboslide.webp?v=883e57d47cb1",
      "size": [
-      92,
-      178
+      104,
+      182
      ]
     }
    },
