@@ -4,7 +4,7 @@ import * as people from './arena/people.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { signature, attacks, sheetMoves, specials } from '../src/battle/attacks.js';
 import {
   size, cells, toNeutral, action, fireAt, shotTime, path, restCell,
@@ -63,7 +63,9 @@ test('each move has its own lightweight transparent effect print, including towe
   for (const key of ['reset', ...keys]) {
     const bytes = assets('moves/' + key + '.webp');
     const image = await sharp(bytes).metadata();
-    assert.deepEqual([image.width, image.height, image.hasAlpha], [240, 176, true], key);
+    // a picture rendered in the card's scene (scripts/art/moves) carries half as many pixels again
+    const size = existsSync(new URL('art/moves/' + key + '.webp', import.meta.url)) ? [360, 264] : [240, 176];
+    assert.deepEqual([image.width, image.height, image.hasAlpha], [...size, true], key);
     assert.ok(bytes.length < 15 * 1024, key);
     const data = bytes.toString('base64');
     assert.ok(!art.has(data), key);

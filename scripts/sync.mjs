@@ -65,7 +65,8 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // frames with its motifs kept, the frame names fetched at idle and with the first lens (6d89c0ea8, branch cards/frames-up-1221)
 // On it eleven new Turboslide pictures of its own editor and slides pulled apart in layers in the EX look, every old one gone (Kevin 12-29 and 12-30;
 // 6e9cec0fa, branch cards/turboslide-1229)
-const PIN = { cards: '6e9cec0fa', sound: 'e581f231', battle: 'e05724e63' };
+// On it Turboslide's move pictures and its frame's slides in the same look (Kevin 12-30; e5aff321a, same branch)
+const PIN = { cards: 'e5aff321a', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');
