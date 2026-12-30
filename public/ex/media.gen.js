@@ -1711,8 +1711,8 @@ globalThis.MEDIA = {
     "cross": {
      "foot": [
       [
-       0.6462,
-       0.6969
+       0.4747,
+       0.8997
       ]
      ],
      "left": [
@@ -1724,7 +1724,7 @@ globalThis.MEDIA = {
      "right": [
       [
        0.1574,
-       0.6832
+       0.69
       ]
      ]
     },
@@ -1760,16 +1760,16 @@ globalThis.MEDIA = {
    },
    "printings": [
     {
-     "label": "chip",
+     "label": "editor",
      "name": "Art",
      "primary": true
     },
     {
-     "label": "laptop",
+     "label": "reels",
      "name": "Alt art",
      "pop": {
-      "src": "media/turboslide/alt/laptop/pop.webp",
-      "hi": "media/turboslide/alt/laptop/pop@2x.webp",
+      "src": "media/turboslide/alt/reels/pop.webp",
+      "hi": "media/turboslide/alt/reels/pop@2x.webp",
       "w": 2400,
       "h": 1272,
       "lw": 1200,
@@ -1780,12 +1780,7 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [
-        [
-         0.6111,
-         0.6891
-        ]
-       ],
+       "foot": [],
        "left": [
         [
          0.1574,
@@ -1803,17 +1798,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/turboslide/alt/laptop/pop@0.25x.webp",
+        "media/turboslide/alt/reels/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/turboslide/alt/laptop/pop@0.5x.webp",
+        "media/turboslide/alt/reels/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/turboslide/alt/laptop/cast.webp",
+       "src": "media/turboslide/alt/reels/cast.webp",
        "box": [
         -0.0774,
         0.1361,
@@ -1826,11 +1821,11 @@ globalThis.MEDIA = {
      }
     },
     {
-     "label": "turbine",
+     "label": "blocks",
      "name": "Alt art 2",
      "pop": {
-      "src": "media/turboslide/alt/turbine/pop.webp",
-      "hi": "media/turboslide/alt/turbine/pop@2x.webp",
+      "src": "media/turboslide/alt/blocks/pop.webp",
+      "hi": "media/turboslide/alt/blocks/pop@2x.webp",
       "w": 2400,
       "h": 1272,
       "lw": 1200,
@@ -1843,12 +1838,8 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.4747,
-         0.6618
-        ],
-        [
-         0.6852,
-         0.7281
+         0.8295,
+         0.8841
         ]
        ],
        "left": [
@@ -1868,17 +1859,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/turboslide/alt/turbine/pop@0.25x.webp",
+        "media/turboslide/alt/blocks/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/turboslide/alt/turbine/pop@0.5x.webp",
+        "media/turboslide/alt/blocks/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/turboslide/alt/turbine/cast.webp",
+       "src": "media/turboslide/alt/blocks/cast.webp",
        "box": [
         -0.0774,
         0.1361,
@@ -1891,11 +1882,11 @@ globalThis.MEDIA = {
      }
     },
     {
-     "label": "code",
+     "label": "layouts",
      "name": "Alt art 3",
      "pop": {
-      "src": "media/turboslide/alt/code/pop.webp",
-      "hi": "media/turboslide/alt/code/pop@2x.webp",
+      "src": "media/turboslide/alt/layouts/pop.webp",
+      "hi": "media/turboslide/alt/layouts/pop@2x.webp",
       "w": 2400,
       "h": 1272,
       "lw": 1200,
@@ -1906,7 +1897,16 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [],
+       "foot": [
+        [
+         0.8022,
+         0.8334
+        ],
+        [
+         0.8451,
+         0.8841
+        ]
+       ],
        "left": [
         [
          0.1574,
@@ -1916,7 +1916,7 @@ globalThis.MEDIA = {
        "right": [
         [
          0.1574,
-         0.69
+         0.6832
         ]
        ]
       },
@@ -1924,17 +1924,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/turboslide/alt/code/pop@0.25x.webp",
+        "media/turboslide/alt/layouts/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/turboslide/alt/code/pop@0.5x.webp",
+        "media/turboslide/alt/layouts/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/turboslide/alt/code/cast.webp",
+       "src": "media/turboslide/alt/layouts/cast.webp",
        "box": [
         -0.0774,
         0.1361,
@@ -1947,11 +1947,11 @@ globalThis.MEDIA = {
      }
     },
     {
-     "label": "rack",
+     "label": "format",
      "name": "Alt art 4",
      "pop": {
-      "src": "media/turboslide/alt/rack/pop.webp",
-      "hi": "media/turboslide/alt/rack/pop@2x.webp",
+      "src": "media/turboslide/alt/format/pop.webp",
+      "hi": "media/turboslide/alt/format/pop@2x.webp",
       "w": 2400,
       "h": 1272,
       "lw": 1200,
@@ -1964,254 +1964,7 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.8802,
-         0.9348
-        ]
-       ],
-       "left": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ],
-       "right": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/turboslide/alt/rack/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/turboslide/alt/rack/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/turboslide/alt/rack/cast.webp",
-       "box": [
-        -0.0774,
-        0.1361,
-        1.0924,
-        0.7738
-       ],
-       "w": 620,
-       "h": 338
-      }
-     }
-    },
-    {
-     "label": "arms",
-     "name": "Alt art 5",
-     "pop": {
-      "src": "media/turboslide/alt/arms/pop.webp",
-      "hi": "media/turboslide/alt/arms/pop@2x.webp",
-      "w": 2400,
-      "h": 1272,
-      "lw": 1200,
-      "box": [
-       -0.066,
-       0.14,
-       1.066,
-       0.74
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.034,
-         0.0457
-        ]
-       ],
-       "left": [
-        [
-         0.1574,
-         0.69
-        ]
-       ],
-       "right": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/turboslide/alt/arms/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/turboslide/alt/arms/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/turboslide/alt/arms/cast.webp",
-       "box": [
-        -0.0774,
-        0.1361,
-        1.0924,
-        0.7738
-       ],
-       "w": 620,
-       "h": 338
-      }
-     }
-    },
-    {
-     "label": "hologram",
-     "name": "Alt art 6",
-     "pop": {
-      "src": "media/turboslide/alt/hologram/pop.webp",
-      "hi": "media/turboslide/alt/hologram/pop@2x.webp",
-      "w": 2400,
-      "h": 1272,
-      "lw": 1200,
-      "box": [
-       -0.066,
-       0.14,
-       1.066,
-       0.74
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.5097,
-         0.5487
-        ]
-       ],
-       "left": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ],
-       "right": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/turboslide/alt/hologram/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/turboslide/alt/hologram/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/turboslide/alt/hologram/cast.webp",
-       "box": [
-        -0.0774,
-        0.1361,
-        1.0924,
-        0.7738
-       ],
-       "w": 620,
-       "h": 338
-      }
-     }
-    },
-    {
-     "label": "towers",
-     "name": "Alt art 7",
-     "pop": {
-      "src": "media/turboslide/alt/towers/pop.webp",
-      "hi": "media/turboslide/alt/towers/pop@2x.webp",
-      "w": 2400,
-      "h": 1272,
-      "lw": 1200,
-      "box": [
-       -0.066,
-       0.14,
-       1.066,
-       0.74
-      ],
-      "cross": {
-       "foot": [],
-       "left": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ],
-       "right": [
-        [
-         0.1574,
-         0.6832
-        ]
-       ]
-      },
-      "prov": null,
-      "cuts": [
-       [
-        0.25,
-        "media/turboslide/alt/towers/pop@0.25x.webp",
-        300
-       ],
-       [
-        0.5,
-        "media/turboslide/alt/towers/pop@0.5x.webp",
-        600
-       ]
-      ],
-      "cast": {
-       "src": "media/turboslide/alt/towers/cast.webp",
-       "box": [
-        -0.0774,
-        0.1361,
-        1.0924,
-        0.7738
-       ],
-       "w": 620,
-       "h": 338
-      }
-     }
-    },
-    {
-     "label": "stack",
-     "name": "Alt art 8",
-     "pop": {
-      "src": "media/turboslide/alt/stack/pop.webp",
-      "hi": "media/turboslide/alt/stack/pop@2x.webp",
-      "w": 2400,
-      "h": 1272,
-      "lw": 1200,
-      "box": [
-       -0.066,
-       0.14,
-       1.066,
-       0.74
-      ],
-      "cross": {
-       "foot": [
-        [
-         0.5331,
-         0.6579
-        ],
-        [
-         0.7437,
-         0.7632
-        ],
-        [
-         0.7866,
+         0.615,
          0.966
         ]
        ],
@@ -2223,7 +1976,7 @@ globalThis.MEDIA = {
        ],
        "right": [
         [
-         0.1574,
+         0.146,
          0.69
         ]
        ]
@@ -2232,17 +1985,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/turboslide/alt/stack/pop@0.25x.webp",
+        "media/turboslide/alt/format/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/turboslide/alt/stack/pop@0.5x.webp",
+        "media/turboslide/alt/format/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/turboslide/alt/stack/cast.webp",
+       "src": "media/turboslide/alt/format/cast.webp",
        "box": [
         -0.0774,
         0.1361,
@@ -2255,11 +2008,240 @@ globalThis.MEDIA = {
      }
     },
     {
-     "label": "pixels",
+     "label": "themes",
+     "name": "Alt art 5",
+     "pop": {
+      "src": "media/turboslide/alt/themes/pop.webp",
+      "hi": "media/turboslide/alt/themes/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ],
+       "right": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/turboslide/alt/themes/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/turboslide/alt/themes/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/turboslide/alt/themes/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    },
+    {
+     "label": "pointers",
+     "name": "Alt art 6",
+     "pop": {
+      "src": "media/turboslide/alt/pointers/pop.webp",
+      "hi": "media/turboslide/alt/pointers/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ],
+       "right": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/turboslide/alt/pointers/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/turboslide/alt/pointers/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/turboslide/alt/pointers/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    },
+    {
+     "label": "show",
+     "name": "Alt art 7",
+     "pop": {
+      "src": "media/turboslide/alt/show/pop.webp",
+      "hi": "media/turboslide/alt/show/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ],
+       "right": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/turboslide/alt/show/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/turboslide/alt/show/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/turboslide/alt/show/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    },
+    {
+     "label": "chart",
+     "name": "Alt art 8",
+     "pop": {
+      "src": "media/turboslide/alt/chart/pop.webp",
+      "hi": "media/turboslide/alt/chart/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.4435,
+         0.8685
+        ]
+       ],
+       "left": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ],
+       "right": [
+        [
+         0.1574,
+         0.6832
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/turboslide/alt/chart/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/turboslide/alt/chart/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/turboslide/alt/chart/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    },
+    {
+     "label": "windows",
      "name": "Alt art 9",
      "pop": {
-      "src": "media/turboslide/alt/pixels/pop.webp",
-      "hi": "media/turboslide/alt/pixels/pop@2x.webp",
+      "src": "media/turboslide/alt/windows/pop.webp",
+      "hi": "media/turboslide/alt/windows/pop@2x.webp",
       "w": 2400,
       "h": 1272,
       "lw": 1200,
@@ -2272,18 +2254,14 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.7827,
-         0.8178
-        ],
-        [
-         0.8568,
-         0.9231
+         0.4201,
+         0.7632
         ]
        ],
        "left": [
         [
          0.1574,
-         0.6832
+         0.6854
         ]
        ],
        "right": [
@@ -2297,17 +2275,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/turboslide/alt/pixels/pop@0.25x.webp",
+        "media/turboslide/alt/windows/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/turboslide/alt/pixels/pop@0.5x.webp",
+        "media/turboslide/alt/windows/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/turboslide/alt/pixels/cast.webp",
+       "src": "media/turboslide/alt/windows/cast.webp",
        "box": [
         -0.0774,
         0.1361,
@@ -2320,11 +2298,11 @@ globalThis.MEDIA = {
      }
     },
     {
-     "label": "plug",
+     "label": "wall",
      "name": "Alt art 10",
      "pop": {
-      "src": "media/turboslide/alt/plug/pop.webp",
-      "hi": "media/turboslide/alt/plug/pop@2x.webp",
+      "src": "media/turboslide/alt/wall/pop.webp",
+      "hi": "media/turboslide/alt/wall/pop@2x.webp",
       "w": 2400,
       "h": 1272,
       "lw": 1200,
@@ -2337,8 +2315,8 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.5721,
-         0.6852
+         0.7125,
+         0.849
         ]
        ],
        "left": [
@@ -2358,17 +2336,17 @@ globalThis.MEDIA = {
       "cuts": [
        [
         0.25,
-        "media/turboslide/alt/plug/pop@0.25x.webp",
+        "media/turboslide/alt/wall/pop@0.25x.webp",
         300
        ],
        [
         0.5,
-        "media/turboslide/alt/plug/pop@0.5x.webp",
+        "media/turboslide/alt/wall/pop@0.5x.webp",
         600
        ]
       ],
       "cast": {
-       "src": "media/turboslide/alt/plug/cast.webp",
+       "src": "media/turboslide/alt/wall/cast.webp",
        "box": [
         -0.0774,
         0.1361,
