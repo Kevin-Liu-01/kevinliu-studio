@@ -1686,8 +1686,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/turboslide/loop.mp4",
     "poster": "media/turboslide/loop.jpg",
-    "w": 832,
-    "h": 468
+    "w": 1038,
+    "h": 584
    },
    "emblem": "media/turboslide/emblem.svg",
    "palette": [
@@ -1709,7 +1709,16 @@ globalThis.MEDIA = {
      0.74
     ],
     "cross": {
-     "foot": [],
+     "foot": [
+      [
+       0.6306,
+       0.8178
+      ],
+      [
+       0.8529,
+       0.9153
+      ]
+     ],
      "left": [
       [
        0.1574,
@@ -1833,8 +1842,8 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.5916,
-         0.6969
+         0.5955,
+         0.693
         ]
        ],
        "left": [
@@ -1892,7 +1901,12 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [],
+       "foot": [
+        [
+         0.5565,
+         0.5682
+        ]
+       ],
        "left": [
         [
          0.1574,
@@ -2006,16 +2020,12 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.5214,
-         0.537
-        ],
-        [
-         0.6579,
+         0.6384,
          0.6969
         ],
         [
-         0.7749,
-         0.81
+         0.7866,
+         0.8022
         ]
        ],
        "left": [
@@ -2026,7 +2036,7 @@ globalThis.MEDIA = {
        ],
        "right": [
         [
-         0.1574,
+         0.1528,
          0.6832
         ]
        ]
@@ -2075,8 +2085,8 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.5448,
-         0.6579
+         0.6306,
+         0.654
         ]
        ],
        "left": [
@@ -2134,7 +2144,16 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [],
+       "foot": [
+        [
+         0.6033,
+         0.7203
+        ],
+        [
+         0.9231,
+         0.966
+        ]
+       ],
        "left": [
         [
          0.1574,
@@ -2144,7 +2163,7 @@ globalThis.MEDIA = {
        "right": [
         [
          0.1574,
-         0.6832
+         0.69
         ]
        ]
       },
@@ -2302,10 +2321,19 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [],
+       "foot": [
+        [
+         0.5877,
+         0.5994
+        ],
+        [
+         0.8685,
+         0.9504
+        ]
+       ],
        "left": [
         [
-         0.1551,
+         0.1574,
          0.6832
         ]
        ],

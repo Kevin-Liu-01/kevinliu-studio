@@ -39,6 +39,13 @@ try {
       });
       await face.evaluate(async (el) => {
         await Promise.all([...el.querySelectorAll('img')].map((img) => img.decode()));
+        // the border, rims and effects are backgrounds: a shot before they load prints the card without its frame
+        const urls = [el, ...el.querySelectorAll('*')].flatMap((n) => [null, '::before', '::after'].flatMap((pseudo) => {
+          const st = getComputedStyle(n, pseudo);
+          return [...`${st.backgroundImage} ${st.maskImage} ${st.borderImageSource}`.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
+        }));
+        await Promise.all([...new Set(urls)].map((src) => Object.assign(new Image(), { src }).decode().catch(() => {})));
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         await document.fonts.ready;
       });
       const bytes = await face.screenshot({ omitBackground: true });
