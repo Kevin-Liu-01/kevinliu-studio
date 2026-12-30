@@ -17,6 +17,7 @@ export const OWN = {
 export const ownArt = (/** @type {string} */ dest) => fs.readFileSync(path.join(HERE, OWN[dest]));
 /** the cards whose effect is masked off a redrawn picture, so their atlas is struck again */
 export const REDRAWN = [LOOT];
-/** where the new picture's sides cross the frame, in media.gen.js
+/** where the new picture's sides cross the frame, in media.gen.js: both sides in one run, since another card can hold
+ * one of the numbers
  * @type {[string, string][]} */
-export const OWN_EDGES = [['     "left": [\n      [\n       0.1483,\n', '     "left": [\n      [\n       0.1665,\n'], ['     "right": [\n      [\n       0.1597,\n', '     "right": [\n      [\n       0.1619,\n']];
+export const OWN_EDGES = [['     "left": [\n      [\n       0.1483,\n       0.6854\n      ]\n     ],\n     "right": [\n      [\n       0.1597,\n', '     "left": [\n      [\n       0.1665,\n       0.6854\n      ]\n     ],\n     "right": [\n      [\n       0.1619,\n']];

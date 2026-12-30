@@ -44,7 +44,7 @@
   // the previous site's own name, the deck's label and its promo card's title (Kevin 12-04: "change previous site to
   // Portfoliomon Showdown"; tools/art/previous-card.mjs prints the same into the card's record)
   const PREVIOUS_NAME = 'Portfoliomon Showdown';
-  const NOLINK = new Set(["agent-pets","bday-land","powerlifting","elo","kevin-wiki","sandbox-arena","dedalus-terminal"]); // private or unpushed: receipts print as text
+  const NOLINK = new Set(["agent-pets","aurematica","bday-land","powerlifting","elo","kevin-wiki","sandbox-arena","dedalus-terminal"]); // private or unpushed: receipts print as text
   const STAT = [['hp', 'Health'], ['atk', 'Reach'], ['def', 'Proof'], ['spd', 'Pace']];
   const FACT = { hp: 'build', atk: 'reach', def: 'proof', spd: 'pace' };
 
@@ -655,7 +655,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   // The cards the battle does not hold whose move rows still show a picture of each move: their own product, shot at the
   // commit their receipts cite (media/<id>/src/sources.json, one file per move by its name; tools/move-thumbs.mjs bakes
   // them beside the battle's stills)
-  const OWN_STILLS = ['redline'];
+  const OWN_STILLS = ['redline', 'turboslide'];
   function moveRow(f, mv, i, stills) {
     const tile = stills ? `<img src="design/move-thumbs/${esc(f.id)}.${i}.webp" alt="" width="56" height="40" loading="lazy" decoding="async" draggable="false">` : icon(String(mv.discipline).toLowerCase());
     return `<details class="mv" data-disc="${esc(mv.discipline)}"><summary><span class="mvt">${tile}</span><span class="mvh"><span class="mc">${costIcons(mv, f)}</span><b>${t(mv.name)}</b><span class="mp">${power(mv)}</span></span><span class="mvn">${moveNumbers(mv)}</span></summary><p class="mvf">${t(mv.feature)}</p><code>${t(mv.receipt)}</code></details>`;
