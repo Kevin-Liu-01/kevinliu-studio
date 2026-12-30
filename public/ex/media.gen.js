@@ -1686,8 +1686,8 @@ globalThis.MEDIA = {
    "loop": {
     "src": "media/turboslide/loop.mp4",
     "poster": "media/turboslide/loop.jpg",
-    "w": 1038,
-    "h": 584
+    "w": 768,
+    "h": 432
    },
    "emblem": "media/turboslide/emblem.svg",
    "palette": [
@@ -1711,8 +1711,8 @@ globalThis.MEDIA = {
     "cross": {
      "foot": [
       [
-       0.4747,
-       0.8997
+       0.424,
+       0.7515
       ]
      ],
      "left": [
@@ -1724,7 +1724,7 @@ globalThis.MEDIA = {
      "right": [
       [
        0.1574,
-       0.69
+       0.6832
       ]
      ]
     },
@@ -1836,12 +1836,7 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [
-        [
-         0.8295,
-         0.8841
-        ]
-       ],
+       "foot": [],
        "left": [
         [
          0.1574,
@@ -1899,12 +1894,8 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.8022,
-         0.8334
-        ],
-        [
-         0.8451,
-         0.8841
+         0.7008,
+         0.7788
         ]
        ],
        "left": [
@@ -1964,7 +1955,7 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.615,
+         0.6696,
          0.966
         ]
        ],
@@ -1976,7 +1967,7 @@ globalThis.MEDIA = {
        ],
        "right": [
         [
-         0.146,
+         0.1506,
          0.69
         ]
        ]
@@ -2193,8 +2184,8 @@ globalThis.MEDIA = {
       "cross": {
        "foot": [
         [
-         0.4435,
-         0.8685
+         0.4201,
+         0.7281
         ]
        ],
        "left": [
@@ -2252,16 +2243,11 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [
-        [
-         0.4201,
-         0.7632
-        ]
-       ],
+       "foot": [],
        "left": [
         [
          0.1574,
-         0.6854
+         0.6832
         ]
        ],
        "right": [
@@ -2313,12 +2299,7 @@ globalThis.MEDIA = {
        0.74
       ],
       "cross": {
-       "foot": [
-        [
-         0.7125,
-         0.849
-        ]
-       ],
+       "foot": [],
        "left": [
         [
          0.1574,
