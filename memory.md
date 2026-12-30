@@ -2119,7 +2119,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   so the collections are the four shoots and each person or group is one set, never mixed. The page had 1 photograph of the
   solo shoot and none of the first; 86 were added from them. The themes (Portraits, On Campus, Candids) are gone.
 - 2026-12-26: "Swap the 12". No photograph shows a thesis cover: it prints its author's name, readable at full size.
-- `public/photography` holds frames named by number, never by person. The Aurematica card still records the old
+- 2026-12-29: "add my vis 210 work into a special section in aurematica". One black room after the shoots, in either theme:
+  Masks and the midterm, each with its name beside its first picture. A work has a title, not a place, and no Book key.
+- `public/photography` holds frames named by number, or a class work by its title, never by person. The Aurematica card still records the old
   site at aurematica.vercel.app, which redirects to /photography (308, `vercel.json` in Kevin-Liu-01/Aurematica).
 
 ## 2026-12-24 Header and cursors

@@ -322,7 +322,15 @@
       "friends": "友人",
       "solo": "ソロ",
       "family": "家族",
-      "more": "友人 2"
+      "more": "友人 2",
+      "vis210": "VIS 210"
+    },
+    "works": {
+      "line": "プリンストンの写真の授業、2025年秋",
+      "masks": "仮面",
+      "masksNote": "最終課題",
+      "midterm": "中間課題",
+      "masksWords": "大学は舞台だ。ここは秩序と伝統の場所だと言われる。本当だが、それだけではない。"
     },
     "caption": "{who}、{where}",
     "who": {

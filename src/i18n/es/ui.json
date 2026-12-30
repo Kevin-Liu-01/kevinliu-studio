@@ -322,7 +322,15 @@
       "friends": "Amigos",
       "solo": "En solitario",
       "family": "Familia",
-      "more": "Más amigos"
+      "more": "Más amigos",
+      "vis210": "VIS 210"
+    },
+    "works": {
+      "line": "Clase de fotografía en Princeton, otoño de 2025",
+      "masks": "Máscaras",
+      "masksNote": "Proyecto final",
+      "midterm": "Examen parcial",
+      "masksWords": "La universidad es un escenario. Nos dicen que es un lugar de orden y tradición: cierto, pero incompleto."
     },
     "caption": "{who}. {where}.",
     "who": {

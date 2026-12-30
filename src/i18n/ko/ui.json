@@ -322,7 +322,15 @@
       "friends": "친구",
       "solo": "솔로",
       "family": "가족",
-      "more": "친구 2"
+      "more": "친구 2",
+      "vis210": "VIS 210"
+    },
+    "works": {
+      "line": "프린스턴 사진 수업, 2025년 가을",
+      "masks": "가면",
+      "masksNote": "기말 과제",
+      "midterm": "중간 과제",
+      "masksWords": "대학은 무대다. 이곳은 질서와 전통의 장소라고 한다. 맞지만 전부는 아니다."
     },
     "caption": "{who}, {where}",
     "who": {

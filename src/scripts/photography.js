@@ -36,7 +36,7 @@ const fitted = (/** @type {HTMLImageElement} */ img) => {
 const shape = () => { if (now >= 0) { const t = thumb(figures[now]); big.style.width = `${fitted(t)}px`; big.sizes = `${fitted(t)}px`; } };
 function show(/** @type {number} */ i, /** @type {HTMLImageElement | null} */ from = null) {
   now = (i + figures.length) % figures.length;
-  const f = figures[now], t = thumb(f), room = f.closest('.room');
+  const f = figures[now], t = thumb(f), room = /** @type {HTMLElement} */ (f.closest('[data-in]'));
   const box = from?.getBoundingClientRect();
   const held = from ?? t;
   // the picture already on the wall holds the place until the larger file lands
@@ -45,6 +45,10 @@ function show(/** @type {number} */ i, /** @type {HTMLImageElement | null} */ fr
   big.width = t.width; big.height = t.height;
   big.setAttribute('width', t.getAttribute('width')); big.setAttribute('height', t.getAttribute('height'));
   big.alt = t.alt;
+  // a work from the class is not a kind of shoot to book; the keys keep working when the key that had the focus goes
+  const key = $('[data-like]', viewer), had = document.activeElement === key;
+  key.hidden = 'work' in f.dataset;
+  if (key.hidden && had) $('.next', viewer).focus();
   if (!viewer.open) viewer.showModal();
   big.style.width = `${fitted(t)}px`;
   big.sizes = `${fitted(t)}px`;
@@ -53,6 +57,7 @@ function show(/** @type {number} */ i, /** @type {HTMLImageElement | null} */ fr
   at.textContent = at.dataset.of.replace('{i}', String(now + 1));
   $('.cap', viewer).textContent = $('figcaption span', f).textContent;
   $('.in', viewer).textContent = room.dataset.in;
+  $('.cam', viewer).textContent = f.dataset.cam;
   if (box && !still()) {
     const to = big.getBoundingClientRect();
     if (to.width) big.animate([{ transform: `translate(${box.left + box.width / 2 - to.left - to.width / 2}px, ${box.top + box.height / 2 - to.top - to.height / 2}px) scale(${box.width / to.width})` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
@@ -60,7 +65,7 @@ function show(/** @type {number} */ i, /** @type {HTMLImageElement | null} */ fr
   // the neighbours, fetched once this one is here
   big.onload = () => { for (const d of [1, -1]) { const x = thumb(figures[(now + d + figures.length) % figures.length]); const y = new Image(); y.sizes = `${fitted(x)}px`; y.srcset = x.srcset; } };
 }
-const hash = () => { const m = /^#photo-(\d+)$/.exec(location.hash); return m ? figures.findIndex((f) => frameOf(f) === m[1]) : -1; };
+const hash = () => { const m = /^#photo-([\w-]+)$/.exec(location.hash); return m ? figures.findIndex((f) => frameOf(f) === m[1]) : -1; };
 const step = (/** @type {number} */ d) => { show(now + d); history.replaceState(history.state, '', `#${figures[now].id}`); };
 function shut(focus = true) {
   if (!viewer.open) return;
@@ -84,7 +89,8 @@ viewer.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
 $('.close', viewer).addEventListener('click', leave);
 $('.prev', viewer).addEventListener('click', () => step(-1));
 $('.next', viewer).addEventListener('click', () => step(1));
-viewer.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); step(d); } });
+// on the page, not the viewer: a link to one photograph leaves the focus on the page behind it
+addEventListener('keydown', (e) => { if (!viewer.open) return; const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); step(d); } });
 stage.addEventListener('click', (/** @type {MouseEvent} */ e) => { if (e.target === stage) leave(); });
 addEventListener('resize', shape);
 // a finger drags the picture; past a fifth of its width, or a flick, it turns to the next

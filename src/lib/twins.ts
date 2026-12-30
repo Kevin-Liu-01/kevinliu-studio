@@ -7,7 +7,7 @@ import { SITE, NAME, ALSO_KNOWN_AS, HOME_TITLE, HOME_LEAD, HOME_DESCRIPTION, HOM
 import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
-import { ROOMS, PHOTOS, GALLERY, CAMERA, PLACE, YEAR, photoSrc, type Photo, type Room } from './photography';
+import { ROOMS, SERIES, PHOTOS, GALLERY, CAMERA, PLACE, YEAR, photoSrc, type Photo, type Room } from './photography';
 import { LAUNCHES, REELS, launchSrc, launchCredits, clock, type Launch, type Reel } from './launches';
 
 const ring = rules.ring as string[];
@@ -264,8 +264,8 @@ ${p.reels.map((r) => `## ${r.name}\n\n${r.films.join('\n')}`).join('\n\n')}
 // /photography: a photograph's caption in the language (who, where), its alt (the English sentence in English, its caption
 // and number elsewhere, so no two share one), its twin line, and each collection's name and count. The page prints the place alone (placeIn). Photography.astro prints
 // the same parts
-export const captionIn = (p: Photo, code = DEFAULT) => { const t = L(code).t; return t('photography.caption', { who: t(`photography.who.${p.who}`), where: t(`photography.where.${p.where}`) }); };
-export const placeIn = (p: Photo, code = DEFAULT) => L(code).t(`photography.where.${p.where}`);
+export const captionIn = (p: Photo, code = DEFAULT) => { if (p.title !== null) return p.title; const t = L(code).t; return t('photography.caption', { who: t(`photography.who.${p.who}`), where: t(`photography.where.${p.where}`) }); };
+export const placeIn = (p: Photo, code = DEFAULT) => p.title ?? L(code).t(`photography.where.${p.where}`);
 export const altIn = (p: Photo & { n: number }, code = DEFAULT) => (code === DEFAULT ? p.alt : `${captionIn(p, code)} (${p.n})`);
 export function photographyParts(code = DEFAULT) {
   const t = L(code).t;
@@ -276,7 +276,10 @@ export function photographyParts(code = DEFAULT) {
     facts: [t('photography.taken', { place: PLACE, year: YEAR }), CAMERA],
     rooms: ROOMS.map((r: Room) => ({
       name: t(`photography.kind.${r.id}`), count: t('photography.count', { n: r.photos.length }),
-      lines: r.photos.map((p) => `- [${p.n}](${SITE}${photoSrc(p)}): ${code === DEFAULT ? p.alt : captionIn(p, code)}`),
+      // the class says what it was, and each project its name and its words
+      note: SERIES[r.id] ? t('photography.works.line') : null,
+      series: (SERIES[r.id] ?? []).map((s, i) => ({ name: t(`photography.works.${s}`), count: t('photography.count', { n: nth(r.sets, i, 'series').flat().length }), note: s === 'masks' ? t('photography.works.masksNote') : null, words: s === 'masks' ? t('photography.works.masksWords') : null })),
+      lines: r.photos.map((p) => `- [${p.n}](${SITE}${photoSrc(p)}): ${p.title !== null && code === DEFAULT ? `${p.title}. ` : ''}${code === DEFAULT ? p.alt : captionIn(p, code)}`),
     })),
     book: t('photography.book'),
     ask: t('photography.ask'),
@@ -293,7 +296,7 @@ ${p.edition}${p.by}. ${p.facts.join('. ')}.
 
 ${p.contact.map((x) => `- ${x}`).join('\n')}
 
-${p.rooms.map((r) => `## ${r.name}\n\n${r.lines.join('\n')}`).join('\n\n')}
+${p.rooms.map((r) => `## ${r.name}\n\n${r.note ? `${r.note}. ${r.series.map((s) => s.name).join(', ')}. ${r.series.map((s) => s.words ?? '').join(' ').trim()}\n\n` : ''}${r.lines.join('\n')}`).join('\n\n')}
 `;
 }
 
