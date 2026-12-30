@@ -1,0 +1,8 @@
+---
+// One of a few: real radio buttons drawn as one pill, so arrow keys and a screen reader work as they should.
+interface Props { name: string; label: string; options: readonly (readonly [value: string, label: string])[]; value: string }
+const { name, label, options, value } = Astro.props;
+---
+<fieldset class="choice"><legend class="sr">{label}</legend>
+  {options.map(([v, text]) => <label><input type="radio" name={name} value={v} checked={v === value} /><span>{text}</span></label>)}
+</fieldset>

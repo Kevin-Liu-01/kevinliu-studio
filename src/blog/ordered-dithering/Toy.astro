@@ -1,0 +1,76 @@
+---
+// A ball under a light the reader drags, in two colors. Every cell asks one question: is the tone here above this
+// cell's number? At a few dots across, the numbers print in the cells.
+import Frame from '../../components/blog/Frame.astro';
+import Range from '../../components/blog/Range.astro';
+import Choice from '../../components/blog/Choice.astro';
+---
+<Frame id="ordered-dithering" label="Dither a ball" say="4 by 4: 17 shades from 2 colors">
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" class="grab light" aria-label="Light. Drag it, or use the arrow keys."></button>
+  <Fragment slot="controls">
+    <Choice name="matrix" label="Pattern" value="4" options={[['1', 'Hard edge'], ['2', '2 by 2'], ['4', '4 by 4'], ['8', '8 by 8']]} />
+    <Range name="dots" label="Dots" min={14} max={200} value={110} />
+  </Fragment>
+</Frame>
+<style>
+  .light {
+    position: absolute; left: 27%; top: 20%; width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--pa); box-shadow: 0 0 0 6px var(--pi);
+  }
+  .light[data-held] { box-shadow: 0 0 0 10px var(--pi); }
+</style>
+<script>
+  import { toy, part, canvas, drag, value, say } from '../kit';
+
+  // the Bayer order, built by its own rule: each level is four copies of the last, spread by 0, 2, 3 and 1
+  const bayer = (n: number): number[][] => {
+    if (n === 1) return [[0]];
+    const half = bayer(n / 2), at = [[0, 2], [3, 1]];
+    return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => 4 * (half[y % (n / 2)]?.[x % (n / 2)] ?? 0) + (at[Math.floor((2 * y) / n)]?.[Math.floor((2 * x) / n)] ?? 0)));
+  };
+
+  toy('ordered-dithering', (root) => {
+    const el = part<HTMLCanvasElement>(root, 'canvas'), light = part(root, '.light'), stage = part(root, '.stage');
+    const css = getComputedStyle(root), ink = css.getPropertyValue('--pi'), pale = css.getPropertyValue('--pa');
+    let at = { x: 0.27, y: 0.2 }, n = 4, dots = 110, grid = bayer(4);
+
+    // how bright the picture is at (x, y), 0 to 1: a ball, its shadow on the floor, and the ground, which is all light
+    const tone = (x: number, y: number, w: number, h: number) => {
+      const r = Math.min(w, h) * 0.36, cx = w * 0.55, cy = h * 0.47, lx = at.x * w - cx, ly = at.y * h - cy, lz = r * 1.25;
+      const nx = (x - cx) / r, ny = (y - cy) / r, d = nx * nx + ny * ny;
+      if (d < 1) {
+        const nz = Math.sqrt(1 - d), len = Math.hypot(lx, ly, lz);
+        const lit = Math.max(0, (nx * lx + ny * ly + nz * lz) / len);
+        return 0.03 + 0.95 * lit;
+      }
+      const sx = (x - (cx - lx * 0.22)) / (r * 1.12), sy = (y - (cy + r * 1.08)) / (r * 0.2);
+      return Math.min(1, 0.12 + Math.hypot(sx, sy) ** 2 * 0.95);
+    };
+
+    const paint = canvas(el, (ctx, w, h) => {
+      const dpr = el.width / w, cell = Math.max(1, Math.round((w * dpr) / dots)) / dpr;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = ink;
+      const read = cell >= 24;
+      ctx.font = `700 ${Math.round(cell * 0.36)}px "Katagami Round", sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let j = 0; j * cell < h; j++) for (let i = 0; i * cell < w; i++) {
+        const t = tone((i + 0.5) * cell, (j + 0.5) * cell, w, h);
+        if (t >= 1) continue;
+        const rank = grid[j % n]?.[i % n] ?? 0, on = t < (rank + 0.5) / (n * n);
+        if (on) ctx.fillRect(i * cell, j * cell, cell, cell);
+        if (read) { ctx.fillStyle = on ? pale : ink; ctx.fillText(String(rank), (i + 0.5) * cell, (j + 0.54) * cell); ctx.fillStyle = ink; }
+      }
+    });
+    const tell = () => say(root, n === 1 ? 'Hard edge: 2 colors, 2 shades' : `${n} by ${n}: ${n * n + 1} shades from 2 colors`);
+
+    drag(light, stage, {
+      at: () => at,
+      move: ({ x, y }) => { at = { x, y }; light.style.left = `${x * 100}%`; light.style.top = `${y * 100}%`; paint(); },
+    });
+    value(root, 'matrix', (v) => { n = Number(v); grid = bayer(n); paint(); tell(); });
+    value(root, 'dots', (v) => { dots = Number(v); paint(); });
+    document.fonts.ready.then(paint);
+  });
+</script>

@@ -23,6 +23,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
+  // the blog's code prints in the post's own two colors (styles/blog.css)
+  markdown: { syntaxHighlight: false },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   // English at the root, every other language under its code (/es/cards/turboslide); the pages are src/pages/[lang]
   i18n: { defaultLocale: DEFAULT, locales: LOCALES.map((l) => l.code), routing: { prefixDefaultLocale: false } },

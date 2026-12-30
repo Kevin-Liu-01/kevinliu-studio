@@ -5,6 +5,7 @@
     { "kind": "wall", "match": "^/(index|[a-z]{2}(-[A-Za-z]+)?)\\.html$", "html": 66, "css": 54, "js": 130 },
     { "kind": "card", "match": "^/([a-z]{2}(-[A-Za-z]+)?/)?cards/[\\w-]+\\.html$", "html": 24, "css": 35, "js": 8 },
     { "kind": "photography", "match": "^/([a-z]{2}(-[A-Za-z]+)?/)?photography\\.html$", "html": 28, "css": 18, "js": 9 },
+    { "kind": "blog", "match": "^/blog(/[\\w-]+)?\\.html$", "html": 32, "css": 20, "js": 14 },
     { "kind": "page", "match": "\\.html$", "html": 28, "css": 14, "js": 8 }
   ]
 }

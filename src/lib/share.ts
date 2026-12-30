@@ -13,6 +13,7 @@ import { fighters, KL_PATH, cardIds } from './cards';
 import { NAME } from './site';
 import { entry, nth } from './checked.ts';
 import { LAUNCHES } from './launches';
+import { POSTS, type Full } from '../blog/posts';
 import { GALLERY, PHOTOS, OPENING, photoSrc } from './photography';
 import { OUTLINE, CLOTH, FACE } from './etching';
 
@@ -121,6 +122,34 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
     draw: async () => h('div', { width: W, height: H, background: NIGHT, alignItems: 'center', justifyContent: 'center', gap: 70 },
       kl(180, CLAY),
       h('div', { flexDirection: 'column', gap: 22 }, word('Not found', 104, CLAY), word('Every card is at kevinliu.studio', 34, '#b8afa4', 500))),
+  },
+};
+
+// the blog: a post's title on its color beside its toy's picture, and the index as a wall of the posts' colors
+const posterArt = async (p: Full, w: number, ht: number) => {
+  const f = path.join(ROOT, `src/blog/${p.id}/poster.webp`);
+  return fs.existsSync(f) ? `data:image/png;base64,${(await sharp(f).resize(w, ht, { fit: 'cover' }).png().toBuffer()).toString('base64')}` : null;
+};
+const titleSize = (t: string) => (t.length <= 16 ? 96 : t.length <= 26 ? 82 : t.length <= 40 ? 70 : 60);
+for (const p of POSTS) SHARES[p.share] = {
+  alt: p.title,
+  draw: async () => {
+    const art = await posterArt(p, 660, 440);
+    return h('div', { width: W, height: H, background: p.ground, alignItems: 'center', padding: '0 20px 0 64px', gap: 24 },
+      h('div', { flexDirection: 'column', justifyContent: 'space-between', width: 430, height: 502, flexShrink: 0 },
+        h('div', { fontSize: titleSize(p.title), fontWeight: 800, lineHeight: 0.98, color: p.ink }, p.title),
+        signed(p.ink)),
+      ...(art ? [img(art, { width: 660, height: 440, flexShrink: 0 })] : []));
+  },
+};
+SHARES['blog'] = {
+  alt: `${NAME}'s blog`,
+  draw: async () => {
+    const cols = 6, w = W / cols, ht = 157;
+    const tiles = await Promise.all(POSTS.slice(0, cols * 3).map(async (p) => { const art = await posterArt(p, 180, 120); return h('div', { width: w, height: ht, background: p.ground, alignItems: 'center', justifyContent: 'center' }, ...(art ? [img(art, { width: 180, height: 120 })] : [])); }));
+    return h('div', { width: W, height: H, background: NIGHT, flexDirection: 'column' },
+      h('div', { width: W, height: ht * 3, flexWrap: 'wrap' }, ...tiles),
+      h('div', { width: W, height: H - ht * 3, alignItems: 'center', padding: '0 40px', gap: 24 }, kl(72, CLAY), word(`${NAME}'s blog`, 72, CLAY)));
   },
 };
 

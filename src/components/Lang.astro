@@ -7,12 +7,14 @@
 // anchors the menu to the key that opened it and gives it the select-only combobox keys (arrows, Home, End, typeahead,
 // Enter, Space, Escape). No native select: its list cannot take the room's clay or open from its key.
 import { of, LOCALES, lp, split } from '../i18n';
+import { englishOnly } from '../i18n/locales.mjs';
 import { M } from '../lib/cards';
 interface Props { path: string; where: 'key' | 'menu' | 'row' }
 const { path, where } = Astro.props;
 const l = of(path);
 const { path: base } = split(path);
-const pageIn = (code: string) => (base === '/404' ? lp(code, '/') : lp(code, base));
+// a page with no edition in a language (the 404, a blog post) leads to that language's home
+const pageIn = (code: string) => (base === '/404' || (code !== l.code && englishOnly(base)) ? lp(code, '/') : lp(code, base));
 const codeOf = (code: string) => code.toUpperCase().slice(0, 2);
 // the key shows no words, so its name is the control's and the page's language; the More sheet's row shows the name
 const label = `${l.t('frame.language')}: ${l.name}`;

@@ -23,11 +23,12 @@ interface Props {
   room?: boolean;
   scripts?: string[]; // classic scripts under /ex/, in order (defer)
   html?: Record<string, string | boolean>;
+  tint?: string; // the page's own colour at the top of the window, where it is not the room's
   main?: string; // the id the skip link lands on
   heavy?: boolean; // gives back its GPU memory and pictures when it leaves on a touch screen (Release.astro)
   cardStyle?: string | null; // the one card style this page prints (data-card-style), null for none; left out, the page takes every style's sheet (the wall, whose cards can change style)
 }
-const { seo, room = false, scripts = [], html = {}, main = 'main', heavy = false, cardStyle } = Astro.props;
+const { seo, room = false, scripts = [], html = {}, main = 'main', heavy = false, cardStyle, tint } = Astro.props;
 const l = of(seo.path);
 // One face for every page, preloaded first and cached for a year. It blocks text rather than swapping (the cards'
 // titles are fitted to its advances at build, markup.js ADV), and the fallback is Arial scaled to its width and line,
@@ -101,8 +102,8 @@ const MODE_SWITCH = String.raw`function show(m){document.documentElement.dataset
 {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 {room && <base href="/ex/" />}
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#ecf1f8" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content={tint ?? '#ecf1f8'} media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content={tint ?? '#0d1117'} media="(prefers-color-scheme: dark)" />
 <Seo {...seo} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />

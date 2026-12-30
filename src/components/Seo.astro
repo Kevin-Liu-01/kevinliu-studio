@@ -2,7 +2,7 @@
 // Every page's head metadata: title, description, canonical, share cards (image, and the loop where the rounds drew
 // one), the Markdown twin and JSON-LD. One component, so no page can ship without a canonical or a share image.
 import { NAME, HANDLE, SITE, abs } from '../lib/site';
-import { LOCALES, localeOf, lp, split } from '../i18n/locales.mjs';
+import { LOCALES, localeOf, lp, split, englishOnly } from '../i18n/locales.mjs';
 import { twinOf } from '../lib/twins';
 
 interface Props {
@@ -17,12 +17,15 @@ interface Props {
   jsonld?: object[]; // nodes of one @graph
   twin?: string | null; // the Markdown twin's path
   siteName?: string; // og:site_name, where the page is a project of its own (Aurematica)
+  article?: { published: string; tags: string[] }; // a blog post: its day and its subjects
+  feed?: boolean; // names the blog's feed
   noindex?: boolean; // the 404 page: no canonical, kept out of the index
 }
-const { title, description, path, share, og = share ? undefined : 'home', imageAlt, type = 'website', jsonld = [], siteName = NAME, noindex = false, twin = twinOf(path) } = Astro.props;
+const { title, description, path, share, og = share ? undefined : 'home', imageAlt, type = 'website', jsonld = [], siteName = NAME, noindex = false, twin = twinOf(path), article, feed = false } = Astro.props;
 // the page's language from its path, and the same page in every language (hreflang, og:locale:alternate)
 const { code, path: base } = split(path);
 const here = localeOf(code);
+const editions = noindex || englishOnly(base) ? [] : LOCALES;
 const fullTitle = Astro.props.fullTitle ?? (base === '/' ? title : `${title} | ${NAME}`);
 // the one place a description is cut (scripts/architecture.test.mjs): a translated one keeps to the 160 characters a
 // result shows, its first sentences that fit, else cut at a word (at a character in a language without spaces) with an
@@ -51,13 +54,14 @@ const ld = jsonld.length ? JSON.stringify({ '@context': 'https://schema.org', '@
 <meta name="author" content={NAME} />
 {twin && <link rel="alternate" type="text/markdown" href={twin} title="Markdown" />}
 <link rel="alternate" type="text/plain" href={lp(code, '/llms.txt')} title="llms.txt" />
-{!noindex && LOCALES.map((l) => <link rel="alternate" hreflang={l.lang} href={abs(lp(l.code, base))} />)}
-{!noindex && <link rel="alternate" hreflang="x-default" href={abs(base)} />}
+{editions.map((l) => <link rel="alternate" hreflang={l.lang} href={abs(lp(l.code, base))} />)}
+{editions.length > 0 && <link rel="alternate" hreflang="x-default" href={abs(base)} />}
+{feed && <link rel="alternate" type="application/rss+xml" href="/blog.xml" title={`${NAME}'s blog`} />}
 <link rel="author" href={lp(code, '/about')} />
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content={here.og} />
-{!noindex && LOCALES.filter((l) => l !== here).map((l) => <meta property="og:locale:alternate" content={l.og} />)}
+{editions.filter((l) => l !== here).map((l) => <meta property="og:locale:alternate" content={l.og} />)}
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={fit(description)} />
 {!noindex && <meta property="og:url" content={url} />}
@@ -67,6 +71,9 @@ const ld = jsonld.length ? JSON.stringify({ '@context': 'https://schema.org', '@
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={imageAlt} />
+{article && <meta property="article:published_time" content={article.published} />}
+{article && <meta property="article:author" content={abs('/about')} />}
+{article?.tags.map((t) => <meta property="article:tag" content={t} />)}
 {type === 'profile' && <meta property="profile:first_name" content="Kevin" />}
 {type === 'profile' && <meta property="profile:last_name" content="Liu" />}
 {type === 'profile' && <meta property="profile:username" content={HANDLE.slice(1)} />}

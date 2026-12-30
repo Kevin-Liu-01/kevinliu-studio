@@ -18,8 +18,10 @@ export const LOCALES = [
 export const CODES = LOCALES.map((l) => l.code);
 export const OTHER = CODES.filter((c) => c !== DEFAULT);
 export const localeOf = (code) => LOCALES.find((l) => l.code === code) ?? EN;
-// a path in a language: '/' and '/cards' in English, '/es' and '/es/cards' in Spanish
-export const lp = (code, p) => (code === DEFAULT ? p : p === '/' ? `/${code}` : `/${code}${p}`);
+// the blog is written in English and has no other edition: one address, no hreflang, and every language's header links it
+export const englishOnly = (p) => /^\/blog(?:\/|$)/.test(p);
+// a path in a language: '/' and '/cards' in English, '/es' and '/es/cards' in Spanish; an English-only page keeps its address
+export const lp = (code, p) => (code === DEFAULT || englishOnly(p) ? p : p === '/' ? `/${code}` : `/${code}${p}`);
 // a path with its language taken off, and that language
 export function split(p) {
   const m = /^\/([a-z]{2})(?=\/|$)(.*)$/.exec(p);
