@@ -122,6 +122,8 @@
 #inspect .acts .visit .host {font:550 14px/1.2 var(--sans)}
 #inspect .acts .stack2 {min-width:0}
 #inspect .acts .lab {white-space:normal}
+/* a project whose site is gone (OFFLINE, src/lib/twins.ts): Source takes the address's place, not a row of its own at the right */
+#inspect .acts .visit[hidden] + .src {grid-area:2 / 1}
 #inspect .swapin {margin:8px 0 0;background:var(--soft);box-shadow:none}
 #inspect .rec h3 {margin:19px 0 12px;font:740 19px/1.15 var(--sans);letter-spacing:-.02em}
 #inspect .figs {gap:7px;margin:0;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -49,8 +49,10 @@ export const homeDescriptionIn = (code = DEFAULT) => {
 const openingIn = homeLeadIn;
 export const descriptionIn = (code = DEFAULT) => L(code).c.description;
 
+// Projects whose site is gone: the round's record still carries the address, and the site links the source alone.
+const OFFLINE = new Set(['ariadne']);
 // Use a site path for the live button and a canonical URL in text and metadata.
-export const projectIn = (f: Fighter, code = DEFAULT) => f.id === 'aurematica' ? lp(code, '/photography') : f.url;
+export const projectIn = (f: Fighter, code = DEFAULT): string | undefined => f.id === 'aurematica' ? lp(code, '/photography') : OFFLINE.has(f.id) ? undefined : f.url;
 export function liveIn(f: Fighter, code = DEFAULT) {
   const url = projectIn(f, code);
   return url?.startsWith('/') ? SITE + url : url;
