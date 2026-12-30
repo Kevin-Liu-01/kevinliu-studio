@@ -43,7 +43,7 @@ export default {
    "2026-12-30"
   ],
   "katagami": [
-   278,
+   279,
    "2026-12-30"
   ],
   "glyphfield": [
