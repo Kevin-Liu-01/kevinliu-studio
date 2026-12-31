@@ -5,10 +5,14 @@
 :root[data-mode='machine'][data-post] { --pg: var(--t-bg) !important; --pi: var(--t-hi) !important; }
 :root[data-post]:not([data-mode='machine']) header.top.site { background: var(--pg); --ink-1: var(--pi); --ink-2: var(--pi); --clay: var(--pg); --ground: var(--pg); }
 :root[data-post]:not([data-mode='machine']) header.top .track { background: color-mix(in srgb, var(--pi) 12%, var(--pg)); box-shadow: none; }
+/* Safari paints the strip behind the clock with the body's color; the page under it keeps its paper */
+:root[data-post]:not([data-mode='machine']) body { background: var(--pg); }
+:root[data-post]:not([data-mode='machine']) .human { background: var(--ground); }
 
 /* ---------- the opening ---------- */
 .open, .lead { background: var(--pg); color: var(--pi); padding: clamp(20px, 3.2svh, 48px) var(--g) clamp(32px, 4.4vw, 72px); }
 .open h1, .lead h2 { margin: 0; font: 900 clamp(44px, min(7.4vw, 11svh), 132px)/0.94 var(--sans); text-wrap: balance; }
+@media (max-width: 699px) { .open h1, .lead h2 { line-height: 1.04; } } /* a g clears the f under it */
 .lead h2 a { color: inherit; text-decoration: none; }
 :is(.open, .lead) > .bench { margin-top: clamp(18px, 2.6svh, 32px); }
 /* on a landscape window the title, the toy and its controls fill the first screen: the stage takes the height the title
