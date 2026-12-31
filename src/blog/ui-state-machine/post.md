@@ -37,7 +37,7 @@ A few more like it:
 - A delete button names what it will delete, and whether you can get it back.
 - A selected row stays selected when the list is sorted again.
 
-I learned this from a game. In my Princeton tower defense game, each part of the code did its own math to turn the map into the screen. Each one was almost right, so they disagreed at the edges. It got solid once they all shared one set of math.
+One of my games shows why. In my Princeton tower defense game, each part of the code did its own math to turn the map into the screen. Each one was almost right, so they disagreed at the edges. It got solid once they all shared one set of math.
 
 ## Write down the moves
 

@@ -6,6 +6,7 @@ import Tile from '../components/blog/Tile.astro';
 import { POSTS } from '../blog/posts';
 import { BLOG_LEAD, postLine } from '../lib/twins';
 import { mdHtml } from '../lib/machine';
+import { drawn } from '../lib/ascii.ts';
 import { graph, page, blogWith } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
 import { nth } from '../lib/checked.ts';
@@ -13,6 +14,7 @@ import { L } from '../i18n';
 const l = L('en');
 const first = nth(POSTS, 0, 'post'), rest = POSTS.slice(1);
 const title = l.t('frame.blog');
+const lead = await drawn(first.id, 96), texts = await Promise.all(rest.map((p) => drawn(p.id, 48)));
 const image = `${SITE}/share/blog.jpg`;
 const jsonld = graph(page({ path: '/blog', type: 'CollectionPage', name: `${NAME}'s blog`, description: BLOG_LEAD, image, crumbs: [[title, '/blog']], mainEntity: { '@id': `${SITE}/blog#blog` } }), blogWith(POSTS));
 ---
@@ -22,8 +24,8 @@ const jsonld = graph(page({ path: '/blog', type: 'CollectionPage', name: `${NAME
     <h1 class="sr">{title}</h1>
     <section class="lead">
       <h2 class="sw"><span class="hx"><a href={first.path}>{first.title}</a></span><span class="mx" set:html={mdHtml(postLine(first))} /></h2>
-      <div class="bench"><slot /></div>
+      <div class="sw bench"><div class="hx"><slot /></div><div class="mx" aria-hidden="true"><pre style={`--rows:${lead.split('\n').length}`}>{lead}</pre></div></div>
     </section>
-    <ul class="ptiles">{rest.map((p, i) => <li class="sw"><span class="hx"><Tile post={p} eager={i < 2} /></span><span class="mx" set:html={mdHtml(postLine(p))} /></li>)}</ul>
+    <ul class="ptiles">{rest.map((p, i) => <li class="sw"><span class="hx"><Tile post={p} eager={i < 2} /></span><div class="mx"><p set:html={mdHtml(postLine(p))} /><pre aria-hidden="true">{texts[i]}</pre></div></li>)}</ul>
   </main>
 </Base>

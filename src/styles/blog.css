@@ -19,14 +19,14 @@
   :is(.open, .lead) > .bench > .toy, :is(.open, .lead) > .bench > .hx > .toy { width: 100%; max-width: calc((100cqh - 118px) * var(--ratio)); margin-inline: auto; }
   :is(.open, .lead) > .bench .toy > .controls { margin-inline: calc(50% - 50cqw); }
 }
-:root[data-mode='machine'] .post .open h1, :root[data-mode='machine'] .lead h2 { font-size: clamp(34px, 5vw, 72px); }
+:root[data-mode='machine'] .lead h2 > .mx { font: 500 clamp(17px, 1.6vw, 22px)/1.35 var(--mono); }
 :root[data-mode='machine'] .open .hw > .mx { font: 700 clamp(30px, 4.6vw, 64px)/1 var(--mono); }
 :root[data-mode='machine'] .bench .toy { visibility: hidden; }
-:root[data-mode='machine'] .open .bench > .mx { font: 500 17px/1.5 var(--mono); container-type: size; display: flex; flex-direction: column; gap: 16px; }
+:root[data-mode='machine'] :is(.open, .lead) .bench > .mx { font: 500 17px/1.5 var(--mono); container-type: size; display: flex; flex-direction: column; gap: 16px; }
 .open .bench > .mx p { margin: 0; max-width: 88ch; }
 /* the toy as text, 96 characters wide (lib/ascii.ts); Katagami Mono's advance is 0.625em */
-.open .bench > .mx pre { margin: 0; font: 700 min(100cqw / 60, (100cqh - 130px) / var(--rows))/1 var(--mono); color: var(--t-fg); }
-@media (max-width: 699px) { .open .bench > .mx pre { font-size: min(100cqw / 60, (100cqh - 220px) / var(--rows)); } }
+:is(.open, .lead) .bench > .mx pre { margin: 0; font: 700 min(100cqw / 60, (100cqh - 130px) / var(--rows))/1 var(--mono); color: var(--t-fg); }
+@media (max-width: 699px) { :is(.open, .lead) .bench > .mx pre { font-size: min(100cqw / 60, (100cqh - 220px) / var(--rows)); } }
 
 /* ---------- the words ---------- */
 .words { max-width: 720px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--g) 0; box-sizing: content-box; font: 400 19px/1.62 var(--sans); color: var(--ink-1); }
@@ -76,5 +76,8 @@
 @media (max-width: 699px) { .post .ptiles { grid-template-columns: 1fr; } .post .ptile { flex-direction: row; align-items: center; gap: 16px; } .post .ptile .pic { flex: 0 0 44%; } .post .ptile b { margin: 0; font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .ptile img { transition: none; } }
 :root[data-mode='machine'] .ptile { background: none; }
-:root[data-mode='machine'] .ptiles li > .mx { padding: 16px; font: 500 14px/1.45 var(--mono); }
+:root[data-mode='machine'] .ptiles li > .mx { padding: clamp(14px, 1.8vw, 28px); font: 500 14px/1.45 var(--mono); container-type: inline-size; overflow-wrap: anywhere; }
+.ptiles li > .mx p { margin: 0 0 14px; }
+.ptiles li > .mx pre { margin: 0; overflow-wrap: normal; font: 700 min(100cqw / 30, 9px)/1 var(--mono); color: var(--t-fg); }
+@media (max-width: 699px) { .ptiles li > .mx pre { display: none; } }
 footer.foot { margin-top: 24px; }

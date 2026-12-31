@@ -146,7 +146,9 @@ SHARES['blog'] = {
   alt: `${NAME}'s blog`,
   draw: async () => {
     const cols = 6, w = W / cols, ht = 157;
-    const tiles = await Promise.all(POSTS.slice(0, cols * 3).map(async (p) => { const art = await posterArt(p, 180, 120); return h('div', { width: w, height: ht, background: p.ground, alignItems: 'center', justifyContent: 'center' }, ...(art ? [img(art, { width: 180, height: 120 })] : [])); }));
+    // the first post takes the cells the others leave over
+    const spare = (cols - (POSTS.length % cols)) % cols;
+    const tiles = await Promise.all(POSTS.slice(0, cols * 3).map(async (p, i) => { const art = await posterArt(p, 180, 120); return h('div', { width: i ? w : w * (1 + spare), height: ht, background: p.ground, alignItems: 'center', justifyContent: 'center' }, ...(art ? [img(art, { width: 180, height: 120 })] : [])); }));
     return h('div', { width: W, height: H, background: NIGHT, flexDirection: 'column' },
       h('div', { width: W, height: ht * 3, flexWrap: 'wrap' }, ...tiles),
       h('div', { width: W, height: H - ht * 3, alignItems: 'center', padding: '0 40px', gap: 24 }, kl(72, CLAY), word(`${NAME}'s blog`, 72, CLAY)));

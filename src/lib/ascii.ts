@@ -54,7 +54,9 @@ export function asciiArt(id: string, cols: number): Promise<string> {
 
 /** A post's toy as text: its poster, `cols` characters wide, where a cell is denser the further it is from the post's
     own ground. */
-export async function asciiToy(file: string, cols: number): Promise<string> {
+export async function drawn(id: string, cols: number): Promise<string> {
+  const file = path.join(process.cwd(), 'src/blog', id, 'poster.webp');
+  if (!fs.existsSync(file)) return ''; // a post being written has no poster yet; scripts/blog.test.mjs asks for one
   const img = sharp(file).removeAlpha();
   const { width = 1, height = 1 } = await img.metadata();
   const rows = Math.max(1, Math.round(cols * (height / width) * CELL));
