@@ -1,19 +1,11 @@
-Press **Flip**, and then press it again before the switches land.
+[Glyphfield](/cards/glyphfield), my design tool, has a big canvas with artboards on it. When you pick one, the view glides over to it, which takes about half a second. I was happy with that glide.
 
-The top one jumps. It has been told a story that begins at one end, so when you interrupt it, it goes to that end and begins, even though it was nowhere near. The other two turn around from wherever they are.
+Then it turned out that if you zoomed or moved the canvas during that half second, your move showed up for a single frame and was undone. The glide had already worked out where it was going. On its next frame it put the view back on its path and carried on as if you hadn't touched anything.
 
-If you leave them alone, all three look the same. That's why I test things this way. Anything can look good when it's allowed to finish. You find out what it's made of by stopping it in the middle, because in the middle it has to know where it is.
+I missed it, and I think that's because I waited for it. I knew what the glide was for, so I watched it finish. The browser tests didn't wait. One of them picked a new artboard and pressed Fit right away, and it kept ending up in the wrong place. The fix went in on December 9. Now any move you make stops the glide where it has got to, and you go on from there.
 
-The top switch doesn't. All it knows is the route. In code, it's a keyframe animation, which has a fixed first frame. The second one is a transition, and a transition begins by asking where the thing is right now. The third plays its one animation backward from wherever it has got to. Between the first and the second that's a difference of about one line, and it's the same as the difference between knowing your speech and knowing your subject.
+The three switches above are that mistake with nothing else around it. Press **Flip**, and press it again before they land. The first one jumps, because it's a list of positions that always starts from one end. The other two turn around from wherever they are. If you let them finish, you can't tell the three apart, and that's how I'd been testing mine.
 
-Here's a quick way to feel it. What letter comes before R? You probably had to sing. You've known the alphabet for most of your life, and you know it as a route, starting at A. Interrupt it anywhere else and you have to go back and get a run at it.
+I like how much thought other people had already put into this. The middle switch is a plain CSS transition. If you turn it around early, it comes back in less time than it would take from the far end, and [someone wrote that into the standard](https://www.w3.org/TR/css-transitions-1/#reversing). I must have relied on that hundreds of times without knowing it was there.
 
-People do this too. Ask someone reading from a sales script a question they didn't expect, and watch them find their place again. They'll give you some kind of answer, and then they'll back up a sentence and a half. Ask someone who really knows the thing and there's no seam. They weren't following a route, so there's nothing for them to get back to. It's a good test to run on yourself the night before an exam. Start explaining from the middle.
-
-I was in a breaking crew in college, and in breaking you don't pick the music, and you don't always pick where your foot comes down either. If you slip and go back to fix it, everyone saw you slip. If you carry on from wherever you landed, that was a move. The good dancers slip too. They carry on before you've seen it.
-
-Plans are mostly keyframes. A plan says where you'll be in March. The first real interruption comes in February, and what usually happens is what the top switch does: everybody jumps to where they were supposed to be and carries on from there, and we all agree not to mention the jump. The useful question in February is "where are we?" It gets asked surprisingly rarely, because asking means admitting that the last five weeks went somewhere else.
-
-There's a small courtesy in the second switch that's easy to miss. Turn it around a quarter of the way out, and it takes less than the full second to come home. Somebody wrote that into [the CSS standard](https://www.w3.org/TR/css-transitions-1/#reversing): a shorter way back takes less time. The top switch uses its whole second no matter what. I know people like that. You can agree with them in the first minute and still get all five reasons.
-
-So that's my test for software, and lately for most other things. Click it at the worst moment. It's a little unfair, but that's when people click.
+So now I try to press things again while they're still moving. It feels a bit rude to do that to something you've just made. But I'm the only person who watches the glide to see how it looks. Someone who already knows where they're going has no reason to wait for it, even for half a second.

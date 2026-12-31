@@ -1,25 +1,17 @@
-In July I posted that [Costco has Japanese A5 wagyu](https://x.com/kevskgs/status/2077464559506665860), and that it would run you a forearm at minimum. A day later I was still thinking about it, because I had realized that [nobody has a normal wagyu story](https://x.com/kevskgs/status/2077822936233443641).
+In July I posted that [Costco has Japanese A5 wagyu](https://x.com/kevskgs/status/2077464559506665860), and that it would run you a forearm at minimum. The next day I was still thinking about wagyu, which I hadn't planned on, and I posted that [nobody has a normal wagyu story](https://x.com/kevskgs/status/2077822936233443641).
 
-Try to think of one. Every time you've heard the word, something was going on. Somebody got scammed, or somebody smuggled it, or it turned up on an expense report, or it was fed to a dog. Nobody has ever told you that they had some wagyu and then went home.
+I meant it as a joke. The beef itself is normal. But whenever I hear about wagyu, something odd is going on around it, and I started to wonder if there was a reason.
 
-The beef itself is fine. It's beef. It's the probability field around it that worries me.
+My first guess was that people don't report ordinary dinners. Picture a hundred wagyu dinners, like the ones on the table above, where ninety-six of them were nice. Press **Tell a friend** and only the four strange ones are left. (I made those numbers up. I have no idea what the real rate of wagyu incidents is.)
 
-My first explanation was that nobody bothers to report a normal dinner. Look at the plates at the top of the page. That's a hundred wagyu dinners, and ninety-six of them were nice. Press **Tell a friend** and see which ones get told.
+Then I noticed that this should be just as true of chicken. People don't tell me about their ordinary chicken dinners either, and chicken doesn't seem strange to me at all.
 
-That's true, but it can't be the whole answer, because it's just as true of chicken. Somewhere right now a chicken is involved in something terrible. Nobody reports the ordinary chicken dinners either. And yet chicken seems like the most normal thing in the world.
+The best explanation I've come up with is that I've eaten a lot of chicken. When I hear a strange chicken story, I have hundreds of my own dinners to put it next to, and it gets lost among them. With wagyu I have hardly any of my own, so the stories are most of what I know. Switch the table to **Chicken** and thirty-six dinners of your own stay on it, with the four strange ones somewhere in between.
 
-The difference is that you've had chicken. You own hundreds of chicken dinners that nobody ever told you about, because you were there. When a strange chicken story comes along it lands in the middle of all of those and disappears. With wagyu, most of us have no dinners of our own to put around it. We only have the ones that got told. The beef is the same, and the odds may well be the same, and you're missing the bottom half of the fraction.
+People who study this have better names for it, like [availability](https://en.wikipedia.org/wiki/Availability_heuristic) and [selection bias](https://en.wikipedia.org/wiki/Selection_bias).
 
-So here's my theory. A thing seems strange to you in proportion to how much of it reached you as stories.
+It did make me look again at some other things I only know from stories. Florida is one. I'd always taken Florida Man as a fact about Florida, but [one explanation](https://en.wikipedia.org/wiki/Florida_Man) is that the state has unusually open public records, so its arrests are easier for a reporter to find. I don't know how much of it that explains. I had never asked how the stories were getting to me.
 
-Take Florida. Everyone knows about Florida. But [one explanation for Florida Man](https://en.wikipedia.org/wiki/Florida_Man) is that the state has unusually open public records, so it's easier for a reporter to get hold of an arrest there than in most places. What we've been hearing about all these years may be a filing system. The people who live there are, for the most part, buying groceries.
+It also makes me want to ask people duller questions. If someone has moved to a new city or started a company, I tend to ask what it's like, and I get their best story. I'd probably learn more by asking what they did on Tuesday.
 
-Or take any country you've never been to. You arrive full of stories, and the first thing that hits you is a lot of people waiting for a bus. I think that's why the first day somewhere new feels so odd. You've finally been handed the other ninety-six dinners.
-
-It works in reverse, too. The things you only know firsthand look more normal than they are. You've been to every single dinner your own family ever had, so nothing about them stands out. It's always a guest who puts down their fork and looks around the table.
-
-This would just be a nice thing to know about beef, except that people make big decisions this way. They think about moving to a new city, or starting a company, or handing their work to an AI, and all they know about it came to them as stories. The stories are true. They're also the four strange plates. If you ask someone who's done it "what's it like?", you'll get a fifth. That question is practically an order for wagyu. What you want to ask them is what they did on Tuesday.
-
-I don't want to explain the whole thing away. Some of the field is real. Wagyu costs enough that nobody opens it on an ordinary night, so it tends to be in the room on evenings when something was going to happen anyway. And I should admit that I haven't checked. It's possible that somebody, somewhere, has had a completely normal wagyu.
-
-They haven't said.
+I could still be wrong about the beef. Wagyu costs enough that people save it for evenings when something was going to happen anyway, so maybe strange things really do happen near it. If you've had a completely normal one, I'd like to hear about it.

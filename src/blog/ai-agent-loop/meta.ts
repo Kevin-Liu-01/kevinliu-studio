@@ -1,10 +1,10 @@
 import type { Post } from '../posts';
 export const POST: Omit<Post, 'id'> = {
-  title: 'Done is a forecast',
-  search: 'When an AI agent says it’s done, and other forecasts',
-  description: '“Done” and “don’t worry” sound like promises and are really predictions. What to say instead, from two doctors and an AI agent.',
+  title: 'Asking an agent what it looked at',
+  search: 'AI agents say they’re done. What did they look at?',
+  description: 'I published a post that named the wrong fonts, and an agent and I had both called it finished. How that changed what I ask agents.',
   written: '2026-12',
-  topics: ['AI agents', 'trust', 'reassurance', 'checkpoints'],
+  topics: ['AI agents', 'agent loop', 'verification', 'checkpoints'],
   cards: [],
   ground: '#1f3bff', ink: '#ffffff', accent: '#ffd400',
   toy: 'Four big keys in a ring, Plan, Call a tool, Look and Decide, round a dial that reads 3 of 5. A broken tool sends an agent with no saves back to zero.',

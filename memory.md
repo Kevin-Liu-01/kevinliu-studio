@@ -2124,3 +2124,5 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Kevin: "i want the whole blog to be rewritten to be more about niche thoughts and unique observances and high quality creative
   content like paul grahams essays". Every post is an essay with one observation; how-to posts are out. He reads an essay
   before it is published.
+- Kevin, on that first set: "need much better copy, writing, and titles, being humble". Every essay starts from something he
+  saw, made or got wrong, with a plain title and no verdicts or closing one-liners (`docs/blog.md`, "The words").

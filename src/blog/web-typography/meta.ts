@@ -1,10 +1,10 @@
 import type { Post } from '../posts';
 export const POST: Omit<Post, 'id'> = {
-  title: 'Nobody thanks a font',
-  search: 'Web fonts, layout shift and the room a person takes up',
-  description: 'You only notice a font when it’s late. What a stand-in font and a substitute teacher both have to get right, and what people leave behind.',
+  title: 'The Roman numerals that ran into each other',
+  search: 'Letter widths, web fonts and layout shift',
+  description: 'I gave my typeface a wider capital I and forgot the characters built from it. The same mistake makes a web page jump when its font loads.',
   written: '2026-12',
-  topics: ['web fonts', 'layout shift', 'typography', 'teams'],
+  topics: ['web fonts', 'layout shift', 'type design', 'Katagami'],
   cards: ['katagami'],
   ground: '#f2ece0', ink: '#17120a', accent: '#e02d10',
   toy: 'A headline in a plain font, a Pay button, a Read button and a finger over Read. When the real font arrives the page moves down and the finger is on Pay.',
