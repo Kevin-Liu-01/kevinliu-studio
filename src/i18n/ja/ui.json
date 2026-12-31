@@ -200,7 +200,12 @@
     "sealStone": "印材",
     "indigoEnamel": "藍の琺瑯",
     "anodisedAluminium": "アルマイト",
-    "enamelBezel": "琺瑯ベゼル"
+    "enamelBezel": "琺瑯ベゼル",
+    "bellBronze": "鐘の青銅",
+    "ringGate": "リングゲート",
+    "forgeIron": "鍛鉄",
+    "amberGlass": "琥珀ガラス",
+    "blueprint": "青写真"
   },
   "cards": {
     "grid": "グリッド",

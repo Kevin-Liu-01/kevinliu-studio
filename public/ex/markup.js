@@ -290,7 +290,6 @@
   function cast(f, env, lz = '') {
     const p = popOf(f, env);
     if (!p || !p.box) return '';
-    if (mediaOf(f, env).ground?.framed) return ""; // shadow is printed
     // round ex.2 (energy): baked once beside the subject (tools/art/keepout-cut.py), the same shadow prints as a plain
     // picture, so no mask or blur joins any repaint; the live mask stays only for a subject with no baked cast
     if (p.cast) {
@@ -655,7 +654,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   // The cards the battle does not hold whose move rows still show a picture of each move: their own product, shot at the
   // commit their receipts cite (media/<id>/src/sources.json, one file per move by its name; tools/move-thumbs.mjs bakes
   // them beside the battle's stills)
-  const OWN_STILLS = ['redline', 'turboslide'];
+  const OWN_STILLS = ['redline', 'turboslide', 'ashsong', 'emberfold', 'entropic', 'fieldwork'];
   function moveRow(f, mv, i, stills) {
     const tile = stills ? `<img src="design/move-thumbs/${esc(f.id)}.${i}.webp" alt="" width="56" height="40" loading="lazy" decoding="async" draggable="false">` : icon(String(mv.discipline).toLowerCase());
     return `<details class="mv" data-disc="${esc(mv.discipline)}"><summary><span class="mvt">${tile}</span><span class="mvh"><span class="mc">${costIcons(mv, f)}</span><b>${t(mv.name)}</b><span class="mp">${power(mv)}</span></span><span class="mvn">${moveNumbers(mv)}</span></summary><p class="mvf">${t(mv.feature)}</p><code>${t(mv.receipt)}</code></details>`;
@@ -663,6 +662,7 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
   // media: media.gen.js's entries (env.media in the build, MEDIA.media in the page); a frame's credit prints last
   // Facts with a value lead and a zero follows them (owner ex.4: Powerlifting's sheet opened on '0 GitHub stars'), in
   // STAT's order otherwise; the info back and the sheet list them alike.
+  // A card with fixed numbers lists only the counts it has.
   const factOrder = (f) => STAT.filter(([k]) => f.facts[FACT[k]]).map((s, i) => [s, i]).sort(([a, i], [b, j]) => (f.facts[FACT[a[0]]].value === 0) - (f.facts[FACT[b[0]]].value === 0) || i - j).map(([s]) => s);
   // The commit range a card's work spans, from its pace receipt ("... over 17 distinct commit dates, 2026-10-07 to
   // 2026-10-29"), else its year (redesign A, the record's range bar; B graft spanOf)
@@ -702,9 +702,9 @@ ${pin ? `<p class="ipin">${t(`${f.id}@${pin.sha}${pin.date ? ', ' + pin.date : '
     // each move has its still (gallery.js passes inBattle); a card in OWN_STILLS has its own product's picture of each move
     const moves = f.moves.map((mv, i) => moveRow(f, mv, i, o.stills !== false || OWN_STILLS.includes(f.id))).join('');
     return `<div class="rhead"><div class="rname"><h2>${logoHtml}${t(f.title)}</h2>${what ? `<p class="swhat">${t(what)}</p>` : ''}</div></div>
-${figs ? `<div class="figs">${figs}</div>` : ""}
-${sp.exact ? `<p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>` : ""}
-${moves ? `<div class="moves">${moves}</div>` : ''}
+${figs ? `<div class="figs">${figs}</div>
+` : ''}${sp.exact ? `<p class="span" data-days="${sp.days}"><time datetime="${sp.from}">${sp.from}</time><i class="bar" style="--d:${Math.min(1, sp.days / 365).toFixed(3)}"></i><time datetime="${sp.to}">${sp.to}</time></p>
+` : ''}${moves ? `<div class="moves">${moves}</div>` : ''}
 ${[f.credit, ((media || {})[f.id] || {}).credit].filter(Boolean).map((c) => `<p class="credit">${t(c)}</p>`).join('')}`;
   }
 

@@ -200,7 +200,12 @@
     "sealStone": "Siegelstein",
     "indigoEnamel": "Indigo-Emaille",
     "anodisedAluminium": "Eloxiertes Aluminium",
-    "enamelBezel": "Emaille-Lünette"
+    "enamelBezel": "Emaille-Lünette",
+    "bellBronze": "Glockenbronze",
+    "ringGate": "Ringtor",
+    "forgeIron": "Schmiedeeisen",
+    "amberGlass": "Bernsteinglas",
+    "blueprint": "Blaupause"
   },
   "cards": {
     "grid": "Raster",

@@ -217,6 +217,95 @@
   },
   "what": "A browser slides editor where people and AI agents edit one deck."
  },
+ "ashsong": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Three Knocks",
+   "Floodgate"
+  ],
+  "weak": [
+   [
+    "Agent",
+    1.5
+   ],
+   [
+    "Data",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Game",
+    0.67
+   ],
+   [
+    "Shader",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 188.5,
+   "energy": "#51d0c7",
+   "deep": "#035955",
+   "panel": "#8ad4cd",
+   "glint": "#cdf9f4",
+   "ink": "#031a19",
+   "metalHi": "#cbede9",
+   "metalLo": "#406d69"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "0ea872f",
+   "date": "2026-12-26"
+  },
+  "what": "An adventure with a girl and a giant otter in a drowned village."
+ },
+ "emberfold": {
+  "idx": [
+   1,
+   3
+  ],
+  "moves": [
+   "Ground Fold",
+   "Wheel Rush"
+  ],
+  "weak": [
+   [
+    "Data",
+    1.5
+   ],
+   [
+    "Game",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Shader",
+    0.67
+   ],
+   [
+    "Type",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 42.3,
+   "energy": "#f07d4e",
+   "deep": "#822e00",
+   "panel": "#efb59e",
+   "glint": "#feeae2",
+   "ink": "#22110b",
+   "metalHi": "#faded3",
+   "metalLo": "#7c5a4d"
+  },
+  "nf": 0.0715,
+  "pinned": null,
+  "what": "A 3D action game where a trail of fire folds the road."
+ },
  "sandbox-arena": {
   "idx": [
    1,
@@ -1229,6 +1318,95 @@
   },
   "what": "The hackathon's websites: a new theme each season, on shared code."
  },
+ "entropic": {
+  "idx": [
+   1,
+   2
+  ],
+  "moves": [
+   "Heat Death",
+   "Wrong Answer"
+  ],
+  "weak": [
+   [
+    "Infra",
+    1.5
+   ],
+   [
+    "Game",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Data",
+    0.67
+   ],
+   [
+    "Type",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 70.7,
+   "energy": "#efa748",
+   "deep": "#6b4301",
+   "panel": "#e4bc8f",
+   "glint": "#ffebd4",
+   "ink": "#1f1406",
+   "metalHi": "#f4e1cc",
+   "metalLo": "#765f44"
+  },
+  "nf": 0.0715,
+  "pinned": null,
+  "what": "A parody lab where an AI turns order into chaos."
+ },
+ "fieldwork": {
+  "idx": [
+   0,
+   1
+  ],
+  "moves": [
+   "Box Select",
+   "Live Patch"
+  ],
+  "weak": [
+   [
+    "Shader",
+    1.5
+   ],
+   [
+    "Type",
+    1.5
+   ]
+  ],
+  "resist": [
+   [
+    "Infra",
+    0.67
+   ],
+   [
+    "Interface",
+    0.67
+   ]
+  ],
+  "hue": {
+   "h": 231.9,
+   "energy": "#4ab6e8",
+   "deep": "#045473",
+   "panel": "#92cded",
+   "glint": "#dcf3ff",
+   "ink": "#061821",
+   "metalHi": "#cee9f8",
+   "metalLo": "#45697b"
+  },
+  "nf": 0.0715,
+  "pinned": {
+   "sha": "41b13e2",
+   "date": "2026-12-22"
+  },
+  "what": "A visual HTML and CSS editor for running websites."
+ },
  "elo": {
   "idx": [
    0,
@@ -1368,186 +1546,6 @@
   "what": "A hackathon judging tool that sends judges to teams in fair blocks of five."
  }
 };
-// Site editions start
-Object.assign(FACE, {
- "ashsong": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Three Knocks",
-   "Floodgate"
-  ],
-  "weak": [
-   [
-    "Agent",
-    1.5
-   ],
-   [
-    "Data",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Game",
-    0.67
-   ],
-   [
-    "Shader",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 185,
-   "energy": "#20b9b2",
-   "deep": "#16434b",
-   "panel": "#b1e2d2",
-   "glint": "#ffedbe",
-   "ink": "#162f39",
-   "metalHi": "#ffe3ac",
-   "metalLo": "#995733"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "0ea872f",
-   "date": "2026-12-26"
-  },
-  "what": "An adventure with a girl and a giant otter in a drowned village."
- },
- "emberfold": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Burn Loop",
-   "Ground Fold"
-  ],
-  "weak": [
-   [
-    "Data",
-    1.5
-   ],
-   [
-    "Game",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Shader",
-    0.67
-   ],
-   [
-    "Type",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 30,
-   "energy": "#ff8736",
-   "deep": "#792505",
-   "panel": "#ffbf86",
-   "glint": "#ffeaa5",
-   "ink": "#3c190f",
-   "metalHi": "#ffd988",
-   "metalLo": "#86311b"
-  },
-  "nf": 0.0715,
-  "what": "A 3D action game where a trail of fire folds the road."
- },
- "entropic": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Marble Cloud",
-   "Heat Death"
-  ],
-  "weak": [
-   [
-    "Infra",
-    1.5
-   ],
-   [
-    "Game",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Data",
-    0.67
-   ],
-   [
-    "Type",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 47,
-   "energy": "#efb131",
-   "deep": "#473222",
-   "panel": "#ffda88",
-   "glint": "#fff3cd",
-   "ink": "#21170c",
-   "metalHi": "#fff1d0",
-   "metalLo": "#5d4535"
-  },
-  "nf": 0.0715,
-  "what": "A parody lab where an AI turns order into chaos."
- },
- "fieldwork": {
-  "idx": [
-   0,
-   1
-  ],
-  "moves": [
-   "Box Select",
-   "Live Patch"
-  ],
-  "weak": [
-   [
-    "Shader",
-    1.5
-   ],
-   [
-    "Type",
-    1.5
-   ]
-  ],
-  "resist": [
-   [
-    "Infra",
-    0.67
-   ],
-   [
-    "Interface",
-    0.67
-   ]
-  ],
-  "hue": {
-   "h": 208,
-   "energy": "#4faeff",
-   "deep": "#113766",
-   "panel": "#b3dcff",
-   "glint": "#d4f7ff",
-   "ink": "#0d2840",
-   "metalHi": "#f0fcff",
-   "metalLo": "#375d83"
-  },
-  "nf": 0.0715,
-  "pinned": {
-   "sha": "41b13e2",
-   "date": "2026-12-22"
-  },
-  "what": "A visual HTML and CSS editor for running websites."
- }
-});
-// Site editions end
   if (typeof module === 'object' && module.exports) module.exports = { FACE };
   else root.FACE = FACE;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

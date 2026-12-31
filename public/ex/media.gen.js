@@ -2369,6 +2369,296 @@ globalThis.MEDIA = {
    ],
    "credit": "Lighthouse photograph: National Park Service, public domain"
   },
+  "ashsong": {
+   "pop": {
+    "src": "media/ashsong/pop.webp",
+    "hi": "media/ashsong/pop@2x.webp",
+    "w": 2400,
+    "h": 1272,
+    "lw": 1200,
+    "box": [
+     -0.066,
+     0.14,
+     1.066,
+     0.74
+    ],
+    "cross": {
+     "foot": [
+      [
+       0.034,
+       0.4981
+      ],
+      [
+       0.5292,
+       0.8451
+      ],
+      [
+       0.8529,
+       0.966
+      ]
+     ],
+     "left": [
+      [
+       0.146,
+       0.69
+      ]
+     ],
+     "right": [
+      [
+       0.146,
+       0.69
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/ashsong/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/ashsong/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/ashsong/cast.webp",
+     "box": [
+      -0.0774,
+      0.1361,
+      1.0924,
+      0.7738
+     ],
+     "w": 620,
+     "h": 338
+    }
+   },
+   "logo": {
+    "src": "media/ashsong/logo.svg",
+    "kind": "logo"
+   },
+   "printings": [
+    {
+     "label": "main",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "bell",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/ashsong/alt/bell/pop.webp",
+      "hi": "media/ashsong/alt/bell/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.5565,
+         0.7437
+        ],
+        [
+         0.7866,
+         0.8295
+        ]
+       ],
+       "left": [
+        [
+         0.146,
+         0.69
+        ]
+       ],
+       "right": [
+        [
+         0.146,
+         0.69
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/ashsong/alt/bell/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/ashsong/alt/bell/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/ashsong/alt/bell/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    }
+   ],
+   "loop": {
+    "src": "media/ashsong/loop.mp4",
+    "poster": "media/ashsong/loop.jpg",
+    "w": 960,
+    "h": 540
+   }
+  },
+  "emberfold": {
+   "pop": {
+    "src": "media/emberfold/pop.webp",
+    "hi": "media/emberfold/pop@2x.webp",
+    "w": 2400,
+    "h": 1272,
+    "lw": 1200,
+    "box": [
+     -0.066,
+     0.14,
+     1.066,
+     0.74
+    ],
+    "cross": {
+     "foot": [
+      [
+       0.5877,
+       0.6267
+      ],
+      [
+       0.9348,
+       0.966
+      ]
+     ],
+     "left": [
+      [
+       0.1483,
+       0.6877
+      ]
+     ],
+     "right": [
+      [
+       0.1483,
+       0.69
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/emberfold/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/emberfold/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/emberfold/cast.webp",
+     "box": [
+      -0.0774,
+      0.1361,
+      1.0924,
+      0.7738
+     ],
+     "w": 620,
+     "h": 338
+    }
+   },
+   "logo": {
+    "src": "media/emberfold/logo.svg",
+    "kind": "logo"
+   },
+   "printings": [
+    {
+     "label": "main",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "wheels",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/emberfold/alt/wheels/pop.webp",
+      "hi": "media/emberfold/alt/wheels/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.5136,
+         0.5214
+        ]
+       ],
+       "left": [
+        [
+         0.1483,
+         0.6877
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.6877
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/emberfold/alt/wheels/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/emberfold/alt/wheels/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/emberfold/alt/wheels/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    }
+   ],
+   "loop": {
+    "src": "media/emberfold/loop.mp4",
+    "poster": "media/emberfold/loop.jpg",
+    "w": 960,
+    "h": 540
+   }
+  },
   "sandbox-arena": {
    "pop": {
     "src": "media/sandbox-arena/pop.webp",
@@ -9187,6 +9477,282 @@ globalThis.MEDIA = {
     }
    ]
   },
+  "entropic": {
+   "pop": {
+    "src": "media/entropic/pop.webp",
+    "hi": "media/entropic/pop@2x.webp",
+    "w": 2400,
+    "h": 1272,
+    "lw": 1200,
+    "box": [
+     -0.066,
+     0.14,
+     1.066,
+     0.74
+    ],
+    "cross": {
+     "foot": [],
+     "left": [
+      [
+       0.1756,
+       0.6581
+      ]
+     ],
+     "right": [
+      [
+       0.1756,
+       0.6581
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/entropic/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/entropic/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/entropic/cast.webp",
+     "box": [
+      -0.0774,
+      0.1361,
+      1.0924,
+      0.7738
+     ],
+     "w": 620,
+     "h": 338
+    }
+   },
+   "logo": {
+    "src": "media/entropic/logo.svg",
+    "kind": "logo"
+   },
+   "printings": [
+    {
+     "label": "main",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "butterfly",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/entropic/alt/butterfly/pop.webp",
+      "hi": "media/entropic/alt/butterfly/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [],
+       "left": [
+        [
+         0.1756,
+         0.6581
+        ]
+       ],
+       "right": [
+        [
+         0.1756,
+         0.6581
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/entropic/alt/butterfly/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/entropic/alt/butterfly/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/entropic/alt/butterfly/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    }
+   ],
+   "loop": {
+    "src": "media/entropic/loop.mp4",
+    "poster": "media/entropic/loop.jpg",
+    "w": 960,
+    "h": 540
+   }
+  },
+  "fieldwork": {
+   "pop": {
+    "src": "media/fieldwork/pop.webp",
+    "hi": "media/fieldwork/pop@2x.webp",
+    "w": 2400,
+    "h": 1272,
+    "lw": 1200,
+    "box": [
+     -0.066,
+     0.14,
+     1.066,
+     0.74
+    ],
+    "cross": {
+     "foot": [
+      [
+       0.229,
+       0.2329
+      ],
+      [
+       0.3421,
+       0.3577
+      ],
+      [
+       0.8256,
+       0.8685
+      ],
+      [
+       0.9153,
+       0.966
+      ]
+     ],
+     "left": [
+      [
+       0.1551,
+       0.6809
+      ]
+     ],
+     "right": [
+      [
+       0.1506,
+       0.69
+      ]
+     ]
+    },
+    "prov": null,
+    "cuts": [
+     [
+      0.25,
+      "media/fieldwork/pop@0.25x.webp",
+      300
+     ],
+     [
+      0.5,
+      "media/fieldwork/pop@0.5x.webp",
+      600
+     ]
+    ],
+    "cast": {
+     "src": "media/fieldwork/cast.webp",
+     "box": [
+      -0.0774,
+      0.1361,
+      1.0924,
+      0.7738
+     ],
+     "w": 620,
+     "h": 338
+    }
+   },
+   "logo": {
+    "src": "media/fieldwork/logo.svg",
+    "kind": "logo"
+   },
+   "printings": [
+    {
+     "label": "main",
+     "name": "Art",
+     "primary": true
+    },
+    {
+     "label": "inspect",
+     "name": "Alt art",
+     "pop": {
+      "src": "media/fieldwork/alt/inspect/pop.webp",
+      "hi": "media/fieldwork/alt/inspect/pop@2x.webp",
+      "w": 2400,
+      "h": 1272,
+      "lw": 1200,
+      "box": [
+       -0.066,
+       0.14,
+       1.066,
+       0.74
+      ],
+      "cross": {
+       "foot": [
+        [
+         0.8919,
+         0.927
+        ]
+       ],
+       "left": [
+        [
+         0.1551,
+         0.6809
+        ]
+       ],
+       "right": [
+        [
+         0.1483,
+         0.69
+        ]
+       ]
+      },
+      "prov": null,
+      "cuts": [
+       [
+        0.25,
+        "media/fieldwork/alt/inspect/pop@0.25x.webp",
+        300
+       ],
+       [
+        0.5,
+        "media/fieldwork/alt/inspect/pop@0.5x.webp",
+        600
+       ]
+      ],
+      "cast": {
+       "src": "media/fieldwork/alt/inspect/cast.webp",
+       "box": [
+        -0.0774,
+        0.1361,
+        1.0924,
+        0.7738
+       ],
+       "w": 620,
+       "h": 338
+      }
+     }
+    }
+   ],
+   "loop": {
+    "src": "media/fieldwork/loop.mp4",
+    "poster": "media/fieldwork/loop.jpg",
+    "w": 960,
+    "h": 540
+   }
+  },
   "elo": {
    "window": {
     "src": "media/elo/window.webp",
@@ -10070,147 +10636,3 @@ globalThis.MEDIA = {
   }
  }
 };
-// Site editions start
-Object.assign(globalThis.MEDIA.media, {
- "ashsong": {
-  "pop": {
-   "src": "media/ashsong/subject.webp",
-   "hi": "media/ashsong/subject.webp",
-   "w": 810,
-   "lw": 810,
-   "h": 450,
-   "box": [
-    -0.03571428571428571,
-    0.11904761904761904,
-    1.0357142857142858,
-    0.7142857142857143
-   ],
-   "cuts": [
-    [
-     0.5,
-     "media/ashsong/subject-half.webp",
-     405
-    ]
-   ]
-  },
-  "ground": {
-   "framed": true,
-   "src": "posters/ashsong.webp",
-   "half": "posters/ashsong@0.5x.avif",
-   "w": 756,
-   "h": 1056
-  },
-  "logo": {
-   "src": "media/ashsong/logo.svg",
-   "kind": "logo",
-   "fill": true,
-   "ground": "#142f49"
-  }
- },
- "emberfold": {
-  "pop": {
-   "src": "media/emberfold/subject.webp",
-   "hi": "media/emberfold/subject.webp",
-   "w": 810,
-   "lw": 810,
-   "h": 450,
-   "box": [
-    -0.03571428571428571,
-    0.11904761904761904,
-    1.0357142857142858,
-    0.7142857142857143
-   ],
-   "cuts": [
-    [
-     0.5,
-     "media/emberfold/subject-half.webp",
-     405
-    ]
-   ]
-  },
-  "ground": {
-   "framed": true,
-   "src": "posters/emberfold.webp",
-   "half": "posters/emberfold@0.5x.avif",
-   "w": 756,
-   "h": 1056
-  },
-  "logo": {
-   "src": "media/emberfold/logo.svg",
-   "kind": "logo",
-   "fill": true,
-   "ground": "#142f49"
-  }
- },
- "entropic": {
-  "pop": {
-   "src": "media/entropic/subject.webp",
-   "hi": "media/entropic/subject.webp",
-   "w": 810,
-   "lw": 810,
-   "h": 450,
-   "box": [
-    -0.03571428571428571,
-    0.11904761904761904,
-    1.0357142857142858,
-    0.7142857142857143
-   ],
-   "cuts": [
-    [
-     0.5,
-     "media/entropic/subject-half.webp",
-     405
-    ]
-   ]
-  },
-  "ground": {
-   "framed": true,
-   "src": "posters/entropic.webp",
-   "half": "posters/entropic@0.5x.avif",
-   "w": 756,
-   "h": 1056
-  },
-  "logo": {
-   "src": "media/entropic/logo.svg",
-   "kind": "logo",
-   "fill": true,
-   "ground": "#142f49"
-  }
- },
- "fieldwork": {
-  "pop": {
-   "src": "media/fieldwork/subject.webp",
-   "hi": "media/fieldwork/subject.webp",
-   "w": 810,
-   "lw": 810,
-   "h": 450,
-   "box": [
-    -0.03571428571428571,
-    0.11904761904761904,
-    1.0357142857142858,
-    0.7142857142857143
-   ],
-   "cuts": [
-    [
-     0.5,
-     "media/fieldwork/subject-half.webp",
-     405
-    ]
-   ]
-  },
-  "ground": {
-   "framed": true,
-   "src": "posters/fieldwork.webp",
-   "half": "posters/fieldwork@0.5x.avif",
-   "w": 756,
-   "h": 1056
-  },
-  "logo": {
-   "src": "media/fieldwork/logo.svg",
-   "kind": "logo",
-   "fill": false,
-   "ground": "#142f49"
-  }
- }
-});
-// Site editions end

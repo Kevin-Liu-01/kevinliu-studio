@@ -548,6 +548,102 @@
   // cut strokes do, and the impressions take 0.8 of a cell: behind the text the band then reads Shirushi's own seals over
   // E5's floor (12-14: 0.075 at 21 rows, cover 1 and the flattened rings in flows.json, against 0.047 with a bare field
   // at 0.74)
+    // seven-wave seas: breakers rolling along eight rows, each crest with its curl and foam, a bell's three rings between
+    ashsong(x) {
+      const rnd = rng(318), rows = 4, h = T / rows, w = T / 4;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < 4; k++) {
+        const X = k * w + (r % 2) * w / 2, Y = r * h, bell = (r + k) % 4 === 3;
+        wrap(X, Y, (ox, oy) => {
+          if (bell) {
+            for (let i = 0; i < 3; i++) { x.strokeStyle = grey(0.95 - i * 0.12); x.lineWidth = 9 - i * 2; x.beginPath(); x.arc(ox + w / 2, oy + h / 2, 14 + i * 16, 0, 7); x.stroke(); }
+            x.fillStyle = grey(0.95); x.beginPath(); x.arc(ox + w / 2, oy + h / 2, 7, 0, 7); x.fill();
+            return;
+          }
+          const b = oy + h * 0.86;
+          x.fillStyle = grey(0.3); x.beginPath(); x.moveTo(ox + 2, b);
+          x.bezierCurveTo(ox + w * 0.3, b, ox + w * 0.32, oy + h * 0.14, ox + w * 0.68, oy + h * 0.14);
+          x.bezierCurveTo(ox + w * 0.92, oy + h * 0.14, ox + w * 0.98, oy + h * 0.42, ox + w * 0.8, oy + h * 0.5);
+          x.bezierCurveTo(ox + w * 0.84, oy + h * 0.34, ox + w * 0.6, oy + h * 0.34, ox + w * 0.62, oy + h * 0.54);
+          x.bezierCurveTo(ox + w * 0.64, oy + h * 0.74, ox + w * 0.82, b, ox + w - 2, b); x.closePath(); x.fill();
+          x.strokeStyle = grey(0.97); x.lineWidth = 8; x.lineCap = 'round';
+          x.beginPath(); x.moveTo(ox + w * 0.2, oy + h * 0.72); x.bezierCurveTo(ox + w * 0.36, oy + h * 0.5, ox + w * 0.4, oy + h * 0.2, ox + w * 0.68, oy + h * 0.18); x.bezierCurveTo(ox + w * 0.88, oy + h * 0.18, ox + w * 0.92, oy + h * 0.38, ox + w * 0.82, oy + h * 0.44); x.stroke();
+          x.lineWidth = 4; for (const q of [0.36, 0.48]) { x.beginPath(); x.moveTo(ox + w * q, oy + h * 0.8); x.quadraticCurveTo(ox + w * (q + 0.02), oy + h * 0.6, ox + w * (q + 0.12), oy + h * 0.4); x.stroke(); }
+          x.fillStyle = grey(1); for (const [u, v, q] of [[0.93, 0.56, 5], [0.86, 0.68, 3.4], [0.97, 0.2, 3.6]]) { x.beginPath(); x.arc(ox + w * u, oy + h * v, q, 0, 7); x.fill(); }
+        });
+      }
+      return 4;
+    },
+    // the road folded: plates of track in perspective chevrons with their lane marks, the core's petals set between them
+    emberfold(x) {
+      const rows = 4, h = T / rows, w = T / 4;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < 4; k++) {
+        const X = k * w, Y = r * h;
+        if ((r * 2 + k) % 4 === 1) {
+          const cx = X + w / 2, cy = Y + h / 2;
+          x.strokeStyle = grey(0.85); x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, 50, 0, 7); x.stroke();
+          x.fillStyle = grey(0.96); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; x.beginPath(); x.arc(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24, 12, 0, 7); x.fill(); }
+          x.fillStyle = grey(0.2); x.beginPath(); x.arc(cx, cy, 10, 0, 7); x.fill();
+          continue;
+        }
+        const m = X + w / 2;
+        for (const s of [-1, 1]) {
+          x.fillStyle = grey(s < 0 ? 0.9 : 0.28);
+          x.beginPath(); x.moveTo(m, Y + 16); x.lineTo(m + s * 56, Y + 40); x.lineTo(m + s * 56, Y + 112); x.lineTo(m, Y + 88); x.closePath(); x.fill();
+          x.fillStyle = grey(s < 0 ? 0.15 : 0.92);
+          for (const t of [0.18, 0.58]) { const a = m + s * 56 * t, b = m + s * 56 * (t + 0.24), ya = Y + 52 + 24 * t, yb = Y + 52 + 24 * (t + 0.24); x.beginPath(); x.moveTo(a, ya - 5); x.lineTo(b, yb - 5); x.lineTo(b, yb + 5); x.lineTo(a, ya + 5); x.fill(); }
+        }
+      }
+      return 4;
+    },
+    // order to disorder: a square of blocks losing its corner, a glass marble, a patch of dither, cell by cell
+    entropic(x) {
+      const rnd = rng(55), rows = 4, c = T / rows;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < rows; k++) {
+        const X = k * c, Y = r * c, kind = (r * 3 + k) % 4;
+        if (kind === 0 || kind === 2) {
+          const n = 4, s = 21;
+          for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+            const d = kind ? n - 1 - j + (n - 1 - i) : n - 1 - j + i, loose = Math.max(0, d - 2) / 4;
+            if (loose > 0.8) continue;
+            const e = loose * 16;
+            x.save(); x.translate(X + 24 + i * 24 + (rnd() - 0.2) * e * (kind ? -1 : 1), Y + 24 + j * 24 - rnd() * e); x.rotate((rnd() - 0.5) * loose * 2.2);
+            x.fillStyle = grey(0.96 - loose * 0.25); x.fillRect(-s / 2, -s / 2, s, s); x.fillStyle = grey(0.18); x.fillRect(-s / 2, s / 2 - 4, s, 4); x.restore();
+          }
+        } else if (kind === 1) {
+          const cx = X + c / 2, cy = Y + c / 2;
+          x.fillStyle = grey(0.24); x.beginPath(); x.arc(cx, cy, 46, 0, 7); x.fill();
+          x.strokeStyle = grey(0.95); x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, 46, 0, 7); x.stroke();
+          x.fillStyle = grey(0.9); x.beginPath(); x.moveTo(cx - 26, cy + 26); x.bezierCurveTo(cx + 20, cy + 20, cx - 14, cy - 14, cx + 28, cy - 24); x.bezierCurveTo(cx + 6, cy + 4, cx + 26, cy + 30, cx - 26, cy + 26); x.fill();
+          x.fillStyle = grey(1); x.beginPath(); x.ellipse(cx - 17, cy - 21, 11, 6, -0.7, 0, 7); x.fill();
+        } else {
+          x.fillStyle = grey(0.92);
+          for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) if (B8[(j % 8) * 8 + (i % 8)] / 64 < 0.95 - (i + j) / 24) x.fillRect(X + 10 + i * 9, Y + 10 + j * 9, 7.6, 7.6);
+        }
+      }
+      return 4;
+    },
+    // the editor's own marks: an element held in its selection box with its handles, lines of CSS, and the ruler between
+    fieldwork(x) {
+      const rows = 4, h = T / rows, w = T / 2;
+      for (let r = 0; r < rows; r++) {
+        const Y = r * h;
+        for (let k = 0; k < 2; k++) {
+          const X = k * w;
+          if ((r + k) % 2 === 0) {
+            x.fillStyle = grey(0.3); rr(x, X + 26, Y + 20, w - 52, h - 52, 26); x.fill();
+            x.fillStyle = grey(0.95); x.fillRect(X + 64, Y + 48, w - 160, 14); x.beginPath(); x.moveTo(X + w - 82, Y + 41); x.lineTo(X + w - 62, Y + 55); x.lineTo(X + w - 82, Y + 69); x.fill();
+            x.strokeStyle = grey(0.97); x.lineWidth = 5; x.strokeRect(X + 18, Y + 12, w - 36, h - 36);
+            for (const u of [18, w / 2, w - 18]) for (const v of [12, h - 24]) { x.fillStyle = grey(1); x.fillRect(X + u - 9, Y + v - 9, 18, 18); x.fillStyle = grey(0.15); x.fillRect(X + u - 5, Y + v - 5, 10, 10); }
+          } else {
+            const L = [[0, 96], [22, 150], [22, 118], [0, 20]];
+            L.forEach(([dx, l], i) => { const y = Y + 14 + i * 23; x.fillStyle = grey(0.95); x.fillRect(X + 34 + dx, y, l * 0.45, 11); x.fillStyle = grey(0.5); if (l > 30) x.fillRect(X + 34 + dx + l * 0.45 + 9, y, l * 0.55, 11); });
+            x.fillStyle = grey(0.9); rr(x, X + w - 58, Y + 26, 34, 34, 6); x.fill();
+          }
+        }
+        x.fillStyle = grey(0.9); for (let i = 0; i < 32; i++) x.fillRect(i * 16 + 6, Y + h - 4 - (i % 4 ? 7 : 14), 4, i % 4 ? 7 : 14);
+      }
+      return 4;
+    },
     shirushi(x) {
       const rnd = rng(31), rows = 6, c = T / rows;
       // the squared strokes: bold bars on a 3 x 3 lattice in a fixed set of closed, symmetric frames (the squared 口, 日,

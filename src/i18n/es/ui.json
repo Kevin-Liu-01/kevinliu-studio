@@ -200,7 +200,12 @@
     "sealStone": "Piedra de sello",
     "indigoEnamel": "Esmalte índigo",
     "anodisedAluminium": "Aluminio anodizado",
-    "enamelBezel": "Bisel esmaltado"
+    "enamelBezel": "Bisel esmaltado",
+    "bellBronze": "Bronce de campana",
+    "ringGate": "Portal de aros",
+    "forgeIron": "Hierro de forja",
+    "amberGlass": "Vidrio ámbar",
+    "blueprint": "Plano azul"
   },
   "cards": {
     "grid": "Cuadrícula",
