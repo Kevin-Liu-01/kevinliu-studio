@@ -101,7 +101,7 @@ function moves() {
 /** Princeton TD has towers where the others have an ability: what stands, and the way to build and upgrade. */
 function tower(/** @type {any} */ c, /** @type {boolean} */ usable) {
   const w = c.tower, on = usable && w.list.length > 0;
-  const b = btn(`mv ab tw-k ${on ? 'ready' : 'charging'}`, `${foil(w.art)}<span class="mv-i">${ic('tower')}</span><span class="mv-n">${esc(w.name)}</span><span class="mv-s">${esc(w.level)} · ${esc(N.battle('tower.left', { all: 3 }, w.left))}</span>`, null, { key: usable ? '5' : '' });
+  const b = btn(`mv ab tw-k ${on ? 'ready' : 'charging'}`, `${foil(w.art)}<span class="mv-i">${ic('tower')}</span><span class="mv-n">${esc(w.name)}</span><span class="mv-s"><span class="lv">${esc(w.level)} · </span>${esc(N.battle('tower.left', { all: 3 }, w.left))}</span>`, null, { key: usable ? '5' : '' });
   b.style.setProperty('--c', w.accent); b.style.setProperty('--d', w.accent); if (!on) b.setAttribute('aria-disabled', 'true');
   aims(b, () => detail({ icon: ic('tower'), name: w.name, hue: w.accent, tags: [em(w.level)], text: `${N.name(w.role)}. ${N.battle('tower.left', { all: 3 }, w.left)}` }), on ? () => { view = { ...view, show: 'tower' }; draw(); } : null); parts.box.append(b);
 }
