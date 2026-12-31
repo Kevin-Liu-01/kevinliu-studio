@@ -8,11 +8,11 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/battle": {
-  "hash": "9a6df055ea979ccc",
+  "hash": "fb93d9b8e6ce34d2",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/battle/classic": {
-  "hash": "2f7327d03697e072",
+  "hash": "ea78a1f388327e93",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/blog": {
@@ -244,11 +244,11 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/de/battle": {
-  "hash": "03280a654117bdd4",
+  "hash": "bb19ff45d069c141",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/de/battle/classic": {
-  "hash": "010e8882b56ac2fb",
+  "hash": "3801912ae2e9e335",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/de/cards": {
@@ -396,8 +396,8 @@
   "date": "2026-12-31T03:44:50.130Z"
  },
  "/de/launches": {
-  "hash": "9c3ad7b96ef47088",
-  "date": "2026-12-31T06:06:36.774Z"
+  "hash": "a425b1f569f14afb",
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/de/photography": {
   "hash": "7dd0eacec89f9e0a",
@@ -412,7 +412,7 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/es/battle": {
-  "hash": "17a54bb5d9b19fac",
+  "hash": "54ffcc68e1a99425",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/es/battle/classic": {
@@ -565,7 +565,7 @@
  },
  "/es/launches": {
   "hash": "5b8cd1652426b1d3",
-  "date": "2026-12-31T06:06:36.774Z"
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/es/photography": {
   "hash": "5fa230b3d78d4ac2",
@@ -580,7 +580,7 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/fr/battle": {
-  "hash": "5428ae46aa547276",
+  "hash": "96d7e9267798687c",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/fr/battle/classic": {
@@ -732,8 +732,8 @@
   "date": "2026-12-31T03:44:50.130Z"
  },
  "/fr/launches": {
-  "hash": "4d4dc6331b56dbc7",
-  "date": "2026-12-31T06:06:36.774Z"
+  "hash": "9e9f4fcd1a6b44fd",
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/fr/photography": {
   "hash": "6ce10bd31cec8f2c",
@@ -748,7 +748,7 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/ja/battle": {
-  "hash": "e2357425bb3c30df",
+  "hash": "ed4f2139208897ff",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/ja/battle/classic": {
@@ -901,7 +901,7 @@
  },
  "/ja/launches": {
   "hash": "7785741c6c9ed419",
-  "date": "2026-12-31T06:06:36.774Z"
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/ja/photography": {
   "hash": "b8649f5979eb8e68",
@@ -916,11 +916,11 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/ko/battle": {
-  "hash": "c8abd004b332ed2f",
+  "hash": "d490e9e47062bf65",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/ko/battle/classic": {
-  "hash": "8e6eafc1dc2b6c3f",
+  "hash": "a10afb22fabcb761",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/ko/cards": {
@@ -1069,7 +1069,7 @@
  },
  "/ko/launches": {
   "hash": "c09e243d56de78bd",
-  "date": "2026-12-31T06:06:36.774Z"
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/ko/photography": {
   "hash": "74e0c9f440941961",
@@ -1077,7 +1077,7 @@
  },
  "/launches": {
   "hash": "fb67c89a2b4fe686",
-  "date": "2026-12-31T06:06:36.774Z"
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/photography": {
   "hash": "5bedef220e82bc8e",
@@ -1092,7 +1092,7 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/pt/battle": {
-  "hash": "093922d0a63c9600",
+  "hash": "9ccd789b0b29df1e",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/pt/battle/classic": {
@@ -1245,7 +1245,7 @@
  },
  "/pt/launches": {
   "hash": "28253b8bec72fb1e",
-  "date": "2026-12-31T06:06:36.774Z"
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/pt/photography": {
   "hash": "376450bef961a2c9",
@@ -1264,7 +1264,7 @@
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/zh/battle/classic": {
-  "hash": "2b36b23c5887b98a",
+  "hash": "f3c4c4ba30700790",
   "date": "2026-12-31T11:54:47.699Z"
  },
  "/zh/cards": {
@@ -1412,8 +1412,8 @@
   "date": "2026-12-31T03:44:50.130Z"
  },
  "/zh/launches": {
-  "hash": "43871c08ad3c2237",
-  "date": "2026-12-31T06:06:36.774Z"
+  "hash": "6a2838de51747282",
+  "date": "2026-12-31T11:08:08.374Z"
  },
  "/zh/photography": {
   "hash": "cf9137855702ea4b",
