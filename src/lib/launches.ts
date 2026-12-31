@@ -17,7 +17,7 @@ export interface Launch {
   film?: 'hello' | 'globe' | 'trailer' | 'seriesA' | 'videoTranslation' | 'atlas' | 'docs' | 'openSource' | 'everyLanguage'
     | 'helloWorld' | 'blogFigures' | 'builtWithClaude' | 'productFilms' | 'shopifyHydrogen' | 'designingDocs'
     | 'seriesAC' | 'seriesAA' | 'seriesAShort' | 'rewritingDocs' | 'fumaNama' | 'releaseBoard' | 'slash' | 'howItWorks'
-    | 'modes' | 'city' | 'laptop' | 'storm' | 'kite' | 'magazine' | 'scroll'
+    | 'modes' | 'whiteout' | 'city' | 'laptop' | 'storm' | 'kite' | 'magazine' | 'scroll'
     | 'euclid' | 'journeyWest' | 'modernHebrew' | 'nishiAmane' | 'tyndale' | 'hunayn';
   /** the launch post's date, else the blog post's, else the master file's (the five of 12-20 say which) */
   date: string;
@@ -57,17 +57,21 @@ export const REELS: Reel[] = [
     { id: 'katagami-hello', project: 'Katagami', card: 'katagami', film: 'hello', date: '2026-11-16', width: 1080, height: 1080, duration: 38, post: `${X}2122405696742609245` },
     { id: 'katagami-globe', project: 'Katagami', card: 'katagami', film: 'globe', date: '2026-11-16', width: 1080, height: 1080, duration: 40, post: `${X}2122405696742609245` },
   ] },
+  { project: 'Claude of Tanks', card: 'claude-of-tanks', films: [
+    { id: 'claude-of-tanks-whiteout', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'whiteout', date: '2026-12-30', width: 1280, height: 720, duration: 76 },
+    { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-27', width: 1280, height: 720, duration: 60 },
+    { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
+    { id: 'claude-of-tanks-trailer', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'trailer', date: '2026-10-23', width: 1280, height: 720, duration: 70, post: `${X}2113665940244357475` },
+  ] },
   { films: [
     // Kevin's own projects, newest first
     // ~/project-films, 60 fps; never posted, so dated by the day they went on the site
     { id: 'turboslide-film', project: 'Turboslide', card: 'turboslide', date: '2026-12-29', width: 1280, height: 720, duration: 48 },
     { id: 'local-search-storm', project: 'Local Search', card: 'local-search', film: 'storm', date: '2026-12-28', width: 1280, height: 720, duration: 43 },
     { id: 'glyphfield-film', project: 'Glyphfield', card: 'glyphfield', film: 'kite', date: '2026-12-28', width: 1280, height: 720, duration: 44 },
-    { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-27', width: 1280, height: 720, duration: 60 },
     { id: 'jarhead-film', project: 'Jarhead', card: 'jarhead', film: 'city', date: '2026-12-27', width: 1280, height: 720, duration: 56 },
     { id: 'agent-machines-film', project: 'Agent Machines', card: 'agent-machines', film: 'laptop', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
     { id: 'sandbox-arena-film', project: 'Sandbox Arena', card: 'sandbox-arena', date: '2026-12-27', width: 1280, height: 720, duration: 48 },
-    { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
     { id: 'shirushi-film', project: 'Shirushi', card: 'shirushi', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
     { id: 'bday-land-film', project: 'bday.land', card: 'bday-land', date: '2026-12-26', width: 1280, height: 720, duration: 66 },
     { id: 'agent-pets-film', project: 'Agent Pets', card: 'agent-pets', date: '2026-12-26', width: 1280, height: 720, duration: 68 },
@@ -75,7 +79,6 @@ export const REELS: Reel[] = [
     { id: 'byeonhwa-launch', project: 'Byeonhwa', date: '2026-12-16', width: 1280, height: 768, duration: 72, post: `${X}2133292302059921757` },
     { id: 'redline-launch', project: 'redline', card: 'redline', date: '2026-12-15', width: 1280, height: 720, duration: 32, post: `${X}2132928869590335814` },
     { id: 'glyphfield-launch', project: 'Glyphfield', card: 'glyphfield', date: '2026-10-26', width: 1280, height: 720, duration: 56, post: `${X}2114793028141662304` },
-    { id: 'claude-of-tanks-trailer', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'trailer', date: '2026-10-23', width: 1280, height: 720, duration: 70, post: `${X}2113665940244357475` },
     { id: 'local-search-launch', project: 'Local Search', card: 'local-search', date: '2026-10-14', width: 1280, height: 720, duration: 12, post: `${X}2110466508598260182` },
     { id: 'jarhead-launch', project: 'Jarhead', card: 'jarhead', date: '2026-10-09', width: 1280, height: 720, duration: 275, post: `${X}2108625981011628291` },
     { id: 'cotfly-launch', project: 'CoTFly', card: 'cotfly', date: '2026-09-12', width: 1280, height: 738, duration: 95, post: `${X}2098854433035837758` },
