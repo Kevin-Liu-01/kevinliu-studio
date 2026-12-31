@@ -19,7 +19,7 @@
 .card-flight { position: fixed; inset: 0; overflow: clip; pointer-events: none; z-index: 4; }
 .card-flight > * { position: absolute; }
 .card-flight i { border-radius: 6px; }
-.cards-page[data-flying] :is(.posters .mini, .clips i) { opacity: 0; }
+.cards-page[data-flying] :is(.posters .win, .clips i) { opacity: 0; }
 .bar-preview { position: fixed; pointer-events: none; z-index: 100; }
 .bar-preview img { display: block; width: 100%; aspect-ratio: 63 / 88; border-radius: 5.5% / 4%; box-shadow: 0 12px 38px #07173538, 0 2px 6px #07173524; }
 @media (prefers-reduced-motion: no-preference) {
@@ -67,14 +67,29 @@
 .filt { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; margin: 0 0 24px; padding: 4px; border-radius: var(--r-key); box-shadow: var(--sink-s); }
 .filt button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-chip); background: none; color: var(--ink-2); font: 600 14px/20px var(--sans); }
 @media (pointer: coarse) { .filt button { min-height: 44px; } }
+/* a phone keeps the keys on one line and slides them, so the first cards stay on the first screen */
+@media (max-width: 759.98px) {
+  .filt { flex-wrap: nowrap; width: auto; margin-inline: calc(-1 * var(--g)); padding-inline: var(--g); border-radius: 0; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+  .filt::-webkit-scrollbar { display: none; }
+  .filt button { flex: none; }
+}
 .filt .i { width: 16px; height: 16px; }
 .filt [aria-pressed='true'] { background: var(--clay); color: var(--ink-1); box-shadow: var(--raise-s); }
-.posters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 40vw), 1fr)); gap: 24px 16px; }
+.posters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(216px, 40vw), 1fr)); gap: 32px 20px; }
 /* one column as wide as the grid gives the poster, never wider: the track's minimum is 0, so nothing under the poster
    can widen it past its column */
 .posters li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; min-width: 0; }
 .posters li[hidden] { display: none; }
 .posters .t { display: grid; gap: 8px; min-width: 0; color: var(--ink-1); text-decoration: none; font: 700 15px/20px var(--sans); }
+/* the poster's upper half, where its picture is: the lower half is the ground the card's text stands on, empty here */
+:is(.posters, .card-flight) .win { position: relative; display: block; aspect-ratio: 63 / 45; overflow: hidden; border-radius: 14px; box-shadow: var(--raise-s); }
+:is(.posters, .card-flight) .win .mini { border-radius: 0; box-shadow: none; transition: transform 260ms var(--ease, ease-out); }
+.card-flight > .win { position: absolute; aspect-ratio: auto; }
+:is(.posters, .card-flight) .st { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 13px; background: var(--clay-hi); color: var(--ink-1); font: 700 13px/1 var(--sans); font-variant-numeric: tabular-nums; }
+:is(.posters, .card-flight) .st .i { width: 14px; height: 14px; }
+:is(.posters, .card-flight) .ds { display: flex; gap: 4px; margin-left: 3px; color: var(--ink-2); }
+@media (max-width: 519.98px) { :is(.posters, .card-flight) .st { left: 6px; top: 6px; height: 22px; padding: 0 7px; font-size: 12px; } :is(.posters, .card-flight) .ds { display: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .posters .t:hover .mini { transform: scale(1.04); } }
 .posters .w { color: var(--ink-2); font: 400 13px/18px var(--sans); }
 @media (max-width: 540px) {
   .filt { gap: 2px; margin-bottom: 16px; }
@@ -91,4 +106,4 @@
 :root[data-mode='machine'] .posters { grid-template-columns: minmax(0, 1fr); gap: 0; }
 :root[data-mode='machine'] .posters > li { padding: 10px 0; border-top: 1px solid var(--t-line); }
 /* each card is its row of the twin's table, so its hidden poster gives up its box (at one column wide it was 1.6k px) */
-:root[data-mode='machine'] .posters .mini { display: none; }
+:root[data-mode='machine'] .posters .win { display: none; }

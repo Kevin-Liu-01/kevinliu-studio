@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import * as R from '../src/duel/rules.js';
-import { FOE, SHOW, YOU } from '../src/duel/slice.js';
+import * as R from '../src/duel/columns/rules.js';
+import { FOE, SHOW, YOU } from '../src/duel/columns/slice.js';
 
 const box = { module: { exports: /** @type {any} */ ({}) } };
 vm.runInNewContext(readFileSync(new URL('../public/ex/fighters.js', import.meta.url), 'utf8'), { ...box, exports: box.module.exports });

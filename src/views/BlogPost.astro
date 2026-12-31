@@ -2,9 +2,9 @@
 // A post: its title and its picture on its own color, from the top of the window, then the words with its toy among them.
 // The toy comes in by the slot from the post's page file (src/pages/blog/<id>.astro), so a page carries only its own
 // toy's code.
-import '../styles/mini.css';
 import '../styles/blog.css';
 import Base from '../layouts/Base.astro';
+import '../styles/mini.css';
 import Tile from '../components/blog/Tile.astro';
 import Art from '../components/blog/Art.astro';
 import { postOf, htmlOf, nextOf, monthOf } from '../blog/posts';

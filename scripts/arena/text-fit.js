@@ -90,7 +90,7 @@ try {
     });
     broken.forEach(report);
 
-    await page.goto(url.href + '/battle', { waitUntil: 'domcontentloaded' });
+    await page.goto(url.href + '/battle/classic#mode=mat', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#moves .cmove b');
     if (await page.locator('#skip').isVisible()) await page.locator('#skip').click();
     await page.waitForSelector('#app[data-busy=false]');

@@ -1,7 +1,7 @@
 ---
-import '../styles/mini.css';
 // The grid and timeline share their discipline filter and localized card links.
 import Base from '../layouts/Base.astro';
+import '../styles/mini.css';
 import VIEW from '../scripts/card-view.js?raw';
 import FILTER from '../scripts/filter.js?raw';
 import '../styles/cards.css';
@@ -67,7 +67,7 @@ const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
     <ol class="posters" id="grid">
       {fighters.map((f, i) => {
         const repo = repoOf(f), live = projectIn(f, code);
-        return <li class="sw" data-d={f.disciplines.map(words).join(' ')}><span class="hx"><a class="t" href={cardPath(f, code)}><Fragment set:html={miniHtml(f)} /><b>{f.title}</b></a><span class="w">{score(whatIn(f, code))}</span>
+        return <li class="sw" data-d={f.disciplines.map(words).join(' ')}><span class="hx"><a class="t" href={cardPath(f, code)}><span class="win" aria-hidden="true"><Fragment set:html={miniHtml(f)} /><span class="st"><Fragment set:html={M.icon('hp')} />{f.stats.hp}<span class="ds">{f.disciplines.map((d) => <Fragment set:html={M.icon(d.toLowerCase())} />)}</span></span></span><b>{f.title}</b></a><span class="w">{score(whatIn(f, code))}</span>
           <span class="go"><span class="y">{f.year}</span>{repo && <a href={repo} rel="noopener" aria-label={l.t('cards.source')} title={l.t('cards.source')}><Fragment set:html={M.icon('source')} /></a>}{live && <a href={live} rel="noopener" aria-label={l.t('card.open', { host: host(live) })} title={host(live)}><Fragment set:html={M.icon('visit')} /></a>}</span></span><span class="mx" set:html={mdHtml(nth(rows, i, 'cards row'))} /></li>;
       })}
     </ol>

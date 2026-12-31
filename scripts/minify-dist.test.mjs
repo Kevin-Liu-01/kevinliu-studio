@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { minify, readdress, codeRefs, pruneSprite } from './minify-dist.mjs';
+import { minify, readdress, codeRefs, pruneSprite, namesImports } from './minify-dist.mjs';
 
 test('a classic script keeps its globals, names and unused code', () => {
   const src = `// a comment\nconst FIGHTERS = [{ id: 'a' }];\nvar unused = 2;\nfunction card(f) { return f.id + 'é'; }\n(function () { 'use strict'; globalThis.got = card(FIGHTERS[0]) + card.name; })();\n`;
@@ -74,4 +74,12 @@ test('a page without the wall scripts keeps only the sprite symbols it names, an
   assert.equal(pruneSprite(page('<p>none</p>')), '<body><p>none</p><script>1</script></body>');
   const wall = page('<script type="module" src="markup.js?v=1"></script>');
   assert.equal(pruneSprite(wall), wall);
+});
+
+test('the 3D battle names every file its code imports, once, and no other page changes', () => {
+  const code = { '/_astro/a.js': 'import{x}from"./b.js";import"./c.js";import("./later.js")', '/_astro/b.js': 'import{y}from"./d.js";export{x}', '/_astro/c.js': 'export{z}from"./b.js"', '/_astro/d.js': '' };
+  const page = (/** @type {string} */ main) => `<head><link rel="modulepreload" href="/_astro/d.js"></head><body>${main}<script type="module" src="/_astro/a.js"></script></body>`, read = (/** @type {string} */ f) => /** @type {Record<string, string>} */ (code)[f] ?? assert.fail(`${f} was read`);
+  const out = namesImports(page('<main id="main" class="duel">'), read);
+  assert.deepEqual([...out.matchAll(/modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort(), ['/_astro/b.js', '/_astro/c.js', '/_astro/d.js']);
+  assert.equal(namesImports(page('<main>'), read), page('<main>'));
 });

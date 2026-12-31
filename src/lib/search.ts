@@ -9,7 +9,7 @@ const PAGES: Record<string, string> = {
   '/about': `About ${NAME}, design engineer in San Francisco`,
   '/launches': `Launch films and product videos by ${NAME}`,
   '/battle': `Card battle game with ${NAME}'s projects`,
-  '/battle/arena': `Card battle game in the Arena, by ${NAME}`,
+  '/battle/classic': `Classic pixel card battle game, by ${NAME}`,
 };
 const CARDS: Record<string, string> = byCard({
   'agent-machines': 'Agent Machines: run AI agents on cloud machines',

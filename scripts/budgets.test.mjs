@@ -10,7 +10,7 @@ const kind = (p) => pages.find((r) => new RegExp(r.match).test(p))?.kind;
 test('each page is held to its own kind', () => {
   const cases = [
     ['/index.html', 'wall'], ['/es.html', 'wall'], ['/pt-BR.html', 'wall'], ['/zh-Hans.html', 'wall'],
-    ['/battle.html', 'battle'], ['/battle/arena.html', 'battle'], ['/ja/battle.html', 'battle'], ['/ko/battle/arena.html', 'battle'],
+    ['/battle.html', 'battle'], ['/battle/classic.html', 'battle'], ['/ja/battle.html', 'battle'], ['/ko/battle/classic.html', 'battle'],
     ['/cards/claude-of-tanks.html', 'card'], ['/zh/cards/atlas.html', 'card'],
     ['/photography.html', 'photography'], ['/ko/photography.html', 'photography'],
     ['/cards.html', 'page'], ['/about.html', 'page'], ['/es/about.html', 'page'], ['/404.html', 'page'],

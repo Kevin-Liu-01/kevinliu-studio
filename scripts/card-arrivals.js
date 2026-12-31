@@ -93,7 +93,8 @@ try {
     assert.equal(await page.locator('.stage > .pack-print,.stage > .card').count(), 0);
     await page.evaluate(() => scrollTo(0, 1450));
     await page.locator('#play').click();
-    await page.waitForSelector('#app[data-phase=live]');
+    // the pixel battle, or the 3D one once it asks for a move (its field takes longer to load)
+    await page.waitForSelector('#app[data-phase=live], main.duel[data-phase=command]', { timeout: 60000 });
     gate = Promise.withResolvers();
     await page.locator('header .brand').click({ noWaitAfter: true });
     await page.waitForFunction(() => window.Gallery && location.pathname === '/');

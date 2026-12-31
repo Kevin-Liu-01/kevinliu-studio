@@ -68,8 +68,8 @@ test("a visitor's saved choices have their keys in src/lib/state.mjs, and the ro
 test("pages read a twin's named parts and never re-parse its Markdown", () => {
   // cardParts, aboutParts and cardsRows in twins.ts are the blocks a page shows; splitting a rendered twin finds blocks by
   // their translated text or shape, which broke the ja and ko card pages' pinned line until 2026-11-28
-  // BattlePage.astro still splits battleMd; it moves to named parts after the battle-026 sync (docs/entropy.md P7)
-  assert.deepEqual(holders(/\w+Md\([^)]*\)[\s\S]{0,12}\.split\(/).filter((f) => f !== 'src/components/BattlePage.astro'), []);
+  // BattleFrame.astro still splits battleMd, as BattlePage.astro did before both battles shared it; it moves to named parts after the battle-026 sync (docs/entropy.md P7)
+  assert.deepEqual(holders(/\w+Md\([^)]*\)[\s\S]{0,12}\.split\(/).filter((f) => f !== 'src/components/BattleFrame.astro'), []);
 });
 
 test('views patch round HTML only through src/lib/patch.ts swap, which fails on a missing anchor', () => {

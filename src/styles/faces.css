@@ -1,0 +1,8 @@
+/* the card faces: repairs to the synced card.css, for the two pages that print whole cards (Home, Card) */
+/* family B prints a band behind each line of a description. A band was as tall as its font, taller than its line, so
+   every line's band covered the tails of the letters above it; here it is exactly one line tall */
+.card.dz[data-fam='B'] .ln { background: linear-gradient(var(--pp) 0 0) 50% 50% / 100% 4.4cqw no-repeat; box-shadow: none; }
+/* families S and T ran their printed ground straight through the words: each row stands on a panel of the card's own tint, as
+   the other families' rows do, and the grid shows between the rows
+   (the two shares add up to 78%, which is the panel's opacity) */
+.card.dz:is([data-fam='S'], [data-fam='T']) :is(.trait, .move)::before { background: color-mix(in oklab, var(--p) 43%, white 35%); }

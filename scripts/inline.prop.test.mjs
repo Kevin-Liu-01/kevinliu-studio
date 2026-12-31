@@ -157,7 +157,7 @@ property('the view, its keys, focus and the saved view follow the model over gen
 const ID = pick(['katagami', 'mailroom', 'elo', 'jarhead', 'loop', 'atlas']);
 const releaseCase = record({
   table: oneOf(map(pick([null]), () => null), record({ you: array(ID, { max: 3 }), rival: array(ID, { max: 3 }), seed: int(0, 99) })),
-  code: pick(CODES), p: pick(['/', '/cards', '/about', '/battle', '/battle/arena', '/cards/elo']), persisted: bool(),
+  code: pick(CODES), p: pick(['/', '/cards', '/about', '/battle', '/battle/classic', '/cards/elo']), persisted: bool(),
 });
 const releases = (src) => ({ table, code, p: route, persisted }) => {
   const pathname = lp(code, route);

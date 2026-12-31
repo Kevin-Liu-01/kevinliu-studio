@@ -1,3 +1,4 @@
+@import './faces.css';
 /* A card's own page (views/Card.astro), loaded by that page alone so every other page's CSS stays in its budget */
 /* ---------- a card's own page: the card at full size on its own colour, its sheet beside it ---------- */
 html[data-card] { --e: var(--hue-e, #c9c2b8); --dp: var(--hue-d, #3a332c); }

@@ -43,7 +43,7 @@
     const measure = (bars) => {
       const boxes = new Map();
       for (const a of page.querySelectorAll(bars ? '.clips a:not(.off)' : 'li:not([hidden]) .t')) {
-        const el = a.querySelector(bars ? 'i' : '.mini');
+        const el = a.querySelector(bars ? 'i' : '.win');
         const rect = el.getBoundingClientRect();
         if (rect.width && rect.height) boxes.set(a.getAttribute('href'), { el, rect });
       }

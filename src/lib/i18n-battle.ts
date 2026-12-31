@@ -9,3 +9,6 @@ export const battleStrings = (code: string) => languageData(
   'Object.assign(globalThis,value)',
 );
 export const battleStringsSrc = (code: string) => `${L(code).p('/battle-strings.js')}?v=${contentHash(battleStrings(code))}`;
+/** The site's own words, which come with the page and not with the synced table (src/battle/engine.js): the abilities', and in
+ * English the labels of i18n/battle-labels.json, which a translated page has in its table. */
+export const abilityWords = (code: string) => JSON.stringify({ ...(L(code).en ? L(code).battle : {}), ...Object.fromEntries((['ability', 'abilityCharging', 'abilityUsed', 'abilityBench', 'abilityRefill', 'abilityWipe'] as const).map((k) => [`ability.${k.slice(7).toLowerCase() || 'name'}`, L(code).t(`battle.${k}`)])) });

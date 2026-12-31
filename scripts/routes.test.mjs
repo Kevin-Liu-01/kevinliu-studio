@@ -22,7 +22,7 @@ const IDS = (() => {
   const out = /** @type {any} */ (Object.keys(module.exports).length ? module.exports : g);
   return /** @type {string[]} */ (out.FIGHTERS.map((/** @type {{ id: string }} */ f) => f.id));
 })();
-const ENGLISH = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/arena', ...IDS.map((id) => `/cards/${id}`)];
+const ENGLISH = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/classic', ...IDS.map((id) => `/cards/${id}`)];
 const POSTS = fs.readdirSync(path.join(ROOT, 'src/blog'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `/blog/${e.name}`);
 const BLOG = ['/blog', ...POSTS];
 const PAGES = [...CODES.flatMap((c) => ENGLISH.map((p) => lp(c, p))), ...BLOG];

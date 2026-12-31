@@ -31,12 +31,12 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const flight = page.locator('.card-flight');
     const result = await open.evaluate(button => {
-      const cards = [...document.querySelectorAll('#grid .mini')].map(el => ({
+      const cards = [...document.querySelectorAll('#grid .win')].map(el => ({
         href: el.closest('a').href, box: el.getBoundingClientRect(),
       })).filter(({ box }) => box.top < innerHeight && box.bottom > 0);
       button.click();
       const layer = document.querySelector('.card-flight');
-      const faces = [...layer.querySelectorAll('.mini')];
+      const faces = [...layer.querySelectorAll('.win')];
       const bars = new Map([...document.querySelectorAll('.clips a')].map(el =>
         [el.href, el.querySelector('i').getBoundingClientRect()]));
       const matches = (el, box) => {

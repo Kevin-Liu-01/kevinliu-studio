@@ -35,7 +35,7 @@ try {
       const phase = hash === result ? 'result' : 'live';
       const start = hash === result ? hash + '&resume=1' : hash;
       // Always load a new document, even when the previous check used the same route.
-      await page.goto(new URL('/es/battle' + start, base).href);
+      await page.goto(new URL('/es/battle/classic' + start, base).href);
       await page.waitForSelector('#app[data-phase=' + phase + ']');
       // The live phase includes the cinematic opening. Let that finish
       // before checking that an idle turn stays idle across a switch.
