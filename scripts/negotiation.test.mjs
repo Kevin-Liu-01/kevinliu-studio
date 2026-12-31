@@ -19,7 +19,9 @@ const PAGES = (function walk(dir, at = '') {
     const m = /^(.+)\.astro$/.exec(e.name);
     return m && !(at === '' && ['index', '404'].includes(m[1])) ? [`${at}${m[1].replace(/^\[\w+\]$/, '[\\w-]+')}`] : [];
   });
-})(path.join(ROOT, 'src/pages')).sort();
+})(path.join(ROOT, 'src/pages')).filter((p) => !/^blog(\/|$)/.test(p)).sort();
+// the blog is in English only (locales.mjs englishOnly): named beside the pages where the route is for English
+const BLOG = ['blog', 'blog/[\\w-]+'];
 
 const groups = (src) => [...src.matchAll(/\((?:\?:)?([^()]*\|[^()]*)\)/g)].map((m) => m[1].split('|'));
 const isLangs = (alts) => alts.every((a) => /^[a-z]{2}$/.test(a));
@@ -33,7 +35,13 @@ test('every language alternation in vercel.json is locales.mjs OTHER', () => {
 
 test('every page alternation in vercel.json is the set of pages src/pages holds', () => {
   let n = 0;
-  for (const r of routes) for (const alts of groups(r.src ?? '').filter(isPages)) { n++; assert.deepEqual([...alts].sort(), PAGES, r.src); }
+  for (const r of routes) for (const alts of groups(r.src ?? '').filter(isPages)) {
+    n++;
+    assert.deepEqual(alts.filter((a) => !BLOG.includes(a)).sort(), PAGES, r.src);
+    // every route that names the pages names the blog, unless it is for the other languages alone
+    const named = BLOG.every((b) => r.src.split(/[(|)]/).includes(b));
+    assert.equal(named, !r.src.startsWith(`^/((?:${OTHER.join('|')})/`), r.src);
+  }
   assert.ok(n >= 5, `expected the page list in at least 5 places, found ${n}`);
 });
 
