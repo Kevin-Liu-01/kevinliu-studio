@@ -1,91 +1,82 @@
-// The relay: a mark in two halves passing a baton round a track of finished steps, two cursors racing beside it, the live browser on its back
-import { THREE, TAU, FACE, rbox, cyl, tor, tube, poly, holed, slab, fuse, sm } from '../kit.js';
+// Relay as a sentinel knight. The app's tile is its chest and its face: the two halves of the mark are a visor, and what looks out
+// between them is its one eye. It fights with two pointers, one for each model in a run, held in gauntlets; the keys of a run's steps
+// turn round its waist as a ring blade, and the runs it has watched hang behind it as a cloak.
+import { THREE, TAU, rbox, cyl, ball, tor, poly, slab, holed, fuse, limb, shard } from '../kit.js';
+import { at, dye, print, decal, sheet, word, pad, MONO } from '../print.js';
 
-const MONO = '"Katagami Mono", Menlo, monospace';
-const S = 1024;
-/** Turn a solid, then move it. */
-const at = (geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (rx) geo.rotateX(rx); if (ry) geo.rotateY(ry); if (rz) geo.rotateZ(rz); return geo.translate(x, y, z); };
-/** Dye a solid one colour, darker towards its foot. Its uv sits on the sheet's blank corner, so it can join printed parts. */
-function dye(geo, hex, foot = 0.8) {
-  const p = geo.attributes.position.array, n = p.length / 3, q = new THREE.Color(hex), c = new Float32Array(p.length); let lo = Infinity, hi = -Infinity;
-  for (let i = 1; i < p.length; i += 3) { if (p[i] < lo) lo = p[i]; if (p[i] > hi) hi = p[i]; }
-  const d = (1 - foot) / (hi - lo || 1), e = foot - lo * d;
-  for (let i = 0; i < p.length; i += 3) { const s = e + p[i + 1] * d; c[i] = q.r * s; c[i + 1] = q.g * s; c[i + 2] = q.b * s; }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2).fill(4 / S), 2));
-  return geo;
-}
-/** Print the sheet's rectangle [x, y, w, h] (pixels) over a solid's front, `gw` by `gh`. */
-function print(geo, [x, y, w, h], gw, gh) {
-  const p = geo.attributes.position, n = p.count, u = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { u[i * 2] = (x + (p.getX(i) / gw + 0.5) * w) / S; u[i * 2 + 1] = 1 - (y + (0.5 - p.getY(i) / gh) * h) / S; }
-  geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-  return geo;
-}
-const decal = (w, h, r) => print(new THREE.PlaneGeometry(w, h), r, w, h);
-/** One line of type. */
-function word(c, s, x, y, px, fill, weight = 700, align = 'left', face = FACE) { c.font = `${weight} ${px}px ${face}`; c.textAlign = align; c.fillStyle = fill; c.fillText(s, x, y); }
-const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+const NIGHT = '#281a40', INK = '#1a1029', PLUM = '#4d3376', LIL = '#a884f3', PALE = '#f6ebdc', GOLD = '#f2ab2c', SIL = '#d9d2ea';
+const BACK = [0, 0, 512, 384], PLAY = [512, 0, 512, 384], ICON = [[0, 384, 128, 128], [128, 384, 128, 128], [256, 384, 128, 128]], TAGS = [[0, 520, 512, 112], [512, 520, 512, 112]], NAME = [400, 388, 612, 120];
 
-const VIEW = [[0, 0, 512, 384], [512, 0, 512, 384], [0, 384, 512, 384]], ICON = [[512, 384, 128, 128], [640, 384, 128, 128], [768, 384, 128, 128]];
-const LIL = '#b48cf0', PALE = '#f4e9dc', NIGHT = '#291b40', PLUM = '#4a3170', GOLD = '#f0a92c';
-const arrow = (c, x, y, s, hex) => { c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); [[0, 0], [0, 34], [8, 27], [14, 40], [21, 37], [15, 24], [26, 24]].forEach(([a, b]) => c.lineTo(a, b)); c.closePath(); c.fillStyle = hex; c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke(); c.fill(); c.restore(); };
-// what is printed: a chat being worked in, the menu of actions, a run being played back, the icons of the steps
-function paint(c) {
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, S, S);
-  const frame = (i, title) => { const [x, y, w, h] = VIEW[i]; c.fillStyle = '#fbf7ff'; c.fillRect(x, y, w, h); box(c, x, y, w, 46, 0, '#33214f'); ['#f0606a', GOLD, '#5fd08a'].forEach((q, n) => { c.fillStyle = q; c.beginPath(); c.arc(x + 24 + n * 24, y + 23, 8, 0, TAU); c.fill(); }); word(c, title, x + 108, y + 32, 25, '#ffffff'); };
-  frame(0, 'Live browser'); box(c, 0, 46, 136, 338, 0, '#4a3170'); ['# general', '# launch', '# design', '# support'].forEach((s, i) => { if (i === 1) box(c, 8, 98, 120, 36, 8, '#7a55b8'); word(c, s, 18, 84 + i * 40, 21, '#ffffff', i === 1 ? 700 : 500); });
-  [[LIL, 190], [GOLD, 150], ['#5fd08a', 220]].forEach(([q, w], i) => { const y = 66 + i * 70; box(c, 154, y, 44, 44, 10, String(q)); box(c, 212, y + 3, 90, 12, 5, '#33214f'); box(c, 212, y + 24, Number(w), 10, 5, '#c9bcdc'); }); box(c, 154, 296, 340, 66, 12, '#ffffff'); c.strokeStyle = LIL; c.lineWidth = 5; c.strokeRect(157, 299, 334, 60); word(c, 'Doc is ready|', 174, 340, 27, '#33214f', 600); arrow(c, 440, 316, 1.3, '#7a4dd8');
-  frame(1, 'Action menu'); [['click Send', 0.82], ['type message', 0.11], ['open thread', 0.05], ['scroll up', 0.02]].forEach(([s, p], i) => { const y = 64 + i * 78; box(c, 530, y, 476, 66, 12, i ? '#efe7f8' : '#d9c4fb'); word(c, String(s), 550, y + 32, 27, '#33214f'); word(c, `${Math.round(Number(p) * 100)}%`, 990, y + 32, 27, '#33214f', 700, 'right', MONO); box(c, 550, y + 44, 438, 10, 5, '#ffffff'); box(c, 550, y + 44, 438 * Number(p), 10, 5, i ? LIL : '#7a4dd8'); });
-  frame(2, 'Replay'); ['open #launch', 'type message', 'click Send', 'check state'].forEach((s, i) => { const y = 448 + i * 58; box(c, 20, y, 472, 48, 10, i === 2 ? '#fbe6bd' : '#efe7f8'); word(c, String(i + 1), 40, y + 33, 25, '#8b74b0', 700, 'left', MONO); word(c, s, 74, y + 33, 26, '#33214f'); word(c, i < 2 ? 'done' : i === 2 ? 'now' : '', 474, y + 33, 23, i === 2 ? '#a86400' : '#1c8a56', 700, 'right'); }); box(c, 20, 702, 472, 14, 7, '#d8c9ec'); box(c, 20, 702, 300, 14, 7, '#7a4dd8'); c.fillStyle = '#33214f'; c.beginPath(); c.arc(320, 709, 17, 0, TAU); c.fill(); word(c, '3 / 4', 256, 752, 24, '#33214f', 700, 'center', MONO);
-  // a step done, a step skipped, a step held
-  ICON.forEach(([x, y, w, h], i) => { c.fillStyle = [PLUM, '#c07f14', '#7a55b8'][i]; c.fillRect(x, y, w, h); c.strokeStyle = '#ffffff'; c.lineWidth = 15; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); if (i === 0) { c.moveTo(x + 36, y + 66); c.lineTo(x + 56, y + 86); c.lineTo(x + 92, y + 44); } else if (i === 1) { c.moveTo(x + 36, y + 64); c.lineTo(x + 92, y + 64); } else { c.moveTo(x + 48, y + 42); c.lineTo(x + 48, y + 86); c.moveTo(x + 80, y + 42); c.lineTo(x + 80, y + 86); } c.stroke(); });
-  c.lineCap = 'butt'; c.fillStyle = '#1c1230'; c.fillRect(512, 520, 512, 120); word(c, 'RELAY', 536, 598, 66, '#ffffff', 900); word(c, 'every run graded', 762, 594, 29, LIL, 600);
-  // two lanes, a model in each
-  c.fillStyle = '#1c1230'; c.fillRect(512, 648, 512, 116); [['A', LIL, 330], ['B', GOLD, 270]].forEach(([s, q, w], i) => { const y = 660 + i * 50; box(c, 526, y, 40, 40, 9, String(q)); word(c, String(s), 546, y + 30, 27, '#1c1230', 800, 'center'); box(c, 580, y + 13, 426, 14, 7, '#3f2c60'); box(c, 580, y + 13, Number(w), 14, 7, String(q)); });
-  c.fillStyle = '#ffffff'; c.fillRect(0, S - 12, 12, 12);
+/** Printed on it: the browser an agent works in, a run played back, the icons of a step, both models' names, the cloak of runs. */
+function paint(/** @type {any} */ c) {
+  const bar = (/** @type {number} */ x, /** @type {string} */ s) => { c.fillStyle = '#cdbfe4'; c.fillRect(x, 0, 512, 384); c.fillStyle = '#33214f'; c.fillRect(x, 0, 512, 48); ['#f0606a', GOLD, '#5fd08a'].forEach((q, n) => { c.fillStyle = q; c.beginPath(); c.arc(x + 24 + n * 24, 24, 8, 0, TAU); c.fill(); }); word(c, s, x + 108, 33, 26, '#ffffff'); };
+  const icon = (/** @type {number} */ i, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) => { c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = '#ffffff'; c.lineWidth = 15; c.lineCap = c.lineJoin = 'round'; c.beginPath(); if (i === 0) { c.moveTo(34, 66); c.lineTo(56, 88); c.lineTo(94, 42); } else if (i === 1) { c.moveTo(36, 64); c.lineTo(92, 64); } else { c.moveTo(48, 42); c.lineTo(48, 86); c.moveTo(80, 42); c.lineTo(80, 86); } c.stroke(); c.restore(); };
+  bar(0, 'Live browser'); c.fillStyle = PLUM; c.fillRect(0, 48, 140, 336); ['# general', '# launch', '# design', '# support'].forEach((s, i) => { if (i === 1) pad(c, 8, 104, 124, 38, 8, '#7a55b8'); word(c, s, 18, 88 + i * 42, 22, '#ffffff', i === 1 ? 700 : 500); }); [[LIL, 190], [GOLD, 150], ['#5fd08a', 220]].forEach(([q, w], i) => { const y = 68 + i * 70; pad(c, 158, y, 46, 46, 10, String(q)); pad(c, 218, y + 4, 90, 13, 5, '#33214f'); pad(c, 218, y + 26, Number(w), 11, 5, '#c9bcdc'); }); pad(c, 158, 296, 336, 68, 12, LIL); pad(c, 163, 301, 326, 58, 9, '#ffffff'); word(c, 'Doc is ready', 180, 340, 28, '#33214f', 600);
+  bar(512, 'Replay'); ['open #launch', 'type message', 'click Send', 'check state'].forEach((s, i) => { const y = 60 + i * 58; pad(c, 532, y, 472, 48, 10, i === 2 ? '#fbe6bd' : '#efe7f8'); word(c, String(i + 1), 552, y + 34, 26, '#8b74b0', 700, 'left', MONO); word(c, s, 586, y + 34, 28, '#33214f'); }); pad(c, 532, 312, 472, 16, 8, '#d8c9ec'); pad(c, 532, 312, 320, 16, 8, '#7a4dd8'); word(c, '3 / 4', 768, 364, 28, '#33214f', 700, 'center', MONO);
+  [PLUM, '#c07f14', '#7a55b8'].forEach((q, i) => { c.fillStyle = q; c.fillRect(i * 128, 384, 128, 128); icon(i, i * 128, 384, 1); }); c.fillStyle = INK; c.fillRect(384, 384, 640, 128); word(c, 'Relay', 420, 480, 104, '#ffffff', 800); word(c, 'every run', 700, 440, 46, LIL, 700); word(c, 'graded', 700, 490, 46, LIL, 700);
+  [['Model A', '#8a5cf0'], ['Model B', '#e79a17']].forEach(([s, q], i) => { c.fillStyle = String(q); c.fillRect(i * 512, 512, 512, 128); word(c, String(s), i * 512 + 256, 606, 92, '#ffffff', 800, 'center'); });
+  c.fillStyle = '#5b3a94'; c.fillRect(0, 640, 1024, 372); for (let y = 0; y < 5; y++) for (let x = 0; x < 13; x++) { const i = (x * 5 + y * 3) % 11 === 0 ? 1 : (x * 3 + y * 7) % 13 === 0 ? 2 : 0; pad(c, 10 + x * 78, 650 + y * 73, 68, 63, 14, i === 1 ? '#c07f14' : i ? '#8f6bd6' : '#432a6e'); icon(i, 10 + x * 78 + 2, 650 + y * 73, 0.5); }
 }
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), sheet = k.tex(S, S, paint), on = { vertexColors: true }, skin = (m) => { m.map = sheet; return m; }, HP = Math.PI / 2, SIL = '#dcd4ee';
-  const gloss = skin(k.mat('#ffffff', { ...on, rough: 0.16, coat: 1 })), steel = k.mat('#ffffff', { vertexColors: true, rough: 0.24, metal: 0.92 }), lit = k.lit('#ffffff', 1.08, { ...on, map: sheet }), core = k.lit('#c9a2ff', 1.7), hot = k.mat('#ffb52e', { rough: 0.2, coat: 1, glow: 0.55, emissive: '#ff9d1a' });
-  const put = (to, m, ...gs) => { const o = k.mesh(fuse(gs), m, 0, 0, 0, to); if (m === lit) o.castShadow = false; return o; };
-  // the base: two starting blocks on a plinth, the lanes on its front, the name behind
-  put(g, gloss, dye(at(rbox(1.72, 0.16, 1.06, 0.07, 4), 0, 0.12, 0), '#1c1230', 0.7), dye(at(rbox(1.42, 0.26, 0.8, 0.09, 4), 0, 0.31, 0), PLUM, 0.65), dye(at(cyl(0.3, 0.16, 40, 0.2), 0, 0.5, -0.02), NIGHT), ...[-1, 1].flatMap((x) => [-1, 1].map((z) => dye(at(cyl(0.08, 0.05, 16), x * 0.74, 0.025, z * 0.42), '#120b20'))));
-  put(g, lit, at(decal(1.12, 0.215, [512, 648, 512, 100]), 0, 0.305, 0.4025), at(decal(1.0, 0.2, [512, 528, 512, 104]), 0, 0.305, -0.4025, 0, Math.PI)); put(g, steel, dye(at(rbox(1.5, 0.024, 0.88, 0.01, 1), 0, 0.2, 0), SIL), dye(at(tor(0.25, 0.026, 40), 0, 0.5, -0.02, HP), SIL), ...[-1, 1].flatMap((s) => [dye(at(cyl(0.024, 0.02, 8), s * 0.64, 0.4, 0.3), SIL), dye(at(cyl(0.024, 0.02, 8), s * 0.64, 0.4, -0.3), SIL)]));
-  // a lamp for each step of the run
-  const lamps = new THREE.InstancedMesh(dye(rbox(0.076, 0.03, 0.05, 0.012, 1), '#ffffff', 1), lit, 14), M = new THREE.Matrix4(), O = new THREE.Object3D(), dim = new THREE.Color('#3f2c60'), won = new THREE.Color('#c9a2ff'), was = new THREE.Color('#ffb52e'); for (let i = 0; i < 14; i++) { lamps.setMatrixAt(i, M.makeTranslation(-0.65 + i * 0.1, 0.205, 0.51)); lamps.setColorAt(i, dim); } lamps.frustumCulled = false; g.add(lamps);
-  // the body: a thick dark tile with a lit well, vents and a screen behind
-  const body = k.group(0, 1.44, 0, g), sq = (r, q) => [[-r, -r, q], [r, -r, q], [r, r, q], [-r, r, q]];
-  put(body, gloss, dye(at(slab(poly(sq(0.78, 0.3)), 0.46, 0.09, 6, 16), 0, 0, 0), NIGHT, 0.7), dye(at(slab(holed(poly(sq(0.7, 0.25)), poly(sq(0.64, 0.2), THREE.Path)), 0.06, 0.015, 2, 14), 0, 0, 0.235), PLUM), dye(at(rbox(1.3, 1.02, 0.07, 0.06, 3), 0, 0, -0.245), '#1c1230'), ...[-1, 1].flatMap((s) => Array.from({ length: 6 }, (_, i) => dye(at(rbox(0.02, 0.03, 0.26, 0.008, 1), s * 0.778, -0.2 + i * 0.08, 0), '#120b20'))));
-  put(body, steel, dye(at(slab(holed(poly(sq(0.8, 0.31)), poly(sq(0.765, 0.285), THREE.Path)), 0.05, 0.01, 2, 14), 0, 0, 0), SIL), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => dye(at(cyl(0.024, 0.02, 6), x * 0.6, y * 0.46, -0.284, HP), SIL)), dye(at(cyl(0.07, 0.34, 20), 0, -0.86, -0.02), SIL));
-  const scrG = decal(1.14, 0.855, VIEW[0]), scr = k.mesh(scrG, lit, 0, 0, -0.283, body), uv = VIEW.map((r) => decal(1.14, 0.855, r).attributes.uv.array); scr.rotation.y = Math.PI; scr.castShadow = false;
-  const well = k.mesh(at(slab(poly(sq(0.17, 0.05)), 0.1, 0.03, 3, 6), 0, 0, 0), core, 0, 0, 0.27, body); well.castShadow = false;
-  // the mark: two halves that lean apart and close
-  const half = () => { const s = new THREE.Shape(); s.moveTo(-0.5, -0.08); s.lineTo(-0.5, 0.2); s.bezierCurveTo(-0.5, 0.42, -0.36, 0.55, -0.14, 0.55); s.lineTo(0.44, 0.55); s.lineTo(0.12, 0.23); s.lineTo(-0.15, 0.23); s.lineTo(-0.15, -0.08); s.closePath(); return slab(s, 0.26, 0.045, 5, 18); };
-  const turn = k.group(0, 0, 0.36, body), h1 = put(turn, gloss, dye(half(), PALE, 0.88)), h2 = put(turn, gloss, dye(half().rotateZ(Math.PI), LIL, 0.72));
-  // the track: a tilted rail, chips of finished steps running on it, the baton faster than them all
-  const track = k.group(0, 1.44, 0, g); const RX = 1.24, RZ = 0.98, NC = 30, el = (n, r) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * (RX + r), 0, Math.sin((i / n) * TAU) * (RZ + r)]);
-  put(track, steel, dye(at(tube(el(40, 0.0), 0.018, 120, true), 0, -0.09, 0), SIL), dye(at(tube(el(40, 0.0), 0.018, 120, true), 0, 0.09, 0), SIL));
-  const KIND = Array.from({ length: NC }, (_, i) => (i % 5 === 2 ? 1 : i % 3 === 0 ? 2 : 0)), SEAT = KIND.map((q, i) => KIND.slice(0, i).filter((w) => w === q).length);
-  const chips = ICON.map((r) => { const o = new THREE.InstancedMesh(fuse(dye(rbox(0.21, 0.21, 0.09, 0.05, 2), [PLUM, '#c07f14', '#7a55b8'][ICON.indexOf(r)], 0.75), at(decal(0.15, 0.15, r), 0, 0, 0.0455), at(decal(0.15, 0.15, r), 0, 0, -0.0455, 0, Math.PI)), gloss, KIND.filter((q) => q === ICON.indexOf(r)).length); o.frustumCulled = false; o.castShadow = true; track.add(o); return o; });
-  const baton = k.group(0, 0, 0, track); k.mesh(new THREE.CapsuleGeometry(0.075, 0.42, 6, 20).rotateZ(HP), hot, 0, 0, 0, baton); put(baton, steel, ...[-0.2, 0, 0.2].map((x) => dye(at(cyl(0.08, 0.035, 24), x, 0, 0, 0, 0, HP), SIL)));
-  // two cursors, one a model, side by side
-  const tip = [[-0.2, 0.34, 0.02], [-0.2, -0.24, 0.03], [-0.06, -0.12, 0.02], [0.03, -0.34, 0.03], [0.15, -0.29, 0.03], [0.06, -0.08, 0.02], [0.24, -0.08, 0.03]], grow = tip.map(([x, y, r], i) => [x + [-0.055, -0.055, 0, -0.03, 0.06, 0.045, 0.09][i], y + [0.11, -0.1, -0.065, -0.07, -0.04, -0.03, 0.05][i], r + 0.02]);
-  const run = [-1, 1].map((s) => { const p = k.group(s * 1.24, 0.8, 0.84, g); put(p, gloss, dye(slab(poly(grow), 0.12, 0.03, 3, 6), '#ffffff', 0.85), dye(slab(poly(tip), 0.2, 0.04, 4, 6), s < 0 ? '#7a4dd8' : GOLD, 0.8)); return p; });
-  const rings = [-1, 1].map((s) => { const o = k.mesh(at(tor(0.2, 0.014, 40), 0, 0, 0, HP), s < 0 ? core : hot, s * 1.24, 0.03, 0.84, g); o.castShadow = false; return o; });
-  let shown = 0, spin = 0, last = 0;
+  const g = k.group(), all = k.group(0, 0, 0, g), map = sheet(k, paint), VC = { vertexColors: true };
+  const gloss = k.mat('#ffffff', { ...VC, map, rough: 0.24, coat: 0.7 }), steel = k.mat('#ffffff', { ...VC, rough: 0.24, metal: 0.9 }), scr = k.mat('#ffffff', { ...VC, map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.3, rough: 0.75 }), ice = k.crystal('#a06bff', { glow: 0.55 }), core = k.energy('#b98cff', 1.3), opal = k.foil('#efe4ff', { rough: 0.2, metal: 0.55 });
+  const put = (/** @type {any} */ m, /** @type {any} */ parent, /** @type {any[]} */ ...gs) => k.mesh(fuse(...gs), m, 0, 0, 0, parent), sq = (/** @type {number} */ r, /** @type {number} */ q) => [[-r, -r, q], [r, -r, q], [r, r, q], [-r, r, q]];
+
+  // ---- the tile: a breastplate with a lit well, a gorget, a waist under it, the live browser on its back
+  const body = k.group(0, 1.78, 0, all), W = 0.6;
+  put(gloss, body, dye(slab(poly(sq(W, 0.22)), 0.46, 0.09, 6, 12), NIGHT, 0.8), dye(at(slab(holed(poly(sq(W - 0.07, 0.17)), /** @type {any} */ (poly(sq(W - 0.12, 0.13), THREE.Path))), 0.05, 0.014, 2, 10), 0, 0, 0.232), PLUM, 1), dye(at(rbox(0.98, 0.78, 0.07, 0.05, 2), 0, 0.02, -0.24), INK, 1),
+    dye(limb([[0, -0.52, 0], [0, -0.72, 0], [0, -0.92, 0.01]], [0.3, 0.2, 0.25], 14, 14), INK, 1), ...[-1, 1].flatMap((s) => [dye(at(slab(poly([[0, 0, 0.05], [0.34, -0.02, 0.05], [0.28, -0.42, 0.04], [0.08, -0.56, 0.03]]), 0.07, 0.025, 2, 5), s > 0 ? 0.03 : -0.37, -0.84, 0.23, -0.2, 0, 0), s > 0 ? PALE : LIL, 0.85), dye(at(rbox(0.1, 0.44, 0.4, 0.05, 2), s * 0.33, -1.0, 0, 0, 0, s * 0.3), PLUM, 0.8), dye(at(rbox(0.09, 0.5, 0.3, 0.035, 2), s * (W + 0.02), 0, 0), PLUM, 0.8)]), dye(at(rbox(0.5, 0.12, 0.42, 0.05, 2), 0, -0.86, 0), PLUM, 1), at(decal(0.56, 0.11, NAME), 0, -0.44, 0.262));
+  put(scr, body, at(decal(0.88, 0.66, BACK), 0, 0.02, -0.277, 0, Math.PI)); put(steel, body, ...[-1, 1].flatMap((s) => [dye(at(cyl(0.12, 0.3, 18), s * (W + 0.12), 0.32, 0, 0, 0, Math.PI / 2), SIL, 1), ...[-1, 1].map((q) => dye(at(cyl(0.026, 0.03, 6), s * 0.46, q * 0.46, 0.262, Math.PI / 2), SIL, 1))]), dye(at(tor(0.235, 0.02, 30), 0, -0.6, 0, Math.PI / 2), SIL, 1), dye(at(tor(0.225, 0.02, 30), 0, -0.73, 0, Math.PI / 2), SIL, 1));
+  // the crest on its brow
+  const crest = put(ice, body, ...[[0, 0.62, -0.62, 0], [0.15, 0.5, -0.66, -0.3], [-0.15, 0.5, -0.66, 0.3], [0.3, 0.38, -0.72, -0.6], [-0.3, 0.38, -0.72, 0.6], [0, 0.42, -1.1, 0]].map(([x = 0, h = 0.4, rx = 0, rz = 0], i) => at(shard(0.05 + h * 0.11, h, 5), x, W - 0.06, i > 4 ? -0.2 : -0.04, rx, 0, rz)));
+  // the visor: the mark, its two halves
+  const half = () => { const s = new THREE.Shape(); s.moveTo(-0.5, -0.08); s.lineTo(-0.5, 0.2); s.bezierCurveTo(-0.5, 0.42, -0.36, 0.55, -0.14, 0.55); s.lineTo(0.44, 0.55); s.lineTo(0.12, 0.23); s.lineTo(-0.15, 0.23); s.lineTo(-0.15, -0.08); s.closePath(); return slab(s, 0.2, 0.045, 4, 12).scale(0.8, 0.8, 1); };
+  const visor = k.group(0, 0.04, 0.32, body), h1 = put(gloss, visor, dye(half(), '#fff3e2', 0.92)), h2 = put(gloss, visor, dye(half().rotateZ(Math.PI), LIL, 0.85));
+  // the eye
+  const eye = k.group(0, 0.04, 0.25, body); k.mesh(ball(1, 26).scale(0.185, 0.185, 0.1), k.mat('#0b0714', { rough: 0.06, coat: 1 }), 0, 0, 0, eye); const iris = k.group(0, 0, 0.09, eye); put(core, iris, at(tor(0.095, 0.024, 30)), at(cyl(0.04, 0.03, 18), 0, 0, 0, Math.PI / 2)).castShadow = false;
+
+  // ---- the ring blade: sixteen steps of a run, an edge between every two
+  const belt = k.group(0, 1.02, 0, all), ring = k.group(0, 0, 0, belt), NK = 16, RR = 0.92; belt.rotation.set(0.16, 0, -0.14);
+  put(gloss, ring, ...Array.from({ length: NK }, (_, i) => { const q = (i / NK) * TAU, n = i % 7 === 3 ? 1 : i % 9 === 5 ? 2 : 0; return [dye(rbox(0.29, 0.27, 0.13, 0.06, 2), ['#5a3b8c', '#d08a16', '#8a66d2'][n] ?? PLUM, 0.85), at(decal(0.2, 0.2, ICON[n] ?? []), 0, 0, 0.067)].map((o) => o.translate(0, 0, RR).rotateY(q)); }).flat());
+  put(steel, ring, dye(at(tor(RR - 0.05, 0.035, 72), 0, 0, 0, Math.PI / 2), SIL, 1), ...Array.from({ length: NK }, (_, i) => dye(slab(poly([[-0.05, 0], [0.05, 0], [0.13, 0.25, 0.01]]), 0.03, 0.012, 1, 2).rotateX(Math.PI / 2).translate(0, 0, RR + 0.02).rotateY(((i + 0.5) / NK) * TAU), SIL, 1)));
+
+  // ---- a gauntlet closed on a grip that runs along z, its wrist above it; then the pointer in it
+  const fist = (/** @type {number} */ s) => { const out = [dye(at(rbox(0.2, 0.13, 0.34, 0.05, 2), 0, 0.12, 0), PLUM, 0.9), dye(at(rbox(0.15, 0.04, 0.3, 0.02, 2), 0, 0.17, 0), PALE, 1)]; for (let f = 0; f < 4; f++) { const z = (f - 1.5) * 0.083; for (const [q = 0, r = 0, l = 0] of [[10, 0.105, 0.12], [-55, 0.11, 0.1], [-118, 0.108, 0.1], [-172, 0.1, 0.085]]) { const e = ((s > 0 ? q : 180 - q) * Math.PI) / 180; out.push(dye(at(rbox(0.06, l, 0.076, 0.022, 2), Math.cos(e) * r, Math.sin(e) * r, z, 0, 0, e), q > -60 ? PALE : SIL, 1)); } } out.push(dye(at(rbox(0.062, 0.17, 0.085, 0.028, 2), -s * 0.112, 0.045, 0.2, 0.5, 0, s * 0.25), PALE, 1), dye(at(rbox(0.12, 0.062, 0.08, 0.028, 2), -s * 0.05, -0.06, 0.225, 0, 0, s * 0.5), PALE, 1)); return out; };
+  const edgeOf = [[0, 1.95, 0.02], [0.44, 0.86, 0.05], [0.135, 0.97, 0.03], [0.12, 0.3, 0.03], [-0.12, 0.3, 0.03], [-0.135, 0.97, 0.03], [-0.44, 0.86, 0.05]], face = edgeOf.map(([x = 0, y = 0, r = 0]) => [x * 0.78, y > 1.5 ? y - 0.15 : y > 0.9 ? y + 0.035 : y > 0.5 ? y + 0.055 : y + 0.04, r]);
+  const blade = (/** @type {any} */ to, /** @type {number} */ i) => { const b = k.group(0, -0.5, 0, to), hex = i ? '#f0a21f' : '#8a5cf0', lay = (/** @type {any} */ o) => o.rotateY(0.5).rotateX(Math.PI / 2); put(gloss, b, ...[dye(slab(poly(edgeOf), 0.09, 0.035, 2, 4), '#ffffff', 1), dye(slab(poly(face), 0.15, 0.035, 3, 4), hex, 0.95), dye(at(cyl(0.05, 0.62, 12), 0, 0, 0), INK, 1), ...[-0.2, -0.27].map((y) => dye(at(tor(0.052, 0.014, 14), 0, y, 0, Math.PI / 2), SIL, 1)), dye(at(ball(0.075, 12), 0, -0.33, 0), hex, 1), dye(at(rbox(0.4, 0.08, 0.15, 0.03, 2), 0, 0.27, 0), PALE, 1), ...[0, 1].map((q) => at(decal(0.6, 0.13, TAGS[i] ?? []), 0, 0, 0.078, 0, q * Math.PI).rotateZ(Math.PI / 2).translate(0, 1.0, 0))].map(lay)); return b; };
+
+  // ---- the arms: half the mark on each shoulder
+  const arms = [-1, 1].map((s, i) => {
+    const up = k.group(s * (W + 0.24), 0.32, 0, body), low = k.group(s * 0.04, -0.46, 0, up);
+    put(gloss, up, dye(ball(0.17, 16), PLUM, 0.9), dye(limb([[0, 0, 0], [s * 0.05, -0.24, 0], [s * 0.04, -0.46, 0]], [0.13, 0.12, 0.11], 12, 10), INK, 1), dye(at(rbox(0.2, 0.26, 0.24, 0.06, 2), s * 0.05, -0.24, 0), PLUM, 0.85)); put(opal, up, at(half().scale(0.86, 0.86, 1.5).rotateY(s > 0 ? Math.PI : 0), s * 0.02, 0.0, 0, 0, s * 0.18, -s * 0.12).translate(s * 0.08, 0.02, 0), at(rbox(0.3, 0.12, 0.34, 0.05, 2), s * 0.06, 0.2, 0, 0, 0, -s * 0.3));
+    put(gloss, low, dye(ball(0.13, 14), PLUM, 1), dye(limb([[0, 0, 0], [0, -0.2, 0], [0, -0.36, 0]], [0.1, 0.12, 0.09], 12, 10), INK, 1), dye(at(rbox(0.23, 0.3, 0.26, 0.07, 3), 0, -0.21, 0), i ? '#d9c6f7' : '#7d57cf', 0.85), dye(at(slab(poly([[-0.1, -0.14, 0.03], [0.1, -0.14, 0.03], [0.07, 0.18, 0.03], [0, 0.32, 0.02], [-0.07, 0.18, 0.03]]), 0.05, 0.018, 2, 4), 0, -0.2, -0.15), PALE, 1), ...fist(-s).map((o) => o.translate(0, -0.5, 0))); return { up, low, b: blade(low, i) };
+  });
+
+  // ---- the legs: a fencer's, the left one well forward
+  const legs = [1, -1].map((s) => {
+    const l = k.group(s * 0.2, 0.98, 0, all), A = s > 0 ? [[0, 0, 0], [0.13, -0.36, 0.34], [0.14, -0.8, 0.3]] : [[0, 0, 0], [-0.17, -0.4, 0.02], [-0.32, -0.78, -0.42]], [, K = [], F = []] = A, [kx = 0, ky = 0, kz = 0] = K, [fx = 0, fy = 0, fz = 0] = F;
+    put(gloss, l, dye(ball(0.17, 16), PLUM, 1), dye(limb([[0, 0, 0], [kx * 0.55, ky * 0.45, kz * 0.6 + 0.02], [kx, ky, kz]], [0.17, 0.165, 0.1], 14, 12), NIGHT, 0.9), dye(limb([[kx, ky, kz], [kx + (fx - kx) * 0.4, ky + (fy - ky) * 0.4, kz + (fz - kz) * 0.4 - 0.05], [fx, fy, fz]], [0.1, 0.13, 0.075], 14, 12), PLUM, 0.85), dye(at(slab(poly([[-0.1, -0.12, 0.03], [0.1, -0.12, 0.03], [0.12, 0.08, 0.05], [0, 0.22, 0.02], [-0.12, 0.08, 0.05]]), 0.12, 0.035, 3, 5), kx, ky, kz + 0.1, -0.15), s > 0 ? PALE : LIL, 1),
+      dye(at(limb([[0, 0.03, -0.12], [0, 0.03, 0.04], [0, -0.03, 0.22], [0, -0.05, 0.4]], [0.085, 0.105, 0.085, 0.02], 16, 10, 1), fx, fy - 0.08, fz, s > 0 ? 0 : 0.12), PALE, 0.85), dye(at(rbox(0.17, 0.06, 0.36, 0.028, 2), fx, fy - 0.15, fz + 0.06, s > 0 ? 0 : 0.12), INK, 1));
+    put(steel, l, dye(at(tor(0.105, 0.02, 20), fx, fy + 0.04, fz, Math.PI / 2), SIL, 1), dye(at(cyl(0.05, 0.26, 12), kx, ky, kz, 0, 0, Math.PI / 2), SIL, 1), dye(limb([[fx, fy + 0.0, fz - 0.1], [fx, fy + 0.05, fz - 0.24], [fx, fy + 0.14, fz - 0.34]], [0.03, 0.02, 0.004], 8, 6), SIL, 1)); return l;
+  });
+
+  // ---- the cloak of finished runs
+  const CX = 10, CY = 10, cloak = k.group(0, -0.44, -0.27, body), pg = new THREE.PlaneGeometry(1.18, 1.34, CX, CY), cp = pg.attributes.position, c0 = cp.array.slice(), uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.003 + uv.getX(i) * 0.381, 1 - (640 + (1 - uv.getY(i)) * 370) / 1024);
+  k.mesh(pg, k.mat('#ffffff', { map, rough: 0.55, side: THREE.DoubleSide }), 0, 0, 0, cloak); cloak.scale.setScalar(0.86);
+
+  let turn = 0, last = 0;
   return { g, tick(t, a) {
-    const dt = Math.min(0.05, Math.max(0, t - last)), j = a.hurt * Math.sin(t * 58); last = t; spin += dt * (0.24 + a.charge * 2.6 + a.strike * 3 + Math.abs(a.go) * 1.5);
-    const n = a.charge > 0.3 ? 1 : Math.floor(t / 3) % 3; if (n !== shown) { shown = n; scrG.attributes.uv.array.set(uv[n]); scrG.attributes.uv.needsUpdate = true; }
-    body.position.set(0, 1.44 + Math.sin(t * 1.3) * 0.02 + a.charge * 0.04, a.strike * 0.22 - a.charge * 0.05); body.rotation.set(-0.03 + a.strike * 0.16 + a.go * 0.06 - a.charge * 0.08 + j * 0.05, Math.sin(t * 0.6) * 0.12, Math.sin(t * 0.8) * 0.02 + j * 0.06);
-    const o = 0.012 + sm(0.55, 1, Math.sin(t * 1.6)) * 0.05 + a.charge * 0.13 + a.hurt * 0.05; h1.position.set(-o * 0.5, o, 0); h2.position.set(o * 0.5, -o, 0); turn.rotation.z = -a.charge * 0.5 - a.strike * 2.64 + j * 0.05; turn.position.z = 0.36 + a.strike * 0.3; well.scale.setScalar(1 + a.charge * 0.7 + Math.sin(t * 3) * 0.05 - a.hurt * 0.5); well.rotation.z = t * 0.8;
-    track.rotation.set(0.1 + Math.sin(t * 0.5) * 0.04 + j * 0.05, 0, 0.1 + Math.sin(t * 0.42) * 0.04); track.position.y = body.position.y - 0.5 + a.charge * 0.42;
-    for (let i = 0; i < NC; i++) { const q = (i / NC) * TAU - spin, w = Math.sin(t * 2 + i * 1.3) * 0.012 + a.hurt * Math.sin(i * 9.7) * 0.16, x = Math.cos(q), z = Math.sin(q); O.position.set(x * (RX + a.charge * 0.06), w, z * (RZ + a.charge * 0.06)); O.rotation.set(0, Math.atan2(x / RX, z / RZ), a.hurt * Math.sin(i * 5.1) * 0.7); O.scale.setScalar(1); O.updateMatrix(); chips[KIND[i]].setMatrixAt(SEAT[i], O.matrix); }
-    for (let i = 0; i < 3; i++) chips[i].instanceMatrix.needsUpdate = true;
-    const q = -spin * 3.4 - t * 0.5; baton.position.set(Math.cos(q) * (RX + 0.02), 0.2, Math.sin(q) * (RZ + 0.02)); baton.rotation.set(0, Math.atan2(Math.cos(q) / RX, Math.sin(q) / RZ), 0);
-    // the cursors take turns to click, then go together
-    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, w = t * 1.1 + i * Math.PI, tap = sm(0.8, 1, Math.sin(w * 2)); run[i].position.set(s * (1.24 + a.charge * 0.06 - a.strike * 0.6), 0.8 + Math.sin(w) * 0.08 - tap * 0.1 + a.charge * 0.2 + a.strike * 0.3, 0.84 + Math.cos(w * 0.7) * 0.06 - a.charge * 0.25 + a.strike * 0.85); run[i].rotation.set(-0.12 - tap * 0.2 + a.strike * 0.7, -s * 0.2 + Math.sin(w * 0.8) * 0.16 + a.charge * s * 1.2, s * 0.05 + j * 0.2 * s); rings[i].scale.setScalar(0.6 + tap * 0.9 + a.charge * 0.5); rings[i].position.x = run[i].position.x; rings[i].position.z = run[i].position.z; }
-    const at2 = (t * 3 + a.charge * 14) % 18; for (let i = 0; i < 14; i++) lamps.setColorAt(i, i < at2 ? (i % 5 === 2 ? was : won) : dim); lamps.instanceColor.needsUpdate = true;
+    const c = a.charge, s = a.strike, h = a.hurt, go = a.go ?? 0, dt = Math.min(0.1, Math.max(0, t - last)), br = Math.sin(t * 1.7), sh = Math.sin(t * 41) * h; last = t; turn += dt * (0.35 + c * 4 + s * 9 + Math.abs(go) * 2) * (1 - h * 0.8); ring.rotation.y = turn; belt.rotation.set(0.16 - s * 0.1 + h * 0.2, 0, -0.14 + Math.sin(t * 0.9) * 0.03); belt.scale.setScalar(1 + c * 0.05 + s * 0.16); belt.position.y = 1.02 + br * 0.012 - c * 0.06;
+    all.position.set(sh * 0.03, -c * 0.07 - s * 0.04, s * 0.3 - c * 0.14); all.rotation.set(-c * 0.06 + s * 0.12 - h * 0.18 + go * 0.18, 0, 0);
+    body.position.set(0, 1.78 + br * 0.014, s * 0.12 - c * 0.05); body.rotation.set(0.04 - c * 0.1 + s * 0.22 - h * 0.18, -0.32 - c * 0.5 + s * 0.85, 0.05 - c * 0.04 + s * 0.06);
+    // the right blade is up over the shoulder, the left out in front; it winds back and cuts across with both
+    const [r, l] = arms; if (r && l) { r.up.rotation.set(-0.72 + br * 0.03 - c * 1.0 - s * 0.25 + h * 0.5, 0, -0.62 - c * 0.2 + s * 0.3); r.low.rotation.set(-1.35 - c * 0.35 + s * 1.05, 0, 0.1 - s * 0.2); l.up.rotation.set(-0.35 - br * 0.03 + c * 0.75 - s * 0.7 + h * 0.4, 0, 0.42 + c * 0.45 + s * 0.2); l.low.rotation.set(-1.0 + c * 0.1 + s * 0.55, 0, -0.3 + c * 0.5 - s * 0.35); r.b.rotation.set(0.32 - c * 0.4 + s * 0.85, 0, 0); l.b.rotation.set(0.55 + c * 0.2 + s * 0.4, 0, 0); }
+    legs.forEach((q, i) => { q.rotation.x = Math.sin(t * 13 + i * Math.PI) * go * 0.7 + (i ? s * 0.28 + c * 0.05 : -s * 0.22 + c * 0.1); });
+    // the visor opens to look, shuts when it is hit
+    const op = 0.012 + Math.max(0, Math.sin(t * 0.8)) * 0.012 + c * 0.055 + s * 0.09 - h * 0.05; h1.position.set(-op, op, 0); h2.position.set(op, -op, 0); visor.rotation.z = c * 0.14 - s * 0.3; const wink = Math.pow(Math.max(0, Math.sin(t * 0.9)), 90); iris.position.set(Math.sin(t * 0.75) * 0.035 * (1 - c), Math.sin(t * 0.52 + 1) * 0.025 * (1 - c), 0.09); iris.scale.set(1 + c * 0.3 + s * 0.3, Math.max(0.1, 1 - wink - h * 0.8), 1);
+    core.emissiveIntensity = 1.2 + br * 0.1 + c * 1.2 + s * 1.0 - h * 0.6; ice.emissiveIntensity = 0.5 + c * 0.9 + s * 0.6; crest.rotation.x = -c * 0.08 + s * 0.05;
+    for (let i = 0; i < cp.count; i++) { const x = c0[i * 3] ?? 0, y = (c0[i * 3 + 1] ?? 0) - 0.67, d = -y / 1.34; cp.setXYZ(i, x * (0.78 + d * 0.5) + Math.sin(t * 1.4 + d * 3) * 0.05 * d, y * (1 - s * 0.12 - go * 0.2), -d * (0.34 + c * 0.1 + s * 0.4 + go * 0.75) - Math.abs(x) * 0.1 * d + Math.sin(t * 2.2 + d * 5 + x * 3.5) * 0.06 * d + Math.cos(x * 9 + t) * 0.035 * d); } cp.needsUpdate = true; pg.computeVertexNormals();
   } };
 }

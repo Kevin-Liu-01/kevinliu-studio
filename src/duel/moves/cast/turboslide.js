@@ -1,5 +1,5 @@
 // Turboslide: named pointers at work on one deck, an export that matches the screen, pictures printed in two colours, and an
-// edit made on an old version turned away.
+// edit made on an old version turned away. Its special: the whole table of 203 actions, which folds into one pointer and clicks.
 import { text, box, pointer, typed, caret, ramp } from '../ui.js';
 import { poly, slab, rbox, ball, rod, fuse } from '../../models/kit.js';
 import { camera, NOISE, OUT } from '../../gfx.js';
@@ -91,5 +91,36 @@ export default {
     await x.prop(good, async () => { await tw(x, 260, (/** @type {number} */ k) => { good.position.lerpVectors(far, wall, k); spin(good); good.rotateZ((1 - k) * -1); good.scale.setScalar(1 + Math.max(0, k - 0.8) * 1.3); }, x.ease.inOut); });
     next.visible = true; x.spr({ p: at, tile: 'ring', c: '#3fe09a', k: 1.4, s: [0.6, 3.4], life: 0.32, add: 0.15 }); x.A.flash(x.side, VIOLET, 0.7, 260); x.ring(x.home, x.d.hue, { r: 2.6 }); x.A.bob(x.side); await tw(x, 170, (/** @type {number} */ k) => { next.scale.setScalar(1.25 - 0.25 * k); fr.scale.setScalar(1 + Math.sin(k * 3.14) * 0.1); }); await x.wait(190);
     const b = x.from(0.5, 0), a = deck.position.clone(); await tw(x, 170, (/** @type {number} */ k) => { deck.position.lerpVectors(a, b, k); deck.scale.setScalar(Math.max(0.01, 1 - k)); }, x.ease.in); x.drop(deck);
+  },
+  // 203 actions are laid out as one table; the editor runs all of them, the agent tools 179, the web addresses 187; then the table
+  // folds up into the one thing that runs them, a pointer made of all 203, and it clicks
+  async 'one-action-table'(x) {
+    const { THREE, V } = x, { r, n, yaw } = x.sight(), out = x.side === 'player' ? 1 : -1, N = 203, W = 29, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(), p = V(), C = new THREE.Color(), base = new THREE.Color('#3a4259'), cc = x.mid(0.42, 1.78).addScaledVector(n, 0.3), who = [['Editor', N, CORAL], ['Agent tools', 179, BLUE], ['Web addresses', 187, VIOLET]], tone = who.map((q) => new THREE.Color(String(q[2])).multiplyScalar(1.1)), st = { lay: 0, fold: 0, burst: 0, tip: V(), pass: -1, k: 0 };
+    // the pointer as 203 places
+    const shape = [[0, 0], [0, -0.95], [0.25, -0.74], [0.42, -1.1], [0.6, -1.02], [0.42, -0.66], [0.72, -0.66]], inside = (/** @type {number} */ a, /** @type {number} */ b) => { let on = false; for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) { const [xi = 0, yi = 0] = shape[i] ?? [], [xj = 0, yj = 0] = shape[j] ?? []; if (yi > b !== yj > b && a < ((xj - xi) * (b - yi)) / (yj - yi) + xi) on = !on; } return on; };
+    /** @type {number[][]} */ let spots = []; for (let q = 0.07; spots.length < N; q -= 0.0004) { spots = []; for (let b = -q / 2; b > -1.12; b -= q) for (let a = q / 2; a < 0.74; a += q) if (inside(a, b)) spots.push([a, b]); } const L = 2.55, aim = Math.atan2(-0.34, 0.94 * out) - Math.atan2(1.06, -0.51), ca = Math.cos(aim), sa = Math.sin(aim);
+    const rand = Array.from({ length: N }, () => x.sph(1)), tiles = x.inst(x.geo('act', () => rbox(0.148, 0.2, 0.07, 0.022, 1)), x.mat('#ffffff', { rough: 0.35, emissive: '#5a74c8', emissiveIntensity: 0.12 }), N), marks = x.inst(x.geo('actm', () => new THREE.PlaneGeometry(0.1, 0.13).translate(0, 0, 0.037)), x.lit('#ffffff', 0.9, { map: x.pic('actm', 64, 84, (/** @type {any} */ g) => { box(g, 6, 10, 26, 26, 8, '#ffffff'); box(g, 6, 48, 52, 9, 4, '#ffffff'); box(g, 6, 66, 36, 9, 4, 'rgba(255,255,255,.6)'); }), transparent: true, depthWrite: false }), N); for (let i = 0; i < N; i++) tiles.setColorAt(i, base);
+    const draw = () => {
+      for (let i = 0; i < N; i++) {
+        const u = i % W, v = Math.floor(i / W), late = (u / W) * 0.55 + (v / 7) * 0.15, k = Math.min(1, Math.max(0, st.lay * 1.7 - late)), e = x.ease.out(k), f = x.ease.inOut(Math.min(1, Math.max(0, st.fold * 1.45 - ((i * 13) % 29) / 29 * 0.45))), [a = 0, b = 0] = spots[i] ?? [], z = rand[i];
+        // where it stands in the table, and where in the pointer
+        const tx = (u - (W - 1) / 2) * 0.163, ty = (3 - v) * 0.217, gx = (a * ca - b * sa) * L, gy = (a * sa + b * ca) * L; p.copy(cc).addScaledVector(r, tx).setY(cc.y + ty); if (k < 1) { p.lerp(x.home, 1 - e); p.y += Math.sin(e * Math.PI) * 0.9 + (1 - e) * 1.2; } if (f > 0) { S.copy(st.tip).addScaledVector(r, gx); S.y += gy; p.lerp(S, f).addScaledVector(n, Math.sin(f * Math.PI) * (0.3 + ((i * 7) % 11) * 0.09)); }
+        const o = st.burst; if (o > 0) { p.addScaledVector(z, o * (1.6 + (i % 5) * 0.5)); p.y = Math.max(0.05, p.y + o * 1.4 - o * o * 3.4); } E.set(o * z.x * 5, yaw + (1 - e) * 3 + o * z.y * 4, Math.sin(f * Math.PI) * 1.2 + o * z.z * 4, 'YXZ'); Q.setFromEuler(E); S.setScalar(Math.max(0.0001, Math.min(1, k * 1.5) * (1 + f * 0.12) * (1 - o * o))); tiles.setMatrixAt(i, M.compose(p, Q, S)); marks.setMatrixAt(i, M);
+        // a pass lights as many as that way in can run
+        C.copy(base); for (let j = 0; j <= st.pass; j++) { const cnt = Number(who[j]?.[1] ?? 0), lead = j < st.pass ? 2 : st.k * 1.15, pos = i / N; if (i < cnt && pos < lead) C.copy(tone[j] ?? base); if (j === st.pass && i < cnt && pos < lead && pos > lead - 0.13 && st.k < 1) C.set('#ffffff'); } if (st.pass > 2) C.set(i % 9 === 4 ? '#ffd9cf' : CORAL); tiles.setColorAt(i, C);
+      }
+      tiles.instanceMatrix.needsUpdate = marks.instanceMatrix.needsUpdate = true; if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
+    };
+    const s = x.screen({ at: x.mid(0.42, 3.42), w: 4.1, px: [1100, 330], body: INK, round: 26, draw(/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h) { g.fillStyle = PAPER; g.fillRect(0, 0, w, h); text(g, 'One table of actions', 40, 62, { size: 56, weight: 800, color: INK }); who.forEach(([q, c, col], i) => { const X = 34 + i * 350, on = st.pass > i ? 1 : st.pass === i ? st.k : 0; box(g, X, 112, 332, 190, 22, on ? String(col) : '#dfe2ea'); text(g, String(Math.round(Number(c) * on)), X + 26, 188, { size: 104, weight: 800, color: on ? '#ffffff' : '#a3a9b8' }); text(g, String(q), X + 26, 268, { size: 40, weight: 700, color: on ? '#ffffff' : '#7c8394' }); }); } });
+    x.add(tiles); x.add(marks);
+    try {
+      draw(); x.see('show', 300); x.release(0.3); s.open(200); await x.tween(470, (/** @type {number} */ k) => { st.lay = k; draw(); }, x.ease.linear); st.lay = 1;
+      for (let j = 0; j < 3; j++) { st.pass = j; await x.tween(230, (/** @type {number} */ k) => { st.k = k; draw(); }, x.ease.linear); x.spr({ p: cc.clone().addScaledVector(n, 0.2), tile: 'glow', c: String(who[j]?.[2]), k: 0.9, s: [2.5, 4], life: 0.18, add: 0.5, a: 0.35 }); } await x.wait(70);
+      // folded into the pointer
+      const hit = x.at(0.5, 0).addScaledVector(n, 0.3), away2 = hit.clone().addScaledVector(r, -out * 1.0).setY(hit.y + 0.5); st.tip.copy(away2); st.pass = 3; s.close(220); x.see([x.mid(0.7, 2.3).add(n.clone().multiplyScalar(7.9)), x.mid(0.72, 1.7)], 360); await x.tween(400, (/** @type {number} */ k) => { st.fold = k; draw(); }, x.ease.linear); st.fold = 1; x.shake(0.12); await x.wait(60);
+      const back = away2.clone().addScaledVector(r, -out * 0.4).setY(away2.y + 0.14); await x.tween(120, (/** @type {number} */ k) => { st.tip.lerpVectors(away2, back, k); draw(); }, x.ease.out); await x.tween(130, (/** @type {number} */ k) => { st.tip.lerpVectors(back, hit, k); draw(); }, x.ease.in);
+      x.hit(0, 1); x.shake(0.65); x.kick(x.to, 0.3); x.light(hit, CORAL, 32); for (let i = 0; i < 3; i++) x.spr({ p: hit, tile: 'ring', c: i ? CORAL : '#ffffff', k: 1.3, s: [0.3, 2.2 + i * 1.3], life: 0.26 + i * 0.1, add: 0.15 }); x.shock(hit, '#ffc3b8', { r: 2.6 }); x.ring(x.ground, CORAL, { r: 4.2 }); await x.wait(130);
+      await x.tween(520, (/** @type {number} */ k) => { st.burst = k; draw(); }, x.ease.out);
+    } finally { x.drop(tiles); x.drop(marks); }
   },
 };

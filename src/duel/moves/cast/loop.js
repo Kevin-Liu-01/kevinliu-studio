@@ -1,5 +1,6 @@
 // Loop: the sources a skill lists, scanned one by one; a new version written and driven in; the lines a refresh takes out
-// and puts in; and a daily queue that cloud workers empty.
+// and puts in; and a daily queue that cloud workers empty. Its special: a gear that walks across the court on its teeth, a version
+// newer and a size bigger at every step, and comes down on the foe with v21.
 import { text, box, win, chip, ramp, line, dot, check } from '../ui.js';
 import { OUT } from '../../gfx.js';
 import { rbox, slab, gearShape, fuse, ball, cyl } from '../../models/kit.js';
@@ -95,5 +96,30 @@ export default {
       }));
       await x.tween(240, (/** @type {number} */ k) => { spin(0.2); for (const w of work) { w.o.position.y = w.c1.y + k * 0.7; w.o.scale.setScalar(Math.max(0.001, 0.86 * (1 - k))); } }, x.ease.in);
     });
+  },
+  // v16 to v21: the gear steps from tooth to tooth toward the foe, prints each version where it lands and grows with it; the last
+  // tooth is white, and lands on somebody
+  async 'version-bump'(x) {
+    const { THREE, V } = x, V0 = 16, STEPS = 5, g = new THREE.Group(), saw = new THREE.Group(), prints = /** @type {any[]} */ ([]), from = x.home.clone().addScaledVector(x.dir, 0.95), way = x.ground.clone().sub(from).setY(0).normalize(), len = from.distanceTo(x.ground), grow = [0.72, 0.9, 1.12, 1.38, 1.66], sum = grow.reduce((a, b) => a + b, 0), RS = grow.map((r) => (r * len) / sum);
+    const num = (/** @type {number} */ i, on = false) => x.pic(`ver${i}${on}`, 256, 200, (/** @type {any} */ c, /** @type {number} */ W, /** @type {number} */ H) => { if (on) box(c, 8, 8, W - 16, H - 16, 34, i === STEPS ? '#fff6ea' : ORANGE); else { c.fillStyle = i === STEPS ? '#fff6ea' : '#2b1a13'; c.fillRect(0, 0, W, H); } text(c, `v${V0 + i}`, W / 2, H * 0.54, { size: 128, weight: 800, align: 'center', color: on ? (i === STEPS ? ORANGE : '#ffffff') : i === STEPS ? ORANGE : '#ffffff' }); });
+    saw.add(x.mesh(x.geo('walker', () => slab(gearShape(6, 0.76, 1, 0.36, 0.52), 0.4, 0.04, 3, 10)), x.mat(ORANGE, { rough: 0.3, glow: 0.12 })), x.mesh(x.geo('walkhub', () => fuse(cyl(0.3, 0.3, 36).rotateX(Math.PI / 2), cyl(0.2, 0.46, 30).rotateX(Math.PI / 2))), x.mat('#2b1a13', { rough: 0.35 })), x.mesh(x.geo('walkeye', () => cyl(0.12, 0.5, 24).rotateX(Math.PI / 2)), x.mat('#ffb066', { glow: 1.1 })));
+    for (let i = 0; i <= STEPS; i++) { const q = -Math.PI / 2 + (i * Math.PI) / 3; for (const s of [-1, 1]) { const m = x.mesh(x.geo('vtag', () => rbox(0.36, 0.28, 0.05, 0.04, 2)), x.mat(i === STEPS ? '#fff6ea' : '#2b1a13')), f = x.mesh(x.geo('vface', () => new THREE.PlaneGeometry(0.34, 0.265)), x.mat('#ffffff', { map: num(i), rough: 0.5 })), o = new THREE.Group(); f.position.z = 0.027; o.add(m, f); o.position.set(Math.cos(q) * 0.68, Math.sin(q) * 0.68, s * 0.21); o.rotation.set(0, s < 0 ? Math.PI : 0, (q + Math.PI / 2) * (s < 0 ? -1 : 1), 'YXZ'); saw.add(o); } if (i === STEPS) { const t = x.mesh(x.geo('white', () => rbox(0.3, 0.46, 0.44, 0.06, 3)), x.mat('#fff6ea', { rough: 0.25, glow: 0.25 })); t.position.set(Math.cos(q) * 0.9, Math.sin(q) * 0.9, 0); t.rotation.z = q + Math.PI / 2; saw.add(t); } }
+    g.add(saw); g.rotation.y = Math.atan2(-way.z, way.x); saw.scale.setScalar(0.001); g.position.copy(from); x.add(g);
+    // a version left on the ground where a tooth came down
+    const stamp = (/** @type {number} */ i, /** @type {any} */ p, /** @type {number} */ r) => { const m = x.mesh(x.geo('stamp', () => new THREE.PlaneGeometry(1.28, 1).rotateX(-Math.PI / 2)), x.lit('#ffffff', 0.95, { map: num(i, true), transparent: true, depthWrite: false })); m.position.copy(p).setY(0.03 + i * 0.002); m.rotation.y = x.sight().yaw * 0.6; m.renderOrder = 3; m.scale.setScalar(0.5 + r * 0.55); x.add(m); prints.push(m); x.ring(p, i === STEPS ? '#fff1df' : ORANGE, { r: 1 + r * 1.1, ms: 300 }); x.dust(p, 5, 0.7 + r * 0.3); x.shake(0.1 + i * 0.05); x.spr({ p: p.clone().setY(0.4 + r), v: V(0, 2.2, 0), tile: 'up', c: '#5dea93', k: 1.2, s: [0.3, 0.6, 0.3], life: 0.45, add: 0.1, rot: 0 }); };
+    try {
+      let r = RS[0] ?? 0.7, foot = from.clone(), turn = 0; const pose = (/** @type {number} */ f) => { g.position.copy(foot).addScaledVector(way, Math.sin(f) * r).setY(Math.cos(f) * r); saw.scale.setScalar(Math.max(0.001, r)); saw.rotation.z = turn - f; };
+      x.see('both', 280); x.release(0.3); await x.tween(260, (/** @type {number} */ k) => { r = (RS[0] ?? 0.7) * k; pose(-0.52 * k); g.position.y += (1 - k) * 1.8; saw.rotation.z += (1 - k) * 3; }, x.ease.back); r = RS[0] ?? 0.7; stamp(0, foot, r);
+      // walk: over one tooth and down on the next
+      for (let i = 0; i < STEPS; i++) {
+        const last = i === STEPS - 1, r0 = r, r1 = RS[i + 1] ?? r * 1.14; if (i === 2) x.see('foe', 620);
+        if (last) { x.see('foe', 200); await x.tween(210, (/** @type {number} */ k) => { pose(-0.52 + k * 0.5); r = r0 + (r1 - r0) * k; g.position.y += Math.sin(k * Math.PI * 0.5) * 0.75; }, x.ease.out); x.light(g.position, '#ffb066', 18); await x.wait(90); await x.tween(150, (/** @type {number} */ k) => { pose(-0.02 + k * 0.54); g.position.y += 0.75 * (1 - k); }, x.ease.in); }
+        else await x.tween(290 - i * 22, (/** @type {number} */ k) => { r = r0; pose(-0.52 + k * 1.047); }, x.ease.inOut);
+        foot = foot.clone().addScaledVector(way, r0); turn -= Math.PI / 3; if (!last) { r = r1; const up = r1 - r0; x.tween(90, (/** @type {number} */ k) => { saw.scale.setScalar(r1 * (1 + Math.sin(k * Math.PI) * 0.06) - up * (1 - k)); }, x.ease.linear); } stamp(i + 1, foot, r);
+      }
+      const at = x.at(0.4, 0); x.hit(0, 1); x.kick(x.to, 0.35); x.shake(0.7); x.shock(at, '#ffb27a', { r: 2.8 }); x.pillar(x.ground, ORANGE, { r: 1.5, ms: 520 }); x.spr({ p: at, tile: 'burst', c: '#ffffff', k: 1.2, s: [0.8, 3.4, 2.4], life: 0.18, add: 0.1 }); x.light(at, '#ffb066', 34);
+      for (let i = 0; i < x.some(22); i++) x.block({ p: at, v: x.sph(x.rnd(3, 6)).setY(x.rnd(2, 6)), c: x.pick([ORANGE, '#fff6ea', '#5dea93', '#2b1a13']), s: V(0.3, 0.16, 0.1), life: x.rnd(0.7, 1.2) });
+      const p0 = g.position.clone(); await x.wait(210); x.tween(420, (/** @type {number} */ k) => prints.forEach((m) => m.scale.setScalar(Math.max(0.001, (1 - k) * 1.2))), x.ease.in); await x.tween(420, (/** @type {number} */ k) => { g.position.copy(p0).addScaledVector(way, k * 1.5).setY(p0.y + k * 2.2); saw.rotation.z -= 0.16; saw.scale.setScalar(Math.max(0.001, r * (1 - k * k))); }, x.ease.inOut);
+    } finally { x.drop(g); for (const m of prints) x.drop(m); }
   },
 };

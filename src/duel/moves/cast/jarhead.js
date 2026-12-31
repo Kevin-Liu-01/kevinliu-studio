@@ -1,8 +1,10 @@
 // Jarhead: clear commands that go round the AI model, extra Jarheads that split a request, a pointer that finds Save and
-// clicks it, and a name it wakes to only after Touch ID.
+// clicks it, and a name it wakes to only after Touch ID. Its special: it rewrites itself in a separate copy, tests the copy, and
+// takes it on when the Yes key is pressed.
 import { text, box, win, ramp, line, dot } from '../ui.js';
 import { OUT, NOISE } from '../../gfx.js';
-import { rbox, slab, poly } from '../../models/kit.js';
+import { rbox, slab, poly, ball } from '../../models/kit.js';
+import { plane } from '../parts.js';
 
 /** A slab with a picture on its face. */
 function plate(/** @type {any} */ x, /** @type {string} */ key, /** @type {[number, number, number]} */ [w, h, d], /** @type {string} */ color, /** @type {number} */ px, /** @type {any} */ draw, glow = 0.3) {
@@ -41,6 +43,15 @@ const small = (/** @type {any} */ x, /** @type {number} */ i) => pixels(x, `smal
 
 /** @type {Record<string, any>} */
 export const shaders = {
+  // a copy of Jarhead made of lines of code: written from the top down to uT, red lines out and green ones in, solid as uF goes to 1
+  copy: { transparent: true, depthWrite: false, side: 2, uniforms: { uT: { value: 0 }, uF: { value: 0 }, uA: { value: 1 } }, vertexShader: 'varying vec3 vP, vN, vV; void main(){ vP = position; vec4 w = modelViewMatrix*vec4(position, 1.); vN = normalize(normalMatrix*normal); vV = normalize(-w.xyz); gl_Position = projectionMatrix*w; }', fragmentShader: `uniform float uT, uF, uA; varying vec3 vP, vN, vV;
+    float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+    void main(){ float a = atan(vP.x, vP.z)/6.28318 + .5, row = floor((1. - vP.y)*13.), f = fract((1. - vP.y)*13.), k = (1. - vP.y)*.5; float n = 5., c = floor(a*n), u = fract(a*n); float len = .3 + .6*h1(row*3.7 + c*11.), on = step(.06 + .1*h1(row + c), u)*step(u, len)*smoothstep(.12, .2, f)*smoothstep(.72, .64, f); float cut = uT*1.15;
+      if (k > cut) discard; float edge = smoothstep(.09, 0., cut - k); vec3 col = h1(row*1.9 + c) > .62 ? vec3(.12, 1., .5) : vec3(.18, .72, 1.); float fr = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.);
+      vec3 o = mix(col*(on*1.25 + .12 + fr*.7), vec3(.2, .62, 1.)*(.5 + fr*1.1 + on*.3), uF) + vec3(.6, 1.2, 1.)*edge; float al = clamp(on*.9 + .16 + fr*.5 + edge + uF*.6, 0., 1.)*uA; if (!gl_FrontFacing) al *= .35; gl_FragColor = vec4(o, al);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` },
   // a lit road: two rails and chevrons that run along it, drawn as far as uT
   road: { transparent: true, depthWrite: false, side: 2, uniforms: { uT: { value: 0 }, uF: { value: 0 }, uA: { value: 1 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: `uniform float uT, uF, uA; varying vec2 vUv; void main(){ if (vUv.x > uT) discard; float v = abs(vUv.y - .5)*2., rail = smoothstep(.74, .84, v), ch = smoothstep(.42, .5, abs(fract(vUv.x*15. + v*.45 - uF) - .5)*1.02), tip = smoothstep(.09, 0., uT - vUv.x); float a = max(max(rail, ch*.62), max(.24, tip))*uA; gl_FragColor = vec4(mix(vec3(.05, .55, 1.), vec3(.65, .96, 1.), clamp(rail + tip, 0., 1.))*1.25, a); ${OUT} }` },
   // a finger's ridges, lit from the bottom up to uT
@@ -126,5 +137,35 @@ export default {
       x.hit(0, 1); for (let i = 0; i < 3; i++) x.spr({ p: tip, tile: 'ring', c: i ? '#35c9f6' : '#ffffff', k: 1.4, s: [0.3, 2.6 + i * 1.2], life: 0.3 + i * 0.1, add: 0.15 }); x.ring(x.ground, x.d.hue, { r: 3.6 }); x.kick(x.to, 0.3); const kp = key.position.clone();
       await x.tween(260, (/** @type {number} */ k) => { L.forEach((m, i) => m.position.copy(to[i]).addScaledVector(r, (i % 2 ? 1 : -1) * k * 0.9).setY(to[i].y + (i < 2 ? k * 0.7 : 0))); L.forEach((m, i) => m.scale.set((i % 2 ? -1 : 1) * (1 - k * 0.98), (i < 2 ? 1 : -1) * (1 - k * 0.98), 1)); key.position.copy(kp).setY(kp.y - k * 0.3); key.scale.setScalar(Math.max(0.001, 1 - k)); arrow.position.addScaledVector(n, 0.03); arrow.scale.setScalar(Math.max(0.001, 0.82 * (1 - k ** 3))); }, x.ease.in);
     });
+  },
+  // a second Jarhead is written line by line beside it, its tests turn green, a key asks, Jarhead's own pointer says yes, and the
+  // copy goes into it
+  async 'self-rewrite'(x) {
+    const { THREE, V } = x, { P, yaw: y0 } = plane(x, x.side), out = x.side === 'player' ? 1 : -1, yaw = y0 + out * 0.4, a = x.A.sides[x.side].a, sh = x.shader('copy'), u = sh.uniforms, c0 = P(2.05 * out, 1.55, 0.1), st = { t: 0, pass: 0, yes: 0 };
+    u.uT.value = 0; u.uF.value = 0; u.uA.value = 1;
+    const copy = new THREE.Group(), orb = x.mesh(x.geo('copy', () => ball(1, 48)), sh), eyes = [-1, 1].map((s) => { const e = x.mesh(x.geo('ceye', () => ball(1, 18).scale(0.15, 0.24, 0.08)), x.mat('#070a16', { rough: 0.1 })), l = x.mesh(x.geo('cstar', () => slab(poly(Array.from({ length: 8 }, (_, i) => { const r = i % 2 ? 0.025 : 0.085, q = (i / 8) * 6.283; return [Math.sin(q) * r, Math.cos(q) * r]; })), 0.014, 0)), x.lit('#ffffff', 1)); l.position.set(-0.03, 0.09, 0.075); e.add(l); e.position.set(s * 0.33, 0.14, 0.93); e.rotation.y = s * 0.32; e.scale.setScalar(0.001); copy.add(e); return e; }); orb.renderOrder = 5; copy.add(orb); copy.scale.setScalar(0.92); copy.position.copy(c0); copy.rotation.y = yaw;
+    const ROWS = [['-', 'wait 400 ms'], ['+', 'listen first'], ['-', 'guess button'], ['+', 'read label'], ['+', 'retry twice']], TESTS = ['voice', 'click', 'typing'];
+    const s = x.screen({ at: P(3.65 * out, 1.75, -0.7), w: 1.85, px: [700, 760], body: '#17233f', round: 18, draw(/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ t) {
+      const r = win(g, W, H, { title: 'jarhead copy', dark: true }); ROWS.forEach(([m, q], i) => { const k = ramp(t, 0.12 + i * 0.11, 0.26 + i * 0.11), add = m === '+'; g.globalAlpha = k; box(g, r.x, r.y + i * 76, r.w, 64, 10, add ? '#0c4a2d' : '#4a1a22'); text(g, `${m} ${q}`, r.x + 20, r.y + 34 + i * 76, { size: 44, mono: true, color: add ? '#a8ffcf' : '#ffb3ba' }); }); g.globalAlpha = 1;
+      TESTS.forEach((q, i) => { const on = i < st.pass, w = (r.w - 24) / 3, X = r.x + i * (w + 12); box(g, X, 494, w, 92, 14, on ? '#128a4c' : '#26314a'); text(g, q, X + w / 2, 541, { size: 42, weight: 800, align: 'center', color: on ? '#ffffff' : '#8794b0', max: w - 20 }); }); box(g, r.x, 612, r.w, 116, 18, st.yes ? '#1fc4f4' : '#26314a', '#1fc4f4', 5); text(g, st.yes ? 'applied' : st.pass > 2 ? 'Apply this version?' : 'testing', W / 2, 672, { size: 56, weight: 800, align: 'center', color: st.yes ? '#04131f' : '#eaf6ff' });
+    } });
+    const key = new THREE.Group(), top = word(x, 'Yes', 1.0, 0.8, '#1fc4f4', '#04131f', 0.35), base = x.mesh(x.geo('kbase', () => rbox(1.16, 0.94, 0.2, 0.09, 3)), x.mat('#17233f', { rough: 0.35 })); top.position.z = 0.2; key.add(base, top); key.position.copy(P(1.0 * out, 0.62, 1.7)); key.rotation.set(-0.3, yaw, 0, 'YXZ'); key.scale.setScalar(0.001);
+    const arrow = x.mesh(x.geo('yes', () => slab(poly([[0, 0], [0, -0.95], [0.25, -0.74], [0.42, -1.12], [0.6, -1.05], [0.42, -0.67], [0.74, -0.67]]), 0.16, 0.04, 3, 4)), x.mat('#f4fbff', { rough: 0.25, glow: 0.15 })); arrow.visible = false; arrow.rotation.set(-0.5, yaw, 0, 'YXZ'); x.add(copy); x.add(key); x.add(arrow);
+    try {
+      x.release(0); x.see([P(3.75 * out, 1.65, 5.35), P(1.7 * out, 1.5, 0)], 320); s.open(180); x.ring(P(2.05 * out, 0, 0.1), '#35c3f2', { r: 1.8 });
+      // written
+      x.wait(330).then(() => eyes.forEach((e) => x.tween(160, (/** @type {number} */ k) => e.scale.setScalar(Math.max(0.001, k)), x.ease.back)));
+      await x.tween(680, (/** @type {number} */ k) => { u.uT.value = k; copy.rotation.y = yaw - (1 - k) * 2.2 * out; if (Math.random() < 0.5) x.spr({ p: x.from(0.6, 0.3), v: c0.clone().sub(x.from(0.6, 0.3)).multiplyScalar(3), tile: 'pixel', c: x.pick(['#5fe6ff', '#2f7bff', '#43dc8a']), k: 1.2, s: [0.14, 0.05], life: 0.33, add: 0.1, rot: 0 }); }, x.ease.inOut);
+      // tested
+      for (let i = 0; i < 3; i++) { st.pass = i + 1; x.spr({ p: c0, tile: 'ring', c: '#43dc8a', k: 1.2, s: [1.4, 2.7], life: 0.2, add: 0.15 }); await x.tween(95, (/** @type {number} */ k) => { copy.scale.setScalar(0.92 + Math.sin(k * Math.PI) * 0.07); }, x.ease.linear); }
+      // asked, and answered
+      await x.tween(150, (/** @type {number} */ k) => key.scale.setScalar(Math.max(0.001, k)), x.ease.back); const tip = key.localToWorld(V(0.05, 0.04, 0.34)), from = x.from(0.7, 0.6); arrow.visible = true;
+      await x.tween(230, (/** @type {number} */ k) => { arrow.position.lerpVectors(from, tip, k); arrow.position.y += Math.sin(k * Math.PI) * 0.5; arrow.scale.setScalar(0.4 + k * 0.6); }, x.ease.inOut); await x.tween(80, (/** @type {number} */ k) => { top.position.z = 0.2 - k * 0.13; arrow.position.copy(tip).addScaledVector(P(0, 0, 1).sub(P(0, 0, 0)), -k * 0.12); }, x.ease.in);
+      st.yes = 1; x.spr({ p: tip, tile: 'ring', c: '#ffffff', k: 1.3, s: [0.3, 2.2], life: 0.3, add: 0.3 }); x.light(tip, '#5fe6ff', 14); x.shake(0.18); x.A.signal(x.side, 'charge', 0.8, 160);
+      // taken on
+      const me = x.from(0.5, 0); s.close(240); x.tween(200, (/** @type {number} */ k) => { key.scale.setScalar(Math.max(0.001, 1 - k)); arrow.scale.setScalar(Math.max(0.001, 1 - k)); }, x.ease.in);
+      await x.tween(330, (/** @type {number} */ k) => { u.uF.value = Math.min(1, k * 1.6); copy.position.lerpVectors(c0, me, k); copy.position.y += Math.sin(k * Math.PI) * 0.35; copy.scale.setScalar(0.92 + k * 0.12); u.uA.value = 1 - Math.max(0, k - 0.8) * 5; for (const e of eyes) e.visible = k < 0.75; }, x.ease.in); copy.visible = false;
+      x.A.signal(x.side, 'charge', 0, 300); x.A.bob(x.side); x.light(me, '#5fe6ff', 26); x.shock(me, '#5fe6ff', { r: 2.4 }); x.ring(x.home, '#35c3f2', { r: 3.4 }); x.shake(0.28); for (let i = 0; i < x.some(18); i++) x.spr({ p: me, v: x.sph(x.rnd(3, 5)), tile: 'pixel', c: x.pick(['#5fe6ff', '#ffffff', '#43dc8a']), k: 1.25, s: [0.17, 0], life: x.rnd(0.35, 0.6), add: 0.15, drag: 2, rot: 0 }); await x.wait(260);
+    } finally { a.charge = 0; for (const o of [copy, key, arrow]) x.drop(o); }
   },
 };
