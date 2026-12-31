@@ -1,5 +1,6 @@
 // The kit every fighter is built with: rounded solids, bevelled marks, turned shapes, gears, voxels and painted
 // panels. A kit belongs to one fighter, so its materials share that fighter's own flash, tint and burn-away.
+import { once } from '../once.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -66,8 +67,8 @@ export function kit() {
     return o;
   }
   const group = (x = 0, y = 0, z = 0, parent) => { const g = new THREE.Group(); g.position.set(x, y, z); parent?.add(g); return g; };
-  /** A picture painted at `w` by `h`; `draw(g, w, h)`. */
-  function tex(w, h, draw, { pixel = false } = {}) {
+  /** A picture painted at `w` by `h`; `draw(g, w, h)`. `live` if it is painted on again. */
+  function tex(w, h, draw, { pixel = false, live = false } = {}) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); draw(g, w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -75,7 +76,7 @@ export function kit() {
     // a material's key is its words as JSON, and a texture left to itself writes its whole picture into that
     /** @type {any} */ (t).toJSON = () => t.uuid;
     trash.push(t);
-    return t;
+    return live ? t : once(t);
   }
   const panel = (w, h, t, m = {}) => { const o = mesh(new THREE.PlaneGeometry(w, h), mat('#ffffff', { map: t, rough: 0.5, ...m })); o.castShadow = false; return o; };
   function dispose(root) { root.traverse((o) => o.geometry?.dispose()); for (const x of trash) x.dispose(); }

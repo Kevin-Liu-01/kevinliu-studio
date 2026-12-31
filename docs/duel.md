@@ -174,9 +174,23 @@ Ashsong, Emberfold, Entropic and Fieldwork have their own models and moves, so e
   ended beside the foe and a blow threw a fighter sideways.
 - Page changes, filmed at 1280 and 390: home to the battle and back, the arena, the Mat and Classic, and the back button.
 
+## Checked, 2026-12-31
+
+All 35 fighters were modelled again and each has its special move; the eight arenas were rebuilt. Against a build served on this Mac,
+with other programs keeping it busy:
+
+- Every move, special move and tower shot from the rival's side, as a miss, at phone size and with reduced motion: none throws,
+  hangs, loses its last blow or leaves anything in the scene. Each special was looked at frame by frame from the player's side.
+- Nine whole battles that between them field all 35 cards, two at phone size and two with reduced motion: no error, 60 frames
+  a second, 17 ms at the 99th percentile.
+- A fighter builds in 14 to 64 ms, under 65,000 triangles and 35 draws. The battle is ready about a second after the page is opened.
+- Page changes at 1280 and 390: home, the arena, the Mat, Classic and back, with the battle carried along.
+- Seven battles in a row in WebKit at iPhone 15 Pro size: 60 frames a second, the page at 361 to 407 MB with no growth, graphics
+  525 MB at the peak. Before `once.js` and the sound kits were let go it grew to 501 MB.
+- The graphics context lost and restored in the middle of a battle: it comes back on the same turn.
+
 ## Not done
 
-- A real phone, `pnpm phone-gate`, paint capture and the perf harness. A stadium draws up to 380,000 triangles on a phone. Sound has not been judged by ear.
-- Team picking, translations, the Machine view and the Markdown twin.
+- A real phone. Sound has not been judged by ear.
 
 The earlier column game from 12-19 is kept at `/duel/columns` (`src/duel/columns/`) for reference.

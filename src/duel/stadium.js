@@ -1,5 +1,6 @@
 // What the stadiums are built with, over the land kit (`land.js`): shader patches on three's own materials, lit screens, trusses,
 // curved stands, a crowd that breathes, sends the wave round and jumps, cameras flashing, cloth in the wind.
+import { once } from './once.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { V, NOISE, OUT } from './gfx.js';
@@ -77,7 +78,7 @@ export function wedge(r0, r1, y0, y1, a0, a1, n = 40) {
 export function picture(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (g) draw(g, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping;
-  return t;
+  return once(t);
 }
 /** Cameras going off in the stand when something lands. */
 export function flashes(spots, n = 160) {

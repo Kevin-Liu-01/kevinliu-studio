@@ -1,5 +1,6 @@
 // The builder's yard Game, Infra, Agent and Shader are made in, over the land kit (`land.js`): solids piled into one draw with
 // their own light, a crowd with sticks and cheers, glows, steam, flags, confetti, running words, stands and tracks.
+import { once } from './once.js';
 import * as THREE from 'three';
 import { touch, V, NOISE, OUT } from './gfx.js';
 import { rng, C, TAU, gU, cheerU } from './land.js';
@@ -116,7 +117,7 @@ export function own(fragment, { uniforms = {}, vertex = '', head = '', attrs = '
   m.addEventListener('dispose', () => { for (const u of Object.values(uniforms)) if (/** @type {any} */ (u).value?.isTexture) /** @type {any} */ (u).value.dispose(); });
   return m;
 }
-export const paper = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = /** @type {any} */ (c.getContext('2d')); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; return t; };
+export const paper = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = /** @type {any} */ (c.getContext('2d')); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; return once(t); };
 export const FONT = '"Katagami Round", "Helvetica Neue", Arial, sans-serif';
 
 // ---------------------------------------------------------------- light and air

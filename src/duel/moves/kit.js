@@ -1,6 +1,7 @@
 // What a move is given to work with (`x`): both fighters' places, the blow, the pools of `fx.js`, solids that are kept
 // and freed for it, the camera, and screens: live interfaces standing in the world that show the feature a move is
 // named for. Screens are pooled, so a battle holds the same few textures from its first move to its last.
+import { once } from '../once.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { scene, camera, onFrame, touch, calm, time, V, OUT, NOISE, compile, drawn, tear } from '../gfx.js';
@@ -72,7 +73,7 @@ function mat(/** @type {string} */ color, /** @type {any} */ o = {}) { const key
 /** Pure light in a colour; `k` over 1 blooms. */
 function lit(/** @type {string} */ color, k = 1.5, /** @type {any} */ o = {}) { const key = `lit${color}${k}${JSON.stringify(o)}`; let m = mats.get(key); if (!m) mats.set(key, (m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), ...o }))); return m; }
 /** A still picture on a canvas, made once: words on a block, a page. */
-function pic(/** @type {string} */ key, /** @type {number} */ w, /** @type {number} */ h, /** @type {(g: CanvasRenderingContext2D, w: number, h: number) => void} */ draw) { return geo(`pic:${key}`, () => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(/** @type {any} */ (c.getContext('2d')), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; /** @type {any} */ (t).toJSON = () => t.uuid; return t; }); }
+function pic(/** @type {string} */ key, /** @type {number} */ w, /** @type {number} */ h, /** @type {(g: CanvasRenderingContext2D, w: number, h: number) => void} */ draw) { return geo(`pic:${key}`, () => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(/** @type {any} */ (c.getContext('2d')), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; /** @type {any} */ (t).toJSON = () => t.uuid; return once(t); }); }
 /** A shader registered by the move's file (`export const shaders`), compiled before the battle starts. */
 const shader = (/** @type {string} */ key) => shaders[key];
 export function register(/** @type {string} */ id, /** @type {Record<string, any>} */ defs) { for (const [k, d] of Object.entries(defs ?? {})) shaders[`${id}.${k}`] ??= new THREE.ShaderMaterial(d); }
