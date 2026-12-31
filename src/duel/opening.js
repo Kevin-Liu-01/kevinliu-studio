@@ -41,10 +41,10 @@ export function card(/** @type {{ player: any, rival: any, place: string }} */ {
 
 /** A name across the bottom of the picture: the arena's, a trainer's with what they do, a fighter's with its disciplines. */
 export async function name(/** @type {{ text: string, sub?: string, marks?: string[], color?: string, side?: string, art?: string, big?: boolean }} */ { text, sub = '', marks = [], color = '#ffffff', side = 'player', art: cut = '', big = false }, ms = 1200) {
-  $('.arena').querySelectorAll('.nm').forEach((/** @type {any} */ o) => o.remove());
-  const n = el('div', `nm ${side}${big ? ' big' : ''}`, `<i class="nm-b"></i>${cut ? `<span class="nm-a" style="background-image:url(${cut})"></span>` : ''}<b>${N.fitted(text)}</b>${sub || marks.length ? `<span class="nm-s">${marks.length ? chips(marks) : ''}${esc(sub)}</span>` : ''}`); n.setAttribute('aria-hidden', 'true'); n.style.setProperty('--c', color); $('.arena').append(n);
+  $('.arena').querySelectorAll('.intro').forEach((/** @type {any} */ o) => o.remove());
+  const n = el('div', `intro ${side}${big ? ' big' : ''}`, `<i class="intro-b"></i>${cut ? `<span class="intro-a" style="background-image:url(${cut})"></span>` : ''}<b>${N.fitted(text)}</b>${sub || marks.length ? `<span class="intro-s">${marks.length ? chips(marks) : ''}${esc(sub)}</span>` : ''}`); n.setAttribute('aria-hidden', 'true'); n.style.setProperty('--c', color); $('.arena').append(n);
   const x = side === 'player' ? -1 : 1;
-  play($('.nm-b', n), [{ clipPath: shut[/** @type {'player' | 'rival'} */ (side)] }, { clipPath: 'inset(0)' }], 260, { easing: 'cubic-bezier(.2,.9,.3,1)' });
+  play($('.intro-b', n), [{ clipPath: shut[/** @type {'player' | 'rival'} */ (side)] }, { clipPath: 'inset(0)' }], 260, { easing: 'cubic-bezier(.2,.9,.3,1)' });
   for (const [i, e] of [...n.children].slice(1).entries()) play(e, [{ opacity: 0, transform: `translateX(${x * (70 + i * 40)}px)` }, { opacity: 1, transform: 'none' }], 300 + i * 60, { easing: 'cubic-bezier(.15,.9,.3,1)' });
   await wait(ms); if (!n.isConnected) return; await play(n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${x * 60}px)` }], 180, { easing: 'ease-in' }); n.remove();
 }
