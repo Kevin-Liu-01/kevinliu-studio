@@ -1,13 +1,12 @@
 // The builder's yard Game, Infra, Agent and Shader are made in, over the land kit (`land.js`): solids piled into one draw with
 // their own light, a crowd with sticks and cheers, glows, steam, flags, confetti, running words, stands and tracks.
 import * as THREE from 'three';
-import { renderer, touch, calm, V, NOISE, OUT } from './gfx.js';
-import { rng, C, TAU, mood } from './land.js';
+import { touch, V, NOISE, OUT } from './gfx.js';
+import { rng, C, TAU, gU, cheerU } from './land.js';
 
 // ---------------------------------------------------------------- the yard: one clock, one pile of solids, one draw
-/** What every shader here reads: seconds (slow when motion is reduced), the crowd's noise, and the picture's height in pixels. */
-export const live = { uTime: { value: 0 }, uCheer: { value: 0 }, uH: { value: 900 } };
-export const beat = (/** @type {number} */ t) => { live.uTime.value = calm.matches ? t * 0.15 : t; live.uCheer.value = calm.matches ? mood.cheer * 0.3 : mood.cheer; live.uH.value = renderer.domElement.height; return live.uTime.value; };
+/** What every shader here reads: the place's time, the noise, how far its event is, the last blows, the picture's height in pixels. */
+export const live = { uTime: gU.uTime, uCheer: cheerU, uShow: gU.uShow, uH: gU.uH, uHits: gU.uHits, uNow: gU.uNow };
 export const BACK = Math.PI * 1.5;
 /** The turn that makes a thing at x, z look at the middle of the court. */
 export const face = (x, z, tx = 0, tz = 0) => Math.atan2(tx - x, tz - z);
@@ -59,10 +58,17 @@ export function pile() {
       if (faces.includes('e')) for (const [t, s] of [[a0, 1], [a1, -1]]) { const o = P.length / 3, nx = Math.sin(t) * s, nz = -Math.cos(t) * s; v(r0, y0, t, nx, 0, nz, a); v(r1, y0, t, nx, 0, nz, a); v(r0, y1, t, nx, 0, nz, mid); v(r1, y1, t, nx, 0, nz, mid); if (s > 0) I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); else I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
       return me;
     },
+    /** An edge that follows a closed outline ([x, z], going round either way): `prof` is its section, [metres outward, height], from the inside out; `hex` a colour, or one for each face; `glow` likewise. */
+    sweep(pts, prof, hex, { glow = 0 } = /** @type {any} */ ({})) {
+      const n2 = pts.length, turn = Math.sign(pts.reduce((s, q, i) => { const w = pts[(i + 1) % n2]; return s + q[0] * w[1] - w[0] * q[1]; }, 0)), nor = pts.map((q, i) => { const a0 = pts[(i + n2 - 1) % n2], b0 = pts[(i + 1) % n2], e1 = V(q[1] - a0[1], 0, a0[0] - q[0]).normalize(), e2 = V(b0[1] - q[1], 0, q[0] - b0[0]).normalize(), m = e1.clone().add(e2).normalize(); return m.multiplyScalar(turn / Math.max(0.4, m.dot(e1))); });
+      const at = (i, j) => { const q = pts[i % n2], m = nor[i % n2], f = prof[j]; return p.set(q[0] + m.x * f[0], f[1], q[1] + m.z * f[0]).applyMatrix4(base).clone(); };
+      for (let j = 0; j < prof.length - 1; j++) { a.set(Array.isArray(hex) ? hex[j % hex.length] : hex); const g = Array.isArray(glow) ? glow[j % glow.length] : glow; for (let i = 0; i < n2; i++) { const [k0, k1, k2, k3] = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)], q = V().subVectors(k1, k0).cross(V().subVectors(k2, k0)).normalize().multiplyScalar(-turn), o = P.length / 3; for (const v of [k0, k1, k2, k3]) vert(v.x, v.y, v.z, q.x, q.y, q.z, a, g); if (turn > 0) I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); else I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
+      return me;
+    },
     /** A skin over `at(u, v)` → [x, y, z], coloured by `hex(u, v)`. `under` paints its other side. */
     skin(nu, nv, at, hex, { under = '', glow = 0, lit = 0, flat = false } = /** @type {any} */ ({})) {
       const g = [], cs = [], us = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = at(i / nu, j / nv); p.set(q[0], q[1], q[2]).applyMatrix4(base); g.push(p.clone()); cs.push(new THREE.Color(typeof hex === 'string' ? hex : hex(i / nu, j / nv))); if (under) us.push(new THREE.Color(typeof under === 'string' ? under : under(i / nu, j / nv))); }
-      const w = nu + 1, e1 = V(), e2 = V(), norm = (i, j) => { const l = g[j * w + Math.max(0, i - 1)], r = g[j * w + Math.min(nu, i + 1)], d = g[Math.max(0, j - 1) * w + i], u = g[Math.min(nv, j + 1) * w + i]; return e1.subVectors(r, l).cross(e2.subVectors(u, d)).normalize(); };
+      const w = nu + 1, e1 = V(), e2 = V(), norm = (i, j) => { const l = g[j * w + Math.max(0, i - 1)], r = g[j * w + Math.min(nu, i + 1)], d = g[Math.max(0, j - 1) * w + i], u = g[Math.min(nv, j + 1) * w + i]; e1.subVectors(r, l).cross(e2.subVectors(u, d)); return e1.lengthSq() > 1e-12 ? e1.normalize() : j && j === nv ? norm(i, j - 1) : !j && nv > 1 ? norm(i, 1) : e1.set(0, 1, 0); };
       for (const side of under ? [1, -1] : [1]) {
         if (flat) { for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) for (const t of [[0, 1, w], [1, w + 1, w]]) { const o = P.length / 3, q = j * w + i, [f, s, h] = t.map((k) => g[q + k]); e1.subVectors(s, f).cross(e2.subVectors(h, f)).normalize(); const c = side > 0 ? cs[q] : us[q]; for (const v of [f, s, h]) vert(v.x, v.y, v.z, e1.x * side, e1.y * side, e1.z * side, c, glow); if (side > 0) I.push(o, o + 1, o + 2); else I.push(o, o + 2, o + 1); } continue; }
         const o = P.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = g[j * w + i], m = norm(i, j).multiplyScalar(side); vert(v.x, v.y, v.z, m.x, m.y, m.z, side > 0 ? cs[j * w + i] : us[j * w + i], side > 0 ? glow : lit); }
@@ -77,15 +83,17 @@ export function pile() {
   };
   return me;
 }
-/** What a pile is made of: its own colours, a little wear, lamps that are lamps. */
-export function stone({ rough = 0.8, metal = 0, wear = 0.16, env = 1, lamp = 1, ...o } = /** @type {any} */ ({})) {
+/** What a pile is made of: its own colours, a little wear, lamps that are lamps. `shade` is how dark it gets away from the court, `bounce` the
+ * court's light on what faces it, `bump` how rough a skin it has. */
+export function stone({ rough = 0.8, metal = 0, wear = 0.16, env = 1, lamp = 1, shade = 0.6, bounce = '#000000', bump = 0, ...o } = /** @type {any} */ ({})) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, envMapIntensity: env, ...o });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, live, { uWear: { value: wear }, uLamp: { value: lamp } });
+    Object.assign(sh.uniforms, live, { uWear: { value: wear }, uLamp: { value: lamp }, uShade: { value: shade }, uBounce: { value: C(bounce) }, uBump: { value: bump } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow; varying float vGl; varying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix*q;\n#endif\nvWp = (modelMatrix*q).xyz; vGl = glow; }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime, uWear, uLamp; varying float vGl; varying vec3 vWp; ${NOISE}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float w = vn(vec2(vWp.x + vWp.z*.7, vWp.y*1.6)*.9)*.6 + vn(vec2(vWp.x - vWp.z, vWp.y*.35)*3.1)*.4; diffuseColor.rgb *= 1. + (w - .5)*uWear*2.; }')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float g = vGl; if (g < 0.) g = -g*smoothstep(.1, .5, sin(uTime*3. + floor(vWp.x*.5)*1.7 + floor(vWp.z*.5)*2.3)); totalEmissiveRadiance += vColor.rgb*g*uLamp; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime, uWear, uLamp, uShade, uBump; uniform vec3 uBounce; varying float vGl; varying vec3 vWp; ${NOISE}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat far_ = length(vWp.xz); { float w = vn(vec2(vWp.x + vWp.z*.7, vWp.y*1.6)*.9)*.6 + vn(vec2(vWp.x - vWp.z, vWp.y*.35)*3.1)*.4; diffuseColor.rgb *= (1. + (w - .5)*uWear*2.)*mix(uShade, 1., smoothstep(32., 9., far_)); }')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (!(dot(normal, normal) > .1)) normal = vec3(0., 0., 1.);\nif (uBump > 0.) { vec2 b = vec2(vWp.x + vWp.z*.6, vWp.y + vWp.z*.5); float h = (vn(b*2.3)*.6 + vn(b*6.1 + 9.)*.3 + vn(b*15.)*.12)*uBump, px = length(fwidth(vWp)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); normal = normalize(abs(dt)*normal - sign(dt)*(clamp(dFdx(h), -px, px)*r1 + clamp(dFdy(h), -px, px)*r2)*smoothstep(.3, .05, px) + normal*1e-9); }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float g = vGl; if (g < 0.) g = -g*smoothstep(.1, .5, sin(uTime*3. + floor(vWp.x*.5)*1.7 + floor(vWp.z*.5)*2.3)); totalEmissiveRadiance += vColor.rgb*g*uLamp; vec3 wn = inverseTransformDirection(normal, viewMatrix), to = normalize(vec3(-vWp.x, .3 - vWp.y, -vWp.z)); totalEmissiveRadiance += diffuseColor.rgb*uBounce*max(dot(wn, to), 0.)*smoothstep(26., 8., far_)*smoothstep(11., 0., vWp.y); }');
   };
   m.customProgramCacheKey = () => 'stone';
   return m;
@@ -95,13 +103,13 @@ export function own(fragment, { uniforms = {}, vertex = '', head = '', attrs = '
   const kind = (v) => (v?.isTexture ? 'sampler2D' : v?.isColor || v?.isVector3 ? 'vec3' : v?.isVector2 ? 'vec2' : v?.isVector4 ? 'vec4' : 'float'), decl = Object.entries(uniforms).map(([k, u]) => `uniform ${kind(/** @type {any} */ (u).value)} ${k};`).join(' ');
   const m = new THREE.ShaderMaterial({
     fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]), ...o,
-    vertexShader: `#include <fog_pars_vertex>\nuniform float uTime, uCheer; ${decl} ${attrs} varying vec2 vUv; varying vec3 vW, vN; varying float vId; ${head.includes('NOISE') ? NOISE : ''} ${head.replace('NOISE', '')}
+    vertexShader: `#include <fog_pars_vertex>\nuniform float uTime, uCheer, uShow, uNow; uniform vec4 uHits[4]; ${decl} ${attrs} varying vec2 vUv; varying vec3 vW, vN; varying float vId; ${head.includes('NOISE') ? NOISE : ''} ${head.replace('NOISE', '')}
       void main(){ vUv = uv; vec3 p = position, n = normal; vId = 0.; mat4 im = mat4(1.);
       #ifdef USE_INSTANCING
       im = instanceMatrix; vId = float(gl_InstanceID);
       #endif
       vec4 w = modelMatrix*im*vec4(p, 1.); ${vertex} vW = w.xyz; vN = normalize(mat3(modelMatrix)*mat3(im)*n); vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;\n#include <fog_vertex>\n }`,
-    fragmentShader: `#include <fog_pars_fragment>\nuniform float uTime, uCheer; ${decl} ${attrs.replace(/attribute[^;]*;/g, '')} varying vec2 vUv; varying vec3 vW, vN; varying float vId; ${NOISE} ${fragment.head ?? ''}
+    fragmentShader: `#include <fog_pars_fragment>\nuniform float uTime, uCheer, uShow, uNow; uniform vec4 uHits[4]; ${decl} ${attrs.replace(/attribute[^;]*;/g, '')} varying vec2 vUv; varying vec3 vW, vN; varying float vId; ${NOISE} ${fragment.head ?? ''}
       void main(){ vec4 c = vec4(0., 0., 0., 1.); ${fragment.main ?? fragment} gl_FragColor = c; ${OUT}\n#include <fog_fragment>\n }`,
   });
   Object.assign(m.uniforms, live, uniforms);
@@ -111,34 +119,7 @@ export function own(fragment, { uniforms = {}, vertex = '', head = '', attrs = '
 export const paper = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = /** @type {any} */ (c.getContext('2d')); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; return t; };
 export const FONT = '"Katagami Round", "Helvetica Neue", Arial, sans-serif';
 
-// ---------------------------------------------------------------- the people
-/** A crowd, one small person to a seat [x, y, z, turn, tone]. They sway by themselves and jump, arms up, when it is loud. */
-export function people(seats, { tones, dim = 1, stick = '', s = 0.8, haze = '#000', far = 0 }) {
-  const g = new THREE.BufferGeometry(), P = [], N = [], T = [], I = [];
-  const add = (geo, x, y, z, part) => { const o = P.length / 3, p = geo.attributes.position, n = geo.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); N.push(n.getX(i), n.getY(i), n.getZ(i)); T.push(part); } for (let i = 0; i < geo.index.count; i++) I.push(o + geo.index.getX(i)); };
-  const q = touch ? 5 : 7;
-  add(new THREE.CylinderGeometry(0.17, 0.25, 0.62, q, 1, true), 0, 0.31, 0, 0); add(new THREE.SphereGeometry(0.2, q, touch ? 4 : 5), 0, 0.8, 0, 1);
-  add(new THREE.SphereGeometry(0.215, q, touch ? 2 : 3, 0, TAU, 0, 1.5), 0, 0.83, -0.02, 4);
-  for (const k of [-1, 1]) { add(new THREE.BoxGeometry(0.1, 0.46, 0.1), k * 0.24, 0.36, 0, 2 * k); if (stick && k > 0) add(new THREE.BoxGeometry(0.07, 0.34, 0.07), 0.24, 0.02, 0, 3); }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(T, 1)); g.setIndex(I);
-  const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({}), seats.length), d = new THREE.Object3D(), cs = tones.map(C), R = rng(5);
-  seats.forEach((q, i) => { d.position.set(q[0], q[1], q[2]); d.rotation.y = q[3]; const k = s * (0.88 + R() * 0.22); d.scale.set(k, k * (0.92 + R() * 0.16), k); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, cs[(q[4] ?? Math.floor(R() * cs.length)) % cs.length]); });
-  m.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, live, { uDim: { value: dim }, uHaze: { value: C(haze) }, uFar: { value: far }, uStick: { value: C(!stick || stick === 'rainbow' ? '#fff' : stick) }, uRain: { value: stick === 'rainbow' ? 1 : 0 } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float part; uniform float uTime, uCheer; varying float vPart, vRnd; varying vec2 vRoot; ${NOISE}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vec3 root = instanceMatrix[3].xyz; float rnd = h21(root.xz*3.1 + root.y), turn = atan(root.z, root.x); vPart = part; vRnd = rnd; vRoot = root.xz;
-        float wave = smoothstep(.86, 1., sin(turn*2. - uTime*.8)), up = clamp(uCheer*1.7 - rnd*.5, 0., 1.); up = max(up, wave*step(.25, rnd)); up = max(up, step(.93, rnd)*(.5 + .5*sin(uTime*2. + rnd*50.)));
-        if (abs(part) > 1.5 && part < 3.5) { float k = part < 0. ? -1. : 1., an = up*2.7 + sin(uTime*9. + rnd*30.)*.28*up; vec2 q = vec2(transformed.x - k*.2, transformed.y - .56); float c = cos(an*k), s = sin(an*k); transformed.x = q.x*c - q.y*s + k*.2; transformed.y = q.x*s + q.y*c + .56; }
-        transformed.y += max(0., sin(uTime*(6. + rnd*3.) + rnd*40.))*(.025 + up*.34); transformed.x += sin(uTime*1.3 + rnd*20.)*.03*transformed.y;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHaze; uniform float uFar, uDim, uRain, uTime, uCheer; uniform vec3 uStick; varying float vPart, vRnd; varying vec2 vRoot;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        if (vPart > .5 && vPart < 1.5) diffuseColor.rgb = mix(vec3(.82, .55, .38), vec3(.2, .1, .06), fract(vRnd*7.3)); else if (vPart > 3.5) diffuseColor.rgb = mix(vec3(.05, .035, .03), fract(vRnd*13.) > .6 ? diffuseColor.rgb : vec3(.24, .13, .06), fract(vRnd*5.)); diffuseColor.rgb = mix(diffuseColor.rgb*uDim, uHaze, uFar);`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vPart > 2.5 && vPart < 3.5) { vec3 c = uStick; if (uRain > .5) c = .55 + .45*cos(6.2832*(vRoot.x*.045 + uTime*.16 + vec3(0., .33, .67))); totalEmissiveRadiance += c*(1.1 + uCheer*1.4); }');
-  };
-  m.frustumCulled = false;
-  return m;
-}
+// ---------------------------------------------------------------- light and air
 /** Points of light: lamps, windows, beacons, and in a crowd the flash of a camera. Each [x, y, z, size, colour, blink], blink 9 flashes with the noise. */
 export function halos(list, { k = 1, core = 1 } = {}) {
   const g = new THREE.BufferGeometry(), c = new THREE.Color();
@@ -216,4 +197,3 @@ export function way(pts, { n = 420, fall = 0 } = {}) {
   const l = V();
   return { curve: c, P, pose(u, o) { const f = at(u), i = Math.floor(f) % n, j = (i + 1) % n, k = (i + 3) % n; o.position.lerpVectors(P[i], P[j], f - Math.floor(f)); l.lerpVectors(P[j], P[k], f - Math.floor(f)); o.lookAt(l); } };
 }
-

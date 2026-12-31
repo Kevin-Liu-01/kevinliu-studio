@@ -50,9 +50,15 @@ const levelOf = (/** @type {any} */ level) => N.battle('level', { n: String(leve
 const towerOf = (/** @type {any} */ f) => { const at = f.form && rules.formOf(f); return at ? `${N.name(at.name)} · ${levelOf(f.level)}` : ''; };
 /** What each plate shows, which is behind the engine while a turn plays. */
 const shown = /** @type {Record<string, any>} */ ({});
+/** A fighter whose ability is ready is lit until it uses it. */
+function glow(/** @type {string} */ side, st = match.state) {
+  const s = st.sides[side], f = s.team[s.active], def = E.fighterDef(f.id, f), a = def.ability;
+  FX.charged(side, a && !f.form && f.hp > 0 && A.sides[side].out && f.pp?.[E.ABILITY] && E.abilityReady(f) ? disc(a.discipline === 'Neutral' ? def.disciplines[0] : a.discipline) : null);
+}
 function plate(/** @type {string} */ side, st = match.state) {
   const s = st.sides[side], f = s.team[s.active]; shown[side] = st;
   FX.status(side, f.hp > 0 && A.sides[side].out ? f.status : null);
+  glow(side, st);
   H.plate(side, plateOf(side, st)); table(st);
 }
 
@@ -85,7 +91,7 @@ async function present(/** @type {any[]} */ events, id = run) {
       case 'effect': await doEffect(e, st); break;
       case 'trait': { const d = disc(E.fighterDef(idOf(e.fighter)).disciplines[0]); sfx('bt.trait'); H.shout(N.name(e.trait), 'trait', d.light); H.log(() => { const more = N.detail(e); return `${esc(nameOf(e.side, e.fighter))}: ${esc(N.name(e.trait))}${more ? ` (${esc(more)})` : ''}`; }); if (e.trait === 'Relaunch') await H.caption(say('relaunched', { card: B(nameOf(e.side, e.fighter)) }), { hold: 0.4 }); else await wait(240); break; }
       case 'ko': {
-        const id = idOf(e.fighter); FX.status(e.side, null); A.shot(`hit${e.side}`, 260); sig(id, 'ko', 'bt.ko'); tell(() => say('down', { card: B(nameOf(e.side, e.fighter)) }), 'ko'); buzz(60); if (!G.calm.matches) slow(0.4, 420);
+        const id = idOf(e.fighter); FX.status(e.side, null); FX.charged(e.side, null); A.shot(`hit${e.side}`, 260); sig(id, 'ko', 'bt.ko'); tell(() => say('down', { card: B(nameOf(e.side, e.fighter)) }), 'ko'); buzz(60); if (!G.calm.matches) slow(0.4, 420);
         T.wince(e.side); if (match.phase !== 'over') speak(e.side, 'hit', 1700); FX.ko(e.side, who(id).energy); await A.faint(e.side); plate(e.side, st); await wait(160); break;
       }
       default: break;
@@ -96,7 +102,7 @@ async function present(/** @type {any[]} */ events, id = run) {
 async function doSwitch(/** @type {any} */ e, /** @type {any} */ st) {
   if (e.reason === 'lead') return;
   const side = e.side, slot = slotOf(e.to), c = asIs(st.sides[side].team[slotOf(e.to)]);
-  if (e.from && st.sides[side].team[slotOf(e.from)]?.hp > 0) { H.caption(say(side === 'player' ? 'back' : 'rivalBack', { card: B(titleOf(e.from)) })); sfx('bt.switch.fly'); FX.status(side, null); T.act(side, 'command', 520); await A.recall(side, { to: T.hand(side) }); }
+  if (e.from && st.sides[side].team[slotOf(e.from)]?.hp > 0) { H.caption(say(side === 'player' ? 'back' : 'rivalBack', { card: B(titleOf(e.from)) })); sfx('bt.switch.fly'); FX.status(side, null); FX.charged(side, null); T.act(side, 'command', 520); await A.recall(side, { to: T.hand(side) }); }
   if (side === 'rival') seen.add(slot);
   await bring(side, c, () => say(side === 'player' ? 'go' : 'rivalGo', { card: B(c.title) }), st);
 }
@@ -128,7 +134,7 @@ async function doTransform(/** @type {any} */ e, /** @type {any} */ st) {
 
 async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
   // a card's ability comes once a battle, so it is announced: the card's own face crosses the field with its name
-  if (e.move.index === E.ABILITY) { sfx('bt.launch'); await H.cutin({ side: e.side, name: e.move.name, art: who(e.card).art, color: who(e.card).energy, still: G.calm.matches }); }
+  if (e.move.index === E.ABILITY) { FX.charged(e.side, null); sfx('bt.launch'); await H.cutin({ side: e.side, name: e.move.name, art: who(e.card).art, color: who(e.card).energy, still: G.calm.matches }); }
   const side = e.side, to = A.foe(side), d = e.move.discipline === 'Neutral' ? 'Infra' : e.move.discipline, hue = disc(d), hit = group.find((x) => x.kind === 'hit'), miss = group.find((x) => x.kind === 'miss'), crit = group.some((x) => x.kind === 'crit'), n0 = () => named(side, who(e.card).title);
   H.log(() => say('used', { card: B(n0()), move: B(N.name(e.move.name)) }), side); H.caption(say('used', { card: B(n0()), move: `<b style="color:${hue.light}">${esc(N.name(e.move.name))}</b>` }));
   for (const t of group.filter((x) => x.kind === 'trait')) { sfx('bt.trait'); H.shout(N.name(t.trait), 'trait', hue.light); }
@@ -190,7 +196,7 @@ let upright = innerHeight > innerWidth;
 addEventListener('resize', () => { room(); const now = innerHeight > innerWidth; if (now !== upright) { upright = now; if (root.dataset.phase === 'command') setTimeout(() => { if (root.dataset.phase === 'command') A.shot('wide', 300); }, 340); } });
 // your plate stands on the deck on an upright phone, whatever the deck holds
 new ResizeObserver(() => { if (root.dataset.phase === 'command') room(); }).observe($('.deck'));
-const command = () => { root.dataset.phase = 'command'; A.shot('wide', 420); showReplay(); };
+const command = () => { root.dataset.phase = 'command'; for (const side of ['player', 'rival']) glow(side); A.shot('wide', 420); showReplay(); };
 /** Let go of a question nobody will answer, because another battle starts or the last turn is shown again. */
 /** @type {(v?: any) => void} */ let leaveAsk = () => {};
 /** How to draw what the deck holds again, while it holds something. */

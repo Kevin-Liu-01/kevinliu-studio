@@ -1,5 +1,6 @@
 // A still of every move's effect, for the picture behind its button (src/duel/previews/<fighter>.<move>.webp).
-//   PLAYWRIGHT_CORE=<dir> node scripts/duel/previews.mjs <base-url> [fighter,fighter|all] [--sheet=<dir>]
+//   PLAYWRIGHT_CORE=<dir> node scripts/duel/previews.mjs <base-url> [fighter,fighter|all|places] [--sheet=<dir>]
+// `places` photographs the eight arenas instead, for the arena picker (src/duel/places/views/<key>.webp).
 // Each move is played at half speed in its fighter's own stadium, photographed all the way through, and the fullest frame is
 // kept: colour and contrast count for it, burnt-out white against it. A frame can be chosen by hand in PICK, by its number
 // on the sheet. Run it again after a move's effect or a stadium changes.
@@ -27,18 +28,30 @@ async function worth(/** @type {Buffer} */ png) {
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
 const p = await b.newPage({ viewport: { width: W, height: H + 56 }, deviceScaleFactor: 1 });
 await p.routeWebSocket(/.*/, () => {});
-await p.goto(`${base}/battle?seed=900719&mode=arena`); await p.waitForSelector('.duel[data-phase=command]', { timeout: 60000 });
-await p.addStyleTag({ content: 'astro-dev-toolbar,header,.plate,.deck,.tools,.say,.callout,.bub,.pops,.title{display:none!important}.duel{height:100dvh!important}' });
+await p.goto(`${base}/battle#seed=900719`); await p.waitForSelector('.duel[data-phase=command]', { timeout: 60000 });
+await p.addStyleTag({ content: 'astro-dev-toolbar,header,.plate,.deck,.tools,.say,.callout,.bub,.pops,.title,.where,.cloths{display:none!important}.duel{height:100dvh!important}' });
+if (want === 'places') {
+  const to = new URL('../../src/duel/places/views/', import.meta.url).pathname; mkdirSync(to, { recursive: true });
+  for (const k of ['Data', 'Type', 'Interface', 'Game', 'Infra', 'Agent', 'Shader', 'Mat']) {
+    await p.evaluate(async (/** @type {string} */ k) => { const { A, H, W, T, G } = /** @type {any} */ (window).__duel; H.away(); H.hush(); Object.assign(G.free, { top: 0, bottom: 0, left: 0, right: 0 }); G.resize(); await W.travel(k); A.frames(W.here().shots); T.two.player.root.visible = T.two.rival.root.visible = false; for (const s of ['player', 'rival']) await A.recall(s); await A.shot('tour2', 0, { idle: 0 }); await G.compile(G.scene); await G.drawn(4); }, k);
+    await p.waitForTimeout(900); await sharp(await p.screenshot({ clip: { x: 60, y: 10, width: 976, height: 610 } })).resize(336, 210).webp({ quality: 76 }).toFile(path.join(to, `${k}.webp`)); console.log(k);
+  }
+  await b.close(); process.exit();
+}
 const ids = want === 'all' ? await p.evaluate(() => /** @type {any} */ (window).__duel.E.FIGHTERS.map((/** @type {any} */ f) => f.id)).then((/** @type {string[]} */ l) => l.filter((id) => !BY_HAND.includes(id))) : want.split(',');
 for (const id of ids) {
+  // Princeton TD fires its towers' shots, each from the tower it belongs to
   const moves = await p.evaluate(async (/** @type {string} */ id) => {
     const { A, H, W, M, T, G, E } = /** @type {any} */ (window).__duel, cast = (await import(/** @type {any} */ (document.querySelector('.duel')).dataset.cast)).CAST, def = E.fighterDef(id), foe = id === 'loop' ? 'mailroom' : 'loop';
     H.away(); H.hush(); Object.assign(G.free, { top: 0, bottom: 0, left: 0, right: 0 }); G.resize(); await W.travel(def.disciplines[0]); await M.loadMoves([id]); await M.prime();
     for (const [s, q] of [['player', id], ['rival', foe]]) { await A.recall(s); await A.cast(s, cast[q]); await A.enter(s); }
     T.two.player.root.visible = T.two.rival.root.visible = false; const el = document.querySelector('.duel'); if (el instanceof HTMLElement) el.dataset.phase = 'turn'; await A.shot('wide', 0); await G.compile(G.scene);
-    return def.moves.map((/** @type {any} */ m) => ({ id: m.id, d: m.discipline === 'Neutral' ? 'Infra' : m.discipline, power: m.power, hits: m.hits?.max ?? 1 }));
+    const list = [...def.moves, ...(def.ability && id !== 'princeton-td' ? [def.ability] : [])].map((m) => ({ m, as: /** @type {any} */ (null) }));
+    if (id === 'princeton-td') { const { FORMS } = await import(/** @type {any} */ ('/battle/shared/forms.js')); for (const [form, t] of Object.entries(FORMS[id].forms)) for (const [level, pair] of Object.entries(/** @type {any} */ (t).moves)) for (const m of pair) if (!list.some((o) => o.m.id === m.id)) list.push({ m, as: { form, level: Number(level) || level } }); }
+    return list.map(({ m, as }) => ({ id: m.id, as, d: m.discipline === 'Neutral' ? 'Infra' : m.discipline, power: m.power, hits: m.hits?.max ?? 1 }));
   }, id);
   for (const m of moves) {
+    if (m.as) await p.evaluate(async ([id, as]) => { const { A } = /** @type {any} */ (window).__duel, cast = (await import(/** @type {any} */ (document.querySelector('.duel')).dataset.cast)).CAST; await A.cast('player', { ...cast[/** @type {string} */ (id)], .../** @type {any} */ (as) }); A.place('player'); }, [id, m.as]);
     await p.evaluate(([id, m]) => { const w = /** @type {any} */ (window), { A, FX, M, setSpeed } = w.__duel; w.__done = false; setSpeed(0.5); A.shot(m.power ? 'player' : 'seeplayer', 0, { idle: 0 }); M.play({ id, move: m.id, side: 'player', name: m.d, power: m.power || 60, hits: m.hits, support: !m.power, onHit: (/** @type {number} */ i, /** @type {number} */ n) => { if (i < n - 1) FX.tap(m.d, 'rival'); else A.struck('rival', 0.3); } }).then(() => { w.__done = true; }); }, /** @type {[string, any]} */ ([id, m]));
     /** @type {{ png: Buffer, k: number }[]} */ const all = [];
     for (let i = 0; i < 40; i++) { const done = await p.evaluate(() => /** @type {any} */ (window).__done); const png = await p.screenshot({ clip: { x: 0, y: 0, width: W, height: H } }); all.push({ png, k: await worth(png) }); if (done) break; await p.waitForTimeout(90); }

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear, compile, drawn } from './gfx.js';
-import { gust, crowd } from './world.js';
+import { gust, crowd, hit as struck } from './world.js';
 import * as A from './actors.js';
 import { tween, ease, wait } from './clock.js';
 import { disc, STATUS } from './palette.js';
@@ -110,7 +110,7 @@ function blow(side, d, { hard = 0.4, crit = false, strong = false } = {}) {
   const at = anchor(side, 0.52, 0.55), k = 0.75 + hard * 1.1 + (crit ? 0.35 : 0);
   spr({ p: at, tile: 'burst', c: '#ffffff', k: 1.5, s: [0.4 * k, 1.9 * k, 1.5 * k], life: 0.13, add: 0.35 }); spr({ p: at, tile: 'burst', c: d.hue, k: 1.1, s: [0.6 * k, 2.6 * k, 1.8 * k], life: 0.18, add: 0 }); spr({ p: at, tile: 'glow', c: d.glow, k: 1.3, s: [1.4 * k, 3.4 * k], life: 0.22, add: 0.8, a: 0.55 });
   shock(at, d.glow, { r: 1.7 * k }); ring(AT[side], d.hue, { r: 2.4 + 2 * k }); if (hard > 0.3 || crit) ring(AT[side], '#ffffff', { r: 4.4 + 2 * k, ms: 620, w: 0.07, a: 0.8 });
-  sparks(at, d, 12 + hard * 26, 0.8 + k * 0.4); dust(AT[side], 7 + hard * 12, 0.9 + k * 0.5); A.light(at, d.glow, 14 + 22 * hard); gust(AT[side], 0.7 + k * 0.7);
+  sparks(at, d, 12 + hard * 26, 0.8 + k * 0.4); dust(AT[side], 7 + hard * 12, 0.9 + k * 0.5); A.light(at, d.glow, 14 + 22 * hard); gust(AT[side], 0.7 + k * 0.7); struck(AT[side], Math.min(1, 0.35 + hard * 0.6 + (crit ? 0.25 : 0)));
   if (crit || strong || hard > 0.34) { tear(at, crit ? 1 : 0.45 + hard * 0.7); crowd(crit || hard > 0.5 ? 1 : 0.5); }
 }
 /** Light drawn in from all round to a point. */
@@ -211,8 +211,20 @@ export function tap(name, side) { const d = disc(name), at = anchor(side, rnd(0.
 export function aura(side, color, tile = 'star') { const at = AT[side]; pillar(at, color, { r: 1.35 }); ring(at, color, { r: 2.6, ms: 520 }); for (let i = 0; i < some(26); i++) { const q0 = (i / 26) * TAU * 2, r = rnd(1.0, 1.4); spr({ p: V(at.x, 0.1, at.z), tile: i % 3 ? 'glow' : tile, c: i % 2 ? color : '#ffffff', k: 1.5, s: [0.1, 0.32, 0.05], life: rnd(0.55, 0.85), add: 0.4, t: -i * 0.012, rot: 0, on: (o, t) => { const q = q0 + t * 5; o.p.set(at.x + Math.cos(q) * r * (1 - t * 0.35), 0.1 + t * 2.8, at.z + Math.sin(q) * r * (1 - t * 0.35)); } }); } A.light(anchor(side, 0.5), color, 30); }
 export function rise(side, up = true, color = '') { const at = AT[side], c = color || (up ? '#4fd6ff' : '#ff6a5e'); ring(at, c, { r: 2.4 }); for (let i = 0; i < some(12); i++) { const q = rnd(0, TAU), r = rnd(0.5, 1.4); spr({ p: V(at.x + Math.cos(q) * r, up ? 0.2 : 2.6, at.z + Math.sin(q) * r), v: V(0, up ? rnd(2, 3.6) : -rnd(2, 3.4), 0), tile: 'up', c, k: 1.35, s: [0.2, 0.46, 0.3], life: rnd(0.5, 0.8), add: 0.15, rot: up ? 0 : Math.PI, t: -rnd(0, 0.25) }); } }
 export function heal(side) { const at = AT[side]; pillar(at, '#5df0a0', { r: 1.2 }); for (let i = 0; i < some(16); i++) { const q = rnd(0, TAU), r = rnd(0.4, 1.4); spr({ p: V(at.x + Math.cos(q) * r, rnd(0.1, 1), at.z + Math.sin(q) * r), v: V(0, rnd(1.2, 2.6), 0), tile: i % 3 ? 'plus' : 'star', c: i % 3 ? '#3fe08c' : '#ffffff', k: 1.35, s: [0.1, 0.36, 0.12], life: rnd(0.6, 1), add: 0.15, rot: 0, t: -rnd(0, 0.3) }); } }
-export function arrive(side, color) { const at = AT[side], c = anchor(side, 0.5); shock(c, color, { r: 2.4, ms: 380 }); ring(at, color, { r: 4.4, ms: 560 }); ring(at, '#ffffff', { r: 2.8, ms: 380, w: 0.1 }); pillar(at, color, { r: 1.5, ms: 560 }); spr({ p: c, tile: 'burst', c: '#ffffff', k: 1.5, s: [1, 4.4, 3.4], life: 0.2, add: 0.4 }); dust(at, 14, 1.4); gust(at, 1.4); for (let i = 0; i < some(22); i++) { const v = sph(rnd(2, 6)); v.y = Math.abs(v.y) + 1; spr({ p: c, v, tile: i % 2 ? 'star' : 'spark', c: i % 3 ? color : '#ffffff', k: 1.6, s: [0.34, 0], life: rnd(0.4, 0.9), add: 0.35, g: 5, spin: 4, long: i % 2 ? 0 : 0.2 }); } }
-export function ko(side, color) { const s = A.sizeOf(side); crowd(1); for (let i = 0; i < some(54); i++) spr({ p: anchor(side, rnd(0, 1)).add(V(rnd(-0.5, 0.5) * s.x, 0, rnd(-0.5, 0.5) * s.z)), v: V(rnd(-0.6, 0.6), rnd(0.8, 3), rnd(-0.6, 0.6)), tile: i % 3 ? 'glow' : 'pixel', c: i % 4 ? color : '#ffffff', k: 1.7, s: [rnd(0.12, 0.3), 0], life: rnd(0.7, 1.5), add: 0.35, t: -rnd(0, 0.75), rot: 0, drag: 0.6 }); wait(320).then(() => { ring(AT[side], color, { r: 3.6, ms: 700 }); dust(AT[side], 12, 1.1); }); }
+export function arrive(side, color) { const at = AT[side], c = anchor(side, 0.5); struck(at, 0.75); shock(c, color, { r: 2.4, ms: 380 }); ring(at, color, { r: 4.4, ms: 560 }); ring(at, '#ffffff', { r: 2.8, ms: 380, w: 0.1 }); pillar(at, color, { r: 1.5, ms: 560 }); spr({ p: c, tile: 'burst', c: '#ffffff', k: 1.5, s: [1, 4.4, 3.4], life: 0.2, add: 0.4 }); dust(at, 14, 1.4); gust(at, 1.4); for (let i = 0; i < some(22); i++) { const v = sph(rnd(2, 6)); v.y = Math.abs(v.y) + 1; spr({ p: c, v, tile: i % 2 ? 'star' : 'spark', c: i % 3 ? color : '#ffffff', k: 1.6, s: [0.34, 0], life: rnd(0.4, 0.9), add: 0.35, g: 5, spin: 4, long: i % 2 ? 0 : 0.2 }); } }
+export function ko(side, color) { const s = A.sizeOf(side); crowd(1); struck(AT[side], 0.8); for (let i = 0; i < some(54); i++) spr({ p: anchor(side, rnd(0, 1)).add(V(rnd(-0.5, 0.5) * s.x, 0, rnd(-0.5, 0.5) * s.z)), v: V(rnd(-0.6, 0.6), rnd(0.8, 3), rnd(-0.6, 0.6)), tile: i % 3 ? 'glow' : 'pixel', c: i % 4 ? color : '#ffffff', k: 1.7, s: [rnd(0.12, 0.3), 0], life: rnd(0.7, 1.5), add: 0.35, t: -rnd(0, 0.75), rot: 0, drag: 0.6 }); wait(320).then(() => { ring(AT[side], color, { r: 3.6, ms: 700 }); dust(AT[side], 12, 1.1); }); }
+const lit = /** @type {Record<string, any>} */ ({});
+/** Its ability is ready: light climbs round it in its colour until it is used. */
+export function charged(side, /** @type {{ hue: string, glow: string } | null} */ d) {
+  if ((lit[side]?.hue ?? null) === (d?.hue ?? null)) return; lit[side]?.stop(); lit[side] = null; if (!d) return;
+  let q = rnd(0, TAU), n = 0; const round = () => { const s = A.sizeOf(side), r = 0.45 + Math.max(s.x, s.z) * 0.42; q += 2.4; return V(Math.cos(q) * r, 0.06, Math.sin(q) * r).add(anchor(side, 0)); };
+  const stop = feed(0.045, () => {
+    if (!A.sides[side].out) return; const star = n++ % 5 === 0;
+    spr({ p: round(), v: V(0, rnd(0.8, 1.7), 0), tile: star ? 'star' : 'spark', c: star ? '#ffffff' : pick([d.hue, d.glow]), k: 2, s: star ? [0.06, 0.34, 0.02] : [0.12, 0.42, 0.05], life: rnd(0.8, 1.3), add: 0.5, ...(star ? {} : { long: 0.5 }) });
+    if (n % 26 === 0) ring(anchor(side, 0).setY(0.02), d.glow, { r: 1.7 + A.sizeOf(side).x * 0.4, ms: 1100, w: 0.09, a: 0.85 });
+  });
+  lit[side] = { hue: d.hue, stop };
+}
 const held = /** @type {Record<string, any>} */ ({});
 /** What a status looks like while it lasts. */
 export function status(side, kind) {

@@ -2,14 +2,12 @@
 // curved stands, a crowd that breathes, sends the wave round and jumps, cameras flashing, cloth in the wind.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { V, NOISE, OUT, touch, calm } from './gfx.js';
-import { TAU, C, rng, paint, flat, mood } from './land.js';
+import { V, NOISE, OUT } from './gfx.js';
+import { TAU, C, rng, paint, flat, gU, cheerU } from './land.js';
 
 // ---------------------------------------------------------------- tools
 /** Scene time and the noise of the stand, as every shader here reads them. */
-export const U = { uT: { value: 0 }, uCheer: { value: 0 } };
-/** Keep them running: each place calls this once. Reduced motion runs a sixth as fast and hardly jumps. */
-export const clock = (tick) => tick((t) => { U.uT.value = calm.matches ? t * 0.16 : t; U.uCheer.value = Math.min(1, mood.cheer) * (calm.matches ? 0.2 : 1); });
+export const U = { uT: gU.uTime, uCheer: cheerU, uShow: gU.uShow, uHits: gU.uHits, uNow: gU.uNow };
 export const D = Math.PI / 180;
 /** A point on the floor by its bearing: 0 is straight away from the camera, plus is right. */
 export const pol = (az, r) => [Math.sin(az) * r, -Math.cos(az) * r];
@@ -17,8 +15,8 @@ export const pol = (az, r) => [Math.sin(az) * r, -Math.cos(az) * r];
 export function patch(m, key, { u = {}, vp = '', v = '', fp = '', map = '', glow = '' }) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, u);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT, uCheer;\n${vp}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${v}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uT, uCheer; ${NOISE}\n${fp}`).replace('#include <color_fragment>', `#include <color_fragment>\n${map}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT, uCheer, uShow, uNow; uniform vec4 uHits[4];\n${vp}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${v}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uT, uCheer, uShow, uNow; uniform vec4 uHits[4]; ${NOISE}\n${fp}`).replace('#include <color_fragment>', `#include <color_fragment>\n${map}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`);
   };
   m.customProgramCacheKey = () => key;
   return m;
@@ -81,34 +79,12 @@ export function picture(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping;
   return t;
 }
-const SKIN = ['#f1c7a3', '#d79f74', '#a86f48', '#7a4a2e', '#f4d6bd'].map(C), HAIR = ['#1f1a1c', '#4a2f22', '#8a5a34', '#e6c98a', '#f2f2ee', '#b8442f'].map(C);
-/** The people in the stand: each breathes, sends the wave round and, as the noise grows, throws both arms up and jumps. `spots` are [x, y, z, bearing, shirt]. */
-export function people(spots, { s = 1, seed = 3 } = {}) {
-  const list = touch ? spots.filter((_, i) => i % 5 < 2) : spots, n = list.length;
-  const bits = /** @type {[any, number][]} */ ([[new THREE.CylinderGeometry(0.12, 0.18, 0.44, 7, 1).translate(0, 0.22, 0), 0], [new THREE.SphereGeometry(0.135, 8, 6).translate(0, 0.58, 0), 1], [new THREE.BoxGeometry(0.075, 0.34, 0.075).translate(0.18, 0.28, 0), 2], [new THREE.BoxGeometry(0.075, 0.34, 0.075).translate(-0.18, 0.28, 0), 3]]).map(([g, k]) => { const x = g.toNonIndexed(); x.deleteAttribute('uv'); x.setAttribute('part', new THREE.Float32BufferAttribute(new Float32Array(x.attributes.position.count).fill(k), 1)); return x; });
-  const g = mergeGeometries(bits), R = rng(seed), a = new Float32Array(n * 2), c = new Float32Array(n * 3), f = new Float32Array(n * 3), h = new Float32Array(n * 3), d = new THREE.Object3D(), col = new THREE.Color();
-  const m = new THREE.InstancedMesh(g, patch(new THREE.MeshLambertMaterial(), 'people', {
-    vp: 'attribute float part; attribute vec2 iA; attribute vec3 iC, iF, iH; varying vec3 vC;',
-    v: `float ph = iA.x, wv = smoothstep(.94, 1., sin(iA.y - uT*.6)), up = clamp(max(smoothstep(.12, .5, uCheer*(.5 + ph)), wv), 0., 1.);
-      vC = part < .5 || part > 1.5 ? iC*(.72 + .5*position.y) : position.y > .61 || position.z < -.04 ? iH : iF;
-      if (part > 1.5) { float sd = part > 2.5 ? -1. : 1., an = sd*(.14 + up*(2.5 + .3*sin(uT*9. + ph*20.))); vec2 sh = vec2(sd*.15, .42), q = transformed.xy - sh; transformed.xy = mat2(cos(an), sin(an), -sin(an), cos(an))*q + sh; }
-      transformed.y += abs(sin(uT*(3.6 + ph*2.) + ph*6.28))*(.025 + uCheer*.32 + wv*.12); transformed.x += sin(uT*1.2 + ph*30.)*.05*position.y;`,
-    fp: 'varying vec3 vC;', map: 'diffuseColor.rgb = vC;',
-  }), n);
-  for (let i = 0; i < n; i++) {
-    const [x, y, z, az, hue] = list[i]; d.position.set(x, y, z); d.rotation.y = -az + (R() - 0.5) * 0.5; d.scale.setScalar(s * (0.88 + R() * 0.26)); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
-    a.set([R(), az * 1.0], i * 2); col.set(hue).toArray(c, i * 3); (SKIN[Math.floor(R() * 5)] ?? SKIN[0])?.toArray(f, i * 3); (R() < 0.25 ? col : HAIR[Math.floor(R() * 6)] ?? col).toArray(h, i * 3);
-  }
-  for (const [k, v, w] of /** @type {[string, any, number][]} */ ([['iA', a, 2], ['iC', c, 3], ['iF', f, 3], ['iH', h, 3]])) g.setAttribute(k, new THREE.InstancedBufferAttribute(v, w));
-  m.frustumCulled = false; m.receiveShadow = true;
-  return m;
-}
 /** Cameras going off in the stand when something lands. */
 export function flashes(spots, n = 160) {
   const R = rng(19), p = [], s = [], g = new THREE.BufferGeometry(); for (let i = 0; i < n; i++) { const q = spots[Math.floor(R() * spots.length)] ?? [0, -9, 0]; p.push(q[0] * 0.985, q[1] + 0.75, q[2] * 0.985); s.push(R()); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(s, 1));
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U,
-    vertexShader: 'attribute float s; uniform float uT, uCheer; varying float vA; void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.); float b = max(sin(uT*(5. + s*4.) + s*90.), 0.); vA = b*b*b*b*b*b*b*b*b*b*smoothstep(.1, .5, uCheer); gl_PointSize = vA*640./max(-mv.z, 1.); gl_Position = projectionMatrix*mv; }',
+    vertexShader: 'attribute float s; uniform float uT, uCheer, uShow, uNow; uniform vec4 uHits[4]; varying float vA; void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.); float b = max(sin(uT*(5. + s*4.) + s*90.), 0.); vA = b*b*b*b*b*b*b*b*b*b*smoothstep(.1, .5, uCheer); gl_PointSize = vA*640./max(-mv.z, 1.); gl_Position = projectionMatrix*mv; }',
     fragmentShader: `varying float vA; void main(){ vec2 q = abs(gl_PointCoord - .5)*2.; float d = max(1. - length(q), 0.); float a = d*d*vA + smoothstep(.12, 0., min(q.x, q.y))*d*vA; if (a < .02) discard; gl_FragColor = vec4(vec3(2.4), min(a, 1.)); ${OUT} }` }));
   m.frustumCulled = false;
   return m;
@@ -130,4 +106,3 @@ export function ring(r0, r1, y = 0.018, n = 144) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('k', new THREE.Float32BufferAttribute(k, 1)); g.setIndex(ix);
   return g;
 }
-
