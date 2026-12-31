@@ -89,13 +89,10 @@ async function boot() {
   function save() {
     const url = location.pathname + location.search + address(rules, match, config);
     history.replaceState(history.state, '', url);
-    // the 3D battle opens on the turn this one has reached; it has no towers, so a hand with one is dealt again there
-    const hand = match.forms
-      ? `#team=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`
-      : address(rules, match, config).replace(/&(?:mode|map|leaders|mat|forms)=[^&]*/g, '');
-    for (const where of ['arena', 'mat'])
-      for (const a of document.querySelectorAll(`.modes [data-where=${where}]`))
-        a.href = root.dataset.battle + (where === 'mat' ? '?mode=mat' : '') + hand + `&trainer=${config.leaders[0]}&mode=${where}`;
+    // the 3D battle opens on the turn this one has reached, towers and all
+    const hand = address(rules, match, config).replace(/&(?:mode|map|leaders|mat)=[^&]*/g, '');
+    for (const a of document.querySelectorAll('.modes [data-where=arena]')) a.href = root.dataset.battle + hand + `&trainer=${config.leaders[0]}`;
+    for (const a of document.querySelectorAll('.modes [data-view]')) a.href = location.pathname + location.search + address(rules, match, { ...config, mode: a.dataset.view });
     const back = root.dataset.home + homeSearch + `#you=${match.team.join(',')}&rival=${match.rival.join(',')}&seed=${match.seed}`;
     for (const a of document.querySelectorAll('header.top .brand, header.top [data-home]')) a.href = back;
     // The current place and another language both keep the match in hand.
@@ -196,7 +193,7 @@ async function boot() {
     cancelAim();
     scene.clear();
     config.mode = root.dataset.mode = mode;
-    for (const button of document.querySelectorAll('[data-view]')) pressed(button, button.dataset.view === mode);
+    for (const a of document.querySelectorAll('.modes [data-view]')) if (a.dataset.view === mode) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     setFloor();
     if (visible) {
       paint(visible);
@@ -512,10 +509,13 @@ async function boot() {
     if (last) replay(last.events, last.before);
   });
   $('#auto').onclick = () => automate(!auto);
-  for (const button of document.querySelectorAll('[data-view]'))
-    button.onclick = () => {
+  // the mat and the pixel arena are this one page: they change in place, and any of them opens in a tab
+  for (const a of document.querySelectorAll('.modes [data-view]'))
+    a.onclick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
       $('#more-sheet:popover-open')?.hidePopover();
-      if (button.dataset.view !== config.mode) setMode(button.dataset.view);
+      if (a.dataset.view !== config.mode) setMode(a.dataset.view);
     };
   $('#turn').onclick = () =>
     !busy &&

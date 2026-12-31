@@ -1,6 +1,7 @@
 // CoTFly: neurons that charge, leak and fire past a threshold, 75 that quiet 49 others, fifteen seconds of sugar, and a gun that
-// fires only while one foreleg holds aim and the other holds the button.
+// fires only while one foreleg holds aim and the other holds the button; and full throttle, the whole machine driven into the foe.
 import { text, box, dot, ramp } from '../ui.js';
+import { beside } from '../parts.js';
 import { rbox, cyl, ball, tor, tube, rod, slab, fuse, lathe, rng } from '../../models/kit.js';
 
 const PI = Math.PI, BRASS = '#e6c46c', NIGHT = '#0e1712', FAR = 7.046;
@@ -105,5 +106,34 @@ export default {
       for (let i = 0; i < x.some(26); i++) { const v = x.sph(x.rnd(2, 5)); v.y = Math.abs(v.y) + 0.8; x.spr({ p: b, v, tile: 'puff', c: x.pick(['#ff6a1c', '#ffb347', '#ffe0a0', '#4a443c', '#6b6256']), k: i % 3 ? 1 : 1.4, s: [0.5, x.rnd(1.1, 2)], life: x.rnd(0.4, 0.95), add: 0, a: 0.92, drag: 2.6 }); } for (let i = 0; i < x.some(14); i++) x.block({ p: b, v: x.sph(6).setY(x.rnd(3, 9)), c: x.pick(['#5d6f3a', '#ffb02e', '#3a3a34']), s: x.V(0.2, 0.12, 0.2), life: 1 });
       await x.wait(160); await x.tween(260, (/** @type {number} */ k) => { root.scale.setScalar(Math.max(0.001, 1 - k)); gun.scale.setScalar(Math.max(0.001, 1 - k)); }, x.ease.in);
     })));
+  },
+  // 49 lamps mark the road; each is a neuron, and as fast as they fire the fly drives, slowly, then all of it, into the foe and back
+  async 'full-throttle'(x) {
+    const { THREE } = x, N = 49, LONG = 4.55, me = x.A.sides[x.side], pose = me.pose, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = x.V(), P = x.V(), U = x.V(0, 1, 0), C = new THREE.Color(), b0 = beside(x, 1.95, 2.0, 0.1); let gas = 0, wide = 0;
+    const lamps = x.inst(x.geo('ftlamp', () => fuse(new THREE.OctahedronGeometry(0.15, 0).scale(1, 0.7, 1), cyl(0.12, 0.05, 6).translate(0, -0.1, 0))), x.lit('#ffffff', 1), N), links = x.inst(x.geo('ftlink', () => rbox(0.035, 0.02, 1, 0.005)), x.lit('#ffffff', 1), N); Q.setFromAxisAngle(U, turn(x));
+    const spot = (/** @type {number} */ i) => { const row = i === 48 ? 0 : i % 2 ? 1 : -1, k = i === 48 ? 1 : Math.floor(i / 2) / 24; return P.copy(x.home).addScaledVector(x.dir, 0.2 + k * 5.9).addScaledVector(x.right, row * (1.62 - k * 0.55)).setY(0.13); };
+    const light = (/** @type {number} */ beat, /** @type {number} */ fade) => { for (let i = 0; i < N; i++) { const k = Math.floor(i / 2) / 24, on = Math.min(1, Math.max(0, wide * 1.4 - k * 0.4)), f = (((beat - k * 1.5) % 1) + 1) % 1, v = (1 - f) ** 3 * (0.35 + gas * 0.65) * fade; spot(i); S.setScalar(Math.max(0.0001, on * (0.75 + v * 0.7) * fade)); lamps.setMatrixAt(i, M.compose(P, Q, S)); lamps.setColorAt(i, C.setRGB(0.12 + v * 1.7, 0.3 + v * 1.35, 0.14 + v * 0.45)); P.addScaledVector(x.dir, 0.12).setY(0.06); S.set(Math.max(0.0001, on * fade * (i === 48 ? 0 : 1)), 1, 0.2 * on + 0.0001); links.setMatrixAt(i, M.compose(P, Q, S)); links.setColorAt(i, C.setRGB(0.1 + v * 0.9, 0.35 + v * 0.8, 0.15 + v * 0.2)); } for (const m of [lamps, links]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } };
+    const R = rng(11), fire = Array.from({ length: 49 }, () => R()), s = x.screen({ at: b0.at, w: 2.5, yaw: b0.yaw, px: [900, 620], body: '#5d6f3a', round: 26, draw(/** @type {any} */ g, W, H, t) {
+      g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); text(g, '49 driving', 40, 58, { size: 62, weight: 800, color: '#ffffff' }); text(g, `${Math.round(8 + gas * 92)}%`, W - 40, 58, { size: 62, weight: 800, color: gas > 0.8 ? '#ff8a5a' : BRASS, align: 'right' });
+      for (let i = 0; i < 49; i++) { const c = i % 7, r = Math.floor(i / 7), f = (t * (1.4 + gas * 5) + fire[i]) % 1, v = (1 - f) ** 2 * (0.25 + gas * 0.75); dot(g, 78 + c * 74, 150 + r * 66, 15 + v * 14, v > 0.55 ? '#fff0b8' : v > 0.25 ? '#ffb73c' : '#2c5a3a'); }
+      text(g, 'throttle', 736, 128, { size: 46, weight: 700, color: '#dfe8d0', align: 'center' }); box(g, 650, 166, 172, 410, 26, '#1d2a20'); const h = 386 * Math.min(1, 0.08 + gas * 0.92); box(g, 662, 178 + 386 - h, 148, h, 18, gas > 0.8 ? '#ff5a3c' : '#ffb73c');
+    } });
+    let beat = 0, last = x.time(), far = 0; const run = (/** @type {number} */ d) => { pose.position.copy(x.dir).multiplyScalar(d); }, tickOn = (fade = 1) => { const n = x.time(); beat += Math.min(0.05, n - last) * (0.9 + gas * 5); last = n; light(beat, fade); }, stern = () => x.home.clone().add(pose.position).addScaledVector(x.dir, -1.2);
+    /** Drive to `d` along the line, its tracks turning as fast as the ground passes. */
+    const drive = (/** @type {number} */ d, /** @type {number} */ ms, /** @type {any} */ e, /** @type {(k: number) => void} */ on) => { const a = far; let was = far, t0 = x.time(); return x.tween(ms, (/** @type {number} */ k) => { far = a + (d - a) * k; run(far); const n = x.time(), dt = n - t0; if (dt > 0.004) { me.a.go += (Math.max(-1.2, Math.min(3, (far - was) / dt / 3)) - me.a.go) * 0.5; was = far; t0 = n; } on(k); tickOn(); }, e).then(() => { me.a.go = 0; }); };
+    lamps.count = links.count = N; light(0, 1);
+    await x.prop(lamps, () => x.prop(links, async () => { try {
+      x.see([x.home.clone().addScaledVector(x.dir, 3.5).add(near(x, 5.4)).setY(1.7), x.home.clone().addScaledVector(x.dir, 0.35).setY(1.45)], 320); x.A.signal(x.side, 'charge', 1, 500); s.open(180);
+      await x.tween(820, (/** @type {number} */ k) => { wide = Math.min(1, k * 1.6); gas = k * k * 0.75; pose.position.set(x.rnd(-1, 1) * 0.012 * k, x.rnd(0, 1) * 0.016 * k, 0); if (Math.random() < 0.25 + k * 0.5) x.spr({ p: stern().add(x.V(x.rnd(-0.6, 0.6), 0.15, x.rnd(-0.3, 0.3))), v: x.dir.clone().multiplyScalar(-x.rnd(0.6, 2)).setY(x.rnd(0.4, 1.2)), tile: 'puff', c: '#e6ddcc', s: [0.25, x.rnd(0.7, 1.3)], life: 0.55, add: 0, a: 0.55 }); tickOn(); }, x.ease.linear);
+      // off: slow to bite, then everything it has
+      s.close(160); x.see([x.mid(0.62, 1.55).add(near(x, 7.4)), x.mid(0.56, 1.25)], 900); x.dust(stern(), 8, 1.4); x.shake(0.2); let mark = 0;
+      await drive(LONG, 1120, (/** @type {number} */ k) => k * k * (1.35 - 0.35 * k), (k) => { gas = 0.75 + k * 0.25; me.a.charge = 1 - k * 0.2; if (k - mark > 0.05) { mark = k; const p = stern(); for (const q of [-0.62, 0.62]) { x.spr({ p: p.clone().addScaledVector(x.right, q).setY(1.35), v: x.dir.clone().multiplyScalar(-x.rnd(1, 3)).setY(x.rnd(0.6, 1.4)), tile: 'flame', c: x.pick(['#ffb347', '#ff7a1c', '#ffe08a']), k: 1.4, s: [0.45 + k * 0.4, 0.05], life: 0.3, add: 0.3 }); x.spr({ p: p.clone().addScaledVector(x.right, q * 1.6).setY(0.2), v: x.V(0, 0.8, 0), tile: 'puff', c: '#d9cbb4', s: [0.35, 1.3], life: 0.6, add: 0, a: 0.6 }); } } });
+      // the nose goes in under it
+      const b = x.at(0.5, 0.35); x.hit(0, 1); x.see('foe', 260); me.a.charge = 0; me.a.strike = 1; x.A.signal(x.side, 'strike', 0, 420); x.shake(1); x.tear(b, 0.85); x.shock(b, '#ffd873', { r: 2.5 }); x.ring(x.ground, '#ffb02e', { r: 5, ms: 560 }); x.dust(x.ground, 22, 2.3); x.light(b, '#ffb347', 40);
+      for (let i = 0; i < x.some(26); i++) x.spr({ p: b, v: x.dir.clone().multiplyScalar(x.rnd(1, 6)).add(x.sph(3.4)).setY(x.rnd(1, 7)), tile: x.pick(['bolt', 'spark', 'spark']), c: x.pick(['#fff0c0', '#ffd873', '#8dffb0']), k: 1.7, s: [x.rnd(0.25, 0.5), 0.05], life: x.rnd(0.35, 0.65), add: 0.3, spin: 4, g: 6 }); for (let i = 0; i < x.some(12); i++) x.block({ p: b, v: x.sph(5).setY(x.rnd(3, 8)), c: x.pick(['#5d6f3a', '#e6c46c', '#3a3a34']), s: x.V(0.18, 0.12, 0.2), life: 1 });
+      await x.wait(170); wide = 0; x.see('both', 460); x.rise(x.side, true, '#ffd873');
+      // and back to its place, at a walk
+      await drive(0, 900, x.ease.inOut, (k) => { gas = 1 - k; light(beat, 1 - Math.min(1, k * 2)); });
+    } finally { pose.position.set(0, 0, 0); me.a.go = 0; me.a.charge = 0; } }));
   },
 };

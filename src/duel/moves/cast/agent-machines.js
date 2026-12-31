@@ -1,7 +1,9 @@
 // Agent Machines: a cloud machine built round the worker and taken down, one interface with four runtimes in it, a
-// provider that is one setting, and a library of skills heavy enough to fall on somebody.
+// provider that is one setting, and a library of skills heavy enough to fall on somebody. Its special: it is stopped, goes dark,
+// and starts again with every file back.
 import { text, box, dot, ramp, typed, caret, check, NIGHT } from '../ui.js';
-import { rbox, cyl, rod, slab, gearShape, fuse, tube, ball } from '../../models/kit.js';
+import { TAU, rbox, cyl, rod, slab, gearShape, fuse, tube, ball } from '../../models/kit.js';
+import { plane } from '../parts.js';
 
 /** A slab with a picture on its face. */
 function plate(/** @type {any} */ x, /** @type {string} */ key, /** @type {[number, number, number]} */ [w, h, d], /** @type {string} */ color, /** @type {number} */ px, /** @type {any} */ draw, glow = 0.3) {
@@ -84,5 +86,28 @@ export default {
       for (let i = 0; i < x.some(30); i++) { const q = i % N, f = Math.floor(q / per); P.set(X - W / 2 + 0.25 + (q % per) * ((W - 0.36) / per), floors[f] + 0.2, 0.3); x.block({ p: tip.localToWorld(P), v: x.sph(2.5).addScaledVector(x.dir, x.rnd(1, 4)).addScaledVector(n, x.rnd(1, 3)).setY(x.rnd(1, 5)), c: q % 4 === 1 ? GO : shade[(q * 5) % 4], s: V(0.17, 0.42, 0.34), life: x.rnd(0.7, 1.2) }); } books.visible = false;
       await x.tween(170, (/** @type {number} */ k) => { tip.rotation.z = -sg * (lean + k * 0.5); }, x.ease.out); await x.tween(180, (/** @type {number} */ k) => { tip.rotation.z = -sg * (lean + 0.5 + k * 0.35); g.position.y = -k * 1.6; tip.scale.setScalar(Math.max(0.001, 1 - k * 0.6)); }, x.ease.in);
     });
+  },
+  // the machine is stopped: the light goes out of it and its files are all that is left in the air. Then it starts, each file
+  // goes home and brings a part of it back, and it stands up behind a wall of them
+  async 'files-survive'(x) {
+    const { THREE } = x, { P, yaw: y0 } = plane(x, x.side), a = x.A.sides[x.side].a, out = x.side === 'player' ? 1 : -1, yaw = y0 + out * 0.42, FILES = ['notes.md', 'plan.md', 'app.ts', 'memory.db', 'tests.ts', 'logs.txt'], N = FILES.length, chest = P(0, 1.35, 0.7);
+    const seat = FILES.map((_, i) => { const q = (i / (N - 1)) * Math.PI; return P(-Math.cos(q) * 1.62, 1.35 + Math.sin(q) * 1.35, 0.3 + Math.cos(q) * out * 0.7); });
+    const files = FILES.map((f, i) => { const o = new THREE.Group(), pic = x.pic(`file${f}`, 200, 256, (/** @type {any} */ c, /** @type {number} */ W, /** @type {number} */ H) => { c.fillStyle = '#eefcf3'; c.fillRect(0, 0, W, H); c.fillStyle = GO; c.fillRect(0, 0, W, 74); text(c, f, W / 2, 39, { size: 40, weight: 800, align: 'center', color: '#06341a', max: W - 18 }); for (let j = 0; j < 5; j++) box(c, 22, 102 + j * 29, [150, 118, 156, 92, 130][(i + j) % 5] ?? 100, 13, 6, j ? '#9fc4ae' : '#1b6a3f'); }); const q = x.mesh(x.geo('sheet', () => rbox(0.52, 0.66, 0.06, 0.05, 2)), x.mat(GO, { glow: 0.7 })), face = x.geo('leaf', () => new THREE.PlaneGeometry(0.46, 0.6)); o.add(q); for (const s of [0, 1]) { const m = x.mesh(face, x.mat('#ffffff', { map: pic, emissiveMap: pic, emissive: '#ffffff', emissiveIntensity: 0.55, rough: 0.5 })); m.position.z = s ? -0.032 : 0.032; m.rotation.y = s * Math.PI; o.add(m); } o.scale.setScalar(0.001); return x.add(o); });
+    const st = { phase: 0, home: 0 }, s = x.screen({ at: P(2.95 * out, 1.5, -0.5), w: 1.85, px: [640, 640], body: STEEL, round: 18, draw(/** @type {any} */ c, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ t) { console_(c, W, H, 'cloud machine'); const on = st.phase > 1; box(c, 32, 92, W - 64, 130, 20, on ? '#0f5a31' : '#5a1f24'); dot(c, 88, 157, 20, on ? GO : '#ff5d5d'); text(c, on ? 'running' : 'stopped', 130, 160, { size: 76, weight: 800, color: '#ffffff' }); text(c, 'files kept', 36, 280, { size: 48, mono: true, color: '#9fb0cc' }); text(c, `${st.phase ? N : Math.min(N, Math.floor(t * 14))} of ${N}`, W - 36, 280, { size: 52, weight: 800, align: 'right', color: '#ffffff' }); FILES.forEach((f, i) => { const u = 34 + (i % 2) * 296, y = 366 + Math.floor(i / 2) * 92, k = i < st.home; box(c, u, y - 36, 276, 74, 14, k ? '#0f5a31' : '#1d2738'); text(c, f, u + 18, y + 2, { size: 38, mono: true, color: k ? '#d9ffe6' : '#8fa0be', max: 190 }); if (k) check(c, u + 240, y, 20, { color: GO }); }); } });
+    const band = x.mesh(x.geo('boot', () => new THREE.TorusGeometry(1.45, 0.035, 8, 72).rotateX(Math.PI / 2)), x.lit(GO, 1.7)); band.visible = false; x.add(band); const spin = files.map(() => 0);
+    const pose = (/** @type {number} */ t) => files.forEach((o, i) => { if (spin[i]) return; o.position.copy(seat[i]); o.position.y += Math.sin(t * 5 + i) * 0.05; o.rotation.set(0, yaw + Math.sin(t * 3 + i) * 0.2, 0); });
+    try {
+      a.off = 0; x.release(0); x.see([P(3.7 * out, 1.55, 5.1), P(1.35 * out, 1.5, 0)], 320); s.open(180);
+      // out
+      const off = x.tween(430, (/** @type {number} */ k) => { a.off = k; }, x.ease.inOut); for (let i = 0; i < N; i++) x.wait(110 + i * 38).then(() => x.tween(230, (/** @type {number} */ k) => { const o = files[i]; o.position.lerpVectors(chest, seat[i], k); o.scale.setScalar(Math.max(0.001, k)); o.rotation.set(0, yaw + (1 - k) * 4, 0); }, x.ease.back));
+      await off; st.phase = 1; x.dust(x.home, 10, 0.8, '#8a939c'); x.shake(0.16); await x.tween(420, (/** @type {number} */ k) => pose(k * 0.42), x.ease.linear);
+      // and back
+      band.visible = true; st.phase = 2; x.ring(x.home, GO, { r: 2.4 }); x.tween(760, (/** @type {number} */ k) => { band.position.copy(x.home).setY(0.05 + k * 2.7); band.scale.setScalar(1 - Math.abs(k - 0.5) * 0.25); }, x.ease.linear);
+      const flights = files.map(async (o, i) => { await x.wait(40 + i * 92); spin[i] = 1; const p0 = o.position.clone(); await x.tween(200, (/** @type {number} */ k) => { o.position.lerpVectors(p0, chest, k); o.rotation.y = yaw + k * 6.283; o.scale.setScalar(1 - k * 0.55); x.spr({ p: o.position, tile: 'glow', c: GO, k: 1.1, s: [0.5, 0], life: 0.2, add: 0.4 }); }, x.ease.in); o.visible = false; st.home = i + 1; a.off = 1 - (i + 1) / N; x.spr({ p: chest, tile: 'ring', c: '#b9ffd4', k: 1.1, s: [0.3, 1.2], life: 0.2, add: 0.2 }); x.light(chest, GO, 5 + i * 2); x.shake(0.08 + i * 0.02); });
+      for (const t0 = x.time(); x.time() - t0 < 0.42;) { pose(0.42 + x.time() - t0); await x.wait(16); } await Promise.all(flights);
+      band.visible = false; a.off = 0; x.A.signal(x.side, 'charge', 0.9, 110).then(() => x.A.signal(x.side, 'charge', 0, 320)); x.A.bob(x.side); x.pillar(x.home, GO, { r: 1.5, ms: 560 }); x.ring(x.home, '#b9ffd4', { r: 3.4 }); x.shock(chest, '#8dffb9', { r: 2.5 }); x.shake(0.3); x.gust(x.home, 0.8); s.close(220);
+      // the files stand round it as a wall, then sink into its barrier
+      files.forEach((o) => { o.visible = true; }); await x.tween(420, (/** @type {number} */ k) => files.forEach((o, i) => { const q = (i / N) * TAU + k * 1.5, r = 1.75; o.position.set(x.home.x + Math.cos(q) * r, 1.15, x.home.z + Math.sin(q) * r); o.rotation.set(0, Math.PI / 2 - q, 0); o.scale.setScalar(Math.max(0.001, Math.sin(Math.min(1, k * 1.1) * Math.PI) * 1.7)); }), x.ease.linear);
+    } finally { a.off = 0; for (const o of [...files, band]) x.drop(o); }
   },
 };

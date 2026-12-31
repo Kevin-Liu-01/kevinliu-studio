@@ -1,5 +1,5 @@
 // Claude of Tanks: a dart checked against a plate and its angle, an X-ray replay of a shell's way through a tank, one record that
-// builds the whole tank, and the switch that turns 7 against 7 into 14 against 14.
+// builds the whole tank, the switch that turns 7 against 7 into 14 against 14, and the five shells, each fired its own way.
 import { text, box, line, dot, check, ramp } from '../ui.js';
 import { OUT } from '../../gfx.js';
 import { rbox, cyl, ball, tor, lathe, poly, slab, fuse } from '../../models/kit.js';
@@ -21,6 +21,22 @@ function boom(/** @type {any} */ x, /** @type {any} */ p, k = 1) {
 /** A tank seen from the side, nose to +z, 4 long and 1.3 high: hull, tracks, turret, gun. */
 const hull = () => fuse(slab(poly([[-1.5, 0.35, 0.05], [-1.3, 0.12, 0.05], [1.25, 0.12, 0.05], [1.62, 0.5, 0.04], [1.0, 0.82, 0.04], [-1.5, 0.82, 0.05]]), 1.1, 0.03, 1, 3).rotateY(-PI / 2), slab(poly([[-0.95, 0.84, 0.05], [0.5, 0.84, 0.04], [0.82, 1.02, 0.05], [0.4, 1.3, 0.05], [-0.9, 1.3, 0.08]]), 1.1, 0.04, 1, 3).rotateY(-PI / 2), cyl(0.075, 1.7, 14).rotateX(PI / 2).translate(0, 1.07, 1.6), cyl(0.12, 0.26, 14).rotateX(PI / 2).translate(0, 1.07, 2.36), cyl(0.2, 0.12, 14).translate(-0.24, 1.36, -0.3));
 const tracks = () => fuse(...[-0.74, 0.74].map((s) => slab(poly([[-1.7, 0.34, 0.12], [-1.35, 0, 0.12], [1.35, 0, 0.12], [1.72, 0.42, 0.12], [1.5, 0.64, 0.08], [-1.6, 0.64, 0.08]]), 0.34, 0.02, 1, 4).rotateY(-PI / 2).translate(s, 0, 0)), ...[-0.94, 0.94].flatMap((s) => [-1.05, -0.52, 0, 0.52, 1.05].map((z) => cyl(0.2, 0.06, 14).rotateZ(PI / 2).translate(s, 0.27, z))));
+/** The end of its gun, wherever that is now. */
+const muzzle = (/** @type {any} */ x) => { const o = x.A.sides[x.side]?.m?.root.getObjectByName('port'); if (!o) return x.from(0.72, 1.4); o.updateWorldMatrix(true, false); return o.getWorldPosition(x.V()); };
+const SHELLS = [['AP', '#c9ced6'], ['APCR', '#7fd08a'], ['HEAT', '#ff6a3c'], ['HE', '#ffd23c'], ['APFSDS', '#8fe0ff']];
+/** One of the five, nose to +z, about a metre long: a solid shot, a light shot with a hard core, a finned charge, a fat bomb, a dart in its three petals. */
+function shot(/** @type {any} */ x, /** @type {number} */ i) {
+  const turned = (/** @type {number[][]} */ p) => lathe(p, 22).rotateX(PI / 2), brass = x.mat('#d9a441', { rough: 0.32, metal: 0.8 }), hue = SHELLS[i]?.[1] ?? '#ffffff', fins = (/** @type {number} */ n, /** @type {number} */ r, /** @type {number} */ z) => Array.from({ length: n }, (_, j) => slab(poly([[0.02, z], [r, z - 0.05], [r, z + 0.12], [0.02, z + 0.24]]), 0.018, 0.004, 1, 2).rotateX(PI / 2).rotateZ((j / n) * PI * 2));
+  const m = grp(x, x.mesh(x.geo(`five${i}`, () => [
+    () => turned([[0, -0.42], [0.15, -0.42], [0.155, 0.0], [0.13, 0.22], [0.07, 0.4], [0, 0.48]]),
+    () => turned([[0, -0.4], [0.16, -0.4], [0.16, -0.28], [0.07, -0.2], [0.07, -0.02], [0.16, 0.06], [0.15, 0.16], [0.05, 0.42], [0, 0.5]]),
+    () => fuse(turned([[0, -0.16], [0.05, -0.16], [0.15, -0.04], [0.155, 0.16], [0.05, 0.3], [0.035, 0.5], [0.05, 0.505], [0.05, 0.54], [0, 0.55]]), cyl(0.03, 0.36, 10).rotateX(PI / 2).translate(0, 0, -0.3), ...fins(6, 0.2, -0.46)),
+    () => turned([[0, -0.4], [0.14, -0.4], [0.19, -0.2], [0.2, 0.05], [0.16, 0.28], [0.06, 0.42], [0.06, 0.48], [0, 0.49]]),
+    () => fuse(cyl(0.035, 1.0, 12).rotateX(PI / 2), new x.THREE.ConeGeometry(0.035, 0.24, 12).rotateX(PI / 2).translate(0, 0, 0.62), ...fins(4, 0.15, -0.52)),
+  ][i]?.()), x.mat(['#4a4f5a', '#5f9a68', '#c23a22', '#6d7a45', '#e6ebf2'][i], { rough: 0.35, metal: 0.55, glow: 0.08 })), x.mesh(x.geo(`fiveb${i}`, () => (i === 4 ? cyl(0.04, 0.05, 10).rotateX(PI / 2).translate(0, 0, -0.3) : fuse(tor(0.16, 0.022, 24).translate(0, 0, i === 2 ? 0.06 : -0.3), tor(i === 3 ? 0.195 : 0.155, 0.016, 24).translate(0, 0, i === 2 ? 0.13 : -0.04)))), i === 0 ? brass : x.mat(hue, { glow: 0.55 })));
+  if (i === 4) m.add(...[0, 1, 2].map((j) => { const q = x.mesh(x.geo('fivep', () => slab(poly([...Array.from({ length: 7 }, (_, a) => [Math.sin(-0.96 + a * 0.32) * 0.17, Math.cos(-0.96 + a * 0.32) * 0.17]), ...Array.from({ length: 7 }, (_, a) => [Math.sin(0.96 - a * 0.32) * 0.05, Math.cos(0.96 - a * 0.32) * 0.05])]), 0.34, 0.012, 1, 4)), x.mat(j ? '#6d7a45' : '#8a9a58', { rough: 0.5 })); q.rotation.z = j * 2.094 + 0.3; q.userData.z = q.rotation.z; return q; }));
+  return m;
+}
 /** The shell: a turned nose and a driving band. */
 const shellG = () => lathe([[0, -0.42], [0.15, -0.42], [0.16, -0.3], [0.19, -0.27], [0.19, -0.2], [0.16, -0.17], [0.16, 0.08], [0.12, 0.28], [0.05, 0.44], [0, 0.48]], 24).rotateX(PI / 2);
 
@@ -112,21 +128,23 @@ export default {
     }));
     x.A.bob(x.side); x.ring(x.home, x.d.hue, { r: 3 }); x.aura(x.side, AMBER); await x.wait(260); await s.close();
   },
-  // seven roll up, the switch is thrown, seven more drop in behind them, and all fourteen fire
+  // seven roll up, the switch is thrown, seven more roll up behind them, and all fourteen fire
   async 'column-fire'(x) {
     const { THREE } = x, f = flip(x), n = x.hits, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = x.V(), P = x.V();
     const bodies = x.inst(x.geo('mini', () => hull().scale(0.24, 0.27, 0.24)), x.mat(SAND, { rough: 0.55 }), 14), treads = x.inst(x.geo('minit', () => tracks().scale(0.24, 0.27, 0.24)), x.mat(DARK, { rough: 0.7 }), 14), t0 = Array.from({ length: 14 }, () => 0), back = Array.from({ length: 14 }, () => 0);
     const spot = (/** @type {number} */ i) => [((i % 7) - 3) * 0.78 + (i > 6 ? 0.39 : 0), i > 6 ? 1.75 : 2.7 - Math.abs((i % 7) - 3) * 0.13];
-    const place = () => { for (let i = 0; i < 14; i++) { const [a, z] = spot(i), k = t0[i]; P.set(a, i > 6 ? (1 - k) * 3.4 : 0, i > 6 ? z : z - (1 - k) * 2.2); P.z -= back[i] * 0.16; S.setScalar(k > 0 ? Math.min(1, k * 4) * (i > 6 ? 1 + Math.sin(Math.min(1, k) * PI) * 0.12 : 1) : 0.0001); M.compose(P, Q, S); bodies.setMatrixAt(i, M); treads.setMatrixAt(i, M); back[i] *= 0.86; } bodies.instanceMatrix.needsUpdate = treads.instanceMatrix.needsUpdate = true; };
+    const place = () => { for (let i = 0; i < 14; i++) { const [a, z] = spot(i), k = t0[i]; P.set(a, 0, z - (1 - k) * (i > 6 ? 2.9 : 2.2)); P.z -= back[i] * 0.16; S.setScalar(k > 0 ? Math.min(1, k * 4) * 1 : 0.0001); M.compose(P, Q, S); bodies.setMatrixAt(i, M); treads.setMatrixAt(i, M); back[i] *= 0.86; } bodies.instanceMatrix.needsUpdate = treads.instanceMatrix.needsUpdate = true; };
     place(); for (const m of [bodies, treads]) { m.position.copy(x.home); m.rotation.y = Math.atan2(x.dir.x, x.dir.z); }
     // the switch
     const knob = grp(x, x.mesh(x.geo('knob', () => cyl(0.3, 0.2, 32).rotateX(PI / 2)), x.mat('#ffffff', { rough: 0.25 })), at(x.mesh(x.geo('knobr', () => tor(0.17, 0.03, 28)), x.mat(AMBER, { glow: 0.5 })), 0, 0, 0.1)), track = x.mesh(x.geo('track', () => rbox(1.35, 0.72, 0.16, 0.36)), x.mat(DARK, { rough: 0.4 })), word = (/** @type {string} */ q, /** @type {number} */ px, /** @type {string} */ c) => at(sheet(x, `w${q}`, 1.45, 0.62, 300, 128, (/** @type {any} */ g) => { box(g, 6, 10, 288, 108, 30, c); text(g, q, 150, 66, { size: 74, weight: 800, align: 'center', color: '#fff' }); }), px, 0, 0.02);
     const sw = grp(x, track, knob, word('7 v 7', -1.5, '#5c5140'), word('14 v 14', 1.5, '#e8701a')), look = [x.home.clone().addScaledVector(x.dir, -0.4).add(near(x, 5.6)).setY(2.75), x.mid(0.52, 1.35)]; sw.position.copy(x.mid(f > 0 ? 0.6 : 0.42, 2.55)); knob.position.set(-0.32, 0, 0.12); sw.scale.setScalar(0.001);
     await x.prop(bodies, () => x.prop(treads, () => x.prop(sw, async () => {
       x.see(look, 320); x.release(0.1); x.tween(240, (/** @type {number} */ k) => { sw.scale.setScalar(Math.max(0.001, k * 0.8)); }, x.ease.back); const turn = () => { sw.lookAt(look[0]); };
-      await x.tween(330, (/** @type {number} */ k) => { turn(); for (let i = 0; i < 7; i++) t0[i] = Math.min(1, Math.max(0, k * 1.6 - i * 0.09)); place(); }, x.ease.out);
-      await x.tween(130, (/** @type {number} */ k) => { knob.position.x = -0.32 + k * 0.64; }, x.ease.inOut); x.shock(sw.position, AMBER, { r: 0.9, ms: 240 });
-      await x.tween(300, (/** @type {number} */ k) => { for (let i = 7; i < 14; i++) t0[i] = Math.min(1, Math.max(0, k * 1.7 - (i - 7) * 0.1)); place(); }, x.ease.out); x.dust(x.mid(0.25, 0), 10, 1.6); x.shake(0.25);
+      const roll = (/** @type {number} */ k) => { const q = Math.min(1, Math.max(0, k)); return q * q * (3 - 2 * q); }, grit = () => { if (Math.random() < 0.4) x.dust(bodies.localToWorld(x.V(x.rnd(-2.6, 2.6), 0, 1.4)), 1, 0.5); };
+      // both rows drive up at a tank's pace and stop
+      await x.tween(960, (/** @type {number} */ k) => { turn(); for (let i = 0; i < 7; i++) t0[i] = roll(k * 1.2 - i * 0.033); place(); grit(); }, x.ease.linear);
+      x.tween(150, (/** @type {number} */ k) => { knob.position.x = -0.32 + k * 0.64; }, x.ease.inOut); x.shock(sw.position, AMBER, { r: 0.9, ms: 240 });
+      await x.tween(900, (/** @type {number} */ k) => { for (let i = 7; i < 14; i++) t0[i] = roll(k * 1.2 - (i - 7) * 0.033); place(); grit(); }, x.ease.linear); x.dust(x.mid(0.25, 0), 10, 1.6); x.shake(0.25);
       const world = (/** @type {number} */ i) => bodies.localToWorld(x.V(spot(i)[0], 0.32, spot(i)[1] + 0.6));
       for (let v = 0; v < n; v++) {
         if (v === n - 1) x.see([x.mid(0.32, 1.9).add(near(x, 4.4)), x.at(0.5).setY(1.1)], 320);
@@ -135,5 +153,28 @@ export default {
       }
       x.tween(220, (/** @type {number} */ k) => { sw.scale.setScalar(Math.max(0.001, 0.8 - k * 0.8)); }); await x.tween(260, (/** @type {number} */ k) => { place(); bodies.position.y = treads.position.y = -k * 0.5; }, x.ease.in);
     })));
+  },
+  // five kinds hang over it, each with its name; they drop into the breech one by one and every one kills its own way
+  async 'five-shells'(x) {
+    const n = x.hits, yaw = Math.atan2(near(x).x, near(x).z), rack = SHELLS.map(([q = '', c = ''], i) => { const m = shot(x, i), tag = at(sheet(x, `five:${q}`, 0.78, 0.25, 312, 100, (/** @type {any} */ g) => { box(g, 4, 4, 304, 92, 20, '#1d1a14', c, 7); text(g, q, 156, 53, { size: 66, weight: 800, color: '#ffffff', align: 'center' }); }), 0, 0, 0), g = grp(x, m, tag); m.rotation.y = Math.atan2(x.dir.x, x.dir.z); tag.rotation.y = yaw; tag.position.y = -0.36; g.scale.setScalar(0.001); return { g, m, tag }; });
+    const home = x.from(0.95, -0.4), spot = (/** @type {number} */ i) => x.home.clone().addScaledVector(x.dir, 3.15 - i * 0.92).setY(3.1).add(near(x, 0.5)), q = x.V(), land = (/** @type {number} */ i, p = x.at(0.5, 0)) => { x.hit(i, n); x.sparks(p, 10); };
+    x.see([x.mid(0.43, 2.2).add(near(x, 9.7)), x.mid(0.43, 1.75)], 320);
+    /** From the gun to the foe: nose along its path, a tail of its colour. */
+    const go = (/** @type {any} */ m, /** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ ms, arc = 0, /** @type {string} */ c = '#ffb45a', size = 0.3, spin = 0) => x.tween(ms, (/** @type {number} */ k) => { m.position.lerpVectors(a, b, k); m.position.y += 4 * arc * k * (1 - k); q.lerpVectors(a, b, k + 0.02); q.y += 4 * arc * (k + 0.02) * (0.98 - k); m.lookAt(q); m.rotateZ(k * spin); for (let j = 0; j < 2; j++) x.spr({ p: m.position, tile: 'glow', c, k: 1.5, s: [size, 0], life: 0.2, add: 0.5 }); if (arc) x.spr({ p: m.position, tile: 'puff', c: '#d8cbb4', s: [0.22, 0.8], life: 0.5, add: 0, a: 0.65 }); }, x.ease.linear);
+    const fly = [
+      async (/** @type {any} */ m, /** @type {any} */ a) => { const b = x.at(0.5, 0.1).addScaledVector(x.right, -0.3); await go(m, a, b, 230, 0, '#e8edf5', 0.24, 9); land(0, b); x.spr({ p: b, tile: 'burst', c: '#ffffff', k: 1.3, s: [0.2, 1.0, 0.6], life: 0.13, add: 0.3 }); for (let i = 0; i < x.some(8); i++) x.block({ p: b, v: x.dir.clone().multiplyScalar(x.rnd(3, 7)).add(x.sph(2)), c: x.pick(['#8d98a6', '#5c6673', '#ffb45a']), s: x.V(0.1, 0.06, 0.16), life: 0.7 }); x.shake(0.3); await go(m, b, b.clone().addScaledVector(x.dir, 2.4), 90, 0, '#e8edf5', 0.2); },
+      async (/** @type {any} */ m, /** @type {any} */ a) => { const b = x.at(0.72, 0.2).addScaledVector(x.right, 0.25); await go(m, a, b, 150, 0, '#8dffa4', 0.4, 12); land(1, b); x.spr({ p: b, tile: 'star', c: '#d6ffdf', k: 1.6, s: [0.3, 1.5, 0.3], life: 0.18, add: 0.4 }); x.shake(0.3); await go(m, b, b.clone().add(x.V(0, 4.2, 0)).addScaledVector(x.right, 1.6), 260, 0, '#8dffa4', 0.36, 20); },
+      async (/** @type {any} */ m, /** @type {any} */ a) => { const b = x.at(0.55, 0.9), e = x.at(0.55, -1.7); await go(m, a, b, 330, 0.1, '#ff8a3c', 0.36, 7); m.visible = false; const jet = x.mesh(x.geo('jet', () => lathe([[0.3, 0], [0.1, 0.12], [0.045, 0.6], [0.015, 1], [0, 1.02]], 20).rotateX(PI / 2)), x.lit('#ffb27a', 2.2)); jet.position.copy(b); jet.lookAt(e); x.spr({ p: b, tile: 'burst', c: '#ff7a3c', k: 1.4, s: [0.3, 1.5, 1.1], life: 0.2, add: 0.2 }); await x.prop(jet, async () => { let on = false; await x.tween(230, (/** @type {number} */ k) => { const w = k < 0.6 ? 1 : (1 - k) / 0.4; jet.scale.set(w + 0.001, w + 0.001, b.distanceTo(e) * Math.min(1, k * 4) + 0.01); if (k > 0.22 && !on) { on = true; land(2); x.shake(0.45); } if (k < 0.7) x.spr({ p: e, v: x.dir.clone().multiplyScalar(x.rnd(3, 8)).add(x.sph(1.6)), tile: 'spark', c: '#ffb27a', k: 1.8, s: [0.3, 0.02], life: 0.3, long: 0.25, add: 0.4 }); }, x.ease.linear); }); },
+      async (/** @type {any} */ m, /** @type {any} */ a) => { const b = x.at(0.6, 0.1); await go(m, a, b, 520, 1.9, '#ffd23c', 0.3, 3); m.visible = false; land(3, b); boom(x, b, 2); x.ring(x.ground, '#ffb43a', { r: 4, ms: 460 }); x.dust(x.ground, 18, 2.2); x.light(b, '#ffb43a', 34); x.shake(0.75); for (let i = 0; i < x.some(12); i++) x.block({ p: x.ground.clone().setY(0.2), v: x.sph(4).setY(x.rnd(3, 7)), c: x.pick(['#6d7a45', '#5d5348', '#ffb43a']), s: x.V(0.16, 0.12, 0.2), life: 0.9 }); },
+      async (/** @type {any} */ m, /** @type {any} */ a) => { const b = x.at(0.55, 0.1), petals = m.children.slice(2), c = a.clone().lerp(b, 0.62), far = b.clone().addScaledVector(x.dir, 3); m.scale.setScalar(1.5); x.tween(300, (/** @type {number} */ k) => { for (const p of petals) { const z = p.userData.z; p.position.set(-Math.sin(z) * k * 1.0, Math.cos(z) * k * 1.0, -k * k * 1.6); p.rotation.x = -k * 2.4; p.scale.setScalar(1 - k * 0.5); } }, x.ease.out).then(() => { for (const p of petals) p.visible = false; }); await go(m, a, c, 210, 0, '#8fe0ff', 0.4); await go(m, c, b, 90, 0, '#8fe0ff', 0.5); land(4, b); x.tear(b, 0.75); x.shake(0.95); x.shock(b, '#8fe0ff', { r: 2 }); boom(x, b, 1.4); x.ring(x.ground, '#8fe0ff', { r: 4.4, ms: 520 }); for (let i = 0; i < 3; i++) { const h = x.mesh(x.geo('fiveh', () => tor(1, 0.03, 60)), x.lit(i % 2 ? '#ffffff' : '#8fe0ff', 1.4)); h.position.copy(b).addScaledVector(x.dir, 0.5 + i * 0.75); h.rotation.y = Math.atan2(x.dir.x, x.dir.z); x.wait(i * 35).then(() => x.prop(h, () => x.tween(300, (/** @type {number} */ k) => { const w = (0.2 + k * (1.3 - i * 0.2)); h.scale.set(w, w, Math.max(0.05, 1 - k)); }, x.ease.out))); } await go(m, b, far, 130, 0, '#8fe0ff', 0.5); },
+    ];
+    await x.prop(grp(x, ...rack.map((o) => o.g)), async () => {
+      await Promise.all(rack.map(async ({ g }, i) => { const b = spot(i); await x.wait(i * 45); await x.tween(300, (/** @type {number} */ k) => { g.position.lerpVectors(home, b, k); g.position.y += Math.sin(k * PI) * 0.5; g.scale.setScalar(Math.max(0.001, k * 1.05)); }, x.ease.out); })); await x.wait(90);
+      await Promise.all(rack.map(async ({ g, m, tag }, i) => {
+        await x.wait([0, 380, 720, 1080, 1730][i]); const a = g.position.clone(), b = muzzle(x).addScaledVector(x.dir, -0.9); await x.tween(120, (/** @type {number} */ k) => { g.position.lerpVectors(a, b, k); g.scale.setScalar(1.05 - k * 0.6); tag.scale.setScalar(Math.max(0.001, 1 - k * 1.6)); }, x.ease.in); tag.visible = false;
+        const p = muzzle(x); if (i === 0) x.release(-0.15); else { x.A.signal(x.side, 'strike', 1, 45); x.wait(60).then(() => x.A.signal(x.side, 'strike', 0, 240)); } const big = i === 4 ? 1.5 : 0.8; x.spr({ p, tile: 'burst', c: SHELLS[i]?.[1], k: 1.2, s: [0.25 * big, 1.1 * big, 0.6 * big], life: 0.13, add: 0.2 }); for (let j = 0; j < x.some(5 * big); j++) x.spr({ p, v: x.dir.clone().multiplyScalar(x.rnd(1, 4)).add(x.sph(1)), tile: 'puff', c: '#d8cbb4', s: [0.25, x.rnd(0.7, 1.2) * big], life: 0.6, add: 0, a: 0.7, drag: 3 }); x.light(p, SHELLS[i]?.[1], 12 * big); x.dust(x.home, 4, 1.4);
+        g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1); m.position.copy(p); if (i === 2) x.see('foe', 420); await fly[i]?.(m, p); m.visible = false;
+      })); await x.wait(180);
+    });
   },
 };

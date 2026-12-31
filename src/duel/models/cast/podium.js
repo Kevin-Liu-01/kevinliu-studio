@@ -1,87 +1,97 @@
-// The cup on its steps: laurels, numbered team tokens, a judge's pin hopping five tables, the status matrix on the back
-import { THREE, TAU, FACE, rbox, cyl, ball, tor, tube, poly, slab, lathe, rng, fuse, sm } from '../kit.js';
+// The cup as a champion: a fluted gold trophy for a chest, its lid the helm over a face in shadow, its handles for shoulders, laurels
+// for wings. It carries a judge's gavel and a coin as a shield, and wears 1, 2 and 3 and a skirt of team tokens.
+import { THREE, TAU, rbox, cyl, ball, tube, poly, slab, lathe, fuse, limb, eyes, sm } from '../kit.js';
+import { at, dye, print, sheet, word, pad, MONO } from '../print.js';
 
-const MONO = '"Katagami Mono", Menlo, monospace';
-const S = 1024;
-/** Turn a solid, then move it. */
-const at = (geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (rx) geo.rotateX(rx); if (ry) geo.rotateY(ry); if (rz) geo.rotateZ(rz); return geo.translate(x, y, z); };
-/** Dye a solid one colour, darker towards its foot. Its uv sits on the sheet's blank corner, so it can join printed parts. */
-function dye(geo, hex, foot = 0.8) {
-  const p = geo.attributes.position.array, n = p.length / 3, q = new THREE.Color(hex), c = new Float32Array(p.length); let lo = Infinity, hi = -Infinity;
-  for (let i = 1; i < p.length; i += 3) { if (p[i] < lo) lo = p[i]; if (p[i] > hi) hi = p[i]; }
-  const d = (1 - foot) / (hi - lo || 1), e = foot - lo * d;
-  for (let i = 0; i < p.length; i += 3) { const s = e + p[i + 1] * d; c[i] = q.r * s; c[i + 1] = q.g * s; c[i + 2] = q.b * s; }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2).fill(4 / S), 2));
-  return geo;
-}
-/** Print the sheet's rectangle [x, y, w, h] (pixels) over a solid's front, `gw` by `gh`. */
-function print(geo, [x, y, w, h], gw, gh) {
-  const p = geo.attributes.position, n = p.count, u = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { u[i * 2] = (x + (p.getX(i) / gw + 0.5) * w) / S; u[i * 2 + 1] = 1 - (y + (0.5 - p.getY(i) / gh) * h) / S; }
-  geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-  return geo;
-}
-const decal = (w, h, r) => print(new THREE.PlaneGeometry(w, h), r, w, h);
-/** One line of type. */
-function word(c, s, x, y, px, fill, weight = 700, align = 'left', face = FACE) { c.font = `${weight} ${px}px ${face}`; c.textAlign = align; c.fillStyle = fill; c.fillText(s, x, y); }
-const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+const NUMS = [65, 13, 28, 50, 45, 4, 69, 57, 49, 8, 46, 21, 53, 51, 19, 32], ORG = '#f2691c', RUST = '#a83a10', COAL = '#2a2723', CREAM = '#ffe9cf', GOLD = '#ffb325', LEAF = '#a8c832', NIGHT = '#17150e';
+const tor = (/** @type {number} */ r, /** @type {number} */ t, n = 36) => new THREE.TorusGeometry(r, t, 8, n), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), tone = (/** @type {number} */ i) => (i < 5 ? ORG : i < 8 ? RUST : i < 13 ? COAL : CREAM), TOKEN = (/** @type {number} */ i) => [(i % 8) * 128, (i >> 3) * 128, 128, 128], STEP = (/** @type {number} */ i) => [i * 256, 256, 256, 256];
 
-const TOKEN = (i) => [(i % 8) * 128, Math.floor(i / 8) * 128, 128, 128], NUMS = [65, 13, 28, 50, 45, 4, 69, 57, 49, 8, 46, 21, 53, 51, 19, 32], ORG = '#f2691c', RUST = '#a83a10', COAL = '#2e2b28', CREAM = '#ffe9cf', OLIVE = '#2c2a14', GOLD = '#ffac24';
-const tone = (i) => (i < 5 ? ORG : i < 8 ? RUST : i < 13 ? COAL : CREAM);
-// what is printed: sixteen tokens, the three step fronts, the matrix's header, five tables, the engraved plate
-function paint(c) {
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, S, S);
-  NUMS.forEach((n, i) => { const [x, y] = TOKEN(i); c.fillStyle = tone(i); c.fillRect(x, y, 128, 128); c.strokeStyle = i > 12 ? 'rgba(168,58,16,.6)' : 'rgba(255,235,210,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(x + 64, y + 64, 50, 0, TAU); c.stroke(); word(c, String(n), x + 64, y + 86, 60, i > 12 ? RUST : CREAM, 900, 'center'); });
-  [['1', '3 points', '#e98a00', '#fff6dc'], ['2', '2 points', '#8f8a7a', '#ffffff'], ['3', '1 point', '#b0561c', '#fff0e0']].forEach(([n, s, bg, fg], i) => { const x = i * 320; const q = c.createLinearGradient(x, 256, x, 512); q.addColorStop(0, bg); q.addColorStop(1, '#3a2a08'); c.fillStyle = q; c.fillRect(x, 256, 320, 256); c.strokeStyle = 'rgba(255,240,200,.6)'; c.lineWidth = 5; c.strokeRect(x + 14, 270, 292, 228); word(c, n, x + 160, 420, 170, fg, 900, 'center'); word(c, s, x + 160, 474, 36, fg, 700, 'center'); });
-  c.fillStyle = '#1c1a0e'; c.fillRect(0, 512, 1024, 110); word(c, 'Status matrix', 30, 586, 58, '#ffffff', 800); word(c, 'brighter with each review', 994, 584, 36, '#ff9a5c', 600, 'right');
-  for (let i = 0; i < 5; i++) { const x = i * 160; box(c, x, 630, 160, 160, 0, '#fff3dc'); c.strokeStyle = ORG; c.lineWidth = 8; c.strokeRect(x + 10, 640, 140, 140); word(c, String(41 + i), x + 80, 738, 74, '#3a2a08', 900, 'center'); word(c, 'table', x + 80, 672, 22, ORG, 700, 'center', MONO); }
-  c.fillStyle = '#8a5a08'; c.fillRect(0, 800, 640, 150); c.strokeStyle = '#ffe08a'; c.lineWidth = 5; c.strokeRect(12, 812, 616, 126); word(c, 'TOP THREE', 320, 878, 66, '#fff0b8', 900, 'center'); word(c, 'ranked by average', 320, 920, 32, '#ffe08a', 600, 'center');
-  c.fillStyle = '#ffffff'; c.fillRect(0, S - 12, 12, 12);
+// ---- a two-bone limb: `u` and `l` (each drawn along +y) from A to B, the joint pushed toward `pole`
+const D = V(), H = V(), X = V(), Z = V(), J = V(), M = new THREE.Matrix4();
+function bend(/** @type {any} */ u, /** @type {any} */ l, /** @type {any} */ A, /** @type {any} */ B2, /** @type {any} */ pole, /** @type {number} */ L1, /** @type {number} */ L2) {
+  D.subVectors(B2, A); const d = Math.max(0.05, Math.min(D.length(), L1 + L2 - 0.004)); D.normalize(); H.copy(pole).addScaledVector(D, -pole.dot(D)).normalize();
+  const c = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))); J.copy(A).addScaledVector(D, L1 * c).addScaledVector(H, L1 * Math.sqrt(1 - c * c));
+  const lay = (/** @type {any} */ o, /** @type {any} */ from, /** @type {any} */ to) => { H.subVectors(to, from).normalize(); Z.copy(pole).addScaledVector(H, -pole.dot(H)).normalize(); X.crossVectors(H, Z); o.position.copy(from); o.quaternion.setFromRotationMatrix(M.makeBasis(X, H, Z)); };
+  lay(u, A, J); lay(l, J, B2);
+}
+/** A closed hand round a bar that runs along y, `r` thick: the palm behind it (-z), `n` fingers of `f` wrapped to the front, the thumb across them. */
+function fist(/** @type {number} */ r, /** @type {number} */ f, n = 3) {
+  const q = r + f * 0.8, out = [at(ball(1, 16).scale(q + f * 0.75, f * n * 0.98, q * 0.95), 0, 0, -q * 0.62), new THREE.CapsuleGeometry(r + f * 0.35, f * n * 1.1, 4, 12)];
+  for (let i = 0; i < n; i++) { const y = (i - (n - 1) / 2) * f * 1.72; out.push(at(new THREE.TorusGeometry(q, f, 10, 16, 4.1), 0, y, 0, Math.PI / 2, 2.6), at(ball(f, 10), Math.cos(2.6 - 4.1) * q, y, -Math.sin(2.6 - 4.1) * q)); }
+  out.push(limb([[-q * 0.7, f * n * 0.55, -q * 0.7], [-q * 1.05, f * n * 0.75, q * 0.25], [-q * 0.3, f * n * 0.62, q * 1.1]], [f * 1.05, f, f * 0.8], 10, 9)); return fuse(out);
+}
+
+// what is printed: sixteen team tokens, the three places, the matrix of reviews, the plate
+function paint(/** @type {any} */ c) {
+  NUMS.forEach((n, i) => { const [x = 0, y = 0] = TOKEN(i); pad(c, x, y, 128, 128, 0, tone(i)); c.strokeStyle = i > 12 ? 'rgba(168,58,16,.7)' : 'rgba(255,235,210,.65)'; c.lineWidth = 5; c.beginPath(); c.arc(x + 64, y + 64, 52, 0, TAU); c.stroke(); word(c, String(n), x + 64, y + 87, 66, i > 12 ? RUST : CREAM, 900, 'center'); });
+  [['1', '3 points', '#ff9d14', '#4a1a04'], ['2', '2 points', '#b9b6aa', '#2a2723'], ['3', '1 point', '#c4642a', '#2c0f04']].forEach(([n = '', s = '', bg = '', fg = ''], i) => { const [x = 0, y = 0] = STEP(i); pad(c, x, y, 256, 256, 0, bg); c.strokeStyle = fg; c.lineWidth = 7; c.beginPath(); c.arc(x + 128, y + 128, 108, 0, TAU); c.stroke(); word(c, n, x + 128, y + 174, 168, fg, 900, 'center'); word(c, s, x + 128, y + 210, 30, fg, 800, 'center'); });
+  pad(c, 0, 512, 512, 384, 0, NIGHT); word(c, 'Status matrix', 28, 572, 52, '#ffffff', 800); for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) { const n = (x * 5 + y * 3 + ((x * y) % 4)) % 4; pad(c, 28 + x * 51, 600 + y * 48, 42, 38, 8, /** @type {string} */ (['#3a3324', '#8a3a12', '#d95c16', '#ffb325'][n])); } word(c, 'brighter with each review', 28, 878, 30, '#ff9a5c', 600);
+  pad(c, 512, 512, 512, 128, 0, '#3a2404'); c.strokeStyle = GOLD; c.lineWidth = 8; c.strokeRect(524, 524, 488, 104); word(c, 'TOP THREE', 768, 602, 76, '#ffe08a', 900, 'center');
+  pad(c, 512, 640, 512, 128, 0, NIGHT); word(c, 'PODIUM', 768, 734, 92, GOLD, 900, 'center'); word(c, '', 0, 0, 10, '#fff', 400, 'left', MONO);
 }
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), sheet = k.tex(S, S, paint), on = { vertexColors: true }, skin = (m) => { m.map = sheet; return m; }, HP = Math.PI / 2, R = rng(31), O = new THREE.Object3D(), C = new THREE.Color();
-  const gloss = skin(k.mat('#ffffff', { ...on, rough: 0.2, coat: 1 })), matte = skin(k.mat('#ffffff', { ...on, rough: 0.6 })), gold = k.mat('#ffb12e', { rough: 0.16, metal: 0.92, coat: 0.7, glow: 0.12, emissive: '#ff7a00' }), trim = k.mat('#ffffff', { vertexColors: true, rough: 0.25, metal: 0.9 }), lit = k.lit('#ffffff', 1.15, { ...on, map: sheet });
-  const put = (to, m, ...gs) => { const o = k.mesh(fuse(gs), m, 0, 0, 0, to); if (m === lit) o.castShadow = false; return o; };
-  // the steps: lacquered boxes with carpet, gold lips, a printed front each
-  const STEP = [[0, 0.82, 1.0], [-0.98, 0.56, 0.92], [0.98, 0.4, 0.92]];
-  put(g, gloss, ...STEP.map(([x, h, w]) => dye(at(rbox(w, h - 0.02, 0.98, 0.05, 3), x, h / 2 + 0.03, 0), OLIVE, 0.6)), dye(at(rbox(3.06, 0.08, 1.16, 0.03, 2), 0, 0.04, 0), '#1a190c'), ...STEP.map(([x, h, w], i) => at(decal(Math.min(w * 0.78, h * 1.34), Math.min(0.62, h * 0.82), [320 * i, 256, 320, 256]), x, h / 2 + 0.02, 0.4915)));
-  put(g, matte, ...STEP.map(([x, h, w]) => dye(at(rbox(w - 0.1, 0.03, 0.88, 0.012, 1), x, h + 0.035, 0), '#b3261a', 1)), ...[-1, 1].flatMap((s) => [0, 1, 2].map((i) => dye(at(rbox(0.014, 0.03, 0.6, 0.005, 1), s * 1.442, (s < 0 ? 0.2 : 0.14) + i * 0.09, 0), '#12110a'))));
-  put(g, trim, ...STEP.flatMap(([x, h, w]) => [0.5, -0.5].map((z) => dye(at(rbox(w + 0.03, 0.05, 0.05, 0.018, 2), x, h + 0.02, z * 0.98), GOLD))), ...STEP.flatMap(([x, h, w]) => [-1, 1].map((s) => dye(at(rbox(0.045, 0.05, 1.0, 0.018, 2), x + s * w * 0.5, h + 0.02, 0), GOLD))), dye(at(rbox(3.08, 0.02, 1.18, 0.008, 1), 0, 0.075, 0), GOLD));
-  // the cup: black plinth and plate, fluted bowl, rolled lip, scrolled handles
-  const cup = k.group(0, 0.87, 0, g);
-  put(cup, gloss, dye(at(rbox(0.78, 0.1, 0.66, 0.035, 3), 0, 0.05, 0), '#1a190c'), dye(at(rbox(0.64, 0.17, 0.52, 0.03, 3), 0, 0.17, 0), '#26240f', 0.7), ...[0, 1].map((i) => at(decal(0.5, 0.117, [0, 800, 640, 150]), 0, 0, 0.2615).rotateY(i * Math.PI).translate(0, 0.17, 0)));
-  const bowl = lathe([[0, 0.25], [0.27, 0.25], [0.28, 0.28], [0.22, 0.31], [0.12, 0.36], [0.075, 0.42], [0.115, 0.46], [0.115, 0.485], [0.07, 0.53], [0.09, 0.58], [0.2, 0.63], [0.33, 0.72], [0.43, 0.86], [0.485, 1.02], [0.505, 1.06], [0.515, 1.1], [0.505, 1.13], [0.53, 1.26], [0.56, 1.38], [0.605, 1.42], [0.61, 1.45], [0.585, 1.465], [0.55, 1.44], [0.5, 1.2], [0.4, 0.86], [0, 0.72]], 96), bp = bowl.attributes.position;
-  for (let i = 0; i < bp.count; i++) { const y = bp.getY(i), x = bp.getX(i), z = bp.getZ(i), r = Math.hypot(x, z); if (y > 0.59 && y < 1.03 && r > 0.1) { const s = 1 + Math.abs(Math.cos(Math.atan2(z, x) * 9)) * 0.1 * sm(0.59, 0.68, y) * sm(1.04, 0.96, y); bp.setX(i, x * s); bp.setZ(i, z * s); } } bowl.computeVertexNormals();
-  const star = (r) => poly(Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? r * 0.44 : r, a = (i / 10) * TAU + HP; return [Math.cos(a) * q, Math.sin(a) * q]; }));
-  const handles = [-1, 1].flatMap((s) => [tube([[s * 0.52, 1.27, 0], [s * 0.72, 1.4, 0], [s * 0.96, 1.34, 0], [s * 1.0, 1.1, 0], [s * 0.84, 0.88, 0], [s * 0.6, 0.76, 0], [s * 0.38, 0.76, 0]], 0.052, 44), at(tor(0.07, 0.032, 24), s * 0.99, 1.36, 0), at(ball(0.05, 16), s * 0.99, 1.36, 0), at(ball(0.062, 16), s * 0.4, 0.76, 0)]);
-  const strip = (q) => { q.deleteAttribute('uv'); return q; }; k.mesh(fuse(...[bowl, ...handles, ...[0, 1].map((i) => at(slab(star(0.17), 0.08, 0.02, 3), 0, 1.25, 0.535, -0.1).rotateY(i * Math.PI)), ...Array.from({ length: 24 }, (_, i) => at(ball(0.02, 8), Math.cos((i / 24) * TAU) * 0.516, 1.095, Math.sin((i / 24) * TAU) * 0.516))].map(strip)), gold, 0, 0, 0, cup);
-  // laurels rising either side
-  const leafS = new THREE.Shape(); leafS.moveTo(0, 0); leafS.quadraticCurveTo(0.075, 0.1, 0, 0.27); leafS.quadraticCurveTo(-0.075, 0.1, 0, 0); const leaf = dye(slab(leafS, 0.03, 0.012, 2, 8, -0.006), '#ffffff', 0.7), NL = 13, laurel = [-1, 1].map((s) => { const p = k.group(s * 0.08, 0.98, -0.26, g), o = new THREE.InstancedMesh(leaf, trim, NL * 2); for (let i = 0; i < NL * 2; i++) { const n = Math.floor(i / 2) / (NL - 1), a = -HP + 0.3 + n * 2.25, x = Math.cos(a) * 1.02, y = 0.86 + Math.sin(a) * 0.98, in1 = i % 2 ? 1 : -1; O.position.set(s * x, y, in1 * 0.02); O.rotation.set(in1 * 0.25, 0, s * (a + in1 * 0.62)); O.scale.setScalar(1.12 - n * 0.35); O.updateMatrix(); o.setMatrixAt(i, O.matrix); o.setColorAt(i, C.set(i % 2 ? '#7f9a2c' : '#a9b93a')); } o.castShadow = true; p.add(o); put(p, trim, dye(tube(Array.from({ length: 12 }, (_, i) => { const a = -HP + 0.2 + (i / 11) * 2.35; return [s * Math.cos(a) * 1.02, 0.86 + Math.sin(a) * 0.98, 0]; }), 0.018, 30), '#8a6a1c')); return p; });
-  // tokens: heaps by the steps, their numbers up
-  const coin = (i, r, x, y, z, rx, ry, rz) => { const n = i % 16; return [dye(cyl(r, 0.07, 30).rotateX(HP), tone(n), 0.7), dye(tor(r - 0.006, 0.022, 30), tone(n), 0.8), ...[0, 1].map((s) => at(print(new THREE.CircleGeometry(r * 0.9, 28), TOKEN(n), r * 1.9, r * 1.9), 0, 0, 0.0365).rotateY(s * Math.PI))].map((q) => at(q, x, y, z, rx, ry, rz)); };
-  const heap = [[0, 0.24, -1.2, 0.86, 0.16, -0.32, 0.3, 0], [1, 0.19, -0.78, 0.8, -0.14, -0.3, 0.15, 0.3], [9, 0.16, -1.02, 0.775, 0.3, -0.5, -0.2, 0.2], [13, 0.12, -0.72, 0.735, 0.22, -0.5, 0, -0.3], [2, 0.21, 1.22, 0.65, 0.12, -0.34, -0.3, 0], [8, 0.18, 0.86, 0.62, -0.12, -0.3, 0.1, -0.2], [3, 0.15, 1.0, 0.6, 0.3, -0.5, 0.2, 0.15], [14, 0.11, 1.32, 0.56, 0.32, -0.6, -0.3, 0], [10, 0.17, -1.2, 0.75, -0.3, -0.25, 0.5, 0.4], [4, 0.17, 1.24, 0.6, -0.3, -0.2, -0.5, -0.4], [5, 0.13, -1.3, 0.72, 0.38, -0.9, 0.2, 0.5], [6, 0.13, 0.74, 0.55, 0.3, -0.7, 0, 0]];
-  const l = put(g, gloss, ...heap.slice(0, 4).concat(heap.slice(8, 9), heap.slice(10, 11)).flatMap(([i, r, ...q]) => coin(i, r, ...q))), r = put(g, gloss, ...heap.slice(4, 8).concat(heap.slice(9, 10), heap.slice(11)).flatMap(([i, r2, ...q]) => coin(i, r2, ...q)));
-  // the judge's round: five tables on a strip in front, and the pin that visits them
-  put(g, matte, dye(at(rbox(1.98, 0.05, 0.42, 0.02, 2), 0, 0.026, 0.86), '#1a190c'), ...[0, 1, 2, 3, 4].map((i) => at(decal(0.34, 0.34, [i * 160, 630, 160, 160]), -0.76 + i * 0.38, 0.0525, 0.86, -HP)));
-  const pin = k.group(0, 0, 0.86, g); put(pin, gloss, dye(lathe([[0, 0], [0.035, 0.08], [0.1, 0.2], [0.125, 0.29], [0.1, 0.375], [0.05, 0.41], [0, 0.415]], 28), '#ffffff', 0.7), dye(at(ball(0.055, 16), 0, 0.29, 0.085), ORG), dye(at(ball(0.055, 16), 0, 0.29, -0.085), ORG));
-  // the back: every team a dot, gray till judged
-  put(g, gloss, dye(at(rbox(2.86, 0.52, 0.07, 0.04, 3), 0, 0.36, -0.54), '#1c1a0e')); put(g, matte, at(decal(1.6, 0.13, [0, 520, 1024, 84]), 0.55, 0.53, -0.5765, 0, Math.PI)); put(g, trim, ...[-1, 1].flatMap((s) => [0.16, 0.56].map((y) => dye(at(cyl(0.022, 0.02, 6), s * 1.37, y, -0.576, HP), GOLD))));
-  const NX = 24, ND = NX * 4, dots = new THREE.InstancedMesh(dye(at(cyl(0.036, 0.02, 14), 0, 0, 0, HP), '#ffffff', 1), lit, ND), seen = Array.from({ length: ND }, () => R()); dots.frustumCulled = false; for (let i = 0; i < ND; i++) { O.position.set(1.265 - (i % NX) * 0.11, 0.425 - Math.floor(i / NX) * 0.083, -0.58); O.rotation.set(0, 0, 0); O.scale.setScalar(1); O.updateMatrix(); dots.setMatrixAt(i, O.matrix); dots.setColorAt(i, C.set('#5c594c')); } g.add(dots);
-  const GRAY = new THREE.Color('#5c594c'), SEEN = ['#7a3413', '#b84a12', '#ff6a1a', '#ffb070'].map((h) => new THREE.Color(h));
-  // tokens tossed out of the cup
-  const NT = 9, toss = [0, 1, 2].map((n) => { const o = new THREE.InstancedMesh(fuse(...coin([0, 9, 13][n], 0.115, 0, 0, 0, 0, 0, 0)), gloss, NT / 3); o.frustumCulled = false; o.castShadow = true; g.add(o); return o; });
+  const g = k.group(), map = sheet(k, paint), VC = { vertexColors: true, map }, gloss = k.mat('#ffffff', { ...VC, rough: 0.24, coat: 0.9 }), gold = k.mat('#ffffff', { ...VC, rough: 0.17, metal: 0.8, coat: 0.6, emissive: '#8a4a00', emissiveIntensity: 0.45 }), foil = k.foil('#ffffff', { ...VC, rough: 0.24, metal: 0.55, side: THREE.DoubleSide }), core = k.energy('#ff7a1c', 1.1);
+  const put = (/** @type {any} */ to, /** @type {any} */ m, /** @type {any[]} */ ...gs) => k.mesh(fuse(gs), m, 0, 0, 0, to), HIP = 0.92, body = k.group(0, HIP, 0, g);
+  /** a team's token, its number on both faces */
+  const chip = (/** @type {number} */ r, /** @type {number[]} */ rect, /** @type {string} */ hex, d = 0.07) => fuse(dye(at(cyl(r, d, 28), 0, 0, 0, Math.PI / 2), hex, 0.85), dye(new THREE.TorusGeometry(r * 0.97, d * 0.42, 6, 26), hex, 1), ...[0, 1].map((i) => print(new THREE.CircleGeometry(r * 0.9, 24), rect, r * 1.8, r * 1.8).translate(0, 0, d / 2 + 0.004).rotateY(i * Math.PI)));
+
+  // ---- the chest: the cup, fluted as on the card, black between its waist and its foot
+  const bowl = lathe([[0, -0.06], [0.33, -0.08], [0.37, -0.04], [0.34, 0.02], [0.24, 0.06], [0.2, 0.12], [0.25, 0.17], [0.25, 0.21], [0.2, 0.26], [0.33, 0.35], [0.5, 0.55], [0.585, 0.76], [0.6, 0.81], [0.635, 0.835], [0.635, 0.87], [0.605, 0.895], [0.63, 0.98], [0.7, 1.06], [0.735, 1.08], [0.74, 1.115], [0.71, 1.14], [0.66, 1.1], [0.5, 0.86], [0, 0.8]], 72), bp = bowl.attributes.position;
+  for (let i = 0; i < bp.count; i++) { const y = bp.getY(i), x = bp.getX(i), z = bp.getZ(i); if (y > 0.3 && y < 0.8 && Math.hypot(x, z) > 0.2) { const s = 1 + Math.abs(Math.cos(Math.atan2(z, x) * 9)) * 0.1 * sm(0.3, 0.42, y) * sm(0.8, 0.7, y); bp.setX(i, x * s); bp.setZ(i, z * s); } } bowl.scale(1, 1, 0.84); bowl.computeVertexNormals();
+  const star = (/** @type {number} */ r) => poly(Array.from({ length: 10 }, (_, i) => { const q = (i / 10) * TAU + TAU / 4, s = i % 2 ? r * 0.44 : r; return [Math.cos(q) * s, Math.sin(q) * s, 0.008]; }));
+  put(body, gold, dye(bowl, GOLD, 0.62), ...[-1, 1].flatMap((s) => [dye(tube([[s * 0.68, 1.0, 0], [s * 0.86, 1.26, -0.02], [s * 1.12, 1.33, -0.05], [s * 1.3, 1.12, -0.06], [s * 1.22, 0.78, -0.05], [s * 0.92, 0.5, 0], [s * 0.56, 0.4, 0.02]], 0.078, 44), GOLD, 0.72), dye(at(ball(0.13, 16), s * 0.54, 0.4, 0.02), GOLD, 0.8), dye(at(tor(0.105, 0.045, 24), s * 1.14, 1.36, -0.05), GOLD, 1), dye(at(ball(0.08, 14), s * 1.14, 1.36, -0.05), GOLD, 1)]), ...Array.from({ length: 28 }, (_, i) => dye(at(ball(0.026, 8), Math.cos((i / 28) * TAU) * 0.64, 0.852, Math.sin((i / 28) * TAU) * 0.54), '#ffe08a', 1)));
+  // its place on its chest, the matrix on its back, the plate on its belt
+  put(body, gloss, at(chip(0.27, STEP(0), '#ffc23a', 0.1), 0, 0.72, 0.56, 0.16), print(slab(poly([[-0.36, -0.24, 0.05], [0.36, -0.24, 0.05], [0.42, 0.24, 0.05], [-0.42, 0.24, 0.05]]), 0.06, 0.02, 3, 5), [0, 512, 512, 384], 0.82, 0.5).rotateX(0.2).rotateY(Math.PI).translate(0, 0.62, -0.55), dye(at(ball(1, 18).scale(0.3, 0.16, 0.25), 0, -0.1, 0), NIGHT, 0.8), print(slab(poly([[-0.24, -0.1, 0.03], [0.24, -0.1, 0.03], [0.28, 0.07, 0.03], [-0.28, 0.07, 0.03]]), 0.07, 0.02, 3, 4), [512, 512, 512, 128], 0.56, 0.2).translate(0, -0.02, 0.36), dye(at(cyl(0.2, 0.3, 18, 0.16), 0, 1.06, -0.02), NIGHT, 1));
+  // a skirt of tokens
+  const skirt = k.group(0, -0.04, 0, body); put(skirt, gloss, ...Array.from({ length: 11 }, (_, i) => { const q = ((i + 0.5) / 11) * TAU, n = (i * 5) % 16; return at(chip(0.135, TOKEN(n), tone(n), 0.045), 0, -0.13, 0.05, -0.38).rotateY(q).translate(Math.sin(q) * 0.31, 0, Math.cos(q) * 0.26); }));
+  // the places it wears on its shoulders
+  put(body, gloss, ...[-1, 1].map((s) => at(chip(0.27, STEP(s < 0 ? 1 : 2), s < 0 ? '#d6d3c8' : '#d97a3a', 0.11), 0, 0, 0.17, -0.12, s * 0.62).translate(s * 0.8, 1.0, 0.02))); put(body, gold, ...[-1, 1].map((s) => dye(at(ball(0.25, 20), s * 0.8, 1.0, 0.02), GOLD, 0.6)));
+
+  // ---- the head: the lid for a helm, a face in its shadow, laurels round it, a medal ribbon for a plume
+  const head = k.group(0, 1.28, 0.03, body); put(head, gloss, dye(at(ball(1, 22).scale(0.29, 0.3, 0.28), 0, 0.04, 0), '#120f08', 1));
+  put(head, gold, dye(at(lathe([[0.3, 0.12], [0.4, 0.11], [0.43, 0.14], [0.42, 0.19], [0.37, 0.24], [0.35, 0.32], [0.26, 0.45], [0.12, 0.53], [0.06, 0.56], [0.055, 0.61], [0.1, 0.66], [0.075, 0.72], [0, 0.75]], 48), 0, 0, 0), GOLD, 0.72), ...[1, -1].map((s) => dye(at(slab(poly([[-0.16, 0.16, 0.03], [0.14, 0.16, 0.03], [0.17, -0.06, 0.05], [0.03, -0.27, 0.05], [-0.13, -0.12, 0.05]]), 0.05, 0.02, 3, 4), 0, 0, 0, 0, s * 1.05).translate(s * 0.29, 0.02, 0.12), GOLD, 0.65)), dye(at(slab(poly([[-0.05, 0.16, 0.02], [0.05, 0.16, 0.02], [0.025, -0.1, 0.02], [-0.025, -0.1, 0.02]]), 0.06, 0.02, 3, 4), 0, 0.02, 0.33), GOLD, 0.9), dye(at(slab(star(0.13), 0.07, 0.02, 2, 3), 0, 0.27, 0.4, -0.2), '#fff0a8', 1), ...[1, -1].map((s) => dye(limb([[s * 0.035, 0.085, 0.35], [s * 0.15, 0.14, 0.33], [s * 0.28, 0.2, 0.22]], [0.018, 0.034, 0.01], 9, 7), GOLD, 1)));
+  const face = eyes(k, { iris: '#ff6a14', white: '#ffe9a0', lid: '#120f08', gap: 0.135, w: 0.1, h: 0.088, slant: 0.5, turn: 0.25, depth: 0.5 }); face.g.position.set(0, 0.03, 0.27); head.add(face.g);
+  const leaf = (/** @type {number} */ h, /** @type {number} */ w) => limb([[0, 0, 0], [0, h * 0.42, h * 0.1], [0, h, -h * 0.05]], [w * 0.2, w, 0.004], 7, 6, 0.26);
+  put(head, foil, ...[1, -1].flatMap((s) => Array.from({ length: 8 }, (_, i) => { const q = s * (0.42 + i * 0.32); return dye(at(leaf(0.25, 0.062), 0, 0, 0, -0.5, 0, 0).rotateZ(-s * 0.7).rotateY(q).translate(Math.sin(q) * 0.42, 0.17 + (i % 2) * 0.05, Math.cos(q) * 0.42), i % 2 ? LEAF : '#d8e04a', 0.8); })));
+  const plume = [-1, 0, 1].map((s) => { const o = k.group(0, 0.66, -0.04, head); put(o, foil, dye(limb([[0, 0, 0], [s * 0.08, 0.16, -0.16], [s * 0.2, 0.06, -0.44], [s * 0.3, -0.2, -0.62], [s * 0.36, -0.56 + Math.abs(s) * 0.1, -0.72]], [0.03, 0.08, 0.1, 0.09, 0.02], 28, 8, 0.2), s ? ORG : CREAM, 0.8)); return o; });
+
+  // ---- laurels for wings: a stem each and leaves in pairs, gold at the tips
+  const wings = [-1, 1].map((s) => { const o = k.group(s * 0.3, 0.78, -0.44, body), N = 15, c = new THREE.CatmullRomCurve3([[0, 0, 0], [s * 0.42, 0.26, -0.2], [s * 0.86, 0.72, -0.26], [s * 0.98, 1.26, -0.2], [s * 0.78, 1.72, -0.1]].map(([x, y, z]) => V(x, y, z))), all = [dye(new THREE.TubeGeometry(c, 30, 0.034, 8), '#8a6a14', 1)], p = V(), q = V();
+    for (let i = 0; i < N; i++) { const u = 0.1 + (i / (N - 1)) * 0.9; c.getPointAt(u, p); c.getTangentAt(u, q); const a = Math.atan2(-q.x, q.y), h = 0.5 - Math.abs(u - 0.45) * 0.34; for (const e of i === N - 1 ? [0] : [-1, 1]) all.push(dye(at(leaf(h, 0.105), 0, 0, 0, -0.12, 0, a + e * (0.85 - u * 0.25)).translate(p.x, p.y, p.z + e * 0.03), i % 3 === 0 ? '#e4e858' : i % 3 === 1 ? LEAF : '#7da324', 0.7)); if (i % 4 === 1) all.push(dye(at(ball(0.055, 10), p.x, p.y, p.z + 0.07), ORG, 1)); }
+    put(o, foil, ...all); return o; });
+
+  // ---- arms, legs: black mail under gold plate
+  const L1 = 0.5, L2 = 0.47, arms = [-1, 1].map((s) => { const u = k.group(0, 0, 0, body), l = k.group(0, 0, 0, body); put(u, gloss, dye(limb([[0, 0, 0], [0, 0.22, 0.01], [0, L1, 0]], [0.13, 0.155, 0.115], 12, 14), COAL, 1), dye(at(tor(0.15, 0.03, 20), 0, 0.3, 0, Math.PI / 2), ORG, 1), dye(at(ball(0.125, 16), 0, L1, 0), COAL, 1)); put(l, gold, dye(lathe([[0.11, 0.06], [0.185, 0.07], [0.2, 0.12], [0.155, L2 - 0.12], [0.185, L2 - 0.06], [0.18, L2 - 0.02], [0.11, L2]], 22), GOLD, 0.8), dye(at(limb([[0, 0, 0], [0, 0.1, 0.05], [0, 0.26, 0.04]], [0.07, 0.06, 0.005], 8, 8), 0, 0.02, 0.1, 0.5), GOLD, 1)); return { s, u, l, root: V(s * 0.8, 0.98, 0.02), pole: V(s * 0.75, -0.65, -0.5), to: V() }; });
+  const T1 = 0.42, T2 = 0.42, legs = [-1, 1].map((s) => { const u = k.group(0, 0, 0, g), l = k.group(0, 0, 0, g), foot = k.group(0, 0, 0, g);
+    put(u, gloss, dye(limb([[0, -0.04, 0], [0, 0.16, 0.01], [0, T1, 0]], [0.17, 0.2, 0.135], 12, 14), COAL, 1), dye(at(ball(0.14, 14), 0, T1, 0), COAL, 1)); put(l, gold, dye(at(ball(1, 16).scale(0.145, 0.155, 0.1), 0, 0, 0.1), GOLD, 0.9), dye(lathe([[0.13, 0.05], [0.175, 0.07], [0.2, 0.16], [0.14, T2 - 0.08], [0.17, T2 - 0.03], [0.12, T2]], 22), GOLD, 0.72));
+    put(foot, gold, dye(at(ball(1, 18).scale(0.17, 0.13, 0.2), 0, 0.13, 0), GOLD, 0.7), ...[0, 1, 2].map((i) => dye(at(ball(1, 16).scale(0.165 - i * 0.02, 0.1 - i * 0.018, 0.13), 0, 0.08 - i * 0.008, 0.13 + i * 0.095), GOLD, 0.7 + i * 0.1)), dye(at(rbox(0.32, 0.05, 0.62, 0.024, 2), 0, 0.027, 0.1), COAL, 1));
+    return { s, u, l, foot, hip: V(s * 0.24, -0.08, 0), a: V(), b: V(), pole: V(s * 0.4, 0.1, 1) }; });
+
+  // ---- the judge's gavel
+  const gavel = k.group(0, 0, 0, body), hr = k.group(0, 0, 0, gavel), GY = 1.06; put(gavel, gloss, dye(at(lathe([[0, -0.5], [0.06, -0.48], [0.075, -0.4], [0.05, -0.3], [0.05, 0.3], [0.075, 0.5], [0.05, 0.62], [0.06, GY], [0, GY]], 18), 0, 0, 0), '#7a2a0c', 0.8), dye(at(lathe([[0, -0.46], [0.27, -0.46], [0.3, -0.42], [0.3, -0.28], [0.22, -0.2], [0.21, 0.2], [0.3, 0.28], [0.3, 0.42], [0.27, 0.46], [0, 0.46]], 32), 0, 0, 0, Math.PI / 2).translate(0, GY, 0), '#7a2a0c', 0.7), ...[1, -1].map((s) => print(rbox(0.34, 0.14, 0.02, 0.008, 1), [512, 640, 512, 128], 0.34, 0.14).rotateY(s * Math.PI / 2).translate(s * 0.212, GY, 0)));
+  put(gavel, gold, ...[-0.44, -0.27, 0.27, 0.44].map((z) => dye(at(tor(0.295, 0.035, 32), 0, GY, z), GOLD, 0.9)), ...[1, -1].map((s) => dye(at(slab(star(0.2), 0.05, 0.015, 2, 3), 0, 0, 0.475).rotateY(s > 0 ? 0 : Math.PI).translate(0, GY, 0), '#ffe08a', 1)), dye(at(ball(0.09, 14), 0, -0.52, 0), GOLD, 1), dye(at(tor(0.07, 0.022, 18), 0, 0.52, 0, Math.PI / 2), GOLD, 1), dye(at(tor(0.06, 0.02, 18), 0, -0.24, 0, Math.PI / 2), GOLD, 1));
+  // ---- the coin it holds by a bar behind it
+  const coin = k.group(0, 0, 0, body), hl = k.group(0, 0, 0, coin), CR = 0.56; put(coin, gloss, at(chip(CR, TOKEN(0), ORG, 0.12), 0, 0, 0.2), ...Array.from({ length: 12 }, (_, i) => dye(at(rbox(0.15, 0.07, 0.135, 0.02, 2), 0, CR, 0.2).rotateZ((i / 12) * TAU), i % 2 ? CREAM : ORG, 1)), dye(at(cyl(0.045, 0.42, 14), 0, 0, 0), COAL, 1), ...[1, -1].map((s) => dye(at(rbox(0.09, 0.07, 0.17, 0.02, 2), 0, s * 0.2, 0.08), COAL, 1)));
+  for (const [h, q] of /** @type {any[]} */ ([[hr, 0.05], [hl, 0.045]])) put(h, gloss, dye(fist(q, 0.062), COAL, 1), dye(at(rbox(0.16, 0.22, 0.05, 0.02, 2), 0, 0, -0.155), GOLD, 1)); const WRIST = 0.17;
+
+  // ---- tokens still to be handed out, in orbit; the light under the lip
+  const ring = k.group(0, 0.55, 0, body); put(ring, gloss, ...Array.from({ length: 7 }, (_, i) => { const n = (i * 7 + 2) % 16, q = (i / 7) * TAU; return at(chip(0.1 + (i % 3) * 0.022, TOKEN(n), tone(n), 0.045), 0, 0, 0, i * 0.7, i).translate(Math.cos(q) * 1.42, Math.sin(i * 2.4) * 0.3, Math.sin(q) * 1.1); }));
+  put(body, core, at(tor(0.665, 0.018, 60), 0, 0, 0, Math.PI / 2).scale(1, 1, 0.84).translate(0, 0.985, 0), at(tor(0.23, 0.02, 40), 0, 0, 0, Math.PI / 2).scale(1, 1, 0.84).translate(0, 0.115, 0), at(ball(0.085, 14), 0, 0, 0).scale(1, 0.8, 1).translate(0, 1.99, 0.03)).castShadow = false;
+
+  // rest, wound up, struck, hurt: the gavel's grip and lean, then the coin's
+  const POSE = [[-1.02, 0.5, 0.52, -0.42, 0.25, 0.42], [-0.86, 1.36, -0.08, -1.0, 0.4, 0.3], [-0.42, 0.5, 0.82, 1.5, 0.1, 0.08], [-1.15, 0.28, 0.4, 0.3, 0, 0.8]], HOLD = [[0.92, 0.6, 0.66, -0.08, 0.35, 0.12], [0.62, 0.72, 0.82, -0.1, 0.05, -0.1], [1.24, 0.46, 0.2, -0.1, 1.0, 0.2], [0.28, 0.98, 0.74, -0.35, -0.1, 0.3]], w = { c: 0, s: 0, h: 0, r: 0 }, P = V(), Q = new THREE.Matrix4(); let last = 0;
   return { g, tick(t, a) {
-    const j = a.hurt * Math.sin(t * 58), beat = Math.max(0, Math.sin(t * 1.6));
-    cup.position.set(j * 0.03, 0.87 + beat * 0.025 + a.charge * 0.2 + a.strike * 0.12, a.strike * 0.3); cup.rotation.set(a.strike * 0.5 + a.go * 0.08 - a.charge * 0.08, Math.sin(t * 0.7) * 0.32 + a.charge * 5.2, Math.sin(t * 1.3) * 0.015 + j * 0.12); gold.emissiveIntensity = 0.12 + a.charge * 0.3;
-    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; laurel[i].rotation.set(-0.06, 0, -s * (0.02 + Math.sin(t * 1.1) * 0.02 + a.charge * 0.12 - a.strike * 0.1 + a.hurt * 0.12)); laurel[i].scale.setScalar(1 + a.charge * 0.05); }
-    l.position.y = a.charge * 0.1 + Math.abs(j) * 0.06; r.position.y = a.charge * 0.13 + Math.abs(j) * 0.05; l.rotation.z = j * 0.02;
-    // the pin: a table a second, then back in one trip
-    const w = (t * (0.9 + a.charge)) % 6, n = Math.floor(w), f = sm(0.45, 1, w - n), x0 = Math.min(4, n), x1 = n < 4 ? n + 1 : n === 4 ? 4 : 0, x = x0 + (x1 - x0) * f, hop = Math.sin(f * Math.PI) * (n === 5 ? 0.3 : 0.16) * (n === 4 ? 0.4 : 1); pin.position.set(-0.76 + x * 0.38, 0.055 + hop, 0.86 + a.strike * 0.3); pin.rotation.y = t * 1.2; pin.scale.set(1, 1 - (f < 0.02 ? 0.06 * Math.sin((w - n) * 12) : 0), 1);
-    // reviews come in, the least reviewed first; then a new round
-    const full = (t * 0.11 + a.charge * 0.8) % 1.25; for (let i = 0; i < ND; i++) { const v = full * 4 - seen[i] * 0.95; dots.setColorAt(i, v < 0 || a.hurt * Math.sin(i * 7.3) > 0.4 ? GRAY : SEEN[Math.min(3, Math.floor(v))]); } dots.instanceColor.needsUpdate = true;
-    for (let i = 0; i < NT; i++) { const v = (t * (0.3 + a.charge * 0.5) + i / NT) % 1, q = i * 2.4, s = Math.min(1, v * 7, (1 - v) * 7) * (0.85 + (i % 3) * 0.12); O.position.set(Math.cos(q) * v * 1.15, 2.3 + Math.sin(Math.min(1, v * 1.25) * Math.PI) * 0.42 - v * v * 1.1 + cup.position.y - 0.87, Math.sin(q) * v * 0.55 + a.strike * (0.5 + v)); O.rotation.set(t * 2.4 + i, t * 1.9 + i * 2, 0); O.scale.setScalar(Math.max(0.001, s)); O.updateMatrix(); toss[i % 3].setMatrixAt(Math.floor(i / 3), O.matrix); }
-    for (let i = 0; i < 3; i++) toss[i].instanceMatrix.needsUpdate = true;
+    const dt = Math.min(0.05, Math.max(0, t - last)), e = 1 - Math.exp(-dt * 26); last = t; w.c += (a.charge - w.c) * e; w.s += (a.strike - w.s) * Math.min(1, e * 1.4); w.h += (a.hurt - w.h) * Math.min(1, e * 2); w.r += (a.go - w.r) * e;
+    const { c, s, h, r } = w, run = Math.min(1, Math.abs(r)), br = Math.sin(t * 2.2), sh = Math.sin(t * 46) * h, hop = Math.abs(Math.sin(t * 10)) * run, mix = (/** @type {number[][]} */ p, /** @type {number} */ i) => { const [q = 0, x = 0, y = 0, z = 0] = [p[0]?.[i], p[1]?.[i], p[2]?.[i], p[3]?.[i]]; return q + (x - q) * c + (y - q) * s + (z - q) * h; };
+    body.position.set(sh * 0.03, HIP - 0.06 + br * 0.012 - c * 0.1 - s * 0.14 - h * 0.05 + hop * 0.08, s * 0.24 - c * 0.12 - h * 0.14); body.rotation.set(0.04 - c * 0.18 + s * 0.36 - h * 0.3 + r * 0.16, 0.26 - c * 0.55 + s * 0.2 + Math.sin(t * 0.7) * 0.04, 0.03 + Math.sin(t * 1.1) * 0.015 + h * 0.12); body.updateMatrix();
+    face.look(t, a); head.rotation.set(-0.05 + s * -0.2 + c * 0.16 + h * 0.3, -0.16 + c * 0.45 - s * 0.12 + Math.sin(t * 0.6) * 0.12, -0.04 + sh * 0.1); head.position.y = 1.28 + br * 0.012; core.emissiveIntensity = 1.0 + br * 0.12 + c * 0.9 + s * 0.6;
+    plume.forEach((o, i) => { o.rotation.set(Math.sin(t * 2.4 + i) * 0.09 - s * 0.45 + c * 0.2 - run * 0.4, Math.sin(t * 1.7 + i * 1.6) * 0.14, Math.sin(t * 2.1 + i) * 0.08); });
+    wings.forEach((o, i) => { const q = i ? 1 : -1; o.rotation.set(-s * 0.4 + c * 0.18, q * (-0.32 + Math.sin(t * 1.5) * 0.07 + c * 0.4 - s * 0.35), q * (Math.sin(t * 1.5 + 0.5) * 0.05 + c * 0.16 - s * 0.42 - h * 0.35)); }); skirt.rotation.set(-s * 0.12, Math.sin(t * 1.3) * 0.05, br * 0.02); skirt.scale.setScalar(1 + s * 0.06 + hop * 0.06);
+    ring.rotation.y = t * 0.5; ring.position.y = 0.55 + br * 0.04; ring.scale.setScalar(1 - c * 0.12 + s * 0.22);
+    gavel.position.set(mix(POSE, 0), mix(POSE, 1) + br * 0.02, mix(POSE, 2)); gavel.rotation.set(mix(POSE, 3) + br * 0.03 + r * 0.14, mix(POSE, 4), mix(POSE, 5)); coin.position.set(mix(HOLD, 0), mix(HOLD, 1) + Math.sin(t * 2.2 - 0.6) * 0.02, mix(HOLD, 2)); coin.rotation.set(mix(HOLD, 3), mix(HOLD, 4) + Math.sin(t * 1.1) * 0.05, mix(HOLD, 5)); gavel.updateMatrix(); coin.updateMatrix();
+    arms.forEach((m, i) => { const it = i ? coin : gavel, hnd = i ? hl : hr; P.copy(m.root).applyMatrix4(Q.copy(it.matrix).invert()); const turn = Math.atan2(-P.x, -P.z); hnd.rotation.y = turn; m.to.set(-Math.sin(turn) * WRIST, 0, -Math.cos(turn) * WRIST).applyMatrix4(it.matrix); bend(m.u, m.l, m.root, m.to, m.pole, L1, L2); });
+    legs.forEach((l) => { const f = l.s > 0 ? 1 : 0, q = t * 10 + (f ? 0 : Math.PI), sw = Math.sin(q), li = Math.max(0, Math.cos(q)); l.foot.position.set(l.s * (0.36 + c * 0.06), li * 0.24 * run + (f ? c * 0.1 : 0), (f ? 0.26 + s * 0.3 : -0.24 - s * 0.16) * (1 - run) + sw * 0.46 * run - h * 0.08); l.foot.rotation.set((f ? -c * 0.2 : s * 0.4) - run * sw * 0.5, l.s * 0.34, 0); l.a.copy(l.hip).applyMatrix4(body.matrix); l.b.set(0, 0.17, 0).applyEuler(l.foot.rotation).add(l.foot.position); bend(l.u, l.l, l.a, l.b, l.pole, T1, T2); });
   } };
 }

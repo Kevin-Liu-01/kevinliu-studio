@@ -47,22 +47,22 @@ for (const side of ['player', 'rival']) {
 
 // ---------------------------------------------------------------- the cast, built once and kept while its team plays
 const built = new Map();
-const keyOf = (side, who) => `${side}:${who.id}`;
+const keyOf = (side, who) => `${side}:${who.id}${who.form ? `:${who.form}-${who.level}` : ''}`;
 export async function build(side, who) {
   const key = keyOf(side, who); await loadModel(who.id);
-  if (!built.has(key)) { const m = model(who.id, who.energy); m.root.visible = false; built.set(key, m); }
+  if (!built.has(key)) { const m = model(who.id, who.energy, who); m.root.visible = false; built.set(key, m); }
   return built.get(key);
 }
 /** Build a team, a fighter at a time so the page is never held for all of them, then hand every picture and program to the GPU at
  * once: no turn waits for either. They are compiled first without blocking, then drawn for a frame or two under the ground, which
  * sends every buffer and the shadow's programs too. */
-export async function warm(list) {
+export async function warm(list, each = (/** @type {string} */ _side, /** @type {any} */ _who) => {}) {
   const me = ++warming, up = /** @type {any[]} */ ([]);
   for (const [side, who] of list) {
     const m = await build(side, who), face = await faceOf(who); if (me !== warming) return;
     if (face) renderer.initTexture(face);
     if (!m.root.visible) up.push({ side, m, spare: sides[side].m !== m, seen: [] });
-    await new Promise((r) => setTimeout(r));
+    each(side, who); await new Promise((r) => setTimeout(r));
   }
   for (const { m, spare } of up) { if (spare) scene.add(m.root); m.root.position.y = -40; }
   await Promise.all(up.map(({ m }) => compile(m.root))); if (me !== warming) return;
@@ -103,9 +103,19 @@ export async function cast(side, who) {
   m.root.position.set(0, 0, 0); m.root.visible = false; s.pose.add(m.root);
   m.u.uGone.value = 0; m.u.uFlash.value.setRGB(0, 0, 0); m.u.uTint.value.setRGB(0, 0, 0);
   s.pose.position.set(0, 0, 0); s.pose.rotation.set(0, 0, 0); s.pose.scale.setScalar(1); s.turn.rotation.y = YAW[side];
-  s.blob.scale.set(m.size.x * 1.25, 1, Math.max(m.size.z, m.size.x * 0.6) * 1.25);
+  const wide = 1.25 + Math.min(1, m.hover) * 0.3; s.blob.scale.set(m.size.x * wide, 1, Math.max(m.size.z, m.size.x * 0.6) * wide);
   s.shield.scale.set(m.size.x * 0.72, m.size.y * 0.68, Math.max(m.size.z, m.size.x * 0.8) * 0.72); s.shield.position.y = m.size.y * 0.5;
   s.card.material.map = await faceOf(who); s.card.material.needsUpdate = true;
+}
+
+/** The same fighter in another form (Princeton TD raises a tower): it gathers into light, changes inside it, and stands up new. */
+export async function morph(side, who, { onChange } = {}) {
+  const s = sides[side], m = await build(side, who); if (s.m === m || !s.out) { s.who = who; if (s.m !== m) await cast(side, who); return; }
+  await compile(m.root); signal(side, 'charge', 1, 300); flash(side, who.accent ?? who.energy, 1.2, 420);
+  await tween(ms(340), (t) => { s.pose.scale.set(1 - t * 0.5, 1 - t * 0.72, 1 - t * 0.5); s.pose.position.y = t * 0.5; s.turn.rotation.y = YAW[side] + t * t * Math.PI; }, ease.in);
+  await cast(side, who); s.out = true; m.root.visible = true; onChange?.(); light(anchor(side, 0.5), who.accent ?? who.energy, 60); flash(side, '#ffffff', 1.5, 460);
+  await tween(ms(520), (t) => { const k = ease.back(t); s.pose.scale.set(0.5 + 0.5 * k, 0.28 + 0.72 * k, 0.5 + 0.5 * k); s.pose.position.y = 0.5 * (1 - t); s.turn.rotation.y = YAW[side] - (1 - t) ** 2 * Math.PI; }, ease.out);
+  s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0); s.turn.rotation.y = YAW[side];
 }
 
 // ---------------------------------------------------------------- where things are
@@ -135,6 +145,11 @@ const SHOT = {
   // close on the middle of the court, where a move's screen stands, with both at the sides
   show: () => [V(-0.75, 2.25, 8.3), V(-0.1, 1.95, -0.3)],
   sky: () => [V(13, 9.5, 12), V(0, 1.4, -3)],
+  // low and close, from the side of its face: how a fighter is met. The second is where the camera ends
+  herorival: () => [V(-0.7, 0.55, 0.9), V(2.75, 1.5, -2.0)], herorival2: () => [V(0.9, 1.0, 1.9), V(2.75, 1.35, -2.0)],
+  heroplayer: () => [V(1.2, 0.55, 0.9), V(-2.8, 1.5, 2.0)], heroplayer2: () => [V(1.3, 1.0, 2.9), V(-2.8, 1.35, 2.0)],
+  // a turn round the edge of the ground, low, then down onto the court from the air
+  tour: () => [V(-10.5, 1.5, 9.5), V(4, 2.6, -8)], tour2: () => [V(-6.5, 2.4, 12.2), V(2, 2.4, -7)],
   won: () => [V(sides.player.root.position.x + 2.6, 1.1, 6.6), V(-2.9, 1.45, 2)],
 };
 /** A place may frame its own shots. */
@@ -147,7 +162,7 @@ export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide'
   const up = view.aspect < UPRIGHT; if (up && name === 'wide') name = 'upright';
   const [p1, a1] = Array.isArray(name) ? [name[0].clone(), name[1].clone()] : (over[name] ?? SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
   // a narrow view stands further back, so both stay whole in it: all the way where both are in the picture, a little where one is
-  const near = /^(hit|see)/.test(String(name)), back = up ? (name === 'upright' ? 1 : near ? 1.2 : name === 'won' ? 1.15 : 1.5) : view.aspect < 1.25 ? (near ? 1.07 : 1.14) : 1;
+  const near = /^(hit|see|hero)/.test(String(name)), back = up ? (name === 'upright' ? 1 : /^tour/.test(String(name)) ? 0.8 : near ? 1.2 : name === 'won' ? 1.15 : 1.5) : view.aspect < 1.25 ? (near ? 1.07 : 1.14) : 1;
   p1.sub(a1).multiplyScalar(back).add(a1);
   cam.idleTo = idle;
   if (calm.matches) ms = 0;
@@ -169,8 +184,9 @@ onFrame((dt, t) => {
     if (!s.m) continue;
     if (s.out && !s.down) s.m.tick(t + s.phase, s.a);
     const c = s.m.u.uTint.value; if (s.tint) c.set(s.tint).multiplyScalar(0.34 + Math.sin(t * 4.6) * 0.14); else c.setRGB(0, 0, 0);
+    if (s.shield.visible && s.down) { s.shield.visible = false; s.guard = false; }
     if (s.shield.visible) { const u = s.shield.material.uniforms; u.uT.value = t; u.uHit.value *= Math.pow(0.01, dt); s.shield.rotation.y = t * 0.25; }
-    s.blob.position.set(s.pose.position.x, 0.012, s.pose.position.z); s.blob.material.opacity = s.out ? 0.85 * Math.max(0, 1 - s.pose.position.y * 0.55) * (1 - s.m.u.uGone.value) : 0;
+    s.blob.position.set(s.pose.position.x, 0.012, s.pose.position.z); s.blob.material.opacity = s.out ? 0.85 * Math.max(0, 1 - s.pose.position.y * 0.55) * (1 - Math.min(1, s.m.hover) * 0.4) * (1 - s.m.u.uGone.value) : 0;
   }
 });
 
@@ -183,17 +199,21 @@ export function light(at, color, power = 40) { spark.position.copy(at); spark.co
 /** Move one of a model's own signals (`charge`, `strike`, `hurt`) to a value. */
 export function signal(side, name, to, n, e = ease.out) { const a = sides[side].a, from = a[name]; return tween(ms(n), (t) => { a[name] = from + (to - from) * t; }, e); }
 
-/** The printed card is thrown in, stands up over its place, and its fighter bursts out of it. */
+/** The printed card is thrown in, stands up over its place, charges with its own light, and its fighter bursts out of it, whole and
+ * larger than life for a moment, then takes its stance. */
 export async function enter(side, { onOpen, from: hand = null } = {}) {
-  const s = sides[side], c = s.card, home = AT[side].clone().add(V(0, 1.25, 0)), from = hand ?? (side === 'player' ? V(-7.5, 3.4, 9) : V(9, 4.2, 1));
+  const s = sides[side], c = s.card, home = AT[side].clone().add(V(0, 1.45, 0)), from = hand ?? (side === 'player' ? V(-7.5, 3.4, 9) : V(9, 4.2, 1)), u = s.m.u, hue = new THREE.Color(s.who.energy);
   ringColor(side, s.who.energy);
   c.visible = true; c.material.opacity = 1; c.material.color.setScalar(1); c.scale.setScalar(0.2);
-  await tween(ms(430), (t) => { c.position.lerpVectors(from, home, t); c.position.y += Math.sin(t * Math.PI) * 1.1; c.rotation.set((1 - t) * 1.2, YAW[side] * 0.5 + (1 - t) * Math.PI * 4, (1 - t) * 0.8); c.scale.setScalar(0.2 + t * 0.9); }, ease.out);
-  await tween(ms(130), (t) => { c.material.color.setScalar(1 + t * 5); c.scale.set(1.1 - t * 0.9, 1.1 + t * 0.5, 1); }, ease.in);
-  c.visible = false; s.out = true; s.m.root.visible = true;
-  onOpen?.(); light(home, s.who.energy, 40); flash(side, '#ffffff', 1.3, 420);
-  await tween(ms(420), (t) => { const k = ease.back(t); s.pose.scale.set(Math.max(0.05, 2 - k - (1 - t) * 0.9), Math.max(0.05, k), Math.max(0.05, 2 - k - (1 - t) * 0.9)); s.pose.position.y = Math.sin(Math.min(1, t * 1.15) * Math.PI) * 0.5 * (1 - t); }, ease.linear);
-  s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0);
+  await tween(ms(400), (t) => { c.position.lerpVectors(from, home, t); c.position.y += Math.sin(t * Math.PI) * 1.5; c.rotation.set((1 - t) * 1.2, YAW[side] * 0.5 + (1 - t) * Math.PI * 5, (1 - t) * 0.8); c.scale.setScalar(0.2 + t * 1.15); }, ease.out);
+  // held a beat: it shakes as it fills with light
+  light(home, s.who.energy, 26);
+  await tween(ms(260), (t) => { c.position.x = home.x + Math.sin(t * 60) * 0.035 * t; c.rotation.y = YAW[side] * 0.5 + Math.sin(t * 40) * 0.05 * t; c.material.color.setRGB(1 + t * t * hue.r * 5, 1 + t * t * hue.g * 5, 1 + t * t * hue.b * 5); c.scale.setScalar(1.35 + t * 0.12); }, ease.linear);
+  await tween(ms(90), (t) => { c.material.color.setScalar(3 + t * 6); c.scale.set(1.47 - t * 1.3, 1.47 + t * 1.1, 1); }, ease.in);
+  c.visible = false; s.out = true; u.uGone.value = calm.matches ? 0 : 0.8; s.m.root.visible = true;
+  onOpen?.(); light(home, s.who.energy, 70); flash(side, s.who.energy, 1.1, 560); signal(side, 'charge', 1, 300);
+  await tween(ms(460), (t) => { const k = ease.back(t); u.uGone.value = Math.max(0, 0.8 - t * 1.9); s.pose.scale.set(0.35 + k * 0.72 - t * 0.07, 0.2 + k * 0.86 - t * 0.06, 0.35 + k * 0.72 - t * 0.07); s.pose.position.y = Math.sin(Math.min(1, t * 1.1) * Math.PI) * 0.9 * (1 - t * 0.6); }, ease.linear);
+  u.uGone.value = 0; s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0); signal(side, 'charge', 0, 420, ease.inOut);
 }
 /** On its place already, with no entrance: a battle taken up again, or shown again. */
 export function place(side) { const s = sides[side]; s.out = true; s.m.root.visible = true; ringColor(side, s.who.energy); }

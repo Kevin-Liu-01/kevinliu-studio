@@ -1,107 +1,126 @@
-// The labyrinth on its stand: a runner in its lanes, the thread wound off its spool and hung with seven gems, the phone that hosts
-import { THREE, TAU, FACE, rbox, cyl, ball, tor, slab, lathe, tube, fuse, sm } from '../kit.js';
+// The keeper of the labyrinth: a violet bull with the maze itself lit between its horns, the thread wound round them and streaming
+// off behind, the five colours of the quest standing along its spine as cut stones, and the phone that hosts as its shoulder plate.
+import { THREE, TAU, rng, rbox, cyl, ball, tor, slab, poly, tube, limb, sculpt, sd, eyes, gem, shard, fuse, sm } from '../kit.js';
+import { SANS as FACE, MONO, at, dye, print, decal, word, pad, sheet } from '../print.js';
 
-const MONO = '"Katagami Mono", Menlo, monospace';
-const S = 1024;
-/** Turn a solid, then move it. */
-const at = (geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (rx) geo.rotateX(rx); if (ry) geo.rotateY(ry); if (rz) geo.rotateZ(rz); return geo.translate(x, y, z); };
-/** Dye a solid one colour, darker towards its foot. Its uv sits on the sheet's blank corner, so it can join printed parts. */
-function dye(geo, hex, foot = 0.8) {
-  const p = geo.attributes.position.array, n = p.length / 3, q = new THREE.Color(hex), c = new Float32Array(p.length); let lo = Infinity, hi = -Infinity;
-  for (let i = 1; i < p.length; i += 3) { if (p[i] < lo) lo = p[i]; if (p[i] > hi) hi = p[i]; }
-  const d = (1 - foot) / (hi - lo || 1), e = foot - lo * d;
-  for (let i = 0; i < p.length; i += 3) { const s = e + p[i + 1] * d; c[i] = q.r * s; c[i + 1] = q.g * s; c[i + 2] = q.b * s; }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2).fill(4 / S), 2));
-  return geo;
-}
-/** Print the sheet's rectangle [x, y, w, h] (pixels) over a solid's front, `gw` by `gh`. */
-function print(geo, [x, y, w, h], gw, gh) {
-  const p = geo.attributes.position, n = p.count, u = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { u[i * 2] = (x + (p.getX(i) / gw + 0.5) * w) / S; u[i * 2 + 1] = 1 - (y + (0.5 - p.getY(i) / gh) * h) / S; }
-  geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-  return geo;
-}
-const decal = (w, h, r) => print(new THREE.PlaneGeometry(w, h), r, w, h);
-/** One line of type. */
-function word(c, s, x, y, px, fill, weight = 700, align = 'left', face = FACE) { c.font = `${weight} ${px}px ${face}`; c.textAlign = align; c.fillStyle = fill; c.fillText(s, x, y); }
-const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
-
-const HUE = ['#1fbf4a', '#ff8a1f', '#7a3cff', '#2f86ff', '#f5313f', '#ffc21a', '#ff5fb4'], CHAT = [[0, 0, 288, 560], [288, 0, 288, 560], [576, 0, 288, 560]];
-const gem = (c, x, y, r, hex) => { c.fillStyle = hex; c.beginPath(); c.moveTo(x - r, y - r * 0.2); c.lineTo(x - r * 0.55, y - r * 0.8); c.lineTo(x + r * 0.55, y - r * 0.8); c.lineTo(x + r, y - r * 0.2); c.lineTo(x, y + r); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x - r * 0.4, y - r * 0.2); c.lineTo(x, y - r * 0.8); c.lineTo(x + r * 0.4, y - r * 0.2); c.fill(); };
+const HUE = ['#f5313f', '#2f86ff', '#ffb01f', '#1fc95a', '#a45bff', '#ff7a2a', '#ff5fb4'], CHAT = [[0, 0, 288, 560], [288, 0, 288, 560], [576, 0, 288, 560]];
+const HIDE = '#5b33c4', NIGHT = '#1a1033', LILAC = '#cdbbff', BONE = '#efe6ff', GOLD = '#ffc94d';
+const { egg, bone, join, cut: carve } = sd;
+const jewel = (/** @type {any} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {string} */ hex) => { c.fillStyle = hex; c.beginPath(); c.moveTo(x - r, y - r * 0.2); c.lineTo(x - r * 0.55, y - r * 0.8); c.lineTo(x + r * 0.55, y - r * 0.8); c.lineTo(x + r, y - r * 0.2); c.lineTo(x, y + r); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x - r * 0.4, y - r * 0.2); c.lineTo(x, y - r * 0.8); c.lineTo(x + r * 0.4, y - r * 0.2); c.fill(); };
 // what is printed: the three texts of a night, the room board, the floor of the maze
-function paint(c) {
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, S, S);
-  CHAT.forEach(([x, y, w, h], i) => {
+function paint(/** @type {any} */ c) {
+  CHAT.forEach(([x = 0, y = 0, w = 0, h = 0], i) => {
     const q = c.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#2a1c4a'); q.addColorStop(1, '#5a34a0'); c.fillStyle = q; c.fillRect(x, y, w, h);
     c.strokeStyle = '#c9b3ff'; c.lineWidth = 4; for (let r = 0; r < 3; r++) { c.beginPath(); c.arc(x + 44, y + 50, 7 + r * 7, r, r + 5); c.stroke(); } word(c, 'Ariadne', x + 78, y + 61, 32, '#ffffff');
-    if (i === 0) { box(c, x + 20, y + 108, 206, 86, 24, '#ffffff'); word(c, 'Text me your', x + 38, y + 144, 27, '#2a1c4a', 600); word(c, 'first name', x + 38, y + 178, 27, '#2a1c4a', 600); box(c, x + 132, y + 218, 136, 58, 24, '#9d6bff'); word(c, 'Sam', x + 172, y + 257, 32, '#ffffff'); }
-    if (i === 1) { word(c, 'You’re', x + 22, y + 146, 46, '#ffffff', 800); word(c, 'checked in.', x + 22, y + 194, 46, '#ffffff', 800, 'left'); word(c, 'Color', x + 22, y + 246, 27, '#c9b3ff', 600); word(c, 'Amethyst', x + 22, y + 284, 36, '#ffffff'); gem(c, x + 234, y + 266, 32, '#b07bff'); }
+    if (i === 0) { pad(c, x + 20, y + 108, 206, 86, 24, '#ffffff'); word(c, 'Text me your', x + 38, y + 144, 27, '#2a1c4a', 600); word(c, 'first name', x + 38, y + 178, 27, '#2a1c4a', 600); pad(c, x + 132, y + 218, 136, 58, 24, '#9d6bff'); word(c, 'Sam', x + 172, y + 257, 32, '#ffffff'); }
+    if (i === 1) { word(c, 'You’re', x + 22, y + 146, 46, '#ffffff', 800); word(c, 'checked in.', x + 22, y + 194, 46, '#ffffff', 800); word(c, 'Color', x + 22, y + 246, 27, '#c9b3ff', 600); word(c, 'Amethyst', x + 22, y + 284, 36, '#ffffff'); jewel(c, x + 234, y + 266, 32, '#b07bff'); }
     if (i === 2) { word(c, 'Correct.', x + 22, y + 146, 46, '#ffffff', 800); word(c, '+100', x + 20, y + 236, 92, '#ffd34d', 900); word(c, 'points', x + 22, y + 282, 36, '#ffffff'); }
     if (i === 0) for (let j = 0; j < 3; j++) { c.fillStyle = `rgba(255,255,255,${0.9 - j * 0.25})`; c.beginPath(); c.arc(x + 40 + j * 26, y + 334, 8, 0, TAU); c.fill(); }
-    else { word(c, i === 1 ? 'Your word' : 'Color quest', x + 22, y + 346, 27, '#c9b3ff', 600); if (i === 1) { box(c, x + 20, y + 364, 200, 58, 18, 'rgba(255,255,255,.16)'); word(c, 'LANTERN', x + 40, y + 404, 32, '#ffffff', 700, 'left', MONO); } else [HUE[2], HUE[3], HUE[4]].forEach((q2, j) => gem(c, x + 56 + j * 84, y + 400, 30, q2)); }
-    box(c, x + 20, y + 474, 248, 58, 29, '#ffffff'); word(c, ['Reply', 'Get a quest', 'Next quest'][i], x + 144, y + 513, 30, '#5a34a0', 700, 'center');
+    else { word(c, i === 1 ? 'Your word' : 'Color quest', x + 22, y + 346, 27, '#c9b3ff', 600); if (i === 1) { pad(c, x + 20, y + 364, 200, 58, 18, 'rgba(255,255,255,.16)'); word(c, 'LANTERN', x + 40, y + 404, 32, '#ffffff', 700, 'left', MONO); } else HUE.slice(0, 3).forEach((q2, j) => jewel(c, x + 56 + j * 84, y + 400, 30, q2)); }
+    pad(c, x + 20, y + 474, 248, 58, 29, '#ffffff'); word(c, ['Reply', 'Get a quest', 'Next quest'][i] ?? '', x + 144, y + 513, 30, '#5a34a0', 700, 'center');
   });
   // the room board, by points: colour and score, nobody's name
   c.fillStyle = '#1a1030'; c.fillRect(0, 560, 640, 452); word(c, 'Room board', 28, 616, 44, '#ffffff', 800); word(c, 'by points', 612, 614, 26, '#a98cff', 600, 'right');
-  [900, 800, 800, 700, 600, 600, 500, 400, 400, 300, 200, 100].forEach((n, i) => { const x = 24 + (i % 4) * 150, y = 640 + Math.floor(i / 4) * 122, h = HUE[(i * 3 + 2) % 7]; box(c, x, y, 140, 112, 14, i ? '#33215c' : '#6b45c4'); box(c, x, y + 100, 140, 12, 6, h); gem(c, x + 34, y + 44, 22, h); word(c, String(n), x + 128, y + 56, 34, '#ffffff', 800, 'right'); word(c, `#${i + 1}`, x + 14, y + 92, 20, '#b9a5e8', 600); });
-  // the floor: polished black with a fine engraved spiral
-  c.fillStyle = '#120d1d'; c.fillRect(640, 560, 384, 384); c.strokeStyle = '#2c2344'; c.lineWidth = 1.5; for (let r = 8; r < 190; r += 5) { c.beginPath(); c.arc(832, 752, r, 0, TAU); c.stroke(); }
-  c.fillStyle = '#2a1c4a'; c.fillRect(640, 944, 384, 80); word(c, 'ARIADNE', 832, 1000, 46, '#d9c9ff', 800, 'center');
-  c.fillStyle = '#ffffff'; c.fillRect(0, S - 12, 12, 12);
+  [900, 800, 800, 700, 600, 600, 500, 400, 400, 300, 200, 100].forEach((n, i) => { const x = 24 + (i % 4) * 150, y = 640 + Math.floor(i / 4) * 122, h = HUE[(i * 3 + 2) % 7] ?? ''; pad(c, x, y, 140, 112, 14, i ? '#33215c' : '#6b45c4'); pad(c, x, y + 100, 140, 12, 6, h); jewel(c, x + 34, y + 44, 22, h); word(c, String(n), x + 128, y + 56, 34, '#ffffff', 800, 'right'); word(c, `#${i + 1}`, x + 14, y + 92, 20, '#b9a5e8', 600); });
+  // the floor of the maze: polished black with a fine engraved spiral
+  c.fillStyle = '#120a22'; c.fillRect(640, 560, 384, 384); c.strokeStyle = '#33235a'; c.lineWidth = 1.5; for (let r = 8; r < 190; r += 5) { c.beginPath(); c.arc(832, 752, r, 0, TAU); c.stroke(); }
+  c.fillStyle = '#2a1c4a'; c.fillRect(640, 944, 384, 80); word(c, 'ARIADNE', 832, 1000, 46, '#d9c9ff', 800, 'center', FACE);
 }
-/** A cut stone: every face its own shade of the colour. */
-function cut(geo, hex) {
-  const q = geo.index ? geo.toNonIndexed() : geo; q.computeVertexNormals(); dye(q, hex, 1); const n = q.attributes.normal, c = q.attributes.color;
-  for (let i = 0; i < n.count; i++) { const s = 0.4 + 0.8 * Math.max(0, n.getY(i) * 0.5 + n.getZ(i) * 0.35 + 0.35) + ((Math.floor(i / 3) * 7) % 5) * 0.1; c.setXYZ(i, c.getX(i) * s + (s > 1.2 ? 0.05 : 0), c.getY(i) * s + (s > 1.2 ? 0.05 : 0), c.getZ(i) * s + (s > 1.2 ? 0.05 : 0)); }
-  return q;
+/** A cord that is laid afresh each frame along `P`, `r(u)` thick: its corners and slopes are written in place. */
+function cord(/** @type {any} */ k, /** @type {any} */ m, /** @type {any} */ parent, /** @type {number} */ n, /** @type {(u: number) => number} */ r, sides = 7) {
+  const g = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array((n + 1) * sides * 3), 3), nor = new THREE.BufferAttribute(new Float32Array((n + 1) * sides * 3), 3), ix = [];
+  for (let i = 1; i <= n; i++) for (let j = 0; j < sides; j++) { const a = (i - 1) * sides + j, b = (i - 1) * sides + ((j + 1) % sides); ix.push(a, b, a + sides, b, b + sides, a + sides); }
+  g.setAttribute('position', pos); g.setAttribute('normal', nor); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((n + 1) * sides * 2), 2)); g.setIndex(ix);
+  const P = Array.from({ length: n + 1 }, () => new THREE.Vector3()), T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), up = new THREE.Vector3(0.23, 0.31, 0.92).normalize(), o = k.mesh(g, m, 0, 0, 0, parent); o.frustumCulled = false;
+  return { P, o, lay() { for (let i = 0; i <= n; i++) { T.subVectors(P[Math.min(n, i + 1)] ?? T, P[Math.max(0, i - 1)] ?? T).normalize(); N.crossVectors(T, up).normalize(); B.crossVectors(T, N); const p = P[i] ?? T, q = r(i / n); for (let j = 0; j < sides; j++) { const a = (j / sides) * TAU, c = Math.cos(a), s = Math.sin(a), x = N.x * c + B.x * s, y = N.y * c + B.y * s, z = N.z * c + B.z * s, e = i * sides + j; pos.setXYZ(e, p.x + x * q, p.y + y * q, p.z + z * q); nor.setXYZ(e, x, y, z); } } pos.needsUpdate = nor.needsUpdate = true; } };
 }
+const rect = (/** @type {number} */ w, /** @type {number} */ h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath(); return s; };
+/** One wall of the maze: an arc `r` from the middle, standing `h` high. */
+const wallOf = (/** @type {number} */ r, /** @type {number} */ a0, /** @type {number} */ a1, w = 0.021, h = 0.13) => { const s = new THREE.Shape(); s.absarc(0, 0, r + w, a0, a1, false); s.absarc(0, 0, r - w, a1, a0, true); return slab(s, h, 0.012, 1, Math.round(10 + r * 20)); };
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), sheet = k.tex(S, S, paint), on = { vertexColors: true }, skin = (m) => { m.map = sheet; return m; };
-  const gloss = skin(k.mat('#ffffff', { ...on, rough: 0.2, coat: 1 })), matte = skin(k.mat('#ffffff', { ...on, rough: 0.62 })), steel = k.mat('#ffffff', { vertexColors: true, rough: 0.22, metal: 0.92 }), lit = k.lit('#ffffff', 1.1, { ...on, map: sheet }), wall = k.mat('#c4adff', { rough: 0.22, coat: 1, glow: 0.22, emissive: '#7a45ff' }), stone = k.mat('#ffffff', { vertexColors: true, rough: 0.04, coat: 1, flatShading: true }), hot = k.lit('#efe4ff', 2.2);
-  const put = (to, m, ...gs) => { const o = k.mesh(fuse(gs), m, 0, 0, 0, to); if (m === lit) o.castShadow = false; return o; };
-  // the stand: a turned plinth, a fork, a foot with the name on it
-  put(g, gloss, dye(lathe([[0, 0.02], [0.92, 0.02], [0.96, 0.06], [0.94, 0.13], [0.78, 0.17], [0.76, 0.24], [0.6, 0.29], [0.36, 0.33], [0.3, 0.4], [0, 0.4]], 64), '#2a1a4c', 0.55), at(decal(0.5, 0.104, [640, 944, 384, 80]), 0, 0.215, 0.79, -0.12));
-  put(g, steel, dye(at(tor(0.95, 0.022, 72), 0, 0.095, 0, Math.PI / 2), '#e9e2ff'), dye(at(tor(0.77, 0.016, 64), 0, 0.19, 0, Math.PI / 2), '#b9a8e8'), dye(at(cyl(0.2, 0.16, 32, 0.13), 0, 0.46, -0.1), '#cfc6ea'), ...[-1, 1].flatMap((s) => [dye(tube([[0, 0.5, -0.12], [s * 0.5, 0.56, -0.22], [s * 1.02, 0.95, -0.12], [s * 1.2, 1.5, 0]], 0.052, 32), '#cfc6ea'), dye(at(cyl(0.12, 0.14, 24), s * 1.19, 1.5, 0, 0, 0, Math.PI / 2), '#e9e2ff'), dye(at(ball(0.075, 16), s * 1.28, 1.5, 0), '#ffc94d')]));
-  // the maze: a black dish, a studded rim, seven walls in three turning sets
-  const disc = k.group(0, 1.5, 0, g);
-  put(disc, gloss, dye(at(cyl(1.08, 0.18, 88), 0, 0, 0, Math.PI / 2), '#1c1530', 1), at(print(new THREE.CircleGeometry(1.05, 72), [640, 560, 384, 384], 2.1, 2.1), 0, 0, 0.0915), dye(at(rbox(1.52, 1.16, 0.1, 0.08, 3), 0, 0, -0.1), '#3a2570'), at(print(new THREE.CircleGeometry(1.05, 72), [640, 560, 384, 384], 2.1, 2.1), 0, 0, -0.0915, 0, Math.PI), ...Array.from({ length: 24 }, (_, i) => dye(at(ball(0.036, 10), Math.cos(((i + 0.5) / 24) * TAU) * 0.95, Math.sin(((i + 0.5) / 24) * TAU) * 0.95, -0.095), HUE[i % 7])));
-  put(disc, steel, dye(tor(1.1, 0.075, 88), '#ded6f5'), dye(at(tor(1.0, 0.012, 72), 0, 0, -0.095), '#a294d0'), ...Array.from({ length: 28 }, (_, i) => dye(at(cyl(0.022, 0.03, 8), Math.cos((i / 28) * TAU) * 1.1, Math.sin((i / 28) * TAU) * 1.1, 0.075, Math.PI / 2), '#8f7fc4')), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => dye(at(cyl(0.03, 0.03, 6), x * 0.7, y * 0.52, -0.16, Math.PI / 2), '#e9e2ff')));
-  put(disc, lit, at(decal(1.36, 0.96, [0, 560, 640, 452]), 0, 0, -0.153, 0, Math.PI));
-  const arc = (r, a0, a1) => { const s = new THREE.Shape(); s.absarc(0, 0, r + 0.021, a0, a1, false); s.absarc(0, 0, r - 0.021, a1, a0, true); return at(slab(s, 0.13, 0.014, 2, Math.round(14 + r * 26)), 0, 0, 0.15); };
-  const bar = (r, a) => at(slab(rect(0.15, 0.042), 0.13, 0.014, 2, 1), r + 0.066, 0, 0.15, 0, 0, a);
-  const sets = [0, 1, 2].map((n) => { const p = k.group(0, 0, 0, disc), parts = []; for (let i = n; i < 7; i += 3) { const r = 0.2 + i * 0.13, gap = 0.17 / r, s = i * 2.3; parts.push(arc(r, s + gap, s + 2.6), arc(r, s + 2.6 + gap, s + TAU)); if (i < 6) parts.push(bar(r, s + gap + 0.5), bar(r, s + 4.3)); } const o = k.mesh(fuse(parts), wall, 0, 0, 0, p); o.castShadow = false; return p; });
-  const heart = k.group(0, 0, 0.16, disc); k.mesh(ball(0.085, 24), hot, 0, 0, 0, heart).castShadow = false; put(heart, steel, dye(at(tor(0.125, 0.018, 32), 0, 0, -0.03), '#ffc94d'));
-  const runner = k.mesh(ball(0.048, 18), hot, 0, 0, 0.15, disc); runner.castShadow = false;
-  // the spool the thread comes off
-  const spool = k.group(-1.02, 0, 0.62, g); put(spool, matte, dye(at(cyl(0.27, 0.05, 40), 0, 0.03, 0), '#e0a64a'), dye(at(cyl(0.23, 0.05, 40), 0, 0.5, 0), '#e0a64a')); const wound = put(spool, gloss, dye(lathe([[0, 0.05], ...Array.from({ length: 25 }, (_, i) => [0.185 + (i % 2) * 0.014 + Math.sin((i / 24) * Math.PI) * 0.02, 0.055 + i * 0.0175]), [0, 0.48]], 40), '#9a6bff', 0.7)); put(spool, steel, dye(at(cyl(0.035, 0.66, 16), 0, 0.36, 0), '#ffc94d'), dye(at(ball(0.055, 16), 0, 0.7, 0), '#ffc94d'));
-  // the thread, a run of short links laid along a moving curve
-  const N = 84, thread = new THREE.InstancedMesh(dye(cyl(0.021, 1, 8).rotateZ(-Math.PI / 2), '#a87bff', 1), gloss, N), P = Array.from({ length: N + 1 }, () => new THREE.Vector3()), O = new THREE.Object3D(), X = new THREE.Vector3(1, 0, 0), D = new THREE.Vector3(); thread.frustumCulled = false; thread.castShadow = true; g.add(thread);
-  let open = 0, whip = 0;
-  // from the spool, over the top of the maze, down to the phone
-  const path = (s, t, out) => { const u = sm(0, 0.14, s), a = 3.72 - s * 4.05, r = 1.3 + open * 0.16 + Math.sin(t * 1.5 + s * 9) * 0.018; return out.set(-0.8 + (Math.cos(a) * r + 0.8) * u, 0.3 + (1.5 + Math.sin(a) * r * 0.93 - 0.3) * u, 0.62 - 0.34 * u + Math.sin(t * 1.1 + s * 7) * 0.03 + whip * 0.75 * Math.sin(s * Math.PI)); };
-  const CUTS = [() => lathe([[0, -0.19], [0.17, 0.03], [0.17, 0.06], [0.1, 0.13], [0, 0.13]], 8), () => lathe([[0, -0.17], [0.19, 0.0], [0.19, 0.03], [0.1, 0.1], [0, 0.1]], 3).rotateX(Math.PI / 2).rotateZ(-Math.PI / 6), () => lathe([[0, -0.21], [0.18, 0.02], [0.13, 0.12], [0, 0.12]], 6), () => lathe([[0, -0.15], [0.1, -0.13], [0.155, -0.03], [0.1, 0.1], [0, 0.23]], 8), () => new THREE.OctahedronGeometry(0.2), () => lathe([[0, -0.19], [0.1, -0.15], [0.15, 0], [0.1, 0.15], [0, 0.19]], 9), () => lathe([[0, -0.16], [0.16, -0.05], [0.16, 0.05], [0, 0.16]], 5).rotateX(Math.PI / 2)];
-  const gems = HUE.map((h, i) => { const p = k.group(0, 0, 0, g); put(p, stone, cut(CUTS[i](), h)); put(p, steel, dye(at(tor(0.035, 0.011, 16), 0, 0.2, 0), '#ffc94d'), dye(at(cyl(0.05, 0.03, 12, 0.03), 0, 0.15, 0), '#ffc94d')); return p; });
-  // the phone, on its own arm
-  const phone = k.group(1.24, 0.92, 0.6, g); put(phone, gloss, dye(rbox(0.66, 1.24, 0.09, 0.08, 4), '#3b2568', 0.7), dye(at(rbox(0.26, 0.26, 0.05, 0.05, 2), 0.14, 0.42, -0.055), '#22143f'), dye(at(rbox(0.6, 1.18, 0.02, 0.05, 2), 0, 0, 0.038), '#0d0818')); put(phone, steel, ...[[0.2, 0.48], [0.08, 0.48], [0.14, 0.36]].map(([x, y]) => dye(at(cyl(0.042, 0.03, 20), x, y, -0.085, Math.PI / 2), '#cfc6ea')), dye(at(rbox(0.02, 0.2, 0.03, 0.008, 1), 0.335, 0.2, 0), '#cfc6ea'), dye(at(tor(0.12, 0.022, 28), 0, -0.12, -0.055), '#cfc6ea'));
-  const glass = decal(0.575, 1.12, CHAT[0]), face = k.mesh(glass, lit, 0, 0, 0.0495, phone), uv = [0, 1, 2].map((i) => decal(0.575, 1.12, CHAT[i]).attributes.uv.array); face.castShadow = false; put(g, steel, dye(tube([[0.5, 0.2, 0.2], [0.95, 0.22, 0.42], [1.24, 0.5, 0.45], [1.24, 0.8, 0.53]], 0.035, 28), '#cfc6ea'));
-  // a drink, ordered by text
-  put(g, matte, dye(at(cyl(0.17, 0.02, 28), 0.42, 0.012, 0.98), '#7a4a28'), dye(at(cyl(0.1, 0.17, 24, 0.115), 0.42, 0.13, 0.98), '#ff7a3d'), dye(at(cyl(0.012, 0.4, 8), 0.47, 0.26, 0.98, 0, 0, -0.22), '#ffffff'), dye(at(ball(0.035, 14), 0.38, 0.235, 1.0), '#d8203a')); k.mesh(at(cyl(0.11, 0.26, 28, 0.135), 0.42, 0.155, 0.98), k.mat('#dfe6ff', { transparent: true, opacity: 0.34, rough: 0.05 }), 0, 0, 0, g).castShadow = false;
+  const g = k.group(), all = k.group(0, 0, 0, g), body = k.group(0, 0, 0, all), VC = { vertexColors: true }, R = rng(5), map = sheet(k, paint), mix = (/** @type {string} */ a, /** @type {string} */ b, /** @type {number} */ q) => new THREE.Color(a).lerp(new THREE.Color(b), q);
+  const hide = k.mat('#ffffff', { ...VC, rough: 0.5, coat: 0.22 }), gloss = k.mat('#ffffff', { ...VC, map, rough: 0.2, coat: 1 }), steel = k.mat('#ffffff', { ...VC, rough: 0.2, metal: 0.92 }), lit = k.lit('#ffffff', 0.95, { ...VC, map }), wall = k.mat('#bfa4ff', { rough: 0.25, emissive: '#7a3cff', emissiveIntensity: 0.55 }), vein = k.energy('#b98cff', 1.1), thread = k.energy('#e0a6ff', 1.05), stone = k.crystal('#ffffff', { ...VC, emissive: '#1a0a30', glow: 0.4 }), hot = k.energy('#e9dcff', 1.25);
+  const put = (/** @type {any} */ to, /** @type {any} */ m, /** @type {any[]} */ ...gs) => k.mesh(fuse(gs), m, 0, 0, 0, to);
+
+  // ---- the bull: a great hump, a deep chest, a tucked belly
+  const trunk = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const X = Math.abs(x); let d = egg(X, y, z, 0, 1.44, 0.3, 0.42, 0.47, 0.5); d = join(d, egg(X, y, z, 0, 1.2, -0.25, 0.37, 0.38, 0.6), 0.24); d = join(d, egg(X, y, z, 0.13, 1.2, -0.8, 0.27, 0.37, 0.34), 0.2); d = join(d, bone(X, y, z, 0, 1.5, 0.5, 0, 1.46, 1.0, 0.37, 0.25), 0.2); d = join(d, egg(X, y, z, 0.3, 1.26, 0.42, 0.2, 0.4, 0.29), 0.12); d = join(d, egg(X, y, z, 0, 1.1, 0.62, 0.2, 0.24, 0.24), 0.24); d = carve(d, bone(X, y, z, 0.46, 1.78, 0.02, 0.44, 0.92, 0.1, 0.035, 0.05), 0.1); d = carve(d, bone(X, y, z, 0.42, 1.62, -0.52, 0.4, 0.9, -0.42, 0.03, 0.05), 0.1); return carve(d, bone(X, y, z, 0.1, 1.5, 0.95, 0.24, 1.0, 0.82, 0.02, 0.03), 0.08); };
+  // where the maze is cut in, the hide is black
+  const mark = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => (Math.abs(x) > 0.2 ? sm(0.05, 0.02, Math.abs(Math.hypot(y - 1.36, z - 0.26) - 0.47)) : 0);
+  const skin = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ _n, /** @type {number} */ ny) => { const top = sm(0.25, 0.95, ny + (y - 1.5) * 0.4), low = sm(-0.15, -0.8, ny); return mix(HIDE, NIGHT, Math.max(top * 0.85, sm(-0.75, -1.15, z) * 0.6)).lerp(new THREE.Color('#a184f2'), low * 0.8).lerp(new THREE.Color('#120a22'), mark(x, y, z)); };
+  /** Its flank at a height and a depth, and its back at a depth. */
+  const side = (/** @type {number} */ y, /** @type {number} */ z) => { let x = 0.8; while (x > 0 && trunk(x, y, z) > 0) x -= 0.012; return x; }, back = (/** @type {number} */ z) => { let y = 2.1; while (y > 0.8 && trunk(0, y, z) > 0) y -= 0.012; return y; };
+  // the labyrinth cut into its hide, light in the grooves
+  const cuts = /** @type {any[]} */ ([]); for (const [cy = 0, cz = 0, n = 0, r0 = 0] of [[1.3, -0.26, 3, 0.1], [1.36, 0.26, 2, 0.44]]) for (let i = 0; i < n; i++) for (const s of [1, -1]) { const r = r0 + i * 0.075, from = i * 2.1 + (s > 0 ? 0 : 1), pts = []; for (let j = 0; j <= 22; j++) { const q = from + (j / 22) * 4.4, y = cy + Math.sin(q) * r, z = cz + Math.cos(q) * r, x = side(y, z); if (x > 0.12) pts.push([s * (x + 0.002), y, z]); else if (pts.length > 3) break; else pts.length = 0; } if (pts.length > 3) cuts.push(tube(pts, 0.017, 26)); }
+
+  // a shaggy mane over the hump, down the throat and across the chest: dark at the root, pale at the tip
+  const tuft = (/** @type {number[]} */ p, /** @type {number[]} */ q, /** @type {number[]} */ e, r = 0.07, tipHue = '#b79bff', flatness = 0.5) => { const h = limb([p, q, e], [r * 0.7, r, 0.004], 8, 6, flatness), n = h.attributes.position.count, c = new Float32Array(n * 3), one = new THREE.Color(); for (let i = 0; i < n; i++) { one.set('#1d1046').lerp(new THREE.Color(tipHue), sm(0.3, 1.05, Math.min(1, Math.floor(i / 6) / 8))); c.set([one.r, one.g, one.b], i * 3); } h.setAttribute('color', new THREE.BufferAttribute(c, 3)); return h; };
+  const fur = /** @type {any[]} */ ([]); for (let row = 0; row < 5; row++) for (let i = 0; i < 12; i++) { const q = (i / 11 - 0.5) * 5.4 + (row % 2) * 0.24, z = 1.02 - row * 0.17, nx = Math.sin(q), ny = Math.cos(q), c0 = 1.43 - row * 0.015; let d = 0.75; while (d > 0.1 && trunk(nx * d, c0 + ny * d, z) > 0) d -= 0.02; if (row > 2 && Math.abs(nx) > 0.62 && ny < 0.7) continue; const l = 0.27 + R() * 0.12 + (ny < -0.2 ? 0.05 : 0), x = nx * (d - 0.05), y = c0 + ny * (d - 0.05); fur.push(tuft([x, y, z], [x + nx * 0.12, y + ny * 0.12 - 0.02, z - l * 0.45], [x + nx * 0.13, y + ny * 0.1 - 0.12, z - l * 1.1], 0.078, ny > 0.2 ? '#8f6cf0' : '#b79bff')); }
+  k.mesh(fuse(sculpt([-0.7, 0.62, -1.26], [0.7, 2.02, 1.34], 0.058, trunk, skin), fur), hide, 0, 0, 0, body);
+
+  // ---- legs in two pieces, knees and hocks that bend, heavy black hooves
+  const legs = [[0.31, 0.5, 1], [-0.31, 0.5, 1], [0.27, -0.82, 0], [-0.27, -0.82, 0]].map(([x = 0, z = 0, f = 1]) => {
+    const l = k.group(x, 1.16, z, all), s = Math.sign(x), shin = f ? k.group(s * 0.05, -0.55, 0, l) : k.group(s * 0.05, -0.5, -0.12, l);
+    k.mesh(dye(f ? limb([[0, 0.16, 0], [s * 0.05, -0.08, 0.03], [s * 0.08, -0.3, 0.05], [s * 0.05, -0.58, 0]], [0.2, 0.235, 0.175, 0.115], 18, 12) : limb([[0, 0.18, 0.05], [s * 0.05, -0.05, 0.12], [s * 0.08, -0.26, 0.1], [s * 0.05, -0.53, -0.12]], [0.22, 0.28, 0.185, 0.105], 18, 12), HIDE, 0.55), hide, 0, 0, 0, l);
+    const fz = f ? 0.03 : 0.1, hoof = new THREE.CylinderGeometry(0.115, 0.17, 0.2, 9); hoof.translate(0, -0.51, fz + 0.02);
+    put(shin, hide, dye(f ? limb([[0, 0.05, 0], [0, -0.22, -0.02], [0, -0.44, 0.03]], [0.13, 0.09, 0.115], 14, 10) : limb([[0, 0.05, 0], [0, -0.2, 0.05], [0, -0.44, 0.1]], [0.12, 0.085, 0.11], 14, 10), '#472a96', 0.6), dye(at(slab(poly([[-0.1, 0.12, 0.03], [0.1, 0.12, 0.03], [0.12, -0.03, 0.03], [0, -0.17, 0.02], [-0.12, -0.03, 0.03]]), 0.07, 0.022, 2, 4), 0, 0.03, f ? 0.12 : 0.1), NIGHT, 1), dye(at(slab(poly([[-0.045, 0.06, 0.01], [0.045, 0.06, 0.01], [0, -0.08, 0.01]]), 0.03, 0.01, 1, 2), 0, 0.03, f ? 0.165 : 0.145), LILAC, 1), ...Array.from({ length: 9 }, (_, i) => { const q = (i / 9) * TAU + 0.2, nx = Math.sin(q), nz = Math.cos(q); return tuft([nx * 0.08, -0.33, fz + nz * 0.08], [nx * 0.15, -0.42, fz + nz * 0.15], [nx * 0.2, -0.56, fz + 0.01 + nz * 0.2], 0.05, LILAC, 0.7); }), dye(hoof, NIGHT, 0.7), dye(at(tor(0.108, 0.026, 20), 0, -0.29, fz - 0.02, Math.PI / 2), GOLD, 1));
+    return { l, shin, f };
+  });
+
+  // ---- the head: low, broad, a gold ring through its nose
+  const head = k.group(0, 1.5, 1.08, body), skull = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const X = Math.abs(x); let d = egg(X, y, z, 0, 0.04, 0.02, 0.27, 0.25, 0.28); d = join(d, bone(X, y, z, 0, 0, 0.18, 0, -0.17, 0.5, 0.19, 0.155), 0.14); d = join(d, egg(X, y, z, 0.16, 0.17, 0.16, 0.12, 0.07, 0.13), 0.06); d = join(d, egg(X, y, z, 0.085, -0.16, 0.6, 0.085, 0.075, 0.07), 0.05); d = carve(d, egg(X, y, z, 0.085, -0.15, 0.68, 0.035, 0.028, 0.05), 0.02); d = carve(d, bone(X, y, z, 0, -0.262, 0.64, 0.16, -0.25, 0.42, 0.014, 0.012), 0.03); return carve(d, egg(X, y, z, 0.215, 0.07, 0.24, 0.07, 0.07, 0.09), 0.05); };
+  const bone0 = sculpt([-0.38, -0.42, -0.34], [0.38, 0.36, 0.76], 0.036, skull, (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => mix(HIDE, NIGHT, Math.max(sm(0.3, 0.52, z), sm(0.13, 0.2, y) * 0.8)).lerp(new THREE.Color(LILAC), Math.abs(x) < 0.05 && z > 0.1 && z < 0.44 && y > -0.1 ? 0.85 : 0));
+  const face = eyes(k, { iris: '#ffb01f', white: '#fff6dc', lid: '#2a1660', gap: 0.2, w: 0.088, h: 0.062, slant: 0.62, turn: 0.6, depth: 0.55 }); face.g.position.set(0, 0.075, 0.215); head.add(face.g);
+  // horns that rise round the maze like a lyre, banded, the thread wound up one and down the other
+  const way = (/** @type {number} */ s) => [[s * 0.17, 0.16, -0.04], [s * 0.6, 0.12, 0.02], [s * 0.96, 0.5, 0.0], [s * 0.94, 1.12, 0.05], [s * 0.7, 1.66, 0.3]], hornR = [0.15, 0.135, 0.105, 0.066, 0.01], horn = [1, -1].map((s) => { const q = limb(way(s), hornR, 34, 12), p = q.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const h = mix(NIGHT, BONE, sm(0.1, 0.62, p.getY(i))).lerp(new THREE.Color('#a45bff'), sm(1.1, 1.66, p.getY(i)) * 0.7); c.set([h.r, h.g, h.b], i * 3); } q.setAttribute('color', new THREE.BufferAttribute(c, 3)); return q; });
+  const brow = [1, -1].map((s) => dye(limb([[s * 0.07, 0.085, 0.31], [s * 0.17, 0.165, 0.28], [s * 0.29, 0.24, 0.12]], [0.03, 0.05, 0.02], 10, 8, 0.8), '#120a22', 1)), lock = Array.from({ length: 9 }, (_, i) => { const q = (i / 8 - 0.5) * 1.7; return dye(limb([[Math.sin(q) * 0.16, 0.2, 0.02], [Math.sin(q) * 0.2, 0.25 - Math.abs(q) * 0.05, 0.2], [Math.sin(q) * 0.24, 0.1 - Math.cos(q) * 0.05 + (i % 2) * 0.05, 0.33]], [0.06, 0.055, 0.006], 8, 6, 0.6), i % 2 ? '#2a1660' : '#3a2080', 1.3); });
+  k.mesh(fuse(bone0, horn, brow, lock), hide, 0, 0, 0, head);
+  const wound = [1, -1].map((s) => { const c = new THREE.CatmullRomCurve3(way(s).map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5), fr = c.computeFrenetFrames(100, false), pts = []; for (let i = 14; i <= 72; i++) { const u = i / 100, p = c.getPointAt(u), r = (0.15 - u * 0.108) + 0.008, a = u * 46; p.addScaledVector(fr.normals[i] ?? p, Math.cos(a) * r).addScaledVector(fr.binormals[i] ?? p, Math.sin(a) * r); pts.push(p.toArray()); } return tube(pts, 0.0135, 110); }), coil = k.mesh(fuse(wound), thread, 0, 0, 0, head); coil.castShadow = false;
+  put(head, steel, dye(at(tor(0.105, 0.023, 26), 0, -0.285, 0.615, 0.3), GOLD), dye(at(tor(0.155, 0.026, 26), 0.43, 0.105, 0.0, 0, Math.PI / 2), GOLD), dye(at(tor(0.155, 0.026, 26), -0.43, 0.105, 0.0, 0, Math.PI / 2), GOLD), ...[1, -1].map((s) => dye(limb([[s * 0.09, 0.2, 0.05], [s * 0.2, 0.36, -0.06], [s * 0.3, 0.47, -0.02]], [0.04, 0.035, 0.03], 10, 8), GOLD)));
+  const ears = [1, -1].map((s) => { const e = k.group(s * 0.25, 0.02, -0.08, head); k.mesh(dye(limb([[0, 0, 0], [s * 0.2, -0.06, -0.03], [s * 0.4, -0.17, -0.02]], [0.045, 0.105, 0.012], 12, 9, 0.4), HIDE, 0.7), hide, 0, 0, 0, e); return e; });
+
+  // ---- the maze between the horns: a black dish, seven walls in three turning rings, a light at the middle
+  const disc = k.group(0, 1.0, -0.04, head); disc.scale.setScalar(0.635);
+  put(disc, gloss, dye(at(cyl(1.08, 0.16, 72), 0, 0, 0, Math.PI / 2), NIGHT, 1), at(print(new THREE.CircleGeometry(1.05, 56), [640, 560, 384, 384], 2.1, 2.1), 0, 0, 0.082), at(print(new THREE.CircleGeometry(1.05, 56), [640, 560, 384, 384], 2.1, 2.1), 0, 0, -0.082, 0, Math.PI), dye(at(rbox(1.52, 1.12, 0.1, 0.08, 2), 0, 0, -0.09), '#4a2a9c'));
+  put(disc, steel, dye(tor(1.1, 0.075, 72), '#d9ccff', 0.8), ...Array.from({ length: 16 }, (_, i) => dye(at(cyl(0.03, 0.04, 6), Math.cos((i / 16) * TAU) * 1.1, Math.sin((i / 16) * TAU) * 1.1, 0.075, Math.PI / 2), GOLD))); const board = k.mesh(at(decal(1.4, 0.99, [0, 560, 640, 452]), 0, 0, -0.143, 0, Math.PI), lit, 0, 0, 0, disc); board.castShadow = false;
+  const step = (/** @type {number} */ r, /** @type {number} */ a) => at(slab(rect(0.15, 0.042), 0.13, 0.012, 1, 1), r + 0.066, 0, 0, 0, 0, a), rings = [0, 1, 2].map((n) => { const parts = /** @type {any[]} */ ([]); for (let i = n; i < 7; i += 3) { const r = 0.2 + i * 0.13, gap = 0.17 / r, s = i * 2.3; parts.push(wallOf(r, s + gap, s + 2.6), wallOf(r, s + 2.6 + gap, s + TAU)); if (i < 6) parts.push(step(r, s + gap + 0.5), step(r, s + 4.3)); } const o = k.mesh(fuse(parts), wall, 0, 0, 0.135, disc); o.castShadow = false; return o; });
+  const heart = k.mesh(ball(0.1, 20), hot, 0, 0, 0.15, disc), runner = k.mesh(ball(0.055, 14), hot, 0, 0, 0.16, disc); heart.castShadow = runner.castShadow = false;
+
+  // ---- the stones of the quest along its back, each in a gold claw, and smaller ones down its shoulders
+  const spine = [[0.52, 0.42, -0.1], [0.27, 0.62, -0.28], [-0.03, 0.54, -0.42], [-0.34, 0.46, -0.52], [-0.63, 0.38, -0.66]], teeth = spine.map(([z = 0, h = 0, l = 0], i) => dye(shard(0.1 + h * 0.1, h, 6).rotateX(l).translate(0, back(z) - 0.05, z), HUE[i] ?? GOLD, 0.75)), wings = [1, -1].flatMap((s) => [[0.3, 1.62, 0.28, 4, 0.34], [0.12, 1.6, 0.22, 1, 0.3], [-0.24, 1.42, 0.2, 3, 0.26]].map(([z = 0, y = 0, , c = 0, h = 0]) => dye(shard(0.07, h, 5).rotateZ(-s * 0.85).rotateX(-0.45).translate(s * (side(y, z) - 0.04), y, z), HUE[c] ?? GOLD, 0.8)));
+  k.mesh(fuse(teeth, wings), stone, 0, 0, 0, body); 
+  // ---- shoulder plates: the phone that hosts on one, a small maze on the other, their gold and lacquer joined to the body's
+  const seat = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ ry, /** @type {number} */ rz) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.rotation.set(0.05, ry, rz); o.updateMatrix(); return o; }, phone = seat(-0.56, 1.44, 0.44, -1.3, 0.16), guards = [seat(0.56, 1.46, 0.42, 1.28, -0.16), seat(0.6, 1.24, -0.74, 1.45, -0.1), seat(-0.6, 1.24, -0.74, -1.45, 0.1)];
+  put(body, gloss, dye(rbox(0.5, 0.92, 0.1, 0.07, 3), NIGHT, 0.9).applyMatrix4(phone.matrix), ...guards.map((q) => dye(at(cyl(0.36, 0.1, 6), 0, 0, 0, Math.PI / 2, 0, Math.PI / 6), NIGHT, 1).applyMatrix4(q.matrix)));
+  put(body, steel, dye(at(rbox(0.54, 0.96, 0.055, 0.075, 3), 0, 0, -0.012), LILAC).applyMatrix4(phone.matrix), ...guards.map((q) => dye(at(new THREE.TorusGeometry(0.37, 0.036, 8, 6), 0, 0, 0.015, 0, 0, Math.PI / 6), LILAC).applyMatrix4(q.matrix)), ...spine.map(([z = 0, h = 0, l = 0]) => dye(new THREE.TorusGeometry(0.1 + h * 0.07, 0.024, 8, 18).rotateX(Math.PI / 2 + l).translate(0, back(z) + 0.012, z), GOLD)));
+  const glass = decal(0.44, 0.86, CHAT[0] ?? []), uv = [0, 1, 2].map((i) => decal(0.44, 0.86, CHAT[i] ?? []).attributes.uv.array), front = k.mesh(glass, lit, 0, 0, 0, body); glass.translate(0, 0, 0.0525).applyMatrix4(phone.matrix); front.castShadow = false;
+  const grooves = k.mesh(fuse(cuts, guards.flatMap((q, n) => [0, 1, 2].map((i) => at(wallOf(0.08 + i * 0.08, i * 2.2 + 0.4 + n, i * 2.2 + 5.6 + n, 0.013, 0.05), 0, 0, 0.055).applyMatrix4(q.matrix)))), vein, 0, 0, 0, body); grooves.castShadow = false;
+
+  // ---- the thread: off the horn and away behind it, and a tail with a stone at its tip
+  const loose = cord(k, thread, all, 40, (u) => 0.018 * (1 - u * 0.55), 5), tail = cord(k, k.mat('#7d55e6', { rough: 0.4, coat: 0.4 }), all, 22, (u) => 0.062 * (1 - u * 0.62), 9), tip = k.mesh(dye(shard(0.1, 0.36, 6).translate(0, -0.03, 0), HUE[3] ?? GOLD, 0.8), stone, 0, 0, 0, all), end = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), m = new THREE.Matrix4(); loose.o.castShadow = false;
+  // ---- five guests' stones, turning round it
+  const orbit = new THREE.InstancedMesh(dye(gem(0.115, 7), '#ffffff', 0.85), stone, 5), O = new THREE.Object3D(); orbit.castShadow = true; for (let i = 0; i < 5; i++) orbit.setColorAt(i, new THREE.Color(HUE[i])); g.add(orbit); const drift = Array.from({ length: 5 }, () => R());
+
   let shown = 0;
   return { g, tick(t, a) {
-    const j = a.hurt * Math.sin(t * 58), n = a.charge > 0.3 || a.strike > 0.3 ? 2 : Math.floor(t / 3.2) % 3; open = a.charge; whip = a.strike;
-    disc.rotation.set(-0.16 + Math.sin(t * 0.7) * 0.05 + a.strike * 0.3 + a.go * 0.08 - a.charge * 0.12 + j * 0.05, Math.sin(t * 0.45) * 0.1, 0);
-    for (let i = 0; i < 3; i++) sets[i].rotation.z = (i % 2 ? -1 : 1) * (t * (0.1 + i * 0.05) + a.charge * (1.6 + i * 0.9) + a.strike * 1.2);
-    wall.emissiveIntensity = 0.22 + a.charge * 1.1 - a.hurt * 0.2; heart.scale.setScalar(1 + a.charge * 0.8 + Math.sin(t * 3) * 0.06 - a.hurt * 0.4);
+    const br = Math.sin(t * 1.6), sh = a.hurt * Math.sin(t * 44), n = a.charge > 0.3 || a.strike > 0.3 ? 2 : Math.floor(t / 3.2) % 3, paw = Math.max(0, Math.sin(t * 1.15)) ** 6;
+    all.position.set(sh * 0.04 - 0.02, a.go * 0.06, a.strike * 0.34 - a.charge * 0.16 - a.hurt * 0.12); all.rotation.set(-a.charge * 0.1 + a.strike * 0.13 - a.hurt * 0.13, 0, sh * 0.03); body.position.y = -0.03 + br * 0.01 - a.charge * 0.05; body.rotation.set(0.03, 0, -0.03);
+    head.rotation.set(0.12 + br * 0.03 + a.charge * 0.34 + a.strike * 0.52 - a.hurt * 0.5, 0.2 * (1 - a.strike) + Math.sin(t * 0.6) * 0.1 * (1 - a.charge), Math.sin(t * 0.5) * 0.04 - 0.05 + sh * 0.08); head.position.set(0, 1.5 - a.charge * 0.16 - a.strike * 0.1, 1.08 + a.strike * 0.1);
+    legs.forEach(({ l, shin, f }, i) => { const s = i % 2, run = a.go * Math.sin(t * 15 + (i === 0 || i === 3 ? 0 : 2.4)) * 0.75, still = 1 - Math.min(1, Math.abs(a.go));
+      if (f) { const lift = s ? (0.32 + paw * 0.5 + a.charge * 0.55) * (1 - a.strike) * still : 0; l.rotation.set(run - lift * 1.25 - (s ? 0 : 0.14) * still + a.strike * (s ? -0.55 : 0.25) + a.charge * 0.05, 0, (s ? -1 : 1) * 0.07); shin.rotation.x = Math.max(0, -run) * 1.2 + lift * 1.9 + (s ? 0 : 0.12) + a.strike * (s ? 0.45 : 0); }
+      else { l.rotation.set(run + (s ? 0.2 : -0.1) * still + a.charge * 0.12 + a.strike * 0.42, 0, (s ? -1 : 1) * 0.06); shin.rotation.x = -Math.max(0, run) * 0.9 - (s ? 0.12 : 0) + a.charge * -0.1; } });
+    ears.forEach((e, i) => { e.rotation.z = (i ? -1 : 1) * (Math.sin(t * 1.9 + i) * 0.12 + a.charge * 0.4 - a.hurt * 0.4); });
+    for (let i = 0; i < 3; i++) { const q = rings[i]; if (q) q.rotation.z = (i % 2 ? -1 : 1) * (t * (0.14 + i * 0.06) + a.charge * (1.6 + i * 0.9) + a.strike * 1.4); } disc.rotation.set(0.02 - a.strike * 0.12, Math.sin(t * 0.7) * 0.08, 0);
+    wall.emissiveIntensity = 0.55 + a.charge * 0.75 + a.strike * 0.35 - a.hurt * 0.35; vein.emissiveIntensity = 0.85 + br * 0.15 + a.charge * 0.7 + a.strike * 0.5 - a.hurt * 0.6; thread.emissiveIntensity = 1.05 + a.charge * 0.5; stone.emissiveIntensity = 0.4 + a.charge * 0.8; heart.scale.setScalar(1 + a.charge * 0.7 + Math.sin(t * 3) * 0.08 - a.hurt * 0.4);
     // the runner keeps to a lane, then steps to the next one in
-    const lane = t * 0.4, m = Math.floor(lane), l = 5 - (m % 6), r = 0.265 + (l - sm(0.86, 1, lane - m) * (l ? 1 : -5)) * 0.13, q = t * 0.9; runner.position.set(Math.cos(q) * r, Math.sin(q) * r, 0.15);
-    wound.rotation.y = -t * 0.8 - a.charge * 9;
-    for (let i = 0; i <= N; i++) path(i / N, t, P[i]);
-    for (let i = 0; i < N; i++) { D.subVectors(P[i + 1], P[i]); const d = D.length() || 1e-4; O.position.addVectors(P[i], P[i + 1]).multiplyScalar(0.5); O.quaternion.setFromUnitVectors(X, D.multiplyScalar(1 / d)); O.scale.set(d * 1.15, 1, 1); O.updateMatrix(); thread.setMatrixAt(i, O.matrix); } thread.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < 7; i++) { const p = gems[i]; path(0.2 + i * 0.115, t, p.position); p.position.y -= 0.2 - a.charge * 0.1; p.position.z += 0.04; p.rotation.set(Math.sin(t * 1.7 + i) * 0.16 + a.go * 0.6 + a.hurt * 0.5 * (i % 2 ? 1 : -1), t * 0.7 + i * 0.9 + a.charge * 7, Math.sin(t * 1.3 + i * 1.4) * 0.14); p.scale.setScalar(1 + a.charge * 0.3 + Math.max(0, Math.sin(t * 1.4 - i * 0.9)) * 0.06); }
-    phone.rotation.set(-0.06 + a.hurt * 0.2, -0.24 + Math.sin(t * 0.8) * 0.06, Math.sin(t * 1.1) * 0.03 + j * 0.08); phone.position.y = 0.92 + Math.sin(t * 1.6) * 0.012 + a.charge * 0.06;
-    if (n !== shown) { shown = n; glass.attributes.uv.array.set(uv[n]); glass.attributes.uv.needsUpdate = true; }
+    const lane = t * 0.4, w = Math.floor(lane), l = 5 - (w % 6), r = 0.265 + (l - sm(0.86, 1, lane - w) * (l ? 1 : -5)) * 0.13, q = t * 0.9; runner.position.set(Math.cos(q) * r, Math.sin(q) * r, 0.16);
+    face.look(t, a);
+    // the loose thread leaves the horn wherever the horn is, and streams off over its back
+    all.updateMatrix(); body.updateMatrix(); head.updateMatrix(); m.multiplyMatrices(body.matrix, head.matrix); end.set(-0.95, 0.98, 0.0).applyMatrix4(m);
+    for (let i = 0; i <= 40; i++) { const u = i / 40, fl = u * (1 + a.go * 0.6); loose.P[i]?.set(end.x - Math.sin(u * 2.6) * 0.14 + Math.sin(t * 2.1 - u * 7) * 0.13 * fl, end.y - u * (1.05 - a.go * 0.5 - a.charge * 0.7) + Math.sin(t * 2.7 - u * 8) * 0.1 * fl + Math.sin(u * 3.1) * 0.3, end.z - u * (1.75 + a.go * 0.5)); } loose.lay();
+    for (let i = 0; i <= 22; i++) { const u = i / 22, s = Math.sin(t * 1.7 - u * 2.2); tail.P[i]?.set(s * 0.34 * u + sh * u * 0.2 + 0.1 * u, 1.36 + Math.sin(u * 2.4) * (0.16 + a.charge * 0.5) - u * u * (0.86 - a.go * 0.7 - a.charge * 0.9 - a.strike * 0.7), -1.08 - Math.sin(u * 1.9) * 0.42 - a.go * u * 0.3); } tail.lay(); const z1 = tail.P[22], z0 = tail.P[20]; if (z1 && z0) { tip.position.copy(z1); tip.quaternion.setFromUnitVectors(up, end.subVectors(z1, z0).normalize()); }
+    for (let i = 0; i < 5; i++) { const q2 = t * 0.42 + (i / 5) * TAU + a.charge * 1.5, rr = 1.2 + a.charge * 0.2; O.position.set(Math.cos(q2) * rr * 0.98, 1.45 + (drift[i] ?? 0) * 0.6 + Math.sin(t * 1.2 + i * 2) * 0.12, -0.05 + Math.sin(q2) * rr * 1.25); O.rotation.set(0.15, t * 1.1 + i, 0.12); O.scale.setScalar(1 + a.charge * 0.35); O.updateMatrix(); orbit.setMatrixAt(i, O.matrix); } orbit.instanceMatrix.needsUpdate = true;
+    if (n !== shown) { shown = n; glass.attributes.uv.array.set(uv[n] ?? []); glass.attributes.uv.needsUpdate = true; }
   } };
 }
-function rect(w, h) { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath(); return s; }

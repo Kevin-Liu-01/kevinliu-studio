@@ -1,91 +1,96 @@
-// The blind pair: a black half and a white half that take turns on a chess clock, its ratings on drums, the ranked options in a rack
-import { THREE, TAU, FACE, rbox, cyl, ball, tor, tube, poly, slab, fuse, sm } from '../kit.js';
+// The blind pair as one duellist: a chess knight in armour, cut corner to corner into a black half and a silver half with the vote's
+// light in the seam. In each fist a half of the mark, option K7 and option Q2, sharp along the cut; when it strikes they shut into one.
+// Its belt and its back plate carry the rating, which goes up by sixteen, and its cloak is the board.
+import { THREE, TAU, rbox, cyl, ball, tor, limb, poly, slab, sculpt, sd, eyes, shard, fuse, sm } from '../kit.js';
+import { S, MONO, at, dye, decal, word, sheet } from '../print.js';
 
-const MONO = '"Katagami Mono", Menlo, monospace';
-const S = 1024;
-/** Turn a solid, then move it. */
-const at = (geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (rx) geo.rotateX(rx); if (ry) geo.rotateY(ry); if (rz) geo.rotateZ(rz); return geo.translate(x, y, z); };
-/** Dye a solid one colour, darker towards its foot. Its uv sits on the sheet's blank corner, so it can join printed parts. */
-function dye(geo, hex, foot = 0.8) {
-  const p = geo.attributes.position.array, n = p.length / 3, q = new THREE.Color(hex), c = new Float32Array(p.length); let lo = Infinity, hi = -Infinity;
-  for (let i = 1; i < p.length; i += 3) { if (p[i] < lo) lo = p[i]; if (p[i] > hi) hi = p[i]; }
-  const d = (1 - foot) / (hi - lo || 1), e = foot - lo * d;
-  for (let i = 0; i < p.length; i += 3) { const s = e + p[i + 1] * d; c[i] = q.r * s; c[i + 1] = q.g * s; c[i + 2] = q.b * s; }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2).fill(4 / S), 2));
-  return geo;
+const BLK = '#1b1a24', INK = '#0e0d14', WHT = '#e9e7f2', DIM = '#a9a6bd', VIO = '#8a72ff';
+const { egg, bone, box, join, cut } = sd;
+// what is printed: the rating's digits, the two codes, the board, the roll of votes
+function paint(/** @type {any} */ c) {
+  c.fillStyle = '#15131f'; c.fillRect(0, 0, 80, 1000); for (let i = 0; i < 10; i++) { word(c, String(i), 40, 72 + i * 100, 82, '#f4f2ff', 700, 'center', MONO); c.fillStyle = '#3b3560'; c.fillRect(0, i * 100 - 2, 80, 4); }
+  [['K7', '#26242f', '#ffffff'], ['Q2', '#f3f1fa', '#1b1a22']].forEach(([s = '', bg = '', fg = ''], i) => { c.fillStyle = bg; c.fillRect(90 + i * 230, 0, 220, 220); word(c, s, 200 + i * 230, 150, 134, fg, 800, 'center', MONO); word(c, 'option', 200 + i * 230, 40, 28, fg, 600, 'center'); });
+  // the cloak: a chessboard, with the vote log written down its black squares and the name across its hem
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) { const dark = (x + y) % 2; c.fillStyle = dark ? '#17151f' : '#e4e1f0'; c.fillRect(90 + x * 84, 230 + y * 84, 84, 84); if (dark && y < 7) { const a = ['K7', 'M4', 'Q2', 'R9', 'T3'][(x * 3 + y) % 5] ?? '', b = ['Q2', 'R9', 'T3', 'K7', 'M4'][(x * 3 + y) % 5] ?? ''; word(c, `${a}>${b}`, 132 + x * 84, 266 + y * 84, 25, '#a99cff', 700, 'center', MONO); word(c, `+${13 + ((x + y * 2) % 6)}`, 132 + x * 84, 298 + y * 84, 25, '#58d69a', 700, 'center', MONO); } }
+  c.fillStyle = '#4a37b8'; c.fillRect(90, 902, 504, 98); word(c, 'ELO', 342, 978, 82, '#ffffff', 900, 'center');
 }
-/** Print the sheet's rectangle [x, y, w, h] (pixels) over a solid's front, `gw` by `gh`. */
-function print(geo, [x, y, w, h], gw, gh) {
-  const p = geo.attributes.position, n = p.count, u = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { u[i * 2] = (x + (p.getX(i) / gw + 0.5) * w) / S; u[i * 2 + 1] = 1 - (y + (0.5 - p.getY(i) / gh) * h) / S; }
-  geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-  return geo;
+const D = new THREE.Vector3(), E = new THREE.Vector3(), PX = new THREE.Vector3(), PY = new THREE.Vector3(), PZ = new THREE.Vector3(), POLE = new THREE.Vector3(), MX = new THREE.Matrix4();
+/** A limb of two bones from `a` to `b`, its joint thrown toward the pole. Each bone hangs down its own -y and shows its +z where it bends. */
+function reach(/** @type {any} */ u, /** @type {any} */ l, /** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ L1, /** @type {number} */ L2, /** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) {
+  D.subVectors(b, a); const d = Math.min(D.length(), (L1 + L2) * 0.999); D.normalize(); POLE.set(px, py, pz); POLE.addScaledVector(D, -POLE.dot(D)).normalize();
+  const c = Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))); E.copy(a).addScaledVector(D, c * L1).addScaledVector(POLE, Math.sqrt(1 - c * c) * L1);
+  for (const [g, from, to] of [[u, a, E], [l, E, b]]) { PY.subVectors(from, to).normalize(); PZ.copy(POLE).addScaledVector(PY, -POLE.dot(PY)).normalize(); PX.crossVectors(PY, PZ); g.position.copy(from); g.quaternion.setFromRotationMatrix(MX.makeBasis(PX, PY, PZ)); }
 }
-const decal = (w, h, r) => print(new THREE.PlaneGeometry(w, h), r, w, h);
-/** One line of type. */
-function word(c, s, x, y, px, fill, weight = 700, align = 'left', face = FACE) { c.font = `${weight} ${px}px ${face}`; c.textAlign = align; c.fillStyle = fill; c.fillText(s, x, y); }
-const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
-
-const ZERO = -TAU / 20; // a drum turned to its nought
-const TOOLS = ['decisions_list', 'decisions_get', 'decisions_create', 'decisions_update', 'decisions_delete', 'options_add', 'options_update', 'options_replace', 'options_file', 'results_get', 'votes_export', 'voters_exclude', 'audit_list', 'tokens_list', 'tokens_create', 'tokens_revoke'];
-const ROW = ['Orchard', 'Paper', 'Clay', 'Tide', 'Harbor'], RATE = ['1017', '1015', '1002', '985', '981'], HUE = ['#f2a32c', '#e8566a', '#c9723c', '#2f8fe0', '#27a583'];
-// what is printed: two dials, the drums' digits, ranked options, sixteen tools, codes for the pair, the roll of votes
-function paint(c) {
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, S, S);
-  [128, 384].forEach((x, n) => { c.fillStyle = n ? '#f4f2ec' : '#17161f'; c.fillRect(x - 128, 0, 256, 256); const q = n ? '#17161f' : '#f4f2ec'; for (let i = 0; i <= 32; i++) { const a = 2.356 + (i / 32) * 4.712; c.save(); c.translate(x, 128); c.rotate(a); c.fillStyle = i > 26 ? '#7d6bff' : q; c.fillRect(i % 8 ? 98 : 88, -2, i % 8 ? 14 : 24, i % 8 ? 3 : 6); c.restore(); } ['0', '8', '16', '24', '32'].forEach((s, i) => { const a = 2.356 + (i / 4) * 4.712; word(c, s, x + Math.cos(a) * 66, 137 + Math.sin(a) * 66, 25, q, 700, 'center'); }); word(c, 'points', x, 218, 21, n ? '#7a7788' : '#a5a2b8', 600, 'center'); });
-  c.fillStyle = '#17161f'; c.fillRect(512, 0, 64, 640); for (let i = 0; i < 10; i++) { word(c, String(i), 544, 51 + i * 64, 54, '#f4f2ec', 700, 'center', MONO); c.fillStyle = '#34314a'; c.fillRect(512, i * 64, 64, 2); }
-  ROW.forEach((n, i) => { const y = 264 + i * 74; c.fillStyle = '#f4f2ec'; c.fillRect(0, y, 504, 68); box(c, 0, y, 12, 68, 0, HUE[i]); word(c, String(i + 1), 34, y + 45, 26, '#8b879c', 700, 'left', MONO); box(c, 66, y + 12, 44, 44, 8, HUE[i]); c.fillStyle = '#ffffff'; c.beginPath(); if (i % 3 === 0) c.arc(88, y + 34, 11, 0, TAU); else if (i % 3 === 1) c.rect(78, y + 24, 20, 20); else { c.moveTo(88, y + 22); c.lineTo(101, y + 45); c.lineTo(75, y + 45); } c.fill(); word(c, n, 126, y + 46, 34, '#17161f'); word(c, RATE[i], 484, y + 46, 34, '#17161f', 700, 'right', MONO); });
-  TOOLS.forEach((n, i) => { const x = 584 + (i % 2) * 220, y = Math.floor(i / 2) * 62, [p, q] = n.split('_'); box(c, x, y, 212, 56, 8, i === 9 ? '#5b8cff' : '#2b2648'); word(c, `${p}_`, x + 12, y + 24, 20, '#b9b2e8', 500, 'left', MONO); word(c, q, x + 12, y + 47, 23, '#ffffff', 700, 'left', MONO); });
-  [['K7', '#26242f', '#ffffff'], ['Q2', '#ffffff', '#1b1a22']].forEach(([s, bg, fg], i) => { c.fillStyle = bg; c.fillRect(584 + i * 220, 504, 212, 212); word(c, s, 690 + i * 220, 640, 112, fg, 800, 'center', MONO); word(c, 'option', 690 + i * 220, 550, 26, fg, 600, 'center'); });
-  // the roll: a vote a line, always as codes
-  c.fillStyle = '#fbf8ef'; c.fillRect(0, 644, 504, 368); for (let i = 0; i < 9; i++) { const y = 684 + i * 38; word(c, `${['K7', 'M4', 'Q2', 'K7', 'R9', 'M4', 'Q2', 'T3', 'K7'][i]} > ${['Q2', 'R9', 'T3', 'M4', 'K7', 'T3', 'R9', 'Q2', 'T3'][i]}`, 40, y, 31, '#17161f', 700, 'left', MONO); word(c, `+${[16, 15, 17, 14, 16, 18, 15, 16, 13][i]}`, 400, y, 31, '#1c9c63', 700, 'right', MONO); box(c, 14, y - 12, 9, 9, 5, '#c9c3b2'); box(c, 482, y - 12, 9, 9, 5, '#c9c3b2'); }
-  c.fillStyle = '#1d1838'; c.fillRect(512, 724, 512, 120); word(c, 'ELO', 542, 806, 74, '#ffffff', 900); word(c, 'blind votes, ranked', 712, 800, 32, '#a99cff', 600);
-  c.fillStyle = '#ffffff'; c.fillRect(0, S - 12, 12, 12);
-}
+/** A closed hand round a bar that stands along y: palm behind, four fingers over the front, the thumb across them. */
+const fist = (/** @type {string} */ hex, /** @type {string} */ tip) => [dye(at(rbox(0.13, 0.225, 0.085, 0.035, 2), 0, 0, -0.055), hex, 0.8), ...[0, 1, 2, 3].map((i) => dye(at(new THREE.TorusGeometry(0.052, 0.0285, 7, 10, 4.3), 0, 0.083 - i * 0.055, 0, Math.PI / 2, -0.4), i % 2 ? hex : tip, 1)), dye(limb([[0.055, 0.07, -0.05], [0.075, 0.1, 0.03], [0.0, 0.1, 0.085]], [0.032, 0.032, 0.022], 8, 7), tip, 1)];
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), sheet = k.tex(S, S, paint), on = { vertexColors: true }, skin = (m) => { m.map = sheet; return m; }, HP = Math.PI / 2;
-  const gloss = skin(k.mat('#ffffff', { ...on, rough: 0.14, coat: 1 })), matte = skin(k.mat('#ffffff', { ...on, rough: 0.6 })), steel = k.mat('#ffffff', { vertexColors: true, rough: 0.22, metal: 0.92 }), lit = k.lit('#ffffff', 1.1, { ...on, map: sheet }), glow = k.mat('#8b78ff', { rough: 0.2, glow: 0.9, emissive: '#6a55ff' });
-  const put = (to, m, ...gs) => { const o = k.mesh(fuse(gs), m, 0, 0, 0, to); if (m === lit) o.castShadow = false; return o; };
-  const VIO = '#4334a0', DEEP = '#241c58', BLK = '#15141a', WHT = '#eae7df', SIL = '#d9dbe6';
-  // the clock's case: lacquer over a dark plinth, with steel at the seams
-  put(g, gloss, dye(at(slab(poly([[-1.2, 0, 0.1], [1.2, 0, 0.1], [1.1, 0.72, 0.2], [-1.1, 0.72, 0.2]]), 0.78, 0.06, 4, 10), 0, 0.14, 0), VIO, 0.62), dye(at(rbox(2.52, 0.13, 0.96, 0.06, 3), 0, 0.115, 0), DEEP, 0.7), dye(at(rbox(0.78, 0.32, 0.06, 0.05, 3), 0, 0.53, 0.385), DEEP), ...[-1, 1].flatMap((x) => [-1, 1].map((z) => dye(at(cyl(0.09, 0.06, 18), x * 1.08, 0.03, z * 0.36), BLK))));
-  put(g, steel, dye(at(rbox(2.36, 0.022, 0.86, 0.01, 1), 0, 0.19, 0), SIL), ...[-1, 1].flatMap((s) => [dye(at(tor(0.285, 0.03, 48), s * 0.72, 0.51, 0.4), SIL), dye(at(cyl(0.13, 0.1, 28), s * 0.56, 0.88, 0), SIL), dye(at(cyl(0.035, 0.05, 14), s * 0.3, 0.27, 0.4, HP), SIL)]), dye(at(rbox(0.7, 0.03, 0.05, 0.012, 1), 0, 0.665, 0.405), SIL), dye(at(rbox(0.7, 0.03, 0.05, 0.012, 1), 0, 0.395, 0.405), SIL), ...[-1, 1].flatMap((s) => [dye(at(tor(0.1, 0.016, 28), s * 1.175, 0.5, 0, 0, HP), SIL), dye(at(cyl(0.05, 0.05, 20), s * 1.17, 0.5, 0, 0, 0, HP), SIL), ...[-1, 1].flatMap((z) => [-1, 1].map((q) => dye(at(cyl(0.02, 0.02, 6), s * 0.72 + q * 0.33, 0.51 + z * 0.25, 0.392, HP), SIL)))]));
-  put(g, matte, ...[-1, 1].flatMap((s) => [-1, 1].flatMap((z) => [0, 1, 2, 3].map((i) => dye(at(rbox(0.016, 0.2 - i * 0.02, 0.022, 0.006, 1), s * 1.158, 0.46, z * (0.17 + i * 0.045), 0, 0, s * 0.13), BLK)))));
-  put(g, matte, ...[0, 1].map((i) => at(print(new THREE.CircleGeometry(0.265, 48), [i * 256, 0, 256, 256], 0.53, 0.53), i ? 0.72 : -0.72, 0.51, 0.398)), at(decal(0.5, 0.118, [512, 724, 512, 120]), 0, 0.275, 0.3955));
-  const hands = [-1, 1].map((s) => { const p = k.group(s * 0.72, 0.51, 0.415, g); put(p, gloss, dye(at(rbox(0.018, 0.25, 0.014, 0.006, 1), 0, 0.08, 0), s < 0 ? '#ff6b5e' : '#e0392c', 1), dye(at(cyl(0.035, 0.03, 18), 0, 0, 0, HP), s < 0 ? WHT : BLK)); return p; });
-  // four drums that roll to the rating
-  const face = (r, w) => { const q = new THREE.CylinderGeometry(r, r, w, 40, 1, true).rotateZ(HP), p = q.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const v = q.attributes.uv.getX(i); u[i * 2] = (512 + (p.getX(i) / w + 0.5) * 64) / S; u[i * 2 + 1] = 1 - ((1 - v) * 640) / S; } q.setAttribute('uv', new THREE.BufferAttribute(u, 2)); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(1), 3)); return q; };
-  const drums = [0, 1, 2, 3].map(() => put(g, matte, face(0.2, 0.15), ...[-1, 1].map((s) => dye(at(cyl(0.2, 0.004, 32), s * 0.075, 0, 0, 0, 0, HP), BLK)))); drums.forEach((d, i) => d.position.set(-0.24 + i * 0.16, 0.53, 0.235));
-  // the pair: one rounded square cut corner to corner, each half on a plunger
-  const R = 0.72, HALF = [[-R, -R + 0.04, 0.2], [-R, R, 0.34], [R - 0.04, R, 0.2]], inset = [[-R + 0.12, -R + 0.42, 0.1], [-R + 0.12, R - 0.12, 0.24], [R - 0.42, R - 0.12, 0.1]];
-  const pair = [0, 1].map((i) => {
-    const p = k.group(0, 1.66, 0, g), s = i ? -1 : 1, turn = i ? Math.PI : 0, tone = i ? WHT : BLK;
-    put(p, gloss, dye(at(slab(poly(HALF), 0.46, 0.1, 7, 14), 0, 0, 0, 0, 0, turn), tone, i ? 0.82 : 0.75), ...[1, -1].map((z) => dye(at(slab(poly(inset), 0.05, 0.02, 3, 12), 0, 0, z * 0.225, 0, 0, turn), i ? '#ffffff' : '#26242f')));
-    put(p, matte, ...[1, -1].map((z) => at(decal(0.36, 0.36, [584 + i * 220, 504, 212, 212]), -s * 0.36, s * 0.34, z * 0.252, 0, z > 0 ? 0 : Math.PI)));
-    put(p, steel, dye(at(cyl(0.065, 0.62, 20), -s * 0.56, i ? -0.92 : -0.72, 0), SIL), ...[1, -1].flatMap((z) => [[-R + 0.2, R - 0.56], [R - 0.56, R - 0.2]].map(([x, y]) => dye(at(cyl(0.022, 0.02, 6), x * s, y * s, z * 0.246, HP), i ? '#a9a7a0' : '#6d6a7a')))); return p;
+  const g = k.group(), all = k.group(0, 0, 0, g), torso = k.group(0, 0.98, 0, all), map = sheet(k, paint), on = { vertexColors: true, map };
+  const lacquer = k.mat('#ffffff', { ...on, rough: 0.16, coat: 1, metal: 0.1 }), silver = k.foil('#ffffff', { ...on, rough: 0.3, metal: 0.42 }), seam = k.energy(VIO, 1.15), cloth = k.mat('#ffffff', { map, rough: 0.75, side: THREE.DoubleSide }), dial = k.mat('#ffffff', { map, rough: 0.35, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.55 }), rock = k.crystal('#9a7dff', { glow: 0.45 });
+  const put = (/** @type {any} */ to, /** @type {any} */ m, /** @type {any[]} */ ...gs) => k.mesh(fuse(gs), m, 0, 0, 0, to), pearl = k.mat('#ffffff', { ...on, rough: 0.26, metal: 0.3, coat: 0.7 }), skins = [lacquer, pearl], tones = [[BLK, '#322e47', '#8d82c4'], [WHT, '#8f88ae', '#ffffff']];
+
+  // ---- the trunk, cut on the mark's own diagonal: two shells a finger apart, light between them
+  const trunk = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const X = Math.abs(x); let d = box(X, y, z, 0, 0.6, -0.01, 0.34, 0.22, 0.21, 0.15); d = join(d, egg(X, y, z, 0.15, 0.64, 0.15, 0.16, 0.14, 0.1), 0.05); d = join(d, egg(X, y, z, 0, 0.24, 0, 0.2, 0.26, 0.155), 0.1); d = join(d, box(X, y, z, 0, -0.02, 0, 0.2, 0.1, 0.15, 0.08), 0.08); d = join(d, egg(X, y, z, 0, 0.86, -0.03, 0.16, 0.13, 0.15), 0.08); return cut(d, bone(X, y, z, 0, 0.45, 0.24, 0.24, 0.42, 0.2, 0.012, 0.012), 0.05); };
+  const slope = (/** @type {number} */ x, /** @type {number} */ y) => (x - (y - 0.42) * 0.62) * 0.85, lo = [-0.46, -0.2, -0.34], hi = [0.46, 1.04, 0.36];
+  const half = [0, 1].map((i) => { const p = k.group(0, 0, 0, torso), s = i ? 1 : -1, [base = '', dark = '', pale = ''] = tones[i] ?? []; const shell = sculpt(lo, hi, 0.045, (x, y, z) => Math.max(trunk(x, y, z), 0.024 - s * slope(x, y)), (/** @type {number} */ _x, /** @type {number} */ y, /** @type {number} */ _z, /** @type {number} */ _n, /** @type {number} */ ny) => (ny > 0.55 ? pale : y < 0.36 && y > 0.1 ? dark : base)), n = shell.attributes.position.count; shell.attributes.uv.array.fill(4 / S); if (!n) return p;
+    // the plates each half wears: a shoulder of three leaves, a gorget, a skirt chequered black and silver
+    const dome = (/** @type {number} */ r, /** @type {number} */ q) => new THREE.SphereGeometry(r, 18, 8, 0, TAU, 0, q), sh = [[0.3, 0.02, 0.05, base], [0.265, -0.09, 0.12, dark], [0.225, -0.18, 0.165, base]].map(([r = 0, y = 0, o = 0, h = '']) => dye(at(dome(+r, 1.35).scale(1.05, 0.95, 1.1), s * (0.42 + +o), 0.72 + +y, -0.01, 0, 0, -s * 0.5), String(h), 0.7)), rim = [[0.3, 0.02, 0.05], [0.265, -0.09, 0.12], [0.225, -0.18, 0.165]].map(([r = 0, y = 0, o = 0]) => { const q = new THREE.TorusGeometry(r * 0.985, 0.02, 7, 28).rotateX(Math.PI / 2).scale(1.05, 0.95, 1.1).translate(0, r * 0.22 * 0.95, 0).rotateZ(-s * 0.5); return dye(q.translate(s * (0.42 + o), 0.72 + y, -0.01), i ? VIO : pale, 1); });
+    const skirt = Array.from({ length: 5 }, (_, j) => { const q = s * (0.32 + j * 0.62), dk = (j + i) % 2; return dye(at(slab(poly([[-0.1, 0.02, 0.03], [0.1, 0.02, 0.03], [0.125, -0.3, 0.05], [0, -0.38, 0.03], [-0.125, -0.3, 0.05]]), 0.045, 0.014, 2, 4), 0, 0, 0, -0.3).translate(0, 0, 0.2).rotateY(q).scale(1.12, 1, 0.86), dk ? BLK : WHT, 0.75); });
+    put(p, skins[i], shell, ...sh, ...rim, ...skirt, dye(at(tor(0.17, 0.035, 26).scale(1, 0.95, 1), 0, 0.87, -0.03, Math.PI / 2 - 0.15), pale, 1).scale(1, 1, 1), dye(at(rbox(0.09, 0.05, 0.05, 0.02, 2), s * 0.25, 0.085, 0.13, 0, s * 0.8), pale, 1)); return p; });
+  const core = k.mesh(sculpt(lo, hi, 0.07, (x, y, z) => Math.max(trunk(x, y, z) + 0.03, Math.abs(slope(x, y)) - 0.075)), seam, 0, 0, 0, torso); core.castShadow = false;
+  // the belt's plate and the back's, with the rating on four rollers each
+  put(torso, lacquer, dye(at(rbox(0.62, 0.25, 0.09, 0.05, 3), 0, 0.03, 0.215), '#4a37b8'), dye(at(rbox(0.66, 0.29, 0.05, 0.06, 3), 0, 0.03, 0.2), DIM), dye(at(rbox(0.62, 0.25, 0.08, 0.05, 3), 0, 0.7, -0.265), '#4a37b8'), dye(at(rbox(0.66, 0.29, 0.05, 0.06, 3), 0, 0.7, -0.25), DIM), dye(at(tor(0.235, 0.05, 30).scale(1, 0.8, 1), 0, 0.03, 0, Math.PI / 2), INK, 1));
+  const roll = fuse([0, 1].flatMap((b) => [0, 1, 2, 3].map((i) => { const q = new THREE.PlaneGeometry(0.125, 0.19); return b ? at(q, (1.5 - i) * 0.133, 0.7, -0.307, 0, Math.PI) : at(q, (i - 1.5) * 0.133, 0.03, 0.262); }))), ruv = roll.attributes.uv; k.mesh(roll, dial, 0, 0, 0, torso).castShadow = false;
+  const corner = Array.from(ruv.array);
+  // crystal the light has grown, out behind the shoulders
+  k.mesh(fuse([1, -1].flatMap((s) => [[0.38, 0.62, 0.55, 0.06], [0.47, 0.5, 0.95, 0.055], [0.29, 0.44, 0.25, 0.05]].map(([x = 0, h = 0, q = 0, r = 0]) => shard(r + 0.02, h, 5).rotateX(-0.62).rotateZ(-s * q).translate(s * x, 0.8, -0.14)))), rock, 0, 0, 0, torso);
+
+  // ---- the knight's head: a long face, pricked ears, a mane of blades, black on one side and silver on the other
+  const head = k.group(0, 0.88, -0.05, torso), skull = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const X = Math.abs(x); let d = bone(X, y, z, 0, -0.06, 0.02, 0, 0.34, -0.06, 0.165, 0.165); d = join(d, egg(X, y, z, 0, 0.5, 0.06, 0.16, 0.17, 0.2), 0.12); d = join(d, bone(X, y, z, 0, 0.47, 0.15, 0, 0.27, 0.5, 0.135, 0.086), 0.08); d = join(d, egg(X, y, z, 0.05, 0.36, 0.12, 0.09, 0.13, 0.15), 0.06); d = join(d, egg(X, y, z, 0.045, 0.27, 0.54, 0.055, 0.06, 0.06), 0.04); d = cut(d, egg(X, y, z, 0.075, 0.285, 0.59, 0.025, 0.022, 0.04), 0.02); d = cut(d, bone(X, y, z, 0, 0.205, 0.56, 0.09, 0.25, 0.33, 0.012, 0.01), 0.025); return cut(d, egg(X, y, z, 0.15, 0.49, 0.21, 0.05, 0.05, 0.075), 0.04); };
+  const cheeks = [0, 1].map((i) => { const s = i ? 1 : -1, [base = '', dark = '', pale = ''] = tones[i] ?? [], q = sculpt([-0.25, -0.24, -0.26], [0.25, 0.74, 0.68], 0.036, (x, y, z) => Math.max(skull(x, y, z), 0.014 - s * x), (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => (z > 0.44 ? dark : Math.abs(x) < 0.05 && z > 0.2 ? pale : y < 0.1 ? dark : base)); q.attributes.uv.array.fill(4 / S);
+    const ear = dye(limb([[s * 0.075, 0.62, 0.02], [s * 0.115, 0.78, 0.0], [s * 0.1, 0.94, 0.06]], [0.045, 0.06, 0.005], 10, 8, 0.6), base, 0.8), brow = dye(limb([[s * 0.06, 0.585, 0.25], [s * 0.14, 0.575, 0.2], [s * 0.175, 0.53, 0.08]], [0.018, 0.032, 0.012], 8, 7), pale, 1);
+    const mane = Array.from({ length: 5 }, (_, j) => { const u = (j * 2 + i) / 9, q2 = -0.62 + u * 2.35, y = 0.5 + Math.cos(q2) * 0.17 - Math.max(0, u - 0.5) * 0.62, z = 0.04 - Math.sin(q2) * 0.2 - 0.0; return dye(at(slab(poly([[-0.07, 0, 0.01], [0.07, 0, 0.01], [0.055, 0.2, 0.02], [-0.1, 0.36 - Math.abs(u - 0.4) * 0.12, 0.01]]), 0.075, 0.022, 2, 3).rotateY(-Math.PI / 2), 0, y, z, -q2 * 0.82), i ? '#ffffff' : '#2a2836', 0.7); });
+    return put(head, skins[i], q, ear, brow, dye(limb([[s * 0.03, 0.405, 0.4], [s * 0.125, 0.5, 0.315], [s * 0.185, 0.575, 0.18], [s * 0.2, 0.66, 0.0]], [0.028, 0.05, 0.045, 0.008], 12, 8, 0.7), i ? VIO : pale, 1), ...mane, dye(at(cyl(0.045, 0.05, 12), s * 0.115, 0.31, 0.36, 0, 0, Math.PI / 2), pale, 1)); });
+  const inner = k.mesh(sculpt([-0.12, -0.24, -0.26], [0.12, 0.74, 0.68], 0.06, (x, y, z) => Math.max(skull(x, y, z) + 0.022, Math.abs(x) - 0.05)), seam, 0, 0, 0, head); inner.castShadow = false;
+  const face = eyes(k, { iris: '#8d6bff', white: '#f2eeff', lid: '#2a2744', gap: 0.146, w: 0.062, h: 0.036, slant: 0.8, turn: 0.95, depth: 0.55 }); face.g.position.set(0, 0.487, 0.205); head.add(face.g);
+
+  // ---- arms and legs, black down one side and silver down the other
+  const L = { a: 0.43, b: 0.43, t: 0.5, s: 0.5 }, seams = /** @type {any[]} */ ([]);
+  const side = [0, 1].map((i) => {
+    const s = i ? 1 : -1, m = skins[i], [base = '', dark = '', pale = ''] = tones[i] ?? [], ua = k.group(0, 0, 0, torso), fa = k.group(0, 0, 0, torso), hand = k.group(0, 0, 0, torso), th = k.group(0, 0, 0, all), sn = k.group(0, 0, 0, all), ft = k.group(0, 0, 0, all);
+    put(ua, m, dye(limb([[0, 0.03, 0], [0, -0.18, 0.01], [0, -L.a, 0]], [0.125, 0.13, 0.09], 12, 12), dark, 0.8), dye(at(ball(0.108, 14), 0, -L.a, 0), pale, 0.8)); put(fa, m, dye(limb([[0, 0, 0], [0, -0.12, 0.01], [0, -0.3, 0], [0, -L.b + 0.03, 0]], [0.085, 0.145, 0.125, 0.075], 14, 12), base, 0.75), dye(at(slab(poly([[-0.075, 0.1, 0.03], [0.075, 0.1, 0.03], [0.06, -0.2, 0.03], [0, -0.27, 0.01], [-0.06, -0.2, 0.03]]), 0.05, 0.018, 2, 4), 0, -0.08, 0.13, 0.06), dark, 1), dye(at(tor(0.093, 0.026, 20), 0, -0.345, 0, Math.PI / 2), pale, 1));
+    // the hand holds the bar on the back of its half of the mark
+    const Rr = 0.6, tri = [[-Rr, -Rr + 0.05, 0.12], [-Rr, Rr, 0.28], [Rr - 0.05, Rr, 0.12]], ins = [[-Rr + 0.1, -Rr + 0.36, 0.08], [-Rr + 0.1, Rr - 0.1, 0.2], [Rr - 0.36, Rr - 0.1, 0.08]], turn = i ? Math.PI : 0, ox = s * -0.25, oy = s * 0.25, oz = 0.21;
+    put(hand, i ? silver : lacquer, ...fist(dark, pale), dye(cyl(0.026, 0.5, 10), VIO, 1), ...[1, -1].map((q) => dye(at(rbox(0.07, 0.05, 0.19, 0.018, 1), 0, q * 0.21, 0.075), pale, 1)), dye(at(slab(poly(tri), 0.13, 0.045, 4, 12), 0, 0, 0, 0, 0, turn).translate(ox, oy, oz), base, 0.8), dye(at(slab(poly(ins), 0.04, 0.016, 2, 10), 0, 0, 0.066, 0, 0, turn).translate(ox, oy, oz), i ? '#ffffff' : '#2d2b3a', 0.85), at(decal(0.4, 0.4, [90 + i * 230, 0, 220, 220]), s * 0.27 + ox, -s * 0.27 + oy, 0.0885 + oz), ...[[-Rr + 0.17, Rr - 0.5], [Rr - 0.5, Rr - 0.17]].map(([x = 0, y = 0]) => dye(at(cyl(0.02, 0.03, 6), -s * x * 1 + ox, -s * y + oy, 0.08 + oz, Math.PI / 2), VIO, 1)));
+    const edge = k.mesh(at(rbox(1.52, 0.032, 0.05, 0.014, 1), 0, 0, 0, 0, 0, Math.PI / 4).translate(s * 0.012 + ox, -s * 0.012 + oy, oz), seam, 0, 0, 0, hand); edge.castShadow = false; seams.push(edge);
+    put(th, m, dye(limb([[0, 0.05, 0], [0, -0.2, 0.02], [0, -L.t, 0]], [0.16, 0.175, 0.11], 12, 12), dark, 0.75), dye(at(slab(poly([[-0.1, 0.12, 0.04], [0.1, 0.12, 0.04], [0.085, -0.17, 0.04], [0, -0.24, 0.02], [-0.085, -0.17, 0.04]]), 0.06, 0.02, 2, 4), 0, -0.2, 0.165, -0.1), base, 0.85));
+    put(sn, m, dye(limb([[0, 0.02, 0], [0, -0.14, -0.02], [0, -0.32, 0], [0, -L.s, 0.01]], [0.11, 0.158, 0.118, 0.088], 14, 12), base, 0.7), dye(at(slab(poly([[-0.1, 0.05, 0.03], [0, 0.17, 0.02], [0.1, 0.05, 0.03], [0.075, -0.09, 0.03], [-0.075, -0.09, 0.03]]), 0.08, 0.026, 2, 4), 0, 0.0, 0.125, 0.12), pale, 0.9), dye(at(slab(poly([[-0.075, 0.12, 0.02], [0.075, 0.12, 0.02], [0.03, -0.24, 0.02], [-0.03, -0.24, 0.02]]), 0.04, 0.014, 1, 3), 0, -0.2, 0.142, 0.08), dark, 0.9));
+    put(ft, m, dye(limb([[0, 0.0, -0.1], [0, 0.0, 0.05], [0, -0.035, 0.3]], [0.085, 0.092, 0.03], 12, 10), base, 0.7), ...[0, 1, 2].map((j) => dye(at(rbox(0.19 - j * 0.03, 0.05, 0.11, 0.022, 2), 0, 0.04 - j * 0.026, 0.05 + j * 0.085, 0.25), j % 2 ? dark : pale, 1)), dye(at(rbox(0.19, 0.05, 0.42, 0.02, 1), 0, -0.075, 0.07), dark, 1), dye(at(tor(0.082, 0.022, 18), 0, 0.06, -0.02, Math.PI / 2), pale, 1));
+    return { s, ua, fa, hand, th, sn, ft, sh: new THREE.Vector3(s * 0.45, 0.68, 0), hip: new THREE.Vector3(s * 0.14, -0.05, 0), H: new THREE.Vector3(), F: new THREE.Vector3(), P: new THREE.Vector3() };
   });
-  // the light in the cut
-  const cut = k.group(0, 1.66, 0, g), spark = k.mesh(at(rbox(1.62, 0.05, 0.26, 0.02, 2), 0, 0, 0, 0, 0, Math.PI / 4), glow, 0, 0, 0, cut); spark.castShadow = false;
-  // the ranked options, in a rack at the side; now and then two change places
-  const rack = k.group(1.44, 0.24, -0.1, g); rack.rotation.y = -0.32; put(rack, steel, ...[-0.38, 0.42].map((x) => dye(at(cyl(0.022, 1.72, 12), x, 0.76, -0.06), SIL)), dye(at(rbox(1.0, 0.05, 0.3, 0.02, 2), 0.02, -0.02, 0), SIL)); put(rack, gloss, ...[-0.38, 0.42].map((x) => dye(at(ball(0.042, 14), x, 1.64, -0.06), '#8b78ff')));
-  const bars = ROW.map((_, i) => { const p = k.group(0, 0, 0, rack); put(p, gloss, dye(rbox(1.0, 0.235, 0.1, 0.05, 3), HUE[i], 0.8), at(decal(0.94, 0.185, [12, 266 + i * 74, 488, 64]), 0, 0, 0.0515), at(decal(0.94, 0.185, [12, 266 + i * 74, 488, 64]), 0, 0, -0.0515, 0, Math.PI)); return p; });
-  // behind: sixteen tools as keys, with a light that runs over them, and the roll of votes
-  put(g, gloss, dye(at(rbox(1.56, 0.56, 0.05, 0.04, 2), 0.2, 0.5, -0.4), DEEP)); const pads = Array.from({ length: 16 }, (_, i) => { const x = 0.2 + 0.56 - (i % 4) * 0.373, y = 0.68 - Math.floor(i / 4) * 0.125; return [x, y]; });
-  put(g, matte, ...pads.flatMap(([x, y], i) => [dye(at(rbox(0.35, 0.108, 0.05, 0.018, 1), x, y, -0.425), '#2b2648'), at(decal(0.335, 0.0885, [584 + (i % 2) * 220, Math.floor(i / 2) * 62, 212, 56]), x, y, -0.4508, 0, Math.PI)])); const lamp = put(g, lit, ...[0, 1].flatMap((i) => [dye(at(rbox(0.36, 0.01, 0.012, 0.004, 1), 0, i ? 0.057 : -0.057, 0), '#8fb0ff', 1), dye(at(rbox(0.01, 0.12, 0.012, 0.004, 1), i ? 0.18 : -0.18, 0, 0), '#8fb0ff', 1)]));
-  const strip = new THREE.PlaneGeometry(0.5, 1.3, 1, 36), sp = strip.attributes.position; print(strip, [0, 644, 504, 368], 0.5, 1.3); for (let i = 0; i < sp.count; i++) { const v = (0.65 - sp.getY(i)) / 1.3, q = v * 2.2; sp.setXYZ(i, sp.getX(i), 0.5 - Math.min(q, 1.15) * 0.42 + (q > 1.15 ? -Math.sin((q - 1.15) * 1.5) * 0.02 : 0), 0.06 + 0.16 * Math.sin(Math.min(q, 1.15) * 1.36) + Math.max(0, q - 1.15) * 0.34); } strip.computeVertexNormals();
-  const roll = k.group(-0.98, 0.0, -0.4, g); roll.rotation.y = Math.PI; k.mesh(strip, skin(k.mat('#ffffff', { ...on, rough: 0.8, side: THREE.DoubleSide })), 0, 0, 0.02, roll); put(roll, gloss, dye(at(rbox(0.6, 0.2, 0.2, 0.06, 3), 0, 0.56, 0.04), DEEP)); put(roll, steel, dye(at(rbox(0.54, 0.02, 0.03, 0.006, 1), 0, 0.475, 0.14), SIL)); const reel = put(roll, matte, dye(at(cyl(0.13, 0.48, 32), 0, 0, 0, 0, 0, HP), '#f4efe0', 1), dye(at(cyl(0.03, 0.56, 12), 0, 0, 0, 0, 0, HP), BLK)); reel.position.set(0, 0.72, 0.03);
-  put(g, matte, dye(tube([[1.12, 0.3, -0.38], [1.3, 0.12, -0.6], [1.0, 0.04, -0.78], [0.6, 0.04, -0.72], [0.3, 0.14, -0.55], [0.3, 0.3, -0.42]], 0.02, 40), BLK));
+  // where each hand goes and how it is turned [x, y, z, rx, ry, rz]: standing, coiled, striking (the halves meet), struck, running
+  const HAND = [[[-0.42, 0.66, 0.5, 0.05, -0.42, 0.12], [-0.72, 0.86, -0.2, -0.2, -0.95, 0.35], [-0.25, 0.82, 0.62, 0, 0, 0], [-0.3, 0.86, 0.34, -0.7, 0.3, 0.7], [-0.62, 0.5, -0.12, 0.2, -1.1, 0.5]], [[0.72, 0.16, 0.16, 0.1, 0.55, -0.42], [0.76, 0.3, -0.24, 0.1, 1.0, -0.5], [0.25, 0.32, 0.62, 0, 0, 0], [0.4, 0.62, 0.36, -0.6, -0.5, -0.5], [0.62, 0.42, 0.2, 0, 1.0, -0.4]]], pose = new Float32Array(6), arr = new Float32Array(5);
+  // where each foot stands: one leg out in front, the other braced behind
+  const FOOT = [[-0.3, 0.1, 0.42, 0.12], [0.34, 0.1, -0.36, 0.55]];
+
+  // ---- the cloak: a sheet hung from the shoulders, its folds worked out each frame
+  const CW = 8, CH = 12, cape = new THREE.PlaneGeometry(1, 1, CW, CH), cp = cape.attributes.position, cu = cape.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setXY(i, (90 + (1 - cu.getX(i)) * 504) / S, 1 - (230 + (1 - cu.getY(i)) * 770) / S); const cloak = k.mesh(cape, cloth, 0, 0.56, -0.29, torso); cloak.frustumCulled = false;
   return { g, tick(t, a) {
-    // a vote every beat and a half, to one side and then the other
-    const n = Math.floor(t / 1.5), f = t / 1.5 - n, hit = sm(0, 0.12, f) * sm(0.75, 0.3, f), side = n % 2, j = a.hurt * Math.sin(t * 60), wide = a.charge * 0.13 + a.hurt * 0.05, snap = a.strike;
-    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, d = side === i ? hit * (1 - a.charge) : 0, o = 0.028 + wide - snap * 0.02; pair[i].position.set(s * o + j * 0.02 * s, 1.66 - s * o - d * 0.085 + a.charge * 0.03, snap * (i ? 0.42 : 0.3)); pair[i].rotation.set(snap * 0.18 + a.go * 0.08, a.charge * s * 0.22 - snap * s * 0.14, Math.sin(t * 1.1) * 0.008 + s * d * 0.03 + j * 0.05 * s); hands[i].rotation.z = 2.356 - (side === i ? hit : sm(0.9, 0.2, f) * 0.35) * 2.3 - a.charge * 2.2 + Math.sin(t * 9 + i) * 0.02 + a.hurt * Math.sin(t * 40 + i * 2) * 0.7; }
-    glow.emissiveIntensity = 0.9 + hit * 0.5 + a.charge * 2.2 - a.hurt * 0.6; cut.scale.set(1, 1, 1 + a.charge * 0.5); spark.scale.setScalar(1 + a.charge * 0.06);
-    // the drums: 1000 and up by sixteen, back again; a wind-up spins them all
-    const e = Math.floor(t / 3), w = sm(0, 0.3, t / 3 - e), from = 1000 + ((e * 16) % 128), v = from + 16 * w; let p = 1; for (let i = 3; i >= 0; i--) { const q = v / p, whole = Math.floor(q), z = whole + (i === 3 ? q - whole : sm(0.9, 1, q - whole)); drums[i].rotation.x = -(z / 10) * TAU + ZERO + a.charge * (6 + i * 3) + a.hurt * Math.sin(t * 30 + i) * 0.3; p *= 10; }
-    // options trade places
-    const m = Math.floor(t / 4), x = sm(0.7, 0.95, t / 4 - m), up = m % 4; for (let i = 0; i < 5; i++) { const slot = i + (i === up ? x : i === up + 1 ? -x : 0); bars[i].position.set(a.charge * (i % 2 ? 0.1 : -0.04) + a.hurt * (i % 2 ? 0.08 : -0.08), 1.42 - slot * 0.29, 0.02 + (i === up ? 1 : i === up + 1 ? -0.4 : 0) * Math.sin(x * Math.PI) * 0.16 + snap * 0.2); bars[i].rotation.z = j * 0.05 * (i % 2 ? 1 : -1); }
-    const [px, py] = pads[Math.floor(t * (3 + a.charge * 9)) % 16]; lamp.position.set(px, py, -0.452); reel.rotation.x = t * 0.6 + a.charge * 6;
+    const br = Math.sin(t * 1.8), sh = a.hurt * Math.sin(t * 46), go = Math.min(1, Math.abs(a.go)), c = a.charge, st = a.strike, h = a.hurt; arr[1] = c; arr[2] = st; arr[3] = h; arr[4] = go * (1 - st); arr[0] = Math.max(0, 1 - c - st - h - arr[4]); let sum = 0; for (const q of arr) sum += q; for (let i = 0; i < 5; i++) arr[i] = (arr[i] ?? 0) / sum;
+    torso.position.set(sh * 0.05, 0.945 + br * 0.008 - c * 0.12 - st * 0.07 - h * 0.05, -0.02 - c * 0.14 + st * 0.3 - h * 0.18 + go * 0.05); torso.rotation.set(0.1 + br * 0.012 - c * 0.12 + st * 0.2 - h * 0.34 + go * 0.3 * Math.sign(a.go || 1), 0.42 * (1 - st) - c * 0.75 + Math.sin(t * 0.6) * 0.03, -0.04 + sh * 0.07);
+    // a vote every beat and a half; coiled, the two halves come apart and the light stands open
+    const beat = t / 1.5 - Math.floor(t / 1.5), hit = sm(0, 0.12, beat) * sm(0.8, 0.3, beat), wide = c * 0.055 + h * 0.03 + hit * 0.006; half.forEach((p, i) => { const s = i ? 1 : -1; p.position.set(s * wide * 0.85, -s * wide * 0.53, 0); }); cheeks.forEach((p, i) => { p.position.x = (i ? 1 : -1) * (c * 0.018 + hit * 0.003); });
+    seam.emissiveIntensity = 1.0 + hit * 0.25 + c * 0.9 + st * 0.7 - h * 0.5; rock.emissiveIntensity = 0.45 + c * 1.1 + st * 0.5; inner.visible = core.visible = true;
+    head.rotation.set(-0.1 + br * 0.02 + c * 0.22 + st * 0.02 - h * 0.35 - go * 0.2, -0.36 * (1 - st) + c * 0.6 + Math.sin(t * 0.53) * 0.12 * (1 - c), sh * 0.1); face.look(t, a);
+    torso.updateMatrix();
+    side.forEach((q, i) => {
+      const T = HAND[i] ?? []; pose.fill(0); for (let n = 0; n < 5; n++) for (let j = 0; j < 6; j++) pose[j] = (pose[j] ?? 0) + (T[n]?.[j] ?? 0) * (arr[n] ?? 0);
+      const run = Math.sin(t * 15 + i * Math.PI), sway = (i ? -1 : 1) * br * 0.012; q.H.set((pose[0] ?? 0), (pose[1] ?? 0) + sway + go * run * 0.05, (pose[2] ?? 0) + go * run * 0.16); q.hand.position.copy(q.H); q.hand.rotation.set(pose[3] ?? 0, pose[4] ?? 0, (pose[5] ?? 0) + sh * 0.1); reach(q.ua, q.fa, q.sh, q.H, L.a, L.b, q.s * 0.7, -0.7, -0.55);
+      const [fx = 0, fy = 0, fz = 0, yaw = 0] = FOOT[i] ?? [], cyc = t * 15 + i * Math.PI; q.F.set(fx * (1 - go * 0.45), fy + go * Math.max(0, Math.cos(cyc)) * 0.34, (fz + (i ? -c * 0.12 : st * 0.26 - c * 0.1) - h * 0.1) * (1 - go) + go * Math.sin(cyc) * 0.55); q.P.copy(q.hip).applyMatrix4(torso.matrix); reach(q.th, q.sn, q.P, q.F, L.t, L.s, q.s * 0.35 + (i ? 0.25 : 0), 0, 1); q.ft.position.copy(q.sn.position).addScaledVector(D.set(0, 1, 0).applyQuaternion(q.sn.quaternion), -L.s); q.ft.rotation.set(go * (0.5 - Math.cos(cyc) * 0.7) + (i ? st * 0.25 : 0), q.s * yaw, 0);
+    });
+    // the rating rolls up by sixteen, and starts over; a wind-up spins it
+    const e = Math.floor(t / 3), from = 1000 + ((e * 16) % 128), v = from + 16 * sm(0, 0.3, t / 3 - e); let p10 = 1; for (let i = 3; i >= 0; i--) { const q = v / p10, whole = Math.floor(q), z = (whole + (i === 3 ? q - whole : sm(0.9, 1, q - whole)) + c * t * (3 + i)) % 10; for (const b of [0, 1]) for (let n = 0; n < 6; n++) { const o = (b * 4 + i) * 6 + n; ruv.setXY(o, ((corner[o * 2] ?? 0) * 76 + 2) / S, 1 - (z * 100 + (1 - (corner[o * 2 + 1] ?? 0)) * 100) / S); } p10 *= 10; } ruv.needsUpdate = true;
+    for (let i = 0; i < cp.count; i++) { const x = (i % (CW + 1)) / CW - 0.5, y = Math.floor(i / (CW + 1)) / CH, w = 0.72 + y * 0.62, fold = Math.sin(x * 11 + t * 1.6) * 0.06 * y, wind = Math.sin(t * 2.6 - y * 3.4 + x * 2) * 0.07 * y; cp.setXYZ(i, x * w + Math.sin(t * 1.3 - y * 2) * 0.05 * y, -y * 1.12 * (1 - go * 0.22 - c * 0.12) + st * y * 0.12, Math.abs(x) * (0.32 - y * 0.12) * 1.1 - y * (0.2 + go * 0.75 + c * 0.45 + st * 0.55) - fold - wind); } cp.needsUpdate = true; cape.computeVertexNormals();
   } };
 }

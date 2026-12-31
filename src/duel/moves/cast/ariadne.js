@@ -1,7 +1,7 @@
 // Ariadne: a phone that turns a first name into a gem, three gems that close a colour triangle, a drink ordered in plain
-// words, and the big board that ranks the room.
+// words, the big board that ranks the room, and the hour every guest wrote at once.
 import { text, box, dot, ramp, check } from '../ui.js';
-import { TAU, rbox, cyl, tube, lathe, poly, slab } from '../../models/kit.js';
+import { TAU, rbox, cyl, tube, lathe, poly, slab, fuse, rng } from '../../models/kit.js';
 
 const NIGHT = '#1a1129', PLUM = '#4a2f7d', LILAC = '#c9b3ff', GEMS = ['#9a5cff', '#ff9a2e', '#2fd47a', '#3f8cff', '#ff4d6a', '#ffd34d'];
 /** The view's right hand `r` and the way to it `n`, at who is looked at; `p` a point there, `see` the shot of it. */
@@ -101,4 +101,46 @@ export default {
     });
     x.hit(1, 2);
   },
+  // the busiest hour: the count runs up on the phone, a labyrinth stands up round the foe, and wave after wave of texts runs its
+  // lanes to the middle; the last of them come together overhead as one, the whole hour's worth, and it lands
+  async 'peak-hour'(x) {
+    const { THREE } = x, v = eye(x), R = rng(11), n = Math.max(2, x.hits), waves = n - 1, N = x.some(84), TOTAL = 494, W = 1.02, st = { n: 0 }, hues = ['#ffffff', '#c9b3ff', '#9a5cff', '#3f8cff', '#ffd34d', '#ff6f8b'];
+    const words = ['Sam', 'done!', 'who is next?', 'lime soda pls', 'R7QX B4NE', 'I found it', 'my gem is red', '+100??', 'where is the bar', 'LANTERN'];
+    const s = x.screen({ at: x.mid(0.5, 2.05), w: 2.05, px: [560, 768], round: 64, body: '#2a1c44', draw(g, w, h, t) {
+      g.fillStyle = PLUM; g.fillRect(0, 0, w, h); const roll = st.n * 0.11 + t * 1.6; for (let i = -1; i < 7; i++) { const q = i + Math.floor(roll), y = 640 - (i - (roll % 1)) * 92, me = q % 3, m = words[((q % 10) + 10) % 10], bw = 70 + m.length * 21; box(g, me ? w - 30 - bw : 30, y - 36, bw, 74, 36, me ? '#3f8cff' : '#2f1d55'); text(g, m, (me ? w - 30 - bw : 30) + bw / 2, y + 2, { size: 38, weight: 600, align: 'center', color: '#f1eaff' }); }
+      g.fillStyle = NIGHT; g.fillRect(0, 0, w, 300); text(g, 'Peak hour', w / 2, 58, { size: 50, weight: 800, align: 'center', color: LILAC }); text(g, String(Math.round(st.n)), w / 2, 168, { size: 170, weight: 800, align: 'center', color: '#ffd34d' }); text(g, 'messages', w / 2, 264, { size: 42, weight: 600, align: 'center', color: '#e9e2fb' }); } });
+    // the walls, laid flat: five lanes, each with a gate
+    const ring = (i) => 0.92 + i * 0.4, gate = (i) => i * 2.35 + 0.5, big = Math.max(1, x.foeSize.x / 2.4), lanes = (w, h) => fuse(Array.from({ length: 5 }, (_, i) => { const q = new THREE.Shape(), r = ring(i), g = 0.3 / r, a = gate(i) + g, b = gate(i) - g + TAU; q.absarc(0, 0, r + w, a, b, false); q.absarc(0, 0, r - w, b, a, true); return slab(q, h, Math.min(0.02, h * 0.3), 1, 40); })).translate(0, 0, h / 2).rotateX(-Math.PI / 2), walls = new THREE.Group(); walls.add(x.mesh(x.geo('lanes', () => lanes(0.05, 1)), x.mat('#2b1c52', { rough: 0.25, glow: 0.12 })), x.mesh(x.geo('caps', () => lanes(0.062, 0.12).translate(0, 0.99, 0)), x.mat('#b48cff', { rough: 0.3, glow: 0.75 })));
+    // the texts
+    const bub = x.inst(x.geo('bub', () => fuse(rbox(0.5, 0.3, 0.13, 0.12, 2), slab(poly([[-0.17, -0.08], [0.02, -0.12], [-0.2, -0.27]]), 0.1, 0.02, 1))), x.mat('#ffffff', { rough: 0.35, glow: 0.12 }), N), C = new THREE.Color(), O = new THREE.Object3D(), P = x.V(), A = x.V(), from = x.V(), top = x.at(1, 0).add(x.V(0, 1.5, 0)), body = x.at(0.45, 0);
+    const T = Array.from({ length: N }, (_, i) => { const w = Math.floor((i / N) * (waves + 1)), a = R() * TAU; bub.setColorAt(i, C.set(hues[Math.floor(R() * 6)])); return { w, at: w * 215 + R() * 130, a, turn: (R() < 0.5 ? -1 : 1) * (2.4 + R() * 1.8), up: 0.25 + R() * 0.8, s: 0.72 + R() * 0.5, k: 0 }; });
+    const FLY = 640, last = waves * 215 + FLY + 50; let landed = 0, off = 0;
+    x.see('show', 300); s.open(200); x.release(); await x.wait(140); x.tween(1800, (k) => { st.n = Math.min(TOTAL, TOTAL * k * 1.04); }, x.ease.inOut); await x.wait(330);
+    x.add(walls); x.add(bub); walls.position.copy(x.ground).setY(0.02); walls.scale.set(big, 0.01, big); bub.count = N;
+    const word = plateOf(x); word.g.visible = false; x.add(word.g);
+    const draw = (ms) => { for (let i = 0; i < N; i++) { const b = T[i], u = Math.min(1, Math.max(0, (ms - b.at) / FLY)), over = b.w >= waves; if (u <= 0 || (u >= 1 && !over) || off >= 1) O.scale.setScalar(0.0001); else {
+      // out of the phone in an arc, to the outermost gate, then round and in
+      const e = Math.min(1, u / 0.5), q = Math.max(0, (u - 0.5) / 0.5), r = (over ? 1.5 - q * 0.55 : (ring(4) + 0.25) * (1 - q) + 0.25 * q) * big, a = b.a + q * b.turn + (over ? ms * 0.006 : 0); A.set(x.ground.x + Math.cos(a) * r, over ? top.y - 0.1 + Math.sin(b.a * 5) * 0.5 : b.up * (1 - q) + body.y * q, x.ground.z + Math.sin(a) * r); P.lerpVectors(from, A, x.ease.out(e)); P.y += Math.sin(e * Math.PI) * 0.8; if (over && off > 0) P.lerp(top, off); O.position.copy(P); O.rotation.set(0, v.yaw + Math.sin(b.a + ms * 0.01) * 0.5, Math.sin(ms * 0.012 + b.a) * 0.3); O.scale.setScalar(b.s * Math.min(1, u * 6) * (1 - q * 0.25) * (1 - off * 0.6)); }
+      O.updateMatrix(); bub.setMatrixAt(i, O.matrix); } bub.instanceMatrix.needsUpdate = true; };
+    try {
+      from.copy(s.point(280, 420)); draw(0); v.see(460, 0.1, 8.4, 3.9, 1.5); s.move({ at: v.p(x.to === 'rival' ? -2.3 : 2.3, 2.5, -0.4), scale: 0.86, yaw: v.yaw }, 420); x.dust(x.ground, 12, 1.6); x.shake(0.25);
+      await x.tween(last, (k) => {
+        const ms = k * last; from.copy(s.root.position); walls.scale.y = Math.max(0.01, x.ease.back(Math.min(1, ms / 320)) * 0.62); walls.rotation.y = ms * 0.0009; draw(ms);
+        while (landed < waves && ms >= landed * 215 + FLY + 40) { const h = hues[1 + (landed % 5)]; x.spr({ p: body, tile: 'burst', c: h, k: 1.25, s: [0.5, 2.1, 1.5], life: 0.16, add: 0.1 }); x.ring(x.ground, h, { r: 2.6, ms: 300 }); x.shake(0.3); x.light(body, h, 14); for (let j = 0; j < x.some(7); j++) x.block({ p: body, v: x.sph(5).setY(x.rnd(2, 6)), c: x.pick(hues), s: x.V(x.rnd(0.18, 0.4), x.rnd(0.12, 0.22), 0.08), life: x.rnd(0.5, 1) }); x.hit(landed, n); landed++; }
+      }, x.ease.linear);
+      // the rest close up into one, over the foe, while the walls draw in
+      v.see(330, 0, 10.6, 2.5, 2.55); await x.tween(210, (k) => { off = k * 0.98; draw(last + k * 210); walls.scale.set(big * (1 - k * 0.45), 0.62 + k * 0.5, big * (1 - k * 0.45)); walls.rotation.y += 0.05; }, x.ease.in); off = 1; draw(last); word.g.visible = true; word.g.position.copy(top); word.g.rotation.y = v.yaw; x.spr({ p: top, tile: 'star', c: '#ffffff', k: 1.6, s: [0.6, 3.2, 0], life: 0.3, add: 0.3 });
+      await x.tween(230, (k) => { word.g.scale.setScalar(Math.max(0.01, k)); word.g.position.y = top.y + k * 0.35; }, x.ease.back); const y1 = x.foeSize.y * 0.5 + W; await x.wait(110);
+      await x.tween(135, (k) => { word.g.position.y = top.y + 0.35 + (y1 - top.y - 0.35) * k; word.g.scale.set(1 - k * 0.06, 1 + k * 0.12, 1); }, x.ease.in);
+      x.shake(1); x.dust(x.ground, 18, 1.8); x.ring(x.ground, '#ffffff', { r: 4.6, ms: 520 }); x.pillar(x.ground, '#9a5cff', { r: 1.6, ms: 520 }); x.shock(body, LILAC, { r: 3 }); x.hit(n - 1, n);
+      await x.tween(150, (k) => { word.g.scale.set(1 + k * 0.16, 1 - k * 0.22, 1); walls.scale.y = Math.max(0.02, 1.12 * (1 - k)); }, x.ease.out);
+      for (let i = 0; i < x.some(26); i++) x.block({ p: word.g.position.clone().addScaledVector(v.r, x.rnd(-1, 1)).add(x.V(0, x.rnd(-0.5, 0.6), 0)), v: x.sph(6).setY(x.rnd(2, 8)), c: x.pick(hues), s: x.V(x.rnd(0.2, 0.55), x.rnd(0.14, 0.34), 0.1), life: x.rnd(0.7, 1.3) }); word.g.visible = false; s.close(180); await x.wait(180);
+    } finally { x.drop(walls); x.drop(bub); x.drop(word.g); }
+  },
 };
+/** The hour as one message, big enough to stand under: 494, with its tail pointing down. */
+function plateOf(x) {
+  const g = new x.THREE.Group(), art = x.pic('494', 640, 360, (c) => { c.fillStyle = '#7a45f0'; c.fillRect(0, 0, 640, 360); text(c, '494', 320, 158, { size: 270, weight: 800, align: 'center', color: '#ffffff' }); text(c, 'in one hour', 320, 306, { size: 60, weight: 700, align: 'center', color: '#e4d8ff' }); });
+  g.add(x.mesh(x.geo('b494', () => fuse(rbox(2.9, 1.7, 0.62, 0.3, 4), slab(poly([[-0.34, -0.7, 0.05], [0.42, -0.7, 0.05], [-0.1, -1.5, 0.06]]), 0.46, 0.06, 2, 6))), x.mat('#7a45f0', { rough: 0.3, glow: 0.28 }))); for (const z of [1, -1]) { const f = x.mesh(x.geo('f494', () => new x.THREE.PlaneGeometry(2.44, 1.37)), x.mat('#ffffff', { map: art, rough: 0.4 })); f.position.z = z * 0.316; if (z < 0) f.rotation.y = Math.PI; g.add(f); }
+  return { g };
+}

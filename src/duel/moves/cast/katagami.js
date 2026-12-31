@@ -1,8 +1,8 @@
 // Katagami: a curve point dragged until the letter lashes out, one file with every weight, five styles on one skeleton, and
-// five characters that are never mistaken for each other.
+// five characters that are never mistaken for each other. Then the whole Sans at once: 14,913 glyphs.
 import { text, box, dot, line, pointer, ramp, MONO, SANS } from '../ui.js';
-import { poly, slab, rbox, ball, rod, tor, fuse } from '../../models/kit.js';
-import { camera } from '../../gfx.js';
+import { TAU, rng, poly, slab, rbox, ball, rod, tor, fuse } from '../../models/kit.js';
+import { camera, OUT } from '../../gfx.js';
 
 const NIGHT = '#0f141c', GRID = '#1f2937', RED = '#ff5140', BLUE = '#3f7bff', PAPER = '#fdf6ee';
 /** A tween whose first step is drawn at once, so nothing new shows for a frame where it was made. */
@@ -134,4 +134,50 @@ export default {
     made.forEach((m, i) => { const q = face + [0.9, -0.9, -1.5, 3.1, 1.5][i], v = V(Math.sin(q) * 4.6, i < 2 ? 6 : 4.6, Math.cos(q) * 3.4); for (let j = 0; j < x.some(3); j++) x.spr({ p: m.position.clone().setY(1), v: v.clone().multiplyScalar(1.4), tile: 'spark', c: G[i][1], k: 1.5, s: [0.4, 0], life: 0.35, add: 0.3, long: 0.3 }); toss(x, m, v, 620); });
     await x.wait(150);
   },
+  // every glyph the Sans draws comes off its proof sheet, script after script; they wind up round the foe as a storm, close into
+  // one great letter over it, and the letter falls
+  async '14913-glyphs'(x) {
+    const { THREE: T, V } = x, R = rng(14), s0 = x.to === 'rival' ? -1 : 1, n = V(0.35 * s0, 0, 0.94), r = V(0.94, 0, -0.35 * s0), yaw = 0.356 * s0, TOTAL = 14913, N = x.some(620), at = (/** @type {number} */ a, /** @type {number} */ h, c = 0) => x.ground.clone().addScaledVector(r, a).addScaledVector(n, c).setY(h), see = (/** @type {number} */ ms, /** @type {number} */ back, /** @type {number} */ h, /** @type {number} */ up) => x.see([at(0.3, h, back), at(0, up)], ms);
+    const SETS = [['Latin', 'aRgQ&fkß'], ['Greek', 'ΩψλΣθξΔφ'], ['Cyrillic', 'ЖФдЯщБюЛ'], ['Hebrew', 'אבגשלמצק'], ['Devanagari', 'कखगजटदमश'], ['Hangul', '한글가나다라마바'], ['Kana', 'あいのけむアキネ'], ['Han', '文字型紙永書活版']], ALL = SETS.map(([, q]) => [...(q ?? '')]).flat(), CELL = 128;
+    // two sheets of the same sixty-four: ink on paper for the proof, white on nothing for the storm
+    const cut = x.pic('glyphs', 1024, 1024, (/** @type {any} */ c) => { c.clearRect(0, 0, 1024, 1024); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 100px ${SANS}`; c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineJoin = 'round'; ALL.forEach((q, i) => { const X = (i % 8) * CELL + 64, Y = Math.floor(i / 8) * CELL + 68; c.fillText(q, X, Y); c.strokeText(q, X, Y); }); });
+    const count = (/** @type {number} */ t) => Math.round(TOTAL * ramp(t, 0.16, 0.98)), comma = (/** @type {number} */ q) => String(q).replace(/(\d)(?=(\d{3})+$)/g, '$1,');
+    const s = x.screen({ at: x.mid(0.5, 2.3), w: 4.2, px: [1040, 600], body: '#dfe6f2', draw(/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ t) {
+      sheet(g, W, H, []); const k = count(t) / TOTAL, set = Math.min(7, Math.floor(k * 7.99)); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { const q = i + ((j + Math.floor(t * 14)) * 8), on = (i + j * 8) / 32 < k * 1.6; box(g, 30 + i * 74, 30 + j * 136, 66, 126, 8, on ? PAPER : '#1a2330'); if (on) text(g, SETS[(set + j) % 8]?.[1]?.[q % 8] ?? '', 63 + i * 74, 96 + j * 136, { size: 58, weight: 800, align: 'center', color: j === 0 ? RED : '#18223c' }); }
+      text(g, 'Katagami Sans', W - 40, 76, { size: 44, weight: 700, align: 'right', color: '#8fa3c4' }); text(g, comma(count(t)), W - 40, 236, { size: 118, weight: 800, align: 'right', color: '#ffffff', max: 380 }); text(g, 'glyphs', W - 40, 334, { size: 60, weight: 700, align: 'right', color: RED }); text(g, SETS[set]?.[0] ?? '', W - 40, 480, { size: 60, weight: 800, align: 'right', color: BLUE }); box(g, 640, 536, 360, 16, 8, '#1a2330'); box(g, 640, 536, 360 * k, 16, 8, BLUE); } });
+    // the storm: every tile a letter of its own, white, or in one of the file's two colours
+    const geo = x.geo(`gl${N}`, () => { const q = new T.PlaneGeometry(1, 1), o = new T.InstancedBufferGeometry(); o.index = q.index; o.attributes = { ...q.attributes }; const c = new Float32Array(N * 2); for (let i = 0; i < N; i++) { c[i * 2] = i % 8; c[i * 2 + 1] = Math.floor(i / 8) % 8; } o.setAttribute('cell', new T.InstancedBufferAttribute(c, 2)); return o; });
+    const m = x.shader('storm'); m.uniforms.uMap.value = cut; const cloud = x.inst(geo, m, N), C = new T.Color(), O = new T.Object3D(), A = V(), B = V(); for (let i = 0; i < N; i++) cloud.setColorAt(i, C.set(i % 9 === 0 ? RED : i % 7 === 0 ? BLUE : '#fff8ee'));
+    // where each ends: a point inside the great letter, so that the swarm is that letter before it is solid
+    const shape = aShape(T), body = x.geo('big', () => slab(shape, 0.7, 0.05, 2, 16).translate(0, -1.15, 0)), edge = x.geo('bigw', () => fuse(wire(T, shape).translate(0, -1.15, 0.17), wire(T, shape).translate(0, -1.15, -0.57))), P = shape.extractPoints(10), inside = (/** @type {number} */ a, /** @type {number} */ b, /** @type {any[]} */ p) => { let q = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i].y > b !== p[j].y > b && a < ((p[j].x - p[i].x) * (b - p[i].y)) / (p[j].y - p[i].y) + p[i].x) q = !q; return q; };
+    const S = 1.18, high = Math.max(4.1, x.foeSize.y + 1.9), bits = Array.from({ length: N }, (_, i) => { let a = 0, b = 0; do { a = R() * 2 - 1.02; b = R() * 2.4; } while (!inside(a, b, P.shape) || P.holes.some((/** @type {any} */ h) => inside(a, b, h))); return { a, b: b - 1.15, c: (R() - 0.5) * 0.8, q: R() * TAU, h: R(), d: (i / N) * 620 + R() * 60, s: 0.26 + R() * 0.24, w: 0.8 + R() * 0.5 }; });
+    const great = new T.Group(); great.add(x.mesh(body, x.mat(PAPER, { rough: 0.5, glow: 0.12 })), x.mesh(edge, x.mat(RED, { rough: 0.3, glow: 0.7 }))); great.rotation.y = yaw; great.visible = false; const mid = at(0, high), start = V();
+    const wide = Math.max(1.35, Math.max(x.foeSize.x, x.foeSize.z) * 0.5 + 0.35); let close = 0;
+    const lay = (/** @type {number} */ ms) => { for (let i = 0; i < N; i++) { const b = bits[i], e = Math.min(1, Math.max(0, (ms - (b?.d ?? 0)) / 420)); if (!b || e <= 0) { O.scale.setScalar(0.0001); O.updateMatrix(); cloud.setMatrixAt(i, O.matrix); continue; }
+      const spin = b.q + ms * 0.0062 * b.w, up = (b.h + ms * 0.00022) % 1, rad = (wide + up * 1.15) * (1 + Math.sin(ms * 0.004 + b.q * 3) * 0.08); A.copy(x.ground).addScaledVector(r, Math.cos(spin) * rad).addScaledVector(n, Math.sin(spin) * rad).setY(0.25 + up * 3.5); if (e < 1) { B.copy(start).addScaledVector(r, (b.a) * 1.4).setY(start.y + b.b * 0.8); const u = e * e * (3 - 2 * e); A.lerpVectors(B, A, u); A.y += Math.sin(u * Math.PI) * 0.7; }
+      if (close > 0) { const u = Math.min(1, Math.max(0, close * 1.5 - b.h * 0.5)); B.copy(mid).addScaledVector(r, b.a * S).addScaledVector(n, b.c * S * 0.5).setY(mid.y + b.b * S); A.lerp(B, u * u * (3 - 2 * u)); }
+      O.position.copy(A); O.rotation.set(0, yaw + Math.sin(spin + ms * 0.004) * 0.9 * (1 - close), Math.sin(ms * 0.005 + b.q) * 0.5 * (1 - close)); O.scale.setScalar(b.s * (0.4 + e * 0.6) * (1 - close * 0.35)); O.updateMatrix(); cloud.setMatrixAt(i, O.matrix); } cloud.instanceMatrix.needsUpdate = true; };
+    try {
+      x.see('show', 300); s.open(200); x.release(); await x.wait(620); start.copy(s.root.position); lay(0); x.add(cloud); x.add(great); see(480, 8.6, 1.9, 1.9); s.move({ at: at(x.to === 'rival' ? -2.9 : 2.9, 2.6, -0.5), scale: 0.62, yaw }, 520); x.ring(x.ground, BLUE, { r: 3 });
+      await tw(x, 1120, (/** @type {number} */ k) => { lay(k * 1120); if (Math.random() < 0.3) x.dust(x.ground, 1, 1.2); }, x.ease.linear);
+      see(360, 11.4, 2.7, 2.9); await tw(x, 330, (/** @type {number} */ k) => { close = Math.max(0.001, k); lay(1120 + k * 260); }, x.ease.inOut);
+      great.position.copy(mid); great.visible = true; cloud.visible = false; x.spr({ p: mid.clone().addScaledVector(n, 0.8), tile: 'ring', c: RED, k: 1.4, s: [1, 4.4], life: 0.28, add: 0.2 }); s.close(200);
+      await tw(x, 170, (/** @type {number} */ k) => { great.scale.setScalar(S * (0.94 + 0.12 * Math.sin(k * Math.PI) + 0.06 * k)); great.position.y = mid.y + k * 0.3; }); const y0 = great.position.y, y1 = 1.15 * S + x.foeSize.y * 0.12;
+      await tw(x, 140, (/** @type {number} */ k) => { great.position.y = y0 + (y1 - y0) * k; great.scale.set(S * (1 - k * 0.05), S * (1 + k * 0.12), S * 1.05); }, x.ease.in);
+      x.hit(0, 1); x.shake(1); x.dust(x.ground, 24, 2); x.ring(x.ground, '#ffffff', { r: 4.8, ms: 520 }); x.ring(x.ground, RED, { r: 3.4, ms: 420 }); x.shock(x.at(0.5), '#ffb0a4', { r: 2.8 });
+      await tw(x, 130, (/** @type {number} */ k) => { great.scale.set(S * (1 + Math.sin(k * 3.14) * 0.14), S * (1.12 - Math.sin(k * 3.14) * 0.28 - k * 0.1), S * 1.05); }); for (let i = 0; i < x.some(30); i++) { const b = bits[i]; if (b) x.block({ p: at(b.a * S, 1.2 + b.b * S, b.c), v: x.sph(5).setY(x.rnd(2, 7)), c: x.pick([PAPER, PAPER, RED, '#c01c3c', BLUE]), s: V(x.rnd(0.18, 0.5), x.rnd(0.18, 0.5), x.rnd(0.14, 0.3)), life: x.rnd(0.7, 1.3) }); } great.visible = false; await x.wait(230);
+    } finally { x.drop(cloud); x.drop(great); }
+  },
+};
+/** @type {Record<string, any>} */
+export const shaders = {
+  // a letter out of the sheet of sixty-four, in its own colour, darker as it turns its back
+  storm: { side: 2, uniforms: { uMap: { value: null } }, vertexShader: `attribute vec2 cell; varying vec2 vU; varying vec3 vC; void main(){ vU = (vec2(cell.x, 7. - cell.y) + .03 + uv*.94)/8.; vC = vec3(1.); vec4 p = vec4(position, 1.);
+#ifdef USE_INSTANCING_COLOR
+vC = instanceColor;
+#endif
+#ifdef USE_INSTANCING
+p = instanceMatrix*p;
+#endif
+gl_Position = projectionMatrix*modelViewMatrix*p; }`, fragmentShader: `uniform sampler2D uMap; varying vec2 vU; varying vec3 vC; void main(){ if (texture2D(uMap, vU).a < .5) discard; gl_FragColor = vec4(vC*(gl_FrontFacing ? .92 : .55), 1.); ${OUT} }` },
 };

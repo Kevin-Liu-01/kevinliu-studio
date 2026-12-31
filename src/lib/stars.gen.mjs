@@ -51,7 +51,7 @@ export default {
    "2026-12-31"
   ],
   "jarhead": [
-   94,
+   93,
    "2026-12-31"
   ],
   "turboslide": [

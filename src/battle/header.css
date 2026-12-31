@@ -58,8 +58,6 @@ header.top .match .tk {letter-spacing:0;font-variant-numeric:tabular-nums}
 header.top .match #speed {min-width:40px}
 .tk b {font-weight:inherit}
 header.top [data-key=log][aria-pressed=true] {background:var(--ink-1);color:var(--clay)}
-/* the pixel battle's floor: only the other one shows */
-header.top [data-view][aria-pressed=true] {display:none!important}
 /* your trainer's face, off the first pose of their sheet (duel/hud.js) */
 header.top .face {display:block;width:26px;height:26px;border-radius:50%;background:var(--t,var(--clay-hi)) var(--face,none) -23px -7.5px/286px auto no-repeat;image-rendering:pixelated}
 #more-sheet {max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}

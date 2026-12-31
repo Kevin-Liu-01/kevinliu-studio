@@ -1,5 +1,5 @@
 // Elo: two options known only by a code, a vote log replayed until one rating pulls away, an agent plugged into all 16
-// admin tools, and a vote that can be changed.
+// admin tools, a vote that can be changed, and a name taken away and given back as a code.
 import { text, box, dot, ramp } from '../ui.js';
 import { TAU, rbox, cyl, fuse, poly, slab, holed } from '../../models/kit.js';
 
@@ -88,5 +88,35 @@ export default {
       keys[1][1].material = maps[1][1]; press(1); x.shake(0.2); x.spr({ p: b, tile: 'ring', c: BLUE, k: 1.4, s: [0.4, 2.6], life: 0.32, add: 0.2 }); for (let i = 0; i < x.some(12); i++) x.spr({ p: b, v: x.sph(x.rnd(1.5, 4)), tile: 'spark', c: i % 3 ? BLUE : '#ffffff', k: 1.6, s: [0.26, 0.02], life: x.rnd(0.3, 0.55), add: 0.4, long: 0.25 }); await x.wait(210);
       const c = x.from(0.6, 0.3), k1 = keys.map(([k]) => k.position.clone()), t0 = token.position.clone(); x.A.bob(x.side); await x.tween(230, (k) => { token.position.lerpVectors(t0, c, k); token.position.y += Math.sin(k * Math.PI) * 0.6; token.scale.setScalar(Math.max(0.01, 1 - k * 0.6)); keys.forEach(([q], i) => { q.position.copy(k1[i]).setY(k1[i].y - k * 1.5); q.scale.setScalar(Math.max(0.01, 1 - k)); }); }, x.ease.in); x.ring(x.home, BLUE, { r: 2.6 }); x.shock(c, BLUE, { r: 1.8 }); await x.wait(100);
     } finally { for (const [k] of keys) x.drop(k); x.drop(token); }
+  },
+  // the foe's own name goes up on the ballot; it is hidden behind twelve characters, and with the next decision behind twelve
+  // others. Those come off the screen as blocks, stand round it like the hours of a clock, lock one by one, and shut on it
+  async 'new-alias'(x) {
+    const { THREE } = x, v = eye(x), CODES = ['4fz8w1n6y0cj', 'k7m4q2x9t3rb'], ABC = 'abcdefghjkmnpqrstwxyz0123456789', real = String(x.A.sides[x.to]?.who?.title ?? 'Option B').slice(0, 14), N = 12, VIOLET = '#8a72ff', st = { d: 41 };
+    // when each code is worked out: letter by letter, the ones not yet settled still turning over
+    const code = (which, from, t) => CODES[which].split('').map((c, i) => (t > from + i * 0.026 ? c : ABC[Math.floor(t * 40 + i * 7) % ABC.length])).join('');
+    const s = x.screen({ at: x.mid(0.5, 2.25), w: 4.1, px: [1020, 520], body: VIOLET, round: 34, draw(g, W, H, t) {
+      g.fillStyle = NIGHT; g.fillRect(0, 0, W, H); const two = t > 0.86, on = t > 0.3; st.d = two ? 42 : 41; box(g, 0, 0, W, 96, 0, '#221d40'); text(g, `Decision ${st.d}`, 40, 50, { size: 48, weight: 800, color: '#e6e2ff' }); text(g, 'blind vote', W - 40, 50, { size: 42, weight: 600, align: 'right', color: '#a99cff' });
+      const flash = Math.max(0, 1 - Math.abs(t - (two ? 0.9 : 0.34)) * 7); box(g, 40, 136, W - 80, 214, 26, BONE, flash > 0 ? VIOLET : '', 4 + flash * 12); g.save(); g.beginPath(); g.moveTo(40, 350); g.lineTo(40, 136); g.lineTo(254, 136); g.closePath(); g.fillStyle = INK; g.fill(); g.restore(); text(g, 'B', 92, 200, { size: 74, weight: 800, align: 'center', color: BONE });
+      if (on) text(g, code(two ? 1 : 0, two ? 0.86 : 0.3, t), W / 2 + 56, 246, { size: 100, weight: 800, mono: true, align: 'center', color: INK, max: 650 }); else text(g, real, W / 2 + 50, 246, { size: 116, weight: 800, align: 'center', color: INK, max: 620 });
+      text(g, 'shown to voters as', 40, 410, { size: 40, weight: 600, color: '#8d88a8' }); for (let i = 0; i < N; i++) { const k = t > (two ? 0.86 : 0.3) + i * 0.026; box(g, 40 + i * 78.6, 446, 66, 34, 10, on && k ? (i % 2 ? BONE : VIOLET) : '#2b2648'); } } });
+    const atlas = x.pic('codes', 1024, 256, (g) => { g.clearRect(0, 0, 1024, 256); for (let i = 0; i < 31; i++) for (const w of [0, 1]) { const X = (i % 16) * 64, Y = Math.floor(i / 16) * 64 + w * 128; g.fillStyle = w ? '#e9e7f2' : '#17151f'; g.fillRect(X, Y, 64, 64); text(g, ABC[i], X + 32, Y + 34, { size: 56, weight: 800, mono: true, align: 'center', color: w ? '#17151f' : '#f4f1ff' }); } });
+    const faces = (i) => { const w = i % 2, q = fuse([0, 1, 2, 3].map((f) => new THREE.PlaneGeometry(0.46, 0.46).translate(0, 0, 0.291).rotateX((f * Math.PI) / 2))), u = q.attributes.uv; for (let n = 0; n < u.count; n++) { const f = Math.floor(n / 6), c = f ? (i * 5 + f * 9) % 31 : ABC.indexOf(CODES[1][i]); u.setXY(n, ((c % 16) * 64 + 2 + u.getX(n) * 60) / 1024, 1 - (Math.floor(c / 16) * 64 + w * 128 + 2 + (1 - u.getY(n)) * 60) / 256); } return q; };
+    const body = [x.mat('#17151f', { rough: 0.2, metal: 0.1 }), x.mat('#dcd8ea', { rough: 0.25 })], print = x.mat('#ffffff', { map: atlas, rough: 0.35, emissive: '#ffffff', emissiveMap: atlas, emissiveIntensity: 0.22 }), rim = x.mat(VIOLET, { glow: 0.95, rough: 0.3 });
+    const cubes = Array.from({ length: N }, (_, i) => { const g = new THREE.Group(), roll = new THREE.Group(), frame = x.mesh(x.geo('aframe', () => { const q = (w) => [[-w, -w, 0.1], [w, -w, 0.1], [w, w, 0.1], [-w, w, 0.1]]; return slab(holed(poly(q(0.37)), poly(q(0.31).reverse(), THREE.Path)), 0.16, 0.02, 1, 6, 0); }), rim); roll.add(x.mesh(x.geo('acube', () => rbox(0.58, 0.58, 0.58, 0.07, 2)), body[i % 2]), x.mesh(x.geo(`aface${i}`, () => faces(i)), print)); g.add(roll, frame); g.rotation.y = v.yaw; g.visible = frame.visible = false; x.add(g); return { g, roll, frame }; });
+    const R0 = Math.max(1.62, Math.max(x.foeSize.x, x.foeSize.y) * 0.5 + 0.55), cy = Math.max(x.foeSize.y * 0.52, R0 * 0.86 * 1.17 + 0.36), spot = (i, r, off = 0) => { const q = Math.PI / 2 - ((i + 0.5) / N) * TAU + off; return v.p(Math.cos(q) * r, cy + Math.sin(q) * r * 0.86, 0.7); };
+    try {
+      x.see('show', 300); s.open(190); x.release(); await x.wait(1290);
+      // off the screen and round it
+      const from = cubes.map((_, i) => s.point(250 + i * 58, 246, 0.2)); v.see(430, 0, 8.8, 2.1, 2.0); x.ring(x.ground, VIOLET, { r: 2.8 });
+      await Promise.all(cubes.map(async ({ g, roll }, i) => { await x.wait(i * 16); g.visible = true; const to = spot(i, R0); await x.tween(300, (k) => { g.position.lerpVectors(from[i], to, k); g.position.y += Math.sin(k * Math.PI) * 0.9; g.scale.setScalar(0.35 + 0.65 * k); roll.rotation.x = (1 - k) * 9 + 6.28; }, x.ease.inOut); }).concat(x.wait(140).then(() => s.close(200))));
+      // each turns to its letter and locks, on round the clock
+      let locked = 0; const spin = 330; await x.tween(spin, (k) => { cubes.forEach(({ g, roll, frame }, i) => { const u = Math.min(1, Math.max(0, k * 1.55 - (i / N) * 0.55)), e = 1 - (1 - u) ** 3; roll.rotation.x = (1 - e) * (Math.PI * 2.5); frame.visible = u >= 1; g.scale.setScalar(1 + (u >= 1 ? 0.06 : 0)); if (u >= 1 && i >= locked) { locked = i + 1; x.spr({ p: g.position, tile: 'ring', c: VIOLET, k: 1.3, s: [0.4, 1.1], life: 0.16, add: 0.3 }); } }); }, x.ease.linear); await x.wait(150);
+      await x.tween(120, (k) => cubes.forEach(({ g }, i) => g.position.copy(spot(i, R0 * (1 + k * 0.16)))), x.ease.out);
+      await x.tween(150, (k) => cubes.forEach(({ g }, i) => { g.position.copy(spot(i, R0 * (1.16 - k * 0.92), k * 0.9)); g.position.y += (x.foeSize.y * 0.45 - cy) * k; g.scale.setScalar(1.06 - k * 0.12); }), x.ease.in);
+      const c = x.at(0.5, 0.4); x.shake(0.9); x.dust(x.ground, 14, 1.4); x.ring(x.ground, '#ffffff', { r: 4, ms: 460 }); x.shock(c, VIOLET, { r: 2.8 }); x.spr({ p: c, tile: 'burst', c: '#d9d0ff', k: 1.3, s: [0.8, 3.4, 2.4], life: 0.18, add: 0.1 });
+      cubes.forEach(({ g }, i) => { g.visible = false; for (let j = 0; j < x.some(3); j++) x.block({ p: g.position, v: g.position.clone().sub(c).setLength(x.rnd(3, 6)).add(x.V(0, x.rnd(1.5, 4), 0)), c: j ? (i % 2 ? '#dcd8ea' : '#17151f') : VIOLET, s: x.V(x.rnd(0.18, 0.42), x.rnd(0.18, 0.42), x.rnd(0.12, 0.3)), life: x.rnd(0.7, 1.3) }); });
+      x.hit(0, 1); await x.wait(330);
+    } finally { for (const { g } of cubes) x.drop(g); }
   },
 };

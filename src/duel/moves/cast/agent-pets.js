@@ -1,6 +1,6 @@
 // Agent Pets: sixteen drawn looks that find a pointer, a run of eight frames, a badge that waits to be read, and the
-// clear border round every frame.
-import { text, box, check, ramp } from '../ui.js';
+// clear border round every frame. Its special: one big pixel cat that goes through every state an agent can be in, and fails on somebody.
+import { text, box, dot, check, ramp } from '../ui.js';
 import { rbox, cyl, slab, poly } from '../../models/kit.js';
 
 /** A slab with a picture on its face. */
@@ -35,6 +35,15 @@ const face = (/** @type {any} */ x) => pixels(x, 'face', [15, 15, 9], 0.055, (a,
   if ((X / 7.4) ** 2 + ((b - 5) / 5.6) ** 2 + ((c - 4) / 4.6) ** 2 >= 1) return null;
   if (c > 5 && X > 1.5 && X < 5 && b > 3.5 && b < 8) return X > 1.5 && a < 7 === (X > 3.5) && b === 7 ? '#ffffff' : '#15110e'; if (c > 5 && X < 1 && b === 3) return BLUSH; if (c > 5 && X < 3.5 && b < 4) return '#f6f0e6';
   return (b > 7 && X % 3 < 1) || (X > 5 && b % 3 === 0) ? DARK : b > 7 ? FUR[0] : FUR[1];
+});
+/** The four states a hook can send, each as a face: at work, waiting, finished, failed. */
+const STATES = [['working', '#4ab8ff'], ['waiting', '#ffb03a'], ['finished', '#4fe08a'], ['failed', '#ff4b3e']];
+const EYES = [['.....', 'KKKK.', 'BWBK.', 'BBKK.', '.....'], ['.....', 'KKKKK', 'KKWKK', '.KKK.', '.....'], ['.....', '.KKK.', 'K...K', '.....', '.....'], ['K...K', '.K.K.', '..K..', '.K.K.', 'K...K']];
+const moodFace = (/** @type {any} */ x, /** @type {number} */ m) => pixels(x, `mood${m}`, [21, 20, 12], 0.115, (a, b, c) => {
+  const X = Math.abs(a - 10), side = a < 10 ? -1 : 1, coat = m === 3 ? ['#e8695a', '#d9574a', '#c4463b'] : FUR, dark = m === 3 ? '#7d2620' : DARK, low = m === 3 ? 2.5 : 0; if (b > 12 && Math.abs(X - 6.4 - low * 0.4) < (19.2 - low - b) * 0.52 && c > 3 && c < 8) return c === 7 && Math.abs(X - 6.4 - low * 0.4) < (17 - low - b) * 0.42 ? '#e8b5a8' : b % 4 < 3 ? coat[1] ?? dark : dark;
+  if ((X / 10.4) ** 2.3 + (Math.abs(b - 7) / 7.6) ** 2.3 + (Math.abs(c - 5.5) / 6.3) ** 2.3 >= 1) return null;
+  if (c > 6) { const ex = side * (a - 10) - 3, ey = 12 - b, q = ex >= 0 && ex < 5 && ey >= 1 && ey < 6 ? EYES[m]?.[ey - 1]?.[ex] : '.'; if (q === 'K') return m === 3 ? '#ffe27a' : '#15110e'; if (q === 'W') return '#ffffff'; if (q === 'B') return '#4ab8ff'; if (X < 1.5 && b === 6) return BLUSH; if (m === 2 && X > 6 && X < 9 && b === 6) return '#f0a59a'; if (m === 3 && b < 5 && b > 1 && X < 4) return b === 4 && X % 2 === 1 ? '#ffffff' : '#3a0f0d'; if (m === 2 && ((b === 4 && X > 0 && X < 4) || (b === 5 && X === 4))) return '#5a463a'; if (m < 2 && b === 4 && X < (m ? 2 : 3)) return '#5a463a'; if (b < 7 && X < 6) return m === 3 ? '#f4b7ac' : '#f6f0e6'; }
+  return (b > 11 && X % 4 < 1) || (X > 7 && b % 4 === 0) ? dark : coat[(a * 3 + b * 5 + c) % 3] ?? dark;
 });
 /** Frame `f` of the run, seen from the side and running along +x: eight poses of legs, back and tail. */
 const COATS = [{ '#d6cbbb': '#f2a65a', '#cbbfae': '#e98f3e', '#b8ab99': '#d97c2c', '#6f675f': '#a8521a' }, {}, { '#d6cbbb': '#55607a', '#cbbfae': '#495370', '#b8ab99': '#3d4660', '#6f675f': '#272d42' }];
@@ -126,6 +135,30 @@ export default {
       x.spr({ p: edge, tile: 'burst', c: '#ff6a5e', k: 1.2, s: [0.3, 1.3, 0.8], life: 0.16, add: 0 }); x.shake(0.15); const back = edge.clone().addScaledVector(r, 1.9 * out).addScaledVector(n, 1.2); x.tween(330, (/** @type {number} */ k) => { bad.position.lerpVectors(edge, back, k); bad.position.y = edge.y + Math.sin(k * 2.6) * 1.1; bad.rotation.z += 0.3 * out; bad.scale.setScalar(Math.max(0.001, 1 - k ** 3)); }, x.ease.linear);
       await x.wait(90); await x.tween(190, (/** @type {number} */ k) => seal.scale.setScalar(Math.max(0.001, k)), x.ease.back); x.A.bob(x.side); x.ring(x.home, '#a7d86d', { r: 3 }); x.shock(x.from(0.5, 0), '#d8f2a0', { r: 2.2 }); x.light(x.from(0.6, 0.6), '#d8f2a0', 30); await x.wait(210);
       await x.tween(220, (/** @type {number} */ k) => { lay(1, k); for (const m of [t1, t2, seal]) m.scale.setScalar(Math.max(0.001, 1 - k)); }, x.ease.in);
+    });
+  },
+  // a hook fires, the pet changes: it types, it waits with its head on one side, it jumps for joy, and it fails, over the foe
+  async 'mood-swing'(x) {
+    const { THREE, V } = x, { r, n, yaw } = x.sight(), out = x.side === 'player' ? 1 : -1, g = new THREE.Group(), faces = STATES.map((_, i) => { const m = moodFace(x, i); m.visible = false; m.position.y = -1.0; g.add(m); return m; }), me = x.A.sides[x.side].a, st = { m: -1, t: 0 }, hover = x.at(1, 0).addScaledVector(n, 0.25); hover.y = Math.max(2.6, hover.y + 0.85); g.position.copy(hover); g.rotation.y = yaw; g.scale.setScalar(0.001);
+    // keys it types on, dots it waits with
+    const keys = Array.from({ length: 5 }, (_, i) => { const k = x.mesh(x.geo('mkey', () => rbox(0.34, 0.2, 0.34, 0.05, 2)), x.mat(i === 2 ? '#4ab8ff' : '#f4ecdc', { rough: 0.4, glow: 0.1 })); k.position.set((i - 2) * 0.42, -1.45, 0.65); k.visible = false; g.add(k); return k; }), dots = [0, 1, 2].map((i) => { const d = x.mesh(x.geo('mdot', () => rbox(0.26, 0.26, 0.26, 0.03, 1)), x.mat('#ffb03a', { glow: 0.5 })); d.position.set((i - 1) * 0.42, 1.55, 0.3); d.visible = false; g.add(d); return d; });
+    const s = x.screen({ at: x.mid(0.4, 2.75).addScaledVector(n, 0.2), w: 2.5, px: [640, 560], body: WOOD, round: 10, draw(/** @type {any} */ c, /** @type {number} */ W, /** @type {number} */ H) { c.fillStyle = '#171219'; c.fillRect(0, 0, W, H); text(c, 'agent hooks', 34, 52, { size: 44, weight: 700, mono: true, color: '#a8988a' }); STATES.forEach(([q, col], i) => { const y = 142 + i * 108, on = st.m === i, past = st.m > i; box(c, 24, y - 46, W - 48, 92, 10, on ? String(col) : past ? '#2f2630' : '#211a23'); dot(c, 74, y, 17, on ? '#ffffff' : past ? String(col) : '#4a3d4a'); text(c, String(q), 122, y + 3, { size: 58, weight: 800, color: on ? '#17111a' : past ? '#d9cbb9' : '#6d5e6c' }); }); } });
+    const set = (/** @type {number} */ m) => { st.m = m; me.mood = m; faces.forEach((f, i) => { f.visible = i === m; }); const col = String(STATES[m]?.[1]); keys.forEach((k) => { k.visible = m === 0; }); dots.forEach((d) => { d.visible = m === 1; }); x.spr({ p: g.position.clone().addScaledVector(n, -0.9), tile: 'ring', c: col, k: 1.3, s: [1.6, 4.4], life: 0.34, add: 0.15 }); x.light(g.position, col, 20); for (let i = 0; i < x.some(8); i++) x.block({ p: g.position.clone(), v: x.sph(4), c: col, s: V(0.13, 0.13, 0.13), life: 0.6 }); };
+    await x.prop(g, async () => {
+      try {
+        x.see([x.mid(0.6, 2.7).add(n.clone().multiplyScalar(10.4)), x.mid(0.6, 2.05)], 340); x.release(0.15); s.open(180); await x.wait(130);
+        // working: it types, one key after another
+        set(0); x.tween(170, (/** @type {number} */ k) => g.scale.setScalar(Math.max(0.001, k * 0.9)), x.ease.back); await x.tween(430, (/** @type {number} */ k) => { keys.forEach((q, i) => { q.position.y = -1.45 - Math.max(0, Math.sin(k * 26 - i * 2.1)) * 0.13; }); g.rotation.x = 0.12 + Math.abs(Math.sin(k * 13)) * 0.07; }, x.ease.linear);
+        // waiting: its head goes over to one side, and three dots count
+        set(1); await x.tween(430, (/** @type {number} */ k) => { g.rotation.set(0, yaw, -out * x.ease.inOut(Math.min(1, k * 1.8)) * 0.42); dots.forEach((d, i) => { d.scale.setScalar(k * 3.4 > i ? 1 : 0.35); }); }, x.ease.linear);
+        // finished: up, once round, down
+        set(2); const y0 = g.position.y; for (let i = 0; i < x.some(18); i++) x.block({ p: g.position.clone().add(V(0, 0.6, 0)), v: x.sph(3.4).setY(x.rnd(3, 6)), c: x.pick(['#4fe08a', CREAM, '#ffb03a', '#4ab8ff']), s: V(0.12, 0.12, 0.05), life: 1 }); await x.tween(520, (/** @type {number} */ k) => { g.position.y = y0 + Math.abs(Math.sin(k * Math.PI * 2)) * (k < 0.5 ? 0.3 : 0.5); g.rotation.set(0, yaw + x.ease.inOut(Math.max(0, k * 2 - 1)) * 6.283, -out * 0.42 * (1 - Math.min(1, k * 3))); }, x.ease.linear);
+        // failed: it goes red, shakes, and comes down with its whole weight
+        set(3); x.see([x.mid(0.72, 2.5).add(n.clone().multiplyScalar(9.6)), x.mid(0.7, 2.1)], 340); await x.tween(260, (/** @type {number} */ k) => { g.position.copy(hover).addScaledVector(r, Math.sin(k * 44) * 0.09); g.position.y = y0 + k * 0.15; g.rotation.set(-0.12 * k, yaw, Math.sin(k * 38) * 0.05); g.scale.setScalar(0.9 + k * 0.2); }, x.ease.linear); const a = g.position.clone(), b = x.at(0.5, 0.1); b.y += 0.35; await x.tween(135, (/** @type {number} */ k) => { g.position.lerpVectors(a, b, k); g.rotation.x = 0.35 * k; }, x.ease.in);
+        x.hit(0, 1); x.shake(0.7); x.shock(b, '#ff8d80', { r: 2.8 }); x.ring(x.ground, '#ff4b3e', { r: 4.4 }); x.dust(x.ground, 16, 1.6); x.spr({ p: b, tile: 'burst', c: '#ffffff', k: 1.2, s: [0.8, 3, 2], life: 0.17, add: 0.1 }); x.light(b, '#ff4b3e', 30); g.scale.set(1.45, 0.8, 1.2); await x.tween(120, (/** @type {number} */ k) => { g.scale.set(1.45 - k * 0.27, 0.8 + k * 0.38, 1.18); }, x.ease.out);
+        // it falls apart into its pixels
+        const p = g.position.clone(); g.visible = false; for (let i = 0; i < x.some(44); i++) x.block({ p: p.clone().add(V(x.rnd(-0.9, 0.9), x.rnd(-0.7, 0.9), x.rnd(-0.4, 0.4))), v: x.sph(x.rnd(2, 5)).setY(x.rnd(1, 5)), c: x.pick(['#e8695a', '#c4463b', '#7d2620', '#f4b7ac', '#15110e']), s: V(0.2, 0.2, 0.2), life: x.rnd(0.7, 1.1) }); s.close(200); await x.wait(330);
+      } finally { delete me.mood; }
     });
   },
 };

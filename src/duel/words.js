@@ -17,7 +17,7 @@ let again = () => {};
 /** The page has changed language in place (scripts/switch-language.js): read its lines again. */
 export function relearn() { OWN = read(); again(); }
 /** One of the battle's own lines, the ones both battles say. */
-export const battle = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars) => shared(key, vars);
+export const battle = (/** @type {string} */ key, /** @type {Record<string, any>} */ vars, /** @type {number | undefined} */ n = undefined) => (n === undefined ? shared(key, vars) : shared(key, { ...vars, n }, n));
 const or = (/** @type {string} */ key, /** @type {string} */ english) => shared(key) || english;
 export const status = (/** @type {string} */ id) => or(`status.${id}`, /** @type {any} */ (STATUS)[id]?.name ?? id);
 /** A status inside a sentence. */
