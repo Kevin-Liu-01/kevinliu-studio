@@ -215,8 +215,11 @@ const closeMore = () => $('#more-sheet:popover-open')?.hidePopover();
 const onKey = (/** @type {string} */ name, /** @type {() => void} */ fn, stay = false) => { for (const b of keys(name)) b.onclick = () => { if (!stay) closeMore(); fn(); }; };
 let moving = false;
 async function switchTo(/** @type {string} */ to) {
-  if (moving || to === where || !match || root.dataset.phase === 'load') return; moving = true; where = to; try { localStorage.setItem(WHERE_KEY, where); } catch { /* private mode */ } showWhere(); save();
-  root.dataset.veil = ''; H.quiet(); await pause(200); G.hold(true); await go(match.state.teams.rival[0]); T.stand(W.here().stand); room(); A.shot(root.dataset.phase === 'end' ? 'won' : 'wide', 0); await G.compile(G.scene); G.hold(false); await G.drawn(); delete root.dataset.veil; moving = false;
+  if (moving || to === where || !match || root.dataset.phase === 'load') return; moving = true; const was = where, kept = () => { try { localStorage.setItem(WHERE_KEY, where); } catch { /* private mode */ } showWhere(); save(); }; where = to; kept();
+  root.dataset.veil = ''; H.quiet(); await pause(200); G.hold(true);
+  try { await go(match.state.teams.rival[0]); T.stand(W.here().stand); room(); A.shot(root.dataset.phase === 'end' ? 'won' : 'wide', 0); await G.compile(G.scene); }
+  catch (err) { console.error(err); where = was; kept(); } // the line dropped: the field that was up stays up
+  G.hold(false); await G.drawn(); delete root.dataset.veil; moving = false;
 }
 // the arena and the mat change in place; the third is a page of its own, and any of them opens in a tab
 for (const a of segs) if (a.dataset.where !== 'classic') a.onclick = (/** @type {any} */ e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); closeMore(); switchTo(a.dataset.where); };
