@@ -1,6 +1,6 @@
 # kevinliu.studio: agent index
 
-Kevin Liu's site. 31 of his projects as collectible cards, a Mat and Arena battle, and their sound. Astro 7, static.
+Kevin Liu's site. 35 of his projects as collectible cards, a battle (a 3D arena, its mat, and Classic), and their sound. Astro 7, static.
 Read `memory.md` before acting. Append to it only decisions that outlive the session.
 
 ## Where things are

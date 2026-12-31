@@ -35,6 +35,9 @@ export const sides = {};
 for (const side of ['player', 'rival']) {
   const root = new THREE.Group(); root.position.copy(AT[side]);
   const turn = new THREE.Group(), pose = new THREE.Group(); turn.add(pose); turn.rotation.y = YAW[side];
+  // where a fighter stands is said in the field's directions (toward the foe is `dirTo`), its lean and stretch in its own. The
+  // group sits inside the turn, so the turn is taken off the place: left on, a dash went off to one side of the foe
+  const at = V(); pose.updateMatrix = () => { pose.matrix.compose(at.copy(pose.position).applyAxisAngle(pose.up, -turn.rotation.y), pose.quaternion, pose.scale); pose.matrixWorldNeedsUpdate = true; };
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0 })); blob.position.y = 0.012; blob.renderOrder = 1;
   const shield = shell(); shield.visible = false; shield.renderOrder = 4;
   const card = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.75), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true })); card.visible = false; card.castShadow = true;

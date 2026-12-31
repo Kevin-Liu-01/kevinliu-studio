@@ -19,7 +19,7 @@ import { playwright, profile, launch, newContext, reset, sleep, quantile, arg } 
 const BASE = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!BASE) { console.error('usage: interact.mjs <base-url> [--engine=] [--profile=] [--reps=] [--only=]'); process.exit(2); }
 const ENGINE = arg('engine', 'chromium'), REPS = +arg('reps', 5), OUT = arg('out', '');
-const ONLY = arg('only', 'pack,lift,lens,move').split(',');
+const ONLY = arg('only', 'pack,lift,lens,move,duel').split(',');
 const WINDOW = +arg('window', 2500);
 
 const pw = await playwright();
@@ -94,7 +94,7 @@ async function settle(page, battle) {
   let last = Date.now(), sig = '';
   while (Date.now() - t0 < 90000) {
     await sleep(400);
-    const s = await page.evaluate(() => JSON.stringify([performance.getEntriesByType('resource').length, document.getElementById('app')?.dataset.phase ?? '', window.__ix.loaf.length])).catch(() => '');
+    const s = await page.evaluate(() => JSON.stringify([performance.getEntriesByType('resource').length, (document.getElementById('app')?.dataset.phase ?? document.querySelector('.duel')?.dataset.phase ?? '').replace('command', 'live'), window.__ix.loaf.length])).catch(() => '');
     if (s !== sig) { sig = s; last = Date.now(); }
     if (battle && s.includes('"live"') && Date.now() - last > 1500) return;
     if (!battle && Date.now() - last > 2500) return;
@@ -135,7 +135,8 @@ const ACTS = {
     // a mouse rests on the card first, so the hover lift is not part of the press
     async before(page) { if (!prof.touch) { const b = await page.locator('.wall .card').first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await sleep(600); } },
   },
-  move: { route: '/battle', feedback: { busy: '#app[data-busy="true"]' }, async run(page, cdp) { await press(page, cdp, '#moves .cmove:not([disabled])'); } },
+  move: { route: '/battle/classic', feedback: { busy: '#app[data-busy="true"]' }, async run(page, cdp) { await press(page, cdp, '#moves .cmove:not([disabled])'); } },
+  duel: { route: '/battle', feedback: { turn: '.duel[data-phase=turn]' }, async run(page, cdp) { await press(page, cdp, '.duel .mv[data-key="1"]'); } },
 };
 
 const rows = [];
@@ -154,7 +155,7 @@ for (const name of ONLY) {
       if (!res || !res.ok()) throw new Error(`HTTP ${res ? res.status() : 'none'}`);
       await settle(page, A.route.startsWith('/battle'));
       // the target into view first, then a quiet second, so scrolling and its loads are not part of the press
-      const target = { pack: '#pack', lens: '.wall .card', lift: '.wall .card', move: '#moves .cmove:not([disabled])' }[name];
+      const target = { pack: '#pack', lens: '.wall .card', lift: '.wall .card', move: '#moves .cmove:not([disabled])', duel: '.duel .mv[data-key="1"]' }[name];
       await page.locator(target).first().scrollIntoViewIfNeeded({ timeout: 20000 });
       await sleep(1000);
       if (A.before) await A.before(page);

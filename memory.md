@@ -2159,3 +2159,10 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Kevin: "also need new graphics for all". Each post now opens on a 3D scene of its story, one cast of toy characters across
   all 18, edge to edge under the title; the toy moved into the words, after the paragraph that sends the reader to it.
   The scenes are Blender scripts in `~/k7-rescue/blog-art` (`docs/blog.md`, "The picture"). The index has the pictures and no toy.
+
+## 2026-12-30: the 3D battle goes live beside Mat and Classic
+
+- Kevin: "get the new thing to complement mat and arena up", with every card. All 35 fighters have a model, four moves and
+  their stills. A new card needs the same before it ships: `scripts/duel-cast.test.mjs` fails until it has them.
+- **The title is the loading screen.** `Duel.astro` prints it, the field is built behind it, and nothing is drawn until the
+  shaders are ready (`docs/duel.md`, Speed). Do not put an empty stage or a progress bar back in front of it.

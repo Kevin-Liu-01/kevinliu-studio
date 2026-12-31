@@ -3,7 +3,7 @@
 //   PLAYWRIGHT_CORE=<dir> node scripts/perf/load.mjs <base-url> <route...> [--engine=chromium|webkit]
 //     [--profile=iphone|desktop] [--runs=3] [--out=file.jsonl] [--label=x]
 // Prints one JSON line a run and a table of medians a route. A route under /battle waits for the battle to go live
-// (#app[data-phase=live]) and reports it as `live`, the time to playable; any other page settles after 5 s with no new
+// (#app[data-phase=live], or .duel[data-phase=command] in the 3D one) and reports it as `live`, the time to playable; any other page settles after 5 s with no new
 // long task or request (45 s at most: the wall's grounds animate for ever). TBT counts from FCP to 10 s after load.
 // Chromium reads network bytes, long tasks and CPU time through CDP at the profile's CPU throttle; WebKit has no
 // throttle and reads paint and resource timing.
@@ -29,9 +29,9 @@ const init = () => {
   obs('layout-shift', (e) => { if (!e.hadRecentInput) W.cls += e.value; });
   // the battle marks its own phases: the curtain (html[data-boot]) lifts, then #app takes each phase
   const watch = () => {
-    const now = performance.now(), app = document.getElementById('app');
+    const now = performance.now(), app = document.getElementById('app') ?? document.querySelector('.duel');
     if (app && !('boot' in W.marks) && !document.documentElement.hasAttribute('data-boot')) W.marks.boot = now;
-    const ph = app && app.dataset.phase;
+    const ph = app && (app.dataset.phase === 'command' ? 'live' : app.dataset.phase); // the 3D battle's word for it
     if (ph && !(ph in W.marks)) W.marks[ph] = now;
     if (now < 120000) requestAnimationFrame(watch);
   };

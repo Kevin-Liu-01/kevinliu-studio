@@ -26,7 +26,7 @@ export function profile(pw, name) {
 
 export async function launch(pw, engine) {
   const opts = engine === 'chromium'
-    ? { channel: 'chromium', headless: true, args: ['--ignore-certificate-errors', ...(process.env.PERF_GPU === 'off' ? SWIFTSHADER_ARGS : GPU_ARGS)] }
+    ? { channel: process.env.PERF_CHANNEL ?? 'chromium', headless: true, args: ['--ignore-certificate-errors', ...(process.env.PERF_GPU === 'off' ? SWIFTSHADER_ARGS : GPU_ARGS)] }
     : {};
   const browser = await pw[engine].launch(opts);
   // the guard: one blank page reports the WebGL renderer before any run

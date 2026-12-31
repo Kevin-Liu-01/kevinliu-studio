@@ -22,7 +22,7 @@ fallback, motion uses only `transform` and `opacity`, canvases and loops cost no
 | Touch deals | `src/scripts/pack.js`, `src/battle/prints` | Only dealt cards request Mat prints. The tear uses the packet's original clock. Browser animations handle the flips, sweep and flight to each well. Normal completion and skip release the same nodes and animations. The three-card animation runs for 1.65 to 1.81 seconds after a tap, including the rival. |
 | Poster sizes | `scripts/sync.mjs`, `src/lib/cards.ts` | The wall prints each poster and front-effects poster with its half beside it (`srcset`, the rounds' `posters/posters.json`), so a card drawn under 252 px wide at 1x fetches the half; a card page prints the whole poster (`ladder: false`). |
 | Key states | `src/components/Header.astro` | The Human and Machine switch, sound and pause keys take the state their scripts give them after load as the header parses, so no icon flips on screen. |
-| View Transitions | `Base.astro`, `BattleFrame.astro`, `frame.css` | The header is one named element and holds still on every page change. The battle rises over the page it was opened from and drops away on the way back, with transform and opacity on two snapshots. On return, the wall waits for Play to parse and restores the saved offset before taking the new snapshot. Browsers without cross-document transitions navigate directly. Reduced motion and Pause skip this animation. Travelling card transitions remain limited to fine pointers. |
+| View Transitions | `Base.astro`, `BattleFrame.astro`, `frame.css` | The header is one named element and holds still on every page change. The battle rises over the page it was opened from and drops away on the way back, with transform and opacity on two snapshots. From one battle to another the old field fades over the new one. The 3D battle's title is part of the printed page, so it is what rises, and its field is built behind it ([duel.md](duel.md), Speed). On return, the wall waits for Play to parse and restores the saved offset before taking the new snapshot. Browsers without cross-document transitions navigate directly. Reduced motion and Pause skip this animation. Travelling card transitions remain limited to fine pointers. |
 | Prefetch | `Header.astro`, `views/Card.astro` | The header's links and the card pager (`data-prefetch-later`) prefetch their page when in view, so the next HTML is in hand when the visitor clicks, but only once this page has loaded, at idle: Astro's own viewport strategy started as its module ran, and on the throttled phone a card page's poster landed about 0.2 s later for it (2026-11-26). |
 | The first press | `public/sound/sound.js`, `docs/sound.md` | The sound kit makes its one `AudioContext` at the visitor's first press. The wall's idle warm-up context (11-05 to 12-03) cost about 90 to 150 ms of blocking time on the phone profile and saved WebKit's first sound about 20 ms, so it went (Kevin, 12-03; "Round 2" below). |
 | Gallery records | `scripts/lib/gallery-memory.mjs` | A four-entry cache holds recently parsed detail templates. Hover, keyboard focus and lens navigation warm individual records at idle. A change to a translation or star count can invalidate a single entry. The gallery only prepares a battle after Play receives user intent. |
@@ -60,14 +60,15 @@ www. Run each under the load gate, one at a time, and stop the server when done.
   [--runs=3] [--out=a.jsonl]`: cold loads in a fresh context each, FCP, LCP, load, TBT, CLS, bytes and, on a
   `/battle` route, `live` (the move buttons answer). `iphone` is Playwright's iPhone 15 Pro (393 x 852 at 3x, touch)
   with Chromium at 4x CPU; `desktop` is 1440 x 900 at 2x with a fine pointer.
-- `node scripts/perf/interact.mjs <base> [--profile=] [--reps=5] [--only=pack,lift,lens,move]`: INP (Event Timing)
-  for Open Pack, a card lifted (a 450 ms touch hold and a drag, or a mouse drag), the lens opened and the Mat's first
-  move, with the long animation frames in the 2.5 s after each press (blocking time and the scripts that ran), frames
-  over 34 ms, and the time to visible feedback. It prints p75 per interaction. WebKit has neither Event Timing nor
+- `node scripts/perf/interact.mjs <base> [--profile=] [--reps=5] [--only=pack,lift,lens,move,duel]`: INP (Event Timing)
+  for Open Pack, a card lifted (a 450 ms touch hold and a drag, or a mouse drag), the lens opened, and the first
+  move in Classic (`move`) and in the 3D battle (`duel`), with the long animation frames
+  in the 2.5 s after each press (blocking time and the scripts that ran), frames over 34 ms, and the time to visible feedback. It prints p75 per interaction. WebKit has neither Event Timing nor
   long-animation-frame entries, so there INP falls back to event time to the next frame and lift is skipped.
 - `node scripts/perf/compare.mjs a.jsonl b.jsonl [--tol=0.10]`: route medians side by side; exit 1 past the tolerance.
   Two runs of one build agree before a difference between two builds means anything: on 2026-12-03 two passes of three
   cold runs (iPhone profile, slow 4G; the wall, a card page and the Mat) agreed within 8.1% on FCP, LCP and `live`.
+- `PERF_CHANNEL=chrome` measures in the installed Chrome instead of Playwright's Chromium.
 - Both measuring scripts refuse to run (exit 3) when WebGL reports a software renderer: headless Chromium falls back
   to SwiftShader without `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`, and its readback made the wall look
   like 12 s of blocking time against 0.24 s on the GPU.

@@ -8,6 +8,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
+// these were photographed in slow motion and chosen by eye: 'all' leaves them alone, naming one takes it again
+const BY_HAND = ['ashsong', 'emberfold', 'entropic', 'fieldwork'];
 /** @type {Record<string, number>} */
 const PICK = { 'redline.inline-flags': 9, 'aurematica.golden-grid': 14, 'aurematica.paper-and-ink': 13, 'aurematica.spiral-wordmark': 9, 'lootbox-simulator.crate-opening': 9, 'lootbox-simulator.portal-summon': 15 };
 const [base = 'http://localhost:4321', want = 'all', ...rest] = process.argv.slice(2), sheets = rest.find((a) => a.startsWith('--sheet='))?.slice(8) ?? '';
@@ -27,7 +29,7 @@ const p = await b.newPage({ viewport: { width: W, height: H + 56 }, deviceScaleF
 await p.routeWebSocket(/.*/, () => {});
 await p.goto(`${base}/battle?seed=900719&mode=arena`); await p.waitForSelector('.duel[data-phase=command]', { timeout: 60000 });
 await p.addStyleTag({ content: 'astro-dev-toolbar,header,.plate,.deck,.tools,.say,.callout,.bub,.pops,.title{display:none!important}.duel{height:100dvh!important}' });
-const ids = want === 'all' ? await p.evaluate(() => /** @type {any} */ (window).__duel.E.FIGHTERS.map((/** @type {any} */ f) => f.id)) : want.split(',');
+const ids = want === 'all' ? await p.evaluate(() => /** @type {any} */ (window).__duel.E.FIGHTERS.map((/** @type {any} */ f) => f.id)).then((/** @type {string[]} */ l) => l.filter((id) => !BY_HAND.includes(id))) : want.split(',');
 for (const id of ids) {
   const moves = await p.evaluate(async (/** @type {string} */ id) => {
     const { A, H, W, M, T, G, E } = /** @type {any} */ (window).__duel, cast = (await import(/** @type {any} */ (document.querySelector('.duel')).dataset.cast)).CAST, def = E.fighterDef(id), foe = id === 'loop' ? 'mailroom' : 'loop';

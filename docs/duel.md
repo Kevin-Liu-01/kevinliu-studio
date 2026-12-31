@@ -22,13 +22,13 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
 | `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
-| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of 31 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A fighter with no file stands as its card (`models/standee.js`) and plays its discipline's attacks: Ashsong, Emberfold, Entropic and Fieldwork, for now |
+| `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 35 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A new card with no file yet stands as its card (`models/standee.js`) and plays its discipline's attacks; `scripts/duel-cast.test.mjs` fails until it has a model, four moves and their stills |
 | `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four; `moves/parts.js` has the printed slabs, the foe's plane, the flight of a prop, and where a prop stands beside a fighter so the shot holds both |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
 | `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
-| `previews/` | a still of each of the 124 moves with their own effect, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
+| `previews/` | a still of each of the 140 moves with their own effect, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
 | `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`); a page swaps in its language's card prints, again when the language changes |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), the shared battle table's, and move and trait names translated as they are printed |
 | the `site:language` listener in `main.js` | another language in place (`docs/i18n.md`): the plates, the deck, the log, the result and the card faces are written again; the field and the turn carry on. A log line is given to `tell` or `H.log` as a function, so it can be |
@@ -109,10 +109,18 @@ A auto, Escape back, Space or a held press to hurry. On a tall screen the field 
 ## Speed
 
 - A turn is about 5.5 seconds at 1x (median, two attacks), a move 1.5 to 2.5. The first action starts with the press.
-- All six fighters are built, compiled and drawn once under the ground while the page loads (`warm`), half a second for
-  the lot. Built during the first turn, the bench held frames up to 683 ms. What moves are made of is drawn the same way
+- The page is printed with the two halves of the title standing, so a visitor arriving from any page sees the match being
+  announced, not an empty field. The trainers and the cards fill it as soon as the hand is dealt, the field is built behind
+  it, and the place is named when it can be shown (`hud.js`, `card`). It stays up a second and a half in all, loading included.
+- Every file the six fighters, their moves and the place need is asked for at once when the hand is dealt. The page names the
+  chunks its code imports (`scripts/minify-dist.mjs`, `namesImports`), so they do not wait for one another.
+- Nothing is drawn while a field is built (`gfx.js`, `hold`). The first picture of a new thing builds its programs one after
+  another and holds the page; `compile` builds them side by side. `drawn` waits for real pictures, not for a length of time.
+- Only the dev server asks each program whether it built (`checkShaderErrors`): the asking waits for it.
+- All six fighters are built, compiled and drawn once under the ground while the page loads (`warm`). Built during the first turn, the bench held frames up to 683 ms. What moves are made of is drawn the same way
   (`moves/kit.js`, `prime`).
-- The browser takes about a quarter of a second to open its audio output, so `audio.js` opens it while the battle loads.
+- The browser takes about a quarter of a second to open its audio output, so `audio.js` opens it while the battle loads,
+  once the title is up.
 - Measure with nothing else on the GPU: another browser, or a build, shows up as hitches of 100 to 600 ms.
 
 ## Checked, 2026-12-21
@@ -139,6 +147,16 @@ served on this Mac:
 - A big prop stands before the fighter in the opening shot and steps aside (`parts.js`, `aside`) when the shot closes on
   the foe; left where it was it filled the picture and hid the blow.
 - Lights near a pale prop stay under 20: at 40 and over the vault, the portal and the café burnt out white.
+
+## Checked, 2026-12-30
+
+Ashsong, Emberfold, Entropic and Fieldwork have their own models and moves, so every card on the wall fights in 3D.
+
+- Their 16 moves from both sides, at phone size, and with reduced motion and a miss: none throws or hangs. Each was looked at
+  frame by frame. The four played a whole battle to its end at 60 frames a second, 17 ms at the 99th percentile.
+- A fighter's place (`pose.position`) is given in the field's directions and `actors.js` takes its turn off. Before this a dash
+  ended beside the foe and a blow threw a fighter sideways.
+- Page changes, filmed at 1280 and 390: home to the battle and back, the arena, the Mat and Classic, and the back button.
 
 ## Not done
 
