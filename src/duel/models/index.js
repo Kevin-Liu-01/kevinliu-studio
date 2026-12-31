@@ -27,5 +27,5 @@ export function model(/** @type {string} */ id, /** @type {string} */ energy = '
   const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), f = Math.min(Math.sqrt(FIT.area / (s.x * s.y)), FIT.w / s.x, FIT.h / s.y) * (PRESENCE[id] ?? 1);
   inner.scale.setScalar(f); inner.position.set(-c.x * f, -box.min.y * f + (m.hover ?? 0), -c.z * f);
   k.u.uEdge.value.set(energy);
-  return { root, u: k.u, size: s.multiplyScalar(f), tick: (t, a) => { k.u.uKit.value = t; m.tick?.(t, a); }, dispose: () => k.dispose(root) };
+  return { root, u: k.u, hover: m.hover ?? 0, size: s.multiplyScalar(f), tick: (t, a) => { k.u.uKit.value = t; m.tick?.(t, a); }, dispose: () => k.dispose(root) };
 }

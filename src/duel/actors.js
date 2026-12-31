@@ -103,7 +103,7 @@ export async function cast(side, who) {
   m.root.position.set(0, 0, 0); m.root.visible = false; s.pose.add(m.root);
   m.u.uGone.value = 0; m.u.uFlash.value.setRGB(0, 0, 0); m.u.uTint.value.setRGB(0, 0, 0);
   s.pose.position.set(0, 0, 0); s.pose.rotation.set(0, 0, 0); s.pose.scale.setScalar(1); s.turn.rotation.y = YAW[side];
-  s.blob.scale.set(m.size.x * 1.25, 1, Math.max(m.size.z, m.size.x * 0.6) * 1.25);
+  const wide = 1.25 + Math.min(1, m.hover) * 0.3; s.blob.scale.set(m.size.x * wide, 1, Math.max(m.size.z, m.size.x * 0.6) * wide);
   s.shield.scale.set(m.size.x * 0.72, m.size.y * 0.68, Math.max(m.size.z, m.size.x * 0.8) * 0.72); s.shield.position.y = m.size.y * 0.5;
   s.card.material.map = await faceOf(who); s.card.material.needsUpdate = true;
 }
@@ -162,7 +162,7 @@ export function shot(/** @type {any} */ name, ms = 500, { idle = name === 'wide'
   const up = view.aspect < UPRIGHT; if (up && name === 'wide') name = 'upright';
   const [p1, a1] = Array.isArray(name) ? [name[0].clone(), name[1].clone()] : (over[name] ?? SHOT[name] ?? SHOT.wide ?? (() => [V(), V()]))(), me = ++job, p0 = cam.pos.clone(), a0 = cam.at.clone();
   // a narrow view stands further back, so both stay whole in it: all the way where both are in the picture, a little where one is
-  const near = /^(hit|see|hero)/.test(String(name)), back = up ? (name === 'upright' ? 1 : near ? 1.2 : name === 'won' ? 1.15 : 1.5) : view.aspect < 1.25 ? (near ? 1.07 : 1.14) : 1;
+  const near = /^(hit|see|hero)/.test(String(name)), back = up ? (name === 'upright' ? 1 : /^tour/.test(String(name)) ? 0.8 : near ? 1.2 : name === 'won' ? 1.15 : 1.5) : view.aspect < 1.25 ? (near ? 1.07 : 1.14) : 1;
   p1.sub(a1).multiplyScalar(back).add(a1);
   cam.idleTo = idle;
   if (calm.matches) ms = 0;
@@ -184,8 +184,9 @@ onFrame((dt, t) => {
     if (!s.m) continue;
     if (s.out && !s.down) s.m.tick(t + s.phase, s.a);
     const c = s.m.u.uTint.value; if (s.tint) c.set(s.tint).multiplyScalar(0.34 + Math.sin(t * 4.6) * 0.14); else c.setRGB(0, 0, 0);
+    if (s.shield.visible && s.down) { s.shield.visible = false; s.guard = false; }
     if (s.shield.visible) { const u = s.shield.material.uniforms; u.uT.value = t; u.uHit.value *= Math.pow(0.01, dt); s.shield.rotation.y = t * 0.25; }
-    s.blob.position.set(s.pose.position.x, 0.012, s.pose.position.z); s.blob.material.opacity = s.out ? 0.85 * Math.max(0, 1 - s.pose.position.y * 0.55) * (1 - s.m.u.uGone.value) : 0;
+    s.blob.position.set(s.pose.position.x, 0.012, s.pose.position.z); s.blob.material.opacity = s.out ? 0.85 * Math.max(0, 1 - s.pose.position.y * 0.55) * (1 - Math.min(1, s.m.hover) * 0.4) * (1 - s.m.u.uGone.value) : 0;
   }
 });
 

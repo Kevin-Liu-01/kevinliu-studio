@@ -108,7 +108,7 @@ function tower(/** @type {any} */ c, /** @type {boolean} */ usable) {
 function towers() {
   const box = parts.box; box.dataset.show = 'tower';
   seen().tower.list.forEach((/** @type {any} */ w, /** @type {number} */ i) => {
-    const b = btn(`tw${w.up ? ' up' : ''}`, `<img alt="" src="${w.art}"><b>${esc(w.name)}</b><span>${esc(w.up ? `${N.battle('verb.upgrade', {})} · ${w.level}` : w.level)}</span><small>${w.power}${w.hits > 1 ? `×${w.hits}` : ''}</small>`, null, { key: String(i + 1), label: `${N.battle(w.up ? 'verb.upgrade' : 'verb.build', {})}, ${w.name}, ${w.level}` });
+    const b = btn(`tw${w.up ? ' up' : ''}`, `<img alt="" src="${w.art}"><b>${esc(w.name)}</b><span>${esc(w.up ? `${w.level} ↑` : w.level)}</span><small>${w.power}${w.hits > 1 ? `×${w.hits}` : ''}</small>`, null, { key: String(i + 1), label: `${N.battle(w.up ? 'verb.upgrade' : 'verb.build', {})}, ${w.name}, ${w.level}` });
     b.style.setProperty('--c', w.accent);
     aims(b, () => { aim(w.damage); detail({ icon: `<img alt="" src="${w.art}">`, name: w.name, hue: w.accent, tags: [w.share ? em(t('takes', { n: w.share })) : '', em(w.level)], text: `${N.name(w.move)}: ${N.feature('princeton-td', w.move, w.feature)}` }); }, () => o.pick(w.act)); box.append(b);
   });

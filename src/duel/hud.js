@@ -68,8 +68,10 @@ export function shout(text, tone = '', color = '') {
   const c = el('p', `co ${tone}`, esc(text)); if (color) c.style.setProperty('--c', color); callout.append(c);
   play(c, [{ opacity: 0, transform: 'scale(2.1) rotate(-3deg)' }, { opacity: 1, transform: 'scale(.94) rotate(-3deg)', offset: 0.12 }, { opacity: 1, transform: 'scale(1) rotate(-3deg)', offset: 0.2 }, { opacity: 1, transform: 'scale(1.02) rotate(-3deg)', offset: 0.76 }, { opacity: 0, transform: 'translateY(-18px) scale(1) rotate(-3deg)' }], 900).then(() => c.remove());
 }
+let beat = 0;
+/** Blows that follow at once stand beside one another, not on top. */
 export function pop(at, text, tone = '') {
-  const n = el('p', `num ${tone}`, esc(text)), x = (Math.random() - 0.5) * 46; n.style.left = `${at.x + x}px`; n.style.top = `${at.y}px`; pops.append(n);
+  const n = el('p', `num ${tone}`, esc(text)), k = tone === 'tap' ? beat++ % 5 : (beat = 0), x = [-34, 36, -74, 78, 0][k] ?? 0; n.style.left = `${at.x + (tone === 'tap' ? x : 0)}px`; n.style.top = `${at.y - (tone === 'tap' ? (k % 5 > 1 ? 34 : 0) : 0)}px`; pops.append(n);
   play(n, [{ opacity: 0, transform: 'translate(-50%,-20%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-96%) scale(1.28)', offset: 0.13 }, { opacity: 1, transform: 'translate(-50%,-82%) scale(1)', offset: 0.24 }, { opacity: 1, transform: 'translate(-50%,-92%) scale(1)', offset: 0.72 }, { opacity: 0, transform: 'translate(-50%,-150%) scale(.92)' }], 1000, { easing: 'linear' }).then(() => n.remove());
 }
 /** An ability is announced: a band in the card's colour, with its face and the ability's name crossing it. */
