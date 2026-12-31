@@ -1,5 +1,5 @@
 // A still of every move's effect, for the picture behind its button (src/duel/previews/<fighter>.<move>.webp).
-//   PLAYWRIGHT_CORE=<dir> node scripts/duel/previews.mjs <base-url> [fighter,fighter|all|places] [--sheet=<dir>]
+//   PLAYWRIGHT_CORE=<dir> node scripts/duel/previews.mjs <base-url> [fighter,fighter.move|all|places] [--sheet=<dir>]
 // `places` photographs the eight arenas instead, for the arena picker (src/duel/places/views/<key>.webp).
 // Each move is played at half speed in its fighter's own stadium, photographed all the way through, and the fullest frame is
 // kept: colour and contrast count for it, burnt-out white against it. A frame can be chosen by hand in PICK, by its number
@@ -9,10 +9,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-// these were photographed in slow motion and chosen by eye: 'all' leaves them alone, naming one takes it again
-const BY_HAND = ['ashsong', 'emberfold', 'entropic', 'fieldwork'];
 /** @type {Record<string, number>} */
-const PICK = { 'redline.inline-flags': 9, 'aurematica.golden-grid': 14, 'aurematica.paper-and-ink': 13, 'aurematica.spiral-wordmark': 9, 'lootbox-simulator.crate-opening': 9, 'lootbox-simulator.portal-summon': 15 };
+const PICK = { 'princeton-td.eq-smasher': 7, 'emberfold.wheel-rush': 13, 'redline.inline-flags': 9, 'aurematica.golden-grid': 14, 'aurematica.paper-and-ink': 13, 'aurematica.spiral-wordmark': 9, 'lootbox-simulator.crate-opening': 9, 'lootbox-simulator.portal-summon': 15 };
 const [base = 'http://localhost:4321', want = 'all', ...rest] = process.argv.slice(2), sheets = rest.find((a) => a.startsWith('--sheet='))?.slice(8) ?? '';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
 const OUT = new URL('../../src/duel/previews/', import.meta.url).pathname, W = 1120, H = 630, CROP = { left: 0, top: 120, width: W, height: 420 };
@@ -38,7 +36,7 @@ if (want === 'places') {
   }
   await b.close(); process.exit();
 }
-const ids = want === 'all' ? await p.evaluate(() => /** @type {any} */ (window).__duel.E.FIGHTERS.map((/** @type {any} */ f) => f.id)).then((/** @type {string[]} */ l) => l.filter((id) => !BY_HAND.includes(id))) : want.split(',');
+const ids = want === 'all' ? await p.evaluate(() => /** @type {any} */ (window).__duel.E.FIGHTERS.map((/** @type {any} */ f) => f.id)) : [...new Set(want.split(',').map((x) => x.split('.')[0] ?? x))], one = want.split(',').filter((x) => x.includes('.'));
 for (const id of ids) {
   // Princeton TD fires its towers' shots, each from the tower it belongs to
   const moves = await p.evaluate(async (/** @type {string} */ id) => {
@@ -51,6 +49,7 @@ for (const id of ids) {
     return list.map(({ m, as }) => ({ id: m.id, as, d: m.discipline === 'Neutral' ? 'Infra' : m.discipline, power: m.power, hits: m.hits?.max ?? 1 }));
   }, id);
   for (const m of moves) {
+    if (one.length && !one.includes(`${id}.${m.id}`)) continue;
     if (m.as) await p.evaluate(async ([id, as]) => { const { A } = /** @type {any} */ (window).__duel, cast = (await import(/** @type {any} */ (document.querySelector('.duel')).dataset.cast)).CAST; await A.cast('player', { ...cast[/** @type {string} */ (id)], .../** @type {any} */ (as) }); A.place('player'); }, [id, m.as]);
     await p.evaluate(([id, m]) => { const w = /** @type {any} */ (window), { A, FX, M, setSpeed } = w.__duel; w.__done = false; setSpeed(0.5); A.shot(m.power ? 'player' : 'seeplayer', 0, { idle: 0 }); M.play({ id, move: m.id, side: 'player', name: m.d, power: m.power || 60, hits: m.hits, support: !m.power, onHit: (/** @type {number} */ i, /** @type {number} */ n) => { if (i < n - 1) FX.tap(m.d, 'rival'); else A.struck('rival', 0.3); } }).then(() => { w.__done = true; }); }, /** @type {[string, any]} */ ([id, m]));
     /** @type {{ png: Buffer, k: number }[]} */ const all = [];
