@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { touch, V } from '../gfx.js';
-import { rng, TAU, noise, fbm, sm, skyU, fans, shafts, mist, burst, hump, stage, mood } from '../land.js';
+import { rng, TAU, noise, fbm, sm, skyU, shafts, mist, burst, hump, stage, mood } from '../land.js';
+import { fans } from '../crowd.js';
 import { pile, own, halos, face, polar, live } from '../yard.js';
 
 const SNOW = '#d3e6fb', ICE = '#5f97d8', PI = Math.PI, RAD = (/** @type {number} */ a) => 10.15 + 0.42 * Math.sin(a * 3 + 1) + 0.3 * Math.sin(a * 7 + 2) + 0.16 * Math.sin(a * 13), PTS = Array.from({ length: 96 }, (_, i) => { const a = (i / 96) * TAU; return [Math.cos(a) * RAD(a), Math.sin(a) * RAD(a)]; });

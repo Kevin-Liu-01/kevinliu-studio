@@ -3,7 +3,8 @@
 // as tall as a house plays its own game, and a high striker sends its puck up whenever a blow lands. Fireworks a long way off.
 import * as THREE from 'three';
 import { touch, V, OUT } from '../gfx.js';
-import { rng, C, TAU, trees, heightAt, corners, fans, shafts, mist, burst, hump, stage, mood } from '../land.js';
+import { rng, C, TAU, trees, heightAt, corners, shafts, mist, burst, hump, stage, mood } from '../land.js';
+import { fans } from '../crowd.js';
 import { face, polar, pile, own, paper, FONT, halos, flags, confetti, tiers, way, live } from '../yard.js';
 
 const NAVY = '#22305e', STEEL = '#8f86b8', ORANGE = '#ff8a1f', CREAM = '#fff0d6', RED = '#e8463a', VIOLET = '#6a4bd0', PI = Math.PI, R0 = 10.1, PTS = corners(56, R0);

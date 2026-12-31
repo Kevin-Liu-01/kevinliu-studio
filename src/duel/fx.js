@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear, compile, drawn } from './gfx.js';
 import { gust, crowd, hit as struck } from './world.js';
+import { gasp } from './crowd.js';
 import * as A from './actors.js';
 import { tween, ease, wait } from './clock.js';
 import { disc, STATUS } from './palette.js';
@@ -111,6 +112,7 @@ function blow(side, d, { hard = 0.4, crit = false, strong = false } = {}) {
   spr({ p: at, tile: 'burst', c: '#ffffff', k: 1.5, s: [0.4 * k, 1.9 * k, 1.5 * k], life: 0.13, add: 0.35 }); spr({ p: at, tile: 'burst', c: d.hue, k: 1.1, s: [0.6 * k, 2.6 * k, 1.8 * k], life: 0.18, add: 0 }); spr({ p: at, tile: 'glow', c: d.glow, k: 1.3, s: [1.4 * k, 3.4 * k], life: 0.22, add: 0.8, a: 0.55 });
   shock(at, d.glow, { r: 1.7 * k }); ring(AT[side], d.hue, { r: 2.4 + 2 * k }); if (hard > 0.3 || crit) ring(AT[side], '#ffffff', { r: 4.4 + 2 * k, ms: 620, w: 0.07, a: 0.8 });
   sparks(at, d, 12 + hard * 26, 0.8 + k * 0.4); dust(AT[side], 7 + hard * 12, 0.9 + k * 0.5); A.light(at, d.glow, 14 + 22 * hard); gust(AT[side], 0.7 + k * 0.7); struck(AT[side], Math.min(1, 0.35 + hard * 0.6 + (crit ? 0.25 : 0)));
+  gasp(side, Math.min(1, hard * 1.3 + (crit ? 0.4 : 0)));
   if (crit || strong || hard > 0.34) { tear(at, crit ? 1 : 0.45 + hard * 0.7); crowd(crit || hard > 0.5 ? 1 : 0.5); }
 }
 /** Light drawn in from all round to a point. */

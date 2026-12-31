@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { V, touch } from '../gfx.js';
-import { TAU, noise, sm, C, rng, paint, flat, softBox, fans, shafts, mist, burst, hump, stage } from '../land.js';
+import { TAU, noise, sm, C, rng, paint, flat, softBox, shafts, mist, burst, hump, stage } from '../land.js';
+import { fans } from '../crowd.js';
 import { U, D, pol, patch, screen, parts, panels, picture, flashes, lights } from '../stadium.js';
 import { pile, own, face, FONT } from '../yard.js';
 

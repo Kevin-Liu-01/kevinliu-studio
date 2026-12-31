@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { touch, calm } from '../gfx.js';
-import { AT, TAU, rng, C, noise, floorMat, slab, softBox, fans, shafts, burst, stage } from '../land.js';
+import { AT, TAU, rng, C, noise, floorMat, slab, softBox, shafts, burst, stage } from '../land.js';
+import { fans } from '../crowd.js';
 import { pile, own, halos, puffs, face, paper, FONT, live } from '../yard.js';
 import { D, pol, panels } from '../stadium.js';
 import { DISC, RING } from '../palette.js';

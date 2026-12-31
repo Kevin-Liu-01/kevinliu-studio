@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { scene, renderer, camera, hemi, sun, glow, onFrame, calm } from './gfx.js';
 import { skyU, sky, gU, floorMat, slab, windU, grass, land, groundGeo, mood, air, strike, show, cheerU } from './land.js';
 
+import { dressed } from './crowd.js';
 export { AT, ringColor, gust, crowd } from './land.js';
 /** A blow, a landing or a footfall on the ground at a point: the place answers in its own way (ripples, sand, keys, light). `k` is how hard, 0 to 1. */
 export function hit(/** @type {any} */ at, k = 0.5) { strike(at, k); here_?.hit?.(at, k); }
@@ -22,6 +23,7 @@ const load = (/** @type {string} */ d) => PLACES[`./places/${d}.js`]?.();
 export const ahead = (/** @type {string} */ d) => { load(d)?.catch(() => {}); };
 /** Build the place a discipline stands for. Returns its name. */
 export async function travel(discipline) {
+  await dressed.catch(() => {}); // a stand without its people is still a stand
   const p = (await (load(discipline) ?? load('Game'))?.catch((e) => { console.error(`place ${discipline}`, e); return load(discipline === 'Game' ? 'Interface' : 'Game'); }))?.default;
   if (here_ === p) return p.name;
   here_ = p;

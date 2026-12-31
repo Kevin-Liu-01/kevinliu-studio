@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { touch, V } from '../gfx.js';
-import { rng, TAU, noise, heightAt, rock, fans, shafts, mist, burst, gU, stage, mood, sm } from '../land.js';
+import { rng, TAU, noise, heightAt, rock, shafts, mist, burst, gU, stage, mood, sm } from '../land.js';
+import { fans } from '../crowd.js';
 import { pile, own, halos, way, face, polar, tiers } from '../yard.js';
 
 const SHELL = '#d9d2f2', SHADE = '#7f78b8', GOLD = '#e8b45a', STONE = '#5a578c', PALE = '#9c98cc', NIGHT = '#27244f', PI = Math.PI;
