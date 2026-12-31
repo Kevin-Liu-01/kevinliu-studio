@@ -59,7 +59,7 @@ export const REELS: Reel[] = [
   ] },
   { project: 'Claude of Tanks', card: 'claude-of-tanks', films: [
     { id: 'claude-of-tanks-first-light', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'first-light', date: '2026-12-31', width: 1280, height: 720, duration: 65 },
-    { id: 'claude-of-tanks-cedar', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'cedar', date: '2026-12-30', width: 1280, height: 720, duration: 73 },
+    { id: 'claude-of-tanks-cedar', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'cedar', date: '2026-12-30', width: 1280, height: 720, duration: 85 },
     { id: 'claude-of-tanks-whiteout', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'whiteout', date: '2026-12-30', width: 1280, height: 720, duration: 76 },
     { id: 'claude-of-tanks-modes', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'modes', date: '2026-12-27', width: 1280, height: 720, duration: 60 },
     { id: 'claude-of-tanks-film', project: 'Claude of Tanks', card: 'claude-of-tanks', date: '2026-12-26', width: 1280, height: 720, duration: 60 },
