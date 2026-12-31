@@ -4,7 +4,7 @@
 // on the scene clock, so a hit-stop holds every spark in the air.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear, compile } from './gfx.js';
+import { scene, camera, onFrame, time, V, OUT, NOISE, calm, touch, tear, compile, drawn } from './gfx.js';
 import { gust, crowd } from './world.js';
 import * as A from './actors.js';
 import { tween, ease, wait } from './clock.js';
@@ -232,7 +232,7 @@ export function confetti(list, side) { crowd(1.4); const at = AT[side]; let n = 
 export async function prime() {
   const map = smat.uniforms.map; if (map && !map.value) map.value = sheet();
   const g = new THREE.Group(), y = -60; for (const m of [...racks, ...letters, ...wins, cursor, orbM]) { m.position.set(0, y, 0); g.add(m); } scene.add(g); const seen = [ringM(), shockM(), pillarM(), beam, bars]; for (const m of seen) m.visible = true; block({ p: V(0, y, 0), life: 0.2, g: 0 }); spr({ p: V(0, y, 0), life: 0.2 });
-  await compile(scene); await wait(60); for (const m of seen) m.visible = false; g.clear(); scene.remove(g);
+  await compile(scene); await drawn(); for (const m of seen) m.visible = false; g.clear(); scene.remove(g);
 }
 /** Nothing from the last battle stays. */
 export function clear() { live.length = 0; blocks.length = 0; for (const s of ['player', 'rival']) { held[s]?.stop(); held[s] = null; } feeds.clear(); bars.visible = false; beam.visible = false; }

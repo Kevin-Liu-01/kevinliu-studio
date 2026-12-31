@@ -2,7 +2,7 @@
 // watches them. A model moves its own parts (`models/`); this file moves the whole of it. Everything runs on the scene
 // clock (`clock.js`), so speed, hurry and hit-stop reach it.
 import * as THREE from 'three';
-import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view, UPRIGHT, compile } from './gfx.js';
+import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view, UPRIGHT, compile, drawn, hold } from './gfx.js';
 import { AT, ringColor } from './world.js';
 import { model, loadModel } from './models/index.js';
 import { tween, ease, wait } from './clock.js';
@@ -50,21 +50,25 @@ export async function build(side, who) {
   if (!built.has(key)) { const m = model(who.id, who.energy); m.root.visible = false; built.set(key, m); }
   return built.get(key);
 }
-/** Build a team a fighter at a time and hand its pictures and programs to the GPU, so no turn waits for either. */
+/** Build a team, a fighter at a time so the page is never held for all of them, then hand every picture and program to the GPU at
+ * once: no turn waits for either. They are compiled first without blocking, then drawn for a frame or two under the ground, which
+ * sends every buffer and the shadow's programs too. */
 export async function warm(list) {
-  const me = ++warming;
+  const me = ++warming, up = /** @type {any[]} */ ([]);
   for (const [side, who] of list) {
-    const m = await build(side, who), spare = sides[side].m !== m, seen = /** @type {any[]} */ ([]);
-    const face = await faceOf(who); if (me !== warming) return; if (face) renderer.initTexture(face);
-    if (spare) { scene.add(m.root); m.root.position.set(0, -40, 0); } else if (m.root.visible) continue;
-    // compiled first without blocking, then drawn for a frame or two under the ground: that sends every buffer and the shadow's programs too
-    await compile(m.root); if (me !== warming) return;
-    m.root.traverse((o) => { if (o.frustumCulled) { seen.push(o); o.frustumCulled = false; } }); if (!spare) m.root.position.y = -40; m.root.visible = true;
-    await new Promise((r) => setTimeout(r, 50));
-    for (const o of seen) o.frustumCulled = true;
-    if (me !== warming) return;
-    if (sides[side].m !== m) { scene.remove(m.root); m.root.visible = false; m.root.position.set(0, 0, 0); } else if (!sides[side].out) { m.root.visible = false; m.root.position.set(0, 0, 0); }
+    const m = await build(side, who), face = await faceOf(who); if (me !== warming) return;
+    if (face) renderer.initTexture(face);
+    if (!m.root.visible) up.push({ side, m, spare: sides[side].m !== m, seen: [] });
+    await new Promise((r) => setTimeout(r));
   }
+  for (const { m, spare } of up) { if (spare) scene.add(m.root); m.root.position.y = -40; }
+  await Promise.all(up.map(({ m }) => compile(m.root))); if (me !== warming) return;
+  hold(false);
+  for (const { m, seen } of up) { m.root.traverse((o) => { if (o.frustumCulled) { seen.push(o); o.frustumCulled = false; } }); m.root.visible = true; }
+  await drawn();
+  for (const { seen } of up) for (const o of seen) o.frustumCulled = true;
+  if (me !== warming) return;
+  for (const { side, m } of up) { const cast = sides[side].m === m; if (!cast) scene.remove(m.root); if (!cast || !sides[side].out) { m.root.visible = false; m.root.position.set(0, 0, 0); } }
 }
 let warming = 0;
 /** Let go of everyone from the last battle. */

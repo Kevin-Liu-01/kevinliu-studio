@@ -28,11 +28,11 @@ test('the header can paint its icons before the rest of either page arrives', ()
 test('the table rises on the way in, unless motion is paused or reduced', async () => {
   const script = battle.match(/<script is:inline>([\s\S]*?pagereveal[\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
-  const reveal = (paused, search = '') => {
+  const reveal = (paused, search = '', from = 'https://a.b/cards') => {
     let on;
     vm.runInNewContext(script, {
-      location: { search },
-      document: { documentElement: { hasAttribute: (name) => paused && name === 'data-paused' } },
+      window: {}, location: { search },
+      document: { referrer: from, documentElement: { hasAttribute: (name) => paused && name === 'data-paused' } },
       addEventListener: (type, fn) => { if (type === 'pagereveal') on = fn; },
     });
     on({}); // a page with no transition, such as a first visit
@@ -43,11 +43,13 @@ test('the table rises on the way in, unless motion is paused or reduced', async 
   const plain = reveal(false);
   assert.deepEqual([[...plain.types], plain.skipped], [['to-battle'], false]);
   for (const still of [reveal(true), reveal(false, '?reduced')]) assert.deepEqual([still.types.size, still.skipped], [0, true]);
+  for (const from of ['https://a.b/battle', 'https://a.b/fr/battle/classic#seed=1']) assert.deepEqual([...reveal(false, '', from).types], ['swap-battle'], 'one battle fades into another');
   await new Promise(setImmediate); // the rejected promise above is held, so nothing is reported
 });
 
 test('the page change moves only transform and opacity, and both directions are styled', () => {
   for (const type of ['to-battle', 'from-battle']) assert.ok(frame.includes(`html:active-view-transition-type(${type}) {`), type);
+  assert.ok(frame.includes('html:active-view-transition-type(swap-battle)::view-transition-old(root) {'));
   assert.ok(base.includes("vt.types.add('from-battle')"));
   const styles = frame + src('styles/cardpage.css');
   const names = new Set([...styles.matchAll(/animation: (kl-[^;]+);/g)].flatMap((m) => m[1].match(/kl-[\w-]+/g) ?? []));

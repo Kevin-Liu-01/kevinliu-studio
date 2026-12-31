@@ -58,10 +58,12 @@ function show(/** @type {any} */ s, /** @type {string} */ name) {
 }
 
 /** Who stands on each side. Yours is the one you chose, or the seed's; the rival is always somebody else. */
-export async function meet(/** @type {number} */ seed, want = /** @type {string | null} */ (null)) {
+export function pair(/** @type {number} */ seed, want = /** @type {string | null} */ (null)) {
   let mine = want; try { mine ??= localStorage.getItem(KEY); } catch { /* private mode */ }
-  const p = ROSTER.find((r) => r.id === mine) ?? ROSTER[seed % ROSTER.length], rest = ROSTER.filter((r) => r.id !== p.id); await Promise.all([put('player', p), put('rival', rest[(seed >>> 3) % rest.length])]);
+  const p = ROSTER.find((r) => r.id === mine) ?? ROSTER[seed % ROSTER.length], rest = ROSTER.filter((r) => r.id !== p.id); return { player: p, rival: rest[(seed >>> 3) % rest.length] };
 }
+/** Stand them in their places. */
+export const meet = (/** @type {{ player: any, rival: any }} */ { player, rival }) => Promise.all([put('player', player), put('rival', rival)]);
 async function put(/** @type {string} */ side, /** @type {any} */ who) {
   const s = two[side], t = (await sheet(who.id)).clone(); t.needsUpdate = true; s.who = who; const m = s.body.material, first = !m.map; m.map?.dispose(); m.map = t; if (first) m.needsUpdate = true;
   s.base.material.color.set(who.accent).lerp(new THREE.Color('#ffffff'), 0.35); show(s, 'idle');

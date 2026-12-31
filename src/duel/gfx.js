@@ -22,7 +22,9 @@ float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); re
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a*vn(p); p = p*2.03 + 17.1; a *= .5; } return s; }`;
 
+// asking each program whether it built waits until it has: only the dev server does
 export const renderer = new THREE.WebGLRenderer({ canvas: $('.gl'), antialias: touch, powerPreference: 'high-performance' });
+renderer.debug.checkShaderErrors = Boolean(import.meta.env.DEV);
 // how sharp the picture is drawn: the screen's own up to a cap, and a step less each time this machine can't keep up
 let sharp = Math.min(devicePixelRatio || 1, touch ? 1.6 : 1.75);
 renderer.setPixelRatio(sharp);
@@ -114,7 +116,8 @@ function frame(/** @type {number} */ ts) {
   for (const fn of hooks) fn(dt, now);
   spark.intensity *= Math.pow(0.002, dt);
   if (finish?.uniforms.uAmt.value) { const u = finish.uniforms.uAmt; u.value *= Math.pow(0.0012, real); if (u.value < 0.01) u.value = 0; }
-  draw(); keepUp(real);
+  if (held) return;
+  draw(); keepUp(real); for (const f of onDraw) f();
 }
 // a second of frames that mostly miss 50 a second is a machine that can't: draw fewer pixels. It never climbs back in the same
 // visit, so the picture does not swing between the two.
@@ -126,6 +129,12 @@ function keepUp(/** @type {number} */ real) {
   if (late > 36 && sharp > 1) { sharp = Math.max(1, sharp - 0.25); resize(); rest = 1.5; }
   late = count = 0;
 }
+// while a field is built nothing is drawn: the first picture of a new thing builds its programs then and there, one after another,
+// where compile() has them built side by side and holds nobody up
+let held = true; const onDraw = /** @type {Set<() => void>} */ (new Set());
+export function hold(/** @type {boolean} */ on) { held = on; if (!on) { rest = 1.5; late = count = 0; } }
+/** After `n` more pictures, or a second: a hidden page draws none. */
+export const drawn = (n = 2) => /** @type {Promise<void>} */ (new Promise((ok) => { let k = 0; const end = () => { onDraw.delete(f); clearTimeout(t); ok(); }, f = () => { if (++k >= n) end(); }, t = setTimeout(end, 1000 + (held ? 4000 : 0)); onDraw.add(f); }));
 /** For the bench: how sharp it is drawn now. */
 export const sharpness = () => sharp;
 export function draw() { if (finish) finish.draw(); else renderer.render(scene, camera); }

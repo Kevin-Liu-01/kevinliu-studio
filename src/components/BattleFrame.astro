@@ -75,17 +75,19 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
     @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
   <script is:inline>
-    // The table rises over the page it was opened from (styles/frame.css). Pause and reduced motion go straight to it.
+    // The table rises over the page it was opened from; one battle fades into another (styles/frame.css). Pause and
+    // reduced motion go straight to it.
     addEventListener('pagereveal', function (event) {
       var vt = event.viewTransition;
       if (!vt) return;
+      var from = ((window.navigation && navigation.activation && navigation.activation.from) || {}).url || document.referrer;
       [vt.ready, vt.finished].forEach(function (p) { p.catch(function () {}); });
       if (document.documentElement.hasAttribute('data-paused') || /[?&]reduced(?:[=&]|$)/.test(location.search)) vt.skipTransition();
       else if (document.documentElement.hasAttribute('data-resume')) {
         // Keep the outgoing table still while the translated prints decode.
         if (!vt.types) vt.skipTransition();
         else vt.types.add('resume-battle');
-      } else if (vt.types) vt.types.add('to-battle');
+      } else if (vt.types) vt.types.add(/\/battle(\/classic)?\/?([?#]|$)/.test(from) ? 'swap-battle' : 'to-battle');
     });
   </script>
   <style is:inline set:html={neuTokens} />

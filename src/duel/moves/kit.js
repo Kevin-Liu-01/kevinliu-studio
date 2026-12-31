@@ -3,7 +3,7 @@
 // named for. Screens are pooled, so a battle holds the same few textures from its first move to its last.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { scene, camera, onFrame, touch, calm, time, V, OUT, NOISE, compile, tear } from '../gfx.js';
+import { scene, camera, onFrame, touch, calm, time, V, OUT, NOISE, compile, drawn, tear } from '../gfx.js';
 import { gust, crowd } from '../world.js';
 import * as FX from '../fx.js';
 import * as A from '../actors.js';
@@ -85,7 +85,7 @@ function lend() {
   return out;
 }
 /** Compile what moves register, and the surfaces they share, before the first turn, and draw them for a frame or two under the ground: a driver may finish a program only when it is drawn. */
-export async function prime() { const g = new THREE.Group(), q = geo('prime', () => new THREE.PlaneGeometry(1, 1)); while (pool.length < N) pool.push(makeScreen()); for (const m of [...Object.values(shaders), mat('#ffffff'), mat('#ffffff', { transparent: true }), lit('#ffffff'), lit('#ffffff', 1.5, { transparent: true }), mat('#ffffff', { map: pic('prime', 4, 4, () => {}) })]) g.add(new THREE.Mesh(q, m)); g.add(new THREE.InstancedMesh(q, mat('#ffffff'), 1)); g.position.y = -60; scene.add(g); for (const p of pool) { p.root.visible = true; p.root.position.set(0, -60, 0); } const lent = lend(); await compile(scene); g.traverse((m) => { m.frustumCulled = false; }); await new Promise((ok) => setTimeout(ok, 60)); for (const u of lent) u.value = null; scene.remove(g); for (const p of pool) if (!p.live) p.root.visible = false; }
+export async function prime() { const g = new THREE.Group(), q = geo('prime', () => new THREE.PlaneGeometry(1, 1)); while (pool.length < N) pool.push(makeScreen()); for (const m of [...Object.values(shaders), mat('#ffffff'), mat('#ffffff', { transparent: true }), lit('#ffffff'), lit('#ffffff', 1.5, { transparent: true }), mat('#ffffff', { map: pic('prime', 4, 4, () => {}) })]) g.add(new THREE.Mesh(q, m)); g.add(new THREE.InstancedMesh(q, mat('#ffffff'), 1)); g.position.y = -60; scene.add(g); for (const p of pool) { p.root.visible = true; p.root.position.set(0, -60, 0); } const lent = lend(); await compile(scene); g.traverse((m) => { m.frustumCulled = false; }); await drawn(); for (const u of lent) u.value = null; scene.remove(g); for (const p of pool) if (!p.live) p.root.visible = false; }
 /** Nothing of a move stays. */
 /** Take what a move left standing off the field, and keep what the moves are made of. */
 export function sweep() { for (const p of pool) { p.live = null; p.root.visible = false; } for (const o of placed) scene.remove(o); placed.clear(); }

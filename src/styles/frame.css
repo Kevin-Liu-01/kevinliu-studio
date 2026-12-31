@@ -57,6 +57,8 @@ nav.dock { view-transition-name: dock; }
     &::view-transition-new(root) { animation: kl-wall-on 300ms var(--ease, ease-out) both; }
     &::view-transition-new(dock) { animation: kl-dock-up 260ms var(--spring, ease-out) 60ms both; }
   }
+  /* from one battle to another the table stays: the new field is under the old one as it fades */
+  html:active-view-transition-type(swap-battle)::view-transition-old(root) { display: block; z-index: 1; mix-blend-mode: normal; animation: kl-hide 200ms ease-out both; }
   /* a wall scrolled past its header has no header to hold: the battle's arrives with the table */
   html:active-view-transition-type(to-battle)::view-transition-new(frame):only-child { animation: kl-show 160ms linear both; }
   html:active-view-transition-type(from-battle)::view-transition-old(frame):only-child { display: block; animation: kl-hide 120ms linear both; }

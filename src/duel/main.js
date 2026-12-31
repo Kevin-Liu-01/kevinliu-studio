@@ -203,7 +203,8 @@ function save() {
 }
 addEventListener('hashchange', () => location.reload());
 /** Go to where this battle stands. Returns the place's name. */
-async function go(/** @type {string} */ lead) { const name = await W.travel(where === 'mat' ? 'Mat' : E.fighterDef(lead).disciplines[0]); A.frames(W.here().shots); H.cloths(W.here().cloth); if (match) table(); return name; }
+const placeFor = (/** @type {string} */ lead) => (where === 'mat' ? 'Mat' : E.fighterDef(lead).disciplines[0]);
+async function go(/** @type {string} */ lead) { const name = await W.travel(placeFor(lead)); A.frames(W.here().shots); H.cloths(W.here().cloth); if (match) table(); return name; }
 /** The card table shows both teams' cards as they stand. */
 function table(st = match.state) { W.here().sync?.(Object.fromEntries(['player', 'rival'].map((side) => [side, st.sides[side].team.map((/** @type {any} */ f, /** @type {number} */ i) => ({ id: f.id, face: () => A.faceOf(who(f.id)), hp: f.hp / f.maxHp, active: i === st.sides[side].active, seen: side === 'player' || seen.has(i) }))]))); }
 const pause = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -215,7 +216,7 @@ const onKey = (/** @type {string} */ name, /** @type {() => void} */ fn, stay = 
 let moving = false;
 async function switchTo(/** @type {string} */ to) {
   if (moving || to === where || !match || root.dataset.phase === 'load') return; moving = true; where = to; try { localStorage.setItem(WHERE_KEY, where); } catch { /* private mode */ } showWhere(); save();
-  root.dataset.veil = ''; H.quiet(); await pause(200); await go(match.state.teams.rival[0]); T.stand(W.here().stand); room(); A.shot(root.dataset.phase === 'end' ? 'won' : 'wide', 0); await G.compile(G.scene); delete root.dataset.veil; moving = false;
+  root.dataset.veil = ''; H.quiet(); await pause(200); G.hold(true); await go(match.state.teams.rival[0]); T.stand(W.here().stand); room(); A.shot(root.dataset.phase === 'end' ? 'won' : 'wide', 0); await G.compile(G.scene); G.hold(false); await G.drawn(); delete root.dataset.veil; moving = false;
 }
 // the arena and the mat change in place; the third is a page of its own, and any of them opens in a tab
 for (const a of segs) if (a.dataset.where !== 'classic') a.onclick = (/** @type {any} */ e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); closeMore(); switchTo(a.dataset.where); };
@@ -243,7 +244,9 @@ async function rewatch(/** @type {any[]} */ events, /** @type {any} */ from, /**
 onKey('replay', () => leaveAsk('replay'));
 
 // ---------------------------------------------------------------- a battle
-let current = Promise.resolve();
+let current = Promise.resolve(), sound = /** @type {any} */ (null);
+/** When each part of the load ended, for a profile. */
+const mark = (/** @type {string} */ at) => performance.mark(`duel:${at}`); mark('code');
 /** @typedef {{ team?: string[], rival?: string[], seed?: number, log?: any }} Hand */
 /** Deal and play. A battle still going is let go of first, at the end of what it is showing. */
 function start(/** @type {Hand} */ o) { const id = ++run, before = current; leaveAsk(); setHurry(3); root.dataset.veil = ''; current = before.catch(() => {}).then(() => { setHurry(1); return play(o, id); }); return current; }
@@ -255,23 +258,27 @@ async function play(/** @type {Hand} */ { team, rival, seed, log }, /** @type {n
   // a battle taken up again stands at its last turn; one that is over is shown from its start
   const past = Boolean(match.record().log?.length), kept = id === 1 && asked('resume') === '1', settled = match.phase === 'over', watch = past && settled && !kept, open = watch ? first1() : match.state;
   seen = new Set([0]); if (!watch) for (const e of match.events) if (e.kind === 'switch' && e.side === 'rival') seen.add(slotOf(e.to));
-  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); for (const x of [...match.team, ...match.rival]) new Image().src = who(x).card; // all six at once; they are drawn one by one below
+  root.dataset.phase = 'load'; delete root.dataset.veil; H.plates(false); away(); H.hush(); H.quiet(); H.clearLog(); FX.clear(); M.clear(); A.clearCast(); G.hold(true); // drawn again once warm() has every program
+  // every file the battle reads is asked for now, all at once, and waited for where it is first needed
+  const six = /** @type {string[]} */ ([...match.team, ...match.rival]), files = Promise.all([M.loadMoves(six), ...six.map((x) => loadModel(x))]); W.ahead(placeFor(match.rival[0])); for (const x of six) new Image().src = who(x).card;
   const on = (/** @type {string} */ side) => open.sides[side].team[open.sides[side].active], lead = { player: on('player').id, rival: on('rival').id };
-  await document.fonts.load('800 20px "Katagami Round"').catch(() => {});
-  const place = await go(match.state.teams.rival[0]); await T.meet(match.seed, asked('trainer')); T.stand(W.here().stand); H.me(T.two.player.who); save();
-  await Promise.all([A.cast('rival', who(lead.rival)), A.cast('player', who(lead.player))]);
-  room(); A.shot('sky', 0, { idle: 0 }); await M.loadMoves([...match.team, ...match.rival]); await FX.prime(); await M.prime(); await T.prime();
+  // the match is announced while its field is built: the two trainers and their cards. Its place is named when it can be shown
+  const two = T.pair(match.seed, asked('trainer')), title = H.card({ player: { who: two.player, team: match.team.map((/** @type {string} */ x) => who(x).card) }, rival: { who: two.rival, team: match.rival.map((/** @type {string} */ x, /** @type {number} */ i) => (seen.has(i) ? who(x).card : null)) } }), shownAt = performance.now();
+  mark('title'); await Promise.race([title.seen, pause(400)]); await Promise.race([new Promise((ok) => requestAnimationFrame(() => setTimeout(ok))), pause(100)]); // on the screen before the page is busy; a tab behind draws no frame
+  sound ??= initSound($('#sound')); // opening the audio output holds the page a quarter of a second, so the title is up first
+  const [place] = await Promise.all([go(match.state.teams.rival[0]), T.meet(two), document.fonts.load('800 20px "Katagami Round"').catch(() => {})]); mark('place'); T.stand(W.here().stand); H.me(T.two.player.who); save();
+  await files; await Promise.all([A.cast('rival', who(lead.rival)), A.cast('player', who(lead.player))]); mark('cast');
+  room(); A.shot('sky', 0, { idle: 0 });
   // all six, before the curtain: built while the first turn plays, the bench made it stutter
-  await A.warm([['player', who(lead.player)], ['rival', who(lead.rival)], ...(['player', 'rival'].flatMap((side) => match.state.teams[side].filter((/** @type {string} */ x) => x !== /** @type {any} */ (lead)[side]).map((/** @type {string} */ x) => [side, who(x)])))]);
+  await Promise.all([FX.prime(), M.prime(), T.prime(), A.warm([['player', who(lead.player)], ['rival', who(lead.rival)], ...(['player', 'rival'].flatMap((side) => match.state.teams[side].filter((/** @type {string} */ x) => x !== /** @type {any} */ (lead)[side]).map((/** @type {string} */ x) => [side, who(x)])))])]); mark('ready');
   if (id !== run) return;
   // what is heard comes after what is seen: the sounds of six cards are most of the page's files
-  soundCards([...match.team, ...match.rival]); music('mus.arena');
-  if (kept || (past && !watch)) { root.dataset.phase = 'intro'; await stageAs(open); if (id !== run) return; if (past && match.phase !== 'over') await tell(() => say('resumed'), '', { hold: 0.7 }); }
+  soundCards([...match.team, ...match.rival]); music('mus.arena'); title.place(placeName(place));
+  if (kept || (past && !watch)) { root.dataset.phase = 'intro'; title.away(); await stageAs(open); if (id !== run) return; if (past && match.phase !== 'over') await tell(() => say('resumed'), '', { hold: 0.7 }); }
   else {
-    // the place first, from the air, then each lead thrown onto the court
+    // the place, from the air, once the title has been read; then each lead thrown onto the court
     root.dataset.phase = 'intro';
-    const drop = H.card({ place: placeName(place), player: { who: T.two.player.who, team: match.team.map((/** @type {string} */ x) => who(x).card) }, rival: { who: T.two.rival.who, team: match.rival.map((/** @type {string} */ x, /** @type {number} */ i) => (i ? null : who(x).card)) } });
-    await Promise.all([A.shot('wide', 1700, { idle: 0 }), wait(1500)]); drop(); if (id !== run) return; speak('rival', 'enter', 1700);
+    const read = Math.max(750, 1500 - (performance.now() - shownAt)); await Promise.all([A.shot('wide', read + 500, { idle: 0 }), wait(read).then(title.away)]); if (id !== run) return; speak('rival', 'enter', 1700);
     await bring('rival', who(lead.rival), () => say('rivalGo', { card: B(who(lead.rival).title) }), open);
     await bring('player', who(lead.player), () => say('go', { card: B(who(lead.player).title) }), open);
     if (id !== run) return; speak('player', 'enter', 1500);
@@ -342,7 +349,7 @@ document.addEventListener('site:language', () => {
 });
 // the check scripts read the running battle through this; the dev server is the only thing that serves it
 if (import.meta.env.DEV || import.meta.env.PUBLIC_DUEL_BENCH) /** @type {any} */ (window).__duel = { E, G, W, A, FX, H, M, T, setSpeed, model, loadModel, match: () => match };
-initSound($('#sound')); G.begin();
+G.begin();
 ready.then(() => {
   const saved = rules.parseHash(location.hash), list = (/** @type {string} */ k) => q.get(k)?.split(',').filter(Boolean);
   return start({ team: saved.team ?? list('team'), rival: saved.rival ?? list('rival'), seed: saved.seed ?? (q.get('seed') ? Number(q.get('seed')) >>> 0 : undefined), log: saved.log });

@@ -13,9 +13,12 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 /** @type {any} */ let envRT = null;
 function drop(o) { o.traverse((m) => { m.geometry?.dispose(); for (const x of [m.material].flat()) if (x && x !== groundMat) { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); } m.dispose?.(); }); }
 
+const load = (/** @type {string} */ d) => PLACES[`./places/${d}.js`]?.();
+/** Ask for a place's file ahead of going there. */
+export const ahead = (/** @type {string} */ d) => { load(d)?.catch(() => {}); };
 /** Build the place a discipline stands for. Returns its name. */
 export async function travel(discipline) {
-  const load = (/** @type {string} */ d) => PLACES[`./places/${d}.js`]?.(), p = (await (load(discipline) ?? load('Game'))?.catch((e) => { console.error(`place ${discipline}`, e); return load(discipline === 'Game' ? 'Interface' : 'Game'); }))?.default;
+  const p = (await (load(discipline) ?? load('Game'))?.catch((e) => { console.error(`place ${discipline}`, e); return load(discipline === 'Game' ? 'Interface' : 'Game'); }))?.default;
   if (here_ === p) return p.name;
   here_ = p;
   if (group) { scene.remove(group); drop(group); }

@@ -85,13 +85,21 @@ export async function cutin({ side, name, card: face, color, still: calm }) {
   play($('.cf', b), cross(-70, 90), ms, { easing: 'linear' }); play($('b', b), cross(90, -110), ms, { easing: 'linear' });
   await wait(ms - 60); b.remove(); return undefined;
 }
-/** Before a battle: the two trainers, their teams, and where they meet. Returns how to put it away. */
-export function card({ place, player, rival }) {
-  const half = (/** @type {string} */ side, /** @type {any} */ o) => `<div class="hf ${side}" style="--t:${o.who.accent}"><i class="art" style="background-image:url(/battle/media/trainers/${o.who.id}.png)"></i><div class="hwd"><b>${esc(o.who.name)}</b><span>${esc(N.role(o.who.id, o.who.title))}</span><span class="hc">${o.team.map((/** @type {any} */ c) => (c ? `<span class="cf" style="background-image:url(${c})"></span>` : '<i></i>')).join('')}</span></div></div>`;
-  title.innerHTML = `${half('rival', rival)}${half('player', player)}<p class="pl">${esc(place)}</p>`; title.hidden = false;
-  for (const [s, x] of /** @type {[string, number][]} */ ([['player', -60], ['rival', 60]])) play($(`.hf.${s}`, title), [{ transform: `translateX(${x}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 380, { fill: 'none' });
-  play($('.pl', title), [{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 0, transform: 'scale(1.5)', offset: 0.4 }, { opacity: 1, transform: 'none' }], 520, { fill: 'none' });
-  return () => { for (const [s, x] of /** @type {[string, number][]} */ ([['player', -110], ['rival', 110]])) play($(`.hf.${s}`, title), [{ transform: 'none' }, { transform: `translateX(${x}%)` }], 260, { easing: 'cubic-bezier(.6,0,1,1)' }); play($('.pl', title), [{ opacity: 1 }, { opacity: 0 }], 200); wait(270).then(() => { title.hidden = true; }); };
+/** Before a battle, while the field is built: the two trainers and their teams. `place(name)` adds where they meet, `away()` puts it
+ * away. The page is printed with its two halves standing, so the first one only fills them. Resolves `seen` once its pictures are there. */
+export function card({ player, rival }) {
+  const standing = !title.hidden && title.firstElementChild, art = (/** @type {any} */ o) => `/battle/media/trainers/${o.who.id}.png`;
+  if (!standing) title.innerHTML = '<div class="hf rival"></div><div class="hf player"></div><p class="pl"></p>';
+  title.hidden = false; $('.pl', title).textContent = '';
+  for (const [side, o] of /** @type {[string, any][]} */ ([['player', player], ['rival', rival]])) {
+    const half = $(`.hf.${side}`, title), x = side === 'player' ? -1 : 1; half.style.setProperty('--t', o.who.accent);
+    half.innerHTML = `<i class="art" style="background-image:url(${art(o)})"></i><div class="hwd"><b>${esc(o.who.name)}</b><span>${esc(N.role(o.who.id, o.who.title))}</span><span class="hc">${o.team.map((/** @type {any} */ c) => (c ? `<span class="cf" style="background-image:url(${c})"></span>` : '<i></i>')).join('')}</span></div>`;
+    if (standing) for (const e of half.children) play(e, [{ transform: `translateX(${x * 24}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 260, { fill: 'none' });
+    else play(half, [{ transform: `translateX(${x * 60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 380, { fill: 'none' });
+  }
+  const mine = title.firstElementChild, up = () => mine?.isConnected;
+  const pics = [player, rival].flatMap((o) => [art(o), ...o.team.filter(Boolean)]).map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });
+  return { seen: Promise.all(pics), place(/** @type {string} */ name) { if (!up()) return; const p = $('.pl', title); p.textContent = name; play(p, [{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 1, transform: 'none' }], 300, { fill: 'none' }); }, away() { if (!up()) return; for (const [s, x] of /** @type {[string, number][]} */ ([['player', -110], ['rival', 110]])) play($(`.hf.${s}`, title), [{ transform: 'none' }, { transform: `translateX(${x}%)` }], 260, { easing: 'cubic-bezier(.6,0,1,1)' }); play($('.pl', title), [{ opacity: 1 }, { opacity: 0 }], 200); wait(270).then(() => { if (up()) { title.hidden = true; title.replaceChildren(); } }); } };
 }
 /** A trainer speaks. `at()` gives the top of the head in pixels, followed while it is up. */
 const says = /** @type {Record<string, any>} */ ({});

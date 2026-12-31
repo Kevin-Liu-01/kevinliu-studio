@@ -99,6 +99,18 @@ export function pruneSprite(/** @type {string} */ html) {
   return html.slice(0, m.index) + sprite + html.slice(m.index + m[0].length);
 }
 
+// The 3D battle's code comes in about ten files that name one another, so a browser would find the second row only once the
+// first had come. Its page names them all.
+const MODULE = /<script type="module" src="([^"?]+)"><\/script>/g, IMPORT = /(?:\bfrom|\bimport)"\.\/([\w@.~-]+\.js)"/g;
+/** A page's html with every file its module scripts import, and those import in turn, asked for at once. */
+export function namesImports(/** @type {string} */ html, /** @type {(src: string) => string} */ read) {
+  if (!/<main[^>]* class="duel"/.test(html)) return html;
+  const own = [...html.matchAll(MODULE)].map((m) => String(m[1])), seen = new Set(own), todo = [...own];
+  while (todo.length) { const at = /** @type {string} */ (todo.pop()); for (const m of read(at).matchAll(IMPORT)) { const f = at.replace(/[^/]*$/, String(m[1])); if (!seen.has(f)) { seen.add(f); todo.push(f); } } }
+  const links = [...seen].filter((f) => !own.includes(f) && !html.includes(`rel="modulepreload" href="${f}"`)).map((f) => `<link rel="modulepreload" href="${f}">`).join('');
+  return html.replace('</head>', () => `${links}</head>`);
+}
+
 /** Every page of dist, as paths under it (lib/pages.mjs: not the rounds' fragments under /ex/). */
 export const pagesOf = (/** @type {string} */ dist) => (function all(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(dir, e.name)) : isPage(path.relative(dist, path.join(dir, e.name)).split(path.sep).join('/')) ? [path.join(dir, e.name)] : [])); })(dist);
 
@@ -147,8 +159,8 @@ function run(dist) {
   const pages = pagesOf(dist);
   let cut = 0;
   for (const file of pages) {
-    const html = fs.readFileSync(file, 'utf8'), out = pruneSprite(html);
-    if (out !== html) { fs.writeFileSync(file, out); cut += Buffer.byteLength(html) - Buffer.byteLength(out); }
+    const html = fs.readFileSync(file, 'utf8'), cutTo = pruneSprite(html), out = namesImports(cutTo, (src) => fs.readFileSync(path.join(dist, src), 'utf8'));
+    if (out !== html) { fs.writeFileSync(file, out); cut += Buffer.byteLength(html) - Buffer.byteLength(cutTo); }
   }
   console.log(`minify-dist: the icon sprite cut to each page's own glyphs, ${(cut / 1048576).toFixed(2)} MB before compression`);
   const a = readdress(dist, pages);
