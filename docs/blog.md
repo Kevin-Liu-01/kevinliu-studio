@@ -26,7 +26,7 @@ Kevin, 2026-12-30: "also need new graphics for all". Each post has one 3D scene 
 a joke in it, a crowd or a place behind it, things falling or running. Rules in the kit's `BRIEF.md`.
 
 - The scenes and the kit are Blender 5.2 scripts in `~/k7-rescue/blog-art` (`kit.py`, `scenes/<id>.py`). They read the
-  post's colors from its `meta.ts`. `blender -b --factory-startup -P kit.py -- <id>` renders `out/<id>.png`, 2880 x 1280
+  post's colors from its `meta.ts`. `blender -b --factory-startup -P kit.py -- <id>` renders `out/<id>.png`, 2400 x 1067
   on no ground; then `node scripts/blog-art.mjs ~/k7-rescue/blog-art/out <id>` writes both files here.
 - It has no ground of its own, so the page's color shows through and no edge is seen. It may run off the left, right and
   bottom. The top tenth stays empty: the title stands there, on the page, on a tile and on the share image.

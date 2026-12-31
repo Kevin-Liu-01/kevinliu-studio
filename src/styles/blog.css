@@ -36,12 +36,12 @@
 @media (max-width: 699px) { .scene > .mx pre { display: none; } }
 
 /* ---------- the toy, among the words ---------- */
-.bench { margin: clamp(28px, 4vw, 56px) 0 clamp(8px, 1.4vw, 20px); padding: clamp(24px, 4vw, 56px) var(--g); background: var(--pg); color: var(--pi); }
+.playband { margin: clamp(28px, 4vw, 56px) 0 clamp(8px, 1.4vw, 20px); padding: clamp(24px, 4vw, 56px) var(--g); background: var(--pg); color: var(--pi); }
 /* the stage and its controls fit the window together */
-.bench .toy { max-width: min(1080px, calc((100svh - 260px) * var(--ratio))); margin-inline: auto; }
-@media (max-width: 699px) { .bench .toy { max-width: none; } }
-:root[data-mode='machine'] .bench .toy { visibility: hidden; }
-:root[data-mode='machine'] article > .bench > .mx { padding-inline: max(var(--g), calc(50% - 360px)); font: 500 15px/1.5 var(--mono); }
+.playband .toy { max-width: min(1080px, calc((100svh - 260px) * var(--ratio))); margin-inline: auto; }
+@media (max-width: 699px) { .playband .toy { max-width: none; } }
+:root[data-mode='machine'] .playband .toy { visibility: hidden; }
+:root[data-mode='machine'] article > .playband > .mx { padding-inline: max(var(--g), calc(50% - 360px)); font: 500 15px/1.5 var(--mono); }
 
 /* ---------- the words ---------- */
 .words { max-width: 720px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--g) 0; box-sizing: content-box; font: 400 19px/1.62 var(--sans); color: var(--ink-1); }

@@ -40,7 +40,7 @@ const jsonld = graph(
         <p class="by sw"><span class="hx"><a href="/about" rel="author">{NAME}</a><time datetime={post.written}>{monthOf(post.written)}</time><span>{post.minutes} min</span></span><span class="mx" set:html={mdHtml(md.by)} /></p>
         <div class="sw text first"><div class="hx" set:html={before} /><div class="mx" set:html={mdHtml(md.words[0] ?? '')} /></div>
       </div>
-      <div class="sw bench"><div class="hx"><slot /></div><p class="mx" set:html={mdHtml(md.toy)} /></div>
+      <div class="sw playband"><div class="hx"><slot /></div><p class="mx" set:html={mdHtml(md.toy)} /></div>
       {after && <div class="words"><div class="sw text"><div class="hx" set:html={after} /><div class="mx" set:html={mdHtml(md.words[1] ?? '')} /></div></div>}
     </article>
     {post.cards.length > 0 && <nav class="made" aria-label={l.t('frame.cards')}>

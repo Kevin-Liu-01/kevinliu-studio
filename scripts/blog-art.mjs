@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Turns each post's render into the two pictures the site serves, src/blog/<id>/art.webp (whole, 2400 x 1067) and
-// poster.webp (its middle, 1200 x 800: tiles and phones). A render is a 2880 x 1280 PNG with no ground, so the post's
+// poster.webp (its middle, 1200 x 800: tiles and phones). A render is a 2400 x 1067 PNG with no ground, so the post's
 // own color shows through; the scenes and the Blender kit are kept outside this repository (docs/blog.md).
 //   node scripts/blog-art.mjs <folder of <id>.png> [id ...]
 import fs from 'node:fs';
@@ -13,11 +13,11 @@ const ids = only.length ? only : fs.readdirSync(path.join(ROOT, 'src/blog'), { w
 const one = async (/** @type {string} */ id) => {
   const file = path.join(from, `${id}.png`);
   const { width: w, height: h } = await sharp(file).metadata();
-  if (w !== 2880 || h !== 1280) throw new Error(`${id}: ${w} x ${h}, not 2880 x 1280`);
+  if (w !== 2400 || h !== 1067) throw new Error(`${id}: ${w} x ${h}, not 2400 x 1067`);
   const { data } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   // the title stands over the top edge: nothing solid may touch it, and the last of the floor's shadow fades out there
   let top = 0;
-  const FADE = 90;
+  const FADE = 75;
   for (let y = 0; y < FADE; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4 + 3, a = data[i] ?? 0;
     if (y < 8) top = Math.max(top, a);
@@ -30,7 +30,7 @@ const one = async (/** @type {string} */ id) => {
     fs.writeFileSync(out, await picture.webp({ quality: 80, alphaQuality: 80, effort: 5 }).toBuffer());
     return Math.round(fs.statSync(out).size / 1024);
   };
-  const art = await save('art', whole.clone().resize(2400, 1067)), poster = await save('poster', whole.clone().extract({ left: 480, top: 0, width: 1920, height: 1280 }).resize(1200, 800));
+  const art = await save('art', whole.clone()), poster = await save('poster', whole.clone().extract({ left: 400, top: 0, width: 1600, height: 1067 }).resize(1200, 800));
   console.log(`${id} ${art} KB, ${poster} KB`);
 };
 for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(one));
