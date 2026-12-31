@@ -7,9 +7,10 @@ og:images in all my links. and make more links!"
 
 | Part | Where | What |
 | --- | --- | --- |
-| Title, description, canonical, robots | `src/components/Seo.astro` | A description is one sentence of 50 to 170 characters; the 404 is `noindex` without a canonical. No hreflang: the site is English only. |
+| Title, description, canonical, robots | `src/components/Seo.astro` | A description is one sentence of 50 to 170 characters; the 404 is `noindex` without a canonical. Every page names its eight languages (hreflang); a blog post is in English only and names none. An English page's title says what the page is in the words people search (`src/lib/search.ts`; a post's is `search` in its `meta.ts`). |
 | Share card | `Seo.astro`, `src/lib/share.ts` | `og:image` 1200 x 630 JPEG with `og:image:alt`, `twitter:card` `summary_large_image`. Home and the cards use the rounds' `public/og/<id>.jpg` (no share video since 2026-12-03); `/about`, `/cards`, `/battle`, `/battle/arena` and the 404 use `/share/<name>.jpg`, built at build time from the cards' own share images and Katagami Round (satori lays out, sharp rasters). |
 | JSON-LD | `src/lib/schema.ts` | One `@graph` per page: `WebSite`, `Person` (Kevin, `@id` `/#kevin`, the same node everywhere, with `worksFor` General Translation since 2026-11-13), the page (`CollectionPage`, `ItemPage`, `ProfilePage`, `WebPage`), its `BreadcrumbList`, and what it is about: the `ItemList` of cards, a card's project (`SoftwareApplication`, `VideoGame`, `WebSite` or `CreativeWork`) with a `SoftwareSourceCode` node when its repository is public, or the battle's `VideoGame`. No ratings, reviews, offers or FAQ markup: the guard fails on them. |
+| Blog | `src/blog/posts.ts`, `docs/blog.md` | `og:type` article with its day and tags, a `BlogPosting` in one `Blog` (headline, days, keywords, length, the cards it is about), a share image drawn from its toy, a Markdown twin, `/blog.xml` with every post's words, and a list in `llms.txt`. |
 | Answer first | `answerOf()` in `src/lib/cards.ts`, `src/lib/twins.ts` | A card page and its twin open with "<Card> is <its line>". `/about` and its twin open with the bio; `/about` ends with a few questions that have real answers. |
 | Markdown twin | `src/lib/twins.ts`, `vercel.json` | Every twin answers `text/markdown` with `Link: <page>; rel="canonical"`, so search engines fold it into its page. Markdown carries no meta tags, so a twin cannot have a share image of its own. |
 | Sitemap | `astro.config.mjs`, `scripts/lastmod.mjs` | Every indexable page with `lastmod`: the day what the page prints (its text, JSON-LD and pictures) last changed, from `lastmod.json` (ADR 0003). |
@@ -18,6 +19,7 @@ og:images in all my links. and make more links!"
 
 - Card pages: live site, public source, the battle with that card leading (`teamFor()`), three related cards
   (`relatedOf()`, shared disciplines), previous and next.
+- `/blog`: linked from every header. A post links the cards it is about and three posts near it; a card page links the posts about it.
 - `/cards`: every card with its year, line, live site and public source.
 - Footer: profiles, email, `/cards`, the page's twin and `llms.txt`; the Machine view's footer adds `llms-full.txt` and the sitemap.
 - Repositories GitHub answers 404 for without a sign-in are listed in `src/lib/closed-repos.mjs` and never linked: not by the card pages, twins and JSON-LD (`repoOf` in `src/lib/cards.ts`), nor by the pinned commit on the wall's and the battle's card faces (`scripts/sync.mjs` rewrites each `markup.js` `NOLINK` from the same list).

@@ -8,7 +8,7 @@ import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
 import { ROOMS, SERIES, PHOTOS, GALLERY, CAMERA, PLACE, YEAR, photoSrc, type Photo, type Room } from './photography';
-import { POSTS, monthOf, type Full } from '../blog/posts';
+import { POSTS, monthOf, postsAbout, type Full } from '../blog/posts';
 import { LAUNCHES, REELS, launchSrc, launchCredits, clock, type Launch, type Reel } from './launches';
 
 const ring = rules.ring as string[];
@@ -141,6 +141,7 @@ export function cardParts(f: Fighter, code = DEFAULT) {
     trait: f.trait ? `**${l.cardName(f.trait.name)}**. ${ruleIn(f, code)} ${t('twin.receipt')}: \`${f.trait.receipt}\`` : null,
     moves: f.moves.map((m, j) => `- ${moveLineIn(f, j, code)} ${t('twin.receipt')}: \`${m.receipt}\``),
     related: relatedOf(f).map((g) => `- ${link(g, code)} (${discs(g, code).join(', ')})`),
+    posts: code === DEFAULT ? postsAbout(f.id).map((p) => `- [${p.title}](${SITE}${p.path})`) : [], // the posts about it, on the English page
     pinned: f.pinned ? t('twin.pinned', { sha: f.pinned.sha, date: f.pinned.date }) : null,
     every: `${t('twin.everyCard')}: ${at(code, '/cards')}`,
   };
@@ -163,7 +164,7 @@ ${p.moves.join('\n')}
 
 ${p.related.join('\n')}
 
-${p.pinned ? `${p.pinned}\n\n` : ''}${p.every}
+${p.posts.length ? `## ${t('frame.blog')}\n\n${p.posts.join('\n')}\n\n` : ''}${p.pinned ? `${p.pinned}\n\n` : ''}${p.every}
 `;
 }
 

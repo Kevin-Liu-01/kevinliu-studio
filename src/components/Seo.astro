@@ -4,6 +4,7 @@
 import { NAME, HANDLE, SITE, abs } from '../lib/site';
 import { LOCALES, localeOf, lp, split, englishOnly } from '../i18n/locales.mjs';
 import { twinOf } from '../lib/twins';
+import { searchTitle } from '../lib/search';
 
 interface Props {
   title: string;
@@ -26,7 +27,7 @@ const { title, description, path, share, og = share ? undefined : 'home', imageA
 const { code, path: base } = split(path);
 const here = localeOf(code);
 const editions = noindex || englishOnly(base) ? [] : LOCALES;
-const fullTitle = Astro.props.fullTitle ?? (base === '/' ? title : `${title} | ${NAME}`);
+const fullTitle = searchTitle(path) ?? Astro.props.fullTitle ?? (base === '/' ? title : `${title} | ${NAME}`);
 // the one place a description is cut (scripts/architecture.test.mjs): a translated one keeps to the 160 characters a
 // result shows, its first sentences that fit, else cut at a word (at a character in a language without spaces) with an
 // ellipsis. English descriptions are written to fit and print whole (the home page's runs to 169)

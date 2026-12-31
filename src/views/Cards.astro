@@ -6,7 +6,7 @@ import VIEW from '../scripts/card-view.js?raw';
 import FILTER from '../scripts/filter.js?raw';
 import '../styles/cards.css';
 import { fighters, repoOf, miniHtml, hueOf, M } from '../lib/cards';
-import { projectIn, cardPath, cardsLead, host, cardsRows, whatIn } from '../lib/twins';
+import { projectIn, cardPath, descriptionIn, cardsLead, host, cardsRows, whatIn } from '../lib/twins';
 import { mdHtml } from '../lib/machine';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
@@ -26,7 +26,7 @@ const print = (id: string) => code === 'en'
   : versioned(`/editions/${code}/${id}.webp`);
 const title = l.t('cards.title');
 const rows = cardsRows(code);
-const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l.t('cards.pageName', { name: NAME }), description: CARDS_LEAD, image: `${SITE}/share/cards.jpg`, crumbs: [[title, l.p('/cards')]], mainEntity: { '@id': cardList['@id'] }, code }), cardList);
+const jsonld = graph(page({ path: l.p('/cards'), type: 'CollectionPage', name: l.t('cards.pageName', { name: NAME }), description: descriptionIn(code), image: `${SITE}/share/cards.jpg`, crumbs: [[title, l.p('/cards')]], mainEntity: { '@id': cardList['@id'] }, code }), cardList);
 // the disciplines in the order the cards first use them
 const discs = [...new Set(fighters.flatMap((f) => f.disciplines))];
 // the filter: one press commits the choice and shows it in the next frame (the list's hidden flags change in the same
@@ -35,7 +35,7 @@ const words = (d: string) => d.replace(/\s+/g, '-');
 // a score (7 v 7) never breaks at its v; the site's key is always last in its row, so a card with no source keeps it in place
 const score = (t: string) => t.replace(/(\d) v (\d)/g, '$1\u00a0v\u00a0$2');
 ---
-<Base seo={{ title, description: CARDS_LEAD, path: l.p('/cards'), share: 'cards', imageAlt: l.t('cards.imageAlt', { n: fighters.length, name: NAME }), jsonld }}>
+<Base seo={{ title, description: descriptionIn(code), path: l.p('/cards'), share: 'cards', imageAlt: l.t('cards.imageAlt', { n: fighters.length, name: NAME }), jsonld }}>
   <main class="cards-page" id="main">
     <div class="cards-head">
       <div class="sw hw"><h1>{title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(`# ${title}`)} /></div>

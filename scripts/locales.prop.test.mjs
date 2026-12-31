@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CODES, OTHER, DEFAULT, lp, split } from '../src/i18n/locales.mjs';
+import { CODES, OTHER, DEFAULT, lp, split, englishOnly } from '../src/i18n/locales.mjs';
 import { fighters } from '../src/lib/cards.ts';
 import { property, int, pick, oneOf, map, array, record, string } from './lib/prop.mjs';
 import { mutant, refuted } from './lib/mutant.mjs';
@@ -20,6 +20,8 @@ const IDS = fighters.map((f) => f.id);
 // every route the site builds in English (src/pages), card pages and share images expanded; each language has the same
 // paths under its code (robots.txt and the share images are English only, which split and lp do not need to know)
 const PAGES = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/arena', '/404', ...IDS.map((id) => `/cards/${id}`)];
+// the blog is in English only: lp gives it one address in every language (locales.mjs englishOnly)
+const BLOG = ['/blog', '/blog/ordered-dithering'];
 const FILES = ['/llms.txt', '/llms-full.txt', '/robots.txt', '/gallery.js', '/records.js', '/battle-strings.js', '/index.md',
   ...PAGES.filter((p) => p !== '/' && p !== '/404').map((p) => `${p}.md`), ...['home', 'about', 'launches', 'photography', 'cards', 'battle', 'arena', '404', ...IDS].map((n) => `/share/${n}.jpg`)];
 const ROUTES = [...PAGES, ...FILES];
@@ -29,6 +31,10 @@ const roundTrips = (lpf, splitf) => ({ c, p }) => {
   if (got.code !== c || got.path !== p) throw new Error(`lp(${c}, ${p}) = ${lpf(c, p)}, split gives ${JSON.stringify(got)}`);
   return true;
 };
+test('an English-only page has one address in every language', () => {
+  for (const p of BLOG) for (const c of CODES) { assert.ok(englishOnly(p)); assert.equal(lp(c, p), p); varyExact(routes)({ c: DEFAULT, p }); assert.ok(negotiated(routes)(p)); }
+  for (const p of ROUTES) assert.ok(!englishOnly(p), p);
+});
 test('split(lp(c, p)) is {c, p} for every language and every route, and no English route opens on a language code', () => {
   assert.equal(CODES.length, 8);
   for (const p of ROUTES) assert.ok(!OTHER.includes(p.split('/')[1] ?? ''), p);

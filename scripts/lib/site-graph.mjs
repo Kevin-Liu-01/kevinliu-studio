@@ -2,12 +2,14 @@
 // scripts/site-graph.prop.test.mjs, run by verify-build.mjs):
 // - every page but a 404 has exactly one canonical, and it names the page itself; a 404 has none;
 // - every <img> has an alt (empty for decoration), and no page repeats an id;
-// - hreflang is reciprocal: every page an alternate names is a page, and names the same alternates back;
+// - hreflang is reciprocal: every page an alternate names is a page, and names the same alternates back; a page in
+//   English only (the blog) names none;
 // - the sitemap lists exactly the pages that are not a 404, each with the language alternates its page names;
 // - each language's llms.txt names every page of that language by its Markdown twin.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPage } from './pages.mjs';
+import { englishOnly } from '../../src/i18n/locales.mjs';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** @typedef {{ pages: Map<string, string>, sitemap: string, llms: Map<string, string> }} Site
@@ -37,6 +39,7 @@ export function siteProblems(site, { SITE, OTHER }) {
   // hreflang: each page an alternate names is a page whose alternates are the same set
   const same = (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
   for (const [page, mine] of alts) {
+    if (englishOnly(page.replace(/\.html$/, ''))) { if (mine.size) out.push(`${page}: names a translation, and it is in English only`); continue; }
     if (![...mine.values()].includes(urlOf(page))) out.push(`${page}: its alternates do not name the page itself`);
     for (const [lang, url] of mine) {
       const other = pageOf(url), theirs = other === null ? undefined : alts.get(other);

@@ -2113,3 +2113,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Localize move and trait names too, including signature abilities, tower moves and the battle log.
   Keep project names as printed. `src/i18n/card-names.json` maps each engine name to its display labels.
   The battle engine, artwork, receipts and replay records continue to use the original names and IDs.
+
+## 2026-12-30 The blog
+
+- Kevin: "add my blog back! optimize everything for seo and metadata and keywords relevant to me. make it super awesome in my
+  100x consumer style", with Sam Rose's advice for interactive posts. Each post opens on a toy on its own color, edge to
+  edge, and the words follow. Posts are in English only. `docs/blog.md` holds the rules.
+- The post about the General Translation brand is held back: that company is named only on the Atlas card, and the post
+  needs its sign-off. Drawings of characters someone else owns stay out of the art post.

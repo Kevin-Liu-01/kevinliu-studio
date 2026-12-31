@@ -19,7 +19,7 @@ import { PHONE } from './phone-memory.mjs';
 import { check as budgets, br } from './budgets.mjs';
 import { memo, fingerprint, sha256 as shaOf } from './lib/memo.mjs';
 import { jpegSize, shareTagProblems, PAGES_MIN } from './lib/checks.mjs';
-import { LOCALES, OTHER, localeOf } from '../src/i18n/locales.mjs';
+import { LOCALES, OTHER, localeOf, englishOnly } from '../src/i18n/locales.mjs';
 import { SITE } from '../src/lib/site.ts';
 import { why } from './lib/why.mjs';
 import { codeRefs, buildId } from './minify-dist.mjs';
@@ -53,7 +53,7 @@ for (const dest of Object.keys(PHONE)) {
 // Astro publishes any .md under src/pages as a page (agent-docs scaffold writes a SKILL.md there; AGENTS.md)
 for (const f of walk(path.join(ROOT, 'src/pages')).filter((f) => f.endsWith('.md'))) fail(path.relative(ROOT, f), 'Astro publishes a .md under src/pages as a page; the routes skill is src/SKILL.md');
 
-for (const need of ['/index.html', '/cards.html', '/cards.md', '/share/about.jpg', '/share/photography.jpg', '/photography.html', '/share/cards.jpg', '/share/battle.jpg', '/share/arena.jpg', '/share/404.jpg', '/about.html', '/battle.html', '/battle/arena.html', '/404.html', '/robots.txt', '/llms.txt', '/llms-full.txt', '/index.md', '/sitemap-index.xml', '/favicon.ico', '/site.webmanifest']) {
+for (const need of ['/index.html', '/cards.html', '/cards.md', '/blog.html', '/blog.md', '/blog.xml', '/share/blog.jpg', '/share/about.jpg', '/share/photography.jpg', '/photography.html', '/share/cards.jpg', '/share/battle.jpg', '/share/arena.jpg', '/share/404.jpg', '/about.html', '/battle.html', '/battle/arena.html', '/404.html', '/robots.txt', '/llms.txt', '/llms-full.txt', '/index.md', '/sitemap-index.xml', '/favicon.ico', '/site.webmanifest']) {
   if (!exists(need)) fail(need, 'missing');
 }
 // every page and text file in every language (src/i18n/locales.mjs)
@@ -129,7 +129,8 @@ for (const f of htmls) {
   if (html.match(/<html lang="([^"]+)"/)?.[1] !== want) fail(page, `html lang is not ${want}`);
   const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   // the same page in every language, each one existing, and English as x-default
-  if (!is404(page)) {
+  if (englishOnly(page.replace(/\.html$/, ''))) { if (/<link rel="alternate" hreflang=/.test(html)) fail(page, 'an English-only page names a translation (locales.mjs englishOnly)'); }
+  else if (!is404(page)) {
     const alts = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
     for (const l of [...LOCALES.map((x) => x.lang), 'x-default']) {
       const u = alts[l];
@@ -247,7 +248,7 @@ const sitemap = files.filter((f) => /sitemap-\d+\.xml$/.test(f)).map((f) => fs.r
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (listed.length < PAGES_MIN * LOCALES.length) fail('sitemap', `${listed.length} URLs`);
 for (const c of ['', ...OTHER.map((x) => `/${x}`)]) if (!listed.includes(`${SITE}${c}/cards`)) fail('sitemap', `does not list ${c}/cards`);
-if ((sitemap.match(/<xhtml:link rel="alternate" hreflang=/g) ?? []).length < listed.length * LOCALES.length) fail('sitemap', 'a page lacks its alternates in every language');
+if ((sitemap.match(/<xhtml:link rel="alternate" hreflang=/g) ?? []).length < listed.filter((u) => !englishOnly(u.slice(SITE.length))).length * LOCALES.length) fail('sitemap', 'a page lacks its alternates in every language');
 // lastmod is left out where git history cannot date a page (astro.config.mjs), so only its shape is checked
 for (const m of sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) if (Number.isNaN(Date.parse(m[1])) || Date.parse(m[1]) > Date.now() + 864e5) fail('sitemap', `lastmod ${m[1]}`);
 for (const u of listed) if (/\/404$|\/$(?<!studio\/)/.test(u)) fail('sitemap', `lists ${u}`);
