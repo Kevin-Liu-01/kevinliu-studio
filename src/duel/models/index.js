@@ -11,7 +11,7 @@ export async function loadModel(/** @type {string} */ id) { if (BUILD[id]) retur
 // every fighter gets about the same presence: the same face area, within a box
 const FIT = { area: 5.6, w: 3.0, h: 2.6 };
 // a few whose outline is mostly air stand bigger
-const PRESENCE = /** @type {Record<string, number>} */ ({ 'agent-machines': 1.12, 'agent-pets': 1.2, ariadne: 1.1, ashsong: 1.15, atlas: 1.2, aurematica: 1.14, 'bday-land': 1.15, 'dedalus-terminal': 1.2, emberfold: 1.12, entropic: 1.25, fieldwork: 1.06, hackprinceton: 1.2, 'kevin-wiki': 1.22, 'lootbox-simulator': 1.2, mailroom: 1.12, ommc: 1.1, podium: 1.25, powerlifting: 1.2, prototemplate: 1.1, redline: 1.04, relay: 1.05, 'sandbox-arena': 1.12, sevenfold: 1.25, turboslide: 1.2 });
+const PRESENCE = /** @type {Record<string, number>} */ ({ 'agent-machines': 1.12, 'agent-pets': 1.2, ariadne: 1.1, ashsong: 1.15, atlas: 1.2, aurematica: 1.14, 'bday-land': 1.15, 'dedalus-terminal': 1.2, emberfold: 1.12, entropic: 1.25, fieldwork: 1.06, glyphfield: 1.2, hackprinceton: 1.2, 'kevin-wiki': 1.22, 'local-search': 1.25, 'lootbox-simulator': 1.2, mailroom: 1.45, ommc: 1.3, podium: 1.25, powerlifting: 1.2, prototemplate: 1.35, redline: 1.3, relay: 1.05, 'sandbox-arena': 1.12, sevenfold: 1.25, 'sigil-ui': 1.25, turboslide: 1.2 });
 const still = { charge: 0, strike: 0, hurt: 0, go: 0 };
 
 /** @returns {{ root: any, tick: (t: number, a: any) => void, size: any, u: any, dispose: () => void }} */

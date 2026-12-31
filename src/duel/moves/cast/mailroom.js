@@ -1,5 +1,7 @@
 // Mailroom: rules that sort mail as it lands, five questions an AI asks, plain words turned into a search, and Undo.
 import { text, box, win, typed, caret, check, chip, ramp, line, INK, DIM, LINE } from '../ui.js';
+import { plate } from '../parts.js';
+import { rbox, fuse } from '../../models/kit.js';
 
 const envelope = (/** @type {any} */ x) => x.geo('env', () => { const { THREE } = x, s = new THREE.Shape(); s.moveTo(-0.32, -0.21); s.lineTo(0.32, -0.21); s.lineTo(0.32, 0.21); s.lineTo(-0.32, 0.21); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 }); });
 const paper = (/** @type {any} */ x, /** @type {string} */ tag) => x.mat('#ffffff', { map: null, rough: 0.6, glow: 0.12, name: tag });
@@ -63,5 +65,43 @@ export default {
     s.open(200); await x.wait(640); x.release(0); x.A.bob(x.side);
     await Promise.all(Array.from({ length: x.some(7) }, async (_, i) => { await x.wait(i * 45); const q = (i / 7) * 6.28, a = x.home.clone().add(x.V(Math.cos(q) * 3, 0.4 + (i % 3) * 0.9, Math.sin(q) * 2.2)), b = x.from(0.75, 0.2); await x.prop(letter(x, x.pick(['#4d8dff', '#1fcf8f', '#ff8a1f'])), async (m) => { await x.tween(420, (/** @type {number} */ k) => { m.position.lerpVectors(a, b, k); m.position.y += Math.sin(k * Math.PI) * 0.8; m.rotation.y = -k * 9; m.scale.setScalar(1.1 - k * 0.8); }, x.ease.in); }); x.spr({ p: b, tile: 'star', c: '#a6f2d4', k: 1.6, s: [0.5, 0], life: 0.3, add: 0.3 }); }));
     x.ring(x.home, x.d.hue, { r: 2.4 }); s.close(); await x.wait(80);
+  },
+  // the whole inbox leaves its back at once and hangs in three ranks: labelled, archived, thrown out. The first two fly home sorted;
+  // the expired codes close round the foe, and the bin they belong in comes down over the lot
+  async 'clean-sweep'(x) {
+    const { THREE, V } = x, rows = x.calm ? 3 : x.touch ? 4 : 6, wide = 4, n = rows * wide, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(), P = V(), A = V(), B = V(), C = new THREE.Color(), W = new THREE.Color('#ffffff'), TAU = Math.PI * 2;
+    const sorts = [['Labeled', '#8b5cff', 212], ['Archived', '#1fb573', 148], ['Expired codes', '#e0179a', 36]], codes = ['481 204', '907 355', '116 820', '640 271'];
+    const face = (/** @type {number} */ c) => x.pic(`sweep${c}`, 184, 128, (/** @type {any} */ g) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 184, 128); if (c === 2) { text(g, 'your code', 92, 34, { size: 24, align: 'center', color: DIM }); text(g, codes[1], 92, 78, { size: 42, weight: 800, align: 'center', color: INK, mono: true }); line(g, [[18, 80], [166, 80]], '#e0179a', 7); } else { line(g, [[2, 4], [92, 72], [182, 4]], '#aeb6c6', 6); if (c === 0) box(g, 14, 88, 84, 28, 8, '#8b5cff'); else line(g, [[128, 98], [142, 112], [166, 84]], '#1fb573', 9); } line(g, [[2, 2], [182, 2], [182, 126], [2, 126], [2, 2]], '#c3cad8', 5);
+    });
+    const slip = x.geo('slip', () => new THREE.BoxGeometry(0.44, 0.306, 0.025)), ranks = sorts.map((_, c) => x.add(x.inst(slip, x.mat('#ffffff', { map: face(c), rough: 0.6, emissive: '#ffffff', emissiveIntensity: 0.12 }), n)));
+    const signs = sorts.map(([w, c, k], i) => { const p = plate(x, `sign${i}`, [1.78, 0.44, 0.1], String(c), 460, (/** @type {any} */ g, /** @type {number} */ w0, /** @type {number} */ h0) => { g.fillStyle = c; g.fillRect(0, 0, w0, h0); text(g, String(w), 26, h0 / 2 + 2, { size: 46, weight: 800, color: '#ffffff', max: 300 }); text(g, String(k), w0 - 26, h0 / 2 + 2, { size: 46, weight: 800, color: '#ffffff', align: 'right', mono: true }); }); p.visible = false; return x.add(p); });
+    const mid = (/** @type {number} */ c) => (c - 1) * 2.02, seeds = Array.from({ length: n * 3 }, () => [x.rnd(0, TAU), x.rnd(0.6, 1.5), x.rnd(-1, 1)]), out = x.from(0.85, -0.5), home = x.from(0.72, 0.1), big = Math.max(x.foeSize.x, x.foeSize.z) * 0.5 + 0.5, tall = Math.max(2.5, x.foeSize.y + 0.2), sgn = x.side === 'player' ? 1 : -1;
+    const draw = (/** @type {number} */ t) => {
+      for (let c = 0; c < 3; c++) for (let i = 0; i < n; i++) {
+        const [q = 0, r = 1, z = 0] = seeds[c * n + i], row = Math.floor(i / wide), col = i % wide, late = (i / n) * 0.22 + c * 0.04, k = x.ease.out(ramp(t, late, late + 0.42)), hold = 0.62 + row * 0.055 + c * 0.05, on = ramp(t, hold, hold + 0.1);
+        B.set(mid(c) + (col - (wide - 1) / 2) * 0.475, 2.72 - row * 0.345, 0); const w = (1 - k) * 5 + q; P.lerpVectors(out, B, k); P.x += Math.cos(w) * r * Math.sin(k * Math.PI) * 1.5; P.y += Math.sin(k * Math.PI) * (1.1 + z * 0.8); P.z += Math.sin(w) * r * Math.sin(k * Math.PI) * 1.6; let s = Math.min(1, k * 4) * (1 + Math.sin(on * Math.PI) * 0.28), rx = (1 - k) * 7 * z, ry = (1 - k) * 9, rz = (1 - k) * 4 * z;
+        const go = 1.12 + row * 0.018 + col * 0.012;
+        if (c < 2) { const e = ramp(t, go, go + 0.34); if (e > 0) { P.lerp(home, e * e); P.y += Math.sin(e * Math.PI) * 0.7; s *= 1 - e * 0.85; if (e >= 1) s = 0; ry += e * 5; } }
+        else { const e = ramp(t, go, go + 0.4); if (e > 0) { const a = q + (t - go) * 9.5, shut = ramp(t, 1.86, 2.1), d = big * (1.12 - shut * 0.75) + z * 0.14; A.set(x.ground.x + Math.cos(a) * d, 0.25 + ((i + 0.5) / n) * (tall - 0.5), x.ground.z + Math.sin(a) * d); P.lerp(A, e); P.y += Math.sin(e * Math.PI) * 0.9; ry = ry * (1 - e) + (Math.PI / 2 - a) * e; rz = z * 0.5 * e; s *= 1 + e * 0.35; if (t > 2.12) s = 0; } }
+        ranks[c].setMatrixAt(i, M.compose(P, Q.setFromEuler(E.set(rx, ry, rz)), S.setScalar(Math.max(0.0001, s)))); ranks[c].setColorAt(i, C.set(String(sorts[c]?.[1])).lerp(W, 1 - on * 0.42));
+      }
+      for (const m of ranks) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+      signs.forEach((p, c) => { const k = x.ease.back(ramp(t, 0.42 + c * 0.09, 0.62 + c * 0.09)), e = ramp(t, 1.1, 1.24); p.visible = k > 0 && e < 1; p.position.set(mid(c), 3.2 + e * 0.5, 0.02); p.rotation.x = (1 - k) * 1.6; p.scale.setScalar(Math.max(0.001, k * (1 - e))); });
+    };
+    // the bin, mouth down, its name the right way up
+    const bin = new THREE.Group(), bw = big * 2 + 0.2, bd = big * 1.8 + 0.2; bin.add(x.mesh(x.geo(`bin${bw.toFixed(2)},${tall.toFixed(2)}`, () => fuse(rbox(bw, 0.16, bd, 0.05, 2).translate(0, tall, 0), ...[1, -1].flatMap((s) => [rbox(0.14, tall, bd, 0.05, 2).translate((s * bw) / 2, tall / 2, 0), rbox(bw, tall, 0.14, 0.05, 2).translate(0, tall / 2, (s * bd) / 2)]))), x.mat('#1d1a22', { rough: 0.5 })), x.mesh(x.geo(`rim${bw.toFixed(2)}`, () => fuse(...[1, -1].flatMap((s) => [rbox(0.24, 0.2, bd + 0.24, 0.06, 2).translate((s * bw) / 2, 0.1, 0), rbox(bw + 0.24, 0.2, 0.24, 0.06, 2).translate(0, 0.1, (s * bd) / 2)]))), x.mat('#f5f3f8', { rough: 0.4 })));
+    for (const s of [1, -1]) { const p = plate(x, 'trash', [bw * 0.8, bw * 0.3, 0.08], '#e0179a', 640, (/** @type {any} */ g, /** @type {number} */ w0, /** @type {number} */ h0) => { g.fillStyle = '#d61fb2'; g.fillRect(0, 0, w0, h0); text(g, 'TRASH', w0 / 2, h0 / 2 + 8, { size: 196, weight: 800, align: 'center', color: '#ffffff', mono: true }); }); p.position.set(0, tall * 0.55, s * (bd / 2 + 0.09)); if (s < 0) p.rotation.y = Math.PI; bin.add(p); }
+    bin.visible = false; bin.rotation.y = x.sight().yaw; x.add(bin);
+    try {
+      draw(0); x.see('show', 300); x.release(0.15); x.gust(x.home, 1.4); for (let i = 0; i < x.some(14); i++) x.spr({ p: out, v: x.sph(5).setY(x.rnd(1, 6)), tile: 'star', c: x.pick(['#ff5fd6', '#ffffff']), k: 1.4, s: [0.34, 0], life: x.rnd(0.4, 0.8), add: 0.3 });
+      const run = x.tween(2150, (/** @type {number} */ k) => draw(k * 2.15), x.ease.linear); await x.wait(1130); x.see('foe', 380);
+      await x.wait(330); x.A.bob(x.side); x.ring(x.home, '#a97bff', { r: 2.4 }); x.spr({ p: home, tile: 'star', c: '#ffffff', k: 1.6, s: [0.4, 1.4, 0], life: 0.35, add: 0.4 });
+      await x.wait(230); bin.visible = true; x.gust(x.ground, 1.2); await x.tween(270, (/** @type {number} */ k) => { bin.position.copy(x.ground).setY((1 - k) * 6.2); bin.rotation.z = sgn * (1 - k) * 0.9; bin.rotation.x = (1 - k) * -0.5; }, x.ease.in);
+      x.shake(0.7); x.dust(x.ground, 20, 1.8); x.ring(x.ground, x.d.hue, { r: 3.6, ms: 340 }); x.tween(180, (/** @type {number} */ k) => { const q = Math.sin(k * Math.PI); bin.scale.set(1 + q * 0.09, 1 - q * 0.14, 1 + q * 0.09); }); await run;
+      await x.tween(170, (/** @type {number} */ k) => { bin.position.y = Math.abs(Math.sin(k * 19)) * 0.09; bin.rotation.z = Math.sin(k * 26) * 0.05; }, x.ease.linear);
+      const c = x.at(0.5, 0); for (let i = 0; i < x.some(34); i++) { const v = x.sph(x.rnd(4, 9)); v.y = Math.abs(v.y) + 2; x.block({ p: c.clone().add(x.sph(big * 0.7)), v, c: x.pick(['#1d1a22', '#1d1a22', '#d61fb2', '#f5f3f8']), s: V(x.rnd(0.2, 0.75), x.rnd(0.15, 0.5), 0.07), life: x.rnd(0.7, 1.3) }); }
+      bin.visible = false; x.shock(c, '#ff5fd6', { r: 3.2 }); x.light(c, '#ff5fd6', 50); x.tear?.(c, 0.8); x.hit(0, 1); await x.wait(90);
+    } finally { for (const m of [...ranks, ...signs, bin]) x.drop(m); }
   },
 };

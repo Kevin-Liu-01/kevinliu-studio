@@ -1,6 +1,7 @@
 // Prototemplate: a black hole that bends the page's ruled lines, ten patterns of square dots on one canvas, glyphs of eight
 // writing systems in the rain, and a headline that breaks up and stands again in the next language.
 import { text, SANS } from '../ui.js';
+import { plate } from '../parts.js';
 import { rbox, cyl, rng } from '../../models/kit.js';
 import { camera, NOISE, OUT } from '../../gfx.js';
 
@@ -15,6 +16,24 @@ const RAIN = [...'aegRkß', ...'字文言語の', ...'لغةعمس', ...'гов�
 const HEAD = [['Every sentence', '#10131f', '#ffffff'], ['Cada frase', '#3f6bff', '#ffffff'], ['كل جملة', '#ffcd2e', '#10131f']];
 
 export const shaders = {
+  // twenty-seven websites, each its own colours and its own layout, all drawn at once; `uSrc` is the one thing they share
+  sites: {
+    side: 2, uniforms: { uT: { value: 0 }, uSrc: { value: 0 }, uHot: { value: 0 } },
+    vertexShader: `attribute vec3 aP; attribute vec4 aQ; attribute vec3 aS; varying vec2 vUv; varying float vId; void main(){ vec3 p = position*vec3(aS.xy, 1.); p += 2.*cross(aQ.xyz, cross(aQ.xyz, p) + aQ.w*p); gl_Position = projectionMatrix*viewMatrix*vec4(p + aP, 1.); vUv = uv; vId = aS.z; }`,
+    fragmentShader: `uniform float uT, uSrc, uHot; varying vec2 vUv; varying float vId; ${NOISE}
+      float R(vec2 p, vec2 c, vec2 h){ vec2 d = abs(p - c) - h; float e = max(d.x, d.y), w = fwidth(e) + .002; return smoothstep(w, -w, e); }
+      float O(vec2 p, vec2 c, float r){ float e = length(p - c) - r, w = fwidth(e) + .002; return smoothstep(w, -w, e); }
+      vec3 hue(float h, float s, float l){ vec3 k = clamp(abs(mod(h*6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); return l + s*(k - .5)*(1. - abs(2.*l - 1.)); }
+      void main(){ vec2 p = vec2((gl_FrontFacing ? vUv.x : 1. - vUv.x)*1.45, vUv.y); float id = floor(vId + .5), h = fract(id*.618 + .56), dark = step(.5, fract(id*.37 + .2)), kind = mod(id*2. + floor(id/9.), 5.), t = uT*.6 + id;
+        vec3 bg = mix(hue(h, .5, .93), hue(h, .6, .1), dark), ink = mix(hue(h, .6, .13), hue(h, .4, .92), dark), ac = hue(fract(h + .45 + uSrc*.33), .95, .55), c = bg; float S = smoothstep(0., 1., uSrc);
+        if (kind < .5) { float x = mix(.4, 1.05, S); c = mix(c, ac, R(p, vec2(x, .55), vec2(.3, .22))); c = mix(c, ink, R(p, vec2(1.45 - x, .64), vec2(.27, .05)) + R(p, vec2(1.4 - x, .5), vec2(.2, .03))); for (int i = 0; i < 4; i++) c = mix(c, mix(ink, bg, .55), R(p, vec2(mod(.2 + float(i)*.42 - t*.2, 1.7) - .1, .15), vec2(.18, .1))); }
+        else if (kind < 1.5) { vec2 g = vec2(p.x*4., p.y*4. + t*.5), i = floor(g), f = fract(g) - .5; float n = h21(i + id); vec3 tile = mix(ac, ink, step(.5, n)); c = mix(c, mix(tile, bg, step(.8, n)), R(f, vec2(0.), vec2(mix(.44, .3, S)))); }
+        else if (kind < 2.5) { for (int i = 0; i < 5; i++) { float y = .16 + float(i)*.15, w = .2 + .45*abs(sin(t*.7 + float(i)*1.3 + S*2.)); c = mix(c, i == 2 ? ac : ink, R(p, vec2(.1 + w, y), vec2(w, .05))); } }
+        else if (kind < 3.5) { vec2 m = vec2(.72, .48); float r = length(p - m), a = atan(p.y - m.y, p.x - m.x); c = mix(c, ink, smoothstep(.02, .0, abs(fract(r*9. - t*.8 + S*a*.5) - .5) - .16)*step(r, .42)); c = mix(c, ac, O(p, m + vec2(cos(t), sin(t))*.28, .09 + S*.05)); }
+        else { float y = .3 + .16*sin(p.x*5. + t*1.6) + .08*sin(p.x*11. - t); c = mix(c, ac, step(p.y, y + S*.2)); c = mix(c, ink, step(p.y, y*.62)*.9); c = mix(c, ink, O(p, vec2(1.1, .72), .1)); }
+        c = mix(c, mix(bg, ink, .12), step(.9, p.y)); c = mix(c, ac, O(p, vec2(.07, .95), .026)); c = mix(c, ink, R(p, vec2(1.2, .95), vec2(.16, .012)));
+        vec2 e = abs(vUv - .5); float rim = max((e.x - .5)*1.45, e.y - .5) + .035; c = mix(c, vec3(.92, .95, 1.), step(0., rim)); c += vec3(.35, .55, 1.)*uHot*(.4 + step(0., rim)); gl_FragColor = vec4(c, 1.); ${OUT} }`,
+  },
   // a page of ruled lines with a hole in it: what is behind the hole is seen round its edge, so the lines turn into arcs
   hole: {
     transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uR: { value: 0 }, uPage: { value: 0 }, uA: { value: 1 } },
@@ -95,5 +114,29 @@ export default {
     row.updateMatrixWorld(true); const start = block.map((b) => b.getWorldPosition(V())), c = x.at(0.5, 0), rad = Math.max(x.foeSize.x, x.foeSize.z) * 0.5 + 0.75, a0 = Math.atan2(start[n - 1].z - c.z, start[n - 1].x - c.x); const all = new T.Group(); x.add(all); for (const b of block) all.attach(b); x.drop(row); x.see('foe', 340); let done = 0; const O = new T.Object3D(), hits = 4;
     await Promise.all(block.map(async (b, i) => { const j = n - 1 - i, s = start[i], p = V(), last = V(), q1 = b.quaternion.clone(); await x.wait(j * 27); await tw(x, 470, (/** @type {number} */ k) => { const u = Math.min(1, k / 0.34), orbit = Math.max(0, (k - 0.2) / 0.8), q = a0 + orbit * 6.0, rr = rad * (k > 0.82 ? 1 - ((k - 0.82) / 0.18) * 0.9 : 1); p.set(c.x + Math.cos(q) * rr, c.y + Math.sin(orbit * 7) * 0.35 + 0.1, c.z + Math.sin(q) * rr); last.copy(b.position); b.position.lerpVectors(s, p, u * u * (3 - 2 * u)); O.position.copy(b.position); O.lookAt(b.position.clone().multiplyScalar(2).sub(last).add(V(0.0001, 0, 0))); O.rotateX(Math.PI / 2); b.quaternion.slerpQuaternions(q1, O.quaternion, Math.min(1, k * 3)); b.scale.setScalar(k > 0.9 ? 1 - (k - 0.9) * 6 : 1); if (j % 3 === 0) x.spr({ p: b.position, tile: 'pixel', c: i % 2 ? BLUE : WHITE, k: 1.1, s: [0.22, 0], life: 0.22, add: 0.2 }); }, x.ease.linear); b.visible = false; const e = b.position.clone(); for (let z = 0; z < x.some(2); z++) x.block({ p: e, v: x.sph(4).setY(x.rnd(1, 5)), c: x.pick(['#10131f', '#3f6bff', '#ffcd2e']), s: V(0.1, 0.3, 0.1), life: x.rnd(0.5, 0.9) }); if (j % 4 === 0) { x.spr({ p: e, tile: 'burst', c: '#ffffff', k: 1.2, s: [0.3, 1.4, 0.7], life: 0.14, add: 0.2 }); x.shake(0.25); x.hit(done, hits); done++; } }));
     x.drop(all); await x.wait(30);
+  },
+  // one source page becomes twenty-seven sites, all running; one edit to it and every one of them changes; then they close round the foe,
+  // turn faster and faster, and go in
+  async '27-directions'(x) {
+    const { THREE: T, V } = x, N = 27, calm = x.calm ? 0.12 : 1, m = x.shader('sites'), u = m.uniforms, g = x.geo('sites', () => { const q = new T.PlaneGeometry(1, 1), o = new T.InstancedBufferGeometry(); o.index = q.index; o.attributes.position = q.attributes.position; o.attributes.uv = q.attributes.uv; o.instanceCount = N; for (const [k, n] of /** @type {[string, number][]} */ ([['aP', 3], ['aQ', 4], ['aS', 3]])) o.setAttribute(k, new T.InstancedBufferAttribute(new Float32Array(N * n), n).setUsage(T.DynamicDrawUsage)); return o; }), wall = new T.Mesh(g, m), O = new T.Object3D(); wall.frustumCulled = false; u.uSrc.value = 0; u.uHot.value = 0; const t0 = x.time(), clock = () => { u.uT.value = x.time() - t0; };
+    const put = (/** @type {number} */ i, w = 0.6, h = 0.42) => { O.position.toArray(g.attributes.aP.array, i * 3); O.quaternion.toArray(g.attributes.aQ.array, i * 4); g.attributes.aS.setXYZ(i, w, h, i); }, done = () => { for (const k of ['aP', 'aQ', 'aS']) g.attributes[k].needsUpdate = true; };
+    const c = x.mid(0.5, 2.0), face = Math.atan2(camera.position.x - c.x, camera.position.z - c.z) * 0.5, order = Array.from({ length: N }, (_, i) => [((i + 13) % 27) % 9, Math.floor(((i + 13) % 27) / 9)]), seat = (/** @type {number} */ i) => { const [a = 0, b = 0] = order[i] ?? []; return c.clone().add(V((a - 4) * 0.66, (1 - b) * 0.56, 0.1 + Math.abs(a - 4) ** 2 * 0.045)); };
+    for (let i = 0; i < N; i++) { O.position.copy(c); put(i, 0.001, 0.001); } done(); const sign = plate(x, 'dir27', [2.1, 0.44, 0.08], '#1a2a6b', 760, (/** @type {any} */ q, /** @type {number} */ W, /** @type {number} */ H) => { q.fillStyle = NIGHT; q.fillRect(0, 0, W, H); text(q, '1 source', 36, H / 2 + 4, { size: 74, weight: 800, color: WHITE }); text(q, '27 sites', W - 36, H / 2 + 4, { size: 74, weight: 800, align: 'right', color: SKY }); }, { glow: 0.6 }); sign.position.copy(c).add(V(0, 1.24, 0.15)); sign.scale.setScalar(0.001); const all = new T.Group(); all.add(wall, sign);
+    await x.prop(all, async () => {
+      // the source, alone
+      x.see('show', 300); await tw(x, 300, (/** @type {number} */ k) => { clock(); O.position.copy(c).add(V(0, 0, 0.6)); O.rotation.set(0, face + (1 - k) * 2.4, 0); put(0, 2.3 * k + 0.001, 1.6 * k + 0.001); done(); }, x.ease.back); x.release(0.2);
+      // all the rest come out of it
+      x.shock(c.clone().add(V(0, 0, 0.7)), SKY, { r: 2.4 }); x.light(c, BLUE, 24); await tw(x, 520, (/** @type {number} */ k) => { clock(); for (let i = 0; i < N; i++) { const [a = 0, b = 0] = order[i] ?? [], d = Math.hypot(a - 4, (b - 1) * 1.6), q = i ? Math.min(1, Math.max(0, k * 1.8 - d * 0.17)) : Math.min(1, k * 2.4), e = 1 - (1 - q) ** 3, s = seat(i); O.position.copy(c).lerp(s, e); O.position.z += Math.sin(e * 3.14) * 0.9 + (i ? 0 : (1 - e) * 0.6); O.rotation.set(0, face * (1 - e) - (a - 4) * 0.075 * e + (i ? (1 - e) * 5 * calm : 0), 0); const z = i ? Math.max(0.001, e) : 2.3 / 0.62 + (1 - 2.3 / 0.62) * e; put(i, 0.62 * z, 0.62 * z * 0.7); } done(); sign.scale.setScalar(Math.max(0.001, Math.min(1, k * 2 - 0.9))); }, x.ease.linear);
+      // one edit, and every site takes it
+      let struck = false; await tw(x, 380, (/** @type {number} */ k) => { clock(); u.uSrc.value = x.ease.inOut(Math.min(1, k * 1.5)); u.uHot.value = Math.max(0, Math.sin(Math.min(1, k * 1.6) * 3.14)) * 0.55; if (!struck && k > 0.1) { struck = true; x.ring(c.clone().setY(0), BLUE, { r: 4, ms: 420 }); } }, x.ease.linear); u.uHot.value = 0; await tw(x, 90, clock, x.ease.linear);
+      // round the foe, three tiers of nine
+      x.see('foe', 330); const from = Array.from({ length: N }, (_, i) => seat(i)), o = x.ground, H = Math.max(2.4, x.foeSize.y), R0 = Math.max(x.foeSize.x, x.foeSize.z) * 0.5 + 1.15, put3 = (/** @type {number} */ i, /** @type {number} */ w, /** @type {number} */ r, /** @type {number} */ k) => { const tier = i % 3, a = (Math.floor(i / 3) / 9) * 6.283 + tier * 0.23 + w * (tier === 1 ? -1 : 1); O.position.set(o.x + Math.sin(a) * r, H * (0.2 + tier * 0.34) * k + H * 0.5 * (1 - k), o.z + Math.cos(a) * r); O.rotation.set(0, a, 0); };
+      tw(x, 160, (/** @type {number} */ k) => sign.scale.setScalar(Math.max(0.001, 1 - k)), x.ease.in); const P1 = V(); let w = 0; await tw(x, 470, (/** @type {number} */ k) => { clock(); w = k * 0.7; for (let i = 0; i < N; i++) { const q = Math.min(1, Math.max(0, k * 1.5 - (i / N) * 0.5)), e = q * q * (3 - 2 * q); put3(i, w, R0, 1); P1.copy(O.position); O.position.lerpVectors(from[i] ?? P1, P1, e); O.position.y += Math.sin(e * 3.14) * 0.8; put(i, 0.62 + e * 0.16, 0.434 + e * 0.13); } done(); }, x.ease.linear);
+      // faster, closer
+      const w0 = w; await tw(x, 520, (/** @type {number} */ k) => { clock(); const r = R0 * (1 - k * k * k * 0.86); u.uHot.value = k * k * 0.5; for (let i = 0; i < N; i++) { put3(i, w0 + (k * 0.9 + k * k * k * 9) * calm, r, 1 - k * k * k * 0.6); const z = 0.78 * (1 - k * k * k * 0.5); put(i, z, z * 0.72); } done(); if (Math.random() < 0.7) { const p = x.at(0.5).add(x.sph(2)); x.spr({ p, v: x.at(0.5).sub(p).multiplyScalar(3), tile: 'pixel', c: x.pick([SKY, WHITE, BLUE]), k: 1.4, s: [0.18, 0.03], life: 0.3, add: 0.35, rot: 0 }); } }, x.ease.linear);
+      const h = x.at(0.5, 0.2); x.hit(0, 1); wall.visible = false; x.spr({ p: h, tile: 'burst', c: WHITE, k: 1.3, s: [0.8, 4.2, 2.6], life: 0.18, add: 0.3 }); x.light(h, BLUE, 55); x.shake(0.95); x.shock(h, WHITE, { r: 2.4, ms: 320 }); x.shock(h, BLUE, { r: 3.8, ms: 440 }); x.ring(x.ground, SKY, { r: 4.6, ms: 420 }); x.tear(h, 0.6);
+      // and out again, in pieces
+      wall.visible = true; const v = Array.from({ length: N }, () => x.sph(1).setY(x.rnd(0.1, 1)).normalize().multiplyScalar(x.rnd(2.2, 4.2))), spin = Array.from({ length: N }, () => x.rnd(-7, 7) * calm); await tw(x, 330, (/** @type {number} */ k) => { clock(); u.uHot.value = 0.5 * (1 - k); for (let i = 0; i < N; i++) { O.position.copy(h).addScaledVector(v[i] ?? V(), 1 - (1 - k) ** 2); O.position.y -= k * k * 1.2; O.rotation.set(k * (spin[i] ?? 1), k * 5 * calm, k * (spin[N - 1 - i] ?? 1)); const z = 0.62 * Math.max(0.001, 1 - k ** 3); put(i, z, z * 0.72); } done(); }, x.ease.linear);
+    }); await x.wait(30);
   },
 };
