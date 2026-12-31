@@ -11,7 +11,7 @@ export { ROSTER };
 const KEY = 'kevin-liu-studio:duel-trainer', URL_OF = (/** @type {string} */ id) => `/battle/media/trainers/${id}.png`;
 const PX = 1 / 47, CELL = [96, 128];
 // the sheet, by row: what each pose is called, from the front and from behind
-const FRONT = { idle: 0, breath: 1, talk: 2, talk2: 3, command: 4, windup: 5, release: 6, hit: 7, victory: 8, defeat: 9, special: 10, special2: 11 }, REAR = { idle: 12, breath: 12, talk: 12, talk2: 12, command: 13, windup: 14, release: 15, hit: 12, victory: 8, defeat: 9, special: 13, special2: 13 };
+const FRONT = { idle: 0, breath: 1, talk: 2, talk2: 3, command: 4, windup: 5, release: 6, hit: 7, victory: 8, defeat: 9, special: 10, special2: 11, greet: 10 }, REAR = { greet: 10, idle: 12, breath: 12, talk: 12, talk2: 12, command: 13, windup: 14, release: 15, hit: 12, victory: 8, defeat: 9, special: 13, special2: 13 };
 // where the thrown card is in the hand, from the foot, in the sheet's pixels
 const HAND = { player: [34, 92], rival: [-36, 74] };
 /** @type {Record<string, any>} */
