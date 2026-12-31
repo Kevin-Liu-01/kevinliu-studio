@@ -26,6 +26,9 @@ Princeton TD's towers and Katagami's weight.
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
 | `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 35 fighters. `models/print.js` prints words and pictures onto a model's own surfaces, and `models/joints.js` has what jointed bodies share: one surface for a whole body, limbs that reach, hands that hold. A new card with no file yet stands as its card (`models/standee.js`) and plays its discipline's attacks; `scripts/duel-cast.test.mjs` fails until it has a model, four moves, its special move, and an icon and a still of each |
 | `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four and its special move; `moves/parts.js` has the printed slabs, the foe's plane, the flight of a prop, and where a prop stands beside a fighter so the shot holds both |
+| `crowd.js`, `crowd.png` | the people in the stands: pixel figures, one draw for a stand. `scripts/duel/crowd.mjs` paints the sheet; run it after changing a look or a pose |
+| `burst.js` | the card that cracks and breaks into its own pieces, and the star of rays behind the fighter that leaves it |
+| `pace.js` | which frames are drawn and how sharp, learned from the screen it is on |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
@@ -79,7 +82,9 @@ line. Yours is seen from behind, so a back is made as carefully as a front; it t
 ## The places
 
 A stadium has stands with a crowd, one landmark behind the rival and something always moving. `mood.cheer` (0 to 1, set by
-a blow) drives the crowd, the boards and the flashes. Keep a place's bloom threshold above 1: under it a white screen
+a blow) drives the crowd, the boards and the flashes. The crowd is pixel art in the trainers' style: twelve people, each from
+three sides in eight poses, dressed in the place's colours. They breathe, clap, wave and jump in steps, a wave goes round now and
+then, and half of them are yours: a blow to their fighter makes them gasp, one to the other side lifts them (`crowd.js`, `gasp`). Keep a place's bloom threshold above 1: under it a white screen
 washes out.
 
 Each has an environment of its own: its weather, its air, a floor that answers a blow (`hit(at, k)`, called by `fx.js`) and one slow
@@ -123,9 +128,8 @@ A auto, Escape back, Space or a held press to hurry. On a tall screen the field 
 ## Speed
 
 - A turn is about 5.5 seconds at 1x (median, two attacks), a move 1.5 to 2.5. The first action starts with the press.
-- The page is printed with the two sides of the title standing, so a visitor arriving from any page sees the match being
-  announced, not an empty field. The trainers and the cards fill it as soon as the hand is dealt and the field is built behind
-  it (`opening.js`, `card`). A card lights up when its fighter is built, and the bar is what is done of what there is.
+- The page is printed dark, with the title's bolt and the loading bar standing. The two sides come in from the edges once their
+  pictures can be drawn, half a second in, and the field is built behind them (`opening.js`, `card`). A card lights up when its fighter is built, and the bar is what is done of what there is.
 - The first battle of a visit has the whole intro, about seven seconds: the arena, each trainer, each lead bursting out of its card.
   A press hurries it, and later battles have only the leads.
 - Every file the six fighters, their moves and the place need is asked for at once when the hand is dealt. The page names the
@@ -137,6 +141,12 @@ A auto, Escape back, Space or a held press to hurry. On a tall screen the field 
   (`moves/kit.js`, `prime`).
 - The browser takes about a quarter of a second to open its audio output, so `audio.js` opens it while the battle loads,
   once the title is up.
+- A fighter is seen from the first frame it is out of its card. A column of light used to hide it for over a second; keep what is
+  drawn over it hard-edged and under a tenth of a second.
+- A floor reads its noise and its cracks from two small pictures made at load (`gfx.js` `NOISE_READ`, `land.js` `vor`), and a
+  spectator is two triangles. Worked out for every pixel, the floor alone was half of each frame.
+- `pace.js` learns whether the screen shows 60 or 120 pictures a second. When a fast screen's beat is missed it draws a little
+  softer, then every second picture at full sharpness, so motion stays even. It never climbs back in the middle of a battle.
 - Measure with nothing else on the GPU: another browser, or a build, shows up as hitches of 100 to 600 ms.
 
 ## Checked, 2026-12-21
@@ -188,6 +198,19 @@ with other programs keeping it busy:
 - Seven battles in a row in WebKit at iPhone 15 Pro size: 60 frames a second, the page at 361 to 407 MB with no growth, graphics
   525 MB at the peak. Before `once.js` and the sound kits were let go it grew to 501 MB.
 - The graphics context lost and restored in the middle of a battle: it comes back on the same turn.
+
+## Checked, 2026-12-31, the crowd and the opening
+
+Milliseconds for one frame, graphics chip included, at 1512 by 870 on a 2x screen (M3 Pro), the best of the passes, since other
+programs were running. A 120 Hz screen allows 8.3.
+
+| | Interface | Data | Infra | Agent | Shader | Game | Type | Mat |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 8.6 | 11.6 | 11.5 | 14.0 | 13.5 | 8.5 | 9.2 | 13.7 |
+| After | 8.2 | 8.2 | 8.1 | 7.9 | 9.1 | 7.9 | 8.1 | 8.1 |
+
+The finish (the glow and the grade) is 3.3 to 3.6 of it in every place. Smaller pixels for the glow and no reloading between its
+passes were tried, and changed nothing that could be measured.
 
 ## Not done
 

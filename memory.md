@@ -2177,3 +2177,9 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   walls. Crowds stay in the stands, and traffic keeps a real pace.
 - Kevin, on the commands: "does not move and layout shift from selecting things" and "don't make that bottom right panel too
   large". The panel has one small size, and everything opens inside it (`docs/duel.md`, The HUD).
+
+## 2026-12-31: the crowd is pixel art, and the opening is sharp
+
+- Kevin: "make the sepctators into digital art style too and give them animations". Read as pixel art, like the trainers. People in a
+  battle's scene are drawn that way from now on, never as 3D figures.
+- Kevin: "make the intro flash much better". Light never hides a fighter: hard edges, over in a tenth of a second.
