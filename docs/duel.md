@@ -1,7 +1,8 @@
 # The duel
 
-The site's battle: a singles duel in a modelled 3D world, on the engine the battle already had. `/battle` is its arena,
-`/battle?mode=mat` its card table, and `/battle/classic` the pixel battle (`docs/battle.md`). Each language has all three.
+The site's battle: a singles duel in a modelled 3D world, on the engine the battle already had. `/battle` is it, in one of eight
+arenas. `/battle/classic` is the pixel battle (`docs/battle.md`), on its flat play mat (`#mode=mat`, the header's Mat) or in its own
+arena (Classic). Each language has all three.
 
 ## What it is
 
@@ -10,25 +11,29 @@ plays as one sequence. The engine (`engine.js`, the one Classic plays on, `docs/
 everything; the page shows it. The world is made in code. The only pictures are each card's own face, cut out of its
 share image, and the site's own eight trainers (`public/battle/media/trainers`). Nothing comes from the franchise.
 
-It opens in the arena. The switch in the header goes to the card table in place, and to the pixel battle on its own page. The
-address holds the battle (`#team, rival, seed, log`, and `resume=1` while it is not over), written after every command, and
+The switch in the header goes to the other two on their own page. An old address of the 3D card table (`?mode=mat`) opens the flat
+mat with the battle it holds (`engine.js`). The address holds the battle (`#team, rival, seed, log`, `forms=1` with towers,
+`place` once an arena is picked, and `resume=1` while it is not over), written after every command, and
 both pages read the same one (`src/battle/engine.js` `address`, `rules.parseHash`). So a battle under way carries over
-between the three, a reload resumes it, and a link to a finished one plays it back. The 3D battle has no towers: a hand
-fought with them opens Classic, and one carried over from there is dealt again.
+between the three, a reload resumes it, and a link to a finished one plays it back. It has all of the engine's rules: abilities,
+Princeton TD's towers and Katagami's weight.
 
 | File | What |
 | --- | --- |
-| `main.js` | the flow: deal, intro, ask, play the engine's events, the end; arena or Mat, speed, hurry, keys |
+| `main.js` | the flow: deal, intro, ask, play the engine's events, the end; the arena, speed, hurry, keys |
 | `gfx.js` | the one WebGL context, light, glow and finish (one multisampled scene, a small glow, one last shader), the frame loop, the sharpness a slow machine steps down, the view fitted to what the HUD leaves free |
-| `world.js`, `places/` | going to a place, and the places: seven stadiums, one a discipline (the rival's lead picks it), and `Mat.js` |
+| `world.js`, `places/` | going to a place, and the eight arenas: one a discipline, and `Mat.js`, the card table. The rival's lead picks it, the table comes once in eight battles, and the name over the field opens a picker. `views/` has their pictures (`scripts/duel/previews.mjs <base> places`) |
 | `land.js`, `stadium.js`, `yard.js` | what places are made of: sky and ground; stands and lights for Data, Type and Interface; the same for Game, Infra, Agent and Shader |
 | `models/index.js`, `models/kit.js`, `models/cast/` | sizing and loading, the modelling kit, one file for each of the 35 fighters. `models/print.js` prints words and pictures onto a model's own surfaces. A new card with no file yet stands as its card (`models/standee.js`) and plays its discipline's attacks; `scripts/duel-cast.test.mjs` fails until it has a model, four moves and their stills |
 | `moves/index.js`, `moves/kit.js`, `moves/ui.js`, `moves/cast/` | playing a move, what a move is given (`x`), drawing for its screens, one file for each fighter's four; `moves/parts.js` has the printed slabs, the foe's plane, the flight of a prop, and where a prop stands beside a fighter so the shot holds both |
 | `actors.js` | who stands where, how a fighter enters, acts, takes a blow and goes down; the camera's shots |
 | `trainers.js` | the two trainers: throwing cards in, calling moves, wincing, speaking |
 | `fx.js` | the effects' pools, one attack for each discipline, statuses, support, knock-outs |
-| `hud.js`, `duel.css` | plates, line, callouts, numbers, deck, log, the trainer picker, the result, and three panels: a fighter's record, what beats what, picking a team |
-| `previews/` | a still of each of the 140 moves with their own effect, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
+| `opening.js` | what comes before a battle: the two sides against each other while it loads, and the names in the intro |
+| `deck.js` | the commands: your three cards, the ability, four moves, the towers, the kit, a move's weight, and the result |
+| `glyphs.js` | an icon of its own for every move, ability and tower shot, drawn in code |
+| `hud.js`, `duel.css` | plates, line, callouts, numbers, log, the trainer and arena pickers, and three panels: a fighter's record, what beats what, picking a team |
+| `previews/` | a still of every move, ability and tower shot, behind its button and in the record (`scripts/duel/previews.mjs` takes them; run it after a move or a stadium changes) |
 | `cast.js`, `../lib/duel.ts` | the cards, trainers and icons, one cached file for every language (`/battle/cast.js`); a page swaps in its language's card prints, again when the language changes |
 | `words.js` | the page's lines in its language (`src/i18n/<locale>/ui.json` `duel`), the shared battle table's, and move and trait names translated as they are printed |
 | the `site:language` listener in `main.js` | another language in place (`docs/i18n.md`): the plates, the deck, the log, the result and the card faces are written again; the field and the turn carry on. A log line is given to `tell` or `H.log` as a function, so it can be |
@@ -36,16 +41,19 @@ fought with them opens Classic, and one carried over from there is dealt again.
 | `../components/BattleFrame.astro`, `BattleModes.astro`, `../battle/header.css` | what the two battle pages share: the document, the site's own header over it (`Header.astro`, `battle="duel"` or `"classic"`), the switch between the three battles, and the battle's part of the header's styles |
 | `clock.js` | the scene clock everything runs on, so speed, hurry and hit-stop reach all of it |
 
-Keys: 1 to 4 a move, 5 the ability, X speed, N sound, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M arena or
-Mat, R the last turn again (at the end, the whole battle), L the log, F full screen, Space to hurry.
+Keys: 1 to 4 a move, 5 the ability, X speed, N sound, S switch, G guard, K kit, A auto, I and O the two records, ? what beats what, T pick a team, M the
+arenas, R the last turn again (at the end, the whole battle), L the log, F full screen, Space to hurry.
 
 ## Abilities
 
 Each card but Princeton TD has one ability (`scripts/lib/abilities.mjs`, [how they work](battle.md)). It is the engine's fifth
-move, `E.ABILITY`. The deck shows it as a dark plate in the card's own colour across the top of the moves: charging for one
-turn, then ready, then used. A press while it charges reads it. When it is used, a band with the card's face and the
-ability's name crosses the field (`hud.js` `cutin`), and the strike is its discipline's attack from `fx.js`. A card can have
-its own by adding the ability's id to its file in `moves/cast/`. The header's Pause and reduced motion show the name alone.
+move, `E.ABILITY`. The deck shows it as a foil bar across the top of the moves, with the card's own cutout standing out of its
+edge (`/battle/pop/<id>.webp`): a shadow while it charges for one turn, then lit, then grey once used. A press while it charges
+reads it. When it is used, a band with the cutout and the ability's name crosses the field (`hud.js` `cutin`), and the strike is the
+card's own scene, keyed by the ability's id in its file in `moves/cast/`. The header's Pause and reduced motion show the name alone.
+
+Princeton TD has towers there instead: seven, each at levels 1, 2, 3 and two last ones, 4a and 4b. A tower is another model of the
+same fighter (`forms` in `models/cast/princeton-td.js`, `actors.js` `morph`) with its own shots in `moves/cast/princeton-td.js`.
 
 ## Small screens
 
@@ -62,10 +70,10 @@ A page can be asked for: `?mode=mat|arena&team=a,b,c&rival=a,b,c&seed=1&trainer=
 
 ## The fighters
 
-`model(id, energy)` gives `{ root, u, size, tick(t, a), dispose }`. A model faces +z with its feet on y 0 and moves its own
+`model(id, energy, { form, level })` gives `{ root, u, size, tick(t, a), dispose }`. A model faces +z with its feet on y 0 and moves its own
 parts from `a = { charge, strike, hurt, go }`, each 0 to 1 (`go` is travel). `actors.js` moves the whole of it. The
 uniforms `uFlash`, `uTint`, `uGone` whiten, tint and dissolve any model. Sizes are evened out in `models/index.js`
-(`PRESENCE`). Each looks straight at the other for the whole battle, and each trainer stands behind its fighter on the same
+(`PRESENCE`). A fighter is a character, standing or in the air, never on a slab or a plinth, and holds what it carries. Each looks straight at the other for the whole battle, and each trainer stands behind its fighter on the same
 line. Yours is seen from behind, so a back is made as carefully as a front; it turns to the camera only when it has won.
 
 ## The places
@@ -74,7 +82,11 @@ A stadium has stands with a crowd, one landmark behind the rival and something a
 a blow) drives the crowd, the boards and the flashes. Keep a place's bloom threshold above 1: under it a white screen
 washes out.
 
-`Mat.js` is a playmat under a lamp with both teams' real cards on it. The fighters stand on the cards in play, each
+Each has an environment of its own: its weather, its air, a floor that answers a blow (`hit(at, k)`, called by `fx.js`) and one slow
+event every 25 to 45 seconds (`event()`). All of it is only for the eye. Nobody but the two trainers stands inside the walls, and
+nothing in the background moves faster than it would. A paused page or reduced motion keeps the air still and has no events.
+
+`Mat.js` is a playmat on a table with both teams' real cards on it. The fighters stand on the cards in play, each
 card's edge is its health in light, and one that is out is turned over (`sync`). It frames its own shots, from above.
 
 ## The moves
@@ -102,16 +114,20 @@ share of health it took.
 
 ## The HUD
 
-Your plate bottom left, the rival's top right, four moves in their discipline's colour. Aiming a move with a mouse or the
+Your plate bottom left, the rival's top right, the commands bottom right. The panel has one size (`--sp --mv --act` in `duel.css`)
+and nothing in it moves: the kit, the towers and a weight open in the moves' own box, and choosing another of your cards shows its
+moves there with the switch under them. What is aimed at is explained above the panel's top edge. Aiming a move with a mouse or the
 keyboard shows on the rival's bar what it should take (`E.expectedDamage`). Keys: 1 to 4, S switch, G guard, K kit,
 A auto, Escape back, Space or a held press to hurry. On a tall screen the field takes the deck's place while a turn plays.
 
 ## Speed
 
 - A turn is about 5.5 seconds at 1x (median, two attacks), a move 1.5 to 2.5. The first action starts with the press.
-- The page is printed with the two halves of the title standing, so a visitor arriving from any page sees the match being
-  announced, not an empty field. The trainers and the cards fill it as soon as the hand is dealt, the field is built behind
-  it, and the place is named when it can be shown (`hud.js`, `card`). It stays up a second and a half in all, loading included.
+- The page is printed with the two sides of the title standing, so a visitor arriving from any page sees the match being
+  announced, not an empty field. The trainers and the cards fill it as soon as the hand is dealt and the field is built behind
+  it (`opening.js`, `card`). A card lights up when its fighter is built, and the bar is what is done of what there is.
+- The first battle of a visit has the whole intro, about seven seconds: the arena, each trainer, each lead bursting out of its card.
+  A press hurries it, and later battles have only the leads.
 - Every file the six fighters, their moves and the place need is asked for at once when the hand is dealt. The page names the
   chunks its code imports (`scripts/minify-dist.mjs`, `namesImports`), so they do not wait for one another.
 - Nothing is drawn while a field is built (`gfx.js`, `hold`). The first picture of a new thing builds its programs one after

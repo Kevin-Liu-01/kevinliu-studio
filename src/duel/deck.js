@@ -120,7 +120,7 @@ function kit() {
 /** A move whose weight you set (Katagami): heavier hits harder and misses more. */
 function axis() {
   const c = seen(), box = parts.box, m = c.moves[Number(view.item)], { min, max, step } = m.axis, k = disc(m.discipline); box.dataset.show = 'axis';
-  const w = el('div', 'ax', `<span class="ax-a" aria-hidden="true">a</span><label class="ax-r"><span>${esc(N.name(m.name))} <output></output></span><input type="range" min="${min}" max="${max}" step="${step ?? 100}" value="${o.weight}"></label><p class="ax-n"></p>`); w.style.setProperty('--d', k.hue); w.style.setProperty('--dl', k.light);
+  const w = el('div', 'ax', `<span class="ax-a" aria-hidden="true">a</span><label class="ax-r"><span>${esc(N.name(m.name))} <output></output></span><input type="range" class="slider" min="${min}" max="${max}" step="${step ?? 100}" value="${o.weight}"></label><p class="ax-n"></p>`); w.style.setProperty('--d', k.hue); w.style.setProperty('--dl', k.light);
   const set = () => {
     const n = o.weigh(m, o.weight); $('output', w).textContent = String(o.weight); $('.ax-a', w).style.fontWeight = String(o.weight); w.style.setProperty('--at', String((o.weight - min) / (max - min))); aim(n.damage);
     const share = Math.min(100, Math.round((100 * n.damage) / o.foe.max)); $('.ax-n', w).innerHTML = `<b>${n.power}</b> ${esc(t('power'))} <b>${Math.round(n.accuracy * 100)}%</b>${share ? em(t('takes', { n: share }), 'hi') : ''}`;

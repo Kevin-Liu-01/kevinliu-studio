@@ -181,7 +181,7 @@ ${edition(code, '/battle.md')}${t('twin.battleLead', { name: NAME })}
 - ${t('twin.abilities')}
 ${battleRoster ? `- ${t('twin.roster', { n: roster.length, list: roster.map((id) => { const f = fighters.find((g) => g.id === id); return f ? link(f, code) : id; }).join(', ') })}` : ''}
 
-${t('twin.playAt', { arena: at(code, '/battle'), mat: `${at(code, '/battle')}?mode=mat`, classic: at(code, '/battle/classic'), hash: '`#team=a,b,c&rival=x,y,z&seed=N`' })}
+${t('twin.playAt', { arena: at(code, '/battle'), mat: `${at(code, '/battle/classic')}#mode=mat`, classic: at(code, '/battle/classic'), hash: '`#team=a,b,c&rival=x,y,z&seed=N`' })}
 
 ${t('twin.everyCard')}: ${at(code, '/cards')}
 `;
