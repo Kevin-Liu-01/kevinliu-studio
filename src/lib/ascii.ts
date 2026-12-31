@@ -52,27 +52,19 @@ export function asciiArt(id: string, cols: number): Promise<string> {
   return hit;
 }
 
-const toys = new Map<string, Promise<string>>();
 /** A post's toy as text: its poster, `cols` characters wide, where a cell is denser the further it is from the post's
     own ground. */
-export function asciiToy(file: string, cols: number): Promise<string> {
-  let hit = toys.get(file);
-  if (!hit) {
-    hit = (async () => {
-      const img = sharp(file).removeAlpha();
-      const { width = 1, height = 1 } = await img.metadata();
-      const rows = Math.max(1, Math.round(cols * (height / width) * CELL));
-      const data = await img.resize(cols, rows, { fit: 'fill' }).raw().toBuffer();
-      const v: number[] = [];
-      for (let i = 0; i < data.length; i += 3) v.push(Math.hypot(nth(data, i) - nth(data, 0), nth(data, i + 1) - nth(data, 1), nth(data, i + 2) - nth(data, 2)));
-      const top = Math.max(...v) || 1;
-      const out: string[] = [];
-      for (let y = 0; y < rows; y++) out.push(v.slice(y * cols, (y + 1) * cols).map((d) => nth(RAMP, Math.round((d / top) * (RAMP.length - 1)))).join('').replace(/\s+$/, ''));
-      while (out.length && !out[0]) out.shift();
-      while (out.length && !out[out.length - 1]) out.pop();
-      return out.join('\n');
-    })();
-    toys.set(file, hit);
-  }
-  return hit;
+export async function asciiToy(file: string, cols: number): Promise<string> {
+  const img = sharp(file).removeAlpha();
+  const { width = 1, height = 1 } = await img.metadata();
+  const rows = Math.max(1, Math.round(cols * (height / width) * CELL));
+  const data = await img.resize(cols, rows, { fit: 'fill' }).raw().toBuffer();
+  const v: number[] = [];
+  for (let i = 0; i < data.length; i += 3) v.push(Math.hypot(nth(data, i) - nth(data, 0), nth(data, i + 1) - nth(data, 1), nth(data, i + 2) - nth(data, 2)));
+  const top = Math.max(...v) || 1;
+  const out: string[] = [];
+  for (let y = 0; y < rows; y++) out.push(v.slice(y * cols, (y + 1) * cols).map((d) => nth(RAMP, Math.round((d / top) * (RAMP.length - 1)))).join('').replace(/\s+$/, ''));
+  while (out.length && !out[0]) out.shift();
+  while (out.length && !out[out.length - 1]) out.pop();
+  return out.join('\n');
 }

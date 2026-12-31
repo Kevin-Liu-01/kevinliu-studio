@@ -1,0 +1,117 @@
+---
+// One landing page, seven defaults. Tap a piece, or fix the next one: the default drops off and what the product has for
+// that job comes in, which is often nothing. Each piece keeps its own slot, so the page never moves while it is fixed.
+import Frame from '../../components/blog/Frame.astro';
+import tank from './tank.webp?url';
+const CARDS = [['Fast', 'M13 2 4 14h7l-1 8 9-12h-7z'], ['Safe', 'M12 2 4 5v7c0 5 3.5 8 8 10 4.5-2 8-5 8-10V5z'], ['Smart', 'M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z']];
+const SPARK = CARDS[2]?.[1];
+---
+<Frame id="ai-website-look" label="Take the AI look off a page" ratio="16 / 9" tall="5 / 7" say="Tap a piece to fix it">
+  <p class="meter" aria-hidden="true"><span class="level"><b>Slop</b><b data-pct>100%</b></span><span class="level lit"><b>Slop</b><b data-pct>100%</b></span></p>
+  <div class="site">
+    <button type="button" class="bit ground" data-bit="the purple gradient" data-now="the real game"><i class="orb one"></i><i class="orb two"></i></button>
+    <img class="film" src={tank} alt="" width="1280" height="786" draggable="false" />
+    <span class="slot top"><button type="button" class="bit pill" data-bit="the sparkle" data-now="nothing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={SPARK} /></svg>Powered by AI</button></span>
+    <span class="slot head"><button type="button" class="bit grad" data-bit="the headline" data-now="its name">It’s not a game. It’s a revolution.</button><b class="true">Claude of Tanks</b></span>
+    <span class="slot line"><button type="button" class="bit" data-bit="the empty promise" data-now="what it is">Unlock seamless next-level experiences</button><b class="true">Tank battles in a browser tab</b></span>
+    <span class="slot act"><button type="button" class="bit pair" data-bit="the glowing buttons" data-now="one clear button"><i>Get started</i><i>Learn more</i></button><b class="true go">Play it</b></span>
+    <span class="slot fans"><button type="button" class="bit" data-bit="the fake logos" data-now="nothing">Trusted by <i>Acme</i> <i>Globex</i> <i>Initech</i></button></span>
+    <span class="slot low"><button type="button" class="bit trio" data-bit="the three cards" data-now="nothing">{CARDS.map(([name, d]) => <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><b>{name}</b></span>)}</button></span>
+  </div>
+  <Fragment slot="controls">
+    <button type="button" class="key" data-do="next">Fix the next one</button>
+    <button type="button" class="key quiet" data-do="slop" disabled>Bring the slop back</button>
+  </Fragment>
+</Frame>
+<style>
+  .meter { position: absolute; inset: 0 0 auto; height: 11.5%; margin: 0; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, #12052e 55%, var(--pg)); }
+  .level { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 clamp(18px, 3.6cqw, 32px); font: 850 clamp(20px, 4.2cqw, 38px)/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .lit { background: var(--pa); color: #12052e; clip-path: inset(0 calc(100% - var(--slop, 100) * 1%) 0 0); transition: clip-path 420ms cubic-bezier(.3, 1.3, .5, 1); }
+  .site {
+    position: absolute; inset: 14.5% 0 0; overflow: hidden; border-radius: clamp(24px, 4.5cqw, 40px); color: #fff; isolation: isolate;
+    display: grid; grid-template: 12% 29% 11% 15% 10% 1fr / 100%; padding: 2.5% 4%; box-sizing: border-box;
+  }
+  .bit { position: relative; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; touch-action: manipulation; }
+  .site i { font-style: normal; }
+  .site svg { display: block; width: 1.3em; height: 1.3em; fill: currentColor; }
+  .ground { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(130deg, #2a0b66 5%, #7c3aed 45%, #ec4899 100%); }
+  .orb { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f0abfcc0, #f0abfc00 68%); }
+  .one { left: -12%; top: -34%; }
+  .two { right: -8%; bottom: -52%; background: radial-gradient(circle, #67e8f9b0, #67e8f900 68%); }
+  .film { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 78% 0; pointer-events: none; }
+  /* the picture stands low under the words, which get its dark end */
+  .site::before { content: ''; position: absolute; inset: 0; z-index: -3; background: #0c140b; }
+  .site::after { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(#0c140b 4%, #0c140bd0 30%, #0c140b00 66%); }
+  .slot { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
+  .slot .bit { max-width: 100%; }
+  .slot .bit::after { content: ''; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50%; }
+  .true { position: absolute; left: 0; top: 50%; translate: 0 -50%; visibility: hidden; text-align: left; white-space: nowrap; }
+  .slot[data-fixed] .true { visibility: visible; }
+  .pill { display: flex; align-items: center; gap: 8px; padding: 0.4em 1em !important; border-radius: 99px !important; background: #ffffff2e !important; box-shadow: inset 0 0 0 1.5px #ffffff70; font: 700 clamp(14px, 2.25cqw, 18px)/1.4 var(--sans) !important; }
+  .grad { font: 900 clamp(33px, 6.6cqw, 58px)/0.98 var(--sans) !important; max-width: 15.5em !important; text-wrap: balance; background: linear-gradient(90deg, #fff, #f9a8d4 55%, #67e8f9) !important; background-clip: text !important; color: transparent !important; }
+  .head .true { font: 900 clamp(28px, 10cqw, 100px)/0.9 var(--sans); }
+  .line { font: 600 clamp(15px, 2.85cqw, 24px)/1.2 var(--sans); }
+  .line .true { font: 750 clamp(17px, 3.9cqw, 34px)/1.1 var(--sans); }
+  .pair { display: flex; gap: 12px; font: 700 clamp(14px, 2.25cqw, 19px)/1 var(--sans) !important; }
+  .pair i { padding: 0.8em 1.2em; white-space: nowrap; border-radius: 99px; background: linear-gradient(90deg, #a855f7, #ec4899); box-shadow: 0 0 26px #ec4899; }
+  .pair i + i { background: #ffffff24; box-shadow: inset 0 0 0 1.5px #ffffff80; }
+  .go { padding: 0.5em 1.1em; border-radius: 99px; background: var(--pa); color: #12052e; font: 850 clamp(20px, 3.3cqw, 28px)/1.1 var(--sans); }
+  .fans { font: 600 clamp(14px, 2.25cqw, 18px)/1.2 var(--sans); }
+  .fans i { font-weight: 850; opacity: 0.8; margin-left: 0.7em; }
+  .low { place-items: stretch; }
+  .trio { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 2.1cqw, 18px); padding: 0 6% !important; }
+  .trio span { display: grid; place-content: center; justify-items: center; gap: 0.3em; border-radius: clamp(16px, 3cqw, 26px); background: #ffffff26; box-shadow: inset 0 0 0 1.5px #ffffff66; font: 800 clamp(17px, 3cqw, 26px)/1 var(--sans); }
+  .slot[data-fixed] .bit, .ground[data-fixed] { visibility: hidden; }
+  @media (max-width: 699px) {
+    .meter { height: 44px; }
+    .site { inset: 54px 0 0; grid-template: 12% 24% 13% 15% 10% 1fr / 100%; padding: 12px 14px; }
+    .line .bit { max-width: 13em; }
+    .line .true { font-size: 5.6cqw; }
+    .grad { font-size: 9.2cqw !important; }
+    .trio { padding: 0 !important; }
+    .film { top: 13%; object-position: 82% 0; }
+    .site::after { background: linear-gradient(#0c140b 13%, #0c140bc0 36%, #0c140b00 72%); }
+  }
+  @media (hover: hover) and (pointer: fine) { .slot .bit:hover { scale: 1.04; } .slot .bit { transition: scale 120ms ease-out; } }
+</style>
+<script>
+  import { toy, part, move, say } from '../kit';
+  toy('ai-website-look', (root) => {
+    const site = part(root, '.site'), next = part<HTMLButtonElement>(root, '[data-do=next]'), slop = part<HTMLButtonElement>(root, '[data-do=slop]');
+    const bits = [...root.querySelectorAll<HTMLElement>('[data-bit]')], nums = root.querySelectorAll('[data-pct]');
+    // the order a second pass takes: words first, the picture last, so the reveal is the end
+    const [ground, ...rest] = bits, order = [...rest, ...(ground ? [ground] : [])];
+    const home = (b: HTMLElement) => b.closest<HTMLElement>('.slot') ?? b;
+    const left = () => order.filter((b) => !('fixed' in home(b).dataset));
+    const tell = (text: string) => {
+      const n = left().length, pct = Math.round((n / order.length) * 100);
+      root.style.setProperty('--slop', String(pct));
+      for (const el of nums) el.textContent = `${pct}%`;
+      say(root, n ? text : 'Now it can only be one thing');
+      next.disabled = !n; slop.disabled = n === order.length;
+    };
+    const fix = (b: HTMLElement) => {
+      const h = home(b), i = order.indexOf(b);
+      if ('fixed' in h.dataset) return;
+      // it falls out of the page, over everything, and what is true comes up in its place
+      if (b === ground) move(b, [{ visibility: 'visible', clipPath: 'circle(120% at 50% 50%)' }, { visibility: 'visible', clipPath: 'circle(0% at 70% 60%)' }], 520, 'cubic-bezier(.5,0,.3,1)');
+      else move(b, [{ visibility: 'visible', transform: 'none', opacity: 1 }, { visibility: 'visible', transform: `translateY(${site.clientHeight * 0.5}px) rotate(${i % 2 ? 24 : -20}deg)`, opacity: 0 }], 460, 'cubic-bezier(.5,-0.25,.9,.6)');
+      h.dataset.fixed = '';
+      const real = h.querySelector<HTMLElement>('.true');
+      if (real) move(real, [{ transform: 'translateY(30%) scale(0.86)', opacity: 0 }, { transform: 'none', opacity: 1 }], 480, undefined, { delay: 120, fill: 'backwards' });
+      tell(`${b.dataset.bit?.replace(/^t/, 'T')} → ${b.dataset.now}`);
+    };
+    for (const b of order) b.addEventListener('click', () => { fix(b); if (document.activeElement === b || document.activeElement === document.body) (left()[0] ? next : slop).focus({ preventScroll: true }); });
+    next.addEventListener('click', () => { const b = left()[0]; if (b) fix(b); if (!left().length) slop.focus({ preventScroll: true }); });
+    slop.addEventListener('click', () => {
+      order.forEach((b, i) => {
+        const h = home(b);
+        if (!('fixed' in h.dataset)) return;
+        delete h.dataset.fixed;
+        move(b, b === ground ? { opacity: [0, 1] } : { transform: ['translateY(-40px) scale(0.9)', 'none'], opacity: [0, 1] }, 380, undefined, { delay: i * 35, fill: 'backwards' });
+      });
+      next.disabled = false; next.focus({ preventScroll: true });
+      tell('Tap a piece to fix it');
+    });
+  });
+</script>

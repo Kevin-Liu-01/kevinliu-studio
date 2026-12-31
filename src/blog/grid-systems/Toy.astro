@@ -1,0 +1,211 @@
+---
+// A poster cut into six blocks. Each grid is a list of places a block may land; the grid lights up while one is held.
+// Everything is measured in modules: 6 by 3 on a wide stage, 4 by 4 on a phone. A block is one transform, so a move from
+// one grid to the next is one animation, turn and all.
+import Frame from '../../components/blog/Frame.astro';
+import Choice from '../../components/blog/Choice.astro';
+const BLOCKS = [
+  { id: 'disc', name: 'Circle', w: 2, h: 2, wide: [0, 0], tall: [0, 0] },
+  { id: 'word', name: 'Word', w: 2, h: 1, wide: [2, 0], tall: [2, 0] },
+  { id: 'copy', name: 'Lines of text', w: 1, h: 2, wide: [5, 0], tall: [3, 1] },
+  { id: 'leaf', name: 'Quarter circle', w: 1, h: 1, wide: [1, 2], tall: [0, 2] },
+  { id: 'letter', name: 'Letter', w: 1, h: 1, wide: [4, 1], tall: [2, 2] },
+  { id: 'arch', name: 'Arch', w: 2, h: 1, wide: [2, 2], tall: [0, 3] },
+] as const;
+---
+<Frame id="grid-systems" label="Move blocks on a grid" ratio="2 / 1" tall="1 / 1" say="Modules: 18 cells to fill">
+  <div class="sheet" data-grid="modules">
+    <div class="clip" aria-hidden="true"><i class="lines"></i><i class="spot"></i></div>
+    {BLOCKS.map((b) => (
+      <button type="button" class={`grab block ${b.id}`} data-w={b.w} data-h={b.h} data-wide={b.wide.join()} data-tall={b.tall.join()} aria-label={`${b.name}. Drag it, or use the arrow keys.`}
+        style={`--w:${b.w};--h:${b.h};--wx:${b.wide[0] + b.w / 2};--wy:${b.wide[1] + b.h / 2};--tx:${b.tall[0] + b.w / 2};--ty:${b.tall[1] + b.h / 2}`}>
+        {b.id === 'word' && <span>Grid</span>}{b.id === 'letter' && <span>g</span>}
+      </button>
+    ))}
+  </div>
+  <Fragment slot="controls">
+    <Choice name="grid" label="Grid" value="modules" options={[['none', 'None'], ['columns', 'Columns'], ['modules', 'Modules'], ['axis', 'Axis']]} />
+  </Fragment>
+</Frame>
+<style>
+  .sheet { position: absolute; inset: 0; container-type: size; --cols: 6; --g: 14px; --band: rgb(255 255 255 / 0.17); }
+  .clip { position: absolute; inset: 0; overflow: clip; pointer-events: none; --u: calc(100cqw / var(--cols)); }
+  .lines {
+    position: absolute; left: 50%; top: 50%; width: calc(12 * var(--u)); height: calc((8 + var(--shift, 0)) * var(--u)); transform: translate(-50%, -50%) rotate(var(--turn, 0deg)) scale(var(--size, 1));
+    --down: repeating-linear-gradient(to right, transparent 0 calc(var(--g) / 2), var(--band) 0 calc(var(--u) - var(--g) / 2), transparent 0 var(--u));
+    --over: repeating-linear-gradient(to bottom, transparent 0 calc(var(--g) / 2), #000 0 calc(var(--u) - var(--g) / 2), transparent 0 var(--u));
+    background: var(--down);
+  }
+  .sheet[data-grid='none'] .lines { display: none; }
+  .sheet:is([data-grid='modules'], [data-grid='axis']) .lines { -webkit-mask-image: var(--over); mask-image: var(--over); }
+  /* 6 by 3 has a middle row, so its lines start half a module off the center */
+  .sheet[data-grid='modules'] .lines { --shift: 1; }
+  .sheet[data-grid='axis'] .lines { --turn: -18deg; --size: 0.78; }
+  .sheet[data-held] { --band: rgb(255 255 255 / 0.4); }
+  .block, .spot {
+    position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 0; border: 0; --u: calc(100cqw / var(--cols));
+    width: calc(var(--w) * var(--u) - var(--g)); height: calc(var(--h) * var(--u) - var(--g));
+    transform: translate(calc(var(--cx) * var(--u) - 50%), calc(var(--cy) * var(--u) - 50%)) rotate(var(--lean, 0deg)) scale(var(--k, 1));
+  }
+  .block { --cx: var(--wx); --cy: var(--wy); color: #fff; }
+  .block[data-held] { z-index: 2; }
+  .spot { display: none; --w: 1; --h: 1; --cx: 0; --cy: 0; outline: 5px solid #fff; outline-offset: -5px; }
+  .spot[data-on] { display: block; }
+  .disc { background: #fff; border-radius: 50%; }
+  .word { background: var(--pa); font: 800 calc(0.62 * var(--u))/1 var(--sans); }
+  .word span { display: block; translate: 0 -0.04em; }
+  .copy { background: repeating-linear-gradient(to bottom, #fff 0 calc(100% / 15), transparent 0 calc(100% / 7.5)); }
+  .leaf { background: var(--pa); border-radius: 0 100% 0 0; }
+  .letter { background: #fff; color: var(--pg); font: 800 calc(0.86 * var(--u))/1 var(--sans); }
+  .letter span { display: block; translate: 0 -0.12em; }
+  .arch { background: var(--pa); border-radius: 50cqw 50cqw 0 0; }
+  @media (max-width: 699px) {
+    .sheet { --cols: 4; --g: 8px; }
+    .sheet[data-grid='modules'] .lines { --shift: 0; }
+    .sheet[data-grid='axis'] .lines { --shift: 1; --size: 0.82; }
+    .block { --cx: var(--tx); --cy: var(--ty); }
+  }
+</style>
+<script>
+  import { toy, part, drag, move, value, say } from '../kit';
+  type XY = { x: number; y: number };
+  type Name = 'none' | 'columns' | 'modules' | 'axis';
+  const TURN = -18, RAD = (TURN * Math.PI) / 180;
+  // the top left corner of each block in each grid, in modules, in the order of the markup; none is a center and a turn
+  const HOMES = {
+    wide: {
+      none: [[1.25, 1.45, 0], [3.3, 0.72, -7], [5.42, 1.75, 11], [2.35, 2.35, 24], [4.45, 1.3, -14], [3.95, 2.42, 5]],
+      columns: [[0, 0.62], [2, 0.12], [4, 0.45], [5, 0.95], [5, 2], [2, 1.8]],
+      axis: [[0, 0], [2, 0], [4, 0], [5, 0], [5, 1], [2, 1]],
+    },
+    tall: {
+      none: [[1.1, 1.25, 0], [2.85, 0.6, -8], [3.4, 2.15, 9], [0.65, 2.75, 22], [2.3, 1.75, -13], [2.1, 3.3, 5]],
+      columns: [[0, 0.3], [2, 0], [2, 1.2], [3, 1.2], [3, 2.35], [0, 2.6]],
+      axis: [[0, 0], [2, 0], [3, 1], [2, 1], [2, 2], [0, 2]],
+    },
+  };
+  toy('grid-systems', (root) => {
+    const sheet = part(root, '.sheet'), spot = part(root, '.spot'), small = matchMedia('(max-width: 699px)');
+    const blocks = [...root.querySelectorAll<HTMLElement>('.block')].map((el) => ({ el, w: Number(el.dataset.w), h: Number(el.dataset.h), at: { none: { x: 0, y: 0 }, columns: { x: 0, y: 0 }, modules: { x: 0, y: 0 }, axis: { x: 0, y: 0 } } as Record<Name, XY>, lean: 0 }));
+    type Block = (typeof blocks)[number];
+    let grid: Name = 'modules', cols = 6, rows = 3, size = 0.78, band = { w: 6, h: 2 };
+
+    const reset = () => {
+      const shape = small.matches ? 'tall' : 'wide';
+      [cols, rows] = small.matches ? [4, 4] : [6, 3];
+      size = small.matches ? 0.82 : 0.78;
+      band = small.matches ? { w: 4, h: 3 } : { w: 6, h: 2 };
+      blocks.forEach((b, i) => {
+        const cell = (b.el.dataset[shape] ?? '0,0').split(',').map(Number);
+        b.at.modules = { x: cell[0] ?? 0, y: cell[1] ?? 0 };
+        for (const g of ['none', 'columns', 'axis'] as const) { const p = HOMES[shape][g][i]; b.at[g] = { x: p?.[0] ?? 0, y: p?.[1] ?? 0 }; }
+        b.lean = HOMES[shape].none[i]?.[2] ?? 0;
+      });
+    };
+    // a place in the grid to the block's center on the stage, and back
+    const center = (b: Block, p: XY): XY => {
+      if (grid === 'none') return p;
+      if (grid !== 'axis') return { x: p.x + b.w / 2, y: p.y + b.h / 2 };
+      const x = (p.x + b.w / 2 - band.w / 2) * size, y = (p.y + b.h / 2 - band.h / 2) * size;
+      return { x: cols / 2 + x * Math.cos(RAD) - y * Math.sin(RAD), y: rows / 2 + x * Math.sin(RAD) + y * Math.cos(RAD) };
+    };
+    const put = (el: HTMLElement, c: XY, turn: number) => {
+      el.style.setProperty('--cx', c.x.toFixed(4)); el.style.setProperty('--cy', c.y.toFixed(4));
+      el.style.setProperty('--lean', `${turn}deg`); el.style.setProperty('--k', String(grid === 'axis' ? size : 1));
+    };
+    const turnOf = (b: Block) => (grid === 'none' ? b.lean : grid === 'axis' ? TURN : 0);
+    // sets the block down and carries it there from wherever it is now
+    const seat = (b: Block, ms = 420) => {
+      const was = getComputedStyle(b.el).transform;
+      for (const a of b.el.getAnimations()) a.cancel();
+      put(b.el, center(b, b.at[grid]), turnOf(b));
+      const to = getComputedStyle(b.el).transform;
+      if (ms && was !== to) move(b.el, { transform: [was, to] }, ms);
+    };
+    const clash = (b: Block, p: XY, o: Block, q: XY) => p.x + b.w > q.x + 0.001 && q.x + o.w > p.x + 0.001 && p.y + b.h > q.y + 0.001 && q.y + o.h > p.y + 0.001;
+    // every place this grid allows the block
+    const places = (b: Block): XY[] => {
+      const list: XY[] = [];
+      if (grid === 'axis') {
+        for (let x = -6; x < 12; x++) for (let y = -6; y < 10; y++) {
+          const inside = [[0, 0], [b.w, 0], [0, b.h], [b.w, b.h]].every(([i = 0, j = 0]) => {
+            const c = center({ ...b, w: 0, h: 0 }, { x: x + i, y: y + j });
+            return c.x > -0.03 && c.y > -0.03 && c.x < cols + 0.03 && c.y < rows + 0.03;
+          });
+          if (inside) list.push({ x, y });
+        }
+      } else {
+        const step = grid === 'columns' ? 0.05 : 1;
+        for (let x = 0; x <= cols - b.w; x++) for (let i = 0; i * step <= rows - b.h + 0.001; i++) list.push({ x, y: i * step });
+      }
+      return list;
+    };
+    const nearest = (b: Block, c: XY, list: XY[]) => {
+      let best = b.at[grid], d = Infinity;
+      for (const p of list) { const q = center(b, p), e = Math.hypot(q.x - c.x, q.y - c.y); if (e < d) { d = e; best = p; } }
+      return best;
+    };
+    // the poster with the block at p: whoever is in the way goes to the nearest free place, the biggest first
+    type Plan = Map<Block, XY>;
+    const plan = (b: Block, p: XY, base: Plan): Plan | null => {
+      const next: Plan = new Map(base).set(b, p);
+      const moved = blocks.filter((o) => o !== b && clash(b, p, o, base.get(o) ?? p)).sort((x, y) => y.w * y.h - x.w * x.h);
+      const set = blocks.filter((o) => !moved.includes(o));
+      for (const o of moved) {
+        const open = places(o).filter((q) => set.every((k) => !clash(o, q, k, next.get(k) ?? q)));
+        if (!open.length) return null;
+        next.set(o, nearest(o, center(o, base.get(o) ?? p), open)); set.push(o);
+      }
+      return next;
+    };
+    const now = (): Plan => new Map(blocks.map((o) => [o, o.at[grid]]));
+    const apply = (b: Block, next: Plan) => { for (const [o, q] of next) { const was = o.at[grid]; o.at[grid] = q; if (o !== b && (was.x !== q.x || was.y !== q.y)) seat(o, 320); } };
+    const keep = (b: Block, c: XY): XY => ({ x: Math.min(cols - b.w * 0.45, Math.max(b.w * 0.45, c.x)), y: Math.min(rows - b.h * 0.45, Math.max(b.h * 0.45, c.y)) });
+
+    for (const b of blocks) {
+      let from: XY = { x: 0, y: 0 }, open: XY[] = [], plans = new Map<XY, Plan>();
+      drag(b.el, sheet, {
+        start: () => {
+          for (const a of b.el.getAnimations()) a.cancel();
+          from = center(b, b.at[grid]); sheet.dataset.held = '';
+          if (grid === 'none') return;
+          const base = now();
+          plans = new Map();
+          for (const p of places(b)) { const next = plan(b, p, base); if (next) plans.set(p, next); }
+          open = [...plans.keys()];
+          spot.style.setProperty('--w', String(b.w)); spot.style.setProperty('--h', String(b.h));
+          put(spot, from, turnOf(b)); spot.dataset.on = '';
+        },
+        move: ({ dx, dy }) => {
+          const u = sheet.clientWidth / cols, c = keep(b, { x: from.x + dx / u, y: from.y + dy / u });
+          put(b.el, c, turnOf(b));
+          if (grid === 'none') { b.at.none = c; return; }
+          const next = plans.get(nearest(b, c, open));
+          if (next) apply(b, next);
+          put(spot, center(b, b.at[grid]), turnOf(b));
+        },
+        end: () => { delete sheet.dataset.held; delete spot.dataset.on; seat(b, 320); },
+      });
+      // an arrow key goes to the nearest place that way
+      b.el.addEventListener('keydown', (e) => {
+        const way = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
+        if (!way) return;
+        e.preventDefault();
+        const c = center(b, b.at[grid]);
+        if (grid === 'none') b.at.none = keep(b, { x: c.x + way[0] / 4, y: c.y + way[1] / 4 });
+        else {
+          const base = now(), ahead = places(b).filter((p) => { const q = center(b, p), x = q.x - c.x, y = q.y - c.y, on = x * way[0] + y * way[1], off = Math.abs(x * way[1]) + Math.abs(y * way[0]); return on > 0.2 && on >= off && plan(b, p, base); });
+          const next = ahead.length ? plan(b, nearest(b, c, ahead), base) : null;
+          if (next) apply(b, next);
+        }
+        seat(b, 200);
+      });
+    }
+    const tell = () => say(root, { none: 'No grid: anything goes', columns: `Columns: ${cols} places to start`, modules: `Modules: ${cols * rows} cells to fill`, axis: 'Axis: everything leans 18 degrees' }[grid]);
+    const set = (ms: number) => { sheet.dataset.grid = grid; for (const b of blocks) seat(b, ms); tell(); };
+    small.addEventListener('change', () => { reset(); set(0); });
+    reset();
+    let first = true;
+    value(root, 'grid', (v) => { grid = v as Name; set(first && v === 'modules' ? 0 : 520); first = false; });
+  });
+</script>

@@ -1,0 +1,141 @@
+---
+// A face whose mouth is one fat Bezier curve. Its four points can be pulled. Held, the curve shows its handles, its comb
+// and the length of the pull; let go, and they leave. Always and Never are the two ways to get that wrong.
+// The drawing is in percent of the stage, so the first frame needs no script; strokes keep their width (non-scaling).
+import Frame from '../../components/blog/Frame.astro';
+import Choice from '../../components/blog/Choice.astro';
+const DOTS = [
+  { x: 17, y: 55, kind: 'end', name: 'Left end of the mouth' }, { x: 32, y: 93, kind: 'arm', name: 'Left handle' },
+  { x: 68, y: 93, kind: 'arm', name: 'Right handle' }, { x: 83, y: 55, kind: 'end', name: 'Right end of the mouth' },
+];
+---
+<Frame id="design-tool-interfaces" label="Pull a mouth around" ratio="2 / 1" tall="1 / 1" say="Happy">
+  <div class="face" data-show="pull">
+    <div class="fuss" aria-hidden="true"></div>
+    <span class="eye" aria-hidden="true"><i></i></span><span class="eye other" aria-hidden="true"><i></i></span>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="teeth" />
+      <path class="mouth" d="M17 55C32 93 68 93 83 55" />
+      <path class="edge" />
+      <path class="spine" d="M17 55C32 93 68 93 83 55" />
+      <path class="arms" d="M17 55L32 93M83 55L68 93" />
+    </svg>
+    {DOTS.map((d) => <button type="button" class={`grab dot ${d.kind}`} style={`left:${d.x}%;top:${d.y}%`} aria-label={`${d.name}. Drag it, or use the arrow keys.`}><i></i></button>)}
+    <b class="len" aria-hidden="true"></b><b class="len two" aria-hidden="true"></b>
+  </div>
+  <Fragment slot="controls">
+    <Choice name="show" label="Show the lines" value="pull" options={[['pull', 'While I pull'], ['always', 'Always'], ['never', 'Never']]} />
+  </Fragment>
+</Frame>
+<style>
+  .face { position: absolute; inset: 0; container-type: size; }
+  .face svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+  .face path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .face .mouth { stroke: var(--pi); stroke-width: 17cqmin; }
+  .spine, .arms, .teeth, .edge { stroke: var(--pa); stroke-width: 4px; }
+  .face .teeth { stroke-width: 2px; }
+  .face .edge { stroke-width: 3px; }
+  .face .spine { stroke: var(--pg); stroke-width: 3px; stroke-dasharray: 2 10; }
+  .eye { position: absolute; left: 34%; top: 24%; width: 27cqmin; height: 36cqmin; margin: -18cqmin 0 0 -13.5cqmin; border-radius: 50%; background: var(--pi); }
+  .eye.other { left: 66%; }
+  .eye i { position: absolute; left: 50%; top: 50%; width: 14cqmin; height: 14cqmin; margin: -7cqmin; border-radius: 50%; background: var(--pg); transform: translate(var(--ex, 0px), var(--ey, 0px)); }
+  .dot { position: absolute; width: max(60px, 13cqmin); height: max(60px, 13cqmin); margin: calc(max(60px, 13cqmin) / -2); padding: 0; border: 0; border-radius: 50%; background: none; }
+  .dot i { position: absolute; inset: 16%; border-radius: 50%; background: var(--pa); transition: scale 160ms ease-out; }
+  .dot.end i { inset: 21%; border-radius: 8px; }
+  .dot[data-held] { z-index: 2; }
+  .dot[data-held] i { scale: 1.3; }
+  .len { position: absolute; padding: 0 0.6em; border-radius: 2em; background: var(--pa); color: #14131c; font: 800 clamp(18px, 4.6cqh, 26px)/1.6 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translate(-50%, -50%); }
+  .fuss { position: absolute; inset: 0; background: repeating-linear-gradient(to right, var(--pa) 0 1px, transparent 0 calc(100cqw / 24)), repeating-linear-gradient(to bottom, var(--pa) 0 1px, transparent 0 calc(100cqw / 24)); opacity: 0.5; }
+  /* the working lines are there when they help */
+  .fuss, .spine, .arms, .teeth, .edge, .len { display: none; }
+  .face[data-show='pull'][data-busy] :is(.spine, .arms, .teeth, .edge), .face[data-show='always'] :is(.fuss, .spine, .arms, .teeth, .edge, .len) { display: block; }
+  .face[data-show='pull'][data-busy] .len[data-on] { display: block; }
+  .face[data-show='always'] .eye { outline: 3px solid var(--pa); outline-offset: 0; border-radius: 50%; }
+  .face[data-show='always'] .eye::before { content: ''; position: absolute; inset: -6px; border: 3px dashed var(--pa); }
+  .face[data-show='always'] .eye::after { content: ''; position: absolute; left: -30%; right: -30%; top: 50%; border-top: 2px solid var(--pa); }
+  .face[data-show='never'] .dot i { opacity: 0; }
+</style>
+<script>
+  import { toy, part, drag, value, say } from '../kit';
+  type XY = { x: number; y: number };
+  toy('design-tool-interfaces', (root) => {
+    const face = part(root, '.face'), dots = [...root.querySelectorAll<HTMLElement>('.dot')], lens = [...root.querySelectorAll<HTMLElement>('.len')], eyes = [...root.querySelectorAll<HTMLElement>('.eye i')];
+    const path = (name: string) => part<SVGPathElement>(root, `.${name}`);
+    const mouth = path('mouth'), spine = path('spine'), arms = path('arms'), teeth = path('teeth'), edge = path('edge');
+    const at: [XY, XY, XY, XY] = [{ x: 0.17, y: 0.55 }, { x: 0.32, y: 0.93 }, { x: 0.68, y: 0.93 }, { x: 0.83, y: 0.55 }];
+
+    const draw = () => {
+      const w = face.clientWidth, h = face.clientHeight, [a, b, c, d] = at;
+      const p = (q: XY) => `${(q.x * 100).toFixed(2)} ${(q.y * 100).toFixed(2)}`;
+      const line = `M${p(a)}C${p(b)} ${p(c)} ${p(d)}`;
+      mouth.setAttribute('d', line); spine.setAttribute('d', line);
+      arms.setAttribute('d', `M${p(a)}L${p(b)}M${p(d)}L${p(c)}`);
+      // the comb: at each step along the curve a tooth as long as the curve is bent there
+      let comb = '', rim = '';
+      const n = 44, most = Math.min(w, h) * 0.16, stand = Math.min(w, h) * 0.1;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, u = 1 - t;
+        const f = (k: 'x' | 'y', s: number) => [
+          (u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]) * s,
+          3 * (u * u * (b[k] - a[k]) + 2 * u * t * (c[k] - b[k]) + t * t * (d[k] - c[k])) * s,
+          6 * (u * (c[k] - 2 * b[k] + a[k]) + t * (d[k] - 2 * c[k] + b[k])) * s,
+        ] as const;
+        const [x, dx, ddx] = f('x', w), [y, dy, ddy] = f('y', h), speed = Math.hypot(dx, dy) || 1;
+        const bend = (dx * ddy - dy * ddx) / speed ** 3, long = Math.max(-most, Math.min(most, bend * w * 14)), from = Math.sign(long) * stand;
+        const nx = dy / speed, ny = -dx / speed;
+        const q = (r: number) => `${(((x + nx * r) / w) * 100).toFixed(2)} ${(((y + ny * r) / h) * 100).toFixed(2)}`;
+        comb += `M${q(from)}L${q(from + long)}`;
+        rim += `${i ? 'L' : 'M'}${q(from + long)}`;
+      }
+      teeth.setAttribute('d', comb); edge.setAttribute('d', rim);
+      ([[a, b], [d, c]] as const).forEach(([p1, p2], i) => {
+        const tag = lens[i];
+        if (!tag) return;
+        tag.textContent = `${Math.round(Math.hypot((p2.x - p1.x) * w, (p2.y - p1.y) * h))} px`;
+        tag.style.left = `${((p1.x + p2.x) / 2) * 100}%`; tag.style.top = `${((p1.y + p2.y) / 2) * 100}%`;
+      });
+    };
+    const mood = () => {
+      const [a, b, c, d] = at, left = b.y - a.y, right = c.y - d.y, sag = (left + right) / 2;
+      if (d.x < a.x || (b.x > c.x + 0.25)) return 'What happened to your face';
+      if (left * right < 0 && Math.abs(left - right) > 0.2) return 'Not so sure';
+      if (Math.abs(sag) < 0.08) return 'Not impressed';
+      if (sag < 0) return sag < -0.32 ? 'Very sad' : 'Sad';
+      return Math.abs(left - right) > 0.2 || Math.abs(a.y - d.y) > 0.16 ? 'Up to something' : sag > 0.42 ? 'Over the moon' : 'Happy';
+    };
+    // the eyes watch what the hand does
+    const look = (q?: XY) => {
+      const f = face.getBoundingClientRect(), far = Math.min(f.width, f.height) * 0.075;
+      for (const e of eyes) {
+        const b = e.parentElement?.getBoundingClientRect();
+        if (!b) continue;
+        const x = q ? q.x * f.width - (b.left + b.width / 2 - f.left) : 0, y = q ? q.y * f.height - (b.top + b.height / 2 - f.top) : 0, d = Math.hypot(x, y) || 1;
+        e.style.setProperty('--ex', `${((x / d) * far * 0.75).toFixed(1)}px`); e.style.setProperty('--ey', `${((y / d) * far * 1.2).toFixed(1)}px`);
+      }
+    };
+    let quiet = 0;
+    const busy = (i: number) => {
+      clearTimeout(quiet);
+      face.dataset.busy = '';
+      lens.forEach((l, k) => { if (k === (i < 2 ? 0 : 1)) l.dataset.on = ''; else delete l.dataset.on; });
+    };
+    dots.forEach((dot, i) => {
+      const pt = at[i];
+      if (!pt) return;
+      drag(dot, face, {
+        at: () => pt,
+        start: () => { busy(i); draw(); look(pt); },
+        move: ({ x, y }) => {
+          const r = dot.clientWidth * 0.42, m = r / face.clientWidth, k = r / face.clientHeight;
+          pt.x = Math.min(1 - m, Math.max(m, x)); pt.y = Math.min(1 - k, Math.max(k, y));
+          dot.style.left = `${pt.x * 100}%`; dot.style.top = `${pt.y * 100}%`;
+          draw(); look(pt); say(root, mood());
+        },
+        // a key press is over at once, so its lines stay a moment
+        end: () => { clearTimeout(quiet); quiet = window.setTimeout(() => { delete face.dataset.busy; }, dot.matches(':focus-visible') ? 900 : 120); },
+      });
+    });
+    new ResizeObserver(draw).observe(face);
+    value(root, 'show', (v) => { face.dataset.show = v; });
+  });
+</script>

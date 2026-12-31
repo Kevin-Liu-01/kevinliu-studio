@@ -27,9 +27,9 @@ const PUBLISHED: Record<string, string> = {};
 
 // the order of the index
 const ORDER = [
-  'ordered-dithering', 'ai-website-look', 'hdr-logo-brighter-than-white', 'kill-localhost-processes', 'ux-laws', 'mcp-vs-skills',
-  'interruptible-animation', 'ai-agent-sandbox', 'ui-state-machine', 'web-typography', 'ai-agent-loop', 'the-sign-grew-legs',
-  'css-hairlines', 'grid-systems', 'design-tool-interfaces', 'drawing-with-ai-around', 'blocked-projects',
+  'the-sign-grew-legs', 'ai-website-look', 'ordered-dithering', 'hdr-logo-brighter-than-white', 'drawing-with-ai-around', 'kill-localhost-processes',
+  'interruptible-animation', 'ux-laws', 'grid-systems', 'mcp-vs-skills', 'ai-agent-sandbox', 'ui-state-machine',
+  'css-hairlines', 'ai-agent-loop', 'web-typography', 'design-tool-interfaces', 'blocked-projects',
 ];
 const idOf = (p: string) => p.split('/')[1] ?? '';
 const found = Object.keys(MODULES).map(idOf);

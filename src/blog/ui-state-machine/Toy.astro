@@ -1,0 +1,123 @@
+---
+// One Save button and three switches that feed it. As three separate booleans they make eight buttons, four of them
+// nonsense, and the button falls to pieces. As one state the switches let go of each other.
+import Frame from '../../components/blog/Frame.astro';
+import Choice from '../../components/blog/Choice.astro';
+const SWITCHES = [{ id: 'saving', name: 'Saving', on: true }, { id: 'failed', name: 'Failed' }, { id: 'saved', name: 'Saved', on: true }];
+---
+<Frame id="ui-state-machine" label="Break the Save button" ratio="16 / 9" tall="1 / 1" say="Broken buttons found: 1 of 4">
+  <div class="desk">
+    <button type="button" class="save" aria-label="Save button: saving and saved">
+      <span class="shard idle" data-is="draft" hidden>Save</span>
+      <span class="shard" data-is="saving"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="turn" d="M24 6a18 18 0 1 0 18 18" /></svg>Saving</span>
+      <span class="shard" data-is="failed" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 10l28 28M38 10L10 38" /></svg>Failed</span>
+      <span class="shard" data-is="saved"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 26l13 13L42 11" /></svg>Saved</span>
+    </button>
+    <div class="flips">
+      {SWITCHES.map((s) => <button type="button" class="bit flick" role="switch" aria-checked={s.on ? 'true' : 'false'} data-is={s.id}><i><b></b></i><span>{s.name}</span></button>)}
+    </div>
+  </div>
+  <Choice slot="controls" name="model" label="How the button is built" value="three" options={[['three', '3 switches'], ['one', '1 state']]} />
+</Frame>
+<style>
+  .desk { position: absolute; inset: 0; container-type: size; }
+  .save {
+    position: absolute; left: 0; top: 0; width: 100%; height: 60%; margin: 0; padding: 0; border: 0; background: none; color: inherit;
+    display: flex; gap: 1.6cqw; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .save:focus-visible { outline: 3px solid var(--pi); outline-offset: 6px; border-radius: 6cqw; }
+  .shard {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2.6cqw; border-radius: 7cqw;
+    background: var(--pi); color: var(--pg); font: 900 13cqw/1 var(--sans); white-space: nowrap; transition: scale 90ms ease-out;
+  }
+  .shard[hidden] { display: none; }
+  .shard svg { flex: none; width: 0.82em; height: 0.82em; fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .save:active .shard { scale: 0.97; transition: none; }
+  .shard[data-is='failed'] { background: var(--pa); color: #2b0400; }
+  .shard[data-is='saved'] { background: #fff; color: var(--pi); }
+  .turn { transform-origin: 24px 24px; animation: turn 900ms linear infinite; }
+  [data-off] .turn { animation-play-state: paused; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  /* two or three at once: the button is in pieces */
+  .save:is([data-n='2'], :not([data-n])) .shard { font-size: 8.6cqw; gap: 1.8cqw; border-radius: 5cqw; }
+  .save[data-n='3'] .shard { flex-direction: column; font-size: 7.4cqw; gap: 1.6cqw; border-radius: 4cqw; }
+  .save:is([data-n='2'], [data-n='3'], :not([data-n])) .shard:nth-child(2) { rotate: -3.5deg; translate: 0 1.4cqw; }
+  .save:is([data-n='2'], [data-n='3']) .shard:nth-child(3) { rotate: 3deg; translate: 0 -0.4cqw; }
+  .save:is([data-n='2'], [data-n='3'], :not([data-n])) .shard:nth-child(4) { rotate: 4deg; translate: 0 2cqw; }
+  .save:is([data-n='2'], [data-n='3'], :not([data-n])) { gap: 3.2cqw; padding: 0 1.4cqw; box-sizing: border-box; }
+  .flips { position: absolute; left: 0; right: 0; bottom: 0; height: 29%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+  .flick {
+    display: flex; align-items: center; justify-content: center; gap: 2cqw; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 3cqw;
+    background: none; color: var(--pi); font: 800 3.6cqw/1 var(--sans); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .flick i { flex: none; display: block; width: 14cqw; height: 8cqw; padding: 1cqw; box-sizing: border-box; border-radius: 4cqw; background: color-mix(in srgb, var(--pi) 22%, transparent); }
+  .flick b { display: block; width: 6cqw; height: 6cqw; border-radius: 50%; background: #fff; }
+  .flick[aria-checked='true'] i { background: var(--pi); }
+  .flick[aria-checked='true'] b { margin-left: 6cqw; }
+  @media (max-width: 699px) {
+    .save { height: 58%; }
+    .shard { font-size: 16cqw; border-radius: 10cqw; }
+    .save:is([data-n='2'], :not([data-n])) .shard { flex-direction: column; font-size: 12cqw; gap: 3cqw; border-radius: 7cqw; }
+    .save[data-n='3'] .shard { font-size: 8.4cqw; gap: 3cqw; border-radius: 6cqw; }
+    .flips { height: 32%; }
+    .flick { flex-direction: column; font-size: 6cqw; gap: 3.4cqw; }
+    .flick i { width: 25cqw; height: 14.4cqw; padding: 1.7cqw; border-radius: 7.2cqw; }
+    .flick b { width: 11cqw; height: 11cqw; }
+    .flick[aria-checked='true'] b { margin-left: 10.6cqw; }
+  }
+</style>
+<script>
+  import { toy, part, flip, move, onScreen, say, value } from '../kit';
+  toy('ui-state-machine', (root) => {
+    const save = part(root, '.save'), shards = [...root.querySelectorAll<HTMLElement>('.shard')], flicks = [...root.querySelectorAll<HTMLElement>('.flick')];
+    const on = new Set(['saving', 'saved']), found = new Set(['saving,saved']);
+    let one = false;
+    const names = () => flicks.map((f) => f.dataset.is ?? '').filter((id) => on.has(id));
+
+    const show = () => {
+      const now = names(), was = new Set(shards.filter((s) => !s.hidden));
+      const knobs = flicks.map((f) => part(f, 'b')), stays = shards.filter((s) => was.has(s) && (on.has(s.dataset.is ?? '') || (s.dataset.is === 'draft' && !now.length)));
+      flip(knobs, () => { for (const f of flicks) f.setAttribute('aria-checked', String(on.has(f.dataset.is ?? ''))); }, 300);
+      flip(stays, () => {
+        for (const s of shards) s.hidden = s.dataset.is === 'draft' ? now.length > 0 : !on.has(s.dataset.is ?? '');
+        save.dataset.n = String(Math.max(1, now.length));
+      }, 380);
+      for (const s of shards) if (!s.hidden && !was.has(s)) move(s, { transform: ['scale(0.6)', 'none'] }, 380);
+      save.setAttribute('aria-label', `Save button: ${now.length ? now.join(' and ') : 'ready'}`);
+      return now;
+    };
+    const judge = (now: string[], line?: string) => {
+      if (now.length > 1) found.add(now.join());
+      if (one) say(root, line ?? 'One state. Nothing to break.');
+      else if (now.length > 1) say(root, found.size === 4 ? 'You found all 4 broken ones' : `Broken buttons found: ${found.size} of 4`);
+      else say(root, line ?? (now.length ? 'This one makes sense' : 'All off: ready to save'));
+    };
+    const set = (id: string, to: boolean) => { if (one) on.clear(); if (to) on.add(id); else on.delete(id); };
+
+    for (const f of flicks) f.addEventListener('click', () => {
+      const id = f.dataset.is ?? '', others = names().filter((x) => x !== id).length, to = !on.has(id);
+      set(id, to);
+      judge(show(), one && to && others ? 'One on, the others let go' : undefined);
+    });
+    // pressing the button itself: with one state a press while saving is turned down, with three it only piles up
+    save.addEventListener('click', () => {
+      if (one && (on.has('saving') || on.has('saved'))) {
+        move(save, { transform: ['none', 'translateX(-10px)', 'translateX(8px)', 'none'] }, 240, 'ease-out');
+        say(root, on.has('saving') ? 'Already saving' : 'Already saved');
+        return;
+      }
+      set('saving', true);
+      judge(show(), one ? 'Now it is saving' : undefined);
+    });
+    let ready = false;
+    value(root, 'model', (v) => {
+      one = v === 'one';
+      if (!ready) return;
+      if (one && on.size > 1) { on.clear(); on.add('saved'); }
+      judge(show(), one ? 'One state. Try to break it.' : 'Three switches. Break it.');
+    });
+    ready = true;
+    save.dataset.n = '2';
+    onScreen(root, () => delete root.dataset.off, () => { root.dataset.off = ''; });
+  });
+</script>

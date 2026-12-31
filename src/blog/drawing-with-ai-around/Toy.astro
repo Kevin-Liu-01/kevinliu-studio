@@ -1,0 +1,178 @@
+---
+// Kevin's own comic, five sheets on a wall. The big one is pale until the brush goes over it; what the reader paints is
+// his drawing, in its own colors and whole. The button finishes it at once and says how much of it the hand did.
+import Frame from '../../components/blog/Frame.astro';
+import friends from './friends.webp?url';
+import wawa from './wawa.webp?url';
+import gym from './gym.webp?url';
+import line from './line.webp?url';
+import homework from './homework.webp?url';
+import friendsS from './friends-s.webp?url';
+import wawaS from './wawa-s.webp?url';
+import gymS from './gym-s.webp?url';
+import lineS from './line-s.webp?url';
+import homeworkS from './homework-s.webp?url';
+const SHEETS = [
+  { id: 'gym', slot: 0, big: gym, small: gymS, name: 'the gym', alt: 'A lifter under a loaded bar yells while his spotter yells louder.' },
+  { id: 'wawa', slot: 1, big: wawa, small: wawaS, name: 'outside Wawa', alt: 'Three friends sit outside a Wawa at night, one of them asleep.' },
+  { id: 'friends', slot: undefined, big: friends, small: friendsS, name: 'the three friends', alt: 'The LateMealLife cover: three college friends in red, yellow and blue.' },
+  { id: 'line', slot: 2, big: line, small: lineS, name: 'the T-shirt line', alt: 'A long line of students waits for T-shirts from two years ago.' },
+  { id: 'homework', slot: 3, big: homework, small: homeworkS, name: 'the problem set', alt: 'A tired student at a laptop. A ChatGPT window says: Here’s your entire problem set solved!' },
+];
+---
+<Frame id="drawing-with-ai-around" label="Color in a drawing" ratio="2 / 1" tall="4 / 5" say="Take the brush and color it in">
+  <div class="easel">
+    {SHEETS.map((s) => (
+      <div class="leaf" data-id={s.id} data-big={s.big} data-name={s.name} data-main={s.id === 'friends' ? '' : undefined} data-slot={s.slot}>
+        <img src={s.id === 'friends' ? s.big : s.small} alt={s.alt} width="1200" height="1200" decoding="async" draggable="false" />
+        <button type="button" class="bit pick" aria-label={`Color in ${s.name}`} disabled={s.id === 'friends'}></button>
+      </div>
+    ))}
+    <div class="paper">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="grab brush" aria-label="Brush. Drag it, or use the arrow keys.">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path class="wood" d="M42 46 78 10a8.5 8.5 0 0 1 12 12L54 58Z" /><path class="tin" d="M34 48 46 36 64 54 52 66Z" /><path class="hair" d="M35 47 53 65C50 84 30 90 6 94 14 84 12 58 35 47Z" /></svg>
+      </button>
+    </div>
+  </div>
+  <Fragment slot="controls">
+    <button type="button" class="key" data-do="solve">Solve it for me</button>
+    <button type="button" class="key quiet" data-do="again">Start again</button>
+  </Fragment>
+</Frame>
+<style>
+  /* a big square with two small ones on each side; on a phone the four stand in a line under it */
+  .easel { position: absolute; inset: 0; container-type: size; --g: 14px; --s: calc((100cqh - var(--g)) / 2); --m: 100cqh; --left: calc((100cqw - var(--m)) / 2); }
+  .leaf { position: absolute; width: var(--s); height: var(--s); background: #fff; }
+  .leaf img { display: block; width: 100%; height: 100%; }
+  .leaf[data-slot='0'] { left: calc(var(--left) - var(--g) - var(--s)); top: 0; }
+  .leaf[data-slot='1'] { left: calc(var(--left) - var(--g) - var(--s)); top: calc(var(--s) + var(--g)); }
+  .leaf[data-slot='2'] { left: calc(var(--left) + var(--m) + var(--g)); top: 0; }
+  .leaf[data-slot='3'] { left: calc(var(--left) + var(--m) + var(--g)); top: calc(var(--s) + var(--g)); }
+  .leaf[data-main], .paper { left: var(--left); top: 0; width: var(--m); height: var(--m); }
+  .leaf[data-main] img { opacity: 0.2; }
+  .pick { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+  .pick[disabled] { display: none; }
+  .paper { position: absolute; cursor: crosshair; }
+  .paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .brush { position: absolute; left: 40%; top: 74%; width: max(92px, 24cqmin); height: max(92px, 24cqmin); margin: calc(max(92px, 24cqmin) * -0.94) 0 0 calc(max(92px, 24cqmin) * -0.06); padding: 0; border: 0; background: none; }
+  .brush svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .brush path { stroke: #fff; stroke-width: 5; paint-order: stroke; stroke-linejoin: round; }
+  .wood { fill: var(--pi); } .tin { fill: #f2a900; } .hair { fill: var(--pa); }
+  @media (max-width: 699px) {
+    .easel { --g: 8px; --m: 100cqw; --s: calc((100cqw - 3 * var(--g)) / 4); --left: 0px; --row: calc(100cqw + var(--g)); }
+    .leaf[data-slot='0'] { left: 0; top: var(--row); }
+    .leaf[data-slot='1'] { left: calc(var(--s) + var(--g)); top: var(--row); }
+    .leaf[data-slot='2'] { left: calc(2 * (var(--s) + var(--g))); top: var(--row); }
+    .leaf[data-slot='3'] { left: calc(3 * (var(--s) + var(--g))); top: var(--row); }
+  }
+</style>
+<script>
+  import { toy, part, canvas, drag, flip, move, say } from '../kit';
+  type XY = { x: number; y: number };
+  const GRID = 25, WIDE = 0.17; // the brush's width, in sheets
+  // a first few strokes, so the page opens with the brush at work
+  const OPENING: XY[] = [[0.06, 0.4], [0.3, 0.27], [0.12, 0.56], [0.42, 0.36], [0.1, 0.74], [0.46, 0.52], [0.2, 0.88], [0.4, 0.74]].map(([x = 0, y = 0]) => ({ x, y }));
+
+  toy('drawing-with-ai-around', (root) => {
+    const paper = part(root, '.paper'), brush = part(root, '.brush'), solve = part<HTMLButtonElement>(root, '[data-do=solve]');
+    const leaves = [...root.querySelectorAll<HTMLElement>('.leaf')];
+    const homes = { friends: { x: 0.4, y: 0.74 }, fresh: { x: 0.5, y: 0.6 } };
+    let main = leaves.find((l) => 'main' in l.dataset);
+    let lines: XY[][] = [OPENING], tip: XY = { ...homes.friends }, done = false;
+    let mine = new Set<number>(), all = new Set<number>();
+
+    const paint = canvas(part<HTMLCanvasElement>(root, '.paper canvas'), (ctx, w, h) => {
+      const img = main?.querySelector('img');
+      ctx.clearRect(0, 0, w, h);
+      if (!img?.complete || !img.naturalWidth) return;
+      if (done) { ctx.drawImage(img, 0, 0, w, h); return; }
+      ctx.save();
+      ctx.lineWidth = WIDE * w; ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (const l of lines) l.forEach((p, i) => { if (i) ctx.lineTo(p.x * w, p.y * h); else { ctx.moveTo(p.x * w, p.y * h); ctx.lineTo(p.x * w + 0.01, p.y * h); } });
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.drawImage(img, 0, 0, w, h);
+      ctx.restore();
+    });
+    // which of the sheet's 625 squares a stroke has covered
+    const cover = (a: XY, b: XY, hand: boolean) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * GRID * 2)), r = (WIDE / 2) * GRID;
+      for (let i = 0; i <= n; i++) {
+        const cx = (a.x + ((b.x - a.x) * i) / n) * GRID, cy = (a.y + ((b.y - a.y) * i) / n) * GRID;
+        for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(GRID - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(GRID - 1, cx + r); x++) {
+          if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) > r) continue;
+          const k = y * GRID + x;
+          if (hand && !all.has(k)) mine.add(k);
+          all.add(k);
+        }
+      }
+    };
+    const percent = () => Math.round((mine.size / (GRID * GRID)) * 100);
+    const place = () => { brush.style.left = `${tip.x * 100}%`; brush.style.top = `${tip.y * 100}%`; };
+    const finish = (byHand: boolean) => {
+      done = true; solve.disabled = true;
+      paint();
+      say(root, byHand ? 'Done, and your hand did it' : `Solved. Your hand did ${percent()} percent`);
+    };
+    const go = (p: XY) => {
+      const l = lines.at(-1), was = l?.at(-1);
+      tip = p; place();
+      if (done || !l) return;
+      if (was) cover(was, p, true);
+      l.push(p); paint();
+      if (all.size > GRID * GRID * 0.97) finish(true); else say(root, `By hand: ${percent()} percent`);
+    };
+    const clear = (opening = false) => {
+      lines = opening ? [OPENING] : []; mine = new Set(); all = new Set(); done = false; solve.disabled = false;
+      if (opening) OPENING.forEach((p, i) => cover(OPENING[i - 1] ?? p, p, false));
+      tip = { ...(opening ? homes.friends : homes.fresh) }; place(); paint();
+    };
+
+    drag(brush, paper, { at: () => tip, start: () => { lines.push([{ ...tip }]); }, move: ({ x, y }) => go({ x, y }) });
+    // a mouse or a pen may press anywhere on the sheet; a thumb there scrolls the page
+    let down = false;
+    paper.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button || e.target === brush || brush.contains(e.target as Node)) return;
+      paper.setPointerCapture(e.pointerId); down = true;
+      const b = paper.getBoundingClientRect(), p = { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height };
+      lines.push([p]); go(p);
+    });
+    paper.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const b = paper.getBoundingClientRect(), hold = (n: number) => Math.min(1, Math.max(0, n));
+      go({ x: hold((e.clientX - b.left) / b.width), y: hold((e.clientY - b.top) / b.height) });
+    });
+    paper.addEventListener('lostpointercapture', () => { down = false; });
+
+    solve.addEventListener('click', () => {
+      finish(false);
+      move(part(root, '.paper canvas'), { clipPath: [`circle(0% at ${tip.x * 100}% ${tip.y * 100}%)`, `circle(150% at ${tip.x * 100}% ${tip.y * 100}%)`] }, 520, 'ease-in');
+    });
+    part(root, '[data-do=again]').addEventListener('click', () => { clear(); say(root, 'By hand: 0 percent'); });
+
+    // every sheet knows its place on the wall, so two can trade
+    for (const l of leaves) {
+      part<HTMLButtonElement>(l, '.pick').addEventListener('click', () => {
+        const old = main;
+        if (!old || l === old) return;
+        const slot = l.dataset.slot ?? '0', img = part<HTMLImageElement>(l, 'img');
+        flip([l, old], () => {
+          delete l.dataset.slot; l.dataset.main = ''; delete old.dataset.main; old.dataset.slot = slot;
+          part<HTMLButtonElement>(l, '.pick').disabled = true; part<HTMLButtonElement>(old, '.pick').disabled = false;
+        });
+        main = l;
+        clear();
+        say(root, `Color in ${l.dataset.name ?? 'it'}`);
+        brush.focus({ preventScroll: true });
+        // the small picture stands until the big one is ready
+        const big = l.dataset.big;
+        if (big && img.getAttribute('src') !== big) { const next = new Image(); next.src = big; next.decode().then(() => { img.src = big; return img.decode(); }).then(paint, () => {}); }
+      });
+    }
+    clear(true);
+    const first = main?.querySelector('img');
+    if (first && !first.complete) first.addEventListener('load', paint, { once: true });
+  });
+</script>

@@ -5,7 +5,7 @@
 .toy .stage { position: relative; width: 100%; aspect-ratio: var(--ratio); container-type: inline-size; }
 @media (max-width: 699px) { .toy .stage { aspect-ratio: var(--tall); } }
 .toy .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.toy .say { margin: 16px 0 0; min-height: 28px; font: 700 20px/28px var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
+.toy .say { margin: 16px 0 0; min-height: 28px; font: 700 min(20px, 5.2vw)/28px var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
 .toy .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .toy .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; margin-top: 20px; min-height: 52px; }
 .toy .controls:empty { display: none; }
@@ -33,7 +33,7 @@
 @media (max-width: 699px) {
   .toy .controls { gap: 12px; }
   .toy .range { width: 100%; grid-template-columns: auto 1fr; }
-  .toy .choice span { padding: 0 clamp(9px, 3.2vw, 16px); }
+  .toy .choice span { padding: 0 clamp(8px, 3.2vw, 16px); font-size: clamp(14px, 4.1vw, 16px); }
 }
 @media (hover: hover) and (pointer: fine) {
   .toy .choice label:hover input:not(:checked) + span { background: color-mix(in srgb, var(--pi) 12%, transparent); }

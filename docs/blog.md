@@ -28,7 +28,9 @@ Sam Rose's rules (x.com/samwho/status/2138314134546440269), as this site keeps t
 - One idea, one obvious thing to grab or press. It should be fun to break, and the broken state should teach.
 - Page elements first, moved with CSS or the Web Animations API (`move`, `flip` in `src/blog/kit.ts`). A canvas only for
   what elements cannot draw, painted on input through `canvas()`. No `requestAnimationFrame` loop. No library.
-- The stage keeps its shape (`ratio`, `tall`), so nothing on the page moves. Controls sit below the picture.
+- The stage keeps its shape (`ratio`, `tall`), so nothing on the page moves. Controls sit below the picture. On a
+  landscape window the title, the stage and the controls fill the first screen exactly (`blog.css`), so the stage follows
+  the window's height: size its text by the stage (`cqw`), never by the window (`vw`).
 - A drag holds its pointer and takes the arrow keys (`drag()`); only the handle blocks scrolling (`.grab`).
 - Anything endless runs only on screen (`onScreen`) and stands still when the reader asks for less motion (`calm()`).
 - Color never carries a meaning alone. Results are printed with `say()`, which a screen reader hears too.
@@ -36,6 +38,8 @@ Sam Rose's rules (x.com/samwho/status/2138314134546440269), as this site keeps t
   small print, no shadows, no emoji.
 - A `pointerdown` finishes the finite animations of the pressed element and its ancestors (`src/scripts/frame.js`), so a
   control must not sit inside the thing it moves.
+- `ui.css` is on every page: do not reuse its class names (`play`, `press`, `well`, `keys`, `wall`, `card`, `seg`, `row`,
+  `dock`, `deck`, `pack`) or `--r`, which is a registered length.
 
 ## The words
 

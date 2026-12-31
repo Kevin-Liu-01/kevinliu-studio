@@ -1,0 +1,95 @@
+---
+// One picture twice on a white page. The right one's file is under it, in two parts: pull the color profile out and the
+// glow goes. kl-hdr.jpg is kl.jpg with the 9,194-byte block put in after its first two bytes, and nothing else changed.
+// A browser and screen that can show HDR draw the real file; anywhere else the page dims so the logo can stand above it.
+import Frame from '../../components/blog/Frame.astro';
+import plain from './kl.jpg?url';
+import tagged from './kl-hdr.jpg?url';
+---
+<Frame id="hdr-logo-brighter-than-white" label="Take the glow out of a logo" ratio="16 / 9" tall="1 / 1" say="Same pixels, one glows">
+  <div class="paper" aria-hidden="true">
+    <img class="same" src={plain} alt="" width="440" height="440" draggable="false" />
+    <span class="lamp"><img src={plain} alt="" width="440" height="440" draggable="false" /><img class="real" src={tagged} alt="" width="440" height="440" draggable="false" /></span>
+  </div>
+  <div class="file">
+    <button type="button" class="grab part" aria-label="Color profile, 9,194 bytes. Drag it out of the file, or press it."><b>Color profile</b><span>9,194 bytes</span></button>
+    <p class="part pic"><b>Picture</b><span>14,504 bytes</span></p>
+  </div>
+  <Fragment slot="controls"><button type="button" class="key" data-do="pull">Pull out the profile</button></Fragment>
+</Frame>
+<style>
+  .paper {
+    position: absolute; inset: 0 0 32%; display: grid; grid-template-columns: 1fr 1fr; place-items: center; border-radius: clamp(24px, 5.1cqw, 44px);
+    background: #fff; transition: background-color 320ms ease-out; isolation: isolate; overflow: hidden;
+  }
+  .paper > * { width: min(76%, 29cqw); aspect-ratio: 1; border-radius: 22%; }
+  .paper img { display: block; }
+  .same { height: auto; mix-blend-mode: multiply; }
+  .lamp { position: relative; }
+  .lamp img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+  .real { visibility: hidden; }
+  .lamp::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: #fff; box-shadow: 0 0 8cqw 3cqw #fff, 0 0 24px 8px #fff; opacity: 0; transition: opacity 320ms ease-out; }
+  /* acted out: white is as far as this screen goes, so the page steps down */
+  :global([data-toy='hdr-logo-brighter-than-white']:not([data-out], [data-hdr])) .paper { background: #85858f; }
+  :global([data-toy='hdr-logo-brighter-than-white']:not([data-out], [data-hdr])) .lamp::before { opacity: 1; }
+  /* the real thing */
+  :global([data-toy='hdr-logo-brighter-than-white'][data-hdr]:not([data-out])) .real { visibility: visible; }
+  .file { position: absolute; inset: 73% 8% 0; display: grid; grid-template-columns: 39% 61%; }
+  .part {
+    display: grid; align-content: center; justify-items: start; gap: 2px; min-width: 0; margin: 0; padding: 0 clamp(14px, 3.9cqw, 32px); border: 0; border-radius: clamp(20px, 3.9cqw, 36px) 0 0 clamp(20px, 3.9cqw, 36px);
+    background: var(--pa); color: #14120a; font: 600 clamp(14px, 2.55cqw, 21px)/1.3 var(--sans); text-align: left; font-variant-numeric: tabular-nums; transition: transform 380ms var(--pop), border-radius 200ms ease-out;
+  }
+  .part b { white-space: nowrap; font: 850 clamp(16px, 3.7cqw, 38px)/1.05 var(--sans); }
+  .pic { background: #fff; color: #0b0b0f; border-radius: 0 clamp(20px, 3.9cqw, 36px) clamp(20px, 3.9cqw, 36px) 0; }
+  .file { --pop: cubic-bezier(.3, 1.5, .5, 1); }
+  .file .grab { position: relative; z-index: 1; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--turn, 0deg)); }
+  .file .grab[data-held] { transition: border-radius 200ms ease-out; }
+  .file .grab span { pointer-events: none; }
+  :global([data-toy='hdr-logo-brighter-than-white'][data-out]) .part { border-radius: clamp(20px, 3.9cqw, 36px); }
+  :global([data-toy='hdr-logo-brighter-than-white'][data-out]) .pic { transform: translateX(7%); }
+  @media (max-width: 699px) {
+    .paper { inset: 0 0 34%; }
+    .paper > * { width: 84%; }
+    .lamp::before { box-shadow: 0 0 44px 14px #fff, 0 0 14px 4px #fff; }
+    .file { inset: 72% 5% 3%; grid-template-columns: 43% 57%; }
+    .part { line-height: 1.2; padding: 0 3.4cqw; }
+    .part b { font-size: 4.6cqw; }
+  }
+</style>
+<script>
+  import { toy, part, drag, say } from '../kit';
+  toy('hdr-logo-brighter-than-white', (root) => {
+    const file = part(root, '.file'), profile = part(root, '.grab'), key = part<HTMLButtonElement>(root, '[data-do=pull]');
+    const wide = matchMedia('(dynamic-range: high)');
+    // the screen has the light, and the browser knows how to use it for a picture
+    const real = () => wide.matches && CSS.supports('dynamic-range-limit', 'no-limit');
+    let out = false, base = { x: 0, y: 0 }, far = 0;
+
+    const rest = () => { base = out ? { x: -file.clientWidth * 0.07, y: -file.clientWidth * 0.012 } : { x: 0, y: 0 }; put(0, 0); profile.style.setProperty('--turn', out ? '-5deg' : '0deg'); };
+    const put = (dx: number, dy: number) => { profile.style.setProperty('--x', `${base.x + dx}px`); profile.style.setProperty('--y', `${base.y + dy}px`); };
+    const show = () => {
+      root.toggleAttribute('data-out', out);
+      root.toggleAttribute('data-hdr', real());
+      key.textContent = out ? 'Put it back' : 'Pull out the profile';
+      say(root, out ? 'Same pixels, now they match' : real() ? 'Same pixels, one glows' : 'Same pixels, glow acted out');
+    };
+    const set = (next: boolean) => { out = next; rest(); show(); };
+
+    drag(profile, file, {
+      at: () => ({ x: 0.5, y: 0.5 }),
+      start: () => { far = 0; },
+      move: ({ dx, dy }) => {
+        far = Math.max(far, Math.hypot(dx, dy)); put(dx, dy);
+        const next = Math.hypot(base.x + dx, base.y + dy) > file.clientWidth / 30;
+        if (next !== out && far > 6) { out = next; const b = base; show(); base = b; }
+      },
+      end: () => { if (far > 6) rest(); },
+    });
+    // a plain press does it too; a drag's own click does not count twice
+    profile.addEventListener('click', (e) => { if (e.detail && far > 6) return; set(!out); });
+    key.addEventListener('click', () => set(!out));
+    wide.addEventListener('change', show);
+    addEventListener('resize', rest);
+    show();
+  });
+</script>
