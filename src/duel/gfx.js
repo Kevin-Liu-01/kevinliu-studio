@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { rate } from './clock.js';
+import { pacer } from './pace.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** @param {string} s @returns {any} */
@@ -22,14 +23,24 @@ float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); re
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a*vn(p); p = p*2.03 + 17.1; a *= .5; } return s; }`;
 
+/** The same noise read out of a small picture: one look instead of four hashes and three mixes, for what fills the screen and asks for it
+ * twenty times a pixel. A program that uses it takes `uNz: noiseU`. It repeats after 256, further than any floor goes. */
+export const NOISE_READ = `uniform sampler2D uNz;\n${NOISE.replace(/float vn\(vec2 p\)\{[^}]*\}/, 'float vn(vec2 p){ vec2 i = floor(p), f = p - i; f = f*f*(3. - 2.*f); return textureLod(uNz, (i + f + .5)*.00390625, 0.).r; }')}`;
+export const noiseU = { value: /** @type {any} */ (null) };
+{
+  const n = 256, d = new Uint16Array(n * n), fr = (/** @type {number} */ x) => x - Math.floor(x);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = fr(x * 123.34), b = fr(y * 456.21); const k = a * (a + 45.32) + b * (b + 45.32); a += k; b += k; d[y * n + x] = THREE.DataUtils.toHalfFloat(fr(a * b)); }
+  const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; noiseU.value = t;
+}
+
 // asking each program whether it built waits until it has: only the dev server does
 export const renderer = new THREE.WebGLRenderer({ canvas: $('.gl'), antialias: touch, powerPreference: 'high-performance' });
 // pictures are let go of once they are on the chip (once.js), so a context that comes back finds the battle in the address
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 renderer.debug.checkShaderErrors = Boolean(import.meta.env.DEV);
-// how sharp the picture is drawn: the screen's own up to a cap, and a step less each time this machine can't keep up
-let sharp = Math.min(devicePixelRatio || 1, touch ? 1.6 : 1.75);
-renderer.setPixelRatio(sharp);
+// how sharp the picture is drawn: the screen's own up to a cap, and less when this machine can't keep up (pace.js)
+const pace = pacer({ cap: Math.min(devicePixelRatio || 1, touch ? 1.6 : 1.75) });
+renderer.setPixelRatio(pace.sharp);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -111,34 +122,25 @@ export function onFrame(/** @type {(dt: number, t: number) => void} */ fn) { hoo
 let now = 0, wall = 0, visible = true;
 export const time = () => now;
 function frame(/** @type {number} */ ts) {
-  const real = wall ? Math.min(64, ts - wall) / 1000 : 0.016;
+  if (!held && !pace.due(ts)) return;
+  const gap = wall ? ts - wall : 0, real = wall ? Math.min(64, ts - wall) / 1000 : 0.016;
   wall = ts;
   const dt = real * rate();
   now += dt;
   for (const fn of hooks) fn(dt, now);
   spark.intensity *= Math.pow(0.002, dt);
   if (finish?.uniforms.uAmt.value) { const u = finish.uniforms.uAmt; u.value *= Math.pow(0.0012, real); if (u.value < 0.01) u.value = 0; }
-  if (held) return;
-  draw(); keepUp(real); for (const f of onDraw) f();
-}
-// a second of frames that mostly miss 50 a second is a machine that can't: draw fewer pixels. It never climbs back in the same
-// visit, so the picture does not swing between the two.
-let late = 0, count = 0, rest = 2;
-function keepUp(/** @type {number} */ real) {
-  if (rest > 0) { rest -= real; return; }
-  count++; if (real > 0.0215) late++;
-  if (count < 60) return;
-  if (late > 36 && sharp > 1) { sharp = Math.max(1, sharp - 0.25); resize(); rest = 1.5; }
-  late = count = 0;
+  if (held) { pace.hear(gap); return; }
+  draw(); if (gap && pace.took(gap)) resize(); for (const f of onDraw) f();
 }
 // while a field is built nothing is drawn: the first picture of a new thing builds its programs then and there, one after another,
 // where compile() has them built side by side and holds nobody up
 let held = true; const onDraw = /** @type {Set<() => void>} */ (new Set());
-export function hold(/** @type {boolean} */ on) { held = on; if (!on) { rest = 1.5; late = count = 0; } }
+export function hold(/** @type {boolean} */ on) { held = on; if (!on) pace.settle(); }
 /** After `n` more pictures, or a second: a hidden page draws none. */
 export const drawn = (n = 2) => /** @type {Promise<void>} */ (new Promise((ok) => { let k = 0; const end = () => { onDraw.delete(f); clearTimeout(t); ok(); }, f = () => { if (++k >= n) end(); }, t = setTimeout(end, 1000 + (held ? 4000 : 0)); onDraw.add(f); }));
 /** For the bench: how sharp it is drawn now. */
-export const sharpness = () => sharp;
+export const sharpness = () => pace.sharp; export const pacing = () => ({ every: pace.every, beat: pace.beat });
 export function draw() { if (finish) finish.draw(); else renderer.render(scene, camera); }
 
 /** Build the programs something needs without holding a frame. They are built for the buffer the picture is really drawn into: a
@@ -171,8 +173,8 @@ export function aimView() {
 export function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  renderer.setPixelRatio(sharp); renderer.setSize(w, h, false);
-  finish?.size(w, h, sharp);
+  renderer.setPixelRatio(pace.sharp); renderer.setSize(w, h, false);
+  finish?.size(w, h, pace.sharp);
   aimView();
 }
 new ResizeObserver(resize).observe(stage);
@@ -180,8 +182,8 @@ new ResizeObserver(resize).observe(stage);
 const run = () => renderer.setAnimationLoop(visible && !document.hidden ? frame : null);
 export function begin() {
   resize();
-  new IntersectionObserver(([e]) => { visible = Boolean(e?.isIntersecting); wall = 0; run(); }).observe(stage);
-  document.addEventListener('visibilitychange', () => { wall = 0; run(); });
+  new IntersectionObserver(([e]) => { visible = Boolean(e?.isIntersecting); wall = 0; pace.settle(); run(); }).observe(stage);
+  document.addEventListener('visibilitychange', () => { wall = 0; pace.settle(); run(); });
   run();
 }
 /** Where a point in the world is on the stage, in pixels. */

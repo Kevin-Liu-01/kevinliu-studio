@@ -2,7 +2,7 @@
 // plants, things in the air. No picture files. The places are in `places/`, `world.js` goes to one.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { scene, touch, calm, V, NOISE, OUT } from './gfx.js';
+import { scene, touch, calm, V, NOISE, NOISE_READ, noiseU, OUT } from './gfx.js';
 import { DISC } from './palette.js';
 
 // The haze of every material that takes part in fog: it thickens with distance, as three's does, and lies deepest near the ground,
@@ -98,7 +98,20 @@ const FLOOR = `
   float rbox(vec2 q, vec2 h, float r){ vec2 d = abs(q) - h + r; return r - length(max(d, 0.)) - min(max(d.x, d.y), 0.); }
   mat2 turn(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
   vec3 hue(float h){ return .5 + .5*cos(6.28318*(h + vec3(0., .33, .67))); }
-  vec4 vor(vec2 p){ vec2 n = floor(p), f = fract(p), mg = vec2(0.), mr = vec2(0.); float md = 8.; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), c = n + g, o = vec2(h21(c), h21(c + 31.7))*.76 + .12, r = g + o - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } } md = 8.; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = mg + vec2(float(i), float(j)), c = n + g, o = vec2(h21(c), h21(c + 31.7))*.76 + .12, r = g + o - f; if (dot(mr - r, mr - r) > 1e-4) md = min(md, dot(.5*(mr + r), normalize(r - mr))); } return vec4(md, h21(n + mg + 5.3), p + mr); }`;
+  vec4 vor(vec2 p){ vec4 c = textureLod(uVz, p*.08333333, 0.); return vec4(c.rg, p + c.ba); }`;
+/** Cracked ground, worked out once: twelve cells by twelve that repeat. How far a place is from the nearest crack, its cell's own number, and the way to
+ * the cell's middle. A floor
+ * asks for it up to eleven times a pixel, and each answer took eighteen neighbours to find. */
+const cracks = (() => { /** @type {any} */ let t = null; return () => {
+  if (t) return t; const n = 12, w = touch ? 384 : 512, R = rng(77), P = Array.from({ length: n * n }, () => [R() * 0.76 + 0.12, R() * 0.76 + 0.12, R()]), at = (/** @type {number} */ i, /** @type {number} */ j) => /** @type {number[]} */ (P[(((j % n) + n) % n) * n + (((i % n) + n) % n)]), d = new Uint16Array(w * w * 4), half = THREE.DataUtils.toHalfFloat;
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const px = ((x + 0.5) / w) * n, py = ((y + 0.5) / w) * n, cx = Math.floor(px), cy = Math.floor(py); let best = 9, bi = 0, bj = 0, bx = 0, by = 0, id = 0;
+    for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { const [ox = 0, oy = 0, o = 0] = at(i, j), dx = i + ox - px, dy = j + oy - py, q = dx * dx + dy * dy; if (q < best) { best = q; bi = i; bj = j; bx = dx; by = dy; id = o; } }
+    let e = 9; for (let j = bj - 1; j <= bj + 1; j++) for (let i = bi - 1; i <= bi + 1; i++) { if (i === bi && j === bj) continue; const [ox = 0, oy = 0] = at(i, j), dx = i + ox - px, dy = j + oy - py, ex = dx - bx, ey = dy - by; e = Math.min(e, (0.5 * (bx + dx) * ex + 0.5 * (by + dy) * ey) / Math.hypot(ex, ey)); }
+    d.set([half(e), half(id), half(bx), half(by)], (y * w + x) * 4);
+  }
+  t = new THREE.DataTexture(d, w, w, THREE.RGBAFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}; })();
 /** A floor of a place's own. `look` paints it: it is given `q` (metres from the middle), `r`, `an`, the noises `n`, `n2`, `n3`, `px` (a pixel, in metres) and
  * `ed` (metres to the floor's edge), and sets `g` (colour), `H` (height in metres, for the relief), `ro` (how rough), `me` (how metallic), `S` (seams that carry
  * light when a blow lands), `L` (lines that always do), `em` (light of its own) and `tc` (the middle of the tile it is in). `resp` answers one blow: it is given
@@ -109,7 +122,7 @@ export function floorMat(/** @type {any} */ G, name = 'Game') {
   // the discipline's own mark, the one on its chip, let into the middle of the court
   const g = /** @type {any} */ (c.getContext('2d')); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.translate(18, 18); g.scale(11, 11); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 2; if (court) g.stroke(new Path2D((DISC[name] ?? DISC.Game)?.mark ?? '')); const map = new THREE.CanvasTexture(c); map.anisotropy = 8;
   const m = new THREE.MeshStandardMaterial({ roughness: rough, envMapIntensity: 0.22 }), tx = Object.entries(typeof textures === 'function' ? textures() : textures), u = {
-    ...gU, uTop: skyU.uTop, uMid: skyU.uMid, uLow: skyU.uLow, uPush: windU.uPush, uMark: { value: map }, uA: { value: C(G.a) }, uB: { value: C(G.b) }, uC: { value: C(G.c) }, uDirt: { value: C(G.dirt) }, uLine: { value: C(line) }, uGlowC: { value: C(glow) }, uMetal: { value: C(metal) }, uWallC: { value: C(wall) }, uLampC: { value: C(lamp).multiplyScalar(lampK) },
+    ...gU, uNz: noiseU, ...(/\bvor\(/.test(look + resp) ? { uVz: { value: cracks() } } : {}), uTop: skyU.uTop, uMid: skyU.uMid, uLow: skyU.uLow, uPush: windU.uPush, uMark: { value: map }, uA: { value: C(G.a) }, uB: { value: C(G.b) }, uC: { value: C(G.c) }, uDirt: { value: C(G.dirt) }, uLine: { value: C(line) }, uGlowC: { value: C(glow) }, uMetal: { value: C(metal) }, uWallC: { value: C(wall) }, uLampC: { value: C(lamp).multiplyScalar(lampK) },
     uLamp: { value: new THREE.Vector4(lampR, lampN, lampY, wallH) }, uHero: { value: new THREE.Vector4(...hero) }, uHeroC: { value: C(heroC) }, uK: { value: new THREE.Vector4(worn, rough, gloss, pool) }, ...Object.fromEntries(tx.map(([k, v]) => [k, { value: v }])),
   };
   m.addEventListener('dispose', () => { map.dispose(); for (const [, t] of tx) /** @type {any} */ (t).dispose(); });
@@ -117,7 +130,7 @@ export function floorMat(/** @type {any} */ G, name = 'Game') {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec3 uA, uB, uC, uDirt, uLine, uGlowC, uMetal, uPC, uRC, uTop, uMid, uLow, uWallC, uLampC, uHeroC; uniform vec2 uP, uR; uniform vec4 uPush, uLamp, uHero, uK, uHits[4]; uniform float uTime, uNow, uCheer, uShow; uniform sampler2D uMark; ${tx.map(([k]) => `uniform sampler2D ${k};`).join('')} varying vec3 vW; ${NOISE} ${FLOOR} ${head}`)
+      .replace('#include <common>', `#include <common>\nuniform vec3 uA, uB, uC, uDirt, uLine, uGlowC, uMetal, uPC, uRC, uTop, uMid, uLow, uWallC, uLampC, uHeroC; uniform vec2 uP, uR; uniform vec4 uPush, uLamp, uHero, uK, uHits[4]; uniform float uTime, uNow, uCheer, uShow; uniform sampler2D uMark, uVz; ${tx.map(([k]) => `uniform sampler2D ${k};`).join('')} varying vec3 vW; ${NOISE_READ} ${FLOOR} ${head}`)
       .replace('#include <map_fragment>', `
       vec2 q = vW.xz, tc = q; float r = length(q), an = atan(q.y, q.x), px = length(fwidth(q)); float n = fb3(q*.35), n2 = fb3(q*1.9 + 40.), n3 = vn(q*17.);
       vec3 g = uA, em = vec3(0.); float H = 0., ro = uK.y, me = 0., S = 0., L = 0., ed = ${edge}; float fine = smoothstep(.05, .012, px);
