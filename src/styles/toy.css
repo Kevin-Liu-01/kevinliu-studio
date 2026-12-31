@@ -1,7 +1,8 @@
 /* A toy (src/components/blog/Frame.astro): the stage stands straight on the post's color, its controls under it. --pg is
    the ground, --pi the ink, --pa the loud color (src/blog/posts.ts); every toy draws from these three. */
 .toy { color: var(--pi); font-family: var(--sans); -webkit-tap-highlight-color: transparent; }
-.toy .stage { position: relative; width: 100%; aspect-ratio: var(--ratio); }
+/* a toy sizes its text by the stage (cqw), whose width follows the window's height too */
+.toy .stage { position: relative; width: 100%; aspect-ratio: var(--ratio); container-type: inline-size; }
 @media (max-width: 699px) { .toy .stage { aspect-ratio: var(--tall); } }
 .toy .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .toy .say { margin: 16px 0 0; min-height: 28px; font: 700 20px/28px var(--sans); text-align: center; font-variant-numeric: tabular-nums; }

@@ -5,9 +5,10 @@ import '../styles/mini.css';
 import '../styles/blog.css';
 import Base from '../layouts/Base.astro';
 import Tile from '../components/blog/Tile.astro';
-import { postOf, htmlOf, nextOf, monthOf } from '../blog/posts';
+import { postOf, posterOf, htmlOf, nextOf, monthOf } from '../blog/posts';
 import { postParts, cardPath } from '../lib/twins';
 import { mdHtml } from '../lib/machine';
+import { asciiToy } from '../lib/ascii.ts';
 import { miniHtml, byId } from '../lib/cards';
 import { graph, page, blog, posting } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
@@ -18,6 +19,7 @@ const post = postOf(Astro.props.id);
 const l = L('en');
 const html = await htmlOf(post.id);
 const md = postParts(post);
+const drawn = posterOf(post.id) ? await asciiToy(`src/blog/${post.id}/poster.webp`, 96) : '';
 const image = `${SITE}/share/${post.share}.jpg`;
 const jsonld = graph(
   page({ path: post.path, name: post.title, description: post.description, image, crumbs: [[l.t('frame.blog'), '/blog'], [post.title, post.path]], mainEntity: { '@id': `${SITE}${post.path}#post` } }),
@@ -30,7 +32,7 @@ const jsonld = graph(
     <article>
       <div class="open">
         <div class="sw hw"><h1>{post.title}</h1><p class="mx" aria-hidden="true" set:html={mdHtml(md.heading)} /></div>
-        <div class="sw bench"><div class="hx"><slot /></div><p class="mx" set:html={mdHtml(md.toy)} /></div>
+        <div class="sw bench"><div class="hx"><slot /></div><div class="mx"><p set:html={mdHtml(md.toy)} /><pre aria-hidden="true" style={`--rows:${drawn.split('\n').length}`}>{drawn}</pre></div></div>
       </div>
       <div class="words">
         <p class="by sw"><span class="hx"><a href="/about" rel="author">{NAME}</a><time datetime={post.written}>{monthOf(post.written)}</time><span>{post.minutes} min</span></span><span class="mx" set:html={mdHtml(md.by)} /></p>

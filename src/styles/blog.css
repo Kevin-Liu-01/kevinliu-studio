@@ -7,16 +7,26 @@
 :root[data-post]:not([data-mode='machine']) header.top .track { background: color-mix(in srgb, var(--pi) 12%, var(--pg)); box-shadow: none; }
 
 /* ---------- the opening ---------- */
-.open, .lead { background: var(--pg); color: var(--pi); padding: clamp(20px, 3.4vw, 56px) var(--g) clamp(32px, 4.4vw, 72px); }
-.open h1, .lead h2 { margin: 0; font: 900 clamp(44px, 7.4vw, 132px)/0.94 var(--sans); text-wrap: balance; }
+.open, .lead { background: var(--pg); color: var(--pi); padding: clamp(20px, 3.2svh, 48px) var(--g) clamp(32px, 4.4vw, 72px); }
+.open h1, .lead h2 { margin: 0; font: 900 clamp(44px, min(7.4vw, 11svh), 132px)/0.94 var(--sans); text-wrap: balance; }
 .lead h2 a { color: inherit; text-decoration: none; }
-.bench { margin-top: clamp(20px, 2.6vw, 40px); }
-.bench .toy { max-width: calc(60svh * var(--ratio)); margin-inline: auto; }
-@media (max-width: 699px) { .bench .toy { max-width: none; } }
+:is(.open, .lead) > .bench { margin-top: clamp(18px, 2.6svh, 32px); }
+/* on a landscape window the title, the toy and its controls fill the first screen: the stage takes the height the title
+   and the controls (118px) leave, and the controls may run wider than the stage */
+@media (min-width: 700px) and (min-aspect-ratio: 1) {
+  .open, .lead { display: grid; grid-template-rows: auto minmax(0, 1fr); height: clamp(600px, 100svh - 60px, 1100px); box-sizing: border-box; padding-bottom: 28px; }
+  :is(.open, .lead) > .bench { container-type: size; }
+  :is(.open, .lead) > .bench > .toy, :is(.open, .lead) > .bench > .hx > .toy { width: 100%; max-width: calc((100cqh - 118px) * var(--ratio)); margin-inline: auto; }
+  :is(.open, .lead) > .bench .toy > .controls { margin-inline: calc(50% - 50cqw); }
+}
 :root[data-mode='machine'] .post .open h1, :root[data-mode='machine'] .lead h2 { font-size: clamp(34px, 5vw, 72px); }
 :root[data-mode='machine'] .open .hw > .mx { font: 700 clamp(30px, 4.6vw, 64px)/1 var(--mono); }
 :root[data-mode='machine'] .bench .toy { visibility: hidden; }
-:root[data-mode='machine'] .open .bench > .mx { font: 500 17px/1.5 var(--mono); }
+:root[data-mode='machine'] .open .bench > .mx { font: 500 17px/1.5 var(--mono); container-type: size; display: flex; flex-direction: column; gap: 16px; }
+.open .bench > .mx p { margin: 0; max-width: 88ch; }
+/* the toy as text, 96 characters wide (lib/ascii.ts); Katagami Mono's advance is 0.625em */
+.open .bench > .mx pre { margin: 0; font: 700 min(100cqw / 60, (100cqh - 130px) / var(--rows))/1 var(--mono); color: var(--t-fg); }
+@media (max-width: 699px) { .open .bench > .mx pre { font-size: min(100cqw / 60, (100cqh - 220px) / var(--rows)); } }
 
 /* ---------- the words ---------- */
 .words { max-width: 720px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--g) 0; box-sizing: content-box; font: 400 19px/1.62 var(--sans); color: var(--ink-1); }
