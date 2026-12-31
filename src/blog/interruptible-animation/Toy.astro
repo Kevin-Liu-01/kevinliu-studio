@@ -1,0 +1,68 @@
+---
+// Three switches, one press. The top one swaps @keyframes, the middle one is a CSS transition, the bottom one a Web
+// Animation run backward. A press in mid-flight leaves a ring where the top knob was, because it is no longer there.
+import Frame from '../../components/blog/Frame.astro';
+const WAYS = [['keys', 'Keyframes'], ['trans', 'Transition'], ['back', 'Reverse']];
+---
+<Frame id="interruptible-animation" label="Interrupt three animations" ratio="16 / 9" tall="5 / 4" say="Flip it, then flip it again too soon">
+  <button type="button" class="bit all" aria-label="Flip all three switches">
+    {WAYS.map(([id, name]) => <span class="track" data-way={id}><b>{name}</b><i class="ring"></i><i class="knob"></i></span>)}
+  </button>
+  <Fragment slot="controls">
+    <button type="button" class="key" data-do="flip">Flip</button>
+    <button type="button" class="key quiet" data-do="mash">Mash it for me</button>
+  </Fragment>
+</Frame>
+<style>
+  .all { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, 1fr); gap: 3.4%; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; border-radius: 40px; container-type: size; }
+  /* a track is as tall as a third of the stage; the knob is that less its rim */
+  .track { --h: 31cqh; --rim: calc(var(--h) * 0.09); --d: calc(var(--h) - 2 * var(--rim)); --far: calc(100cqw - var(--h)); position: relative; display: block; height: var(--h); border-radius: 99px; background: var(--pi); color: var(--pg); }
+  .track b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(28px, 8.8cqw, 92px)/1 var(--sans); }
+  .knob, .ring { position: absolute; left: var(--rim); top: var(--rim); width: var(--d); height: var(--d); border-radius: 50%; box-sizing: border-box; }
+  .knob { background: var(--pa); }
+  .ring { border: clamp(4px, 0.7cqw, 8px) dashed var(--pa); opacity: 0; }
+  .all[data-on] .knob { transform: translateX(var(--far)); }
+  [data-way='trans'] .knob { transition: transform 1s ease-in-out; }
+  .all[data-run] [data-way='keys'] .knob { animation: back 1s ease-in-out; }
+  .all[data-on] [data-way='keys'] .knob { animation: out 1s ease-in-out; }
+  @keyframes out { from { transform: none; } to { transform: translateX(var(--far)); } }
+  @keyframes back { from { transform: translateX(var(--far)); } to { transform: none; } }
+</style>
+<script>
+  import { toy, part, move, calm, say } from '../kit';
+  toy('interruptible-animation', (root) => {
+    const all = part(root, '.all'), keys = part(root, '[data-way=keys] .knob'), ring = part(root, '[data-way=keys] .ring'), back = part(root, '[data-way=back] .knob'), track = part(root, '[data-way=keys]');
+    let on = false, jumps = 0, slide: Animation | undefined, mash = 0;
+    const x = () => keys.getBoundingClientRect().left - track.getBoundingClientRect().left;
+
+    const flip = () => {
+      const was = x();
+      on = !on;
+      all.dataset.run = '';
+      all.toggleAttribute('data-on', on);
+      const leap = x() - was;
+      if (!calm() && Math.abs(leap) > 6) {
+        jumps++;
+        move(ring, [{ transform: `translateX(${was - ring.offsetLeft}px)`, opacity: 1 }, { transform: `translateX(${was - ring.offsetLeft}px)`, opacity: 1, offset: 0.6 }, { transform: `translateX(${was - ring.offsetLeft}px)`, opacity: 0 }], 1100, 'linear');
+      }
+      // one animation, played forward and then backward from wherever it has got to
+      if (!calm()) {
+        if (!slide || slide.playState === 'finished' || slide.playState === 'idle') {
+          slide?.cancel();
+          const ends = ['none', 'translateX(var(--far))'];
+          slide = back.animate({ transform: on ? ends : ends.reverse() }, { duration: 1000, easing: 'ease-in-out' });
+        } else slide.reverse();
+      }
+      say(root, calm() ? 'Motion is off, so all three just land' : jumps ? `Keyframes jumped ${jumps === 1 ? 'once' : `${jumps} times`}` : 'Now again, before they land');
+    };
+    const stop = () => { clearInterval(mash); mash = 0; };
+    all.addEventListener('click', () => { stop(); flip(); });
+    part(root, '[data-do=flip]').addEventListener('click', () => { stop(); flip(); });
+    part(root, '[data-do=mash]').addEventListener('click', () => {
+      stop(); flip();
+      let n = 0;
+      const gaps = [2, 5, 7, 11, 13, 16];
+      mash = window.setInterval(() => { n++; if (gaps.includes(n)) flip(); if (n >= 16) stop(); }, 170);
+    });
+  });
+</script>

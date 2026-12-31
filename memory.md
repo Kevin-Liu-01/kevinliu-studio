@@ -2143,3 +2143,19 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Localize move and trait names too, including signature abilities, tower moves and the battle log.
   Keep project names as printed. `src/i18n/card-names.json` maps each engine name to its display labels.
   The battle engine, artwork, receipts and replay records continue to use the original names and IDs.
+
+## 2026-12-30 The blog
+
+- Kevin: "add my blog back! optimize everything for seo and metadata and keywords relevant to me. make it super awesome in my
+  100x consumer style", with Sam Rose's advice for interactive posts. Each post opens on a toy on its own color, edge to
+  edge, and the words follow. Posts are in English only. `docs/blog.md` holds the rules.
+- The post about the General Translation brand is held back: that company is named only on the Atlas card, and the post
+  needs its sign-off. Drawings of characters someone else owns stay out of the art post.
+- Kevin: "i want the whole blog to be rewritten to be more about niche thoughts and unique observances and high quality creative
+  content like paul grahams essays". Every post is an essay with one observation; how-to posts are out. He reads an essay
+  before it is published.
+- Kevin, on that first set: "need much better copy, writing, and titles, being humble". Every essay starts from something he
+  saw, made or got wrong, with a plain title and no verdicts or closing one-liners (`docs/blog.md`, "The words").
+- Kevin: "also need new graphics for all". Each post now opens on a 3D scene of its story, one cast of toy characters across
+  all 18, edge to edge under the title; the toy moved into the words, after the paragraph that sends the reader to it.
+  The scenes are Blender scripts in `~/k7-rescue/blog-art` (`docs/blog.md`, "The picture"). The index has the pictures and no toy.

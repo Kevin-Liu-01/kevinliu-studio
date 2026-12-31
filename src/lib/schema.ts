@@ -1,10 +1,12 @@
 // JSON-LD for every page, as one @graph: the site, Kevin, the page itself, its breadcrumbs and what it is about. Nodes
 // refer to each other by @id, so Kevin and the site are one entity on every page. Only true claims: no ratings,
 // reviews, offers or FAQ markup.
-import { fighters, repoOf, cardIds, byCard, type Fighter } from './cards';
+import { fighters, byId, repoOf, cardIds, byCard, type Fighter } from './cards';
+import { entry } from './checked.ts';
 import { SITE, NAME, DESCRIPTION, person, abs } from './site';
 import { liveIn, cardPath, whatIn, answerIn } from './twins';
 import { L, DEFAULT, lp } from '../i18n';
+import type { Full } from '../blog/posts';
 
 const ID = { site: `${SITE}/#site`, kevin: person['@id'], cards: `${SITE}/cards#list` };
 
@@ -75,3 +77,15 @@ export function work(f: Fighter, code = DEFAULT) {
 }
 
 export const graph = (...nodes: (object | object[])[]) => [website, person, ...nodes.flat()];
+
+// the blog and its posts: one Blog, and a BlogPosting for a post with its day, subjects, length and the cards it is about
+const BLOG = `${SITE}/blog#blog`;
+export const blog = { '@type': 'Blog', '@id': BLOG, url: `${SITE}/blog`, name: `${NAME}'s blog`, inLanguage: 'en', author: { '@id': ID.kevin }, publisher: { '@id': ID.kevin } };
+export const posting = (p: Full) => ({
+  '@type': 'BlogPosting', '@id': `${SITE}${p.path}#post`, url: `${SITE}${p.path}`, headline: p.title, alternativeHeadline: p.search, description: p.description,
+  image: `${SITE}/share/${p.share}.jpg`, dateCreated: p.written, datePublished: p.published, dateModified: p.published, inLanguage: 'en',
+  author: { '@id': ID.kevin }, publisher: { '@id': ID.kevin }, isPartOf: { '@id': BLOG }, mainEntityOfPage: { '@id': `${SITE}${p.path}#page` },
+  keywords: p.topics, articleSection: p.topics[0], wordCount: p.words, timeRequired: `PT${p.minutes}M`, isAccessibleForFree: true,
+  ...(p.cards.length ? { about: p.cards.map((id) => { const f = entry(byId, id, 'post card'); return { '@type': workType(f).type, name: f.title, url: abs(cardPath(f)) }; }) } : {}),
+});
+export const blogWith = (posts: readonly Full[]) => ({ ...blog, blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, description: p.description, url: `${SITE}${p.path}`, image: `${SITE}/share/${p.share}.jpg`, datePublished: p.published, author: { '@id': ID.kevin } })) });

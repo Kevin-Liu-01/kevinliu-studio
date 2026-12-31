@@ -2,7 +2,7 @@
 // (src/lib/stars.mjs). Checked in, so a build that cannot reach GitHub prints the last counts.
 /** @type {{ at: string, repos: Record<string, string>, stars: Record<string, [number, string]> }} */
 export default {
- "at": "2026-12-30",
+ "at": "2026-12-31",
  "repos": {
   "claude-of-tanks": "Kevin-Liu-01/claude-of-tanks",
   "katagami": "Kevin-Liu-01/Katagami",
@@ -40,23 +40,23 @@ export default {
  "stars": {
   "claude-of-tanks": [
    597,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "katagami": [
    279,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "glyphfield": [
    33,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "jarhead": [
    94,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "turboslide": [
    6,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "sandbox-arena": [
    1,
@@ -64,7 +64,7 @@ export default {
   ],
   "loop": [
    17,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "agent-pets": [
    1,
@@ -72,27 +72,27 @@ export default {
   ],
   "agent-machines": [
    29,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "prototemplate": [
    6,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "redline": [
    2,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "shirushi": [
    2,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "mailroom": [
    2,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "local-search": [
    18,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "bday-land": [
    0,
@@ -104,11 +104,11 @@ export default {
   ],
   "cotfly": [
    11,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "princeton-td": [
    13,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "kevin-wiki": [
    1,
@@ -116,15 +116,15 @@ export default {
   ],
   "atlas": [
    6,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "sigil-ui": [
    10,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "ariadne": [
    4,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "dedalus-terminal": [
    1,
@@ -132,11 +132,11 @@ export default {
   ],
   "sevenfold": [
    1,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "ommc": [
    12,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "aurematica": [
    0,
@@ -144,15 +144,15 @@ export default {
   ],
   "lootbox-simulator": [
    1,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "hackprinceton": [
    1,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "fieldwork": [
    3,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "elo": [
    0,
@@ -160,11 +160,11 @@ export default {
   ],
   "relay": [
    1,
-   "2026-12-30"
+   "2026-12-31"
   ],
   "podium": [
    6,
-   "2026-12-30"
+   "2026-12-31"
   ]
  }
 };

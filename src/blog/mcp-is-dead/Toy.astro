@@ -1,0 +1,93 @@
+---
+// A task on a stack of four layers. A layer slides out to the side (a drag or a press), the ones above it drop by one,
+// and the task on top says what really goes wrong without it.
+import Frame from '../../components/blog/Frame.astro';
+const LAYERS = [['agent', 'Agent', 'does the work'], ['skill', 'Skill', 'knows the steps'], ['tools', 'Tools', 'take the picture'], ['protocol', 'Protocol', 'connects them']];
+---
+<Frame id="mcp-is-dead" label="Pull a layer out from under an agent" ratio="16 / 9" tall="1 / 1" say="Pull out a layer">
+  <div class="room"><div class="stack">
+    <p class="task"><span>Check my page</span><b data-out>Checked, with pictures</b></p>
+    {LAYERS.map(([id, name, does], i) => <button type="button" class="grab slab" data-layer={id} style={`--i:${i}`} aria-pressed="true" aria-label={`${name}: ${does}. Press to pull it out.`}><b>{name}</b><span>{does}</span><i aria-hidden="true">→</i></button>)}
+  </div></div>
+  <Fragment slot="controls"><button type="button" class="key" data-do="back" disabled>Put it back</button></Fragment>
+</Frame>
+<style>
+  /* the stack is measured by the stage and cut at the window, so a layer leaves by the edge of the page */
+  .room { position: absolute; inset: 0; container-type: size; }
+  .stack { position: absolute; inset: -20px calc(50% - 50vw + 10px) -12px; overflow: clip; }
+  .task, .slab { position: absolute; bottom: 12px; left: 50%; margin: 0; box-sizing: border-box; border: 0; border-radius: clamp(20px, 7cqh, 38px); font-family: var(--sans); }
+  .slab {
+    --h: 17cqh; --w: calc(100cqw - (3 - var(--i)) * 5cqw);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); padding: 0 clamp(18px, 3.6cqw, 40px);
+    transform: translate(var(--x, 0px), calc((var(--up, calc(3 - var(--i)))) * -17.6cqh)); transition: transform 420ms cubic-bezier(.4, 1.35, .6, 1), visibility 0s;
+    background: var(--pi); color: var(--pg); text-align: left;
+  }
+  .slab b { font: 900 clamp(26px, 7cqw, 68px)/1 var(--sans); }
+  .slab span { margin-left: auto; font: 650 clamp(15px, 2.6cqw, 26px)/1.1 var(--sans); white-space: nowrap; }
+  .slab i { font: 900 clamp(20px, 4.4cqw, 42px)/1 var(--sans); }
+  [data-layer='skill'] { background: #fff; color: var(--pi); }
+  [data-layer='protocol'] { background: #fff; color: var(--pi); }
+  .slab[data-held] { transition: none; }
+  .slab[aria-pressed='false'] { transform: translate(var(--x, 150cqw), calc((3 - var(--i)) * -17.6cqh)) rotate(8deg); visibility: hidden; opacity: 0; transition: transform 340ms cubic-bezier(.5, 0, .9, .5), opacity 200ms 120ms, visibility 0s 340ms; }
+  .task {
+    width: 80cqw; height: 27cqh; margin-left: -40cqw; display: grid; align-content: center; justify-items: center; gap: 1.6cqh; padding: 0 3cqw; background: var(--pa); color: #1c1600; text-align: center;
+    transform: translateY(calc(var(--up, 4) * -17.6cqh)); transition: transform 460ms cubic-bezier(.4, 1.4, .6, 1), background-color 160ms ease-out;
+  }
+  .task span { font: 650 clamp(14px, 2.6cqw, 26px)/1.1 var(--sans); }
+  .task b { font: 900 clamp(20px, 5cqw, 58px)/1 var(--sans); text-wrap: balance; }
+  .task[data-bad] { background: #ff4326; color: #1c0300; }
+  @media (max-width: 699px) {
+    .slab { --w: calc(100cqw - (3 - var(--i)) * 3cqw); }
+    .task { width: 88cqw; margin-left: -44cqw; }
+  }
+  @media (hover: hover) and (pointer: fine) { .slab:hover:not([data-held]) { --x: 14px; } }
+</style>
+<script>
+  import { toy, part, drag, move, say } from '../kit';
+  // what is missing decides what fails; the first one missing in this order is the one you would hit
+  const FAILS: [string, string, string][] = [
+    ['agent', 'Nothing happens', 'All set up, and nobody to start'],
+    ['protocol', 'It can’t find any tools', 'The tools exist, out of reach'],
+    ['tools', 'It just talks about it', 'Connected, with nothing to use'],
+    ['skill', 'One picture. “Looks fine!”', 'It can act, but not check'],
+  ];
+  toy('mcp-is-dead', (root) => {
+    const slabs = [...root.querySelectorAll<HTMLElement>('.slab')], task = part(root, '.task'), result = part(root, '[data-out]'), back = part<HTMLButtonElement>(root, '[data-do=back]'), stack = part(root, '.stack');
+    const good = result.textContent ?? '', isIn = (s: HTMLElement) => s.getAttribute('aria-pressed') === 'true';
+    const settle = () => {
+      let up = 0;
+      for (const s of [...slabs].reverse()) if (isIn(s)) s.style.setProperty('--up', String(up++));
+      task.style.setProperty('--up', String(up));
+      const fail = FAILS.find(([id]) => slabs.some((s) => s.dataset.layer === id && !isIn(s)));
+      result.textContent = fail ? fail[1] : good;
+      task.toggleAttribute('data-bad', Boolean(fail));
+      back.disabled = up === slabs.length;
+      back.textContent = slabs.length - up > 1 ? 'Put them back' : 'Put it back';
+      say(root, up === 0 ? 'Only a wish left' : fail ? fail[2] : 'Pull out a layer');
+    };
+    const pull = (s: HTMLElement, way: number) => {
+      s.style.setProperty('--x', `${way * stack.clientWidth}px`);
+      s.setAttribute('aria-pressed', 'false');
+      settle();
+      move(task, { rotate: ['0deg', '-5deg', '4deg', '-2deg', '0deg'] }, 520, 'ease-out');
+      if (document.activeElement === s) (slabs.find(isIn) ?? back).focus({ preventScroll: true });
+    };
+    for (const s of slabs) {
+      let far = 0, x = 0, key = false;
+      s.addEventListener('keydown', () => { key = true; });
+      s.addEventListener('pointerdown', () => { key = false; });
+      drag(s, stack, {
+        at: () => ({ x: 0.5, y: 0.5 }),
+        start: () => { far = 0; x = 0; },
+        move: ({ dx, dy }) => { far = Math.max(far, Math.hypot(dx, dy)); x = dx; if (far > 5) s.style.setProperty('--x', `${dx}px`); },
+        end: () => { if (far <= 5) return; if (Math.abs(x) > (key ? 1 : Math.min(90, stack.clientWidth * 0.16))) pull(s, Math.sign(x)); else s.style.removeProperty('--x'); },
+      });
+      s.addEventListener('click', (e) => { if (e.detail && far > 5) return; if (isIn(s)) pull(s, slabs.indexOf(s) % 2 ? -1 : 1); });
+    }
+    back.addEventListener('click', () => {
+      for (const s of slabs) { s.setAttribute('aria-pressed', 'true'); s.style.removeProperty('--x'); }
+      settle();
+      slabs[0]?.focus({ preventScroll: true });
+    });
+  });
+</script>

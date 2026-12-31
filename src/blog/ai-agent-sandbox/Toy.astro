@@ -1,0 +1,146 @@
+---
+// A worker in a box and three things it needs. Tap or drag a thing to keep it outside; kill the box, and only what
+// stood outside is there for the next worker.
+import Frame from '../../components/blog/Frame.astro';
+const THINGS = [{ id: 'files', name: 'Files', out: true }, { id: 'history', name: 'History' }, { id: 'ok', name: 'Your OK' }];
+---
+<Frame id="ai-agent-sandbox" label="Kill the box" ratio="16 / 9" tall="1 / 1" say="If the box dies, what is lost?">
+  <div class="yard">
+    <div class="crate" data-mood="happy" aria-hidden="true">
+      <i class="flap a"></i><i class="flap b"></i><i class="body"></i>
+      <svg class="worker" viewBox="0 0 120 150">
+        <path class="skin" d="M60 14v20" stroke-width="9" stroke-linecap="round" />
+        <circle class="fur" cx="60" cy="11" r="11" />
+        <rect class="fur" x="6" y="30" width="108" height="112" rx="44" />
+        <g class="eyes"><circle cx="40" cy="78" r="17" fill="#fff" /><circle cx="80" cy="78" r="17" fill="#fff" /><circle class="pupil" cx="45" cy="78" r="8" /><circle class="pupil" cx="85" cy="78" r="8" /></g>
+        <path class="mouth smile" d="M44 109q16 15 32 0" /><path class="mouth flat" d="M46 114h28" /><circle class="mouth oh" cx="60" cy="114" r="7" />
+      </svg>
+      <b class="who">Worker <span class="no">1</span></b>
+    </div>
+    {THINGS.map((_, i) => <i class="slot" style={`--n:${i}`}></i>)}
+    {THINGS.map((t, i) => (
+      <button type="button" class="grab thing" data-thing={t.id} data-name={t.name} data-at={t.out ? 'out' : 'in'} style={`--n:${i}`} aria-label={`${t.name}, ${t.out ? 'outside' : 'inside'} the box`}>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          {t.id === 'files' && <path d="M4 12a5 5 0 0 1 5-5h10l5 6h15a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />}
+          {t.id === 'history' && <path d="M8 11h32M8 24h32M8 37h18" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />}
+          {t.id === 'ok' && <path d="M8 26l11 11L40 12" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />}
+        </svg>
+        <span>{t.name}</span>
+      </button>
+    ))}
+  </div>
+  <Fragment slot="controls">
+    <button type="button" class="key" data-do="kill">Kill the box</button>
+    <button type="button" class="key quiet" data-do="back" disabled>Start over</button>
+  </Fragment>
+</Frame>
+<style>
+  .yard { position: absolute; inset: 0; container-type: size; }
+  .crate { position: absolute; left: 3.5%; top: 0; width: 60.5%; height: 100%; }
+  .body { position: absolute; inset: 13% 0 0; border-radius: 0 0 4cqw 4cqw; background: var(--pi); }
+  .flap { position: absolute; top: 2%; width: 44%; height: 11.4%; background: var(--pi); }
+  .flap.a { left: 0; transform-origin: 0 100%; transform: skewX(28deg); border-radius: 1.6cqw 1.6cqw 0 0; }
+  .flap.b { right: 0; transform-origin: 100% 100%; transform: skewX(-28deg); border-radius: 1.6cqw 1.6cqw 0 0; }
+  .worker { position: absolute; left: 4%; bottom: 17.5%; width: 37%; height: 66%; overflow: visible; }
+  .fur { fill: var(--pa); }
+  .skin { stroke: var(--pa); }
+  .pupil { fill: var(--pi); }
+  .mouth { display: none; fill: none; stroke: var(--pi); stroke-width: 7; stroke-linecap: round; }
+  .oh { fill: var(--pi); stroke: none; }
+  [data-mood='happy'] .smile, [data-mood='unsure'] .flat, [data-mood='blank'] .oh { display: block; }
+  [data-mood='unsure'] .pupil { transform: translate(-5px, -8px); }
+  [data-mood='blank'] .pupil { transform: translate(-5px, 0) scale(0.55); transform-box: fill-box; transform-origin: center; }
+  .who { position: absolute; left: 4%; bottom: 7%; width: 37%; text-align: center; white-space: nowrap; font: 800 3.3cqw/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--pg); }
+  /* one row for each thing: its place in the box, and the same place outside it */
+  .thing, .slot { position: absolute; left: 67.5%; top: calc(16.5% + var(--n) * 27%); width: 32.5%; height: 25%; border-radius: 2.6cqw; }
+  .thing {
+    display: flex; align-items: center; justify-content: center; gap: 1.4cqw; margin: 0; padding: 0; border: 0;
+    background: #fff; color: var(--pi); font: 800 3.7cqw/1 var(--sans); white-space: nowrap;
+  }
+  .thing svg { flex: none; width: 5.4cqw; height: 5.4cqw; fill: currentColor; }
+  .thing[data-at='in'], .thing[data-at='gone'] { left: 29.5%; }
+  .thing[data-held] { z-index: 3; }
+  .slot { box-sizing: border-box; border: 3px dashed var(--pi); }
+  .thing[data-at='gone'] { background: none; color: var(--pg); box-shadow: none; outline: 3px dashed var(--pg); outline-offset: -3px; cursor: pointer; }
+  .thing[data-at='gone'] span { text-decoration: line-through; text-decoration-thickness: 0.12em; }
+  .thing[data-at='gone']:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (max-width: 699px) {
+    .worker { left: 3.5%; width: 35%; bottom: 25%; height: 42%; }
+    .who { left: 3.5%; width: 35%; bottom: 14%; font-size: 4.7cqw; }
+    .thing { flex-direction: column; gap: 2cqw; font-size: 5.6cqw; }
+    .thing svg { width: 9cqw; height: 9cqw; }
+    .thing, .slot { border-radius: 4.5cqw; }
+  }
+</style>
+<script>
+  import { toy, part, calm, drag, flip, move, say } from '../kit';
+  toy('ai-agent-sandbox', (root) => {
+    const yard = part(root, '.yard'), crate = part(root, '.crate'), no = part(root, '.no'), back = part<HTMLButtonElement>(root, '[data-do=back]');
+    const things = [...root.querySelectorAll<HTMLElement>('.thing')], first = things.map((t) => t.dataset.at ?? 'in');
+    const list = (at: string) => things.filter((t) => t.dataset.at === at);
+    let n = 1, soon = 0, arrive: (() => void) | null = null;
+
+    const put = (t: HTMLElement, at: string) => {
+      t.dataset.at = at;
+      t.setAttribute('aria-label', `${t.dataset.name}, ${at === 'out' ? 'outside the box' : at === 'in' ? 'inside the box' : 'gone. Make it again'}`);
+      back.disabled = n === 1 && things.every((x, i) => x.dataset.at === first[i]);
+    };
+    const face = () => { const gone = list('gone').length; crate.dataset.mood = gone === 0 ? 'happy' : gone === things.length ? 'blank' : 'unsure'; };
+    const carry = (t: HTMLElement, at: string) => {
+      flip([t], () => { t.style.translate = ''; put(t, at); }, 360);
+      say(root, at === 'out' ? `${t.dataset.name}: safe outside` : `${t.dataset.name}: back in the box`);
+    };
+    // a second press never waits for the first one's fall
+    const settle = () => { clearTimeout(soon); const f = arrive; arrive = null; f?.(); };
+
+    for (const t of things) {
+      let far = 0;
+      const put2 = () => {
+        settle();
+        if (t.dataset.at === 'gone') {
+          put(t, 'in'); face();
+          move(t, { transform: ['scale(0.7)', 'none'] }, 420);
+          say(root, `${t.dataset.name}: made again from zero`);
+        } else carry(t, t.dataset.at === 'in' ? 'out' : 'in');
+      };
+      drag(t, yard, {
+        start: () => { far = 0; settle(); },
+        move: ({ dx, dy }) => { if (t.dataset.at === 'gone') return; far = Math.max(far, Math.hypot(dx, dy)); if (far > 6) t.style.translate = `${dx}px ${dy}px`; },
+        end: () => {
+          if (far <= 6 || t.dataset.at === 'gone') return;
+          const a = t.getBoundingClientRect(), c = crate.getBoundingClientRect();
+          carry(t, a.left + a.width / 2 > c.right ? 'out' : 'in');
+        },
+      });
+      t.addEventListener('click', (e) => { if (far > 6 && e.detail) { far = 0; return; } far = 0; put2(); });
+    }
+
+    part(root, '[data-do=kill]').addEventListener('click', () => {
+      settle();
+      const lost = list('in'), kept = list('out');
+      n++;
+      arrive = () => {
+        no.textContent = String(n);
+        for (const t of lost) put(t, 'gone');
+        back.disabled = false;
+        face();
+        for (const el of [crate, ...list('gone')]) move(el, [{ transform: 'translateY(-34%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 420);
+      };
+      const gone = things.length - kept.length, name = (id: string) => things.find((t) => t.dataset.thing === id)?.dataset.at !== 'out';
+      say(root, gone === 0 ? 'Nothing lost. It carries on.' : gone === 3 ? 'All gone. It starts from zero.'
+        : gone === 2 ? `Only this is left: ${kept[0]?.dataset.name}` : name('files') ? 'No files. It makes them again.' : name('history') ? 'No history. What was I doing?' : 'No OK. It has to ask you again.');
+      if (calm()) { settle(); return; }
+      for (const el of [crate, ...lost, ...list('gone')]) move(el, [{ transform: 'none', opacity: 1 }, { transform: 'translate(-7px, 0) rotate(-1.5deg)', opacity: 1, offset: 0.2 }, { transform: 'translate(7px, 0) rotate(1.5deg)', opacity: 1, offset: 0.4 }, { transform: 'translate(0, 30%) rotate(-5deg)', opacity: 0 }], 340, 'ease-in', { fill: 'forwards' }).finished.then((a) => a.cancel(), () => {});
+      soon = window.setTimeout(settle, 330);
+    });
+    back.addEventListener('click', () => {
+      settle();
+      n = 1; no.textContent = '1';
+      flip(things, () => things.forEach((t, i) => put(t, first[i] ?? 'in')));
+      face();
+      back.disabled = true;
+      part<HTMLButtonElement>(root, '[data-do=kill]').focus({ preventScroll: true });
+      say(root, 'If the box dies, what is lost?');
+    });
+  });
+</script>

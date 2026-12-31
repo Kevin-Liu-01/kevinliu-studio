@@ -1,0 +1,42 @@
+/* A toy (src/components/blog/Frame.astro): the stage stands straight on the post's color, its controls under it. --pg is
+   the ground, --pi the ink, --pa the loud color (src/blog/posts.ts); every toy draws from these three. */
+.toy { color: var(--pi); font-family: var(--sans); -webkit-tap-highlight-color: transparent; }
+/* a toy sizes its text by the stage (cqw), whose width follows the window's height too */
+.toy .stage { position: relative; width: 100%; aspect-ratio: var(--ratio); container-type: inline-size; overflow-anchor: none; }
+@media (max-width: 699px) { .toy .stage { aspect-ratio: var(--tall); } }
+.toy .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.toy .say { margin: 16px 0 0; min-height: 28px; font: 700 min(20px, 5.2vw)/28px var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
+.toy .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.toy .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; margin-top: 20px; min-height: 52px; }
+.toy .controls:empty { display: none; }
+/* a key: one flat pill of ink; the first is the one to press */
+.toy .key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 26px;
+  background: var(--pi); color: var(--pg); font: 700 17px/24px var(--sans); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: scale 90ms ease-out;
+}
+.toy .key.quiet { background: color-mix(in srgb, var(--pi) 14%, transparent); color: var(--pi); }
+.toy :is(.key, .choice label):active { scale: 0.96; transition: none; }
+.toy .key[disabled] { opacity: 0.4; cursor: default; scale: none; }
+.toy .key[aria-pressed='true'] { background: var(--pi); color: var(--pg); }
+.toy :is(.key, .grab, .bit):focus-visible, .toy .choice :focus-visible + span { outline: 3px solid var(--pi); outline-offset: 3px; }
+/* something to drag */
+.toy .grab { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.toy .grab[data-held] { cursor: grabbing; }
+/* one of a few */
+.toy .choice { display: inline-flex; margin: 0; padding: 4px; border: 0; border-radius: 26px; background: color-mix(in srgb, var(--pi) 14%, transparent); min-width: 0; }
+.toy .choice label { position: relative; display: block; cursor: pointer; touch-action: manipulation; transition: scale 90ms ease-out; }
+.toy .choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.toy .choice span { display: grid; place-items: center; height: 44px; padding: 0 16px; border-radius: 22px; font: 700 16px/24px var(--sans); white-space: nowrap; }
+.toy .choice :checked + span { background: var(--pi); color: var(--pg); }
+.toy .range { display: grid; grid-template-columns: auto minmax(120px, 220px); align-items: center; gap: 14px; min-height: 52px; font: 700 16px/24px var(--sans); }
+@media (max-width: 699px) {
+  .toy .controls { gap: 12px; }
+  .toy .range { width: 100%; grid-template-columns: auto 1fr; }
+  .toy .choice span { padding: 0 clamp(8px, 3.2vw, 16px); font-size: clamp(14px, 4.1vw, 16px); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .toy .choice label:hover input:not(:checked) + span { background: color-mix(in srgb, var(--pi) 12%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .toy *, .toy *::before, .toy *::after { transition-duration: 0ms !important; animation: none !important; } }
+:root[data-paused] .toy *, :root[data-paused] .toy *::before, :root[data-paused] .toy *::after { transition-duration: 0ms !important; animation: none !important; }

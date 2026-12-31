@@ -8,9 +8,11 @@ Read `memory.md` before acting. Append to it only decisions that outlive the ses
 | Path | What | Edit? |
 | --- | --- | --- |
 | `src/pages/` | home (the wall), `/cards` (the index), `/cards/<id>`, `/battle`, `/battle/classic`, `/about`, `/launches`, `/404`, the `.md` twins, `llms*.txt`, `robots.txt`, `sw.js`, `/share/<name>.jpg` | yes |
+| `src/blog/`, `src/components/blog/`, `src/views/Blog*.astro` | the blog: a folder a post, each opening on a toy (`docs/blog.md`; English only) | yes |
 | `src/lib/cards.ts` | loads the round card code at build through a CommonJS shim (not isolation); `card()`, `fighters`, `whatOf()`, `factLines()`, the battle roster | yes |
 | `src/lib/twins.ts` | the Markdown twin of every page; `.md` endpoints, `llms*.txt` and the Machine view print from it | yes |
 | `src/lib/site.ts` | name, bio, the public facts about Kevin with their sources, links, the previous site | yes |
+| `src/lib/search.ts` | each English page's `<title>`, in the words people search | yes |
 | `src/lib/schema.ts`, `src/lib/share.ts` | the JSON-LD graph of every page; the share images built at build time (`docs/seo.md`) | yes |
 | `src/lib/battle.ts`, `src/components/BattlePage.astro` | the battle page split into head and body, with its paths pointed here | yes |
 | `src/layouts/Base.astro`, `src/components/` | the frame, SEO head, header, footer, Machine view, analytics | yes |
@@ -65,6 +67,7 @@ Read `memory.md` before acting. Append to it only decisions that outlive the ses
 - `pnpm check` (`astro-check` at the strictest preset for `.astro` and `src/`, on TypeScript 6 through `.pnpmfile.cjs`; `tsc` 7.1 for `src/` and `tsconfig.scripts.json`; `pnpm build` runs all three beside `astro build`, `scripts/build.mjs`). Read an index or key the code knows is there with `nth`/`entry` (`src/lib/checked.ts`), never `!`
 - `pnpm dev`, `pnpm build` (runs the guard; skipped locally when nothing changed since the last green build, `--force` builds anyway), `pnpm preview`
 - `node scripts/smoke.mjs <base-url>` and `node scripts/check-seo.mjs <base-url> --external` against a deployment
+- `node scripts/blog-art.mjs <folder> [id]` after a blog picture is rendered (docs/blog.md, The picture)
 - `node scripts/icons.mjs` after the kl mark changes
 
 ## Agent-docs (auto-maintained)

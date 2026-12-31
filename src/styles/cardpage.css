@@ -72,6 +72,9 @@ html[data-card] body { background: linear-gradient(180deg, color-mix(in oklab, v
 .cardpage .cp-related { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
 .cardpage .cp-related a { display: grid; gap: 8px; color: var(--ink-1); text-decoration: none; }
 .cardpage .cp-related b { font: 700 15px/20px var(--sans); }
+.cardpage .cp-posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cardpage .cp-posts a { display: block; padding: 18px 20px; border-radius: 16px; background: var(--pg); color: var(--pi); font: 800 22px/1.1 var(--sans); text-decoration: none; }
+.cardpage .cp-posts a:active { scale: 0.98; }
 .cardpage .cp-disc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
 .cardpage .cp-disc .hx { display: contents; }
 .cardpage .cp-disc span span { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; min-height: 32px; border-radius: 999px; background: var(--clay); box-shadow: var(--sink-s); font: 600 13px/20px var(--sans); }

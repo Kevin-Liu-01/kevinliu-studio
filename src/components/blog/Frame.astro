@@ -1,0 +1,12 @@
+---
+// A toy: its stage, then its controls under it, so a thumb on a control never covers the picture. The stage has a fixed
+// shape on each width, so nothing on the page moves while the toy is played. `say` is the line the toy reports in.
+import '../../styles/toy.css';
+interface Props { id: string; label: string; ratio?: string; tall?: string; say?: string }
+const { id, label, ratio = '16 / 9', tall = '1 / 1', say } = Astro.props;
+---
+<div class="toy" data-toy={id} role="group" aria-label={label} style={`--ratio:${ratio};--tall:${tall}`}>
+  <div class="stage"><slot /></div>
+  {say !== undefined && <p class="say" data-say><span aria-hidden="true">{say}</span><span class="sr" role="status"></span></p>}
+  <div class="controls"><slot name="controls" /></div>
+</div>

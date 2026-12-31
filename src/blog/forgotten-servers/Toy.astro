@@ -1,0 +1,73 @@
+---
+// Nine processes. Seven are forgotten, two are in use. Tap one to stop it; one of them ignores the polite signal.
+import Frame from '../../components/blog/Frame.astro';
+const RUNS = [
+  { port: 5173, run: 'vite', age: '6 days' }, { port: 5174, run: 'vite', age: '6 days' }, { port: 5432, run: 'postgres', age: 'Your database', use: true },
+  { port: 5175, run: 'vite', age: '4 days', deaf: true }, { port: 3000, run: 'next', age: '3 days' }, { port: 5176, run: 'vite', age: '2 days' },
+  { port: 5177, run: 'vite', age: 'Your open tab', use: true }, { port: 3001, run: 'next', age: '2 days' }, { port: 6006, run: 'storybook', age: '9 days' },
+];
+---
+<Frame id="forgotten-servers" label="Stop the forgotten servers" ratio="16 / 8" tall="1 / 1" say="7 forgotten, 2 in use">
+  <div class="rack">
+    {RUNS.map((r) => <button type="button" class="bit proc" data-use={r.use} data-deaf={r.deaf} data-run={r.run} aria-label={`Stop ${r.run} on port ${r.port}, ${r.age}`}><b>{r.port}</b><span>{r.run}</span><i>{r.age}</i></button>)}
+  </div>
+  <Fragment slot="controls">
+    <button type="button" class="key" data-do="exact">Stop the seven</button>
+    <button type="button" class="key quiet" data-do="all">Stop all of node</button>
+    <button type="button" class="key quiet" data-do="back" disabled>Start over</button>
+  </Fragment>
+</Frame>
+<style>
+  .rack { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: clamp(8px, 1.62cqw, 14px); }
+  .proc {
+    position: relative; display: grid; align-content: center; justify-items: start; gap: 2px; min-width: 0; padding: 0 clamp(12px, 3.24cqw, 30px); border: 0; border-radius: clamp(16px, 3.24cqw, 28px);
+    background: var(--pi); color: var(--pg); font: 600 clamp(13px, 2.03cqw, 18px)/1.3 var(--sans); text-align: left; cursor: pointer; touch-action: manipulation;
+  }
+  .proc b { font: 800 clamp(25px, 6.2cqw, 62px)/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .proc i { font-style: normal; opacity: 0.72; white-space: nowrap; }
+  .proc[data-use] { background: #fff; color: var(--pi); }
+  .proc[data-use] i { opacity: 1; }
+  .proc[data-angry] { background: var(--pa); color: #1b0500; }
+  .proc[data-angry] i { opacity: 1; }
+  .proc[data-gone] { visibility: hidden; }
+  @media (max-width: 699px) { .proc { font-size: 12px; } .proc i { white-space: normal; line-height: 1.15; } }
+</style>
+<script>
+  import { toy, part, move, say } from '../kit';
+  toy('forgotten-servers', (root) => {
+    const procs = [...root.querySelectorAll<HTMLElement>('.proc')], back = part<HTMLButtonElement>(root, '[data-do=back]');
+    const age = new Map(procs.map((p) => [p, part(p, 'i').textContent ?? '']));
+    const alive = (use: boolean) => procs.filter((p) => 'use' in p.dataset === use && !('gone' in p.dataset));
+    const tell = () => {
+      const old = alive(false).length, tab = procs.find((p) => 'use' in p.dataset && p.dataset.run === 'vite'), db = procs.find((p) => p.dataset.run === 'postgres');
+      const lost = tab && 'gone' in tab.dataset ? 'Your open tab went down too' : db && 'gone' in db.dataset ? 'That was your database' : '';
+      say(root, lost || (old ? `${old} forgotten, 2 in use` : 'All seven gone, both of yours still up'));
+      back.disabled = procs.every((p) => !('gone' in p.dataset) && !('angry' in p.dataset));
+    };
+    const stop = (p: HTMLElement, wait = 0) => {
+      if ('gone' in p.dataset) return;
+      // one ignores SIGTERM once, as a stuck watcher does; the second press is SIGKILL
+      if ('deaf' in p.dataset && !('angry' in p.dataset)) {
+        p.dataset.angry = ''; part(p, 'i').textContent = 'Ignored you. Again.';
+        move(p, { transform: ['none', 'translateX(-9px)', 'translateX(8px)', 'translateX(-5px)', 'none'] }, 300, 'ease-out', { delay: wait });
+        return;
+      }
+      p.dataset.gone = '';
+      move(p, [{ visibility: 'visible', transform: 'none', opacity: 1 }, { visibility: 'visible', transform: 'translateY(26%) rotate(5deg) scale(0.72)', opacity: 0 }], 260, 'cubic-bezier(.4,0,.8,.4)', { delay: wait, fill: 'backwards' });
+    };
+    // focus moves on before its key disappears, so a keyboard is never dropped
+    const press = (p: HTMLElement) => { stop(p); if ('gone' in p.dataset && document.activeElement === p) (procs.find((q) => !('gone' in q.dataset)) ?? back).focus(); tell(); };
+    for (const p of procs) p.addEventListener('click', () => press(p));
+    part(root, '[data-do=exact]').addEventListener('click', () => { alive(false).forEach((p, i) => stop(p, i * 40)); tell(); });
+    part(root, '[data-do=all]').addEventListener('click', () => { procs.filter((p) => p.dataset.run !== 'postgres' && !('gone' in p.dataset)).forEach((p, i) => { p.dataset.angry = ''; stop(p, i * 30); }); tell(); });
+    back.addEventListener('click', () => {
+      for (const p of procs) {
+        const was = 'gone' in p.dataset;
+        delete p.dataset.gone; delete p.dataset.angry; part(p, 'i').textContent = age.get(p) ?? '';
+        if (was) move(p, { transform: ['scale(0.8)', 'none'], opacity: [0, 1] }, 360);
+      }
+      part<HTMLButtonElement>(root, '[data-do=exact]').focus({ preventScroll: true });
+      tell();
+    });
+  });
+</script>

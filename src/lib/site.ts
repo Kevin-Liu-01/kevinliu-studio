@@ -96,6 +96,6 @@ export const person = {
   email: `mailto:${EMAIL}`,
   homeLocation: { '@type': 'Place', name: 'San Francisco, California' },
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Princeton University', url: 'https://www.princeton.edu' },
-  knowsAbout: ['Interface design', 'Type design', 'Browser games', 'Shaders', 'AI agents', 'Developer infrastructure'],
+  knowsAbout: ['Interface design', 'Interaction design', 'Design engineering', 'Design systems', 'Type design', 'Web typography', 'Browser games', 'Shaders', 'Generative graphics', 'Web animation', 'AI agents', 'Developer infrastructure'],
   sameAs: [...SOCIAL.map((s) => s.url), GT_AUTHOR, PREVIOUS],
 };

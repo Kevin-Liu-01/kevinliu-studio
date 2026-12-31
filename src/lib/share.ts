@@ -13,6 +13,7 @@ import { fighters, KL_PATH, cardIds } from './cards';
 import { NAME } from './site';
 import { entry, nth } from './checked.ts';
 import { LAUNCHES } from './launches';
+import { POSTS, type Full } from '../blog/posts';
 import { GALLERY, PHOTOS, OPENING, photoSrc } from './photography';
 import { OUTLINE, CLOTH, FACE } from './etching';
 
@@ -121,6 +122,29 @@ export const SHARES: Record<string, { alt: string; draw: () => Promise<El> }> = 
     draw: async () => h('div', { width: W, height: H, background: NIGHT, alignItems: 'center', justifyContent: 'center', gap: 70 },
       kl(180, CLAY),
       h('div', { flexDirection: 'column', gap: 22 }, word('Not found', 104, CLAY), word('Every card is at kevinliu.studio', 34, '#b8afa4', 500))),
+  },
+};
+
+// the blog: a post's title over its picture on its color, as the page opens, and the index as a wall of the posts
+const blogArt = async (p: Full, name: 'art' | 'poster', w: number, ht: number) => `data:image/png;base64,${(await sharp(path.join(ROOT, `src/blog/${p.id}/${name}.webp`)).resize(w, ht, { fit: 'cover', position: 'bottom' }).png().toBuffer()).toString('base64')}`;
+const titleSize = (t: string) => (t.length <= 24 ? 92 : t.length <= 38 ? 68 : 60);
+for (const p of POSTS) SHARES[p.share] = {
+  alt: `${p.title}. ${p.art}`,
+  draw: async () => h('div', { width: W, height: H, background: p.ground, position: 'relative' },
+    img(await blogArt(p, 'art', W, 533), { position: 'absolute', left: 0, bottom: 0, width: W, height: 533 }),
+    h('div', { position: 'absolute', left: 48, top: 34, width: 990, fontSize: titleSize(p.title), fontWeight: 800, lineHeight: 0.98, color: p.ink }, p.title),
+    h('div', { position: 'absolute', right: 44, top: 36 }, kl(64, p.ink))),
+};
+SHARES['blog'] = {
+  alt: `${NAME}'s blog`,
+  draw: async () => {
+    const cols = 6, w = W / cols, ht = 157;
+    // the first post takes the cells the others leave over
+    const spare = (cols - (POSTS.length % cols)) % cols;
+    const tiles = await Promise.all(POSTS.slice(0, cols * 3).map(async (p, i) => { const wide = i ? w : w * (1 + spare); return h('div', { width: wide, height: ht, background: p.ground }, img(await blogArt(p, 'poster', wide, ht), { width: wide, height: ht })); }));
+    return h('div', { width: W, height: H, background: NIGHT, flexDirection: 'column' },
+      h('div', { width: W, height: ht * 3, flexWrap: 'wrap' }, ...tiles),
+      h('div', { width: W, height: H - ht * 3, alignItems: 'center', padding: '0 40px', gap: 24 }, kl(72, CLAY), word(`${NAME}'s blog`, 72, CLAY)));
   },
 };
 

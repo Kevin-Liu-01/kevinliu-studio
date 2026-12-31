@@ -1,4 +1,4 @@
-// A card's art as text for the Machine view: its subject (media/<id>/pop.webp, the cut-out every card prints, or its
+// A card's art, or a post's picture, as text for the Machine view. The card's: its subject (media/<id>/pop.webp, the cut-out every card prints, or its
 // poster when it has none) read at build, one character per cell. A more opaque, brighter cell takes a denser
 // character, so the subject stands out of the dark terminal and its transparent ground stays blank. Nothing is decoded
 // in the browser: the page carries the text.
@@ -19,12 +19,17 @@ function source(id: string) {
 }
 
 /** The card's art `cols` characters wide, its rows joined by newlines, trailing blanks cut. */
-export function asciiArt(id: string, cols: number): Promise<string> {
-  const key = `${id}:${cols}`;
+export const asciiArt = (id: string, cols: number) => textOf(source(id), cols);
+
+/** A post's picture as text (src/blog/<id>/poster.webp), `cols` characters wide. */
+export const drawn = (id: string, cols: number) => textOf(path.join(process.cwd(), 'src/blog', id, 'poster.webp'), cols);
+
+function textOf(file: string, cols: number): Promise<string> {
+  const key = `${file}:${cols}`;
   let hit = cache.get(key);
   if (!hit) {
     hit = (async () => {
-      const img = sharp(source(id)).ensureAlpha();
+      const img = sharp(file).ensureAlpha();
       const { width = 1, height = 1 } = await img.metadata();
       const rows = Math.max(1, Math.round((cols * (height / width) * CELL)));
       const { data } = await img.resize(cols, rows, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });

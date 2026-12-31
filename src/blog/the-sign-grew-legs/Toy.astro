@@ -1,0 +1,147 @@
+---
+// A plain sign that asks to be left alone. Every tap makes it do more, and behind it are two people carrying it: the
+// joke and the literal reading of the same picture. The key over the stage takes the taps, so the sign can move freely.
+import Frame from '../../components/blog/Frame.astro';
+---
+<Frame id="the-sign-grew-legs" label="Tap the sign" ratio="16 / 9" tall="1 / 1" say="A sign. It does nothing.">
+  <button type="button" class="tap" aria-label="Tap the sign"></button>
+  <div class="street" aria-hidden="true">
+    <div class="actor">
+      <i class="pole"></i>
+      {['a', 'b'].map((p) => (
+        <svg class={`carrier ${p}`} viewBox="0 0 120 240" overflow="visible">
+          <g class="legs">
+            <g class="leg l"><path d="M47 128v94" /><path class="shoe" d="M34 238v-8a13 13 0 0 1 26 0 14 14 0 0 1 14 8z" /></g>
+            <g class="leg r"><path d="M73 128v94" /><path class="shoe" d="M60 238v-8a13 13 0 0 1 26 0 14 14 0 0 1 14 8z" /></g>
+          </g>
+          <g class="top">
+            <path class="arm" d="M36 84L12 42" /><path class="arm" d="M84 84l24-42" />
+            <rect class="shirt" x="26" y="64" width="68" height="80" rx="26" />
+            <circle class="head" cx="60" cy="34" r="29" />
+            <circle class="eye" cx="51" cy="31" r="4.5" /><circle class="eye" cx="71" cy="31" r="4.5" /><path class="grin" d="M50 43q11 9 21 0" />
+          </g>
+        </svg>
+      ))}
+      <div class="board"><p>Please do not tap this sign</p></div>
+    </div>
+  </div>
+  <button slot="controls" type="button" class="key" data-do="look" aria-pressed="false">Look behind it</button>
+</Frame>
+<style>
+  .tap { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .tap:focus-visible { outline: 3px solid var(--pi); outline-offset: 6px; border-radius: 24px; }
+  /* as wide as the window, so the sign walks off the page and never widens it (the script takes off a scroll bar) */
+  .street { position: absolute; inset: 0 calc(50% - 50vw); overflow-x: clip; overflow-y: visible; pointer-events: none; }
+  .actor { --w: 100cqw; container-type: size; position: absolute; left: calc(var(--mid, 50%) - var(--w) / 2); top: 0; width: var(--w); height: 100%; }
+  .board {
+    position: absolute; left: 5%; top: 1%; width: 90%; height: 71%; box-sizing: border-box; display: grid; place-items: center; border-radius: calc(var(--w) * 0.045);
+    background: #fff; border: calc(var(--w) * 0.016) solid var(--pi); color: var(--pi); transform-origin: 50% 100%;
+  }
+  .board p { margin: 0; padding: 0 4%; font: 900 calc(var(--w) * 0.112)/1 var(--sans); text-align: center; text-wrap: balance; }
+  .board[data-short] p { font-size: calc(var(--w) * 0.17); }
+  .tap:active ~ .street .board { scale: 0.985; }
+  .pole { position: absolute; left: 47%; top: 60%; width: 6%; height: 40%; background: var(--pi); }
+  .carrier { position: absolute; bottom: 0; height: 96%; width: calc(96cqh / 2); overflow: visible; visibility: hidden; }
+  .carrier.a { left: 27%; translate: -50% 0; }
+  .carrier.b { left: 73%; translate: -50% 0; }
+  .leg { transform-box: view-box; }
+  .leg.l { transform-origin: 47px 132px; } .leg.r { transform-origin: 73px 132px; }
+  .leg path { fill: none; stroke: var(--pi); stroke-width: 21; stroke-linecap: butt; }
+  .leg .shoe { fill: var(--pa); stroke: none; }
+  .top { visibility: hidden; }
+  .shirt { fill: var(--pa); } .b .shirt { fill: #fff; }
+  .arm { stroke: var(--pa); stroke-width: 17; stroke-linecap: round; } .b .arm { stroke: #fff; }
+  .head { fill: color-mix(in srgb, #fff 62%, var(--pg)); } .eye { fill: var(--pi); } .grin { fill: none; stroke: var(--pi); stroke-width: 5; stroke-linecap: round; }
+  .actor[data-legs] .carrier { visibility: visible; }
+  .actor[data-legs] .pole { visibility: hidden; }
+  /* the sign on its face: only its edge is left, at their feet */
+  .actor[data-open] .top { visibility: visible; }
+  .actor[data-open] .board { transform: translateY(40.5%) scaleY(0.09); }
+  .actor[data-open] .board p { visibility: hidden; }
+  @media (max-width: 699px) {
+    .board { left: 1%; width: 98%; border-radius: calc(var(--w) * 0.07); border-width: calc(var(--w) * 0.024); }
+    .board p { font-size: calc(var(--w) * 0.155); }
+    .board[data-short] p { font-size: calc(var(--w) * 0.215); }
+    .pole { left: 45%; width: 10%; }
+  }
+</style>
+<script>
+  import { toy, part, calm, move, say } from '../kit';
+  toy('the-sign-grew-legs', (root) => {
+    const stage = part(root, '.stage'), street = part(root, '.street'), actor = part(root, '.actor'), board = part(root, '.board'), words = part(root, '.board p'), pole = part(root, '.pole');
+    const look = part<HTMLButtonElement>(root, '[data-do=look]'), carriers = [...root.querySelectorAll('.carrier')], legs = [...root.querySelectorAll('.leg')], arms = [...root.querySelectorAll('.arm')];
+    let act = 0, timers: number[] = [], late: (() => void)[] = [], playing: Animation[] = [];
+
+    const wide = () => {
+      const left = stage.getBoundingClientRect().left, page = document.documentElement.clientWidth;
+      street.style.left = `${-left}px`;
+      street.style.right = `${left + stage.clientWidth - page}px`;
+      actor.style.setProperty('--mid', `${left + stage.clientWidth / 2}px`);
+    };
+    new ResizeObserver(wide).observe(document.documentElement);
+    new ResizeObserver(wide).observe(stage);
+    wide();
+
+    const write = (text: string) => { words.textContent = text; board.toggleAttribute('data-short', text.length < 9); };
+    const run = (...a: Parameters<typeof move>) => { playing.push(move(...a)); };
+    // the middle of an act, when the sign is off the page. A tap that comes sooner gets it at once
+    const then = (ms: number, f: () => void) => { if (calm()) { f(); return; } late.push(f); timers.push(window.setTimeout(() => { late = late.filter((x) => x !== f); f(); }, ms)); };
+    const settle = () => {
+      for (const t of timers) clearTimeout(t);
+      const now = late; timers = []; late = [];
+      for (const f of now) f();
+      for (const a of playing) a.cancel();
+      playing = [];
+    };
+
+    const stride = (ms: number, step: number, wideness: number) => legs.forEach((l, i) => {
+      const s = (i + (i >> 1)) % 2 ? wideness : -wideness;
+      run(l, { transform: [`rotate(${s}deg)`, `rotate(${-s}deg)`] }, step, 'ease-in-out', { iterations: Math.round(ms / step), direction: 'alternate' });
+    });
+    const bob = (ms: number, step: number) => run(board, { transform: ['translateY(0) rotate(-0.8deg)', 'translateY(-2.5%) rotate(0.8deg)'] }, step, 'ease-in-out', { iterations: Math.round(ms / step), direction: 'alternate' });
+    // off one side of the window and back in from the other
+    const leave = (way: 1 | -1, ms: number, step: number, back: () => void) => {
+      const far = way * (street.clientWidth / 2 + actor.clientWidth / 2 + 40);
+      run(actor, [{ transform: 'translateX(0)', easing: 'ease-in' }, { transform: `translateX(${far}px)`, offset: 0.5, easing: 'step-end' }, { transform: `translateX(${-far}px)`, offset: 0.501, easing: 'ease-out' }, { transform: 'translateX(0)' }], ms, 'linear');
+      stride(ms, step, step < 100 ? 26 : 17);
+      bob(ms, step);
+      then(ms / 2, back);
+    };
+
+    const grow = () => {
+      actor.dataset.legs = '';
+      for (const c of carriers) run(c, { transform: ['translateY(-34%)', 'none'] }, 560);
+      run(pole, [{ visibility: 'visible', transform: 'none' }, { visibility: 'visible', transform: 'translateY(-75%)' }], 160, 'ease-in');
+      run(board, { transform: ['none', 'translateY(-5%) rotate(-2deg)', 'rotate(1.4deg)', 'none'] }, 460, 'ease-out');
+    };
+    const open = (on: boolean) => {
+      actor.toggleAttribute('data-open', on);
+      look.setAttribute('aria-pressed', String(on));
+      look.textContent = on ? 'Put it back' : 'Look behind it';
+      const up = 'translateY(0) scaleY(1)', down = 'translateY(40.5%) scaleY(0.09)';
+      run(board, { transform: on ? [up, down] : [down, up] }, on ? 380 : 420, on ? 'cubic-bezier(.5,0,.9,.6)' : undefined);
+      // hands in the air, waving, then still
+      if (on) arms.forEach((a, i) => run(a, { transform: ['rotate(0deg)', `rotate(${i % 2 ? 14 : -14}deg)`, 'rotate(0deg)'], transformOrigin: ['36px 84px', '36px 84px', '36px 84px'].map((o) => (i % 2 ? '84px 84px' : o)) }, 300, 'ease-in-out', { iterations: 4, delay: 340 }));
+    };
+
+    const ACTS: (() => void)[] = [
+      () => { delete actor.dataset.legs; open(false); write('Please do not tap this sign'); say(root, 'A sign. It does nothing.'); },
+      () => { grow(); write('Hey!'); say(root, 'It grew legs'); },
+      () => { write('I’m leaving'); say(root, 'It walked off'); leave(1, 2600, 160, () => { write('I live here'); say(root, 'It came back'); }); },
+      () => {
+        write('Stop it!'); say(root, 'Now it jumps');
+        run(actor, { transform: ['none', 'translateY(3%) scaleY(0.96)', 'translateY(-13%)', 'translateY(2%) scaleY(0.97)', 'none'], transformOrigin: ['50% 100%', '50% 100%', '50% 100%', '50% 100%', '50% 100%'] }, 620, 'ease-in-out');
+        legs.forEach((l, i) => run(l, { transform: ['none', `rotate(${i % 2 ? -28 : 28}deg)`, 'none'] }, 620, 'ease-in-out'));
+      },
+      () => { write('Bye'); say(root, 'It ran for it'); leave(-1, 1500, 80, () => { write('Miss me?'); say(root, 'And back again'); }); },
+      () => { open(true); say(root, 'It was two people all along'); },
+    ];
+    const play = (n: number) => { settle(); act = n % ACTS.length; ACTS[act]?.(); };
+    part(root, '.tap').addEventListener('click', () => play(act + 1));
+    look.addEventListener('click', () => {
+      settle();
+      if ('open' in actor.dataset) { act = 1; open(false); write('You saw nothing'); say(root, 'It walks on its own again'); return; }
+      actor.dataset.legs = ''; act = ACTS.length - 1; ACTS[act]?.();
+    });
+  });
+</script>

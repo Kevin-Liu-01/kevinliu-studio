@@ -1,6 +1,6 @@
 // Every page's aliases reach it, read from vercel.json through the route emulator (lib/route-emulator.mjs) without a
 // deployment. The pages are the site's: 42 in each of the 8 languages (home, /cards, /about, /launches, /photography, the two battle pages and
-// the 35 cards from public/ex/fighters.js) with their Markdown twins and the 404s, as the build writes them. Each
+// the 35 cards from public/ex/fighters.js), and the blog in English only (/blog and a page for each folder in src/blog), with their Markdown twins and the 404s, as the build writes them. Each
 // page's clean address serves it, and its .html, trailing-slash, /index and /en spellings reach it in one redirect.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,9 @@ const IDS = (() => {
   return /** @type {string[]} */ (out.FIGHTERS.map((/** @type {{ id: string }} */ f) => f.id));
 })();
 const ENGLISH = ['/', '/about', '/launches', '/photography', '/cards', '/battle', '/battle/classic', ...IDS.map((id) => `/cards/${id}`)];
-const PAGES = CODES.flatMap((c) => ENGLISH.map((p) => lp(c, p)));
+const POSTS = fs.readdirSync(path.join(ROOT, 'src/blog'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `/blog/${e.name}`);
+const BLOG = ['/blog', ...POSTS];
+const PAGES = [...CODES.flatMap((c) => ENGLISH.map((p) => lp(c, p))), ...BLOG];
 // what the build writes for a page: its HTML and its twin (a language home's twin sits in the folder named like it)
 const html = (/** @type {string} */ u) => (u === '/' ? '/index.html' : `${u}.html`);
 const twin = (/** @type {string} */ u) => (u === '/' ? '/index.md' : OTHER.includes(u.slice(1)) ? `${u}/index.md` : `${u}.md`);
@@ -34,13 +36,13 @@ const aliases = (u) => [
   ['.html', html(u)],
   ['trailing /', u === '/' ? null : `${u}/`],
   ['/index', u === '/' ? '/index' : `${u}/index`],
-  ['/en', !ENGLISH.includes(u) ? null : u === '/' ? '/en' : `/en${u}`],
+  ['/en', !ENGLISH.includes(u) && !BLOG.includes(u) ? null : u === '/' ? '/en' : `/en${u}`],
 ].filter(([, a]) => a !== null);
 
-test('the page set is 336 pages and 344 files that are pages, 35 cards in each language', () => {
+test('the page set is 336 pages and 344 files that are pages, 35 cards in each language, and the blog', () => {
   assert.equal(IDS.length, 35);
-  assert.equal(PAGES.length, 336);
-  assert.equal([...FILES].filter((f) => f.endsWith('.html')).length, 344);
+  assert.equal(PAGES.length, 336 + BLOG.length);
+  assert.equal([...FILES].filter((f) => f.endsWith('.html')).length, 344 + BLOG.length);
 });
 
 test('every clean address serves its own page with 200', () => {
@@ -56,8 +58,16 @@ test('every alias of every page reaches that page in one redirect at most', () =
     const r = land(routes, FILES, { path: String(a) });
     if (r.status !== 200 || r.file !== html(u) || r.hops > 1) bad.push(`${kind} ${a} -> ${r.status} ${r.file ?? r.location} in ${r.hops}`);
   }
-  assert.equal(n, 336 * 3 - 1 + 42); // the home has no trailing-slash spelling; /en spells the 42 English pages
+  assert.equal(n, 336 * 3 - 1 + 42 + BLOG.length * 4); // the home has no trailing-slash spelling; /en spells the 42 English pages
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} of ${n} aliases miss`);
+});
+
+test('a blog address under a language, the old /writing addresses and a guessed feed reach the blog', () => {
+  for (const [from, to] of [['/es/blog', '/blog'], ['/ja/blog/forgotten-servers', '/blog/forgotten-servers'], ['/writing', '/blog'], ['/writing/seven-localhosts-later', '/blog']]) {
+    const r = land(routes, FILES, { path: from });
+    assert.deepEqual([r.status, r.file, r.hops], [200, html(to), 1], from);
+  }
+  for (const f of ['/rss.xml', '/feed.xml', '/blog/feed']) assert.equal(land(routes, new Set([...FILES, '/blog.xml']), { path: f }).file, '/blog.xml', f);
 });
 
 test('a client that prefers Markdown gets every page\'s twin, with Vary: Accept', () => {

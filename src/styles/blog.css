@@ -1,0 +1,101 @@
+/* The blog (views/Blog.astro, views/BlogPost.astro). A post owns the top of the window: --pg its ground, --pi its ink,
+   --pa its loud color (src/blog/posts.ts), set on the root so the header stands on the same color. The words are on the
+   room's own paper. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-mode='machine'][data-post] { --pg: var(--t-bg) !important; --pi: var(--t-hi) !important; }
+:root[data-post]:not([data-mode='machine']) header.top.site { background: var(--pg); --ink-1: var(--pi); --ink-2: var(--pi); --clay: var(--pg); --ground: var(--pg); }
+:root[data-post]:not([data-mode='machine']) header.top .track { background: color-mix(in srgb, var(--pi) 12%, var(--pg)); box-shadow: none; }
+/* Safari paints the strip behind the clock with the body's color; the page under it keeps its paper */
+:root[data-post]:not([data-mode='machine']) body { background: var(--pg); }
+:root[data-post]:not([data-mode='machine']) .human { background: var(--ground); }
+
+/* ---------- the opening ---------- */
+/* the title, then the picture edge to edge down to the first screen's end. The top tenth of every picture is empty
+   (scripts/blog-art.mjs checks), so it starts under the title's last line */
+.open, .lead { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--pg); color: var(--pi); overflow: clip; }
+:is(.open, .lead) > :first-child { position: relative; z-index: 1; margin: clamp(20px, 3.2svh, 48px) var(--g) 0; }
+.open h1, .lead h2 { font: 900 clamp(44px, min(7.4vw, 11svh), 132px)/0.94 var(--sans); text-wrap: balance; }
+.open h1 { margin: 0; }
+@media (max-width: 699px) { .open h1, .lead h2 { line-height: 1.04; } } /* a g clears the f under it */
+.lead h2 a { color: inherit; text-decoration: none; }
+.lead h2 a::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--g)); height: 100svh; } /* the picture opens the post too */
+.scene, .scene > .hx { min-height: 0; }
+.art { display: block; height: 100%; }
+.art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 100%; margin-top: -4vw; }
+@media (min-width: 700px) { .art img { aspect-ratio: 2.25; } }
+@media (min-width: 700px) and (min-aspect-ratio: 1) {
+  .open, .lead { height: clamp(560px, 100svh - 60px, 1500px); }
+  .art img { aspect-ratio: auto; height: calc(100% + 4vw); }
+}
+:root[data-mode='machine'] .lead h2 > .mx { font: 500 clamp(17px, 1.6vw, 22px)/1.35 var(--mono); }
+:root[data-mode='machine'] .open .hw > .mx { font: 700 clamp(30px, 4.6vw, 64px)/1 var(--mono); }
+/* the picture as text, 96 characters wide (lib/ascii.ts); Katagami Mono's advance is 0.625em */
+:root[data-mode='machine'] :is(.open, .lead) > .scene > .mx { font: 500 17px/1.5 var(--mono); container-type: size; display: flex; flex-direction: column; gap: 16px; padding: 18px var(--g); }
+.scene > .mx p { margin: 0; max-width: 88ch; }
+.scene > .mx pre { margin: 0; font: 700 min(100cqw / 60, (100cqh - 100px) / var(--rows))/1 var(--mono); color: var(--t-fg); }
+@media (max-width: 699px) { .scene > .mx pre { display: none; } }
+
+/* ---------- the toy, among the words ---------- */
+.playband { margin: clamp(28px, 4vw, 56px) 0 clamp(8px, 1.4vw, 20px); padding: clamp(24px, 4vw, 56px) var(--g); background: var(--pg); color: var(--pi); }
+/* the stage and its controls fit the window together */
+.playband .toy { max-width: min(1080px, calc((100svh - 260px) * var(--ratio))); margin-inline: auto; }
+@media (max-width: 699px) { .playband .toy { max-width: none; } }
+:root[data-mode='machine'] .playband .toy { visibility: hidden; }
+:root[data-mode='machine'] article > .playband > .mx { padding-inline: max(var(--g), calc(50% - 360px)); font: 500 15px/1.5 var(--mono); }
+
+/* ---------- the words ---------- */
+.words { max-width: 720px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--g) 0; box-sizing: content-box; font: 400 19px/1.62 var(--sans); color: var(--ink-1); }
+@media (max-width: 799px) { .words { box-sizing: border-box; font-size: 18px; } }
+.by { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 28px; font-size: 16px; line-height: 24px; color: var(--ink-2); }
+.by a { color: var(--ink-1); font-weight: 700; text-decoration: none; }
+.text p, .text ul, .text ol, .text table { margin: 0 0 1.05em; }
+.text.first > .hx > p:first-child { font-size: clamp(22px, 2.2vw, 27px); line-height: 1.38; font-weight: 500; text-wrap: pretty; }
+.text h2 { margin: 1.7em 0 0.5em; font: 850 clamp(28px, 3.2vw, 40px)/1.08 var(--sans); text-wrap: balance; }
+.text h3 { margin: 1.5em 0 0.4em; font: 800 22px/1.2 var(--sans); }
+.text a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.text li { margin: 0.4em 0; }
+.text ul, .text ol { padding-left: 1.2em; }
+.text code { display: inline; color: inherit; margin: 0; font: 500 0.88em/1.5 var(--mono); padding: 0.12em 0.36em; border-radius: 6px; background: color-mix(in srgb, var(--ink-1) 9%, transparent); overflow-wrap: anywhere; }
+/* code stands on the post's own color */
+.text pre { margin: 1.4em 0; padding: 20px 24px; border-radius: 20px; overflow-x: auto; background: var(--pg); color: var(--pi); font: 500 16px/1.6 var(--mono); tab-size: 2; }
+.text pre code { display: block; white-space: pre; padding: 0; background: none; font: inherit; overflow-wrap: normal; }
+@media (min-width: 860px) { .text pre { margin-inline: -24px; } }
+@media (max-width: 699px) { .text pre { margin-inline: calc(-1 * var(--g)); padding: 18px var(--g); border-radius: 0; font-size: 14px; } }
+.text blockquote { margin: 1.4em 0; padding: 0; font-weight: 700; font-size: 1.25em; line-height: 1.35; }
+.text .wide { overflow-x: auto; margin: 1.4em 0; }
+.text table { width: 100%; margin: 0; border-collapse: collapse; font-size: 17px; line-height: 1.4; }
+.text th { text-align: left; font-weight: 800; }
+.text :is(th, td) { padding: 10px 16px 10px 0; vertical-align: top; min-width: 7em; }
+.text tbody tr { border-top: 1px solid color-mix(in srgb, var(--ink-1) 16%, transparent); }
+.text img { display: block; width: 100%; height: auto; border-radius: 16px; margin: 1.6em 0; }
+:root[data-mode='machine'] .words .mx { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 var(--mono); }
+
+/* ---------- the cards it is about ---------- */
+.made { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: clamp(32px, 5vw, 72px) var(--g) 0; }
+.made a { width: clamp(132px, 15vw, 200px); color: var(--ink-1); text-decoration: none; }
+.made b { display: block; margin-top: 10px; font: 700 17px/22px var(--sans); text-align: center; }
+
+/* ---------- posts as tiles, edge to edge ---------- */
+.ptiles { display: grid; grid-template-columns: repeat(2, 1fr); margin: clamp(40px, 6vw, 88px) 0 0; padding: 0; list-style: none; }
+.blog .ptiles { margin-top: 0; }
+@media (min-width: 1200px) { .blog .ptiles { grid-template-columns: repeat(4, 1fr); } }
+/* one tile too many for the rows: the first takes four places, two by two */
+.blog .ptiles li:first-child:nth-last-child(4n + 1) { grid-area: span 2 / span 2; }
+:root:not([data-mode='machine']) .blog .ptiles li:first-child:nth-last-child(4n + 1) .ptile b { font-size: clamp(38px, 4.6vw, 76px); }
+.post .ptiles { grid-template-columns: repeat(3, 1fr); }
+.ptiles li { margin: 0; display: grid; }
+.ptile { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: clip; background: var(--pg); color: var(--pi); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ptile img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-top: -4%; transform-origin: 50% 100%; transition: scale 220ms var(--spring, ease-out); }
+.ptile b { position: relative; z-index: 1; padding: clamp(14px, 1.8vw, 28px) clamp(14px, 1.8vw, 28px) 0; font: 850 clamp(19px, 2.1vw, 34px)/1.04 var(--sans); text-wrap: balance; }
+.ptile:active img { scale: 0.97; transition: none; }
+.ptile:focus-visible { outline: 4px solid var(--pi); outline-offset: -8px; }
+@media (hover: hover) and (pointer: fine) { .ptile:hover img { scale: 1.05; } }
+@media (max-width: 699px) { .post .ptiles { grid-template-columns: 1fr; } .post .ptile b { font-size: 30px; } }
+@media (prefers-reduced-motion: reduce) { .ptile img { transition: none; } }
+:root[data-mode='machine'] .ptile { background: none; }
+:root[data-mode='machine'] .ptiles li > .mx { padding: clamp(14px, 1.8vw, 28px); font: 500 14px/1.45 var(--mono); container-type: inline-size; overflow-wrap: anywhere; }
+.ptiles li > .mx p { margin: 0 0 14px; }
+.ptiles li > .mx pre { margin: 0; overflow-wrap: normal; font: 700 min(100cqw / 30, 9px)/1 var(--mono); color: var(--t-fg); }
+.blog .ptiles li:first-child:nth-last-child(4n + 1) > .mx pre { font-size: min(100cqw / 30, 20px); }
+@media (max-width: 699px) { .ptiles li > .mx pre { display: none; } }
+footer.foot { margin-top: 24px; }

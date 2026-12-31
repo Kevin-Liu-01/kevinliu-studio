@@ -1,0 +1,7 @@
+---
+// The house slider with its name. kit.ts value() reads it and fills its line.
+import '../../styles/slider.css';
+interface Props { name: string; label: string; min?: number; max?: number; step?: number; value: number }
+const { name, label, min = 0, max = 100, step = 1, value } = Astro.props;
+---
+<label class="range"><span>{label}</span><input class="slider" type="range" name={name} min={min} max={max} step={step} value={value} style={`--at:${(value - min) / (max - min)}`} /></label>

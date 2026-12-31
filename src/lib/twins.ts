@@ -8,6 +8,7 @@ import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
 import { ROOMS, SERIES, PHOTOS, GALLERY, CAMERA, PLACE, YEAR, photoSrc, type Photo, type Room } from './photography';
+import { POSTS, TOY, monthOf, postsAbout, type Full } from '../blog/posts';
 import { LAUNCHES, REELS, launchSrc, launchCredits, clock, type Launch, type Reel } from './launches';
 
 const ring = rules.ring as string[];
@@ -140,6 +141,7 @@ export function cardParts(f: Fighter, code = DEFAULT) {
     trait: f.trait ? `**${l.cardName(f.trait.name)}**. ${ruleIn(f, code)} ${t('twin.receipt')}: \`${f.trait.receipt}\`` : null,
     moves: f.moves.map((m, j) => `- ${moveLineIn(f, j, code)} ${t('twin.receipt')}: \`${m.receipt}\``),
     related: relatedOf(f).map((g) => `- ${link(g, code)} (${discs(g, code).join(', ')})`),
+    posts: code === DEFAULT ? postsAbout(f.id).map((p) => `- [${p.title}](${SITE}${p.path})`) : [], // the posts about it, on the English page
     pinned: f.pinned ? t('twin.pinned', { sha: f.pinned.sha, date: f.pinned.date }) : null,
     every: `${t('twin.everyCard')}: ${at(code, '/cards')}`,
   };
@@ -162,7 +164,7 @@ ${p.moves.join('\n')}
 
 ${p.related.join('\n')}
 
-${p.pinned ? `${p.pinned}\n\n` : ''}${p.every}
+${p.posts.length ? `## ${t('frame.blog')}\n\n${p.posts.join('\n')}\n\n` : ''}${p.pinned ? `${p.pinned}\n\n` : ''}${p.every}
 `;
 }
 
@@ -302,6 +304,16 @@ ${p.rooms.map((r) => `## ${r.name}\n\n${r.note ? `${r.note}. ${r.series.map((s) 
 `;
 }
 
+// the blog, in English only: the index names every post, and a post's twin is its words under its title and month
+export const postLine = (p: Full) => `- [${p.title}](${SITE}${p.path}): ${p.description}`;
+export const blogMd = () => `# Blog\n\n${BLOG_LEAD}\n\n${POSTS.map(postLine).join('\n')}\n`;
+export const BLOG_LEAD = `${NAME} on interface design, type, shaders, motion and AI agents. Every post has something in it you can play with.`;
+export const postParts = (p: Full) => ({
+  heading: `# ${p.title}`, by: `[${NAME}](${SITE}/about), ${monthOf(p.written)}`, art: `> ${p.art}`, toy: `> ${p.toy}`,
+  words: p.md.replace(/\]\(\//g, `](${SITE}/`).split(TOY).map((x) => x.trim()),
+});
+export const postMd = (p: Full) => { const x = postParts(p); return `${x.heading}\n\n${x.by}\n\n${x.art}\n\n${[x.words[0], x.toy, x.words[1]].filter(Boolean).join('\n\n')}\n`; };
+
 // who he is and how to reach him: the top of llms.txt and llms-full.txt. The facts are free text above the first ##;
 // every ## section is a list of links, as the llms.txt convention asks (the guard checks it)
 const intro = (code: string) => {
@@ -336,7 +348,7 @@ export function llmsTxt(code = DEFAULT) {
 - [${t('battle.titleClassic')}](${at(code, '/battle/classic')}.md): ${t('battle.descriptionClassic', { name: NAME })}
 - [${t('twin.everyCardInFull')}](${at(code, '/llms-full.txt')})
 
-## ${t('twin.projects')}
+${code === DEFAULT ? `## Blog\n\n- [Every post](${SITE}/blog.md)\n${POSTS.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join('\n')}\n\n` : ''}## ${t('twin.projects')}
 
 ${fighters.map((f) => {
   const live = liveIn(f, code), repo = repoOf(f);
@@ -350,7 +362,7 @@ ${fighters.map((f) => {
 }
 
 export function llmsFullTxt(code = DEFAULT) {
-  return [intro(code), aboutMd(code), launchesMd(code), photographyMd(code), battleMd(code), ...fighters.map((f) => cardMd(f, code))].join('\n---\n\n');
+  return [intro(code), aboutMd(code), launchesMd(code), photographyMd(code), battleMd(code), ...fighters.map((f) => cardMd(f, code)), ...(code === DEFAULT ? POSTS.map(postMd) : [])].join('\n---\n\n');
 }
 
 // path (without its language) to twin, per language
@@ -365,7 +377,7 @@ const twinsOf = (code: string): Record<string, () => string> => ({
   ...Object.fromEntries(fighters.map((f) => [`/cards/${f.id}`, () => cardMd(f, code)])),
 });
 /** every page with a twin, by its full path: '/cards' and '/es/cards' */
-export const TWINS: Record<string, () => string> = Object.assign({}, ...CODES.map((code) => Object.fromEntries(Object.entries(twinsOf(code)).map(([p, fn]) => [lp(code, p), fn]))));
+export const TWINS: Record<string, () => string> = Object.assign({ '/blog': blogMd, ...Object.fromEntries(POSTS.map((p) => [p.path, () => postMd(p)])) }, ...CODES.map((code) => Object.fromEntries(Object.entries(twinsOf(code)).map(([p, fn]) => [lp(code, p), fn]))));
 /** a page's twin address: /index.md for home, /es/index.md for a language's home, the path plus .md otherwise */
 export const twinPath = (path: string) => (path === '/' ? '/index.md' : CODES.includes(path.slice(1)) ? `${path}/index.md` : `${path}.md`);
 /** the twin a page has, or null: a page has one exactly when TWINS names it (the 404 page has none) */

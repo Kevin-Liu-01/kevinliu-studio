@@ -1,0 +1,11 @@
+---
+// A post as a tile: its title over its picture, on its own color edge to edge.
+import type { Full } from '../../blog/posts';
+import { posterOf, tileSet } from '../../blog/posts';
+interface Props { post: Full; eager?: boolean; sizes: string }
+const { post, eager = false, sizes } = Astro.props;
+---
+<a class="ptile" href={post.path} style={`--pg:${post.ground};--pi:${post.ink}`}>
+  <b>{post.title}</b>
+  <img src={posterOf(post.id)} srcset={tileSet(post.id)} sizes={sizes} alt="" width="1200" height="800" loading={eager ? undefined : 'lazy'} decoding="async" draggable="false" />
+</a>

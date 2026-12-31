@@ -78,5 +78,5 @@ export function mdHtml(s: string) {
 /** A card's Markdown twin as the blocks its page shows (twins.ts cardParts). */
 export function cardBlocks(f: Fighter, code = DEFAULT) {
   const p = cardParts(f, code);
-  return { line: p.line, links: p.links.join('\n'), facts: p.facts, trait: p.trait, moves: p.moves, related: p.related, pinned: p.pinned };
+  return { line: p.line, links: p.links.join('\n'), facts: p.facts, trait: p.trait, moves: p.moves, related: p.related, posts: p.posts, pinned: p.pinned };
 }

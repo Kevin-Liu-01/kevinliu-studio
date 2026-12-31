@@ -1,0 +1,110 @@
+---
+// The loop as four big keys round a dial. The reader walks it round; a broken tool is only seen at Look, and what
+// happens at Decide depends on whether each round was saved.
+import Frame from '../../components/blog/Frame.astro';
+import Choice from '../../components/blog/Choice.astro';
+const STEPS = ['Plan', 'Call a tool', 'Look', 'Decide'];
+---
+<Frame id="ai-agent-loop" label="Walk an agent round its loop" ratio="16 / 9" tall="1 / 1" say="3 of 5 done">
+  <div class="ring">
+    {STEPS.map((s, i) => <button type="button" class="bit turn" data-i={i} aria-current={i === 0 ? 'step' : undefined}><span>{s}</span></button>)}
+    <div class="dial" aria-hidden="true"><i class="hand"><b></b></i><span class="face"><b class="count">3</b><em>of 5</em></span></div>
+  </div>
+  <Fragment slot="controls">
+    <button type="button" class="key" data-do="next">Next</button>
+    <button type="button" class="key quiet" data-do="break" aria-pressed="false">Break the tool</button>
+    <Choice name="keep" label="Saving" value="yes" options={[['yes', 'Saves'], ['no', 'No saves']]} />
+  </Fragment>
+</Frame>
+<style>
+  .ring { position: absolute; inset: 0; container-type: size; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 1.6cqmin; --r: 24cqmin; }
+  .turn {
+    position: relative; margin: 0; padding: 9cqmin 0; border: 0; display: flex; justify-content: center; text-align: center; min-width: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    background: color-mix(in srgb, var(--pi) 17%, var(--pg)); color: var(--pi); font: 900 13cqmin/1 var(--sans); border-radius: 4cqmin;
+  }
+  .turn[data-i='0'] { grid-area: 1 / 1; border-top-left-radius: var(--r); padding-right: 14cqmin; transform-origin: 100% 100%; }
+  .turn[data-i='1'] { grid-area: 1 / 2; border-top-right-radius: var(--r); padding-left: 14cqmin; transform-origin: 0 0; }
+  .turn[data-i='2'] { grid-area: 2 / 2; border-bottom-right-radius: var(--r); padding-left: 14cqmin; align-items: flex-end; transform-origin: 0 0; }
+  .turn[data-i='3'] { grid-area: 2 / 1; border-bottom-left-radius: var(--r); padding-right: 14cqmin; align-items: flex-end; transform-origin: 100% 0; }
+  .turn[aria-current] { background: var(--pi); color: var(--pg); }
+  .turn[data-broken] { background: #0a1457; color: #fff; rotate: 6deg; translate: 1cqmin 2cqmin; z-index: 1; }
+  .turn[data-broken][aria-current] { background: #fff; color: #0a1457; }
+  .dial { position: absolute; left: 50%; top: 50%; width: 46cqmin; height: 46cqmin; margin: -23cqmin 0 0 -23cqmin; border-radius: 50%; background: var(--pg); z-index: 2; pointer-events: none; }
+  .face { position: absolute; inset: 4cqmin; border-radius: 50%; display: grid; align-content: center; justify-items: center; background: var(--pa); color: #0a1457; }
+  .face .count { font: 900 21cqmin/0.86 var(--sans); font-variant-numeric: tabular-nums; }
+  .face em { font: 800 5.6cqmin/1.1 var(--sans); }
+  /* the hand: a point on the dial's rim, at the key that is on */
+  .hand { position: absolute; inset: 0; rotate: -45deg; }
+  .hand b { position: absolute; left: 50%; top: -3.4cqmin; width: 15cqmin; height: 13cqmin; margin-left: -7.5cqmin; background: var(--pa); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  @media (max-width: 699px) {
+    .ring { --r: 30cqmin; }
+    .turn { font-size: 10cqmin; padding-block: 12cqmin; }
+    .turn[data-i] { padding-inline: 6cqmin; }
+    .turn:is([data-i='0'], [data-i='3']) { padding-right: 9cqmin; }
+    .turn:is([data-i='1'], [data-i='2']) { padding-left: 9cqmin; }
+    .turn[data-i='1'] { padding: 7.5cqmin 5cqmin 0 6cqmin; }
+    .turn[data-broken] { font-size: 9cqmin; }
+    .dial { width: 48cqmin; height: 48cqmin; margin: -24cqmin 0 0 -24cqmin; }
+  }
+</style>
+<script>
+  import { toy, part, move, say, value } from '../kit';
+  toy('ai-agent-loop', (root) => {
+    const turns = [...root.querySelectorAll<HTMLElement>('.turn')], hand = part(root, '.hand'), face = part(root, '.face'), count = part(root, '.count');
+    const tool = part(root, '.turn[data-i="1"]'), breaks = part<HTMLButtonElement>(root, '[data-do=break]');
+    let at = 0, turned = 0, done = 3, broken = false, failed = false, saves = true;
+
+    const point = (i: number) => {
+      at = i;
+      turns.forEach((t, j) => { if (j === i) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    };
+    const mend = (to: boolean) => {
+      if (broken === to) return;
+      broken = to;
+      tool.toggleAttribute('data-broken', to);
+      part(tool, 'span').textContent = to ? 'Broken tool' : 'Call a tool';
+      breaks.setAttribute('aria-pressed', String(to));
+      breaks.textContent = to ? 'Fix the tool' : 'Break the tool';
+      move(tool, { transform: to ? ['rotate(-6deg)', 'none'] : ['rotate(6deg)', 'none'] }, 480);
+    };
+    const tally = (to: number) => {
+      const less = to < done;
+      done = to; count.textContent = String(done);
+      move(face, { transform: less ? ['none', 'translateX(-9px)', 'translateX(9px)', 'translateX(-6px)', 'none'] : ['scale(1.16)', 'none'] }, less ? 340 : 420, less ? 'ease-out' : undefined);
+    };
+
+    const step = () => {
+      const from = turned;
+      turned++;
+      hand.style.rotate = `${turned * 90 - 45}deg`;
+      move(hand, { rotate: [`${from * 90 - 45}deg`, `${turned * 90 - 45}deg`] }, 420);
+      point((at + 1) % 4);
+      if (at === 0) {
+        if (done === 5) { tally(0); say(root, 'New job: 0 of 5 done'); } else say(root, `Plan part ${done + 1} of 5`);
+      } else if (at === 1) {
+        failed = broken;
+        say(root, failed ? 'The tool broke' : 'The tool ran');
+      } else if (at === 2) {
+        say(root, failed ? 'It looks: nothing came back' : 'It looks: that worked');
+      } else if (!failed) {
+        tally(done + 1);
+        say(root, done === 5 ? 'All 5 done' : `${done} of 5 done${saves ? ', and saved' : ''}`);
+      } else {
+        failed = false; mend(false);
+        if (saves) { tally(done); say(root, done ? `Fix it, go on from save ${done}` : 'Fix it and try again'); }
+        else { tally(0); say(root, 'No save. Back to zero.'); }
+      }
+    };
+    part(root, '[data-do=next]').addEventListener('click', step);
+    for (const t of turns) t.addEventListener('click', () => {
+      const i = Number(t.dataset.i), next = (at + 1) % 4;
+      if (i === next) { step(); return; }
+      move(t, { transform: ['none', 'translateX(-7px)', 'translateX(6px)', 'none'] }, 220, 'ease-out');
+      say(root, `Next is ${turns[next]?.textContent?.trim() ?? ''}`);
+    });
+    breaks.addEventListener('click', () => { mend(!broken); say(root, broken ? 'Tool broken. Keep going.' : 'Tool fixed'); });
+    let ready = false;
+    value(root, 'keep', (v) => { saves = v === 'yes'; if (ready) say(root, saves ? 'Saves after every round' : 'Saves nothing. Now break it.'); });
+    ready = true;
+  });
+</script>

@@ -23,6 +23,8 @@ document.addEventListener('click', event => {
   if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey ||
       event.altKey || link.origin !== location.origin || link.target || link.hasAttribute('download')) return;
   if (document.querySelector('meta[name=robots][content*=noindex]') && !document.querySelector('link[rel=canonical]')) return;
+  // a page written in English only (the blog) has no other edition to swap in: the link opens the language's home
+  if ('english' in document.documentElement.dataset) return;
   event.preventDefault();
   choose(link);
 });

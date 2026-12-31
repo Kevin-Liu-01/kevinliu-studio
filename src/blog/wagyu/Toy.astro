@@ -1,0 +1,91 @@
+---
+// A hundred dinners, four of them strange. Telling a friend leaves only the ones worth telling. With wagyu that is the four,
+// and they fill the table; with chicken your own dinners stay as well, and the four are lost among them.
+import Frame from '../../components/blog/Frame.astro';
+import Choice from '../../components/blog/Choice.astro';
+const ROWS = [14, 15, 14, 14, 14, 15, 14], WIDE = 15;
+const spots = ROWS.flatMap((n, r) => Array.from({ length: n }, (_, i) => ({ x: (i + (WIDE - n) / 2) / WIDE, y: r / ROWS.length })));
+const ODD = new Map([[19, 'face'], [38, 'dog'], [66, 'bill'], [87, 'run']]);
+// 36 of the plain ones are your own
+const plain = spots.map((_, i) => i).filter((i) => !ODD.has(i)), mine = new Set(plain.filter((_, k) => (k * 37) % 96 < 36));
+---
+<Frame id="wagyu" label="Which dinners get told" ratio="15 / 7" tall="1 / 1" say="100 dinners, 4 of them strange">
+  <div class="table" data-food="wagyu" aria-hidden="true">
+    <svg class="defs" width="0" height="0">
+      <symbol id="wg-wagyu" viewBox="0 0 100 100"><path class="meat" d="M20 45c4-18 26-24 42-19 17 5 24 17 20 31-4 15-19 13-30 17-13 5-26 1-30-9-3-7-4-12-2-20z" /><path class="fat" d="M32 44c8 5 12-5 20 0s12-4 18 2M31 58c8-6 13 4 21-2s13 3 19-3M44 33c4 4 9 0 13 4" /></symbol>
+      <symbol id="wg-chicken" viewBox="4 4 92 92"><path class="bone" d="M57 56l17 17" /><circle class="knob" cx="80" cy="71" r="6.5" /><circle class="knob" cx="73" cy="79" r="6.5" /><path class="meat" d="M24 28c12-12 32-8 39 6 6 12 5 21-1 27s-16 7-27 1C19 54 13 39 24 28z" /><path class="fat" d="M29 38c2-5 6-8 11-8" /></symbol>
+    </svg>
+    {spots.map((s, i) => {
+      const odd = ODD.get(i);
+      return (
+        <i class:list={['plate', odd ?? (mine.has(i) ? 'mine' : 'told-by-nobody')]} data-odd={odd ? [...ODD.keys()].indexOf(i) : undefined} style={`--x:${s.x.toFixed(4)};--y:${s.y.toFixed(4)};--px:${(i % 10) / 10};--py:${Math.floor(i / 10) / 10}`}>
+          <svg viewBox="0 0 100 100">
+            {odd === 'bill' && <path class="paper" d="M34 52h32v62l-5.300-5-5.300 5-5.400-5-5.300 5-5.300-5-5.400 5zM41 82h18M41 91h18M41 100h11" />}
+            {odd === 'run' && <path class="limb" d="M40 66L28 84l-10-4M60 66l10 16 11-6" />}
+            {odd !== 'dog' && <><use class="wagyu" href="#wg-wagyu" /><use class="chicken" href="#wg-chicken" /></>}
+            {odd === 'face' && <><circle class="lens" cx="36" cy="43" r="11" /><circle class="lens" cx="64" cy="43" r="11" /><path class="wire" d="M47 41h6M25 40l-7-4M75 40l7-4" /><circle class="dot" cx="38" cy="44" r="4" /><circle class="dot" cx="62" cy="44" r="4" /><path class="wire tache" d="M50 57c-5-3-15-2-20 6 8 3 16 2 20-2 4 4 12 5 20 2-5-8-15-9-20-6z" /></>}
+            {odd === 'dog' && <><path class="dot" d="M22 26c-10 4-13 22-7 34 9-1 13-9 14-18zM78 26c10 4 13 22 7 34-9-1-13-9-14-18z" /><path class="lens" d="M50 18c20 0 29 13 28 30-1 19-12 33-28 33S23 67 22 48c-1-17 8-30 28-30z" /><circle class="dot" cx="39" cy="43" r="4.500" /><circle class="dot" cx="61" cy="43" r="4.500" /><path class="dot" d="M42 54h16l-8 9z" /><path class="tongue" d="M44 66h13v11a6.500 6.500 0 0 1-13 0z" /></>}
+            {odd === 'run' && <><circle class="lens" cx="42" cy="44" r="7" /><circle class="lens" cx="60" cy="44" r="7" /><circle class="dot" cx="44" cy="44" r="3" /><circle class="dot" cx="62" cy="44" r="3" /></>}
+          </svg>
+        </i>
+      );
+    })}
+  </div>
+  <Fragment slot="controls">
+    <Choice name="food" label="Dinner" value="wagyu" options={[['wagyu', 'Wagyu'], ['chicken', 'Chicken']]} />
+    <button type="button" class="key" data-do="tell" aria-pressed="false"><span>Tell a friend</span></button>
+  </Fragment>
+</Frame>
+<style>
+  .table { position: absolute; inset: 0; container-type: size; }
+  .defs { position: absolute; }
+  .plate { --s: calc(100cqw / 15); position: absolute; left: calc(var(--x) * 100cqw); top: calc(var(--y) * 100cqh); width: var(--s); height: var(--s); transition: opacity 260ms ease-out, scale 260ms ease-in; }
+  .plate::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; background: var(--pi); }
+  .plate[data-odd]::before { background: var(--pa); }
+  .plate svg { position: absolute; inset: 9%; width: 82%; height: 82%; overflow: visible; }
+  .plate svg :global(*), .defs :global(*) { stroke-linecap: round; stroke-linejoin: round; }
+  .meat { fill: var(--meat, var(--pa)); }
+  .fat { fill: none; stroke: var(--vein, var(--pi)); stroke-width: 4; }
+  .bone { fill: none; stroke: var(--pg); stroke-width: 9; }
+  .knob { fill: var(--pg); }
+  .plate[data-odd] { --meat: var(--pg); }
+  .bill { --vein: var(--pa); }
+  :is(.face, .run) { --vein: transparent; }
+  .limb { fill: none; stroke: var(--pg); stroke-width: 6; }
+  .lens { fill: var(--pi); stroke: var(--pg); stroke-width: 4; }
+  .dot { fill: var(--pg); }
+  .wire { fill: none; stroke: var(--pi); stroke-width: 5; }
+  .tache { fill: var(--pi); stroke: none; }
+  .tongue { fill: var(--pa); stroke: var(--pg); stroke-width: 3; }
+  .paper { fill: var(--pi); stroke: var(--pg); stroke-width: 3; }
+  .table[data-food='wagyu'] .chicken, .table[data-food='chicken'] .wagyu { display: none; }
+  .table[data-told] .told-by-nobody, .table[data-told][data-food='wagyu'] .mine { opacity: 0; scale: 0.4; }
+  /* the four with nothing around them take the whole table */
+  .table[data-told][data-food='wagyu'] .plate[data-odd] { --s: 23.500cqw; top: calc(50cqh - 11.750cqw); left: calc(var(--n) * 25cqw + 0.750cqw); }
+  [data-odd='0'] { --n: 0; } [data-odd='1'] { --n: 1; } [data-odd='2'] { --n: 2; } [data-odd='3'] { --n: 3; }
+  .key { min-width: 196px; }
+  @media (max-width: 699px) {
+    .plate { --s: 10cqw; left: calc(var(--px) * 100cqw); top: calc(var(--py) * 100cqh); }
+  }
+  /* two by two when the stage is squarer (a phone, the poster) */
+  @container (max-aspect-ratio: 17 / 10) {
+    .table[data-told][data-food='wagyu'] .plate[data-odd] { --s: 46cqh; left: calc(50cqw + (var(--c) - 1) * 50cqh + 2cqh); top: calc(var(--l) * 50cqh + 2cqh); }
+    [data-odd='0'] { --c: 0; --l: 0; } [data-odd='1'] { --c: 1; --l: 0; } [data-odd='2'] { --c: 0; --l: 1; } [data-odd='3'] { --c: 1; --l: 1; }
+  }
+</style>
+<script>
+  import { toy, part, value, flip, say } from '../kit';
+  toy('wagyu', (root) => {
+    const table = part(root, '.table'), key = part(root, '[data-do=tell]'), odd = [...root.querySelectorAll<HTMLElement>('[data-odd]')];
+    let told = false, food = 'wagyu';
+    const tell = () => say(root, !told ? '100 dinners, 4 of them strange' : food === 'wagyu' ? 'You know 4, and all 4 are strange' : '40, and 36 of them are yours');
+    const set = (change: () => void) => {
+      flip(odd, () => { change(); table.dataset.food = food; table.toggleAttribute('data-told', told); }, 620);
+      key.setAttribute('aria-pressed', String(told));
+      part(key, 'span').textContent = told ? 'Show them all' : 'Tell a friend';
+      tell();
+    };
+    key.addEventListener('click', () => set(() => { told = !told; }));
+    value(root, 'food', (v) => { if (v !== food) set(() => { food = v; }); });
+  });
+</script>
