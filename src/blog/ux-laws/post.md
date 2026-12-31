@@ -1,4 +1,6 @@
-Fitts's law says that the time it takes to reach something depends on how far away it is and how big it is. I had used it in conversation without ever trying it, so I made the circles above. Tap all eight and you get your own times, with a line fitted through them using the formula Paul Fitts [published in 1954](https://doi.org/10.1037/h0055392).
+Fitts's law says that the time it takes to reach something depends on how far away it is and how big it is. I had used it in conversation without ever trying it, so I made the circles below. Tap all eight and you get your own times, with a line fitted through them using the formula Paul Fitts [published in 1954](https://doi.org/10.1037/h0055392).
+
+<!-- toy -->
 
 I'd gone looking for it because someone sent me a screenshot of twenty "UX laws" to tell Claude for better design. One of them is there twice, at sixteen and seventeen. It's Postel's law, the one about being generous in what you accept. I realized that I'd never looked up where most of the others came from either.
 

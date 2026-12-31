@@ -67,7 +67,7 @@ Read `memory.md` before acting. Append to it only decisions that outlive the ses
 - `pnpm check` (`astro-check` at the strictest preset for `.astro` and `src/`, on TypeScript 6 through `.pnpmfile.cjs`; `tsc` 7.1 for `src/` and `tsconfig.scripts.json`; `pnpm build` runs all three beside `astro build`, `scripts/build.mjs`). Read an index or key the code knows is there with `nth`/`entry` (`src/lib/checked.ts`), never `!`
 - `pnpm dev`, `pnpm build` (runs the guard; skipped locally when nothing changed since the last green build, `--force` builds anyway), `pnpm preview`
 - `node scripts/smoke.mjs <base-url>` and `node scripts/check-seo.mjs <base-url> --external` against a deployment
-- `node scripts/blog-posters.mjs [id]` after a blog toy changes (its tile and share picture)
+- `node scripts/blog-art.mjs <folder> [id]` after a blog picture is rendered (docs/blog.md, The picture)
 - `node scripts/icons.mjs` after the kl mark changes
 
 ## Agent-docs (auto-maintained)

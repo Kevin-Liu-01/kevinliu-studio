@@ -2,7 +2,9 @@ In July I posted that [Costco has Japanese A5 wagyu](https://x.com/kevskgs/statu
 
 I meant it as a joke. The beef itself is normal. But whenever I hear about wagyu, something odd is going on around it, and I started to wonder if there was a reason.
 
-My first guess was that people don't report ordinary dinners. Picture a hundred wagyu dinners, like the ones on the table above, where ninety-six of them were nice. Press **Tell a friend** and only the four strange ones are left. (I made those numbers up. I have no idea what the real rate of wagyu incidents is.)
+My first guess was that people don't report ordinary dinners. Picture a hundred wagyu dinners, like the ones on the table below, where ninety-six of them were nice. Press **Tell a friend** and only the four strange ones are left. (I made those numbers up. I have no idea what the real rate of wagyu incidents is.)
+
+<!-- toy -->
 
 Then I noticed that this should be just as true of chicken. People don't tell me about their ordinary chicken dinners either, and chicken doesn't seem strange to me at all.
 

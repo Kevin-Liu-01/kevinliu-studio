@@ -1,4 +1,6 @@
-The ball at the top of this page is drawn with two colors. There's no gray in it anywhere. If you look closely, each dot is either fully dark or fully light, which means that almost every dot is the wrong shade for its spot.
+The ball below is drawn with two colors. There's no gray in it anywhere. If you look closely, each dot is either fully dark or fully light, which means that almost every dot is the wrong shade for its spot.
+
+<!-- toy -->
 
 It still looks round. I put dither effects in [Glyphfield](/cards/glyphfield), my design tool, mostly because I enjoy looking at them.
 

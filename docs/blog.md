@@ -1,6 +1,6 @@
 # The blog
 
-`/blog` and `/blog/<id>`: Kevin's posts, each opening on a toy the reader can break before reading a word. Kevin,
+`/blog` and `/blog/<id>`: Kevin's posts, each opening on a picture of its story, with a toy among the words. Kevin,
 2026-12-30: "add my blog back! optimize everything for seo and metadata and keywords relevant to me. make it super awesome
 in my 100x consumer style", with Sam Rose's advice for interactive posts. Later the same day: "i want the whole blog to be
 rewritten to be more about niche thoughts and unique observances", like Paul Graham's essays. So a post is an essay, and a humble one ("The words").
@@ -11,14 +11,26 @@ rewritten to be more about niche thoughts and unique observances", like Paul Gra
 
 | File | What |
 | --- | --- |
-| `post.md` | The words, Markdown, starting with the first paragraph (the title is in `meta.ts`). |
-| `meta.ts` | `POST`: title, search title, description, month, topics, cards, colors, and what the toy shows. |
+| `post.md` | The words, Markdown, starting with the first paragraph (the title is in `meta.ts`). `<!-- toy -->`, once, is where the toy stands: after the paragraph that sends the reader to it. |
+| `meta.ts` | `POST`: title, search title, description, month, topics, cards, colors, and what the picture and the toy show. |
 | `Toy.astro` | The toy: a `Frame` with a stage, its controls below it, its own CSS and script. |
-| `poster.webp` | The toy's picture on its ground, 960 x 640, shot by `node scripts/blog-posters.mjs <id>`. |
+| `art.webp`, `poster.webp` | The picture, whole (the opening, the share image) and its middle 3:2 (tiles, phones), written by `node scripts/blog-art.mjs`. |
 
 Its page is `src/pages/blog/<id>.astro`, four lines that hand the toy to `src/views/BlogPost.astro`, so a page ships only
 its own toy. `src/blog/posts.ts` holds the order and the day each post was published. The index, the twins, the feed
 (`/blog.xml`), the sitemap, the JSON-LD, the share images and the llms files all read that list.
+
+## The picture
+
+Kevin, 2026-12-30: "also need new graphics for all". Each post has one 3D scene that tells its story: one huge subject with
+a joke in it, a crowd or a place behind it, things falling or running. Rules in the kit's `BRIEF.md`.
+
+- The scenes and the kit are Blender 5.2 scripts in `~/k7-rescue/blog-art` (`kit.py`, `scenes/<id>.py`). They read the
+  post's colors from its `meta.ts`. `blender -b --factory-startup -P kit.py -- <id>` renders `out/<id>.png`, 2880 x 1280
+  on no ground; then `node scripts/blog-art.mjs ~/k7-rescue/blog-art/out <id>` writes both files here.
+- It has no ground of its own, so the page's color shows through and no edge is seen. It may run off the left, right and
+  bottom. The top tenth stays empty: the title stands there, on the page, on a tile and on the share image.
+- No company's mark, no person, no words but the ones the story needs.
 
 ## The toy
 
@@ -28,8 +40,8 @@ Sam Rose's rules (x.com/samwho/status/2138314134546440269), as this site keeps t
 - One idea, one obvious thing to grab or press. It should be fun to break, and the broken state should teach.
 - Page elements first, moved with CSS or the Web Animations API (`move`, `flip` in `src/blog/kit.ts`). A canvas only for
   what elements cannot draw, painted on input through `canvas()`. No `requestAnimationFrame` loop. No library.
-- The stage keeps its shape (`ratio`, `tall`), so nothing on the page moves. Controls sit below the picture. On a
-  landscape window the title, the stage and the controls fill the first screen exactly (`blog.css`), so the stage follows
+- The stage keeps its shape (`ratio`, `tall`), so nothing on the page moves. Controls sit below the picture. The toy
+  stands on a band of the post's color, and the stage and its controls fit one window (`blog.css`), so the stage follows
   the window's height: size its text by the stage (`cqw`), never by the window (`vw`).
 - A drag holds its pointer and takes the arrow keys (`drag()`); only the handle blocks scrolling (`.grab`).
 - Anything endless runs only on screen (`onScreen`) and stands still when the reader asks for less motion (`calm()`).

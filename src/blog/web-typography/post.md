@@ -6,7 +6,9 @@ In the Sans, the Roman numeral two had 1,100 units of room and was 1,361 units w
 
 Each of those characters looks fine by itself, which I think is why it got through. You only see the problem when there's a second letter beside it. The build now stops if any letter is wider than the room it was given, so at least I shouldn't make the same mistake twice.
 
-A web page can make the same mistake. It usually shows its words in a stand-in font until the real one arrives. If the stand-in takes up a different amount of room, the lines break in different places and everything below them moves. In the page above, your finger is over Read. Press **Deliver the font** and the page moves, and it lands on Pay.
+A web page can make the same mistake. It usually shows its words in a stand-in font until the real one arrives. If the stand-in takes up a different amount of room, the lines break in different places and everything below them moves. In the page below, your finger is over Read. Press **Deliver the font** and the page moves, and it lands on Pay.
+
+<!-- toy -->
 
 The obvious thing is to pick a stand-in that looks like the real font, and I would have started there. Looks turn out to matter very little. The **Matched** setting uses an ordinary font that's already on your computer, stretched until its lines break where the real ones will. You can see that it's a different font. Nothing moves when it's replaced.
 

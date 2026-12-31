@@ -7,5 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['drawing', 'AI and creativity', 'comics', 'LateMealLife'],
   cards: [],
   ground: '#ffe9b0', ink: '#2a1c05', accent: '#e5322d',
+  art: 'TODO the picture of this post, to be described',
   toy: 'Five of Kevin’s comic drawings about college life. The big one is pale until you go over it with a brush and bring back its colors. One button finishes it for you.',
 };

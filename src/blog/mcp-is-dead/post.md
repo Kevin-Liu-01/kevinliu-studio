@@ -8,4 +8,6 @@ It was one visit, and they may well have changed it since. But I've kept thinkin
 
 RSS is the other case I can think of. I've read many times that it's dead, and it's still how most podcasts reach the apps that people play them in. I don't know what the equivalent of visiting would be for RSS. Maybe it's asking a podcast app where its episodes come from.
 
-So when I read that something has been replaced, I now try to work out what would break if I took it away. You can do that with the stack above. Pull out **Protocol** and the tools are all still there, but the agent can't find them. Pull out **Skill** and it uses a tool once and says that everything looks fine, because nothing told it to check. I drew those four layers myself, and one of them may be gone in a year.
+So when I read that something has been replaced, I now try to work out what would break if I took it away. You can do that with the stack below. Pull out **Protocol** and the tools are all still there, but the agent can't find them. Pull out **Skill** and it uses a tool once and says that everything looks fine, because nothing told it to check. I drew those four layers myself, and one of them may be gone in a year.
+
+<!-- toy -->

@@ -4,7 +4,9 @@ I built a small menu bar app afterwards that shows which session is using the me
 
 I had been thinking of those sessions as if each one had learned my project. A lot of what I valued was only in the conversation.
 
-The box above is the version I'd have liked to see first. An agent often works in a box, which is a fresh computer that gets thrown away later. There are three things you might care about: its files, the history of what it did, and your OK for the things it asked you about. Drag them in or out, then press **Kill the box**. If all three were outside, the next worker just carries on.
+The box below is the version I'd have liked to see first. An agent often works in a box, which is a fresh computer that gets thrown away later. There are three things you might care about: its files, the history of what it did, and your OK for the things it asked you about. Drag them in or out, then press **Kill the box**. If all three were outside, the next worker just carries on.
+
+<!-- toy -->
 
 I'd thought about these boxes mostly in terms of speed. I made [Sandbox Arena](https://www.sandboxarena.dev), which races the companies that provide them and times things like how quickly you get a new one. I still think that's worth measuring. It doesn't tell you what's left when the box is gone, and losing those sessions made me care about that more. [Agent Machines](https://www.agent-machines.dev/), another of my projects, is partly about giving an agent a computer that stays.
 

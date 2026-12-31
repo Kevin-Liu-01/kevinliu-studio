@@ -1,7 +1,9 @@
 // The blog's posts, newest first: one list that the index, the pages, the twins, the feed, the sitemap, the JSON-LD and
-// the share images read. A post is a folder, src/blog/<id>/: post.md (the words), meta.ts (POST, below),
-// Toy.astro (its toy, which opens the page) and poster.webp (the toy, shot by scripts/blog-posters.mjs). docs/blog.md is the guide.
+// the share images read. A post is a folder, src/blog/<id>/: post.md (the words), meta.ts (POST, below), Toy.astro (its
+// toy, which stands in the words at the TOY mark) and its picture, art.webp and poster.webp (scripts/blog-art.mjs).
+// docs/blog.md is the guide.
 import { byCard } from '../lib/cards';
+import { entry } from '../lib/checked.ts';
 
 export interface Post {
   id: string; // the address, /blog/<id>, in the words people search for
@@ -14,7 +16,8 @@ export interface Post {
   ground: string; // the post's color, under the toy in both themes
   ink: string; // the words on it: 4.5:1 or more against the ground
   accent: string; // the toy's one loud color
-  toy: string; // what the toy shows, for a reader who cannot see it (the poster's alt, the twin's line)
+  art: string; // what the picture shows (its alt, the twin's line)
+  toy: string; // what the toy shows, for a reader who cannot see it (the twin's line)
 }
 
 const MODULES = import.meta.glob<{ POST: Omit<Post, 'id'> }>('./*/meta.ts', { eager: true });
@@ -48,14 +51,21 @@ export const POSTS: Full[] = ORDER.filter((id) => found.includes(id)).map((id) =
 export const postOf = (id: string) => { const p = POSTS.find((x) => x.id === id); if (!p) throw new Error(`blog: no post ${id}`); return p; };
 export const postsAbout = (card: string) => POSTS.filter((p) => p.cards.includes(card));
 const POSTERS = import.meta.glob<string>('./*/poster.webp', { eager: true, query: '?url', import: 'default' });
-/** The picture of its toy, 960 x 640 on its ground (undefined until scripts/blog-posters.mjs has shot it). */
-export const posterOf = (id: string) => POSTERS[`./${id}/poster.webp`];
-/** The post's words as HTML. */
+const ARTS = import.meta.glob<string>('./*/art.webp', { eager: true, query: '?url', import: 'default' });
+/** Its picture's middle, 1200 x 800 on no ground: the tile's and the phone's. */
+export const posterOf = (id: string) => entry(POSTERS, `./${id}/poster.webp`, 'blog poster');
+/** Its picture whole, 2400 x 1067 on no ground. */
+export const artOf = (id: string) => entry(ARTS, `./${id}/art.webp`, 'blog art');
+/** Where the toy stands in post.md. */
+export const TOY = '<!-- toy -->';
+/** The post's words as HTML, before its toy and after it. */
 export const htmlOf = async (id: string) => {
   const html = await HTML[`./${id}/post.md`]?.compiledContent();
   if (!html) throw new Error(`blog: ${id}/post.md compiled to nothing`);
   // a wide table scrolls in its own box, never the page
-  return html.replace(/<table>/g, '<div class="wide" tabindex="0" role="group"><table>').replace(/<\/table>/g, '</table></div>');
+  const [before = '', after, ...more] = html.replace(/<table>/g, '<div class="wide" tabindex="0" role="group"><table>').replace(/<\/table>/g, '</table></div>').split(TOY);
+  if (after === undefined || more.length) throw new Error(`blog: ${id}/post.md marks its toy's place once, with ${TOY}`);
+  return [before.trim(), after.trim()] as const;
 };
 /** The posts to read next: the ones that share the most subjects and cards, then the ones that follow it in the index. */
 export const nextOf = (p: Post, n = 3) => {

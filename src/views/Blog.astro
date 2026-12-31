@@ -1,8 +1,9 @@
 ---
-// The blog's index: the newest post's toy, live, then every other post as a tile of its own color, edge to edge.
+// The blog's index: the newest post's title and picture, then every other post as a tile of its own color, edge to edge.
 import '../styles/blog.css';
 import Base from '../layouts/Base.astro';
 import Tile from '../components/blog/Tile.astro';
+import Art from '../components/blog/Art.astro';
 import { POSTS } from '../blog/posts';
 import { BLOG_LEAD, postLine } from '../lib/twins';
 import { mdHtml } from '../lib/machine';
@@ -18,13 +19,13 @@ const lead = await drawn(first.id, 96), texts = await Promise.all(rest.map((p) =
 const image = `${SITE}/share/blog.jpg`;
 const jsonld = graph(page({ path: '/blog', type: 'CollectionPage', name: `${NAME}'s blog`, description: BLOG_LEAD, image, crumbs: [[title, '/blog']], mainEntity: { '@id': `${SITE}/blog#blog` } }), blogWith(POSTS));
 ---
-<Base seo={{ title, fullTitle: `${NAME}'s blog: interface design, type, shaders and AI agents`, description: BLOG_LEAD, path: '/blog', share: 'blog', imageAlt: `${POSTS.length} posts by ${NAME}, each with its toy`, feed: true, jsonld }}
+<Base seo={{ title, fullTitle: `${NAME}'s blog: interface design, type, shaders and AI agents`, description: BLOG_LEAD, path: '/blog', share: 'blog', imageAlt: `${POSTS.length} posts by ${NAME}, each with its picture`, feed: true, jsonld }}
   html={{ 'data-english': true, 'data-post': true, style: `--pg:${first.ground};--pi:${first.ink};--pa:${first.accent}` }} tint={first.ground}>
   <main class="blog" id="main">
     <h1 class="sr">{title}</h1>
     <section class="lead">
       <h2 class="sw"><span class="hx"><a href={first.path}>{first.title}</a></span><span class="mx" set:html={mdHtml(postLine(first))} /></h2>
-      <div class="sw bench"><div class="hx"><slot /></div><div class="mx" aria-hidden="true"><pre style={`--rows:${lead.split('\n').length}`}>{lead}</pre></div></div>
+      <div class="sw scene"><div class="hx"><Art post={first} /></div><div class="mx" aria-hidden="true"><pre style={`--rows:${lead.split('\n').length}`}>{lead}</pre></div></div>
     </section>
     <ul class="ptiles">{rest.map((p, i) => <li class="sw"><span class="hx"><Tile post={p} eager={i < 2} /></span><div class="mx"><p set:html={mdHtml(postLine(p))} /><pre aria-hidden="true">{texts[i]}</pre></div></li>)}</ul>
   </main>

@@ -7,5 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['AI-generated websites', 'web design', 'landing pages', 'writing'],
   cards: ['claude-of-tanks'],
   ground: '#6d3bf5', ink: '#ffffff', accent: '#d6ff3f',
+  art: 'TODO the picture of this post, to be described',
   toy: 'A landing page made of seven AI defaults, under a slop meter at 100 percent. Fixing them one by one removes the filler and leaves a full picture of the game Claude of Tanks with its name and one button.',
 };

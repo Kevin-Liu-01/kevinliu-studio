@@ -1,4 +1,6 @@
-Over a winter break I drew a short comic called [LateMealLife](https://www.instagram.com/p/DPmxMxMkce7/), about life at college. There's a night outside Wawa, a spotter at the gym, a line for T-shirts and somebody with a problem set. Five of the drawings are at the top of this page. You can color the big one back in with the brush.
+Over a winter break I drew a short comic called [LateMealLife](https://www.instagram.com/p/DPmxMxMkce7/), about life at college. There's a night outside Wawa, a spotter at the gym, a line for T-shirts and somebody with a problem set. Five of the drawings are below. You can color the big one back in with the brush.
+
+<!-- toy -->
 
 A model could make pictures like these in a few seconds now, and I use models for a lot of things, including this site. So I've been trying to work out why I still want to do this part myself.
 

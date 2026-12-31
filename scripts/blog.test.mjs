@@ -20,7 +20,8 @@ const contrast = (/** @type {string} */ a, /** @type {string} */ b) => { const [
 test('every post is a whole folder, in the order, with its page and its toy', () => {
   assert.deepEqual([...IDS].sort(), [...order].sort());
   for (const id of IDS) {
-    for (const f of ['post.md', 'meta.ts', 'Toy.astro', 'poster.webp']) assert.ok(fs.existsSync(path.join(DIR, id, f)), `${id}/${f}`);
+    for (const f of ['post.md', 'meta.ts', 'Toy.astro', 'art.webp', 'poster.webp']) assert.ok(fs.existsSync(path.join(DIR, id, f)), `${id}/${f}`);
+    assert.equal(read(`src/blog/${id}/post.md`).split('\n\n<!-- toy -->\n').length, 2, `${id}: post.md marks its toy's place once`);
     const page = read(`src/pages/blog/${id}.astro`);
     assert.ok(page.includes(`blog/${id}/Toy.astro`) && page.includes(`id="${id}"`), `src/pages/blog/${id}.astro`);
     assert.ok(read(`src/blog/${id}/Toy.astro`).includes(`id="${id}"`), `${id}: its Frame is not named for it`);
@@ -46,11 +47,12 @@ test("a post's ink reads on its ground", () => {
 test('the words stay in the characters the faces hold, and out of the banned ones', () => {
   for (const [id, p] of metas) {
     const md = read(`src/blog/${id}/post.md`);
-    const code = [...md.matchAll(/```[\s\S]*?```|`[^`\n]+`/g)].map((m) => m[0]).join(''), text = md.replace(/```[\s\S]*?```|`[^`\n]+`/g, ' ') + p.title + p.search + p.description + p.toy;
+    const code = [...md.matchAll(/```[\s\S]*?```|`[^`\n]+`/g)].map((m) => m[0]).join(''), text = md.replace(/```[\s\S]*?```|`[^`\n]+`/g, ' ') + p.title + p.search + p.description + p.art + p.toy;
     for (const [s, have] of /** @type {const} */ ([[text, face], [code, mono]])) {
       const missing = [...new Set(s)].filter((c) => c > ' ' && !have.has(c));
       assert.deepEqual(missing, [], id);
     }
+    assert.ok(p.art.length >= 30 && p.art.length <= 160, `${id}: art is ${p.art.length} characters`);
     assert.ok(!text.includes('—'), `${id}: an em dash`);
     assert.ok(!/^# /m.test(md), `${id}: an h1 in post.md`);
     for (const m of md.matchAll(/!\[([^\]]*)\]/g)) assert.ok(m[1], `${id}: a picture without alt text`);

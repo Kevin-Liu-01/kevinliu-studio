@@ -4,7 +4,9 @@ They were all almost correct. Each one looked fine when I tested it, and they di
 
 With that kind of bug I want to adjust one side until it matches the other. It works, and then something else changes and it's off again. On [day 20 of building the game](https://x.com/kevskgs/status/2039787155510428047) I stopped adjusting and moved everything to one set of numbers that all the parts read from. The parts agreed after that.
 
-There's a much smaller version of this in the lines between the keys above. Drag the magnifying glass over one and you'll see that it's really two lines. Each key draws its own border, so wherever two keys touch, the line gets drawn twice.
+There's a much smaller version of this in the lines between the keys below. Drag the magnifying glass over one and you'll see that it's really two lines. Each key draws its own border, so wherever two keys touch, the line gets drawn twice.
+
+<!-- toy -->
 
 You can adjust one side here as well, by taking the left border off every key that has a neighbor on its left. Then the screen gets narrow, a key moves to the start of a row, and it's missing a side.
 

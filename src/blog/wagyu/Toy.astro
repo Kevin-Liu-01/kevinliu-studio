@@ -33,7 +33,7 @@ const plain = spots.map((_, i) => i).filter((i) => !ODD.has(i)), mine = new Set(
   </div>
   <Fragment slot="controls">
     <Choice name="food" label="Dinner" value="wagyu" options={[['wagyu', 'Wagyu'], ['chicken', 'Chicken']]} />
-    <button type="button" class="key" data-do="tell" data-poster aria-pressed="false"><span>Tell a friend</span></button>
+    <button type="button" class="key" data-do="tell" aria-pressed="false"><span>Tell a friend</span></button>
   </Fragment>
 </Frame>
 <style>

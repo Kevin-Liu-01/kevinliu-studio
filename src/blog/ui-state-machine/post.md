@@ -4,7 +4,9 @@ I had thought about each of those, and never about both at once. If you paused a
 
 Each half of this was behaving sensibly. On opening, the code looked for a paused frame to show. With nothing moving there wasn't one, so it pressed play.
 
-The Save button at the top is a smaller example. It's built from three switches: is it saving, is it saved, did it fail. I'd have built it that way without thinking twice. But three switches have eight combinations, and only four of those make sense. The other four include a button that is saving and already saved. You can find them all by flipping the switches.
+The Save button below is a smaller example. It's built from three switches: is it saving, is it saved, did it fail. I'd have built it that way without thinking twice. But three switches have eight combinations, and only four of those make sense. The other four include a button that is saving and already saved. You can find them all by flipping the switches.
+
+<!-- toy -->
 
 It gets worse quickly. Ten switches have 1,024 combinations. I find that hard to keep in mind, because when I add an option it feels like adding one thing.
 

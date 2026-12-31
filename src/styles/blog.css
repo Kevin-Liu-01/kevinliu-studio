@@ -10,27 +10,38 @@
 :root[data-post]:not([data-mode='machine']) .human { background: var(--ground); }
 
 /* ---------- the opening ---------- */
-.open, .lead { background: var(--pg); color: var(--pi); padding: clamp(20px, 3.2svh, 48px) var(--g) clamp(32px, 4.4vw, 72px); }
-.open h1, .lead h2 { margin: 0; font: 900 clamp(44px, min(7.4vw, 11svh), 132px)/0.94 var(--sans); text-wrap: balance; }
+/* the title, then the picture edge to edge down to the first screen's end. The top tenth of every picture is empty
+   (scripts/blog-art.mjs checks), so it starts under the title's last line */
+.open, .lead { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--pg); color: var(--pi); overflow: clip; }
+:is(.open, .lead) > :first-child { position: relative; z-index: 1; margin: clamp(20px, 3.2svh, 48px) var(--g) 0; }
+.open h1, .lead h2 { font: 900 clamp(44px, min(7.4vw, 11svh), 132px)/0.94 var(--sans); text-wrap: balance; }
+.open h1 { margin: 0; }
 @media (max-width: 699px) { .open h1, .lead h2 { line-height: 1.04; } } /* a g clears the f under it */
 .lead h2 a { color: inherit; text-decoration: none; }
-:is(.open, .lead) > .bench { margin-top: clamp(18px, 2.6svh, 32px); }
-/* on a landscape window the title, the toy and its controls fill the first screen: the stage takes the height the title
-   and the controls (118px) leave, and the controls may run wider than the stage */
+.lead h2 a::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--g)); height: 100svh; } /* the picture opens the post too */
+.scene, .scene > .hx { min-height: 0; }
+.art { display: block; height: 100%; }
+.art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 100%; margin-top: -4vw; }
+@media (min-width: 700px) { .art img { aspect-ratio: 2.25; } }
 @media (min-width: 700px) and (min-aspect-ratio: 1) {
-  .open, .lead { display: grid; grid-template-rows: auto minmax(0, 1fr); height: clamp(600px, 100svh - 60px, 1100px); box-sizing: border-box; padding-bottom: 28px; }
-  :is(.open, .lead) > .bench { container-type: size; }
-  :is(.open, .lead) > .bench > .toy, :is(.open, .lead) > .bench > .hx > .toy { width: 100%; max-width: calc((100cqh - 118px) * var(--ratio)); margin-inline: auto; }
-  :is(.open, .lead) > .bench .toy > .controls { margin-inline: calc(50% - 50cqw); }
+  .open, .lead { height: clamp(560px, 100svh - 60px, 1500px); }
+  .art img { aspect-ratio: auto; height: calc(100% + 4vw); }
 }
 :root[data-mode='machine'] .lead h2 > .mx { font: 500 clamp(17px, 1.6vw, 22px)/1.35 var(--mono); }
 :root[data-mode='machine'] .open .hw > .mx { font: 700 clamp(30px, 4.6vw, 64px)/1 var(--mono); }
+/* the picture as text, 96 characters wide (lib/ascii.ts); Katagami Mono's advance is 0.625em */
+:root[data-mode='machine'] :is(.open, .lead) > .scene > .mx { font: 500 17px/1.5 var(--mono); container-type: size; display: flex; flex-direction: column; gap: 16px; padding: 18px var(--g); }
+.scene > .mx p { margin: 0; max-width: 88ch; }
+.scene > .mx pre { margin: 0; font: 700 min(100cqw / 60, (100cqh - 100px) / var(--rows))/1 var(--mono); color: var(--t-fg); }
+@media (max-width: 699px) { .scene > .mx pre { display: none; } }
+
+/* ---------- the toy, among the words ---------- */
+.bench { margin: clamp(28px, 4vw, 56px) 0 clamp(8px, 1.4vw, 20px); padding: clamp(24px, 4vw, 56px) var(--g); background: var(--pg); color: var(--pi); }
+/* the stage and its controls fit the window together */
+.bench .toy { max-width: min(1080px, calc((100svh - 260px) * var(--ratio))); margin-inline: auto; }
+@media (max-width: 699px) { .bench .toy { max-width: none; } }
 :root[data-mode='machine'] .bench .toy { visibility: hidden; }
-:root[data-mode='machine'] :is(.open, .lead) .bench > .mx { font: 500 17px/1.5 var(--mono); container-type: size; display: flex; flex-direction: column; gap: 16px; }
-.open .bench > .mx p { margin: 0; max-width: 88ch; }
-/* the toy as text, 96 characters wide (lib/ascii.ts); Katagami Mono's advance is 0.625em */
-:is(.open, .lead) .bench > .mx pre { margin: 0; font: 700 min(100cqw / 60, (100cqh - 130px) / var(--rows))/1 var(--mono); color: var(--t-fg); }
-@media (max-width: 699px) { :is(.open, .lead) .bench > .mx pre { font-size: min(100cqw / 60, (100cqh - 220px) / var(--rows)); } }
+:root[data-mode='machine'] article > .bench > .mx { padding-inline: max(var(--g), calc(50% - 360px)); font: 500 15px/1.5 var(--mono); }
 
 /* ---------- the words ---------- */
 .words { max-width: 720px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--g) 0; box-sizing: content-box; font: 400 19px/1.62 var(--sans); color: var(--ink-1); }
@@ -38,7 +49,7 @@
 .by { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 28px; font-size: 16px; line-height: 24px; color: var(--ink-2); }
 .by a { color: var(--ink-1); font-weight: 700; text-decoration: none; }
 .text p, .text ul, .text ol, .text table { margin: 0 0 1.05em; }
-.text > .hx > p:first-child { font-size: clamp(22px, 2.2vw, 27px); line-height: 1.38; font-weight: 500; text-wrap: pretty; }
+.text.first > .hx > p:first-child { font-size: clamp(22px, 2.2vw, 27px); line-height: 1.38; font-weight: 500; text-wrap: pretty; }
 .text h2 { margin: 1.7em 0 0.5em; font: 850 clamp(28px, 3.2vw, 40px)/1.08 var(--sans); text-wrap: balance; }
 .text h3 { margin: 1.5em 0 0.4em; font: 800 22px/1.2 var(--sans); }
 .text a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; overflow-wrap: anywhere; }
@@ -73,14 +84,13 @@
 :root:not([data-mode='machine']) .blog .ptiles li:first-child:nth-last-child(4n + 1) .ptile b { font-size: clamp(38px, 4.6vw, 76px); }
 .post .ptiles { grid-template-columns: repeat(3, 1fr); }
 .ptiles li { margin: 0; display: grid; }
-.ptile { display: flex; flex-direction: column; min-width: 0; padding: clamp(14px, 1.8vw, 28px); box-sizing: border-box; background: var(--pg); color: var(--pi); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.ptile .pic { display: block; aspect-ratio: 3 / 2; overflow: hidden; }
-.ptile img { display: block; width: 100%; height: 100%; object-fit: contain; transition: scale 220ms var(--spring, ease-out); }
-.ptile b { margin-top: clamp(10px, 1.4vw, 20px); font: 850 clamp(19px, 2.1vw, 34px)/1.04 var(--sans); text-wrap: balance; }
+.ptile { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: clip; background: var(--pg); color: var(--pi); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ptile img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-top: -4%; transform-origin: 50% 100%; transition: scale 220ms var(--spring, ease-out); }
+.ptile b { position: relative; z-index: 1; padding: clamp(14px, 1.8vw, 28px) clamp(14px, 1.8vw, 28px) 0; font: 850 clamp(19px, 2.1vw, 34px)/1.04 var(--sans); text-wrap: balance; }
 .ptile:active img { scale: 0.97; transition: none; }
 .ptile:focus-visible { outline: 4px solid var(--pi); outline-offset: -8px; }
 @media (hover: hover) and (pointer: fine) { .ptile:hover img { scale: 1.05; } }
-@media (max-width: 699px) { .post .ptiles { grid-template-columns: 1fr; } .post .ptile { flex-direction: row; align-items: center; gap: 16px; } .post .ptile .pic { flex: 0 0 44%; } .post .ptile b { margin: 0; font-size: 22px; } }
+@media (max-width: 699px) { .post .ptiles { grid-template-columns: 1fr; } .post .ptile b { font-size: 30px; } }
 @media (prefers-reduced-motion: reduce) { .ptile img { transition: none; } }
 :root[data-mode='machine'] .ptile { background: none; }
 :root[data-mode='machine'] .ptiles li > .mx { padding: clamp(14px, 1.8vw, 28px); font: 500 14px/1.45 var(--mono); container-type: inline-size; overflow-wrap: anywhere; }

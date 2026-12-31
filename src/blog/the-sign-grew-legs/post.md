@@ -10,4 +10,6 @@ I'd like to be better at this with the things I make. I know what all the button
 
 I should say that most wrong first answers are only wrong. The man in the corner of a dark bedroom is a coat. I don't have a good way to tell in advance which ones will turn into something.
 
-This one turned into the sign at the top of this page. Tap it twice and it walks off. **Look behind it** shows who's carrying it.
+This one turned into the sign below. Tap it twice and it walks off. **Look behind it** shows who's carrying it.
+
+<!-- toy -->

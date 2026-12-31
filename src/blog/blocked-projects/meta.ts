@@ -7,5 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['what to work on', 'side projects', 'personal wiki', 'first principles'],
   cards: ['kevin-wiki'],
   ground: '#d6c2ff', ink: '#23104a', accent: '#ff7a3d',
+  art: 'TODO the picture of this post, to be described',
   toy: 'A brick wall with the words Too much work across it and a wrecking ball. Drive the ball through and the bricks fall away from a short brief. There are five walls: work, cost, plan, glue and risk.',
 };

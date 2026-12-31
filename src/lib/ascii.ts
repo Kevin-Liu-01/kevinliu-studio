@@ -1,4 +1,4 @@
-// A card's art as text for the Machine view: its subject (media/<id>/pop.webp, the cut-out every card prints, or its
+// A card's art, or a post's picture, as text for the Machine view. The card's: its subject (media/<id>/pop.webp, the cut-out every card prints, or its
 // poster when it has none) read at build, one character per cell. A more opaque, brighter cell takes a denser
 // character, so the subject stands out of the dark terminal and its transparent ground stays blank. Nothing is decoded
 // in the browser: the page carries the text.
@@ -19,12 +19,17 @@ function source(id: string) {
 }
 
 /** The card's art `cols` characters wide, its rows joined by newlines, trailing blanks cut. */
-export function asciiArt(id: string, cols: number): Promise<string> {
-  const key = `${id}:${cols}`;
+export const asciiArt = (id: string, cols: number) => textOf(source(id), cols);
+
+/** A post's picture as text (src/blog/<id>/poster.webp), `cols` characters wide. */
+export const drawn = (id: string, cols: number) => textOf(path.join(process.cwd(), 'src/blog', id, 'poster.webp'), cols);
+
+function textOf(file: string, cols: number): Promise<string> {
+  const key = `${file}:${cols}`;
   let hit = cache.get(key);
   if (!hit) {
     hit = (async () => {
-      const img = sharp(source(id)).ensureAlpha();
+      const img = sharp(file).ensureAlpha();
       const { width = 1, height = 1 } = await img.metadata();
       const rows = Math.max(1, Math.round((cols * (height / width) * CELL)));
       const { data } = await img.resize(cols, rows, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
@@ -50,23 +55,4 @@ export function asciiArt(id: string, cols: number): Promise<string> {
     cache.set(key, hit);
   }
   return hit;
-}
-
-/** A post's toy as text: its poster, `cols` characters wide, where a cell is denser the further it is from the post's
-    own ground. */
-export async function drawn(id: string, cols: number): Promise<string> {
-  const file = path.join(process.cwd(), 'src/blog', id, 'poster.webp');
-  if (!fs.existsSync(file)) return ''; // a post being written has no poster yet; scripts/blog.test.mjs asks for one
-  const img = sharp(file).removeAlpha();
-  const { width = 1, height = 1 } = await img.metadata();
-  const rows = Math.max(1, Math.round(cols * (height / width) * CELL));
-  const data = await img.resize(cols, rows, { fit: 'fill' }).raw().toBuffer();
-  const v: number[] = [];
-  for (let i = 0; i < data.length; i += 3) v.push(Math.hypot(nth(data, i) - nth(data, 0), nth(data, i + 1) - nth(data, 1), nth(data, i + 2) - nth(data, 2)));
-  const top = Math.max(...v) || 1;
-  const out: string[] = [];
-  for (let y = 0; y < rows; y++) out.push(v.slice(y * cols, (y + 1) * cols).map((d) => nth(RAMP, Math.round((d / top) * (RAMP.length - 1)))).join('').replace(/\s+$/, ''));
-  while (out.length && !out[0]) out.shift();
-  while (out.length && !out[out.length - 1]) out.pop();
-  return out.join('\n');
 }

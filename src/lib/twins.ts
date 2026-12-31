@@ -8,7 +8,7 @@ import { L, CODES, DEFAULT, lp } from '../i18n';
 import { homeParts } from '../i18n/source.mjs';
 import { nth, entry } from './checked.ts';
 import { ROOMS, SERIES, PHOTOS, GALLERY, CAMERA, PLACE, YEAR, photoSrc, type Photo, type Room } from './photography';
-import { POSTS, monthOf, postsAbout, type Full } from '../blog/posts';
+import { POSTS, TOY, monthOf, postsAbout, type Full } from '../blog/posts';
 import { LAUNCHES, REELS, launchSrc, launchCredits, clock, type Launch, type Reel } from './launches';
 
 const ring = rules.ring as string[];
@@ -307,12 +307,12 @@ ${p.rooms.map((r) => `## ${r.name}\n\n${r.note ? `${r.note}. ${r.series.map((s) 
 // the blog, in English only: the index names every post, and a post's twin is its words under its title and month
 export const postLine = (p: Full) => `- [${p.title}](${SITE}${p.path}): ${p.description}`;
 export const blogMd = () => `# Blog\n\n${BLOG_LEAD}\n\n${POSTS.map(postLine).join('\n')}\n`;
-export const BLOG_LEAD = `${NAME} on interface design, type, shaders, motion and AI agents. Every post opens on something you can play with.`;
+export const BLOG_LEAD = `${NAME} on interface design, type, shaders, motion and AI agents. Every post has something in it you can play with.`;
 export const postParts = (p: Full) => ({
-  heading: `# ${p.title}`, by: `[${NAME}](${SITE}/about), ${monthOf(p.written)}`, toy: `> ${p.toy}`,
-  words: p.md.replace(/\]\(\//g, `](${SITE}/`),
+  heading: `# ${p.title}`, by: `[${NAME}](${SITE}/about), ${monthOf(p.written)}`, art: `> ${p.art}`, toy: `> ${p.toy}`,
+  words: p.md.replace(/\]\(\//g, `](${SITE}/`).split(TOY).map((x) => x.trim()),
 });
-export const postMd = (p: Full) => { const x = postParts(p); return `${x.heading}\n\n${x.by}\n\n${x.toy}\n\n${x.words}\n`; };
+export const postMd = (p: Full) => { const x = postParts(p); return `${x.heading}\n\n${x.by}\n\n${x.art}\n\n${[x.words[0], x.toy, x.words[1]].filter(Boolean).join('\n\n')}\n`; };
 
 // who he is and how to reach him: the top of llms.txt and llms-full.txt. The facts are free text above the first ##;
 // every ## section is a list of links, as the llms.txt convention asks (the guard checks it)

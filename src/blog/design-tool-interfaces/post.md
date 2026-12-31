@@ -2,7 +2,9 @@ For a long time there was a look I liked and couldn't search for. It was the thi
 
 "Futuristic UI" got me movie props. "Technical design" got me manuals. "Brutalism" and "Swiss" each covered a part of it. So I saved examples without knowing what they were examples of, and eventually I started calling it working geometry. It isn't an established term. I made it up so that I'd have something to call it.
 
-The face above is a small version of the same problem. Its mouth is one curve with four points on it, and the lines around it are the kind I mean. If you push one of the inner points up and the other one down, the face looks like it's listening to you and hasn't decided yet. The label calls that "Not so sure." If you move a point slightly you get a different face, and it's still "Not so sure." I gave it eight names, and it needs a lot more than eight.
+The face below is a small version of the same problem. Its mouth is one curve with four points on it, and the lines around it are the kind I mean. If you push one of the inner points up and the other one down, the face looks like it's listening to you and hasn't decided yet. The label calls that "Not so sure." If you move a point slightly you get a different face, and it's still "Not so sure." I gave it eight names, and it needs a lot more than eight.
+
+<!-- toy -->
 
 I make a lot of things by describing them to a model now, and I run into this often. If what I want has a name, asking works very well. If it's somewhere between two names, I write a longer description, and what comes back is close, and I write a longer one. I can usually tell that it's wrong. I often can't say how.
 

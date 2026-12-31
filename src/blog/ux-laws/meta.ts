@@ -7,5 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['UX laws', 'Fitts’s law', 'Miller’s law', 'Parkinson’s law'],
   cards: [],
   ground: '#b8f0e0', ink: '#07302a', accent: '#ff6a3d',
+  art: 'TODO the picture of this post, to be described',
   toy: 'Eight circles that get smaller and farther apart. Tap them in order, and they fly into a chart of your own times with the line of Fitts’s law through them.',
 };

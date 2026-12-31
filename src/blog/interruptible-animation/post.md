@@ -4,7 +4,9 @@ Then it turned out that if you zoomed or moved the canvas during that half secon
 
 I missed it, and I think that's because I waited for it. I knew what the glide was for, so I watched it finish. The browser tests didn't wait. One of them picked a new artboard and pressed Fit right away, and it kept ending up in the wrong place. The fix went in on December 9. Now any move you make stops the glide where it has got to, and you go on from there.
 
-The three switches above are that mistake with nothing else around it. Press **Flip**, and press it again before they land. The first one jumps, because it's a list of positions that always starts from one end. The other two turn around from wherever they are. If you let them finish, you can't tell the three apart, and that's how I'd been testing mine.
+The three switches below are that mistake with nothing else around it. Press **Flip**, and press it again before they land. The first one jumps, because it's a list of positions that always starts from one end. The other two turn around from wherever they are. If you let them finish, you can't tell the three apart, and that's how I'd been testing mine.
+
+<!-- toy -->
 
 I like how much thought other people had already put into this. The middle switch is a plain CSS transition. If you turn it around early, it comes back in less time than it would take from the far end, and [someone wrote that into the standard](https://www.w3.org/TR/css-transitions-1/#reversing). I must have relied on that hundreds of times without knowing it was there.
 
