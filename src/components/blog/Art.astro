@@ -1,10 +1,10 @@
 ---
 // A post's picture under its title, edge to edge on the post's color: whole on a wide window, its middle on a phone.
-import { artOf, posterOf, type Full } from '../../blog/posts';
+import { artOf, tileSet, type Full } from '../../blog/posts';
 interface Props { post: Full }
 const { post } = Astro.props;
 ---
 <picture class="art">
-  <source media="(max-width: 699px)" srcset={posterOf(post.id)} width="1200" height="800" />
+  <source media="(max-width: 699px)" srcset={tileSet(post.id)} sizes="100vw" width="1200" height="800" />
   <img src={artOf(post.id)} alt={post.art} width="2400" height="1067" fetchpriority="high" draggable="false" />
 </picture>

@@ -7,6 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['direct manipulation', 'prompting', 'design tools', 'working geometry'],
   cards: [],
   ground: '#2b2b33', ink: '#f4f4f6', accent: '#8ea2ff',
-  art: 'TODO the picture of this post, to be described',
+  art: 'A blue cartoon head whose fat red mouth is being dragged far off its face by a white glove, over tags of style names',
   toy: 'A face with two big eyes and a mouth made of one fat curve. Pull the four points of the mouth and it smiles, sulks or smirks, while the lines of a drawing tool show around it.',
 };

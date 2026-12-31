@@ -27,6 +27,6 @@ const jsonld = graph(page({ path: '/blog', type: 'CollectionPage', name: `${NAME
       <h2 class="sw"><span class="hx"><a href={first.path}>{first.title}</a></span><span class="mx" set:html={mdHtml(postLine(first))} /></h2>
       <div class="sw scene"><div class="hx"><Art post={first} /></div><div class="mx" aria-hidden="true"><pre style={`--rows:${lead.split('\n').length}`}>{lead}</pre></div></div>
     </section>
-    <ul class="ptiles">{rest.map((p, i) => <li class="sw"><span class="hx"><Tile post={p} eager={i < 2} /></span><div class="mx"><p set:html={mdHtml(postLine(p))} /><pre aria-hidden="true">{texts[i]}</pre></div></li>)}</ul>
+    <ul class="ptiles">{rest.map((p, i) => <li class="sw"><span class="hx"><Tile post={p} eager={i < 2} sizes={i ? '(min-width: 1200px) 25vw, 50vw' : '(min-width: 1200px) 50vw, 100vw'} /></span><div class="mx"><p set:html={mdHtml(postLine(p))} /><pre aria-hidden="true">{texts[i]}</pre></div></li>)}</ul>
   </main>
 </Base>

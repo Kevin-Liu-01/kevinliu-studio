@@ -1,6 +1,6 @@
 // The blog's posts, newest first: one list that the index, the pages, the twins, the feed, the sitemap, the JSON-LD and
 // the share images read. A post is a folder, src/blog/<id>/: post.md (the words), meta.ts (POST, below), Toy.astro (its
-// toy, which stands in the words at the TOY mark) and its picture, art.webp and poster.webp (scripts/blog-art.mjs).
+// toy, which stands in the words at the TOY mark) and its picture, art.webp, poster.webp and tile.webp (scripts/blog-art.mjs).
 // docs/blog.md is the guide.
 import { byCard } from '../lib/cards';
 import { entry } from '../lib/checked.ts';
@@ -25,7 +25,7 @@ const TEXT = import.meta.glob<string>('./*/post.md', { eager: true, query: '?raw
 const HTML = import.meta.glob<{ compiledContent: () => Promise<string> }>('./*/post.md', { eager: true });
 
 // the day the blog opened; a post added later names its own day here
-export const OPENED = '2026-12-31';
+export const OPENED = '2026-12-30';
 const PUBLISHED: Record<string, string> = {};
 
 // the order of the index
@@ -54,6 +54,9 @@ const POSTERS = import.meta.glob<string>('./*/poster.webp', { eager: true, query
 const ARTS = import.meta.glob<string>('./*/art.webp', { eager: true, query: '?url', import: 'default' });
 /** Its picture's middle, 1200 x 800 on no ground: the tile's and the phone's. */
 export const posterOf = (id: string) => entry(POSTERS, `./${id}/poster.webp`, 'blog poster');
+const TILES = import.meta.glob<string>('./*/tile.webp', { eager: true, query: '?url', import: 'default' });
+/** Its middle in both sizes, for a srcset. */
+export const tileSet = (id: string) => `${entry(TILES, `./${id}/tile.webp`, 'blog tile')} 640w, ${posterOf(id)} 1200w`;
 /** Its picture whole, 2400 x 1067 on no ground. */
 export const artOf = (id: string) => entry(ARTS, `./${id}/art.webp`, 'blog art');
 /** Where the toy stands in post.md. */

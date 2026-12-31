@@ -2126,3 +2126,6 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   before it is published.
 - Kevin, on that first set: "need much better copy, writing, and titles, being humble". Every essay starts from something he
   saw, made or got wrong, with a plain title and no verdicts or closing one-liners (`docs/blog.md`, "The words").
+- Kevin: "also need new graphics for all". Each post now opens on a 3D scene of its story, one cast of toy characters across
+  all 18, edge to edge under the title; the toy moved into the words, after the paragraph that sends the reader to it.
+  The scenes are Blender scripts in `~/k7-rescue/blog-art` (`docs/blog.md`, "The picture"). The index has the pictures and no toy.

@@ -14,7 +14,7 @@ rewritten to be more about niche thoughts and unique observances", like Paul Gra
 | `post.md` | The words, Markdown, starting with the first paragraph (the title is in `meta.ts`). `<!-- toy -->`, once, is where the toy stands: after the paragraph that sends the reader to it. |
 | `meta.ts` | `POST`: title, search title, description, month, topics, cards, colors, and what the picture and the toy show. |
 | `Toy.astro` | The toy: a `Frame` with a stage, its controls below it, its own CSS and script. |
-| `art.webp`, `poster.webp` | The picture, whole (the opening, the share image) and its middle 3:2 (tiles, phones), written by `node scripts/blog-art.mjs`. |
+| `art.webp`, `poster.webp`, `tile.webp` | The picture, whole (the opening, the share image) and its middle 3:2 in two sizes (tiles, phones), written by `node scripts/blog-art.mjs`. |
 
 Its page is `src/pages/blog/<id>.astro`, four lines that hand the toy to `src/views/BlogPost.astro`, so a page ships only
 its own toy. `src/blog/posts.ts` holds the order and the day each post was published. The index, the twins, the feed
@@ -27,7 +27,7 @@ a joke in it, a crowd or a place behind it, things falling or running. Rules in 
 
 - The scenes and the kit are Blender 5.2 scripts in `~/k7-rescue/blog-art` (`kit.py`, `scenes/<id>.py`). They read the
   post's colors from its `meta.ts`. `blender -b --factory-startup -P kit.py -- <id>` renders `out/<id>.png`, 2400 x 1067
-  on no ground; then `node scripts/blog-art.mjs ~/k7-rescue/blog-art/out <id>` writes both files here.
+  on no ground; then `node scripts/blog-art.mjs ~/k7-rescue/blog-art/out <id>` writes its three files here.
 - It has no ground of its own, so the page's color shows through and no edge is seen. It may run off the left, right and
   bottom. The top tenth stays empty: the title stands there, on the page, on a tile and on the share image.
 - No company's mark, no person, no words but the ones the story needs.

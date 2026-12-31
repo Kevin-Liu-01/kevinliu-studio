@@ -7,6 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['MCP', 'agent skills', 'AI agents', 'Anthropic'],
   cards: [],
   ground: '#7cc8ff', ink: '#06203a', accent: '#ffe14a',
-  art: 'TODO the picture of this post, to be described',
+  art: 'Mourners at a gravestone reading MCP, while a cheerful pump in the coffin below still feeds pipes to the tools above',
   toy: 'A task standing on a stack of four thick layers: agent, skill, tools and protocol. Pull one out and the stack drops, and the task on top fails the way it really would without that layer.',
 };

@@ -20,7 +20,7 @@ const contrast = (/** @type {string} */ a, /** @type {string} */ b) => { const [
 test('every post is a whole folder, in the order, with its page and its toy', () => {
   assert.deepEqual([...IDS].sort(), [...order].sort());
   for (const id of IDS) {
-    for (const f of ['post.md', 'meta.ts', 'Toy.astro', 'art.webp', 'poster.webp']) assert.ok(fs.existsSync(path.join(DIR, id, f)), `${id}/${f}`);
+    for (const f of ['post.md', 'meta.ts', 'Toy.astro', 'art.webp', 'poster.webp', 'tile.webp']) assert.ok(fs.existsSync(path.join(DIR, id, f)), `${id}/${f}`);
     assert.equal(read(`src/blog/${id}/post.md`).split('\n\n<!-- toy -->\n').length, 2, `${id}: post.md marks its toy's place once`);
     const page = read(`src/pages/blog/${id}.astro`);
     assert.ok(page.includes(`blog/${id}/Toy.astro`) && page.includes(`id="${id}"`), `src/pages/blog/${id}.astro`);

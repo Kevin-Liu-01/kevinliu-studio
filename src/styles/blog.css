@@ -21,7 +21,7 @@
 .lead h2 a::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--g)); height: 100svh; } /* the picture opens the post too */
 .scene, .scene > .hx { min-height: 0; }
 .art { display: block; height: 100%; }
-.art img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 100%; margin-top: -4vw; }
+.art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 100%; margin-top: -4vw; }
 @media (min-width: 700px) { .art img { aspect-ratio: 2.25; } }
 @media (min-width: 700px) and (min-aspect-ratio: 1) {
   .open, .lead { height: clamp(560px, 100svh - 60px, 1500px); }

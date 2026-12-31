@@ -7,6 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['HDR images', 'LinkedIn logos', 'ICC profiles', 'loudness war'],
   cards: [],
   ground: '#0b0b0f', ink: '#ffffff', accent: '#ffe04a',
-  art: 'TODO the picture of this post, to be described',
+  art: 'A blazing white kl tile poses on a podium while a crowd of dull gray cards in sunglasses leans away',
   toy: 'The same logo twice on a white page. The second one is brighter than the page until a 9,194-byte color profile is pulled out of its file.',
 };

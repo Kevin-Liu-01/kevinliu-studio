@@ -46,6 +46,6 @@ const jsonld = graph(
     {post.cards.length > 0 && <nav class="made" aria-label={l.t('frame.cards')}>
       {post.cards.map((id) => { const f = entry(byId, id, 'post card'); return <a href={cardPath(f)}><Fragment set:html={miniHtml(f)} /><b>{f.title}</b></a>; })}
     </nav>}
-    <nav class="ptiles" aria-label={l.t('frame.blog')}>{nextOf(post).map((p) => <Tile post={p} />)}</nav>
+    <nav class="ptiles" aria-label={l.t('frame.blog')}>{nextOf(post).map((p) => <Tile post={p} sizes="(max-width: 699px) 100vw, 33vw" />)}</nav>
   </main>
 </Base>

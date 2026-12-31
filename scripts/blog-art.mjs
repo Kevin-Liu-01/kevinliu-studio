@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Turns each post's render into the two pictures the site serves, src/blog/<id>/art.webp (whole, 2400 x 1067) and
-// poster.webp (its middle, 1200 x 800: tiles and phones). A render is a 2400 x 1067 PNG with no ground, so the post's
+// Turns each post's render into the three pictures the site serves, src/blog/<id>/art.webp (whole, 2400 x 1067) and
+// poster.webp and tile.webp (its middle, 1200 x 800 and 640 x 427: tiles and phones). A render is a 2400 x 1067 PNG with no ground, so the post's
 // own color shows through; the scenes and the Blender kit are kept outside this repository (docs/blog.md).
 //   node scripts/blog-art.mjs <folder of <id>.png> [id ...]
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ const one = async (/** @type {string} */ id) => {
     fs.writeFileSync(out, await picture.webp({ quality: 80, alphaQuality: 80, effort: 5 }).toBuffer());
     return Math.round(fs.statSync(out).size / 1024);
   };
-  const art = await save('art', whole.clone()), poster = await save('poster', whole.clone().extract({ left: 400, top: 0, width: 1600, height: 1067 }).resize(1200, 800));
-  console.log(`${id} ${art} KB, ${poster} KB`);
+  const middle = await whole.clone().extract({ left: 400, top: 0, width: 1600, height: 1067 }).png({ compressionLevel: 1 }).toBuffer();
+  console.log(id, await save('art', whole.clone()), await save('poster', sharp(middle).resize(1200, 800)), await save('tile', sharp(middle).resize(640, 427)), 'KB');
 };
 for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(one));

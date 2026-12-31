@@ -7,6 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['grid systems', 'Swiss design', 'layout', 'Lego'],
   cards: [],
   ground: '#d92a20', ink: '#ffffff', accent: '#1a0504',
-  art: 'TODO the picture of this post, to be described',
+  art: 'A tilted white tray with a black grid holds poster blocks, and a black circle with eyes clings to its edge, missing its spot',
   toy: 'A poster in red, white and black cut into six big blocks: a circle, a word, lines of text, a quarter circle, a letter and an arch. They jump between columns, modules, a slanted axis and no grid at all.',
 };

@@ -7,6 +7,6 @@ export const POST: Omit<Post, 'id'> = {
   topics: ['first impressions', 'design ideas', 'creativity', 'product design'],
   cards: [],
   ground: '#ffb000', ink: '#1f1300', accent: '#f0321e',
-  art: 'TODO the picture of this post, to be described',
+  art: 'A big sign reading "Please do not tap this sign" strides off on four sneakered legs as a gloved finger taps after it',
   toy: 'A big white sign on a post that says Please do not tap this sign. Tapped, it grows four legs and walks off the page. Behind it are two people carrying it.',
 };
