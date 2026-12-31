@@ -1,78 +1,17 @@
-Pick up a block. The grid lights up and shows you where that block may go, and the others move out of its way. Let go, and it lands there.
+Most rules are fences. They tell you where you can't go, and they do nothing at all until you run into one.
 
-I used to think a grid was the faint blue overlay you turn on when the page already looks mostly right. That is the least interesting version. A grid is a set of places you choose before the things arrive.
+There's another kind, which is rarer, and I don't know a good word for it. Economists would say nudge, but a nudge is something you do to other people. The grid under that poster is one. Pick up a block, and the places it could go light up. Bring it near one, let go, and it lands there, dead straight, and the other blocks shuffle over to make room. I think of these as magnets.
 
-Now press **None** and drop the blocks anywhere. Every spot is allowed, so you have to think about every spot.
+Press **None** and the magnets switch off. Now you can put a block anywhere, and it's surprisingly unpleasant. Here? A bit to the left? Every spot is allowed, so every spot has to be defended. Turn them back on and you'll make five decent posters in a minute.
 
-## Lined up is only the start
+That's backward from how freedom is supposed to work, and I think Lego explains it. Two Lego bricks only go together in certain ways. The studs insist. And yet six ordinary two-by-four bricks can be combined in [915,103,765 ways](https://en.wikipedia.org/wiki/Lego). A pile of smooth blocks and a tube of glue would give you infinitely more, and I've never met anyone who built a spaceship like that on a Saturday morning. What the studs take away is every position that's slightly off from a good one. It turns out that's most of the positions there are.
 
-Two things can share an edge and still have nothing to do with each other. A good grid does more than line things up. It answers the same questions the same way every time: where a caption starts, how a picture grows, which numbers sit side by side, and what happens on a small screen.
+The twelve-bar blues is a magnet. So is a sonnet. So is "dinner's at seven," which gets a whole family into one room without a single rule against being somewhere else.
 
-## Pick the grid that fits the content
+Fences do have one advantage, which is that they're easy to make. Something goes wrong, and you put up a fence where it happened. You do that every time, and after a few years you have a handbook. I see it in the instructions people write for AI agents, and I've written plenty of them. Don't use that package manager. Don't load the whole folder. Don't say it's finished until you've opened it. Every line is there for a reason, and the agent that reads them still has no idea where to go. It only knows forty places where somebody got hurt. Give it one good example to copy and it has somewhere to go.
 
-Each kind answers its own question.
+The Swiss designers who made grids famous seem to have understood this very well. Karl Gerstner called his "programmes," meaning a thing that keeps on giving you answers. My favorite poster in [the Poster House show about them](https://swissgrid.posterhouse.org/) is from 1960 and it's against noise. The whole grid has been turned by fifty degrees, and everything on it came along. It's loud before you've read a word. If you were working with fences you'd have to tilt each thing separately, and then have a discussion about each thing.
 
-- **Columns.** What should be read side by side? Good for text, notes and pictures together.
-- **Modules.** Columns that also have rows. Good for a shop, a gallery, or anything people compare.
-- **Axis.** Everything lines up on a slanted line. Good for content with a direction, like a route or a change over time.
-- **Radial.** Everything turns around one center. I use it rarely, and only when the content has a center.
-- **Hierarchy.** What matters most gets the most room, and the edges come after. Good for a news page or a dashboard.
+I think magnets are the more dangerous kind, though. You know when you've hit a fence. It hurts, and you ask who put it there. You can't feel a magnet. The block just seems to want to go to that spot, and afterward you would tell anyone that you chose it. The default font is a magnet. So is the first thing the model suggests, and so is the job that everyone in your class applied for. Nobody stopped you from doing something else. You'd have noticed that.
 
-The mistake is choosing by looks. Twelve equal cards can be a grid and still say nothing. If you can swap any two of them and nothing changes, you may only be decorating.
-
-## Show the rule, then break into color
-
-This way of teaching comes from [a 15 second reel by Lorem Ipsum](https://www.instagram.com/reel/DctysVMyrCC/). I went through all 448 frames of it. Every time, it names the grid, draws its lines, and only then puts a poster inside. You see the rule first, and then you see what the rule lets you do.
-
-## The Swiss used it to move faster
-
-The posters people think of come from Switzerland after the war. Poster House in New York has [a fine exhibition about them](https://swissgrid.posterhouse.org/), and it is careful to say that grids are far older than that.
-
-What I like is how much work the grid does in them:
-
-- A 1960 poster against noise turns its whole grid by 50 degrees. It feels loud before you read it.
-- Armin Hofmann's 1964 poster for the Basel city theater keeps a box for the schedule, so it could be updated through the year.
-- Karl Gerstner called his grids "programmes". A program makes many answers from one set of rules.
-
-None of the posters in that show use Helvetica, by the way. The rules did the work.
-
-## On a phone, change the grid
-
-Twelve columns should almost never become twelve tiny columns. A page can use twelve on a desktop, six on a tablet and one on a phone. The number can change. What I keep, in this order:
-
-1. Lines of text that are easy to read.
-2. A picture next to the words about it.
-3. Numbers you compare, side by side.
-4. A clear order to read in.
-5. Edges that line up because it looks nice.
-
-CSS Grid helps, because the order in the code can stay the same while the layout changes. The toy does this too. It has six columns on a wide screen and four on a phone.
-
-Keep the measurements in one place:
-
-```css
-.page {
-  --columns: 6;
-  --gutter: 16px;
-  display: grid;
-  grid-template-columns: repeat(var(--columns), 1fr);
-  gap: var(--gutter);
-}
-```
-
-If you draw an overlay to check your work, let it read the same two numbers. Then it cannot lie to you.
-
-## How I judge one
-
-- Can I say why these two edges meet?
-- Can I change the gap without fixing six other things?
-- Can the picture grow and keep its caption?
-- Does it still read in order on a phone, and with a keyboard?
-
-If the answer is yes, the grid is working. It gives you a lot of moves, and all of them are good.
-
-## Sources
-
-- [The grid reel](https://www.instagram.com/reel/DctysVMyrCC/), Lorem Ipsum
-- [The Swiss Grid](https://swissgrid.posterhouse.org/), Poster House
-- [Details that make interfaces feel better](https://jakub.kr/writing/details-that-make-interfaces-feel-better), Jakub Krehel
+So it's worth pressing **None** once in a while, even though it's unpleasant. Drag everything somewhere on purpose. Then turn the grid back on, and see which blocks you're sorry to see move.

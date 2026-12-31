@@ -7,7 +7,7 @@ const RUNS = [
   { port: 5177, run: 'vite', age: 'Your open tab', use: true }, { port: 3001, run: 'next', age: '2 days' }, { port: 6006, run: 'storybook', age: '9 days' },
 ];
 ---
-<Frame id="kill-localhost-processes" label="Stop the forgotten servers" ratio="16 / 8" tall="1 / 1" say="7 forgotten, 2 in use">
+<Frame id="forgotten-servers" label="Stop the forgotten servers" ratio="16 / 8" tall="1 / 1" say="7 forgotten, 2 in use">
   <div class="rack">
     {RUNS.map((r) => <button type="button" class="bit proc" data-use={r.use} data-deaf={r.deaf} data-run={r.run} aria-label={`Stop ${r.run} on port ${r.port}, ${r.age}`}><b>{r.port}</b><span>{r.run}</span><i>{r.age}</i></button>)}
   </div>
@@ -34,7 +34,7 @@ const RUNS = [
 </style>
 <script>
   import { toy, part, move, say } from '../kit';
-  toy('kill-localhost-processes', (root) => {
+  toy('forgotten-servers', (root) => {
     const procs = [...root.querySelectorAll<HTMLElement>('.proc')], back = part<HTMLButtonElement>(root, '[data-do=back]');
     const age = new Map(procs.map((p) => [p, part(p, 'i').textContent ?? '']));
     const alive = (use: boolean) => procs.filter((p) => 'use' in p.dataset === use && !('gone' in p.dataset));

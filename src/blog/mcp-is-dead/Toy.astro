@@ -4,7 +4,7 @@
 import Frame from '../../components/blog/Frame.astro';
 const LAYERS = [['agent', 'Agent', 'does the work'], ['skill', 'Skill', 'knows the steps'], ['tools', 'Tools', 'take the picture'], ['protocol', 'Protocol', 'connects them']];
 ---
-<Frame id="mcp-vs-skills" label="Pull a layer out from under an agent" ratio="16 / 9" tall="1 / 1" say="Pull out a layer">
+<Frame id="mcp-is-dead" label="Pull a layer out from under an agent" ratio="16 / 9" tall="1 / 1" say="Pull out a layer">
   <div class="room"><div class="stack">
     <p class="task"><span>Check my page</span><b data-out>Checked, with pictures</b></p>
     {LAYERS.map(([id, name, does], i) => <button type="button" class="grab slab" data-layer={id} style={`--i:${i}`} aria-pressed="true" aria-label={`${name}: ${does}. Press to pull it out.`}><b>{name}</b><span>{does}</span><i aria-hidden="true">→</i></button>)}
@@ -51,7 +51,7 @@ const LAYERS = [['agent', 'Agent', 'does the work'], ['skill', 'Skill', 'knows t
     ['tools', 'It just talks about it', 'Connected, with nothing to use'],
     ['skill', 'One picture. “Looks fine!”', 'It can act, but not check'],
   ];
-  toy('mcp-vs-skills', (root) => {
+  toy('mcp-is-dead', (root) => {
     const slabs = [...root.querySelectorAll<HTMLElement>('.slab')], task = part(root, '.task'), result = part(root, '[data-out]'), back = part<HTMLButtonElement>(root, '[data-do=back]'), stack = part(root, '.stack');
     const good = result.textContent ?? '', isIn = (s: HTMLElement) => s.getAttribute('aria-pressed') === 'true';
     const settle = () => {

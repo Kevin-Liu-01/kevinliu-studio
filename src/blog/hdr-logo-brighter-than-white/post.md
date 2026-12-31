@@ -1,68 +1,17 @@
-In August I was scrolling LinkedIn on my MacBook Pro when one company logo lit up like a lamp. The white cards around it went dim while it was on screen. They came back when it scrolled away.
+In August a logo on LinkedIn lit up like a lamp. I was scrolling on my laptop and it came up the page glowing, and the white cards around it went gray. When it scrolled off the top, they went back to white. I took a screenshot, and in the screenshot it was an ordinary white logo.
 
-I took a screenshot. It showed a plain white logo.
+I hadn't known anything could be whiter than white. It turns out that white was never the brightest thing a screen can do. White is an agreement. The number 255 means "as bright as the page," and a good laptop can go several times past that. It normally saves the extra for movies, so the sun can look like the sun. All it takes is a note at the front of the file, 9,194 bytes long in the one I made, that tells the screen to read the picture as movie light. Tom Nick has [a good explanation of how it's done](https://tn1ck.com/blog/abuse-hdr-images-for-marketing). The picture itself doesn't change by a single dot.
 
-The toy has my own mark in it twice, and both copies hold the same pixels. Press **Pull out the profile** and the bright one goes back to normal. All you removed was 9,194 bytes from the front of the file.
+What I keep thinking about is the cards. The note can only affect its own picture. LinkedIn drew everything else exactly as it always does. As far as I can tell, my eyes turned the rest of the page down by themselves, though I haven't put a light meter on it. So it looked as if one company had found some extra brightness, and what I noticed was everybody else losing some.
 
-## The bytes that do it
+Music has been through this already. For a couple of decades, records got mastered a little louder every year, because next to a loud song a normal one sounds weak. But a CD has a top, just as a screen has white. Once you're at the top, the only way to sound louder is to squash the quiet parts up against it. People called it [the loudness war](https://en.wikipedia.org/wiki/Loudness_war). Then the streaming services began playing everything at about the same volume. The loud records got turned down like the rest, and what they had left was the squashing.
 
-A JPEG can carry a color profile, a note that tells the screen how to read the numbers in the picture. This one is called "Rec2020 Gamut with PQ Transfer". Most of it is a big lookup table. The part that matters is 12 bytes long and holds four numbers: 9, 16, 0, 1.
+It happens to any scale with a top. If you rate a driver, five stars means nothing went wrong, and four is a complaint. Five was supposed to be for the rare great ride, and we spent it on the ordinary ones. "Urgent" went the same way. So did "amazing," and so did the exclamation mark, which I now need in an email just to sound calm. Everyone moves to the top, the top turns into the floor, and then there's no way left to say that something was actually good.
 
-The 16 is the trick. It says to read the picture with the PQ curve, the one HDR video uses.
+So sooner or later somebody finds a way past the top. It works beautifully, and it works because nobody else has done it yet. A page where every logo glows is a page of normal logos and a headache. I doubt it will get that far. CSS already has [a setting](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/dynamic-range-limit) for how far past white a picture is allowed to go, and my guess is that the big sites will reach for it the way the streaming services reached for the volume.
 
-- In a normal picture, the top value, 255, means the white of the page.
-- In a PQ picture, 255 means 10,000 nits. That is an amount of light, and no laptop can make it.
+Of course I made one. It's at the top of this page, next to the same logo without the note. If your screen can do it, it's a very satisfying thing to look at. If it can't, the page cheats by going gray around the logo. I also wouldn't want to be stuck in a room with it.
 
-So the screen gives all it has. Apple rates the MacBook Pro's best screens at 1,600 nits for the brightest parts of HDR. In the usual setup for mixing the two, page white sits at 203 nits. That leaves the logo with up to 7.9 times the light of the page around it.
+The cheat turned out to be the interesting part. If bright only ever means brighter than the page, then there are two ways to glow, and the second one is free. Movie theaters have always known it. They turn the lights off. It's why one word in color works on a gray page, and why it's alarming when someone who never swears swears.
 
-## Why the page seemed to dim
-
-The profile can only change its own picture. LinkedIn's cards were drawn the same as always.
-
-I think my eyes did the rest. Something brighter than white came into view, so white started to look gray. I have not measured whether macOS also turns the page down. That takes a light meter.
-
-If your screen has no HDR, the toy acts this out by dimming the page. If it does, the toy shows you the real file.
-
-## Make one
-
-Save an ordinary JPEG and put the profile right after its first two bytes. That is all my converter does:
-
-```js
-const name = new TextEncoder().encode('ICC_PROFILE\0');
-const size = 2 + name.length + 2 + profile.length;
-const block = new Uint8Array([
-  0xff, 0xe2, size >> 8, size & 255, // the block and its length
-  ...name, 1, 1, // part 1 of 1
-  ...profile,
-]);
-const hdr = new Blob([jpeg.slice(0, 2), block, jpeg.slice(2)]);
-```
-
-`jpeg` and `profile` are both a `Uint8Array`. The block has room for a profile of about 65 KB, and this one is 9 KB.
-
-## Use it on a flat logo only
-
-The new curve changes every pixel. Dark grays get darker, and light ones shoot up. The last step, from 254 to 255, is a jump of 367 nits.
-
-A black and white mark has almost no grays, so it survives. A photo or a gradient falls apart. Keep your text normal too.
-
-## Why it often fails
-
-The profile only works if nobody rewrites the file. I ran a tagged JPEG through eleven common steps:
-
-- `jpegtran`, Pillow and `cwebp` drop the profile unless you ask them to keep it.
-- `sips` and `ffmpeg` keep it.
-- A canvas in Chromium changes the pixels and writes a normal profile instead.
-
-Upload pipelines are built from steps like these, so each site is its own answer. Tom Nick reports that it survives as a LinkedIn company logo. I have not tested other sites myself.
-
-To check a logo that glows, read the bytes at the front of its file. The pixels will look perfectly normal.
-
-## Sources
-
-- [Abuse HDR images for marketing](https://tn1ck.com/blog/abuse-hdr-images-for-marketing), Tom Nick
-- [The ICC profile specification](https://www.color.org/specification/ICC.1-2022-05.pdf), International Color Consortium
-- [H.273](https://www.itu.int/rec/T-REC-H.273), what 9, 16, 0 and 1 mean, ITU
-- [HDR production practices](https://www.itu.int/pub/R-REP-BT.2408), where 203 nits comes from, ITU
-- [MacBook Pro specs](https://www.apple.com/macbook-pro/specs/), Apple
-- [lymui](https://github.com/shigedangao/lymui), which I read while building the first converter
+You get the same glow that way, nobody's eyes hurt, and it goes on working after everyone else has learned the trick. The catch is that you have to dim your own things to do it, and most of us would rather dim somebody else's.

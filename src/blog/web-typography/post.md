@@ -1,73 +1,17 @@
-You were about to press Read. Then the font showed up, the headline took another line, and your finger landed on Pay.
+Press **Deliver the font**. You were about to press Read, and then the font arrived, the page slid down, and your finger landed on Pay.
 
-Press **Deliver the font** with each of the three settings. Only one of them leaves the page where it was.
+That's about the only time anyone notices a font arriving. On every other page you've read today it showed up on time, and if I asked you tonight what typeface it was in, you'd have no idea. That is the job going well.
 
-## Fonts are always late
+The trouble is that the words of a page get there before the font does, so the page has to show something in the meantime. You pick a stand-in. Everyone's instinct is to pick one that looks like the real thing, and you can spend a long time on that, holding up one lowercase g against another. It makes almost no difference. The page jumps because the real letters are wider or narrower than the ones that were holding their place. A line breaks one word later, and everything under it moves.
 
-The words of a page arrive first. The font is a separate file, so it comes after. The browser has to do something in between, and `font-display` is how you tell it what.
+What stops the jump is a stand-in that takes up the same room. That's the setting called **Matched**. It's an ordinary font, the kind that's already on every computer, stretched a little until its lines break where the real ones will. It doesn't look like the real one, and nobody minds. When the font arrives, the letters change and the page stays where it was.
 
-- **Swap** shows the words at once in a font the device already has, then changes them over.
-- **Block** hides the words for a moment and waits. The space it holds was measured with the other font, so the page can still jump.
-- **Matched** is swap with a stand-in that has been resized to take the same room.
+A good substitute teacher works this out by about ten in the morning. The kids know that you're not her, and doing an impression of her will only make it worse. They need lunch to be at lunch.
 
-The jump happens because every font has its own widths. The same words in a wider font need another line, and everything below moves down.
+I think we get this wrong most of the time when somebody leaves. A company loses a person and writes down what that person was like: eight years of this, fluent in that. Then it finds someone who matches the description, and three weeks later everything has slid down by a line, and no one can say why. It turns out that she was the one who answered the question everybody had at four o'clock, or that two teams only ever spoke to each other because they both liked talking to her. None of that was in the description, because none of it was what she looked like. It was the room she took up.
 
-## Match the stand-in
+You usually can't see that room while the person is in it. That's what taking someone for granted means, and people say it as an accusation, but I've come to hear it as a compliment. It means they were on time so reliably that everything else got built around their edges. You can't do that with someone who might not come.
 
-You can fix the size of the stand-in in CSS. This is the one this site uses for its bold text. It takes Arial Bold, which Macs and Windows PCs have, and stretches its measurements to fit Katagami:
+It does make the work hard to get credit for, and I think that tempts people. There's a kind of typeface that would very much like you to know it's there. Every g has a little flourish. It's lovely for one word on a poster, and by the second paragraph you feel that you're being served by a waiter with a lot of opinions.
 
-```css
-@font-face {
-  font-family: "Katagami Round Fallback";
-  src: local("Arial Bold");
-  size-adjust: 102%;
-  ascent-override: 95%;
-  descent-override: 23.6%;
-  line-gap-override: 0%;
-}
-```
-
-`size-adjust` scales the letters. The other three set how tall a line is. The stand-in will never look the same, and it doesn't need to. It needs to break lines in the same places.
-
-To check yours, turn off your web fonts and load the page. Note where the big lines break and how tall things are. Turn the fonts back on and compare.
-
-## Give each font one job
-
-I start with jobs, before sizes. One face for short, loud text. One for reading. One stand-in for when neither has arrived. If a font has no job, I take it out.
-
-Size is only one way to make something matter. Weight, space, line length and position all work too. If every level changes all of them, nothing stands out and the next page is hard to build. Pick a few differences and repeat them.
-
-A good test is to take away the color and the pictures. You should still know what to read first.
-
-## Line length, line height, letter space
-
-These three move together.
-
-- Long lines need more space between them, because your eye travels further to find the next one. I aim for 65 to 70 letters in a line.
-- Big headlines can sit tighter, since the lines are short.
-- Small text needs more air, or the letters start to look alike.
-
-So there is no perfect line height. There is one that fits this size at this width. Change the width and you have to look again.
-
-## Let people change it
-
-Some readers need more space between letters and lines, and they set it themselves. The [accessibility rules](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) ask that your page survives it: line height at 1.5 times the text size, space after a paragraph at 2 times, letters at 0.12 and words at 0.16.
-
-You don't have to design with those numbers. Your page has to hold up when someone else does. The usual things that break:
-
-- a box with a fixed height, which cuts off the last line
-- a button that can't wrap its label
-- a caption placed on top of a picture by hand
-
-The fix is nearly always to let the box grow.
-
-## Try it with ugly words
-
-A headline you wrote for the mockup always fits. I test with the longest title I can imagine, on a narrow phone, in the stand-in font, with the wide spacing on. If that page is dull and readable, the type is doing its job.
-
-## Sources
-
-- [CSS Fonts Level 4](https://www.w3.org/TR/css-fonts-4/) and [Level 5](https://www.w3.org/TR/css-fonts-5/), W3C
-- [Text spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html), W3C
-- [Print size, typeface and line width with vision loss](https://pubmed.ncbi.nlm.nih.gov/17040418/), a study where all three changed reading speed
-- [My first note on this](https://x.com/kevskgs/status/2081266135681610186)
+I make a type family called [Katagami](/cards/katagami), and you're reading it now. A surprising amount of any typeface is the part that isn't ink. Somebody has to decide how much empty space goes on either side of every letter, and then go back over the pairs, so that an A next to a V doesn't leave a hole in the middle of a word. I once wrote that [type foundries hold up the web](https://x.com/kevskgs/status/2081266135681610186), and that's mostly what I had in mind, all the holes that aren't there. I'm not expecting any mail about them.

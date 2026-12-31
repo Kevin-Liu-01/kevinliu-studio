@@ -23,6 +23,8 @@ const one = async (/** @type {string} */ id) => {
   // the stage alone, at the poster's own shape, with the same margin on every side
   await page.addStyleTag({ content: 'astro-dev-toolbar{display:none!important}.toy{position:fixed!important;inset:0 auto auto 0!important;width:900px!important;max-width:none!important;z-index:99;padding:30px 30px 60px;background:var(--pg)}.toy .stage{aspect-ratio:auto!important;height:580px}.toy .say,.toy .controls{visibility:hidden}' });
   await page.evaluate(() => document.fonts.ready);
+  // a toy whose first state is too fine for a tile marks the control that leads to its poster
+  await page.evaluate(() => /** @type {HTMLElement | null} */ (document.querySelector('.toy [data-poster]'))?.click());
   await page.waitForTimeout(900);
   const steady = await page.evaluate(() => { const toy = document.querySelector('.toy'); return !!toy && getComputedStyle(toy).position === 'fixed' && !document.querySelector('vite-error-overlay'); });
   if (!steady) { await page.close(); throw new Error(`${id}: the page reloaded while it was shot`); }

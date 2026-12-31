@@ -2,8 +2,8 @@
 
 `/blog` and `/blog/<id>`: Kevin's posts, each opening on a toy the reader can break before reading a word. Kevin,
 2026-12-30: "add my blog back! optimize everything for seo and metadata and keywords relevant to me. make it super awesome
-in my 100x consumer style", with Sam Rose's advice for interactive posts. The posts are the notes of the earlier site
-(`content/writing` in the Personal Website repository), written again in plain words.
+in my 100x consumer style", with Sam Rose's advice for interactive posts. Later the same day: "i want the whole blog to be
+rewritten to be more about niche thoughts and unique observances", like Paul Graham's essays. So a post is an essay.
 
 ## A post is a folder
 
@@ -43,16 +43,23 @@ Sam Rose's rules (x.com/samwho/status/2138314134546440269), as this site keeps t
 
 ## The words
 
-- Plain and short, the way Kevin talks: first person, one idea to a sentence. 350 to 900 words.
-- The first paragraph picks up from the toy. Say what to try, by the control's own label in bold, where it teaches.
-- No invented facts about Kevin, his work or numbers. Everything he claims is in the earlier note; keep his sources.
-- No taglines, section numbers, em dashes, "not X but Y" turns or marketing words. `##` headings say what is under them.
+- An essay: one odd, true thing Kevin noticed, followed to somewhere the reader did not expect. No how-to, no checklist, no
+  code. About 500 to 1,000 words and no headings.
+- It starts from a real object or event, and it says where its own idea stops working.
+- Plain words, first person, the way he would tell a friend. A joke is a true sentence said plainly.
+- Each essay finds its own shape. Before adding one, read the others' openings and last lines, and do something else.
+- The toy is one of the essay's examples. Name a control by its own label in bold where pressing it makes the point.
+- No invented facts about Kevin, his work or numbers. His own words live in his X posts and in Kevin-Wiki; link the post an
+  essay grew from. A study is linked where it is mentioned, and one that does not replicate is left out.
+- No taglines, em dashes, "not X but Y" turns or marketing words.
 - Letters and signs the site's face holds: ASCII and `© · × é – ‘ ’ “ ” • … → −` (`scripts/blog.test.mjs` checks).
 - "General Translation" is never named in a post.
+- Kevin reads an essay before it is published.
 
 ## Being found
 
-`title` is the h1. `search` is the `<title>`: the question a person types, under 60 characters. `description` is 50 to 160
+`title` is the h1. `search` is the `<title>`: the subject in words a person
+types, under 60 characters. `description` is 50 to 160
 characters. `topics` become `article:tag`, the feed's categories and the JSON-LD keywords. The address is the subject in
 the words people search. A post names the cards it is about, and those card pages link back to it.
 

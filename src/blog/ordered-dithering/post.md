@@ -1,53 +1,23 @@
-That ball has two colors in it. Every shade you see is a crowd of dots, and your eye does the mixing.
+Every dot in that picture is wrong.
 
-Pull **Dots** all the way down and you can read the trick. Each cell holds a number. If the picture is darker than the number, the cell turns on. That is the whole algorithm.
+The ball is drawn in two colors, dark and light, and almost no part of a ball is actually either one. Take a spot that should be 37 percent dark. You can make it dark, which is far too much, or leave it light, which is too little. There is no right answer available. Yet the ball is round, and softly lit, and if you step back the shade at that spot looks about right.
 
-## Two colors, seventeen shades
+The trick is called dithering. In a patch that should be 37 percent dark, about 37 dots in every hundred get turned on, and they're spaced out evenly. Each dot is as wrong as it ever was. But the dots beside it are wrong the other way, and over a small patch they cancel.
 
-A screen that can only print ink or paper has no way to print 37 percent gray. Pick the nearest color for each spot and you get a hard edge, which is the first setting on the toy.
+Now switch to **Hard edge**. This is what you get when every spot picks the nearer color and moves on. It looks cleaner. There's a crisp line, dark on one side and light on the other. It has also lost the ball. Everything in between got rounded off, and nothing in the picture admits it.
 
-Dithering spends the error across neighbors instead. In a patch that should be 37 percent dark, about 37 of every 100 cells turn on. Step back and the patch looks gray.
+I've started seeing this everywhere, because nearly everything we write down has been rounded, and rounding always leaves something over. Then the only questions are who gets it, and whether anybody tells them.
 
-The numbers come from a Bayer matrix. It lists every cell in a small tile in an order that keeps the dots as far apart as they can be, so a tone fills in evenly as it gets darker. A 4 by 4 tile has 16 numbers, which gives 17 levels, counting empty. An 8 by 8 tile gives 65, and a finer pattern.
+The year is about 365.2422 days long, so every calendar is wrong, all the time. The old Roman one dealt with this by adding a day every four years, which is pretty good dithering: three years a little off, then a dot. But the dot was slightly too big. It came to eleven extra minutes a year, and nobody had put those minutes anywhere. They collected. By 1582 the calendar had slipped ten days since the year 325, which the Church was still using to work out Easter, and the Pope had to take them out all at once. In Rome that year, [Thursday the 4th of October was followed by Friday the 15th](https://en.wikipedia.org/wiki/Gregorian_calendar).
 
-```js
-const threshold = (bayer[y % 4][x % 4] + 0.5) / 16;
-const ink = tone < threshold;
-```
+That's what error does when you don't give it a place. It waits, and it goes to whoever is standing at the end.
 
-Nothing is random. The same picture always makes the same dots.
+You can watch it happen to a project. The design will take seven working days, and that gets called a week. The build will take twelve, and that gets called two weeks. Nobody lied. They each rounded to something that fits in a sentence. The leftovers rolled downhill all month and landed on the person who tests it, on the last Friday, and that person appears to be slow.
 
-## The same thing on a GPU
+So when a number comes out neat, I want to know what happened to the rest of it. "Two weeks." "Everyone's fine with it." "It's basically done." Those are hard edges. They look good up close. The person who says "nine to thirteen days, and I don't understand the third part yet" sounds messier, and has drawn you the ball.
 
-Each cell needs only its own position and tone, so every pixel can be worked out at once. That makes ordered dithering a natural fit for a fragment shader.
+What makes dithering fair is the order. The dots come on in a sequence worked out in advance, so that each new one lands as far as possible from the ones already there. You'd think random would be fair enough. Try it and you get clumps: three dots in a row here, a bare patch there. Random is what we usually mean by "spread around," and it's how one person on every team ends up with all the bad weekends. If you want to share something out, somebody has to actually work out the sharing.
 
-```glsl
-ivec2 cell = ivec2(mod(gl_FragCoord.xy / size, 4.0));
-float threshold = (bayer[cell.y * 4 + cell.x] + 0.5) / 16.0;
-vec3 color = mix(paper, ink, step(tone, threshold));
-```
+There's one thing this can't do. Try to set small type this way and you won't be able to read it. A big smooth area can take a little error in every inch and be fine. A letter is only a few dots wide, and it needs all of them. I think that's true of other small things too: a name, a dose, the day of somebody's wedding. Those can't take a share. They have to be exactly right, so the rounding has to be done somewhere else.
 
-Keep that `size`. `gl_FragCoord` counts device pixels, so without it your pattern is half the size on a sharp screen as on a dull one.
-
-## When to pick something else
-
-**Error diffusion**, such as Floyd-Steinberg, pushes each pixel's error onto the ones after it. It holds onto more detail and hides the grid. Each pixel has to wait for the last, though, and a small change can ripple across the whole picture, so it shimmers in motion. I use it for still images.
-
-**Noise** hides the grid too. Use a fixed blue noise texture. Fresh random numbers every frame will crawl.
-
-**Ordered** wins when the picture moves, when it has to be the same every time, or when you want people to see the pattern. I usually want them to see the pattern.
-
-## What goes wrong
-
-- **The middle looks too dark or too light.** Image values are stored on a curve, so half the number is a lot less than half the light. Convert to linear light first if you want a true tone. Skip it if you like how it looks, and know that you skipped it.
-- **Small type falls apart.** Keep words as real text over the effect.
-- **It drains a battery.** Draw when something changes. This toy repaints when you move the light and does nothing the rest of the time.
-- **It flashes when the window resizes.** Setting a canvas's width clears it, so draw again in the same breath.
-
-To check a new one, feed it flat 50 percent gray. Exactly half the cells in every tile should be on. If they are not, the matrix is wrong, and no pretty picture will tell you that.
-
-## Sources
-
-- [The OpenGL Shading Language specification](https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.4.60.html), Khronos
-- [Non-text contrast](https://www.w3.org/WAI/WCAG21/understanding/non-text-contrast.html), W3C
-- [Dithermark](https://dithermark.com), a good place to try every method on your own photo
+I like that the picture doesn't hide any of this. Pull **Dots** all the way down and you can see every mistake it made, laid out in rows.

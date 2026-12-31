@@ -68,6 +68,9 @@
 .ptiles { display: grid; grid-template-columns: repeat(2, 1fr); margin: clamp(40px, 6vw, 88px) 0 0; padding: 0; list-style: none; }
 .blog .ptiles { margin-top: 0; }
 @media (min-width: 1200px) { .blog .ptiles { grid-template-columns: repeat(4, 1fr); } }
+/* one tile too many for the rows: the first takes four places, two by two */
+.blog .ptiles li:first-child:nth-last-child(4n + 1) { grid-area: span 2 / span 2; }
+:root:not([data-mode='machine']) .blog .ptiles li:first-child:nth-last-child(4n + 1) .ptile b { font-size: clamp(38px, 4.6vw, 76px); }
 .post .ptiles { grid-template-columns: repeat(3, 1fr); }
 .ptiles li { margin: 0; display: grid; }
 .ptile { display: flex; flex-direction: column; min-width: 0; padding: clamp(14px, 1.8vw, 28px); box-sizing: border-box; background: var(--pg); color: var(--pi); text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -83,5 +86,6 @@
 :root[data-mode='machine'] .ptiles li > .mx { padding: clamp(14px, 1.8vw, 28px); font: 500 14px/1.45 var(--mono); container-type: inline-size; overflow-wrap: anywhere; }
 .ptiles li > .mx p { margin: 0 0 14px; }
 .ptiles li > .mx pre { margin: 0; overflow-wrap: normal; font: 700 min(100cqw / 30, 9px)/1 var(--mono); color: var(--t-fg); }
+.blog .ptiles li:first-child:nth-last-child(4n + 1) > .mx pre { font-size: min(100cqw / 30, 20px); }
 @media (max-width: 699px) { .ptiles li > .mx pre { display: none; } }
 footer.foot { margin-top: 24px; }

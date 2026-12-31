@@ -1,70 +1,17 @@
-Pull one of the dots. Lines come out, a comb grows along the mouth, and a number tells you how far you pulled. Let go and it all leaves. You are looking at a face again.
+Push one of the inner points of that mouth up and pull the other one down. You get a face that has heard what you said and is deciding whether to believe you.
 
-For a long time I liked this look and had no name for it. The handle on a curve in a drawing app. The blue box around the thing you clicked. The fine teeth that show how hard a curve bends in CAD, the software people design cars and parts with.
+The toy calls it "Not so sure," because it had to be called something. Move a point slightly and it's a different face, and the toy still calls it "Not so sure." There must be hundreds of faces in there, and the toy has nine names to go round.
 
-I tried searching. "Futuristic UI" was too much theater. "Technical design" gave me manuals. "HUD" meant more stuff on the screen, when what I liked was less: a few lines that show you what you are doing.
+I described that face well enough just now, but I could only do it afterward. If you'd asked me beforehand what I wanted, I would have said happy, or sad, or, if I was feeling clever, skeptical, and I'd have been given somebody's idea of skeptical, with one eyebrow up. The hand had to find it first. The words came along later and took the credit.
 
-I call it **working geometry**. It is my own name for it, so you will not find it in a textbook.
+I think about that order a lot, because more and more of making things is asking for them. There's a box, and you type what you want. It's a wonderful box. But words go most easily to places that already have names, and the names aren't spread out evenly. They're all up on the peaks: happy, sad, modern, bold, cozy, clean. Most of the territory is in between, and on the map it's blank. So when you ask for things by name you get the peaks, and so does everybody else. I suspect this is half the reason that things made this way [look so much alike](/blog/ai-website-look). The machine can go anywhere at all, and we only know how to give it directions to about four hundred towns.
 
-## Show it while it helps
+Hairdressers understand this, which is why they'd like you to bring a picture. So do people who paint houses. You can't buy the color that's in your head. You have to take thirty little cards home and hold them against the wall at four in the afternoon. When you hear someone say, "A bit warmer. No, less. No, the other way," that's a person trying to steer by talking. It's like parking a car over the phone.
 
-Try **Always** on the toy. Everything has a box, a grid and a number, and the face is hard to see. Try **Never**. The dots still work, but you have to guess where they are.
+With a handle you don't need to know where you're going. You pull, you look, you pull back a little. Your hand can go somewhere that has no name and stay there while you decide whether you like it.
 
-**While I pull** is the one I want. The dots stay, small and quiet. The rest comes when your hand needs it.
+I ran into this from the other side. For a long time there was a look I loved and couldn't search for. It was the fine lines that come up around a shape while you're changing it, the little handles on a curve, the number that tells you how far you've gone. "Futuristic UI" got me theater. "Technical design" got me manuals. So I collected examples without knowing what they were examples of, and in the end I made up my own name for it, working geometry. Once it had a name, I could ask for it.
 
-## Every line has a job
+I think that's where names come from. Somebody goes out past the last town on foot, finds something, comes back and says, there's a thing out there, and here's what I'm calling it. From then on the rest of us can order it. Then it becomes one of the peaks, and everyone gets the same one, and it's time for somebody to go out again.
 
-There are only a few kinds of line in a good tool, and each has its own weight.
-
-- **The grid** gives you scale. You can almost not see it.
-- **The building lines** show how the shape is made. Thin, often dashed.
-- **The shape** is the thing you care about. Clear and strong.
-- **The handles** show what you can move now. They get the one bright color.
-- **The number** tells you a distance or an angle. Small, exact, and right beside what it measures.
-
-You need to know which kind a line is before you draw it. When two lines have the same weight and different jobs, the picture turns to noise.
-
-## A handle is a promise
-
-A box around something says a lot without words. This is one thing. It ends here. You can move it. Corners mean you can make it bigger. A round dot off to the side means you can turn it.
-
-So if the box shows up, it has to work. A bright box around something you cannot touch is a lie.
-
-On the web, two small things make a handle feel real:
-
-```js
-handle.addEventListener('pointerdown', (e) => {
-  handle.setPointerCapture(e.pointerId);
-});
-```
-
-That line keeps the drag alive when your finger slides off the dot. It is called [pointer capture](https://www.w3.org/TR/pointerevents3/#pointer-capture). The other thing is the keyboard. Every dot on this toy can be reached with Tab and moved with the arrow keys.
-
-## The costume
-
-You have seen the fake version. Crosshairs over nothing. Random dots joined by lines. Tiny code type in the corners. It looks like engineering and tells you nothing.
-
-My test is simple. Take the drawing away. If the page lost no information, it was decoration. Move it to a different section. If it fits there just as well, it was decoration too.
-
-A crosshair with nothing under it is a costume. A line from a handle to its curve is an explanation.
-
-## How to use less
-
-- One bright color at a time.
-- Put the tool next to the thing it changes.
-- Let the lines go quiet when nobody needs them.
-- Keep the words easy to read. A drawing can stop a reader for a moment, but it should not take over.
-
-A site's menu can stay a plain list. It only has to say where you can go.
-
-## Where to look for more
-
-Search for the parts, because the mood has no name: `curvature comb`, `control polygon`, `direct manipulation`, `construction geometry`, `constraint based editor`.
-
-Then open real tools. Drawing apps, type design apps, 3D modelers, map software. Their screens look the way they do because real shapes forced them to. I get more from that than from a mood board.
-
-## Sources
-
-- [A study of CAD shapes in motion](https://x.com/ayushsoni_io/status/2095100685583065573), Ayush Soni. I went through its 156 frames one at a time. It shows one shape, one action and one plain label, then moves on.
-- [DialKit](https://github.com/joshpuckett/dialkit), Josh Puckett
-- [Pointer capture](https://www.w3.org/TR/pointerevents3/#pointer-capture), W3C
+So if what you want has a name, ask for it. Life is short, and most things have names. But when you've asked three times and it keeps coming back nearly right, a fourth paragraph isn't going to help. You've driven off the edge of the map. Look for a handle. And if there isn't one, you may have found something worth building.

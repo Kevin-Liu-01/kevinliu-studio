@@ -6,7 +6,7 @@ import { byCard } from '../lib/cards';
 export interface Post {
   id: string; // the address, /blog/<id>, in the words people search for
   title: string; // the h1
-  search: string; // the <title>: the question the post answers, under 60 characters
+  search: string; // the <title>: the subject in the words people search, under 60 characters
   description: string; // 50 to 160 characters, what a result shows under it
   written: string; // the month it was first written, YYYY-MM
   topics: string[]; // the subjects, as article:tag and keywords
@@ -27,9 +27,9 @@ const PUBLISHED: Record<string, string> = {};
 
 // the order of the index
 const ORDER = [
-  'the-sign-grew-legs', 'ai-website-look', 'ordered-dithering', 'hdr-logo-brighter-than-white', 'drawing-with-ai-around', 'kill-localhost-processes',
-  'interruptible-animation', 'ux-laws', 'grid-systems', 'mcp-vs-skills', 'ai-agent-sandbox', 'ui-state-machine',
-  'css-hairlines', 'ai-agent-loop', 'web-typography', 'design-tool-interfaces', 'blocked-projects',
+  'the-sign-grew-legs', 'wagyu', 'forgotten-servers', 'ai-website-look', 'design-tool-interfaces', 'mcp-is-dead',
+  'drawing-with-ai-around', 'ordered-dithering', 'web-typography', 'ai-agent-loop', 'hdr-logo-brighter-than-white', 'interruptible-animation',
+  'ux-laws', 'ui-state-machine', 'ai-agent-sandbox', 'grid-systems', 'css-hairlines', 'blocked-projects',
 ];
 const idOf = (p: string) => p.split('/')[1] ?? '';
 const found = Object.keys(MODULES).map(idOf);
@@ -57,10 +57,11 @@ export const htmlOf = async (id: string) => {
   // a wide table scrolls in its own box, never the page
   return html.replace(/<table>/g, '<div class="wide" tabindex="0" role="group"><table>').replace(/<\/table>/g, '</table></div>');
 };
-/** The posts to read next: the ones that share the most subjects and cards, then the index's order. */
+/** The posts to read next: the ones that share the most subjects and cards, then the ones that follow it in the index. */
 export const nextOf = (p: Post, n = 3) => {
   const near = (q: Post) => q.topics.filter((t) => p.topics.includes(t)).length * 2 + q.cards.filter((c) => p.cards.includes(c)).length;
-  return POSTS.filter((q) => q.id !== p.id).map((q, i) => ({ q, s: near(q) * 100 - i })).sort((a, b) => b.s - a.s).slice(0, n).map((x) => x.q);
+  const at = POSTS.findIndex((q) => q.id === p.id), after = [...POSTS.slice(at + 1), ...POSTS.slice(0, at)];
+  return after.map((q, i) => ({ q, s: near(q) * 100 - i })).sort((a, b) => b.s - a.s).slice(0, n).map((x) => x.q);
 };
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const monthOf = (written: string) => MONTH.format(new Date(`${written}-01T00:00:00Z`));

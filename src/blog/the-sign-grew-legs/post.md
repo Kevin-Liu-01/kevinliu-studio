@@ -1,69 +1,27 @@
-At Startup School I saw a big sign grow legs and walk across the room.
+At Startup School I saw the sign grow legs and start walking away.
 
-Two people were carrying it. The sign hid everything but their legs, and for a moment my brain took the simple answer: the sign is walking. I knew better right away. I still liked the first answer more, so I wrote it down.
+It was two people carrying it. The sign was big enough to hide everything but their feet, so what I saw was a large flat rectangle with somewhere to be. It took me about a second to work out. But for that second there was a walking sign in the room.
 
-Tap the sign until it gives up, or press **Look behind it** to ruin the trick.
+[I posted the first version](https://x.com/kevskgs/status/2081483086488055988) and left out the second, and I still think that was right. The correct answer was worth nothing. Everyone there had it. If I told you that two people carried a sign across a hall, you would wait politely for the rest of the story. The wrong answer was the only part that was mine, and it lasted a second.
 
-## Why it works
+I think a lot of ideas live in that second, and most of us throw it away without noticing we had it.
 
-You see a big flat shape. You see legs under it. They move together, in one direction. That is enough for your brain to call it one living thing, before the full story catches up.
+Look at what happens in there. You see something. Your brain is in a hurry, so it hands you the quickest explanation that fits. Then a slower part checks, finds that the quick one is ridiculous, and swaps it for the real one. The swap is so smooth that afterward you remember only the second answer. Ask someone what they saw and they'll say two people and a sign. They'd swear they never thought anything else.
 
-We are quick to do this. A [2025 study](https://pubmed.ncbi.nlm.nih.gov/40712183/) showed people patterns that were made up, and they reported more living things in the ones with mirror symmetry and the kind of detail you find in nature. My sign was no experiment, but it is the same habit.
+It has to work this way, or you'd never get across a street. But the quick answer was built out of something. My brain said "walking" because the legs moved together and the whole thing was headed somewhere, and apparently that's all it takes. You don't need a face. You don't need a body. Feet and a destination will make a person out of a rectangle. I could not have learned that by thinking about signs. I would have thought about fonts.
 
-Look at how little it took. The sign has no face. It has legs and somewhere to be.
+So the wrong answer has information in it that the right one deletes. The right answer tells you what was in the room. The wrong one tells you how people read a room, and if you make things for people, you need that at least as much.
 
-## Write down what happened first
+Small children do this all day, because they haven't learned to check yet. A kid who asks if the moon is following the car has noticed something true that every adult in the car has stopped noticing, which is that it does look exactly like that.
 
-When something makes me look twice, I write the boring version before the fun one:
+You can't do it on purpose, though. If you stare at a sign and try to misread it, you get something whimsical, and whimsical ideas are terrible. We have all used products with a face drawn on them for fun. What makes a first answer worth keeping is that you believed it. For one second I really did think the sign was leaving.
 
-> Two people carried a sign. I could not see their bodies. The sign looked like it was walking.
+All you can do is catch it. Write down the wrong version in the words it arrived in, before the right version has time to tidy up. Then write the boring facts next to it, because a good first answer improves every time you tell it, and by the third telling you're describing something nobody saw.
 
-If I skip that, the story gets better every time I tell it, and soon I am designing around something I never saw.
+The place I notice this most is when people talk about software. Someone says, "At first I thought this button would delete everything, but then I realized it just closes the window," and everybody nods at the second half. The first half was the report. They have told you what every new person is going to think, and then they've apologized for it.
 
-Then I ask four questions:
+You only get to be new to a thing once. After a week with your own product you can't misread it any more, and you've lost the one instrument that could have told you what it looks like. Everyone who sees it for the first time is carrying that instrument, for about a second, and we use the second to ask them whether they like the color.
 
-- What stayed the same? A big rectangle.
-- What did it seem to do? Walk.
-- What was really going on? Two people were carrying it.
-- Why did I look twice? A thing that can't move on its own was moving on its own.
+You should believe the second answer, of course. The man standing in the dark bedroom is a coat. I'm only saying keep the first.
 
-## Find the part you can use
-
-A funny sentence is not a product yet. I look for what the thing does.
-
-A sign that walks away has a place it starts and a place it is going. You can see it on the way. You could stop it, or turn it round. You know when it has arrived.
-
-That already describes sending a file, or putting a site live, or handing a task to someone. You could build any of those with no sign in it at all.
-
-Some of the things I have made started this way. Claude of Tanks takes agents and gives them movement, range and a result. PortfolioMon takes my projects and makes them fight. Sandbox Arena takes a dull comparison and runs it as a race. The joke is on top, and something real is moving underneath.
-
-## Take the joke out
-
-This is my test. Remove the fun part and look at what is left. You should still see what the thing is, what it is doing and when it is done. If you can't, the joke was holding up the roof.
-
-It also keeps the thing usable. Someone who has motion turned off, or who can't see the screen, should still find out that the file arrived. On the toy, the line under the sign says what happened each time.
-
-## When to be playful
-
-I keep a joke if it does one of two jobs. It saves me from explaining something, the way a runner crossing a line needs no caption. Or it helps you remember one state, because nothing else on the page looks like it.
-
-If every button does the same little dance, the dance means nothing. A joke should also never make you wait, hide an error or get in the way of the keyboard.
-
-I start with boxes. This is the whole plan for a thing that walks from here to there:
-
-```js
-const next = {
-  start: ['moving'],
-  moving: ['paused', 'arrived'],
-  paused: ['moving', 'start'],
-  arrived: ['start'],
-};
-```
-
-If plain boxes already make someone smile, I draw the legs. If it needs a face, a voice and a tutorial, the idea is weak and I go find another sign.
-
-## Sources
-
-- [My post about it](https://x.com/kevskgs/status/2081483086488055988)
-- [What makes a pattern look alive](https://pubmed.ncbi.nlm.nih.gov/40712183/), Cognition, 2025
-- [Seeing faces in objects](https://pubmed.ncbi.nlm.nih.gov/27648219/), 2016
+The sign at the top of this page will do it too, if you tap it. You can look behind it whenever you want. I'd give it a second.

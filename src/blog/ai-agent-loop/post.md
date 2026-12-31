@@ -1,72 +1,19 @@
-An agent goes round and round. It makes a plan, calls a tool, looks at what came back and decides what to do next. Press **Next** and walk it round.
+An AI agent will tell you that it's done. What it means is that it ran the last command and nothing shouted.
 
-Then press **Break the tool** and keep going. With saves on, it picks up from the last one and tries again. Switch to **No saves**, break it again, and watch the number.
+I used to find this annoying, and then I noticed that everyone does it. "Done" sounds like a report about the past. It's really a claim about the future. It says nobody is going to have to come back to this. The agent has no way of knowing that. Neither do you, when you say it at five on a Friday.
 
-## The files are the small part
+"Don't worry" has the same problem, and so do "it'll be fine" and "that won't happen again." They sound like promises and work like weather forecasts. The person speaking doesn't control the thing they're talking about, and some part of the listener can tell. The one who can tell best is whoever is most worried, because they've had the most practice. They have heard those exact words before, right before things weren't fine. So reassurance works on everybody except the people who need it.
 
-People describe their agents by the files around them: prompts, skills, memory notes, tool lists. I do it too. Those files help, and they are only instructions.
+When it bounces off, the natural thing to do is say it again, harder. No, really, don't worry. Agents do this too. Ask one if it's sure and you'll get the same answer back with more adjectives.
 
-The loop is the code that runs the thing. It hands the model each result, says whether it may go on, writes down where it got to, and picks what happens after an error. More instructions can't fix a missing save. They can't fix an error the model never saw.
+Think about two doctors. One says your kid will be fine, don't worry, and sends you home. The other says it's probably a virus, and if the fever isn't gone by Thursday, call this number, and I'll pick up. The second one sounds less certain. She has told you it might not be fine. And that's the one who lets you sleep, because she gave you something she's actually in charge of. She can't control the virus. She can pick up the phone.
 
-Anthropic makes a [useful split](https://www.anthropic.com/engineering/building-effective-agents). In a workflow, your code decides the steps. In an agent, the model does. An agent costs more and surprises you more, so use one when the job needs it.
+I think that's the whole difference. A promise can hold weight when it's about something you govern. I can't promise you that a page will work on your phone. I can tell you that I opened it on mine, and here's the picture, and I haven't tried it sideways. You'd think the last part would spoil it. It's what makes you believe the rest. Someone who can tell you where they didn't look has obviously been looking.
 
-## Make it look
+You can see the other half of it in the toy. Press **Break the tool**, then **Next** until the agent finds out, and it goes on from its last save. Switch to **No saves**, do the same again, and it goes to zero. The agent with saves doesn't need to tell you not to worry. You already know the worst that can happen, and it's small. When Anthropic [tested agents on very long jobs](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), they found them announcing that the project was finished when it wasn't, and ticking off things they had never tried. What helped was dull: a list, a progress file, a way back to the last version that worked. After that, an agent that broke something could go back.
 
-The step people leave out is the third one. The tool ran, so the agent says it is done.
+Once, at GDC, we put an agent into Minecraft and gave it one job, which was to [hunt pigs](https://www.linkedin.com/posts/kevin-liu-princeton_ai-agents-gdc-activity-7438396712634953728-G7GJ). It was slow, and you could see exactly when it got things wrong. And since you could see that, you never had to ask it how it was going.
 
-A tool can run fine and the job can still be wrong. The file didn't save. The page looks broken in a real browser. The command said success and the button still does nothing.
+There's one case where I'd leave "don't worry" alone. Sometimes it means "I'm here," and that is a different sentence, and a good one. You can tell because it works just as well with no words in it, as a hand on your shoulder. And it's a promise somebody can keep. Whether things turn out well isn't up to them. Whether they stay is.
 
-So the agent has to look at something it did not write itself:
-
-- for code, a test, a screenshot or a diff
-- for research, the original source
-- for a change in some system, read the record back
-
-The [ReAct paper](https://react-lm.github.io/) made this pattern famous: think, act, look, repeat. The looking is what keeps the thinking honest.
-
-## Save where the next one can find it
-
-Long jobs outlive the chat. The context fills up, the process restarts, or a new session starts with no memory of the last one.
-
-Anthropic [wrote about this](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) after testing agents on long jobs. They said the project was finished too early, marked things done without testing them, and spent new sessions working out how to start the app. What helped was plain: a list of features with their state, a progress file, git and real tests.
-
-I keep both a note and a record. The note is for getting your bearings. The record is what the next run picks up from.
-
-## Before you let it run free
-
-Decide what happens when a step fails. There are only a few good answers:
-
-1. Try again, if doing it twice does no harm.
-2. Pick up a long job by its ID.
-3. Go back to the last good save.
-4. Ask a person.
-5. Stop, if the next step is risky or not allowed.
-
-Permission works the same way. Reading can be automatic. Writing inside one project can be fine. Sending a message to someone should ask first, and it should show the exact message and who gets it. If it asks about every little read, you will stop reading the question.
-
-## Put it where you can see it
-
-At GDC we put a Dedalus agent into Minecraft and gave it one job: hunt pigs. Anyone could see what it was trying to do, how slow it was and when it got it wrong.
-
-Most products hide all of that behind a chat. I want to see the goal, the last few actions, what changed, the last save and why it stopped.
-
-## More agents, more tries
-
-Ten agents are no smarter than the best one of them. You get ten tries. That helps when the work splits cleanly and something outside the agents can say which try was good.
-
-I used Claude Code and Codex together on Claude of Tanks. It worked because each agent had its own files and its own copy of the project, and the checks could turn down a bad result. Two agents in the same file will undo each other all day.
-
-## What I check
-
-- Did it look after every step that mattered?
-- Did it stay inside what it was allowed to do?
-- Could a new session pick up from what it saved?
-- Could I see what changed, and step in?
-- Does the proof match what a person would see?
-
-## Sources
-
-- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [long-running harnesses](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), [agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) and [trustworthy agents](https://www.anthropic.com/research/trustworthy-agents), Anthropic
-- [ReAct](https://react-lm.github.io/), the paper
-- [Model Context Protocol architecture](https://modelcontextprotocol.io/specification/2025-06-18/architecture)
-- My notes on [files and agents](https://www.linkedin.com/posts/kevin-liu-princeton_md-files-dont-make-the-agent-neither-activity-7440468768830623744-IHQI), [the pig hunt](https://www.linkedin.com/posts/kevin-liu-princeton_ai-agents-gdc-activity-7438396712634953728-G7GJ), [splitting the work](https://x.com/kevskgs/status/2094193507904934026) and [what agent pools buy](https://x.com/kevskgs/status/2069826286038782262)
+For everything else I'm trying to say "done" less. What I say instead takes longer: what I did, how I checked, where I'd look first if it breaks. It still comes out shorter than the conversation that starts with "I thought you said it was done."

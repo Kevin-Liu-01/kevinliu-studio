@@ -2121,3 +2121,6 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   edge, and the words follow. Posts are in English only. `docs/blog.md` holds the rules.
 - The post about the General Translation brand is held back: that company is named only on the Atlas card, and the post
   needs its sign-off. Drawings of characters someone else owns stay out of the art post.
+- Kevin: "i want the whole blog to be rewritten to be more about niche thoughts and unique observances and high quality creative
+  content like paul grahams essays". Every post is an essay with one observation; how-to posts are out. He reads an essay
+  before it is published.

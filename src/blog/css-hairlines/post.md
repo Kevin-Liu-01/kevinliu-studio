@@ -1,79 +1,15 @@
-Look through the glass. Two keys sit side by side, each key drew its own edge, and now there are two lines where you wanted one.
+Two people reach a door at the same time. Both step back, and nobody goes through. Then both step forward.
 
-You see this bug all the time. A table looks heavy in the middle and light around the outside. Nobody chose that. Every box is right on its own, and the page is still wrong.
+The lines between those keys have the same problem. Look at one through the glass and it's two lines. Each key drew its own edge, just as it was told to, and neither could see that the key next door was doing the same. You'd never find this by checking the keys. Every key is perfect. The mistake is in a place that doesn't belong to either of them.
 
-Switch to **Gap** or **Outline** and look again. My rule for this is short: every line has one owner.
+I think it's one of the most common mistakes there is, and that we usually misread it. Everyone brings ice to the party, or nobody does. At work, "we both did it" and "I thought you had it" get treated as opposite problems, one for eager people and one for lazy people. They look to me like the same problem. Something sits on the line between two owners, each of them can only see their own side, and which mistake you get depends on their manners.
 
-## Why the line doubles
+The usual fix is to have a word with one of the two. In CSS, you take the left edge off every key that has a neighbor on its left. In an office, it's "okay, from now on you send it." That works until something moves. The screen gets narrow, the third key becomes the first one in its row, and now it's missing a side. Or you go on vacation.
 
-In CSS, each box paints its own border. Boxes know nothing about their neighbors. Put two 1 pixel borders next to each other and you get 2 pixels.
+There's a Robert Frost poem, [Mending Wall](https://www.poetryfoundation.org/poems/44266/mending-wall), about two neighbors who meet every spring to repair the wall between their farms. People remember it for the bit about good fences. What I notice now is how much work the arrangement is. They have to pick a day. They both have to turn up. They walk the whole length of it together, one on each side, and each picks up the stones that fell on his. It does work, for two people, once a year.
 
-```css
-.cell { border: 1px solid var(--line); }
-```
+The fix I like is stranger than that. You stop asking either key to draw a line at all. You leave a gap of one pixel between them, and you paint whatever is behind them the color of the line. Now nobody has drawn it. It's the floor showing through. Change the order of the keys, add six more, make the screen narrow, and there's always exactly one line, because there's only one floor.
 
-The usual fix is to remove one side from some of the boxes. That works until the order changes, or the page gets narrow and four columns become two. Then the wrong boxes are missing a side.
+So the line between two things doesn't have to be shared by the two things. It can belong to whatever is underneath them both. This has turned out to be a useful thing to ask about people. What's the floor here? If two roommates fight about the dishes, you can keep negotiating between the roommates, or you can have a rule that belongs to the apartment, like whoever cooks doesn't wash. That one survives a change of roommates. For two teams, the floor is whoever they both answer to. If the only person they both answer to runs the whole company, then nobody near the work owns the gap, and the handoff will keep breaking.
 
-## Let the ground draw the line
-
-This is the way I use most. Paint the parent in the line color. Leave 1 pixel between the children. The line is the parent showing through.
-
-```css
-.grid {
-  display: grid;
-  gap: 1px;
-  padding: 1px;
-  background: var(--line);
-}
-.cell { background: var(--surface); }
-```
-
-The children draw no lines at all, so they cannot double one. Move them, sort them, change the number of columns, and every line is still 1 pixel.
-
-You also get the corners for free. Round the children a little and the same color shows in each notch. The frame, the lines and the corners all come from one layer, so they always agree. Changing to dark mode means changing two colors.
-
-It has one catch. If the last row is not full, the empty place shows the parent as a solid block. Put an empty cell there, or use the next way.
-
-## Let two outlines share a place
-
-An outline sits outside its box and takes up no room. Leave a 1 pixel gap, and the outlines of two neighbors land on the same pixel.
-
-```css
-.grid { display: grid; gap: 1px; padding: 1px; }
-.cell { outline: 1px solid var(--line); }
-```
-
-An empty place stays empty here, which is nice for a last row that is not full. Use a solid color, though. Two see-through outlines on one spot add up, and your inside lines come out darker than the outside ones.
-
-## Give the bug a name
-
-"Make this feel cleaner" is hard to act on. When a line looks off, I say which of these four it is:
-
-- **Doubled.** Two boxes drew the same edge.
-- **Stacked.** A see-through line lies on top of another one and gets darker.
-- **Missing.** Two pieces should meet and they do not.
-- **Invisible.** The line is there, but too faint to do its job.
-
-Each name points to its own fix. A person can find them by eye. A script can find them too, by reading where every box landed on the page and comparing the edges.
-
-## Look at the picture, too
-
-My tests got much better when each part of a project had clear rules. They still could not tell me that something looked wrong. That only shows up in the picture.
-
-So the loop is: change it, open it, look, measure, then run the tests again. Looking finds the problem. Measuring turns "this looks off" into a number you can fix.
-
-## Before you ship a grid
-
-Ask these three things before you style anything:
-
-1. Who draws the long lines on the outside?
-2. Who draws the lines between the cells?
-3. What sits on top?
-
-If two parts of the page give the same answer, you have found your doubled line.
-
-## Sources
-
-- [CSS Grid Layout](https://www.w3.org/TR/css-grid/), W3C, for how gaps work
-- [CSS Backgrounds and Borders](https://www.w3.org/TR/css-backgrounds-3/), W3C
-- [My note on tests and looking at the picture](https://x.com/kevskgs/status/2094193515081400649)
+There's a third setting on the toy, **Outline**, and it's the one I can't quite turn into advice. Both keys draw the line, every time, and they draw it in exactly the same place, so it comes out as one. It only works if the lines are solid. Make them see-through and the overlap shows up darker, and then you can see exactly who did what.

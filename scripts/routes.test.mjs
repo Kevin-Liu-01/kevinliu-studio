@@ -63,7 +63,7 @@ test('every alias of every page reaches that page in one redirect at most', () =
 });
 
 test('a blog address under a language, the old /writing addresses and a guessed feed reach the blog', () => {
-  for (const [from, to] of [['/es/blog', '/blog'], ['/ja/blog/kill-localhost-processes', '/blog/kill-localhost-processes'], ['/writing', '/blog'], ['/writing/seven-localhosts-later', '/blog']]) {
+  for (const [from, to] of [['/es/blog', '/blog'], ['/ja/blog/forgotten-servers', '/blog/forgotten-servers'], ['/writing', '/blog'], ['/writing/seven-localhosts-later', '/blog']]) {
     const r = land(routes, FILES, { path: from });
     assert.deepEqual([r.status, r.file, r.hops], [200, html(to), 1], from);
   }

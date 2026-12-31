@@ -1,59 +1,23 @@
-These five drawings are mine. Take the brush and color one in. You will notice things: the tongue, the shoes, who is asleep. Then press **Solve it for me** and it is done, and you stop looking.
+Draw a bicycle. Use the back of something, and don't look at one first.
 
-I use AI. This site was built with agents. I still want to be the one who thinks of things, and drawing is how I keep that going.
+In 2006 a psychologist in Liverpool named Rebecca Lawson [tested people on this](https://doi.org/10.3758/BF03195929). They made serious mistakes, and they made them a lot. One favorite was running the chain around both wheels, which would make the thing impossible to steer. People who rode bicycles did better, and still got it wrong. Some people got it wrong with a real bicycle in the room.
 
-## Drawing makes you look
+I love this study because I'm sure nobody walked in thinking they didn't know what a bicycle looks like. They had seen thousands. What they had was the feeling of knowing, and that feeling is cheap, because you can always recognize a bicycle. Recognizing takes a wheel and a handlebar. The rest of the bicycle you've been skipping, possibly for your whole life.
 
-The set is called [LateMealLife](https://www.instagram.com/ketsus_art/p/DPmxMxMkce7/). I drew it over a winter break, about life at college: a night outside Wawa, a gym spotter, a line for T-shirts, a problem set. I thought about growing it into something more, but life had other plans.
+Drawing is the best way I know to find out which parts you've been skipping. The pen gets to where the chain goes, and it stops, and you realize you have nothing to tell it.
 
-Small subjects. Enough for a comic.
+The five drawings at the top of this page are mine. They're from a comic called [LateMealLife](https://www.instagram.com/p/DPmxMxMkce7/) that I drew over a winter break, about life at college. Color in two or three of them by hand. You'll run into a tongue, and somebody's shoes, and a person who is asleep. Every one of those is there because a pen arrived at an empty spot and somebody had to decide.
 
-A drawing does not need a big reason. It can start because a pose is funny. You make a mark, you see what it changed, you make the next one. Sometimes the thing you noticed on the way is better than the drawing. That still counts, even if there is nothing to post.
+Now press **Solve it for me**. It's finished, and it looks good, and I would bet that you stopped looking at it almost immediately.
 
-## What I want to keep
+That's what bothers me about having a machine make the picture, and it isn't the usual complaint. The machine's bicycle is fine. What's missing is the moment when you found out you didn't know. You asked for a bicycle, you got one, you recognized it, and you went away with the same feeling of knowing that you came in with.
 
-People put a few different things under the word "creativity". I like to pull them apart.
+I don't think this is only about pictures. You can ask for a plan for your company now, or a toast for your friend's wedding, or an apology. It comes back in a few seconds and you read it and think, yes, that's more or less what I would have said. But recognizing takes a wheel and a handlebar. You would have found out what you really think of your friend somewhere in the third paragraph, when the pen stopped.
 
-- **Imagination** comes up with something that could exist.
-- **Taste** decides if it is worth the time.
-- **Craft** lets you work on it closely enough to find what you missed.
-- **Responsibility** means you own the choices, and that includes the choice to hand something off.
+There are a couple of studies that seem to be circling the same thing. In [one from 2024](https://doi.org/10.1126/sciadv.adn5290), people who got story ideas from GPT-4 wrote stories that readers liked better, and that were more like one another. In [another](https://doi.org/10.1073/pnas.2422633122), high school students with a plain GPT-4 chat did better on their math practice, and then did worse, once it was taken away, than students who had never had it. My guess is that they had recognized a lot of correct algebra.
 
-A tool can help with all four. A friend can too. But being handed an idea feels different from having one, and I do not want the easy one to quietly replace the other.
+I should say that I use these tools all day. This site was built with agents. Most of the time recognizing is plenty, and nobody can look hard at everything. The question I've ended up with is whether I'd mind not knowing. For a config file, I wouldn't. For a drawing of my friends I would, because the looking is what I was after, and the drawing is more like the receipt.
 
-This is not a gift for a lucky few, either. People need time, practice and someone to cheer them on, and not everyone gets that. More people should.
+A hand is slow. It can spend an hour on something a machine does in four seconds, and I used to think of the hour as the price. Now I think it might be what you're buying. When you're shading a sleeve there is nothing to do except look at the sleeve, and that's when you notice that the person wearing it is tired. So then they're tired in the drawing too, and it's a different drawing from the one you planned, and you'd never have asked for it, because you didn't know.
 
-## Better and more alike
-
-In [a 2024 study](https://doi.org/10.1126/sciadv.adn5290), 293 people wrote very short stories, and some of them got ideas from GPT-4. Readers liked the stories with AI ideas more. Those stories were also more like one another.
-
-Both are true at once. It was one test with short stories, so it does not settle what happens to an artist over years. It does give me a question to ask when I work. Am I testing ideas I care about, or am I letting the first suggestion decide what the ideas are? Twenty versions with the same thought inside are one version.
-
-## The solved problem set
-
-One of the drawings has a student at a laptop with her head in her hand. The window over her says "Here's your entire problem set solved!" The work is done. Did she learn anything?
-
-[A study in high school math](https://doi.org/10.1073/pnas.2422633122) looked at something close to that. With a plain GPT-4 chat, students could do better while they had it and worse once it was taken away. A version built to tutor them avoided most of that harm. So the way the help is built matters a lot.
-
-I do not think hard work is holy. People use help because they are tired, or disabled, or short on money, or because they would rather spend the evening on something else. All fine. I just want to know which parts teach me something, and keep my hands on those.
-
-## Where taste comes from
-
-I am an engineer, and I do not always know how to make a screen feel right from nothing. So I collect things I like and look at them closely: the size of a button, the timing of a move, how one picture can lead a whole page.
-
-Looking teaches me to spot a good result. Making a clumsy version teaches me what causes it. I need both.
-
-You can write some of this down for an agent. Emil Kowalski shows how in [Agents with Taste](https://emilkowal.ski/ui/agents-with-taste). It saves me from finding the same good answer twice. It will also repeat a bad one forever, so I still have to check that the rule fits.
-
-## Keep drawing
-
-People also need a way to make a living from this work. The [Statement on AI Training](https://www.aitrainingstatement.org/) is worth reading for how many artists feel about their work being used without a license. A pretty result does not answer that.
-
-I want better tools, and I want less time on the parts I do not care about. I also want to keep drawing, and trying ideas, and having opinions that survive a real attempt. Drawing does not have to make me a better engineer to earn its place here. I like it.
-
-## Sources
-
-- [@ketsus_art](https://www.instagram.com/ketsus_art/), my drawings
-- [Generative AI and story writing](https://doi.org/10.1126/sciadv.adn5290), Doshi and Hauser, 2024
-- [Generative AI and learning in high school math](https://doi.org/10.1073/pnas.2422633122), Bastani and others
-- [Agents with Taste](https://emilkowal.ski/ui/agents-with-taste), Emil Kowalski
+If you did draw the bicycle, go and find a real one now. You will see it better than you ever have.
