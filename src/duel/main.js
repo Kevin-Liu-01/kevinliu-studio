@@ -84,7 +84,7 @@ async function present(/** @type {any[]} */ events, id = run) {
       case 'item': {
         const t = sideOf(e.target), on = st.sides[t].active === slotOf(e.target), f = st.sides[t].team[slotOf(e.target)]; sfx(`bt.item.${e.item}`);
         tell(() => say(e.side === 'player' ? 'youUse' : 'rivalUses', { item: B(N.itemName(e.item, e.name)), card: B(titleOf(e.target)) }));
-        if (on) { FX.heal(t); A.bob(t, true); if (e.hp && e.hp[1] !== e.hp[0]) { H.pop(A.spot(t), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(t, e.hp[0], e.hp[1], f.maxHp); } else await wait(420); } else await wait(620);
+        if (on) { FX.heal(t); A.bob(t, true); if (e.hp && e.hp[1] !== e.hp[0]) { H.pop(() => A.spot(t), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(t, e.hp[0], e.hp[1], f.maxHp); } else await wait(420); } else await wait(620);
         plate(t, st); break;
       }
       case 'status': await doStatus(e, st); break;
@@ -150,10 +150,10 @@ async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
   const landed = async () => {
     if (share > 0.22 || crit) T.wince(to); A.struck(to, share); FX.land(d, to, { hard: share, crit, strong, weak }); A.shake(0.35 + share * 0.9 + (crit ? 0.3 : 0)); A.kick(to, 0.12 + share * 0.5);
     sfx(`bt.disc.${d.toLowerCase()}.hit`); sfx(crit ? 'bt.crit' : hits > 1 ? 'bt.hit.multi' : share > 0.33 ? 'bt.hit.heavy' : share > 0.15 ? 'bt.hit.medium' : 'bt.hit.light', { intensity: share });
-    H.pop(A.spot(to), `${hit.damage}`, crit ? 'crit' : strong ? 'strong' : weak ? 'weak' : ''); buzz(crit ? 45 : share > 0.2 ? 25 : 12); if (crit) H.shout(say('crit'), 'crit'); else if (strong) { H.shout(say('strong'), 'strong', hue.light); sfx('bt.strong'); } else if (weak) { H.shout(say('weak'), 'weak'); sfx('bt.resisted'); }
+    H.pop(() => A.spot(to), `${hit.damage}`, crit ? 'crit' : strong ? 'strong' : weak ? 'weak' : ''); buzz(crit ? 45 : share > 0.2 ? 25 : 12); if (crit) H.shout(say('crit'), 'crit'); else if (strong) { H.shout(say('strong'), 'strong', hue.light); sfx('bt.strong'); } else if (weak) { H.shout(say('weak'), 'weak'); sfx('bt.resisted'); }
     bar = H.health(tgt, hit.hp[0], hit.hp[1], tf.maxHp, 300 + share * 420); await freeze(crit ? 130 : share > 0.3 ? 95 : 55);
   };
-  await M.play({ id: e.card, move: e.move.id, side, name: d, power, hits, miss: missed, onHit: (i, n) => { if (i < n - 1) { const s = steps[i]; FX.tap(d, to); A.shake(0.28); A.flash(to, '#ffffff', 0.7, 80); sfx(`bt.disc.${d.toLowerCase()}.hit`); if (s) { H.pop(A.spot(to), `${s.damage}`, 'tap'); H.step(tgt, s.hp); } } else landed(); } });
+  await M.play({ id: e.card, move: e.move.id, side, name: d, power, hits, miss: missed, onHit: (i, n) => { if (i < n - 1) { const s = steps[i]; FX.tap(d, to); A.shake(0.28); A.flash(to, '#ffffff', 0.7, 80); sfx(`bt.disc.${d.toLowerCase()}.hit`); if (s) { H.pop(() => A.spot(to), `${s.damage}`, 'tap'); H.step(tgt, s.hp); } } else landed(); } });
   if (missed) { sfx('bt.miss'); H.shout(say('missed'), 'weak'); H.log(() => say('dodged', { card: B(named(tgt, who(tf.id).title)) })); await wait(420); }
   else { H.log(() => [say('lost', { card: B(named(tgt, who(tf.id).title)), n: Math.round((100 * hit.damage) / tf.maxHp) }), hits > 1 && say('inHits', { n: hits }), crit && say('crit'), strong ? say('strong') : weak && say('weak')].filter(Boolean).join(' · ')); await bar; plate(tgt, hit.state ?? match.state); await wait(130); }
 }
@@ -161,20 +161,20 @@ async function doMove(/** @type {any} */ e, /** @type {any[]} */ group) {
 async function doEffect(/** @type {any} */ e, /** @type {any} */ st) {
   const side = e.side, f = st.sides[side].team[slotOf(e.fighter)], on = st.sides[side].active === slotOf(e.fighter) && A.sides[side].out, nm = () => nameOf(side, e.fighter), t = e.effect;
   if (/Up$/.test(t) && t !== 'critUp') {
-    const key = t.replace('Up', ''), up = (e.amount ?? 1) > 0, w = () => N.stat(key); sfx('bt.fx.statup'); if (on) { A.bob(side, up); FX.rise(side, up); H.pop(A.spot(side), `${w()} ${up ? '+' : '−'}${Math.abs(e.amount)}`, up ? 'stat' : 'down'); }
+    const key = t.replace('Up', ''), up = (e.amount ?? 1) > 0, w = () => N.stat(key); sfx('bt.fx.statup'); if (on) { A.bob(side, up); FX.rise(side, up); H.pop(() => A.spot(side), `${w()} ${up ? '+' : '−'}${Math.abs(e.amount)}`, up ? 'stat' : 'down'); }
     plate(side, st); tell(() => say(up ? (Math.abs(e.amount) > 1 ? 'wayUp' : 'up') : 'dn', { card: B(nm()), stat: w() })); await wait(480);
-  } else if (/^(atk|def|spd)Down$/.test(t)) { const w = () => N.stat(t.slice(0, 3)); sfx('bt.fx.recoil'); if (on) { A.bob(side, false); FX.rise(side, false); H.pop(A.spot(side), `${w()} −${e.amount}`, 'down'); } plate(side, st); tell(() => say('dn', { card: B(nm()), stat: w() })); await wait(480); }
+  } else if (/^(atk|def|spd)Down$/.test(t)) { const w = () => N.stat(t.slice(0, 3)); sfx('bt.fx.recoil'); if (on) { A.bob(side, false); FX.rise(side, false); H.pop(() => A.spot(side), `${w()} −${e.amount}`, 'down'); } plate(side, st); tell(() => say('dn', { card: B(nm()), stat: w() })); await wait(480); }
   else if (t === 'refill' || t === 'wipe') { const line = () => N.battle(`ability.${t}`, { n: e.amount }); sfx(t === 'wipe' ? 'bt.fx.recoil' : 'bt.fx.statup'); if (on) { if (t === 'wipe') A.guard(side, false); A.bob(side, t !== 'wipe'); FX.rise(side, t !== 'wipe', t === 'wipe' ? undefined : '#8fd0ff'); } plate(side, st); tell(() => `${B(nm())}: ${esc(line())}`); await wait(480); }
   else if (t === 'critUp') { sfx('bt.fx.critup'); if (on) { A.bob(side); FX.rise(side, true, '#ffd931'); } tell(() => say('critUp', { card: B(nm()) })); await wait(480); }
   else if (t === 'barrier') { sfx('bt.fx.barrier'); if (on) { A.guard(side, true); FX.ring(A.AT[side], '#8fd0ff', { r: 2.8 }); } tell(() => say('barrier', { card: B(nm()) })); await wait(460); }
-  else if (t === 'heal' || t === 'drain') { sfx('bt.fx.heal'); tell(() => say('restores', { card: B(nm()), n: e.amount })); if (on && e.hp && e.hp[1] > e.hp[0]) { FX.heal(side); H.pop(A.spot(side), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 380); } else await wait(300); plate(side, st); }
-  else if (t === 'recoil') { sfx('bt.fx.recoil'); tell(() => say('recoil', { card: B(nm()), n: e.amount })); if (on && e.hp) { A.struck(side, 0.12); H.pop(A.spot(side), `${e.amount}`, 'weak'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); } plate(side, st); }
+  else if (t === 'heal' || t === 'drain') { sfx('bt.fx.heal'); tell(() => say('restores', { card: B(nm()), n: e.amount })); if (on && e.hp && e.hp[1] > e.hp[0]) { FX.heal(side); H.pop(() => A.spot(side), `+${e.hp[1] - e.hp[0]}`, 'heal'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 380); } else await wait(300); plate(side, st); }
+  else if (t === 'recoil') { sfx('bt.fx.recoil'); tell(() => say('recoil', { card: B(nm()), n: e.amount })); if (on && e.hp) { A.struck(side, 0.12); H.pop(() => A.spot(side), `${e.amount}`, 'weak'); await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); } plate(side, st); }
 }
 
 async function doStatus(/** @type {any} */ e, /** @type {any} */ st) {
   const side = e.side, f = st.sides[side].team[slotOf(e.fighter)], s = STATUS[e.status] ?? { name: e.status, hue: '#ffffff' }, nm = () => nameOf(side, e.fighter);
   if (e.change === 'applied') { sfx(`bt.status.${e.status}`); FX.ring(A.AT[side], s.hue, { r: 2.8 }); FX.pillar(A.AT[side], s.hue); A.flash(side, s.hue, 0.9, 320); plate(side, st); tell(() => say(/** @type {any} */ ({ burn: 'burning', poison: 'poisoned', sleep: 'slept', stun: 'stunned' })[e.status], { card: B(nm()) })); await wait(520); }
-  else if (e.change === 'tick') { sfx(`bt.status.${e.status}.tick`); A.flash(side, s.hue, 0.8, 240); A.struck(side, 0.08); H.caption(say('hurt', { card: B(nm()), status: N.condition(e.status) })); if (e.damage) H.pop(A.spot(side), `${e.damage}`, 'weak'); if (e.hp) await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); plate(side, st); }
+  else if (e.change === 'tick') { sfx(`bt.status.${e.status}.tick`); A.flash(side, s.hue, 0.8, 240); A.struck(side, 0.08); H.caption(say('hurt', { card: B(nm()), status: N.condition(e.status) })); if (e.damage) H.pop(() => A.spot(side), `${e.damage}`, 'weak'); if (e.hp) await H.health(side, e.hp[0], e.hp[1], f.maxHp, 300); plate(side, st); }
   else if (e.change === 'skip') { sfx('bt.status.skip'); A.bob(side, false); tell(() => say(e.status === 'sleep' ? 'asleep' : 'stuck', { card: B(nm()) })); await wait(620); }
   else if (e.change === 'cleared') { sfx('bt.status.clear'); plate(side, st); tell(() => say('shook', { card: B(nm()), status: N.condition(e.status) })); await wait(420); }
 }
