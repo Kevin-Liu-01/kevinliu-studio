@@ -1,105 +1,110 @@
-// A paper crane reading with its tail: seven marked-up sheets fanned behind it, four lacquered inks to stand on
-import { THREE, TAU, FACE, rbox, cyl, ball, tor, slab, poly, rod, fuse, sm } from '../kit.js';
+// A phoenix folded out of papers: marked-up pages for its tail, folded darts for its feathers, light along every crease; the four inks of
+// the project's mark spin round it as blades.
+import { THREE, TAU, FACE, rbox, tor, slab, poly, limb, eyes, fuse } from '../kit.js';
+import { S, at, dye, sheet } from '../print.js';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
-const S = 1024;
-/** Turn a solid, then move it. */
-const at = (geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (rx) geo.rotateX(rx); if (ry) geo.rotateY(ry); if (rz) geo.rotateZ(rz); return geo.translate(x, y, z); };
-/** Dye a solid one colour, darker towards its foot. Its uv sits on the sheet's blank corner, so it can join printed parts. */
-function dye(geo, hex, foot = 0.8) {
-  const p = geo.attributes.position.array, n = p.length / 3, q = new THREE.Color(hex), c = new Float32Array(p.length); let lo = Infinity, hi = -Infinity;
-  for (let i = 1; i < p.length; i += 3) { if (p[i] < lo) lo = p[i]; if (p[i] > hi) hi = p[i]; }
-  const d = (1 - foot) / (hi - lo || 1), e = foot - lo * d;
-  for (let i = 0; i < p.length; i += 3) { const s = e + p[i + 1] * d; c[i] = q.r * s; c[i + 1] = q.g * s; c[i + 2] = q.b * s; }
-  geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2).fill(4 / S), 2));
-  return geo;
-}
-/** Print the sheet's rectangle [x, y, w, h] (pixels) over a solid's front, `gw` by `gh`. */
-function print(geo, [x, y, w, h], gw, gh) {
-  const p = geo.attributes.position, n = p.count, u = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { u[i * 2] = (x + (p.getX(i) / gw + 0.5) * w) / S; u[i * 2 + 1] = 1 - (y + (0.5 - p.getY(i) / gh) * h) / S; }
-  geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-  return geo;
-}
 /** One line of type. */
-function word(c, s, x, y, px, fill, weight = 700, align = 'left', face = FACE) { c.font = `${weight} ${px}px ${face}`; c.textAlign = align; c.fillStyle = fill; c.fillText(s, x, y); }
-const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+function word(/** @type {any} */ c, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ px, /** @type {string} */ fill, weight = 700, align = 'left', face = FACE) { c.font = `${weight} ${px}px ${face}`; c.textAlign = align; c.fillStyle = fill; c.fillText(s, x, y); }
+const box = (/** @type {any} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ r, /** @type {string} */ fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 
-const CELL = (i) => [(i % 4) * 256, Math.floor(i / 4) * 340, 256, 340], INKS = ['#3fc23a', '#f26a1b', '#f7b04a', '#1a1614'];
+const CELL = (/** @type {number} */ i) => [(i % 4) * 256, Math.floor(i / 4) * 340, 256, 340], INKS = ['#3fc23a', '#f26a1b', '#f7b04a', '#1a1614'];
 // what is printed: seven pages of one paper, each marked by a reader, and the cloth on their backs
-function paint(c) {
+function paint(/** @type {any} */ c) {
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, S, S);
   const TOP = ['#f26a1b', '#3fae38', '#e0a11f', '#d2432a', '#2f8f7a', '#f26a1b', '#3fae38'];
-  const page = (i, draw) => { const [x, y, w, h] = CELL(i); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); c.fillStyle = '#fbf3e2'; c.fillRect(0, 0, w, h); box(c, 0, 0, w, 24, 0, TOP[i]); word(c, String(i + 1), w - 14, 330, 20, '#a08c6c', 700, 'right', SERIF); draw(); c.restore(); };
-  const text = (y, n, x = 24, w = 208) => { for (let r = 0; r < n; r++) box(c, x, y + r * 13, r === n - 1 ? w * 0.6 : w - ((r * 13) % 9), 5, 2, '#b3a68e'); }, mark = (x, y, w, h, hex) => { c.globalAlpha = 0.75; box(c, x, y, w, h, 3, hex); c.globalAlpha = 1; };
+  const page = (/** @type {number} */ i, /** @type {() => void} */ draw) => { const [x = 0, y = 0, w = 0, h = 0] = CELL(i); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); c.fillStyle = '#fbf3e2'; c.fillRect(0, 0, w, h); box(c, 0, 0, w, 24, 0, TOP[i] ?? ''); word(c, String(i + 1), w - 14, 330, 20, '#a08c6c', 700, 'right', SERIF); draw(); c.restore(); };
+  const text = (/** @type {number} */ y, /** @type {number} */ n, x = 24, w = 208) => { for (let r = 0; r < n; r++) box(c, x, y + r * 13, r === n - 1 ? w * 0.6 : w - ((r * 13) % 9), 5, 2, '#b3a68e'); }, mark = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {string} */ hex) => { c.globalAlpha = 0.75; box(c, x, y, w, h, 3, hex); c.globalAlpha = 1; };
   page(0, () => { mark(26, 40, 204, 62, '#ffe14a'); word(c, 'Attention Is', 128, 66, 30, '#2a1c12', 700, 'center', SERIF); word(c, 'All You Need', 128, 96, 30, '#2a1c12', 700, 'center', SERIF); word(c, 'Abstract', 128, 138, 20, '#2a1c12', 700, 'center', SERIF); mark(20, 163, 216, 30, '#8ff07a'); mark(20, 228, 150, 17, '#ffb35c'); text(154, 12); });
   page(1, () => { word(c, 'Figure 1', 24, 60, 24, '#2a1c12', 700, 'left', SERIF); [['#f26a1b', 24, 80], ['#3fae38', 136, 80], ['#e0a11f', 24, 164], ['#2f8f7a', 136, 164]].forEach(([h, x, y]) => { box(c, Number(x), Number(y), 96, 56, 8, String(h)); box(c, Number(x) + 14, Number(y) + 24, 68, 8, 4, '#ffffff'); }); c.strokeStyle = '#2a1c12'; c.lineWidth = 4; for (const x of [72, 184]) { c.beginPath(); c.moveTo(x, 138); c.lineTo(x, 162); c.stroke(); } text(244, 6); });
   page(2, () => { for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { const v = Math.exp(-((x - y) ** 2) / 3) * 0.8 + ((x * 7 + y * 5) % 9) * 0.03; c.fillStyle = `rgb(${255 - v * 45},${240 - v * 150},${215 - v * 190})`; c.fillRect(24 + x * 23.2, 44 + y * 23.2, 21, 21); } text(268, 4); });
   page(3, () => { word(c, 'QKᵀ', 142, 92, 40, '#2a1c12', 700, 'center', SERIF); c.fillStyle = '#2a1c12'; c.fillRect(92, 106, 100, 4); word(c, '√d', 142, 144, 38, '#2a1c12', 700, 'center', SERIF); word(c, 'V', 214, 120, 40, '#2a1c12', 700, 'center', SERIF); word(c, 'σ', 52, 122, 48, '#2a1c12', 700, 'center', SERIF); mark(20, 44, 216, 116, '#8ff07a'); text(186, 10); });
   page(4, () => { word(c, 'Table 2', 24, 60, 24, '#2a1c12', 700, 'left', SERIF); for (let r = 0; r < 8; r++) { if (r % 2) box(c, 20, 74 + r * 28, 216, 28, 0, '#efe2c6'); for (let q = 0; q < 3; q++) box(c, 28 + q * 74, 84 + r * 28, r ? 30 + ((r * 13 + q * 7) % 26) : 56, 8, 3, r ? '#8c7d63' : '#2a1c12'); } mark(20, 158, 216, 28, '#ffe14a'); });
-  page(5, () => { text(44, 6); box(c, 70, 128, 150, 136, 4, '#ffe14a'); c.strokeStyle = '#2a1c12'; c.lineWidth = 5; c.lineCap = 'round'; [[92, 160, 196], [92, 186, 180], [92, 212, 200]].forEach(([x, y, e]) => { c.beginPath(); c.moveTo(x, y); for (let q = x; q < e; q += 13) c.quadraticCurveTo(q + 4, y - 11, q + 13, y); c.stroke(); }); text(280, 3); });
+  page(5, () => { text(44, 6); box(c, 70, 128, 150, 136, 4, '#ffe14a'); c.strokeStyle = '#2a1c12'; c.lineWidth = 5; c.lineCap = 'round'; [[92, 160, 196], [92, 186, 180], [92, 212, 200]].forEach(([x = 0, y = 0, e = 0]) => { c.beginPath(); c.moveTo(x, y); for (let q = x; q < e; q += 13) c.quadraticCurveTo(q + 4, y - 11, q + 13, y); c.stroke(); }); text(280, 3); });
   page(6, () => { word(c, 'References', 24, 60, 26, '#2a1c12', 700, 'left', SERIF); for (let r = 0; r < 7; r++) { box(c, 24, 78 + r * 34, 22, 22, 5, r % 3 === 1 ? '#ead9b8' : '#3fae38'); if (r % 3 !== 1) { c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.beginPath(); c.moveTo(29, 89 + r * 34); c.lineTo(34, 94 + r * 34); c.lineTo(42, 83 + r * 34); c.stroke(); } box(c, 58, 80 + r * 34, 170, 6, 2, '#b3a68e'); box(c, 58, 92 + r * 34, 120, 6, 2, '#b3a68e'); } });
   // the back of a sheet: brown cloth, a stitched edge
-  c.fillStyle = '#4a2114'; c.fillRect(768, 340, 256, 340); c.fillStyle = 'rgba(255,190,130,.07)'; for (let i = 0; i < 340; i += 4) c.fillRect(768, 340 + i, 256, 1.5); for (let i = 0; i < 256; i += 4) c.fillRect(768 + i, 340, 1.5, 340); c.strokeStyle = '#f2a05c'; c.lineWidth = 4; c.setLineDash([12, 8]); c.strokeRect(784, 356, 224, 308); c.setLineDash([]); [[866, 480], [926, 480], [866, 540], [926, 540]].forEach(([x, y], i) => { c.fillStyle = i === 3 ? '#120e0c' : INKS[i]; c.beginPath(); c.arc(x, y, 27, 0, TAU); c.fill(); });
+  c.fillStyle = '#ffe6c4'; c.fillRect(768, 340, 256, 340); c.fillStyle = 'rgba(201,64,12,.10)'; for (let i = 0; i < 340; i += 4) c.fillRect(768, 340 + i, 256, 1.5); for (let i = 0; i < 256; i += 4) c.fillRect(768 + i, 340, 1.5, 340); c.strokeStyle = '#f26a1b'; c.lineWidth = 5; c.setLineDash([12, 8]); c.strokeRect(784, 356, 224, 308); c.setLineDash([]); [[866, 480], [926, 480], [866, 540], [926, 540]].forEach(([x = 0, y = 0], i) => { c.fillStyle = i === 3 ? '#120e0c' : INKS[i]; c.beginPath(); c.arc(x, y, 27, 0, TAU); c.fill(); });
   // the crane's own paper, pale lines of print over orange, and its white inside
   c.fillStyle = '#f0601a'; c.fillRect(0, 684, 384, 320); c.fillStyle = 'rgba(255,226,190,.34)'; for (let i = 0; i < 18; i++) c.fillRect(20 + (i % 5) * 9, 700 + i * 17, 300 - ((i * 37) % 90), 5);
   c.fillStyle = '#fff1dc'; c.fillRect(392, 684, 384, 320); c.fillStyle = '#e6d0ae'; for (let i = 0; i < 18; i++) c.fillRect(412, 700 + i * 17, 330 - ((i * 53) % 120), 4);
   word(c, 'SEVENFOLD', 900, 750, 38, '#f26a1b', 800, 'center');
   c.fillStyle = '#ffffff'; c.fillRect(0, S - 12, 12, 12);
 }
-const OUT = [0, 684, 384, 320], IN = [392, 684, 384, 320];
-/** Folded paper: flat faces with a front and a back, each printed. */
-function folds(faces, thick = 0.012) {
-  const P = [], N = [], U = [], c = [], A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3();
-  for (const [pts, front = OUT, back = IN, tint = 1] of faces) for (let i = 1; i < pts.length - 1; i++) {
-    const tri = [pts[0], pts[i], pts[i + 1]]; A.fromArray(tri[1]).sub(D.fromArray(tri[0])); B.fromArray(tri[2]).sub(D); A.cross(B).normalize();
-    for (const s of [1, -1]) for (const q of s > 0 ? tri : [tri[0], tri[2], tri[1]]) { P.push(q[0] + A.x * thick * s * 0.5, q[1] + A.y * thick * s * 0.5, q[2] + A.z * thick * s * 0.5); N.push(A.x * s, A.y * s, A.z * s); const r = s > 0 ? front : back; U.push((r[0] + 30 + ((q[0] + q[2] * 0.4 + 1.4) / 2.8) * (r[2] - 60)) / S, 1 - (r[1] + 30 + ((1.6 - q[1]) / 1.8) * (r[3] - 60)) / S); c.push(tint, tint, tint); }
+const OUT = [0, 684, 384, 320], IN = [392, 684, 384, 320], CLOTH = [768, 340, 256, 340], BLANK = [4, 1016, 0, 0], CREAM = '#fff3df', ORANGE = '#ff6a1a', AMBER = '#ffb23e', LEAF = '#45c83f', DARK = '#1f1a1a', RUST = '#c9400c';
+/**
+ * Folded paper: flat faces, each printed in front and dyed behind. A face is [points, front print, front dye, back print, back dye];
+ * the print is laid by the point's own x and y across `span` [x0, y0, w, h]. `out` turns every face away from the middle.
+ */
+function folds(/** @type {any[]} */ faces, /** @type {number[]} */ span, out = false, thick = 0.012) {
+  const P = /** @type {number[]} */ ([]), N = /** @type {number[]} */ ([]), U = /** @type {number[]} */ ([]), K = /** @type {number[]} */ ([]), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), C = new THREE.Color(), [sx = 0, sy = 0, sw = 1, sh = 1] = span;
+  for (const [pts, front = BLANK, fc = '#ffffff', back = BLANK, bc = '#ffffff'] of faces) for (let i = 1; i < pts.length - 1; i++) {
+    let tri = [pts[0], pts[i], pts[i + 1]]; A.fromArray(tri[1]).sub(D.fromArray(tri[0])); B.fromArray(tri[2]).sub(D); A.cross(B).normalize(); if (out && A.dot(D) < 0) { tri = [tri[0], tri[2], tri[1]]; A.negate(); }
+    for (const s of [1, -1]) { const r = s > 0 ? front : back; C.set(s > 0 ? fc : bc); for (const q of s > 0 ? tri : [tri[0], tri[2], tri[1]]) { P.push(q[0] + A.x * thick * s * 0.5, q[1] + A.y * thick * s * 0.5, q[2] + A.z * thick * s * 0.5); N.push(A.x * s, A.y * s, A.z * s); const u = (q[0] - sx) / sw; U.push((r[0] + (s > 0 ? u : 1 - u) * r[2]) / S, 1 - (r[1] + (1 - (q[1] - sy) / sh) * r[3]) / S); K.push(C.r, C.g, C.b); } }
   }
-  const g = new THREE.BufferGeometry(); for (const [n, a, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', c, 3]]) g.setAttribute(String(n), new THREE.BufferAttribute(new Float32Array(/** @type {number[]} */ (a)), Number(z))); return g;
+  const g = new THREE.BufferGeometry(); for (const [n, a, z] of /** @type {[string, number[], number][]} */ ([['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', K, 3]])) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), z)); return g;
 }
-const flipX = (f) => f.map(([pts, ...r]) => [pts.map(([x, y, z]) => [-x, y, z]).reverse(), ...r]);
+const both = (/** @type {any[]} */ f) => [...f, ...f.map(([pts, ...r]) => [pts.map(([x = 0, y = 0, z = 0]) => [-x, y, z]).reverse(), ...r])];
+/** A round thing with few sides, its faces left flat: paper wound, not modelled. */
+const facet = (/** @type {any} */ geo) => { const q = geo.index ? geo.toNonIndexed() : geo; q.computeVertexNormals(); return q; };
 
-/** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
+/** @param {any} k @returns {{ g: any, hover?: number, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), sheet = k.tex(S, S, paint), on = { vertexColors: true }, skin = (m) => { m.map = sheet; return m; };
-  const paper = skin(k.mat('#ffffff', { ...on, rough: 0.72 })), gloss = skin(k.mat('#ffffff', { ...on, rough: 0.14, coat: 1 })), brass = k.mat('#ffffff', { vertexColors: true, rough: 0.24, metal: 0.9 }), beamM = k.lit('#b6ff8a', 1.7), GOLD = '#f2b84a';
-  const put = (to, m, ...gs) => k.mesh(fuse(gs), m, 0, 0, 0, to);
-  // the four inks, laid as the mark is; the orange one carries the asterisk, the rest a view of the project each: search, chat, drafts
-  const flat = (geo, hex, x = 0, z = 0, ry = 0) => dye(at(geo, x, 0.232, z, 0, ry), hex, 1), lay = (geo) => geo.rotateX(-Math.PI / 2), MARK = [
+  const g = k.group(), all = k.group(0, 0, 0, g), body = k.group(0, 1.12, 0, all), map = sheet(k, paint), on = { vertexColors: true, map }, paper = k.mat('#ffffff', { ...on, rough: 0.55, coat: 0.15, emissive: '#5a2408', glow: 0.16 }), gloss = k.mat('#ffffff', { ...on, rough: 0.16, coat: 1 }), fire = k.energy('#ff9a2a', 1.35), crease = k.lit('#ffc65a', 1.15), GOLD = '#f2b84a';
+  const put = (/** @type {any} */ to, /** @type {any} */ m, /** @type {any[]} */ ...gs) => k.mesh(fuse(gs.flat(2)), m, 0, 0, 0, to);
+
+  // ---- the body: a crane base opened out, its breast the first page of the paper, embers in the folds
+  const A = [0, -0.1, 0.3], B = [0, 0.24, 0.5], C = [0, 0.6, 0.36], D = [0.3, 0.38, 0.12], E = [0, -0.36, 0.0], F = [0.22, 0.02, -0.26], Gp = [0, 0.56, -0.14], H = [0, 0.2, -0.56], I = [0, -0.1, -0.5], J = [0.2, -0.06, 0.12], M = [0.17, 0.24, 0.36], page0 = CELL(0), page6 = CELL(6);
+  put(body, paper, folds(both([[[A, J, M], page0, '#ffffff'], [[A, M, B], page0, '#ffffff'], [[B, M, C], page0, '#fff7ea'], [[M, D, C], OUT, '#ffffff'], [[J, D, M], OUT, '#ffe6d6'], [[A, E, J], OUT, '#e8b9a0'], [[E, F, J], OUT, '#ffffff'], [[J, F, D], OUT, '#ffd9c2'], [[E, I, F], OUT, '#d9a184'], [[C, D, Gp], IN, '#ffffff'], [[D, F, Gp], OUT, '#ffffff'], [[F, H, Gp], IN, '#fff0dc'], [[F, I, H], OUT, '#ffd0b4']]), [-0.3, -0.36, 0.6, 1.0], true),
+    // two turned-down collars at the shoulder, and a skirt of points under it
+    folds(both([[[[0.02, 0.62, 0.36], [0.4, 0.5, 0.06], [0.24, 0.2, 0.36]], BLANK, AMBER, BLANK, RUST], [[[0.02, 0.62, 0.36], [0.24, 0.2, 0.36], [0.05, 0.3, 0.53]], page6, '#ffffff', BLANK, ORANGE], [[[0.03, 0.6, -0.1], [0.4, 0.5, 0.06], [0.3, 0.34, -0.3]], BLANK, LEAF, BLANK, '#1f7a22'], [[[0.05, -0.12, 0.26], [0.26, 0.0, 0.1], [0.2, -0.56, 0.02]], BLANK, ORANGE, BLANK, RUST], [[[0.2, 0.0, 0.0], [0.27, 0.04, -0.28], [0.26, -0.5, -0.26]], BLANK, AMBER, BLANK, RUST], [[[0.0, -0.3, 0.12], [0.09, -0.24, 0.02], [0.0, -0.74, -0.08]], BLANK, CREAM, BLANK, ORANGE]]), [-0.4, -0.6, 0.8, 1.2]));
+  const seam = (/** @type {number[][]} */ p, r = 0.013) => limb(p, [r * 0.4, r, r, r * 0.4], 8, 5); k.mesh(fuse([1, -1].flatMap((s) => { const m = (/** @type {number[]} */ [x = 0, y = 0, z = 0]) => [x * s * 1.03, y, z + 0.012]; return [seam([A, M, D].map(m), 0.016), seam([B, M].map(m)), seam([E, J, D].map(m), 0.014), seam([C, M, J].map(m)), seam([F, D].map(m))]; }), at(new THREE.OctahedronGeometry(0.075, 0).scale(1, 1.6, 0.6), 0, 0.29, 0.53)), fire, 0, 0, 0, body).castShadow = false;
+
+  // ---- the neck, one long pleat; the head: a folded wedge, a hooked bill, three darts for a crest
+  const neck = k.group(0, 0.5, 0.26, body), rib = facet(limb([[0, -0.1, -0.02], [0, 0.16, 0.13], [0, 0.4, 0.15], [0, 0.64, 0.05], [0, 0.86, 0.08]], [0.2, 0.15, 0.115, 0.095, 0.09], 11, 6));
+  const rc = rib.attributes.position, band = dye(rib, '#ffffff', 1).attributes.color, cc = new THREE.Color(); for (let i = 0; i < rc.count; i += 3) { const y = ((rc.getY(i) + rc.getY(i + 1) + rc.getY(i + 2)) / 3 + 0.1) / 0.96, w = Math.floor(y * 11) % 2; cc.set(w ? CREAM : y > 0.7 ? RUST : ORANGE); for (let j = 0; j < 3; j++) band.setXYZ(i + j, cc.r, cc.g, cc.b); } put(neck, paper, rib, ...[0.12, 0.36, 0.6].map((y, i) => folds([[[[0, y + 0.2, -0.02 + [0.1, 0.12, 0.04][i]], [0.07, y + 0.05, [0.0, 0.0, -0.05][i]], [0, y - 0.02, [-0.32, -0.3, -0.26][i]], [-0.07, y + 0.05, [0.0, 0.0, -0.05][i]]], BLANK, [AMBER, LEAF, ORANGE][i], BLANK, RUST]], [0, 0, 1, 1])));
+  const head = k.group(0, 0.88, 0.09, neck), brow = [0.13, 0.13, 0.06], top = [0, 0.19, 0.0], nose = [0, 0.085, 0.26], cheek = [0.115, -0.03, 0.08], back = [0, 0.06, -0.2], chin = [0, -0.085, 0.12], tip = [0, -0.075, 0.6], mid = [0.045, 0.03, 0.3];
+  put(head, paper, folds(both([[[top, nose, brow], BLANK, ORANGE], [[brow, nose, mid], BLANK, CREAM], [[brow, mid, cheek], BLANK, CREAM], [[brow, cheek, back], BLANK, ORANGE], [[top, brow, back], BLANK, RUST], [[cheek, chin, back], BLANK, AMBER], [[cheek, mid, chin], BLANK, '#ffe2b8']]), [0, 0, 1, 1], true), folds(both([[[nose, [0, 0.07, 0.44], mid], BLANK, DARK], [[[0, 0.07, 0.44], tip, mid], BLANK, '#3a2a26']]), [0, 0, 1, 1], true), ...[[-0.6, 0.62, ORANGE, AMBER], [0, 0.8, AMBER, LEAF], [0.6, 0.62, ORANGE, AMBER]].map(([q, L, c1, c2]) => { const a = Number(q), l = Number(L), d = folds([[[[0, 0, 0], [0.075, l * 0.55, -0.03], [0, l, 0], [0, l * 0.5, 0.045]], BLANK, c1, BLANK, c2], [[[0, 0, 0], [0, l * 0.5, 0.045], [0, l, 0], [-0.075, l * 0.55, -0.03]], BLANK, c1, BLANK, c2]], [0, 0, 1, 1]); return at(d, 0, 0.13, -0.05, -0.85, 0, -a * 0.75); }));
+  const jaw = k.group(0, -0.01, 0.1, head); put(jaw, paper, folds(both([[[[0.05, 0, 0], [0, 0.0, 0.36], [0, -0.055, 0.05]], BLANK, '#2a2020'], [[[0.05, 0, 0], [0, 0.0, 0], [0, 0.0, 0.36]], BLANK, ORANGE]]), [0, 0, 1, 1])); const look = eyes(k, { iris: '#ff8a1a', white: '#fff6dc', lid: '#a33206', gap: 0.112, w: 0.052, h: 0.042, slant: 0.62, turn: 0.85, depth: 0.5 }); look.g.position.set(0, 0.075, 0.125); head.add(look.g);
+
+  // ---- the legs: two folded splints and three points each
+  const legs = [-1, 1].map((s) => { const l = k.group(s * 0.14, -0.2, -0.08, body); put(l, paper, facet(dye(limb([[0, 0.05, 0], [0, -0.2, 0.05], [0, -0.5, -0.05]], [0.09, 0.06, 0.03], 3, 4), RUST, 1)), ...[-0.5, 0, 0.5, Math.PI].map((q) => facet(dye(limb([[0, -0.48, -0.05], [Math.sin(q) * 0.14, -0.52, -0.05 + Math.cos(q) * 0.14], [Math.sin(q) * 0.24, -0.66, -0.05 + Math.cos(q) * 0.24]], [0.034, 0.034, 0.003], 3, 4), DARK, 1)))); return { s, l }; });
+
+  // ---- one feather of each kind, folded flat at the origin and pointing up: a dart, and a whole page on its quill
+  const PW = 0.82, PH = 1.1, QL = 0.82, dart = (/** @type {number[]} */ pr, /** @type {string} */ c1, /** @type {string} */ c2) => folds([[[[0, 0, 0], [0.17, 0.62, -0.07], [0, 0.56, 0.045]], BLANK, c1, BLANK, c2], [[[0, 0, 0], [0, 0.56, 0.045], [-0.17, 0.62, -0.07]], BLANK, c1, BLANK, c2], [[[0.17, 0.62, -0.07], [0.06, 1.02, -0.09], [0, 0.56, 0.045]], BLANK, c1, BLANK, c2], [[[0.06, 1.02, -0.09], [0, 1.2, -0.12], [0, 0.56, 0.045]], BLANK, c1, BLANK, c2], [[[-0.17, 0.62, -0.07], [0, 0.56, 0.045], [0, 1.2, -0.12]], BLANK, c1, BLANK, c2], [[[0, 0.12, 0.03], [0.125, 0.56, -0.02], [0, 0.98, -0.02], [0, 0.5, 0.07]], pr, '#ffffff', BLANK, c2], [[[0, 0.12, 0.03], [0, 0.5, 0.07], [0, 0.98, -0.02], [-0.125, 0.56, -0.02]], pr, '#fff0dc', BLANK, c2]], [-0.14, 0.06, 0.28, 0.98]);
+  const leaf = (/** @type {number} */ n, /** @type {string} */ hue) => { const f = /** @type {any[]} */ ([[[[0, 0, 0.02], [0.13, QL, -0.02], [0, QL + 0.05, 0.05]], BLANK, hue, BLANK, RUST], [[[0, 0, 0.02], [0, QL + 0.05, 0.05], [-0.13, QL, -0.02]], BLANK, hue, BLANK, RUST]]), COL = 6, ROW = 8, z = (/** @type {number} */ i, /** @type {number} */ v) => (i % 2 ? 0.03 : -0.012) - v * v * 0.2 + ((i / COL - 0.5) ** 2) * 0.16; for (let i = 0; i < COL; i++) for (let j = 0; j < ROW; j++) { const x0 = (i / COL - 0.5) * PW, x1 = ((i + 1) / COL - 0.5) * PW, v0 = j / ROW, v1 = (j + 1) / ROW; f.push([[[x0, QL + v0 * PH, z(i, v0)], [x1, QL + v0 * PH, z(i + 1, v0)], [x1, QL + v1 * PH, z(i + 1, v1)], [x0, QL + v1 * PH, z(i, v1)]], CELL(n), i % 2 ? '#fff4e4' : '#ffffff', CLOTH, i % 2 ? '#e8d8d0' : '#ffffff']); } // a turned corner, and the page's foot folded up in the project's colour
+    f.push([[[-PW / 2, QL, 0.03], [PW / 2, QL, 0.03], [0, QL + 0.2, 0.075]], BLANK, hue, BLANK, RUST]); return folds(f, [-PW / 2, QL, PW, PH]); };
+  // a feather is `at` a joint, turned `q` from upright, `k` its size, `j` whose it is: 0 and 1 the wings, 2 the tail
+  const FE = /** @type {any[]} */ ([]), hues = [ORANGE, LEAF, AMBER, DARK]; [-1, 1].forEach((s, j) => { [[0.92, 0.5, 18, 1.12], [0.95, 0.48, 40, 1.2], [0.92, 0.44, 62, 1.16], [0.84, 0.36, 82, 1.06], [0.68, 0.28, 100, 0.98], [0.5, 0.2, 116, 0.88], [0.32, 0.12, 131, 0.78], [0.14, 0.04, 146, 0.68]].forEach(([x = 0, y = 0, q = 0, e = 0], i) => FE.push({ j, s, p: [x * s, y, -i * 0.022], q, k: e, row: 0, geo: dart(CELL(i % 7), hues[[0, 2, 0, 1, 0, 2, 0, 1][i] ?? 0] ?? '', [RUST, '#c77a10', RUST, '#1f7a22'][i % 4] ?? '') })); [[0.86, 0.5, 66, 0.62], [0.66, 0.4, 84, 0.62], [0.46, 0.3, 100, 0.58], [0.26, 0.2, 118, 0.52], [0.08, 0.1, 136, 0.48]].forEach(([x = 0, y = 0, q = 0, e = 0], i) => FE.push({ j, s, p: [x * s, y, 0.07 - i * 0.012], q, k: e, row: 1, geo: dart(IN, i % 2 ? AMBER : CREAM, RUST) })); });
+  for (let i = 0; i < 7; i++) FE.push({ j: 2, s: 1, p: [0, 0, -Math.abs(i - 3) * 0.05 + i * 0.006], q: i - 3, k: 1.02 - Math.abs(i - 3) * 0.03, row: 2, geo: leaf([5, 3, 1, 0, 2, 4, 6][i] ?? 0, [ORANGE, LEAF, AMBER][i % 3] ?? '') });
+  const VN = FE.reduce((n, f) => n + f.geo.attributes.position.count, 0), plume = new THREE.BufferGeometry(), fp = new THREE.BufferAttribute(new Float32Array(VN * 3), 3), fn = new THREE.BufferAttribute(new Float32Array(VN * 3), 3), fu = new Float32Array(VN * 2), fc = new Float32Array(VN * 3); { let o = 0; for (const f of FE) { fu.set(f.geo.attributes.uv.array, o * 2); fc.set(f.geo.attributes.color.array, o * 3); o += f.geo.attributes.position.count; } } plume.setAttribute('position', fp); plume.setAttribute('normal', fn); plume.setAttribute('uv', new THREE.BufferAttribute(fu, 2)); plume.setAttribute('color', new THREE.BufferAttribute(fc, 3)); const plumes = k.mesh(plume, paper, 0, 0, 0, body); plumes.frustumCulled = false;
+  // the light in each crease: a sliver up the middle of every feather
+  const vein = new THREE.BufferGeometry(), VL = [[0, 0.04, 0.05], [0.011, 0.5, 0.085], [0, 1.02, -0.005], [-0.011, 0.5, 0.085]], VP = [[0, 0.03, 0.05], [0.02, 0.4, 0.075], [0, 0.86, 0.09], [-0.02, 0.4, 0.075]], vp = new THREE.BufferAttribute(new Float32Array(FE.length * 12), 3); vein.setAttribute('position', vp); vein.setIndex(FE.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map((n) => i * 4 + n))); const veins = k.mesh(vein, crease, 0, 0, 0, body); veins.frustumCulled = false; veins.castShadow = false;
+  const arms = [-1, 1].map((s) => { const w = k.group(s * 0.24, 0.36, -0.04, body); put(w, paper, facet(dye(limb([[-s * 0.06, 0, 0.02], [s * 0.42, 0.22, 0.03], [s * 0.98, 0.5, 0.0]], [0.12, 0.095, 0.03], 5, 4), ORANGE, 0.85))); return { s, w }; }), tail = k.group(0, 0.16, -0.5, body);
+
+  // ---- the four inks: blades that circle it; orange carries the asterisk, the rest a view of the project each: search, chat, drafts
+  const flat = (/** @type {any} */ geo, /** @type {string} */ hex, x = 0, z = 0, ry = 0) => [1, -1].map((s) => dye(at(geo.clone(), x, 0.05, z, 0, ry).scale(1, s, 1), hex, 1)), lay = (/** @type {any} */ geo) => geo.rotateX(-Math.PI / 2), MARK = [
     () => [flat(tor(0.14, 0.03, 32).rotateX(Math.PI / 2), '#103d12', -0.04, -0.05), flat(rbox(0.2, 0.05, 0.065, 0.02, 2), '#103d12', 0.13, 0.13, -Math.PI / 4)],
     () => [0, 1, 2].map((q) => flat(rbox(0.46, 0.05, 0.1, 0.02, 2), '#1a1614', 0, 0, (q / 3) * Math.PI)),
-    () => [flat(lay(slab(poly([[-0.2, -0.1, 0.07], [-0.1, -0.1, 0.01], [-0.12, -0.2, 0.01], [0.0, -0.1, 0.01], [0.2, -0.1, 0.07], [0.2, 0.15, 0.07], [-0.2, 0.15, 0.07]]), 0.05, 0.012, 2, 6)), '#5b3208'), ...[-1, 0, 1].map((q) => flat(ball(0.028, 10), '#fff1dc', q * 0.09, -0.02))],
-    () => [flat(lay(slab(poly([[-0.14, -0.2, 0.03], [0.14, -0.2, 0.03], [0.14, 0.2, 0.03], [-0.14, 0.2, 0.03]]), 0.05, 0.012, 2, 4)), '#fff1dc'), ...[-0.1, -0.02, 0.06].map((z, q) => flat(rbox(q === 2 ? 0.12 : 0.19, 0.03, 0.03, 0.008, 1).translate(0, 0.02, 0), '#f26a1b', q === 2 ? -0.035 : 0, z))]];
-  const spots = [[-0.52, -0.46], [0.52, -0.46], [-0.52, 0.52], [0.52, 0.52]].map(([x, z], i) => {
-    const p = k.group(x, 0, z, g), star = MARK[i]();
-    put(p, gloss, dye(new THREE.LatheGeometry([[0, 0], [0.44, 0], [0.5, 0.04], [0.51, 0.12], [0.47, 0.19], [0.4, 0.215], [0, 0.22]].map(([a, b]) => new THREE.Vector2(a, b)), 56), INKS[i], 0.55), ...star); put(p, brass, dye(at(tor(0.505, 0.016, 56), 0, 0.055, 0, Math.PI / 2), GOLD), dye(at(tor(0.36, 0.008, 48), 0, 0.216, 0, Math.PI / 2), GOLD)); return p;
-  });
-  // the seven sheets, bent a little, on one brass pin
-  const bend = (geo) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + p.getX(i) ** 2 * 0.24 + Math.max(0, p.getY(i)) ** 2 * 0.1); geo.computeVertexNormals(); return geo; }, PW = 0.84, PH = 1.115;
-  const tail = k.group(0, 0.62, -0.5, g), sheets = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-    const p = k.group(0, 0, 0, tail), q = k.group(0, 1.06, 0, p), grid = () => new THREE.PlaneGeometry(PW, PH, 8, 8), face = bend(print(grid(), CELL([5, 3, 1, 0, 2, 4, 6][i]), PW, PH)).translate(0, 0, 0.012), rear = print(grid(), [768, 340, 256, 340], PW, PH), ip = rear.index.array; for (let j = 0; j < ip.length; j += 3) { const s = ip[j]; ip[j] = ip[j + 1]; ip[j + 1] = s; } bend(rear).translate(0, 0, -0.012);
-    put(q, paper, face, rear, dye(bend(new THREE.BoxGeometry(PW, PH, 0.022, 8, 8, 1)), '#ead9bb'), dye(at(rbox(0.13, 0.2, 0.03, 0.012, 1), (i - 3) * 0.08, PH / 2 + 0.04, 0.09), INKS[[1, 0, 2][i % 3]])); put(p, brass, dye(rod([0, 0.02, 0], [0, 0.56, -0.012], 0.024, 8), GOLD)); return [p, q];
-  });
-  put(tail, gloss, dye(at(cyl(0.2, 0.1, 40), 0, 0, 0.12, Math.PI / 2), INKS[1]), ...[0, 1, 2].map((q) => dye(at(rbox(0.26, 0.055, 0.04, 0.015, 1), 0, 0, 0.185, 0, 0, (q / 3) * Math.PI), '#1a1614')), dye(at(cyl(0.17, 0.06, 36), 0, 0, -0.1, Math.PI / 2), '#1a1614')); put(tail, brass, dye(at(tor(0.2, 0.02, 40), 0, 0, 0.17), GOLD), dye(at(ball(0.07, 16), 0, 0, -0.13), GOLD), dye(rod([0, -0.48, -0.02], [0, -0.1, -0.02], 0.045, 14), GOLD), dye(at(cyl(0.2, 0.05, 28), 0, -0.42, -0.02), GOLD));
-  const beam = k.mesh(at(rbox(0.9, 0.026, 0.03, 0.01, 1), 0, 0, 0.1), beamM, 0, 0, 0, sheets[3][1]); beam.castShadow = false;
-  // the crane, folded from a printed page
-  const bird = k.group(0, 0.22, 0.3, g), SHADE = 0.78, body = [[[[0, 0.02, 0.34], [0.2, 0.36, 0], [0, 0.5, 0.36]]], [[[0, 0.02, 0.34], [0, 0, -0.32], [0.2, 0.36, 0]], OUT, IN, SHADE], [[[0, 0, -0.32], [0, 0.5, -0.34], [0.2, 0.36, 0]], OUT, IN, 0.9], [[[0, 0.5, 0.36], [0.2, 0.36, 0], [0, 0.62, 0]], IN, IN]];
-  put(bird, paper, folds([...body, ...flipX(body)]), folds([[[[0, 0.06, -0.28], [0.06, 0.42, -0.3], [0, 0.84, -0.46]]], [[[0, 0.84, -0.46], [-0.06, 0.42, -0.3], [0, 0.06, -0.28]], OUT, IN, SHADE], [[[0, 0.84, -0.46], [0.06, 0.42, -0.3], [-0.06, 0.42, -0.3]], IN]]));
-  bird.scale.setScalar(1.18);
-  const neck = k.group(0, 0.2, 0.26, bird), nk = [[[[0, -0.14, 0.06], [0.085, 0.14, 0.02], [0.03, 0.92, 0.42]]], [[[0, -0.14, 0.06], [0.03, 0.92, 0.42], [-0.03, 0.92, 0.42], [-0.085, 0.14, 0.02]].reverse(), OUT, IN, 1.05], [[[0.085, 0.14, 0.02], [-0.085, 0.14, 0.02], [-0.03, 0.9, 0.34], [0.03, 0.9, 0.34]], IN, IN], [[[0.085, 0.14, 0.02], [0.03, 0.9, 0.34], [0.03, 0.92, 0.42]], OUT, IN, SHADE]]; put(neck, paper, folds([...nk, ...flipX([nk[0], nk[3]])]));
-  const headG = k.group(0, 0.92, 0.38, neck), hd = [[[[0.07, 0.1, 0], [0, 0.0, 0.42], [0, 0.16, 0.04]], OUT, IN, 1.05], [[[0.07, 0.1, 0], [0.03, -0.05, 0.02], [0, 0.0, 0.42]], OUT, IN, 0.85], [[[0.07, 0.1, 0], [0, 0.16, 0.04], [0, 0.06, -0.1]], OUT, IN, 0.9], [[[0.07, 0.1, 0], [0, 0.06, -0.1], [0.03, -0.05, 0.02]], OUT, IN, SHADE]]; put(headG, paper, folds([...hd, ...flipX(hd)]));
-  put(headG, gloss, ...[-1, 1].map((s) => dye(at(ball(0.026, 12), s * 0.05, 0.085, 0.1), '#1a1614', 1))); put(headG, brass, ...[-1, 1].flatMap((s) => [dye(at(tor(0.062, 0.009, 26), s * 0.078, 0.085, 0.13, 0, s * 0.5), GOLD), dye(rod([s * 0.13, 0.095, 0.1], [s * 0.05, 0.1, -0.07], 0.006, 6), GOLD)]), dye(rod([-0.025, 0.1, 0.16], [0.025, 0.1, 0.16], 0.008, 6), GOLD));
-  const wing = [[[[0, 0, 0.3], [1.0, 0.34, 0.12], [0.62, 0.2, -0.12], [0, 0, 0.0]], OUT, IN, 1.05], [[[0, 0, 0.0], [0.62, 0.2, -0.12], [1.0, 0.34, 0.12], [0.72, 0.1, -0.42], [0, -0.02, -0.3]], OUT, IN, 0.88]];
-  const wings = [1, -1].map((s) => { const p = k.group(s * 0.03, 0.52, 0.02, bird); put(p, paper, folds(s > 0 ? wing.map(([q, ...r]) => [q, ...r]) : flipX(wing))); return p; });
-  return { g, tick(t, a) {
-    const j = a.hurt * Math.sin(t * 56), br = Math.sin(t * 1.5);
-    // the tail opens like a hand of cards
-    for (let i = 0; i < 7; i++) { const [p, q] = sheets[i], n = i - 3; p.rotation.z = -n * (0.33 + a.charge * 0.05 - a.hurt * 0.12 + br * 0.006) + j * 0.02 * n; p.position.z = -Math.abs(n) * (0.058 + a.strike * 0.05) + n * 0.014; q.position.y = 1.06 + Math.sin(t * 1.4 - i * 0.6) * 0.015 + a.charge * 0.1 + a.strike * 0.06; q.rotation.set(a.strike * 0.35 - a.charge * 0.1, Math.sin(t * 1.1 - i * 0.7) * 0.05 + a.strike * n * 0.03, 0); }
-    tail.rotation.x = -0.05 + a.strike * 0.16 + j * 0.04; beam.position.y = Math.sin(t * (1.4 + a.charge * 3)) * 0.42; beam.scale.y = 1 + a.charge * 2.5;
-    for (let i = 0; i < 4; i++) { const p = spots[i]; p.position.y = Math.max(0, Math.sin(t * 2.2 - i * 1.4)) * 0.03 + a.charge * (0.06 + (i % 2) * 0.05); p.rotation.y = t * 0.15 * (i % 2 ? 1 : -1) + a.charge * 2; p.rotation.z = j * 0.08; }
-    // it reads: down a line, back up, and once in a while a look about
-    const look = sm(0.72, 0.8, (t * 0.16) % 1) * sm(1, 0.92, (t * 0.16) % 1); neck.rotation.set(0.05 + br * 0.03 - a.charge * 0.34 + a.strike * 0.62 + j * 0.1, look * 0.4, 0); headG.rotation.set(0.2 + Math.sin(t * 2.3) * 0.07 * (1 - look) - a.charge * 0.1 - a.strike * 0.75 + a.hurt * 0.4, Math.sin(t * 1.15) * 0.22 + look * 0.5, 0);
-    bird.position.set(0, 0.24 + br * 0.015 + a.charge * 0.24 + a.strike * 0.1, 0.3 + a.strike * 0.4); bird.rotation.set(-a.charge * 0.14 + a.strike * 0.2 + j * 0.05, 0, j * 0.06);
-    const flap = Math.sin(t * 1.5 + 0.4) * 0.07 + a.charge * (0.5 + Math.sin(t * 16) * 0.22) - a.strike * 0.45 - a.hurt * 0.4 + a.go * Math.sin(t * 20) * 0.2; wings[0].rotation.z = flap; wings[1].rotation.z = -flap;
+    () => [flat(lay(slab(poly([[-0.2, -0.1, 0.07], [-0.1, -0.1, 0.01], [-0.12, -0.2, 0.01], [0.0, -0.1, 0.01], [0.2, -0.1, 0.07], [0.2, 0.15, 0.07], [-0.2, 0.15, 0.07]]), 0.05, 0.012, 2, 6)), '#5b3208')],
+    () => [flat(lay(slab(poly([[-0.14, -0.2, 0.03], [0.14, -0.2, 0.03], [0.14, 0.2, 0.03], [-0.14, 0.2, 0.03]]), 0.05, 0.012, 2, 4)), '#fff1dc')]];
+  // a flipped solid shows its inside: turn its faces back
+  const mend = (/** @type {any} */ geo) => { const p = geo.attributes.position, n = geo.attributes.normal, a3 = new THREE.Vector3(), b3 = new THREE.Vector3(), c3 = new THREE.Vector3(); for (let i = 0; i < p.count; i += 3) { a3.fromBufferAttribute(p, i); b3.fromBufferAttribute(p, i + 1).sub(a3); c3.fromBufferAttribute(p, i + 2).sub(a3); b3.cross(c3); if (b3.x * n.getX(i) + b3.y * n.getY(i) + b3.z * n.getZ(i) < 0) for (const q of [p, n]) { const x = q.getX(i + 1), y = q.getY(i + 1), z = q.getZ(i + 1); q.setXYZ(i + 1, q.getX(i + 2), q.getY(i + 2), q.getZ(i + 2)); q.setXYZ(i + 2, x, y, z); } } return geo; };
+  const blades = [0, 1, 2, 3].map((i) => { const p = k.group(0, 0, 0, all), hex = INKS[i] ?? '', teeth = Array.from({ length: 6 }, (_, n) => dye(slab(poly([[0.38, -0.12, 0.01], [0.5, -0.05, 0.02], [0.63, 0.16, 0.01], [0.4, 0.13, 0.01]]), 0.03, 0.012, 1, 3).rotateX(-Math.PI / 2).rotateY((n / 6) * TAU), GOLD, 1)); k.mesh(mend(fuse(dye(new THREE.LatheGeometry([[0, -0.06], [0.36, -0.055], [0.42, -0.03], [0.47, 0], [0.42, 0.03], [0.36, 0.055], [0, 0.06]].map(([a = 0, b = 0]) => new THREE.Vector2(a, b)), 48), hex, 0.75), dye(tor(0.445, 0.017, 44).rotateX(Math.PI / 2), GOLD, 1), teeth, (MARK[i]?.() ?? []).flat(2))), gloss, 0, 0, 0, p); return p; });
+
+  const Wm = [0, 1, 2].map(() => new THREE.Matrix4()), Mx = new THREE.Matrix4(), rot = new THREE.Matrix4(), X = new THREE.Euler(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), one = new THREE.Vector3(), O = new THREE.Vector3(), Z = new THREE.Vector3(); let run = 0, last = 0;
+  return { g, hover: 0.34, tick(t, a) {
+    const c = a.charge, st = a.strike, h = a.hurt, go = Math.min(1, Math.abs(a.go)), dt = Math.min(0.05, Math.max(0, t - last)), sh = h * Math.sin(t * 46), beat = Math.sin(t * (2.3 + go * 9)); last = t; run += dt * (0.8 + c * 5 + go * 1.5);
+    all.position.set(sh * 0.05, Math.sin(t * 2.3 - 0.8) * 0.055 + c * 0.1 - h * 0.12, 0); body.position.z = -c * 0.22 + st * 0.45 - h * 0.2; body.rotation.set(-0.12 - c * 0.26 + st * 0.55 - h * 0.32 + go * 0.55, 0.14 * (1 - st) + sh * 0.05, -0.06 + Math.sin(t * 0.7) * 0.03 + sh * 0.06);
+    fire.emissiveIntensity = 1.35 + Math.sin(t * 5) * 0.08 + c * 1.2 + st * 0.7 - h * 0.8; crease.color.setRGB(1, 0.62, 0.2).multiplyScalar(1.1 + c * 1.0 + st * 0.6 - h * 0.6);
+    neck.rotation.set(0.12 + beat * 0.03 - c * 0.5 + st * 0.62 - h * 0.55 + go * 0.3, (0.24 + Math.sin(t * 0.6) * 0.12) * (1 - c - st * 0.7), sh * 0.1); head.rotation.set(0.1 - beat * 0.03 + c * 0.55 - st * 0.8 + h * 0.1 - go * 0.6, (0.1 + Math.sin(t * 0.47) * 0.18) * (1 - c), sh * 0.2); jaw.rotation.x = 0.1 + st * 0.55 + h * 0.35 + c * 0.1; look.look(t, a);
+    legs.forEach((l, i) => l.l.rotation.set(0.35 + (i ? 0.25 : 0) + Math.sin(t * 1.8 + i) * 0.06 + c * 0.3 - st * 1.5 + go * 0.7 - h * 0.6, 0, l.s * 0.12));
+    const up = -0.2 + beat * (0.13 + go * 0.42) + c * 0.7 - st * 0.25 - h * 0.32, sweep = 0.12 - c * 0.4 + st * 0.85 + h * 0.6 - go * 0.3; arms.forEach((w, i) => { w.w.rotation.set(-0.12 + st * 0.2, -w.s * sweep, w.s * up); w.w.updateMatrix(); Wm[i]?.copy(w.w.matrix); });
+    tail.rotation.set(-0.2 - c * 0.2 - h * 0.5 - go * 0.55, 0, Math.sin(t * 1.2) * 0.04 + sh * 0.1); tail.updateMatrix(); Wm[2]?.copy(tail.matrix); const fan = 0.32 + Math.sin(t * 1.5) * 0.012 - c * 0.13 + st * 0.07 - h * 0.17 - go * 0.12;
+    let o = 0; FE.forEach((f, n) => {
+      const lag = Math.sin(t * (2.3 + go * 9) - 0.8 - n * 0.12); if (f.row === 2) { X.set(-Math.abs(f.q) * 0.05 + Math.sin(t * 1.4 - f.q * 0.5) * 0.03 + sh * 0.1 * (n % 3), f.q * 0.06, -f.q * fan, 'ZYX'); } else { const q = (62 + (f.q - 62) * (1 + c * 0.1 - h * 0.45 - st * 0.12) + h * Math.sin(n * 2.4) * 12) * (Math.PI / 180); X.set(-0.1 - lag * (0.05 + go * 0.1), f.s * 0.12, -f.s * q, 'ZYX'); }
+      Mx.compose(P.set(f.p[0], f.p[1], f.p[2]), Q.setFromEuler(X), one.setScalar(f.k)); const W = Wm[f.j]; if (W) Mx.premultiply(W); rot.extractRotation(Mx); const p = f.geo.attributes.position, m = f.geo.attributes.normal; for (let i = 0; i < p.count; i++, o++) { P.fromBufferAttribute(p, i).applyMatrix4(Mx); fp.setXYZ(o, P.x, P.y, P.z); P.fromBufferAttribute(m, i).applyMatrix4(rot); fn.setXYZ(o, P.x, P.y, P.z); }
+      const V = f.row === 2 ? VP : VL; for (let i = 0; i < 4; i++) { const v = V[i] ?? []; P.set(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0).applyMatrix4(Mx); vp.setXYZ(n * 4 + i, P.x, P.y, P.z); } }); fp.needsUpdate = fn.needsUpdate = vp.needsUpdate = true;
+    // the inks: on a tilted ring round it; drawn in and whirling to gather, thrown out ahead in a row to strike
+    blades.forEach((b, i) => { const q = run + (i / 4) * TAU, r = 1.42 - c * 0.35 + h * 0.15; O.set(Math.cos(q) * r, 0.92 + Math.sin(q + 0.6) * 0.42 + c * 0.25, Math.sin(q) * r * 0.85); Z.set((i - 1.5) * 0.52, 0.95 + (i % 2) * 0.35, 1.75 + (i % 2) * 0.25); b.position.lerpVectors(O, Z, st); b.rotation.set(1.05 - st * 0.75 + Math.sin(t + i) * 0.15 + h * i, t * (1.6 + c * 9 + st * 14) * (i % 2 ? 1 : -1), 0.2 * Math.cos(q)); b.scale.setScalar(0.62 + c * 0.08 + st * 0.1); });
   } };
 }
