@@ -10,7 +10,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 /** @type {Record<string, number>} */
-const PICK = { 'aurematica.all-93-frames': 15, 'princeton-td.eq-smasher': 7, 'emberfold.wheel-rush': 13, 'redline.inline-flags': 9, 'aurematica.golden-grid': 14, 'aurematica.paper-and-ink': 13, 'aurematica.spiral-wordmark': 9, 'lootbox-simulator.crate-opening': 9, 'lootbox-simulator.portal-summon': 15 };
+// a frame, or below 1 a share of the move's time
+const PICK = { 'prototemplate.27-directions': 0.66, 'aurematica.all-93-frames': 15, 'princeton-td.eq-smasher': 7, 'emberfold.wheel-rush': 13, 'redline.inline-flags': 9, 'aurematica.golden-grid': 14, 'aurematica.paper-and-ink': 13, 'aurematica.spiral-wordmark': 9, 'lootbox-simulator.crate-opening': 9, 'lootbox-simulator.portal-summon': 15 };
 const [base = 'http://localhost:4321', want = 'all', ...rest] = process.argv.slice(2), sheets = rest.find((a) => a.startsWith('--sheet='))?.slice(8) ?? '';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
 const OUT = new URL('../../src/duel/previews/', import.meta.url).pathname, W = 1120, H = 630, CROP = { left: 0, top: 120, width: W, height: 420 };
@@ -52,11 +53,11 @@ for (const id of ids) {
     if (one.length && !one.includes(`${id}.${m.id}`)) continue;
     if (m.as) await p.evaluate(async ([id, as]) => { const { A } = /** @type {any} */ (window).__duel, cast = (await import(/** @type {any} */ (document.querySelector('.duel')).dataset.cast)).CAST; await A.cast('player', { ...cast[/** @type {string} */ (id)], .../** @type {any} */ (as) }); A.place('player'); }, [id, m.as]);
     await p.evaluate(([id, m]) => { const w = /** @type {any} */ (window), { A, FX, M, setSpeed } = w.__duel; w.__done = false; setSpeed(0.5); A.shot(m.power ? 'player' : 'seeplayer', 0, { idle: 0 }); M.play({ id, move: m.id, side: 'player', name: m.d, power: m.power || 60, hits: m.hits, support: !m.power, onHit: (/** @type {number} */ i, /** @type {number} */ n) => { if (i < n - 1) FX.tap(m.d, 'rival'); else A.struck('rival', 0.3); } }).then(() => { w.__done = true; }); }, /** @type {[string, any]} */ ([id, m]));
-    /** @type {{ png: Buffer, k: number }[]} */ const all = [];
-    for (let i = 0; i < 40; i++) { const done = await p.evaluate(() => /** @type {any} */ (window).__done); const png = await p.screenshot({ clip: { x: 0, y: 0, width: W, height: H } }); all.push({ png, k: await worth(png) }); if (done) break; await p.waitForTimeout(90); }
+    /** @type {{ png: Buffer, k: number, t: number }[]} */ const all = [];
+    for (let i = 0; i < 40; i++) { const done = await p.evaluate(() => /** @type {any} */ (window).__done); const t = Date.now(), png = await p.screenshot({ clip: { x: 0, y: 0, width: W, height: H } }); all.push({ png, k: await worth(png), t }); if (done) break; await p.waitForTimeout(90); }
     await p.evaluate(() => { const { setSpeed, A } = /** @type {any} */ (window).__duel; setSpeed(3); A.shot('wide', 0); }); await p.waitForTimeout(450);
     // the wind-up and the settling are the fighter alone: look between them
-    const from = Math.floor(all.length * 0.22), to = Math.max(from + 1, Math.ceil(all.length * 0.86)), mid = all.slice(from, to), key = `${id}.${m.id}`, best = all[PICK[key] ?? from + mid.reduce((a, x, i) => (x.k > (mid[a]?.k ?? -Infinity) ? i : a), 0)] ?? all[0];
+    const from = Math.floor(all.length * 0.22), to = Math.max(from + 1, Math.ceil(all.length * 0.86)), mid = all.slice(from, to), key = `${id}.${m.id}`, pick = PICK[key], t0 = all[0]?.t ?? 0, share = (/** @type {number} */ q) => { const t = t0 + ((all.at(-1)?.t ?? t0) - t0) * q; return all.reduce((a, x, i) => (Math.abs(x.t - t) < Math.abs((all[a]?.t ?? 0) - t) ? i : a), 0); }, best = all[(pick !== undefined && pick < 1 ? share(pick) : pick) ?? from + mid.reduce((a, x, i) => (x.k > (mid[a]?.k ?? -Infinity) ? i : a), 0)] ?? all[0];
     if (!best) continue;
     await sharp(best.png).extract(CROP).resize(560, 210).webp({ quality: 70 }).toFile(path.join(OUT, `${key}.webp`));
     if (sheets) { const cells = await Promise.all(all.map(async (x, i) => ({ input: await sharp(x.png).extract(CROP).resize(280, 105).toBuffer(), left: (i % 6) * 280, top: Math.floor(i / 6) * 105 }))); await sharp({ create: { width: 1680, height: Math.ceil(all.length / 6) * 105, channels: 3, background: '#000' } }).composite(cells).jpeg({ quality: 75 }).toFile(path.join(sheets, `pv-${key}.jpg`)); }
