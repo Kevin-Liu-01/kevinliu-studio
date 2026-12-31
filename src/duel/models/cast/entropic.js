@@ -61,7 +61,7 @@ function paint(/** @type {any} */ c) {
 }
 /** Cloth and other sheets: a grid over `f(u, v)`, with cells left out where `hole(i, j)` says so. */
 function sheetOf(/** @type {number} */ nx, /** @type {number} */ ny, /** @type {(u: number, v: number) => number[]} */ f, hole = (/** @type {number} */ _i, /** @type {number} */ _j) => false, back = false) {
-  const p = [], ix = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { p.push(...f(i / nx, j / ny)); if (i < nx && j < ny && !hole(i, j)) { const a = j * (nx + 1) + i; back ? ix.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1) : ix.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); } }
+  const p = [], ix = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { p.push(...f(i / nx, j / ny)); if (i < nx && j < ny && !hole(i, j)) { const a = j * (nx + 1) + i; ix.push(...(back ? [a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1] : [a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2])); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
 const A0 = 0.6;

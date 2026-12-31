@@ -1,7 +1,7 @@
 // Agent Machines as a gear titan: its chest is the worker's own gear with its face on it, four driven gears turn in its shoulders
 // and hips, its forearms are server racks that end in fists, and green crystal, its saved files, stands along its back.
 // `a.off` 0..1 shuts it down (Files Survive): the light goes out of it, the gears stop, and it hangs there.
-import { THREE, TAU, FACE, rbox, cyl, tor, lathe, poly, slab, ball, fuse, limb, shard, sculpt, sd } from '../kit.js';
+import { THREE, TAU, rbox, cyl, tor, lathe, poly, slab, ball, fuse, limb, shard, sculpt, sd } from '../kit.js';
 import { at, dye, print, decal, sheet, word, pad, MONO } from '../print.js';
 
 const BLK = '#191f22', COAL = '#2a3338', BONE = '#eef1ee', ALU = '#c2cad2', GUN = '#69747d', GRN = '#35e07c', m = 0.052;

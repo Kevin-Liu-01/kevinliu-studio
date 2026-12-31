@@ -4,7 +4,7 @@ import { TAU, rbox, cyl, ball, tor, poly, slab, fuse, limb, eyes } from '../kit.
 import { at, dye, decal, wrap, sheet, word } from '../print.js';
 
 const INK = '#171c2b', SLATE = '#2c3654', PAPER = '#f7eee0', RED = '#e2432c', BLUE = '#2f6bff', SIL = '#d5dbe6';
-const PIC = [0, 0, 576, 326], REAR = [576, 0, 448, 252], NAME = [576, 256, 448, 76], GLOBE = [0, 632, 640, 320], TAG = [648, 632, 372, 90], MARK = [648, 730, 180, 180];
+const PIC = [0, 0, 576, 326], NAME = [576, 256, 448, 76], GLOBE = [0, 632, 640, 320], TAG = [648, 632, 372, 90], MARK = [648, 730, 180, 180];
 const mini = (/** @type {number} */ i) => [(i % 4) * 256 + 2, 338 + Math.floor((i % 8) / 4) * 144, 252, 140];
 // the 8 by 8 dot pattern the editor prints pictures with
 const B8 = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];

@@ -2,10 +2,10 @@
 // between them is its one eye. It fights with two pointers, one for each model in a run, held in gauntlets; the keys of a run's steps
 // turn round its waist as a ring blade, and the runs it has watched hang behind it as a cloak.
 import { THREE, TAU, rbox, cyl, ball, tor, poly, slab, holed, fuse, limb, shard } from '../kit.js';
-import { at, dye, print, decal, sheet, word, pad, MONO } from '../print.js';
+import { at, dye, decal, sheet, word, pad, MONO } from '../print.js';
 
 const NIGHT = '#281a40', INK = '#1a1029', PLUM = '#4d3376', LIL = '#a884f3', PALE = '#f6ebdc', GOLD = '#f2ab2c', SIL = '#d9d2ea';
-const BACK = [0, 0, 512, 384], PLAY = [512, 0, 512, 384], ICON = [[0, 384, 128, 128], [128, 384, 128, 128], [256, 384, 128, 128]], TAGS = [[0, 520, 512, 112], [512, 520, 512, 112]], NAME = [400, 388, 612, 120];
+const BACK = [0, 0, 512, 384], ICON = [[0, 384, 128, 128], [128, 384, 128, 128], [256, 384, 128, 128]], TAGS = [[0, 520, 512, 112], [512, 520, 512, 112]], NAME = [400, 388, 612, 120];
 
 /** Printed on it: the browser an agent works in, a run played back, the icons of a step, both models' names, the cloak of runs. */
 function paint(/** @type {any} */ c) {

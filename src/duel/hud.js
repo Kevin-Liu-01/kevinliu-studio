@@ -22,7 +22,7 @@ export const still = (/** @type {string} */ id, /** @type {string} */ move) => S
 const pic = (/** @type {string} */ id, /** @type {string} */ move) => { const u = still(id, move); return u ? `<span class="mv-p" style="background-image:url(${u})"></span>` : ''; };
 const band = (/** @type {number} */ p) => (p > 0.5 ? 'hi' : p > 0.2 ? 'mid' : 'lo');
 const pct = (/** @type {number} */ a, /** @type {number} */ b) => `${Math.max(0, Math.min(100, (100 * a) / b))}%`;
-const root = $('.duel'), say = $('.say'), callout = $('.callout'), pops = $('.pops'), deck = $('.deck'), logList = $('.log ol'), title = $('.title');
+const root = $('.duel'), say = $('.say'), callout = $('.callout'), pops = $('.pops'), deck = $('.deck'), logList = $('.log ol');
 
 // ---------------------------------------------------------------- the plates
 const bars = /** @type {Record<string, { hp: number, max: number }>} */ ({});

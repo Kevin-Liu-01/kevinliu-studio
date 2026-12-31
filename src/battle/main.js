@@ -193,7 +193,7 @@ async function boot() {
     cancelAim();
     scene.clear();
     config.mode = root.dataset.mode = mode;
-    for (const a of document.querySelectorAll('.modes [data-view]')) a.dataset.view === mode ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    for (const a of document.querySelectorAll('.modes [data-view]')) if (a.dataset.view === mode) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     setFloor();
     if (visible) {
       paint(visible);
