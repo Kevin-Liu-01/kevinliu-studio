@@ -1,5 +1,5 @@
 // Relay: a real browser watched as an agent works it, two models in their own workspaces, one action picked off a menu by its odds,
-// and a recorded run stepped through again.
+// and a recorded run stepped through again. Its special plays back all 306 recorded runs at once.
 import { text, box, dot, pointer, check, meter, ramp, typed } from '../ui.js';
 import { rbox, cyl, ball, poly, slab, fuse } from '../../models/kit.js';
 
@@ -107,5 +107,32 @@ export default {
       // the whole run goes back into it
       x.A.bob(x.side); x.aura(x.side, x.d.hue); x.ring(x.home, x.d.hue, { r: 3.2 }); const to = x.from(0.6, 0), was = cards.map((m) => m.position.clone()); await x.tween(260, (/** @type {number} */ k) => { cards.forEach((m, i) => { m.position.lerpVectors(was[i], to, k); m.position.y += Math.sin(k * PI) * 0.7; m.rotation.y += 0.25; m.scale.setScalar(Math.max(0.001, 1 - k)); }); rail.scale.setScalar(Math.max(0.001, 1 - k)); knob.scale.setScalar(Math.max(0.001, 1 - k)); }, x.ease.in); await x.wait(80);
     })));
+  },
+  // one cut is recorded and held in the air; 306 runs go up round the foe, each of them the same cut from another side; then play
+  async '306-replays'(x) {
+    const { THREE, V } = x, N = 306, ROWS = 9, PER = N / ROWS, CUTS = x.touch ? 14 : 22, o = x.ground.clone(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(), pt = V(), C = new THREE.Color(), DIM = new THREE.Color('#46336b'), DONE = new THREE.Color('#c3a4ff'), HOT = new THREE.Color('#fff1d6').multiplyScalar(1.25), st = { up: 0, head: 0, shut: 0, turn: 0, n: 1, play: 0 };
+    // the wall of runs: nine rows of thirty-four, and exactly 306
+    const wall = x.inst(x.geo('run', () => rbox(0.36, 0.24, 0.05, 0.03, 1)), x.mat('#ffffff', { rough: 0.35, emissive: '#7a52e0', emissiveIntensity: 0.32 }), N), tick = x.inst(x.geo('runok', () => new THREE.PlaneGeometry(0.2, 0.2)), x.lit('#ffffff', 0.95, { map: x.pic('ok', 64, 64, (/** @type {any} */ g) => { g.strokeStyle = '#fff'; g.lineWidth = 11; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(13, 34); g.lineTo(27, 48); g.lineTo(52, 17); g.stroke(); }), transparent: true, depthWrite: false, side: 2 }), N); for (let i = 0; i < N; i++) { wall.setColorAt(i, DIM); }
+    const moon = x.geo('cut', () => { const p = [], n = 18; for (let i = 0; i <= n; i++) { const q = -1.05 + (i / n) * 2.1; p.push([Math.cos(q) * 1.15, Math.sin(q) * 1.15]); } for (let i = n; i >= 0; i--) { const q = -1.05 + (i / n) * 2.1; p.push([Math.cos(q) * 1.15 - 0.36 * Math.cos((q / 1.05) * 1.5), Math.sin(q) * 1.15]); } return slab(poly(p), 0.05, 0.015, 1, 2).rotateY(-PI / 2).translate(0, 0, -0.85); });
+    const first = x.mesh(moon, x.lit(LILAC, 1.35)), cuts = x.inst(moon, x.mat('#ffffff', { rough: 0.3, emissive: '#8d62f2', emissiveIntensity: 0.75 }), CUTS); for (let i = 0; i < CUTS; i++) cuts.setColorAt(i, C.set(i % 4 === 1 ? GOLD : i % 4 === 3 ? BONE : LILAC)); cuts.visible = false; first.visible = false;
+    const draw = () => {
+      for (let i = 0; i < N; i++) { const r = Math.floor(i / PER), q = ((i % PER) / PER) * PI * 2 + r * 0.05 + st.turn * (r % 2 ? 1 : -1), k = Math.min(1, Math.max(0, st.up * 1.6 - (i / N) * 0.6)), e = x.ease.back(k), R = 2.55 * (1 - st.shut * 0.86) * (0.35 + 0.65 * e), y = 0.24 + r * 0.33 * (1 - st.shut * 0.5) + st.shut * 0.6; pt.set(o.x + Math.cos(q) * R, y * e, o.z + Math.sin(q) * R); E.set(0, PI / 2 - q, 0); Q.setFromEuler(E); S.setScalar(Math.max(0.0001, e * (1 - st.shut * 0.55))); wall.setMatrixAt(i, M.compose(pt, Q, S)); const on = i < st.head * N, near1 = on && i > st.head * N - 26; pt.x += Math.cos(q) * 0.034; pt.z += Math.sin(q) * 0.034; S.multiplyScalar(on ? 1 : 0.0001); tick.setMatrixAt(i, M.compose(pt, Q, S)); wall.setColorAt(i, near1 ? HOT : on ? DONE : DIM); }
+      wall.instanceMatrix.needsUpdate = tick.instanceMatrix.needsUpdate = true; if (wall.instanceColor) wall.instanceColor.needsUpdate = true;
+      const mid = x.foeSize.y * 0.5; for (let i = 0; i < CUTS; i++) { const k = Math.min(1, Math.max(0, st.n * 1.3 - (i / CUTS) * 0.3)), q = i * 2.39996, tip = ((i * 7) % 11) / 11 - 0.5, D = 2.0 - st.play * 2.6; pt.set(o.x + Math.cos(q) * D, mid + tip * 1.5 * (1 - st.play * 0.6), o.z + Math.sin(q) * D); E.set(0, Math.atan2(-Math.cos(q), -Math.sin(q)), ((i * 5) % 9) * 0.35, 'YXZ'); Q.setFromEuler(E); S.setScalar(Math.max(0.0001, k * (0.62 + ((i * 3) % 5) * 0.06))); cuts.setMatrixAt(i, M.compose(pt, Q, S)); } cuts.instanceMatrix.needsUpdate = true;
+    };
+    const s = x.screen({ at: x.mid(0.3, 3.55, flip(x) * -0.6), w: 3.0, px: [900, 300], body: PURPLE, round: 40, draw(/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H) { g.fillStyle = PLUM; g.fillRect(0, 0, W, H); const on = st.play > 0, n = Math.max(1, Math.round(st.head * N)); dot(g, 116, 116, 78, on ? '#1f8f66' : PURPLE); if (on || (n > 1 && n < N)) { g.beginPath(); g.moveTo(92, 72); g.lineTo(160, 116); g.lineTo(92, 160); g.closePath(); g.fillStyle = '#fff'; g.fill(); } else { box(g, 84, 78, 24, 76, 8, '#fff'); box(g, 124, 78, 24, 76, 8, '#fff'); } text(g, String(n), 500, 120, { size: 140, weight: 800, align: 'right', color: '#ffffff' }); text(g, '/ 306 runs', 524, 134, { size: 64, weight: 700, color: LILAC }); meter(g, 44, 232, W - 88, 34, st.head, { fill: '#c3a4ff', back: '#46336b' }); } });
+    x.add(first); x.add(wall); x.add(tick); x.add(cuts);
+    try {
+      draw(); const a = x.from(0.55, 0.9), b = x.at(0.5, 0).addScaledVector(x.dir, -2.1); first.rotation.set(0, Math.atan2(x.dir.x, x.dir.z), 0.45, 'YXZ');
+      // the cut, stopped on its way
+      x.see('both', 260); x.release(0.5); first.visible = true; await x.tween(250, (/** @type {number} */ k) => { first.position.lerpVectors(a, b, k); first.scale.setScalar(0.4 + k * 0.6); x.spr({ p: first.position, tile: 'glow', c: LILAC, k: 1.2, s: [1.2, 0.1], life: 0.22, add: 0.3 }); }, x.ease.out); x.spr({ p: b, tile: 'ring', c: '#ffffff', k: 1.3, s: [0.5, 2.4], life: 0.25, add: 0.3 }); s.open(170); await x.wait(130);
+      // every run on record
+      x.see([o.clone().addScaledVector(x.dir, -5.9).add(near(x, 6.3)).setY(2.9), o.clone().setY(2.15)], 420); s.move({ at: o.clone().setY(4.15), scale: 0.95 }, 360); x.dust(o, 12, 1.8); await x.tween(420, (/** @type {number} */ k) => { st.up = k; st.turn = k * 0.25; draw(); }, x.ease.linear);
+      cuts.visible = true; await x.tween(720, (/** @type {number} */ k) => { st.head = k; st.n = k; st.turn = 0.25 + k * 0.7; draw(); }, x.ease.inOut); x.shake(0.15); x.light(x.at(0.6), LILAC, 16); await x.wait(140);
+      // play
+      st.play = 0.001; x.see('foe', 340); await x.tween(120, (/** @type {number} */ k) => { st.play = -0.1 * k; draw(); }, x.ease.out); st.play = 0.001; await x.tween(230, (/** @type {number} */ k) => { st.play = 0.001 + k; st.shut = k * 0.75; st.turn = 0.95 + k * 1.6; first.position.lerpVectors(b, x.at(0.5, 0), k); draw(); }, x.ease.in);
+      const at = x.at(0.5, 0); x.hit(0, 1); cuts.visible = first.visible = false; x.shake(0.75); x.kick(x.to, 0.35); x.light(at, LILAC, 34); x.shock(at, '#d9c8ff', { r: 3 }); x.ring(o, PURPLE, { r: 4.4 }); for (let i = 0; i < 5; i++) x.spr({ p: at, tile: 'spark', c: i % 2 ? '#ffffff' : LILAC, k: 1.5, s: [3.8, 2.4, 0.3], life: 0.26, add: 0.2, rot: i * 0.63 + 0.2 }); for (let i = 0; i < x.some(20); i++) x.block({ p: at, v: x.sph(x.rnd(3, 7)).setY(x.rnd(1, 6)), c: x.pick([PURPLE, LILAC, GOLD, BONE]), s: V(0.3, 0.2, 0.05), life: x.rnd(0.7, 1.2) });
+      s.close(260); await x.tween(420, (/** @type {number} */ k) => { st.shut = 0.75 - k * 0.55; st.turn += 0.03; st.up = 1 - k; draw(); }, x.ease.linear);
+    } finally { for (const q of [first, wall, tick, cuts]) x.drop(q); }
   },
 };

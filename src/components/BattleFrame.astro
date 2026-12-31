@@ -91,6 +91,16 @@ const scripts = [['arabic','U+639,U+644,U+64A'],['devanagari','U+915,U+939'],['h
     });
   </script>
   <style is:inline set:html={neuTokens} />
+  <script is:inline>
+    // Until a battle page's own script has written its battle into the switch, a press there carries the battle in the address.
+    addEventListener('click', (e) => {
+      const a = e.target.closest?.('.modes a[data-where]'), held = new URLSearchParams(location.hash.slice(1));
+      if (!a || !held.has('team') || new URLSearchParams(a.hash.slice(1)).has('team')) return;
+      for (const k of ['mode', 'map', 'mat', 'leaders', 'place']) held.delete(k);
+      if (a.dataset.where !== 'arena') held.set('mode', a.dataset.where === 'mat' ? 'mat' : 'arena');
+      a.hash = held;
+    }, true);
+  </script>
   <script is:inline define:vars={{prefs: KEY, classic}}>
     (function () {
       const page = document.documentElement;

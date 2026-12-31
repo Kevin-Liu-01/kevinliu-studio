@@ -2166,3 +2166,14 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
   their stills. A new card needs the same before it ships: `scripts/duel-cast.test.mjs` fails until it has them.
 - **The title is the loading screen.** `Duel.astro` prints it, the field is built behind it, and nothing is drawn until the
   shaders are ready (`docs/duel.md`, Speed). Do not put an empty stage or a progress bar back in front of it.
+
+## 2026-12-31: eight arenas, the flat mat, and fighters off their stands
+
+- Kevin: "switch the mat back to mat before and make the live mat a special arena". Mat in the header is the flat play mat
+  (`/battle/classic#mode=mat`). The 3D card table is one of the eight arenas, and each arena has an environment of its own.
+- Kevin, on the 3D models: "not be attached to flat grounds", "properly hold weapons". A fighter is a character, standing or in
+  the air, never on a slab, and what it carries sits in its grip.
+- Kevin: "don't litter passive npcs in fighting zoned" and "vehicles go way too fast". Only the two trainers stand inside the
+  walls. Crowds stay in the stands, and traffic keeps a real pace.
+- Kevin, on the commands: "does not move and layout shift from selecting things" and "don't make that bottom right panel too
+  large". The panel has one small size, and everything opens inside it (`docs/duel.md`, The HUD).

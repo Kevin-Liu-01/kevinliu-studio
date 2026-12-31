@@ -1,17 +1,21 @@
 // Where the duel happens: one place for each discipline (`places/`) and the card table (`places/Mat.js`), built with no picture
 // files from the kit in `land.js`. The rival's lead picks the place. One stands at a time.
 import * as THREE from 'three';
-import { scene, renderer, camera, hemi, sun, glow, onFrame } from './gfx.js';
-import { skyU, sky, gU, groundMat, windU, grass, land, groundGeo, mood, air } from './land.js';
+import { scene, renderer, camera, hemi, sun, glow, onFrame, calm } from './gfx.js';
+import { skyU, sky, gU, floorMat, slab, windU, grass, land, groundGeo, mood, air, strike, show, cheerU } from './land.js';
 
 export { AT, ringColor, gust, crowd } from './land.js';
+/** A blow, a landing or a footfall on the ground at a point: the place answers in its own way (ripples, sand, keys, light). `k` is how hard, 0 to 1. */
+export function hit(/** @type {any} */ at, k = 0.5) { strike(at, k); here_?.hit?.(at, k); }
+/** Start the place's own slow event now; by itself it comes every 25 to 45 seconds. */
+export function event() { if (!calm.matches && show.u.value < 0) here_?.event?.(); }
 const PLACES = /** @type {Record<string, () => Promise<any>>} */ (import.meta.glob('./places/*.js'));
 
 // ---------------------------------------------------------------- go somewhere
 let here_ = /** @type {any} */ (null), group = /** @type {any} */ (null), ticks = /** @type {any[]} */ ([]);
 const pmrem = new THREE.PMREMGenerator(renderer);
 /** @type {any} */ let envRT = null;
-function drop(o) { o.traverse((m) => { m.geometry?.dispose(); for (const x of [m.material].flat()) if (x && x !== groundMat) { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); } m.dispose?.(); }); }
+function drop(o) { o.traverse((m) => { m.geometry?.dispose(); for (const x of [m.material].flat()) if (x) { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); } m.dispose?.(); }); }
 
 const load = (/** @type {string} */ d) => PLACES[`./places/${d}.js`]?.();
 /** Ask for a place's file ahead of going there. */
@@ -32,25 +36,31 @@ export async function travel(discipline) {
   sun.color.set(p.sun.c); sun.intensity = p.sun.k; sun.position.set(...p.sun.at).multiplyScalar(1.6);
   hemi.color.set(p.hemi[0]); hemi.groundColor.set(p.hemi[1]); hemi.intensity = p.hemi[2];
   scene.fog = new THREE.Fog(p.fog[0], p.fog[1], p.fog[2]); renderer.toneMappingExposure = p.exp; glow(p.glow[0], p.glow[1]);
-  // ground
-  const G = p.ground;
-  gU.uA.value.set(G.a); gU.uB.value.set(G.b); gU.uC.value.set(G.c); gU.uDirt.value.set(G.dirt); gU.uLine.value.set(G.line); gU.uTile.value = G.tile ?? 0; gU.uWorn.value = G.worn ?? 1; gU.uSpark.value = G.spark ?? 0; gU.uMow.value = G.mow ?? 0;
-  const ground = p.floor === false ? new THREE.Group() : new THREE.Mesh(p.disc ? new THREE.CircleGeometry(p.disc, 96).rotateX(-Math.PI / 2) : groundGeo(), groundMat); ground.receiveShadow = true; Object.assign(sun.shadow.camera, { left: -(p.reach ?? 9), right: p.reach ?? 9, top: p.reach ?? 9, bottom: -(p.reach ?? 9) }); sun.shadow.camera.updateProjectionMatrix(); group.add(ground);
+  // the ground: the land round about where a place has some, the floor with its own outline, what is in the air
+  const G = p.ground, reach = p.reach ?? 9; Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); sun.shadow.camera.updateProjectionMatrix();
+  if (p.terrain) { const m = new THREE.Mesh(groundGeo(), floorMat({ court: 0, ...G, ...p.terrain }, p.key)); m.position.y = p.terrain.y ?? 0; m.receiveShadow = true; group.add(m); }
+  if (p.court) { const m = new THREE.Mesh(slab(p.court.pts), floorMat({ ...G, ...p.court }, p.key)); m.receiveShadow = true; group.add(m); }
   if (p.grass) group.add(grass({ ...p.grass }));
-  if (p.air) { group.add(air(p.air)); ticks.push((t) => { const a = group.children.find((c) => c.userData.u?.uBlink); if (a) a.userData.u.uTime.value = t; }); }
-  p.build((...o) => group.add(...o), (f) => ticks.push(f));
+  if (p.air) group.add(air(p.air));
+  show.u.value = -1; next = t + 14 + Math.random() * 14;
+  p.build((...o) => group.add(...o.flat()), (f) => ticks.push(f));
   // the sky lights the fighters too
   const s2 = new THREE.Scene(), dome = sky.clone(); s2.add(dome);
   const gd = new THREE.Mesh(new THREE.CircleGeometry(200, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: G.b })); gd.position.y = -4; s2.add(gd);
   envRT?.dispose(); envRT = pmrem.fromScene(s2, 0.02, 0.1, 400); scene.environment = envRT.texture; scene.environmentIntensity = p.env; gd.geometry.dispose(); gd.material.dispose();
-  for (const f of ticks) f(0);
+  for (const f of ticks) f(t, 0);
   return p.name;
 }
 /** The place that stands now: its own `shots`, `stand` and `sync`, where it has them. */
 export const here = () => here_;
-onFrame((dt, t) => {
-  skyU.uTime.value = t; windU.uTime.value = t; sky.position.copy(camera.position);
+// a place keeps its own time: it stops in a hit-stop with everything else, but a battle played at three times the speed, or
+// hurried, does not send its trains and boats racing; when motion is reduced its air stands still
+let was = 0, t = 0, next = 20;
+onFrame((dt) => {
+  const now = performance.now(), d = Math.min(dt, Math.min(64, now - was) / 1000), still = calm.matches; was = now; if (!still) t += d;
+  gU.uNow.value += dt; gU.uTime.value = t; gU.uH.value = renderer.domElement.height; skyU.uTime.value = t; windU.uTime.value = t; sky.position.copy(camera.position);
   const w = windU.uPush.value; if (w.w > 0.01) { w.z += dt; w.w *= Math.pow(0.12, dt); } else w.w = 0;
-  mood.cheer *= Math.pow(0.35, dt);
-  for (const f of ticks) f(t);
+  mood.cheer *= Math.pow(0.35, dt); mood.swell += (Math.min(1, mood.cheer) - mood.swell) * Math.min(1, dt * (mood.cheer > mood.swell ? 2.2 : 0.7)); cheerU.value = Math.min(1, mood.cheer) * (still ? 0.2 : 1);
+  if (show.u.value >= 0) { show.u.value = (t - show.at) / show.secs; if (show.u.value >= 1) { show.u.value = -1; next = t + 25 + Math.random() * 20; } } else if (t > next) { next = t + 30; event(); }
+  for (const f of ticks) f(t, still ? 0 : d);
 });

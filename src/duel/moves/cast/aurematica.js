@@ -1,10 +1,10 @@
 // Aurematica: a golden grid that draws itself in five steps, a name that rides its spiral, an index of six collections,
-// and one control that turns paper to ink.
+// one control that turns paper to ink, and the lightbox stepped through every photograph there is.
 import { text, box, pointer, ramp, line } from '../ui.js';
 import { plate, cut, plane, beside } from '../parts.js';
 import { arcs, photo } from '../../models/cast/aurematica.js';
 import { NOISE, OUT } from '../../gfx.js';
-import { rbox, holed, poly, slab } from '../../models/kit.js';
+import { rbox, holed, poly, slab, fuse } from '../../models/kit.js';
 
 const GOLD = '#ffc94d', PAPER = '#f6f0e2', INKY = '#14120f', TAU = Math.PI * 2;
 const EYE = [1.1708, 0.7236];
@@ -12,8 +12,16 @@ const EYE = [1.1708, 0.7236];
 const along = (/** @type {number} */ k, n = 9) => { const a = arcs(n), q = Math.min(n - 0.001, Math.max(0, k * n)), i = Math.floor(q), [cx = 0, cy = 0, r = 0, t = 0] = a[i] ?? [], w = t + (q - i) * (Math.PI / 2); return { x: cx + Math.cos(w) * r - (EYE[0] ?? 0), y: (EYE[1] ?? 0) - cy - Math.sin(w) * r, r, w }; };
 const framed = (/** @type {any} */ x, /** @type {number} */ i, w = 1.1) => plate(x, `print${i}`, [w, w * 0.7, 0.07], '#d9a441', 256, (/** @type {any} */ g, W, H) => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); photo(g, 12, 11, W - 24, H - 34, i); }, { glow: 0.35, r: 0.03, both: true });
 
+/** The view's right hand `r` and the way to it `n`, at the foe; `p` a point there, `see` the shot of it. */
+function eye(/** @type {any} */ x) {
+  const s = x.to === 'rival' ? -1 : 1, n = x.V(0.35 * s, 0, 0.94), r = x.V(0.94, 0, -0.35 * s), o = x.ground;
+  return { n, r, yaw: 0.356 * s, p: (/** @type {number} */ a, /** @type {number} */ h, c = 0) => o.clone().addScaledVector(r, a).addScaledVector(n, c).setY(h), see: (/** @type {number} */ ms, a = 0, back = 6, h = 1.6, up = 1.3) => x.see([o.clone().addScaledVector(r, a).addScaledVector(n, back).setY(h), o.clone().addScaledVector(r, a).setY(up)], ms) };
+}
+
 /** @type {Record<string, any>} */
 export const shaders = {
+  // one of eight photographs in a gold frame, lit from above, its back plain
+  frames: { side: 2, uniforms: { uMap: { value: null }, uHot: { value: 0 } }, vertexShader: `attribute float cell; varying vec2 vUv; varying float vC, vL; void main(){ vUv = uv; vC = cell; vec4 p = vec4(position, 1.); vec3 n = normal;\n#ifdef USE_INSTANCING\np = instanceMatrix*p; n = mat3(instanceMatrix)*n;\n#endif\nn = normalize(mat3(modelMatrix)*n); vL = .72 + .28*abs(dot(n, normalize(vec3(.3, .7, .6)))); gl_Position = projectionMatrix*modelViewMatrix*p; }`, fragmentShader: `uniform sampler2D uMap; uniform float uHot; varying vec2 vUv; varying float vC, vL; void main(){ vec2 e = min(vUv, 1. - vUv)*vec2(1.5, 1.); float d = min(e.x, e.y); vec3 c; if (d < .055) c = mix(vec3(.95, .55, .12), vec3(1., .82, .42), smoothstep(0., .055, d)); else if (d < .1) c = vec3(.92, .88, .78); else { vec2 q = (vUv - vec2(.0667, .1))/vec2(.8667, .8); if (!gl_FrontFacing) q.x = 1. - q.x; c = texture2D(uMap, (vec2(mod(vC, 4.), 1. - floor(vC/4.)) + q)/vec2(4., 2.)).rgb; } gl_FragColor = vec4(c*vL*(1. + uHot), 1.); ${OUT} }` },
   // a shell half paper, half ink; gold where one becomes the other
   dome: { transparent: true, depthWrite: false, side: 2, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uTime: { value: 0 } }, vertexShader: 'varying vec3 vP, vN, vV; void main(){ vP = position; vec4 w = modelViewMatrix*vec4(position, 1.); vV = normalize(-w.xyz); vN = normalize(normalMatrix*normal); gl_Position = projectionMatrix*w; }', fragmentShader: `uniform float uT, uA, uTime; varying vec3 vP, vN, vV; ${NOISE} void main(){ vec3 d = normalize(vP); float f = pow(clamp(1. - abs(dot(normalize(vN), normalize(vV))), 0., 1.), 1.5), e = d.y*.9 + (fbm(d.xz*3. + uTime*.2) - .5)*.35, ink = smoothstep(.03, -.03, e - mix(-1.25, 1.25, uT)), edge = smoothstep(.1, 0., abs(e - mix(-1.25, 1.25, uT))), g = vn(d.xy*70. + d.z*40.); vec2 gr = abs(fract(vec2(atan(d.z, d.x)*3.8197, d.y*5.)) - .5); float ln = smoothstep(.47, .495, max(gr.x, gr.y)); vec3 c = mix(vec3(.96, .92, .82) - g*.06, vec3(.07, .06, .05) + g*.03 + ln*vec3(.9, .66, .2)*.8, ink) + edge*vec3(1.5, 1., .3); float a = (mix(.2, .34, ink) + f*.62 + ln*mix(.05, .35, ink) + edge)*uA; gl_FragColor = vec4(c, clamp(a, 0., .96)); ${OUT} }` },
 };
@@ -81,5 +89,30 @@ export default {
         await x.tween(620, (/** @type {number} */ k) => { sh.uniforms.uT.value = k; sh.uniforms.uTime.value = x.time(); dome.rotation.y = k * 0.9; }, x.ease.inOut); x.shock(x.from(0.5, 0), GOLD, { r: 2.4 }); for (let i = 0; i < x.some(12); i++) x.spr({ p: x.from(x.rnd(0.2, 1), 0).add(V(x.rnd(-1, 1), 0, x.rnd(-1, 1))), v: V(0, x.rnd(0.6, 1.8), 0), tile: 'star', c: x.pick([GOLD, '#ffffff']), k: 1.4, s: [0.06, 0.3, 0], life: x.rnd(0.4, 0.8), add: 0.3, rot: 0 });
         x.tween(180, (/** @type {number} */ k) => g.scale.setScalar(1.001 - k), x.ease.in); await x.tween(260, (/** @type {number} */ k) => { sh.uniforms.uA.value = 1 - k; dome.scale.setScalar(H * (1 + k * 0.12)); }, x.ease.in);
       }); });
+  },
+  // the lightbox is open and the right arrow is held: all ninety-three photographs run past, fly off in a golden spiral round the foe,
+  // and the last frame of the roll is the foe itself, taken with a flash
+  async 'all-93-frames'(x) {
+    const { THREE, V } = x, v = eye(x), N = 93, st = { n: 1 };
+    const roll = x.pic('roll', 1024, 512, (/** @type {any} */ g) => { for (let i = 0; i < 8; i++) photo(g, (i % 4) * 256, Math.floor(i / 4) * 256, 256, 256, i); });
+    const s = x.screen({ at: x.mid(0.5, 2.45), w: 4.0, px: [1040, 660], body: '#c98f2e', draw(/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ t) {
+      g.fillStyle = INKY; g.fillRect(0, 0, W, H); const n = Math.round(st.n), slip = t < 0.3 || n >= N ? 0 : (t * 9) % 1; for (const d of [0, 1]) { const X = 190 - slip * 720 + d * 720, i = n + d; g.save(); g.beginPath(); g.rect(176, 30, 688, 480); g.clip(); box(g, X, 40, 660, 460, 4, PAPER); photo(g, X + 20, 60, 620, 396, i); text(g, `${Math.min(N, i)} / ${N}`, X + 630, 478, { size: 30, weight: 700, align: 'right', color: '#7b7262' }); g.restore(); }
+      const down = t > 0.2 && (t * 9) % 1 < 0.6; for (const [X, c, on] of /** @type {[number, string, boolean][]} */ ([[86, '\u2190', false], [954, '\u2192', down]])) { box(g, X - 58, 222 + (on ? 10 : 0), 116, 116, 24, on ? GOLD : '#3a342a', '#6f6350', 5); text(g, c, X, 284 + (on ? 10 : 0), { size: 82, weight: 800, align: 'center', color: on ? INKY : PAPER }); } text(g, String(n), 500, 590, { size: 116, weight: 800, align: 'right', color: GOLD }); text(g, 'of 93 photographs', 526, 600, { size: 46, weight: 700, color: PAPER }); } });
+    const geo = x.geo('shots', () => { const q = new THREE.PlaneGeometry(1.05, 0.7), o = new THREE.InstancedBufferGeometry(); o.index = q.index; o.attributes = { ...q.attributes }; o.setAttribute('cell', new THREE.InstancedBufferAttribute(Float32Array.from({ length: N }, (_, i) => i % 8), 1)); return o; }), m = x.shader('frames'); m.uniforms.uMap.value = roll; m.uniforms.uHot.value = 0; const cloud = x.inst(geo, m, N), O = new THREE.Object3D(), A = V(), B = V(), from = V(), core = x.at(0.5, 0);
+    // the way each goes: out of the screen, on to the spiral's outer end, and round in along it. `k` how far the whole roll has run
+    const FLY = 900, GAP = 9.5, B0 = Math.log(1.618034) / (Math.PI / 2), reach = Math.max(x.foeSize.x, x.foeSize.y) * 0.5, lay = (/** @type {number} */ ms, hold = 0) => { for (let i = 0; i < N; i++) { const u = (ms - i * GAP) / FLY; if (u <= 0) O.scale.setScalar(0.0001); else {
+      const e = Math.min(1, u / 0.42), q = Math.max(0, u - 0.42) * 7.6 * (1 - hold * 0.4) + hold * 2, r = (reach + 0.5) * (1 + 2.3 * Math.exp(-B0 * q * 1.25)) * (1 - hold * 0.78), an = 2.5 - q - i * 0.012; B.copy(core).addScaledVector(v.r, Math.cos(an) * r * 1.12).addScaledVector(v.n, 0.55 + Math.sin(i * 1.9) * 0.55 * (1 - hold)); B.y += Math.sin(an) * r * 0.86 + 0.15; B.y = Math.max(0.35, B.y); const w = e * e * (3 - 2 * e); A.lerpVectors(from, B, w); A.y += Math.sin(w * Math.PI) * 0.5; O.position.copy(A); O.rotation.set(Math.sin(i * 1.3 + ms * 0.004) * 0.25, v.yaw + (1 - w) * 6 + Math.sin(i * 2.1) * 0.35, an + Math.PI / 2 + (1 - w) * 2); O.scale.setScalar((0.5 + 0.5 * w) * (1 - hold * 0.55)); }
+      O.updateMatrix(); cloud.setMatrixAt(i, O.matrix); } cloud.instanceMatrix.needsUpdate = true; };
+    // the last frame: big enough for the foe, with the camera's corner marks
+    const FW = Math.max(2.9, x.foeSize.x + 1.0), FH = Math.max(2.9, x.foeSize.y + 0.7), last = new THREE.Group(); last.add(x.mesh(x.geo(`last${FW.toFixed(1)},${FH.toFixed(1)}`, () => { const a = FW / 2, b = FH / 2, t = 0.2; return slab(holed(poly([[-a, -b, 0.05], [a, -b, 0.05], [a, b, 0.05], [-a, b, 0.05]]), poly([[-a + t, -b + t], [a - t, -b + t], [a - t, b - t], [-a + t, b - t]], THREE.Path)), 0.2, 0.05, 2, 4); }), x.mat('#e9b13c', { metal: 0.75, rough: 0.25, glow: 0.22 })), x.mesh(x.geo(`mark${FW.toFixed(1)},${FH.toFixed(1)}`, () => fuse([-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [rbox(0.5, 0.06, 0.06, 0.02, 1).translate(a * (FW / 2 - 0.62), b * (FH / 2 - 0.36), 0.1), rbox(0.06, 0.5, 0.06, 0.02, 1).translate(a * (FW / 2 - 0.36), b * (FH / 2 - 0.62), 0.1)])))), x.lit('#fff6dc', 1.3))); const tag = x.mesh(x.geo('tag', () => new THREE.PlaneGeometry(1.5, 0.42)), x.mat('#ffffff', { map: x.pic('n93', 384, 108, (/** @type {any} */ g) => { g.fillStyle = INKY; g.fillRect(0, 0, 384, 108); text(g, '93 / 93', 192, 58, { size: 84, weight: 800, align: 'center', color: GOLD }); }), rough: 0.4 })); tag.position.set(0, -FH / 2 + 0.1, 0.16); last.add(tag); last.rotation.y = v.yaw; last.visible = false;
+    try {
+      x.see('show', 300); s.open(190); x.release(); x.tween(1650, (/** @type {number} */ k) => { st.n = 1 + (N - 1) * k; }, x.ease.inOut); await x.wait(430); from.copy(s.root.position); lay(0); x.add(cloud); v.see(480, 0, 9.0, 1.9, 1.75); s.move({ at: v.p(x.to === 'rival' ? -3.0 : 3.0, 3.0, -0.9), scale: 0.6, yaw: v.yaw }, 480);
+      const span = 1360; await x.tween(span, (/** @type {number} */ k) => { from.copy(s.root.position); lay(k * span); }, x.ease.linear);
+      await x.tween(250, (/** @type {number} */ k) => { lay(span + k * 250, k); m.uniforms.uHot.value = k * k * 0.7; }, x.ease.in); cloud.visible = false; x.add(last); last.visible = true; const c = x.at(0.5, 0.35); c.y = Math.max(c.y, FH / 2 + 0.08);
+      await x.tween(200, (/** @type {number} */ k) => { last.position.copy(c); last.scale.setScalar(1.7 - 0.7 * k); last.rotation.z = (1 - k) * 0.5; }, x.ease.back); await x.wait(130);
+      // the shutter
+      x.spr({ p: c.clone().addScaledVector(v.n, 1.2), tile: 'burst', c: '#fff6dc', k: 1.7, s: [1.2, 7, 5], life: 0.2, add: 0.35 }); x.light(c, '#fff1c8', 60); if (!x.calm) x.A.flash(x.to, '#ffffff', 1, 260); x.hit(0, 1); x.shake(0.9); x.ring(x.ground, GOLD, { r: 4.4, ms: 500 }); x.shock(c, '#ffe9b0', { r: 2.8 }); x.dust(x.ground, 14, 1.6); s.close(200);
+      await x.tween(90, (/** @type {number} */ k) => last.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.08), x.ease.linear); for (let i = 0; i < x.some(24); i++) { const a = (i / 24) * TAU, p = c.clone().addScaledVector(v.r, Math.sign(Math.cos(a)) * Math.min(1, Math.abs(Math.cos(a)) * 1.4) * FW / 2); p.y += Math.sign(Math.sin(a)) * Math.min(1, Math.abs(Math.sin(a)) * 1.4) * FH / 2; x.block({ p, v: p.clone().sub(c).setLength(x.rnd(3, 6)).add(V(0, 2, 0)), c: x.pick(['#e9b13c', '#ffdf8e', INKY, PAPER]), s: V(x.rnd(0.2, 0.6), x.rnd(0.1, 0.2), 0.12), life: x.rnd(0.7, 1.2) }); } last.visible = false; await x.wait(270);
+    } finally { x.drop(cloud); x.drop(last); }
   },
 };

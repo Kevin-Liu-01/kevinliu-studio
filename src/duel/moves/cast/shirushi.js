@@ -1,9 +1,9 @@
 // Shirushi: a letter squared up from its centre lines, a chart of thirty styles, the red paste, and the stone pressed twice.
-import { text, box, typed, caret, ramp } from '../ui.js';
+import { text, box, typed, caret, ramp, line } from '../ui.js';
 import { plane, fly, beside } from '../parts.js';
 import { SEAL, NAME, seal, wear } from '../../seal.js';
 import { NOISE, OUT } from '../../gfx.js';
-import { rbox, lathe } from '../../models/kit.js';
+import { rbox, lathe, tor, fuse } from '../../models/kit.js';
 
 const RED = '#cf2f20', PAPER = '#fbf6ea', JADE = '#4a9a7c', DEEP = '#20594b';
 const INKS = ['#cc3328', '#d9622b', '#8d2440', '#a8322b', '#c9402f'];
@@ -19,6 +19,15 @@ function stone(/** @type {any} */ x, /** @type {number} */ i, w = 0.8, h = 1.25)
 }
 /** What a stone leaves: a red mark that lies on the ground. */
 const print = (/** @type {any} */ x, /** @type {string} */ key, /** @type {(c: any, n: number) => void} */ draw) => { const m = x.mesh(x.geo('mark', () => new x.THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), x.lit('#ffffff', 0.95, { map: x.pic(key, 256, 256, (/** @type {any} */ c) => draw(c, 256)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.renderOrder = 3; return m; };
+
+/** The view's right hand `r` and the way to it `n`, at the foe; `p` a point there, `see` the shot of it. */
+function eye(/** @type {any} */ x) {
+  const s = x.to === 'rival' ? -1 : 1, n = x.V(0.35 * s, 0, 0.94), r = x.V(0.94, 0, -0.35 * s), o = x.ground;
+  return { n, r, yaw: 0.356 * s, p: (/** @type {number} */ a, /** @type {number} */ h, c = 0) => o.clone().addScaledVector(r, a).addScaledVector(n, c).setY(h), see: (/** @type {number} */ ms, a = 0, back = 6, h = 1.6, up = 1.3) => x.see([o.clone().addScaledVector(r, a).addScaledVector(n, back).setY(h), o.clone().addScaledVector(r, a).setY(up)], ms) };
+}
+/** A name, the syllables it is heard in, and the characters that sound like them. */
+const NAMED = { name: 'Maria', bits: [['Ma', '玛'], ['ri', '丽'], ['a', '亚']] }, HAN = '"Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif';
+const han = (/** @type {any} */ c, /** @type {string} */ q, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ px, /** @type {string} */ ink) => { c.font = `900 ${px}px ${HAN}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = c.strokeStyle = ink; c.lineWidth = px * 0.035; c.lineJoin = 'round'; c.fillText(q, x, y); c.strokeText(q, x, y); };
 
 /** @type {Record<string, any>} */
 export const shaders = {
@@ -91,5 +100,36 @@ export default {
       for (const i of [1, 2]) { await x.tween(i > 1 ? 150 : 170, (/** @type {number} */ k) => st.position.lerpVectors(far, on, k), x.ease.in); press = i; x.shake(0.05 * i); x.shock(on, '#ff8a6a', { r: 0.9 + i * 0.4, ms: 240 }); x.sparks(on, 6 * i, 0.7); await x.wait(90); await x.tween(210, (/** @type {number} */ k) => st.position.lerpVectors(on, far, k), x.ease.out); }
       x.release(0); x.A.bob(x.side); x.light(x.from(0.6, 0.5), '#ff9a7a', 34); x.ring(x.home, RED, { r: 3 }); x.ring(x.home, '#5df0a0', { r: 2.2, ms: 560 }); for (let i = 0; i < x.some(16); i++) x.spr({ p: x.from(x.rnd(0.1, 0.9), 0.1), v: x.V(x.rnd(-1.3, 1.3), x.rnd(1, 3), x.rnd(-1.3, 1.3)), tile: x.pick(['plus', 'star']), c: x.pick(['#5df0a0', '#ffffff', '#ffb09a']), k: 1.3, s: [0.1, 0.34, 0.05], life: x.rnd(0.5, 0.9), add: 0.2, rot: 0 }); await x.tween(170, (/** @type {number} */ k) => st.scale.setScalar(1.001 - k), x.ease.in);
     }); await x.wait(100); await s.close();
+  },
+  // a Latin name is said aloud; each syllable goes out as rings of sound and cuts the character that sounds like it into a stone.
+  // The three stones close into one seal, turn face down, and come down on the foe
+  async 'carved-by-sound'(x) {
+    const { THREE, V } = x, v = eye(x), B = 1.34, D = 1.0, big = Math.max(1, x.foeSize.x / 2.6), tone = ['#ffb347', '#ff7a4a', '#ff4a3a'];
+    const s = x.screen({ at: x.mid(0.5, 2.35), w: 4.1, px: [1000, 540], body: '#7a1a10', draw(/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ t) {
+      g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const q = typed(NAMED.name, t - 0.04, 26), all = t > 0.34; if (!all) { const w = text(g, q, 60, 130, { size: 170, weight: 800, color: '#2a1512' }); caret(g, 62 + w, 130, t, { h: 150, color: RED }); }
+      else NAMED.bits.forEach(([a = '', b = ''], i) => { const X = 60 + i * 305, k = ramp(t, 0.34, 0.5), on = ramp(t, 0.5 + i * 0.13, 0.6 + i * 0.13); box(g, X, 28, 276, 160, 24, on > 0.5 ? '#ffe2c8' : '#f3e7d2'); text(g, a, X + 138, 112, { size: 128, weight: 800, align: 'center', color: '#2a1512', alpha: k }); if (on > 0) { box(g, X + 138 - 118 * on, 298, 236 * on, 214, 18, RED); if (on > 0.4) han(g, b, X + 138, 408, 172 * on, PAPER); } });
+      // what it sounds like, a wave running under the letters
+      const pts = []; for (let i = 0; i <= 70; i++) { const u = i / 70, e = Math.exp(-9 * (((u * 3) % 1) - 0.5) ** 2) * Math.min(1, t * 4); pts.push([50 + u * (W - 100), 242 + Math.sin(u * 90 + t * 40) * 34 * e]); } line(g, pts, '#d9622b', 7); } });
+    const face = (/** @type {number} */ i) => x.pic(`han${i}`, 256, 256, (/** @type {any} */ c) => { c.fillStyle = '#b3261a'; c.fillRect(0, 0, 256, 256); c.strokeStyle = PAPER; c.lineWidth = 9; c.strokeRect(13, 13, 230, 230); han(c, NAMED.bits[i]?.[1] ?? '', 128, 136, 184, PAPER); });
+    const stones = NAMED.bits.map((_, i) => { const g = new THREE.Group(), cutG = x.geo(`rows${i}`, () => { const q = new THREE.PlaneGeometry(B * 0.95, B * 0.95, 1, 24); return q; }), f = x.mesh(cutG, x.mat('#ffffff', { map: face(i), rough: 0.35, emissive: '#ffffff', emissiveMap: face(i), emissiveIntensity: 0.3 })); f.position.z = D / 2 + 0.012; cutG.setDrawRange(0, 0); g.add(x.mesh(x.geo('hstone', () => rbox(B, B, D, 0.07, 3)), x.mat('#a51f14', { rough: 0.22, glow: 0.06 })), x.mesh(x.geo('hjade', () => fuse(rbox(B * 1.03, B * 1.03, 0.16, 0.05, 2).translate(0, 0, -D / 2 + 0.05), rbox(B * 0.8, B * 0.8, 0.4, 0.12, 3).translate(0, 0, -D / 2 - 0.16))), x.mat(JADE, { rough: 0.25, glow: 0.08 })), x.mesh(x.geo('hgold', () => rbox(B * 1.05, B * 1.05, 0.07, 0.025, 2).translate(0, 0, -D / 2 + 0.17)), x.mat('#e9b949', { metal: 0.85, rough: 0.28 })), f); g.rotation.y = v.yaw; g.visible = false; x.add(g); return { g, cutG, on: false }; });
+    const spot = (/** @type {number} */ i, gap = 1.72) => v.p((i - 1) * gap, 2.75 + (i === 1 ? 0.42 : 0), -0.2), mouth = x.from(0.72, 0.6), row = new THREE.Group(); row.rotation.order = 'YXZ'; const mk = print(x, 'hanmark', (c, N) => { c.clearRect(0, 0, N, N); NAMED.bits.forEach(([, b = ''], i) => { const X = 4 + i * 84; c.fillStyle = RED; c.fillRect(X, 6, 80, N - 12); c.save(); c.translate(X + 40, N / 2 + 6); c.scale(1, 3.05); han(c, b, 0, 0, 64, PAPER); c.restore(); }); wear(c, 4, 6, N - 8, N - 12, PAPER, 40, 4); }); mk.visible = false;
+    try {
+      x.see('show', 300); s.open(190); x.release(); await x.wait(760);
+      v.see(460, 0, 9.3, 2.2, 2.05); s.move({ at: v.p(x.to === 'rival' ? -3.9 : 3.9, 2.9, -1.2), scale: 0.6, yaw: v.yaw }, 420);
+      for (const [i, q] of stones.entries()) { const to = spot(i); q.g.visible = true; x.tween(260, (/** @type {number} */ k) => { q.g.position.copy(to).setY(to.y + (1 - k) * 4); q.g.rotation.z = (1 - k) * 0.6 * (i - 1); }, x.ease.back); } await x.wait(250);
+      // three syllables, three volleys of rings
+      await Promise.all(stones.map(async (q, i) => {
+        await x.wait(i * 215); const to = spot(i).addScaledVector(v.n, D / 2 + 0.1), dir = to.clone().sub(mouth).normalize(), look = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), dir), rings = [0, 1, 2].map(() => { const m = x.mesh(x.geo('snd', () => tor(0.3, 0.045, 30)), x.lit(tone[i] ?? RED, 1.35)); m.quaternion.copy(look); m.visible = false; return x.add(m); }); x.A.bob(x.side);
+        await x.tween(330, (/** @type {number} */ k) => rings.forEach((m, j) => { const u = Math.min(1, Math.max(0, k * 1.5 - j * 0.25)); m.visible = u > 0 && u < 1; m.position.lerpVectors(mouth, to, u); m.scale.setScalar(0.6 + u * 1.9); }), x.ease.linear); rings.forEach((m) => x.drop(m)); x.shake(0.2); x.spr({ p: to, tile: 'ring', c: tone[i], k: 1.3, s: [0.4, 2.4], life: 0.2, add: 0.2 });
+        await x.tween(230, (/** @type {number} */ k) => { q.cutG.setDrawRange(0, Math.ceil(k * 24) * 6); const y = B * 0.475 * (1 - 2 * k), at = spot(i).addScaledVector(v.n, D / 2 + 0.06).addScaledVector(v.r, x.rnd(-0.5, 0.5)); at.y += y; x.sparks(at, 2, 0.5); if (Math.random() < 0.5) x.block({ p: at, v: x.sph(2.5).addScaledVector(v.n, 2).setY(x.rnd(0.5, 3)), c: x.pick([RED, '#ff7a5c', '#8f1a10']), s: V(0.11, 0.09, 0.07), life: 0.7 }); }, x.ease.linear);
+      }));
+      // one seal of the three; it turns over and comes down
+      await x.tween(150, (/** @type {number} */ k) => stones.forEach((q, i) => { const a = spot(i), b = v.p((i - 1) * B * 1.02, 3.1, -0.2); q.g.position.lerpVectors(a, b, k); }), x.ease.in); x.shake(0.3); x.spr({ p: v.p(0, 3.1, 0.5), tile: 'burst', c: '#ffd9a0', k: 1.3, s: [0.6, 3], life: 0.16, add: 0.1 }); s.close(180);
+      row.position.copy(v.p(0, 3.1, -0.2)); row.rotation.y = v.yaw; stones.forEach((q, i) => { row.add(q.g); q.g.position.set((i - 1) * B * 1.02, 0, 0); q.g.rotation.set(0, 0, 0); }); x.add(row); const y0 = Math.max(3.9, x.foeSize.y + 1.15);
+      await x.tween(230, (/** @type {number} */ k) => { row.rotation.x = k * (Math.PI / 2); row.position.copy(v.p(0, 3.1 + (y0 - 3.1) * k, -0.2 + 0.2 * k)); row.scale.setScalar(1 + (big - 1) * k); }, x.ease.inOut); await x.wait(60);
+      await x.tween(125, (/** @type {number} */ k) => { row.position.y = y0 + (0.62 - y0) * k; }, x.ease.in);
+      x.hit(0, 1); x.shake(1); x.dust(x.ground, 24, 2.2, '#f0cfc0'); x.ring(x.ground, RED, { r: 4.8, ms: 540 }); x.ring(x.ground, '#ffffff', { r: 3.4, ms: 380 }); x.shock(x.at(0.4), '#ff8a6a', { r: 3 }); for (let i = 0; i < x.some(24); i++) x.block({ p: v.p(x.rnd(-2, 2), 0.4, x.rnd(-0.4, 1)), v: V(x.rnd(-5, 5), x.rnd(2, 7), x.rnd(-3, 4)), c: x.pick([RED, '#ff6a4a', '#8f1a10', JADE]), s: V(0.24, 0.2, 0.2), life: 1 });
+      mk.visible = true; mk.position.copy(x.ground).setY(0.035); mk.rotation.y = v.yaw; mk.scale.set(4.2 * big, 1, 1.5 * big); x.add(mk); await x.wait(120); await x.tween(250, (/** @type {number} */ k) => { row.position.y = 0.62 + k * 6; row.scale.setScalar(big * (1 - k * 0.4)); }, x.ease.in); await x.wait(110);
+    } finally { x.drop(row); for (const q of stones) x.drop(q.g); x.drop(mk); }
   },
 };

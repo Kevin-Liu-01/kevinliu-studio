@@ -1,86 +1,75 @@
-// The wiki as a tree: every note a bead, every link a wire, five families of them grown out of one open book
-import { THREE, TAU, FACE, rng, sm, rbox, cyl, ball, rod, lathe, mergeGeometries } from '../kit.js';
+// The wiki as a stag: a body bound in green cloth with gilt bands, a mane of its own pages, a ribbon for a tail, and antlers that
+// are the live graph, every point a page and every branch a link. They brighten as it charges and it strikes with them.
+import { THREE, TAU, rng, rbox, ball, fuse, limb, sculpt, sd, eyes, shard, tor } from '../kit.js';
+import { at, dye } from '../print.js';
 
-const FAM = [['#ff7d1a', -0.72, 1.72, 0.08, 0.6, 74], ['#17a884', 0.18, 2.26, -0.1, 0.5, 52], ['#8a56ff', 0.92, 1.5, 0.0, 0.42, 38], ['#ff4d93', 0.82, 2.12, 0.12, 0.34, 26], ['#ffc02e', -0.02, 1.52, 0.42, 0.26, 16], ['#3fa7ff', -0.5, 2.4, -0.12, 0.22, 12]], LEATHER = '#0f4f48', PAPER = '#fff8ea', GOLD = '#e8b95a', INK = '#1a2322', MONO = 'ui-monospace, "SF Mono", Menlo, monospace', UP = new THREE.Vector3(0, 1, 0);
-const C = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3();
-/** A solid put in place and coloured at its corners: darker underneath, paler by `edge` where a box is worn. */
-function paint(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, edge = 0.14) {
-  const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.normal, c = new Float32Array(n.count * 3), box = geo.type === 'RoundedBoxGeometry'; C.set(color);
-  for (let i = 0; i < n.count; i++) { const e = box ? edge * Math.min(1, Math.max(0, (0.985 - Math.max(Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i)))) * 5)) : 0; c[i * 3] = C.r + (1 - C.r) * e; c[i * 3 + 1] = C.g + (1 - C.g) * e; c[i * 3 + 2] = C.b + (1 - C.b) * e; }
-  g.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), S.setScalar(1)));
-  for (let i = 0; i < n.count; i++) { const d = 1 - 0.32 * Math.max(0, -n.getY(i)); c[i * 3] *= d; c[i * 3 + 1] *= d; c[i * 3 + 2] *= d; }
-  return g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-}
-/** A ring, with fewer sides the thinner it is. */
-const tor = (r, t, n = 48, arc = TAU) => new THREE.TorusGeometry(r, t, t > 0.03 ? 12 : 7, n, arc);
-/** Solids gathered by surface, then fused: one mesh a surface. */
-const works = (k) => { const bins = new Map(); return { put(m, color, geo, ...at) { if (!bins.has(m)) bins.set(m, []); bins.get(m).push(paint(geo, color, ...at)); }, seal(parent) { for (const [m, gs] of bins) k.mesh(mergeGeometries(gs), m, 0, 0, 0, parent); bins.clear(); } }; };
+const CLOTH = '#0f6b5c', DEEP = '#083f3a', PALE = '#e9dfc4', GOLD = '#e8b64a', HUES = ['#ff8a3c', '#2fc48d', '#ff5c93', '#a86bff', '#ffc93c', '#5ab8ff'];
+const { ball: B, egg, bone, join, cut } = sd;
 
 /** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), all = k.group(0, 0, 0, g), W = works(k), R = rng(11), V = { vertexColors: true };
-  const hide = k.mat('#ffffff', { ...V, rough: 0.55, coat: 0.25 }), paper = k.mat('#ffffff', { ...V, rough: 0.85 }), brass = k.mat('#ffffff', { ...V, rough: 0.24, metal: 0.9 }), bead = k.mat('#ffffff', { ...V, name: 'bead', rough: 0.2, coat: 0.9 }), glow = k.lit('#ffffff', 1.4, V);
-  const PW = 1.24, PD = 1.16;
-  const sheet = k.tex(1024, 1024, (c) => {
-    c.fillStyle = PAPER; c.fillRect(0, 0, 1024, 1024); c.textBaseline = 'alphabetic'; const row = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
-    // a spread: a page with its backlinks, and the index
-    c.fillStyle = INK; c.font = `900 60px ${FACE}`; c.fillText('Notes', 46, 92); row(46, 112, 420, 6, '#ff7d1a'); for (let i = 0; i < 9; i++) { const y = 146 + i * 27; row(46, y, 410 - ((i * 97) % 130), 10, '#8b9a96'); if (i % 3 === 1) row(120 + i * 14, y - 3, 92, 16, ['#ffc78f', '#c4b1ff', '#9fe3d1'][(i / 3) | 0]); } c.fillStyle = '#0f7f6d'; c.font = `700 25px ${MONO}`; c.fillText('[[backlinks]]', 46, 430); for (let i = 0; i < 2; i++) { row(46, 448 + i * 26, 12, 12, FAM[i + 1][0]); row(70, 450 + i * 26, 240 - i * 60, 9, '#8b9a96'); }
-    c.fillStyle = INK; c.font = `900 60px ${FACE}`; c.fillText('Index', 560, 92); row(560, 112, 420, 6, '#17a884'); for (let i = 0; i < 12; i++) { const y = 142 + i * 29; c.fillStyle = FAM[i % 6][0]; c.beginPath(); c.arc(571, y + 6, 9, 0, TAU); c.fill(); row(594, y, 190 + ((i * 67) % 130), 11, i % 4 ? '#8b9a96' : INK); row(940, y, 34, 11, '#c5cdc9'); }
-    // a note card, its two sides
-    for (const [x, h] of [[0, '#ff7d1a'], [256, '#17a884']]) { row(x, 520, 256, 320, PAPER); row(x + 22, 546, 212, 50, String(h)); row(x + 22, 616, 130, 18, INK); for (let i = 0; i < 6; i++) row(x + 22, 654 + i * 24, 200 - ((i * 61) % 80), 10, '#a5b1ad'); row(x + 22, 806, 90, 14, x ? '#8a56ff' : '#17a884'); }
-    // the health dial, 0 to 100
-    c.save(); c.translate(690, 700); c.fillStyle = '#12201e'; c.fillRect(-178, -180, 356, 360); c.lineWidth = 26; for (let i = 0; i < 20; i++) { const q = 2.5 + (i / 20) * 4.42; c.strokeStyle = i < 6 ? '#ff5b6b' : i < 12 ? '#ffc02e' : '#2fe0a8'; c.beginPath(); c.arc(0, 0, 134, q, q + 0.18); c.stroke(); } c.fillStyle = PAPER; c.textAlign = 'center'; c.font = `800 34px ${FACE}`; c.fillText('0', -88, 112); c.fillText('100', 92, 112); c.font = `800 30px ${FACE}`; c.fillText('HEALTH', 0, 76); c.restore();
-    // the cover's name
-    row(0, 850, 1024, 174, LEATHER); c.fillStyle = GOLD; c.textAlign = 'center'; c.font = `900 118px ${FACE}`; c.fillText('Kevin Wiki', 512, 976); row(120, 866, 784, 6, GOLD); row(120, 1004, 784, 6, GOLD);
-  }), print = k.mat('#ffffff', { name: 'print', rough: 0.7, side: THREE.DoubleSide }); print.map = sheet;
-  const cell = (geo, x, y, w, h) => { const a = geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, (x + a.getX(i) * w) / 1024, 1 - (y + (1 - a.getY(i)) * h) / 1024); return geo; };
+  const g = k.group(), all = k.group(0, 0, 0, g), R = rng(17), VC = { vertexColors: true };
+  const cloth = k.mat('#ffffff', { ...VC, rough: 0.52, coat: 0.35 }), gilt = k.mat(GOLD, { rough: 0.2, metal: 0.9 }), paper = k.mat('#ffffff', { ...VC, rough: 0.7, side: THREE.DoubleSide }), ink = k.mat('#142b2a', { rough: 0.35, coat: 0.7 });
 
-  // a stand of dark wood and brass, tipped to the reader
-  const TILT = 0.3; W.put(hide, '#4a2f20', lathe([[0, 0], [0.72, 0], [0.76, 0.03], [0.74, 0.08], [0.56, 0.12], [0.5, 0.17], [0.3, 0.2], [0.24, 0.26], [0, 0.26]], 56)); W.put(brass, GOLD, tor(0.735, 0.014, 56).rotateX(Math.PI / 2), 0, 0.09, 0); W.put(brass, GOLD, tor(0.5, 0.012, 48).rotateX(Math.PI / 2), 0, 0.17, 0);
-  const book = k.group(0, 0.42, 0.02, all); book.rotation.x = TILT;
-  // the book: boards, corners, page blocks, leaves that arch from the spine
-  const curve = (/** @type {number} */ x) => 0.05 + 0.105 * Math.sin(Math.min(1, x * 1.25 + 0.1) * Math.PI * 0.62) * (1 - x * 0.42); W.seal(all);
-  for (const s of [-1, 1]) {
-    W.put(hide, LEATHER, rbox(PW + 0.08, 0.05, PD + 0.12, 0.02, 2), s * (PW / 2 + 0.02), 0, 0, 0, 0, s * 0.03); for (const z of [-1, 1]) W.put(brass, GOLD, rbox(0.17, 0.064, 0.17, 0.02, 2), s * (PW - 0.02), 0.018, z * (PD / 2 - 0.02), 0, 0, s * 0.03);
-    const block = new THREE.BoxGeometry(PW, 1, PD, 22, 1, 1), p = block.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / PW + 0.5; p.setXYZ(i, s * x * PW, p.getY(i) > 0 ? curve(x) : 0.024 + x * 0.03, p.getZ(i)); } if (s < 0) { const ix = block.index; for (let i = 0; i < ix.count; i += 3) { const q = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, q); } } block.computeVertexNormals(); W.put(paper, '#efe2c8', block);
-    for (let j = 0; j < 5; j++) W.put(paper, '#cdbb98', rbox(PW * 0.92, 0.004, 0.006, 0.001, 1), s * (PW * 0.5 + 0.01), 0.045 + j * 0.013, PD / 2 + 0.001, 0, 0, s * 0.02);
-  }
-  W.put(hide, '#0b3d38', cyl(0.075, PD + 0.12, 20).rotateX(Math.PI / 2).scale(1.3, 0.6, 1), 0, -0.012, 0); for (const z of [-0.42, -0.2, 0.2, 0.42]) W.put(brass, GOLD, cyl(0.079, 0.03, 20).rotateX(Math.PI / 2).scale(1.32, 0.62, 1), 0, -0.013, z); W.put(hide, '#e23d4d', rbox(0.06, 0.008, 0.2, 0.003, 1), -0.42, 0.135, PD / 2 - 0.02, 0.12); W.put(hide, '#e23d4d', rbox(0.06, 0.008, 0.26, 0.003, 1), -0.42, 0.0, PD / 2 + 0.105, 1.35); W.put(brass, GOLD, ball(0.024, 10), -0.42, -0.135, PD / 2 + 0.135);
-  const leaf = (s, x, w) => { const p = new THREE.PlaneGeometry(PW * 0.97, PD * 0.94, 22, 1).rotateX(-Math.PI / 2), a = p.attributes.position, n = p.attributes.uv; for (let i = 0; i < a.count; i++) { const f = s > 0 ? n.getX(i) : 1 - n.getX(i); a.setXYZ(i, s * f * PW * 0.985, curve(f) + 0.004, a.getZ(i)); } p.computeVertexNormals(); return cell(p, x, 0, w, 512); };
-  k.mesh(mergeGeometries([leaf(-1, 0, 512), leaf(1, 512, 512)]), print, 0, 0, 0, book).castShadow = false; W.seal(book);
-  // the boards' outside, seen from behind
-  const cover = k.mesh(cell(new THREE.PlaneGeometry(1.7, 0.29), 0, 850, 1024, 174), print, 0, 0.3, -0.62, all); cover.rotation.set(0, Math.PI, 0); W.put(hide, LEATHER, rbox(1.84, 0.4, 0.05, 0.03, 2), 0, 0.3, -0.59); for (const s of [-1, 1]) { W.put(brass, GOLD, rbox(0.05, 0.42, 0.08, 0.015, 1), s * 0.9, 0.3, -0.59); W.put(brass, GOLD, rod([s * 0.4, 0.14, -0.1], [s * 0.7, 0.3, -0.58], 0.024, 8)); }
-  // a page always on its way over
-  const turn = k.group(0, 0.06, 0, book), flip = new THREE.PlaneGeometry(PW * 0.95, PD * 0.92, 14, 1).rotateX(-Math.PI / 2).translate(PW * 0.475, 0, 0), fp = flip.attributes.position, flat = Float32Array.from(fp.array); cell(flip, 512, 0, 512, 512); const back = flip.clone(), bu = back.attributes.uv; const fn = flip.attributes.normal; back.setAttribute('position', fp); back.setAttribute('normal', fn); for (let i = 0; i < bu.count; i++) bu.setX(i, 1 - bu.getX(i)); const recto = k.mat('#ffffff', { name: 'recto', rough: 0.7 }), verso = k.mat('#ffffff', { name: 'verso', rough: 0.7, side: THREE.BackSide }); recto.map = sheet; verso.map = sheet; k.mesh(flip, recto, 0, 0, 0, turn).frustumCulled = false; const under = k.mesh(back, verso, 0, 0, 0, turn); under.frustumCulled = false; under.castShadow = false;
-  W.seal(all);
-  // the doctor's dial on the reading edge
-  const gauge = k.group(0, 0.24, 0.7, all); gauge.rotation.x = -0.35; W.put(brass, GOLD, tor(0.185, 0.026, 40)); W.put(hide, '#12201e', cyl(0.185, 0.05, 40).rotateX(Math.PI / 2), 0, 0, -0.01); for (const s of [-1, 1]) W.put(brass, GOLD, rod([s * 0.1, -0.16, -0.02], [s * 0.18, -0.16, -0.2], 0.02, 8)); W.put(hide, '#2fe0a8', rbox(0.1, 0.034, 0.03, 0.01, 1), 0, 0.225, 0); W.put(hide, '#2fe0a8', rbox(0.034, 0.1, 0.03, 0.01, 1), 0, 0.225, 0); W.seal(gauge); k.mesh(cell(new THREE.CircleGeometry(0.172, 40), 518, 528, 344, 344), print, 0, 0, 0.0165, gauge).castShadow = false; const needle = k.group(0, 0, 0.026, gauge); W.put(hide, '#ff5b6b', rbox(0.014, 0.14, 0.01, 0.004, 1), 0, 0.055, 0); W.put(brass, GOLD, cyl(0.022, 0.022, 16).rotateX(Math.PI / 2)); W.seal(needle); W.seal(all);
+  // ---- the body: chest high, haunches strong, belly drawn up
+  const trunk = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const X = Math.abs(x); let d = egg(X, y, z, 0, 1.36, 0.42, 0.36, 0.43, 0.46); d = join(d, egg(X, y, z, 0, 1.32, -0.12, 0.3, 0.33, 0.6), 0.22); d = join(d, egg(X, y, z, 0.12, 1.33, -0.68, 0.24, 0.36, 0.36), 0.2); d = join(d, bone(X, y, z, 0, 1.5, 0.6, 0, 2.05, 0.86, 0.29, 0.17), 0.2); return join(d, egg(X, y, z, 0.2, 1.3, 0.52, 0.17, 0.32, 0.22), 0.14); };
+  const skin = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ _x, /** @type {number} */ ny) => { if (ny < -0.45 || (z > 0.6 && Math.abs(x) < 0.17 && y < 1.9)) return PALE; return y > 1.58 && ny > 0.5 && z < 0.3 ? '#17897a' : z < -0.75 ? DEEP : CLOTH; };
+  const body = k.group(0, 0, 0, all); k.mesh(sculpt([-0.62, 0.8, -1.12], [0.62, 2.3, 1.12], 0.052, trunk, skin), cloth, 0, 0, 0, body);
 
-  // the tree: cables out of the gutter, one twist of them for each family, then the beads and the wires
-  const tree = k.group(0, 0.44, 0, all), O = tree.position.y, nodes = /** @type {number[][]} */ ([]), cols = FAM.map(([c]) => new THREE.Color(String(c)));
-  FAM.forEach(([c, x, y, z, r, n], f) => { const X = Number(x), Y = Number(y) - O, Z = Number(z); nodes.push([X, Y, Z, [0.2, 0.185, 0.15, 0.13, 0.12, 0.1][f], f, 0]); for (let i = 1; i < Number(n); i++) { const a = R() * TAU, b = 2 * R() - 1, s = Math.sqrt(1 - b * b), q = Number(r) * (0.42 + 0.66 * Math.sqrt(R())), far = i % 17 === 0 ? 1.3 : 1; nodes.push([X + s * Math.cos(a) * q * 1.12 * far, Y + b * q * 0.9 * far, Z + s * Math.sin(a) * q * 0.85, 0.026 + R() ** 2.6 * 0.068, f, R() * 9]); }
-    for (let j = 0; j < (f < 3 ? 5 : 3); j++) { const q = (j / 5) * TAU + f, w = 0.05 + f * 0.004, pts = []; for (let i = 0; i <= 5; i++) { const v = i / 5, e = v * v * (1.6 - 0.6 * v), tw = q + v * 3.2, rr = w * (1 - v * 0.45) + Math.sin(v * Math.PI) * 0.035; pts.push(new THREE.Vector3(X * e + Math.cos(tw) * rr, 0.02 + (Y - 0.02) * (v * 0.75 + v * v * 0.25), Z * e + Math.sin(tw) * rr)); } W.put(bead, C.set(String(c)).offsetHSL(0, 0, (j % 3) * 0.05 - 0.06).getStyle(), new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.017 - f * 0.001, 6)); } });
-  for (let i = 0; i < 10; i++) { const q = (i / 10) * TAU; W.put(brass, GOLD, ball(0.03, 8), Math.cos(q) * 0.115, 0.09, Math.sin(q) * 0.115); } W.put(brass, GOLD, tor(0.11, 0.02, 28).rotateX(Math.PI / 2), 0, 0.09, 0); W.seal(tree);
-  const lp = [], lc = [], ln = [], A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), U = new THREE.Vector3(), Y = new THREE.Vector3(), hubs = nodes.map((n, i) => (n[5] === 0 ? i : -1)).filter((i) => i >= 0);
-  const wire = (a, b, r) => { A.set(a[0], a[1], a[2]); B.set(b[0], b[1], b[2]); D.subVectors(B, A).normalize(); U.crossVectors(D, Math.abs(D.y) > 0.9 ? P.set(1, 0, 0) : UP).normalize(); Y.crossVectors(D, U); const ca = cols[a[4]], cb = cols[b[4]]; for (let i = 0; i < 3; i++) { const q = (i / 3) * TAU, q1 = ((i + 1) / 3) * TAU; for (const [e, w] of [[A, q], [B, q1], [B, q], [A, q], [A, q1], [B, q1]]) { const cx = Math.cos(w), sy = Math.sin(w), nx = U.x * cx + Y.x * sy, ny = U.y * cx + Y.y * sy, nz = U.z * cx + Y.z * sy, c = e === A ? ca : cb; lp.push(e.x + nx * r, e.y + ny * r, e.z + nz * r); ln.push(nx, ny, nz); lc.push(c.r, c.g, c.b); } } };
-  nodes.forEach((n, i) => { let a = -1, b = -1, da = 9, db = 9; for (let j = 0; j < nodes.length; j++) { if (j === i) continue; const m = nodes[j], d = (m[0] - n[0]) ** 2 + (m[1] - n[1]) ** 2 + (m[2] - n[2]) ** 2; if (d < da) { db = da; b = a; da = d; a = j; } else if (d < db) { db = d; b = j; } } if (a > i) wire(n, nodes[a], 0.005); if (b > i) wire(n, nodes[b], 0.005); if (i % 2) wire(n, nodes[hubs[n[4]]], 0.0045); if (i % 9 === 0) wire(n, nodes[Math.floor(R() * nodes.length)], 0.0045); }); for (let i = 1; i < hubs.length; i++) wire(nodes[hubs[i]], nodes[hubs[(i * 2) % hubs.length]], 0.011);
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(ln, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3)); const wires = k.mesh(lg, k.mat('#ffffff', { ...V, name: 'wire', rough: 0.5 }), 0, 0, 0, tree); wires.receiveShadow = false;
-  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 10), k.mat('#ffffff', { name: 'dot', rough: 0.2, coat: 0.9 }), nodes.length); dots.castShadow = true; dots.receiveShadow = true; nodes.forEach((n, i) => dots.setColorAt(i, C.copy(cols[n[4]]).offsetHSL(0, 0, (R() - 0.45) * 0.1))); tree.add(dots);
+  // ---- four legs, each its own so it can step
+  const legs = [[0.25, 0.55, 1], [-0.25, 0.55, 1], [0.24, -0.72, -1], [-0.24, -0.72, -1]].map(([x = 0, z = 0, f = 1]) => {
+    const l = k.group(x, 1.24, z, all), s = Math.sign(x);
+    const q = f > 0 ? limb([[0, 0.05, 0], [s * 0.05, -0.34, 0.05], [s * 0.04, -0.62, -0.02], [s * 0.05, -1.08, 0.03]], [0.17, 0.115, 0.07, 0.066], 26, 12) : limb([[0, 0.08, 0.04], [s * 0.08, -0.3, 0.12], [s * 0.06, -0.58, -0.17], [s * 0.06, -1.08, -0.03]], [0.23, 0.15, 0.076, 0.068], 26, 12);
+    k.mesh(dye(q, f > 0 ? CLOTH : DEEP, 0.72), cloth, 0, 0, 0, l); const fz = f > 0 ? 0.03 : -0.03;
+    k.mesh(fuse(at(tor(0.085, 0.022, 20), s * 0.05, -0.9, fz, Math.PI / 2), at(new THREE.CylinderGeometry(0.075, 0.115, 0.17, 6), s * 0.05, -1.15, fz + 0.03)), gilt, 0, 0, 0, l); return l;
+  });
 
-  // the glass that goes from hub to hub, and three notes on their way in
-  const lens = k.group(0, 0, 0, tree), film = k.mat('#dffff6', { name: 'film', rough: 0.05, coat: 1, transparent: true, opacity: 0.16, depthWrite: false }); W.put(brass, GOLD, tor(0.27, 0.022, 48)); W.put(brass, GOLD, tor(0.235, 0.008, 40)); W.put(hide, '#4a2f20', cyl(0.032, 0.32, 14, 0.026), 0.31, -0.31, 0, 0, 0, Math.PI / 4); W.put(brass, GOLD, cyl(0.036, 0.06, 14), 0.205, -0.205, 0, 0, 0, Math.PI / 4); for (let i = 0; i < 4; i++) { const q = (i / 4) * TAU; W.put(glow, '#7dffd6', rbox(0.045, 0.012, 0.012, 0.003, 1), Math.cos(q) * 0.2, Math.sin(q) * 0.2, 0, 0, 0, q); } W.seal(lens); const glass = k.mesh(new THREE.CircleGeometry(0.255, 36), film, 0, 0, 0.005, lens); glass.castShadow = false; glass.renderOrder = 2;
-  const cg = mergeGeometries([cell(new THREE.PlaneGeometry(0.3, 0.375), 0, 520, 256, 320).translate(0, 0, 0.007), cell(new THREE.PlaneGeometry(0.3, 0.375), 256, 520, 256, 320).rotateY(Math.PI).translate(0, 0, -0.007)]), notes = [0, 1, 2].map(() => { const o = k.group(0, 0, 0, all); W.put(paper, PAPER, rbox(0.312, 0.387, 0.012, 0.005, 1)); W.seal(o); k.mesh(cg.clone(), print, 0, 0, 0, o); return o; }), HOME = [[-1.3, 1.12, 0.3, 0.45], [1.36, 1.08, 0.3, -0.45], [0.95, 0.95, -0.66, 2.6]];
-  const eyeAt = new THREE.Vector3(...nodes[hubs[0]].slice(0, 3)); let over = 0, last = 0;
+  // ---- the neck and head
+  const head = k.group(0, 2.02, 0.84, body);
+  const skull = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const X = Math.abs(x); let d = egg(X, y, z, 0, 0.13, 0.05, 0.23, 0.24, 0.25); d = join(d, bone(X, y, z, 0, 0.07, 0.16, 0, -0.06, 0.55, 0.17, 0.095), 0.12); d = join(d, B(X, y, z, 0.12, 0.24, 0.16, 0.08), 0.07); return cut(d, egg(X, y, z, 0.2, 0.13, 0.25, 0.07, 0.09, 0.09), 0.05); };
+  k.mesh(sculpt([-0.36, -0.28, -0.32], [0.36, 0.5, 0.74], 0.03, skull, (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => (z > 0.38 && y < 0.03 ? PALE : Math.abs(x) < 0.045 && z > 0.1 && y > 0.1 ? GOLD : CLOTH)), cloth, 0, 0, 0, head);
+  k.mesh(at(ball(0.058, 16).scale(1.25, 0.8, 0.8), 0, 0.0, 0.64), ink, 0, 0, 0, head);
+  const face = eyes(k, { iris: '#ff9a1f', white: '#fff3d6', lid: '#06302c', gap: 0.176, w: 0.078, h: 0.076, slant: 0.62, turn: 0.72, depth: 0.55 }); face.g.position.set(0, 0.145, 0.245); head.add(face.g);
+  const ears = [1, -1].map((s) => { const e = k.group(s * 0.2, 0.24, -0.02, head); k.mesh(fuse(dye(limb([[0, 0, 0], [s * 0.2, 0.07, -0.04], [s * 0.4, 0.05, -0.1]], [0.045, 0.1, 0.012], 14, 10, 0.4), CLOTH, 1)), cloth, 0, 0, 0, e); return e; });
+
+  // ---- the graph: two trees of links, a page at every joint
+  const spots = /** @type {number[][]} */ ([]), links = /** @type {any[]} */ ([]), rack = k.group(0, 0.3, 0.02, head);
+  const grow = (/** @type {number[]} */ p, /** @type {number[]} */ d, /** @type {number} */ len, /** @type {number} */ r, /** @type {number} */ n, /** @type {number} */ hue) => {
+    const [px = 0, py = 0, pz = 0] = p, [dx = 0, dy = 0, dz = 0] = d, e = [px + dx * len, py + dy * len, pz + dz * len], m = [px + dx * len * 0.5 + (R() - 0.5) * 0.07, py + dy * len * 0.5 + 0.03, pz + dz * len * 0.5];
+    links.push(dye(limb([p, m, e], [r, r * 0.85, r * 0.66], 8, 7), n > 2 ? GOLD : HUES[hue] ?? GOLD, 1)); spots.push([...e, 0.05 + n * 0.024, hue]); if (!n) return;
+    const turns = n > 1 ? [-0.5, 0.42] : [-0.62, 0.1, 0.72]; for (const q of turns) { const c = Math.cos(q), s = Math.sin(q), v = [dx * c - dy * s, dx * s + dy * c, dz + (R() - 0.5) * 0.7], l = Math.hypot(...v); grow(e, v.map((o) => o / l), len * (0.72 + R() * 0.16), r * 0.66, n - 1, (hue + (R() < 0.4 ? 1 : 0)) % 6); }
+  };
+  for (const s of [1, -1]) { grow([s * 0.1, 0, 0], [s * 0.62, 0.76, -0.16], 0.5, 0.066, 3, s > 0 ? 0 : 3); grow([s * 0.16, 0.12, 0.04], [s * 0.5, 0.35, 0.78], 0.32, 0.044, 1, s > 0 ? 4 : 1); }
+  k.mesh(fuse(links), k.mat('#ffffff', { ...VC, rough: 0.28, metal: 0.35, coat: 0.6 }), 0, 0, 0, rack);
+  const glow = k.mat('#ffffff', { rough: 0.18, coat: 1, emissive: '#ffffff', emissiveIntensity: 0.0 }), nodes = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3), glow, spots.length), M = new THREE.Matrix4(), C = new THREE.Color(); nodes.castShadow = true; rack.add(nodes);
+  spots.forEach(([x = 0, y = 0, z = 0, r = 0.05, h = 0], i) => { nodes.setMatrixAt(i, M.makeScale(r, r, r).setPosition(x, y, z)); nodes.setColorAt(i, C.set(HUES[h] ?? GOLD)); });
+
+  // ---- the mane: pages, three rows, each leaf bent and free at its foot
+  const leaf = (/** @type {number} */ w, /** @type {number} */ h) => { const q = new THREE.PlaneGeometry(w, h, 3, 5).translate(0, -h / 2, 0), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const y = -p.getY(i) / h; p.setZ(i, y * y * 0.16 + Math.abs(p.getX(i)) * -0.22); } q.computeVertexNormals(); return q; };
+  const sheets = /** @type {any[]} */ ([]); for (const [row, n, y, z, w, h] of [[0, 9, 1.72, 0.6, 0.23, 0.5], [1, 9, 1.92, 0.68, 0.2, 0.44], [2, 7, 2.08, 0.72, 0.17, 0.36]]) for (let i = 0; i < n; i++) { const a = ((i / (n - 1)) - 0.5) * 3.9, r = 0.29 - row * 0.045, q = leaf(w, h).rotateX(-0.34).rotateY(a).translate(Math.sin(a) * r, y, z + Math.cos(a) * r - 0.13), c = i % 3 ? '#f7efdc' : '#e6d9ba'; sheets.push(dye(q, c, 0.86)); }
+  const mane = k.mesh(fuse(sheets), paper, 0, 0, 0, body);
+
+  // ---- what the pages compounded into: crystal standing along its back and shoulders
+  const spine = fuse([[-0.02, 0.44], [-0.24, 0.62], [-0.48, 0.5], [-0.72, 0.36], [-0.92, 0.24]].map(([z = 0, h = 0.4], i) => shard(0.075 + h * 0.08, h, 5).rotateX(-0.55 - i * 0.12).translate(0, 1.58 - i * 0.008, z)), ...[1, -1].flatMap((s) => [[0.3, 0.34, 0.5], [0.16, 0.26, 0.66], [0.44, 0.22, 0.4]].map(([z = 0, h = 0.3, l = 0.5]) => shard(0.05 + h * 0.08, h, 5).rotateZ(-s * (0.7 + l * 0.4)).rotateX(-0.45).translate(s * 0.27, 1.56 - l * 0.1, z)))), crest = k.crystal('#2fe0b0', { glow: 0.55 }); k.mesh(spine, crest, 0, 0, 0, body);
+  // gilt bands round the binding
+  k.mesh(fuse([[-0.36, 0.335, 1.335], [0.12, 0.375, 1.33]].map(([z = 0, r = 0.3, y = 1.3]) => tor(r, 0.018, 40).scale(0.93, 1.02, 1.6).translate(0, y, z))), gilt, 0, 0, 0, body);
+
+  // ---- the ribbon tail, the wiki's own seal at the chest
+  const tail = k.group(0, 1.52, -1.0, all), band = new THREE.PlaneGeometry(0.17, 0.95, 1, 12).translate(0, -0.47, 0), bp = band.attributes.position, b0 = bp.array.slice(); { const n = bp.count; for (const i of [n - 2, n - 1]) b0[i * 3 + 1] -= i === n - 1 ? 0.12 : 0.02; } k.mesh(band, k.mat('#e5484d', { rough: 0.5, side: THREE.DoubleSide }), 0, 0, 0, tail);
+  
+  const seal = k.group(0, 1.33, 0.92, body); seal.rotation.x = 0.12; k.mesh(fuse(at(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 6), 0, 0, 0, Math.PI / 2)), gilt, 0, 0, 0, seal); const gemM = k.crystal('#3ff0c0', { glow: 0.7 }), jewel = k.mesh(new THREE.OctahedronGeometry(0.11), gemM, 0, 0, 0.05, seal); jewel.scale.z = 0.6;
+
+  // ---- loose pages and points still being linked, turning round it
+  const orbit = k.group(0, 1.5, 0, g), loose = Array.from({ length: 6 }, (_, i) => { const o = k.group(0, 0, 0, orbit); if (i % 2) k.mesh(rbox(0.2, 0.27, 0.014, 0.012), k.mat('#fbf4e2', { rough: 0.6 }), 0, 0, 0, o); else k.mesh(new THREE.IcosahedronGeometry(0.07, 2), k.mat(HUES[i] ?? GOLD, { rough: 0.15, coat: 1, glow: 0.5 }), 0, 0, 0, o); return o; });
+
   return { g, tick(t, a) {
-    const dt = Math.min(0.05, Math.max(0, t - last)); last = t; const shake = Math.sin(t * 58) * a.hurt, br = Math.sin(t * 1.5) * 0.012; all.position.x = shake * 0.03; all.rotation.z = shake * 0.02;
-    tree.rotation.set(-a.charge * 0.08 + a.strike * 0.28, Math.sin(t * 0.35) * 0.22 + a.charge * Math.sin(t * 7) * 0.05, Math.sin(t * 0.8) * 0.025 + shake * 0.06); tree.scale.set(1 + br - a.charge * 0.14 + a.strike * 0.16, 1 + br * 0.6 + a.charge * 0.05 + a.strike * 0.05, 1 + br - a.charge * 0.14 + a.strike * 0.16);
-    // a pulse of light runs through the beads as the pages are read
-    const w = (t * (0.4 + a.charge * 0.9)) % 1.35 - 0.15; for (let i = 0; i < nodes.length; i++) { const n = nodes[i], up = n[1] / 2.3, pulse = Math.max(0, 1 - Math.abs(up - w) * 8), s = n[3] * (1 + pulse * (0.45 + a.charge * 0.6) + Math.sin(t * 2 + n[5]) * 0.05 + a.strike * 0.3); const j = shake * 0.03; dots.setMatrixAt(i, M.makeScale(s, s, s).setPosition(n[0] + j * Math.sin(n[5] * 9), n[1] + Math.sin(t * 1.7 + n[5] * 3) * 0.006, n[2] + j * Math.cos(n[5] * 7))); } dots.instanceMatrix.needsUpdate = true;
-    // the page
-    over += dt * (0.28 + a.charge * 1.7 + a.strike * 2.4); const f = over % 1, q = sm(0.12, 0.88, f) * Math.PI, bow = Math.sin(q) * 0.55; for (let i = 0; i < fp.count; i++) { const x = flat[i * 3], v = x / (PW * 0.95), b = q - bow * v * 0.9 + bow * 0.25; fp.setXY(i, Math.cos(b) * x, Math.max(curve(v) - 0.05, Math.sin(b) * x + 0.012)); fn.setXYZ(i, -Math.sin(b), Math.cos(b), 0); } fp.needsUpdate = fn.needsUpdate = true;
-    // the glass
-    const h = nodes[hubs[Math.floor(t / 2.4) % hubs.length]]; D.set(h[0], h[1], h[2] + h[3] + 0.42 - a.charge * 0.05); eyeAt.lerp(D, 1 - Math.exp(-dt * 5)); lens.position.copy(eyeAt); lens.position.y += Math.sin(t * 2.1) * 0.02; lens.rotation.set(Math.sin(t * 1.1) * 0.1, Math.sin(t * 0.9) * 0.2, Math.sin(t * 0.7) * 0.12 + a.charge * 0.5); lens.scale.setScalar(1 + a.charge * 0.2 + a.strike * 0.3);
-    needle.rotation.z = 2.1 - (0.82 + Math.sin(t * 0.8) * 0.05 - a.hurt * 0.6 + a.charge * 0.13 + Math.sin(t * 31) * 0.012) * 4.3; gauge.scale.setScalar(1 + Math.max(0, Math.sin(t * 2.2)) * 0.012 + a.charge * 0.06);
-    for (let i = 0; i < 3; i++) { const o = notes[i], p = HOME[i], v = t * 1.1 + i * 2.1; o.position.set(p[0] * (1 - a.charge * 0.22) + shake * 0.08, p[1] + Math.sin(v) * 0.06 + a.charge * 0.35, p[2] + a.strike * (i < 2 ? 0.7 : 0.2)); o.rotation.set(-0.12 + Math.sin(v * 0.8) * 0.1 - a.strike * 0.5, p[3] + Math.sin(v * 0.6) * 0.18 + a.charge * 6.28 * (1 - a.strike), (i % 2 ? -0.1 : 0.12) + Math.sin(v * 0.9) * 0.07); }
+    const br = Math.sin(t * 1.7), sh = a.hurt * Math.sin(t * 40);
+    all.position.set(sh * 0.03, a.go * 0.05, a.strike * 0.25 - a.charge * 0.12); all.rotation.x = -a.charge * 0.1 + a.strike * 0.16 - a.hurt * 0.12;
+    body.scale.setScalar(1 + br * 0.008); head.rotation.set(0.05 + br * 0.03 - a.charge * 0.3 + a.strike * 0.85 - a.hurt * 0.35, Math.sin(t * 0.7) * 0.12 * (1 - a.charge), Math.sin(t * 0.55) * 0.04 + sh * 0.06);
+    legs.forEach((l, i) => { const run = a.go * Math.sin(t * 16 + (i % 3 ? Math.PI : 0)) * 0.7, front = i < 2; l.rotation.x = run + (front ? (i ? 0.08 : -0.16) - a.charge * (i ? 0.1 : 0.9) + a.strike * 0.3 : a.charge * 0.15 + (i > 2 ? 0.1 : -0.06)); });
+    ears.forEach((e, i) => { const s = i ? -1 : 1; e.rotation.z = s * (Math.sin(t * 1.3 + i) * 0.1 - a.hurt * 0.6 - a.charge * 0.2); });
+    glow.emissiveIntensity = 0.04 + a.charge * 0.5 + a.strike * 0.5; crest.emissiveIntensity = 0.55 + a.charge * 1.2 + a.strike; mane.scale.setScalar(1 + a.charge * 0.05); face.look(t, a); jewel.rotation.z = t;
+    for (let i = 0; i < bp.count; i++) { const y = -b0[i * 3 + 1]; bp.setXYZ(i, b0[i * 3] + Math.sin(t * 3 + y * 4) * 0.09 * y, b0[i * 3 + 1] * (1 - y * 0.12), -y * 0.35 - Math.sin(t * 2.4 + y * 3) * 0.1 * y - a.go * y * 0.4); } bp.needsUpdate = true;
+    loose.forEach((o, i) => { const q = t * 0.45 + (i / 6) * TAU, r = 1.0 + a.charge * 0.25 + (i % 2) * 0.1; o.position.set(Math.cos(q) * r, Math.sin(t * 1.1 + i * 2) * 0.35 + (i % 3) * 0.2, Math.sin(q) * r); o.rotation.set(t * 0.6 + i, t * 0.8 + i, 0); });
   } };
 }

@@ -23,8 +23,9 @@ export function initSound(toggle) {
     return S;
   }).catch(() => null);
 }
-/** The cards in this battle: their kits load (after the first press) so their own sounds are ready. */
-export function cards(ids) { try { for (const id of ids) S?.load?.(`card:${id}`); } catch { /* */ } }
+let kits = /** @type {string[]} */ ([]);
+/** The cards in this battle: their kits load (after the first press) so their own sounds are ready, and the last battle's are let go. */
+export function cards(ids) { try { for (const id of kits) if (!ids.includes(id)) S?.unload?.(`card:${id}`); kits = [...ids]; for (const id of ids) S?.load?.(`card:${id}`); } catch { /* */ } }
 export function sfx(cue, opts) { try { S?.play(cue, opts); } catch { /* sound is never load-bearing */ } }
 /** A card's own cue when it has one, else the general one. */
 export function sig(card, what, fallback, opts) {

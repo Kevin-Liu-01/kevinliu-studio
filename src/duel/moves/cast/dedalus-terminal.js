@@ -83,4 +83,48 @@ export default {
       x.A.bob(x.side); x.ring(x.home, GOLD, { r: 3 }); x.light(x.from(0.8, 0.6), GOLD, 30); await x.wait(190); s.close(180); const from = medal.map((m) => m.position.clone()), c = x.from(0.5, 0); await x.tween(230, (/** @type {number} */ k) => medal.forEach((m, i) => { m.position.lerpVectors(from[i], c, k); m.scale.setScalar(Math.max(0.001, 1 - k)); m.rotation.y = yaw + k * 5; }), x.ease.in); x.shock(c, GOLD, { r: 2 });
     });
   },
+  // the first password starts a tune: a road of synth keys plays "Happy birthday" itself, its square wave runs down it, coils round the
+  // foe, and goes flat with it inside
+  async 'birthday-synth'(x) {
+    const { THREE, V } = x, flip = x.side === 'player' ? -1 : 1, near = x.right.clone().multiplyScalar(-flip), G = x.ground, A = x.home.clone().addScaledVector(x.dir, 1.35), way = G.clone().sub(A).setY(0), L = way.length(), d = way.clone().normalize(), yaw = Math.atan2(d.x, d.z), NOTE = ['#ff5f6d', '#ff9f43', '#ffd84a', '#5fe08a', '#38f2dc', '#4cb8ff', '#a07bff', '#ff7ad1'];
+    // C C D C F E: its first line, to the last note held
+    const tune = [0, 0, 1, 0, 3, 2], beat = [110, 110, 165, 165, 165, 230];
+    const sky = x.mesh(x.geo('dusk', () => new THREE.SphereGeometry(13, 36, 18, 0, 6.2832, 0, 1.6)), x.lit('#ffffff', 1, { side: 1, transparent: true, depthWrite: false, fog: false, map: x.pic('dusk', 1024, 512, (/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#02090d'); q.addColorStop(0.55, '#06262e'); q.addColorStop(1, '#0f7f78'); g.fillStyle = q; g.fillRect(0, 0, W, H); for (let i = 0; i < 46; i++) { const a = (i * 397) % W, h = 40 + ((i * 53) % 190); for (let j = 0; j < h / 15; j++) text(g, '050525'[(i + j) % 6], a, H * 0.95 - j * 15, { size: 13, mono: true, weight: 700, color: `rgba(120,255,225,${0.5 * (1 - j / (h / 15))})` }); } g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2); }) }));
+    const floor = x.mesh(x.geo('night', () => new THREE.CircleGeometry(13, 48).rotateX(-Math.PI / 2)), x.lit('#021418', 1, { transparent: true, depthWrite: false, opacity: 0.5 })); floor.position.y = 0.02; sky.renderOrder = -2; floor.renderOrder = -1; const shade = (/** @type {number} */ k) => { sky.material.opacity = k; floor.material.opacity = k * 0.78; }; shade(0);
+    // eight white keys and their five black ones, from its feet to the foe's
+    const pitch = (L - 0.9) / 8, road = new THREE.Group(); road.position.copy(A); road.rotation.y = yaw; const ivory = x.mat('#cfd6cf', { rough: 0.35 }), whites = Array.from({ length: 8 }, (_, i) => { const m = x.mesh(x.geo('white', () => rbox(1.9, 0.2, 1, 0.05, 2)), ivory); m.position.set(0, -0.3, (i + 0.5) * pitch); m.scale.z = pitch * 0.94; road.add(m); return m; }), blacks = [0, 1, 3, 4, 5].map((i) => { const m = x.mesh(x.geo('black', () => rbox(1.1, 0.24, 1, 0.05, 2)), x.mat('#11161c', { rough: 0.2 })); m.position.set(-0.42 * flip, -0.3, (i + 1) * pitch); m.scale.z = pitch * 0.46; road.add(m); return m; });
+    // the wave: slabs that stand high or low, and tall ones where it jumps between
+    const N = x.touch ? 72 : 110, wave = x.inst(x.geo('slab', () => rbox(1, 1, 1, 0.08, 1)), x.lit('#ffffff', 1.25), N), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V(), P = V(), C = new THREE.Color(), up = V(0, 1, 0), st = { reach: 0, amp: 0.3, f: 2, coil: 0, r: 1, flat: 0, on: 1, spin: 0 }; for (let i = 0; i < N; i++) wave.setColorAt(i, C.set('#7dfbe0'));
+    const R0 = Math.max(x.foeSize.x, x.foeSize.y) * 0.55 + 0.35, sq = (/** @type {number} */ q) => (((q % 1) + 1) % 1 < 0.5 ? 1 : -1);
+    const draw = (/** @type {number} */ t) => {
+      for (let i = 0; i < N; i++) {
+        const u = i / N, a = sq(u * st.f * 4 - t * 2.6), b = sq((u + 1 / N) * st.f * 4 - t * 2.6), rise = a !== b ? 1 : 0, amp = st.amp * (1 - st.flat), on = u < st.reach ? st.on : 0;
+        // laid straight along the keys, or wound twice round the foe
+        const s = 0.2 + u * (L - 0.4), an = u * 12.566 + st.spin, cy = x.foeSize.y * (0.16 + u * 0.72), k = st.coil, y0 = 1.25 + (cy - 1.25) * k, y = y0 + (rise ? 0 : a * amp), h = rise ? amp * 2 + 0.1 : 0.1;
+        P.copy(A).addScaledVector(d, s); S.set(Math.cos(an) * R0 * st.r, 0, Math.sin(an) * R0 * st.r).add(G); P.lerp(S, k).setY(y); Q.setFromAxisAngle(up, yaw * (1 - k) + (Math.PI / 2 - an) * k); const long = (L / N) * 1.12 * (1 - k) + ((12.566 * R0 * st.r) / N) * 1.1 * k; if (k > 0.5) S.set(long, h, 0.16); else S.set(0.62, h, long); S.multiplyScalar(on || 0.0001); wave.setMatrixAt(i, M.compose(P, Q, S));
+      } wave.instanceMatrix.needsUpdate = true;
+    }; draw(0);
+    const paint = (/** @type {string} */ c) => { for (let i = 0; i < N; i++) wave.setColorAt(i, C.set(c).lerp(new THREE.Color('#ffffff'), ((i * 7) % 5) * 0.05)); wave.instanceColor.needsUpdate = true; }, now = { n: -1 };
+    const s = x.screen({ at: x.mid(0.5, 3.0), w: 3.9, px: [960, 470], body: SHELL, round: 54, draw(/** @type {any} */ g, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ t) { tube_(g, W, H, () => {
+      const n = Math.min(6, Math.floor(Math.max(0, t - 0.06) * 26)); text(g, `> ${'050525'.slice(0, n)}`, 56, 88, { size: 84, weight: 800, mono: true, color: GLOW }); if (n < 6 || (t * 5) % 1 < 0.5) box(g, 60 + (n + 2) * 50.4, 52, 40, 70, 4, '#3fae9c');
+      const k = ramp(t, 0.28, 0.4); if (k > 0) { g.globalAlpha = k; const f = 3 + (tune[Math.max(0, now.n)] ?? 0) * 0.9, pts = []; for (let i = 0; i <= 200; i++) { const q = (i / 200) * f - t * 5, y = 258 - sq(q) * 62; if (pts.length && pts[pts.length - 1][1] !== y) pts.push([56 + (i / 200) * (W - 112), pts[pts.length - 1][1]]); pts.push([56 + (i / 200) * (W - 112), y]); } line(g, pts, NOTE[(tune[Math.max(0, now.n)] ?? 0)] ?? GLOW, 13); text(g, 'happy birthday', 56, 404, { size: 58, weight: 800, mono: true, color: GOLD }); text(g, 'no audio file', W - 56, 404, { size: 40, weight: 700, mono: true, align: 'right', color: '#8fd9cc' }); g.globalAlpha = 1; }
+    }); } });
+    const world = new THREE.Group(); world.add(sky, floor, road, wave);
+    await x.prop(world, async () => {
+      const wide = [x.mid(0.42, 3.1).addScaledVector(near, 7.8), x.mid(0.56, 1.75)]; x.see('show', 300); s.open(190); x.tween(320, shade, x.ease.out); x.release(0.12);
+      await Promise.all([...whites.map(async (m, i) => { await x.wait(180 + i * 45); await x.tween(190, (/** @type {number} */ k) => { m.position.y = -0.3 + 0.4 * k; }, x.ease.back); }), ...blacks.map(async (m, i) => { await x.wait(260 + i * 55); await x.tween(190, (/** @type {number} */ k) => { m.position.y = -0.3 + 0.5 * k; }, x.ease.back); }), x.wait(560)]);
+      x.see(wide, 420); s.move({ at: x.mid(0.5, 3.3).addScaledVector(near, -0.6), scale: 0.6 }, 380); let t = 0, live = true;
+      // it plays: each note sinks its key, tightens the wave to its pitch and throws the light on
+      const run = (async () => { while (live) await x.tween(100, (/** @type {number} */ k) => { draw(t + k * 0.1); }, x.ease.linear).then(() => { t += 0.1; }); })();
+      for (let i = 0; i < tune.length; i++) { const n = tune[i] ?? 0, c = NOTE[n] ?? GLOW, m = whites[n]; now.n = i; st.f = 1.4 + n * 0.55; paint(c); const r0 = st.reach, r1 = Math.min(1, (i + 1.3) / 6), a0 = st.amp, a1 = 0.3 + n * 0.1; m.material = x.lit(c, 1.15); const w = m.getWorldPosition(V()); x.light(w.setY(0.8), c, 14); x.spr({ p: w, tile: 'glow', c, k: 1.2, s: [0.5, 1.9], life: 0.22, add: 0.8 }); for (let j = 0; j < x.some(3); j++) x.block({ p: w, v: V(x.rnd(-1, 1), x.rnd(2.5, 4.5), x.rnd(-1, 1)), c, s: V(0.16, 0.16, 0.16), g: 7, life: 0.7 });
+        await x.tween(beat[i] ?? 150, (/** @type {number} */ k) => { m.position.y = 0.1 - Math.sin(k * Math.PI) * 0.13; st.reach = r0 + (r1 - r0) * k; st.amp = a0 + (a1 - a0) * k; }, x.ease.out); const last = m; x.wait(60).then(() => { last.material = ivory; }); if (i === 4) x.see([G.clone().addScaledVector(d, -3.1).addScaledVector(near, 5.0).setY(2.3), G.clone().setY(1.35)], 560); }
+      // it leaves the keys and winds itself round the foe, shuts, and goes flat
+      s.close(200); await x.tween(300, (/** @type {number} */ k) => { st.coil = k; st.spin = k * 3; }, x.ease.inOut); st.f = 5; await x.tween(170, (/** @type {number} */ k) => { st.spin = 3 + k * 2; st.r = 1 + Math.sin(k * 3.14) * 0.16; }, x.ease.linear); await x.tween(120, (/** @type {number} */ k) => { st.r = 1 - k * 0.42; st.spin = 5 + k * 1.6; }, x.ease.in);
+      paint('#e8fff8'); st.flat = 1; const c = x.at(0.5, 0); x.hit(0, 1); x.shock(c, '#38f2dc', { r: 2.8, ms: 340 }); x.ring(G, '#38f2dc', { r: 4.6, ms: 520 }); x.shake(0.7); x.light(c, '#7dfbe0', 40); for (let i = 0; i < x.some(30); i++) x.block({ p: c, v: x.sph(x.rnd(3, 6.5)).setY(x.rnd(1.5, 6)), c: x.pick(NOTE), s: x.pick([V(0.18, 0.18, 0.18), V(0.42, 0.08, 0.1), V(0.08, 0.36, 0.1)]), g: 8, life: x.rnd(0.7, 1.3) });
+      // a lullaby, after all
+      for (let i = 0; i < 4; i++) x.wait(120 + i * 110).then(() => { x.spr({ p: x.at(1, 0).add(V(0.25 + i * 0.12, 0, 0)), v: V(0.45, 1.0, 0), tile: 'zz', c: '#d6f6ff', k: 1.1, s: [0.2, 0.6], life: 0.9, add: 0.1, rot: -0.2 }); });
+      await x.tween(260, (/** @type {number} */ k) => { st.r = 0.58 + k * 1.5; st.on = 1 - k; }, x.ease.out); live = false; await run; st.on = 0; draw(t);
+      await x.tween(260, (/** @type {number} */ k) => { shade(1 - k); for (const m of [...whites, ...blacks]) m.position.y = 0.1 - k * 0.45; }, x.ease.in);
+    }); wave.dispose();
+  },
 };

@@ -1,19 +1,9 @@
-// The mark of pearl with a bolt hung in it: its faces are live shaders, so are the tiles that orbit it, and it floats
-// over a drum that spells its name and shows the code of what you see
-import { THREE, TAU, FACE, rbox, cyl, ball, tor, lathe, poly, slab, mergeGeometries } from '../kit.js';
+// The mark as a golem: the bracket is its trunk and its brow, cut from pearl foil whose faces are live shaders; the bolt burns where
+// its heart is. Its arms hang in the air on lightning, great slabs with hands that close, and shader tiles go round it as shields.
+import { THREE, TAU, FACE, rbox, cyl, poly, slab, shard, mergeGeometries } from '../kit.js';
+import { suit, reach, blend, fist } from '../joints.js';
 
-const MONO = '"Katagami Mono", ui-monospace, Menlo, monospace';
-/** Solids of one finish, each in its own colour, joined into one mesh. `shade(x, y, z)` darkens or heats a corner. */
-const bin = (k, shade = /** @type {(x: number, y: number, z: number) => number} */ (() => 1)) => {
-  const l = /** @type {any[]} */ ([]), C = new THREE.Color();
-  const add = (geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
-    const g = geo.index ? geo.toNonIndexed() : geo; if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); if (rz) g.rotateZ(rz); g.translate(x, y, z); C.set(c);
-    const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const s = shade(p.getX(i), p.getY(i), p.getZ(i)); a[i * 3] = C.r * s; a[i * 3 + 1] = C.g * s; a[i * 3 + 2] = C.b * s; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); l.push(g); return add;
-  };
-  add.geo = () => mergeGeometries(l); add.into = (m, parent, x = 0, y = 0, z = 0) => k.mesh(mergeGeometries(l), m, x, y, z, parent);
-  return add;
-};
+const MONO = '"Katagami Mono", ui-monospace, Menlo, monospace', HI = Math.PI / 2, PLUM = '#24135a', DEEP = '#150a38', LILAC = '#d9cffa';
 // seven small shaders: `kind` 0 is the mark's own foil, 1 to 6 are the tiles
 const SHADERS = `
 uniform float uT, uHot; varying vec2 vU; varying float vKind;
@@ -30,57 +20,92 @@ vec3 live(vec2 u, float k){
   vec2 g = floor(u*vec2(13., 8.)), f = fract(u*vec2(13., 8.)); float r = h21(g + floor(t*3. + h21(g)*8.)); float on = step(.25 + .3*sin(g.x*.6 + g.y*.4 - t*2.), r); vec2 p = abs(f - .5); float ch = r > .7 ? step(abs(p.x - p.y), .09)*step(max(p.x, p.y), .34) : r > .45 ? step(min(p.x, p.y), .08)*step(max(p.x, p.y), .34) : step(abs(length(p) - .25), .08); return vec3(.02, .015, .08) + on*ch*mix(vec3(.5, .42, 1.), vec3(.45, 1., .85), h21(g));
 }`;
 
-/** A painted texture that a material's key names by id: left alone, the key would hold the whole picture as text. */
-const tex = (k, w, h, draw) => Object.assign(k.tex(w, h, draw), { toJSON: undefined });
 
-/** @param {any} k @returns {{ g: any, tick?: (t: number, a: any) => void }} */
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), D = new THREE.Vector3(), S = new THREE.Vector3();
+const hash = (/** @type {number} */ n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s) - 0.5; };
+
+/** @param {any} k @returns {{ g: any, hover: number, tick?: (t: number, a: any) => void }} */
 export default function build(k) {
-  const g = k.group(), uT = { value: 0 }, uHot = { value: 0 }, VC = { vertexColors: true };
+  const g = k.group(), uT = { value: 0 }, uHot = { value: 0 };
   const live = k.mat('#ffffff', { rough: 0.22, coat: 1 }), old = live.onBeforeCompile;
-  live.onBeforeCompile = (sh) => {
+  live.customProgramCacheKey = () => 'glyphfield';
+  live.onBeforeCompile = (/** @type {any} */ sh) => {
     old(sh); Object.assign(sh.uniforms, { uT, uHot });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aKind; varying vec2 vU; varying float vKind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = uv; vKind = aKind;');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `${SHADERS}\nvoid main() {`).replace('#include <color_fragment>', '#include <color_fragment>\nvec3 pic = live(vU, vKind); diffuseColor.rgb = pic*.75;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += pic*((vKind < .5 ? .2 : .5) + uHot*.75);');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `${SHADERS}\nvoid main() {`).replace('#include <color_fragment>', '#include <color_fragment>\nvec3 pic = live(vU, vKind); diffuseColor.rgb = pic*.75;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += pic*((vKind < .5 ? .2 : .5) + uHot*.6);');
   };
-  const pearl = k.mat('#e9e2f7', { rough: 0.14, metal: 0.35, coat: 1, iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 520 }), plum = k.mat('#2b1766', { rough: 0.2, coat: 1, metal: 0.2 }), neon = k.lit('#8f62ff', 1.6), matte = k.mat('#ffffff', { ...VC, rough: 0.5 }), metal = k.mat('#ffffff', { ...VC, rough: 0.25, metal: 0.85 });
+  const pearl = k.foil('#d8cdf6', { rough: 0.2, metal: 0.55 }), hot = k.energy('#8a5cff', 1.7), arcM = k.lit('#c3a6ff', 1.7), cry = k.crystal('#8f6bff', { glow: 0.5 });
+  const W = suit(k, (c) => {
+    c.fillStyle = '#0f0a26'; c.fillRect(0, 0, 768, 330); c.fillStyle = '#1c1440'; c.fillRect(0, 0, 768, 48); c.fillStyle = '#a78bff'; c.font = `700 28px ${FACE}`; c.fillText('Source', 18, 34);
+    /** @type {[string, string][]} */ ([['{', ''], ['  "shader": ', '"foil"'], ['  "scale": ', '1.5'], ['  "speed": ', '0.6'], ['  "dots": ', '42'], ['}', '']]).forEach(([a, b], i) => { c.font = `700 40px ${MONO}`; c.fillStyle = '#6f62a6'; c.fillText(String(i + 1), 18, 94 + i * 43); c.fillStyle = '#e4dcff'; c.fillText(a, 62, 94 + i * 43); c.fillStyle = '#7dffd0'; c.fillText(b, 62 + c.measureText(a).width, 94 + i * 43); });
+    c.fillStyle = DEEP; c.fillRect(0, 340, 1024, 150); c.fillStyle = '#c9b8ff'; c.font = `800 128px ${MONO}`; c.textAlign = 'center'; c.fillText('GLYPHFIELD', 512, 458);
+  }, { neon: '#8f62ff', white: '#e9dcff' });
 
-  // ---------------------------------------------------------------- the mark
-  const BR = (e, r) => poly([[-1.02 + e, -1.08 + e, r], [0.96 - e, -1.08 + e, r], [0.96 - e, -0.36 - e, r], [0.52 + e, -0.36 - e, r], [0.52 + e, -0.66 - e, r * 0.6], [-0.58 - e, -0.66 - e, r * 0.6], [-0.58 - e, 0.66 + e, r * 0.6], [0.48 + e, 0.66 + e, r * 0.6], [0.48 + e, 0.38 + e, r], [0.9 - e, 0.38 + e, r], [0.9 - e, 1.08 - e, r], [-1.02 + e, 1.08 - e, r]]);
-  const body = k.group(0, 1.62, 0, g); k.mesh(slab(BR(0, 0.085), 0.56, 0.055, 4, 5), pearl, 0, 0, 0, body);
-  const foil = (z) => { const o = slab(BR(0.085, 0.03), 0.024, 0.008, 2, 4), p = o.attributes.position, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * 0.5 + 0.5, p.getY(i) * 0.5 + 0.5); return o.translate(0, 0, z); }; k.mesh(mergeGeometries([foil(0.284), foil(-0.284)]), live, 0, 0, 0, body);
-  // a plum belt let into its edge, a line of light in the belt
-  k.mesh(slab(BR(0, 0.05), 0.24, 0.012, 1, 5, 0.008), plum, 0, 0, 0, body); const seam = mergeGeometries([slab(BR(0, 0.05), 0.03, 0.004, 1, 5, 0.02)]); const line = k.mesh(seam, neon, 0, 0, 0, body); line.castShadow = false;
-  const pins = bin(k); for (const [x, y] of [[-0.94, 1], [0.82, 1], [-0.94, -1], [0.88, -1], [0.82, 0.46], [0.88, -0.44]]) for (const s of [-1, 1]) pins(cyl(0.028, 0.016, 14), '#cfc8e6', x, y, s * 0.302, Math.PI / 2)(rbox(0.036, 0.006, 0.006, 0.001, 1), '#3b2b70', x, y, s * 0.311, 0, 0, x + y); for (let i = 0; i < 7; i++) pins(rbox(0.1, 0.012, 0.13, 0.004, 1), '#120a33', -1.0, -0.36 + i * 0.12, 0, 0, 0, Math.PI / 2); pins.into(metal, body);
-  const BO = (e) => poly([[-0.44 + e, 0.42 - e, 0.02], [0.34 - e, 0.42 - e, 0.02], [0.16, 0.15 - e * 0.4, 0.01], [0.78 - e * 2, 0.15 - e, 0.02], [0 + e, -0.55 + e * 2, 0.01], [0.07 - e, -0.14 + e, 0.01], [-0.52 + e, -0.14 + e, 0.02], [-0.33 + e, 0.1, 0.01], [-0.7 + e * 2, 0.1 + e * 0.4, 0.02]]);
-  const bolt = k.group(0.2, 0.02, 0.16, body), hot = k.mat('#8a63ff', { rough: 0.12, metal: 0.35, coat: 1, glow: 0.3, emissive: '#7a4dff' }); k.mesh(slab(BO(0), 0.3, 0.045, 4, 5, 0), pearl, 0, 0, 0, bolt); k.mesh(mergeGeometries([-1, 1].map((s) => slab(BO(0.05), 0.02, 0.006, 2, 4).translate(0, 0, s * 0.153))), hot, 0, 0, 0, bolt);
+  // ---- the mark. Its faces wear the foil shader, its edges the pearl, a line of light runs round it
+  const BR = (/** @type {number} */ e, /** @type {number} */ r) => poly([[-1.02 + e, -1.08 + e, r], [0.96 - e, -1.08 + e, r], [0.96 - e, -0.36 - e, r], [0.52 + e, -0.36 - e, r], [0.52 + e, -0.66 - e, r * 0.6], [-0.58 - e, -0.66 - e, r * 0.6], [-0.58 - e, 0.66 + e, r * 0.6], [0.48 + e, 0.66 + e, r * 0.6], [0.48 + e, 0.38 + e, r], [0.9 - e, 0.38 + e, r], [0.9 - e, 1.08 - e, r], [-1.02 + e, 1.08 - e, r]]);
+  /** A thin face of a shape with the plane it is read by, and which shader it shows. */
+  const skin = (/** @type {any} */ shape, /** @type {number} */ z, kind = 0) => { const o = new THREE.ShapeGeometry(shape, 4).toNonIndexed(), p = o.attributes.position, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * 0.5 + 0.5, p.getY(i) * 0.5 + 0.5); if (z < 0) o.rotateY(Math.PI); o.translate(0, 0, z); o.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(p.count).fill(kind), 1)); return o; };
+  const flipX = (/** @type {any} */ pts) => pts.map(([x = 0, y = 0, r = 0]) => [-x, y, r]).reverse();
+  const body = k.group(0, 2.0, 0, g), b = W.part(); k.mesh(slab(BR(0, 0.13), 0.6, 0.07, 4, 5), pearl, 0, 0, 0, body);
+  const fPts = (/** @type {number} */ e, r = 0.03) => [[-1.02 + e, -1.08 + e, r], [0.96 - e, -1.08 + e, r], [0.96 - e, -0.36 - e, r], [0.52 + e, -0.36 - e, r], [0.52 + e, -0.66 - e, r], [-0.58 - e, -0.66 - e, r], [-0.58 - e, 0.66 + e, r], [0.48 + e, 0.66 + e, r], [0.48 + e, 0.38 + e, r], [0.9 - e, 0.38 + e, r], [0.9 - e, 1.08 - e, r], [-1.02 + e, 1.08 - e, r]];
+  k.mesh(mergeGeometries([skin(poly(fPts(0.1)), 0.303), skin(poly(flipX(fPts(0.1))), -0.303)]), live, 0, 0, 0, body).castShadow = false;
+  b.add(slab(BR(0, 0.05), 0.22, 0.012, 1, 5, 0.012), PLUM, 'gloss').add(slab(BR(0, 0.05), 0.03, 0.004, 1, 5, 0.02), '#000000', 'neon');
+  // its face: a visor let into the top bar, two cut eyes, a crest of splinters over it
+  b.add(slab(poly([[-0.8, -0.12, 0.05], [0.72, -0.12, 0.05], [0.8, 0.12, 0.05], [0.1, 0.05, 0.03], [-0.04, 0.0, 0.03], [-0.18, 0.05, 0.03], [-0.88, 0.12, 0.05]]), 0.1, 0.02, 2), DEEP, 'gloss', 0, 0.86, 0.3);
+  const eyes = k.group(-0.04, 0.84, 0.356, body); { const e = W.part(); for (const s of [-1, 1]) { const q = [[0.1, -0.05], [0.52, -0.045], [0.62, 0.075], [0.14, 0.0]].map(([x = 0, y = 0]) => [x * s, y, 0.015]); e.add(slab(poly(s > 0 ? q : q.reverse()), 0.02, 0.005, 1, 3), '#000000', 'white'); } e.seal(eyes).castShadow = false; }
+  b.add(slab(poly([[-0.98, 0, 0.03], [0.9, 0, 0.03], [0.62, 0.2, 0.04], [-0.04, 0.09, 0.05], [-0.7, 0.2, 0.04]]), 0.68, 0.05, 2), PLUM, 'gloss', 0, 1.0, 0.02);
+  // behind: the state as code between the bars, the name under it, vents
+  b.add(rbox(1.2, 1.2, 0.16, 0.05), DEEP, 'gloss', -0.06, 0.0, -0.2).add(rbox(1.0, 0.5, 0.05, 0.03), PLUM, 'gloss', -0.06, 0.26, -0.29).print([0, 0, 768, 330], 0.94, 0.404, -0.06, 0.26, -0.3165, 0, Math.PI).print([0, 340, 1024, 150], 1.04, 0.152, -0.06, -0.1, -0.2815, 0, Math.PI); for (let i = 0; i < 4; i++) b.add(rbox(0.8, 0.035, 0.03, 0.01, 1), '#000000', 'neon', -0.06, -0.26 - i * 0.08, -0.282);
+  for (const [x, y] of [[-0.94, 1], [0.82, 1], [-0.94, -1], [0.88, -1]]) for (const s of [-1, 1]) b.add(cyl(0.03, 0.02, 12), LILAC, 'steel', x, y, s * 0.304, HI); b.seal(body).castShadow = true;
+  k.mesh(mergeGeometries([[-0.72, 0.62, 0.5, 0.3], [-0.38, 0.95, 0.2, 0.12], [0.02, 1.12, 0.0, -0.05], [0.4, 0.9, -0.2, 0.1], [0.72, 0.58, -0.5, 0.3]].map(([x = 0, h = 0.5, l = 0]) => shard(0.07 + h * 0.09, h, 5).rotateX(-0.75).rotateZ(l).translate(x, 1.08, -0.16))), cry, 0, 0, 0, body);
 
-  // ---------------------------------------------------------------- the drum
-  const drum = k.group(0, 0, 0, g), D = bin(k), E = bin(k); D(lathe([[0, 0], [0.98, 0], [1.02, 0.03], [1.02, 0.07], [0.95, 0.09], [0.95, 0.29], [1.02, 0.31], [1.02, 0.34], [0.96, 0.37], [0.74, 0.38], [0.7, 0.34], [0, 0.34]], 64), '#1b1238')(lathe([[0.68, 0.34], [0.62, 0.36], [0.3, 0.36], [0.26, 0.4], [0, 0.4]], 48), '#33256b');
-  for (const [r, y] of [[1.022, 0.05], [1.022, 0.325]]) E(tor(r, 0.01, 72), '#d9cffa', 0, y, 0, Math.PI / 2); for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; E(rbox(0.03, i % 6 ? 0.008 : 0.014, i % 6 ? 0.05 : 0.09, 0.003, 1), i % 6 ? '#8f86b8' : '#ffffff', Math.sin(a) * 0.86, 0.379, Math.cos(a) * 0.86, 0, a); } for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.78; E(cyl(0.05, 0.02, 14), '#b9b2d8', Math.sin(a) * 0.86, 0.378, Math.cos(a) * 0.86); }
-  const halo = k.mesh(tor(0.71, 0.017, 64).rotateX(Math.PI / 2), neon, 0, 0.372, 0, drum); halo.castShadow = false;
-  const band = tex(k, 2048, 128, (c, w, h) => { c.fillStyle = '#0d0724'; c.fillRect(0, 0, w, h); c.font = `800 92px ${MONO}`; c.textBaseline = 'middle'; const s = 'GLYPHFIELD·'; c.save(); c.scale(0.5, 1); for (let i = 0; i < 66; i++) { c.fillStyle = Math.floor(i / 11) % 3 === 1 ? '#7dffd0' : '#a78bff'; c.fillText(s[i % 11], 4 + i * ((w * 2) / 66), h / 2 + 6); } c.restore(); c.fillStyle = 'rgba(13,7,36,.55)'; for (let y = 0; y < h; y += 8) c.fillRect(0, y, w, 2); for (let x = 0; x < w; x += 8) c.fillRect(x, 0, 2, h); });
-  const text = k.mesh(new THREE.CylinderGeometry(0.956, 0.956, 0.185, 64, 1, true), k.mat('#ffffff', { map: band, emissiveMap: band, emissive: '#ffffff', glow: 1.15, rough: 0.35 }), 0, 0.19, 0, drum); text.castShadow = false;
-  // its console: the state as code, and three controls that move with it
-  const desk = k.group(0, 0.27, 1.17, drum); desk.rotation.x = -0.62; D.into(matte, drum); const K = bin(k); K(rbox(1.16, 0.5, 0.07, 0.035, 3), '#241a4a')(rbox(1.2, 0.05, 0.1, 0.02, 2), '#3a2c78', 0, -0.245, 0.01)(rbox(0.5, 0.2, 0.3, 0.03, 2), '#1b1238', 0, 0, -0.17); K.into(matte, desk);
-  const code = tex(k, 768, 330, (c, w, h) => { c.fillStyle = '#0f0a26'; c.fillRect(0, 0, w, h); c.fillStyle = '#1c1440'; c.fillRect(0, 0, w, 44); c.fillStyle = '#a78bff'; c.font = `700 24px ${FACE}`; c.fillText('Source', 18, 31); c.fillStyle = '#6f62a6'; c.fillText('Design', 116, 31); const T = [['{', ''], ['  "shader": ', '"foil"'], ['  "scale": ', '1.5'], ['  "speed": ', '0.6'], ['  "dots": ', '42'], ['}', '']]; c.font = `600 34px ${MONO}`; T.forEach(([a, b], i) => { c.fillStyle = '#4a3f7a'; c.fillText(String(i + 1), 18, 88 + i * 42); c.fillStyle = '#cfc6ff'; c.fillText(a, 56, 88 + i * 42); c.fillStyle = '#7dffd0'; c.fillText(b, 56 + c.measureText(a).width, 88 + i * 42); }); c.fillStyle = 'rgba(167,139,255,.18)'; c.fillRect(44, 142, 420, 40); ['Scale', 'Speed', 'Dots'].forEach((q, i) => { c.fillStyle = '#8c80c4'; c.font = `600 22px ${FACE}`; c.fillText(q, 500, 88 + i * 84); c.fillStyle = '#31265f'; c.fillRect(500, 104 + i * 84, 236, 10); }); });
-  const cp = k.panel(1.06, 0.4, code, { emissiveMap: code, emissive: '#ffffff', glow: 0.7, rough: 0.3 }); cp.position.set(0, 0.022, 0.0365); desk.add(cp); const knobs = [0, 1, 2].map((i) => k.mesh(ball(0.026, 14).scale(1, 1, 0.6), hot, 0.3, 0.09 - i * 0.102, 0.045, desk));
-  // behind: sockets, a fan of vents, a cable to the ground
-  for (let i = 0; i < 9; i++) { const a = Math.PI + (i - 4) * 0.07; E(rbox(0.02, 0.05, 0.09, 0.006, 1), '#0c0720', Math.sin(a) * 1.0, 0.343, Math.cos(a) * 1.0, 0, a); } for (const x of [-0.24, 0.24]) E(cyl(0.05, 0.06, 18), '#b9b2d8', x, 0.05, -1.01, Math.PI / 2)(cyl(0.03, 0.066, 14), '#0c0720', x, 0.05, -1.012, Math.PI / 2); E.into(metal, drum);
+  // ---- the bolt that drives it, and the dark it burns in
+  const BO = (/** @type {number} */ e) => poly([[-0.44 + e, 0.42 - e, 0.02], [0.34 - e, 0.42 - e, 0.02], [0.16, 0.15 - e * 0.4, 0.01], [0.78 - e * 2, 0.15 - e, 0.02], [0 + e, -0.55 + e * 2, 0.01], [0.07 - e, -0.14 + e, 0.01], [-0.52 + e, -0.14 + e, 0.02], [-0.33 + e, 0.1, 0.01], [-0.7 + e * 2, 0.1 + e * 0.4, 0.02]]);
+  const bolt = k.group(0.16, 0.02, 0.24, body); k.mesh(slab(BO(0), 0.34, 0.09, 3, 4, 0), k.crystal('#7a35ff', { glow: 0.95 }), 0, 0, 0, bolt); k.mesh(mergeGeometries([slab(BO(0.17), 0.03, 0.01, 1, 4).translate(0, 0, 0.18), slab(BO(0.17), 0.03, 0.01, 1, 4).translate(0, 0, -0.18), slab(BO(0.02), 0.05, 0.01, 1, 4, 0.035)]), hot, 0, 0, 0, bolt).castShadow = false;
 
-  // ---------------------------------------------------------------- the tiles, six shaders in dark frames
-  const N = 6, many = (geo, m) => { const o = new THREE.InstancedMesh(geo, m, N); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); return o; };
-  const fr = bin(k); fr(rbox(0.74, 0.5, 0.06, 0.03, 3), '#17102f')(rbox(0.1, 0.012, 0.064, 0.004, 1), '#a78bff', -0.27, 0.224, 0)(rbox(0.012, 0.3, 0.066, 0.004, 1), '#d9cffa', 0.361, 0, 0); for (const s of [-1, 1]) fr(cyl(0.012, 0.066, 8), '#d9cffa', 0.33 * s, -0.222, 0, Math.PI / 2);
-  const frames = many(fr.geo(), matte), scr = mergeGeometries([new THREE.PlaneGeometry(0.66, 0.41).translate(0, 0, 0.0315), new THREE.PlaneGeometry(0.66, 0.41).rotateY(Math.PI).translate(0, 0, -0.0315)]); scr.setAttribute('aKind', new THREE.InstancedBufferAttribute(new Float32Array([1, 4, 3, 5, 2, 6]), 1)); const screens = many(scr, live); screens.castShadow = false;
-  const HOME = [[-1.12, 2.52, -0.46], [-1.4, 1.74, -0.1], [-1.14, 0.96, 0.24], [1.12, 2.48, -0.46], [1.38, 1.7, -0.1], [1.14, 0.92, 0.24]];
-  const q = new THREE.Object3D();
-  return { g, tick(t, a) {
-    const c = a.charge, s = a.strike, h = a.hurt; uT.value = t + c * 0.6; uHot.value = c * 0.9 + s * 0.8 - h * 0.18; const flick = h > 0.02 && Math.sin(t * 70) > 0 ? 0.25 : 1; neon.color.setRGB(0.56, 0.38, 1).multiplyScalar((1.5 + Math.sin(t * 2) * 0.25 + c * 2.6 + s * 2) * flick);
-    body.position.set(Math.sin(t * 50) * h * 0.05, 1.62 + Math.sin(t * 1.3) * 0.035 + c * 0.06, s * 0.2 - c * 0.12); body.rotation.set(Math.sin(t * 0.9) * 0.03 + h * 0.16 - s * 0.1, Math.sin(t * 0.7) * 0.2 * (1 - c), Math.sin(t * 38) * h * 0.05);
-    bolt.rotation.set(0, Math.sin(t * 1.1) * 0.45 * (1 - c) + c * c * 9.42, Math.sin(t * 2.3) * 0.04); bolt.position.set(0.2, 0.02 + Math.sin(t * 1.9 + 1) * 0.03, 0.16 + s * 1.15 - c * 0.1); bolt.scale.setScalar(1 + c * 0.2 + s * 0.18 - h * 0.12); hot.emissiveIntensity = (0.4 + c * 2.4 + s * 2 + Math.max(0, Math.sin(t * 3)) * 0.15) * flick;
-    text.rotation.y = -t * 0.3 - c * 1.6; halo.scale.setScalar(1 + c * 0.05); for (let i = 0; i < 3; i++) knobs[i].position.x = 0.17 + (0.5 + 0.45 * Math.sin(t * (0.7 + i * 0.25) + i * 2 + c * 3)) * 0.31;
-    for (let i = 0; i < N; i++) {
-      const p = HOME[i], sd = Math.sign(p[0]), w = t * 0.9 + i * 1.7, o = c * (1 - s); q.position.set(p[0] * (1 - o * 0.12) + sd * s * 0.12 + Math.sin(t * 35 + i) * h * 0.08, p[1] + Math.sin(w) * 0.05 + (1.7 - p[1]) * o * 0.12, p[2] + Math.cos(w * 0.8) * 0.05 + o * 0.35 + s * 0.6);
-      q.rotation.set((p[1] - 1.7) * 0.28 + Math.sin(w * 0.7) * 0.06, -sd * (0.42 + o * 0.35) + Math.sin(w * 0.6) * 0.1, Math.sin(w * 0.9) * 0.05 + sd * h * 0.5); q.scale.setScalar(1 + o * 0.1); q.updateMatrix(); frames.setMatrixAt(i, q.matrix); screens.setMatrixAt(i, q.matrix);
-    } frames.instanceMatrix.needsUpdate = screens.instanceMatrix.needsUpdate = true;
+  // ---- below: the same slab broken off and falling to a point, held by the light between
+  const drop = [[0, -1.38, 0.78, 0.38, 0.56, 0.12], [-0.04, -1.8, 0.52, 0.3, 0.44, -0.16]].map(([x = 0, y = 0, w = 1, h = 0.3, d = 0.4, r = 0]) => { const o = k.group(x, y, 0, body); o.rotation.y = r; k.mesh(slab(poly([[-w, h / 2, 0.05], [w, h / 2, 0.05], [w * 0.72, -h / 2, 0.05], [-w * 0.72, -h / 2, 0.05]]), d, 0.05, 2, 4), pearl, 0, 0, 0, o); const p = W.part(); p.add(rbox(w * 1.2, 0.03, d * 0.6, 0.01, 1), '#000000', 'neon', 0, h / 2 + 0.01, 0).add(rbox(w * 0.9, 0.03, d * 0.5, 0.01, 1), '#000000', 'neon', 0, -h / 2 - 0.01, 0).add(rbox(w * 0.9, h * 0.4, d * 1.04, 0.02), PLUM, 'gloss').seal(o); return o; });
+  const tip = k.mesh(shard(0.3, 0.8, 6).rotateX(Math.PI), cry, 0, -2.02, 0, body);
+
+  // ---- the arms: pauldron, forearm, hand, with nothing between them but light
+  const plateOf = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c, /** @type {number} */ e) => poly([[-w + c, -h + e, 0.03], [w - c, -h + e, 0.03], [w - e, -h + c, 0.03], [w - e, h - c, 0.03], [w - c, h - e, 0.03], [-w + c, h - e, 0.03], [-w + e, h - c, 0.03], [-w + e, -h + c, 0.03]]);
+  const arms = [1, -1].map((s) => {
+    const pad = k.group(s * 1.38, 0.92, 0, body), up = k.group(s * 1.42, 0.62, 0, body), low = k.group(0, -0.72, 0, up), hand = k.group(0, -0.84, 0, low);
+    k.mesh(slab(plateOf(0.42, 0.34, 0.14, 0), 0.72, 0.07, 3, 4), pearl, 0, 0, 0, pad); { const p = W.part(); p.add(slab(plateOf(0.42, 0.34, 0.14, 0), 0.26, 0.012, 1, 4, 0.014), PLUM, 'gloss').add(slab(plateOf(0.42, 0.34, 0.14, 0), 0.03, 0.004, 1, 4, 0.022), '#000000', 'neon').add(slab(BO(0.0), 0.06, 0.012, 1, 2).scale(0.5, 0.5, 1), '#000000', 'neon', 0, 0.02, 0.36).add(slab(BO(0.0), 0.06, 0.012, 1, 2).scale(0.5, 0.5, 1), '#000000', 'neon', 0, 0.02, -0.36).add(cyl(0.2, 0.05, 6), '#000000', 'neon', 0, -0.35, 0).seal(pad); }
+    k.mesh(mergeGeometries([0.34, 0.56, 0.4].map((h, i) => shard(0.06 + h * 0.09, h, 5).rotateZ(-s * (0.25 + i * 0.35)).translate(s * (-0.12 + i * 0.2), 0.3 - i * 0.05, 0))), cry, 0, 0, 0, pad);
+    // the forearm is a slab stood on edge, wider at the wrist
+    const F = (/** @type {number} */ e) => [[-0.26 + e, 0.36 - e, 0.05], [0.26 - e, 0.36 - e, 0.05], [0.37 - e, -0.28 + e, 0.05], [0.24 - e, -0.4 + e, 0.05], [-0.24 + e, -0.4 + e, 0.05], [-0.37 + e, -0.28 + e, 0.05]]; const fz = 0.29;
+    k.mesh(slab(poly(F(0)), fz * 2, 0.07, 3, 4), pearl, 0, -0.32, 0, low); k.mesh(mergeGeometries([skin(poly(F(0.1)), fz + 0.003), skin(poly(flipX(F(0.1))), -fz - 0.003)]), live, 0, -0.32, 0, low).castShadow = false; { const p = W.part(); p.add(slab(poly(F(0)), 0.2, 0.012, 1, 4, 0.014), PLUM, 'gloss', 0, -0.32, 0).add(slab(poly(F(0)), 0.03, 0.004, 1, 4, 0.022), '#000000', 'neon', 0, -0.32, 0).add(cyl(0.17, 0.05, 6), '#000000', 'neon', 0, 0.05, 0).add(cyl(0.2, 0.05, 6), '#000000', 'neon', 0, -0.73, 0).seal(low); }
+    const palm = /** @type {any[]} */ ([]), p = W.part(); if (s < 0) fist((q, part) => (part === 'palm' ? palm.push(q) : p.add(q, '#a99ae0', 'gloss')), { r: 0.07, w: 0.62, t: 0.19, s: 1, round: 0.05 });
+    else { palm.push(rbox(0.58, 0.46, 0.26, 0.06).translate(0, -0.26, 0)); for (let i = 0; i < 4; i++) { let y = -0.5, z = 0, a = 0.16 + Math.abs(i - 1.4) * 0.05; const x = (i - 1.5) * 0.155, spread = (i - 1.5) * 0.1; for (let j = 0; j < 3; j++) { const L = 0.2 - j * 0.025; a += 0.3; p.add(rbox(0.135 - j * 0.012, L * 1.02, 0.17 - j * 0.02, 0.035, 1).rotateX(a).rotateZ(spread), '#a99ae0', 'gloss', x + spread * (0.12 + j * 0.2), y - (Math.cos(a) * L) / 2, z - (Math.sin(a) * L) / 2); y -= Math.cos(a) * L; z -= Math.sin(a) * L; } } for (let j = 0; j < 2; j++) p.add(rbox(0.15, 0.22, 0.17, 0.04, 1), '#a99ae0', 'gloss', -0.36 - j * 0.06, -0.26 - j * 0.17, -0.05 - j * 0.08, 0.3 + j * 0.3, 0, -0.5 + j * 0.35); }
+    p.add(rbox(0.46, 0.05, 0.05, 0.02, 1), '#000000', 'neon', 0, -0.06, s < 0 ? 0.3 : 0.14); const m = mergeGeometries(palm); k.mesh(m, pearl, 0, 0, 0, hand); p.seal(hand); return { s, pad, up, low, hand };
+  });
+
+  // ---- the shields: six shaders in dark frames
+  const N = 6, fr = W.part(); fr.add(slab(plateOf(0.5, 0.36, 0.11, 0), 0.09, 0.025, 2, 3), DEEP, 'gloss').add(slab(plateOf(0.5, 0.36, 0.11, 0), 0.02, 0.004, 1, 3, 0.012), '#000000', 'neon'); const many = (/** @type {any} */ geo, /** @type {any} */ m) => { const o = new THREE.InstancedMesh(geo, m, N); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); return o; };
+  const frames = many(fr.geo(), W.m), pane = (/** @type {number} */ z) => { const o = skin(plateOf(0.5, 0.36, 0.11, 0.045), z), p = o.attributes.position, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * (z < 0 ? -1 : 1) + 0.5, p.getY(i) / 0.72 + 0.5); o.deleteAttribute('aKind'); return o; }, scr = mergeGeometries([pane(0.0475), pane(-0.0475)]); scr.setAttribute('aKind', new THREE.InstancedBufferAttribute(new Float32Array([1, 4, 3, 5, 2, 6]), 1)); const screens = many(scr, live); screens.castShadow = false;
+
+  // ---- lightning: jagged runs from the heart to the frame, and across every gap in the arms
+  const RUN = 7, ARCS = 9, zap = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 5), arcM, RUN * ARCS); zap.frustumCulled = false; g.add(zap); const ends = [[-0.3, 0.3, 0.2, -0.62, 0.62, 0.1], [0.5, 0.2, 0.2, 0.6, 0.6, 0.1], [0.1, -0.4, 0.2, 0.2, -0.7, 0.1], [-0.4, 0, 0.2, -0.64, -0.3, 0.1], [0, -1.02, 0, 0, -1.98, 0]];
+  const o3 = new THREE.Object3D(), v3 = [0, 0, 0], r3 = [0, 0, 0];
+
+  return { g, hover: 0.34, tick(t, a) {
+    const c = a.charge, s = a.strike, h = a.hurt, go = Math.max(0, a.go), sh = Math.sin(t * 50) * h; uT.value = t + c * 0.6; uHot.value = c * 0.9 + s * 0.8 - h * 0.18; const flick = h > 0.02 && Math.sin(t * 70) > 0 ? 0.3 : 1; W.m.emissiveIntensity = (1 + Math.sin(t * 2) * 0.12 + c * 0.7 + s * 0.6) * flick; hot.emissiveIntensity = (1.5 + Math.sin(t * 5) * 0.2 + c * 1.1 + s) * flick; cry.emissiveIntensity = 0.45 + c * 0.9 + s * 0.6;
+    body.position.set(sh * 0.05, 2.0 + Math.sin(t * 1.3) * 0.05 + c * 0.1 - s * 0.05 + h * 0.06, s * 0.42 - c * 0.2 - h * 0.22); body.rotation.set(0.1 + Math.sin(t * 0.9) * 0.02 - c * 0.14 + s * 0.26 - h * 0.34 + go * 0.4, 0.2 + Math.sin(t * 0.6) * 0.05 * (1 - c) - c * 0.55 + s * 0.8, -0.07 + sh * 0.05); body.updateMatrix(); eyes.scale.y = Math.sin(t * 1.7) > 0.985 || h > 0.3 ? 0.15 : 1 + c * 0.25;
+    bolt.rotation.y = Math.sin(t * 1.1) * 0.35 * (1 - c) + c * c * 6.283; bolt.position.y = 0.02 + Math.sin(t * 1.9 + 1) * 0.03; bolt.scale.setScalar(1 + c * 0.16 + s * 0.12 - h * 0.12); drop.forEach((o, i) => { o.position.y = [-1.38, -1.8][i] + Math.sin(t * 1.6 - i) * 0.03 - c * 0.05 * (i + 1); o.position.z = -(go * 0.35 + s * 0.12) * (i + 1); o.rotation.y = Math.sin(t * 0.8 + i * 2) * 0.22 + c * (i ? -1.2 : 1.2); }); tip.position.set(0, -2.02 + Math.sin(t * 1.6 - 2) * 0.03 - c * 0.12, -(go * 0.35 + s * 0.12) * 3); tip.rotation.y = t * 0.7;
+    for (const m of arms) {
+      const L = m.s > 0; m.pad.position.set(m.s * (1.38 + c * 0.05), 0.9 + Math.sin(t * 1.5 + m.s) * 0.03 + (L ? 0 : c * 0.1), 0); m.pad.rotation.set(L ? 0 : -s * 0.4 + c * 0.3, 0, -m.s * (0.16 + Math.sin(t * 1.1) * 0.02) - m.s * c * 0.1);
+      if (!L) { blend(v3, a, [-2.2, 0.36, 0.5], [-1.9, 0.8, -0.62], [-0.55, 0.12, 2.05], [-1.95, 0.5, 0.2]); blend(r3, a, [-2.5, 0.2, 0.25], [-2.4, 0.1, 0], [-1.57, -0.1, 0], [-1.0, 0, -0.6]); } else { blend(v3, a, [1.72, -0.75, 0.62], [1.05, 0.05, 1.12], [1.95, -0.35, -0.6], [2.1, 0.2, 0.1]); blend(r3, a, [-0.9, -0.45, 0.2], [-2.2, -0.5, 0.1], [0.3, 0, 0.4], [-0.6, 0, 0.8]); }
+      v3[1] = (v3[1] ?? 0) + Math.sin(t * 1.5 + m.s * 1.3) * 0.045; v3[2] = (v3[2] ?? 0) - go * 0.55; reach(m.up, m.low, 0.72, 0.84, v3, [m.s * 0.8, -0.7, -0.6], m.hand, r3);
+    }
+    for (let i = 0; i < N; i++) { const w = t * 0.42 + (i / N) * TAU + c * 1.2, f = Math.cos(w), r = 2.05 - c * 0.25 + s * 0.5 + h * 0.3; o3.position.set(Math.sin(w) * r, 1.75 + Math.sin(t * 0.9 + i * 2.1) * 0.12 + ((i % 3) - 1) * 0.42 - Math.max(0, f) * 0.95, f * r * 0.92 + (s - c) * 0.2); o3.rotation.set(((i % 3) - 1) * -0.16, w + sh * 0.4, Math.sin(t + i) * 0.06); o3.scale.setScalar(0.92 + c * 0.1); o3.updateMatrix(); frames.setMatrixAt(i, o3.matrix); screens.setMatrixAt(i, o3.matrix); }
+    frames.instanceMatrix.needsUpdate = screens.instanceMatrix.needsUpdate = true;
+    // a new shape for each run fourteen times a second
+    g.updateMatrixWorld(); const beat = Math.floor(t * 14); M.copy(g.matrixWorld).invert();
+    for (let n = 0; n < ARCS; n++) {
+      if (n < 5) { const e = ends[n] ?? []; P0.set(e[0] ?? 0, e[1] ?? 0, e[2] ?? 0).applyMatrix4(body.matrix); P1.set(e[3] ?? 0, e[4] ?? 0, e[5] ?? 0).applyMatrix4(body.matrix); } else { const m = arms[(n - 5) >> 1]; if (n % 2) { P0.set(0, -0.36, 0); m?.pad.localToWorld(P0); P1.set(0, 0.06, 0); m?.low.localToWorld(P1); } else { P0.set(0, -0.74, 0); m?.low.localToWorld(P0); P1.set(0, -0.04, 0.05); m?.hand.localToWorld(P1); } P0.applyMatrix4(M); P1.applyMatrix4(M); }
+      const on = hash(beat * 3.1 + n * 7) > (n > 3 ? -0.42 : -0.1 - c * 0.35 - s * 0.3), L = P0.distanceTo(P1), j = Math.min(0.12, L * 0.24) * (1 + c); A.copy(P0);
+      for (let i = 0; i < RUN; i++) { B.lerpVectors(P0, P1, (i + 1) / RUN); if (i < RUN - 1) { B.x += hash(beat + n * 31 + i * 5) * j * 2; B.y += hash(beat + n * 17 + i * 9) * j * 2; B.z += hash(beat + n * 13 + i * 3) * j * 2; } D.subVectors(B, A); const l = D.length() || 0.001; Q.setFromUnitVectors(UP, D.multiplyScalar(1 / l)); const r = on ? 0.011 + c * 0.006 : 0.0001; zap.setMatrixAt(n * RUN + i, o3.matrix.compose(A.lerp(B, 0.5), Q, S.set(r, l * 1.04, r))); A.copy(B); }
+    } zap.instanceMatrix.needsUpdate = true;
   } };
 }

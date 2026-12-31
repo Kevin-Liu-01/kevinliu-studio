@@ -24,6 +24,8 @@ float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a*vn
 
 // asking each program whether it built waits until it has: only the dev server does
 export const renderer = new THREE.WebGLRenderer({ canvas: $('.gl'), antialias: touch, powerPreference: 'high-performance' });
+// pictures are let go of once they are on the chip (once.js), so a context that comes back finds the battle in the address
+renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 renderer.debug.checkShaderErrors = Boolean(import.meta.env.DEV);
 // how sharp the picture is drawn: the screen's own up to a cap, and a step less each time this machine can't keep up
 let sharp = Math.min(devicePixelRatio || 1, touch ? 1.6 : 1.75);

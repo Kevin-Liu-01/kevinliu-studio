@@ -1,5 +1,6 @@
 // Kevin Wiki: a graph that closes round the foe, a search that merges two kinds of match in a chip, a link that becomes
-// four cards, and a doctor that mends broken links.
+// four cards, and a doctor that mends broken links. Its ability is the whole graph: every page and every link, drawn one for one.
+import { OUT } from '../../gfx.js';
 import { text, box, dot, line, typed, caret, check, ramp } from '../ui.js';
 import { TAU, rng, rbox, cyl, ball, tor, fuse } from '../../models/kit.js';
 
@@ -10,8 +11,47 @@ function eye(x, who = x.to) {
   return { n, r, yaw: 0.356 * s, p: (a, h, c = 0) => o.clone().addScaledVector(r, a).addScaledVector(n, c).setY(h), see: (ms, a = 0, back = 6, h = 1.6, up = 1.3) => x.see([o.clone().addScaledVector(r, a).addScaledVector(n, back).setY(h), o.clone().addScaledVector(r, a).setY(up)], ms) };
 }
 
+// every page and link of the graph: grown out of `uO` as a turning galaxy, then thrown at `uTo` and wound into a ball round it
+const STARS = `attribute vec3 aTo, aC; attribute float aK; uniform float uGrow, uGo, uSpin, uR, uTime; uniform vec3 uO, uTo; varying vec3 vC; varying float vA;
+  vec3 turn(vec3 p, float a){ float s = sin(a), c = cos(a); return vec3(p.x*c + p.z*s, p.y, p.z*c - p.x*s); }
+  vec3 place(){ float g = clamp(uGrow*1.7 - aK*.7, 0., 1.), e = clamp(uGo*1.7 - aK*.7, 0., 1.); e = e*e*(3. - 2.*e); vec3 p = turn(position*(.12 + .88*g*(2. - g)), uSpin); p.xy = mat2(.94, .34, -.34, .94)*p.xy; p += uO; vec3 q = uTo + turn(aTo, uSpin*1.6 + aK)*uR; p = mix(p, q, e); p.y += sin(e*3.14159)*(.9 - aK*.7); vA = g*(.62 + .38*sin(uTime*7. + aK*60.)); vC = aC; return p; }`;
+const lines = () => ({ uGrow: { value: 0 }, uGo: { value: 0 }, uSpin: { value: 0 }, uR: { value: 1 }, uDim: { value: 1 }, uTime: { value: 0 }, uO: { value: null }, uTo: { value: null } });
+export const shaders = {
+  links: { transparent: true, depthWrite: false, blending: 2, uniforms: lines(), vertexShader: `${STARS} void main(){ gl_Position = projectionMatrix*viewMatrix*vec4(place(), 1.); }`, fragmentShader: `uniform float uDim; varying vec3 vC; varying float vA; void main(){ gl_FragColor = vec4(vC, vA*uDim*.2); ${OUT} }` },
+  pages: { transparent: true, depthWrite: false, blending: 2, uniforms: { ...lines(), uPx: { value: 1 } }, vertexShader: `${STARS} uniform float uPx; void main(){ vec4 p = viewMatrix*vec4(place(), 1.); gl_Position = projectionMatrix*p; gl_PointSize = uPx*(.5 + 1.4*fract(aK*37.)*fract(aK*91.))/max(.5, -p.z); }`, fragmentShader: `uniform float uDim; varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - .5)*2.; if (d > 1.) discard; gl_FragColor = vec4(mix(vC, vec3(1.2), smoothstep(.4, .0, d)*.7), vA*(.35 + .65*uDim)*smoothstep(1., .6, d)); ${OUT} }` },
+};
+const PAGES = 1304, LINKS = 7794;
+
 /** @type {Record<string, (x: any) => Promise<void>>} */
 export default {
+  // 1,304 pages and 7,794 links pour out of the antlers, turn over the court as a galaxy, and wind themselves round the foe
+  async '7794-links'(x) {
+    const { THREE } = x, made = x.geo('galaxy', () => {
+      const R = rng(41), C = new THREE.Color(), P = Array.from({ length: PAGES }, (_, i) => { const arm = i % 5, u = R() ** 0.7, q = (arm / 5) * TAU + u * 2.6 + (R() - 0.5) * 0.7, rad = 0.25 + u * 3.1, y = 1 - ((i + 0.5) / PAGES) * 2, w = Math.sqrt(1 - y * y), g = i * 2.39996; return { arm, k: Math.min(0.999, u * 0.8 + R() * 0.2), a: [Math.cos(q) * rad, (R() - 0.5) * 0.9 * (1.15 - u), Math.sin(q) * rad], b: [Math.cos(g) * w, y, Math.sin(g) * w] }; });
+      const fill = (/** @type {any[]} */ l) => { const g = new THREE.BufferGeometry(), put = (/** @type {string} */ k, /** @type {number} */ n, /** @type {(p: any) => number[]} */ f) => g.setAttribute(k, new THREE.Float32BufferAttribute(l.flatMap(f), n)); put('position', 3, (p) => p.a); put('aTo', 3, (p) => p.b); put('aC', 3, (p) => C.set(FAM[p.arm] ?? '#fff').toArray()); put('aK', 1, (p) => [p.k]); return g; };
+      const by = Array.from({ length: 5 }, (_, a) => P.filter((p) => p.arm === a).sort((p, q) => p.k - q.k)), ends = []; for (let i = 0; i < LINKS; i++) { const p = P[i % PAGES], own = by[p?.arm ?? 0] ?? [], far = i % 9 === 0, at = own.indexOf(p); ends.push(p, far ? P[Math.floor(R() * PAGES)] : own[Math.max(0, Math.min(own.length - 1, at + 1 + Math.floor((R() - 0.4) * 26)))] ?? p); }
+      return { links: fill(ends), pages: fill(P), dispose() { this.links.dispose(); this.pages.dispose(); } };
+    });
+    const l = x.shader('links'), d = x.shader('pages'), set = (/** @type {Record<string, any>} */ o) => { for (const m of [l, d]) for (const [k, v] of Object.entries(o)) m.uniforms[k].value = v; }, horn = x.from(1.05, 0.2), up = x.mid(0.5, 3.15), foe = x.at(0.5, 0), big = Math.max(x.foeSize.x, x.foeSize.y) * 0.5 + 0.7, O = horn.clone(), g = new THREE.Group();
+    g.add(new THREE.LineSegments(made.links, l), new THREE.Points(made.pages, d)); for (const o of g.children) o.frustumCulled = false;
+    set({ uGrow: 0, uGo: 0, uSpin: 0, uR: big, uTime: 0, uDim: 1, uO: O, uTo: foe }); d.uniforms.uPx.value = innerHeight * Math.min(2, devicePixelRatio) * 0.17; const t0 = x.time(), run = (/** @type {Record<string, any>} */ o) => set({ ...o, uTime: x.time() - t0 });
+    const n = x.V(0.35, 0, 0.94), s = x.screen({ at: x.mid(0.5, 0.85, 0).addScaledVector(n, 1.4), w: 3.1, px: [900, 230], round: 115, body: '#18b890', draw(q, W, H, t) { q.fillStyle = NIGHT; q.fillRect(0, 0, W, H); const k = ramp(t, 0.08, 0.85), w = text(q, Math.round(LINKS * k).toLocaleString('en-US'), 70, H / 2 + 6, { size: 150, weight: 900, color: '#ffffff' }); text(q, 'links', 100 + w, H / 2 + 28, { size: 76, weight: 700, color: '#26d9a0' }); } });
+    x.A.signal(x.side, 'charge', 1, 260); x.see([horn.clone().addScaledVector(n, 5.2).setY(1.3), horn.clone().setY(2)], 260); x.light(horn, '#26d9a0', 30);
+    await x.prop(g, async () => {
+      await x.tween(300, (k) => run({ uGrow: k * 0.3, uSpin: k * 0.9 }), x.ease.linear);
+      x.see([up.clone().addScaledVector(n, 10.2).setY(1.25), up.clone().setY(2.45)], 240); x.wait(170).then(() => s.open(180));
+      await x.tween(780, (k) => { O.lerpVectors(horn, up, x.ease.out(Math.min(1, k * 1.6))); run({ uGrow: 0.3 + k * 0.7, uSpin: 0.9 + k * 1.5 }); }, x.ease.linear); x.light(up, '#ffffff', 40);
+      x.see('foe', 300); s.close(160); x.release(0.2);
+      await x.tween(470, (k) => run({ uGo: k, uDim: 1 - k * 0.45, uSpin: 2.4 + k * k * 3 }), x.ease.linear);
+      x.ring(x.ground, '#26d9a0', { r: big * 2, ms: 320 }); x.shake(0.5);
+      await x.tween(210, (k) => run({ uSpin: 5.4 + k * 1.6, uR: big * (1 + Math.sin(k * Math.PI) * 0.1) }), x.ease.linear);
+      await x.tween(130, (k) => run({ uSpin: 7 + k * 1.4, uDim: 0.55 - k * 0.43, uR: big * (1.0 - k * 0.72) }), x.ease.in);
+      x.shock(foe, '#ffffff', { r: 3 }); x.pillar(x.ground, '#26d9a0', { r: 1.6, ms: 560 }); x.ring(x.ground, '#ff8a1f', { r: 4.4, ms: 460 }); x.light(foe, '#ffffff', 80);
+      for (let i = 0; i < x.some(44); i++) x.spr({ p: foe, v: x.sph(x.rnd(5, 11)), tile: i % 3 ? 'glow' : 'star', c: FAM[i % 5], k: 1.6, s: [0.5, 0.04], life: x.rnd(0.4, 0.95), add: 0.3, g: 4, drag: 1.4 });
+      x.hit(0, 1);
+      await x.tween(240, (k) => run({ uDim: 0.12 + k * 0.6, uR: big * (0.28 + k * 3.4), uGrow: 1 - k, uSpin: 8.4 + k }), x.ease.out);
+    });
+  },
   // the graph draws itself in the air, its points fly out into a ball round the foe, and the ball shuts
   async 'knowledge-graph'(x) {
     const { THREE } = x, R = rng(7), N = x.touch ? 40 : 66, c0 = x.mid(0.46, 2.35), c1 = x.at(0.5, 0), big = Math.max(x.foeSize.x, x.foeSize.y) * 0.5 + 0.55;

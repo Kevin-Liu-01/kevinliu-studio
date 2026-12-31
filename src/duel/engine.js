@@ -8,11 +8,13 @@ import { learn } from './words.js';
 /** @type {any} */ export const E = {};
 /** @type {any} */ export let rules = null;
 const data = /** @type {any} */ (document.querySelector('main.duel')).dataset;
+// the mat is the flat one again: an address made while it was a 3D table opens it there, with its battle
+if (/[?&]mode=mat(?:&|$)/.test(location.search) || /[#&]mode=mat(?:&|$)/.test(location.hash)) location.replace(`${data.classic}${location.hash.replace(/[#&]mode=[^&]*/, '') || '#'}&mode=mat`.replace('#&', '#'));
 
 export const ready = loadBattle(data).then((b) => {
   rules = b.rules; learn(b.t, b.relabel);
   Object.assign(E, rules.engine);
-  // a battle played on an engine that has since been frozen, or with towers, plays where those still stand
-  if (/(?:^|[#&])log=[^&]/.test(location.hash) && (b.frozen || /[#&]forms=1(?:&|$)/.test(location.hash))) { location.replace(data.classic + location.hash); return new Promise(() => {}); }
+  // a battle played on an engine that has since been frozen plays where that one still stands
+  if (/(?:^|[#&])log=[^&]/.test(location.hash) && b.frozen) { location.replace(data.classic + location.hash); return new Promise(() => {}); }
   return E;
 });
