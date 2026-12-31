@@ -1,6 +1,7 @@
 // PLAYWRIGHT_CORE=/path/to/playwright-core node scripts/arena/capture-moves.js
 // Compose each attack at print resolution. These are the same marks the
 // renderer draws over the field, without either fighter obscuring the effect.
+import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
@@ -432,6 +433,21 @@ function draw({ path, icon, color, n, accent }) {
   ctx.fillRect(-142, -88, 240, 176);
   return c.toDataURL();
 }
+const printed = (png) =>
+  sharp(Buffer.from(png.split(',')[1], 'base64'))
+    .resize(240, 176)
+    .webp({ quality: 78 })
+    .toBuffer();
+// A picture rendered in the card's own scene (scripts/art/moves) replaces the drawing. It prints at two pixels to each
+// pixel of the card page and takes the same fade on the left.
+async function rendered(file) {
+  const fade = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="264"><linearGradient id="f"><stop stop-opacity="0"/><stop offset="${45 / 240}"/></linearGradient><rect width="360" height="264" fill="url(#f)"/></svg>`;
+  const image = await sharp(file).resize(360, 264).ensureAlpha().composite([{ input: Buffer.from(fade), blend: 'dest-in' }]).png().toBuffer();
+  for (let quality = 78; ; quality -= 4) {
+    const tile = await sharp(image).webp({ quality, alphaQuality: 80, effort: 6, smartSubsample: true }).toBuffer();
+    if (tile.length < 15 * 1024) return tile;
+  }
+}
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_CORE + '/index.mjs'));
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -458,9 +474,8 @@ try {
   const ids = process.argv.slice(2);
   const selected = entries.filter(({ name }) => !ids.length || ids.includes(name.split('.')[0]));
   for (const entry of selected) {
-    const png = await page.evaluate(draw, entry);
-    const bytes = Buffer.from(png.split(',')[1], 'base64');
-    const tile = await sharp(bytes).resize(240, 176).webp({ quality: 78 }).toBuffer();
+    const own = new URL('../art/moves/' + entry.name + '.webp', import.meta.url);
+    const tile = await (existsSync(own) ? rendered(fileURLToPath(own)) : printed(await page.evaluate(draw, entry)));
     await writeFile(new URL('../../src/battle/moves/' + entry.name + '.webp', import.meta.url), tile);
   }
   console.log('Printed', selected.length, 'moves');

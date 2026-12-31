@@ -1,40 +1,40 @@
 {
  "w": 600,
- "src": "design/bake/rims.webp?v=2bdb09e40291",
+ "src": "design/bake/rims.webp?v=5653f7cad222",
  "rungs": [
   {
    "w": 480,
-   "src": "design/bake/rims-480.webp?v=20d8a2d75b46"
+   "src": "design/bake/rims-480.webp?v=6fcd02804a8f"
   },
   {
    "w": 420,
-   "src": "design/bake/rims-420.webp?v=77d6feed99e0"
+   "src": "design/bake/rims-420.webp?v=624015d189e6"
   },
   {
    "w": 360,
-   "src": "design/bake/rims-360.webp?v=e8b3213bc2b1"
+   "src": "design/bake/rims-360.webp?v=021aac872881"
   },
   {
    "w": 300,
-   "src": "design/bake/rims-300.webp?v=cef32b6b0c12"
+   "src": "design/bake/rims-300.webp?v=a60d1bf37dd3"
   },
   {
    "w": 240,
-   "src": "design/bake/rims-240.webp?v=0632bdfaa946"
+   "src": "design/bake/rims-240.webp?v=50040c4d5205"
   },
   {
    "w": 180,
-   "src": "design/bake/rims-180.webp?v=f7c687fbc13f"
+   "src": "design/bake/rims-180.webp?v=fa4f0d35a035"
   },
   {
    "w": 150,
-   "src": "design/bake/rims-150.webp?v=790f3432def9"
+   "src": "design/bake/rims-150.webp?v=40466c08aa80"
   }
  ],
  "css": "6dea4570c052",
  "cards": {
   "turboslide": {
-   "key": "ff64d7e9",
+   "key": "0de4fd8f",
    "frame": "dir-a",
    "slices": [
     [
@@ -55,8 +55,8 @@
    ],
    "files": {
     "design/frames/turboslide.svg": "72d76b640d0c",
-    "borders/turboslide/frames/dir-a/border.svg": "cc8607c9a0cf",
-    "design/lit/turboslide@dir-a.svg": "2fae01dd4dea"
+    "borders/turboslide/frames/dir-a/border.svg": "08b0340db497",
+    "design/lit/turboslide@dir-a.svg": "4445a2db5dd2"
    }
   },
   "glyphfield": {
