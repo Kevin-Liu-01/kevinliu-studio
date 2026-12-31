@@ -47,10 +47,10 @@ for (const side of ['player', 'rival']) {
 
 // ---------------------------------------------------------------- the cast, built once and kept while its team plays
 const built = new Map();
-const keyOf = (side, who) => `${side}:${who.id}`;
+const keyOf = (side, who) => `${side}:${who.id}${who.form ? `:${who.form}-${who.level}` : ''}`;
 export async function build(side, who) {
   const key = keyOf(side, who); await loadModel(who.id);
-  if (!built.has(key)) { const m = model(who.id, who.energy); m.root.visible = false; built.set(key, m); }
+  if (!built.has(key)) { const m = model(who.id, who.energy, who); m.root.visible = false; built.set(key, m); }
   return built.get(key);
 }
 /** Build a team, a fighter at a time so the page is never held for all of them, then hand every picture and program to the GPU at
@@ -106,6 +106,16 @@ export async function cast(side, who) {
   s.blob.scale.set(m.size.x * 1.25, 1, Math.max(m.size.z, m.size.x * 0.6) * 1.25);
   s.shield.scale.set(m.size.x * 0.72, m.size.y * 0.68, Math.max(m.size.z, m.size.x * 0.8) * 0.72); s.shield.position.y = m.size.y * 0.5;
   s.card.material.map = await faceOf(who); s.card.material.needsUpdate = true;
+}
+
+/** The same fighter in another form (Princeton TD raises a tower): it gathers into light, changes inside it, and stands up new. */
+export async function morph(side, who, { onChange } = {}) {
+  const s = sides[side], m = await build(side, who); if (s.m === m || !s.out) { s.who = who; if (s.m !== m) await cast(side, who); return; }
+  await compile(m.root); signal(side, 'charge', 1, 300); flash(side, who.accent ?? who.energy, 1.2, 420);
+  await tween(ms(340), (t) => { s.pose.scale.set(1 - t * 0.5, 1 - t * 0.72, 1 - t * 0.5); s.pose.position.y = t * 0.5; s.turn.rotation.y = YAW[side] + t * t * Math.PI; }, ease.in);
+  await cast(side, who); s.out = true; m.root.visible = true; onChange?.(); light(anchor(side, 0.5), who.accent ?? who.energy, 60); flash(side, '#ffffff', 1.5, 460);
+  await tween(ms(520), (t) => { const k = ease.back(t); s.pose.scale.set(0.5 + 0.5 * k, 0.28 + 0.72 * k, 0.5 + 0.5 * k); s.pose.position.y = 0.5 * (1 - t); s.turn.rotation.y = YAW[side] - (1 - t) ** 2 * Math.PI; }, ease.out);
+  s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0); s.turn.rotation.y = YAW[side];
 }
 
 // ---------------------------------------------------------------- where things are

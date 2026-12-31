@@ -8,6 +8,7 @@ import { castUrl } from '../lib/duel';
 import { abilityWords } from '../lib/i18n-battle';
 import { L } from '../i18n';
 import { versioned } from '../lib/assets';
+import { M } from '../lib/cards';
 import './duel.css';
 interface Props { code?: string }
 const { code = 'en' } = Astro.props;
@@ -32,6 +33,8 @@ const words = { ...lines, ...Object.fromEntries((['switch', 'guard', 'kit', 'aut
       <p class="say" aria-live="polite"></p>
       <section class="deck" aria-label={t('commands')} data-mode="away"></section>
     </section>
+    <button type="button" class="where" aria-expanded="false" aria-label={l.t('battle.arena')} hidden><Fragment set:html={M.icon('arena')} /><b></b></button>
+    <div class="arenas" role="group" aria-label={l.t('battle.arena')} hidden></div>
     <div class="cloths" role="group" aria-label={t('cloth')} hidden></div>
     <div class="pick" role="group" aria-label={t('trainer')} hidden></div>
     <aside class="log" aria-label={t('log')}><h2>{t('log')}</h2><ol></ol></aside>

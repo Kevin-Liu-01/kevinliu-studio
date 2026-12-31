@@ -15,8 +15,8 @@ const FRONT = { idle: 0, breath: 1, talk: 2, talk2: 3, command: 4, windup: 5, re
 // where the thrown card is in the hand, from the foot, in the sheet's pixels
 const HAND = { player: [34, 92], rival: [-36, 74] };
 /** @type {Record<string, any>} */
-// on the line through both fighters, behind their own
-export const STAND = { player: V(-5.25, 0, 3.62), rival: V(5.5, 0, -3.75) };
+// on the line through both fighters, outside the ring and well clear of the fight
+export const STAND = { player: V(-6.4, 0, 3.2), rival: V(6.9, 0, -4.6) };
 
 const texs = new Map();
 async function sheet(/** @type {string} */ id) {

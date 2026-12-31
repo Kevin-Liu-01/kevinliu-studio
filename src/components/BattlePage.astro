@@ -37,7 +37,7 @@ const sound = versioned('/sound/sound.js');
       if (view === 'mat' || view === 'arena') {
         app.dataset.mode = view;
         for (const key of document.querySelectorAll('header.top [data-view]'))
-          key.setAttribute('aria-pressed', String(key.dataset.view === view));
+          key.toggleAttribute('aria-current', key.dataset.view === view) && key.setAttribute('aria-current', 'true');
       }
       if (playmats.includes(query.get('mat'))) app.dataset.mat = query.get('mat');
     </script>
