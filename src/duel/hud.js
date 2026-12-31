@@ -62,7 +62,7 @@ export async function health(side, a, b, max, ms = 460) {
 export function step(/** @type {string} */ side, /** @type {number} */ hp) { const b = bars[side]; if (b) set(side, hp, b.hp); }
 /** Show on the rival's bar what an aimed move should take. */
 export function aim(dmg) { const p = $('.plate.rival'), a = $('.aim', p), b = bars.rival; if (!a || !b) return; if (!dmg) { a.style.opacity = '0'; return; } const lo = Math.max(0, b.hp - dmg); a.style.left = pct(lo, b.max); a.style.width = pct(b.hp - lo, b.max); a.style.opacity = '1'; }
-export function plates(on) { for (const p of document.querySelectorAll('.plate')) /** @type {any} */ (p).hidden = !on; }
+export function plates(on) { for (const p of document.querySelectorAll('.duel .plate')) /** @type {any} */ (p).hidden = !on; }
 
 // ---------------------------------------------------------------- the line, callouts, numbers, the title card
 /** Say what happens. Resolves once it has been up long enough to read; nothing has to wait for it. */

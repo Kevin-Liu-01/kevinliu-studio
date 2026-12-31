@@ -27,8 +27,8 @@ body { margin: 0; overflow: hidden; } a { color: inherit; text-decoration: none;
 .ds, .pk-d, .tc-d { display: flex; align-items: center; gap: 4px; } :is(.ds, .pk-d, .rc-d, .rc-m, .tc-d) i { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 24px; height: 24px; box-sizing: border-box; border-radius: 8px; background: var(--d); color: #10131a; font-style: normal; } :is(.ds, .pk-d, .rc-d, .rc-m, .tc-d) .ic { width: 17px; height: 17px; }
 
 /* ------------------------------------------------------------------ the plates */
-.plate { position: absolute; z-index: 3; width: min(400px, 40%); box-sizing: border-box; display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 22px; background: var(--clay); color: var(--ink-1); text-align: left; box-shadow: 0 10px 30px rgb(16 24 48 / 0.22); transition: translate 90ms; }
-.plate[hidden], .title[hidden] { display: none; }
+:where(.duel) .plate { position: absolute; z-index: 3; width: min(400px, 40%); box-sizing: border-box; display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 22px; background: var(--clay); color: var(--ink-1); text-align: left; box-shadow: 0 10px 30px rgb(16 24 48 / 0.22); transition: translate 90ms; }
+:where(.duel) .plate[hidden], .title[hidden] { display: none; }
 .plate.rival { top: var(--rail); right: var(--pad); } .plate.player { left: var(--pad); bottom: var(--pad); }
 .pface { grid-row: 1 / 4; width: 62px; height: 87px; border-radius: 8px; }
 .ph { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -60,7 +60,7 @@ body { margin: 0; overflow: hidden; } a { color: inherit; text-decoration: none;
 .bub[data-on] { visibility: visible; } .bub b { display: block; font-size: 14px; font-weight: 800; color: color-mix(in srgb, var(--t) 62%, #14182a); } .bub::after { content: ''; position: absolute; left: var(--tip, 50%); bottom: -9px; margin-left: -10px; border: 10px solid transparent; border-top-color: #fff; border-bottom: 0; }
 :where(.duel) button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .duel button:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #14182a; }
 .duel a:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px #14182a; }
-@media (hover: hover) { .plate:hover { translate: 0 -2px; } }
+@media (hover: hover) { :where(.duel) .plate:hover { translate: 0 -2px; } }
 .duel .cloths { position: absolute; z-index: 5; top: 10px; left: 50%; translate: -50% 0; display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: var(--clay); box-shadow: 0 6px 18px rgb(16 24 48 / 0.18); } .duel .cloths[hidden] { display: none; } .cl { box-sizing: border-box; min-width: 44px; width: 44px; height: 30px; padding: 0; border-radius: 11px; border: 4px solid var(--clay) !important; cursor: pointer; } .cl[aria-pressed='true'] { border-color: var(--ink-1) !important; } #more-sheet .cl { flex: 1; width: auto; min-width: 0; height: 44px; }
 .ac { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px 0 13px; border-radius: 15px; background: var(--clay); color: var(--ink-1); font-size: 16px !important; font-weight: 700 !important; box-shadow: 0 6px 18px rgb(16 24 48 / 0.18); transition: translate 90ms; }
 .pick { position: absolute; z-index: 7; top: var(--rail); right: var(--pad); display: grid; grid-template-columns: repeat(4, 132px); gap: 8px; padding: 12px; border-radius: 24px; background: var(--clay); color: var(--ink-1); box-shadow: 0 16px 44px rgb(16 24 48 / 0.3); } .pick[hidden] { display: none; }
@@ -151,7 +151,7 @@ body { margin: 0; overflow: hidden; } a { color: inherit; text-decoration: none;
   .duel { --pad: 10px; --rail: 8px; }
   .duel .cloths { display: none; }
   /* plates: a name and a bar */
-  .plate { width: calc(100% - 2 * var(--pad) - var(--sl) - var(--sr)); max-width: 340px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; padding: 6px 12px 7px 6px; border-radius: 15px; } .pface { grid-row: 1 / 3; width: 34px; height: 47px; border-radius: 5px; } .pnm { font-size: 17px; } .hpn { font-size: 18px; } .hpn small { font-size: 13px; } .bar { height: 9px; margin: 5px 0 0; border-radius: 5px; }
+  :where(.duel) .plate { width: calc(100% - 2 * var(--pad) - var(--sl) - var(--sr)); max-width: 340px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; padding: 6px 12px 7px 6px; border-radius: 15px; } .pface { grid-row: 1 / 3; width: 34px; height: 47px; border-radius: 5px; } .pnm { font-size: 17px; } .hpn { font-size: 18px; } .hpn small { font-size: 13px; } .bar { height: 9px; margin: 5px 0 0; border-radius: 5px; }
   .ph .team { display: flex; } .pf { position: absolute; top: calc(100% + 5px); left: 4px; min-height: 0; } .plate.player .pf { top: auto; bottom: calc(100% + 5px); } .pf :is(.ds, .team, .inf) { display: none; } .st, .sg { font-size: 12px; padding: 5px 7px; box-shadow: 0 2px 8px rgb(16 24 48 / 0.22); }
   .plate.rival { top: var(--rail); right: calc(var(--pad) + var(--sr)); } .plate.player { left: calc(var(--pad) + var(--sl)); bottom: calc(var(--pad) + var(--sb) + 74px); transition: bottom 320ms cubic-bezier(.65,0,.35,1); }
   [data-phase='command'] .plate.player { bottom: calc(var(--deckh, 220px) + var(--pad) + var(--sb) + 9px); }
@@ -178,7 +178,7 @@ body { margin: 0; overflow: hidden; } a { color: inherit; text-decoration: none;
 /* on its side: both plates along the top, your commands in the left corner and your moves in the right, one for each thumb, and
    the middle left to the fighters */
 @media (max-height: 520px) and (orientation: landscape) {
-  .plate { width: min(270px, 34%); } .plate.rival { top: var(--rail); } .plate.player, [data-phase='command'] .plate.player { top: var(--rail); bottom: auto; } .plate.player .pf { top: calc(100% + 5px); bottom: auto; }
+  :where(.duel) .plate { width: min(270px, 34%); } .plate.rival { top: var(--rail); } .plate.player, [data-phase='command'] .plate.player { top: var(--rail); bottom: auto; } .plate.player .pf { top: calc(100% + 5px); bottom: auto; }
   .callout { top: 24%; } .say { font-size: 17px; padding: 9px 16px; }
   .deck { max-width: none; margin: 0; } .deck[data-mode='moves'] { left: calc(var(--pad) + var(--sl)); display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none; } .deck[data-mode='moves'] > * { pointer-events: auto; }
   .deck[data-mode='moves'] .dk-top { order: 0; grid-template-columns: 76px 76px; } .deck[data-mode='moves'] .ac { min-height: 54px; }
