@@ -65,8 +65,8 @@ const ROUNDS = process.env.ROUNDS ?? ROUNDS_GIT;
 // On it eleven new Turboslide pictures of its own editor and slides pulled apart in layers in the EX look, every old one gone (Kevin 12-29 and 12-30;
 // 6e9cec0fa, branch cards/turboslide-1229)
 // On it Turboslide's move pictures and its frame's slides in the same look (Kevin 12-30; e5aff321a, same branch)
-// On it Ashsong, Emberfold, Entropic and Fieldwork as full cards of the set, each on its own first background (Kevin 12-31; 91feb51d3, branch cards/four-1231)
-const PIN = { cards: '91feb51d3', sound: 'e581f231', battle: 'e05724e63' };
+// On it Ashsong, Emberfold, Entropic and Fieldwork as full cards of the set, each on its own first background (Kevin 12-31; b96558830, branch cards/four-1231)
+const PIN = { cards: 'b96558830', sound: 'e581f231', battle: 'e05724e63' };
 const CHECK = process.argv.includes('--check');
 // a file the stage's pin does not have ships only with the bytes the last lock recorded, unless admitted on purpose
 const ADMIT = process.argv.includes('--admit-unpinned');

@@ -792,7 +792,7 @@
    }
   },
   "ashsong": {
-   "key": "0b2fb287",
+   "key": "742eeeaf",
    "frame": "ex",
    "slices": [
     [
@@ -813,10 +813,11 @@
    ],
    "files": {
     "design/frames/ashsong.svg": "41621fbd57ee",
-    "borders/ashsong/border.svg": "41b59dac7b0b"
+    "borders/ashsong/border.svg": "dfaca7f3056a",
+    "design/lit/ashsong.svg": "724b0c792b5a"
    },
    "atlas": {
-    "src": "design/bake/rims-ashsong.webp?v=ec98e8577f33",
+    "src": "design/bake/rims-ashsong.webp?v=f947817f9d01",
     "size": [
      600,
      320
@@ -824,31 +825,31 @@
     "rungs": [
      {
       "w": 480,
-      "src": "design/bake/rims-ashsong-480.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-480.webp?v=f947817f9d01"
      },
      {
       "w": 420,
-      "src": "design/bake/rims-ashsong-420.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-420.webp?v=f947817f9d01"
      },
      {
       "w": 360,
-      "src": "design/bake/rims-ashsong-360.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-360.webp?v=f947817f9d01"
      },
      {
       "w": 300,
-      "src": "design/bake/rims-ashsong-300.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-300.webp?v=f947817f9d01"
      },
      {
       "w": 240,
-      "src": "design/bake/rims-ashsong-240.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-240.webp?v=f947817f9d01"
      },
      {
       "w": 180,
-      "src": "design/bake/rims-ashsong-180.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-180.webp?v=f947817f9d01"
      },
      {
       "w": 150,
-      "src": "design/bake/rims-ashsong-150.webp?v=ec98e8577f33"
+      "src": "design/bake/rims-ashsong-150.webp?v=f947817f9d01"
      }
     ]
    }
@@ -1613,44 +1614,44 @@
     }
    },
    "ashsong": {
-    "src": "fx/ashsong/fx.svg?v=c36a7871",
-    "file": "7c940075e293",
+    "src": "fx/ashsong/fx.svg?v=637f5d1f",
+    "file": "40feb7017bd0",
     "box": [
-     -37,
-     94,
-     639,
-     346
+     -39,
+     88,
+     637,
+     254
     ],
     "at": [
      0,
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-ashsong.webp?v=0258aa657d86",
+     "src": "design/bake/fx-ashsong.webp?v=c8c7e82f23c1",
      "size": [
       676,
-      252
+      166
      ]
     }
    },
    "emberfold": {
-    "src": "fx/emberfold/fx.svg?v=c5bec8b5",
-    "file": "ba5b17f58525",
+    "src": "fx/emberfold/fx.svg?v=f7e5ddb1",
+    "file": "cf4ee04f3b33",
     "box": [
-     -32,
-     187,
-     635,
-     422
+     -36,
+     335,
+     638,
+     420
     ],
     "at": [
      0,
      0
     ],
     "atlas": {
-     "src": "design/bake/fx-emberfold.webp?v=25104a307959",
+     "src": "design/bake/fx-emberfold.webp?v=5bf15610fc7d",
      "size": [
-      667,
-      235
+      674,
+      85
      ]
     }
    },

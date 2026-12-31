@@ -1,16 +1,16 @@
 {
  "rounds": "/Users/kevinliu/Documents/ChatGPT/portfolio-design-rounds/2026-10-30",
- "head": "91feb51d3 + e581f231 + e05724e63",
+ "head": "b96558830 + e581f231 + e05724e63",
  "pins": {
-  "cards": "91feb51d3",
+  "cards": "b96558830",
   "sound": "e581f231",
   "battle": "e05724e63"
  },
- "synced": "2026-12-31T11:01:42.568Z",
+ "synced": "2026-12-31T19:27:04.061Z",
  "stages": {
   "cards": {
-   "files": 2384,
-   "bytes": 177014973,
+   "files": 2387,
+   "bytes": 177707303,
    "list": {
     "public/ex/ui.css": {
      "src": "r4/ex/ui.css",
@@ -39,8 +39,8 @@
     },
     "public/ex/media.gen.js": {
      "src": "r4/ex/media.gen.js",
-     "sha256": "116e1d5b15604babac6279227fbc92d630e05c1f0f65e019fcc455a3ce3c45b7",
-     "bytes": 176793
+     "sha256": "40bd70b0d4bc29260b16c26898c5b673efdadb1ac2ba36109d2fe045fe70138a",
+     "bytes": 176803
     },
     "public/ex/art.js": {
      "src": "r4/ex/art.js",
@@ -84,8 +84,8 @@
     },
     "public/ex/grounds/programs.gen.js": {
      "src": "r4/ex/grounds/programs.gen.js",
-     "sha256": "ae6d702d9eda8b31e0861d8727ace2c952fd9f524b41251926185c11533d4f44",
-     "bytes": 109205
+     "sha256": "3a0a39136330594f1cccabf1e9a822f0f117f8d780a7ba37e7c7ccefcae64d8a",
+     "bytes": 109199
     },
     "public/ex/posters/agent-machines-fx.webp": {
      "src": "r4/ex/posters/agent-machines-fx.webp",
@@ -1239,8 +1239,8 @@
     },
     "public/ex/media/ashsong/cast.webp": {
      "src": "r4/ex/media/ashsong/cast.webp",
-     "sha256": "9899895f561ca7eb88a501a9fd89597b9fdba65329985951e9be05ddd20901ff",
-     "bytes": 5372
+     "sha256": "43b6e253bd4305dd731773800838869ac5555cf1ba59c11b8a03fc896177c19b",
+     "bytes": 4278
     },
     "public/ex/media/ashsong/logo.svg": {
      "src": "r4/ex/media/ashsong/logo.svg",
@@ -1249,23 +1249,23 @@
     },
     "public/ex/media/ashsong/pop.webp": {
      "src": "r4/ex/media/ashsong/pop.webp",
-     "sha256": "6fe3bd8933a071eee53cff1d8c88f5086589e0caff1a27949f7a9a4382e46e4d",
-     "bytes": 206282
+     "sha256": "94b951d5ed31145b24b205a28900df145628cba626e3cd62bbcc0510062736d1",
+     "bytes": 242904
     },
     "public/ex/media/ashsong/pop@0.25x.webp": {
      "src": "r4/ex/media/ashsong/pop@0.25x.webp",
-     "sha256": "6fa3bfb066aa94c7b48d380518f887afb3926ac25b1e6089762e20572973f228",
-     "bytes": 22682
+     "sha256": "f4156149def6ee9150dd04ee9f422d6a1d5bb8751afba97a044aaab47c28b87e",
+     "bytes": 25828
     },
     "public/ex/media/ashsong/pop@0.5x.webp": {
      "src": "r4/ex/media/ashsong/pop@0.5x.webp",
-     "sha256": "8ad280eaf613552d83357e22557c647294359a2309ddff86cb0598eafadeb3db",
-     "bytes": 69708
+     "sha256": "b79525fb59893be4adcec0d39790b9f0e365ec28c478738d20382d53d0c0f971",
+     "bytes": 84218
     },
     "public/ex/media/ashsong/pop@2x.webp": {
      "src": "r4/ex/media/ashsong/pop@2x.webp",
-     "sha256": "609469a2a4e1beebb85f4e34b0a1bfe9cb7281900b6f750f3a083f4101f11d49",
-     "bytes": 517402
+     "sha256": "029e4d6419a509c5fd1c16008183058f90d6b28fa66c2f56207de77982c7547d",
+     "bytes": 614726
     },
     "public/ex/media/atlas/cast.webp": {
      "src": "r4/ex/media/atlas/cast.webp",
@@ -1524,8 +1524,8 @@
     },
     "public/ex/media/emberfold/cast.webp": {
      "src": "r4/ex/media/emberfold/cast.webp",
-     "sha256": "a5362932437f0c32155d4b94b6fb5b307f417ce1e51a15d3330c429d239e8145",
-     "bytes": 4392
+     "sha256": "52728e96e8cc06c21edd7db77ba2d91b50ba196c4b6ac25a82a480bb951a629f",
+     "bytes": 5556
     },
     "public/ex/media/emberfold/logo.svg": {
      "src": "r4/ex/media/emberfold/logo.svg",
@@ -1534,23 +1534,23 @@
     },
     "public/ex/media/emberfold/pop.webp": {
      "src": "r4/ex/media/emberfold/pop.webp",
-     "sha256": "053e5434294cd1d33a263642f9fa6ebe93e33ef4ee486930aecb45e8e65245d6",
-     "bytes": 263174
+     "sha256": "877c5e00e129247c1146ada1dfa3574f485dacdba8acc01fc925e417f654fea9",
+     "bytes": 254966
     },
     "public/ex/media/emberfold/pop@0.25x.webp": {
      "src": "r4/ex/media/emberfold/pop@0.25x.webp",
-     "sha256": "d2e4ba05e425f65f83cf59848b099c995ba6cbf497bf0e56872c3dcd8d64b256",
-     "bytes": 27448
+     "sha256": "85d8c61a6a4f7d0fb0d037b9a5c29cf46c49cbb34a0b4eb04e4235dd35b3ed49",
+     "bytes": 30178
     },
     "public/ex/media/emberfold/pop@0.5x.webp": {
      "src": "r4/ex/media/emberfold/pop@0.5x.webp",
-     "sha256": "0afea97c71ba65bf8010046a2470a36fe26c6dce8f60342dadc3406fedf63091",
-     "bytes": 86102
+     "sha256": "a74662e9979533b7862f83a8dfb4ef9529275eb3f2c5d9bce0f067ede7686afb",
+     "bytes": 90760
     },
     "public/ex/media/emberfold/pop@2x.webp": {
      "src": "r4/ex/media/emberfold/pop@2x.webp",
-     "sha256": "493629009facf6d97c1429f28d323de3bd101ad34d90d9a780eb589fb115fc14",
-     "bytes": 750746
+     "sha256": "e513a2475735fc2f222e8f12c3fc638e3653bc5ed9e168971745e4d99c38acb6",
+     "bytes": 676634
     },
     "public/ex/media/entropic/cast.webp": {
      "src": "r4/ex/media/entropic/cast.webp",
@@ -2364,8 +2364,8 @@
     },
     "public/ex/borders/ashsong/border.svg": {
      "src": "r4/ex/borders/ashsong/border.svg",
-     "sha256": "1f54063f05965dfb630cac41e611038d2c8b5233e4c367d2cd6fb4fe635a22a1",
-     "bytes": 37773
+     "sha256": "9a72ce6bb0f750d7dd23534a31400b5da60493c84d863e6c2947fbea01b665fc",
+     "bytes": 56529
     },
     "public/ex/borders/atlas/border.svg": {
      "src": "r4/ex/borders/atlas/border.svg",
@@ -3122,6 +3122,11 @@
      "sha256": "4259749f28f05ae64e7dea33df018025fcafbab3ed1520fe8897dc90365daabc",
      "bytes": 93753
     },
+    "public/ex/design/lit/ashsong.svg": {
+     "src": "r4/ex/design/lit/ashsong.svg",
+     "sha256": "2275b38548ceb6257521e83b894efa7905c28ae88ebb30965bcd92847ffe5704",
+     "bytes": 57894
+    },
     "public/ex/design/lit/atlas.svg": {
      "src": "r4/ex/design/lit/atlas.svg",
      "sha256": "d7af3fd96960e74f02a174c353b9bfc7878db11bd16e79e6036f14cb6ae271a0",
@@ -3279,8 +3284,8 @@
     },
     "public/ex/fx/ashsong/fx.svg": {
      "src": "r4/ex/fx/ashsong/fx.svg",
-     "sha256": "c36a7871c1bb92d17cffc157ea280ad029e9c49d7bff6829182c0292df4b8022",
-     "bytes": 13481
+     "sha256": "637f5d1fa8b4ca341f7ca20a504efb909767ad5cac8cf600c15b889de3af129a",
+     "bytes": 15477
     },
     "public/ex/fx/atlas/fx.svg": {
      "src": "r4/ex/fx/atlas/fx.svg",
@@ -3314,8 +3319,8 @@
     },
     "public/ex/fx/emberfold/fx.svg": {
      "src": "r4/ex/fx/emberfold/fx.svg",
-     "sha256": "c5bec8b5d5fd4556f30d1956d4706e2170b35a2fb395a7dc4619d5996e2da017",
-     "bytes": 11287
+     "sha256": "f7e5ddb1ff4900e3c8020d336bcc5a5fe9ad059a4f7148e6ca06717b7b9f7aee",
+     "bytes": 26034
     },
     "public/ex/fx/entropic/fx.svg": {
      "src": "r4/ex/fx/entropic/fx.svg",
@@ -3459,8 +3464,8 @@
     },
     "public/og/ashsong.jpg": {
      "src": "r4/ex/og/ashsong.jpg",
-     "sha256": "ec1703f27eb6fb8d18bb1a34bd95ac64e4f9b29df0fb1761d6f550b9f859c0a4",
-     "bytes": 281441
+     "sha256": "b460a49ce9f028d95ddbd71aff3ea903a5674efc5fc235127088dd6902e8064d",
+     "bytes": 295251
     },
     "public/og/atlas.jpg": {
      "src": "r4/ex/og/atlas.jpg",
@@ -3499,8 +3504,8 @@
     },
     "public/og/emberfold.jpg": {
      "src": "r4/ex/og/emberfold.jpg",
-     "sha256": "2b5aa5f0fca5084ea6f7b243ed5b171ebedd76c1808af67b16bb8d63ccaf8dcf",
-     "bytes": 343394
+     "sha256": "72c47c4bba3cdf85c81476f44f848d1a3d9a53f156f05bc6ec69fbeb39b658f3",
+     "bytes": 350716
     },
     "public/og/entropic.jpg": {
      "src": "r4/ex/og/entropic.jpg",
@@ -3729,13 +3734,13 @@
     },
     "public/ex/borders/ashsong/frames/bezel/border.svg": {
      "src": "r4/ex/borders/ashsong/frames/bezel/border.svg",
-     "sha256": "ee3d4f9c465497555c88f24cd365b985464c73220671d224d86d4f92e63d3c4d",
-     "bytes": 41522
+     "sha256": "e60aa97beb4314ad97e84b79b998a8a88215c0528e86c547e51976aacae8c1e5",
+     "bytes": 60278
     },
     "public/ex/borders/ashsong/frames/struck/border.svg": {
      "src": "r4/ex/borders/ashsong/frames/struck/border.svg",
-     "sha256": "d43f0bf80d18bba91a5a88a28cef8061ced22ed863ca0c55ce803d3286b8fb8f",
-     "bytes": 40790
+     "sha256": "09d750e33fdab8684c5bbab0149874f49febe1e52e5f89bc430de439139aef26",
+     "bytes": 59546
     },
     "public/ex/borders/atlas/frames/bezel/border.svg": {
      "src": "r4/ex/borders/atlas/frames/bezel/border.svg",
@@ -4434,8 +4439,8 @@
     },
     "public/ex/design/bake/fx-ashsong.webp": {
      "src": "r4/ex/design/bake/fx-ashsong.webp",
-     "sha256": "40049f6333c21d46dc560d5815fcc79caf124412233e8cd0c28ebe934f5c9030",
-     "bytes": 6586
+     "sha256": "f3edadd23ca72ad382410270a0132d9bb42a85b24377418a7cfaa848d09572a3",
+     "bytes": 4958
     },
     "public/ex/design/bake/fx-atlas.webp": {
      "src": "r4/ex/design/bake/fx-atlas.webp",
@@ -4464,8 +4469,8 @@
     },
     "public/ex/design/bake/fx-emberfold.webp": {
      "src": "r4/ex/design/bake/fx-emberfold.webp",
-     "sha256": "f51ea59cba934cbcd5a22cd9226a510796ebde81db79f6eb072a4a174b739a70",
-     "bytes": 9318
+     "sha256": "52aff3e5c5dbc8ae71733571a0fce67bd6fad126a055e56514038f08fa5ac951",
+     "bytes": 4860
     },
     "public/ex/design/bake/fx-entropic.webp": {
      "src": "r4/ex/design/bake/fx-entropic.webp",
@@ -4609,43 +4614,43 @@
     },
     "public/ex/design/bake/rims-ashsong-150.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-150.webp",
-     "sha256": "d192fd4441cde65718f2dae5e21cefd3b43094b79c1c5b70eab0c46019a59178",
-     "bytes": 5426
+     "sha256": "586cb32840148b4ff55705d0859d84bfd17cb47885941fa34a42dc3a427743a4",
+     "bytes": 8026
     },
     "public/ex/design/bake/rims-ashsong-180.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-180.webp",
-     "sha256": "10706c6e98e24ec441afeb20f2d1c261004321088957adc184427da089add0bb",
-     "bytes": 6896
+     "sha256": "f55f75b4586c48c688c461eebba362bc616cb77bcf99903ccc9b301131d01671",
+     "bytes": 9854
     },
     "public/ex/design/bake/rims-ashsong-240.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-240.webp",
-     "sha256": "617ea5d799cf47a66d3d90a21a0772daf4e29534102244cf6b01cf1fa7658be9",
-     "bytes": 10698
+     "sha256": "c0e06b6068ae9774626234e6698d65209874a4a303f5cd0f6aeabf04a15d5a0c",
+     "bytes": 15838
     },
     "public/ex/design/bake/rims-ashsong-300.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-300.webp",
-     "sha256": "fdc485db02b9bacdfea5e0586e5b3110edb1371c25e5d5be53f659d7d96ca53d",
-     "bytes": 14764
+     "sha256": "832c8c874b5b283271c82596e9a55d29c980aea54d3ca723e621bfb4c0a48728",
+     "bytes": 22160
     },
     "public/ex/design/bake/rims-ashsong-360.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-360.webp",
-     "sha256": "09313420a5815fa4cb478e29e7c0400bf50245e74b8883457819bc5719eabe80",
-     "bytes": 19290
+     "sha256": "9fc8008557ab349e43a0d95ed4747b8bb634a1be322901f4ebdce0ef7e650f14",
+     "bytes": 28944
     },
     "public/ex/design/bake/rims-ashsong-420.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-420.webp",
-     "sha256": "d2ffbcdfb66fe357062e962b56bed9e15fe3c86b5a8ec779f1a0835dff91ed8f",
-     "bytes": 23820
+     "sha256": "6cab27a9f1f998d088f313437a2af390ea6b849dda8c7a568d03415194c47195",
+     "bytes": 36262
     },
     "public/ex/design/bake/rims-ashsong-480.webp": {
      "src": "r4/ex/design/bake/rims-ashsong-480.webp",
-     "sha256": "a23462d0efa0dc2865869aeda6a48d64ca8de50b4e09e84cb41a61c5d5262bef",
-     "bytes": 28804
+     "sha256": "23a419ad5ea9581ff98c7b9074f47891d87add7bd51df1b0abf783f97e313fbf",
+     "bytes": 44708
     },
     "public/ex/design/bake/rims-ashsong.webp": {
      "src": "r4/ex/design/bake/rims-ashsong.webp",
-     "sha256": "ed06f87853558c23113400a73fa6680fb71659c8a5eba24d94c79ecda89ee62a",
-     "bytes": 33522
+     "sha256": "accfaa8ac51a69c933cf2f4dbac00b151522349a998bbabac536bbb1216fbfc2",
+     "bytes": 56690
     },
     "public/ex/design/bake/rims-emberfold-150.webp": {
      "src": "r4/ex/design/bake/rims-emberfold-150.webp",
@@ -4769,8 +4774,8 @@
     },
     "public/ex/design/bake/rims.json": {
      "src": "r4/ex/design/bake/rims.json",
-     "sha256": "f7a6331ed81694f72661e3a8e33f0a1b1be865ef6204be2fea8383d0f96cb277",
-     "bytes": 30792
+     "sha256": "9b4bc90b3d6c3b200ba81e529dc0984ebc6c4129eacab2759fe0187b8ca9823e",
+     "bytes": 30837
     },
     "public/ex/design/bake/rims.webp": {
      "src": "r4/ex/design/bake/rims.webp",
@@ -4899,23 +4904,23 @@
     },
     "public/ex/design/frame-thumbs/ashsong.bezel.webp": {
      "src": "r4/ex/design/frame-thumbs/ashsong.bezel.webp",
-     "sha256": "4899b2d33430b7079095d64c176bebcd85239878d2f6fec3eed32b74be7e0035",
-     "bytes": 5232
+     "sha256": "62f375ebd83e796823d94d830c833ca529bd5d41a2efca4da56fe81ee282520a",
+     "bytes": 6012
     },
     "public/ex/design/frame-thumbs/ashsong.ex.webp": {
      "src": "r4/ex/design/frame-thumbs/ashsong.ex.webp",
-     "sha256": "8e2dac07653335db387d51f6265bcbac18764d1d1c1d59b7a507640defa61187",
-     "bytes": 5320
+     "sha256": "0e995dcb947bdee4fd32de73d3feff4e30cc0bb873e22bc55ac03d93e4120cd5",
+     "bytes": 6170
     },
     "public/ex/design/frame-thumbs/ashsong.solid.webp": {
      "src": "r4/ex/design/frame-thumbs/ashsong.solid.webp",
-     "sha256": "1b4ddeaca3096f731adc9538dcdfc28878fa2aa7ce1cba252cd1c6853cbe514f",
-     "bytes": 4700
+     "sha256": "4e52d6c6a97deff1536370cbf45c118b1938ed29faf44f4644a9e2ca0b87aeb5",
+     "bytes": 5226
     },
     "public/ex/design/frame-thumbs/ashsong.struck.webp": {
      "src": "r4/ex/design/frame-thumbs/ashsong.struck.webp",
-     "sha256": "c0b0dff6b04ec24939fc0ce5ea888d001f6500f800b0fa51cbc67a7ce709f3dd",
-     "bytes": 5404
+     "sha256": "614c58b83e8e2e2b03d01b8c890821c90681adeffc5ad47b433100c50358915f",
+     "bytes": 6090
     },
     "public/ex/design/frame-thumbs/atlas.bezel.webp": {
      "src": "r4/ex/design/frame-thumbs/atlas.bezel.webp",
@@ -5144,23 +5149,23 @@
     },
     "public/ex/design/frame-thumbs/emberfold.bezel.webp": {
      "src": "r4/ex/design/frame-thumbs/emberfold.bezel.webp",
-     "sha256": "ee87321bb6c170df77d8580a353d43c418dab6f7116c64475a4b2799ded839d6",
-     "bytes": 6640
+     "sha256": "aef03d70392d92b3db1d0a6c15c372ec04f4eeb300524422dbe14d4f7cbe6b96",
+     "bytes": 6686
     },
     "public/ex/design/frame-thumbs/emberfold.ex.webp": {
      "src": "r4/ex/design/frame-thumbs/emberfold.ex.webp",
-     "sha256": "860f2eaa650d532cf721446bdd3b8b5b933a3e303c957da7fe18d042b111a874",
-     "bytes": 6670
+     "sha256": "eb363b27aae5808842c591c6ed5aa3b986a06a122c4b7758d4a9231d1bcc70e8",
+     "bytes": 6754
     },
     "public/ex/design/frame-thumbs/emberfold.solid.webp": {
      "src": "r4/ex/design/frame-thumbs/emberfold.solid.webp",
-     "sha256": "4872b7c9d82d6bbad2245c519969fba8c59757700d6ca8093f4b5f4b7ad932eb",
-     "bytes": 5486
+     "sha256": "699ab28a70ace9359c3614a9c9a6443b28c1b10410e9bc0b8cfe2d3d3d412a23",
+     "bytes": 5606
     },
     "public/ex/design/frame-thumbs/emberfold.struck.webp": {
      "src": "r4/ex/design/frame-thumbs/emberfold.struck.webp",
-     "sha256": "bca69b6828b057f2035c3db2bc1cdcf432a5cfd58d3158da36b8c861768fb4e9",
-     "bytes": 6628
+     "sha256": "2db428bad3e9b2babe993fce0f1cd1531aeff583623208ec922796fff2826926",
+     "bytes": 6722
     },
     "public/ex/design/frame-thumbs/entropic.bezel.webp": {
      "src": "r4/ex/design/frame-thumbs/entropic.bezel.webp",
@@ -5889,8 +5894,8 @@
     },
     "public/ex/design/frames.gen.js": {
      "src": "r4/ex/design/frames.gen.js",
-     "sha256": "cd96b9236fe1698bf112676413b8483505d9033561920ba7f22e27fd88896000",
-     "bytes": 118166
+     "sha256": "5fa5aebca50eb8d202a461e6ddd9ac1cd163b364000d89ba8ab46b0a5098c713",
+     "bytes": 118140
     },
     "public/ex/design/fxcut/agent-machines@aisle.svg": {
      "src": "r4/ex/design/fxcut/agent-machines@aisle.svg",
@@ -6481,6 +6486,16 @@
      "src": "r4/ex/design/lit/ariadne@struck.svg",
      "sha256": "1215fdd1e7a8f949c54325b029fa9e5d0a89a3a6e040369858be5a106a8a97fc",
      "bytes": 96548
+    },
+    "public/ex/design/lit/ashsong@bezel.svg": {
+     "src": "r4/ex/design/lit/ashsong@bezel.svg",
+     "sha256": "ba9e74d869031c634e30ceb2a930b46bbab893668cc113f14df18bea1e411b73",
+     "bytes": 61643
+    },
+    "public/ex/design/lit/ashsong@struck.svg": {
+     "src": "r4/ex/design/lit/ashsong@struck.svg",
+     "sha256": "92c75ed9b8e2c44e15b6e1b4d02d0f1007955b590db7be54a3d1b27d5368fcf0",
+     "bytes": 60911
     },
     "public/ex/design/lit/atlas@bezel.svg": {
      "src": "r4/ex/design/lit/atlas@bezel.svg",
@@ -7534,8 +7549,8 @@
     },
     "public/ex/design/plan.gen.js": {
      "src": "r4/ex/design/plan.gen.js",
-     "sha256": "d9fa5272ac889884b3558f8d7c48ff437a6dfaa73804e0710aaed950bc1f8203",
-     "bytes": 79949
+     "sha256": "e08b41b94b94647402972288bdb7b0f63e1b42253722479b291fb4ec29adcfcf",
+     "bytes": 80124
     },
     "public/ex/fonts/katagami-sans-cards.woff2": {
      "src": "r4/ex/fonts/katagami-sans-cards.woff2",
@@ -7864,38 +7879,38 @@
     },
     "public/ex/media/ashsong/alt/bell/cast.webp": {
      "src": "r4/ex/media/ashsong/alt/bell/cast.webp",
-     "sha256": "bb8703ad0a35487a855e11ac75e802d03e967d9b2bd40dc5ce6fd4c921dfae57",
-     "bytes": 3752
+     "sha256": "a6e645c99ce92f2673339dbac23443ca85860e7d3eabbb81d715e7edb05d1fb7",
+     "bytes": 2796
     },
     "public/ex/media/ashsong/alt/bell/pop.webp": {
      "src": "r4/ex/media/ashsong/alt/bell/pop.webp",
-     "sha256": "661bbd2812e050d868ce9898f649928ce841a0c0f5be69f61c0fa122e213375f",
-     "bytes": 175478
+     "sha256": "5bbf202cc28e019c0b0de586de27a3ecf2c3acf2335455f6cf1380fda325f6ab",
+     "bytes": 230700
     },
     "public/ex/media/ashsong/alt/bell/pop@0.25x.webp": {
      "src": "r4/ex/media/ashsong/alt/bell/pop@0.25x.webp",
-     "sha256": "81946037df6c4b79354cafbf0c62cfc16c5306a7c4ef4bd481664758e85570e4",
-     "bytes": 20978
+     "sha256": "ecad8be1456448a51ce035ee9ad59ebff48e7414ec31dc238dfbfce2214c555c",
+     "bytes": 24870
     },
     "public/ex/media/ashsong/alt/bell/pop@0.5x.webp": {
      "src": "r4/ex/media/ashsong/alt/bell/pop@0.5x.webp",
-     "sha256": "e59193ac462664433ec545ba38d12d79866b73c070ca30abfe3a5921617e0a79",
-     "bytes": 62950
+     "sha256": "dce8280179592be229d994fac57eb011cf1e2a5a00ce995c8f6bc374555b822f",
+     "bytes": 79198
     },
     "public/ex/media/ashsong/alt/bell/pop@2x.webp": {
      "src": "r4/ex/media/ashsong/alt/bell/pop@2x.webp",
-     "sha256": "13b7b730013e2d70473fcd25485ce4bbe924b5d82747f50459d68dc015c2494d",
-     "bytes": 454642
+     "sha256": "ba080aec221ccfe052a84fff65374ee4e9900692639c019fe6c8e5937bda25a9",
+     "bytes": 574492
     },
     "public/ex/media/ashsong/loop.jpg": {
      "src": "r4/ex/media/ashsong/loop.jpg",
-     "sha256": "ac27987ca121aaab6d9a3821dc6e3bb2b34c18de80ec094da3aa11cc35bda84a",
-     "bytes": 63395
+     "sha256": "e3bbbbc0ef29db88f4aefa994a68ee3537a9ef8f6317234c434bd4db1cfda146",
+     "bytes": 97663
     },
     "public/ex/media/ashsong/loop.mp4": {
      "src": "r4/ex/media/ashsong/loop.mp4",
-     "sha256": "77ec1bba744179938101f7955118472ec1a28955fe6975c7532132a3fa5cb6b7",
-     "bytes": 302847
+     "sha256": "98d696ff34513d9ab9a31a8d50f9262c928189d0c778d2bca98b85846880c080",
+     "bytes": 319190
     },
     "public/ex/media/atlas/alt/11-02-pm/cast.webp": {
      "src": "r4/ex/media/atlas/alt/11-02-pm/cast.webp",
@@ -8639,38 +8654,38 @@
     },
     "public/ex/media/emberfold/alt/wheels/cast.webp": {
      "src": "r4/ex/media/emberfold/alt/wheels/cast.webp",
-     "sha256": "942dc7340f339aed99d12a8432047aded201ce7b13b99c616a96faa4e4d6c448",
-     "bytes": 2178
+     "sha256": "52d20e33d4020b8a215e8debfd8f993e2aa39539a7beb67ae233be7d9b035de6",
+     "bytes": 4576
     },
     "public/ex/media/emberfold/alt/wheels/pop.webp": {
      "src": "r4/ex/media/emberfold/alt/wheels/pop.webp",
-     "sha256": "843dd88e251ccfc2af92403e35683ba3bc11bfbe728307233e0b92b315c22d9a",
-     "bytes": 211336
+     "sha256": "71483218b66a8e7cbb7a351cbadd7d7e8411de701a094ddbef4943ecda4aac18",
+     "bytes": 226600
     },
     "public/ex/media/emberfold/alt/wheels/pop@0.25x.webp": {
      "src": "r4/ex/media/emberfold/alt/wheels/pop@0.25x.webp",
-     "sha256": "54c79a82ce1648a86b46b285c856d12c911893c92c336062eb063253a50fad47",
-     "bytes": 21694
+     "sha256": "c35bb24929d30dd68548dea19bc6c950ef8c657d754bbf66c0c0c987b706ca1b",
+     "bytes": 27268
     },
     "public/ex/media/emberfold/alt/wheels/pop@0.5x.webp": {
      "src": "r4/ex/media/emberfold/alt/wheels/pop@0.5x.webp",
-     "sha256": "de967f113ec2f4398b8227be0e1d536dc75dfd0ef09624ec96604d1a29c68ef6",
-     "bytes": 69756
+     "sha256": "5e9d9e509cd85d51096320092b9680d5aa5083f294bcdc357a68cb92016ab00c",
+     "bytes": 80248
     },
     "public/ex/media/emberfold/alt/wheels/pop@2x.webp": {
      "src": "r4/ex/media/emberfold/alt/wheels/pop@2x.webp",
-     "sha256": "47edfdcdc58787035a9baf27de6c0842ad3bd53b458eaad6a9bfdef983af0faa",
-     "bytes": 544834
+     "sha256": "05aeeeb332822b3c749874e178c8849769720ab1383454dd66f8efbb96d57453",
+     "bytes": 577978
     },
     "public/ex/media/emberfold/loop.jpg": {
      "src": "r4/ex/media/emberfold/loop.jpg",
-     "sha256": "b5e6d586f4303d19cc92695acd7036d4c8710af73f0d08c8c51dd93f393d5875",
-     "bytes": 85702
+     "sha256": "735551fbabf0e667ac0c8a18f9f57ab541e97e37ebdaefb368dc08895788d745",
+     "bytes": 92749
     },
     "public/ex/media/emberfold/loop.mp4": {
      "src": "r4/ex/media/emberfold/loop.mp4",
-     "sha256": "5186522acf44ce75e5476192ef19eda8aeae8289a57ec2fca5e22baf27222205",
-     "bytes": 407057
+     "sha256": "2db5c6a0de3422a10ef8ab1734a13ada8293027e0e170d1e33fa2820a21ceebf",
+     "bytes": 352715
     },
     "public/ex/media/entropic/alt/butterfly/cast.webp": {
      "src": "r4/ex/media/entropic/alt/butterfly/cast.webp",
@@ -11909,13 +11924,13 @@
     },
     "vendor/ex/posters/posters.json": {
      "src": "r4/ex/posters/posters.json",
-     "sha256": "9b5def5788703e21dbd7f5df0ef381d7de1ac47e2dafa1419975a67c3f5618e3",
+     "sha256": "290195d351d13bfa48bd33b2a2029f53278478afa9ad6809ca7a2bd6f701e712",
      "bytes": 8283
     },
     "vendor/ex/posters/previews.json": {
      "src": "r4/ex/posters/previews.json",
-     "sha256": "ff779ae9576dd22462656a4fe357317f41ff9e8cb287c12bf43e7ab071dfc138",
-     "bytes": 10861
+     "sha256": "a50056224eab489fc5068e2f86f3a0232f42e6ea47c5c4b0c2cb319cbcf15394",
+     "bytes": 10856
     },
     "public/ex/face.gen.js": {
      "src": "r4/ex/face.gen.js",
