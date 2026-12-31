@@ -2,7 +2,7 @@
 // plants, things in the air. No picture files. The places are in `places/`, `world.js` goes to one.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { scene, touch, calm, V, NOISE, OUT } from './gfx.js';
+import { scene, touch, calm, V, NOISE, NOISE_READ, noiseU, OUT } from './gfx.js';
 import { DISC } from './palette.js';
 
 // The haze of every material that takes part in fog: it thickens with distance, as three's does, and lies deepest near the ground,
@@ -98,7 +98,20 @@ const FLOOR = `
   float rbox(vec2 q, vec2 h, float r){ vec2 d = abs(q) - h + r; return r - length(max(d, 0.)) - min(max(d.x, d.y), 0.); }
   mat2 turn(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
   vec3 hue(float h){ return .5 + .5*cos(6.28318*(h + vec3(0., .33, .67))); }
-  vec4 vor(vec2 p){ vec2 n = floor(p), f = fract(p), mg = vec2(0.), mr = vec2(0.); float md = 8.; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), c = n + g, o = vec2(h21(c), h21(c + 31.7))*.76 + .12, r = g + o - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } } md = 8.; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = mg + vec2(float(i), float(j)), c = n + g, o = vec2(h21(c), h21(c + 31.7))*.76 + .12, r = g + o - f; if (dot(mr - r, mr - r) > 1e-4) md = min(md, dot(.5*(mr + r), normalize(r - mr))); } return vec4(md, h21(n + mg + 5.3), p + mr); }`;
+  vec4 vor(vec2 p){ vec4 c = textureLod(uVz, p*.08333333, 0.); return vec4(c.rg, p + c.ba); }`;
+/** Cracked ground, worked out once: twelve cells by twelve that repeat. How far a place is from the nearest crack, its cell's own number, and the way to
+ * the cell's middle. A floor
+ * asks for it up to eleven times a pixel, and each answer took eighteen neighbours to find. */
+const cracks = (() => { /** @type {any} */ let t = null; return () => {
+  if (t) return t; const n = 12, w = touch ? 384 : 512, R = rng(77), P = Array.from({ length: n * n }, () => [R() * 0.76 + 0.12, R() * 0.76 + 0.12, R()]), at = (/** @type {number} */ i, /** @type {number} */ j) => /** @type {number[]} */ (P[(((j % n) + n) % n) * n + (((i % n) + n) % n)]), d = new Uint16Array(w * w * 4), half = THREE.DataUtils.toHalfFloat;
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const px = ((x + 0.5) / w) * n, py = ((y + 0.5) / w) * n, cx = Math.floor(px), cy = Math.floor(py); let best = 9, bi = 0, bj = 0, bx = 0, by = 0, id = 0;
+    for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { const [ox = 0, oy = 0, o = 0] = at(i, j), dx = i + ox - px, dy = j + oy - py, q = dx * dx + dy * dy; if (q < best) { best = q; bi = i; bj = j; bx = dx; by = dy; id = o; } }
+    let e = 9; for (let j = bj - 1; j <= bj + 1; j++) for (let i = bi - 1; i <= bi + 1; i++) { if (i === bi && j === bj) continue; const [ox = 0, oy = 0] = at(i, j), dx = i + ox - px, dy = j + oy - py, ex = dx - bx, ey = dy - by; e = Math.min(e, (0.5 * (bx + dx) * ex + 0.5 * (by + dy) * ey) / Math.hypot(ex, ey)); }
+    d.set([half(e), half(id), half(bx), half(by)], (y * w + x) * 4);
+  }
+  t = new THREE.DataTexture(d, w, w, THREE.RGBAFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}; })();
 /** A floor of a place's own. `look` paints it: it is given `q` (metres from the middle), `r`, `an`, the noises `n`, `n2`, `n3`, `px` (a pixel, in metres) and
  * `ed` (metres to the floor's edge), and sets `g` (colour), `H` (height in metres, for the relief), `ro` (how rough), `me` (how metallic), `S` (seams that carry
  * light when a blow lands), `L` (lines that always do), `em` (light of its own) and `tc` (the middle of the tile it is in). `resp` answers one blow: it is given
@@ -109,7 +122,7 @@ export function floorMat(/** @type {any} */ G, name = 'Game') {
   // the discipline's own mark, the one on its chip, let into the middle of the court
   const g = /** @type {any} */ (c.getContext('2d')); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.translate(18, 18); g.scale(11, 11); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 2; if (court) g.stroke(new Path2D((DISC[name] ?? DISC.Game)?.mark ?? '')); const map = new THREE.CanvasTexture(c); map.anisotropy = 8;
   const m = new THREE.MeshStandardMaterial({ roughness: rough, envMapIntensity: 0.22 }), tx = Object.entries(typeof textures === 'function' ? textures() : textures), u = {
-    ...gU, uTop: skyU.uTop, uMid: skyU.uMid, uLow: skyU.uLow, uPush: windU.uPush, uMark: { value: map }, uA: { value: C(G.a) }, uB: { value: C(G.b) }, uC: { value: C(G.c) }, uDirt: { value: C(G.dirt) }, uLine: { value: C(line) }, uGlowC: { value: C(glow) }, uMetal: { value: C(metal) }, uWallC: { value: C(wall) }, uLampC: { value: C(lamp).multiplyScalar(lampK) },
+    ...gU, uNz: noiseU, ...(/\bvor\(/.test(look + resp) ? { uVz: { value: cracks() } } : {}), uTop: skyU.uTop, uMid: skyU.uMid, uLow: skyU.uLow, uPush: windU.uPush, uMark: { value: map }, uA: { value: C(G.a) }, uB: { value: C(G.b) }, uC: { value: C(G.c) }, uDirt: { value: C(G.dirt) }, uLine: { value: C(line) }, uGlowC: { value: C(glow) }, uMetal: { value: C(metal) }, uWallC: { value: C(wall) }, uLampC: { value: C(lamp).multiplyScalar(lampK) },
     uLamp: { value: new THREE.Vector4(lampR, lampN, lampY, wallH) }, uHero: { value: new THREE.Vector4(...hero) }, uHeroC: { value: C(heroC) }, uK: { value: new THREE.Vector4(worn, rough, gloss, pool) }, ...Object.fromEntries(tx.map(([k, v]) => [k, { value: v }])),
   };
   m.addEventListener('dispose', () => { map.dispose(); for (const [, t] of tx) /** @type {any} */ (t).dispose(); });
@@ -117,7 +130,7 @@ export function floorMat(/** @type {any} */ G, name = 'Game') {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec3 uA, uB, uC, uDirt, uLine, uGlowC, uMetal, uPC, uRC, uTop, uMid, uLow, uWallC, uLampC, uHeroC; uniform vec2 uP, uR; uniform vec4 uPush, uLamp, uHero, uK, uHits[4]; uniform float uTime, uNow, uCheer, uShow; uniform sampler2D uMark; ${tx.map(([k]) => `uniform sampler2D ${k};`).join('')} varying vec3 vW; ${NOISE} ${FLOOR} ${head}`)
+      .replace('#include <common>', `#include <common>\nuniform vec3 uA, uB, uC, uDirt, uLine, uGlowC, uMetal, uPC, uRC, uTop, uMid, uLow, uWallC, uLampC, uHeroC; uniform vec2 uP, uR; uniform vec4 uPush, uLamp, uHero, uK, uHits[4]; uniform float uTime, uNow, uCheer, uShow; uniform sampler2D uMark, uVz; ${tx.map(([k]) => `uniform sampler2D ${k};`).join('')} varying vec3 vW; ${NOISE_READ} ${FLOOR} ${head}`)
       .replace('#include <map_fragment>', `
       vec2 q = vW.xz, tc = q; float r = length(q), an = atan(q.y, q.x), px = length(fwidth(q)); float n = fb3(q*.35), n2 = fb3(q*1.9 + 40.), n3 = vn(q*17.);
       vec3 g = uA, em = vec3(0.); float H = 0., ro = uK.y, me = 0., S = 0., L = 0., ed = ${edge}; float fine = smoothstep(.05, .012, px);
@@ -251,54 +264,6 @@ export function trees(add, { leaf, trunk = '#6d4c34', n, r, s, shadow = false, e
   const ball = (x, y, z, k, seed) => { const g = rock(seed); g.scale(k, k * 1.2, k); return move(g, x, y, z); };
   const g = mergeGeometries([move(paint(new THREE.CylinderGeometry(0.1, 0.17, 1.2, 7), trunk), 0, 0.6, 0), paint(mergeGeometries([ball(0, 1.75, 0, 0.95, 1), ball(0.55, 1.35, 0.2, 0.6, 5), ball(-0.5, 1.45, -0.15, 0.66, 9), ball(0.1, 2.35, 0.1, 0.6, 12)]), leaf[0], leaf[1])].map((x) => (x.index ? x.toNonIndexed() : x)));
   add(scatter(g, flat(emissive ? { emissive, emissiveIntensity: 0.25 } : {}), n, (i, R) => ({ ...around(r[0], r[1])(i, R), s: s[0] + R() * (s[1] - s[0]), sink: 0.2 }), { shadow, seed: 11 }));
-}
-
-// ---------------------------------------------------------------- the people in the stands
-const SKIN = ['#f1c7a3', '#d79f74', '#a86f48', '#7a4a2e', '#f4d6bd'], HAIR = ['#1f1a1c', '#4a2f22', '#8a5a34', '#e6c98a', '#d8d6d0', '#b8442f'];
-/** A crowd: a seat is [x, y, z, turn, colour or none]. People come in groups that wear a colour, with gaps between them; some sit, some stand; they differ in
- * height and build, in hair and hats, and some bring a scarf, a sign or a light. They sway by themselves, send a wave round now and then, and rise with their
- * arms up as it gets loud. Those by the court are lit by it, those further up sit in the dark. Two draws: near ones whole, far ones simpler. */
-export function fans(/** @type {any[]} */ seats, { tones = ['#c84a30', '#24304a', '#e9dcc0', '#3f7f86'], s = 0.95, dim = 0.8, key = '#ffe2b8', stick = '', near = 17.5, seed = 5, gaps = 0.33, keep = 1, signs = 0.045 } = /** @type {any} */ ({})) {
-  const R = rng(seed), l = /** @type {any[]} */ ([]), pick = (/** @type {string[]} */ a, /** @type {number} */ k) => a[Math.min(a.length - 1, Math.floor(k * a.length))] ?? '#888888';
-  for (const q of seats) { if (noise(q[0] * 0.55 + seed, q[2] * 0.55 + q[1]) < gaps || R() > keep * (touch ? 0.46 : 1)) continue; const own = noise(Math.floor(q[0] * 0.8) * 1.7 + seed, Math.floor(q[2] * 0.8) * 2.3); l.push([...q.slice(0, 4), R() < 0.6 ? pick(tones, own) : q[4] ?? pick(tones, R())]); }
-  const u = { uTime: gU.uTime, uCheer: cheerU, uDim: { value: dim }, uKey: { value: C(key) }, uStick: { value: C(stick && stick !== 'rainbow' ? stick : '#ffffff') }, uRain: { value: stick === 'rainbow' ? 1 : 0 } };
-  const make = (/** @type {any[]} */ who, /** @type {boolean} */ whole) => {
-    const P = /** @type {number[]} */ ([]), N = /** @type {number[]} */ ([]), T = /** @type {number[]} */ ([]);
-    const put = (/** @type {any} */ geo, /** @type {number} */ part, x = 0, y = 0, z = 0) => { const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); N.push(n.getX(i), n.getY(i), n.getZ(i)); T.push(part); } };
-    // parts: 0 body, 1 head, 2 hair, 3 and 4 arms, 5 legs, 6 a brim, 7 a knot or a bobble, 8 a board, 9 its stick or a light, 10 a scarf
-    const k = whole ? 7 : 5; put(new THREE.CylinderGeometry(0.15, 0.225, 0.46, k, 1, true), 0, 0, 0.53); put(new THREE.CylinderGeometry(0.07, 0.15, 0.08, k, 1, true), 0, 0, 0.8); if (whole) put(new THREE.IcosahedronGeometry(0.155, 1), 1, 0, 0.96); else put(new THREE.OctahedronGeometry(0.18, 0), 1, 0, 0.95);
-    put(new THREE.SphereGeometry(0.175, whole ? 7 : 5, 2, 0, TAU, 0, 1.45), 2, 0, 0.98, -0.02); for (const e of [-1, 1]) put(new THREE.BoxGeometry(0.085, 0.4, 0.085), e > 0 ? 3 : 4, e * 0.21, 0.55);
-    if (whole) { for (const e of [-1, 1]) put(new THREE.BoxGeometry(0.13, 0.34, 0.15), 5, e * 0.085, 0.17); put(new THREE.CylinderGeometry(0.25, 0.27, 0.02, 7), 6, 0, 1.02); put(new THREE.OctahedronGeometry(0.08, 0), 7, 0, 1.18, -0.03); put(new THREE.CylinderGeometry(0.115, 0.155, 0.09, 6, 1, true), 10, 0, 0.82); put(new THREE.BoxGeometry(0.62, 0.4, 0.03), 8, 0, 1.55, 0.05); }
-    if (whole || stick) put(new THREE.BoxGeometry(0.045, 0.42, 0.045), 9, 0.21, 0.95);
-    const g = new THREE.BufferGeometry(), n = who.length, A = new Float32Array(n * 4), K = new Float32Array(n * 3), HR = new Float32Array(n * 3), F = new Float32Array(n * 3), c = new THREE.Color(), white = C('#ffffff'), d = new THREE.Object3D();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(T, 1));
-    const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial(), n);
-    who.forEach((q, i) => {
-      const stands = R() < 0.3 ? 1 : 0, h = s * (0.86 + R() * 0.3), w = h * (0.86 + R() * 0.32); d.position.set(q[0], q[1] - (stands ? 0 : 0.27 * h), q[2]); d.rotation.y = q[3] + (R() - 0.5) * 0.5; d.scale.set(w, h, w); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
-      const it = R(); A.set([R(), R(), it < signs ? 1 : stick && it < 0.75 ? 2 : 0, stands], i * 4); c.set(q[4]).multiplyScalar(0.8 + R() * 0.35).toArray(K, i * 3); (R() < 0.35 ? c.set(q[4]).lerp(white, 0.35) : c.set(pick(HAIR, R()))).toArray(HR, i * 3); c.set(pick(SKIN, R())).toArray(F, i * 3);
-    });
-    for (const [name, v, w] of /** @type {[string, Float32Array, number][]} */ ([['iA', A, 4], ['iC', K, 3], ['iH', HR, 3], ['iF', F, 3]])) g.setAttribute(name, new THREE.InstancedBufferAttribute(v, w));
-    m.material.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, u);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute vec4 iA; attribute vec3 iC, iH, iF; uniform float uTime, uCheer; varying vec3 vC; varying float vPart, vFall, vE; varying vec2 vB;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vec3 root = instanceMatrix[3].xyz; float ph = iA.x, hat = iA.y, it = iA.z, tr = atan(root.z, root.x), wave = smoothstep(.95, 1., sin(tr*2. - uTime*.5 + root.y*.1)), up = max(clamp(uCheer*1.7 - ph*.5, 0., 1.), wave*step(.3, ph)); vPart = part; vB = vec2(position.x/.31, (position.y - 1.55)/.2);
-          float show = 1.; bool cap = hat > .55 && hat < .78, wide = hat >= .78 && hat < .88, bob = hat >= .88 || hat < .16; if (part > 5.5 && part < 6.5) { show = cap || wide ? 1. : 0.; if (cap) { transformed.xz *= vec2(.72, .8); transformed.z += .1; } } else if (part > 6.5 && part < 7.5) show = bob ? 1. : 0.; else if (part > 7.5 && part < 8.5) show = it > .5 && it < 1.5 ? 1. : 0.; else if (part > 8.5 && part < 9.5) show = it > .5 ? 1. : 0.; else if (part > 9.5) show = fract(ph*7.) > .62 ? 1. : 0.;
-          vC = part < .5 ? iC*(.7 + .55*position.y) : part < 1.5 ? iF : part < 2.5 ? iH : part < 4.5 ? (position.y < .42 ? iF : iC*.92) : part < 5.5 ? mix(vec3(.03, .035, .06), vec3(.12, .1, .09), fract(ph*11.)) : part < 7.5 ? iH*1.1 : part < 8.5 ? vec3(.92, .9, .84) : part < 9.5 ? vec3(.3, .22, .16) : mix(vec3(.85, .82, .75), iH, .4);
-          bool sign_ = it > .5 && it < 1.5; if (part > 7.5 && part < 9.5 && sign_) { if (part > 8.5) { transformed.x -= .21; transformed.y += .28; } transformed.x += sin(uTime*1.6 + ph*20.)*(.06 + up*.12)*(transformed.y - .7); transformed.y += up*.12; }
-          bool arm = part > 2.5 && part < 4.5, held = part > 8.5 && part < 9.5 && it > 1.5; if (arm || held) { float e = part > 3.5 && part < 4.5 ? -1. : 1., an = sign_ && !held ? 2.75 : up*2.6 + sin(uTime*7. + ph*30.)*.22*up + (it > 1.5 && e > 0. ? .7 : .12); vec2 sh = vec2(e*.17, .72), p2 = transformed.xy - sh; if (held) p2.y = -abs(p2.y - .62) + .1; float ca = cos(an*e), sa = sin(an*e); transformed.xy = vec2(p2.x*ca - p2.y*sa, p2.x*sa + p2.y*ca) + sh; }
-          transformed.y += abs(sin(uTime*(2.6 + ph*1.6) + ph*40.))*(.012 + up*.24) + up*(1. - iA.w)*.2; transformed.x += sin(uTime*1.1 + ph*30.)*.035*position.y; transformed *= show;
-          vFall = smoothstep(25., 10., length(root.xz))*(1. - .55*smoothstep(1.5, 7., root.y)); vE = max(dot(normalize(mat3(instanceMatrix)*normal), normalize(vec3(-root.x, 1.5 - root.y, -root.z))), 0.);`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDim, uRain, uTime, uCheer; uniform vec3 uKey, uStick; varying vec3 vC; varying float vPart, vFall, vE; varying vec2 vB;')
-        .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 pc = vC; if (vPart > 7.5 && vPart < 8.5) { vec2 b = vB*vec2(1.5, 1.); float mk = max(1. - smoothstep(.26, .32, length(vec2(abs(b.x) - .24, b.y - .16))), step(abs(b.x)*1.15 - .5, b.y)*step(b.y, .16)*step(abs(b.x), .54)*step(abs(b.x)*1.25 - .72, b.y)); pc = mix(pc, vec3(.8, .16, .12), mk); }
-          diffuseColor.rgb = pc*mix(uDim*.3, .95, vFall);`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += pc*uKey*vE*vFall*.5; ${stick ? 'if (vPart > 8.5 && vPart < 9.5) { vec3 sc = uStick; if (uRain > .5) sc = .55 + .45*cos(6.2832*(gl_FragCoord.x*.0011 + uTime*.05 + vec3(0., .33, .67))); totalEmissiveRadiance += sc*(.95 + uCheer*1.1); }' : ''}`);
-    };
-    m.material.customProgramCacheKey = () => `fans${stick ? 1 : 0}`; m.frustumCulled = false; m.receiveShadow = true;
-    return m;
-  };
-  const far = (/** @type {any} */ q) => Math.hypot(q[0], q[2]) > (touch ? near * 0.8 : near), a = l.filter((q) => !far(q)), b = l.filter(far);
-  return [a.length ? make(a, true) : null, b.length ? make(b, false) : null].filter((m) => m !== null);
 }
 
 // ---------------------------------------------------------------- light, mist and what a blow throws up

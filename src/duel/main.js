@@ -116,7 +116,7 @@ async function meet(/** @type {string} */ side) {
 /** A lead's own entrance: seen from the ground as it bursts out of its card, with its name. */
 async function hero(/** @type {string} */ side, /** @type {any} */ c, /** @type {() => string} */ line, /** @type {any} */ st) {
   await A.cast(side, c); H.caption(line()); H.log(line, 'switch'); A.shot(`see${side}`, 0, { idle: 0 }); await T.toss(side); sfx('bt.launch'); A.shot(`hero${side}`, 330, { idle: 0 }); let named = Promise.resolve();
-  await A.enter(side, { from: T.hand(side), onOpen: () => { FX.arrive(side, c.energy); FX.pillar(A.AT[side], c.energy, { r: 1.7, ms: 760 }); A.shake(0.7); buzz(30); sig(c.id, 'entrance', 'bt.switch.fly'); A.shot(`hero${side}2`, 1300, { idle: 0, curve: ease.out }); named = O.name({ text: c.title, sub: towerOf(st.sides[side].team[st.sides[side].active]) ?? '', marks: E.fighterDef(c.id).disciplines, color: c.energy, side, art: c.art, big: true }, 1050).then(() => plate(side, st)); } });
+  await A.enter(side, { from: T.hand(side), onOpen: () => { FX.arrive(side, c.energy); A.shake(0.7); buzz(30); sig(c.id, 'entrance', 'bt.switch.fly'); A.shot(`hero${side}2`, 1300, { idle: 0, curve: ease.out }); named = O.name({ text: c.title, sub: towerOf(st.sides[side].team[st.sides[side].active]) ?? '', marks: E.fighterDef(c.id).disciplines, color: c.energy, side, big: true }, 1050).then(() => plate(side, st)); } });
   await wait(260); A.signal(side, 'strike', 1, 220).then(() => A.signal(side, 'strike', 0, 420, ease.inOut)); await named;
 }
 async function bring(/** @type {string} */ side, /** @type {any} */ c, /** @type {() => string} */ line, st = match.state) {

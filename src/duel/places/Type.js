@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { V, touch } from '../gfx.js';
-import { TAU, noise, C, rng, paint, flat, heightAt, scatter, rock, around, softBox, fans, shafts, mist, burst, gU, stage } from '../land.js';
+import { TAU, noise, C, rng, paint, flat, heightAt, scatter, rock, around, softBox, shafts, mist, burst, gU, stage } from '../land.js';
+import { fans } from '../crowd.js';
 import { U, patch, parts, panels, picture, flashes } from '../stadium.js';
 import { pile, own, FONT } from '../yard.js';
 
