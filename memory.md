@@ -2183,3 +2183,11 @@ Append-only log of agent sessions in this repo. Newest last. Never rewrite earli
 - Kevin: "make the sepctators into digital art style too and give them animations". Read as pixel art, like the trainers. People in a
   battle's scene are drawn that way from now on, never as 3D figures.
 - Kevin: "make the intro flash much better". Light never hides a fighter: hard edges, over in a tenth of a second.
+
+## 2026-12-31: a 3D printing on every card
+
+- The December home redesign (`site/arena-home`) is not merged: the gallery has since gained its own order, timeline and art. The
+  one part carried over is its full-art foil card, as the last key in each card's row of art (`docs/architecture.md`, The 3D
+  printing). The art a card opens with is unchanged, and the home page has no opening stage.
+- A new card needs its figure and foil: `scripts/full.test.mjs` fails until it has them.
+- The card page is within 1 KB of every budget. The printing's stylesheet is fetched after load for that reason.
