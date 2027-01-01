@@ -96,6 +96,21 @@ How it holds:
 Check a change with `scripts/machine-check.mjs`: WebKit compares the human view pixel for pixel with another build and
 every region's box between the modes; `ENGINE=chromium` adds layout shifts while switching (WebKit reports none).
 
+## The 3D printing
+
+The last key in every card's row of art is its 3D model: the battle's model of the project on a foil in the card's own
+colours, over the whole face (`src/styles/full.css`), with a metal edge that says what the card costs (silver, its own
+colour, prism, gold). The art a card opens with does not change.
+
+`src/lib/full.ts` adds it to the card's record as one more alternate: the figure is its subject and the foil stands where a
+printing's glow does, so `printings.js` swaps it in like any other. The wall reads it from `/prints.js`, which also fetches
+the stylesheet after the page has loaded; a card's page prints it in its own record. The battle does not use it.
+
+After a model or a card's colours change, against a dev server:
+
+1. `node scripts/full/figures.mjs <url> [id,...|all] <dir>` photographs the models.
+2. `node scripts/full/art.mjs <dir> [id,...|all]` writes `src/full/`. One at a time: every run rewrites `figures.json`.
+
 ## Routes
 
 | Path | What | Twin |

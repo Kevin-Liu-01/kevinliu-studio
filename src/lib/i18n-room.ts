@@ -230,8 +230,8 @@ globalThis.__klRecords=function(x,code){if(code!=="${code}"||S)return;S=x;global
 var RQ=0;function rec(){if(RQ)return;RQ=1;removeEventListener("pointerdown",rec,true);removeEventListener("keydown",rec,true);var u=document.querySelector('meta[name="records"]');if(!u)return;var e=document.createElement("script");e.src=u.content;e.async=true;document.head.append(e)}
 if(!records){addEventListener("pointerdown",rec,true);addEventListener("keydown",rec,true);if(document.readyState==="complete")rec();else addEventListener("load",rec,{once:true})}
 globalThis.__klSheet=function(f){var h=S&&S[f.id];return h?h.replace(/\\u0001(\\d+)/g,function(_,i){return M.t(f.moves[i].receipt)}):null};
-/* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) */
-var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}
+/* the lens's art buttons take their names from printings.js (media.gen.js: Art, Alt art, Alt art 2) and lib/full.ts (3D model) */
+var A=${JSON.stringify({ Art: l.t('home.art'), 'Alt art': l.t('home.altArt'), '3D model': l.t('home.art3d') })},AN=${JSON.stringify(l.t('home.altArtN', { n: '\u0000' }))},PR=globalThis.PRINTINGS;if(PR&&PR.of){var po=PR.of;PR.of=function(id){var P=po.apply(PR,arguments);return P&&P.map(function(p){var m=/^Alt art (\\d+)$/.exec(p.name);return Object.assign({},p,{name:A[p.name]||(m?AN.split("\\u0000").join(m[1]):p.name)})})}}
 Object.assign(M.ADD_LABEL,${JSON.stringify(add)});
 /* and each node remembers what this script wrote and skips it, so even a rewrite that were not a fixed point could not loop */
 var WA=new WeakMap(),WT=new WeakMap();

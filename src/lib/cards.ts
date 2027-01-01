@@ -9,6 +9,7 @@ import { inkOnly } from './ink.mjs';
 import { redate } from './stars.mjs';
 import STARS from './stars.gen.mjs';
 import { nth, entry } from './checked.ts';
+import { withFull } from './full.ts';
 
 const ROOT = process.cwd();
 const EX = path.join(ROOT, 'public/ex');
@@ -312,9 +313,10 @@ export function relatedOf(f: Fighter, n = 3): Fighter[] {
 type Raw = { label: string; name: string; primary?: boolean; pop?: Record<string, any> };
 const pick = (o: Record<string, any> | undefined, keys: string[]) => (o ? Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) : undefined);
 // each key shows its printing's own subject at its smallest cut (round 5, Kevin 12-18: no "Art / Alt art 2" text pills)
-const thumbOf = (pop?: object) => { const c = (pop as { cuts?: [number, string][] } | undefined)?.cuts?.[0]; return c ? `/ex/${c[1]}` : null; };
+const thumbOf = (pop?: object) => { const c = (pop as { cuts?: [number, string][] } | undefined)?.cuts?.[0]; return c ? (c[1].startsWith('../') ? c[1].slice(2) : `/ex/${c[1]}`) : null; };
 export function printingsOf(f: Fighter): { keys: { label: string; name: string; thumb: string | null }[]; json: string } | null {
-  const P = (MEDIA[f.id] as { printings?: Raw[] } | undefined)?.printings;
+  // the last of them is the 3D one, which is this site's own (lib/full.ts)
+  const P = withFull(f.id, (MEDIA[f.id] as { printings?: Raw[] } | undefined)?.printings);
   if (!Array.isArray(P) || P.length < 2) return null;
   const rec = P.map(({ label, name, primary, pop: a }) => (primary || !a ? { label, name, primary: true } : {
     label, name, pop: { ...pick(a, ['src', 'hi', 'w', 'h', 'lw', 'box', 'pixel', 'cuts']), glow: pick(a.glow, ['src', 'box', 'cuts', 'lw', 'w', 'h']), cast: pick(a.cast, ['src', 'box', 'w', 'h']) },

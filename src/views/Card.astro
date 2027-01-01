@@ -7,6 +7,8 @@ import { KEY, SOUND_WANTED } from '../lib/state.mjs';
 import Base from '../layouts/Base.astro';
 import '../styles/mini.css';
 import '../styles/cardpage.css';
+import '../styles/full.css';
+import { NAME as NAME_3D } from '../lib/full';
 import '../styles/move-stage.css';
 import { movePrint } from '../battle/move-art.js';
 import { fighters, M, factLines, hueOf, repoOf, relatedOf, teamFor, type Fighter, previewOf, logoOf, miniHtml, primaryOf, printingsOf } from '../lib/cards';
@@ -64,7 +66,7 @@ const STARS_SWAP = String.raw`fetch("/api/stars").then(function(r){return r.ok?r
 // the stand's art printings (the lens's art keys): each key named as the lens names it, and the alternates' record for
 // the rounds' printings.js (scripts/stand.js)
 const prints = printingsOf(f);
-const artName = (n: string) => { const m = /^Alt art (\d+)$/.exec(n); return n === 'Art' ? l.t('home.art') : n === 'Alt art' ? l.t('home.altArt') : m ? l.t('home.altArtN', { n: m[1] ?? '' }) : n; };
+const artName = (n: string) => { const m = /^Alt art (\d+)$/.exec(n); return n === 'Art' ? l.t('home.art') : n === NAME_3D ? l.t('home.art3d') : n === 'Alt art' ? l.t('home.altArt') : m ? l.t('home.altArtN', { n: m[1] ?? '' }) : n; };
 // the card style this card prints in (markup.js writes data-card-style on a styled card), so Base links that
 // style's sheet and no other
 const face = await framed(cardIn(f, code, { id: `c-${f.id}`, focusable: false, ladder: false }), f.id);

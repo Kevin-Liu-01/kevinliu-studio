@@ -1,0 +1,91 @@
+/* The 3D printing (src/lib/full.ts), the last in a card's row of art: the project's model from the battle on a foil in the
+   card's own colours, over the whole face, with the card's type set straight on it: name and health above, the trait and the
+   moves over a dark floor. A card takes it when printings.js marks it data-art="full", on the wall, in the lens and on its
+   page; nothing here touches another printing. The rules stand over the rounds' card.css and its Breakout style (two
+   :not(#_)). 1cqw is a hundredth of the card. */
+.card.dz[data-art="full"]:not(#_):not(#_) {
+  --ink: #0a0d1a; --halo: color-mix(in oklab, var(--d) 55%, #05070f);
+  --cast-rest: 0 0.6cqw 1.4cqw rgb(16 22 48 / 0.24), 0 2.4cqw 6cqw -1.4cqw color-mix(in oklab, var(--d) 60%, rgb(16 22 48 / 0.5));
+  & :is(.hpi, .sill, .prov, .set, .sb, .fx, .tsh, .rim, .rimo) { display: none; }
+  & :is(.poster, .ground, .cast) { visibility: hidden; }
+  & :is(.band, .top, .nm, .hp, .foot, .no, .trait, .move, .what)::before, & :is(.band, .top, .trait, .move, .what, .foot, .no)::after { content: none; }
+  & .en { border-radius: 4.8cqw; background: var(--d); }
+  /* the foil stands where a printing's glow does, flat on the card: it takes no lift of its own */
+  & .face > img.glw { z-index: 1; border-radius: 4.8cqw; mix-blend-mode: normal; transform: none !important; }
+  & .pop { z-index: 5; } & .pop img { filter: none; }
+
+
+  /* the floor the words stand on, over the figure's feet */
+  & .pane { left: 2.9cqw !important; right: 2.9cqw; width: auto !important; top: auto !important; bottom: 2.9cqw; height: var(--floor, 74cqw) !important; z-index: 6; border: 0; box-shadow: none !important; border-radius: 0 0 2.4cqw 2.4cqw; opacity: 1; pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in oklab, var(--halo) 72%, transparent) 17%, color-mix(in oklab, var(--halo) 90%, transparent) 32%, color-mix(in oklab, var(--halo) 95%, transparent)); }
+  & .pane > * { display: none; } & .pane::before, & .pane::after { content: none; }
+
+  /* the name and its health */
+  & .top { left: 5.4cqw; right: 5.4cqw; top: 5.2cqw; height: 11.5cqw; z-index: 8; }
+  & .top .logo { left: 0; top: 0; width: 11.5cqw; height: 11.5cqw; border-radius: 3cqw; padding: 1.6cqw; border: 0; background: #fff; box-shadow: 0 0.5cqw 1.6cqw rgb(5 8 20 / 0.4); }
+  & .top .logo.on { background: var(--lg); }
+  & .top .logo.fill { padding: 0; }
+  & .nm { left: 13.8cqw; top: 0; height: 11.5cqw; }
+  & :is(.name, .hpn) { color: #fff; filter: none; -webkit-text-stroke: 1.1cqw var(--halo); paint-order: stroke fill; text-shadow: 0 0.7cqw 0.5cqw rgb(5 8 20 / 0.45); }
+  & .name { max-width: none; white-space: nowrap; font-weight: 900; letter-spacing: -0.03em; font-size: min(9.4cqw, calc(var(--nf) * 128cqw)); }
+  & .hp { right: 0; top: 0; height: 11.5cqw; }
+  & .hpn { font-size: 11cqw; font-weight: 900; letter-spacing: -0.045em; -webkit-text-stroke-width: 1.3cqw; }
+  /* its disciplines, under the health */
+  & .types { position: absolute; right: 0; top: 13.4cqw; display: flex; flex-direction: column-reverse; gap: 1.5cqw; }
+  & .types > svg { box-sizing: border-box; width: 8.4cqw; height: 8.4cqw; padding: 1.75cqw; border-radius: 50%; color: #10131a; filter: none;
+    background: radial-gradient(circle at 34% 24%, #fff, transparent 46%), var(--e); box-shadow: 0 0 0 0.75cqw #fff, 0 0.8cqw 2cqw rgb(5 8 20 / 0.45); }
+  & .types > .t2 { background: radial-gradient(circle at 34% 24%, #fff, transparent 46%), var(--g); }
+
+  /* the trait, then the moves */
+  & .band { left: 6.4cqw; right: 6.4cqw; top: auto; bottom: 13.4cqw; height: auto; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.4cqw; z-index: 8; }
+  & :is(.trait, .move) { display: grid; flex: none; align-items: center; align-content: center; padding: 0; min-height: 0; }
+  & .trait { grid-template-columns: auto minmax(0, 1fr); }
+  & :is(.ti, .tn, .mc, .mn, .mp, .md, .tr, .ln) { margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none; border-radius: 0; translate: none; }
+  & .ti { display: grid; place-items: center; width: 5.4cqw; height: 5.6cqw; border-radius: 1.5cqw 0 0 1.5cqw; background: var(--g); color: var(--halo); }
+  & .ti svg.i { width: 3.2cqw; height: 3.2cqw; filter: none; }
+  & .tn { justify-self: start; display: block; height: 5.6cqw; padding: 0 2.2cqw 0 0.4cqw; border-radius: 0 1.5cqw 1.5cqw 0; background: var(--g); color: var(--halo); font: 800 3.9cqw/5.6cqw var(--sans, inherit); letter-spacing: -0.01em; text-box: normal; }
+  & .move { grid-template: 7.4cqw auto / auto minmax(0, 1fr) auto; column-gap: 2.4cqw; }
+  & .mc { display: flex; justify-content: center; gap: 0; width: auto; height: 7.4cqw; }
+  & .mc svg.i { box-sizing: border-box; width: 7.4cqw; height: 7.4cqw; padding: 1.5cqw; border-radius: 50%; color: #10131a; filter: none; background: radial-gradient(circle at 34% 24%, #fff, transparent 46%), var(--dc); box-shadow: 0 0 0 0.6cqw #fff; }
+  & .mc.two svg.i + svg.i { margin-left: -2cqw; }
+  & :is(.mn, .mp) { color: #fff; font-weight: 850; line-height: 1; text-shadow: 0 0.4cqw 1.2cqw rgb(5 8 20 / 0.6); text-box: trim-both cap alphabetic; }
+  & .mn { justify-self: start; white-space: nowrap; font-size: 5.9cqw; letter-spacing: -0.03em; }
+  & .mp { justify-self: end; font-size: 8.6cqw; letter-spacing: -0.04em; }
+  & .mp small { font-size: 0.56em; letter-spacing: 0; margin-left: 0.8cqw; }
+  & :is(.tr, .md) { display: block; grid-column: 1 / -1; padding-top: 1cqw; color: rgb(255 255 255 / 0.86); font: 500 3.7cqw/4.5cqw var(--sans, inherit); text-shadow: none; text-wrap: pretty; }
+  & :is(.tr, .md) :is(.ln, .kw) { color: inherit; font-weight: inherit; text-shadow: none; }
+  & .move.site :is(.ms, .chip) { display: none; }
+
+  /* the foot: what it is weak to, what it costs, its number */
+  & .foot { left: 6.4cqw; right: 6.4cqw; top: auto; bottom: 5.9cqw; height: 4.6cqw; padding: 0; z-index: 8; display: flex; align-items: center; gap: 3.4cqw; border-top: 0; }
+  & .foot :is(.weak, .resist) { position: static; display: flex; align-items: center; gap: 0.9cqw; width: auto; font-size: 3.7cqw; }
+  & :is(.foot > *, .foot svg, .foot b) { color: #fff; filter: none; text-shadow: none; }
+  & .foot b { font-size: 3.7cqw; }
+  & .foot svg.i { width: 3.6cqw; height: 3.6cqw; }
+  & .foot .resist { opacity: 0.66; }
+  & .cost { position: static; display: flex; gap: 0.8cqw; margin-left: auto; margin-right: 19cqw; }
+  & .cost i { width: 2.7cqw; height: 2.7cqw; border: 0; border-radius: 0.8cqw; background: var(--g); box-shadow: none; }
+  & .no { left: auto; right: 6.4cqw; top: auto; bottom: 5.9cqw; width: auto; height: 4.6cqw; padding: 0; z-index: 8; display: flex; align-items: center; gap: 1cqw; color: #fff; }
+  & .no b { position: static; color: inherit; font-size: 3.7cqw; } & .no .seal { position: static; width: 4.2cqw; height: 4.2cqw; color: inherit; filter: none; } & .no .rc { display: none; }
+  & .what { display: none; left: 6.4cqw; right: 6.4cqw; width: auto; top: auto; bottom: 12.6cqw; height: auto; padding: 0; z-index: 8; }
+  & .what p { color: rgb(255 255 255 / 0.9); font: 500 4.05cqw/5cqw var(--sans, inherit); letter-spacing: -0.005em; text-box: normal; text-wrap: balance; }
+}
+/* a team card that no longer fits its budget shows its squares hollow */
+.card.dz[data-art="full"]:not(#_):not(#_).nofit .cost i { background: none; box-shadow: inset 0 0 0 0.6cqw var(--g); }
+
+/* The light on the foil, which rituals.js and stand.js already slide with the tilt: a band of spectrum and a hot spot */
+.card.dz[data-art="full"]:not(#_):not(#_) .glarebox { z-index: 6; border-radius: 4.8cqw; mask: none; -webkit-mask: none; }
+.card.dz[data-art="full"]:not(#_):not(#_) .face.lit .glarebox { mix-blend-mode: color-dodge; }
+.card.dz[data-art="full"]:not(#_):not(#_) .glare { background: radial-gradient(40cqw 40cqw at 50% 50%, rgb(255 255 255 / 0.5), transparent 72%), repeating-linear-gradient(116deg, transparent 0 6cqw, rgb(255 60 120 / 0.34) 10cqw, rgb(255 210 60 / 0.34) 14cqw, rgb(70 255 150 / 0.34) 18cqw, rgb(60 180 255 / 0.38) 22cqw, rgb(190 90 255 / 0.34) 26cqw, transparent 31cqw 46cqw); }
+
+/* a discipline's colour, the battle's (src/duel/palette.js) */
+.card[data-art="full"] .move[data-disc='Agent'] { --dc: #9a6bff; }
+.card[data-art="full"] .move[data-disc='Data'] { --dc: #1fcf8f; }
+.card[data-art="full"] .move[data-disc='Game'] { --dc: #ff8a1f; }
+.card[data-art="full"] .move[data-disc='Shader'] { --dc: #ff3fae; }
+.card[data-art="full"] .move[data-disc='Type'] { --dc: #ffcd2e; }
+.card[data-art="full"] .move[data-disc='Interface'] { --dc: #22d3e6; }
+.card[data-art="full"] .move[data-disc='Infra'] { --dc: #4d8dff; }
+
+/* the foil has its own metal edge, so while it is picked the lens offers no frames: its art row stays, the two keys above it go */
+#inspect .finishes:has(.lart [data-art="full"][aria-pressed="true"]) { & .picker { visibility: hidden; } & .frs { display: none !important; } & .lart { display: flex !important; } }
