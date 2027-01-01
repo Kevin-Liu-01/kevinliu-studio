@@ -4,8 +4,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/about": {
-  "hash": "181e66bf203d2d9c",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "b4f1b6b1792e8619",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/battle": {
   "hash": "aae6639eec5d72f4",
@@ -124,8 +124,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/cards/claude-of-tanks": {
-  "hash": "7b0a4d624fe0859f",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "5a56300162514734",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/cards/cotfly": {
   "hash": "0fc17ccf63a49845",
@@ -160,12 +160,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/cards/jarhead": {
-  "hash": "fac80e29057a75b3",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "1410bb12906e8b79",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/cards/katagami": {
-  "hash": "842ca9f0e87cd7bf",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "363cdc46f30f8bf4",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/cards/kevin-wiki": {
   "hash": "c6ac178314f33252",
@@ -240,8 +240,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/de/about": {
-  "hash": "fb394521f45bee17",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "6b37675fa1090f43",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/de/battle": {
   "hash": "3be623b5e17cb77a",
@@ -284,8 +284,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/de/cards/claude-of-tanks": {
-  "hash": "cd8c5df5e186d035",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "595bfe7de1c813f1",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/de/cards/cotfly": {
   "hash": "b1e5df180f9729ef",
@@ -320,12 +320,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/de/cards/jarhead": {
-  "hash": "6e7d9c2c1c7c33e4",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "2570fde379ec0108",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/de/cards/katagami": {
-  "hash": "8ae357e53e0c7cb5",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "8e4bba3983884bcf",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/de/cards/kevin-wiki": {
   "hash": "9fa4c3c9c13e5629",
@@ -396,8 +396,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/de/launches": {
-  "hash": "b2041e1417224875",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "f4d5c7643e6129b2",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/de/photography": {
   "hash": "7dd0eacec89f9e0a",
@@ -408,8 +408,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/es/about": {
-  "hash": "dc729f42805b5282",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "76c0ae5dce42330f",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/es/battle": {
   "hash": "050d67494fd34637",
@@ -452,8 +452,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/es/cards/claude-of-tanks": {
-  "hash": "5da9cf164e6fdef0",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "85e3cf3ace147e7e",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/es/cards/cotfly": {
   "hash": "1e5be3ef9803dac7",
@@ -488,12 +488,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/es/cards/jarhead": {
-  "hash": "c68e5c4a48d91eed",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "30e7d720be03d226",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/es/cards/katagami": {
-  "hash": "1a9b6233af95c227",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "04ddd92ded995fc8",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/es/cards/kevin-wiki": {
   "hash": "5be434d325820e2c",
@@ -564,8 +564,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/es/launches": {
-  "hash": "096752ac5951a7de",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "640d05d2cb1f410d",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/es/photography": {
   "hash": "5fa230b3d78d4ac2",
@@ -576,8 +576,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/fr/about": {
-  "hash": "8c2cb5768fbc6a20",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "b912ce8b4756e47b",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/fr/battle": {
   "hash": "ea8bd54c72209253",
@@ -620,8 +620,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/fr/cards/claude-of-tanks": {
-  "hash": "f2ebbca382008fb2",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "9169d6ff03e87699",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/fr/cards/cotfly": {
   "hash": "7e308cd16d301579",
@@ -656,12 +656,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/fr/cards/jarhead": {
-  "hash": "2293711596b417d6",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "c0a9e02da87784ec",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/fr/cards/katagami": {
-  "hash": "ce7879c78e7515df",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "1c61c2afdb51ab2d",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/fr/cards/kevin-wiki": {
   "hash": "db228dd3fe922e4e",
@@ -732,8 +732,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/fr/launches": {
-  "hash": "6455c277e6d9d640",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "b93bb790e1386a7a",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/fr/photography": {
   "hash": "6ce10bd31cec8f2c",
@@ -744,8 +744,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ja/about": {
-  "hash": "2224b0a67f373c74",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "870dd8e19c67a2d5",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ja/battle": {
   "hash": "83dc6063709867e9",
@@ -788,8 +788,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ja/cards/claude-of-tanks": {
-  "hash": "450c3974b8c19080",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "41e09aa79940a3d1",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ja/cards/cotfly": {
   "hash": "5a99a2b220f74e09",
@@ -824,12 +824,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ja/cards/jarhead": {
-  "hash": "263e7da68356cc94",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "18f9dd7c9c9c0174",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ja/cards/katagami": {
-  "hash": "c4c7d17916a48c93",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "4add7e44c6e71dbc",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ja/cards/kevin-wiki": {
   "hash": "538157666f874a18",
@@ -900,8 +900,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ja/launches": {
-  "hash": "db88022057c87d93",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "85940d75c96b7b39",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ja/photography": {
   "hash": "b8649f5979eb8e68",
@@ -912,8 +912,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ko/about": {
-  "hash": "8cc51c20997e57c7",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "289726cea98120da",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ko/battle": {
   "hash": "d1f0c59e0d9a29e3",
@@ -956,8 +956,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ko/cards/claude-of-tanks": {
-  "hash": "256eba893511d345",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "5bda711daa6663c0",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ko/cards/cotfly": {
   "hash": "ee66f0ff3780d986",
@@ -992,12 +992,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ko/cards/jarhead": {
-  "hash": "1d456c6257ee6339",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "fe079e39744cc5f7",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ko/cards/katagami": {
-  "hash": "6d1efe33f7046a07",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "1166ef11b7a80a0e",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ko/cards/kevin-wiki": {
   "hash": "e28a526e23f58ea6",
@@ -1068,16 +1068,16 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/ko/launches": {
-  "hash": "4eb4c4b9bae082a4",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "b8d95340d7eb2d0a",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/ko/photography": {
   "hash": "74e0c9f440941961",
   "date": "2026-12-31T03:44:50.130Z"
  },
  "/launches": {
-  "hash": "85c248778c6fd224",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "f6a7c1733c778f7e",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/photography": {
   "hash": "5bedef220e82bc8e",
@@ -1088,8 +1088,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/pt/about": {
-  "hash": "78ab6e31ff5b608c",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "99ca42d481cb38bb",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/pt/battle": {
   "hash": "826c30e4801d04bd",
@@ -1132,8 +1132,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/pt/cards/claude-of-tanks": {
-  "hash": "94f70ea117c1c73b",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "e1da096e0f63f94a",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/pt/cards/cotfly": {
   "hash": "931dc92226429550",
@@ -1168,12 +1168,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/pt/cards/jarhead": {
-  "hash": "e43f349a348807ba",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "40863078bb44dc75",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/pt/cards/katagami": {
-  "hash": "d213a86f4ebe2aff",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "7ad5ca840d449376",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/pt/cards/kevin-wiki": {
   "hash": "301feb917c2ae796",
@@ -1244,8 +1244,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/pt/launches": {
-  "hash": "5e21f7d8549f28a0",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "793f056647aeadba",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/pt/photography": {
   "hash": "376450bef961a2c9",
@@ -1256,8 +1256,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/zh/about": {
-  "hash": "28ea43e5a21f8b05",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "a996e39af879d28a",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/zh/battle": {
   "hash": "f9f9057cd1b8fa71",
@@ -1300,8 +1300,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/zh/cards/claude-of-tanks": {
-  "hash": "7c1cb27b7787df58",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "276861bc7dee8123",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/zh/cards/cotfly": {
   "hash": "faa9d5bf07d930af",
@@ -1336,12 +1336,12 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/zh/cards/jarhead": {
-  "hash": "fef0475fc4271e89",
-  "date": "2027-01-01T03:28:20.086Z"
+  "hash": "7e13e7d293971820",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/zh/cards/katagami": {
-  "hash": "4844f20429433e11",
-  "date": "2027-01-01T11:02:10.788Z"
+  "hash": "aed92c3d18de94ce",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/zh/cards/kevin-wiki": {
   "hash": "21b142ce08d0ac0a",
@@ -1412,8 +1412,8 @@
   "date": "2027-01-01T03:28:20.086Z"
  },
  "/zh/launches": {
-  "hash": "6fdbb8945e3fee62",
-  "date": "2027-01-01T13:55:43.575Z"
+  "hash": "1a514cc8eeeb99d2",
+  "date": "2027-01-01T19:12:03.670Z"
  },
  "/zh/photography": {
   "hash": "cf9137855702ea4b",
