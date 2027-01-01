@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { scene, camera, onFrame, V, calm, touch, spark, toScreen, renderer, view, UPRIGHT, compile, drawn, hold } from './gfx.js';
 import { AT, ringColor } from './world.js';
 import { model, loadModel } from './models/index.js';
+import { breaking } from './burst.js';
 import { tween, ease, wait } from './clock.js';
 
 export { AT };
@@ -40,7 +41,7 @@ for (const side of ['player', 'rival']) {
   const at = V(); pose.updateMatrix = () => { pose.matrix.compose(at.copy(pose.position).applyAxisAngle(pose.up, -turn.rotation.y), pose.quaternion, pose.scale); pose.matrixWorldNeedsUpdate = true; };
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0 })); blob.position.y = 0.012; blob.renderOrder = 1;
   const shield = shell(); shield.visible = false; shield.renderOrder = 4;
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.75), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true })); card.visible = false; card.castShadow = true;
+  const card = breaking();
   root.add(turn, blob, shield); scene.add(root, card);
   sides[side] = { side, root, turn, pose, blob, shield, card, m: null, who: null, a: { charge: 0, strike: 0, hurt: 0, go: 0 }, out: false, down: false, guard: false, tint: null, phase: side === 'rival' ? 2.1 : 0, job: 0 };
 }
@@ -199,21 +200,29 @@ export function light(at, color, power = 40) { spark.position.copy(at); spark.co
 /** Move one of a model's own signals (`charge`, `strike`, `hurt`) to a value. */
 export function signal(side, name, to, n, e = ease.out) { const a = sides[side].a, from = a[name]; return tween(ms(n), (t) => { a[name] = from + (to - from) * t; }, e); }
 
-/** The printed card is thrown in, stands up over its place, charges with its own light, and its fighter bursts out of it, whole and
- * larger than life for a moment, then takes its stance. */
+/** The printed card is thrown in and stands up over its place. Light opens cracks in it, it breaks, and its fighter comes out of the
+ * pieces: a shape of pure colour for a tenth of a second, larger than life, then itself. */
 export async function enter(side, { onOpen, from: hand = null } = {}) {
-  const s = sides[side], c = s.card, home = AT[side].clone().add(V(0, 1.45, 0)), from = hand ?? (side === 'player' ? V(-7.5, 3.4, 9) : V(9, 4.2, 1)), u = s.m.u, hue = new THREE.Color(s.who.energy);
-  ringColor(side, s.who.energy);
-  c.visible = true; c.material.opacity = 1; c.material.color.setScalar(1); c.scale.setScalar(0.2);
+  const s = sides[side], c = s.card, k = c.u, home = AT[side].clone().add(V(0, 1.45, 0)), from = hand ?? (side === 'player' ? V(-7.5, 3.4, 9) : V(9, 4.2, 1)), u = s.m.u, hue = new THREE.Color(s.who.energy), pale = hue.clone().lerp(new THREE.Color('#ffffff'), 0.75), still = calm.matches;
+  ringColor(side, s.who.energy); k.uCrack.value = k.uApart.value = 0; k.uHue.value.copy(hue);
+  c.visible = c.castShadow = true; c.material.opacity = 1; c.material.color.setScalar(1); c.scale.setScalar(0.2);
   await tween(ms(400), (t) => { c.position.lerpVectors(from, home, t); c.position.y += Math.sin(t * Math.PI) * 1.5; c.rotation.set((1 - t) * 1.2, YAW[side] * 0.5 + (1 - t) * Math.PI * 5, (1 - t) * 0.8); c.scale.setScalar(0.2 + t * 1.15); }, ease.out);
-  // held a beat: it shakes as it fills with light
-  light(home, s.who.energy, 26);
-  await tween(ms(260), (t) => { c.position.x = home.x + Math.sin(t * 60) * 0.035 * t; c.rotation.y = YAW[side] * 0.5 + Math.sin(t * 40) * 0.05 * t; c.material.color.setRGB(1 + t * t * hue.r * 5, 1 + t * t * hue.g * 5, 1 + t * t * hue.b * 5); c.scale.setScalar(1.35 + t * 0.12); }, ease.linear);
-  await tween(ms(90), (t) => { c.material.color.setScalar(3 + t * 6); c.scale.set(1.47 - t * 1.3, 1.47 + t * 1.1, 1); }, ease.in);
-  c.visible = false; s.out = true; u.uGone.value = calm.matches ? 0 : 0.8; s.m.root.visible = true;
-  onOpen?.(); light(home, s.who.energy, 70); flash(side, s.who.energy, 1.1, 560); signal(side, 'charge', 1, 300);
-  await tween(ms(460), (t) => { const k = ease.back(t); u.uGone.value = Math.max(0, 0.8 - t * 1.9); s.pose.scale.set(0.35 + k * 0.72 - t * 0.07, 0.2 + k * 0.86 - t * 0.06, 0.35 + k * 0.72 - t * 0.07); s.pose.position.y = Math.sin(Math.min(1, t * 1.1) * Math.PI) * 0.9 * (1 - t * 0.6); }, ease.linear);
-  u.uGone.value = 0; s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0); signal(side, 'charge', 0, 420, ease.inOut);
+  // held a beat: it shakes harder as the cracks run out to its corners, and draws in before it goes
+  if (!still) {
+    light(home, s.who.energy, 14);
+    await tween(ms(420), (t) => { const q = Math.floor(t * 14); k.uCrack.value = t; c.position.x = home.x + Math.sin(q * 2.4) * 0.05 * t; c.position.y = home.y + Math.cos(q * 3.1) * 0.03 * t; c.rotation.y = YAW[side] * 0.5 + Math.sin(q * 1.9) * 0.07 * t; c.scale.setScalar(1.35 + t * 0.1); }, ease.linear);
+    await tween(ms(70), (t) => c.scale.setScalar(1.45 - t * 0.2), ease.out);
+  }
+  s.out = true; u.uGone.value = 0; s.m.root.visible = true; c.castShadow = false; onOpen?.(); light(home, s.who.energy, 34); signal(side, 'charge', 0.5, 200);
+  if (still) tween(ms(200), (t) => { c.material.opacity = 1 - t; }).then(() => { c.visible = false; });
+  else { c.scale.setScalar(1.35); tween(ms(720), (t) => { k.uApart.value = Math.max(0.001, t); }, ease.linear).then(() => { c.visible = false; k.uApart.value = k.uCrack.value = 0; }); }
+  await tween(ms(420), (t) => {
+    const b = ease.back(Math.min(1, t * 1.5)); if (still) return;
+    // white, then its own colour, then itself
+    if (t < 0.14) u.uFlash.value.copy(pale); else u.uFlash.value.copy(pale).lerp(hue, Math.min(1, (t - 0.14) * 6)).multiplyScalar(Math.max(0, 1 - Math.max(0, t - 0.3) / 0.42));
+    s.pose.scale.set(0.5 + b * 0.57 - t * 0.07, 0.42 + b * 0.67 - t * 0.09, 0.5 + b * 0.57 - t * 0.07); s.pose.position.y = Math.sin(Math.min(1, t * 1.15) * Math.PI) * 0.75;
+  }, ease.linear);
+  u.uFlash.value.setRGB(0, 0, 0); s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0); signal(side, 'charge', 0, 420, ease.inOut);
 }
 /** On its place already, with no entrance: a battle taken up again, or shown again. */
 export function place(side) { const s = sides[side]; s.out = true; s.m.root.visible = true; ringColor(side, s.who.energy); }
@@ -224,7 +233,7 @@ export async function recall(side, { to: hand = null } = {}) {
   await tween(ms(200), (t) => { s.pose.scale.set(1 - t * 0.95, 1 + t * 0.25, 1 - t * 0.95); s.pose.position.y = t * 0.4; }, ease.in);
   s.out = false; s.m.root.visible = false; s.pose.scale.setScalar(1); s.pose.position.set(0, 0, 0);
   const home = AT[side].clone().add(V(0, 1.4, 0)), to = hand ?? (side === 'player' ? V(-8, 4.5, 9.5) : V(10, 5, -1));
-  c.visible = true; c.material.color.setScalar(1); c.scale.setScalar(0.8);
+  c.u.uCrack.value = c.u.uApart.value = 0; c.material.opacity = 1; c.visible = true; c.material.color.setScalar(1); c.scale.setScalar(0.8);
   tween(ms(300), (t) => { c.position.lerpVectors(home, to, t); c.rotation.set(0, YAW[side] + t * Math.PI * 3, t); c.scale.setScalar(0.8 - t * 0.6); }, ease.in).then(() => { c.visible = false; });
 }
 /** Gather: crouch back from the foe while the parts wind up. */

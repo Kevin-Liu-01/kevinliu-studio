@@ -3,7 +3,8 @@
 // house turns in front of the sun. A freight train crosses on a bridge, a crane carries cabinets over, vents let off steam.
 import * as THREE from 'three';
 import { touch, V } from '../gfx.js';
-import { rng, C, noise, fbm, sm, fans, shafts, mist, burst, gU, hump, stage, mood } from '../land.js';
+import { rng, C, noise, fbm, sm, shafts, mist, burst, gU, hump, stage, mood } from '../land.js';
+import { fans } from '../crowd.js';
 import { pile, own, halos, puffs, paper, FONT } from '../yard.js';
 
 const DARK = '#2a3142', MID = '#4d586c', PALE = '#aab4c2', BLUE = '#4d9dff', AMBER = '#ffb347', RUST = '#b4583a', PI = Math.PI, H0 = 9.5, CUT = 15.9;

@@ -3,7 +3,8 @@
 // water before a lighthouse built of three drums. Now and then a buoy as big as a whale comes up to breathe.
 import * as THREE from 'three';
 import { V, touch, NOISE, OUT } from '../gfx.js';
-import { TAU, noise, sm, C, rng, gU, corners, fans, shafts, mist, burst, mood, hump, stage } from '../land.js';
+import { TAU, noise, sm, C, rng, gU, corners, shafts, mist, burst, mood, hump, stage } from '../land.js';
+import { fans } from '../crowd.js';
 import { D, pol, patch, screen, panels, picture, flashes } from '../stadium.js';
 import { pile, stone, face, puffs, halos, FONT, live } from '../yard.js';
 
