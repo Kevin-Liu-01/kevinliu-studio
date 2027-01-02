@@ -60,8 +60,8 @@ export const REELS: Reel[] = [
   { project: 'Claude of Tanks', card: 'claude-of-tanks', films: [
     { id: 'claude-of-tanks-street', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'street', date: '2027-01-01', width: 1280, height: 720, duration: 88 },
     { id: 'claude-of-tanks-night-scouts', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'night-scouts', date: '2027-01-01', width: 1280, height: 720, duration: 73 },
-    { id: 'claude-of-tanks-ridge', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'ridge', date: '2026-12-31', width: 1280, height: 720, duration: 77 },
-    { id: 'claude-of-tanks-dust', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'dust', date: '2026-12-31', width: 1280, height: 720, duration: 61 },
+    { id: 'claude-of-tanks-ridge', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'ridge', date: '2026-12-31', width: 1280, height: 720, duration: 89 },
+    { id: 'claude-of-tanks-dust', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'dust', date: '2026-12-31', width: 1280, height: 720, duration: 64 },
     { id: 'claude-of-tanks-first-light', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'first-light', date: '2026-12-31', width: 1280, height: 720, duration: 73 },
     { id: 'claude-of-tanks-cedar', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'cedar', date: '2026-12-30', width: 1280, height: 720, duration: 95 },
     { id: 'claude-of-tanks-whiteout', project: 'Claude of Tanks', card: 'claude-of-tanks', film: 'whiteout', date: '2026-12-30', width: 1280, height: 720, duration: 83 },
