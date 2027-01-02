@@ -201,7 +201,12 @@
     "sealStone": "Pedra de selo",
     "indigoEnamel": "Esmalte índigo",
     "anodisedAluminium": "Alumínio anodizado",
-    "enamelBezel": "Bisel esmaltado"
+    "enamelBezel": "Bisel esmaltado",
+    "bellBronze": "Bronze de sino",
+    "ringGate": "Portal de anéis",
+    "forgeIron": "Ferro de forja",
+    "amberGlass": "Vidro âmbar",
+    "blueprint": "Planta azul"
   },
   "cards": {
     "grid": "Grade",
@@ -275,6 +280,9 @@
       "trailer": "Trailer",
       "modes": "Modos de jogo",
       "whiteout": "Nevasca",
+      "night-scouts": "Batedores noturnos",
+      "ridge": "Crista",
+      "street": "Rua",
       "dust": "Poeira",
       "first-light": "Primeira luz",
       "cedar": "Cedro",

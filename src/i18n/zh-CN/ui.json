@@ -201,7 +201,12 @@
     "sealStone": "印石",
     "indigoEnamel": "靛蓝珐琅",
     "anodisedAluminium": "阳极氧化铝",
-    "enamelBezel": "珐琅表圈"
+    "enamelBezel": "珐琅表圈",
+    "bellBronze": "钟青铜",
+    "ringGate": "环形门",
+    "forgeIron": "锻铁",
+    "amberGlass": "琥珀玻璃",
+    "blueprint": "蓝图"
   },
   "cards": {
     "grid": "网格",
@@ -275,6 +280,9 @@
       "trailer": "预告片",
       "modes": "游戏模式",
       "whiteout": "暴风雪",
+      "night-scouts": "夜间侦察",
+      "ridge": "山脊",
+      "street": "街道",
       "dust": "沙尘",
       "first-light": "破晓",
       "cedar": "杉林",

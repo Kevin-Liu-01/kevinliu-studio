@@ -15,16 +15,17 @@ const { RULES, FIGHTERS } = load('fighters.js');
 const Engine = load('engine.js');
 const ids = FIGHTERS.map((/** @type {any} */ f) => f.id);
 
-test('every fighter gets a rank for every stat, with or without its counts', () => {
+test('every rank is a share of the measured fighters', () => {
   const derived = Engine.derive(RULES, FIGHTERS);
   assert.deepEqual(Object.keys(derived), [...ids]);
   for (const id of ids) for (const rank of Object.values(derived[id].rank)) assert.ok(Number(rank) >= 0 && Number(rank) <= 1, id);
 });
 
-test('a fighter without counts ranks no higher than any other', () => {
-  const [first, ...rest] = FIGHTERS;
-  const derived = Engine.derive(RULES, [{ ...first, facts: {} }, ...rest]);
-  for (const [fact, rank] of Object.entries(derived[first.id].rank)) for (const f of rest) assert.ok(rank <= derived[f.id].rank[fact], `${f.id} ${fact}`);
+test('a fighter without every count has no rank and moves nobody else\'s', () => {
+  const measured = FIGHTERS.filter((/** @type {any} */ f) => Object.keys(Engine.derive(RULES, FIGHTERS)[f.id].rank).length);
+  const alone = Engine.derive(RULES, measured), all = Engine.derive(RULES, FIGHTERS);
+  assert.ok(measured.length < FIGHTERS.length);
+  for (const { id } of measured) assert.deepEqual(all[id].rank, alone[id].rank, id);
 });
 
 test('a rival hand is dealt within the rules against any fighter', () => {

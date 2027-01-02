@@ -201,7 +201,12 @@
     "sealStone": "Pierre à sceau",
     "indigoEnamel": "Émail indigo",
     "anodisedAluminium": "Aluminium anodisé",
-    "enamelBezel": "Lunette émaillée"
+    "enamelBezel": "Lunette émaillée",
+    "bellBronze": "Bronze de cloche",
+    "ringGate": "Portail à anneaux",
+    "forgeIron": "Fer de forge",
+    "amberGlass": "Verre ambré",
+    "blueprint": "Plan bleu"
   },
   "cards": {
     "grid": "Grille",
@@ -275,6 +280,9 @@
       "trailer": "Bande-annonce",
       "modes": "Modes de jeu",
       "whiteout": "Voile blanc",
+      "night-scouts": "Éclaireurs de nuit",
+      "ridge": "Crête",
+      "street": "Rue",
       "dust": "Poussière",
       "first-light": "Premières lueurs",
       "cedar": "Cèdre",

@@ -201,7 +201,12 @@
     "sealStone": "Siegelstein",
     "indigoEnamel": "Indigo-Emaille",
     "anodisedAluminium": "Eloxiertes Aluminium",
-    "enamelBezel": "Emaille-Lünette"
+    "enamelBezel": "Emaille-Lünette",
+    "bellBronze": "Glockenbronze",
+    "ringGate": "Ringtor",
+    "forgeIron": "Schmiedeeisen",
+    "amberGlass": "Bernsteinglas",
+    "blueprint": "Blaupause"
   },
   "cards": {
     "grid": "Raster",
@@ -275,6 +280,9 @@
       "trailer": "Trailer",
       "modes": "Spielmodi",
       "whiteout": "Whiteout",
+      "night-scouts": "Nachtspäher",
+      "ridge": "Bergkamm",
+      "street": "Straße",
       "dust": "Staub",
       "first-light": "Erstes Licht",
       "cedar": "Zeder",

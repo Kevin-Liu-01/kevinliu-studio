@@ -47,14 +47,15 @@
   const total = (s) => s.hp / 2.5 + s.atk + s.def + s.spd;
 
   // Each card's stats, total and cost as the battle roster prints them, plus each fact's rank,
-  // the input to the battle's rule stat = floor + span x rank (tools/test-data.mjs proves it).
+  // the input to the battle's rule stat = floor + span x rank (tools/test-data.mjs proves it). A card without
+  // every count (roster/editions.json) has no rank and moves nobody else's.
   function derive(rules, fighters) {
     const byId = {};
-    const ranks = {};
-    for (const r of Object.values(rules.stats)) ranks[r.fact] = percentile(fighters.map((f) => f.facts[r.fact]?.value ?? 0));
-    fighters.forEach((f, i) => {
-      const rank = {};
-      for (const fact of Object.keys(ranks)) rank[fact] = ranks[fact][i];
+    const ranks = {}, measured = fighters.filter((f) => Object.values(rules.stats).every((r) => f.facts[r.fact]));
+    for (const r of Object.values(rules.stats)) ranks[r.fact] = percentile(measured.map((f) => f.facts[r.fact].value));
+    fighters.forEach((f) => {
+      const rank = {}, i = measured.indexOf(f);
+      if (i >= 0) for (const fact of Object.keys(ranks)) rank[fact] = ranks[fact][i];
       byId[f.id] = { stats: f.stats, rank, total: f.total, cost: f.cost };
     });
     return byId;

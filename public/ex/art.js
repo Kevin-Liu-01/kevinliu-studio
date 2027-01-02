@@ -56,6 +56,10 @@
     shirushi: { kind: 'pop' }, // a stand-in frame from the Shirushi art lane (12-09 concept); the energy lane owns it
     aurematica: { kind: 'pop' }, // a stand-in frame from the Aurematica art lane (12-09 concept); the energy lane owns it
     'lootbox-simulator': { kind: 'pop' }, // a stand-in frame from the lootbox-simulator art lane (12-09 concept); the energy lane owns it
+    ashsong: { kind: 'pop' },
+    emberfold: { kind: 'pop' },
+    entropic: { kind: 'pop' },
+    fieldwork: { kind: 'pop' },
     hackprinceton: { kind: 'pop' }, // a stand-in frame from the HackPrinceton art lane (12-09 concept); the energy lane owns it
   };
   // A subject rides 3cqw above its ground while the card is tilted or lifted (rituals.js), so every one
@@ -63,13 +67,14 @@
   const HEADROOM = 0.045;
 
   const passOf = (cost) => [cost >= 2 ? 1 : 0, cost >= 3 ? 1 : 0, cost >= 4 ? 1 : 0, cost >= 4 ? 1 : 0];
-  // A card's place inside its tier, 0 the tier's lowest total and 1 its highest.
+  // A card's place inside its tier, 0 the tier's lowest total and 1 its highest, read from the measured cards; one with
+  // fixed numbers stands at the nearer end when it falls outside them.
   function places(fighters) {
     const out = {};
     for (const f of fighters) {
-      const tier = fighters.filter((g) => g.cost === f.cost).map((g) => g.total);
+      const tier = fighters.filter((g) => g.cost === f.cost && !g.fixed).map((g) => g.total);
       const lo = Math.min(...tier), hi = Math.max(...tier);
-      out[f.id] = hi > lo ? Math.round(((f.total - lo) / (hi - lo)) * 1000) / 1000 : 1;
+      out[f.id] = hi > lo ? Math.round(Math.min(1, Math.max(0, (f.total - lo) / (hi - lo))) * 1000) / 1000 : 1;
     }
     return out;
   }

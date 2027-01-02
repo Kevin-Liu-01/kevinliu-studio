@@ -201,7 +201,12 @@
     "sealStone": "Seal stone",
     "indigoEnamel": "Indigo enamel",
     "anodisedAluminium": "Anodised aluminium",
-    "enamelBezel": "Enamel bezel"
+    "enamelBezel": "Enamel bezel",
+    "bellBronze": "Bell bronze",
+    "ringGate": "Ring gate",
+    "forgeIron": "Forge iron",
+    "amberGlass": "Amber glass",
+    "blueprint": "Blueprint"
   },
   "cards": {
     "grid": "Grid",
@@ -275,6 +280,9 @@
       "trailer": "Trailer",
       "modes": "Game modes",
       "whiteout": "Whiteout",
+      "night-scouts": "Night scouts",
+      "ridge": "Ridge",
+      "street": "Street",
       "dust": "Dust",
       "first-light": "First light",
       "cedar": "Cedar",

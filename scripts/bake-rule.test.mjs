@@ -82,7 +82,7 @@ test('every wall frame has its own local first strip and a versioned image share
   assert.match(html, /href="\/frames\/preview\.css\?v=[0-9a-f]+"/);
   assert.match(fs.readFileSync(path.join(DIST, 'frames/preview.css'), 'utf8'), /data:image\/avif;base64,/);
   const frames = [...html.matchAll(/--bk:url\((\/frames\/([\w-]+)\.webp)\?v=([a-f0-9]+)\);--origin:[^"]+"><img ([^>]+)><i class="bk" [^>]*--ay:0(?:\.0+)?cqw/g)];
-  assert.equal(frames.length, 31);
+  assert.equal(frames.length, 35);
   let bytes = 0;
   for (const [i, match] of frames.entries()) {
     const [, file = '', id, hash, loader = ''] = match;

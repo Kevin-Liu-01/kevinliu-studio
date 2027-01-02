@@ -201,7 +201,12 @@
     "sealStone": "印材",
     "indigoEnamel": "藍の琺瑯",
     "anodisedAluminium": "アルマイト",
-    "enamelBezel": "琺瑯ベゼル"
+    "enamelBezel": "琺瑯ベゼル",
+    "bellBronze": "鐘の青銅",
+    "ringGate": "リングゲート",
+    "forgeIron": "鍛鉄",
+    "amberGlass": "琥珀ガラス",
+    "blueprint": "青写真"
   },
   "cards": {
     "grid": "グリッド",
@@ -275,6 +280,9 @@
       "trailer": "トレーラー",
       "modes": "ゲームモード",
       "whiteout": "ホワイトアウト",
+      "night-scouts": "夜の偵察",
+      "ridge": "稜線",
+      "street": "市街",
       "dust": "砂塵",
       "first-light": "夜明け",
       "cedar": "杉林",

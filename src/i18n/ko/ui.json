@@ -201,7 +201,12 @@
     "sealStone": "인재",
     "indigoEnamel": "남색 법랑",
     "anodisedAluminium": "아노다이징 알루미늄",
-    "enamelBezel": "법랑 베젤"
+    "enamelBezel": "법랑 베젤",
+    "bellBronze": "종 청동",
+    "ringGate": "링 게이트",
+    "forgeIron": "단조 철",
+    "amberGlass": "호박색 유리",
+    "blueprint": "청사진"
   },
   "cards": {
     "grid": "그리드",
@@ -275,6 +280,9 @@
       "trailer": "트레일러",
       "modes": "게임 모드",
       "whiteout": "화이트아웃",
+      "night-scouts": "야간 정찰",
+      "ridge": "능선",
+      "street": "거리",
       "dust": "흙먼지",
       "first-light": "여명",
       "cedar": "삼나무",

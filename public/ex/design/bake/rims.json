@@ -790,6 +790,257 @@
     "design/frames/hackprinceton.svg": "ab2e1f030c00",
     "borders/hackprinceton/border.svg": "a7529482eb40"
    }
+  },
+  "ashsong": {
+   "key": "742eeeaf",
+   "frame": "ex",
+   "slices": [
+    [
+     0,
+     100,
+     0
+    ],
+    [
+     400,
+     440,
+     120
+    ],
+    [
+     720,
+     840,
+     180
+    ]
+   ],
+   "files": {
+    "design/frames/ashsong.svg": "41621fbd57ee",
+    "borders/ashsong/border.svg": "dfaca7f3056a",
+    "design/lit/ashsong.svg": "724b0c792b5a"
+   },
+   "atlas": {
+    "src": "design/bake/rims-ashsong.webp?v=f947817f9d01",
+    "size": [
+     600,
+     320
+    ],
+    "rungs": [
+     {
+      "w": 480,
+      "src": "design/bake/rims-ashsong-480.webp?v=f947817f9d01"
+     },
+     {
+      "w": 420,
+      "src": "design/bake/rims-ashsong-420.webp?v=f947817f9d01"
+     },
+     {
+      "w": 360,
+      "src": "design/bake/rims-ashsong-360.webp?v=f947817f9d01"
+     },
+     {
+      "w": 300,
+      "src": "design/bake/rims-ashsong-300.webp?v=f947817f9d01"
+     },
+     {
+      "w": 240,
+      "src": "design/bake/rims-ashsong-240.webp?v=f947817f9d01"
+     },
+     {
+      "w": 180,
+      "src": "design/bake/rims-ashsong-180.webp?v=f947817f9d01"
+     },
+     {
+      "w": 150,
+      "src": "design/bake/rims-ashsong-150.webp?v=f947817f9d01"
+     }
+    ]
+   }
+  },
+  "emberfold": {
+   "key": "3cdbe281",
+   "frame": "ex",
+   "slices": [
+    [
+     0,
+     140,
+     0
+    ],
+    [
+     360,
+     440,
+     160
+    ],
+    [
+     720,
+     840,
+     260
+    ]
+   ],
+   "files": {
+    "design/frames/emberfold.svg": "b2d810c39fb0",
+    "borders/emberfold/border.svg": "dabed8ff49c3",
+    "design/lit/emberfold.svg": "0bb830921434"
+   },
+   "atlas": {
+    "src": "design/bake/rims-emberfold.webp?v=b27448600a7b",
+    "size": [
+     600,
+     400
+    ],
+    "rungs": [
+     {
+      "w": 480,
+      "src": "design/bake/rims-emberfold-480.webp?v=b27448600a7b"
+     },
+     {
+      "w": 420,
+      "src": "design/bake/rims-emberfold-420.webp?v=b27448600a7b"
+     },
+     {
+      "w": 360,
+      "src": "design/bake/rims-emberfold-360.webp?v=b27448600a7b"
+     },
+     {
+      "w": 300,
+      "src": "design/bake/rims-emberfold-300.webp?v=b27448600a7b"
+     },
+     {
+      "w": 240,
+      "src": "design/bake/rims-emberfold-240.webp?v=b27448600a7b"
+     },
+     {
+      "w": 180,
+      "src": "design/bake/rims-emberfold-180.webp?v=b27448600a7b"
+     },
+     {
+      "w": 150,
+      "src": "design/bake/rims-emberfold-150.webp?v=b27448600a7b"
+     }
+    ]
+   }
+  },
+  "entropic": {
+   "key": "d52e6c3b",
+   "frame": "ex",
+   "slices": [
+    [
+     0,
+     120,
+     0
+    ],
+    [
+     380,
+     440,
+     140
+    ],
+    [
+     720,
+     840,
+     220
+    ]
+   ],
+   "files": {
+    "design/frames/entropic.svg": "f917f51ff743",
+    "borders/entropic/border.svg": "094c82703d67"
+   },
+   "atlas": {
+    "src": "design/bake/rims-entropic.webp?v=3de5d70298c9",
+    "size": [
+     600,
+     360
+    ],
+    "rungs": [
+     {
+      "w": 480,
+      "src": "design/bake/rims-entropic-480.webp?v=3de5d70298c9"
+     },
+     {
+      "w": 420,
+      "src": "design/bake/rims-entropic-420.webp?v=3de5d70298c9"
+     },
+     {
+      "w": 360,
+      "src": "design/bake/rims-entropic-360.webp?v=3de5d70298c9"
+     },
+     {
+      "w": 300,
+      "src": "design/bake/rims-entropic-300.webp?v=3de5d70298c9"
+     },
+     {
+      "w": 240,
+      "src": "design/bake/rims-entropic-240.webp?v=3de5d70298c9"
+     },
+     {
+      "w": 180,
+      "src": "design/bake/rims-entropic-180.webp?v=3de5d70298c9"
+     },
+     {
+      "w": 150,
+      "src": "design/bake/rims-entropic-150.webp?v=3de5d70298c9"
+     }
+    ]
+   }
+  },
+  "fieldwork": {
+   "key": "c3c1bba2",
+   "frame": "ex",
+   "slices": [
+    [
+     0,
+     140,
+     0
+    ],
+    [
+     400,
+     440,
+     160
+    ],
+    [
+     720,
+     840,
+     220
+    ]
+   ],
+   "files": {
+    "design/frames/fieldwork.svg": "72d76b640d0c",
+    "borders/fieldwork/border.svg": "ca541fb5832c",
+    "design/lit/fieldwork.svg": "bfc14becb19e"
+   },
+   "atlas": {
+    "src": "design/bake/rims-fieldwork.webp?v=96bfb53dd2c4",
+    "size": [
+     600,
+     360
+    ],
+    "rungs": [
+     {
+      "w": 480,
+      "src": "design/bake/rims-fieldwork-480.webp?v=96bfb53dd2c4"
+     },
+     {
+      "w": 420,
+      "src": "design/bake/rims-fieldwork-420.webp?v=96bfb53dd2c4"
+     },
+     {
+      "w": 360,
+      "src": "design/bake/rims-fieldwork-360.webp?v=96bfb53dd2c4"
+     },
+     {
+      "w": 300,
+      "src": "design/bake/rims-fieldwork-300.webp?v=96bfb53dd2c4"
+     },
+     {
+      "w": 240,
+      "src": "design/bake/rims-fieldwork-240.webp?v=96bfb53dd2c4"
+     },
+     {
+      "w": 180,
+      "src": "design/bake/rims-fieldwork-180.webp?v=96bfb53dd2c4"
+     },
+     {
+      "w": 150,
+      "src": "design/bake/rims-fieldwork-150.webp?v=96bfb53dd2c4"
+     }
+    ]
+   }
   }
  },
  "fx": {
@@ -1359,6 +1610,90 @@
      "size": [
       95,
       290
+     ]
+    }
+   },
+   "ashsong": {
+    "src": "fx/ashsong/fx.svg?v=637f5d1f",
+    "file": "40feb7017bd0",
+    "box": [
+     -39,
+     88,
+     637,
+     254
+    ],
+    "at": [
+     0,
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-ashsong.webp?v=c8c7e82f23c1",
+     "size": [
+      676,
+      166
+     ]
+    }
+   },
+   "emberfold": {
+    "src": "fx/emberfold/fx.svg?v=f7e5ddb1",
+    "file": "cf4ee04f3b33",
+    "box": [
+     -36,
+     335,
+     638,
+     420
+    ],
+    "at": [
+     0,
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-emberfold.webp?v=5bf15610fc7d",
+     "size": [
+      674,
+      85
+     ]
+    }
+   },
+   "entropic": {
+    "src": "fx/entropic/fx.svg?v=43354eee",
+    "file": "0c44dee5f201",
+    "box": [
+     -42,
+     86,
+     641,
+     422
+    ],
+    "at": [
+     0,
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-entropic.webp?v=0b42167f203f",
+     "size": [
+      683,
+      336
+     ]
+    }
+   },
+   "fieldwork": {
+    "src": "fx/fieldwork/fx.svg?v=cb2d14a8",
+    "file": "ae112fb74ccb",
+    "box": [
+     -35,
+     91,
+     642,
+     420
+    ],
+    "at": [
+     0,
+     0
+    ],
+    "atlas": {
+     "src": "design/bake/fx-fieldwork.webp?v=35e9c1174900",
+     "size": [
+      677,
+      329
      ]
     }
    }

@@ -88,8 +88,6 @@ const ART = require(path.join(EX, 'art.js'));
 export const M = require(path.join(EX, 'markup.js'));
 const FACE = require(path.join(EX, 'face.gen.js')).FACE;
 const MEDIA = (require(path.join(EX, 'media.gen.js')).MEDIA || {}).media || {};
-// A site edition carries the complete frame in its poster.
-export const printedFrame = (id: string) => MEDIA[id]?.ground?.framed === true;
 const BANDS = JSON.parse(fs.readFileSync(path.join(VX, 'bands.json'), 'utf8')).cards ?? {};
 const WALL = await import(/* @vite-ignore */ path.join(VX, 'tools/wall-rule.mjs'));
 
