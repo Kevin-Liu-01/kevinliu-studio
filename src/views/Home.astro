@@ -15,6 +15,7 @@ import { L } from '../i18n';
 import { cardRecord, cardLabel, recordHtml, deckRecord, packRecord, BX } from '../lib/machine';
 import { asciiArt } from '../lib/ascii';
 import { versioned, contentHash } from '../lib/assets';
+import { printsUrl } from '../lib/prints';
 import { movePrint } from '../battle/move-art.js';
 import { graph, page, cardListIn } from '../lib/schema';
 import { SITE, NAME } from '../lib/site';
@@ -152,6 +153,7 @@ const NEAR = String.raw`(function(d){var ps=document.querySelectorAll(".wall > .
     <meta name="battle" content={l.p('/battle')} />
     <script is:inline set:html={DROP_DEFAULT} />
     <script is:inline set:html={`self.__cardHref=function(id){return ${JSON.stringify(l.p('/cards/'))}+id}`} />
+    <script is:inline defer src={printsUrl}></script>
     {shim && <script is:inline defer src={shim}></script>}
     {records && <meta name="records" content={records} />}
     {roster && <meta name="battle-roster" content={roster} />}

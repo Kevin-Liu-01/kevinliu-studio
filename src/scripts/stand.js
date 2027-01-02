@@ -10,7 +10,7 @@
 const stand = document.querySelector('.cardpage .stand');
 const card = stand && stand.querySelector(':scope > .card');
 const doc = document.documentElement;
-const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+const load = (src, css) => new Promise((onload, onerror) => document.head.append(Object.assign(document.createElement(css ? 'link' : 'script'), { rel: 'stylesheet', [css ? 'href' : 'src']: src, onload, onerror })));
 const idle = (fn) => (self.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
@@ -94,21 +94,17 @@ if (card && arts && rec) {
   let ready = null;
   const boot = () => {
     if (!ready) {
-      const M = (globalThis.MEDIA = globalThis.MEDIA || { media: {} });
-      M.media = M.media || {};
-      M.media[id] = Object.assign({}, M.media[id], { printings: JSON.parse(rec.textContent || 'null') });
-      ready = load(arts.dataset.src).then(() => globalThis.PRINTINGS).catch(() => { ready = null; return null; });
+      globalThis.MEDIA = { media: { [id]: { printings: JSON.parse(rec.textContent) } } }; // the page carries no other record
+      // the 3D printing's stylesheet (styles/full.css) comes with it, so the page's first paint carries none of it
+      ready = Promise.all([load(arts.dataset.src), load(arts.dataset.sheet, 1)]).then(() => globalThis.PRINTINGS).catch(() => { ready = null; return null; });
     }
     return ready;
   };
-  const print = (PR, label) => PR && PR.apply(card, id, label);
   arts.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-art]');
     if (!b) return;
     for (const k of arts.querySelectorAll('button[data-art]')) k.setAttribute('aria-pressed', String(k === b));
-    const PR = globalThis.PRINTINGS;
-    if (PR) print(PR, b.dataset.art);
-    else boot().then((P) => { if (b.getAttribute('aria-pressed') === 'true') print(P, b.dataset.art); });
+    boot().then((P) => { if (P && b.getAttribute('aria-pressed') === 'true') P.apply(card, id, b.dataset.art); });
   });
   if (document.readyState === 'complete') idle(boot); else addEventListener('load', () => idle(boot), { once: true });
 }
